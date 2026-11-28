@@ -35,7 +35,7 @@ const WEB = pathResolve(here, '..')
 const css = readFileSync(join(WEB, 'app/globals.css'), 'utf8')
 const blocks = parseCssCustomProperties(css)
 
-const PALETTES = ['calm', 'forest', 'ocean', 'sunset', 'blossom', 'midnight'] as const
+const PALETTES = ['atelier', 'calm', 'forest', 'ocean', 'sunset', 'blossom', 'midnight'] as const
 
 /** One palette+mode resolved the way the cascade resolves it:
  * :root base, then the palette block, then .dark overrides last. */
