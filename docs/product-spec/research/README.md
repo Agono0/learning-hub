@@ -111,7 +111,7 @@ The six `wonderspace-inventory-*` files (3,472 lines here) are not counted as un
 - `notion-calendar-inventory-03.md`: docs only. License unknown.
 - `forest-inventory-03.md`: docs only. Arabic UI unproven.
 - `quarantine/citations-writing-inventory.md`: docs only. Mendeley terms failed. Scrivener community wiki. QUARANTINED, no credit, no reuse.
-- `things-inventory-03-task-workflow.md`: docs only. Credit deltas only.
+- `quarantine/things-inventory-03-task-workflow.md` QUARANTINED: docs only. Credit deltas only.
 - `focusmate-inventory-04.md`: vendor claims, dated pricing.
 - `readwise-inventory-03.md`: re-read, dedup vs earlier Readwise.
 - `google-calendar-inventory-04.md`: docs only.
@@ -150,7 +150,7 @@ The six `wonderspace-inventory-*` files (3,472 lines here) are not counted as un
 - `figjam-inventory-04.md`: docs only.
 - `zendesk-inventory-03-automation-routing-kb.md`: header claim ignored.
 - `quarantine/synthesis-support-cross-product-zero-credit.md`: zero credit. QUARANTINED, no credit, no reuse.
-- `things-inventory-06-billing-security.md`: tracking statements unresolved.
+- `quarantine/things-inventory-06-billing-security.md` QUARANTINED: tracking statements unresolved.
 - `audit-originals-dedup-28.md`: zero credit.
 - `synthesis-whiteboards-zero-credit.md`: zero credit.
 - `zendesk-inventory-02-states-sla.md`: docs only.
@@ -172,3 +172,5 @@ Files under `research/quarantine/` are held from credit and reuse because the so
 - `figjam-plugin-api-inventory-07.md`: docs only, Arabic unknown.
 - Excalidraw collab replaced by a 92 line copy, no extra credit.
 - `audit-missing-mechanic-39.md`: zero credit.
+- `research/cldr-arabic-numbers-dates-bidi-04.md`: CLDR Arabic numbers, dates, calendars, bidi (unexecuted, credited raw, Hijri needs explicit calendar identity)
+- `research/access-ledger/`: four bro access ledgers, zero credit, not permission

@@ -21,7 +21,9 @@ Updated 2026-11-29. Quarantined files are held from credit and reuse because the
 | Coda                                                                      | help paused, unresolved, nothing credited                                                                                                                                                                                      |
 | Nagwa, Almaany                                                            | terms restrict automated access, no collection                                                                                                                                                                                 |
 | Notability, OneNote                                                       | not named in a hold, listed here because they sit in the same ink lane as Goodnotes. Review pending                                                                                                                            |
+| Things (Cultured Code)                                                    | Things Cloud scraping clause. Quarantined, see above                                                                                                                                                                           |
 
 ## Effect on our own spec
 
 Own-spec entries stand on mechanisms described in our own words. Behavior-level ideas are fine. Entries whose "Sources" line points to a quarantined file say so and take no credit from it: `18-reading-annotation-ink/01-ink-audio-pdf.md` (Goodnotes), `08-ambient-focus/02-stats-and-journal.md` (Khan reference), `16-mobile-native-accessibility/01-accessibility-platform.md` (Khan references removed).
+Asana, Linear, draw.io: never delivered, nothing credited. Ledgers: research/access-ledger/ (zero credit).

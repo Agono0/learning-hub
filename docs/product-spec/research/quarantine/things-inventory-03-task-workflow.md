@@ -1,3 +1,5 @@
+> QUARANTINED (Things Cloud scraping clause, 2026-11-29): no credit, no reuse, no retrieval. Provenance kept.
+
 > EVIDENCE: Things, docs only. Mechanic comparisons against Todoist and TickTick are the author's. Credit only deltas.
 
 # Family (d) chunk 3: Things (Cultured Code) — task workflow & recurrence mechanics

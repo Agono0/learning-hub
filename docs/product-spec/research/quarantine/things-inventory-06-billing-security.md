@@ -1,3 +1,5 @@
+> QUARANTINED (Things Cloud scraping clause, 2026-11-29): no credit, no reuse, no retrieval. Provenance kept.
+
 > EVIDENCE: Things billing, privacy, security. Tracking versus telemetry statements unresolved. No 2FA docs found means unknown, not absent.
 
 # Family (d) chunk 6: Things — analytics, admin/billing, security/privacy contracts
