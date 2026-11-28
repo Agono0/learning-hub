@@ -22,6 +22,7 @@ Updated 2026-11-29. Quarantined files are held from credit and reuse because the
 | Nagwa, Almaany                                                            | terms restrict automated access, no collection                                                                                                                                                                                 |
 | Notability, OneNote                                                       | not named in a hold, listed here because they sit in the same ink lane as Goodnotes. Review pending                                                                                                                            |
 | Things (Cultured Code)                                                    | Things Cloud scraping clause. Quarantined, see above                                                                                                                                                                           |
+| Readwise                                                                  | hold, quarantined                                                                                                                                                                                                              | files named readwise in `research/quarantine/` |
 
 ## Effect on our own spec
 
@@ -31,3 +32,7 @@ Asana, Linear, draw.io: never delivered, nothing credited. Ledgers: research/acc
 ## Held, not credited (undelivered or on hold)
 
 Microsoft To Do, Asana, draw.io, citations chunk 51, Lokalise (5 pages). Nothing from these is credited or reused. Release only on Ag's word. Ten access ledgers from bro are in `research/access-ledger/` (zero credit, evidence of retrieval and not permission), plus one proposed-only decomposition sample.
+
+## Counts (raw lines, markdown under docs/product-spec)
+
+Own spec 7270. Credited research 27156 (of which flagged provisional about 1900). Idea proposals 4618 (separate). Quarantined 2067 (no credit). Access ledgers 2389 (zero credit). Distinct full-template entries 388.

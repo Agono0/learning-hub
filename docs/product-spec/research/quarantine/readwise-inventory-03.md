@@ -1,3 +1,5 @@
+> QUARANTINED (Readwise hold, 2026-11-29): no credit, no reuse, no retrieval. Provenance kept.
+
 > EVIDENCE: Readwise, a re-read. Dedup against Reader, Highlights and gap 9. Docs only.
 
 # Research chunk: Readwise + Readwise Reader — highlights, tagging, resurfacing (SRS), import/export, API

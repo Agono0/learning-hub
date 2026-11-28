@@ -28,12 +28,12 @@ Raw research that the spec entries draw on. Status labels in these files (verifi
 - `tana-inventory-03..05`: AI features, pricing and limits, import and export. Official mutable docs, nothing tested. Vendor model-quality claims are not an independent evaluation. Pricing is a dated observation. Credit only distinct mechanics.
 - `brainscape-inventory-01-confidence-srs.md`: the scheduling formula is proprietary and unknown. Confidence is self-reported and intervals are approximate.
 - `quarantine/khan-inventory-01-mastery-progress.md` QUARANTINED: percentages and country-specific revisions are not timeless policy. Effort rewards are distinct from mastery evidence. Shared mastery and XP patterns are not credited twice.
-- `readwise-inventory-01-highlight-review.md`: Readwise Highlights only, not Reader-specific. Official docs, no retention guarantees.
+- `quarantine/readwise-inventory-01-highlight-review.md` QUARANTINED: Readwise Highlights only, not Reader-specific. Official docs, no retention guarantees.
 - `capacities-inventory-01..03`: official mutable docs, nothing tested. Credit only the distinct deltas (object conversion, properties, date context, query variables). Generic object, query and reference concepts overlap earlier products.
 - `capacities-inventory-04..06`: AI, pricing and limits, import and export. Dated and untested. The product's AI approval settings grant nothing to our workflow. An export schedule is not proof of recovery fidelity.
 - `coursera-edx-inventory-01-progress-certificates.md`: keep the deadline, payment and certificate-hours exceptions. The earlier "no virtual currency" claim was unsupported and was replaced with "not verified".
 - `heptabase-inventory-01..02`: the 100-card figure is advice, not a limit. Yearly prices are monthly equivalents. The shutdown pledge is not recovery proof. Official mutable docs, nothing tested.
-- `readwise-inventory-02-reader-flow.md`: Reader sync covers highlights and highlight notes, not document Notebook notes. "None found in fetched pages" is not proof of absence.
+- `quarantine/readwise-inventory-02-reader-flow.md` QUARANTINED: Reader sync covers highlights and highlight notes, not document Notebook notes. "None found in fetched pages" is not proof of absence.
 - `memrise-inventory-01-review-srs.md`: rules are historical or platform-scoped.
 - `busuu-inventory-01-grammar-ratings-certificates.md`: CEFR alignment is not an accredited qualification.
 - `affine-inventory-01-core-pricing.md`: the license note applies to the editor only.
@@ -113,7 +113,7 @@ The six `wonderspace-inventory-*` files (3,472 lines here) are not counted as un
 - `quarantine/citations-writing-inventory.md`: docs only. Mendeley terms failed. Scrivener community wiki. QUARANTINED, no credit, no reuse.
 - `quarantine/things-inventory-03-task-workflow.md` QUARANTINED: docs only. Credit deltas only.
 - `focusmate-inventory-04.md`: vendor claims, dated pricing.
-- `readwise-inventory-03.md`: re-read, dedup vs earlier Readwise.
+- `quarantine/readwise-inventory-03.md` QUARANTINED: re-read, dedup vs earlier Readwise.
 - `google-calendar-inventory-04.md`: docs only.
 - `motion-inventory-02.md`: docs only. Terms limited-use.
 - `sunsama-inventory-01-planning.md`: REPLACED by newer copy, no added credit.

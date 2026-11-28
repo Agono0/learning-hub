@@ -1,3 +1,5 @@
+> QUARANTINED (Readwise hold, 2026-11-29): no credit, no reuse, no retrieval. Provenance kept.
+
 # Learning Hub research: Readwise chunk 2 — Reader (ingestion, triage, progress) and the Reader-to-Highlights flow
 
 Area: Readwise Reader only. Narrow scope per peer feedback: Reader-to-Highlights highlight flow plus Reader-specific mechanics that are genuinely new vs chunk 1 (Highlights). Self-contained; numbering starts at 1.

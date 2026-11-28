@@ -1,3 +1,5 @@
+> QUARANTINED (Readwise hold, 2026-11-29): no credit, no reuse, no retrieval. Provenance kept.
+
 > SCOPE: this covers Readwise Highlights (highlight review), not Readwise Reader. Official docs, no retention guarantees.
 
 # Learning Hub research: Readwise chunk 1 — Highlight resurfacing, Daily Review, Mastery
