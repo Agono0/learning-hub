@@ -1,3 +1,5 @@
+> PARTIAL QUARANTINE (Khan): any Khan-derived section in this file is quarantined, no credit and no reuse, pending bro inventory (2026-11-29). Other sections unchanged.
+
 # Learning Hub research: Coursera/edX chunk 1 — Course progress, deadlines, certificates
 
 Area: Coursera (coursera.support) and edX (support.edx.org) official help centers. Self-contained; numbering starts at 1.

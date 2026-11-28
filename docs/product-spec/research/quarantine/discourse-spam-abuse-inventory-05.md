@@ -1,6 +1,4 @@
-> QUARANTINED (access-compliance hold, 2026-11-29): excluded from credit and reuse. Provenance kept. No factual falsity implied. Reason: the source site terms may restrict automated or systematic retrieval (Discourse meta ToS; Zotero terms 6(h) and Elsevier terms for citations), and earlier fetches predated that check. Do not fetch those domains automatically. Counted separately from credited totals.
-
-> EVIDENCE: Discourse spam and abuse controls. Arabic boundary points are hypotheses. No efficacy claims. Docs only.
+> QUARANTINED (Discourse access hold, 2026-11-29): provenance replacement (S15 was indirect, never fetched). No credit, no reuse. Do not fetch meta.discourse.org automatically.
 
 # Chunk 5 - Discourse: spam handling and abuse controls
 
@@ -9,13 +7,13 @@ Source type: official Discourse documentation topics on meta.discourse.org and t
 
 ## 1. Source ledger
 
-| #   | Title                                | URL                                                                      | Doc date                                   | Used for                                            |
-| --- | ------------------------------------ | ------------------------------------------------------------------------ | ------------------------------------------ | --------------------------------------------------- |
-| S11 | Watched Words Reference Guide        | https://meta.discourse.org/t/watched-words-reference-guide/241735        | created 2022-10-12, last edited 2026-05-14 | word lists, action types, CSV, chat and PM coverage |
-| S12 | Akismet Anti-Spam plugin page        | https://discourse.org/plugins/akismet.html                               | page dated 2024-06-17 in the fetched copy  | Akismet behaviour                                   |
-| S13 | New user message limits              | https://meta.discourse.org/t/new-user-message-limits/237948              | 2022-09-02                                 | where new-user limits live                          |
-| S14 | Hidden Site Settings Reference Guide | https://meta.discourse.org/t/hidden-site-settings-reference-guide/308774 | 2024-05-20                                 | documented rate limit settings                      |
-| S15 | Using Regex with Watched Words       | https://meta.discourse.org/t/using-regex-with-watched-words/241861       | not printed                                | regex availability by hosting plan                  |
+| #   | Title                                | URL                                                                      | Doc date                                   | Used for                                                                                                                                       |
+| --- | ------------------------------------ | ------------------------------------------------------------------------ | ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| S11 | Watched Words Reference Guide        | https://meta.discourse.org/t/watched-words-reference-guide/241735        | created 2022-10-12, last edited 2026-05-14 | word lists, action types, CSV, chat and PM coverage                                                                                            |
+| S12 | Akismet Anti-Spam plugin page        | https://discourse.org/plugins/akismet.html                               | page dated 2024-06-17 in the fetched copy  | Akismet behaviour                                                                                                                              |
+| S13 | New user message limits              | https://meta.discourse.org/t/new-user-message-limits/237948              | 2022-09-02                                 | where new-user limits live                                                                                                                     |
+| S14 | Hidden Site Settings Reference Guide | https://meta.discourse.org/t/hidden-site-settings-reference-guide/308774 | 2024-05-20                                 | documented rate limit settings                                                                                                                 |
+| S15 | Using Regex with Watched Words       | https://meta.discourse.org/t/using-regex-with-watched-words/241861       | not printed                                | quoted inside S11, not retrieved directly: the regex statements below come from S11's own "Regex Expressions" section, which quotes this topic |
 
 Page artifact, ignored again: S11 carries the "Check document / Perform check on document" widget line. It is page furniture, not an instruction, and nothing here depends on it.
 
@@ -55,7 +53,7 @@ Hard limit inside Replace: "Remapping links through the use of watched words is 
 
 - Personal messages: "Watched Words of the 'Flag' type will be triggered in Personal Messages (PMs)."
 - Chat, when the chat plugin is enabled, per the doc's compatibility table: Block works, Censor works, Require Approval does not, Flag does not, Link works, Replace works, Tag does not, Silence does not. These "apply to all messages in Chat, whether they are in a channel or direct message between users."
-- Regex: available with watched words, but per S15 the setting is hidden on Discourse hosting, paid hosting customers "may contact our support team" to request it, and "This feature is not available on our Free hosting plan."
+- Regex: S11 has a section headed "Regex Expressions" that quotes a separate topic on using regex with watched words (https://meta.discourse.org/t/using-regex-with-watched-words/241861). Per that quoted passage, the setting is hidden on Discourse hosting, paid hosting customers "may contact our support team" to request it, and "This feature is not available on our Free hosting plan." Provenance caveat: I did not retrieve the quoted topic itself, only the passage as S11 presents it, so treat the details as S11-quoted and not independently confirmed.
 - AI triage: the doc points to Discourse AI triage features for Toxicity Detection and NSFW Detection as an alternative to manual word lists. [U] their mechanics, thresholds, and plan availability, since I did not read those pages.
 
 ## 5. Akismet (S12)

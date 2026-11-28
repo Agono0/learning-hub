@@ -23,7 +23,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Res
   - [ ] All toggles pass a keyboard-only run.
   - [ ] Setting names come from the catalog (I18N-001).
 - **Test plan:** Unit tests on resolution order; e2e keyboard run; manual screen reader pass.
-- **Sources:** Khan settings page toggles, see `../research/gap7-platform-accessibility-performance.md` (official help pages, nothing tested, vendor policy is not conformance). Our design, not a claim of parity.
+- **Sources:** Toggles are our design. Khan-derived material is quarantined and not used. See `../research/gap7-platform-accessibility-performance.md` (official help pages, nothing tested, vendor policy is not conformance). Our design, not a claim of parity.
 - **Baseline:** [~] `prefers-reduced-motion` is honored in `apps/web/app/globals.css` (lines 824 and 1036) and `accessibility-watcher.ts` exists. The settings cluster is [ ].
 - **Arabic and RTL:** Labels in Arabic, switch direction mirrors in RTL, state text read in the page language.
 
@@ -46,7 +46,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Res
   - [ ] With motion set to reduce, no GSAP tween runs in a test page.
   - [ ] The timer shows a static ring under reduce.
 - **Test plan:** Unit test on the flag; e2e with emulated media; manual.
-- **Sources:** Khan reduce-motion toggle in `../research/gap7-platform-accessibility-performance.md` (official help pages, nothing tested, vendor policy is not conformance).
+- **Sources:** Our design. Khan-derived material is quarantined and not used. See `../research/gap7-platform-accessibility-performance.md` (official help pages, nothing tested, vendor policy is not conformance).
 - **Baseline:** [~] CSS side exists. JS animation paths unverified.
 - **Arabic and RTL:** None specific. Mirrored animations are covered by I18N-004.
 
@@ -115,7 +115,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Res
   - [ ] A manual script covers one learning flow per pair.
   - [ ] Math reading is tested with the chosen method.
 - **Test plan:** Manual scripts, dated results; automated contract tests stay in CI.
-- **Sources:** Khan and edX screen-reader and policy statements in `../research/gap7-platform-accessibility-performance.md` (official help pages, nothing tested, vendor policy is not conformance).
+- **Sources:** Our design. Khan-derived material is quarantined and not used. edX policy statement in `../research/gap7-platform-accessibility-performance.md` (official help pages, nothing tested, vendor policy is not conformance).
 - **Baseline:** [~] Contract and compliance tests exist. Matrix is [ ].
 - **Arabic and RTL:** Run the matrix with an Arabic page and the Arabic voice available on each platform. `unknown` whether each pair reads Arabic well.
 

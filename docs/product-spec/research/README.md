@@ -27,7 +27,7 @@ Raw research that the spec entries draw on. Status labels in these files (verifi
 - `duolingo-inventory-01-mechanics.md`: credit only distinct mechanics (streak freeze, repair, cohorts, tournaments). Streak basics overlap earlier work. XP examples are not a universal rate table.
 - `tana-inventory-03..05`: AI features, pricing and limits, import and export. Official mutable docs, nothing tested. Vendor model-quality claims are not an independent evaluation. Pricing is a dated observation. Credit only distinct mechanics.
 - `brainscape-inventory-01-confidence-srs.md`: the scheduling formula is proprietary and unknown. Confidence is self-reported and intervals are approximate.
-- `khan-inventory-01-mastery-progress.md`: percentages and country-specific revisions are not timeless policy. Effort rewards are distinct from mastery evidence. Shared mastery and XP patterns are not credited twice.
+- `quarantine/khan-inventory-01-mastery-progress.md` QUARANTINED: percentages and country-specific revisions are not timeless policy. Effort rewards are distinct from mastery evidence. Shared mastery and XP patterns are not credited twice.
 - `readwise-inventory-01-highlight-review.md`: Readwise Highlights only, not Reader-specific. Official docs, no retention guarantees.
 - `capacities-inventory-01..03`: official mutable docs, nothing tested. Credit only the distinct deltas (object conversion, properties, date context, query variables). Generic object, query and reference concepts overlap earlier products.
 - `capacities-inventory-04..06`: AI, pricing and limits, import and export. Dated and untested. The product's AI approval settings grant nothing to our workflow. An export schedule is not proof of recovery fidelity.
@@ -171,3 +171,4 @@ Files under `research/quarantine/` are held from credit and reuse because the so
 - `coverage-map-tasks-v2-zero-credit.md`: zero credit.
 - `figjam-plugin-api-inventory-07.md`: docs only, Arabic unknown.
 - Excalidraw collab replaced by a 92 line copy, no extra credit.
+- `audit-missing-mechanic-39.md`: zero credit.

@@ -1,3 +1,5 @@
+> PARTIAL QUARANTINE (Khan): any Khan-derived section in this file is quarantined, no credit and no reuse, pending bro inventory (2026-11-29). Other sections unchanged.
+
 > EVIDENCE: onboarding for Duolingo, Khan and Notion. Khan terms were blocked, a help summary was used. Docs only.
 
 # Learning Hub research: Onboarding chunk 1 — Duolingo, Khan Academy, Notion first-run, placement, goals, welcome flows

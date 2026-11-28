@@ -1,3 +1,5 @@
+> QUARANTINED (access-compliance hold, 2026-11-29): Khan help terms reportedly restrict scraping and bots. Excluded from credit and reuse. Provenance kept, no factual falsity implied, no further retrieval.
+
 # Learning Hub research: Khan Academy chunk 1 — Mastery and progress model
 
 Area: Khan Academy (docs-only, official help center). Self-contained; numbering starts at 1.

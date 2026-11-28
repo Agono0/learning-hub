@@ -1,3 +1,5 @@
+> PARTIAL QUARANTINE (Khan): any Khan-derived section in this file is quarantined, no credit and no reuse, pending bro inventory (2026-11-29). Other sections unchanged.
+
 > CAUTION: documented accessibility settings, policies and platform floors, not an audit. The edX policy is dated 2020. The Coursera endpoint failed and the Android stub was empty, so there is no evidence from those. Paid-offline and AnkiMobile items are candidates, compare before credit. Earlier blanket novelty claims in gaps 5, 6 and 9 were narrowed by the author.
 
 # Learning Hub research: Gap 7 chunk 1 — Native mobile/desktop behavior, accessibility, performance limits
