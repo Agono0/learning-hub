@@ -1,224 +1,127 @@
+'use client'
+
 /**
- * Channel Updates Banner — surfaces pending channel updates on /shared.
- *
- * For every subscription that recorded a host, the banner offers a manual
- * "check" (and checks once on mount): the web handler fetches the remote
- * manifest, and when the publisher is ahead the learner sees exactly which
- * versions wait, with their changelogs, and applies them through the same
- * learner-state-preserving merge the CLI/MCP/server hosts use. Applying
- * never touches notes, scheduling state or local edits; conflicts are
- * reported, not hidden.
+ * A quiet strip above the studio: checks every hosted subscription when the
+ * page opens, when the window regains focus, and every ten minutes while it
+ * stays open. Checking only fetches manifests; nothing is merged until the
+ * person presses Apply, and the merge never touches notes, progress or
+ * scheduling.
  */
-import {
-  parseStoredSubscriptions,
-  writeStoredSubscriptions,
-} from '@/lib/channel-subscriptions-storage'
 import { useCallback, useEffect, useState } from 'react'
-
-import { apiSend } from '@/lib/transport'
 import { Badge, Button, Callout, Panel } from '@/ui'
+import { shareAction } from './share/api'
+import type { ChannelManifestView, SubscriptionRowView } from './share/types'
 
-type Manifest = {
-  channelId: string
-  title: string
-  currentVersion: number
-  versions: { version: number; changelog: string }[]
-}
-
-type SubscriptionRecord = {
-  manifest: Manifest
-  localItems: unknown[]
-  localVersion: number
-  hostBaseUrl?: string
-  inviteToken?: string
-}
-
-type MergeResult = {
-  addedCount: number
-  updatedCount: number
-  removedCount: number
-  conflictCount: number
-  conflicts: string[]
-  newVersion: number
-}
-
-const STORAGE_KEY = 'lh-share-channels-v1'
-
-function loadSubscriptions(): SubscriptionRecord[] {
-  try {
-    return parseStoredSubscriptions<SubscriptionRecord>(window.localStorage.getItem(STORAGE_KEY))
-  } catch {
-    return []
-  }
-}
-
-function saveSubscriptions(subs: SubscriptionRecord[]): void {
-  writeStoredSubscriptions(STORAGE_KEY, subs)
-}
-
-async function post<T>(body: unknown): Promise<{ ok: boolean; data: T }> {
-  try {
-    const data = await apiSend<T>('/api/share-channels', 'POST', body)
-    return { ok: true, data }
-  } catch (err) {
-    return { ok: false, data: { error: err instanceof Error ? err.message : String(err) } as T }
-  }
-}
-
-type ChannelState =
-  | { kind: 'idle' }
-  | { kind: 'checking' }
-  | { kind: 'current' }
-  | { kind: 'updates'; manifest: Manifest; pendingCount: number }
-  | { kind: 'applying' }
-  | { kind: 'applied'; merge: MergeResult }
-  | { kind: 'error'; message: string }
+const CHECK_INTERVAL_MS = 10 * 60 * 1000
 
 export function ChannelUpdatesBanner() {
-  const [subs, setSubs] = useState<SubscriptionRecord[]>([])
-  const [states, setStates] = useState<Record<string, ChannelState>>({})
+  const [rows, setRows] = useState<SubscriptionRowView[]>([])
+  const [pending, setPending] = useState<Record<string, number>>({})
+  const [checkedAt, setCheckedAt] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+  const [notice, setNotice] = useState<string | null>(null)
 
-  useEffect(() => {
-    setSubs(loadSubscriptions())
+  const load = useCallback(async () => {
+    try {
+      const res = await shareAction<{ ok: boolean; subscriptions: SubscriptionRowView[] }>({
+        action: 'subscriptions',
+      })
+      setRows((res.subscriptions ?? []).filter((row) => row.hostBaseUrl))
+    } catch {
+      /* the studio shows the real error */
+    }
   }, [])
 
-  const setState = (channelId: string, state: ChannelState) =>
-    setStates((prev) => ({ ...prev, [channelId]: state }))
-
-  const check = useCallback(async (sub: SubscriptionRecord) => {
-    if (!sub.hostBaseUrl) return
-    setState(sub.manifest.channelId, { kind: 'checking' })
-    const { ok, data } = await post<{ manifest: Manifest | null; error?: string }>({
-      action: 'fetch-manifest',
-      hostBaseUrl: sub.hostBaseUrl,
-      channelId: sub.manifest.channelId,
-      ...(sub.inviteToken ? { inviteToken: sub.inviteToken } : {}),
-    })
-    if (!ok) {
-      setState(sub.manifest.channelId, {
-        kind: 'error',
-        message: data.error ?? 'the host could not be reached',
-      })
-      return
+  const check = useCallback(async (targets: SubscriptionRowView[]) => {
+    const found: Record<string, number> = {}
+    for (const row of targets) {
+      try {
+        const res = await shareAction<{ manifest: ChannelManifestView | null }>({
+          action: 'fetch-manifest',
+          hostBaseUrl: row.hostBaseUrl!,
+          channelId: row.channelId,
+        })
+        if (res.manifest && res.manifest.currentVersion > row.localVersion) {
+          found[row.channelId] = res.manifest.currentVersion - row.localVersion
+        }
+      } catch {
+        /* a host that is down is reported when the person checks it directly */
+      }
     }
-    const manifest = data.manifest as Manifest | null
-    if (!manifest || manifest.currentVersion <= sub.localVersion) {
-      setState(sub.manifest.channelId, { kind: 'current' })
-      return
-    }
-    setState(sub.manifest.channelId, {
-      kind: 'updates',
-      manifest,
-      pendingCount: manifest.currentVersion - sub.localVersion,
-    })
+    setPending(found)
+    setCheckedAt(new Date().toISOString())
   }, [])
 
-  // Check every hosted subscription once per roster load.
-  const [checkedRoster, setCheckedRoster] = useState<string>('')
   useEffect(() => {
-    const rosterKey = subs
-      .filter((s) => s.hostBaseUrl)
-      .map((s) => `${s.manifest.channelId}@${s.localVersion}`)
-      .join('|')
-    if (!rosterKey || rosterKey === checkedRoster) return
-    setCheckedRoster(rosterKey)
-    for (const sub of subs) {
-      if (sub.hostBaseUrl) void check(sub)
-    }
-  }, [subs, checkedRoster, check])
+    void (async () => {
+      await load()
+    })()
+  }, [load])
 
-  async function apply(sub: SubscriptionRecord, manifest: Manifest) {
-    setState(sub.manifest.channelId, { kind: 'applying' })
-    const { ok, data } = await post<{ items: unknown[]; result: MergeResult; error?: string }>({
-      action: 'apply-all',
-      channelId: sub.manifest.channelId,
-      localVersion: sub.localVersion,
-      localItems: sub.localItems,
-      manifest,
-    })
-    if (!ok) {
-      setState(sub.manifest.channelId, {
-        kind: 'error',
-        message: data.error ?? 'the update could not be applied',
-      })
-      return
+  useEffect(() => {
+    if (rows.length === 0) return
+    void check(rows)
+    const timer = window.setInterval(() => void check(rows), CHECK_INTERVAL_MS)
+    const onFocus = () => void check(rows)
+    window.addEventListener('focus', onFocus)
+    return () => {
+      window.clearInterval(timer)
+      window.removeEventListener('focus', onFocus)
     }
-    const merge = data.result as MergeResult
-    const next = loadSubscriptions().map((s) =>
-      s.manifest.channelId === sub.manifest.channelId
-        ? { ...s, manifest, localItems: data.items, localVersion: merge.newVersion }
-        : s,
-    )
-    saveSubscriptions(next)
-    setSubs(next)
-    setState(sub.manifest.channelId, { kind: 'applied', merge })
+  }, [rows, check])
+
+  async function applyAll() {
+    setBusy(true)
+    setNotice(null)
+    try {
+      const res = await shareAction<{
+        ok: boolean
+        summary: { checked: number; updated: number; alreadyCurrent: number; failed: number }
+      }>({ action: 'sync-all' })
+      setNotice(
+        `Checked ${res.summary.checked}: ${res.summary.updated} updated, ${res.summary.alreadyCurrent} already current, ${res.summary.failed} failed.`,
+      )
+      setPending({})
+      await load()
+    } catch (err) {
+      setNotice(err instanceof Error ? err.message : String(err))
+    } finally {
+      setBusy(false)
+    }
   }
 
-  const hosted = subs.filter((s) => s.hostBaseUrl)
-  if (hosted.length === 0) return null
+  if (rows.length === 0) return null
+  const waiting = Object.values(pending).reduce((sum, n) => sum + n, 0)
 
   return (
-    <Panel>
-      <div className="flex items-center justify-between gap-2">
-        <h2 className="text-sm font-semibold">Channel updates</h2>
-        <Badge className="bg-neutral-500/10 text-neutral-600 dark:text-neutral-300">
-          {hosted.length} hosted
-        </Badge>
+    <Panel as="div">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-2 text-sm">
+          <span className="font-medium">Channel updates</span>
+          {waiting > 0 ? (
+            <Badge tone="accent">
+              {waiting} update{waiting === 1 ? '' : 's'} on {Object.keys(pending).length} channel
+              {Object.keys(pending).length === 1 ? '' : 's'}
+            </Badge>
+          ) : (
+            <Badge tone="neutral">up to date</Badge>
+          )}
+          {checkedAt && (
+            <span className="text-xs text-tertiary">checked {checkedAt.slice(11, 16)}</span>
+          )}
+        </div>
+        <div className="flex gap-2">
+          <Button variant="secondary" onClick={() => void check(rows)}>
+            Check now
+          </Button>
+          {waiting > 0 && (
+            <Button disabled={busy} onClick={() => void applyAll()}>
+              {busy ? 'Applying…' : 'Apply all updates'}
+            </Button>
+          )}
+        </div>
       </div>
-      <ul className="mt-3 space-y-2" data-testid="channel-updates-list">
-        {hosted.map((sub) => {
-          const id = sub.manifest.channelId
-          const state = states[id] ?? { kind: 'idle' as const }
-          return (
-            <li
-              key={id}
-              className="flex flex-wrap items-center gap-2 rounded-xl border border-neutral-200 p-3 text-sm dark:border-neutral-700"
-            >
-              <span className="font-medium">{sub.manifest.title}</span>
-              <span className="text-neutral-500">v{sub.localVersion}</span>
-              {state.kind === 'checking' && <span className="text-neutral-500">Checking…</span>}
-              {state.kind === 'current' && (
-                <Badge className="bg-emerald-500/10 text-emerald-700 dark:text-emerald-300">
-                  Up to date
-                </Badge>
-              )}
-              {state.kind === 'updates' && (
-                <>
-                  <Badge className="bg-indigo-500/10 text-indigo-700 dark:text-indigo-300">
-                    {state.pendingCount} update{state.pendingCount === 1 ? '' : 's'} available
-                  </Badge>
-                  <span className="w-full text-xs text-neutral-500">
-                    {state.manifest.versions
-                      .filter((v) => v.version > sub.localVersion)
-                      .map((v) => `v${v.version}${v.changelog ? `: ${v.changelog}` : ''}`)
-                      .join(' · ')}
-                  </span>
-                  <Button className="min-h-11" onClick={() => void apply(sub, state.manifest)}>
-                    Apply updates
-                  </Button>
-                </>
-              )}
-              {state.kind === 'applying' && <span className="text-neutral-500">Applying…</span>}
-              {state.kind === 'applied' && (
-                <Badge className="bg-emerald-500/10 text-emerald-700 dark:text-emerald-300">
-                  Updated to v{state.merge.newVersion} ({state.merge.addedCount} added,{' '}
-                  {state.merge.updatedCount} updated
-                  {state.merge.conflictCount > 0
-                    ? `, ${state.merge.conflictCount} conflict${state.merge.conflictCount === 1 ? '' : 's'} kept yours`
-                    : ''}
-                  )
-                </Badge>
-              )}
-              {state.kind === 'error' && <Callout>Sync failed: {state.message}</Callout>}
-              {(state.kind === 'current' || state.kind === 'error' || state.kind === 'applied') && (
-                <Button variant="secondary" className="min-h-11" onClick={() => void check(sub)}>
-                  Check again
-                </Button>
-              )}
-            </li>
-          )
-        })}
-      </ul>
+      {notice && <Callout tone="neutral">{notice}</Callout>}
     </Panel>
   )
 }

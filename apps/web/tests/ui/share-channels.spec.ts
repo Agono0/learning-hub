@@ -1,9 +1,10 @@
 import { expect, test } from '@playwright/test'
 
 /**
- * Shared Materials page browser coverage: the four flows render and the
- * publish form validates. Engine behavior is covered by the core vitest
- * suite; this spec checks the page wiring end to end.
+ * Shared Materials page browser coverage: the six flows render, the guided
+ * publish wizard starts on the deck picker, and the raw forms stay under
+ * Advanced. Engine behavior is covered by the core vitest suite; this spec
+ * checks the page wiring end to end.
  */
 
 test.beforeEach(async ({ context }) => {
@@ -12,28 +13,41 @@ test.beforeEach(async ({ context }) => {
   })
 })
 
-test('shared materials page renders its four flows', async ({ page }) => {
+test('shared materials page renders its six flows', async ({ page }) => {
   await page.goto('/shared')
   await expect(page.getByRole('heading', { name: 'Shared Materials', level: 1 })).toBeVisible({
     timeout: 60_000,
   })
-  await expect(page.getByRole('tab', { name: 'My subscriptions' })).toBeVisible()
-  await expect(page.getByRole('tab', { name: 'Publish' })).toBeVisible()
-  await expect(page.getByRole('tab', { name: 'Subscribe' })).toBeVisible()
-  await expect(page.getByRole('tab', { name: 'Apply update' })).toBeVisible()
+  await expect(page.getByRole('tab', { name: 'Shared with me' })).toBeVisible()
+  await expect(page.getByRole('tab', { name: 'Share', exact: true })).toBeVisible()
+  await expect(page.getByRole('tab', { name: 'Updates' })).toBeVisible()
+  await expect(page.getByRole('tab', { name: 'Hosting' })).toBeVisible()
+  await expect(page.getByRole('tab', { name: 'Collections' })).toBeVisible()
+  await expect(page.getByRole('tab', { name: 'Advanced' })).toBeVisible()
 })
 
-test('subscriptions tab starts empty with guidance', async ({ page }) => {
+test('the shared-with-me tab starts empty with guidance', async ({ page }) => {
   await page.goto('/shared')
-  await expect(page.getByText(/No subscriptions yet/)).toBeVisible({ timeout: 60_000 })
+  await expect(page.getByText(/Nothing yet\. Open a share link/)).toBeVisible({ timeout: 60_000 })
 })
 
-test('publish tab exposes the channel form', async ({ page }) => {
+test('the share tab opens the guided wizard, not a JSON form', async ({ page }) => {
   await page.goto('/shared')
-  await page.getByRole('tab', { name: 'Publish' }).click()
+  await page.getByRole('tab', { name: 'Share', exact: true }).click()
+  await expect(page.getByRole('list', { name: 'Publish steps' })).toBeVisible()
+  await expect(page.getByText('1. Choose material')).toBeVisible()
+  // The deck picker lists this learner's own decks; a fresh database has none.
+  await expect(page.getByText(/No decks yet|Find a deck/)).toBeVisible()
+  await expect(page.getByRole('textbox', { name: 'Channel id' })).toHaveCount(0)
+})
+
+test('advanced tab keeps the raw channel form', async ({ page }) => {
+  await page.goto('/shared')
+  await page.getByRole('tab', { name: 'Advanced' }).click()
   await expect(page.getByRole('textbox', { name: 'Channel id' })).toBeVisible()
   await expect(page.getByRole('textbox', { name: 'Your public handle' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Create channel' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Merge into my copy' })).toBeVisible()
 })
 
 test.describe('channel detail route (static-export safe, /shared/detail?channelId=)', () => {

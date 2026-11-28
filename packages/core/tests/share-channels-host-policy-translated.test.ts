@@ -17,9 +17,10 @@ describe('host policy: IPv4-translated IPv6 (::ffff:0:0:0/96)', () => {
   it('refuses translated forms of private hosts as a URL host', () => {
     for (const host of ['[::ffff:0:7f00:1]', '[::ffff:0:a00:1]', '[::ffff:0:a9fe:a9fe]']) {
       expect(checkHostUrl(`https://${host}/x`).ok, host).toBe(false)
-      // the loopback opt-in is for loopback only (the mapped form behaves the same way)
-      const loop = host.includes('7f00')
-      expect(checkHostUrl(`http://${host}:8080/x`, { allowHttpLoopback: true }).ok, host).toBe(loop)
+      // The dev exception permits exact loopback sockets only, not translated forms.
+      expect(checkHostUrl(`http://${host}:8080/x`, { allowHttpLoopback: true }).ok, host).toBe(
+        false,
+      )
     }
   })
 

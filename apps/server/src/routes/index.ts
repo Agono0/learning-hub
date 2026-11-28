@@ -103,7 +103,9 @@ export async function dispatch(req: IncomingMessage, res: ServerResponse): Promi
   try {
     const url = new URL(req.url ?? '/', 'http://localhost')
     const method = (req.method ?? 'GET').toUpperCase()
-    const route = routes.find((r) => r.method === method && r.path === url.pathname)
+    const route = routes.find(
+      (r) => r.method === method && (r.match ? r.match(url) : r.path === url.pathname),
+    )
     if (!route) {
       jsonError(res, 404, `Not found: ${method} ${url.pathname}`)
       return

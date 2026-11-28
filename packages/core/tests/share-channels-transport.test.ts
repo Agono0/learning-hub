@@ -13,7 +13,6 @@ import {
   InMemoryChannelSyncStore,
   InMemoryChannelTransport,
   SyncCoordinator,
-  TransportError,
 } from '../src/share-channels/transport'
 
 function manifestWithTwo(): ChannelManifest {

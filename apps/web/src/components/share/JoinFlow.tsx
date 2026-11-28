@@ -1,0 +1,203 @@
+'use client'
+
+/**
+ * The join page flow: open a share link, see what the channel is, and join.
+ *
+ * Nothing is written until the person presses Join. The manifest is fetched
+ * through the pinned outbound fetch in the handler, the invite gate is checked
+ * before anything is shown, and the subscribe step records the subscription
+ * (with its host and invite token) in the local database.
+ */
+import { useCallback, useEffect, useState } from 'react'
+import Link from 'next/link'
+import { Badge, Button, Callout, Panel } from '@/ui'
+import { appOrigin } from '@/lib/share-links'
+import { shareAction } from './api'
+import { itemTitle, type ChannelManifestView } from './types'
+
+type Stage = 'loading' | 'error' | 'ready' | 'joining' | 'joined'
+
+export function JoinFlow({
+  channelId,
+  hostBaseUrl,
+  inviteToken,
+}: {
+  channelId: string
+  hostBaseUrl: string | null
+  inviteToken: string | null
+}) {
+  const [stage, setStage] = useState<Stage>('loading')
+  const [manifest, setManifest] = useState<ChannelManifestView | null>(null)
+  const [message, setMessage] = useState<string | null>(null)
+  const [gate, setGate] = useState<string | null>(null)
+  const [importedDeck, setImportedDeck] = useState<string | null>(null)
+  const [importing, setImporting] = useState(false)
+
+  const load = useCallback(async () => {
+    setStage('loading')
+    setMessage(null)
+    const host = hostBaseUrl ?? appOrigin()
+    if (!host) {
+      setStage('error')
+      setMessage('This window has no web address to fetch the channel from.')
+      return
+    }
+    try {
+      const fetched = await shareAction<{ manifest: ChannelManifestView | null }>({
+        action: 'fetch-manifest',
+        hostBaseUrl: host,
+        channelId,
+        ...(inviteToken ? { inviteToken } : {}),
+      })
+      const next = fetched.manifest
+      if (!next) {
+        setStage('error')
+        setMessage('That channel was not found on its host.')
+        return
+      }
+      const access = await shareAction<{ allowed: boolean; reason?: string }>({
+        action: 'check-access',
+        manifest: next,
+        ...(inviteToken ? { inviteToken } : {}),
+      })
+      setManifest(next)
+      setGate(access.allowed ? null : (access.reason ?? 'This channel needs an invite.'))
+      setStage('ready')
+    } catch (err) {
+      setStage('error')
+      setMessage(err instanceof Error ? err.message : String(err))
+    }
+  }, [channelId, hostBaseUrl, inviteToken])
+
+  useEffect(() => {
+    void load()
+  }, [load])
+
+  async function join() {
+    if (!manifest) return
+    setStage('joining')
+    setMessage(null)
+    const host = hostBaseUrl ?? appOrigin()
+    try {
+      await shareAction({
+        action: 'subscribe',
+        manifest,
+        ...(host ? { hostBaseUrl: host } : {}),
+        ...(inviteToken ? { inviteToken } : {}),
+      })
+      setStage('joined')
+    } catch (err) {
+      const text = err instanceof Error ? err.message : String(err)
+      if (text.toLowerCase().includes('already subscribed')) {
+        setStage('joined')
+        return
+      }
+      setStage('ready')
+      setMessage(text)
+    }
+  }
+
+  async function addToDecks() {
+    if (!manifest) return
+    setImporting(true)
+    setMessage(null)
+    try {
+      const result = await shareAction<{
+        ok: boolean
+        deckName?: string
+        itemCount?: number
+        error?: string
+      }>({ action: 'import', channelId: manifest.channelId })
+      if (!result.ok) {
+        setMessage(result.error ?? 'The deck could not be created.')
+        return
+      }
+      setImportedDeck(result.deckName ?? 'your decks')
+    } catch (err) {
+      setMessage(err instanceof Error ? err.message : String(err))
+    } finally {
+      setImporting(false)
+    }
+  }
+
+  if (stage === 'loading') {
+    return <p className="text-sm text-tertiary">Opening the shared channel…</p>
+  }
+
+  if (stage === 'error') {
+    return (
+      <Panel title="This link did not open a channel">
+        <Callout tone="warning">{message ?? 'The host could not be reached.'}</Callout>
+        <div className="flex gap-2">
+          <Button variant="secondary" onClick={() => void load()}>
+            Try again
+          </Button>
+          <Link className="underline" href="/shared">
+            Back to Shared Materials
+          </Link>
+        </div>
+      </Panel>
+    )
+  }
+
+  if (!manifest) return null
+  const latest = manifest.versions.find((v) => v.version === manifest.currentVersion)
+
+  return (
+    <div className="space-y-4">
+      <Panel title={manifest.title}>
+        <div className="flex flex-wrap items-center gap-2">
+          <Badge tone="neutral">by {manifest.authorHandle}</Badge>
+          <Badge tone="neutral">version {manifest.currentVersion}</Badge>
+          <Badge tone={manifest.visibility === 'invite' ? 'accent' : 'neutral'}>
+            {manifest.visibility === 'invite' ? 'Invite only' : 'Anyone with the link'}
+          </Badge>
+          <Badge tone="neutral">
+            {latest?.items.length ?? 0} item{(latest?.items.length ?? 0) === 1 ? '' : 's'}
+          </Badge>
+        </div>
+        {manifest.description && <p className="text-sm text-secondary">{manifest.description}</p>}
+        {latest && latest.items.length > 0 && (
+          <ul className="space-y-1 text-sm">
+            {latest.items.slice(0, 5).map((item) => (
+              <li key={item.id} className="truncate text-secondary">
+                {itemTitle(item.content)}
+              </li>
+            ))}
+            {latest.items.length > 5 && (
+              <li className="text-xs text-tertiary">and {latest.items.length - 5} more</li>
+            )}
+          </ul>
+        )}
+        <Callout tone="neutral">
+          Joining copies the material into your own library. Your notes, review schedule and
+          progress stay yours, and a creator update never overwrites them.
+        </Callout>
+        {gate && <Callout tone="warning">{gate}</Callout>}
+        {message && <Callout tone="warning">{message}</Callout>}
+        {stage !== 'joined' ? (
+          <Button disabled={stage === 'joining' || gate !== null} onClick={() => void join()}>
+            {stage === 'joining' ? 'Joining…' : 'Join this channel'}
+          </Button>
+        ) : (
+          <div className="space-y-3">
+            <Callout tone="success">You are following this channel.</Callout>
+            {importedDeck ? (
+              <p className="text-sm text-secondary">Added to your decks as "{importedDeck}".</p>
+            ) : (
+              <Button variant="secondary" disabled={importing} onClick={() => void addToDecks()}>
+                {importing ? 'Adding…' : 'Add it to my decks now'}
+              </Button>
+            )}
+            <p className="text-sm">
+              <Link className="underline" href="/shared">
+                Open Shared Materials
+              </Link>{' '}
+              to review updates when the creator publishes them.
+            </p>
+          </div>
+        )}
+      </Panel>
+    </div>
+  )
+}
