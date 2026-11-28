@@ -175,6 +175,8 @@ export function createPinnedNodeFetch(opts: PinnedFetchOptions = {}) {
   const baseAllowed = opts.isAllowedAddress ?? ((a: string) => !isPrivateAddress(a))
 
   return function pinnedFetch(input: string, init?: RequestInit): Promise<Response> {
+    // Deployment: NODE_ENV may be unset in CLI/MCP/server processes. Never
+    // set LH_SHARE_ALLOW_HTTP_LOOPBACK in production, even without NODE_ENV.
     // Share-scoped loopback dev exception. Three independent conditions, and
     // the marker alone authorizes nothing: the request must carry the transport
     // marker, this process must have the operator flag with a non-production

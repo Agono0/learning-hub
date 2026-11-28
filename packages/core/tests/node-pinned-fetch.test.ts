@@ -67,3 +67,92 @@ describe('shared Node address pin', () => {
     }
   })
 })
+
+// The pin returns 3xx unchanged. Redirect policy belongs to the transport,
+// which revalidates every hop and asks the pin to resolve each connection.
+describe('share transport redirects over the real pin', () => {
+  it('follows same-origin redirects, caps hops and refuses private targets before fetching', async () => {
+    const { createChannel } = await import('../src/share-channels/engine')
+    const { HttpChannelTransport, InMemoryChannelSyncStore, SyncCoordinator } =
+      await import('../src/share-channels/transport')
+    const manifest = createChannel({
+      channelId: 'redirect-proof',
+      type: 'deck',
+      title: 'Redirect proof',
+      authorHandle: 'tester',
+      visibility: 'link',
+      items: [{ id: 'one', content: { front: 'q', back: 'a' } }],
+    })
+    const paths: string[] = []
+    let mode: 'success' | 'limit' | 'cross-origin' | 'private' = 'success'
+    let lookups = 0
+    const server = createServer((req, res) => {
+      const path = req.url!
+      paths.push(path)
+      if (mode === 'success' && path === '/final') {
+        res.writeHead(200, { 'content-type': 'application/json' })
+        res.end(JSON.stringify(manifest))
+        return
+      }
+      const next =
+        mode === 'private'
+          ? 'http://10.0.0.1/private'
+          : mode === 'cross-origin'
+            ? 'http://other.example/other'
+            : mode === 'limit'
+              ? `/hop-${paths.length}`
+              : '/final'
+      res.writeHead(302, { location: next })
+      res.end()
+    })
+    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
+    try {
+      const port = (server.address() as AddressInfo).port
+      // Explicit test-only address override permits the fixture socket. The
+      // public https host and TLS are not needed to prove redirect sequencing.
+      const pin = createPinnedNodeFetch({
+        resolve: async () => {
+          lookups++
+          return [{ address: '127.0.0.1', family: 4 }]
+        },
+        isAllowedAddress: () => true,
+      })
+      const transport = () =>
+        new HttpChannelTransport({
+          baseUrl: `http://localhost:${port}`,
+          fetchFn: pin,
+          allowHttpLoopback: true,
+          maxAttempts: 1,
+        })
+      const store = new InMemoryChannelSyncStore()
+      store.saveSubscription({
+        channelId: manifest.channelId,
+        localVersion: 0,
+        subscribedAt: new Date().toISOString(),
+        lastSyncAt: null,
+      })
+      const record = await new SyncCoordinator({ store, transport: transport() }).syncChannel(
+        manifest.channelId,
+      )
+      expect(record.outcome).toBe('updated')
+      expect(paths).toEqual(['/share/channels/redirect-proof/manifest', '/final'])
+      expect(lookups).toBe(2)
+      for (const refusal of ['cross-origin', 'private'] as const) {
+        mode = refusal
+        paths.length = 0
+        await expect(transport().fetchManifest(manifest.channelId)).rejects.toMatchObject({
+          code: 'host-refused',
+        })
+        expect(paths).toHaveLength(1)
+      }
+      mode = 'limit'
+      paths.length = 0
+      await expect(transport().fetchManifest(manifest.channelId)).rejects.toMatchObject({
+        code: 'host-refused',
+      })
+      expect(paths).toHaveLength(4) // Initial request plus at most three followed hops.
+    } finally {
+      await new Promise<void>((resolve) => server.close(() => resolve()))
+    }
+  })
+})
