@@ -102,3 +102,8 @@ The six `wonderspace-inventory-*` files (3,472 lines here) are not counted as un
 - `ticktick-inventory-01-task-workflow.md`: docs only. Compare vs Todoist first.
 - `gap5-templates-clipping-capture-v2.md`: possible repeat of gap5, zero extra credit.
 - `audit-pkm-types.md`: zero credit.
+- `excalidraw-inventory-01.md`: docs only. License observed on mutable HEAD.
+- `bear-inventory-02-notes.md`: docs only.
+- `google-forms-inventory-02.md`: docs only. RTL source is dated 2010.
+- `moodle-inventory-02-gradebook-scorm-lti.md`: GPL ideas only. Unexecuted.
+- `gap7-pkm-accessibility-offline-performance.md`: not an audit or benchmark.

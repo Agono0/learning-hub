@@ -10,3 +10,8 @@ Files:
 - `original-idea-04-practice-generators.md`: original ideas, practice generators.
 - `original-idea-05-memory-recitation.md`: original ideas, memorization and recitation. A study aid, not certification.
 - `original-idea-06-product-i18n.md`: original ideas, product i18n. Dialect choice is a product decision.
+- `original-idea-02-matching-grading.md`: original ideas, matching and grading.
+- `original-idea-03-calendar-scheduling.md`: original ideas, calendar and scheduling. Practice features opt-in.
+- `original-idea-08-authoring-content-ops.md`: original ideas, authoring.
+- `original-idea-09-scheduler-adaptations.md`: original ideas, scheduler. FSRS compatibility unverified.
+- `original-idea-10-search-retrieval.md`: original ideas, search.
