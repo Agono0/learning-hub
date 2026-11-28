@@ -37,10 +37,19 @@ const fixture = {
         ],
       },
       { date: '2027-01-07', rest: true, meanExamRecallAfter: 0.8, reviews: [] },
+      ...Array.from({ length: 12 }, (_, i) => {
+        const date = new Date(Date.UTC(2027, 0, 8 + i))
+        return {
+          date: date.toISOString().slice(0, 10),
+          rest: date.getUTCDay() === 4,
+          meanExamRecallAfter: 0.8,
+          reviews: [],
+        }
+      }),
     ],
     summary: {
-      studyDays: 1,
-      restDays: 1,
+      studyDays: 12,
+      restDays: 2,
       plannedReviews: 2,
       distinctCards: 2,
       baseline: 0.6,
@@ -119,6 +128,8 @@ async function preview(page: Page, saved = true) {
   await page.getByLabel('Thu', { exact: true }).check()
   await page.getByRole('button', { name: 'Build preview', exact: true }).click()
   await expect(page.getByTestId('prep-summary')).toBeVisible()
+  await expect(page.getByTestId('prep-summary')).toContainText('14 days before the exam')
+  await expect(page.getByTestId('prep-day')).toHaveCount(14)
 }
 
 test('exact materials, canonical review link, no autosave, explicit template replacement', async ({
@@ -135,6 +146,8 @@ test('exact materials, canonical review link, no autosave, explicit template rep
   await page.getByLabel('Thu', { exact: true }).check()
   await page.getByRole('button', { name: 'Build preview', exact: true }).click()
   await expect(page.getByTestId('prep-summary')).toBeVisible()
+  await expect(page.getByTestId('prep-summary')).toContainText('14 days before the exam')
+  await expect(page.getByTestId('prep-day')).toHaveCount(14)
   const query = new URL(state.reads[0]!).searchParams
   expect(query.get('deckIds')).toBe('2')
   expect(query.get('examId')).toBe('7')
@@ -186,6 +199,8 @@ test('new deadline saves only on request, reuses its ID after Back', async ({ pa
   await expect(page.getByTestId('prep-summary')).toHaveCount(0)
   await page.getByRole('button', { name: 'Build preview', exact: true }).click()
   await expect(page.getByTestId('prep-summary')).toBeVisible()
+  await expect(page.getByTestId('prep-summary')).toContainText('14 days before the exam')
+  await expect(page.getByTestId('prep-day')).toHaveCount(14)
   expect(new URL(state.reads.at(-1)!).searchParams.get('examId')).toBe('10')
   await expect(page.getByRole('button', { name: 'Save exam deadline', exact: true })).toHaveCount(0)
 })
