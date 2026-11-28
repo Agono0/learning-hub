@@ -1,14 +1,14 @@
-> BOOKKEEPING: bro replacement index for all 16 idea files. Zero credit.
+> BOOKKEEPING: bro replacement index of idea files (19 files, 95 entries, 3359 proposal lines). Zero credit.
 
 # Original idea lane: index and counts
 
 - Lane: original ideas (brainstorming) for an Arabic-first study system, kept separate from sourced product research.
 - Status: reviewable proposals only. Not sourced product features, not verified implementations, not authority to build.
-- Every entry in every file is labeled **original idea**. MSA is the neutral baseline; dialect is a per-learner setting.
+- Every entry is labeled **original idea**. MSA is the neutral baseline; dialect is a per-learner setting.
 - Every entry carries problem, proposed behavior, data, UI, API, risks and unresolved choices, and grounding or an explicit UNCERTAIN/OPEN mark.
 - Counts are raw `wc -l` line counts of proposal files plus the number of entries. They are not feature counts and must not be merged with source-derived totals.
 
-## Chunks
+## Idea chunks
 
 | File                              | Topic                                                                                  | Entries | Raw lines |
 | --------------------------------- | -------------------------------------------------------------------------------------- | ------- | --------- |
@@ -28,5 +28,16 @@
 | 14-classroom-operations.md        | Original idea lane, chunk 14: classroom and teacher operations                         | 5       | 176       |
 | 15-reading-and-writing.md         | Original idea lane, chunk 15: reading and writing practice                             | 5       | 174       |
 | 16-vocabulary-capture.md          | Original idea lane, chunk 16: vocabulary capture and a personal lexicon                | 5       | 174       |
+| 17-placement-and-onboarding.md    | Original idea lane, chunk 17: placement and first-run setup                            | 5       | 174       |
+| 18-listening-and-speaking.md      | Original idea lane, chunk 18: listening and speaking practice                          | 5       | 171       |
+| 19-licensing-and-provenance.md    | Original idea lane, chunk 19: licensing, provenance and takedown                       | 5       | 174       |
 
-Total raw lines across 16 files: 2840. Total entries: 80.
+Idea chunks: 19 files, 95 entries, 3359 raw lines.
+
+## Supporting file
+
+| File                 | Purpose                                                     | Entries            | Raw lines |
+| -------------------- | ----------------------------------------------------------- | ------------------ | --------- |
+| 20-dependency-map.md | Cross-chunk dependency map, conflicts and external blockers | 0 (map, not ideas) | 72        |
+
+Total including the map: 3431 raw lines. The map adds no entries and no idea lines.

@@ -22,3 +22,6 @@ Files:
 - `00-bro-index.md`: bro's updated index of the proposal files, bookkeeping only.
 - `original-idea-15-reading-writing.md`: original ideas, reading and writing.
 - `original-idea-16-vocabulary-capture.md`: original ideas, vocabulary capture.
+- `original-idea-17-placement-onboarding.md`: original ideas, placement and onboarding.
+- `original-idea-18-listening-speaking.md`: original ideas, listening and speaking. Server ASR not approved.
+- `original-idea-19-licensing-provenance.md`: original ideas, licensing and provenance. No legal clearance.

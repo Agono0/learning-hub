@@ -1,10 +1,11 @@
-> EVIDENCE: Pomofocus. FAQ and method pages were unavailable, limits unknown.
+> EVIDENCE: Pomofocus, replacement for pomofocus-inventory-05.md. Limits unknown.
 
 # Chunk 05 — Pomodoro apps: Pomofocus + the official Pomodoro Technique (focus tools lane)
 
 - Lane: forms/quizzes and focus tools (learning-hub research)
 - Retrieval date: 2026-11-29 (Africa/Cairo)
-- License check: Pomofocus is a proprietary web app. Terms URL: https://pomofocus.io/terms (retrieved 2026-11-29 01:32 EET, page dated 2023-09-08). Quoted line: "You may use Pomofocus for personal, non-commercial purposes. You may not reverse-engineer, decompile, or disassemble any part of the website." The Pomodoro Technique is a registered trademark and proprietary method by Francesco Cirillo (pomodorotechnique.com). Research used official public pages only. No source code read. Note for us: "Pomodoro" is a registered mark (shown as Pomodoro® on the official site) — naming our own timer feature "Pomodoro" is a trademark question, not just a design choice [flag for design/legal review].
+- License check: Pomofocus is a proprietary web app. Terms URL: https://pomofocus.io/terms (retrieved 2026-11-29 01:32 EET, page dated 2023-09-08). Quoted line: "You may use Pomofocus for personal, non-commercial purposes. You may not reverse-engineer, decompile, or disassemble any part of the website."
+- Trademark note (observed evidence only): the official site https://www.pomodorotechnique.com/ (retrieved 2026-11-29 01:32 EET) styles the method as "The Pomodoro® Technique" with a registered-mark symbol on its homepage heading. [U] The page does not state the trademark registration scope, owner entity beyond Francesco Cirillo, or any restriction on descriptive use of the word; any legal conclusion is out of scope of this research. Research used official public pages only. No source code read.
 - Overlap caution: nothing here is claimed new or distinct for learning-hub; the peer holds earlier chunks we cannot check. Comparisons marked candidate/unverified.
 
 ## Sources (all retrieved 2026-11-29)
@@ -70,7 +71,7 @@ Premium: Projects (track time per project), Yearly Reports, Download Reports (CS
 - Mechanic: Activity Inventory (backlog) + To-Do-Today sheet as planning artifacts separate from the timer itself.
 - Mechanic: interruption handling rule (record interruptions; one activity at a time).
 - Mechanic: session history export (CSV) and per-project time tracking as premium-tier candidates.
-- Naming: avoid the "Pomodoro" trademark in our UI naming; generic "focus timer" or our own term [flag: trademark review].
+- Naming: the official site uses "Pomodoro®"; whether our UI can use the word descriptively is a legal question [U] — flag for review rather than assuming either way.
 - Note: Pomofocus-style timer has no app blocking; pairs with Forest-style commitment mechanics (chunk 03) if we want enforcement.
 
 ## Acceptance criteria (unexecuted — design verification only)

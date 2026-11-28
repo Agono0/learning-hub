@@ -1,4 +1,4 @@
-> EVIDENCE: Habitica. GPL, ideas only. Vendor versus community-wiki evidence is labeled per claim. The death-penalty conflict is unresolved. Some wiki URLs are abbreviated, so not full citations yet. Generic XP and streak mechanics earn no credit versus Brilliant.
+> EVIDENCE: Habitica, replacement that replaces habitica-inventory-g1.md, full URLs now. GPL, ideas only. Community-wiki evidence is [W].
 
 # G1 - Habitica: HP economy, classes, streaks, cron and party quests
 
@@ -6,10 +6,16 @@ Product: Habitica (HabitRPG). Lane: gamification mechanics beyond Brilliant. For
 License: GPL v3, observed in the repository LICENSE I fetched: `https://raw.githubusercontent.com/HabitRPG/habitica/develop/LICENSE`, first lines "* Code is GPL v3 licensed: This Source Code is subject to the terms of the GNU General Public License, v. 3.0." **Ideas only.** No Habitica source files were read; only the published FAQ and the community wiki, as instructed.
 Retrieved: 29 Nov 2026, 01:31-01:32 EET.
 
-Sources:
+Sources, every observed URL in full, one per line:
 
-- Vendor: `https://habitica.com/static/faq` (official FAQ).
-- Community: `https://habitica.fandom.com/wiki/Streaks`, `.../wiki/Dailies`, `.../wiki/Level`, `.../wiki/Cron` (Habitica Wiki, community-maintained, **not** vendor documentation - treated as weaker evidence and marked as such below).
+- Vendor FAQ (official): https://habitica.com/static/faq
+- Repository LICENSE (licence evidence only): https://raw.githubusercontent.com/HabitRPG/habitica/develop/LICENSE
+- Community wiki, article Streaks: https://habitica.fandom.com/wiki/Streaks
+- Community wiki, article Dailies: https://habitica.fandom.com/wiki/Dailies
+- Community wiki, article Level: https://habitica.fandom.com/wiki/Level
+- Community wiki, article Cron: https://habitica.fandom.com/wiki/Cron
+
+The four fandom pages are the Habitica Wiki, which is community-maintained and **not** vendor documentation; they are treated as weaker evidence and marked [W] throughout.
 
 ## Evidence status (read this first)
 
@@ -94,7 +100,7 @@ Sync noise is a documented false positive [V]: "If you complete a task and lose 
 
 ## 3. Stats and allocation
 
-Sources: `https://habitica.com/static/faq` [V], `.../wiki/Level` [W].
+Sources: `https://habitica.com/static/faq` [V], `https://habitica.fandom.com/wiki/Level` [W].
 
 ### Behaviour as stated
 
@@ -162,7 +168,7 @@ Class change is priced [V]: "you can change class at any time from Settings for 
 
 ## 5. Streaks
 
-Sources: `https://habitica.fandom.com/wiki/Streaks` [W], `.../wiki/Dailies` [W].
+Sources: `https://habitica.fandom.com/wiki/Streaks` [W], `https://habitica.fandom.com/wiki/Dailies` [W].
 
 ### Behaviour as stated
 
@@ -227,7 +233,7 @@ Shared tasks inherit one clock [V]: "Shared tasks will reset at the same time fo
 
 ## 7. Parties, quests and boss damage
 
-Sources: `https://habitica.com/static/faq` [V], `.../wiki/Dailies` [W].
+Sources: `https://habitica.com/static/faq` [V], `https://habitica.fandom.com/wiki/Dailies` [W].
 
 ### Behaviour as stated
 

@@ -119,3 +119,15 @@ The six `wonderspace-inventory-*` files (3,472 lines here) are not counted as un
 - `sunsama-inventory-01-planning.md`: REPLACED by newer copy, no added credit.
 - `habitica-inventory-g1.md`: GPL ideas only. Wiki evidence.
 - `pomofocus-inventory-05.md`: limits unknown.
+- `tldraw-inventory-02.md`: docs only. License is not embed permission.
+- `google-calendar-api-inventory-05.md`: docs only.
+- `google-keep-inventory-04.md`: docs only. Arabic OCR conclusion disregarded.
+- `onboarding-inventory-01.md`: docs only. Khan terms blocked.
+- `nagwa-inventory-06.md`: terms restrict automated access.
+- `crowdin-inventory-l10n-01.md`: docs only. Feeds I18N entries.
+- `duolingo-gamification-inventory-g2.md`: docs only. Generic XP excluded.
+- `habitica-inventory-g1.md`: REPLACED, full URLs, GPL ideas only.
+- `pomofocus-inventory-05.md`: REPLACED copy.
+- `apple-notes-inventory-05.md`: docs only. Arabic OCR unverified.
+- `discourse-moderation-inventory-01.md`: docs only. Source conflicts noted.
+- `synthesis-planning-zero-credit.md`: zero credit.
