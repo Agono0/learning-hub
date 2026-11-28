@@ -85,3 +85,21 @@ Baseline checked at commit 37105ab. `[x]` exists, `[~]` partial, `[ ]` not built
   - [ ] Document the trust boundary. Do not claim plugin isolation is a security boundary unless it is tested. Research on Logseq says its isolation is not a proven boundary either.
 - **API-007** Agent safety: an MCP tool that mutates data states that in its description and honors the caller's role from PRM-003.
 - **API-008** An OpenAPI description is generated from the same schemas the handlers validate with, so docs cannot drift. `[unverified]` tooling.
+
+## 14.6 Additional acceptance criteria (gap 4 research)
+
+Research input: `../research/gap4-forms-publishing-apis.md` (docs only, nothing tested). These are tests for our design, not claims about any vendor. We do not adopt any vendor limit number from it.
+
+- **FRM-020** Field validation rules (required, min and max, pattern, option membership) live in the property schema and run for the editor, forms, API and import alike. One schema, one validator, tested on all four paths.
+- **FRM-021** Input size limits are stated in bytes and characters separately in the docs and the API errors. A limit that is ambiguous in units is a defect. Pick one unit per limit and test with multi-byte Arabic text.
+- **FRM-022** Form submission and API writes return the same error shape (API-005).
+- **PUB-020** New published pages are not discoverable by search engines or an in-app directory until the owner enables it. We test the default instead of copying any vendor default, since the Coda default needs a current check.
+- **PUB-021** Publishing asks which parts are included and shows the resulting public URL before it goes live.
+- **PUB-022** Unpublished and deleted pages return the same not-found response.
+- **AUT-020** Outgoing webhooks deliver at least once with retries and backoff, and receivers deduplicate by delivery id. We measure our own retry behavior in tests and publish the measured schedule, not a promise.
+- **AUT-021** A failing webhook endpoint is disabled after repeated failures, the owner is notified and can re-enable it.
+- **AUT-022** Webhook payloads carry change ids and a cursor so a consumer can fetch missed changes after downtime.
+- **API-020** Rate limits are documented per key and per workspace, return a retry hint and are tested under load. Our numbers are chosen from our own capacity, `[unverified]` against any competitor.
+- **API-021** Auth scopes for API keys and OAuth apps are least-privilege and listed on the consent screen (INT-001).
+- **API-022** Plan quotas on API calls are visible in a usage endpoint and the UI (PLN-003).
+- **API-023** If a vendor's docs show no REST API in the pages we fetched, that is a bounded unknown and never "no API" in our competitor notes.

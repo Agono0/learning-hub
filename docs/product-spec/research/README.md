@@ -70,3 +70,4 @@ The six `wonderspace-inventory-*` files (3,472 lines here) are not counted as un
 - `gap1-permissions-roles-audit-logs.md`: docs only, nothing tested. Row-level security "not found in the pages fetched". Locks and viewer filters are not security. Roadmap statements are dated intent. AppFlowy page permissions to be compared with the AppFlowy inventory.
 - `gap2-missing-only-comparison.md`: audit only, zero feature credit. Replaces the excluded RemNote recovery chunk. Candidates stay documented-provisional.
 - `gap9b-logseq-anki-wonderspace-limits.md`: Logseq Sync beta and Anki iOS transfer. No prices quoted, no tiers bound.
+- `gap4-forms-publishing-apis.md`: Airtable webhooks, rate limits and forms, Coda validation and publishing, Tana input limits, Capacities auth and quota. Docs only, nothing tested. Vendor retry wording is not a measured guarantee. The Coda discoverability default needs a current check.
