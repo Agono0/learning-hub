@@ -12,3 +12,5 @@ Raw research that the spec entries draw on. Status labels in these files (verifi
 - `remnote-inventory-*.md`: feature inventory of RemNote from its help center, behavior only. Keep RemNote's algorithm behavior distinct from Anki's defaults. Plan gates, FSRS internals and exam scheduling are unknown, and a backlog-free study-day redistribution is a stated target, not a guarantee.
 - `remnote-inventory-04-pricing-limits.md`: dated price and limit observations only. Checkout, refunds and regional pricing were not verified. Do not use as a pricing source of truth.
 - `anytype-inventory-03-collaboration-sharing.md`: ideas only (license unverified). The Space to Channel rename is inferred, not confirmed.
+- `remnote-inventory-05-anki-import.md`: queue enrollment (a card entering study) is distinct from due-state preservation (keeping Anki's scheduling). Nothing was executed.
+- `anytype-inventory-04-sync-encryption-api.md`: ideas only, nothing executed.

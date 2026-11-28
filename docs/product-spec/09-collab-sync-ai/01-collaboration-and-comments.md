@@ -115,3 +115,4 @@ Acceptance:
 `../research/wonderspace-inventory-06-accounts-community.md` (WonderSpace accounts and community) informs COL-030 only at the claim level. Pricing and terms are source-observed only (the 2023 terms are observations, not legal verification). Renewal, refund and data guarantees are not inferred.
 
 Research input: `../research/anytype-inventory-03-collaboration-sharing.md` (ideas only, license unverified; the Space/Channel rename is inferred, not confirmed).
+Research input: `../research/anytype-inventory-04-sync-encryption-api.md` (sync, encryption and API; ideas only).
