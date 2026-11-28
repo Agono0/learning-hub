@@ -162,3 +162,4 @@ The six `wonderspace-inventory-*` files (3,472 lines here) are not counted as un
 - `icu-cldr-plurals-inventory-l10n-03.md`: official contracts, not executed. Arabic many/other uses n mod 100 (103 few, 111 many), not a 100-plus cutoff. MF2 is draft.
 - `zendesk-inventory-06-views-csat.md`: docs only, Arabic survey labels unknown.
 - `support-lane-index-zero-credit.md`: zero credit.
+- `excalidraw-collab-inventory-06.md`: source-derived (MIT code read), master URLs not pins.

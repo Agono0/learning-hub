@@ -1,4 +1,4 @@
-> EVIDENCE: ICU and CLDR plurals, official contracts, not executed. Correction: Arabic many versus other depends on n mod 100 (103 is few, 111 is many), not a 100-plus cutoff. The file's later 100-plus wording is wrong, use its exact rule table. English one and other lacks Arabic zero, two, few and many. MF2 is a draft, not a stable target.
+> EVIDENCE: ICU and CLDR plurals, replacement, zero extra credit. Arabic many versus other depends on n mod 100 (103 few, 111 many). Use the exact rule table. MF2 is draft.
 
 # Localization contracts, chunk 03: ICU MessageFormat and CLDR plural rules for Arabic
 
@@ -122,7 +122,7 @@ Three consequences that matter for any Arabic UI:
 
 - "These categories are only mnemonics -- the names don't necessarily imply the exact contents of the category."
 - "There are some exceptions (Russian and Arabic, for example), where the categories of 'many' and 'other' should have been swapped when they were defined, but are too late now to change."
-- Meaning for design: do not assume `many` means "a lot" or `other` means "everything else" in the intuitive sense. Arabic `many` is 11–99 and `other` is 100+ and fractions. Any UI that labels categories for translators ("few", "many") will confuse Arabic reviewers unless it shows the numeric examples.
+- Meaning for design: do not assume `many` means "a lot" or `other` means "everything else" in the intuitive sense. The modulo table in 4.1 is the only authority: `few` is `n % 100 = 3..10`, `many` is `n % 100 = 11..99`, and `other` is whatever remains (100–102, 200–202, 300–302, … and fractions such as 0.1–0.9). So 103 is `few`, 111 is `many`, 100 is `other`. Any UI that labels categories for translators ("few", "many") will confuse Arabic reviewers unless it shows the numeric examples.
 
 ### 4.5 How the rules are written (operand semantics)
 
@@ -141,7 +141,7 @@ ICU4J `PluralRules` documents the rule language:
 - Implementation note: "implementations are encouraged to provide the ability to have special plural messages for 0 in particular" even where 0 is not its own category — Arabic is one of the languages where 0 already is.
 - Category selection guidance (for anyone authoring rule data): `one` for numbers that behave like 1, `other` for the most integers, `two` only if limited to integers ending in 2, `zero` only if limited to integers ending in 0, then `few`/`many` by the least remaining number.
 
-**Proposed place in our app (design only):** ship a locale plural table generated from CLDR, not hand-written: `plural_category(locale, kind: cardinal|ordinal, category, rule_expr, sample_values_json)`, with `kind` because Arabic cardinal (6) and ordinal (1) differ. A resolver `plural_select(locale, kind, number, decimals_visible)` evaluates operands exactly as above and returns the category. Screens: "Message editor > Arabic" showing the six cardinal fields with a numeric hint per field ("3–10, 103–110", "11–99", "0", "1", "2", "100+ and fractions"); "Locale data" page showing cardinal vs ordinal counts per language. API: `GET /api/locales/ar/plurals?kind=cardinal`.
+**Proposed place in our app (design only):** ship a locale plural table generated from CLDR, not hand-written: `plural_category(locale, kind: cardinal|ordinal, category, rule_expr, sample_values_json)`, with `kind` because Arabic cardinal (6) and ordinal (1) differ. A resolver `plural_select(locale, kind, number, decimals_visible)` evaluates operands exactly as above and returns the category. Screens: "Message editor > Arabic" showing the six cardinal fields with a numeric hint per field (zero: 0; one: 1; two: 2; few: n%100 = 3–10, so 3–10, 103–110, 1003…; many: n%100 = 11–99, so 11–99, 111, 1011…; other: 100–102, 200–202, … and fractions 0.1–0.9); "Locale data" page showing cardinal vs ordinal counts per language. API: `GET /api/locales/ar/plurals?kind=cardinal`.
 
 **Acceptance criteria (unexecuted):** (1) `plural_select('ar','cardinal',0)` = zero, 1 = one, 2 = two, 3..10 = few, 11..99 = many, 100 = other, 1.0 = one, 1.5 = other; (2) 103 → few and 111 → many (the %100 rule); (3) `plural_select('ar','ordinal',n)` = other for every n; (4) the editor shows six Arabic cardinal fields and one ordinal field, and blocks save when `other` is empty; (5) a range message for Arabic falls back explicitly rather than guessing a range category.
 
@@ -163,7 +163,7 @@ ICU4J `PluralRules` documents the rule language:
 
 ## 7. Edge cases to design for
 
-1. English two-category messages translated to Arabic need six fields; a tool that copies the source structure produces three missing forms silently falling back to `other` (wrong grammar, no error).
+1. English has two categories (one, other) and Arabic has six (zero, one, two, few, many, other). A message translated from English therefore lacks four Arabic categories (zero, two, few, many), and each of those silently falls back to `other` with no error, which reads as wrong grammar rather than a visible failure.
 2. `selectordinal` in Arabic has one category; an English "1st/2nd/3rd/4th" message must not be structurally enforced on Arabic.
 3. `1.0` is `one` in Arabic but `1.5` is `other`; a system that formats then re-parses numbers can shift categories if it changes visible fraction digits.
 4. `#` inside a nested plural refers to the innermost plural; offsets change both the displayed number and the category.
