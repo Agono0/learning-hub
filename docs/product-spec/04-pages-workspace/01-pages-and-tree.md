@@ -336,3 +336,5 @@ Acceptance:
 `../research/obsidian-inventory-09-daily-notes.md` (Obsidian daily notes) informs the daily page and Today integration. Periodic variants and duplicate-name resolution are unknown. Its date-property integration repeats earlier corroboration and earns no extra feature credit.
 
 `../research/obsidian-inventory-10-publish.md` (Obsidian Publish) informs PGS-022 (publishing). No deployment or security audit was done by the researcher, so its privacy and inclusion rules are source statements, not verified behavior, and domain and plan details are dated. Publishing in Learning HUB is a design decision for the maintainers; nothing here authorizes publishing anything.
+
+`../research/obsidian-inventory-13-templates.md` (Obsidian templates delta) is cross-referenced only: its variable, property and daily-note rules repeat items already specified here and in the daily notes chunk.
