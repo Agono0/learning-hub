@@ -267,3 +267,5 @@ Sub-features:
 `../research/obsidian-inventory-02-canvas.md` (Obsidian Canvas) is the detailed source for the canvas items (KNW-030 to KNW-033). Group membership rule, saved z-order mutation, duplicate suppression and export privacy are proposals or unknowns there and stay so until promoted with a test.
 
 `../research/obsidian-inventory-04-graph.md` (Obsidian graph view) is the source for the graph items (KNW-020 and related). Layout, storage and traversal architecture there are proposals, not observed behavior, and unresolved-target node behavior is inferred or unknown.
+
+`../research/obsidian-inventory-08-search.md` (Obsidian search) informs the search requirements, including the existing Arabic-aware search. Content search and path matching stay distinct features, and indexing of attachment contents is not established by the source, so it is not assumed.
