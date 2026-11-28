@@ -138,3 +138,7 @@ Acceptance:
 - [ ] DBS-007.2 Mapping UI with type guesses and preview of the first 20 rows.
 - [ ] DBS-007.3 Export with relation handling.
 - [ ] DBS-007.4 Import from the Notion export format (CSV plus Markdown folders), COL area for details.
+
+## Research input
+
+`../research/notion-inventory-01-databases.md` (Notion databases, views, properties, relations, API) is the detailed source for the DBS area. Its unknowns 1 and 4 stay open: who may move a data source between pages, and how relation and formula properties group. They are not requirements until decided in an ADR with a test.
