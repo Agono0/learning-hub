@@ -40,3 +40,7 @@ Own spec 7270. Credited research 27156 (of which flagged provisional about 1900)
 ## Partial Things sections (isolate, keep unrelated Todoist and TickTick evidence)
 
 Things-derived cells are quarantined, the rest stays credited. Quarantined: `coverage-map-tasks-v2-zero-credit.md` (all Things cells, lines 3, 8, 9, 11, 12, 13, 15 per bro list); Things dedup citations in the Todoist and TickTick analytics/admin files (3 and 2 lines, citations only); Microsoft To Do file (held, 4 Things lines, file undelivered). Ledger sections about culturedcode.com are kept as provenance. Full list: `research/access-ledger/things-quarantine-dependency-list.md`. No redaction has been done in place yet. No comparison fact from Things may be used in the spec.
+
+## Readwise and Google isolation
+
+Readwise-dependent sections of mixed files (capture-i18n and similar) are quarantined, independent sections stay credited, no in-place redaction yet. Keep 124 stays flagged provisional. Full list: `research/access-ledger/readwise-google-dependency-list.md`. Earlier Readwise files are already in `research/quarantine/`.
