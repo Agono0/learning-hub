@@ -1,16 +1,18 @@
 name: CI
 
-# No paths-ignore: the aggregate gate job (named like the old single job) is
-# the required status check, and a path-ignored run is never created at all —
-# a docs-only PR would then sit forever waiting for a check that never
-# reports. Docs-only changes cost one green run; that is the price of a
-# required gate. The nightly pipeline still detects an unchanged export and
-# publishes nothing, so a docs-only main push ships zero bytes.
+# Docs-only changes skip CI. main has no branch protection and no rulesets
+# (checked via the API), so a skipped run cannot block a merge. If a required
+# status check is added later, remove paths-ignore or add an always-passing
+# docs check, because a path-ignored run is never created at all.
 on:
   push:
     branches: [main]
+    paths-ignore: &docs_only
+      - 'docs/**'
+      - '**/*.md'
   pull_request:
     branches: [main]
+    paths-ignore: *docs_only
   workflow_dispatch:
 
 permissions:
