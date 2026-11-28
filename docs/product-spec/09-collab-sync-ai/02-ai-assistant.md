@@ -140,3 +140,5 @@ Acceptance:
 Research inputs (Logseq, ideas only): `../research/logseq-inventory-05-plugins-themes.md` and `../research/logseq-inventory-06-publishing-export.md`. Do not treat plugin isolation as a proven security boundary, and do not copy the unresolved public/publish property behavior. Anything we publish is private until the owner chooses otherwise.
 
 Research input: `../research/tana-inventory-03-ai-features.md` and `../research/tana-inventory-05-import-export.md` (official mutable docs, nothing tested). Vendor model-quality claims are not an independent evaluation, and shared AI and import patterns are not credited twice.
+
+Research input: `../research/capacities-inventory-04-ai.md` and `../research/capacities-inventory-06-import-export.md` (dated, untested). Another product's AI approval settings grant nothing to our workflow, and an export schedule is not proof of recovery fidelity.
