@@ -177,3 +177,4 @@ Files under `research/quarantine/` are held from credit and reuse because the so
 - `research/local-discovery-sync-08.md`: LAN mDNS, BLE, Wi-Fi Direct discovery and sync (provisional, input for area 26)
 - `research/encryption-local-first-E1.md`: encryption and local-first standards (provisional, input for area 27)
 - `research/local-discovery-lifecycle-09.md`: mDNS and BLE/GATT lifecycle proposals (provisional)
+- `research/sync-protocols-webdav-caldav-10.md`: WebDAV/CalDAV/CardDAV sync protocols (provisional)
