@@ -208,4 +208,4 @@ Acceptance:
 
 ## Research input
 
-`../research/notion-inventory-02-blocks.md` (Notion blocks and content, including the block API) is the detailed source for BLK-001 to BLK-083. Two cautions are kept from the researcher: returned child IDs do not make a lost-response append retry idempotent, so any request-key design for appends is a proposal that needs its own test; and size limits and quotas are dated observations, not requirements.
+`../research/notion-inventory-02-blocks.md` (Notion blocks and content, including the block API) is the detailed source for BLK-001 to BLK-083. Two cautions are kept from the researcher: returned child IDs identify the created direct children in request order only (corrected in the research file section 9.2), do not recover a lost response and do not make a retry idempotent; Notion documents no idempotency key, so any request-key design for appends is our own proposal that needs its own test; and size limits and quotas are dated observations, not requirements.

@@ -528,20 +528,20 @@ Store version snapshots as content-addressed block trees plus a change log, and 
 
 **[SV]** `Append block children` takes `block_id` + `children`, allows up to **two levels of nesting in a single request**, and is subject to the payload caps in §5.1 (1000 block elements, 500 KB, 100 elements per array). `Update a block` edits a block's payload or toggles `in_trash`. `Delete a block` trashes it. Column lists need at least two columns, each with at least one child.
 
-**Write-recovery detail [SV]**
+**Write-recovery detail [SV], corrected**
 
-- A request that appended children returns `committed_resource_id` (the parent block ID) and `additional_data.committed_child_ids` listing the **direct** children created, in request order, excluding descendants.
-- These IDs exist so a client can distinguish its new blocks from identical pre-existing blocks and avoid repeating a write after a timeout.
-- A `503` on a write needs a check before retrying (idempotency is not assumed).
+- A successful append response identifies the parent block (`committed_resource_id`) and lists the created **direct** child IDs in request order (`additional_data.committed_child_ids`), excluding descendants.
+- That does not recover IDs from a lost response, and it does not make a retry idempotent. Notion documents no client idempotency key. Any earlier claim here that the IDs prevent duplicates after a timeout is withdrawn.
+- After a `503` or timeout, read the parent's children back before retrying. Read-back ambiguity is not certainty: identical pre-existing blocks can look like the lost write.
 
-**Data-model hint (proposal)**
-Make every append idempotent-capable: return created IDs on success, and accept a client-supplied request key so a retried append cannot duplicate content. This is the difference between a safe integration and one that silently doubles a page.
+**Data-model hint (inferred proposal, not documented behavior)**
+A client-supplied request key stored with the created block IDs could make our own appends safe to retry. This is our design idea only; Notion does not document one.
 
 **Acceptance checks (proposed tests)**
 
 - [ ] Appending 100 blocks succeeds; appending 101 in one array is rejected.
 - [ ] The response lists every direct child created and no descendants.
-- [ ] A retried append with the same request key creates no duplicates.
+- [ ] (Proposal for our own API) A retried append with the same request key creates no duplicates. After a simulated lost response, a client that reads back before retrying produces no duplicates in the documented-behavior flow.
 - [ ] Updating a block's payload preserves its ID, children and position.
 - [ ] Trashing a block via `Update` and via `Delete` produce the same state.
 
