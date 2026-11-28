@@ -134,3 +134,5 @@ Acceptance:
 `../research/obsidian-inventory-15-importer.md` (Obsidian Importer) informs COL-050. Only the overview and three formats were reviewed in depth, so the other 14 import routes are unreviewed and are not requirements. Conversion claims are version-dated, and skipping of locked Apple notes is not universal across routes.
 
 `../research/obsidian-inventory-18-uri-cli.md` (Obsidian URI, CLI and headless) informs COL-053 and the existing `apps/cli`. The URI scheme and original headless Sync overlap earlier material and earn no new credit. CLI, headless beta and Web viewer are source claims: no commands were run and no security audit was done. A custom URL scheme that performs actions (open page, create note) must confirm before any write that comes from outside the app.
+
+`../research/remnote-inventory-03-import-export.md` (RemNote import, export and backups) informs COL-050 and COL-051. Its native lossless export excludes media and settings, so it is not full disaster recovery, and our own backup (PGS-031) must include assets and settings to count as one. Nothing was tested by the researcher.
