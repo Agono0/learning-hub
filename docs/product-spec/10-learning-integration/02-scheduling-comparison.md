@@ -122,3 +122,9 @@ Acceptance:
 - [ ] SCH-008.1 Simulation UI over existing code.
 - [ ] SCH-008.2 Assumption disclosure panel.
 - [ ] SCH-008.3 Optional automatic target suggestion.
+
+## Related research
+
+- `../research/anki-inventory-03-templates-addons-sync.md` (card types, templates, add-ons, sync). Media and one-way sync details must be confirmed before any data migration design. Nothing was executed.
+- `../research/remnote-inventory-01-flashcards-srs.md` and `../research/remnote-inventory-02-rems-references-queues.md` (RemNote flashcards, references, queues, exams). The due-threshold reading is not a universal constant. Exam scheduling behavior (daily goal from total cards, off days that do not build backlog, an "Ensure Mastery" rule needing two correct answers in a row) is a stated feature, and backlog-free redistribution is a target, not a guarantee.
+- `../research/logseq-inventory-04-flashcards-whiteboards.md` (Logseq flashcards and whiteboards, ideas only under AGPL). The mention of the SM5 algorithm is not proof of the current scheduler.
