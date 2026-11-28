@@ -74,3 +74,26 @@ The six `wonderspace-inventory-*` files (3,472 lines here) are not counted as un
 - `gap9c-limits-admin-export.md`: Craft, Airtable, Coda and RemNote limits, admin and export. Docs only. Airtable failure counting repeats the Airtable chunk. Coda figures are one page's envelope. AppFlowy forum post authorship unverified, historical only. No prices.
 - `gap6-notifications-reminders-calendar.md`: docs only. Overlaps Notion automations and sharing notes and gap3 calendar settings. Delivery times and caps are source-described, not tested.
 - `gap5-templates-clipping-capture.md`: templates, web clipping and capture. Notion template sections overlap the Notion template chunk and get zero credit until compared. Clipper flow and limits provisional. Negatives are unknowns.
+- `gap6b-notifications-calendar-timezones.md`: reminder lifecycle and calendar edge cases across eleven PKM tools. Provisional novelty. Timing is vendor-described. AppFlowy forum demo gets no credit.
+- Obsidian adjudication (by us, against `obsidian-inventory-05-sync.md`): the Sync history sidebar in gap2b is already in 05 section 7.1, zero credit. File Recovery snapshot mechanics (two intervals, device-local, `.md` and `.canvas` only) are a real delta, since 05 mentions File Recovery only as an exclusion and a plugin-table row elsewhere. Obsidian Sync plan, storage and version-history retention items in gap2b and gap9 repeat the 05 plan and storage sections, zero credit. The Obsidian licensing FAQ line in gap9 section 2.2 is unrelated to Sync and kept as context only, with no prices.
+- `gap7-platform-accessibility-performance.md`: documented settings, policies and platform floors, not an audit. edX policy dated 2020. Coursera endpoint failed. Offline and AnkiMobile items are candidates.
+- `moodle-inventory-01-assessment-release.md`: GPL, ideas only. Docs only, nothing executed. v5.3 items version-gated. Arabic and RTL unknown.
+- `goodnotes-inventory-01-ink-ocr-audio-pdf.md`: docs only, no app tested. No RTL claim either way. No licensing claim cited.
+- `moodle-inventory-01-assessment-release.md`: GPL, ideas only. Docs only, nothing executed. v5.3 items version-gated. Arabic and RTL unknown.
+- `goodnotes-inventory-01-ink-ocr-audio-pdf.md`: docs only, no app tested. No RTL claim either way. No licensing claim cited.
+- `moodle-inventory-01-assessment-release.md`: GPL, ideas only. Docs only, nothing executed. v5.3 items version-gated. Arabic and RTL unknown.
+- `goodnotes-inventory-01-ink-ocr-audio-pdf.md`: docs only, no app tested. No RTL claim either way. No licensing claim cited.
+- `todoist-inventory-01-task-workflow-recurrence.md`: proprietary, docs only, nothing tested. No license URL cited. Arabic support unknown. Plan gates source-dated. Compared against our `packages/core/src/tasks` module in 19-study-planning.
+- `canvas-inventory-01-assessment-api.md`: AGPL, ideas only. API contract, unexecuted. Dedup against Moodle.
+- `notability-inventory-01-ink-audio-math.md`: docs only. Arabic in transcription only. No license claim.
+- `classroom-inventory-01-api-contract.md`: API contract, unexecuted. Header license claims disregarded.
+- License repairs, no feature credit: Todoist terms https://todoist.com/terms and TickTick terms https://ticktick.com/about/tos are restricted-use grants only. TickTick license otherwise unknown. Goodnotes terms https://www.goodnotes.com/terms-and-conditions replace the earlier premature "EULA confirmed".
+- `onenote-inventory-01-ink-audio-search-ocr.md`: docs only. Arabic unknown.
+- `audit-family-d-todoist.md`: zero feature credit.
+- `original-idea-01-arabic-text-engine.md`: original ideas, separate count, not research.
+- `audit-family-d-todoist-v2.md`: zero feature credit, replaces earlier audit.
+- `feature-type-coverage-matrix.md`: zero credit, drives gap-fill.
+- `audit-learning-ink.md`: zero credit.
+- `sunsama-inventory-01-planning.md`: sourced research, official help. No license or language claim.
+- `typeform-inventory-01-forms.md`: docs only. Arabic unknown. No license claim.
+- `evernote-inventory-01-notes.md`: docs only. Arabic not proven. No license claim.

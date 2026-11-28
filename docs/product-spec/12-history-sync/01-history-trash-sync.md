@@ -112,7 +112,7 @@ Research input: `../research/gap2b-obsidian-anki-recovery.md` (distinct parts on
   - [ ] A snapshot restore never overwrites silently. It opens a compare view first.
   - [ ] The UI says local snapshots are not a full backup.
 - **HIS-071** Snapshot scope is stated. Decide whether it covers page bodies only or also database rows, and say which in the UI. A recovery feature limited to some file types must name them.
-- **HIS-072** A recent-activity list shows the last synced changes (who, what, when) and links to the version history of each item. It is separate from per-page history (HIS-020).
+- **HIS-072** A recent-activity list shows the last synced changes (who, what, when) and links to the version history of each item. It is separate from per-page history (HIS-020). Adjudicated: the Obsidian Sync history sidebar is already in `obsidian-inventory-05-sync.md` section 7.1, so this entry gets no extra research credit.
 - **HIS-073** Scheduled automatic backups rotate and keep a bounded count, and a deletion log records items deleted in the last N days so a user can find what was removed. `[unverified]` N.
 - **HIS-074** Disk space: snapshot and backup storage has a cap with a visible usage number and a purge action.
 - **HIS-075** A first sync or a restore that would replace local data shows a one-way choice (keep local, keep remote) with item counts and takes a backup first.

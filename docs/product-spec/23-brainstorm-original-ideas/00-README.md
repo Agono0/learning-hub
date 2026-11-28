@@ -1,0 +1,9 @@
+# 23. Original ideas (brainstorm layer)
+
+Everything here is labeled **original idea**: a proposal made by us or by the research helper, not a sourced finding. Counts are kept separate from sourced research and from baseline spec. A claim that a competitor lacks an idea is `[unverified]`; the honest wording is "not found in the researched products".
+
+Files:
+
+- `original-idea-01-arabic-text-engine.md`: Arabic-first text engine proposals from the research helper (vocalization display, bidi card segments, joining drills, tashkeel entry, paste hygiene). Needs a text-security review.
+- `original-idea-02-matching-grading.md` and `original-idea-03-calendar-scheduling.md`: more proposals from the research helper.
+- `01-study-system-ideas.md`: our ideas in the full template.
