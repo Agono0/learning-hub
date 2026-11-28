@@ -72,3 +72,4 @@ The six `wonderspace-inventory-*` files (3,472 lines here) are not counted as un
 - `gap9b-logseq-anki-wonderspace-limits.md`: Logseq Sync beta and Anki iOS transfer. No prices quoted, no tiers bound.
 - `gap4-forms-publishing-apis.md`: Airtable webhooks, rate limits and forms, Coda validation and publishing, Tana input limits, Capacities auth and quota. Docs only, nothing tested. Vendor retry wording is not a measured guarantee. The Coda discoverability default needs a current check.
 - `gap9c-limits-admin-export.md`: Craft, Airtable, Coda and RemNote limits, admin and export. Docs only. Airtable failure counting repeats the Airtable chunk. Coda figures are one page's envelope. AppFlowy forum post authorship unverified, historical only. No prices.
+- `gap6-notifications-reminders-calendar.md`: docs only. Overlaps Notion automations and sharing notes and gap3 calendar settings. Delivery times and caps are source-described, not tested.
