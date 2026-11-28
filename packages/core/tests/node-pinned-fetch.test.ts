@@ -120,7 +120,7 @@ describe('share transport redirects over the real pin', () => {
       const transport = () =>
         new HttpChannelTransport({
           baseUrl: `http://localhost:${port}`,
-          fetchFn: pin,
+          fetchFn: (input, init) => pin(String(input), init),
           allowHttpLoopback: true,
           maxAttempts: 1,
         })
