@@ -74,9 +74,9 @@ Rows 02 to 24 total about 205,000 own spec lines if every budget is filled. That
 5. Regenerate `99-traceability.md` each batch.
 6. Report raw, own spec and unique research separately. #206 stays Draft, no main merge until the owner says.
 
-## Bilingual rule
+## Language rule
 
-English is the canonical text. Arabic is a faithful translation of each English entry, kept in a mirrored `ar/` tree with the same relative paths and the same entry ids, so ids align and `diff` between a spec file and its `ar/` twin is easy. Ids, paths, code, table names and technical terms stay in English inside the Arabic. English and Arabic lines are counted separately and reported separately. `99-traceability.md` flags every file and entry not yet translated. Arabic is written after the English entry is stable, in batches, area by area. See `ar/README.md`.
+Docs stay English only (Ag, Nov 29 01:28). The product is Arabic and English: per Ag's instruction (Nov 29), Arabic is the translation of any English feature or content added. Each entry carries an Arabic and RTL line. There is no `ar/` mirror tree.
 
 ## Target raised to 1M+ (Ag, WhatsApp, Nov 29 01:38)
 
