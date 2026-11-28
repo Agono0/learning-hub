@@ -27,3 +27,7 @@ Updated 2026-11-29. Quarantined files are held from credit and reuse because the
 
 Own-spec entries stand on mechanisms described in our own words. Behavior-level ideas are fine. Entries whose "Sources" line points to a quarantined file say so and take no credit from it: `18-reading-annotation-ink/01-ink-audio-pdf.md` (Goodnotes), `08-ambient-focus/02-stats-and-journal.md` (Khan reference), `16-mobile-native-accessibility/01-accessibility-platform.md` (Khan references removed).
 Asana, Linear, draw.io: never delivered, nothing credited. Ledgers: research/access-ledger/ (zero credit).
+
+## Held, not credited (undelivered or on hold)
+
+Microsoft To Do, Asana, draw.io, citations chunk 51, Lokalise (5 pages). Nothing from these is credited or reused. Release only on Ag's word. Ten access ledgers from bro are in `research/access-ledger/` (zero credit, evidence of retrieval and not permission), plus one proposed-only decomposition sample.
