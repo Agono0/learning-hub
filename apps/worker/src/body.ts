@@ -28,3 +28,26 @@ export async function readBytesCapped(
   }
   return all
 }
+
+/** Default cap for small JSON control bodies (create room, join, register key, stats). */
+export const JSON_BODY_MAX_BYTES = 16 * 1024
+
+export type CappedJson = { ok: true; value: unknown } | { ok: false; status: 400 | 413 }
+
+/**
+ * Reads a JSON body without buffering more than `maxBytes`. 413 when over the cap, 400 when it
+ * is not valid JSON. An empty body is `{ ok: true, value: null }`.
+ */
+export async function readJsonCapped(
+  request: Request,
+  maxBytes: number = JSON_BODY_MAX_BYTES,
+): Promise<CappedJson> {
+  const bytes = await readBytesCapped(request, maxBytes)
+  if (bytes === null) return { ok: false, status: 413 }
+  if (bytes.byteLength === 0) return { ok: true, value: null }
+  try {
+    return { ok: true, value: JSON.parse(new TextDecoder().decode(bytes)) }
+  } catch {
+    return { ok: false, status: 400 }
+  }
+}
