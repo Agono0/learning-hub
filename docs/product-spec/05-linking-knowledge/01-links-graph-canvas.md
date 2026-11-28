@@ -265,3 +265,5 @@ Sub-features:
 `../research/obsidian-inventory-01-links.md` (Obsidian links, backlinks, embeds, aliases; fetched 2026-11-29) is the detailed source for KNW-001 to KNW-005 and KNW-010. Its [I] and [U] items are not requirements until promoted here with a test: recursive sibling lookup, cross-tool block incompatibility and persisted unresolved-node records stay proposals.
 
 `../research/obsidian-inventory-02-canvas.md` (Obsidian Canvas) is the detailed source for the canvas items (KNW-030 to KNW-033). Group membership rule, saved z-order mutation, duplicate suppression and export privacy are proposals or unknowns there and stay so until promoted with a test.
+
+`../research/obsidian-inventory-04-graph.md` (Obsidian graph view) is the source for the graph items (KNW-020 and related). Layout, storage and traversal architecture there are proposals, not observed behavior, and unresolved-target node behavior is inferred or unknown.
