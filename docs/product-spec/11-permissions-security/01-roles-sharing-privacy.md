@@ -114,3 +114,17 @@ The product today is single-user with an optional cloud snapshot sync. The entri
   - [x] `html-scan.ts` exists in core. Spec entry: document which tags it removes and add a table test.
 - **PRM-072** A link preview must not fetch from the user's device with credentials.
 - **PRM-073** Rate-limit invites and share-link creation per user. `[unverified]` limits.
+
+## 11.8 Enforcement rules (acceptance criteria)
+
+Research input: `../research/gap1-permissions-roles-audit-logs.md` (docs only, nothing tested, row-level security not found in the pages fetched). These are tests for our design, not claims about any vendor.
+
+- **PRM-080** Deny by default. A principal with no grant gets no access, and a missing rule never means allow.
+  - [ ] A table test enumerates every route and operation with an anonymous principal and expects deny.
+- **PRM-081** Every check runs on the server. The client may hide controls but never decides access.
+  - [ ] A test calls each mutating endpoint with a viewer token and expects a 403 and no change.
+- **PRM-082** Grant precedence is written as one rule and tested: narrower scope wins over broader (PRM-004), and an explicit deny at a narrower scope beats an allow at a broader one. `[unverified]` whether we want explicit deny at all.
+- **PRM-083** Locks are not security. A locked page or database blocks accidental edits by editors and says so. It never claims to hide or protect content from a role that can still read it.
+- **PRM-084** Inheritance limits: a child can narrow access from its parent only within what PRM-004 allows. The share dialog shows the source of each effective permission ("from workspace", "from parent page", "set on this page").
+- **PRM-085** Audit entries (PRM-040) record the permission decision source for denied attempts on sensitive actions (export, publish, member change), not for every read.
+- **PRM-086** Roles change takes effect on existing sessions within a bounded time (for example one minute). `[unverified]` target.
