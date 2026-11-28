@@ -271,3 +271,5 @@ Sub-features:
 `../research/obsidian-inventory-08-search.md` (Obsidian search) informs the search requirements, including the existing Arabic-aware search. Content search and path matching stay distinct features, and indexing of attachment contents is not established by the source, so it is not assumed.
 
 `../research/logseq-inventory-03-journals-graph-search.md` (Logseq journals, graph and search; ideas only under AGPL) overlaps the Obsidian search, daily notes and graph chunks. Query and journal primitives count once. Midnight rollover behavior is source-described and was not run, and ontology examples do not prove product-wide inheritance.
+
+Research input: `../research/roam-inventory-01-core-model.md` and `../research/roam-inventory-02-queries.md`. These come from a community secondary source, not official or verified. They overlap earlier products, so they add only distinct semantics.
