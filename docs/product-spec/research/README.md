@@ -24,3 +24,4 @@ Raw research that the spec entries draw on. Status labels in these files (verifi
 - `roam-inventory-04-import-export.md`, `roam-inventory-05-api.md`: community secondary source only.
 - Quizlet provenance correction: the Quizlet chunks were retrieved 2026-11-29 with no version pin.
 - `tana-inventory-01-core-model.md`, `tana-inventory-02-live-search.md`: official but mutable docs, nothing executed. Only Tana-specific deltas matter; generic node, type and query primitives overlap earlier products.
+- `duolingo-inventory-01-mechanics.md`: credit only distinct mechanics (streak freeze, repair, cohorts, tournaments). Streak basics overlap earlier work. XP examples are not a universal rate table.

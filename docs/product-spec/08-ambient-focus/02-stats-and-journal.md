@@ -65,3 +65,5 @@ Acceptance:
 - [ ] STS-004.2 Session and review links.
 - [ ] STS-004.3 Privacy defaults.
 - [ ] STS-004.4 Mood and energy optional properties feeding CircadianAlertness (existing studio).
+
+Research input: `../research/duolingo-inventory-01-mechanics.md`. Only the distinct mechanics (freeze, repair, cohorts, tournaments) are relevant to us, and its XP examples are not a universal rate table.
