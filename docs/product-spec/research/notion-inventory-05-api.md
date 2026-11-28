@@ -1,5 +1,7 @@
 # Notion research — Chunk 5: API platform (credentials, OAuth, versioning, errors, webhooks, search, Admin, MCP)
 
+> Corrections apply: `notion-inventory-05b-webhook-correction.md` replaces the webhook delivery passages. At-most-once is a documented aim, not a duplicate-free guarantee; consumers tolerate duplicates and reordering; the source says up to eight retries and the total attempt count is unresolved, so eight total attempts must not be encoded. Where the files disagree, the correction wins.
+
 Docs-only feature research for the Learning Hub feature spec. No repo, branch or PR touched. No Notion source code copied.
 
 **Sources observed:** 2026-11-29. **Primary sources:** Notion developer docs; exact URLs in §16.
