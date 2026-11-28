@@ -12,9 +12,9 @@ living channel.
   the manifest may subscribe) or `invite` (an invite token from the creator
   is required).
 - **Identity is a learner-chosen handle**, never a real name.
-- **Manual mode first:** manifests move as copy-pasted JSON or files, so
-  sharing works fully offline; subscriptions persist client-side until a
-  sync transport lands.
+- **Manual mode stays available:** manifests also move as copy-pasted JSON
+  or files, so sharing works with no host at all; the guided flow uses a
+  hosted channel, and the raw forms live under Advanced.
 - **Learner state is sacred.** See merge rules below.
 
 ## Merge rules (the heart of the design)
@@ -42,6 +42,18 @@ the subscriber's local items:
   `acceptChannelVersion`, `verifyManifest`, invite tokens
   (`issueInviteToken`, `verifyInviteToken`, `canSubscribe`), version diffs,
   batch application and typed deck/course payload validation.
+- `packages/core/src/share-channels/links.ts` — the share-link format
+  (`/shared/join?v=2&c=<channel>&h=<host>#t=<token>`): the invite token
+  travels in the URL fragment, never a query parameter, so it is not sent to
+  a server in a request line or written to an access log. `parseShareLink`
+  and `shareLinkFor` are shared by web, native and CLI callers.
+- `packages/core/src/share-channels/invites.ts` — host-side invite rules:
+  `normalizeInviteToken`, `hashInviteToken` (SHA-256 hex, the only form the
+  host stores) and `inviteAllows` for the pre-content gate.
+- `packages/core/src/share-channels/serve.ts` — `serveHostedManifest`, the
+  one function both hosts use: resolve the channel, enforce visibility and
+  the invite gate before any body or ETag is produced, answer 304 on
+  `If-None-Match`, and never echo a token.
 - `packages/core/src/share-channels/transport.ts` — `ChannelTransport`
   with in-memory and fetch-injected HTTP implementations (schema + checksum
   verification before trust, exponential backoff on transient failures,
@@ -51,10 +63,18 @@ the subscriber's local items:
 - `packages/core/src/share-channels/import.ts` — pure mapping from local
   channel items to deck-card drafts and validated LHCF course specs.
 - `packages/db/src/repos/share-channels.ts` — SQLite persistence:
-  `share_channel_subscriptions` (with host + denormalized manifest view),
-  `share_channel_items` (mirrored items with learner state),
+  `share_channel_subscriptions` (with host + denormalized manifest view +
+  optional `invite_token`, the subscriber's copy of the token it joined
+  with), `share_channel_items` (mirrored items with learner state),
   `share_channel_sync_records` (append-only sync log), and
   `DbChannelSyncStore` implementing the core store contract.
+- `packages/db/src/repos/share-channel-invites.ts` — the host's invite
+  roster: `share_channel_invites` holds a SHA-256 token hash, a label, and a
+  revocation time per invite. Registering, listing, revoking one and
+  revoking all are individual operations, so one group can be cut off
+  without touching the others.
+- `packages/db/src/share-channel-serve.ts` — `serveHostedChannelManifest`,
+  the db-backed wrapper around the core serve function.
 - `packages/db/src/repos/share-channel-import.ts` — import execution:
   decks upsert by `sourceKey` (content refreshes in place, FSRS state
   survives); courses re-import by slug through `importCurriculum`.
@@ -70,19 +90,42 @@ the subscriber's local items:
 [create|publish|apply|verify|describe|status|subscribe|subscriptions|
 sync|sync-all|sync-records|import]`.
 - `apps/web/src/server/handlers/share-channels/route.ts` — runtime-neutral
-  engine actions plus `fetch-manifest` (HTTP transport) and `sync-plan`
-  (per-version diffs + merge preview); `apps/web/app/shared/page.tsx` hosts
-  `ShareChannelsPanel` (publish/subscribe/merge over localStorage) and
-  `ChannelUpdatesBanner` (remote update checks + one-click apply).
+  engine actions plus `fetch-manifest` (HTTP transport), `sync-plan`
+  (per-version diffs + merge preview), the subscriber actions
+  (`subscribe`, `unsubscribe`, `subscriptions`, `sync`, `sync-all`,
+  `sync-records`, `import`, `publish-from-library`, `apply-manifest`) and the
+  host invite actions (`invite-register`, `invite-list`, `invite-revoke`,
+  `invite-revoke-all`).
+- `apps/web/src/server/handlers/share-channels/manifest-route.ts` and
+  `apps/web/app/share/channels/[channelId]/manifest/route.ts` — the public
+  `GET /share/channels/<id>/manifest` endpoint, so a web deployment is a
+  real channel host.
+- `apps/web/app/shared/page.tsx` hosts `ShareChannelsPanel` with six tabs:
+  Shared with me, Share (the guided wizard), Updates, Hosting, Collections,
+  Advanced. Web subscriptions live in SQLite like every other host's; the
+  old `localStorage` list is migrated once, and only after the database write
+  is confirmed. `ChannelUpdatesBanner` reads the same roster and checks on
+  focus and every ten minutes.
+- `apps/web/app/shared/join/page.tsx` — the join page for share links, with
+  `JoinFlow` previewing the channel before anything is written.
 
 ## Hosting a channel
 
 Any HTTPS host that answers `GET /share/channels/<channelId>/manifest`
 with the manifest JSON works — a static file host, a gist, or a peer
-Learning HUB instance. Subscribers record the host URL when subscribing;
-`sync` then fetches, verifies schema and checksums, and applies pending
-versions through the learner-state-preserving merge. Hosts that support
-`If-None-Match` get conditional 304 responses for free.
+Learning HUB instance (both the headless server and a web deployment serve
+it). Subscribers record the host URL when subscribing; `sync` then fetches,
+verifies schema and checksums, and applies pending versions through the
+learner-state-preserving merge. Hosts that support `If-None-Match` get
+conditional 304 responses for free.
+
+The endpoint answers with the manifest and an `ETag` for a `link` channel.
+For an `invite` channel it answers `404` — the same response as a channel
+that does not exist — unless the request carries a live invite in the
+`x-lh-invite-token` header. Authorization runs before the body, the ETag and
+any `304`, so an unauthorized request learns nothing about the channel. The
+token is never returned in a response or written to a log, and invite
+responses are `no-store`.
 
 ## Local hosting
 
@@ -160,6 +203,27 @@ present); each channel then syncs independently through its own host.
 - The `/shared` Collections tab builds a collection from hosted channels and
   imports a pasted collection JSON with subscribe-all.
 
+## Inviting people, and taking access back
+
+Invite-only channels are enforced by the host, not the client. When a creator
+publishes an invite channel the wizard mints an invite secret in the browser,
+derives the token, and registers the token's hash with the host in one step;
+the share link then carries the token in its fragment.
+
+- The host stores only the hash (`share_channel_invites.token_hash`), a
+  label such as the group it was sent to, and when it was revoked.
+- Revoking one invite cuts off the people holding that link and leaves the
+  others working; "revoke all" is a separate, explicit action.
+- The creator's copy of the invite list is available on the Hosting tab and
+  through `invite-list`; the roster response carries hashes and labels, never
+  tokens.
+- A subscriber that joined with an invite keeps its own copy of the token
+  (`share_channel_subscriptions.invite_token`) so later syncs can present it.
+  Leaving a channel drops that row; the deck the learner imported stays in
+  their library, and the leave button says so before it confirms.
+- Rotating the creator's secret invalidates every outstanding token by
+  design, which is the blunt alternative to per-invite revocation.
+
 ## Invite token format and integrity notes
 
 - Invite tokens are `lh2.` plus a 128-bit truncated HMAC-SHA-256 of the channel
@@ -176,6 +240,7 @@ present); each channel then syncs independently through its own host.
 ## What a later PR adds
 
 - Channel discovery and a directory of public channels.
-- Invite-token issuance UI and creator-side revocation (secret rotation
-  already invalidates outstanding tokens by design).
-- Background sync scheduling instead of manual/CLI-triggered syncs.
+- Background sync scheduling instead of the current on-focus checks and
+  manual/CLI-triggered syncs.
+- A nav entry for the join page (share links land on `/shared/join` today
+  without one).

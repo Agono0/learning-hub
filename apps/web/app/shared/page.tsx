@@ -1,9 +1,8 @@
 'use client'
 
 /**
- * Shared Material Channels page. Manual-mode first: manifests move as
- * copy-pasted JSON (works fully offline); subscriptions and local copies
- * persist in localStorage until a sync transport lands.
+ * Shared Materials page. The guided flows (share a deck, join from a link,
+ * review updates) are the default; raw manifest JSON lives under Advanced.
  */
 import { PageHeader } from '@/ui'
 import { ChannelUpdatesBanner } from '@/components/ChannelUpdatesBanner'
@@ -14,7 +13,7 @@ export default function SharedChannelsPage() {
     <div className="space-y-4">
       <PageHeader
         title="Shared Materials"
-        subtitle="Publish decks and courses as versioned channels. When the creator updates the material, subscribers merge the update without losing their own notes, progress or scheduling."
+        subtitle="Share a deck with a link. When you publish an update, everyone following it merges the change without losing their own notes, progress or scheduling."
       />
       <ChannelUpdatesBanner />
       <ShareChannelsPanel />

@@ -43,3 +43,54 @@ export function writeStoredSubscriptions(key: string, subs: unknown[]): boolean 
     return false
   }
 }
+
+/** Shape of a pre-SQLite subscription, kept only for the one-time migration. */
+export interface LegacySubscription {
+  manifest: {
+    channelId: string
+    title?: string
+    currentVersion?: number
+    visibility?: string
+    type?: string
+    authorHandle?: string
+    versions?: unknown[]
+  }
+  localItems: unknown[]
+  localVersion: number
+  hostBaseUrl?: string
+  inviteToken?: string
+}
+
+export const LEGACY_SUBSCRIPTIONS_KEY = 'lh-share-channels-v1'
+export const LEGACY_MIGRATION_MARKER = 'lh-share-channels-migrated-v2'
+
+export function readLegacySubscriptions(): LegacySubscription[] {
+  try {
+    return parseStoredSubscriptions<LegacySubscription>(
+      window.localStorage.getItem(LEGACY_SUBSCRIPTIONS_KEY),
+    )
+  } catch {
+    return []
+  }
+}
+
+export function legacyMigrationDone(): boolean {
+  try {
+    return window.localStorage.getItem(LEGACY_MIGRATION_MARKER) !== null
+  } catch {
+    return true
+  }
+}
+
+/**
+ * Mark the legacy roster as migrated. The legacy data itself is KEPT: it is
+ * only removed after every subscription was written to SQLite, and even then
+ * a reader can still recover it if the database is ever reset.
+ */
+export function markLegacyMigrated(): void {
+  try {
+    window.localStorage.setItem(LEGACY_MIGRATION_MARKER, new Date().toISOString())
+  } catch {
+    /* nothing to do */
+  }
+}

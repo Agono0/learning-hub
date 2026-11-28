@@ -48,6 +48,9 @@ import {
   decideChannelProposal,
   hostedChannelAnalytics,
   subscriptionSyncStats,
+  serveHostedChannelManifest,
+  listSubscriptionSyncTargets,
+  getSubscriptionInviteToken,
   saveCollection,
   getCollection,
   listCollections,
@@ -161,6 +164,34 @@ async function postChannelStatus(req: IncomingMessage, res: ServerResponse): Pro
     localVersion: body.localVersion,
     currentVersion: body.manifest.currentVersion,
   })
+}
+
+const MANIFEST_PATH = /^\/share\/channels\/([^/]+)\/manifest$/
+
+function headerValue(value: string | string[] | undefined): string | null {
+  if (Array.isArray(value)) return value[0] ?? null
+  return value ?? null
+}
+
+/**
+ * GET /share/channels/:channelId/manifest, the public read side of a hosted
+ * channel. Authorization, ETag and cache headers come from the one shared
+ * `serveHostedChannelManifest` the web app uses too.
+ */
+async function getHostedChannelManifest(
+  req: IncomingMessage,
+  res: ServerResponse,
+  url: URL,
+): Promise<void> {
+  const match = MANIFEST_PATH.exec(url.pathname)
+  const channelId = match?.[1] ? decodeURIComponent(match[1]) : ''
+  const result = serveHostedChannelManifest({
+    channelId,
+    token: headerValue(req.headers['x-lh-invite-token']),
+    ifNoneMatch: headerValue(req.headers['if-none-match']),
+  })
+  res.writeHead(result.status, result.headers)
+  res.end(result.status === 304 ? undefined : (result.body ?? ''))
 }
 
 export const shareChannelRoutes: Route[] = [
@@ -418,6 +449,7 @@ async function postChannelSync(req: IncomingMessage, res: ServerResponse): Promi
     body.hostBaseUrl ?? row?.hostBaseUrl ?? null,
     fetch,
     shareSyncTransportOptions(),
+    getSubscriptionInviteToken(body.channelId),
   )
   sendJson(res, record.outcome === 'failed' ? 502 : 200, {
     ok: record.outcome !== 'failed',
@@ -430,7 +462,7 @@ async function postChannelSyncAll(_req: IncomingMessage, res: ServerResponse): P
   const store = new DbChannelSyncStore()
   const summary = await syncAllSubscriptions(
     store,
-    listChannelSubscriptions(),
+    listSubscriptionSyncTargets(),
     fetch,
     shareSyncTransportOptions(),
   )
@@ -758,6 +790,13 @@ shareChannelRoutes.push(
     path: '/share/channels/subscriptions',
     summary: 'list local subscriptions with manifest view fields and pending flags',
     handler: getChannelSubscriptions,
+  },
+  {
+    method: 'GET',
+    path: '/share/channels/:channelId/manifest',
+    match: (url) => MANIFEST_PATH.test(url.pathname),
+    summary: 'serve a hosted channel manifest to subscribers (invite-checked)',
+    handler: getHostedChannelManifest,
   },
   {
     method: 'POST',
