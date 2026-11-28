@@ -106,7 +106,7 @@ Baseline checked at commit 37105ab: `apps/web/src/server/handlers/{import,export
 - **API and events:** the routes above; events `page.created`, `page.updated`, `page.deleted`, `row.created`, `row.updated`, `row.deleted`.
 - **UI:** token management page with capability checkboxes and last-used time; webhook list with delivery log.
 - **Repo placement:** `apps/server/src/routes/` (extend), core checks in `packages/core/src/members/roles.ts`, handlers under `apps/web/src/server/handlers/api/`.
-- **Dependencies:** COL-031, PGS-021, HIS-010.
+- **Dependencies:** COL-031, PGS-021, HIS-029.
 - **Acceptance:**
   - [ ] A read token cannot write, checked by a handler test.
   - [ ] A stale precondition returns `412` and does not write.

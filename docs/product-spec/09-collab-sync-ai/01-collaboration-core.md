@@ -194,7 +194,7 @@ What exists today, stated plainly. Live study rooms run on a WebSocket Durable O
   4. "Review changes" opens the diff view (HIS-021) scoped to the merged blocks.
   5. Dismissing records the page version it referred to; the same merge does not raise the notice again.
   6. A merge with zero conflicts shows the notice as informational; a merge with conflicts uses the warning style and names the conflicting blocks.
-  7. The notice is suppressed for merges that only touched blocks the local user never edited, and the count is still written to the activity log (HIS-010).
+  7. The notice is suppressed for merges that only touched blocks the local user never edited, and the count is still written to the activity log (HIS-029).
   8. The notice is not shown inside focus mode; it queues and appears when focus mode ends.
 - **Data:** `merge_notices(id, page_id, session_id, merged_ops, touched_blocks, conflicts, dismissed_at, created_at)`, migration 041. Rows older than 30 days are purged with the trash sweep (HIS-004).
 - **API and events:** event `merge.notice` from the session channel; `POST /api/collab/merge-notices/:id/dismiss`.

@@ -158,7 +158,7 @@ Baseline checked at commit 37105ab: `packages/core/src/notification-center/index
   2. Resolving requires write access. Deleting any comment requires write access or authorship within the edit window.
   3. Comments are never included in a published page, a public share link or an export unless the exporter explicitly includes them (COL-051).
   4. A user removed from the page loses comment access immediately, and their past comments stay with the author name preserved.
-  5. A guest with comment-only access sees comments and can reply but cannot see page history (HIS-008).
+  5. A guest with comment-only access sees comments and can reply but cannot see page history (HIS-021).
   6. Comment bodies are covered by the same encryption as page bodies in cloud sync, and never travel in plaintext to a provider.
   7. A comment containing a mention of someone outside the workspace keeps the mention text but not a live link.
   8. Search over comments respects page permissions, so a search result never names a page the user cannot open.
@@ -187,13 +187,13 @@ Baseline checked at commit 37105ab: `packages/core/src/notification-center/index
   4. Hiding requires a reason from a fixed list: spam, abuse, off-topic, personal data. The reason is visible to moderators only.
   5. Deleting a thread removes all its comments from readers and keeps them in the trash for 30 days with the page (HIS-004).
   6. A hidden or deleted comment cannot be quoted or mentioned again, and an existing quote shows the stub.
-  7. Moderation actions are written to the activity log with actor, target and reason code (HIS-010).
+  7. Moderation actions are written to the activity log with actor, target and reason code (HIS-029).
   8. Reporting a comment sends a notice to page admins only, with no email to the author.
 - **Data:** `comments.hidden_at`, `hidden_by`, `hide_reason`, `previous_versions_json`; `comment_reports(id, comment_id, reporter_id, reason, created_at)`, migration 045.
 - **API and events:** `POST /api/comments/:id/hide`, `POST /api/comments/:id/report`; events `comment.hidden`, `comment.reported`.
 - **UI:** edit window state, delete with stub, moderator menu, report dialog.
 - **Repo placement:** `packages/core/src/comments/moderation.ts` (new), handlers under `apps/web/src/server/handlers/comments/`.
-- **Dependencies:** COL-020, COL-025, HIS-010.
+- **Dependencies:** COL-020, COL-025, HIS-029.
 - **Acceptance:**
   - [ ] Edit window closes and history is capped at 5 versions.
   - [ ] Hidden comment is invisible to readers and labelled for moderators.
@@ -300,7 +300,7 @@ Baseline checked at commit 37105ab: `packages/core/src/notification-center/index
   7. Accepting an invite on a device that already has an account links the identity and does not create a second account.
   8. An expired or used-up link shows a specific page with the reason and a way to request a new invite.
   9. Only owners and admins can invite. A member can request an invite and an admin approves it.
-  10. Every invitation, acceptance, revocation and role change is written to the activity log (HIS-010).
+  10. Every invitation, acceptance, revocation and role change is written to the activity log (HIS-029).
 - **Data:** `workspace_members(id, workspace_id, user_id, role, joined_at, invited_by)`, `invitations(id, workspace_id, token_hash, role, expires_at, max_uses, uses, revoked_at, created_by)`, `groups(id, workspace_id, name)`, `group_members(group_id, user_id)`, migration 046.
 - **API and events:** `POST /api/members/invite`, `POST /api/members/invite/accept`, `DELETE /api/members/invitations/:id`, `PATCH /api/members/:id`; events `member.joined`, `member.removed`, `invite.created`, `invite.revoked`.
 - **UI:** members page with roles, invite dialog, groups list, pending invitations.
