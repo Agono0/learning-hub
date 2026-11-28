@@ -184,7 +184,7 @@ One brief per area folder. Each lane owns its folder and writes only there. Read
 
 - **Owns:** `25-platform-specific/` (1 files, 3 lines today)
 - **Repo anchors (verify first):** apps/native/src-tauri (capabilities default, desktop, mobile), src/{focus,idle,lock_watchdog,lock_win,loopback_http,update}.rs, apps/web/src/platform/*.ts
-- **Research:** `gap7-*`
+- **Research:** `gap7-*`, `android-platform-07.md`, `platform-secret-storage-12.md` (provisional)
 - **Brief:** upgrade any short entries in your folder to the full template, then add new distinct features for the area, covering every feature type (settings, states, errors, limits, permissions, offline, import and export, accessibility, Arabic and RTL).
 
 ### 26-local-sync-device-discovery: Local sync, device discovery, LAN, Bluetooth, Wi-Fi Direct
