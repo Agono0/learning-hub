@@ -1,0 +1,107 @@
+#!/usr/bin/env node
+/**
+ * @file check-api-flows.mjs
+ * @description Flow-connectivity check (audit backlog B4): every `/api/...`
+ * path the web UI calls must resolve to a real Next route file under
+ * `apps/web/app/api`. Template segments (`${id}`) match dynamic folders
+ * (`[id]`, `[...slug]`). Exits non-zero and lists each dangling call.
+ *
+ * Usage: node scripts/check-api-flows.mjs [--root <repo root>]
+ */
+import { readdirSync, readFileSync, statSync, existsSync } from 'node:fs'
+import { join, relative, sep } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const SOURCE_EXT = /\.(ts|tsx|mts|js|jsx|mjs)$/
+const SKIP_DIR = new Set(['node_modules', '.next', '.next-tauri', 'dist', 'out', 'tests', '.git'])
+// Calls through the shared helpers or raw fetch, with a string/template literal.
+const CALL_RE =
+  /(?:api(?:Get|Send|Post|Put|Patch|Delete)|fetch)\s*(?:<[^>(]*>)?\s*\(\s*(['"`])(\/api\/[^'"`]*)\1/g
+
+function walk(dir, visit) {
+  for (const name of readdirSync(dir)) {
+    if (SKIP_DIR.has(name)) continue
+    const full = join(dir, name)
+    const st = statSync(full)
+    if (st.isDirectory()) walk(full, visit)
+    else visit(full)
+  }
+}
+
+/** Route patterns from folders that contain a route file. */
+export function collectRoutes(apiDir) {
+  const routes = []
+  walk(apiDir, (file) => {
+    if (!/[\\/]route\.(ts|tsx|js|mjs)$/.test(file)) return
+    const rel = relative(apiDir, file).split(sep).slice(0, -1)
+    routes.push(rel)
+  })
+  return routes
+}
+
+/** Normalise a called path to segments; `${...}` becomes a wildcard marker. */
+export function toSegments(raw) {
+  // Cut at a query string, a hash, or an interpolation glued to a segment
+  // (`/api/sync${x ? '?a=1' : ''}`), which is not a path segment on its own.
+  let clean = raw
+    .split('#')[0]
+    .replace(/(?<=[^/])\$\{[\s\S]*$/, '')
+    .split('?')[0]
+  clean = clean.replace(/^\/api\/?/, '')
+  return clean === '' ? [] : clean.split('/').filter(Boolean)
+}
+
+function segMatches(routeSeg, callSeg) {
+  if (/^\[\[\.\.\..+\]\]$/.test(routeSeg) || /^\[\.\.\..+\]$/.test(routeSeg)) return 'rest'
+  if (/^\[.+\]$/.test(routeSeg)) return callSeg !== ''
+  return routeSeg === callSeg || (callSeg.includes('${') && callSeg.startsWith('${'))
+}
+
+export function routeResolves(routes, segments) {
+  return routes.some((route) => {
+    // Route groups like (group) do not add a URL segment.
+    const parts = route.filter((s) => !/^\(.+\)$/.test(s))
+    for (let i = 0; i < parts.length; i += 1) {
+      const m = segMatches(parts[i], segments[i] ?? '')
+      if (m === 'rest') return segments.length >= i
+      if (!m) return false
+    }
+    return parts.length === segments.length
+  })
+}
+
+export function collectCalls(webDir) {
+  const calls = []
+  for (const sub of ['app', 'src']) {
+    const base = join(webDir, sub)
+    if (!existsSync(base)) continue
+    walk(base, (file) => {
+      if (!SOURCE_EXT.test(file) || /[\\/]app[\\/]api[\\/]/.test(file)) return
+      const text = readFileSync(file, 'utf8')
+      for (const m of text.matchAll(CALL_RE)) {
+        const line = text.slice(0, m.index).split('\n').length
+        calls.push({ path: m[2], file: relative(webDir, file), line })
+      }
+    })
+  }
+  return calls
+}
+
+export function findDangling(root) {
+  const webDir = join(root, 'apps', 'web')
+  const routes = collectRoutes(join(webDir, 'app', 'api'))
+  const calls = collectCalls(webDir)
+  const dangling = calls.filter((c) => !routeResolves(routes, toSegments(c.path)))
+  return { routes: routes.length, calls: calls.length, dangling }
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const i = process.argv.indexOf('--root')
+  const root = i > -1 ? process.argv[i + 1] : join(fileURLToPath(import.meta.url), '..', '..')
+  const { routes, calls, dangling } = findDangling(root)
+  console.log(
+    `api flow check: ${calls} calls, ${routes} route folders, ${dangling.length} dangling`,
+  )
+  for (const d of dangling) console.error(`DANGLING ${d.path}  (${d.file}:${d.line})`)
+  process.exit(dangling.length === 0 ? 0 : 1)
+}
