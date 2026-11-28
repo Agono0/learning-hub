@@ -198,7 +198,7 @@ One brief per area folder. Each lane owns its folder and writes only there. Read
 
 - **Owns:** `27-encryption-private-vault/` (1 files, 3 lines today)
 - **Repo anchors (verify first):** core/src/{sync-crypto,crypto-sync,identity-crypto}.ts, db/src/backup.ts, core/src/focus-lock/pin.ts
-- **Research:** none yet
+- **Research:** `encryption-local-first-E1.md` (provisional, see banner)
 - **Brief:** upgrade any short entries in your folder to the full template, then add new distinct features for the area, covering every feature type (settings, states, errors, limits, permissions, offline, import and export, accessibility, Arabic and RTL).
 
 ## Notes for the three new areas

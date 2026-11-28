@@ -36,3 +36,7 @@ Microsoft To Do, Asana, draw.io, citations chunk 51, Lokalise (5 pages). Nothing
 ## Counts (raw lines, markdown under docs/product-spec)
 
 Own spec 7270. Credited research 27156 (of which flagged provisional about 1900). Idea proposals 4618 (separate). Quarantined 2067 (no credit). Access ledgers 2389 (zero credit). Distinct full-template entries 388.
+
+## Partial Things sections (isolate, keep unrelated Todoist and TickTick evidence)
+
+Things-derived cells are quarantined, the rest stays credited. Quarantined: `coverage-map-tasks-v2-zero-credit.md` (all Things cells, lines 3, 8, 9, 11, 12, 13, 15 per bro list); Things dedup citations in the Todoist and TickTick analytics/admin files (3 and 2 lines, citations only); Microsoft To Do file (held, 4 Things lines, file undelivered). Ledger sections about culturedcode.com are kept as provenance. Full list: `research/access-ledger/things-quarantine-dependency-list.md`. No redaction has been done in place yet. No comparison fact from Things may be used in the spec.
