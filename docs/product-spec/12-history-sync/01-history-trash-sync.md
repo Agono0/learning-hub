@@ -127,3 +127,17 @@ Research input: `../research/gap2c-anytype-coda-capacities-craft-recovery.md` (m
   - [ ] A test deletes a property, restores it and asserts the row values return.
   - [ ] Page history never claims to protect against this unless the test passes.
 - **HIS-081** Restoring a container (database) restores its rows and attachments. Restoring only the container is not full recovery (see the Notion and Airtable research note above).
+
+## 12.10 Provisional candidates from the recovery comparison
+
+Source: `../research/gap2-missing-only-comparison.md`. Documented, provisional. Not approved as unique mechanics, and written only as tests for our design.
+
+- **HIS-090** A bin keeps removed objects until the user empties it or until a stated retention ends. Our default is the 30 days in HIS-004. Whether an indefinite bin is better is `[unverified]`.
+- **HIS-091** The bin has a fixed, discoverable location in settings and in the sidebar, with search and sort by deletion date.
+- **HIS-092** Restore returns the object with its links, settings and, for types and properties, their templates and values (ties to HIS-080).
+- **HIS-093** Cleanup suggestions: objects whose only parent was removed, or that lost their last link, are offered for deletion or keeping. The user dismisses or deletes. Nothing is deleted automatically.
+- **HIS-094** Permanent delete asks for confirmation every time.
+- **HIS-095** Removing a block that embeds or links an object does not delete the object. The UI says "removes the link only".
+- **HIS-096** A deletion log of removed items is exportable and importable, so a mistaken delete on one device can be undone from the log. (Anki-style `deleted.txt` is the idea, not a format to copy.)
+- **HIS-097** Backup contents are stated plainly: card text and scheduling only, or with media. A backup that omits media says so before the user relies on it (HIS-050).
+- **HIS-098** A one-way "force changes in one direction" recovery option exists for sync and is the documented route to undo a mistaken deletion, with a backup first (HIS-075).
