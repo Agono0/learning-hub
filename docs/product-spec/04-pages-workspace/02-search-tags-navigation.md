@@ -144,3 +144,7 @@ Acceptance:
 - [ ] PGS-054.2 Per-tab history.
 - [ ] PGS-054.3 Pinned tabs and restore.
 - [ ] PGS-054.4 Split pane.
+
+## Research input
+
+`../research/obsidian-inventory-17-mobile.md` (Obsidian mobile) informs the mobile behavior of PGS-054 and the editor toolbar on small screens. OS and device bounds stay as the source states them, and desktop-mobile parity is unknown. A data-loss warning we want (for example before discarding unsynced edits) is a requirement for us, not evidence that Obsidian's flow warns.
