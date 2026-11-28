@@ -105,3 +105,7 @@ Acceptance:
 - [ ] COL-030.2 Roles and groups.
 - [ ] COL-030.3 Key rotation on removal.
 - [ ] COL-030.4 Member profiles.
+
+## Research input for extensibility
+
+`../research/obsidian-inventory-03-plugins.md` (Obsidian community plugins and extension points) informs any future plugin system for Learning HUB. Its sandbox and permission conclusions are design reasoning, not verified limits, and catalog rows or generic extension points are not counted as unique spec entries. No plugin system is committed here: it needs its own ADR, because plugins would see learner data (reviews, notes) and the existing privacy rules in `docs/` apply.
