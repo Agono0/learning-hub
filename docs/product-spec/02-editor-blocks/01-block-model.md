@@ -205,3 +205,7 @@ Acceptance:
 - [ ] BLK-010.2 Background migration job with a progress indicator in Settings and a pause button.
 - [ ] BLK-010.3 Feature flag `blocks_editor` default off until BLK-010.1 and the editor basics (BLK-020 to BLK-032) ship.
 - [ ] BLK-010.4 Bullet-to-card link keeps pointing at the right block (`bulletId` becomes the block id).
+
+## Research input
+
+`../research/notion-inventory-02-blocks.md` (Notion blocks and content, including the block API) is the detailed source for BLK-001 to BLK-083. Two cautions are kept from the researcher: returned child IDs do not make a lost-response append retry idempotent, so any request-key design for appends is a proposal that needs its own test; and size limits and quotas are dated observations, not requirements.
