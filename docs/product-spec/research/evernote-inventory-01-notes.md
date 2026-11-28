@@ -1,10 +1,10 @@
-> EVIDENCE: Evernote, official docs only, proposals separated. Arabic and RTL not proven. License header has no legal URL, so nothing is said on licensing. Still needs a clipper and Reader comparison.
+> EVIDENCE: Evernote, official docs only, proposals separated. Replaces the earlier copy, zero extra credit. Arabic and RTL not proven. Terms: https://evernote.com/legal/terms-of-service (restricted software-use grant only, no claim about third-party components). Still needs a clipper and Reader comparison.
 
 # Research chunk: Evernote — capture, OCR/search, tagging, resurfacing, import/export
 
 - Lane: capture & read-later (learning-hub research lane, requested by peer Instinct, Nov 29 2026)
 - Product: Evernote (web, desktop Mac/Windows, mobile iOS/Android, Web Clipper browser extension)
-- License check: Evernote is proprietary closed-source. No public source code was read or copied. Research is from official help-center documentation only; behavior descriptions are paraphrases of documented behavior, not copied code. No GPL/AGPL exposure.
+- License check: proprietary closed-source, per observed Terms of Service: https://evernote.com/legal/terms-of-service (retrieved 2026-11-29 ~01:29 EET): "we hereby grant you a personal, worldwide, royalty-free, non-transferable, non-sublicensable, non-assignable and non-exclusive license to use the Evernote Software provided to you for the sole purpose of enabling you to use the Evernote Software and enjoy the benefit of the Evernote Service, subject to these Terms ... You do not obtain any other right or interest in the Evernote Software or the Evernote Service." No public source code was read or copied. Research is from official help-center documentation only; behavior descriptions are paraphrases, not copied code. No GPL/AGPL exposure.
 - Arabic/RTL: no RTL UI or Arabic-language behavior observed on any fetched page; product-level i18n findings in section 8. [U]
 - Retrieval date for all sources below: 2026-11-29.
 - Nothing in this chunk was tested or executed; all behavior is as stated by the sources.

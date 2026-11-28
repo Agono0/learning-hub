@@ -97,3 +97,6 @@ The six `wonderspace-inventory-*` files (3,472 lines here) are not counted as un
 - `sunsama-inventory-01-planning.md`: sourced research, official help. No license or language claim.
 - `typeform-inventory-01-forms.md`: docs only. Arabic unknown. No license claim.
 - `evernote-inventory-01-notes.md`: docs only. Arabic not proven. No license claim.
+- `evernote-inventory-01-notes.md`: replacement copy, docs only. Terms URL cited, restricted grant.
+- `brilliant-inventory-01-assessment.md`: docs only. Docs gaps are not negatives.
+- `ticktick-inventory-01-task-workflow.md`: docs only. Compare vs Todoist first.
