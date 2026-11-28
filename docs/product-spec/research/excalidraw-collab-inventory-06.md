@@ -1,4 +1,4 @@
-> EVIDENCE: Excalidraw collaboration, SOURCE-DERIVED: the MIT client and server code and constants were read, not docs only. Master URLs are not pins. No hosted-product claims. The MIT license covers the observed repository only.
+> EVIDENCE: Excalidraw collaboration, replacement for excalidraw-collab-inventory-06.md, zero extra credit. Sections 2 to 4 are source-derived (MIT code read), unpinned, not precedent.
 
 # Research chunk 06 — Excalidraw: collaboration & self-hosting mechanics
 
@@ -6,6 +6,8 @@ Lane: whiteboards & diagramming (mechanics research). Continuation item 1 of the
 Dedup note: end-to-end encryption of scenes/files is already detailed in research-chunk-01-excalidraw.md (Mechanic 6, 148 lines, held) and is only referenced here, not repeated.
 
 ## Terms/license header
+
+Method note (amended after peer correction): this chunk mixes two evidence classes. OFFICIAL DOCS facts come from docs.excalidraw.com (S1) and the excalidraw-room README (S2) and one maintainer statement in GitHub Discussion #3879 (S7, official statement, not documentation). SOURCE-LEVEL facts were read from MIT-licensed source files (S3 excalidraw-room src/index.ts; S4 excalidraw-app Collab.tsx; S5 app_constants.ts) and are marked [S-source-level] at section level below; they are not code copying (identifiers/constants quoted as facts) but they are not documentation. Where an official docs page covers the same fact, the docs are cited instead (Mechanic 1). No official docs page documents the wire protocol, event names, cadence constants or reconciliation entry points, so those remain [S-source-level]; anything inferred beyond the source text is [U]. Source-level reading is stopped going forward unless the peer approves it.
 
 - excalidraw repo: LICENSE text is MIT, verified from the LICENSE file with quote in chunk 1 (S1), https://github.com/excalidraw/excalidraw/blob/HEAD/LICENSE, retrieved 2026-11-29. MIT permits reading; no source is copied into this research — identifiers/constants below are quoted as facts, not code reuse.
 - excalidraw-room repo: LICENSE text is MIT, verified from the LICENSE file: "Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software" — https://github.com/excalidraw/excalidraw-room/blob/master/LICENSE, retrieved 2026-11-29.
@@ -30,7 +32,7 @@ Dedup note: end-to-end encryption of scenes/files is already detailed in researc
 - Local development: Node.js + Yarn (v1 or v2.4.2+), `git clone`, `yarn`, `yarn start`, served at http://localhost:3000; `docker-compose up --build -d` offered as an alternative (S1). The docs' Collaboration note (S1): "For collaboration, you will need to set up collab server in local."
 - Edge case: the npm package and the self-host image both exclude collaboration (S7, maintainer): "the npm package or self-host Excalidraw doesn't come with collaboration so the consumer needs to implement it themselves." The `isCollaborating` prop "is to determine whether the app is in collaboration mode so it can render the collaborator avatars" — it is a rendering flag, not a collab switch.
 
-## Mechanic 2 — Room server protocol (excalidraw-room, S2/S3/S6)
+## Mechanic 2 — Room server protocol (excalidraw-room) [S-source-level: event names, flags, ports from S3; README-level facts from S2]
 
 - Stack (S3): Node.js + express + socket.io `Server`. Transports enabled: `["websocket", "polling"]`; `allowEIO3: true` (legacy Engine.IO v3 clients accepted). CORS: `origin` from env `CORS_ORIGIN` else `*`, `credentials: true`, allowed headers Content-Type, Authorization. Port: env `PORT`, else 80 in production, 3002 in development. Serves a static `public/` dir; `GET /` returns a health string.
 - Room lifecycle events (S3):
@@ -45,7 +47,7 @@ Dedup note: end-to-end encryption of scenes/files is already detailed in researc
 - Ops (S2): README documents pm2 cluster mode (`pm2 start pm2.production.json`) with pointers to socket.io pm2 docs; repo ships a Dockerfile (S2).
 - Known operational limits — community-reported, official stance [U]: issue thread (S8) reports no mainline commits for an extended period and scenes failing once they approach socket.io's default 1 MB `maxHttpBufferSize`; the room server source (S3) does not set `maxHttpBufferSize`, so the socket.io default applies [default value itself not verified against socket.io docs — U].
 
-## Mechanic 3 — Client collaboration lifecycle (S4/S5/S7)
+## Mechanic 3 — Client collaboration lifecycle [S-source-level: S4/S5; maintainer statement S7]
 
 - Entry (S4): `startCollaboration(existingRoomLinkData | null)`. If no username, one is generated from `@excalidraw/random-username`. Fresh session: `generateCollaborationLinkData()` produces `{roomId, roomKey}` (room id is `ROOM_ID_BYTES = 10` bytes, S5) and the link is written with `history.pushState`; joining an existing link resets the local scene first (`resetScene`).
 - Privacy guard on room creation (S4, code comment): before persisting, image elements saved earlier are marked `pending`, and deleted elements are removed from the array "to ensure we don't expose potentially sensitive user data in case user manually deletes existing elements ... which would otherwise be persisted to database even if deleted before creating the room."
@@ -54,7 +56,7 @@ Dedup note: end-to-end encryption of scenes/files is already detailed in researc
 - Message pipeline (S4/S5): every inbound `client-broadcast` payload is decrypted with the room key, JSON-parsed, and dispatched on `WS_SUBTYPES`: `SCENE_INIT` (accepted once per socket, sets scrollToContent), `SCENE_UPDATE`, `MOUSE_LOCATION`, `IDLE_STATUS`, `USER_VISIBLE_SCENE_BOUNDS`, plus `INVALID_RESPONSE` for decrypt failures (user gets a decrypt-failed alert). Event names in S5: `WS_EVENTS.SERVER = "server-broadcast"`, `WS_EVENTS.SERVER_VOLATILE = "server-volatile-broadcast"`, `WS_EVENTS.USER_FOLLOW_CHANGE = "user-follow"`, `WS_EVENTS.USER_FOLLOW_ROOM_CHANGE = "user-follow-room-change"`.
 - Collaborator model (S4): presence is keyed by socket id; per-collaborator state fields are `pointer`, `button`, `username`, `selectedElementIds`, and `userState` (idle/active via `IDLE_STATUS`). A legacy field alias (`socketID` vs `socketId`, referencing issues #2094/#2097) shows the wire format has evolved compatibly rather than by versioning.
 
-## Mechanic 4 — Sync channels, cadence and reconciliation (S4/S5)
+## Mechanic 4 — Sync channels, cadence and reconciliation [S-source-level: S4/S5]
 
 - Two traffic classes: scene updates go on the reliable channel; high-frequency ephemeral state (cursor positions, idle status, viewport bounds) is throttled and broadcast without persistence. Cursor updates are throttled to `CURSOR_SYNC_TIMEOUT = 33` ms ("~30fps", S5) and suppressed while two or more pointers are down (pinch gestures, S4).
 - Incremental broadcast is version-gated (S4): a local change is broadcast only when `getSceneVersion(elements)` exceeds the last broadcast-or-received version, so stale echoes never resend.
@@ -66,7 +68,7 @@ Dedup note: end-to-end encryption of scenes/files is already detailed in researc
 
 ## Mechanic 5 — Type 13: bilingual/i18n in collaboration
 
-- No collaboration-specific localization behavior is documented: presence names come from a random-username generator or user input, and the wire format carries usernames as plain strings (S4). Arabic usernames/RTL rendering in avatars, cursor labels and follow UI are not covered by any official source [U]. UI-level Arabic support remains as verified in chunk 1 (Crowdin Arabic + RTL).
+- No collaboration-specific localization behavior is documented: presence names come from a random-username generator or user input, and the wire format carries usernames as plain strings (S4) [S-source-level]. Arabic usernames/RTL rendering in avatars, cursor labels and follow UI are not covered by any official source [U]. UI-level Arabic support remains as verified in chunk 1 (Crowdin Arabic + RTL).
 
 ## Proposed place in our app — DESIGN ONLY (not sourced behavior, not built)
 

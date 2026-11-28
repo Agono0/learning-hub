@@ -1,3 +1,5 @@
+> QUARANTINED (access-compliance hold, 2026-11-29): excluded from credit and reuse. Provenance kept. No factual falsity implied. Reason: the source site terms may restrict automated or systematic retrieval (Discourse meta ToS; Zotero terms 6(h) and Elsevier terms for citations), and earlier fetches predated that check. Do not fetch those domains automatically. Counted separately from credited totals.
+
 > BOOKKEEPING: cross-product support synthesis. Design only, zero new mechanics, zero credit. Coverage incomplete: depends on Zendesk 02 states and SLA, not yet received.
 
 # Chunk 4 - Cross-product model: community moderation plus a support desk

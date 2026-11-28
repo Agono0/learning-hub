@@ -110,7 +110,7 @@ The six `wonderspace-inventory-*` files (3,472 lines here) are not counted as un
 - `canvas-inventory-02-gradebook-periods.md`: AGPL ideas only.
 - `notion-calendar-inventory-03.md`: docs only. License unknown.
 - `forest-inventory-03.md`: docs only. Arabic UI unproven.
-- `citations-writing-inventory.md`: docs only. Mendeley terms failed. Scrivener community wiki.
+- `quarantine/citations-writing-inventory.md`: docs only. Mendeley terms failed. Scrivener community wiki. QUARANTINED, no credit, no reuse.
 - `things-inventory-03-task-workflow.md`: docs only. Credit deltas only.
 - `focusmate-inventory-04.md`: vendor claims, dated pricing.
 - `readwise-inventory-03.md`: re-read, dedup vs earlier Readwise.
@@ -129,18 +129,18 @@ The six `wonderspace-inventory-*` files (3,472 lines here) are not counted as un
 - `habitica-inventory-g1.md`: REPLACED, full URLs, GPL ideas only.
 - `pomofocus-inventory-05.md`: REPLACED copy.
 - `apple-notes-inventory-05.md`: docs only. Arabic OCR unverified.
-- `discourse-moderation-inventory-01.md`: docs only. Source conflicts noted.
+- `quarantine/discourse-moderation-inventory-01.md`: docs only. Source conflicts noted. QUARANTINED, no credit, no reuse.
 - `synthesis-planning-zero-credit.md`: zero credit.
 - `google-keep-inventory-04.md`: REPLACED copy.
 - `apple-notes-inventory-05.md`: REPLACED copy, adds language list URL.
 - `nagwa-inventory-06.md`: REPLACED copy.
-- `citations-deep-dive-inventory.md`: docs only. Licensing unresolved.
+- `quarantine/citations-deep-dive-inventory.md`: docs only. Licensing unresolved. QUARANTINED, no credit, no reuse.
 - `edraak-inventory-07.md`: terms URL unresolved.
 - `todoist-inventory-04-admin-billing-security.md`: vendor claims, dated prices.
 - `arabic-dictionaries-inventory-08.md`: automated access restricted, no scraping.
 - `diacritics-keyboard-inventory-09.md`: Farasa license unknown, Mishkal GPL.
 - Planning corrections: sunsama-01, motion-02, notion-calendar-03, google-calendar-04 and google-calendar-api-05 were replaced by corrected copies. No added credit.
-- `citations-deep-dive-inventory.md`: REPLACED copy.
+- `quarantine/citations-deep-dive-inventory.md`: REPLACED copy. QUARANTINED, no credit, no reuse.
 - `ticktick-inventory-05-admin-billing-security.md`: dated vendor claims.
 - `weblate-inventory-l10n-02.md`: GPL ideas only, unpinned docs.
 - `apple-notes-inventory-05.md`: REPLACED copy.
@@ -149,17 +149,25 @@ The six `wonderspace-inventory-*` files (3,472 lines here) are not counted as un
 - `miro-inventory-03.md`: docs only.
 - `figjam-inventory-04.md`: docs only.
 - `zendesk-inventory-03-automation-routing-kb.md`: header claim ignored.
-- `synthesis-support-cross-product-zero-credit.md`: zero credit.
+- `quarantine/synthesis-support-cross-product-zero-credit.md`: zero credit. QUARANTINED, no credit, no reuse.
 - `things-inventory-06-billing-security.md`: tracking statements unresolved.
 - `audit-originals-dedup-28.md`: zero credit.
 - `synthesis-whiteboards-zero-credit.md`: zero credit.
 - `zendesk-inventory-02-states-sla.md`: docs only.
 - `zendesk-inventory-03-automation-routing-kb.md`: REPLACED copy.
-- `discourse-spam-abuse-inventory-05.md`: docs only. Arabic points are hypotheses.
+- `quarantine/discourse-spam-abuse-inventory-05.md`: docs only. Arabic points are hypotheses. QUARANTINED, no credit, no reuse.
 - `audit-vs-originals-34.md`: zero credit.
 - `synthesis-whiteboards-zero-credit.md`: REPLACED copy, zero credit.
 - 16-mobile-native-accessibility/01 now holds A11-001..006 (full template, from gap7).
 - `icu-cldr-plurals-inventory-l10n-03.md`: official contracts, not executed. Arabic many/other uses n mod 100 (103 few, 111 many), not a 100-plus cutoff. MF2 is draft.
 - `zendesk-inventory-06-views-csat.md`: docs only, Arabic survey labels unknown.
-- `support-lane-index-zero-credit.md`: zero credit.
+- `quarantine/support-lane-index-zero-credit.md`: zero credit. QUARANTINED, no credit, no reuse.
 - `excalidraw-collab-inventory-06.md`: source-derived (MIT code read), master URLs not pins.
+
+## Quarantine (access-compliance hold, 2026-11-29)
+
+Files under `research/quarantine/` are held from credit and reuse because the source terms may restrict automated or systematic retrieval. Provenance is kept and nothing is deleted. Zendesk access check is pending and is not assumed to have passed.
+
+- `coverage-map-tasks-v2-zero-credit.md`: zero credit.
+- `figjam-plugin-api-inventory-07.md`: docs only, Arabic unknown.
+- Excalidraw collab replaced by a 92 line copy, no extra credit.

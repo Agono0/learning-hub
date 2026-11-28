@@ -1,3 +1,5 @@
+> QUARANTINED (access-compliance hold, 2026-11-29): excluded from credit and reuse. Provenance kept. No factual falsity implied. Reason: the source site terms may restrict automated or systematic retrieval (Discourse meta ToS; Zotero terms 6(h) and Elsevier terms for citations), and earlier fetches predated that check. Do not fetch those domains automatically. Counted separately from credited totals.
+
 > EVIDENCE: Zotero, Mendeley, Scrivener. Mendeley terms fetch failed. Scrivener is community-wiki evidence. Docs only.
 
 # Chunk 49 — Family (c): Zotero, Mendeley, Scrivener (citations & writing mechanics)

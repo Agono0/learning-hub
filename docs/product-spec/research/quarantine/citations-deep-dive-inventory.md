@@ -1,3 +1,5 @@
+> QUARANTINED (access-compliance hold, 2026-11-29): excluded from credit and reuse. Provenance kept. No factual falsity implied. Reason: the source site terms may restrict automated or systematic retrieval (Discourse meta ToS; Zotero terms 6(h) and Elsevier terms for citations), and earlier fetches predated that check. Do not fetch those domains automatically. Counted separately from credited totals.
+
 > EVIDENCE: citations deep dive, replacement for citations-deep-dive-inventory.md, zero extra credit.
 
 # Chunk 50 — Family (c) deep dive: Zotero note templates & sync, Mendeley citation language, Scrivener snapshots & Pandoc paths
