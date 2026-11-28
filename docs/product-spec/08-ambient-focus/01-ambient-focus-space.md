@@ -338,3 +338,7 @@ Acceptance:
 - [ ] AMB-060.1 Flash and motion checks.
 - [ ] AMB-060.2 Volume safety defaults.
 - [ ] AMB-060.3 Sensory settings page (motion, sound, brightness).
+
+## Research input
+
+`../research/wonderspace-inventory-01-focus-engine.md` (WonderSpace focus and session engine) is the detailed source for AMB-010 to AMB-013 and LRN-006. It rests on signed-out UI and dated vendor posts only, with no authenticated testing, so controls do not prove signed-in outcomes. Themes and ambience chunks follow.
