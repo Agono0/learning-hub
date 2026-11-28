@@ -38,3 +38,6 @@ Raw research that the spec entries draw on. Status labels in these files (verifi
 - `busuu-inventory-01-grammar-ratings-certificates.md`: CEFR alignment is not an accredited qualification.
 - `affine-inventory-01-core-pricing.md`: the license note applies to the editor only.
 - `appflowy-inventory-12-deltas.md`: AGPL, ideas only. Compare against inventories 01..11 before counting as unique.
+- `coda-inventory-01..02`: viewer-dependent filters are not row-level security. Pack security docs were not retrieved. Pricing and quota are unsettled.
+- `craft-inventory-01-documents-sharing-dailynotes.md`: official mutable docs, untested.
+- `airtable-inventory-01-views-automations-interfaces.md`: personal and locked views are not data isolation.

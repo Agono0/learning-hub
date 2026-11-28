@@ -148,3 +148,5 @@ Acceptance:
 ## Research input
 
 `../research/obsidian-inventory-17-mobile.md` (Obsidian mobile) informs the mobile behavior of PGS-054 and the editor toolbar on small screens. OS and device bounds stay as the source states them, and desktop-mobile parity is unknown. A data-loss warning we want (for example before discarding unsynced edits) is a requirement for us, not evidence that Obsidian's flow warns.
+
+Research input: `../research/craft-inventory-01-documents-sharing-dailynotes.md` (documents, sharing and daily notes; official mutable docs, untested).

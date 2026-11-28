@@ -530,3 +530,5 @@ Edge cases and acceptance: No HTML; only theme tokens are accepted so dark mode 
 Returns: visual Priority: P1 Depends on: DBS-050
 Rule: A progress bar cell.
 Edge cases and acceptance: Clamps between 0 and max; max=0 renders empty.
+
+Research inputs: `../research/coda-inventory-01-tables-formulas.md`, `../research/coda-inventory-02-automations-packs-pricing.md` and `../research/airtable-inventory-01-views-automations-interfaces.md`. A viewer-dependent filter is not row-level security, and a personal or locked view is not data isolation. Pack security docs were not retrieved, and pricing and quota are unsettled.
