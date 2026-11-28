@@ -24,7 +24,7 @@ To add, by category:
 - Flashcards and SRS: Anki variants (AnkiDroid, AnkiMobile), Quizlet peers (Cram, StudyStack, Chegg Prep), Remnote, Orbit, Mnemosyne, SuperMemo, Memrise peers, Clozemaster, Lingq, Pimsleur, Babbel, Rosetta Stone, Drops, Lingodeer, Hello Chinese, Arabic apps (Arabic by Nemo, Madinah Arabic apps, Almaany dictionaries, Alif Baa apps), Kitsun, WaniKani, Bunpo.
 - Study planners and exam prep: Notion study templates, Todoist, Forest, Focusmate, StudyBunny, Shovel, MyStudyLife, Quizlet Learn, UWorld, Magoosh, Khan test prep, Examtopics, Thanaweya Amma and Egyptian exam platforms (Nagwa, Edfa, Tutorials), Gulf and Levant platforms, Duolingo English Test, Kaplan, ProProfs.
 - LMS and course tools: Moodle, Canvas, Blackboard, Google Classroom, Teachable, Thinkific, Kajabi, Udemy, Skillshare, Udacity, Masterclass, Open edX, Kolibri, Alison, FutureLearn, Edraak, Rwaq, Nafham.
-- Whiteboard and canvas: Miro, FigJam, Excalidraw, tldraw, Milanote, Obsidian Canvas peers, Muse, Concepts.
+- Whiteboard and canvas: Miro, FigJam, Excalidraw, tldraw, Milanote, Obsidian Canvas peers, Concepts.
 - Task and project: Todoist, TickTick, Things, Asana, Linear, ClickUp, Trello, Basecamp, Height, Motion, Sunsama, Akiflow, Habitica, Notion Calendar, Fantastical, Cron.
 - Reading and read-later: Pocket, Instapaper, Matter, Omnivore, Raindrop, Zotero, Readwise Reader, Kindle notes, Apple Books, Hypothesis, Perusall.
 - Language learning: see flashcards list, plus Tandem, HelloTalk, iTalki, Speak, ELSA, Lingvist, Anki-for-languages tooling.
