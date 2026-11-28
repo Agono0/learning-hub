@@ -101,3 +101,18 @@ Baseline checked against `packages/core/src/tasks/trash.ts`, `tasks/undo.ts`, `p
 ## Research input
 
 `../research/gap2a-notion-airtable-recovery-conflict-offline.md` (dated, untested, partly overlaps the earlier Notion and Airtable inventories). Points to test against our design, not to copy: staged trash versus archive (HIS-001..006), snapshot and restore scope (HIS-050), type-specific conflicts and offline cache limits (HIS-040..043), role-tiered restore and writer attribution (HIS-023, PRM-040), per-tab undo (HIS-010). Restoring a database container is not full content recovery, so HIS-003 and HIS-050 must restore rows and attachments too. Retention tiers and cadence in the source are dated, and our numbers in HIS-022 stay `[unverified]`.
+
+## 12.8 Local recovery snapshots and backup details
+
+Research input: `../research/gap2b-obsidian-anki-recovery.md` (distinct parts only: device-local snapshots, a separate recent-activity list, Anki backup and deletion-log details). Acceptance criteria for us, not claims about those products.
+
+- **HIS-070** Local snapshots protect against accidental deletion and corruption on one device, independent of sync.
+  - [ ] Snapshots are taken on a timer while editing and kept for a set number of days.
+  - [ ] Snapshots stay on the device and are excluded from sync and from backups sent to a provider.
+  - [ ] A snapshot restore never overwrites silently. It opens a compare view first.
+  - [ ] The UI says local snapshots are not a full backup.
+- **HIS-071** Snapshot scope is stated. Decide whether it covers page bodies only or also database rows, and say which in the UI. A recovery feature limited to some file types must name them.
+- **HIS-072** A recent-activity list shows the last synced changes (who, what, when) and links to the version history of each item. It is separate from per-page history (HIS-020).
+- **HIS-073** Scheduled automatic backups rotate and keep a bounded count, and a deletion log records items deleted in the last N days so a user can find what was removed. `[unverified]` N.
+- **HIS-074** Disk space: snapshot and backup storage has a cap with a visible usage number and a purge action.
+- **HIS-075** A first sync or a restore that would replace local data shows a one-way choice (keep local, keep remote) with item counts and takes a backup first.
