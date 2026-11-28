@@ -390,7 +390,7 @@ export const INVITE_TOKEN_PREFIX = 'lh2.'
 /** Shortest invite secret accepted; matches the `min(8)` the HTTP and MCP schemas already enforce. */
 export const MIN_INVITE_SECRET_LENGTH = 8
 
-const INVITE_TOKEN_FORMAT = /^lh2\.[A-Za-z0-9_-]{22}$/
+export const INVITE_TOKEN_FORMAT = /^lh2\.[A-Za-z0-9_-]{22}$/
 
 export function issueInviteToken(channelId: string, inviteSecret: string): string {
   if (inviteSecret.length < MIN_INVITE_SECRET_LENGTH) {
