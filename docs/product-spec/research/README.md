@@ -31,3 +31,4 @@ Raw research that the spec entries draw on. Status labels in these files (verifi
 - `readwise-inventory-01-highlight-review.md`: Readwise Highlights only, not Reader-specific. Official docs, no retention guarantees.
 - `capacities-inventory-01..03`: official mutable docs, nothing tested. Credit only the distinct deltas (object conversion, properties, date context, query variables). Generic object, query and reference concepts overlap earlier products.
 - `capacities-inventory-04..06`: AI, pricing and limits, import and export. Dated and untested. The product's AI approval settings grant nothing to our workflow. An export schedule is not proof of recovery fidelity.
+- `coursera-edx-inventory-01-progress-certificates.md`: keep the deadline, payment and certificate-hours exceptions. The earlier "no virtual currency" claim was unsupported and was replaced with "not verified".

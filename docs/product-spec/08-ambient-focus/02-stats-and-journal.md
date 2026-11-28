@@ -69,3 +69,5 @@ Acceptance:
 Research input: `../research/duolingo-inventory-01-mechanics.md`. Only the distinct mechanics (freeze, repair, cohorts, tournaments) are relevant to us, and its XP examples are not a universal rate table.
 
 Research input: `../research/khan-inventory-01-mastery-progress.md`. Keep effort rewards separate from mastery evidence in our own stats. Its percentages and country revisions are dated observations, not policy.
+
+Research input: `../research/coursera-edx-inventory-01-progress-certificates.md` (progress and certificates; deadline, payment and certificate-hours exceptions apply).
