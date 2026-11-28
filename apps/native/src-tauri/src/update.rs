@@ -162,6 +162,9 @@ pub struct UpdatePointer {
     /// Optional human-facing release notes for the banner/changelog panel.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub notes: Option<String>,
+    /// Staged rollout percent (0..=100); absent means everyone.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub rollout_percent: Option<u8>,
 }
 
 // ─── Errors ──────────────────────────────────────────────────────────────────

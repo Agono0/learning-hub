@@ -61,6 +61,7 @@ import {
   type ProfileKnobChange,
 } from '@learning-hub/core/learner-profile'
 import {
+  DEFAULT_PALETTE,
   PALETTES,
   applyThemePreference,
   setPalette,
@@ -813,7 +814,7 @@ export default function SettingsPage() {
               items={PALETTES.map((p) => ({
                 value: p.id,
                 label: p.label,
-                ...(p.id === 'calm' ? { hint: 'Default' } : {}),
+                ...(p.id === DEFAULT_PALETTE ? { hint: 'Default' } : {}),
                 icon: (
                   <span
                     aria-hidden="true"

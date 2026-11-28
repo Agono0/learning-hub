@@ -104,6 +104,7 @@ describe('device-local update settings store', () => {
       autoCheckIntervalHours: 72,
       wifiOnly: false,
       autoApply: false,
+      backgroundDownload: false,
     })
     expect(store.get('lh-update-settings')).toContain('"channel":"stable"')
     const loaded = loadUpdateSettings()

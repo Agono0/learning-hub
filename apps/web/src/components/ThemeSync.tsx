@@ -11,12 +11,16 @@ export type ThemePreference = 'dark' | 'light' | 'system' | 'e-ink'
 export const THEME_STORAGE_KEY = 'lh-theme'
 
 /** Color palettes — ids double as world-mood ids (see lib/three/WorldMood.ts). */
-export type PaletteId = 'calm' | 'forest' | 'ocean' | 'sunset' | 'blossom' | 'midnight'
+export type PaletteId = 'atelier' | 'calm' | 'forest' | 'ocean' | 'sunset' | 'blossom' | 'midnight'
+
+/** Palette a fresh install starts with. Stored choices are never overridden. */
+export const DEFAULT_PALETTE: PaletteId = 'atelier'
 
 export const PALETTE_STORAGE_KEY = 'lh-palette'
 export const PALETTE_CHANGE_EVENT = 'lh-palette-change'
 
 export const PALETTES: Array<{ id: PaletteId; label: string; swatch: string[] }> = [
+  { id: 'atelier', label: 'Atelier', swatch: ['#faf9f5', '#efe9de', '#cc785c', '#181715'] },
   { id: 'calm', label: 'Calm', swatch: ['#f6f8f5', '#7c8f84', '#56735f', '#0e120f'] },
   { id: 'forest', label: 'Forest', swatch: ['#f3f8f1', '#6f9b6a', '#3f7d46', '#0d130c'] },
   { id: 'ocean', label: 'Ocean', swatch: ['#f2f7fa', '#6f93b8', '#2f6ea3', '#0c1116'] },
@@ -31,7 +35,7 @@ export function normalizeThemePreference(raw: string | null | undefined): ThemeP
 }
 
 export function normalizePalette(raw: string | null | undefined): PaletteId {
-  return PALETTES.some((p) => p.id === raw) ? (raw as PaletteId) : 'calm'
+  return PALETTES.some((p) => p.id === raw) ? (raw as PaletteId) : DEFAULT_PALETTE
 }
 
 export function resolveIsDark(pref: ThemePreference): boolean {
@@ -59,11 +63,11 @@ export function applyThemePreference(pref: ThemePreference): void {
 }
 
 function readStoredPalette(): PaletteId {
-  if (typeof window === 'undefined') return 'calm'
+  if (typeof window === 'undefined') return DEFAULT_PALETTE
   try {
     return normalizePalette(window.localStorage.getItem(PALETTE_STORAGE_KEY))
   } catch {
-    return 'calm'
+    return DEFAULT_PALETTE
   }
 }
 
@@ -88,7 +92,11 @@ const paletteStore = {
 
 /** Reactive handle on the active color palette (re-renders when it changes). */
 export function usePalette(): PaletteId {
-  return useSyncExternalStore(paletteStore.subscribe, paletteStore.getSnapshot, () => 'calm')
+  return useSyncExternalStore(
+    paletteStore.subscribe,
+    paletteStore.getSnapshot,
+    () => DEFAULT_PALETTE,
+  )
 }
 
 export function setPalette(palette: PaletteId): void {

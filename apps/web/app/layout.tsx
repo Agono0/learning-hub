@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next'
-import { Inter, Sora } from 'next/font/google'
+import { Inter, Newsreader, Sora } from 'next/font/google'
 import './globals.css'
 import { Providers } from '@/components/Providers'
 import { AppShell } from '@/components/AppShell'
@@ -15,6 +15,13 @@ const sora = Sora({
   subsets: ['latin'],
   weight: ['500', '600', '700'],
   variable: '--font-heading',
+  display: 'swap',
+})
+/** Serif display face for the Atelier palette (open-licence, editorial). Latin only. */
+const newsreader = Newsreader({
+  subsets: ['latin'],
+  weight: ['400', '500', '600'],
+  variable: '--font-serif',
   display: 'swap',
 })
 const inter = Inter({
@@ -39,20 +46,20 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: 'cover',
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#fafafa' },
-    { media: '(prefers-color-scheme: dark)', color: '#0a0a0b' },
+    { media: '(prefers-color-scheme: light)', color: '#faf9f5' },
+    { media: '(prefers-color-scheme: dark)', color: '#181715' },
   ],
 }
 
 /** Applies mode + palette before first paint (no flash). Mirrors ThemeSync. */
-const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem('lh-theme')||'dark';var e=t==='e-ink';var d=!e&&(t==='dark'||(t==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches));document.documentElement.classList.toggle('dark',d);document.documentElement.classList.toggle('theme-e-ink',e);document.documentElement.style.colorScheme=e?'light':(d?'dark':'light');var p=localStorage.getItem('lh-palette');document.documentElement.dataset.theme=p||'calm';}catch(e){}})();`
+const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem('lh-theme')||'dark';var e=t==='e-ink';var d=!e&&(t==='dark'||(t==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches));document.documentElement.classList.toggle('dark',d);document.documentElement.classList.toggle('theme-e-ink',e);document.documentElement.style.colorScheme=e?'light':(d?'dark':'light');var p=localStorage.getItem('lh-palette');document.documentElement.dataset.theme=p||'atelier';}catch(e){}})();`
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html
       lang="en"
-      className={`dark ${sora.variable} ${inter.variable}`}
-      data-theme="calm"
+      className={`dark ${sora.variable} ${inter.variable} ${newsreader.variable}`}
+      data-theme="atelier"
       suppressHydrationWarning
     >
       <head>
