@@ -184,6 +184,65 @@ describe('checkForUpdate (pointer fetch + version verdict)', () => {
     vi.unstubAllEnvs()
   })
 
+  describe('staged rollout', () => {
+    beforeEach(() => {
+      vi.stubEnv('LH_APP_VERSION', '1.0.0')
+    })
+    afterEach(() => {
+      vi.unstubAllEnvs()
+    })
+
+    it('holds a background check back when the install is outside the slice', async () => {
+      transportMocks.apiGet.mockResolvedValue({
+        version: '2.0.0',
+        publishedAt: '',
+        notes: null,
+        rolloutPercent: 0,
+      })
+      const { checkForUpdate: fresh } = await freshUpdates()
+      const result = await fresh({ background: true, installId: 'install-a' })
+      expect(result.status).toBe('up-to-date')
+      expect(result.reason).toBe('staged-rollout')
+      expect(result.offer).toBeNull()
+    })
+
+    it('still offers the update on a manual check during a staged rollout', async () => {
+      transportMocks.apiGet.mockResolvedValue({
+        version: '2.0.0',
+        publishedAt: '',
+        notes: null,
+        rolloutPercent: 0,
+      })
+      const { checkForUpdate: fresh } = await freshUpdates()
+      const result = await fresh({ installId: 'install-a' })
+      expect(result.status).toBe('available')
+    })
+
+    it('offers a background check once the install is inside the percent', async () => {
+      transportMocks.apiGet.mockResolvedValue({
+        version: '2.0.0',
+        publishedAt: '',
+        notes: null,
+        rolloutPercent: 100,
+      })
+      const { checkForUpdate: fresh } = await freshUpdates()
+      const result = await fresh({ background: true, installId: 'install-a' })
+      expect(result.status).toBe('available')
+    })
+
+    it('ignores an invalid rolloutPercent from the proxy (treated as everyone)', async () => {
+      transportMocks.apiGet.mockResolvedValue({
+        version: '2.0.0',
+        publishedAt: '',
+        notes: null,
+        rolloutPercent: 500,
+      })
+      const { checkForUpdate: fresh } = await freshUpdates()
+      const result = await fresh({ background: true, installId: 'install-a' })
+      expect(result.status).toBe('available')
+    })
+  })
+
   it('honors a channel override over the stored setting', async () => {
     transportMocks.apiGet.mockResolvedValue({ version: '1.0.0', publishedAt: '', notes: null })
     await checkForUpdate({ channel: 'beta' })
