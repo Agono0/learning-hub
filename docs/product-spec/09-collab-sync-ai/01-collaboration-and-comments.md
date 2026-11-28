@@ -109,3 +109,5 @@ Acceptance:
 ## Research input for extensibility
 
 `../research/obsidian-inventory-03-plugins.md` (Obsidian community plugins and extension points) informs any future plugin system for Learning HUB. Its sandbox and permission conclusions are design reasoning, not verified limits, and catalog rows or generic extension points are not counted as unique spec entries. No plugin system is committed here: it needs its own ADR, because plugins would see learner data (reviews, notes) and the existing privacy rules in `docs/` apply.
+
+`../research/obsidian-inventory-05-sync.md` (Obsidian Sync) informs COL-001, COL-011 and COL-030. Its encryption, service and quota statements are the vendor's own claims, not audits. Canvas conflict parity is inferred. Shared-vault roles are unknown and must not be assumed for our roles model.
