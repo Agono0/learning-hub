@@ -72,6 +72,7 @@ import {
   HttpChannelTransport,
   TransportError,
   pendingVersions,
+  shareLoopbackDevGate,
 } from '@learning-hub/core/share-channels'
 
 /**
@@ -80,6 +81,17 @@ import {
  */
 const dbSyncFetch: FetchLike = (input, init) =>
   outboundFetch(input instanceof Request ? input.url : input, init)
+
+/**
+ * Loopback http for channel hosts is for local dev and tests only: the
+ * operator's own environment sets it, a request body cannot, and it is never
+ * on in production. Mirrors the headless server's gate; the pinned fetch
+ * re-checks it before connecting.
+ */
+function loopbackAllowed(): boolean {
+  if (typeof process === 'undefined' || process.env === undefined) return false
+  return shareLoopbackDevGate(process.env)
+}
 
 const postSchema = z.discriminatedUnion('action', [
   z.object({
@@ -310,6 +322,7 @@ export const POST = withRoute(async (req: Request) => {
         baseUrl: body.hostBaseUrl,
         // Connect-time address pinning, like boundedFetchText; never the bare global fetch.
         fetchFn: outboundFetch,
+        allowHttpLoopback: loopbackAllowed(),
       })
       try {
         const manifest = await transport.fetchManifest(body.channelId, {
@@ -490,7 +503,7 @@ export const POST = withRoute(async (req: Request) => {
         body.channelId,
         body.hostBaseUrl ?? target?.hostBaseUrl ?? null,
         dbSyncFetch,
-        {},
+        { allowHttpLoopback: loopbackAllowed() },
         target?.inviteToken ?? null,
       )
       return Response.json(
@@ -504,7 +517,7 @@ export const POST = withRoute(async (req: Request) => {
         store,
         listSubscriptionSyncTargets(),
         dbSyncFetch,
-        {},
+        { allowHttpLoopback: loopbackAllowed() },
       )
       return Response.json({ ok: true, summary, records: summary.records })
     }

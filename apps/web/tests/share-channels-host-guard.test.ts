@@ -8,7 +8,7 @@
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createChannel } from '@learning-hub/core'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-sc-guard-')), 'a.db')
@@ -47,6 +47,7 @@ beforeAll(async () => {
 })
 
 beforeEach(() => {
+  vi.stubEnv('LH_SHARE_ALLOW_HTTP_LOOPBACK', '')
   calls = []
   setPinnedFetch(async (url) => {
     calls.push(String(url))
@@ -59,6 +60,7 @@ beforeEach(() => {
 
 afterEach(() => {
   setPinnedFetch(null)
+  vi.unstubAllEnvs()
 })
 
 describe('host policy on the web share paths', () => {
@@ -119,6 +121,32 @@ describe('host policy on the web share paths', () => {
     // No fallback to the global fetch: the request never leaves the process.
     expect(res.status).toBe(502)
     expect(res.json.code).toBe('network')
+    expect(calls).toEqual([])
+  })
+})
+
+describe('loopback gate cannot be controlled by a request', () => {
+  it('ignores a request body opt-in with the operator flag unset', async () => {
+    const res = await post({
+      action: 'fetch-manifest',
+      hostBaseUrl: 'http://127.0.0.1',
+      channelId: 'ch-guard',
+      allowHttpLoopback: true,
+    })
+    expect(res.status).toBe(502)
+    expect(res.json.code).toBe('host-refused')
+    expect(calls).toEqual([])
+  })
+  it('refuses in production even with the operator flag set', async () => {
+    vi.stubEnv('LH_SHARE_ALLOW_HTTP_LOOPBACK', '1')
+    vi.stubEnv('NODE_ENV', 'production')
+    const res = await post({
+      action: 'fetch-manifest',
+      hostBaseUrl: 'http://127.0.0.1',
+      channelId: 'ch-guard',
+    })
+    expect(res.status).toBe(502)
+    expect(res.json.code).toBe('host-refused')
     expect(calls).toEqual([])
   })
 })

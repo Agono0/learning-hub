@@ -25,6 +25,11 @@ import https from 'node:https'
 import net from 'node:net'
 import { Readable } from 'node:stream'
 import zlib from 'node:zlib'
+import {
+  SHARE_LOOPBACK_INIT,
+  isLoopbackLiteral,
+  shareLoopbackDevGate,
+} from '@learning-hub/core/share-channels'
 import { isPrivateAddress } from './bounded-fetch'
 
 export type ResolveFn = (hostname: string) => Promise<{ address: string; family: number }[]>
@@ -80,10 +85,21 @@ function headersFrom(init?: RequestInit): Record<string, string> {
 }
 
 export function createPinnedNodeFetch(opts: PinnedFetchOptions = {}) {
-  const lookup = createPinnedLookup(opts)
-  const allowed = opts.isAllowedAddress ?? ((a: string) => !isPrivateAddress(a))
+  const baseAllowed = opts.isAllowedAddress ?? ((a: string) => !isPrivateAddress(a))
 
   return function pinnedFetch(input: string, init?: RequestInit): Promise<Response> {
+    // Share-scoped loopback dev exception. Three independent conditions, and
+    // the marker alone authorizes nothing: the request must carry the transport
+    // marker, this process must have the operator flag with a non-production
+    // NODE_ENV, and the socket address must be exactly 127.0.0.1 or ::1. Every
+    // other caller of this pin keeps the default allowance even with the flag
+    // set, because it never carries the marker.
+    const marked = (init as Record<symbol, unknown> | undefined)?.[SHARE_LOOPBACK_INIT] === true
+    const allowLoopback =
+      opts.isAllowedAddress === undefined && marked && shareLoopbackDevGate(process.env)
+    const allowed = (address: string): boolean =>
+      baseAllowed(address) || (allowLoopback && isLoopbackLiteral(address))
+    const lookup = createPinnedLookup({ ...opts, isAllowedAddress: allowed })
     return new Promise<Response>((resolve, reject) => {
       const method = (init?.method ?? 'GET').toUpperCase()
       if ((method !== 'GET' && method !== 'HEAD') || init?.body) {

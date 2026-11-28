@@ -118,6 +118,10 @@ const child = spawn(process.execPath, [nextBin, nextMode, '-p', String(PORT)], {
   env: {
     ...process.env,
     LEARNING_HUB_DB: clone,
+    // Share links point at this dev server, so the join preview has to fetch a
+    // loopback host. Dev servers only; production and every other caller keep
+    // the default refusal.
+    LH_SHARE_ALLOW_HTTP_LOOPBACK: '1',
     // Host/Origin guard check (tests/ui/host-guard.spec.ts): a configured custom host.
     LEARNING_HUB_ALLOWED_HOSTS: 'lan-test.invalid',
   },

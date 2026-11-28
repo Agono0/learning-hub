@@ -165,8 +165,38 @@ export function checkHostUrl(raw: string | URL, opts: HostPolicyOptions = {}): H
 
   if (loopback) {
     if (!opts.allowHttpLoopback) return { ok: false, reason: 'loopback host' }
+    if (host !== 'localhost' && !isLoopbackLiteral(host))
+      return { ok: false, reason: 'loopback address is outside the dev exception' }
     return { ok: true, url }
   }
   if (url.protocol !== 'https:') return { ok: false, reason: 'https is required' }
   return { ok: true, url }
+}
+
+/**
+ * Per-request opt-in for the loopback dev exception, carried on the fetch init
+ * the channel transport builds. It is a symbol, not a header, so it is never
+ * serialized and never reaches the host. Only the connect-time pinned fetch
+ * reads it, and the marker alone authorizes nothing: the pin also requires the
+ * operator flag with a non-production NODE_ENV (read in the pin itself) and the
+ * exact loopback socket address.
+ */
+export const SHARE_LOOPBACK_INIT: symbol = Symbol.for('learning-hub.share-loopback')
+
+/**
+ * Operator-only dev gate for loopback channel hosts. Read from the process
+ * environment of the host that runs the transport, never from request input,
+ * and never true in production.
+ */
+export function shareLoopbackDevGate(env: {
+  LH_SHARE_ALLOW_HTTP_LOOPBACK?: string | undefined
+  NODE_ENV?: string | undefined
+}): boolean {
+  return env.LH_SHARE_ALLOW_HTTP_LOOPBACK === '1' && env.NODE_ENV !== 'production'
+}
+
+/** True only for the loopback literals the dev exception allows. */
+export function isLoopbackLiteral(address: string): boolean {
+  const a = stripBrackets(address.trim().toLowerCase())
+  return a === '127.0.0.1' || a === '::1' || a === '0:0:0:0:0:0:0:1'
 }

@@ -21,8 +21,7 @@ function JoinPageInner() {
   useEffect(() => {
     const hash = window.location.hash.replace(/^#/, '')
     const fromFragment = new URLSearchParams(hash).get('t')
-    const fromQuery = params.get('t')
-    setToken((fromFragment ?? fromQuery ?? '').trim() || null)
+    setToken((fromFragment ?? '').trim() || null)
   }, [params])
 
   const channelId = (params.get('c') ?? '').trim()
