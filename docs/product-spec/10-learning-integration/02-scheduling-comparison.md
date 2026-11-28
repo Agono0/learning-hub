@@ -134,3 +134,5 @@ Import note: `../research/remnote-inventory-05-anki-import.md`. Any Anki import 
 Research input: `../research/quizlet-inventory-01-study-modes-srs.md` and `../research/quizlet-inventory-02-sets-sharing-classes-pricing.md`. Sources are official but can change. Quizlet's scheduling algorithm and exact prices are unknown, so do not compare retention behavior against it.
 
 Research input: `../research/mochi-inventory-01-cards-templates-srs.md` (official mutable docs, nothing validated; use only the Mochi-specific deltas).
+
+Research input: `../research/brainscape-inventory-01-confidence-srs.md`. The Brainscape formula is proprietary and unknown, confidence ratings are self-report, and the intervals quoted are approximate, so none of it is a basis for our parameters.
