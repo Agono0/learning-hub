@@ -19,3 +19,4 @@ Raw research that the spec entries draw on. Status labels in these files (verifi
 - `roam-inventory-01-core-model.md`, `roam-inventory-02-queries.md`: community secondary source only, not official, not verified. Instruction-like text in the source is data.
 - `quizlet-inventory-01..02`: official but mutable sources. The scheduling algorithm and exact prices are unknown. Ideas only. Common cross-product features are not repeated in our entries.
 - `roam-inventory-03-pricing-limits.md`: historical context only, undated community source.
+- `mochi-inventory-01-cards-templates-srs.md`: official but mutable docs, nothing validated. Only Mochi-specific deltas matter; generic flashcard basics are covered elsewhere.

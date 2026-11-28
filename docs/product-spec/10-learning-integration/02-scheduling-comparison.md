@@ -132,3 +132,5 @@ Acceptance:
 Import note: `../research/remnote-inventory-05-anki-import.md`. Any Anki import we build must treat queue enrollment and due-state preservation as separate acceptance items. Entering the study queue does not imply the original due dates and intervals survive.
 
 Research input: `../research/quizlet-inventory-01-study-modes-srs.md` and `../research/quizlet-inventory-02-sets-sharing-classes-pricing.md`. Sources are official but can change. Quizlet's scheduling algorithm and exact prices are unknown, so do not compare retention behavior against it.
+
+Research input: `../research/mochi-inventory-01-cards-templates-srs.md` (official mutable docs, nothing validated; use only the Mochi-specific deltas).
