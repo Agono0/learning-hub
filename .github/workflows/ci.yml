@@ -68,6 +68,9 @@ jobs:
       - name: Prettier format check
         run: npm run format:check
 
+      - name: API flow connectivity (every UI /api call has a route)
+        run: npm run check:api
+
       - name: Validate commit messages
         if: github.event_name == 'pull_request'
         run: npx commitlint --from ${{ github.event.pull_request.base.sha }} --to ${{ github.event.pull_request.head.sha }}
