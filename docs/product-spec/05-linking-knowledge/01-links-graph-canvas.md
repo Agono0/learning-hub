@@ -259,3 +259,7 @@ Sub-features:
 - [ ] KNW-052.1 Workspace API surface and permissions.
 - [ ] KNW-052.2 Install screen with permission list.
 - [ ] KNW-052.3 Example plugin and docs.
+
+## Research input
+
+`../research/obsidian-inventory-01-links.md` (Obsidian links, backlinks, embeds, aliases; fetched 2026-11-29) is the detailed source for KNW-001 to KNW-005 and KNW-010. Its [I] and [U] items are not requirements until promoted here with a test: recursive sibling lookup, cross-tool block incompatibility and persisted unresolved-node records stay proposals.
