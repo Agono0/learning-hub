@@ -32,6 +32,25 @@ export interface WorldMoodPreset {
 }
 
 export const WORLD_MOODS: Record<string, WorldMoodPreset> = {
+  atelier: {
+    id: 'atelier',
+    label: 'Studio Light',
+    skyTop: 0x9db4c9,
+    skyHorizon: 0xf6ead9,
+    skyGround: 0xd9c7b0,
+    fogColor: 0xf6ead9,
+    fogNear: 36,
+    fogFar: 105,
+    sunColor: 0xffe2c2,
+    sunIntensity: 2.3,
+    sunPosition: [26, 24, 14],
+    hemiSky: 0xf0dcc6,
+    hemiGround: 0x8f7d68,
+    hemiIntensity: 0.85,
+    ambientIntensity: 0.3,
+    exposure: 1.05,
+    night: false,
+  },
   calm: {
     id: 'calm',
     label: 'Calm Morning',

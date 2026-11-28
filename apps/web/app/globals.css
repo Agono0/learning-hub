@@ -373,6 +373,31 @@
   --hub-border-strong: #453f8f;
 }
 
+/* Atelier: warm cream canvas, clay-coral accent, ink-warm dark surfaces.
+   Mapped from the supplied editorial design reference (cream canvas, coral
+   primary, serif display, 8px controls and 12px cards). --tint is a warm
+   olive-gold chosen so the derived neutral ramp lands on cream (page ~#faf9f5,
+   fills ~#f5f0e8, cards ~#efe9de) instead of a cool grey. Dark mode keeps the
+   same warmth: ink #181715 canvas with #1f1e1b / #252320 raised surfaces. */
+[data-theme='atelier'] {
+  --tint: #9b8737;
+  --ac-strong: #a9583e;
+  --ac-mid: #cc785c;
+  --ac-soft: #f0c0ad;
+  --ac-deep: #4a2a1f;
+  --hub-bg: #181715;
+  --hub-panel: #1f1e1b;
+  --hub-panel-2: #252320;
+  --hub-sunken: #141311;
+  --hub-border: #302d29;
+  --hub-border-strong: #4a453e;
+  /* Editorial display face (serif) for h1/h2; humanist sans stays for the rest. */
+  --theme-display: var(--font-serif);
+  /* Tighter radii than the clay default: 12px cards, 8px controls. */
+  --clay-radius: 14px;
+  --clay-radius-sm: 8px;
+}
+
 /* Perceived-lightness ramp derived from the palette tint (one source of truth).
    The ramp is mode-independent and stays for SURFACES; muted TEXT is
    mode-scoped — see --text-* below and docs/ui-design-signature.md §3.1. */
@@ -505,7 +530,9 @@ body {
 /* Display face for every heading level, set slightly tight for a confident, premium rhythm. */
 h1,
 h2 {
-  font-family: var(--font-heading), var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  font-family:
+    var(--theme-display, var(--font-heading)), var(--font-heading), var(--font-body), ui-sans-serif,
+    system-ui, sans-serif;
   letter-spacing: -0.02em;
   word-spacing: 0.1em;
 }
