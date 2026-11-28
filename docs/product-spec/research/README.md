@@ -146,3 +146,10 @@ The six `wonderspace-inventory-*` files (3,472 lines here) are not counted as un
 - `apple-notes-inventory-05.md`: REPLACED copy.
 - `capture-i18n-inventory-06.md`: RTL script and TTS are not Arabic UI.
 - `diacritics-keyboard-inventory-09.md`: REPLACED copy.
+- `miro-inventory-03.md`: docs only.
+- `figjam-inventory-04.md`: docs only.
+- `zendesk-inventory-03-automation-routing-kb.md`: header claim ignored.
+- `synthesis-support-cross-product-zero-credit.md`: zero credit.
+- `things-inventory-06-billing-security.md`: tracking statements unresolved.
+- `audit-originals-dedup-28.md`: zero credit.
+- `synthesis-whiteboards-zero-credit.md`: zero credit.
