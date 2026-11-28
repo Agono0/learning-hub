@@ -1,6 +1,6 @@
 # Wonderspace — Chunk 06: Accounts, Plans, Sharing and Community
 
-> Assembly label: this file replaces the earlier 322-line accounts and community file. Pricing and terms are source-observed, not checkout or legal verification, and the 2023 terms are observations only. No discount-versus-refund tension is inferred. Where the file's own older tail notes "terms unread" or "refund unknown", the newer sections of this file take precedence.
+> Assembly label: this is the final file and supersedes earlier 322 and 373 line copies. Stale terms and refund claims were removed upstream. Checkout, tax, renewal and practical refund behavior remain unknown. Pricing and terms are source-observed, not checkout or legal verification.
 
 Docs-only research for the Learning Hub feature spec. Area: how a person gets an account, what
 the plans are and how they are billed, how content is shared outward, and the community surfaces
@@ -112,8 +112,9 @@ The social-media section also states that the product may access an email addres
 contacts linked through a third-party account "solely for purposes of identifying and informing
 you of those contacts who have also registered".
 
-Two dated observations: the terms (October 2023) are older than the pricing structure in A-03.1,
-and the no-refund clause is stricter than a discount-led pricing page implies.
+Two dated facts, stated side by side without inference: the terms are dated October 2023, and
+the pricing structure in A-03.1 is the current page. Separately, the terms state that all purchases
+are non-refundable; the pricing page says nothing about refunds either way.
 
 **Acceptance checks (proposed tests)**
 
@@ -358,19 +359,19 @@ Invariants:
 
 # A-10. Unknowns (this chunk)
 
-| Item                                            | Why unknown                                                                                            | What would settle it                                        |
-| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------- |
-| Whether social sign-in exists in the UI         | Policy lists six providers; the dialog showed none                                                     | A sign-in screen in another state, or a mobile layout       |
-| What `Open sharing options` does                | Activating it produced no visible surface in this environment                                          | A browser with a native share sheet, or a signed-in session |
-| Whether results, stats or streaks are shareable | No public evidence                                                                                     | Signed-in observation                                       |
-| Terms of service content                        | Read on 29 Nov 2026 through the browser; the compressed body the fetch tool received was not decodable | Closed — see A-02.1                                         |
-| Weekly and monthly price points                 | Read on 29 Nov 2026 by selecting each cadence tab                                                      | Closed — see A-03.1                                         |
-| Refund, cancellation and renewal terms          | Not on the pricing page                                                                                | Terms, or the checkout flow                                 |
-| Whether the tournament recurs                   | One announcement, no follow-up in the archive                                                          | Vendor announcements                                        |
+| Item                                            | Why unknown                                                                                                                                            | What would settle it                                          |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------- |
+| Whether social sign-in exists in the UI         | Policy lists six providers; the dialog showed none                                                                                                     | A sign-in screen in another state, or a mobile layout         |
+| What `Open sharing options` does                | Activating it produced no visible surface in this environment                                                                                          | A browser with a native share sheet, or a signed-in session   |
+| Whether results, stats or streaks are shareable | No public evidence                                                                                                                                     | Signed-in observation                                         |
+| Whether the tournament recurs                   | One announcement, no follow-up in the archive                                                                                                          | Vendor announcements                                          |
+| Checkout flow                                   | Never opened; pricing cards lead to `UPGRADE` but the flow behind it was not entered                                                                   | A signed-in checkout walkthrough                              |
+| Tax behaviour at checkout                       | The terms say sales tax is added "as deemed required by us"; whether and how it is computed was not observed                                           | A checkout with a billing address entered                     |
+| Renewal mechanics                               | The terms state cancellation takes effect at the end of the current paid term, but the renewal date, dunning and proration behaviour were not observed | A subscription in the account, or vendor docs                 |
+| Refund handling in practice                     | The terms state all purchases are non-refundable; whether any exception is honoured in practice is not something the terms can settle                  | Vendor support statements, or the checkout terms as displayed |
 
-Two of these are worth naming as research defects rather than product unknowns: `/terms` was not
-readable through the fetch path used here, and the two non-annual price tabs were not opened. Both
-are one action each to close.
+Terms content and the three price cadences are no longer unknown: they were read on 29 Nov 2026
+and are recorded in A-02.1 and A-03.1.
 
 ---
 
