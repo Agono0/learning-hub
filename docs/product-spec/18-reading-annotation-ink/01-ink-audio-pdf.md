@@ -1,6 +1,6 @@
 # 18. Reading, annotation, ink and PDF
 
-Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Research: `../research/goodnotes-inventory-01-ink-ocr-audio-pdf.md`, `../research/notability-inventory-01-ink-audio-math.md`, `../research/onenote-inventory-01-ink-audio-search-ocr.md` (docs only, nothing run). No source-code license is claimed for those products. Today the repo has one ink component, `apps/web/src/ui/InkPad.tsx`, which stores a PNG data URL and is used by `apps/web/app/review/page.tsx`. No PDF annotation, handwriting recognition or audio anchoring exists.
+Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Research (Goodnotes file is QUARANTINED, no credit): `../research/quarantine/goodnotes-inventory-01-ink-ocr-audio-pdf.md`, `../research/notability-inventory-01-ink-audio-math.md`, `../research/onenote-inventory-01-ink-audio-search-ocr.md` (docs only, nothing run). No source-code license is claimed for those products. Today the repo has one ink component, `apps/web/src/ui/InkPad.tsx`, which stores a PNG data URL and is used by `apps/web/app/review/page.tsx`. No PDF annotation, handwriting recognition or audio anchoring exists.
 
 ### INK-001 Stroke model: vector strokes instead of a flat image
 
@@ -23,7 +23,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Res
   - [ ] Pressure is stored when the device sends it and absent otherwise.
   - [ ] Export to PNG still works.
 - **Test plan:** Unit tests on the model; e2e with synthetic pointer events.
-- **Sources:** Pen and ink-response parameters, see `../research/goodnotes-inventory-01-ink-ocr-audio-pdf.md` (support pages, no app tested, terms https://www.goodnotes.com/terms-and-conditions, no source-code license claimed). Parameters are vendor facts (tip sharpness, pressure minimum), our model is a design.
+- **Sources:** Pen and ink-response parameters, see `../research/quarantine/goodnotes-inventory-01-ink-ocr-audio-pdf.md` (QUARANTINED, no credit, behavior ideas only, support pages, no app tested, terms https://www.goodnotes.com/terms-and-conditions, no source-code license claimed). Parameters are vendor facts (tip sharpness, pressure minimum), our model is a design.
 - **Baseline:** [~] `InkPad.tsx` has stroke history undo, pen widths and PNG export, and stores a data URL. Vector storage is [ ].
 - **Arabic and RTL:** Pen tool works in any direction. UI labels from the catalog. Check that the toolbar mirrors, the canvas does not.
 
@@ -47,7 +47,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Res
   - [ ] Reordering colors persists across reload.
   - [ ] A dashed pattern renders as dashed in export.
 - **Test plan:** Unit and visual tests.
-- **Sources:** Pen presets in `../research/goodnotes-inventory-01-ink-ocr-audio-pdf.md` (support pages, no app tested, terms https://www.goodnotes.com/terms-and-conditions, no source-code license claimed).
+- **Sources:** Pen presets in `../research/quarantine/goodnotes-inventory-01-ink-ocr-audio-pdf.md` (QUARANTINED, no credit, behavior ideas only, support pages, no app tested, terms https://www.goodnotes.com/terms-and-conditions, no source-code license claimed).
 - **Baseline:** [~] fixed colors and widths exist in `InkPad.tsx`; presets are [ ].
 - **Arabic and RTL:** Color names are localized, swatches use a label plus a shape, never color alone.
 
@@ -71,7 +71,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Res
   - [ ] Moving a shape moves its attached connector ends.
   - [ ] Undo restores the original stroke.
 - **Test plan:** Fixture-based recognizer tests; manual with a stylus.
-- **Sources:** Draw and Hold, Shape Tool and connectors, see `../research/goodnotes-inventory-01-ink-ocr-audio-pdf.md` (support pages, no app tested, terms https://www.goodnotes.com/terms-and-conditions, no source-code license claimed). Some options there are phased by version, so they are not a stable contract.
+- **Sources:** Draw and Hold, Shape Tool and connectors, see `../research/quarantine/goodnotes-inventory-01-ink-ocr-audio-pdf.md` (QUARANTINED, no credit, behavior ideas only, support pages, no app tested, terms https://www.goodnotes.com/terms-and-conditions, no source-code license claimed). Some options there are phased by version, so they are not a stable contract.
 - **Baseline:** [ ] Not present.
 - **Arabic and RTL:** Shapes are language neutral. Connector label text follows `dir=auto`.
 
@@ -95,7 +95,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Res
   - [ ] Converted text and original strokes both exist after conversion.
   - [ ] With the server option off, no stroke data leaves the device (network test).
 - **Test plan:** Unit tests with a fake recognizer; network capture test; manual Arabic and English samples.
-- **Sources:** Handwriting search and conversion, see `../research/goodnotes-inventory-01-ink-ocr-audio-pdf.md` (support pages, no app tested, terms https://www.goodnotes.com/terms-and-conditions, no source-code license claimed) (an Apple recognition list is observed there, that does not decide Arabic or RTL support).
+- **Sources:** Handwriting search and conversion, see `../research/quarantine/goodnotes-inventory-01-ink-ocr-audio-pdf.md` (QUARANTINED, no credit, behavior ideas only, support pages, no app tested, terms https://www.goodnotes.com/terms-and-conditions, no source-code license claimed) (an Apple recognition list is observed there, that does not decide Arabic or RTL support).
 - **Baseline:** [ ] Not present.
 - **Arabic and RTL:** This entry is where Arabic handwriting is tested. Result is unknown until a trial is run and recorded.
 
@@ -119,7 +119,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Res
   - [ ] Deleting a recording does not delete strokes.
   - [ ] Without microphone permission, a clear state appears and nothing records.
 - **Test plan:** Unit tests on anchors; manual device test.
-- **Sources:** Audio anchoring in the Notability research, see `../research/notability-inventory-01-ink-audio-math.md` (docs only, Arabic and Hebrew appear in the transcription list, not in handwriting recognition). Overlap with `../research/goodnotes-inventory-01-ink-ocr-audio-pdf.md` (support pages, no app tested, terms https://www.goodnotes.com/terms-and-conditions, no source-code license claimed) earns no extra credit.
+- **Sources:** Audio anchoring in the Notability research, see `../research/notability-inventory-01-ink-audio-math.md` (docs only, Arabic and Hebrew appear in the transcription list, not in handwriting recognition). Overlap with `../research/quarantine/goodnotes-inventory-01-ink-ocr-audio-pdf.md` (QUARANTINED, no credit, behavior ideas only, support pages, no app tested, terms https://www.goodnotes.com/terms-and-conditions, no source-code license claimed) earns no extra credit.
 - **Baseline:** [ ] Not present.
 - **Arabic and RTL:** Transcription language is a per-recording choice. Arabic support is not assumed.
 
@@ -143,6 +143,6 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Res
   - [ ] Editable export keeps links and outlines in a checked sample.
   - [ ] The import size limit is enforced before upload with a clear message.
 - **Test plan:** Fixture PDFs; viewer checks recorded in a table.
-- **Sources:** Import and export tradeoffs, see `../research/goodnotes-inventory-01-ink-ocr-audio-pdf.md` (support pages, no app tested, terms https://www.goodnotes.com/terms-and-conditions, no source-code license claimed). Vendor size limits are not adopted.
+- **Sources:** Import and export tradeoffs, see `../research/quarantine/goodnotes-inventory-01-ink-ocr-audio-pdf.md` (QUARANTINED, no credit, behavior ideas only, support pages, no app tested, terms https://www.goodnotes.com/terms-and-conditions, no source-code license claimed). Vendor size limits are not adopted.
 - **Baseline:** [ ] Not present.
 - **Arabic and RTL:** Check an Arabic PDF with RTL text for selection order and annotation placement. Result unknown until tested.

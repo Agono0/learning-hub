@@ -78,11 +78,11 @@ The six `wonderspace-inventory-*` files (3,472 lines here) are not counted as un
 - Obsidian adjudication (by us, against `obsidian-inventory-05-sync.md`): the Sync history sidebar in gap2b is already in 05 section 7.1, zero credit. File Recovery snapshot mechanics (two intervals, device-local, `.md` and `.canvas` only) are a real delta, since 05 mentions File Recovery only as an exclusion and a plugin-table row elsewhere. Obsidian Sync plan, storage and version-history retention items in gap2b and gap9 repeat the 05 plan and storage sections, zero credit. The Obsidian licensing FAQ line in gap9 section 2.2 is unrelated to Sync and kept as context only, with no prices.
 - `gap7-platform-accessibility-performance.md`: documented settings, policies and platform floors, not an audit. edX policy dated 2020. Coursera endpoint failed. Offline and AnkiMobile items are candidates.
 - `moodle-inventory-01-assessment-release.md`: GPL, ideas only. Docs only, nothing executed. v5.3 items version-gated. Arabic and RTL unknown.
-- `goodnotes-inventory-01-ink-ocr-audio-pdf.md`: docs only, no app tested. No RTL claim either way. No licensing claim cited.
+- `quarantine/goodnotes-inventory-01-ink-ocr-audio-pdf.md` QUARANTINED: docs only, no app tested. No RTL claim either way. No licensing claim cited.
 - `moodle-inventory-01-assessment-release.md`: GPL, ideas only. Docs only, nothing executed. v5.3 items version-gated. Arabic and RTL unknown.
-- `goodnotes-inventory-01-ink-ocr-audio-pdf.md`: docs only, no app tested. No RTL claim either way. No licensing claim cited.
+- `quarantine/goodnotes-inventory-01-ink-ocr-audio-pdf.md` QUARANTINED: docs only, no app tested. No RTL claim either way. No licensing claim cited.
 - `moodle-inventory-01-assessment-release.md`: GPL, ideas only. Docs only, nothing executed. v5.3 items version-gated. Arabic and RTL unknown.
-- `goodnotes-inventory-01-ink-ocr-audio-pdf.md`: docs only, no app tested. No RTL claim either way. No licensing claim cited.
+- `quarantine/goodnotes-inventory-01-ink-ocr-audio-pdf.md` QUARANTINED: docs only, no app tested. No RTL claim either way. No licensing claim cited.
 - `todoist-inventory-01-task-workflow-recurrence.md`: proprietary, docs only, nothing tested. No license URL cited. Arabic support unknown. Plan gates source-dated. Compared against our `packages/core/src/tasks` module in 19-study-planning.
 - `canvas-inventory-01-assessment-api.md`: AGPL, ideas only. API contract, unexecuted. Dedup against Moodle.
 - `notability-inventory-01-ink-audio-math.md`: docs only. Arabic in transcription only. No license claim.
@@ -125,7 +125,7 @@ The six `wonderspace-inventory-*` files (3,472 lines here) are not counted as un
 - `onboarding-inventory-01.md`: docs only. Khan terms blocked.
 - `nagwa-inventory-06.md`: terms restrict automated access.
 - `crowdin-inventory-l10n-01.md`: docs only. Feeds I18N entries.
-- `duolingo-gamification-inventory-g2.md`: docs only. Generic XP excluded.
+- `quarantine/duolingo-gamification-inventory-g2.md` QUARANTINED: docs only. Generic XP excluded.
 - `habitica-inventory-g1.md`: REPLACED, full URLs, GPL ideas only.
 - `pomofocus-inventory-05.md`: REPLACED copy.
 - `apple-notes-inventory-05.md`: docs only. Arabic OCR unverified.

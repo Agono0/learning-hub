@@ -1,3 +1,5 @@
+> PARTIAL QUARANTINE (Duolingo and Khan): any Duolingo or Khan derived section is quarantined, no credit, no reuse. Other sections unchanged.
+
 > PARTIAL QUARANTINE (Khan): any Khan-derived section in this file is quarantined, no credit and no reuse, pending bro inventory (2026-11-29). Other sections unchanged.
 
 > EVIDENCE: onboarding for Duolingo, Khan and Notion. Khan terms were blocked, a help summary was used. Docs only.

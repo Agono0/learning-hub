@@ -1,3 +1,5 @@
+> QUARANTINED (access-compliance hold, 2026-11-29): excluded from credit and reuse. Provenance kept, no factual falsity implied, no further retrieval.
+
 > EVIDENCE: Goodnotes, 13 official support sources, no app tested. Arabic and Hebrew absent from one observed Apple recognition list is not "no RTL". Editable versus flattened export does not prove a cross-viewer round trip. Organization and import primitives overlap earlier products. The licensing and EULA claim has no URL yet and is not cited.
 
 # Learning Hub research: GoodNotes chunk 1 — Ink model, handwriting OCR, audio replay, PDF annotation, export fidelity, organization

@@ -1,3 +1,5 @@
+> QUARANTINED (access-compliance hold, 2026-11-29): excluded from credit and reuse. Provenance kept, no factual falsity implied, no further retrieval.
+
 > EVIDENCE: Duolingo gamification, docs only. Current help versus dated blog and rollout posts. Energy was a limited rollout. Generic XP and leagues excluded.
 
 # G2 - Duolingo: streak protection, leagues, XP and the Energy system
