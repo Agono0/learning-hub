@@ -1,11 +1,12 @@
-> ORIGINAL IDEAS (proposals, separate count). Religious and practice features such as Ramadan profiles and prayer-aware blocks are opt-in only, never inferred.
+> ORIGINAL IDEAS (proposals, separate count). Replacement copy, no duplicate credit. Religious and practice features such as Ramadan profiles and prayer-aware blocks are opt-in only, never inferred.
 
-# Original idea lane, chunk 3: Hijri, Cairo time, and religiously aware scheduling
+# Original idea lane, chunk 3: Hijri, local time zones, and religiously aware scheduling
 
 - Lane: original ideas (brainstorming), separate from sourced product research.
 - Status: reviewable proposals only. Not sourced product behavior, not a verified implementation, not authority to build.
 - Every entry is labeled **original idea**.
 - Calendar and time claims are cited with a full URL or marked UNCERTAIN.
+- Timezone handling is per learner. Cairo appears only as a worked example of DST behavior, not as a default.
 - Raw file length is reported with `wc -l` at delivery and is not a feature count.
 
 ---
@@ -168,7 +169,7 @@
 
 ## OI-C5 (original idea) Wall-clock schedules that survive DST and travel
 
-**Problem.** A learner sets "review at 9 PM". If the app stores that as an offset from a fixed instant, the review moves by an hour when daylight saving starts or ends, and it moves again when the learner travels. Egypt reintroduced DST, so this is not hypothetical for the primary audience: in 2026 the clock changes on Apr 24 and Oct 30 (https://www.timeanddate.com/time/zone/egypt/cairo).
+**Problem.** A learner sets "review at 9 PM". If the app stores that as an offset from a fixed instant, the review moves by an hour when daylight saving starts or ends, and it moves again when the learner travels. Egypt, for example, reintroduced DST: in 2026 the clock changes on Apr 24 and Oct 30 (https://www.timeanddate.com/time/zone/egypt/cairo). The learner's timezone is a setting; Cairo is one worked example, not a default.
 
 **Proposed behavior.**
 

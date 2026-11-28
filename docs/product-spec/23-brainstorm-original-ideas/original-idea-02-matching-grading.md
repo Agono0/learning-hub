@@ -1,4 +1,4 @@
-> ORIGINAL IDEAS (proposals, separate count). Folding and normalization are language and task scoped.
+> ORIGINAL IDEAS (proposals, separate count). Replacement copy, replaces the earlier file, no duplicate credit. Folding and normalization are language and task scoped.
 
 # Original idea lane, chunk 2: answer matching, grading and error diagnosis
 
@@ -6,6 +6,7 @@
 - Status: reviewable proposals only. Not sourced product behavior, not a verified implementation, not authority to build.
 - Every entry is labeled **original idea**.
 - Arabic claims are cited with a URL, computed against the Unicode database, or marked UNCERTAIN.
+- Register baseline: MSA is the neutral default for content and grading. Dialect is a per-learner setting, never a built-in default, and dialect claims are UNCERTAIN unless sourced.
 - Raw file length is reported with `wc -l` at delivery and is not a feature count.
 
 ---
@@ -47,7 +48,7 @@
 
 - Unicode normalization does not equate these letters. For example, أ is a composed character whose canonical decomposition is ا plus U+0654, and NFC recomposes it, so folding أ to ا is an app policy, not canonical equivalence (checked with Python's unicodedata against the Unicode data in this environment; normalization rules in https://www.unicode.org/reports/tr15/). The app must present folding as a study policy, never as "these are the same letter".
 - Ta marbuta versus ha is a real orthographic distinction in some words and a spelling variation in others. A blanket R4 will accept wrong answers in a spelling deck. Open: per-deck policy plus a word-level exception list.
-- R6 adjacency tolerance depends on keyboard layout. An Egyptian learner may use an Arabic 101 layout, a phone keyboard, or a custom layout. Unresolved: store the layout per device, and treat unknown layouts as no tolerance.
+- R6 adjacency tolerance depends on keyboard layout. A learner may use a national Arabic layout, a phone keyboard, or a custom layout. Unresolved: store the layout per device, and treat unknown layouts as no tolerance.
 - Folding digits (R5) can hide a real error in a math card. Math and science decks should cap the ladder at R2.
 
 **Grounding.**
@@ -82,7 +83,7 @@
 
 **API.**
 
-- `POST /morph/analyze` with `{text, dialect: 'msa'|'eg'|'auto'}` returns ranked analyses with features (lemma, pos, root, pattern, proclitics, enclitics).
+- `POST /morph/analyze` with `{text, variety: 'msa'|<dialect-id>|'auto'}` returns ranked analyses with features (lemma, pos, root, pattern, proclitics, enclitics).
 - `POST /grade/morph` with `{card_id, answer}` returns `{verdict, matched_analysis, relation: 'same_lemma'|'same_root'|'other', note}`.
 
 **Risks and unresolved choices.**

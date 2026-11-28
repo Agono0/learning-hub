@@ -1,4 +1,4 @@
-> ORIGINAL IDEAS (proposals, separate count). Memorization is a study aid, not religious or pronunciation certification.
+> ORIGINAL IDEAS (proposals, separate count). Replacement copy, no duplicate credit. A study aid, not religious or pronunciation certification.
 
 # Original idea lane, chunk 5: memorization and recitation workflows
 
@@ -6,6 +6,7 @@
 - Status: reviewable proposals only. Not sourced product behavior, not a verified implementation, not authority to build.
 - Every entry is labeled **original idea**.
 - Quranic and recitation claims are cited with a full URL or marked UNCERTAIN. Nothing here is a religious ruling; the app should present recitation features as study aids.
+- Open questions kept open, not solved: who certifies religious content, how children's voices are protected, and whether a page layout can be licensed for use.
 - Raw file length is reported with `wc -l` at delivery and is not a feature count.
 
 ---
@@ -41,7 +42,7 @@
 **Risks and unresolved choices.**
 
 - Layout editions differ. The mushaf in general use today is commonly described as the 1924 Cairo edition in the Hafs reading (https://en.wikipedia.org/wiki/Qira%27at), but page breaks differ between printed editions. A position stored against one edition is wrong in another, so the edition must be explicit on every card.
-- Coordinates must come from a licensed or public-domain source, and that is a data-sourcing problem this file does not solve (UNCERTAIN).
+- Coordinates must come from a licensed or public-domain source, and that is a data-sourcing problem this file does not solve (OPEN). Whether a page layout can be licensed at all, and on what terms, is unresolved.
 - Some learners memorize from a mobile app, not a printed page, so the spatial cue may be meaningless to them. The cue should be optional and off by default.
 - Storing a whole page's verse spans is easy; rendering a usable outline at phone size is a design problem, not a data one.
 
@@ -123,8 +124,8 @@
 
 - Alignment quality on non-native pronunciation and on children's voices is unknown here (UNCERTAIN). A poor alignment produces false "missed word" flags, which is exactly the kind of error that erodes trust.
 - Multiple valid readings exist. There are ten recognized schools of recitation, differing in vowels, consonants, stops and sometimes whole words (https://en.wikipedia.org/wiki/Qira%27at). Comparing against the wrong text will mark correct recitation wrong.
-- Recording storage and privacy: voice is personal data. Retention, deletion, and who can hear a recording need explicit settings.
-- Any future tajweed scoring must be validated against human teachers before it is shown as a score. Until then it should not exist in the UI.
+- Recording storage and privacy: voice is personal data. Retention, deletion, and who can hear a recording need explicit settings. Children's voices need a stricter rule than adults', and this file does not define it (OPEN).
+- Any future tajweed scoring must be validated against human teachers before it is shown as a score. Until then it should not exist in the UI. Who has the standing to certify religious content, and whether a certification feature should exist at all, is OPEN.
 
 **Grounding.**
 

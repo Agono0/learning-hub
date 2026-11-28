@@ -15,3 +15,4 @@ Files:
 - `original-idea-08-authoring-content-ops.md`: original ideas, authoring.
 - `original-idea-09-scheduler-adaptations.md`: original ideas, scheduler. FSRS compatibility unverified.
 - `original-idea-10-search-retrieval.md`: original ideas, search.
+- `original-idea-11-rooms-social.md`: original ideas, rooms and social. Compare against existing leagues, arena, channels. Replacement copies of 02 to 05 swapped in, no duplicate credit.

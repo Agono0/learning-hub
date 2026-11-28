@@ -1,4 +1,4 @@
-> ORIGINAL IDEAS (proposals, separate count).
+> ORIGINAL IDEAS (proposals, separate count). Replacement copy, no duplicate credit. Dialect default removed. MSA is only a proposed product default, not the owner's stated preference.
 
 # Original idea lane, chunk 4: practice generators for Arabic grammar and orthography
 
@@ -6,6 +6,7 @@
 - Status: reviewable proposals only. Not sourced product behavior, not a verified implementation, not authority to build.
 - Every entry is labeled **original idea**.
 - Grammar claims are cited with a full URL or marked UNCERTAIN.
+- Register baseline: MSA is the neutral default for content and grading. Dialect is a per-learner setting, never a built-in default, and dialect claims are UNCERTAIN unless sourced.
 - Raw file length is reported with `wc -l` at delivery and is not a feature count.
 
 ---
@@ -44,7 +45,7 @@
 - Generated paradigms are only as good as the lexicon. Hollow and defective verbs have irregular forms that a naive generator gets wrong, so machine-generated cells must stay unverified until checked, and the app must not grade against an unverified form.
 - Coverage: a curriculum needs enough verbs per cell to drill, and rare cells (Form IX, Form X with a doubled root) may have very few. Unresolved: allow "no drill here, here is one example" cells.
 - Transitivity and verbal noun behavior are part of knowing a derived form, but they are separate from conjugation. Open: a second drill type, or a note on the card.
-- Dialect: Egyptian Arabic uses a different verb system. This drill is MSA-only and should be labeled that way.
+- Dialects differ from MSA in the verb system, though the extent of the difference is not established here (UNCERTAIN). This drill is MSA-only and should be labeled that way.
 
 **Grounding.**
 
@@ -176,7 +177,7 @@
 
 ## OI-P5 (original idea) Register-switch drills between MSA and the learner's dialect
 
-**Problem.** A learner living in Cairo reads MSA but speaks Egyptian. A deck that teaches only MSA produces a person who can read a newspaper and cannot order lunch, and a deck that teaches only dialect produces someone who cannot read the news. Worse, the two registers share words with different meanings, so a card that accepts either without marking which register it is teaching creates confusion.
+**Problem.** Many learners read MSA but speak a dialect at home. A deck that teaches only MSA produces a person who can read a newspaper and cannot hold a casual conversation, and a deck that teaches only dialect produces someone who cannot read the news. Worse, the two registers share words with different meanings, so a card that accepts either without marking which register it is teaching creates confusion.
 
 **Proposed behavior.**
 
@@ -206,7 +207,7 @@
 - Dialect data is the weak point. Egyptian Arabic lexical coverage varies by source, and this file does not establish any particular lexicon (UNCERTAIN). A thin dialect list would be worse than none.
 - Register is not binary. Formal spoken Arabic sits between MSA and dialect, and news presenters mix. A three-value tag will mislabel some items.
 - Register detection in a free-text answer needs a model. A cheap version matches against known dialect markers; a better one is out of scope here.
-- Which dialect to support first is a product decision. Egyptian is the obvious default for a Cairo-based learner, but the data model must not bake it in.
+- Which dialect to support, and when, is a per-learner product setting with MSA as the neutral baseline. No dialect is a default, and the data model must not bake one in.
 
 **Grounding.**
 
