@@ -6,6 +6,7 @@
  * propagate to subscribers without overwriting learner state.
  */
 
+import { shareChannelFetch } from '../net/share-fetch'
 import { z } from 'zod'
 import { json, tool, type RegisteredTool } from '../tool-kit'
 import {
@@ -317,7 +318,7 @@ export const shareChannelTools: RegisteredTool[] = [
         store,
         channelId,
         hostBaseUrl ?? row?.hostBaseUrl ?? null,
-        fetch,
+        shareChannelFetch,
       )
       return json({ ok: record.outcome !== 'failed', record })
     },
@@ -328,7 +329,11 @@ export const shareChannelTools: RegisteredTool[] = [
     {},
     async () => {
       const store = new DbChannelSyncStore()
-      const summary = await syncAllSubscriptions(store, listChannelSubscriptions(), fetch)
+      const summary = await syncAllSubscriptions(
+        store,
+        listChannelSubscriptions(),
+        shareChannelFetch,
+      )
       return json({ ok: true, summary, records: summary.records })
     },
   ),

@@ -3,6 +3,7 @@
  * (lh-share/v2). Same handlers, same zod validation, same Route[] table
  * pattern as the other route modules; composition lives in ./index.ts.
  */
+import { createPinnedNodeFetch } from '@learning-hub/core/node/pinned-fetch'
 import { z } from 'zod'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import {
@@ -58,6 +59,10 @@ import {
 } from '@learning-hub/db'
 import { sendJson, readJson } from '../http'
 import type { Route } from './shared'
+
+const pinnedShareFetch = createPinnedNodeFetch()
+const shareChannelFetch = (input: string | URL | Request, init?: RequestInit): Promise<Response> =>
+  pinnedShareFetch(input instanceof Request ? input.url : String(input), init)
 
 const createBodySchema = z.object({
   channelId: z.string().min(1),
@@ -447,7 +452,7 @@ async function postChannelSync(req: IncomingMessage, res: ServerResponse): Promi
     store,
     body.channelId,
     body.hostBaseUrl ?? row?.hostBaseUrl ?? null,
-    fetch,
+    shareChannelFetch,
     shareSyncTransportOptions(),
     getSubscriptionInviteToken(body.channelId),
   )
@@ -463,7 +468,7 @@ async function postChannelSyncAll(_req: IncomingMessage, res: ServerResponse): P
   const summary = await syncAllSubscriptions(
     store,
     listSubscriptionSyncTargets(),
-    fetch,
+    shareChannelFetch,
     shareSyncTransportOptions(),
   )
   sendJson(res, 200, { ok: true, summary, records: summary.records })
