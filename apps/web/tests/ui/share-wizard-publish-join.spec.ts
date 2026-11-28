@@ -1,5 +1,12 @@
 import { expect, test } from '@playwright/test'
 
+// This proof exercises real peer fetching against the harness's own loopback
+// host. Production must refuse loopback even when the dev flag is set.
+test.skip(
+  process.env.LH_PROD === '1',
+  'Real publish-join proof requires the dev server; production loopback remains blocked',
+)
+
 for (const theme of ['light', 'dark'] as const) {
   test(`publish and join without JSON (${theme})`, async ({ page, context }) => {
     test.setTimeout(180_000)
