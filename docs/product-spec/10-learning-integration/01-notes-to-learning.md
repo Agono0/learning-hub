@@ -113,3 +113,5 @@ Sub-features:
 ## Research input
 
 `../research/anki-inventory-01-core-model-studying.md` (Anki core model and studying; ideas only, AGPL) is the source for comparing LRN-001 and LRN-002 with a mature card model: notes versus cards, note types, decks, and the studying screen. Learning HUB already has FSRS scheduling, so each Anki item must be checked against `packages/core/src` before it is marked missing. Sources are commit-specific Manual pages and no app tests were run.
+
+The Anki scheduling comparison is in `02-scheduling-comparison.md` (SCH IDs), checked against `packages/core/src`.
