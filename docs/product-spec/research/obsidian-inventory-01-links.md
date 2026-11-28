@@ -1,6 +1,6 @@
 # Obsidian research - Area 1: Linking, backlinks, embeds, aliases
 
-> Corrections apply: passages in entries 1.5, 1.6 and 1.8 are replaced by `obsidian-inventory-01b-corrections.md` (C1 unresolved-link storage is open, C2 loose-file resolution is not exclusive and the test uses a file beside `img/a.png`, C3 block-reference portability is Obsidian's own scope only). Where the two disagree, the corrections file wins.
+> Corrections apply (C2 is further superseded by `obsidian-inventory-01c-c2-fix.md`): passages in entries 1.5, 1.6 and 1.8 are replaced by `obsidian-inventory-01b-corrections.md` (C1 unresolved-link storage is open, C2 loose-file resolution is not exclusive and the test uses a file beside `img/a.png`, C3 block-reference portability is Obsidian's own scope only). Where the two disagree, the corrections file wins.
 
 Docs-only research for the Learning Hub feature spec. Sources are Obsidian's official help site, fetched 2026-11-29 (Africa/Cairo). Nothing in this file asserts any Learning Hub implementation status, and no source code is reproduced.
 
