@@ -19,7 +19,7 @@ test('shared materials page renders its six flows', async ({ page }) => {
     timeout: 60_000,
   })
   await expect(page.getByRole('tab', { name: 'Shared with me' })).toBeVisible()
-  await expect(page.getByRole('tab', { name: 'Share' })).toBeVisible()
+  await expect(page.getByRole('tab', { name: 'Share', exact: true })).toBeVisible()
   await expect(page.getByRole('tab', { name: 'Updates' })).toBeVisible()
   await expect(page.getByRole('tab', { name: 'Hosting' })).toBeVisible()
   await expect(page.getByRole('tab', { name: 'Collections' })).toBeVisible()
@@ -33,7 +33,7 @@ test('the shared-with-me tab starts empty with guidance', async ({ page }) => {
 
 test('the share tab opens the guided wizard, not a JSON form', async ({ page }) => {
   await page.goto('/shared')
-  await page.getByRole('tab', { name: 'Share' }).click()
+  await page.getByRole('tab', { name: 'Share', exact: true }).click()
   await expect(page.getByRole('list', { name: 'Publish steps' })).toBeVisible()
   await expect(page.getByText('1. Choose material')).toBeVisible()
   // The deck picker lists this learner's own decks; a fresh database has none.
