@@ -7,7 +7,7 @@ Claim tags: [V] source-verified, [D] dated/version-bound, [I] inferred, [U] unkn
 
 - Primary source: the official Logseq documentation graph, maintained as Markdown in the public `logseq/docs` GitHub repo (`master` branch), fetched as raw files. [V]
 - Repo state pinned: `logseq/docs@master` commit `db1d242dfb09b56013bfd8c16d55fba0788c48de`, authored 2026-11-27T10:33:48Z (commit message concerns DB-version HTTP API docs, unrelated to this chunk). Verified via `https://api.github.com/repos/logseq/docs/commits/master`. [D]
-- The docs describe the file-based Logseq (Markdown/org). The repo's own changelog activity shows a database-backed ("DB") version is under active documentation work; this chunk describes what the cited pages document, not the unreleased DB model. [D][I: DB-version pages exist in the repo but were not part of these fetches]
+- The docs describe the file-based Logseq (Markdown/org). The repo's own changelog activity shows a database-backed ("DB") version is under active documentation work; this chunk describes what the cited pages document. The docs do not establish the release status of the DB version. [D][I: DB-version pages exist in the repo but were not part of these fetches]
 - The published site docs.logseq.com renders this same graph; raw repo files were used because they are losslessly fetchable and version-pinnable. [V][I]
 - No source was inaccessible. One official page (Namespaces) is an unwritten TODO stub; see 2.8. [V]
 - Measured fetch times (wall clock, `date` command, EET = UTC+2, 2026-11-29):
@@ -132,5 +132,5 @@ Official, `logseq/docs@db1d242` raw files:
 18. https://raw.githubusercontent.com/logseq/docs/master/pages/Keyboard%20shortcuts.md
 19. https://raw.githubusercontent.com/logseq/docs/master/pages/Glossary.md
 20. https://raw.githubusercontent.com/logseq/docs/master/pages/New%20to%20Logseq%253F.md
-21. Repo pin: https://api.github.com/repos/logseq/docs/commits/master
+21. Mutable master-head endpoint (not a pin; the pin is commit db1d242dfb09b56013bfd8c16d55fba0788c48de): https://api.github.com/repos/logseq/docs/commits/master
 22. Pages inventory: https://api.github.com/repos/logseq/docs/git/trees/master:pages?recursive=1

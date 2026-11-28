@@ -14,7 +14,7 @@ Claim tags: [V] source-verified, [D] dated/version-bound, [I] inferred, [U] unkn
 
 ### 2.1 The Reader-to-Highlights flow
 
-- Every highlight and note made in Reader automatically syncs to the Readwise Highlights library; this is the stated core integration between the two products. [V — Reader overview]
+- Every highlight and highlight note made in Reader automatically syncs (document-level Notebook notes are an exception, see the document-note bullet below) to the Readwise Highlights library; this is the stated core integration between the two products. [V — Reader overview]
 - Highlights made with the browser extension on the live web sync to Reader and vice versa: an open-web highlight appears overlaid on the clean article in the Reader apps, and a Reader highlight appears overlaid on the original web page. When a position cannot be matched between the two representations with sufficient confidence, the app notifies the user and the highlight still appears in Reader's Notebook tab. [V — highlights-tags-notes FAQ]
 - Image highlights made in Reader carry over into Highlights (and onward to exported note-taking apps). [V]
 - Document-level notes (the Notebook tab, `Shift+N`) do not appear in Readwise Highlights yet; they are only exportable through customizable export templates. [V]
@@ -40,7 +40,7 @@ Claim tags: [V] source-verified, [D] dated/version-bound, [I] inferred, [U] unkn
 
 ### 2.6 Reading aids (Reader-only, names only)
 
-- Ghostreader (AI: define words, summarize, chat), TTS with AI voices, annotated public sharing, and full keyboard-based reading (paragraph-level `H`/`T`/`N` annotation; sub-paragraph keyboard highlighting documented as roadmap). No Reader-side review or SRS exists; review is a Highlights feature (chunk 1). [V — Reader overview, highlights-tags-notes FAQ]
+- Ghostreader (AI: define words, summarize, chat), TTS with AI voices, annotated public sharing, and full keyboard-based reading (paragraph-level `H`/`T`/`N` annotation; sub-paragraph keyboard highlighting documented as roadmap). No Reader-side review or SRS was found in the pages fetched; review is a Highlights feature (chunk 1). [V — Reader overview, highlights-tags-notes FAQ]
 
 ## 3. Proposed Learning Hub design (proposal, not Reader documentation)
 
@@ -67,7 +67,7 @@ Duplicates listed, not assumed absent:
 
 - Action tags (`.c1`, `.qa`, `.h1`-`.h3`): owned by chunk 1; the Reader FAQ documents the same syntax with Reader key bindings. Counted as duplicate, not distinct.
 - Tags: chunk 1 covers inline/import-time tagging; distinct here is only the document-tag vs highlight-tag separation with no inheritance.
-- Review/SRS/streaks: none exist in Reader; chunk 1 owns all review mechanics. Reader's Daily Digest is triage/rediscovery, not review, and is counted as distinct on that basis.
+- Review/SRS/streaks: not found in the pages fetched for Reader; chunk 1 owns all review mechanics. Reader's Daily Digest is triage/rediscovery, not review, and is counted as distinct on that basis.
 - Obsidian-style filtered queries overlap conceptually with Obsidian search/bases and Logseq queries chunks; distinct here is the fixed parameter vocabulary over reading metadata (progress %, minutes, saved_using) rather than note properties.
 
 Distinct content in this chunk: the Reader↔Highlights↔web-extension sync contract including position-mismatch fallback, document-vs-highlight tag separation, triage pipeline configurations, Daily Digest, reading-progress/time/provenance as queryable fields, fixed document-type list, ingestion surface breadth.

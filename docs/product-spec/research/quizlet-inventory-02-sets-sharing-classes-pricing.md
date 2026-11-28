@@ -5,7 +5,7 @@ Claim tags: [V] source-verified, [D] dated/version-bound, [I] inferred, [U] unkn
 
 ## 1. Provenance and source state
 
-- Primary source: official Quizlet Help Center (help.quizlet.com, Zendesk). No version pin exists; retrieval date is the pin: 2026-11-29. Platform-tab repetitions collapsed. [V][D]
+- Primary source: official Quizlet Help Center (help.quizlet.com, Zendesk). No version pin available; retrieved 2026-11-29 (freshness metadata, not a pin). Platform-tab repetitions collapsed. [V][D]
 - No source was inaccessible. Actual subscription prices are not stated on the Subscribing page itself (it links out to pricing pages); numbers were not fetched from third-party articles, so exact prices are [U] here. [V]
 - Measured fetch times (wall clock, `date`, EET = UTC+2, 2026-11-29):
   - Batch R2, 5 pages (Test, Sharing sets and folders, Creating flashcard sets, Folders, Subscribing): 01:00:11.145–01:00:11.375 (0.23 s). [V]

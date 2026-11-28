@@ -5,7 +5,7 @@ Claim tags: [V] source-verified, [D] dated/version-bound, [I] inferred, [U] unkn
 
 ## 1. Provenance and source state
 
-- Sources: official Anytype docs (doc.anytype.io, GitBook, "Last updated" labels recorded) and the official developer portal (developers.anytype.io, API version 2025-11-08 pinned in URLs and the `Anytype-Version` header; the portal also hosts an earlier 2025-04-22 reference, confirming versioned docs). The API OpenAPI spec is published at developers.anytype.io/openapi-v2.yaml. [V][D]
+- Sources: official Anytype docs (doc.anytype.io, GitBook, "Last updated" labels recorded) and the official developer portal (developers.anytype.io, API version identifier 2025-11-08 (an API version, not a content pin or retrieval date) used in URLs and the `Anytype-Version` header; the portal also hosts an earlier 2025-04-22 reference, confirming versioned docs). The API OpenAPI spec is published at developers.anytype.io/openapi-v2.yaml. [V][D]
 - One planned page was inaccessible: https://developers.anytype.io/docs/reference/2025-11-08/auth/ returned CRAWL_NOT_FOUND. The auth flow was still fully recovered from the create-api-key page. [V]
 - Measured fetch times (wall clock, `date`, EET = UTC+2, 2026-11-29):
   - Batch C2, 5 pages (sync-and-backup, local-only, privacy-and-encryption, self-host, storage): 00:57:30.016–00:57:30.576 (0.56 s). [V]

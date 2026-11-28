@@ -5,7 +5,7 @@ Claim tags: [V] source-verified, [D] dated/version-bound, [I] inferred, [U] unkn
 
 ## 1. Provenance and source state
 
-- Primary source: official Quizlet Help Center (help.quizlet.com, Zendesk). Hosted help pages carry no version pin; retrieval date is the pin: 2026-11-29. [V][D]
+- Primary source: official Quizlet Help Center (help.quizlet.com, Zendesk). Hosted help pages carry no version pin; retrieved 2026-11-29 (freshness metadata, not a pin). [V][D]
 - Help articles repeat their content per platform tab (iOS/Web/Android); repeated text was collapsed, platform differences kept. [V]
 - No source was inaccessible.
 - Measured fetch times (wall clock, `date`, EET = UTC+2, 2026-11-29):

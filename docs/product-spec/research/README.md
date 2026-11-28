@@ -41,3 +41,16 @@ Raw research that the spec entries draw on. Status labels in these files (verifi
 - `coda-inventory-01..02`: viewer-dependent filters are not row-level security. Pack security docs were not retrieved. Pricing and quota are unsettled.
 - `craft-inventory-01-documents-sharing-dailynotes.md`: official mutable docs, untested.
 - `airtable-inventory-01-views-automations-interfaces.md`: personal and locked views are not data isolation.
+
+## Wonderspace set: uniqueness note
+
+The six `wonderspace-inventory-*` files (3,472 lines here) are not counted as unique content. Repeated mechanics (announcement feed and read state, utility bar, plan gates and downgrade framing, entitlement tiers, pricing limits, accessibility framing, streak and coins, session facts) are credited once. About 85 lines are evidence boilerplate and check headers. Signed-out views that lack a nav sidebar or todo panel mean "not observed signed-out", not "absent" or "gated". Only the final 06 file exists here, the earlier 322 and 373 line copies were never committed.
+
+## Corrections applied from the local audit (audit-local-chunks.md)
+
+- Quizlet 01 and 02: retrieval date is freshness metadata, not a version pin.
+- Logseq 01: release status of the DB version is not established by the docs. The mutable master endpoint is not a pin, the recorded commit hash is.
+- Readwise 02: document-level Notebook notes are an exception to highlight sync. "None found in the pages fetched", not a global negative.
+- Anytype 04: 2025-11-08 is an API version identifier, not a content pin.
+- Coursera/edX: "no virtual currency found in the pages fetched" at most, not a global claim (already replaced).
+- Early "no overlap" lines in Anki 01..03, Logseq 01..03, Anytype 01..02 do not exempt shared primitives from dedup. The audit file lists, per chunk, what is distinct and what duplicates an earlier chunk. It is bookkeeping and carries no feature credit.
