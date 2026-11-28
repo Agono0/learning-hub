@@ -1,6 +1,6 @@
 # Wonderspace — Chunk 06: Accounts, Plans, Sharing and Community
 
-> Assembly label: current social login is unresolved against the dated privacy list, the terms were unreadable, and nothing is inferred about renewal, refund or data guarantees. Earlier proposal content is not repeated as unique credit.
+> Assembly label: this file replaces the earlier 322-line accounts and community file. Pricing and terms are source-observed, not checkout or legal verification, and the 2023 terms are observations only. No discount-versus-refund tension is inferred. Where the file's own older tail notes "terms unread" or "refund unknown", the newer sections of this file take precedence.
 
 Docs-only research for the Learning Hub feature spec. Area: how a person gets an account, what
 the plans are and how they are billed, how content is shared outward, and the community surfaces
@@ -96,12 +96,41 @@ relative to the product.
 
 ---
 
+## A-02.1 The terms, read
+
+`[OBS 2026-11-29]` — `/terms` was read through the browser on 29 Nov 2026 (the fetch tool received
+a compressed body it could not decode). The page is `TERMS AND CONDITIONS`, `Last updated
+October 19, 2023`, naming the operator as `WonderSpace Inc`, doing business as WonderSpace, with
+contact `help.wonderspace@gmail.com`. Four sections matter for a spec:
+
+- **Eligibility.** Users must be at least 13; minors need a parent or guardian's permission and direct supervision.
+- **Registration.** The person keeps their password confidential and is responsible for all use of the account. The company reserves the right to remove, reclaim or change a username it considers inappropriate.
+- **Purchases.** Accepted forms of payment are `Visa`, `Mastercard`, `PayPal`, `American Express`, `Stripe`. "Sales tax will be added to the price of purchases as deemed required by us. We may change prices at any time. All payments shall be in US dollars."
+- **Cancellation.** "All purchases are non-refundable. You can cancel your subscription at any time by logging into your account. Your cancellation will take effect at the end of the current paid term." Unsatisfied customers are pointed to the support email.
+
+The social-media section also states that the product may access an email address book or device
+contacts linked through a third-party account "solely for purposes of identifying and informing
+you of those contacts who have also registered".
+
+Two dated observations: the terms (October 2023) are older than the pricing structure in A-03.1,
+and the no-refund clause is stricter than a discount-led pricing page implies.
+
+**Acceptance checks (proposed tests)**
+
+- [ ] Cancellation and refund terms are reachable from the checkout, not only from the footer.
+- [ ] The currency and tax treatment stated in the terms match what the checkout charges.
+- [ ] Any access to a person's contacts is opt-in and named where the person can see it.
+
+---
+
 # A-03. Plans and billing
 
 ## A-03.1 The three tiers
 
-**Behavior/UX** `[OBS 2026-11-29]`, `/pricing`, with the `Pay Annually` tab selected by default
-(the other options are `Pay Monthly` and `Pay Weekly`):
+All three billing cadences were read on 29 Nov 2026. `Pay Annually` is the default tab; `Pay Monthly`
+and `Pay Weekly` were selected and read in the same session.
+
+**Annual (default tab)** `[OBS 2026-11-29]`:
 
 | Tier      | Headline                                                                               | Annual price               | Reference price    | Discount         | Feature list as printed                                                                                                                                                                                    |
 | --------- | -------------------------------------------------------------------------------------- | -------------------------- | ------------------ | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -120,11 +149,35 @@ marketing layout but not by capability, since Unlimited includes "All Pro Plan f
 - The Free column lists what you do _not_ get (`No Advance Analytics`, `No Cloud Sync`) alongside what you do.
 - "Advance" is spelled without the trailing "d" throughout, in both the pricing page and the upsell dialog.
 
+**Monthly tab** `[OBS 2026-11-29]` — `Free $0 /mth billed monthly`; `Unlimited $7.99 /mth billed monthly`,
+`Monthly 33% off`, `U.P. $11.96 /mth`; `Pro $5.99 /mth billed monthly`, `Monthly 25% off`,
+`U.P. $7.96 /mth`.
+
+**Weekly tab** `[OBS 2026-11-29]` — `Free $0 /week billed monthly`; `Unlimited $2.99 /week billed monthly`;
+`Pro $1.99 /week billed monthly`. Neither paid tier carries a discount badge or a `U.P.` price on
+this tab.
+
+Two arithmetic facts worth recording, because they explain the numbers rather than merely
+repeating them: each monthly `U.P.` is exactly four weekly payments (`$2.99 x 4 = $11.96`,
+`$1.99 x 4 = $7.96`), and each annual figure is the discounted monthly price
+(`$4.99 / $7.99 = 37.5%`, printed as 38%; `$3.99 / $5.99 = 33.4%`, printed as 33%).
+
+The Free column's weekly label reads `/week billed monthly`, which mixes the two units; the
+paid columns do not. Recorded as a copy inconsistency in the observed page, not as a
+pricing-model claim.
+
+**Testable detail** `[OBS 2026-11-29]`
+
+- Three billing cadences; the annual one is preselected.
+- Discount percentages are stated against a "U.P." (usual price) that is itself monthly.
+- The Free column lists what you do _not_ get (`No Advance Analytics`, `No Cloud Sync`) alongside what you do.
+- "Advance" is spelled without the trailing "d" throughout, in both the pricing page and the upsell dialog.
+
 **Acceptance checks (proposed tests)**
 
-- [ ] Every price shown is unambiguous about whether it is per month billed annually, and the total annual charge is stated somewhere on the page.
+- [ ] Every price is labelled with both its unit and its billing cadence, and no column mixes them.
 - [ ] The reference price and the discount percentage are consistent arithmetic.
-- [ ] The weekly and monthly cadences show their own totals, not a per-month equivalent only.
+- [ ] Each cadence shows the amount actually charged for that period, not only a per-month equivalent.
 - [ ] Tier ordering in the layout does not imply a capability order that contradicts the feature lists.
 - [ ] A person can tell, without arithmetic, which paid tier includes the other.
 
@@ -305,15 +358,15 @@ Invariants:
 
 # A-10. Unknowns (this chunk)
 
-| Item                                            | Why unknown                                                                        | What would settle it                                        |
-| ----------------------------------------------- | ---------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| Whether social sign-in exists in the UI         | Policy lists six providers; the dialog showed none                                 | A sign-in screen in another state, or a mobile layout       |
-| What `Open sharing options` does                | Activating it produced no visible surface in this environment                      | A browser with a native share sheet, or a signed-in session |
-| Whether results, stats or streaks are shareable | No public evidence                                                                 | Signed-in observation                                       |
-| Terms of service content                        | `/terms` returned a compressed binary body to the fetch tool and could not be read | Read it in a browser                                        |
-| Weekly and monthly price points                 | Only the annual tab's numbers were read                                            | Read the other two tabs                                     |
-| Refund, cancellation and renewal terms          | Not on the pricing page                                                            | Terms, or the checkout flow                                 |
-| Whether the tournament recurs                   | One announcement, no follow-up in the archive                                      | Vendor announcements                                        |
+| Item                                            | Why unknown                                                                                            | What would settle it                                        |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------- |
+| Whether social sign-in exists in the UI         | Policy lists six providers; the dialog showed none                                                     | A sign-in screen in another state, or a mobile layout       |
+| What `Open sharing options` does                | Activating it produced no visible surface in this environment                                          | A browser with a native share sheet, or a signed-in session |
+| Whether results, stats or streaks are shareable | No public evidence                                                                                     | Signed-in observation                                       |
+| Terms of service content                        | Read on 29 Nov 2026 through the browser; the compressed body the fetch tool received was not decodable | Closed — see A-02.1                                         |
+| Weekly and monthly price points                 | Read on 29 Nov 2026 by selecting each cadence tab                                                      | Closed — see A-03.1                                         |
+| Refund, cancellation and renewal terms          | Not on the pricing page                                                                                | Terms, or the checkout flow                                 |
+| Whether the tournament recurs                   | One announcement, no follow-up in the archive                                                          | Vendor announcements                                        |
 
 Two of these are worth naming as research defects rather than product unknowns: `/terms` was not
 readable through the fetch path used here, and the two non-annual price tabs were not opened. Both
@@ -328,7 +381,7 @@ Observed live, 29 Nov 2026, logged-out Chrome at 1280x720:
 - https://www.wonderspace.app/track — sign-up dialog and its fields, gated-panel toasts, utility bar (bell, bug, feedback, fullscreen, `Remove Ads`, counters), left rail (social links, Discord, share icon), `Open sharing options`
 - https://www.wonderspace.app/pricing — three tiers, prices, billing cadence tabs, discount labels, `Get Started Free`
 - https://www.wonderspace.app/privacy — data categories, identity providers, operator entity and country, policy date
-- https://www.wonderspace.app/terms — returned a compressed body that the fetch path could not decode; not read
+- https://www.wonderspace.app/terms — read on 29 Nov 2026 through the browser (see A-02.1); the fetch tool's compressed body was not decodable
 - https://www.wonderspace.app/creator/request_removal — support and removal email addresses
 
 Vendor-dated posts used in this chunk:

@@ -112,4 +112,4 @@ Acceptance:
 
 `../research/obsidian-inventory-05-sync.md` (Obsidian Sync) informs COL-001, COL-011 and COL-030. Its encryption, service and quota statements are the vendor's own claims, not audits. Canvas conflict parity is inferred. Shared-vault roles are unknown and must not be assumed for our roles model.
 
-`../research/wonderspace-inventory-06-accounts-community.md` (WonderSpace accounts and community) informs COL-030 only at the claim level. Social login status, terms, renewal, refund and data guarantees are unknown and not inferred.
+`../research/wonderspace-inventory-06-accounts-community.md` (WonderSpace accounts and community) informs COL-030 only at the claim level. Pricing and terms are source-observed only (the 2023 terms are observations, not legal verification). Renewal, refund and data guarantees are not inferred.
