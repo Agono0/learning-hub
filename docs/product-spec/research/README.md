@@ -20,3 +20,6 @@ Raw research that the spec entries draw on. Status labels in these files (verifi
 - `quizlet-inventory-01..02`: official but mutable sources. The scheduling algorithm and exact prices are unknown. Ideas only. Common cross-product features are not repeated in our entries.
 - `roam-inventory-03-pricing-limits.md`: historical context only, undated community source.
 - `mochi-inventory-01-cards-templates-srs.md`: official but mutable docs, nothing validated. Only Mochi-specific deltas matter; generic flashcard basics are covered elsewhere.
+- `mochi-inventory-02-sync-pricing-api.md`: quotas and API untested.
+- `roam-inventory-04-import-export.md`, `roam-inventory-05-api.md`: community secondary source only.
+- Quizlet provenance correction: the Quizlet chunks were retrieved 2026-11-29 with no version pin.
