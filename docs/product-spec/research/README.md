@@ -160,3 +160,5 @@ The six `wonderspace-inventory-*` files (3,472 lines here) are not counted as un
 - `synthesis-whiteboards-zero-credit.md`: REPLACED copy, zero credit.
 - 16-mobile-native-accessibility/01 now holds A11-001..006 (full template, from gap7).
 - `icu-cldr-plurals-inventory-l10n-03.md`: official contracts, not executed. Arabic many/other uses n mod 100 (103 few, 111 many), not a 100-plus cutoff. MF2 is draft.
+- `zendesk-inventory-06-views-csat.md`: docs only, Arabic survey labels unknown.
+- `support-lane-index-zero-credit.md`: zero credit.
