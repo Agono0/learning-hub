@@ -1,6 +1,6 @@
 # Wonderspace — Chunk 04: Tasks and Todo
 
-> Assembly label: the evidence for WonderSpace tasks is thin. Most task semantics below are proposed Learning HUB design, not observed WonderSpace capability. Speculative and repeated structure is not counted as unique feature credit, and the spec entries for tasks are written in `../04-pages-workspace/03-tasks-and-planner-links.md`, not copied from here.
+> Assembly label: the evidence for WonderSpace tasks is thin. Most task semantics below are proposed Learning HUB design, not observed WonderSpace capability. Speculative and repeated structure is not counted as unique feature credit, and the spec entries for tasks are written in `../04-pages-workspace/03-tasks-and-planner-links.md` (TSK IDs), not copied from here.
 
 Docs-only research for the Learning Hub feature spec. Area: the Todo panel — task capture,
 subtasks, links, counters, deadlines, and the plan boundary around task count.
