@@ -1,4 +1,4 @@
-> EVIDENCE: Apple Notes, docs only. Arabic OCR unverified.
+> EVIDENCE: Apple Notes, replacement for apple-notes-inventory-05.md, zero extra credit. Adds the Apple Intelligence language list https://support.apple.com/en-us/121115, not a claim for all Notes features.
 
 # Research chunk: Apple Notes — capture (Quick Note), search/OCR, tags/Smart Folders, resurfacing, import/export
 
@@ -112,6 +112,7 @@ Source: https://support.apple.com/guide/notes/import-export-and-print-notes-not2
 
 - Handwriting search and Scan Text are documented as working "in supported languages" — the language lists are not on the fetched pages [U].
 - Apple Intelligence features (transcription summaries, Writing Tools) require device language and Siri language set to the same supported language (documented restriction pattern: language-gated features).
+- **Apple Intelligence supported-language list (observed, iOS 27 generation)**: "Apple Intelligence is available with support for these languages: English, Danish, Dutch, French, German, Italian, Norwegian, Portuguese, Spanish, Swedish, Turkish, Vietnamese, Chinese (simplified), Chinese (traditional), Japanese, and Korean." Source: https://support.apple.com/en-us/121115 (retrieved 2026-11-29). **Arabic is NOT in the list** — Notes' AI features (summaries, Writing Tools, Siri AI search) are therefore unavailable in Arabic per current official docs.
 - Apple Support serves localized guide variants (observed en-qa and en-lb guide URLs in search results, i.e. Qatar/Lebanon locales), consistent with Arabic-region documentation existing; the fetched English pages themselves say nothing about Arabic UI, RTL rendering, Arabic handwriting recognition, or Hijri calendar support. All [U].
 - Natural-language date search ("notes created last week") is documented in English; behavior under an Arabic locale: [U].
 
@@ -138,7 +139,8 @@ Source: https://support.apple.com/guide/notes/import-export-and-print-notes-not2
 
 ## 10. Gaps
 
-- Exact "supported languages" lists for handwriting search, Scan Text, transcription, and Apple Intelligence (incl. whether Arabic is included): referenced but not on fetched pages; Apple publishes a Feature Availability page, not fetched. [U]
+- Apple Intelligence languages: RESOLVED — 16-language list observed, Arabic not included (section 7).
+- Exact "supported languages" lists for handwriting search, Scan Text, and audio transcription (incl. whether Arabic is included): referenced but no list found on fetched pages. [U]
 - macOS Notes tag/Smart Folder specifics (assumed parity with iOS docs; Mac tags page identified, not fetched). [U]
 - Collaboration mechanics (mentions, activity view) and locking details: identified, not fetched. [U]
 - Whole-library export: not documented anywhere official that was fetched. [U]

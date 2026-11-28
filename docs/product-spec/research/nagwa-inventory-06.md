@@ -1,10 +1,10 @@
-> EVIDENCE: Nagwa. Terms restrict automated access, so no collection was done. Docs only.
+> EVIDENCE: Nagwa, replacement for nagwa-inventory-06.md, zero extra credit. Terms restrict automated access, no collection.
 
 # Chunk 06 — Nagwa (Arabic learning tools lane)
 
 - Lane: Arabic learning tools (learning-hub research)
 - Retrieval date: 2026-11-29 (Africa/Cairo)
-- License check: Nagwa is a proprietary edtech service. Terms URL: https://www.nagwa.com/en/terms/ (retrieved 2026-11-29 01:33 EET; page marked "Last modified: 22 September 2026"). Quoted line: "All Content, and all intellectual property rights in the Services, belong to Nagwa or to our licensors." Also relevant: the terms prohibit recording/copying content and "use any automated means to access, scrape, or extract Content from the Services" — this research used only publicly rendered pages through a normal fetch, no scraping of restricted content. No source code read.
+- License check: Nagwa is a proprietary edtech service. Terms URL: https://www.nagwa.com/en/terms/ (retrieved 2026-11-29 01:33 EET; page marked "Last modified: 22 September 2026"). Quoted line: "All Content, and all intellectual property rights in the Services, belong to Nagwa or to our licensors." The terms also prohibit, per the same page, recording/copying content and using "any automated means to access, scrape, or extract Content from the Services." Important distinction: this research fetched publicly rendered pages only (about, terms, catalog landing pages) and did NOT access any restricted content; however, fetching public pages does not by itself resolve the terms' automated-access restriction, and no permission to collect content was inferred or is claimed. Everything below is a behavioral description of the public product pages for evaluation purposes only; no Nagwa content is copied into learning-hub. No source code read.
 - Overlap caution: nothing here is claimed new or distinct for learning-hub; the peer holds earlier chunks we cannot check. Comparisons marked candidate/unverified.
 
 ## Sources (all retrieved 2026-11-29)

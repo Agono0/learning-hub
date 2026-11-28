@@ -1,4 +1,4 @@
-> EVIDENCE: Google Keep, docs only. Disregard the broad conclusion that Arabic OCR is unsupported. The English-only note is only about photo-text search.
+> EVIDENCE: Google Keep, replacement for google-keep-inventory-04.md, zero extra credit. The English restriction is scoped to photo-text search only.
 
 # Research chunk: Google Keep — capture, search/OCR, labels, reminders, export
 
@@ -41,9 +41,9 @@ Source: https://support.google.com/keep/answer/2888263 (retrieved 2026-11-29)
   - **Things**: automatic categories "such as books, music, travel, and more" (auto-classification surface — no user-defined ontology documented).
   - **People**: notes shared with specific people.
   - **Colors**: by note color.
-- **OCR (documented)**: "You can search for text in photos, such as images of receipts, by typing the words in the photo. **(Available in English only.)**" — the strictest language restriction found in this lane so far.
+- **OCR (documented, narrowly stated)**: the search page says exactly: "You can search for text in photos, such as images of receipts, by typing the words in the photo. (Available in English only.)" This documents ONE restriction: photo-text **search** is English-only. It does NOT say anything about other extraction paths (e.g. Grab Image Text into the note body), and it does not state whether non-English (e.g. Arabic) text in photos is indexed at all — both are [U] unless another fetched page says so.
 - No advanced search grammar (no operators, no date filters) documented for Keep — search is keywords + chips. [U — no operators page exists in Keep help.]
-- "Grab image text" (extract image text into the note body): not found on the official pages fetched; community threads reference it. [U]
+- "Grab image text" (extract image text into the note body): not found on the official pages fetched; community threads reference it; its language support is [U].
 
 ## 3. Labels, colors, pins
 
@@ -102,7 +102,7 @@ Source: https://support.google.com/keep/answer/6320648 (retrieved 2026-11-29)
 
 ## 7. Bilingual / i18n mechanics (OBSERVED PRODUCT BEHAVIOR ONLY)
 
-- **OCR photo-text search is English-only** (documented on the search page, retrieved 2026-11-29) — Arabic image text is not searchable in Keep per official docs.
+- **Photo-text search is documented "Available in English only"** (search page, retrieved 2026-11-29). Scope of the claim: the search feature only. Whether Arabic text in photos is indexed, and whether Grab Image Text supports Arabic: [U] — no fetched official page says either way.
 - UI language: not documented on fetched Keep pages; Keep follows the Google account/device language [U]. Arabic UI, RTL layout, Hijri calendar: [U] no official statement found in fetched pages.
 - Reminder date/time handling with recurrence exists; locale-specific calendar systems (Hijri) not documented. [U]
 - Localization workflow: vendor-internal. [U]
@@ -114,13 +114,13 @@ Source: https://support.google.com/keep/answer/6320648 (retrieved 2026-11-29)
 - **Reminder-as-task entity shared across surfaces** (Keep/Calendar/Tasks, priority-ordered notification delivery, title edited elsewhere) is a cautionary design: one reminder object synced to multiple apps creates split-brain edits; Learning Hub should keep reminders internal and single-sourced.
 - The **50-label hard cap** and per-user-private organization metadata are concrete product decisions worth noting for the data model (label table per user even on shared notes).
 - **Copy-to-Docs** pattern = one-click handoff from capture store to long-form editor; Learning Hub could offer "copy to note editor / export to Markdown" per captured card.
-- Keep shows what NOT to build for this lane: no import, English-only OCR, no search grammar — gaps Learning Hub (local-first, Arabic-speaking owner) can beat.
+- Keep shows what NOT to build for this lane: no import, photo-text search documented English-only, no search grammar — gaps Learning Hub (local-first, Arabic-speaking owner) can beat.
 
 ## 9. Acceptance criteria (PROPOSED, UNEXECUTED — nothing was tested)
 
 1. Capturing a URL creates a card containing title, source URL, and optional selection text in under 2 s. (unexecuted)
 2. Search supports free text plus simultaneous chips for label, type, and color; results honor all active chips. (unexecuted)
-3. A photo of an English receipt is findable by a word visible in the photo; the same photo with Arabic text is NOT returned for Arabic queries unless OCR language support is explicitly added. (unexecuted — mirrors Keep's documented English-only restriction; Learning Hub target would be Arabic+English.)
+3. A photo of an English receipt is findable by a word visible in the photo (mirrors Keep's documented English-only photo-text search). Whether Arabic text in photos is searchable in Keep is [U]; Learning Hub target would be Arabic+English regardless. (unexecuted)
 4. Setting a reminder fires a notification at the chosen time and a second notification 24 h later if untouched. (unexecuted)
 5. Archiving a card with a pending reminder still fires the reminder. (unexecuted — mirrors Keep's documented archive/task independence)
 6. Labels on a shared card are invisible to the collaborator. (unexecuted)

@@ -131,3 +131,9 @@ The six `wonderspace-inventory-*` files (3,472 lines here) are not counted as un
 - `apple-notes-inventory-05.md`: docs only. Arabic OCR unverified.
 - `discourse-moderation-inventory-01.md`: docs only. Source conflicts noted.
 - `synthesis-planning-zero-credit.md`: zero credit.
+- `google-keep-inventory-04.md`: REPLACED copy.
+- `apple-notes-inventory-05.md`: REPLACED copy, adds language list URL.
+- `nagwa-inventory-06.md`: REPLACED copy.
+- `citations-deep-dive-inventory.md`: docs only. Licensing unresolved.
+- `edraak-inventory-07.md`: terms URL unresolved.
+- `todoist-inventory-04-admin-billing-security.md`: vendor claims, dated prices.
