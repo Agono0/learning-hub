@@ -1,4 +1,4 @@
-> EVIDENCE: Motion, docs only, first delivery. Terms https://www.usemotion.com/terms (limited-use and IP only). Disregard broad claims about closed source or no public repository. Offline-editing checks are our design, not vendor guarantees.
+> EVIDENCE: Motion, docs only. Correction copy that replaces all earlier planning copies, no added credit. Broad closed-source and no-repository claims removed, license unknown where not established. Offline-editing checks are our design, not vendor guarantees.
 
 # Chunk 02 — Motion: auto-scheduling engine, task states, calendar sync
 
@@ -9,7 +9,7 @@ Status: documentation research only. No account, no install, no purchase, no pro
 
 ## License check (done first)
 
-Motion is a proprietary, closed-source commercial SaaS. Observed evidence: `https://www.usemotion.com/terms`, section "1.2 Limited License" (retrieved 2026-11-29) grants only "a non-exclusive, limited, non-transferable, and freely revocable license to use the Service, only for your personal or internal (as applicable), noncommercial use", and the same terms forbid "copying, distributing, or disclosing any part of the Service in any medium". There is no public source repository for the product; the public API (`docs.usemotion.com`) documents endpoints only, and the desktop app ships as a signed binary via Homebrew (`usemotion/desktopapp` releases). **No source was read.** Everything below is from Motion's own help center plus the API docs landing page.
+License observed: `https://www.usemotion.com/terms`, section "1.2 Limited License" (retrieved 2026-11-29): "you are hereby granted a non-exclusive, limited, non-transferable, and freely revocable license to use the Service, only for your personal or internal (as applicable), noncommercial use", and the same terms forbid "copying, distributing, or disclosing any part of the Service in any medium". Source availability: **not verified** (I did not look for a repository). Research comes from the public help center and the API docs landing page; nothing was read from any source tree.
 
 ## Coverage by type (13-type matrix, chunk 02)
 
@@ -203,7 +203,7 @@ Named in the pages I read: Google Calendar, Outlook, iCloud, Siri Shortcuts, Zap
 ## 16. Product bilingual / i18n mechanics — T13
 
 - UI is **English only** as far as any page I read shows. No language setting appears in Display Options (theme, week start, timezone only) or in Settings > General.
-- **No localization workflow, string catalog, community translation program, translation memory or glossary is documented** [U]. Closed source, so nothing is observable.
+- **No localization workflow, string catalog, community translation program, translation memory or glossary is documented** in any page I read [U]. I did not look for a repository, so source availability is not verified.
 - **Locale fallback:** none to observe. Regional settings exposed are **Start week on (Sunday or Monday)** and **timezone** (default plus secondary display column). Motion states the week-start setting "is purely cosmetic and for display purposes and does not influence task scheduling or deadlines".
 - **RTL:** no RTL layout or bidi handling documented [U]. Arabic text inside titles and notes is plausible but untested.
 - **Arabic search / Hijri:** not documented [U]. No search-language setting and no Hijri calendar option appears.

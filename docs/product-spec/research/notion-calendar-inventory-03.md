@@ -1,4 +1,4 @@
-> EVIDENCE: Notion Calendar, docs only. Not an automatic scheduler. Arabic and RTL facts belong to the Notion workspace app, not the calendar client. License unknown.
+> EVIDENCE: Notion Calendar, docs only, not an automatic scheduler. Correction copy that replaces all earlier planning copies, no added credit. Broad closed-source and no-repository claims removed, license unknown where not established.
 
 # Chunk 03 — Notion Calendar: calendar client, availability links, time zones, i18n
 
@@ -11,7 +11,7 @@ Status: documentation research only. No account, no install, no purchase, no UI 
 
 ## License check (done first)
 
-Notion Calendar is a proprietary product. I tried `https://www.notion.com/terms` and the fetch returned no readable license text, so I am recording the license as **unknown: no license text observed in this run**. What I can state from the sources: it is a closed desktop/mobile app with no public source repository in any page I read, and the only programmatic surface documented is a local `cron://` URL scheme (§12), not an open API.
+License: **unknown**. `https://www.notion.com/terms` returned no readable license text to this fetch (retrieved 2026-11-29), so I assert nothing about the terms. Source availability: **not verified**. The only programmatic surface documented in the pages I read is a local `cron://` URL scheme (§12), not a network API.
 
 ## Coverage by type (13-type matrix, chunk 03)
 

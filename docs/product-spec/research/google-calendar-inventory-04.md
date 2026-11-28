@@ -1,4 +1,4 @@
-> EVIDENCE: Google Calendar, docs only. API chunk follows.
+> EVIDENCE: Google Calendar, docs only. Correction copy that replaces all earlier planning copies, no added credit. Broad closed-source and no-repository claims removed, license unknown where not established.
 
 # Chunk 04 — Google Calendar: product mechanics (focus time, working hours, booking pages, recurrence, offline, accessibility)
 
@@ -11,7 +11,7 @@ Status: documentation research only. No account, no install, no purchase, no UI 
 
 ## License check (done first)
 
-Google Calendar is a proprietary hosted service. Its programmatic surface is the Calendar API v3, governed by the Google APIs Terms of Service, which I did not fetch in this chunk, so the license is recorded as **unknown: no license text observed in this run**. No source was read; everything below is from Google's own help center.
+License: **unknown**. No license text was observed in this run and I did not fetch any terms page for this chunk, so I assert nothing about the terms. Source availability: **not verified**. The programmatic surface referenced here is the Calendar API v3, documented at developers.google.com. Everything below is from Google's own help center.
 
 ## Coverage by type (13-type matrix, chunk 04)
 

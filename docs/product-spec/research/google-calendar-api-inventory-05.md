@@ -1,4 +1,4 @@
-> EVIDENCE: Google Calendar API, docs only.
+> EVIDENCE: Google Calendar API, docs only. Correction copy that replaces all earlier planning copies, no added credit. Broad closed-source and no-repository claims removed, license unknown where not established.
 
 # Chunk 05 — Google Calendar API: recurrence, instances, time zones, reminders, sync
 
@@ -11,7 +11,7 @@ Status: documentation research only. No API key, no project, no request made, no
 
 ## License check (done first)
 
-The API is governed by the Google APIs Terms of Service, which I did **not** fetch in this chunk. License recorded as **unknown: no license text observed in this run**. No source was read; the API reference is documentation, and using it means writing our own client against the documented contract.
+License: **unknown**. No license text was observed in this run and I did not fetch any terms page for this chunk, so I assert nothing about the terms. Source availability: **not verified**. The API reference is documentation; using it means writing our own client against the documented contract.
 
 ## Coverage by type (13-type matrix, chunk 05)
 

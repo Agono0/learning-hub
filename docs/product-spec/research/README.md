@@ -139,3 +139,4 @@ The six `wonderspace-inventory-*` files (3,472 lines here) are not counted as un
 - `todoist-inventory-04-admin-billing-security.md`: vendor claims, dated prices.
 - `arabic-dictionaries-inventory-08.md`: automated access restricted, no scraping.
 - `diacritics-keyboard-inventory-09.md`: Farasa license unknown, Mishkal GPL.
+- Planning corrections: sunsama-01, motion-02, notion-calendar-03, google-calendar-04 and google-calendar-api-05 were replaced by corrected copies. No added credit.

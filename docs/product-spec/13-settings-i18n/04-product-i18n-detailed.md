@@ -1,6 +1,6 @@
 # 13.8 Product i18n: English source, Arabic translation (detailed)
 
-Decision from the product owner (2026-11-29): the product is Arabic and English. English is the source. Arabic is the translation of every English feature, string and content item. The spec itself stays English only. Template: `../00-entry-template.md`. Repo checked at commit 37105ab.
+Per Ag's instruction (Nov 29): the docs stay English only. The PRODUCT is Arabic and English, with Arabic being the translation of any English feature or content that is added, and the spec covers all feature types. Template: `../00-entry-template.md`. Repo checked at commit 37105ab.
 
 ## Verified starting point
 

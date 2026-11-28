@@ -1,4 +1,4 @@
-> EVIDENCE: Sunsama, replacement copy that replaces sunsama-inventory-01-planning.md, no added credit. Terms https://www.sunsama.com/terms (limited-use and IP only). Disregard broad closed-source claims.
+> EVIDENCE: Sunsama, official help only. Correction copy that replaces all earlier planning copies, no added credit. Broad closed-source and no-repository claims removed, license unknown where not established.
 
 # Chunk 01 — Sunsama: daily planning, timeboxing, auto-scheduling
 
@@ -9,7 +9,7 @@ Status: documentation research only. No account created, nothing installed, noth
 
 ## License check (done first)
 
-- Sunsama is a proprietary, closed-source commercial SaaS. Observed evidence: `https://www.sunsama.com/terms`, "Intellectual Property Rights" (retrieved 2026-11-29) states that "the Website and its entire contents, features, and functionality ... are owned by the Company, its licensors, or other providers of such material and are protected by United States and international copyright, trademark, patent, trade secret, and other intellectual property or proprietary rights laws", and permits only "one copy of a reasonable number of pages of the Website for your own personal, non-commercial use". No public source repository was found; the help center and app store listing are the only sources used here, and nothing was read from any source tree.
+- License observed: `https://www.sunsama.com/terms`, "Intellectual Property Rights" (retrieved 2026-11-29): "the Website and its entire contents, features, and functionality ... are owned by the Company, its licensors, or other providers of such material and are protected by United States and international copyright, trademark, patent, trade secret, and other intellectual property or proprietary rights laws", with only "one copy of a reasonable number of pages of the Website for your own personal, non-commercial use" permitted. Source availability: **not verified** (I did not look for a repository). All research here comes from the public help center and app store listing; nothing was read from any source tree.
 - A third-party open clone exists (`github.com/kaijiabo/open-sunsama`), published under a **custom non-commercial license** (not GPL/AGPL, but it forbids commercial use without a paid license). Because our app is MIT and commercial-safe, I treated that clone as **ideas only and did not read its source**. Everything below comes from Sunsama's own help center.
 - Consequence: no implementation detail is available beyond what the docs state. Where the docs are silent, this chunk says so instead of filling the gap.
 
@@ -251,7 +251,7 @@ Calendar-side settings that feed scheduling: per calendar "Enable", "Default cal
 Observed product behavior only; unknowns are marked [U].
 
 - **UI language.** English only. The App Store listing for the Sunsama iOS app lists `Languages: English`, and no language selector appears in Account Settings. There is no English-source-plus-Arabic-translation layer to observe.
-- **Localization workflow.** Nothing published. The product is closed source, so there is no visible string catalog, no community translation program, and no documented translation pipeline [U].
+- **Localization workflow.** No string catalog, community translation program, or documented translation pipeline appears in any source I read [U]. I did not look for a repository, so source availability is not verified; the absence of a documented workflow is not evidence that none exists.
 - **Translation memory / glossaries.** None documented anywhere I read [U]. The only glossary-like feature is **Rules** (free-text standing instructions for the planning agent), which is not a localization mechanism.
 - **Locale fallback.** No locale setting exists, so no fallback chain to observe. The two regional settings are **Time format** (device region / 24h / 12h) and **Start of week** (Sunday or Monday). Sunday start matters for Egyptian users; it is the only regional default exposed.
 - **RTL.** No right-to-left layout, mirroring, or bidi text handling is documented. `dir`/RTL behavior in task text and notes is **unknown [U]** and would need a live account to test, which this lane does not do.
