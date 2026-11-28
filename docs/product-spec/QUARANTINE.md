@@ -48,3 +48,7 @@ Readwise-dependent sections of mixed files (capture-i18n and similar) are quaran
 Notesnook: quarantined (nothing held in research/). Vault artifact: held, not credited. Bitwarden: paused, nothing credited.
 
 Things-isolated replacements are now in research/ (coverage map, Todoist 04, TickTick 05, coverage audit). Quarantined cells are marker-replaced, so those files are credited again outside the markers.
+
+## Flagged provisional: Apple and Android developer docs
+
+Apple-sourced portions of the local discovery, platform and secret-storage chunks (developer.apple.com fetched without a terms check) and Android developer docs (android-platform-07 and related) are flagged provisional: credited, no new fetching, terms review pending. Apple platform127 is held and undelivered, nothing credited.
