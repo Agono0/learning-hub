@@ -15,6 +15,7 @@ One brief per area folder. Each lane owns its folder and writes only there. Read
 9. Religious and practice features (prayer-aware blocks, Ramadan profiles) are opt-in only and never inferred from location or language.
 10. Commits. Conventional types (`docs:`), author "Instinct Agent <agent@instinct.com>", message ends with `[skip ci]`, branch `docs/product-spec-1`. Run `npx prettier --write .` inside `docs/product-spec` first. Rebase before push. Push in batches, not per file. Never merge #206, it stays Draft.
 11. Reporting. After each push, report to the integrator: files, lines added, entries added, and the three counts for your folder. Say plainly what is unverified.
+    12a. Migration numbers in entries are placeholders, not reservations. Real numbers are assigned at implementation. Existing numbers stay as written.
 12. Never touch deploys, releases or publishing. No external messages.
 
 ## Lanes
