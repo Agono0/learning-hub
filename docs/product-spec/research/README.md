@@ -29,3 +29,4 @@ Raw research that the spec entries draw on. Status labels in these files (verifi
 - `brainscape-inventory-01-confidence-srs.md`: the scheduling formula is proprietary and unknown. Confidence is self-reported and intervals are approximate.
 - `khan-inventory-01-mastery-progress.md`: percentages and country-specific revisions are not timeless policy. Effort rewards are distinct from mastery evidence. Shared mastery and XP patterns are not credited twice.
 - `readwise-inventory-01-highlight-review.md`: Readwise Highlights only, not Reader-specific. Official docs, no retention guarantees.
+- `capacities-inventory-01..03`: official mutable docs, nothing tested. Credit only the distinct deltas (object conversion, properties, date context, query variables). Generic object, query and reference concepts overlap earlier products.

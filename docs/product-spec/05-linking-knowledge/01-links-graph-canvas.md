@@ -274,3 +274,4 @@ Sub-features:
 
 Research input: `../research/roam-inventory-01-core-model.md` and `../research/roam-inventory-02-queries.md`. These come from a community secondary source, not official or verified. They overlap earlier products, so they add only distinct semantics.
 Research input: `../research/tana-inventory-01-core-model.md` and `../research/tana-inventory-02-live-search.md` (official mutable docs, nothing executed; Tana-specific deltas only).
+Research input: `../research/capacities-inventory-01-core-model.md`, `../research/capacities-inventory-02-linking-graph-dates.md`, `../research/capacities-inventory-03-search-queries.md` (official mutable docs, nothing tested; distinct deltas only).
