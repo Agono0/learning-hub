@@ -24,7 +24,8 @@ const BASE = `http://localhost:${PORT}`
 
 const baseDb = path.join(root, 'data', 'learning-hub.db')
 if (!existsSync(baseDb)) throw new Error('run `npm run db:push && npm run db:seed` first')
-if (!existsSync(path.join(webDir, '.next', 'BUILD_ID'))) throw new Error('run `npm run build` first')
+if (!existsSync(path.join(webDir, '.next', 'BUILD_ID')))
+  throw new Error('run `npm run build` first')
 mkdirSync(path.join(root, 'data', 'test-dbs'), { recursive: true })
 const clone = path.join(root, 'data', 'test-dbs', `readme-shots-${process.pid}.db`)
 copyFileSync(baseDb, clone)
@@ -37,7 +38,10 @@ const DECKS = {
       ['Which organelle packages proteins for export?', 'The Golgi apparatus.'],
       ['What is the role of ribosomes?', 'They translate mRNA into protein.'],
       ['Where does glycolysis take place?', 'In the cytosol.'],
-      ['What separates the nucleus from the cytoplasm?', 'The nuclear envelope, a double membrane.'],
+      [
+        'What separates the nucleus from the cytoplasm?',
+        'The nuclear envelope, a double membrane.',
+      ],
       ['What do lysosomes contain?', 'Hydrolytic enzymes that break down waste.'],
       ['Name the phases of mitosis in order.', 'Prophase, metaphase, anaphase, telophase.'],
       ['What is osmosis?', 'Net movement of water across a semipermeable membrane.'],
@@ -92,11 +96,16 @@ const DECKS = {
     })
   }
   // Demo history: 24 days of reviews + XP so streak, XP and analytics show real shapes.
-  const cardIds = db.prepare('SELECT id FROM cards').all().map((r) => r.id)
+  const cardIds = db
+    .prepare('SELECT id FROM cards')
+    .all()
+    .map((r) => r.id)
   const insertLog = db.prepare(
     'INSERT OR IGNORE INTO revlog (id, card_id, rating, state, elapsed_days, scheduled_days, time_ms, confidence, reviewed_at) VALUES (?,?,?,?,?,?,?,1,?)',
   )
-  const insertXp = db.prepare('INSERT INTO xp_events (source, amount, meta, created_at) VALUES (?,?,?,?)')
+  const insertXp = db.prepare(
+    'INSERT INTO xp_events (source, amount, meta, created_at) VALUES (?,?,?,?)',
+  )
   let seed = 7
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647
   for (let back = 24; back >= 0; back--) {
@@ -106,9 +115,27 @@ const DECKS = {
       const r = rnd()
       const rating = r < 0.08 ? 1 : r < 0.2 ? 2 : r < 0.85 ? 3 : 4
       const card = cardIds[Math.floor(rnd() * cardIds.length)]
-      insertLog.run(at.getTime(), card, rating, 2, 1 + Math.floor(rnd() * 9), 2 + Math.floor(rnd() * 12), 3000 + Math.floor(rnd() * 9000), at.toISOString())
+      insertLog.run(
+        at.getTime(),
+        card,
+        rating,
+        2,
+        1 + Math.floor(rnd() * 9),
+        2 + Math.floor(rnd() * 12),
+        3000 + Math.floor(rnd() * 9000),
+        at.toISOString(),
+      )
       insertXp.run('review', 10, null, at.toISOString())
     }
+  }
+  const today = new Date().toISOString().slice(0, 10)
+  const hasStreak = db.prepare('SELECT id FROM streaks LIMIT 1').get()
+  if (hasStreak) {
+    db.prepare('UPDATE streaks SET current = 24, best = 24, last_active_date = ?').run(today)
+  } else {
+    db.prepare(
+      'INSERT INTO streaks (current, best, last_active_date, freezes, updated_at) VALUES (24, 24, ?, 2, ?)',
+    ).run(today, now)
   }
   db.close()
 }
