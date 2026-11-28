@@ -199,3 +199,7 @@ Acceptance:
 - [ ] BLK-029.1 Footnote ref and renumbering.
 - [ ] BLK-029.2 Footnotes section auto-created and removed when empty.
 - [ ] BLK-029.3 Comment range mark and its anchoring through edits (range tracking under insert and delete).
+
+## Research input
+
+`../research/obsidian-inventory-11-editing-syntax.md` (Obsidian editing and Markdown syntax) informs BLK-020 to BLK-029 and the Markdown shortcuts. Generic repeated formatting earns no unique credit here. The researcher did no render execution and parser versions are unverified, so syntax behaviors are proposals until tested against our own parser.
