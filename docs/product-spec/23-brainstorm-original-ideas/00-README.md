@@ -20,3 +20,5 @@ Files:
 - `original-idea-13-assessment-exams.md`: original ideas, assessment and exams.
 - `original-idea-14-classroom-operations.md`: original ideas, classroom operations. Child-data rules unresolved.
 - `00-bro-index.md`: bro's updated index of the proposal files, bookkeeping only.
+- `original-idea-15-reading-writing.md`: original ideas, reading and writing.
+- `original-idea-16-vocabulary-capture.md`: original ideas, vocabulary capture.

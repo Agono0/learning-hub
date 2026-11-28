@@ -1,4 +1,4 @@
-> EVIDENCE: Sunsama planning, official help only, 303 measured raw lines. The English-only UI inference is overbroad and is not used. No license inference. Dedup recurrence and planning against Todoist.
+> EVIDENCE: Sunsama, replacement copy that replaces sunsama-inventory-01-planning.md, no added credit. Terms https://www.sunsama.com/terms (limited-use and IP only). Disregard broad closed-source claims.
 
 # Chunk 01 — Sunsama: daily planning, timeboxing, auto-scheduling
 
@@ -9,7 +9,7 @@ Status: documentation research only. No account created, nothing installed, noth
 
 ## License check (done first)
 
-- Sunsama is a closed-source commercial SaaS. No public source repository for the product itself was found; the help center and app store listing are the only sources used here. Nothing was read from any source tree.
+- Sunsama is a proprietary, closed-source commercial SaaS. Observed evidence: `https://www.sunsama.com/terms`, "Intellectual Property Rights" (retrieved 2026-11-29) states that "the Website and its entire contents, features, and functionality ... are owned by the Company, its licensors, or other providers of such material and are protected by United States and international copyright, trademark, patent, trade secret, and other intellectual property or proprietary rights laws", and permits only "one copy of a reasonable number of pages of the Website for your own personal, non-commercial use". No public source repository was found; the help center and app store listing are the only sources used here, and nothing was read from any source tree.
 - A third-party open clone exists (`github.com/kaijiabo/open-sunsama`), published under a **custom non-commercial license** (not GPL/AGPL, but it forbids commercial use without a paid license). Because our app is MIT and commercial-safe, I treated that clone as **ideas only and did not read its source**. Everything below comes from Sunsama's own help center.
 - Consequence: no implementation detail is available beyond what the docs state. Where the docs are silent, this chunk says so instead of filling the gap.
 

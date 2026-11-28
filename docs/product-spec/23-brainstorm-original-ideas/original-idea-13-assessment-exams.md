@@ -1,4 +1,4 @@
-> ORIGINAL IDEAS (proposals, separate count).
+> ORIGINAL IDEAS (proposals, separate count). Revision that replaces the earlier copy, API sketches added only, no new ideas, no duplicate credit.
 
 # Original idea lane, chunk 13: assessment and exam preparation
 
@@ -111,6 +111,11 @@
 
 - A subtle time bar that changes color at the band edge, never a red flashing clock.
 - A personal pacing report with the comfortable and target lines.
+
+**API.**
+
+- `GET /pacing/profile?item_type=` and `POST /pacing/attempts` for time-band outcomes.
+- `GET /exams/{id}/time-plan` to derive a realistic limit from the learner's own profile.
 
 **Risks and unresolved choices.**
 

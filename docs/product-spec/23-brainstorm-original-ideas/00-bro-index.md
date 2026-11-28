@@ -1,10 +1,11 @@
-> BOOKKEEPING: bro index of original-idea files (14 files, 70 entries, 2456 raw lines). Replaces the old index. Never sourced credit.
+> BOOKKEEPING: bro replacement index for all 16 idea files. Zero credit.
 
 # Original idea lane: index and counts
 
 - Lane: original ideas (brainstorming) for an Arabic-first study system, kept separate from sourced product research.
 - Status: reviewable proposals only. Not sourced product features, not verified implementations, not authority to build.
 - Every entry in every file is labeled **original idea**. MSA is the neutral baseline; dialect is a per-learner setting.
+- Every entry carries problem, proposed behavior, data, UI, API, risks and unresolved choices, and grounding or an explicit UNCERTAIN/OPEN mark.
 - Counts are raw `wc -l` line counts of proposal files plus the number of entries. They are not feature counts and must not be merged with source-derived totals.
 
 ## Chunks
@@ -18,12 +19,14 @@
 | 05-memory-and-recitation.md       | Original idea lane, chunk 5: memorization and recitation workflows                     | 5       | 182       |
 | 06-product-bilingual-i18n.md      | Original idea lane, chunk 6: product bilingual and localization mechanics              | 5       | 182       |
 | 07-platform-data-import.md        | Original idea lane, chunk 7: platform, data pipeline and import fidelity               | 5       | 179       |
-| 08-authoring-and-content-ops.md   | Original idea lane, chunk 8: authoring tools and content operations                    | 5       | 175       |
-| 09-scheduler-adaptations.md       | Original idea lane, chunk 9: scheduler adaptations for Arabic content shapes           | 5       | 165       |
+| 08-authoring-and-content-ops.md   | Original idea lane, chunk 8: authoring tools and content operations                    | 5       | 179       |
+| 09-scheduler-adaptations.md       | Original idea lane, chunk 9: scheduler adaptations for Arabic content shapes           | 5       | 177       |
 | 10-search-and-retrieval.md        | Original idea lane, chunk 10: search and retrieval inside a study system               | 5       | 172       |
-| 11-rooms-and-social.md            | Original idea lane, chunk 11: rooms, shared sessions and social mechanics              | 5       | 164       |
+| 11-rooms-and-social.md            | Original idea lane, chunk 11: rooms, shared sessions and social mechanics              | 5       | 180       |
 | 12-access-and-device-realities.md | Original idea lane, chunk 12: accessibility and device realities                       | 5       | 170       |
-| 13-assessment-and-exams.md        | Original idea lane, chunk 13: assessment and exam preparation                          | 5       | 170       |
+| 13-assessment-and-exams.md        | Original idea lane, chunk 13: assessment and exam preparation                          | 5       | 174       |
 | 14-classroom-operations.md        | Original idea lane, chunk 14: classroom and teacher operations                         | 5       | 176       |
+| 15-reading-and-writing.md         | Original idea lane, chunk 15: reading and writing practice                             | 5       | 174       |
+| 16-vocabulary-capture.md          | Original idea lane, chunk 16: vocabulary capture and a personal lexicon                | 5       | 174       |
 
-Total raw lines across 14 files: 2456. Total entries: 70.
+Total raw lines across 16 files: 2840. Total entries: 80.

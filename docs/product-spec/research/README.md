@@ -110,3 +110,12 @@ The six `wonderspace-inventory-*` files (3,472 lines here) are not counted as un
 - `canvas-inventory-02-gradebook-periods.md`: AGPL ideas only.
 - `notion-calendar-inventory-03.md`: docs only. License unknown.
 - `forest-inventory-03.md`: docs only. Arabic UI unproven.
+- `citations-writing-inventory.md`: docs only. Mendeley terms failed. Scrivener community wiki.
+- `things-inventory-03-task-workflow.md`: docs only. Credit deltas only.
+- `focusmate-inventory-04.md`: vendor claims, dated pricing.
+- `readwise-inventory-03.md`: re-read, dedup vs earlier Readwise.
+- `google-calendar-inventory-04.md`: docs only.
+- `motion-inventory-02.md`: docs only. Terms limited-use.
+- `sunsama-inventory-01-planning.md`: REPLACED by newer copy, no added credit.
+- `habitica-inventory-g1.md`: GPL ideas only. Wiki evidence.
+- `pomofocus-inventory-05.md`: limits unknown.

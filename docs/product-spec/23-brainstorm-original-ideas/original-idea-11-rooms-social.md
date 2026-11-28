@@ -1,4 +1,4 @@
-> ORIGINAL IDEAS (proposals, separate count). Compare with existing leagues, arena and channels in the repo before treating anything as new. Idea stream 12 is not delivered and is not counted.
+> ORIGINAL IDEAS (proposals, separate count). Revision that replaces the earlier copy, API sketches added only, no new ideas, no duplicate credit. Compare with leagues, arena, channels.
 
 # Original idea lane, chunk 11: rooms, shared sessions and social mechanics
 
@@ -77,6 +77,11 @@
 - A marking surface per participant, then a shared heat map.
 - A leader view listing splits by letter position.
 
+**API.**
+
+- `POST /rooms/{id}/rounds` to open a round, `POST /rounds/{id}/answers` to submit marks.
+- `GET /rounds/{id}/heatmap` returning per-letter agreement and split lists.
+
 **Risks and unresolved choices.**
 
 - Public comparison can embarrass weaker learners. Participation should be anonymous by default, with names shown only if the room opts in.
@@ -112,6 +117,11 @@
 - A compose form with a register selector and an optional gloss field.
 - Search results with a register chip and a gloss preview.
 
+**API.**
+
+- `GET /questions?register=&q=` searching bodies and glosses together.
+- `POST /questions/{id}/answers` and `POST /questions/{id}/merge` for duplicate links.
+
 **Risks and unresolved choices.**
 
 - Dialect tagging by users is inconsistent. A suggested tag from a model may help, but a wrong tag is worse than none. Unresolved: ask once at compose, allow correction, never auto-tag silently.
@@ -144,6 +154,11 @@
 
 - A one-field prompt after a miss, with "skip" always available.
 - A leader queue of escalations with the card and the explanation side by side.
+
+**API.**
+
+- `POST /attempts/{id}/explanation` and `POST /explanations/{id}/confirm`.
+- `GET /rooms/{id}/escalations` for the leader queue.
 
 **Risks and unresolved choices.**
 
@@ -179,6 +194,11 @@
 
 - A pre-publish review screen with the removed items listed and a preview of both versions.
 - A reader toggle for invisible characters.
+
+**API.**
+
+- `POST /shared/scan` returning findings and removed items without publishing.
+- `GET /moderation/queue` and `POST /moderation/{id}/decision` with the evidence reference.
 
 **Risks and unresolved choices.**
 

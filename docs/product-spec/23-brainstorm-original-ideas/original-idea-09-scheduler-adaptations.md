@@ -1,4 +1,4 @@
-> ORIGINAL IDEAS (proposals, separate count). Not assumed compatible with the repo's FSRS calibration.
+> ORIGINAL IDEAS (proposals, separate count). Revision that replaces the earlier copy, API sketches added only, no new ideas, no duplicate credit. Not assumed compatible with the repo's FSRS calibration.
 
 # Original idea lane, chunk 9: scheduler adaptations for Arabic content shapes
 
@@ -112,6 +112,11 @@
 - A session view that marks when an item is being shown as a contrast, so the learner knows why two similar cards appear together.
 - A "stop showing these together" control.
 
+**API.**
+
+- `GET /schedule/pairs?session_id=` returning contrast pairs that fit the session policy.
+- `POST /pairs/{id}/result` with the discrimination outcome, recorded separately from item reviews.
+
 **Risks and unresolved choices.**
 
 - Interleaving has costs: it can feel harder and can slow down a session. Whether it improves discrimination for this content is plausible but not established here (UNCERTAIN).
@@ -146,6 +151,11 @@
 
 - A repair card with four quick questions and an optional free-text note.
 - An author inbox of leech reports with a one-click "accept suggestion" that opens the editor.
+
+**API.**
+
+- `GET /leeches?learner=` and `POST /leeches/{card_id}/diagnosis` with the short form.
+- `POST /cards/{id}/suggestions` for learner-proposed edits, always pending until an author acts.
 
 **Risks and unresolved choices.**
 
@@ -182,6 +192,11 @@
 
 - A session header showing the plan and the estimated time, with a "short version" button.
 - A weekly adherence view.
+
+**API.**
+
+- `GET /schedule/plan?budget_minutes=` returning planned items, estimated minutes and deferrals.
+- `POST /sessions/{id}/shorten` to switch a running session to the minimum viable set.
 
 **Risks and unresolved choices.**
 

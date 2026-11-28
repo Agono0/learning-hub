@@ -1,4 +1,4 @@
-> ORIGINAL IDEAS (proposals, separate count).
+> ORIGINAL IDEAS (proposals, separate count). Revision that replaces the earlier copy, API sketches added only, no new ideas, no duplicate credit.
 
 # Original idea lane, chunk 8: authoring tools and content operations
 
@@ -72,6 +72,11 @@
 
 - A search panel inside the card editor, filtered by the target word and the deck level.
 - A provenance summary on the deck page.
+
+**API.**
+
+- `GET /sentences?word=&level=` returning ranked candidates with source, license and difficulty fields.
+- `POST /sentences/{id}/link` with `{card_id, target_span}` and `DELETE` for unlinking.
 
 **Risks and unresolved choices.**
 
