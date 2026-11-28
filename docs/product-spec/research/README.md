@@ -153,3 +153,9 @@ The six `wonderspace-inventory-*` files (3,472 lines here) are not counted as un
 - `things-inventory-06-billing-security.md`: tracking statements unresolved.
 - `audit-originals-dedup-28.md`: zero credit.
 - `synthesis-whiteboards-zero-credit.md`: zero credit.
+- `zendesk-inventory-02-states-sla.md`: docs only.
+- `zendesk-inventory-03-automation-routing-kb.md`: REPLACED copy.
+- `discourse-spam-abuse-inventory-05.md`: docs only. Arabic points are hypotheses.
+- `audit-vs-originals-34.md`: zero credit.
+- `synthesis-whiteboards-zero-credit.md`: REPLACED copy, zero credit.
+- 16-mobile-native-accessibility/01 now holds A11-001..006 (full template, from gap7).

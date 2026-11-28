@@ -1,4 +1,4 @@
-> BOOKKEEPING: whiteboard synthesis. 601 raw whiteboard lines are not 601 unique mechanics. An MIT repo license does not cover every doc, asset or template, so its 'freely adoptable' wording is narrowed. Zero credit.
+> BOOKKEEPING: whiteboard synthesis replacement, zero credit. MIT scope limited to the observed repo license.
 
 # Research chunk: lane synthesis — whiteboards & diagramming (Excalidraw, tldraw, Miro, FigJam)
 
@@ -7,8 +7,8 @@ Retrieval date: **2026-11-29**. Nothing executed or tested.
 
 ## License/terms posture per product (all at the quoted-evidence standard)
 
-- Excalidraw: MIT, verified from the LICENSE text itself (chunk 1, S1). Source and docs reusable under MIT; mechanics and format freely adoptable with attribution.
-- tldraw: custom "tldraw license" — development free, production requires a license key (trial/commercial/hobby+watermark), verified from the official license page with quotes (chunk 2, S1). Examples and starter kits MIT (chunk 2, S3). Mechanics documented in official docs are referenceable; embedding the SDK in production is a paid/watermarked decision.
+- Excalidraw: the repository LICENSE text is MIT, verified from the LICENSE file itself with quote (chunk 1, S1, https://github.com/excalidraw/excalidraw/blob/HEAD/LICENSE, retrieved 2026-11-29). The repo LICENSE does not automatically cover every docs page, template, library, font or asset: licensing of docs, libraries, templates, fonts and assets is not verified [U]. Whether to adopt Excalidraw source or its format is a decision for the owner with legal review.
+- tldraw: custom "tldraw license" — development free, production requires a license key (trial/commercial/hobby+watermark), verified from the official license page with quotes (chunk 2, S1). Starter kits carry MIT LICENSE files in their own repos, verified per-repo (chunk 2, S3); the kit LICENSEs do not automatically cover docs pages, fonts or other assets, whose licensing is not verified [U]. Mechanics documented in official docs are referenceable as interaction patterns; embedding the SDK in production is a paid/watermarked decision. Any adoption of tldraw code, kits or SDK is a decision for the owner with legal review.
 - Miro: commercial SaaS under the Miro Terms of Service; Section 2.9 quoted (no scraping/reverse engineering/source access); docs-only research (chunk 3, S16).
 - FigJam: commercial SaaS under the Figma Terms of Service (effective 2026-03-11); Sections 2.2(i) and 2.8 quoted; docs-only research (chunk 4, S14).
 
@@ -66,14 +66,14 @@ Retrieval date: **2026-11-29**. Nothing executed or tested.
 
 ## Proposed place in our app — DESIGN ONLY (synthesis-level, not sourced behavior, not built)
 
-- Engine choice matrix (design): Excalidraw = adoptable MIT code and format; tldraw = strongest documented camera/sync/i18n contracts but license-gated in production; Miro/FigJam = mechanics reference only (their own terms forbid building competing products from the service — quoted clauses in chunks 3–4 — so borrow interaction patterns, not assets or code).
+- Engine choice matrix (design): Excalidraw = repo source under a verified MIT LICENSE text (chunk 1, S1), with docs/templates/fonts/assets licensing unverified [U]; tldraw = strongest documented camera/sync/i18n contracts but license-gated in production; Miro/FigJam = mechanics reference only (their own terms forbid building competing products from the service — quoted clauses in chunks 3–4 — so borrow interaction patterns, not assets or code). Any engine adoption is a decision for the owner with legal review, not a research conclusion.
 - Target feature stack for Learning Hub whiteboard, assembled from verified mechanics: tldraw-style camera constraints for lesson canvases; Excalidraw-style e2e share links for private student boards; Miro-style role stack (viewer/commenter/editor/owner) and frames-as-lesson-slides with per-frame presenter notes; FigJam-style ephemeral layer (cursor chat, stamps, hidden-ballot voting) for live classroom energy; object-store-lane-style comment permissions so read-only students can still ask questions.
 - i18n target: Arabic-first-class — ICU messages, on-demand locale loading with English merge fallback, `dir`-driven RTL mirroring via CSS logical properties, Crowdin/Lokalise-style community pipeline; Miro/FigJam's unsupported-Arabic position is the market gap (verified in chunks 3–4).
 
 ## Acceptance criteria — UNEXECUTED (synthesis level; not tested)
 
 1. Every adopted mechanic in the final design traces to a held chunk section (no mechanic without a chunk reference).
-2. License gate: any production dependency on tldraw SDK has an explicit license decision recorded; Excalidraw use carries MIT attribution.
+2. License gate: any production dependency on tldraw SDK has an explicit license decision recorded; any reuse of Excalidraw source carries MIT attribution; adoption of either is an owner decision after legal review, with docs/template/font/asset licensing tracked as [U] until verified.
 3. The Arabic/RTL implementation meets the chunk-1/chunk-2 acceptance items (fallback, plural categories, mirroring) rather than the Miro/FigJam unsupported stance.
 4. No asset, template content, or code from Miro/FigJam enters the repo; only interaction-pattern descriptions (consistent with their quoted terms clauses).
 

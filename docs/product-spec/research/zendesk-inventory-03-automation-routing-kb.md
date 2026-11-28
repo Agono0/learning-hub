@@ -1,4 +1,4 @@
-> EVIDENCE: Zendesk automation, routing and knowledge base. Ignore its unsupported closed-source header claim. Docs only.
+> EVIDENCE: Zendesk automation, routing, KB. Replacement for zendesk-inventory-03, zero extra credit.
 
 # Chunk 3 - Zendesk: macros, triggers, automations, routing, help center
 
@@ -7,7 +7,7 @@ Source type: official Zendesk help center documentation (support.zendesk.com), v
 
 ## 0. License check (unchanged)
 
-Proprietary, closed source. Observed at https://www.zendesk.com/company/agreements-and-terms/master-subscription-agreement/ (2026-11-29), Section 6.1: "Except as expressly provided in this Agreement, neither party grants the other any rights or interests to its intellectual property. Zendesk reserves and retains all right, title, and interest in the Services and the Documentation." Ideas only, documented behavior only.
+License: Zendesk Customer Agreement (MSA) Section 6.1 quoted (https://www.zendesk.com/company/agreements-and-terms/master-subscription-agreement/, retrieved 2026-11-29): "Except as expressly provided in this Agreement, neither party grants the other any rights or interests to its intellectual property. Zendesk reserves and retains all right, title, and interest in the Services and the Documentation." Source availability: not verified. Treatment: ideas only, documented behavior only.
 
 ## 1. Source ledger
 
