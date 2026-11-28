@@ -97,3 +97,7 @@ Baseline checked against `packages/core/src/tasks/trash.ts`, `tasks/undo.ts`, `p
   - [x] `rowLimit` caps at `MAX_ROW_LIMIT = 10000`.
   - [ ] Document per-surface limits (page size, database rows rendered, attachment size).
 - **HIS-061** Large databases paginate on the server. Rendering uses virtualization. `[unverified]` target row counts.
+
+## Research input
+
+`../research/gap2a-notion-airtable-recovery-conflict-offline.md` (dated, untested, partly overlaps the earlier Notion and Airtable inventories). Points to test against our design, not to copy: staged trash versus archive (HIS-001..006), snapshot and restore scope (HIS-050), type-specific conflicts and offline cache limits (HIS-040..043), role-tiered restore and writer attribution (HIS-023, PRM-040), per-tab undo (HIS-010). Restoring a database container is not full content recovery, so HIS-003 and HIS-050 must restore rows and attachments too. Retention tiers and cadence in the source are dated, and our numbers in HIS-022 stay `[unverified]`.
