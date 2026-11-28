@@ -26,6 +26,7 @@
  */
 import {
   compareVersions,
+  isInRollout,
   updateChannelSchema,
   updateSettingsSchema,
   type UpdateChannel,
@@ -192,6 +193,39 @@ export interface ChannelNotes {
   notes: string | null
   /** https URL of the signed manifest (for the native verify + stage flow). */
   manifestUrl: string | null
+  /** Staged-rollout percent from the pointer (0 to 100); absent means everyone. */
+  rolloutPercent?: number
+}
+
+/** A valid staged-rollout percent, or undefined for anything else. */
+function parseRolloutPercent(value: unknown): number | undefined {
+  return typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= 100
+    ? value
+    : undefined
+}
+
+/** localStorage key of the random per-install id used for staged rollout. */
+const INSTALL_ID_KEY = 'lh-update-install-id'
+
+/**
+ * A random id that stays the same for this install. It is used only to pick a
+ * rollout bucket, is never sent anywhere, and is not tied to any account.
+ * Returns '' when storage is unavailable (SSR, private mode): a partial
+ * rollout then treats the install as not yet eligible, see {@link isInRollout}.
+ */
+export function getUpdateInstallId(): string {
+  if (typeof window === 'undefined') return ''
+  try {
+    const existing = window.localStorage.getItem(INSTALL_ID_KEY)
+    if (existing && existing.length >= 16) return existing
+    const bytes = new Uint8Array(16)
+    window.crypto.getRandomValues(bytes)
+    const id = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('')
+    window.localStorage.setItem(INSTALL_ID_KEY, id)
+    return id
+  } catch {
+    return ''
+  }
 }
 
 /**
@@ -208,6 +242,7 @@ export async function fetchChannelNotes(channel: UpdateChannel): Promise<Channel
     version?: string
     publishedAt?: string
     manifestUrl?: string
+    rolloutPercent?: number
     reason?: string
   }>('/api/update/notes', { channel })
   if (res && typeof res.version === 'string' && res.version !== '') {
@@ -216,6 +251,7 @@ export async function fetchChannelNotes(channel: UpdateChannel): Promise<Channel
       publishedAt: typeof res.publishedAt === 'string' ? res.publishedAt : '',
       notes: typeof res.notes === 'string' ? res.notes : null,
       manifestUrl: typeof res.manifestUrl === 'string' ? res.manifestUrl : null,
+      rolloutPercent: parseRolloutPercent(res.rolloutPercent),
     }
   }
 
@@ -229,6 +265,7 @@ export async function fetchChannelNotes(channel: UpdateChannel): Promise<Channel
         publishedAt?: string
         notes?: string | null
         manifestUrl?: string | null
+        rolloutPercent?: number | null
       }>('update_fetch_channel_pointer', { channel })
       if (pointer && typeof pointer.version === 'string' && pointer.version !== '') {
         return {
@@ -236,6 +273,7 @@ export async function fetchChannelNotes(channel: UpdateChannel): Promise<Channel
           publishedAt: typeof pointer.publishedAt === 'string' ? pointer.publishedAt : '',
           notes: typeof pointer.notes === 'string' ? pointer.notes : null,
           manifestUrl: typeof pointer.manifestUrl === 'string' ? pointer.manifestUrl : null,
+          rolloutPercent: parseRolloutPercent(pointer.rolloutPercent),
         }
       }
     } catch {
@@ -389,6 +427,13 @@ export async function checkForUpdate(options?: {
   currentVersion?: string
   /** Clock override for tests; defaults to `Date.now()`. */
   nowMs?: number
+  /**
+   * True for the scheduler's silent check. Background checks honor the
+   * pointer's staged rollout; a manual "Check now" always sees the update.
+   */
+  background?: boolean
+  /** Install id override for tests; defaults to {@link getUpdateInstallId}. */
+  installId?: string
 }): Promise<UpdateCheckResult> {
   const settings = loadUpdateSettings()
   const channel = options?.channel ?? settings.channel
@@ -407,6 +452,20 @@ export async function checkForUpdate(options?: {
   )
   const baseVersion = options?.currentVersion ?? (await getInstalledVersion())
   const newer = baseVersion ? compareVersions(notes.version, baseVersion) > 0 : false
+  if (newer && options?.background) {
+    const installId = options.installId ?? getUpdateInstallId()
+    if (!isInRollout({ version: notes.version, rolloutPercent: notes.rolloutPercent }, installId)) {
+      // Staged rollout: this install is not in the current slice yet. It is
+      // still "up to date" for the background check; a later check offers it
+      // once the percent is raised, and "Check now" offers it immediately.
+      return {
+        status: 'up-to-date',
+        pointerVersion: notes.version,
+        offer: null,
+        reason: 'staged-rollout',
+      }
+    }
+  }
   if (newer) {
     return {
       status: 'available',
@@ -527,7 +586,7 @@ export function startUpdateCheckScheduler(options: UpdateSchedulerOptions = {}):
       try {
         const result = options.checkOverride
           ? await options.checkOverride()
-          : await checkForUpdate()
+          : await checkForUpdate({ background: true })
         options.onResult?.(result)
         if (result.status === 'available' && result.offer) options.onOffer?.(result.offer)
       } catch {

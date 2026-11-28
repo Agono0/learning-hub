@@ -45,6 +45,8 @@
  */
 import { z } from 'zod'
 
+import { sha256Hex } from '../crypto-sync'
+
 // ── Channels ────────────────────────────────────────────────────────────────
 
 /** Release channels, most-to-least volatile: `nightly` → `beta` → `stable`. */
@@ -226,6 +228,12 @@ export const updatePointerSchema = z.object({
   publishedAt: rfc3339Schema,
   /** Optional human-facing release notes for the banner/changelog panel. */
   notes: z.string().optional(),
+  /**
+   * Staged rollout: percent of installs (0 to 100) that are offered this
+   * version by the background check. Absent means 100. A manual "Check now"
+   * always sees the update. See {@link isInRollout}.
+   */
+  rolloutPercent: z.number().int().min(0).max(100).optional(),
 })
 
 /** The parsed {@link updatePointerSchema} shape. */
@@ -246,6 +254,44 @@ export type UpdatePointer = z.infer<typeof updatePointerSchema>
 export function parseUpdatePointer(raw: unknown): UpdatePointer | null {
   const result = updatePointerSchema.safeParse(raw)
   return result.success ? result.data : null
+}
+
+// ── Staged rollout ──────────────────────────────────────────────────────────
+
+/**
+ * Stable bucket (0 to 99) for one install and one version.
+ *
+ * The bucket hashes the install id together with the version, so a given
+ * install lands in a different position for each release: the same devices
+ * are not always the first (or last) to get every build. Pure and
+ * deterministic: the same inputs always give the same bucket.
+ */
+export function rolloutBucket(installId: string, version: string): number {
+  const digest = sha256Hex(`${installId}\u0000${version}`)
+  // 8 hex chars = 32 bits, plenty of spread for 100 buckets.
+  return parseInt(digest.slice(0, 8), 16) % 100
+}
+
+/**
+ * True when this install may be offered the pointer's version right now.
+ *
+ * - No `rolloutPercent` (or 100): everyone.
+ * - 0: nobody (a paused rollout).
+ * - Otherwise: installs whose bucket is below the percent.
+ *
+ * Fails open on a missing install id only for 100%: with a partial rollout an
+ * empty id is treated as "not yet eligible", so a broken id never defeats the
+ * safety gate. Raising the percent later only ever adds installs, it never
+ * removes one that already qualified.
+ */
+export function isInRollout(
+  pointer: Pick<UpdatePointer, 'version' | 'rolloutPercent'>,
+  installId: string,
+): boolean {
+  const percent = pointer.rolloutPercent ?? 100
+  if (percent >= 100) return true
+  if (percent <= 0 || installId === '') return false
+  return rolloutBucket(installId, pointer.version) < percent
 }
 
 // ── Tauri official-updater latest.json ──────────────────────────────────────
@@ -457,6 +503,13 @@ export const updateSettingsSchema = z.object({
   wifiOnly: z.boolean().default(true),
   /** Locked false: updates are ask-first, applied on restart after consent. */
   autoApply: z.literal(false).default(false),
+  /**
+   * Opt-in: when a verified update is offered and the connection is known to be
+   * unmetered, download it in the background so it is ready to apply. Nothing
+   * is installed or applied without the user's consent, and a metered or
+   * unknown connection never downloads.
+   */
+  backgroundDownload: z.boolean().default(false),
   /** ISO timestamp of the last successful update check (informational). */
   lastCheckedAt: z.string().optional(),
 })

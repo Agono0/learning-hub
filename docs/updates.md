@@ -97,13 +97,7 @@ next to `OfflineBanner`. On the native shell it:
    `installSideloadApk` (PackageInstaller consent, O1-13); **Windows** runs the
    official updater plugin against `latest.json`.
 
-**A/B web-slot promotion is deliberately not wired yet.** Serving a slot changes
-the webview origin and would relocate the OPFS database (§"Slots & the webview
-origin", rule 10 adjacency). Until an origin-independent storage path or a
-first-boot migration lands, full-package updates (APK / installer) are the only
-safe apply path on both native hosts. The Rust slot machinery (`apply_patch_bundle`,
-`promote_inactive_slot_if_allowed`) and the manifest's `patches` remain in place
-for when that migration ships.
+**Web delta updates use the A/B slots.** When a release has `requiresNative: false` and a patch for the installed version, `UpdateController` applies the patch into the inactive slot (`update_apply_delta_patch`), promotes it, and the new web build starts on the next launch. The webview origin stays `tauri://localhost` because the slot protocol is registered under the `tauri` scheme in `lib.rs` (`lhslot` is kept for older shells), so OPFS and localStorage do not move. Full packages (APK or installer) are only used when the native shell changed. **Not yet verified on a real device:** that the `tauri` scheme override takes effect on Android and Windows, and that data survives a promote. Treat device verification as open until someone has run it.
 
 ## Android sideload consent flow (O1-13)
 
@@ -274,6 +268,11 @@ keystore so store and sideload artifacts share an identity where policy allows.
 4. Client (Settings → Updates, O1-14): channel picker, check-now, interval,
    Wi-Fi-only (Android), changelog panel; banner prompts with patch-vs-full
    size (O1-15); download is resumable with progress events (O1-16).
+
+## Staged rollout and background download
+
+- **Staged rollout.** A channel pointer may carry `rolloutPercent` (integer 0 to 100, absent means everyone). The background check offers the update only to installs whose bucket is below the percent. The bucket is `sha256(installId + version) % 100` (`rolloutBucket` in core), so each release picks a different slice and raising the percent only adds installs. `0` pauses a rollout. A manual "Check now" always sees the update. The install id is a random value kept in local storage, never sent anywhere. Run `promote.yml` with `rollout_percent` (for example 10, then 50, then 100) to widen; it re-signs the pointer each time. The manifest stays the security boundary: the rollout field only delays an offer.
+- **Background download (opt-in).** Settings > Updates > "Download updates in the background" (default off). On a connection known to be unmetered, a verified web delta is staged for the next launch, and an Android APK is downloaded and sha256-checked ahead of time. Nothing installs without consent: Android still shows the system installer dialog, and a metered or unknown connection never downloads.
 
 ## Update-check flow (client contract, O1-02/O1-14)
 
