@@ -116,3 +116,14 @@ Research input: `../research/gap2b-obsidian-anki-recovery.md` (distinct parts on
 - **HIS-073** Scheduled automatic backups rotate and keep a bounded count, and a deletion log records items deleted in the last N days so a user can find what was removed. `[unverified]` N.
 - **HIS-074** Disk space: snapshot and backup storage has a cap with a visible usage number and a purge action.
 - **HIS-075** A first sync or a restore that would replace local data shows a one-way choice (keep local, keep remote) with item counts and takes a backup first.
+
+## 12.9 Destructive schema changes
+
+Research input: `../research/gap2c-anytype-coda-capacities-craft-recovery.md` (mostly repeats, zero credit except as a caution).
+
+- **HIS-080** Deleting a property, a type or a database column is not covered by row or page history and must be recoverable on its own.
+  - [ ] Schema deletes go to a schema trash with the same 30 day window as HIS-004, and restore brings back the values, not an empty column.
+  - [ ] Before a schema delete the UI shows how many rows hold a value and requires a typed confirmation.
+  - [ ] A test deletes a property, restores it and asserts the row values return.
+  - [ ] Page history never claims to protect against this unless the test passes.
+- **HIS-081** Restoring a container (database) restores its rows and attachments. Restoring only the container is not full recovery (see the Notion and Airtable research note above).
