@@ -309,3 +309,5 @@ Acceptance:
 - [ ] DSG-060.2 Import with validation and preview.
 - [ ] DSG-060.3 Data binding mapping dialog.
 - [ ] DSG-060.4 Missing widget placeholders.
+
+Research input: `../research/heptabase-inventory-01-core-model.md` and `../research/heptabase-inventory-02-ai-pricing-portability.md` (whiteboard and card model; the 100-card figure is advice, not a limit, and the shutdown pledge is not recovery proof).
