@@ -428,7 +428,7 @@ export function MetacognitionStudio({
                   step="0.05"
                   value={retrospectiveConfidence}
                   onChange={(e) => setRetrospectiveConfidence(parseFloat(e.target.value))}
-                  className="w-full accent-sky-500"
+                  className="w-full accent-(--ac-strong)"
                 />
                 <div className="flex justify-between text-[10px] text-tertiary">
                   <button

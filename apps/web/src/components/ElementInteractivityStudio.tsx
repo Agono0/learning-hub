@@ -862,7 +862,7 @@ export function ElementInteractivityStudio() {
                 step="5"
                 value={performanceScore}
                 onChange={(e) => setPerformanceScore(Number(e.target.value))}
-                className="w-full accent-emerald-500 cursor-pointer"
+                className="w-full accent-(--ac-strong) cursor-pointer"
               />
               <div className="flex justify-between text-[10px] text-tertiary">
                 <span>0%: Complete Failure</span>

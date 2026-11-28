@@ -201,7 +201,7 @@ export function CounterfactualStudio() {
                           Aptitude: Number(e.target.value),
                         }))
                       }
-                      className="w-full accent-emerald-500"
+                      className="w-full accent-(--ac-strong)"
                     />
                   </div>
 
@@ -221,7 +221,7 @@ export function CounterfactualStudio() {
                           StudyHours: Number(e.target.value),
                         }))
                       }
-                      className="w-full accent-blue-500"
+                      className="w-full accent-(--ac-strong)"
                     />
                   </div>
 
@@ -308,7 +308,7 @@ export function CounterfactualStudio() {
                           StudyHours: Number(e.target.value),
                         }))
                       }
-                      className="w-full accent-blue-500"
+                      className="w-full accent-(--ac-strong)"
                     />
                   </div>
 
@@ -450,7 +450,7 @@ export function CounterfactualStudio() {
                                     [v.id]: Number(e.target.value),
                                   }))
                                 }
-                                className="w-full accent-blue-500"
+                                className="w-full accent-(--ac-strong)"
                               />
                             </div>
                           )}

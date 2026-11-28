@@ -288,7 +288,7 @@ export function InquiryStudio() {
                         step={v.step}
                         value={val}
                         onChange={(e) => handleVariableChange(v.id, parseFloat(e.target.value))}
-                        className="w-full accent-teal-600 cursor-pointer"
+                        className="w-full accent-(--ac-strong) cursor-pointer"
                       />
                       <p className="text-[11px] text-tertiary">{v.description}</p>
                     </div>
@@ -316,7 +316,7 @@ export function InquiryStudio() {
                   id="falsifyCheck"
                   checked={isFalsificationProbe}
                   onChange={(e) => setIsFalsificationProbe(e.target.checked)}
-                  className="rounded accent-teal-600 cursor-pointer"
+                  className="rounded accent-(--ac-strong) cursor-pointer"
                 />
                 <label
                   htmlFor="falsifyCheck"

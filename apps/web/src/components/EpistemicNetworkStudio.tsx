@@ -477,7 +477,7 @@ export function EpistemicNetworkStudio() {
                     step="1"
                     value={windowSize}
                     onChange={(e) => setWindowSize(parseInt(e.target.value, 10))}
-                    className="w-28 accent-blue-600"
+                    className="w-28 accent-(--ac-strong)"
                   />
                   <Button onClick={handleRecomputeModel} disabled={loading}>
                     <Sparkles className="h-4 w-4 mr-1.5" /> Recompute ENA
