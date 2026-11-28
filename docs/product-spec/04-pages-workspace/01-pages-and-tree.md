@@ -332,3 +332,5 @@ Acceptance:
 `../research/notion-inventory-03-templates.md` (Notion templates, database templates, buttons, repeating templates) is the source for the template items (PGS-012 and LRN-003). Uncertainty is kept on default-New behavior, repeating triggers, duplication and timing, and no idempotency guarantee is assumed for any template or repeat action: a repeat that fires twice must be treated as possible until we design and test it.
 
 `../research/notion-inventory-04-sharing.md` (Notion sharing, permissions, publishing) informs PGS-021, PGS-022 and COL-030. Tier and disclosure claims are dated. Inferred designs there are not current Learning HUB behavior, and no broadest-access rule is assumed beyond what the source states.
+
+`../research/obsidian-inventory-09-daily-notes.md` (Obsidian daily notes) informs the daily page and Today integration. Periodic variants and duplicate-name resolution are unknown. Its date-property integration repeats earlier corroboration and earns no extra feature credit.
