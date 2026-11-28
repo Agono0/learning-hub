@@ -229,6 +229,60 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
+  ui-dev-share:
+    name: Share wizard UI (dev mode, loopback http)
+    # Separate from the production smoke: the share wizard publish/join flow
+    # needs plain-http loopback invites, which production refuses. This job
+    # runs ONLY share-wizard-publish-join.spec.ts against `next dev` with
+    # NODE_ENV not production and LH_SHARE_ALLOW_HTTP_LOOPBACK=1.
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      UI_SMOKE_PORT: 3110
+      LH_SHARE_ALLOW_HTTP_LOOPBACK: '1'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --prefer-offline --no-audit --no-fund
+
+      - name: Create database schema + seed
+        run: |
+          npm run db:push
+          npm run db:seed
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+
+      - name: Share wizard publish and join (dev mode)
+        run: npm run test:ui -- tests/ui/share-wizard-publish-join.spec.ts
+
+      - name: Upload light/dark screenshots
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: share-wizard-dev-shots
+          path: apps/web/test-results/shots/
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Upload Playwright artifacts on failure
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: share-wizard-dev-report
+          path: |
+            apps/web/playwright-report/
+            apps/web/test-results/
+          retention-days: 7
+
   prod:
     name: Build, production UI pass, pinned fetch smoke, native bundle
     # Always runs: the ui shards consume this job's build artifact.
