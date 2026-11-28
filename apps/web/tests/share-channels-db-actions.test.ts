@@ -34,7 +34,7 @@ beforeAll(async () => {
 describe('share-channels subscriber actions', () => {
   it('publishes from a deck, subscribes, imports and leaves', async () => {
     const deck = dbmod.findOrCreateDeck('Share Test Deck', {})
-    dbmod.createBasicCards(deck.id, 'Q1 :: A1\nQ2 :: A2', {})
+    dbmod.createBasicCards(deck.id, 'Capital of France :: Paris\n2 + 2 :: 4', {})
 
     const published = await post({
       action: 'publish-from-library',
@@ -95,6 +95,19 @@ describe('share-channels subscriber actions', () => {
     expect(after.json.subscriptions).toEqual([])
     // Leaving never deletes the deck the learner imported.
     expect(dbmod.getDeckSummaries().some((d) => d.id === importedDeckId)).toBe(true)
+  })
+
+  it('refuses to publish a deck with no transportable cards', async () => {
+    const deck = dbmod.findOrCreateDeck('Empty Deck', {})
+    const res = await post({
+      action: 'publish-from-library',
+      deckId: deck.id,
+      channelId: 'ch-empty',
+      authorHandle: 'tester',
+      visibility: 'link',
+    })
+    expect(res.status).toBe(422)
+    expect(res.json.error).toContain('no transportable cards')
   })
 
   it('refuses to import a channel it does not follow', async () => {
