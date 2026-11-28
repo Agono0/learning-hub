@@ -72,7 +72,7 @@ export function DeckPicker({
                 onClick={() => onSelect(deck)}
                 className={`flex w-full items-center justify-between gap-3 rounded-[16px] border p-3 text-left ${
                   active
-                    ? 'border-indigo-500 bg-indigo-500/5 dark:border-indigo-400'
+                    ? 'border-(--ac-strong) bg-(--ac-strong)/5'
                     : 'border-neutral-200 hover:bg-neutral-50 dark:border-(--hub-border) dark:hover:bg-(--hub-panel-2)'
                 }`}
               >
