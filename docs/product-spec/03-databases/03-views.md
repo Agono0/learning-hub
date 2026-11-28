@@ -261,3 +261,5 @@ Sub-features:
 ## Research input
 
 `../research/obsidian-inventory-07-bases.md` (Obsidian Bases, database-like views over notes) expands the views area and is an addition to, not a replacement of, the earlier whole-inventory research. Its empty List detail, truncated map tile sentence and missing API detail do not establish full behavior or support, so none of them are requirements.
+
+`../research/logseq-inventory-02-queries.md` (Logseq queries, ideas only under AGPL) informs saved queries and query blocks (DBS-040 range). Its sources are commit-specific, the docs date from 2020 and current-app parity is untested. Its query primitives overlap with the Bases chunk and the Notion filters; each primitive counts once in the spec, so overlapping items there are not extra credit.
