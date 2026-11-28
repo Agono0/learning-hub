@@ -184,3 +184,4 @@ Files under `research/quarantine/` are held from credit and reuse because the so
 - Things-isolated replacements swapped in over coverage-map-tasks, todoist-04, ticktick-05; new `audit-coverage-family-d-zero-credit.md`
 - `research/account-linking-pkce-14.md`: account linking, PKCE, native OAuth (provisional)
 - `research/android-platform-07.md`: Android platform features (provisional, input for area 25)
+- `research/private-vaults-privacy-10-v3.md`: private vaults and privacy (provisional, input for area 27)
