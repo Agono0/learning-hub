@@ -334,3 +334,5 @@ Acceptance:
 `../research/notion-inventory-04-sharing.md` (Notion sharing, permissions, publishing) informs PGS-021, PGS-022 and COL-030. Tier and disclosure claims are dated. Inferred designs there are not current Learning HUB behavior, and no broadest-access rule is assumed beyond what the source states.
 
 `../research/obsidian-inventory-09-daily-notes.md` (Obsidian daily notes) informs the daily page and Today integration. Periodic variants and duplicate-name resolution are unknown. Its date-property integration repeats earlier corroboration and earns no extra feature credit.
+
+`../research/obsidian-inventory-10-publish.md` (Obsidian Publish) informs PGS-022 (publishing). No deployment or security audit was done by the researcher, so its privacy and inclusion rules are source statements, not verified behavior, and domain and plan details are dated. Publishing in Learning HUB is a design decision for the maintainers; nothing here authorizes publishing anything.
