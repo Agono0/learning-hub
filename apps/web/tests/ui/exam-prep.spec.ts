@@ -142,6 +142,7 @@ for (const view of [
     const seen = await mock(page)
 
     await page.goto('/exam-prep')
+    await page.getByRole('button', { name: 'Advanced', exact: true }).click()
     await expect(page.getByTestId('exam-prep-studio')).toBeVisible({ timeout: 60_000 })
     await expect(page.getByText('Pick an exam date')).toBeVisible()
 
@@ -228,6 +229,7 @@ for (const view of [
       }),
     )
     await page.goto('/exam-prep')
+    await page.getByRole('button', { name: 'Advanced', exact: true }).click()
     await page.getByTestId('prep-exam').selectOption('7')
     const note = page.getByText(
       'only considers the 4000 cards the model expects you to remember least',

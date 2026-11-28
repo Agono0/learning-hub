@@ -9,14 +9,44 @@
 import React, { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { apiGet } from '@/lib/transport'
-import { Badge, Callout, EmptyState, Panel, SelectField, TextField } from '@/ui'
+import { Button, Badge, Callout, EmptyState, Panel, SelectField, TextField } from '@/ui'
 import { AssumptionsBlock } from '@/components/readiness/AssumptionsBlock'
 import { PrepDay } from './PrepDay'
+import { ExamPrepWizard } from './ExamPrepWizard'
 import { headline, pct, type ExamPrepResponse } from './types'
 
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 
 export function ExamPrepStudio() {
+  const [mode, setMode] = useState<'guided' | 'advanced'>('guided')
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Planning mode">
+        <Button
+          variant={mode === 'guided' ? 'primary' : 'secondary'}
+          aria-pressed={mode === 'guided'}
+          onClick={() => setMode('guided')}
+        >
+          Guided plan
+        </Button>
+        <Button
+          variant={mode === 'advanced' ? 'primary' : 'secondary'}
+          aria-pressed={mode === 'advanced'}
+          onClick={() => setMode('advanced')}
+        >
+          Advanced
+        </Button>
+      </div>
+      {mode === 'guided' ? (
+        <ExamPrepWizard renderPreview={(result) => <PrepPreview result={result} />} />
+      ) : (
+        <AdvancedPrepStudio />
+      )}
+    </div>
+  )
+}
+
+function AdvancedPrepStudio() {
   const [examId, setExamId] = useState('')
   const [date, setDate] = useState('')
   const [perDay, setPerDay] = useState('30')
@@ -43,10 +73,6 @@ export function ExamPrepStudio() {
         ...(rest.length ? { rest: rest.join(',') } : {}),
       }),
   })
-
-  const plan = prep.data?.plan
-  const examDay = plan?.exam.slice(0, 10) ?? ''
-  const todayKey = plan?.from ?? ''
 
   return (
     <div className="space-y-4" data-testid="exam-prep-studio">
@@ -130,10 +156,21 @@ export function ExamPrepStudio() {
         <Callout tone="danger">Could not build the schedule. Check the date and try again.</Callout>
       )}
 
-      {plan && prep.data && (
+      {prep.data && <PrepPreview result={prep.data} />}
+    </div>
+  )
+}
+
+function PrepPreview({ result }: { result: ExamPrepResponse }) {
+  const plan = result.plan
+  const examDay = plan?.exam.slice(0, 10) ?? ''
+  const todayKey = plan?.from ?? ''
+  return (
+    <div className="space-y-4">
+      {plan && (
         <>
           <Panel
-            title={prep.data.title ?? 'Exam'}
+            title={result.title ?? 'Exam'}
             actions={
               <Badge tone={plan.expired ? 'danger' : 'accent'}>
                 {plan.expired ? 'Date has passed' : `${plan.days.length} days before the exam`}
