@@ -1,0 +1,33 @@
+# 24. Arabic-first and regional exam systems
+
+Baseline checked at commit 37105ab. `[x]` exists, `[~]` partial, `[ ]` not built, `[unverified]` not backed by research. Template: `../00-entry-template.md`. Lane rules in `../LANES.md`.
+
+This folder covers exam systems for Arabic-first learners and regional exam formats: configurable exam profiles, exam simulation lifecycle and states, Arabic-specific grading rules (diacritics policy), Arabic input methods inside exams, regional exam calendars, and offline exam packs. Folder 10 owns cards and the FSRS scheduler; folder 19 owns study planning; folder 20 owns courses and LMS. This folder owns the exam as a regional, Arabic-first product surface.
+
+## What the repo has today (verified 37105ab)
+
+- `packages/core/src/exam-prep/model.ts` and `plan.ts`: a day-by-day review plan toward an exam date (`planExamPrep`), with `PREP_DEFAULTS` (perDay 30, minGain 0.01, maxReviewsPerCard 3, maxCards 4000, maxCardsCeiling 8000, maxHorizonDays 366, maxCardDays 300000) and `PREP_ASSUMPTIONS`. Nothing here assembles or grades an exam.
+- `apps/web/app/exam-sim/page.tsx` (835 lines): an exam simulator with `ExamAssembly` (examId, durationMinutes, totalQuestions, questions, availableDecks), `ExamQuestion` (cardId, type, prompt, options, bloomLevel remember/understand/apply) and `ExamGradedResult` (score, correctCount, bloomBreakdown, results, missedCards, feedbackSummary).
+- `packages/db/src/schema.ts`: `examDates` (line 490: courseId, title, ISO date), `courseExamAttempts` (line 551: courseId, score 0..1 fraction, passed; append-only), `courses` (line 355).
+- No exam profile or regional configuration exists. No Arabic-specific exam behavior exists. `apps/web/app/layout.tsx` hardcodes `lang="en"`.
+
+## Research inputs (this lane)
+
+- `../research/arabic-dictionaries-inventory-08.md`: Almaany and Baheth observed from official pages only (Almaany terms prohibit automated access; no collection). Public-domain classical dictionaries are the candidate content base.
+- `../research/diacritics-keyboard-inventory-09.md`: Yamli (proprietary API, terms restrict content use), Farasa (registration-gated), Mishkal (GPL v3, ideas only). Source of the diacritics grading policy rule.
+- `../research/cldr-arabic-numbers-dates-bidi-04.md`: CLDR numbering systems (`ar` defaults to Latin digits, `ar-EG`/`ar-SA` default to Arabic-Indic), Islamic calendar variants, bidi isolation rules.
+- `../research/icu-cldr-plurals-inventory-l10n-03.md`: Arabic plural categories and ICU MessageFormat contracts.
+
+No research file describes a specific regional exam system (Thanaweya Amma, Qudurat, Tahsili or others). Every entry that mentions one is our own design and is marked `proposal` or `[unverified]`. Nagwa and Almaany terms restrict automated access; nothing is collected from them.
+
+## ID registry for this folder
+
+- ARE-001..ARE-009 exam system profiles (`01-exam-system-profiles.md`)
+- ARE-010..ARE-019 question mix and assembly (`02-question-mix-assembly.md`)
+- ARE-020..ARE-039 exam simulation lifecycle and states (`03-simulation-lifecycle.md`)
+- ARE-040..ARE-059 grading, scoring and Arabic answer rules (`04-grading-arabic-answers.md`, planned)
+- ARE-060..ARE-079 Arabic input and display inside exams (`05-arabic-input-display.md`, planned)
+- ARE-080..ARE-099 regional calendars and exam dates (`06-regional-exam-calendars.md`, planned)
+- ARE-100..ARE-119 offline exam packs and integrity (`07-offline-exam-packs.md`, planned)
+
+Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
