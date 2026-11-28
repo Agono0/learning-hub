@@ -142,3 +142,5 @@ Acceptance:
 ## Research input
 
 `../research/notion-inventory-01-databases.md` (Notion databases, views, properties, relations, API) is the detailed source for the DBS area. Its unknowns 1 and 4 stay open: who may move a data source between pages, and how relation and formula properties group. They are not requirements until decided in an ADR with a test.
+
+`../research/anytype-inventory-01-objects-types-properties.md` and `../research/anytype-inventory-02-queries-collections-views-graph.md` (Anytype objects, types, properties, collections, queries, views) are additional input for DBS-001 to DBS-049: a type-first model where every page is an object with a type and typed properties. Equivalence with older Relations and Sets is inferred only.
