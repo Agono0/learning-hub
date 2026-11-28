@@ -139,7 +139,12 @@ test('exact materials, canonical review link, no autosave, explicit template rep
   await page.getByLabel('Use a saved exam').selectOption('7')
   await page.getByRole('button', { name: 'Continue', exact: true }).click()
   await page.getByRole('button', { name: 'Continue', exact: true }).click()
-  await expect(page.getByRole('alert')).toContainText('Choose at least one deck')
+  await expect(
+    page
+      .getByTestId('guided-exam-prep')
+      .getByRole('alert')
+      .filter({ hasText: 'Choose at least one deck' }),
+  ).toContainText('Choose at least one deck')
   expect(state.reads).toHaveLength(0)
   await page.getByLabel('Fixture: Biology', { exact: true }).check()
   await page.getByRole('button', { name: 'Continue', exact: true }).click()
@@ -209,7 +214,12 @@ test('uncertain insert response is not retried blindly', async ({ page }) => {
   const state = await setup(page, true)
   await preview(page, false)
   await page.getByRole('button', { name: 'Save exam deadline', exact: true }).click()
-  await expect(page.getByRole('alert')).toContainText('could not be confirmed')
+  await expect(
+    page
+      .getByTestId('guided-exam-prep')
+      .getByRole('alert')
+      .filter({ hasText: 'could not be confirmed' }),
+  ).toContainText('could not be confirmed')
   await expect(page.getByRole('button', { name: 'Save exam deadline', exact: true })).toBeDisabled()
   expect(state.writes).toHaveLength(1)
 })
