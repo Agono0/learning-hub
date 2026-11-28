@@ -16,3 +16,7 @@ Files:
 - `original-idea-09-scheduler-adaptations.md`: original ideas, scheduler. FSRS compatibility unverified.
 - `original-idea-10-search-retrieval.md`: original ideas, search.
 - `original-idea-11-rooms-social.md`: original ideas, rooms and social. Compare against existing leagues, arena, channels. Replacement copies of 02 to 05 swapped in, no duplicate credit.
+- `original-idea-12-access-device-realities.md`: original ideas, access and device realities.
+- `original-idea-13-assessment-exams.md`: original ideas, assessment and exams.
+- `original-idea-14-classroom-operations.md`: original ideas, classroom operations. Child-data rules unresolved.
+- `00-bro-index.md`: bro's updated index of the proposal files, bookkeeping only.

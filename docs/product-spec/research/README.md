@@ -107,3 +107,6 @@ The six `wonderspace-inventory-*` files (3,472 lines here) are not counted as un
 - `google-forms-inventory-02.md`: docs only. RTL source is dated 2010.
 - `moodle-inventory-02-gradebook-scorm-lti.md`: GPL ideas only. Unexecuted.
 - `gap7-pkm-accessibility-offline-performance.md`: not an audit or benchmark.
+- `canvas-inventory-02-gradebook-periods.md`: AGPL ideas only.
+- `notion-calendar-inventory-03.md`: docs only. License unknown.
+- `forest-inventory-03.md`: docs only. Arabic UI unproven.
