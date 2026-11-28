@@ -14,3 +14,5 @@ Raw research that the spec entries draw on. Status labels in these files (verifi
 - `anytype-inventory-03-collaboration-sharing.md`: ideas only (license unverified). The Space to Channel rename is inferred, not confirmed.
 - `remnote-inventory-05-anki-import.md`: queue enrollment (a card entering study) is distinct from due-state preservation (keeping Anki's scheduling). Nothing was executed.
 - `anytype-inventory-04-sync-encryption-api.md`: ideas only, nothing executed.
+- `logseq-inventory-05-plugins-themes.md`: ideas only (AGPL). Plugin isolation is not a proven security boundary. Generic plugin primitives overlap other inventories and are not repeated in our entries.
+- `logseq-inventory-06-publishing-export.md`: ideas only (AGPL). The public/publish property conflict is unresolved. Do not read it as a safe disclosure instruction. Our own publishing must default to private (see the sharing entries).
