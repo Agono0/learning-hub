@@ -124,3 +124,7 @@ Acceptance:
 - [ ] COL-053.3 Precondition checks on edits.
 - [ ] COL-053.4 Webhooks.
 - [ ] COL-053.5 MCP tools for pages and databases using the same permission layer.
+
+## Research input for the API
+
+`../research/notion-inventory-05-api.md` (Notion API, rate limits, webhooks) and `../research/notion-inventory-00-index.md` (index of the Notion chunks) inform COL-053. The webhook at-most-once wording is unresolved, so our webhook design assumes duplicates and reorderings are possible and receivers refetch the entity rather than trusting the payload. No guaranteed idempotence is claimed. The replacement templates and sharing files from the researcher differ from the copies already in this directory only by whitespace and header cross-references, so they are not added twice.
