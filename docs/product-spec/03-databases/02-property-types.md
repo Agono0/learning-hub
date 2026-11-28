@@ -222,3 +222,7 @@ Sub-features:
 
 - [ ] DBS-024.1 Counter and prefix.
 - [ ] DBS-024.2 Offline reconcile rule and alias lookup.
+
+## Research input
+
+`../research/obsidian-inventory-06-properties.md` (Obsidian Properties) is a source for DBS-010 to DBS-024 and for page frontmatter (PGS). The `tags` serialization stays distinct from the Tags editor type, and the List and Tags type taxonomy there is not proof of a schema conflict.
