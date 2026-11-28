@@ -138,3 +138,5 @@ Acceptance:
 `../research/remnote-inventory-03-import-export.md` (RemNote import, export and backups) informs COL-050 and COL-051. Its native lossless export excludes media and settings, so it is not full disaster recovery, and our own backup (PGS-031) must include assets and settings to count as one. Nothing was tested by the researcher.
 
 Research inputs (Logseq, ideas only): `../research/logseq-inventory-05-plugins-themes.md` and `../research/logseq-inventory-06-publishing-export.md`. Do not treat plugin isolation as a proven security boundary, and do not copy the unresolved public/publish property behavior. Anything we publish is private until the owner chooses otherwise.
+
+Research input: `../research/tana-inventory-03-ai-features.md` and `../research/tana-inventory-05-import-export.md` (official mutable docs, nothing tested). Vendor model-quality claims are not an independent evaluation, and shared AI and import patterns are not credited twice.
