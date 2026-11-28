@@ -100,3 +100,5 @@ The six `wonderspace-inventory-*` files (3,472 lines here) are not counted as un
 - `evernote-inventory-01-notes.md`: replacement copy, docs only. Terms URL cited, restricted grant.
 - `brilliant-inventory-01-assessment.md`: docs only. Docs gaps are not negatives.
 - `ticktick-inventory-01-task-workflow.md`: docs only. Compare vs Todoist first.
+- `gap5-templates-clipping-capture-v2.md`: possible repeat of gap5, zero extra credit.
+- `audit-pkm-types.md`: zero credit.
