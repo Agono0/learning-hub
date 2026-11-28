@@ -342,3 +342,5 @@ Acceptance:
 ## Research input
 
 `../research/wonderspace-inventory-01-focus-engine.md` (WonderSpace focus and session engine) is the detailed source for AMB-010 to AMB-013 and LRN-006. It rests on signed-out UI and dated vendor posts only, with no authenticated testing, so controls do not prove signed-in outcomes. Themes and ambience chunks follow.
+
+`../research/wonderspace-inventory-02-themes-ambience.md` (WonderSpace themes and ambience) informs AMB-020 to AMB-042. Its evidence is signed-out and dated, and premium and upload entitlements are unknown. Embedding or takedown statements do not license media reuse: every image, video and sound Learning HUB ships must be original or have a recorded license (see the branding rule for the theme work).
