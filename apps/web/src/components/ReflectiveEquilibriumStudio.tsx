@@ -525,7 +525,7 @@ export function ReflectiveEquilibriumStudio({
                   step="0.05"
                   value={currentConfidenceInput}
                   onChange={(e) => setCurrentConfidenceInput(parseFloat(e.target.value))}
-                  className="h-2 w-48 cursor-pointer rounded-lg bg-slate-800 accent-sky-400"
+                  className="h-2 w-48 cursor-pointer rounded-lg bg-slate-800 accent-(--ac-strong)"
                 />
                 <span className="font-mono text-xs font-bold text-status-info-text">
                   {Math.round(currentConfidenceInput * 100)}%

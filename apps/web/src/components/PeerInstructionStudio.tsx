@@ -281,7 +281,7 @@ export function PeerInstructionStudio() {
                 disabled={q1InitialSubmitted}
                 value={q1InitialConfidence}
                 onChange={(e) => setQ1InitialConfidence(Number(e.target.value))}
-                className="w-full accent-sky-500 cursor-pointer"
+                className="w-full accent-(--ac-strong) cursor-pointer"
               />
             </div>
 
@@ -614,7 +614,7 @@ export function PeerInstructionStudio() {
                 disabled={q1RevoteSubmitted}
                 value={q1RevoteConfidence}
                 onChange={(e) => setQ1RevoteConfidence(Number(e.target.value))}
-                className="w-full accent-emerald-500 cursor-pointer"
+                className="w-full accent-(--ac-strong) cursor-pointer"
               />
             </div>
 

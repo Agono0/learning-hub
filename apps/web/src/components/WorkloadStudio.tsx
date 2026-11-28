@@ -464,7 +464,7 @@ export function WorkloadStudio() {
                 step="5"
                 value={maxPerDay}
                 onChange={(e) => setMaxPerDay(Number(e.target.value))}
-                className="w-full accent-emerald-400"
+                className="w-full accent-(--ac-strong)"
               />
               <p className="text-[11px] text-tertiary">
                 Spikes above this threshold will be smoothed within a safe +/- 5% interval fuzz

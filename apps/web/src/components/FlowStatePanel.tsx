@@ -110,7 +110,7 @@ export function FlowStatePanel({
             step={5}
             value={lastAccuracy}
             onChange={(e) => setLastAccuracy(Number(e.target.value))}
-            className="mt-1 w-full accent-emerald-500"
+            className="mt-1 w-full accent-(--ac-strong)"
             aria-label="Accuracy percent"
           />
           <span className="font-mono text-[11px] text-neutral-600 dark:text-secondary">

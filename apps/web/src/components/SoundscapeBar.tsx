@@ -315,7 +315,7 @@ export function SoundscapeBar({ className = '' }: { className?: string }) {
               step={0.01}
               value={volume}
               onChange={(e) => handleVolumeChange(Number(e.target.value))}
-              className="h-1.5 w-16 cursor-pointer accent-emerald-500"
+              className="h-1.5 w-16 cursor-pointer accent-(--ac-strong)"
               aria-label="Soundscape Volume"
             />
             <span className="tabular-nums w-7 text-right text-[11px]">

@@ -424,7 +424,7 @@ export function MetacognitiveJournalStudio({
                   max="100"
                   value={actualScore}
                   onChange={(e) => setActualScore(Number(e.target.value))}
-                  className="w-full accent-emerald-400"
+                  className="w-full accent-(--ac-strong)"
                 />
               </div>
             </div>

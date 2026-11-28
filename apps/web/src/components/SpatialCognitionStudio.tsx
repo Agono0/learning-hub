@@ -349,7 +349,7 @@ export function SpatialCognitionStudio() {
                   onChange={(e) =>
                     setRightEuler((prev) => ({ ...prev, yaw: Number(e.target.value) }))
                   }
-                  className="w-full accent-sky-600 cursor-pointer"
+                  className="w-full accent-(--ac-strong) cursor-pointer"
                 />
               </div>
             </Panel>
@@ -671,7 +671,7 @@ export function SpatialCognitionStudio() {
                     onChange={(e) =>
                       setScenarioEuler((prev) => ({ ...prev, yaw: Number(e.target.value) }))
                     }
-                    className="w-full accent-emerald-600 cursor-pointer"
+                    className="w-full accent-(--ac-strong) cursor-pointer"
                   />
                 </div>
               </div>

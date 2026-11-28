@@ -121,6 +121,9 @@
      "Educational App" palette), lavender-white light surfaces, deep
      indigo-night dark surfaces */
   --tint: #6366f1;
+  /* Shadow ink as space-separated RGB so palettes can tint depth (atelier is warm). */
+  --shadow-rgb: 30 27 75;
+  --shadow-accent-rgb: 79 70 229;
   --ac-strong: #4f46e5;
   --ac-mid: #6366f1;
   --ac-soft: #c7d2fe;
@@ -267,10 +270,11 @@
   /* Bento surface: a 1px hairline, a lit top edge and one long soft shadow. Depth comes from
      light, not from thick borders. (Token names kept so every component inherits.) */
   --clay-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 1px 2px rgba(30, 27, 75, 0.06),
-    0 14px 30px -18px rgba(30, 27, 75, 0.28);
-  --clay-shadow-sm: 0 1px 2px rgba(30, 27, 75, 0.1), 0 4px 10px -6px rgba(30, 27, 75, 0.25);
-  --clay-pressed: inset 0 2px 4px rgba(30, 27, 75, 0.2);
+    inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 1px 2px rgb(var(--shadow-rgb) / 0.06),
+    0 14px 30px -18px rgb(var(--shadow-rgb) / 0.28);
+  --clay-shadow-sm:
+    0 1px 2px rgb(var(--shadow-rgb) / 0.1), 0 4px 10px -6px rgb(var(--shadow-rgb) / 0.25);
+  --clay-pressed: inset 0 2px 4px rgb(var(--shadow-rgb) / 0.2);
   --bento-gap: 0.75rem;
   --bento-glow: color-mix(in oklab, var(--ac-mid) 22%, transparent);
   --bento-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0) 55%);
@@ -381,6 +385,8 @@
    same warmth: ink #181715 canvas with #1f1e1b / #252320 raised surfaces. */
 [data-theme='atelier'] {
   --tint: #9b8737;
+  --shadow-rgb: 52 38 26;
+  --shadow-accent-rgb: 169 88 62;
   --ac-strong: #a9583e;
   --ac-mid: #cc785c;
   --ac-soft: #f0c0ad;
@@ -451,21 +457,9 @@
   --danger-text: #be123c; /* rose-700 */
   --danger-soft: color-mix(in oklab, #e11d48 15%, transparent);
 
-  /* ── Claymorphism layer (ui-ux-pro-max style recipe) ──
-     Soft 3D "clay" surfaces: chunky radii, thick borders, double shadows
-     (inner highlight + outer drop), and a springy press. Values are
-     mode-aware via the .dark block so clay reads puffy in light and
-     glossy in dark. */
-  --clay-radius: 22px;
-  --clay-radius-sm: 16px;
-  --clay-border: 3px;
-  --clay-shadow:
-    inset -3px -3px 7px rgba(255, 255, 255, 0.75), inset 2px 2px 6px rgba(30, 27, 75, 0.05),
-    7px 7px 16px rgba(79, 70, 229, 0.16);
-  --clay-shadow-sm:
-    inset -2px -2px 5px rgba(255, 255, 255, 0.7), 4px 4px 10px rgba(79, 70, 229, 0.13);
-  --clay-pressed:
-    inset 3px 3px 7px rgba(30, 27, 75, 0.12), inset -2px -2px 5px rgba(255, 255, 255, 0.6);
+  /* Clay/bento tokens (radius, border, shadows) are defined once, in the first :root block above.
+     A second copy here used to override them (and the per-palette radii) with the old indigo-tinted
+     3px clay values, which is why light mode showed lavender shadows. */
 
   /* Motion tokens — one language for every transition/animation. */
   --ease-clay: cubic-bezier(

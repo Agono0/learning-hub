@@ -284,7 +284,7 @@ export default function AnalyticsPage() {
               title={`${h.date}: ${h.count} reviews`}
               className="h-5 w-5 rounded-[3px]"
               style={{
-                backgroundColor: `rgba(99, 102, 241, ${0.15 + 0.85 * (h.count / heatMax)})`,
+                backgroundColor: `color-mix(in oklab, var(--ac-strong) ${Math.round((0.15 + 0.85 * (h.count / heatMax)) * 100)}%, transparent)`,
               }}
             />
           ))}
