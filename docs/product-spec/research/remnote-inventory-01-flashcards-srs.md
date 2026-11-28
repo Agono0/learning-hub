@@ -60,7 +60,7 @@ All times measured with the shell `date` command around the call on 2026-11-29 ~
 
 ## 6. Overlap notes
 
-- Nothing in the delivered inventory covers RemNote (Obsidian, Notion, Logseq, Wonderspace, AppFlowy chunks only); no overlap within delivered chunks. [I]
+- Earlier delivered chunks cover other products (Obsidian, Notion, Logseq, Wonderspace, AppFlowy), but shared flashcard and SRS primitives overlap Anki, Mochi and Quizlet, so only RemNote-specific deltas get credit. [I]
 - Concept/Descriptor framework and tagging detail belong to the RemNote rems/references chunk, not this one (queued next); flashcard syntax for them is here because it is card creation.
 - Anki comparison is assigned to the other worker; this chunk notes only what RemNote's own docs state about its SM-2 implementation, no independent Anki claims.
 

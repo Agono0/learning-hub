@@ -62,7 +62,7 @@ All three relate bullets and create backlinks (a numbered "References" bubble on
 ## 7. Overlap notes
 
 - Chunk 14 covers card syntax, ratings, SM-2/FSRS schedulers; this chunk covers structure, linking, prioritization, queues and exams. The Learn-ahead/rating math stays in chunk 14; the exam scheduler's per-exam scheduler override (§6) cross-references chunk 14 §5.
-- Logseq journals/graph chunk (delivered by peer) is a different product; no overlap.
+- Logseq journals and graph chunk covers a different product, but shared primitives (references, queues, daily notes) count once. Only RemNote-specific deltas get credit.
 - Within RemNote: no delivered chunk yet covers portals/references; this is the first. [I]
 
 ## 8. Proposed Learning Hub design hints (proposal — NOT RemNote documentation)

@@ -54,3 +54,9 @@ The six `wonderspace-inventory-*` files (3,472 lines here) are not counted as un
 - Anytype 04: 2025-11-08 is an API version identifier, not a content pin.
 - Coursera/edX: "no virtual currency found in the pages fetched" at most, not a global claim (already replaced).
 - Early "no overlap" lines in Anki 01..03, Logseq 01..03, Anytype 01..02 do not exempt shared primitives from dedup. The audit file lists, per chunk, what is distinct and what duplicates an earlier chunk. It is bookkeeping and carries no feature credit.
+
+## Gap and delta files
+
+- `gap3-rtl-arabic-locale.md`: docs-only, not runtime-tested. Repo issues are not vendor commitments. Anytype no-RTL is dated. A Logseq language-list omission is not proof of absence. Hijri and Arabic search folding had no retrieved docs and are unknown. The Obsidian Hijri plugin is third-party. Notion Calendar is a separate app. Logseq accent folding and Gregorian journal formats are not counted twice. Our own RTL and Hijri entries (13-settings-i18n) are acceptance criteria to test, not claims about other products.
+- `wonderspace-delta-*.md` (durability, alerts and time, capture and templates): zero feature credit. Unresolved questions only, plus contractual retention and deletion wording as a caveat. Not evidence of push, recovery or capture behavior.
+- PKM audit: Obsidian repeats (tags and aliases, rename and delete, basic URI) get no new credit. Cross-product clusters (backlinks, block references, graph, daily notes; tables, views, kanban, automations; nested pages, publishing) count once. Obsidian main raw 2,665 stands and its correction files are not additive. Roam uses only the delivered 88 and 71 line files. The Wonderspace native check adds manifest declarations only. Installability, offline and widgets stay unverified.

@@ -109,3 +109,5 @@ Baseline checked at commit 37105ab. `[x]` exists, `[~]` partial, `[ ]` not built
 - **ACC-011** Sessions list with sign-out of other devices.
 - **ACC-012** Export my data and delete my account sit in Privacy, with the retention statement from PRM-054.
 - **ACC-013** Two-factor setup lists recovery codes once and never shows them again. Recovery codes are collected in the browser only, never through chat or email.
+
+Research input: `../research/gap3-rtl-arabic-locale.md`. It is docs-only and not runtime-tested. Hijri and Arabic search folding had no retrieved docs, so every entry above is an acceptance criterion for us to test, not a claim about another product.
