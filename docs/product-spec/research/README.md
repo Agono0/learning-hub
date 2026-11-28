@@ -174,3 +174,4 @@ Files under `research/quarantine/` are held from credit and reuse because the so
 - `audit-missing-mechanic-39.md`: zero credit.
 - `research/cldr-arabic-numbers-dates-bidi-04.md`: CLDR Arabic numbers, dates, calendars, bidi (unexecuted, credited raw, Hijri needs explicit calendar identity)
 - `research/access-ledger/`: four bro access ledgers, zero credit, not permission
+- `research/local-discovery-sync-08.md`: LAN mDNS, BLE, Wi-Fi Direct discovery and sync (provisional, input for area 26)

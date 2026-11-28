@@ -191,7 +191,7 @@ One brief per area folder. Each lane owns its folder and writes only there. Read
 
 - **Owns:** `26-local-sync-device-discovery/` (1 files, 3 lines today)
 - **Repo anchors (verify first):** no discovery or transport code exists today. Sync: packages/db/src/{sync,cloud-sync,backup,share-channel-sync}.ts, core/src/sync-crypto.ts
-- **Research:** `obsidian-inventory-05-sync.md` (comparison only)
+- **Research:** `local-discovery-sync-08.md` (provisional, see its banner), `obsidian-inventory-05-sync.md` (comparison only)
 - **Brief:** upgrade any short entries in your folder to the full template, then add new distinct features for the area, covering every feature type (settings, states, errors, limits, permissions, offline, import and export, accessibility, Arabic and RTL).
 
 ### 27-encryption-private-vault: Encryption, private vault, app lock
