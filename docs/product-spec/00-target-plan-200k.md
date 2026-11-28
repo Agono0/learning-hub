@@ -77,3 +77,20 @@ Rows 02 to 24 total about 205,000 own spec lines if every budget is filled. That
 ## Bilingual rule
 
 English is the canonical text. Arabic is a faithful translation of each English entry, kept in a mirrored `ar/` tree with the same relative paths and the same entry ids, so ids align and `diff` between a spec file and its `ar/` twin is easy. Ids, paths, code, table names and technical terms stay in English inside the Arabic. English and Arabic lines are counted separately and reported separately. `99-traceability.md` flags every file and entry not yet translated. Arabic is written after the English entry is stable, in batches, area by area. See `ar/README.md`.
+
+## Target raised to 1M+ (Ag, WhatsApp, Nov 29 01:38)
+
+The message says the minimum target for "features" is now 1M+. The unit is not stated. The plan keeps three separate numbers and never mixes them:
+
+1. Raw markdown lines in docs/product-spec (includes verbatim research and bro's proposals).
+2. Own spec lines in full-template entries (written by us, verified against the repo).
+3. Distinct feature entries (one id per feature or sub-feature, deduplicated, no padding).
+
+Honest state at 01:38: raw about 36k lines, own spec about 6.8k lines, about 360 entries in the full template. One million distinct features is not reachable by honest writing at this rate (a full-template entry is about 30 to 45 lines). If the unit is raw lines, 1M is a scale-up of about 28 times. If the unit is distinct features, no number of lines gets there without padding or templated filler, and that stays off the table.
+
+Scaling plan, to be confirmed with Ag on the unit:
+
+- More parallel writer lanes, one per area folder, each with the repo facts for its area, writing full-template entries only.
+- Bro keeps producing sourced chunks and proposals. These count in raw and in their own labeled counts, not as own spec.
+- A generator for structure is allowed only when each entry carries a distinct, checkable rule (for example per-field validation rules, per-block-type behaviors, per-setting entries). Entries that differ only by a name are not counted.
+- Every report states the three numbers above plus the count of entries that passed a duplicate check.

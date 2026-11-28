@@ -135,3 +135,11 @@ Per Ag's instruction (Nov 29): the docs stay English only. The PRODUCT is Arabic
 - **Arabic and RTL:** yes.
 
 Related original ideas: `../23-brainstorm-original-ideas/original-idea-06-product-i18n.md` (proposals, labeled, not baseline).
+
+### I18N-005a Arabic plural rule table (correction)
+
+- **Rule:** Arabic plural category depends on `n mod 100`, not on a "100 and above" cutoff. For example 103 falls in the few category and 111 in the many category. The test uses the exact CLDR rule table from `../research/icu-cldr-plurals-inventory-l10n-03.md` (official contracts, not executed).
+- **Acceptance:**
+  - [ ] A table test covers 0, 1, 2, 3, 10, 11, 99, 100, 102, 103, 110, 111, 199 and 200 against the CLDR rules and passes.
+  - [ ] MF2 message format is draft and is not used as a stable target. ICU message syntax stays the choice until a decision record says otherwise.
+- **Baseline:** [ ] none.
