@@ -33,3 +33,8 @@ Raw research that the spec entries draw on. Status labels in these files (verifi
 - `capacities-inventory-04..06`: AI, pricing and limits, import and export. Dated and untested. The product's AI approval settings grant nothing to our workflow. An export schedule is not proof of recovery fidelity.
 - `coursera-edx-inventory-01-progress-certificates.md`: keep the deadline, payment and certificate-hours exceptions. The earlier "no virtual currency" claim was unsupported and was replaced with "not verified".
 - `heptabase-inventory-01..02`: the 100-card figure is advice, not a limit. Yearly prices are monthly equivalents. The shutdown pledge is not recovery proof. Official mutable docs, nothing tested.
+- `readwise-inventory-02-reader-flow.md`: Reader sync covers highlights and highlight notes, not document Notebook notes. "None found in fetched pages" is not proof of absence.
+- `memrise-inventory-01-review-srs.md`: rules are historical or platform-scoped.
+- `busuu-inventory-01-grammar-ratings-certificates.md`: CEFR alignment is not an accredited qualification.
+- `affine-inventory-01-core-pricing.md`: the license note applies to the editor only.
+- `appflowy-inventory-12-deltas.md`: AGPL, ideas only. Compare against inventories 01..11 before counting as unique.
