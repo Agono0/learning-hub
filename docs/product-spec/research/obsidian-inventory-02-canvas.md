@@ -1,5 +1,7 @@
 # Obsidian research - Area 3: Canvas (spatial boards)
 
+> Corrections apply: see `obsidian-inventory-02b-corrections.md`, which replaces the passages it names. Where the two disagree, the corrections file wins. Geometry-only group membership stays an inference.
+
 Docs-only research for the Learning Hub feature spec. Sources fetched 2026-11-29 (Africa/Cairo): the Canvas help page and the JSON Canvas 1.0 specification. No source code is reproduced and no Learning Hub status is claimed.
 
 Provenance tags: [V] stated by the cited page or spec; [D] dated or version-bound; [I] inferred proposal; [U] not stated.
