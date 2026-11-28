@@ -326,3 +326,7 @@ Acceptance:
 - [ ] PGS-034.3 Safe cache clearing with preview of contents.
 - [ ] PGS-034.4 Shortcut map editor on top of `shortcut-overrides.ts`.
 - [ ] PGS-034.5 Date and time formats, week start (Saturday option), Hijri toggle.
+
+## Research input
+
+`../research/notion-inventory-03-templates.md` (Notion templates, database templates, buttons, repeating templates) is the source for the template items (PGS-012 and LRN-003). Uncertainty is kept on default-New behavior, repeating triggers, duplication and timing, and no idempotency guarantee is assumed for any template or repeat action: a repeat that fires twice must be treated as possible until we design and test it.
