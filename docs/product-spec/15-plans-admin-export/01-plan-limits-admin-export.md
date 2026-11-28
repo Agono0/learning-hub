@@ -38,3 +38,17 @@ Acceptance criteria for our own product. Research input: `../research/gap9-plan-
 - **EXP-005** Export of a shared workspace respects roles: a non-admin exports only what they can read.
 - **EXP-006** Import from the native archive reverses EXP-001 and rejects archives from a newer format version with a clear message (see HIS-051).
 - **EXP-007** Exports carry a version and a checksum.
+
+## 15.4 Additional tests (gap 9 research)
+
+Research input: `../research/gap9c-limits-admin-export.md`. Docs only, no prices taken, no vendor limit adopted. Each entry is a test for our design.
+
+- **PLN-020** The rule for who counts as a billable seat is written down and tested: which roles count (PRM-003), whether guests count (PRM-005), and what happens when a member changes role mid-period.
+  - [ ] A table test covers each role and guest state against the seat count.
+  - [ ] A viewer who can only read never silently becomes billable.
+- **PLN-021** Usage counting is stated per limit (what counts, what does not, when it resets). Failed automation runs and rejected API calls are listed as counted or not counted, and the UI matches (AUT-007, API-022).
+- **PLN-022** Document or page size limits are stated in one unit and shown in the editor before a save fails (HIS-060, FRM-021). A limit seen in one vendor's page applies to that page only, not to us.
+- **EXP-020** Per-database CSV export does not claim to be a whole-workspace export. If a whole-workspace export exists, the UI names it separately (EXP-001).
+- **EXP-021** Per-seat or per-member export in a team workspace is limited to what the member can read (EXP-005) and noted in the audit log.
+- **ADM-020** Groups of members can hold a role on a page tree (PRM-004). A user's effective role is the highest among direct and group grants unless an explicit narrower deny applies (PRM-082). `[unverified]` whether groups are needed in the first release.
+- **ADM-021** Removing a group removes its grants and logs it, and the affected pages show the new effective access.
