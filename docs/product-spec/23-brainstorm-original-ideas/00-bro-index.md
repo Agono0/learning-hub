@@ -1,14 +1,15 @@
-> BOOKKEEPING: bro replacement index of idea files (19 files, 95 entries, 3359 proposal lines). Zero credit.
+> BOOKKEEPING: bro replacement index. 18 idea chunks, 90 entries, 3185 raw proposal lines. Zero credit.
 
 # Original idea lane: index and counts
 
 - Lane: original ideas (brainstorming) for an Arabic-first study system, kept separate from sourced product research.
 - Status: reviewable proposals only. Not sourced product features, not verified implementations, not authority to build.
-- Every entry is labeled **original idea**. MSA is the neutral baseline; dialect is a per-learner setting.
-- Every entry carries problem, proposed behavior, data, UI, API, risks and unresolved choices, and grounding or an explicit UNCERTAIN/OPEN mark.
-- Counts are raw `wc -l` line counts of proposal files plus the number of entries. They are not feature counts and must not be merged with source-derived totals.
+- Every idea entry is labeled **original idea**. MSA is the neutral baseline; dialect is a per-learner setting.
+- Every idea entry carries problem, proposed behavior, data, UI, API, risks and unresolved choices, and grounding or an explicit UNCERTAIN/OPEN mark.
+- Counts are raw `wc -l` line counts plus entry counts. They are not feature counts and must not be merged with source-derived totals.
+- No legal clearance and no authority to collect or use any content is given or implied anywhere in this lane. No-effects boundary: no accounts, no installs, no purchases, no content acquisition, no repository changes.
 
-## Idea chunks
+## Idea chunks (counted)
 
 | File                              | Topic                                                                                  | Entries | Raw lines |
 | --------------------------------- | -------------------------------------------------------------------------------------- | ------- | --------- |
@@ -30,14 +31,16 @@
 | 16-vocabulary-capture.md          | Original idea lane, chunk 16: vocabulary capture and a personal lexicon                | 5       | 174       |
 | 17-placement-and-onboarding.md    | Original idea lane, chunk 17: placement and first-run setup                            | 5       | 174       |
 | 18-listening-and-speaking.md      | Original idea lane, chunk 18: listening and speaking practice                          | 5       | 171       |
-| 19-licensing-and-provenance.md    | Original idea lane, chunk 19: licensing, provenance and takedown                       | 5       | 174       |
 
-Idea chunks: 19 files, 95 entries, 3359 raw lines.
+Idea total: 18 files, 90 entries, 3185 raw lines.
 
-## Supporting file
+## Review and planning artifacts (zero new-feature credit, excluded from the idea total)
 
-| File                 | Purpose                                                     | Entries            | Raw lines |
-| -------------------- | ----------------------------------------------------------- | ------------------ | --------- |
-| 20-dependency-map.md | Cross-chunk dependency map, conflicts and external blockers | 0 (map, not ideas) | 72        |
+| File                           | Purpose                                                                                     | Entries                        | Raw lines |
+| ------------------------------ | ------------------------------------------------------------------------------------------- | ------------------------------ | --------- |
+| 19-licensing-and-provenance.md | Licensing, provenance and takedown proposals; rights and evidence gaps with decision owners | 5 proposals (0 feature credit) | 192       |
+| 20-dependency-map.md           | Dependency map, cross-chunk conflicts, rights and evidence gaps                             | 0 (map)                        | 80        |
 
-Total including the map: 3431 raw lines. The map adds no entries and no idea lines.
+Artifacts total: 272 raw lines.
+
+All files total: 3457 raw lines. Idea entries remain 90.

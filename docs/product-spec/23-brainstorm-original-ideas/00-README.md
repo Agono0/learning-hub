@@ -24,4 +24,4 @@ Files:
 - `original-idea-16-vocabulary-capture.md`: original ideas, vocabulary capture.
 - `original-idea-17-placement-onboarding.md`: original ideas, placement and onboarding.
 - `original-idea-18-listening-speaking.md`: original ideas, listening and speaking. Server ASR not approved.
-- `original-idea-19-licensing-provenance.md`: original ideas, licensing and provenance. No legal clearance.
+- `00-review-licensing-provenance.md` and `00-dependency-map.md`: review and planning lines, zero idea entries, zero credit. No legal clearance.

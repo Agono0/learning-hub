@@ -1,12 +1,29 @@
-> ORIGINAL IDEAS (proposals, separate count). No legal clearance implied.
+> REVIEW and PLANNING, not ideas: licensing and provenance review (192 lines). Zero idea entries, zero feature credit, no legal clearance implied. Replaces the earlier file that was filed as idea 19.
 
-# Original idea lane, chunk 19: licensing, provenance and takedown
+# Review and planning artifact: licensing, provenance and takedown (not an idea chunk)
 
-- Lane: original ideas (brainstorming), separate from sourced product research.
+- Artifact type: review and planning. This file carries **zero new-feature credit** and is excluded from the original-idea total.
+- Lane: proposals for an Arabic-first study system, kept separate from sourced product research.
 - Status: reviewable proposals only. Not sourced product behavior, not a verified implementation, not authority to build.
-- Every entry is labeled **original idea**.
-- Licensing notes here describe mechanics, not legal advice. Every statement about a specific license should be checked by someone qualified before it governs a release.
+- The entries below are labeled **original idea** as proposals about rights and provenance mechanics. That label does not make them features, does not make them approved, and does not add to any feature count.
+- No legal clearance is given or implied here. Nothing in this file authorizes collecting, scraping, downloading, storing, or redistributing any content.
+- No-effects boundary: no accounts, no installs, no purchases, no content acquisition, no repository changes. Any actual use of third-party content needs a decision by the party named in the gaps section, with the evidence named there.
 - Raw file length is reported with `wc -l` at delivery and is not a feature count.
+
+## Rights and evidence gaps, and who would have to decide
+
+None of these is resolved. Each row names the decision that is missing, the evidence that would be needed, and the party who would have to decide. The app can record a decision; it cannot make one.
+
+| Gap                                      | What is unresolved                                                                                | Evidence needed before any use                                                                               | Who would have to decide                                                        |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------- |
+| Corpus for sentences and collocations    | Whether the text may be stored, excerpted, redistributed in a deck, and used to derive examples   | The corpus license text, redistribution terms, attribution wording, and any per-sentence restrictions        | The corpus rights holder, plus the product owner's counsel                      |
+| Audio content                            | Whether clips may be streamed, cached offline, clipped to sentences, and shipped in a shared deck | Per-clip license or written permission, performance and mechanical rights where relevant, a takedown contact | The recording's rights holder (label, publisher, or speaker) and counsel        |
+| Page layout coordinates                  | Whether verse positions tied to a printed mushaf edition may be reproduced, and under what terms  | The publisher's terms for the edition, or a public-domain edition with a verifiable source                   | The mushaf publisher, or a scholarly body that can confirm the edition's status |
+| Child data and children's voices         | What consent is required, at what age, for study data, recordings and shared content              | The applicable jurisdictional rules, a parental-consent mechanism, and a retention limit                     | Legal counsel and the product's data-protection owner, per market               |
+| Dictionary and analyzer data             | Whether senses, lemmas and morphology may be stored and shown to learners                         | The dictionary's license, the analyzer's license, and terms for derived output                               | Each data provider, and the product owner                                       |
+| Fonts for vocalized text and large marks | Whether a font may be bundled, subsetted, and shipped per deck                                    | The foundry's license terms for embedding and subsetting                                                     | The font foundry or licensor                                                    |
+
+These rows are the same gaps referenced in the dependency map. They are listed here so a reviewer can see, in one place, what would have to be settled before any content work starts.
 
 ---
 

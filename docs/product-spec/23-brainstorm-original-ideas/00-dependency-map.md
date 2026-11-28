@@ -1,9 +1,11 @@
-> BOOKKEEPING: dependency map, navigation only, zero credit, not a build plan.
+> BOOKKEEPING: dependency map replacement (80 lines), navigation only, zero credit, not a build plan.
 
-# Original idea lane: cross-chunk dependency map
+# Review and planning artifact: cross-chunk dependency map (not an idea chunk)
 
+- Artifact type: review and planning. This file carries **zero new-feature credit** and is excluded from the original-idea total.
 - This file is a map, not a chunk of ideas. It adds no entries and no lines to any idea count. It is a navigation aid for assembly and review.
-- Lane: original ideas (brainstorming). Nothing here is sourced product behavior, a verified implementation, or authority to build.
+- Lane: proposals for an Arabic-first study system. Nothing here is sourced product behavior, a verified implementation, or authority to build.
+- No legal clearance and no authority to collect or use any content is given or implied. No-effects boundary: no accounts, no installs, no purchases, no content acquisition, no repository changes.
 - Read the chunk files for the entries themselves. This file only says what depends on what, and which open questions block which work.
 
 ## Foundation layers
@@ -54,13 +56,19 @@ Three mechanisms sit under most of the lane. If they are wrong, many ideas fail 
 4. **Offline-first vs server-side answer keys.** OI-Y5 wants server checks; OI-Z5 wants offline sessions. The deployment model has to choose or state the tradeoff per feature.
 5. **Learner data in analytics vs privacy.** OI-A4 wants wrong-answer lists, OI-Z2 forbids rankings, OI-Z3 minimizes guardian data. One aggregation policy should cover all three.
 
-## External data and licensing blockers
+## Rights and evidence gaps, and who would have to decide
 
-- Corpus for sentences and collocations (OI-A2, OI-V4): no source evaluated here.
-- Mushaf page layout coordinates (OI-H1): licensing OPEN.
-- Audio and video content (OI-L1, OI-L3, OI-L4): per-clip licensing and takedown needed.
-- Fonts for large marks and vocalized text (OI-D3, OI-X2): bundling and subsetting terms vary.
-- Arabic speech recognition (OI-L5, OI-H3): accuracy by dialect is UNCERTAIN.
+All rows are unresolved. The app can record a decision; it cannot make one.
+
+| Gap                                          | Blocks                     | Evidence needed                                                                      | Who would have to decide                                                  |
+| -------------------------------------------- | -------------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------- |
+| Corpus for sentences and collocations        | OI-A2, OI-V4               | Corpus license text, redistribution terms, attribution wording                       | Corpus rights holder and product counsel                                  |
+| Audio and video content                      | OI-L1, OI-L3, OI-L4, OI-H3 | Per-clip license or written permission, takedown contact                             | The recording's rights holder and counsel                                 |
+| Page layout coordinates for a printed mushaf | OI-H1                      | Publisher terms for the edition, or a public-domain edition with a verifiable source | The mushaf publisher, or a scholarly body that can confirm edition status |
+| Child data and children's voices             | OI-Z3, OI-K5, OI-L2        | Jurisdictional rules, parental-consent mechanism, retention limit                    | Counsel and the data-protection owner, per market                         |
+| Dictionary and analyzer data                 | OI-M2, OI-W2, OI-V3        | Provider licenses and terms for derived output                                       | Each data provider and the product owner                                  |
+| Fonts for vocalized text and large marks     | OI-D3, OI-X2               | Foundry embedding and subsetting terms                                               | The font foundry or licensor                                              |
+| Arabic speech recognition accuracy           | OI-L5, OI-H3               | Measured accuracy by dialect, on real recordings                                     | The model provider, with the product owner accepting the measured result  |
 
 ## Suggested build order for review purposes only
 
