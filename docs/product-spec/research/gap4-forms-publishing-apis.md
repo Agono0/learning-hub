@@ -1,4 +1,4 @@
-> CAUTION: docs only, nothing tested. Do not implement a 5,000 character Tana boundary: its source mixes KB and characters. Webhook retry descriptions are vendor wording, not measured guarantees. "No REST docs found" is a bounded unknown, not "no API". The Coda discoverability default needs a current check. Shorthand source URLs expand from the file root sources section. Airtable, Coda, Tana and Capacities items overlap the earlier inventories and count once.
+> CAUTION: docs only, nothing tested. Correction from the author: the Tana source unit is characters (5,000), with 1 call per second per token, 100 nodes per call and POST only. The earlier warning came from a wrong unit in a parent summary, and section 6 of this file is correct. Vendor numbers are still not ours to adopt. Webhook retry descriptions are vendor wording, not measured guarantees. "No REST docs found" is a bounded unknown, not "no API". The Coda discoverability default needs a current check. Shorthand source URLs expand from the file root sources section. Airtable, Coda, Tana and Capacities items overlap the earlier inventories and count once.
 
 # Chunk 44 — Gap 4: forms, publishing, APIs, webhooks, rate limits
 
@@ -89,3 +89,11 @@ Scope: gap 4 deltas (forms, public publishing, automation surfaces, integrations
 - https://support.heptabase.com/en/articles/10447604-does-heptabase-provide-a-public-api [V, "Updated over 3 weeks ago" D] (search 261 ms; fetch batch 178 ms)
 - https://docs.affine.pro/self-host-affine/ [V] (search 256 ms; same batch)
 - RemNote developer surface: https://github.com/remnoteio (official org; no docs page fetched) [U] (search 257 ms)
+
+## Full source URLs (added at assembly)
+
+- Tana input API: https://outliner.tana.inc/learn/features/input-api
+- Capacities authentication: https://developers.capacities.io/api/overview/authentication
+- Capacities rate limiting: https://developers.capacities.io/api/overview/rate-limiting
+- Heptabase public API question: https://support.heptabase.com/en/articles/10447604-does-heptabase-provide-a-public-api . MCP and CLI are supported, internal endpoints and direct database access are not. That means no current public REST covering all operations, not no REST at all.
+- RemNote REST API: unknown.
