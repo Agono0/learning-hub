@@ -2453,6 +2453,12 @@ export const shareChannelSubscriptions = table('share_channel_subscriptions', {
   seenVersion: integer('seen_version').notNull().default(0),
   /** Where this channel is hosted; null means local-only (no remote sync). */
   hostBaseUrl: text('host_base_url'),
+  /**
+   * Bearer invite token for invite-only channels, presented on every sync.
+   * Kept separate from the hashed host-side invite rows: this side must send
+   * the token, the host only ever stores its hash.
+   */
+  inviteToken: text('invite_token'),
 })
 
 export const shareChannelItems = table(
@@ -2496,6 +2502,30 @@ export const shareChannelSyncRecords = table(
     errorMessage: text('error_message'),
   },
   (t) => [index('share_channel_sync_records_channel_at_idx').on(t.channelId, t.at)],
+)
+
+/**
+ * Host-side invite allowlist for invite-only channels. Only SHA-256 hashes of
+ * issued tokens are stored, so a leak of this table does not yield working
+ * invite links. Revoking one invite stamps `revokedAt`; the creator's secret
+ * is never stored here.
+ */
+export const shareChannelInvites = table(
+  'share_channel_invites',
+  {
+    channelId: text('channel_id').notNull(),
+    tokenHash: text('token_hash').notNull(),
+    /** Creator-facing label, e.g. "study group A". Never a person's name. */
+    label: text('label').notNull().default(''),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    revokedAt: text('revoked_at'),
+  },
+  (t) => [
+    primaryKey({ columns: [t.channelId, t.tokenHash] }),
+    index('share_channel_invites_channel_idx').on(t.channelId),
+  ],
 )
 
 /** Portable channel collections (lh-share-collection/v1). */

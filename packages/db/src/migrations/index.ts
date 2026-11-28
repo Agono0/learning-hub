@@ -47,6 +47,8 @@ import { spTaskColumns } from './034-sp-task-columns'
 import { taskFts } from './035-task-fts'
 import { arenaSessionModifier } from './036-arena-session-modifier'
 import { arenaSessionDrillOf } from './037-arena-session-drill-of'
+import { shareChannelInvitesMigration } from './038-share-channel-invites'
+import { shareChannelSubscriptionInviteToken } from './039-share-channel-subscription-invite-token'
 import type { Migration } from './runner'
 
 export const MIGRATIONS: readonly Migration[] = [
@@ -87,6 +89,8 @@ export const MIGRATIONS: readonly Migration[] = [
   taskFts,
   arenaSessionModifier,
   arenaSessionDrillOf,
+  shareChannelInvitesMigration,
+  shareChannelSubscriptionInviteToken,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
