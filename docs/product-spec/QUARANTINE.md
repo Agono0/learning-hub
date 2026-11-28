@@ -46,3 +46,5 @@ Things-derived cells are quarantined, the rest stays credited. Quarantined: `cov
 Readwise-dependent sections of mixed files (capture-i18n and similar) are quarantined, independent sections stay credited, no in-place redaction yet. Keep 124 stays flagged provisional. Full list: `research/access-ledger/readwise-google-dependency-list.md`. Earlier Readwise files are already in `research/quarantine/`.
 
 Notesnook: quarantined (nothing held in research/). Vault artifact: held, not credited. Bitwarden: paused, nothing credited.
+
+Things-isolated replacements are now in research/ (coverage map, Todoist 04, TickTick 05, coverage audit). Quarantined cells are marker-replaced, so those files are credited again outside the markers.

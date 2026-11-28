@@ -1,6 +1,8 @@
-> EVIDENCE: TickTick analytics, admin, billing, security. Dated vendor claims, not our audit.
+> Things-isolated replacement from bro: quarantined parts replaced by markers. Overwrites earlier copy, no added credit.
 
-# Family (d) chunk 5: TickTick — analytics, admin/billing, security/privacy contracts
+# Family (d) chunk 5: TickTick — analytics, admin/billing, security/privacy contracts [ISOLATED]
+
+> ISOLATION NOTICE (2026-11-29): this file replaces d5 under the Things/Cultured Code quarantine ruling. TickTick evidence below is independently sourced from ticktick.com and unchanged. All references to d3/Things facts are excluded in place and marked [EXCLUDED — Things quarantine 2026-11-29]; provenance is kept in retrieval-safety-ledger-2026-11-29-v2.md (culturedcode.com section). No conclusion below relies on Things material. This is an assembly exclusion, not new feature credit.
 
 - Product: TickTick (appest limited / TickTick team; per ToS already held).
 - License/terms: proprietary; exact observed sources https://ticktick.com/about/tos (quoted in d2) plus this chunk's https://ticktick.com/terms/subscription (Subscription Terms) and https://ticktick.com/about/privacy. Not GPL/AGPL. Ideas/docs only.
@@ -8,13 +10,13 @@
 - Testing: nothing tested by me. Source-stated behavior separated from inference [U].
 - Scope: analytics, admin/billing, security/privacy only. Task-workflow mechanics are in d2; this chunk does not repeat them.
 
-## Dedup vs held prior chunks (d1 Todoist, d2 TickTick, d3 Things)
+## Dedup vs held prior chunks (d1 Todoist, d2 TickTick; d3 Things EXCLUDED per quarantine ruling 2026-11-29 — provenance kept, no reuse)
 
-| Mechanic         | d1/d2/d3 state                                                                                            | This chunk adds                                                                                                                          |
-| ---------------- | --------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| Analytics        | d2: focus_session data model + habit tracking mechanics; d1: Todoist Reporting/Insights (d4); d3: Logbook | TickTick's statistics contracts: Focus Statistics surfaces and record management, Habit Review surfaces, list/task activities            |
-| Admin/billing    | d2: Premium gating of features only; d1: plan gating; d3: none                                            | TickTick's actual Premium price, free/premium limits table, subscription terms, refund contract, gift-card team billing, expiry behavior |
-| Security/privacy | d2: shared-list visibility limits; d1: calendar privacy; d3: Things Cloud license clause                  | TickTick's security page, privacy policy, two-step verification, account deletion/retention                                              |
+| Mechanic         | d1/d2 state (d3 column content excluded)                                                                                                    | This chunk adds                                                                                                                          |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Analytics        | d2: focus_session data model + habit tracking mechanics; d1: Todoist Reporting/Insights (d4); d3: [EXCLUDED — Things quarantine 2026-11-29] | TickTick's statistics contracts: Focus Statistics surfaces and record management, Habit Review surfaces, list/task activities            |
+| Admin/billing    | d2: Premium gating of features only; d1: plan gating; d3: [EXCLUDED — Things quarantine 2026-11-29]                                         | TickTick's actual Premium price, free/premium limits table, subscription terms, refund contract, gift-card team billing, expiry behavior |
+| Security/privacy | d2: shared-list visibility limits; d1: calendar privacy; d3: [EXCLUDED — Things quarantine 2026-11-29]                                      | TickTick's security page, privacy policy, two-step verification, account deletion/retention                                              |
 
 No overlap credit taken; lines marked "extends d2" point at new material only.
 

@@ -1,6 +1,8 @@
-> EVIDENCE: Todoist analytics, admin, billing, security, privacy. Vendor claims, not our audit. Prices dated 2026-11-29 and not adopted. Dedup against held families before credit.
+> Things-isolated replacement from bro: quarantined parts replaced by markers. Overwrites earlier copy, no added credit.
 
-# Family (d) chunk 4: Todoist — analytics, admin/billing, security/privacy contracts
+# Family (d) chunk 4: Todoist — analytics, admin/billing, security/privacy contracts [ISOLATED]
+
+> ISOLATION NOTICE (2026-11-29): this file replaces d4 under the Things/Cultured Code quarantine ruling. Todoist evidence below is independently sourced from todoist.com and unchanged. All references to d3/Things facts are excluded in place and marked [EXCLUDED — Things quarantine 2026-11-29]; provenance is kept in retrieval-safety-ledger-2026-11-29-v2.md (culturedcode.com section). No conclusion below relies on Things material. This is an assembly exclusion, not new feature credit.
 
 - Product: Todoist (Doist Inc. / Todoist Inc., Delaware, USA).
 - License/terms: proprietary; exact observed source https://todoist.com/terms (quoted in d1). This chunk adds the security policy (https://todoist.com/security) and privacy policy (https://todoist.com/privacy, effective 2026-08-27). Not GPL/AGPL. Ideas/docs only.
@@ -8,15 +10,15 @@
 - Testing: nothing tested by me. Source-stated behavior separated from inference [U].
 - Scope: analytics, admin/billing, security/privacy only. Task-workflow mechanics are in d1; this chunk does not repeat them.
 
-## Dedup vs held prior chunks (d1 Todoist, d2 TickTick, d3 Things)
+## Dedup vs held prior chunks (d1 Todoist, d2 TickTick; d3 Things EXCLUDED per quarantine ruling 2026-11-29 — provenance kept, no reuse)
 
-| Mechanic         | d1/d2/d3 state                                                                                              | This chunk adds                                                                                                                 |
-| ---------------- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| Analytics        | d1: per-occurrence completion logging in Reporting; d2: TickTick focus/habit stats; d3: Things Logbook only | Todoist's full analytics surface: Insights widgets, Productivity view (goals/streaks/Karma), Reporting activity log with export |
-| Admin/billing    | d1: plan gating of features only; d2: premium gating only; d3: none                                         | Todoist's actual plan/pricing/refund/downgrade/admin-role contracts                                                             |
-| Security/privacy | d1: calendar privacy + token revocation; d2: shared-list visibility; d3: Things Cloud license clause        | Todoist's encryption, 2FA, SOC2, retention/deletion, GDPR rights, subprocessor contracts                                        |
+| Mechanic         | d1/d2 state (d3 column content excluded)                                                                                          | This chunk adds                                                                                                                 |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Analytics        | d1: per-occurrence completion logging in Reporting; d2: TickTick focus/habit stats; d3: [EXCLUDED — Things quarantine 2026-11-29] | Todoist's full analytics surface: Insights widgets, Productivity view (goals/streaks/Karma), Reporting activity log with export |
+| Admin/billing    | d1: plan gating of features only; d2: premium gating only; d3: [EXCLUDED — Things quarantine 2026-11-29]                          | Todoist's actual plan/pricing/refund/downgrade/admin-role contracts                                                             |
+| Security/privacy | d1: calendar privacy + token revocation; d2: shared-list visibility; d3: [EXCLUDED — Things quarantine 2026-11-29]                | Todoist's encryption, 2FA, SOC2, retention/deletion, GDPR rights, subprocessor contracts                                        |
 
-No overlap credit taken: everything below is new material not present in d1/d2/d3 except where a line explicitly says "extends d1".
+No overlap credit taken: everything below is new material not present in d1/d2 except where a line explicitly says "extends d1". (Original wording referenced d3 as well; that reference is excluded per quarantine.)
 
 ---
 

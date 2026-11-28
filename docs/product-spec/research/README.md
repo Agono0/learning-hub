@@ -178,3 +178,7 @@ Files under `research/quarantine/` are held from credit and reuse because the so
 - `research/encryption-local-first-E1.md`: encryption and local-first standards (provisional, input for area 27)
 - `research/local-discovery-lifecycle-09.md`: mDNS and BLE/GATT lifecycle proposals (provisional)
 - `research/sync-protocols-webdav-caldav-10.md`: WebDAV/CalDAV/CardDAV sync protocols (provisional)
+- `research/encryption-blocks-11.md`: encryption building blocks (provisional, overlaps E1)
+- `research/platform-secret-storage-12.md`: platform secret storage (provisional, input for areas 25 and 27)
+- `research/synthesis-local-sync-zero-credit.md`: local sync synthesis, zero credit
+- Things-isolated replacements swapped in over coverage-map-tasks, todoist-04, ticktick-05; new `audit-coverage-family-d-zero-credit.md`

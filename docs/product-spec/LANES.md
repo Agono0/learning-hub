@@ -191,14 +191,14 @@ One brief per area folder. Each lane owns its folder and writes only there. Read
 
 - **Owns:** `26-local-sync-device-discovery/` (1 files, 3 lines today)
 - **Repo anchors (verify first):** no discovery or transport code exists today. Sync: packages/db/src/{sync,cloud-sync,backup,share-channel-sync}.ts, core/src/sync-crypto.ts
-- **Research:** `local-discovery-sync-08.md` (provisional, see its banner), `obsidian-inventory-05-sync.md` (comparison only)
+- **Research:** `local-discovery-sync-08.md`, `local-discovery-lifecycle-09.md`, `sync-protocols-webdav-caldav-10.md`, `platform-secret-storage-12.md` (provisional, see banners), `obsidian-inventory-05-sync.md` (comparison only)
 - **Brief:** upgrade any short entries in your folder to the full template, then add new distinct features for the area, covering every feature type (settings, states, errors, limits, permissions, offline, import and export, accessibility, Arabic and RTL).
 
 ### 27-encryption-private-vault: Encryption, private vault, app lock
 
 - **Owns:** `27-encryption-private-vault/` (1 files, 3 lines today)
 - **Repo anchors (verify first):** core/src/{sync-crypto,crypto-sync,identity-crypto}.ts, db/src/backup.ts, core/src/focus-lock/pin.ts
-- **Research:** `encryption-local-first-E1.md` (provisional, see banner)
+- **Research:** `encryption-local-first-E1.md`, `encryption-blocks-11.md`, `platform-secret-storage-12.md` (provisional, dedupe overlap)
 - **Brief:** upgrade any short entries in your folder to the full template, then add new distinct features for the area, covering every feature type (settings, states, errors, limits, permissions, offline, import and export, accessibility, Arabic and RTL).
 
 ## Notes for the three new areas
