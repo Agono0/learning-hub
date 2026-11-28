@@ -189,3 +189,7 @@ Acceptance:
 - [ ] BLK-039.1 Auto-format reversal marker on transactions.
 - [ ] BLK-039.2 Per-page history store with a memory cap (200 steps).
 - [ ] BLK-039.3 Remote changes do not enter the local undo stack (collaboration rule, COL area).
+
+## Research input
+
+`../research/obsidian-inventory-16-commands-hotkeys.md` (Obsidian commands and hotkeys) informs BLK-030 to BLK-039 and the command palette. Keyboard-layout storage there is inferred, not verified. Requirements for us: every command is addressable by id, shortcuts are rebindable per device, conflicts are shown at bind time, and Arabic keyboard layouts are tested because shortcuts are tied to physical keys on some layouts and to characters on others.
