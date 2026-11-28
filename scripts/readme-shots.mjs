@@ -91,6 +91,25 @@ const DECKS = {
       insertCard.run(d.lastInsertRowid, JSON.stringify({ basic: { front, back } }), due, now)
     })
   }
+  // Demo history: 24 days of reviews + XP so streak, XP and analytics show real shapes.
+  const cardIds = db.prepare('SELECT id FROM cards').all().map((r) => r.id)
+  const insertLog = db.prepare(
+    'INSERT OR IGNORE INTO revlog (id, card_id, rating, state, elapsed_days, scheduled_days, time_ms, confidence, reviewed_at) VALUES (?,?,?,?,?,?,?,1,?)',
+  )
+  const insertXp = db.prepare('INSERT INTO xp_events (source, amount, meta, created_at) VALUES (?,?,?,?)')
+  let seed = 7
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647
+  for (let back = 24; back >= 0; back--) {
+    const n = 8 + Math.floor(rnd() * 14)
+    for (let i = 0; i < n; i++) {
+      const at = new Date(Date.now() - back * day - Math.floor(rnd() * 8) * 3600000 - i * 60000)
+      const r = rnd()
+      const rating = r < 0.08 ? 1 : r < 0.2 ? 2 : r < 0.85 ? 3 : 4
+      const card = cardIds[Math.floor(rnd() * cardIds.length)]
+      insertLog.run(at.getTime(), card, rating, 2, 1 + Math.floor(rnd() * 9), 2 + Math.floor(rnd() * 12), 3000 + Math.floor(rnd() * 9000), at.toISOString())
+      insertXp.run('review', 10, null, at.toISOString())
+    }
+  }
   db.close()
 }
 
@@ -148,6 +167,14 @@ try {
       } catch {}
     }, theme)
     const page = await ctx.newPage()
+    // user_settings.theme (DB) wins over localStorage, so pin it on the settings read.
+    await page.route('**/api/settings', async (route) => {
+      if (route.request().method() !== 'GET') return route.continue()
+      const res = await route.fetch()
+      const json = await res.json()
+      json.settings = { ...json.settings, theme }
+      await route.fulfill({ response: res, json })
+    })
     for (const [name, route] of SCREENS) {
       await page.goto(`${BASE}/${route}`, { waitUntil: 'load', timeout: 60_000 })
       await page.waitForTimeout(2500)
@@ -170,6 +197,13 @@ try {
     } catch {}
   })
   const pp = await phone.newPage()
+  await pp.route('**/api/settings', async (route) => {
+    if (route.request().method() !== 'GET') return route.continue()
+    const res = await route.fetch()
+    const json = await res.json()
+    json.settings = { ...json.settings, theme: 'light' }
+    await route.fulfill({ response: res, json })
+  })
   for (const [name, route] of [SCREENS[0], SCREENS[1]]) {
     await pp.goto(`${BASE}/${route}`, { waitUntil: 'load', timeout: 60_000 })
     await pp.waitForTimeout(2500)
