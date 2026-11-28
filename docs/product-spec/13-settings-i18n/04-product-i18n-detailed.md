@@ -133,3 +133,5 @@ Decision from the product owner (2026-11-29): the product is Arabic and English.
   - [ ] Built-in content files have an Arabic counterpart or an open issue.
 - **Baseline:** [ ] none.
 - **Arabic and RTL:** yes.
+
+Related original ideas: `../23-brainstorm-original-ideas/original-idea-06-product-i18n.md` (proposals, labeled, not baseline).

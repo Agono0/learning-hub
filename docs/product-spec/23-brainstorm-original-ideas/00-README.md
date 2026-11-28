@@ -7,3 +7,6 @@ Files:
 - `original-idea-01-arabic-text-engine.md`: Arabic-first text engine proposals from the research helper (vocalization display, bidi card segments, joining drills, tashkeel entry, paste hygiene). Needs a text-security review.
 - `original-idea-02-matching-grading.md` and `original-idea-03-calendar-scheduling.md`: more proposals from the research helper.
 - `01-study-system-ideas.md`: our ideas in the full template.
+- `original-idea-04-practice-generators.md`: original ideas, practice generators.
+- `original-idea-05-memory-recitation.md`: original ideas, memorization and recitation. A study aid, not certification.
+- `original-idea-06-product-i18n.md`: original ideas, product i18n. Dialect choice is a product decision.
