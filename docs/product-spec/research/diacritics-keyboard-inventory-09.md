@@ -1,4 +1,4 @@
-> EVIDENCE: diacritics and keyboards. Farasa license unknown. Mishkal is GPL, docs only, ideas only. Mark-insensitive grading needs an explicit per-deck policy, never blanket.
+> EVIDENCE: diacritics and keyboards, replacement for diacritics-keyboard-inventory-09.md. Normalization is deck and task specific, no mark or spelling grading.
 
 # Chunk 09 — Arabic diacritics and keyboard tools: Yamli, Farasa, Mishkal (Arabic learning tools lane)
 
@@ -59,13 +59,13 @@ Behavior (as documented via official listings):
 ## Proposed place in our app (design only, not implemented)
 
 - Mechanic: transliteration input option (type Arabic with Latin letters, real-time conversion) for learners without Arabic keyboard layouts; an adaptive candidate list ranked by usage (observed Yamli pattern; build vs license decision needed — Yamli's ToS restrict content use to display within their service, so integration would need their API license, and copying behavior must be re-implemented, not lifted [design/legal note]).
-- Mechanic: diacritic normalization layer for search and answer matching — strip/normalize tashkeel (and optionally normalize alef/hamza/taa marbuta variants) so learner input matches answer keys regardless of diacritics (candidate requirement for Arabic quizzes; derived from the problem space, not from any single product's docs).
+- Mechanic: diacritic normalization layer for search and answer matching, applied as a per-deck/per-task policy, not globally — strip/normalize tashkeel (and optionally normalize alef/hamza/taa marbuta variants) so learner input matches answer keys regardless of diacritics ONLY where that deck's or task's policy allows diacritic-insensitive matching. Where the deck/task is specifically about diacritics (mark, spelling or vocalization tasks), normalization must NOT run for grading: diacritic errors must still be graded as errors. Search/discovery can stay normalized by default regardless of deck policy. (Candidate requirement for Arabic quizzes; derived from the problem space, not from any single product's docs.)
 - Mechanic: optional automatic tashkeel (diacritization) for reading support, e.g., via a licensed or self-hosted tool; Farasa/Mishkal show this exists as a research capability; Mishkal is GPL, so use would require re-implementation or a different license path [design/legal note].
 - Data: treat Arabic text processing (segmentation, diacritics) as a pipeline concern with pluggable providers rather than a single hard-coded tool.
 
 ## Acceptance criteria (unexecuted — design verification only)
 
-- [ ] Learners can enter Arabic answers with or without diacritics and be graded correctly either way.
+- [ ] Diacritic-insensitive answer matching applies only on decks/tasks whose policy allows it; on mark, spelling and vocalization tasks, diacritic errors are graded as errors (normalization does not hide them) [unexecuted].
 - [ ] Transliteration input converts Latin typing to Arabic in real time with ranked candidates [if adopted].
 - [ ] Any third-party Arabic NLP component has a license compatible with the product (no GPL code copied) [legal check].
 - [ ] Arabic text search ignores diacritics by default with an option for exact-diacritic matching.

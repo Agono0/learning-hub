@@ -1,8 +1,8 @@
-> EVIDENCE: citations deep dive: Zotero, Mendeley, Scrivener. Community recipes are not vendor contracts. Mendeley and Scrivener licensing unresolved.
+> EVIDENCE: citations deep dive, replacement for citations-deep-dive-inventory.md, zero extra credit.
 
 # Chunk 50 — Family (c) deep dive: Zotero note templates & sync, Mendeley citation language, Scrivener snapshots & Pandoc paths
 
-Scope: deepening chunk 49. Retrieved 2026-11-29 (no version pin available; retrieval date is freshness metadata only). Tags: [V] source-verified, [D] dated, [I] inferred, [U] unknown, [S] secondary (official-forum community content). Nothing tested. Licenses as verified in chunk 49: Zotero AGPL v3 (ideas only, docs only), Mendeley/Scrivener proprietary.
+Scope: deepening chunk 49. Retrieved 2026-11-29 (no version pin available; retrieval date is freshness metadata only). Tags: [V] source-verified, [D] dated, [I] inferred, [U] unknown, [S] secondary (official-forum community content). Nothing tested. Licenses: Zotero AGPL v3 carried from chunk 49 (verified at https://www.zotero.org/support/licensing: "the source code of the Zotero project is released under the GNU Affero General Public License (version 3)" — ideas only, docs only, no code read). Mendeley: Mendeley-specific terms page not fetched (mendeley.com/terms returned CRAWL_EMPTY_CONTENT in chunk 49's round); Elsevier's general website terms (https://www.elsevier.com/legal/elsevier-website-terms-and-conditions, fetched this round) state Content "is owned by Elsevier, its licensors or its content providers and is protected by copyright, trademark and other intellectual property" — these terms bind Elsevier services that link them; whether Mendeley's product terms add or narrow anything is unknown [U]. Scrivener: product license/terms unknown [U] — literatureandlatte.com/licence fetch failed (CRAWL_LIVECRAWL_TIMEOUT this round); only the commercial product page was verified (chunk 49).
 
 ## 1. Zotero note templates (the annotation→note formatting engine) [V]
 
@@ -74,4 +74,5 @@ Scope: deepening chunk 49. Retrieved 2026-11-29 (no version pin available; retri
 - https://www.literatureandlatte.com/blog/how-to-manage-compare-and-restore-snapshots-in-your-scrivener-projects [V, D 2022-07-20] (same batch)
 - https://www.elsevier.support/mendeley/answer/how-do-i-change-the-citation-style-or-citation-language-used-by-mendeley-cite [V, D 2019-03-29] (same batch)
 - https://forum.literatureandlatte.com/t/using-scrivener-with-reference-software-wiki/132295 [S — community wiki on official forum, 2023-01-27, WIP; posts dated 2023-01-28] (fetched chunk-49 round, 159 ms)
-- Searches this round (515 ms total for four): zotero.org (note templates, sync), literatureandlatte.com (snapshots, pandoc). Failed fetches: none this round.
+- https://www.elsevier.com/legal/elsevier-website-terms-and-conditions [V — Elsevier general terms, quoted for licensing above] (fetch 10163 ms, live-crawl)
+- Searches this round (515 ms total for four): zotero.org (note templates, sync), literatureandlatte.com (snapshots, pandoc). Failed fetches: https://www.literatureandlatte.com/licence — CRAWL_LIVECRAWL_TIMEOUT.

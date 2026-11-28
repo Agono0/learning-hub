@@ -140,3 +140,9 @@ The six `wonderspace-inventory-*` files (3,472 lines here) are not counted as un
 - `arabic-dictionaries-inventory-08.md`: automated access restricted, no scraping.
 - `diacritics-keyboard-inventory-09.md`: Farasa license unknown, Mishkal GPL.
 - Planning corrections: sunsama-01, motion-02, notion-calendar-03, google-calendar-04 and google-calendar-api-05 were replaced by corrected copies. No added credit.
+- `citations-deep-dive-inventory.md`: REPLACED copy.
+- `ticktick-inventory-05-admin-billing-security.md`: dated vendor claims.
+- `weblate-inventory-l10n-02.md`: GPL ideas only, unpinned docs.
+- `apple-notes-inventory-05.md`: REPLACED copy.
+- `capture-i18n-inventory-06.md`: RTL script and TTS are not Arabic UI.
+- `diacritics-keyboard-inventory-09.md`: REPLACED copy.

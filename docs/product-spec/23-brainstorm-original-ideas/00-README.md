@@ -25,3 +25,5 @@ Files:
 - `original-idea-17-placement-onboarding.md`: original ideas, placement and onboarding.
 - `original-idea-18-listening-speaking.md`: original ideas, listening and speaking. Server ASR not approved.
 - `00-review-licensing-provenance.md` and `00-dependency-map.md`: review and planning lines, zero idea entries, zero credit. No legal clearance.
+- `original-idea-21-audio-content-operations.md`: original ideas, audio operations.
+- `original-idea-22-offline-class-packaging.md`: original ideas, offline class packaging.
