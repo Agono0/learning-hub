@@ -18,6 +18,25 @@ One brief per area folder. Each lane owns its folder and writes only there. Read
     12a. Migration numbers in entries are placeholders, not reservations. Real numbers are assigned at implementation. Existing numbers stay as written.
 12. Never touch deploys, releases or publishing. No external messages.
 
+## Writer ownership table
+
+One writer owns each group. No cross-edits. Folders 21 and 22 are created by the 19-22 writer.
+
+| Writer          | Folders                                                                                        |
+| --------------- | ---------------------------------------------------------------------------------------------- |
+| 02/03           | 02-editor-blocks, 03-databases                                                                 |
+| 04/05           | 04-pages-workspace, 05-linking-knowledge                                                       |
+| 06-08           | 06-page-designer, 07-design-marketplace, 08-ambient-focus                                      |
+| 09/12           | 09-collab-sync-ai, 12-history-sync                                                             |
+| 10/14/15        | 10-learning-integration, 14-forms-sites-automations, 15-plans-admin-export                     |
+| 11/27           | 11-permissions-security, 27-encryption-private-vault                                           |
+| 13/24           | 13-settings-i18n, 24-arabic-regional-exams                                                     |
+| 16-18           | 16-mobile-native-accessibility, 17-capture, 18-reading-annotation-ink                          |
+| 19-22           | 19-study-planning, 20-courses-lms, 21-social-groups-tutoring, 22-observability-testing-release |
+| 25/26           | 25-platform-specific, 26-local-sync-device-discovery                                           |
+| bro (ideas)     | 23-brainstorm-original-ideas                                                                   |
+| integrator (me) | 00-_, 01-_, 99-traceability.md, QUARANTINE.md, LANES.md, research/                             |
+
 ## Lanes
 
 ### 02-editor-blocks: Editor and blocks
