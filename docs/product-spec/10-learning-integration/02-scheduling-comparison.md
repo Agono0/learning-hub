@@ -130,3 +130,5 @@ Acceptance:
 - `../research/logseq-inventory-04-flashcards-whiteboards.md` (Logseq flashcards and whiteboards, ideas only under AGPL). The mention of the SM5 algorithm is not proof of the current scheduler.
 
 Import note: `../research/remnote-inventory-05-anki-import.md`. Any Anki import we build must treat queue enrollment and due-state preservation as separate acceptance items. Entering the study queue does not imply the original due dates and intervals survive.
+
+Research input: `../research/quizlet-inventory-01-study-modes-srs.md` and `../research/quizlet-inventory-02-sets-sharing-classes-pricing.md`. Sources are official but can change. Quizlet's scheduling algorithm and exact prices are unknown, so do not compare retention behavior against it.
