@@ -257,3 +257,7 @@ Sub-features:
 
 - [ ] DBS-049.1 Place property (text plus coordinates).
 - [ ] DBS-049.2 Mind-map layout over a self relation.
+
+## Research input
+
+`../research/obsidian-inventory-07-bases.md` (Obsidian Bases, database-like views over notes) expands the views area and is an addition to, not a replacement of, the earlier whole-inventory research. Its empty List detail, truncated map tile sentence and missing API detail do not establish full behavior or support, so none of them are requirements.
