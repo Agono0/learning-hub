@@ -212,5 +212,14 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-1236..ARE-1241 exam question suggested time depth (`188-exam-question-suggested-time-depth.md`)
 - ARE-1242..ARE-1247 exam results learner reflection note depth (`189-exam-results-learner-reflection-note-depth.md`)
 - ARE-1248..ARE-1253 exam workspace cover sheet depth (`190-exam-workspace-cover-sheet-depth.md`)
+- ARE-1254..ARE-1259 exam question mark value display depth (`191-exam-question-mark-value-display-depth.md`)
+- ARE-1260..ARE-1265 exam section instructions depth (`192-exam-section-instructions-depth.md`)
+- ARE-1266..ARE-1271 exam calculator policy depth (`193-exam-calculator-policy-depth.md`)
+- ARE-1272..ARE-1277 exam results time per question review depth (`194-exam-results-time-per-question-review-depth.md`)
+- ARE-1278..ARE-1283 exam results section mark breakdown depth (`195-exam-results-section-mark-breakdown-depth.md`)
+- ARE-1284..ARE-1289 exam question source citation depth (`196-exam-question-source-citation-depth.md`)
+- ARE-1290..ARE-1295 exam waiting room before start depth (`197-exam-waiting-room-before-start-depth.md`)
+- ARE-1296..ARE-1301 exam learner clarification request depth (`198-exam-learner-clarification-request-depth.md`)
+- ARE-1302..ARE-1307 exam results tag mark breakdown depth (`199-exam-results-tag-mark-breakdown-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
