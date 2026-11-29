@@ -2,8 +2,8 @@
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover Markdown folder export, attachments, re-import, JSON schema, format limits, scheduled export, private items and verification. Core capture is 17.1 to 17.16.
 
-### VLT-001 Markdown folder export and mirror
-- **Parent / sub-features:** VLT-000 open formats. Children VLT-002 to VLT-008.
+### VMR-001 Markdown folder export and mirror
+- **Parent / sub-features:** VMR-000 open formats. Children VMR-002 to VMR-008.
 - **What it does:** Captures and notes can export to a folder of Markdown files, optionally kept up to date as a one way mirror.
 - **Rules and edge cases:**
   1. Folder chosen with the OS picker.
@@ -27,8 +27,8 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Baseline:** `[ ]` nothing exists for this yet.
 - **Arabic and RTL:** filenames keep Arabic text and avoid reserved characters.
 
-### VLT-002 Attachment layout in exports
-- **Parent / sub-features:** VLT-001.
+### VMR-002 Attachment layout in exports
+- **Parent / sub-features:** VMR-001.
 - **What it does:** Attachments export beside notes with stable names and relative links.
 - **Rules and edge cases:**
   1. Folder per note or shared attachments folder by choice.
@@ -41,7 +41,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** an export option.
 - **Repo placement:** `packages/core/src/capture/export-attachments.ts` (new), tests `packages/core/tests/export-attachments.test.ts` (new)
-- **Dependencies:** VLT-001
+- **Dependencies:** VMR-001
 - **Acceptance:**
   - [ ] Layout choices.
   - [ ] Relative links.
@@ -52,8 +52,8 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Baseline:** `[ ]` nothing exists for this yet.
 - **Arabic and RTL:** no direction-specific behavior.
 
-### VLT-003 Import from the Markdown folder
-- **Parent / sub-features:** VLT-001.
+### VMR-003 Import from the Markdown folder
+- **Parent / sub-features:** VMR-001.
 - **What it does:** A folder of Markdown can be imported or re-imported with a diff preview.
 - **Rules and edge cases:**
   1. Match by id in front matter.
@@ -77,8 +77,8 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Baseline:** `[ ]` nothing exists for this yet.
 - **Arabic and RTL:** no direction-specific behavior.
 
-### VLT-004 JSON export schema
-- **Parent / sub-features:** VLT-001.
+### VMR-004 JSON export schema
+- **Parent / sub-features:** VMR-001.
 - **What it does:** A documented JSON schema covers captures, notes, sources, tags and links.
 - **Rules and edge cases:**
   1. Schema versioned.
@@ -102,8 +102,8 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Baseline:** `[ ]` nothing exists for this yet.
 - **Arabic and RTL:** no direction-specific behavior.
 
-### VLT-005 Open format promise and limits
-- **Parent / sub-features:** VLT-001.
+### VMR-005 Open format promise and limits
+- **Parent / sub-features:** VMR-001.
 - **What it does:** A page states which data leaves in open formats and what does not (for example ink uses SVG, not full fidelity).
 - **Rules and edge cases:**
   1. Lists each data type and format.
@@ -127,8 +127,8 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Baseline:** `[ ]` nothing exists for this yet.
 - **Arabic and RTL:** no direction-specific behavior.
 
-### VLT-006 Scheduled exports
-- **Parent / sub-features:** VLT-001.
+### VMR-006 Scheduled exports
+- **Parent / sub-features:** VMR-001.
 - **What it does:** A scheduled export writes a dated backup file to a chosen folder.
 - **Rules and edge cases:**
   1. Weekly default option off.
@@ -152,8 +152,8 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Baseline:** `[ ]` nothing exists for this yet.
 - **Arabic and RTL:** no direction-specific behavior.
 
-### VLT-007 Export of private and locked items
-- **Parent / sub-features:** VLT-001.
+### VMR-007 Export of private and locked items
+- **Parent / sub-features:** VMR-001.
 - **What it does:** Locked and local only items are excluded from exports unless the user includes them after unlocking.
 - **Rules and edge cases:**
   1. Excluded by default.
@@ -177,8 +177,8 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Baseline:** `[ ]` nothing exists for this yet.
 - **Arabic and RTL:** no direction-specific behavior.
 
-### VLT-008 Export verification
-- **Parent / sub-features:** VLT-001.
+### VMR-008 Export verification
+- **Parent / sub-features:** VMR-001.
 - **What it does:** After export, a check counts items and files and compares with the source.
 - **Rules and edge cases:**
   1. Counts per type.
@@ -191,7 +191,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** a result card.
 - **Repo placement:** `packages/core/src/capture/export-verify.ts` (new), tests `packages/core/tests/export-verify.test.ts` (new)
-- **Dependencies:** VLT-001
+- **Dependencies:** VMR-001
 - **Acceptance:**
   - [ ] Counts.
   - [ ] Mismatches listed.
