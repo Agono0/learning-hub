@@ -1,0 +1,117 @@
+'use client'
+
+/**
+ * Settings > Language and region (spec 13.01, LAN-001/003/004, I18N-002).
+ *
+ * Every row is a registry setting rendered through the i18n catalog in the
+ * ACTIVE language, so switching language re-renders this section translated
+ * immediately (live apply, SET-006). Direction follows the language through
+ * LocaleBootstrap on <html>; the device-only override is honored there too.
+ * The preview row exercises the core Intl formatters end to end, including
+ * the Hijri calendar option (LAN-004).
+ */
+
+import { createTranslator } from '@learning-hub/core'
+import { SectionHeader } from '@/components/ui/section-header'
+import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
+import { useAppFormatters } from '@/lib/format'
+
+interface EnumRowProps {
+  id: string
+  labelKey: string
+  descriptionKey: string
+  options: readonly string[]
+  optionLabel: (opt: string) => string
+  value: string
+  onChange: (next: string) => void
+}
+
+/** One registry enum rendered as a native select (keyboard- and RTL-safe). */
+function EnumRow({
+  id,
+  labelKey,
+  descriptionKey,
+  options,
+  optionLabel,
+  value,
+  onChange,
+  t,
+}: EnumRowProps & { t: (k: string) => string }) {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <label htmlFor={id} className="label">
+          {t(labelKey)}
+        </label>
+        <div className="text-sm text-tertiary">{t(descriptionKey)}</div>
+      </div>
+      <select
+        id={id}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className="rounded-lg border border-neutral-200 bg-white px-3 py-2 text-sm dark:border-(--hub-border) dark:bg-(--hub-sunken)"
+      >
+        {options.map((opt) => (
+          <option key={opt} value={opt}>
+            {optionLabel(opt)}
+          </option>
+        ))}
+      </select>
+    </div>
+  )
+}
+
+export function LanguageSection() {
+  const locale = useStoredSetting<string>('language.locale')
+  const calendar = useStoredSetting<string>('language.calendar')
+  const direction = useStoredSetting<string>('language.direction-override')
+  const { t } = createTranslator(locale)
+  const fmt = useAppFormatters()
+
+  const now = new Date()
+
+  return (
+    <section id="settings-language" className="panel scroll-mt-32 space-y-4 md:scroll-mt-24">
+      <SectionHeader title={t('settings.section.language')} />
+
+      <EnumRow
+        id="language-locale"
+        labelKey="settings.language.locale.label"
+        descriptionKey="settings.language.locale.description"
+        options={['en', 'ar']}
+        optionLabel={(opt) => t(`settings.language.option.${opt}`)}
+        value={locale}
+        onChange={(next) => writeStoredSetting('language.locale', next)}
+        t={t}
+      />
+      <EnumRow
+        id="language-calendar"
+        labelKey="settings.language.calendar.label"
+        descriptionKey="settings.language.calendar.description"
+        options={['gregorian', 'hijri']}
+        optionLabel={(opt) => t(`settings.language.calendar.${opt}`)}
+        value={calendar}
+        onChange={(next) => writeStoredSetting('language.calendar', next)}
+        t={t}
+      />
+      <EnumRow
+        id="language-direction"
+        labelKey="settings.language.direction.label"
+        descriptionKey="settings.language.direction.description"
+        options={['auto', 'ltr', 'rtl']}
+        optionLabel={(opt) => t(`settings.language.direction.${opt}`)}
+        value={direction}
+        onChange={(next) => writeStoredSetting('language.direction-override', next)}
+        t={t}
+      />
+
+      <div className="rounded-xl border border-neutral-200/70 px-3 py-2 text-sm text-tertiary dark:border-(--hub-border)">
+        <span className="label me-2">{t('settings.language.preview')}</span>
+        <span dir="auto">
+          {fmt.date(now)} · {fmt.time(now)} · {fmt.number(12345.6, { maximumFractionDigits: 1 })} ·{' '}
+          {fmt.minutes(95)}
+        </span>
+      </div>
+    </section>
+  )
+}

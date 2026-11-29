@@ -115,6 +115,8 @@ import {
 import { IconTile } from '@/components/ui/icon-tile'
 import { KeyMetricRow } from '@/components/ui/key-metric-row'
 import { SectionHeader } from '@/components/ui/section-header'
+import { AmbientSection } from '@/app/settings/sections/AmbientSection'
+import { LanguageSection } from '@/app/settings/sections/LanguageSection'
 import { DetoxWizard } from '@/components/DetoxWizard'
 import { queryKeys } from '@/lib/query-keys'
 
@@ -254,6 +256,8 @@ const SECTION_ANCHORS = [
   { id: 'settings-profile', label: 'Profile' },
   { id: 'settings-scheduler', label: 'Scheduler' },
   { id: 'settings-appearance', label: 'Appearance' },
+  { id: 'settings-language', label: 'Language' },
+  { id: 'settings-ambient', label: 'Ambient' },
   { id: 'settings-fsrs', label: 'FSRS' },
   { id: 'settings-reminders', label: 'Reminders' },
   { id: 'settings-permissions', label: 'Permissions' },
@@ -753,6 +757,11 @@ export default function SettingsPage() {
         </section>
       </Reveal>
 
+      {/* Ambient mixer settings: registry-backed rows, live apply (SET-006). */}
+      <Reveal>
+        <AmbientSection />
+      </Reveal>
+
       <Reveal>
         <section id="settings-appearance" className="panel scroll-mt-32 space-y-4 md:scroll-mt-24">
           <SectionHeader title="Appearance" />
@@ -829,6 +838,10 @@ export default function SettingsPage() {
             />
           </div>
         </section>
+      </Reveal>
+
+      <Reveal>
+        <LanguageSection />
       </Reveal>
 
       {/* Sensory — haptics opt-out (F-06): vibration feedback stays calm by default. */}
