@@ -179,25 +179,28 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 
 ### TBR-008 Toolbar tests
 - **Parent / sub-features:** TBR-001.
-- **What it does:** Tests cover toolbar keyboard, overflow and mirror behavior.
+- **What it does:** Named tests for toolbar keyboard model, overflow at four widths and mirrored layout, using the existing roving tabindex helpers as the keyboard oracle.
 - **Rules and edge cases:**
-  1. Keyboard test per toolbar.
-  2. Overflow at four widths.
-  3. RTL snapshots.
-  4. Name checks automated.
-  5. Run in CI.
-  6. Failures block merge.
-- **Data:** none.
-- **API and events:** none.
-- **UI:** a screen or setting.
+  1. Keyboard oracle: `createRovingTabindexState`, `moveRovingIndex` and `handleRovingKey` in `packages/core/src/a11y/wcag.ts` (read) are called with a 5 item toolbar where item 3 is disabled; the disabled item stays focusable (rule TBR-001).
+  2. Case: ArrowRight from index 0 gives 1; ArrowRight from the last index wraps to 0 if wrap is on and stays if off (the toolbar spec says wrap off); Home gives 0; End gives 4; Tab leaves the toolbar and the tab stop count is 1.
+  3. Case: in RTL, ArrowLeft moves to the next item and ArrowRight to the previous.
+  4. Overflow widths 320, 480, 768, 1024 pixels with 8 actions of 44 pixel width: expected visible actions 5, 5, 8, 8 and overflow menu counts 3, 3, 0, 0 (computed from 44 pixel targets plus 8 pixel gaps and a 44 pixel overflow button; the arithmetic is shown in the test).
+  5. Case: every action in the overflow menu is reachable by keyboard and has the same accessible name as its toolbar form.
+  6. Name checks: every toolbar has `aria-label`; a toolbar with no label fails with `toolbar_unlabeled`.
+  7. Targets: every button passes `isTargetSizeCompliant` at 44 pixels (`packages/core/src/a11y/wcag.ts`).
+- **Data:** Fixtures: 5 item toolbar with 1 disabled item, 8 action toolbar, four widths.
+- **API and events:** Functions under test: the three roving helpers (exist), `layoutToolbar(width, actions)` (new).
+- **UI:** Render tests at four widths with direction ltr and rtl; mirrored layout asserted by item order.
 - **Repo placement:** `packages/core/src/toolbars/tests.ts` (new), tests `packages/core/tests/tests.test.ts` (new)
 - **Dependencies:** TBR-001
 - **Acceptance:**
-  - [ ] Behavior matches the rules.
-  - [ ] State is shown in text.
-  - [ ] Works with keyboard.
-  - [ ] Both languages.
-- **Test plan:** unit and UI test.
+  - [ ] Roving keys give the listed indexes in ltr and rtl.
+  - [ ] Visible actions are 5, 5, 8, 8 at the four widths.
+  - [ ] The overflow count equals 8 minus visible.
+  - [ ] An unlabeled toolbar fails the check.
+  - [ ] All buttons are at least 44 pixels.
+- **Test plan:** Vitest `packages/core/tests/toolbar.test.ts`: `arrow_right_0_to_1`, `end_goes_to_last`, `home_goes_to_first`, `disabled_item_still_focusable`, `rtl_arrow_left_is_next`, `layout_320_5_visible`, `layout_768_8_visible`, `overflow_items_same_names`, `unlabeled_toolbar_fails`, `target_44_passes`. Playwright render at the four widths.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` roving tabindex helpers and target size check exist (`packages/core/src/a11y/wcag.ts`, read, with tests in `packages/core/tests/a11y-wcag.test.ts`). Toolbar layout and these tests are `[ ]`.
 - **Arabic and RTL:** no direction-specific behavior.
+

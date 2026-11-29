@@ -151,21 +151,28 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 
 ### CNF-008 Destructive action tests
 - **Parent / sub-features:** CNF-001.
-- **What it does:** Tests ensure each class pattern is used.
+- **What it does:** Table driven tests that fail when any delete or destructive action has no class pattern.
 - **Rules and edge cases:**
-  1. Table driven test.
-  2. Fails on unmapped delete.
-  3. Keyboard path tests.
-  4. Screen reader checks.
-  5. CI.
-- **Data:** none.
-- **API and events:** none.
-- **UI:** a screen or setting.
+  1. The action table lists each destructive action with `id`, `class` (reversible, recoverable, permanent) and `pattern` (undo toast, trash, confirm); a test loops the table.
+  2. Case: an action registered without a class fails with `unmapped_destructive:<id>`; a scan of route handlers named `delete*` or `remove*` must each appear in the table.
+  3. Reversible case: Delete shows an undo toast for 10 seconds (proposal) and Undo restores the item; the toast is announced politely and stays while focus is in it.
+  4. Recoverable case: the item goes to trash and shows in trash for 30 days (proposal); restore returns it to the same place.
+  5. Permanent case: needs a typed confirmation or two steps; Enter on the first step does not confirm; the confirm button is disabled until the typed word matches exactly (case sensitive, 'DELETE').
+  6. Shortcut case: the keyboard shortcut for delete follows the same pattern and never skips it.
+  7. Screen reader case: the dialog has `role=alertdialog`, focus starts on Cancel, and the item name is read in the dialog text.
+- **Data:** Action table fixture with 12 actions across the 3 classes and 1 unmapped fixture.
+- **API and events:** Functions under test: `classifyAction(id)`, `runDestructive(id, ui)`.
+- **UI:** Undo toast, trash list, typed confirmation dialog.
 - **Repo placement:** `packages/core/src/destructive/tests.ts` (new), tests `packages/core/tests/tests.test.ts` (new)
 - **Dependencies:** CNF-001
 - **Acceptance:**
-  - [ ] Unmapped delete fails test.
-- **Test plan:** CI.
+  - [ ] The unmapped fixture fails with the named code.
+  - [ ] Reversible undo restores the item.
+  - [ ] Typed confirm stays disabled until 'DELETE' matches.
+  - [ ] Shortcut path shows the same pattern.
+  - [ ] Focus starts on Cancel in the dialog.
+- **Test plan:** Vitest `packages/core/tests/destructive.test.ts`: `unmapped_action_fails`, `reversible_undo_restores`, `recoverable_goes_to_trash_30d`, `permanent_confirm_disabled_until_match`, `enter_on_first_step_not_confirm`, `shortcut_same_pattern`, `dialog_focus_on_cancel`. Render tests for dialog roles.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[ ]` action table and tests do not exist; delete tombstone behavior for sync is in `packages/db/src/sync.ts` (read).
 - **Arabic and RTL:** no direction-specific behavior.
+

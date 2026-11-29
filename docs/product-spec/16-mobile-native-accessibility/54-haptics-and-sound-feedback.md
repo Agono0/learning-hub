@@ -158,21 +158,28 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 
 ### HGT-008 Feedback tests
 - **Parent / sub-features:** HGT-001.
-- **What it does:** Tests ensure cues are not the only signal and settings are honored.
+- **What it does:** Named tests proving every haptic or sound cue has a text or visual twin and that the off setting is silent.
 - **Rules and edge cases:**
-  1. Mock engine.
-  2. Check text twin exists.
-  3. Setting off means silent.
-  4. CI.
-  5. Device checklist.
-- **Data:** none.
-- **API and events:** none.
-- **UI:** a screen or setting.
+  1. Mock engine records calls `{cue, atMs}`; the test asserts the call list.
+  2. Cue set from HGT-001 has four cues: success, error, selection, long press.
+  3. Case: each of the 4 cues fired from its trigger produces exactly one engine call and exactly one text twin (visible text or announcement); a cue with no twin fails with `cue_without_twin:<cue>`.
+  4. Case: setting `haptics.enabled = false` produces 0 engine calls for 4 triggers and the text twins still appear.
+  5. Case: a second selection cue within 50 ms is dropped (rate limit, proposal) so fast scrolling does not buzz.
+  6. Case: system reduced motion or system haptics off is read and respected: engine calls 0.
+  7. Case: a device with no vibration support silently skips and shows no error.
+  8. Device checklist: on one Android phone and one iPhone, run the 4 cues with the setting on and off (manual).
+- **Data:** Mock engine call log; settings fixture `{haptics:{enabled}}`.
+- **API and events:** Functions under test: `playCue(cue, engine, settings)`, `twinFor(cue)`.
+- **UI:** Settings row 'Haptic feedback' with state word On or Off; text twins such as 'Saved' and 'Could not save'.
 - **Repo placement:** `packages/core/src/haptics/tests.ts` (new), tests `packages/core/tests/tests.test.ts` (new)
 - **Dependencies:** HGT-001
 - **Acceptance:**
-  - [ ] Off means no calls.
-- **Test plan:** CI.
+  - [ ] 4 cues give 4 engine calls and 4 twins.
+  - [ ] Setting off gives 0 calls and twins still shown.
+  - [ ] Two selection cues 20 ms apart give 1 call.
+  - [ ] No vibration support causes no error.
+- **Test plan:** Vitest `packages/core/tests/feedback.test.ts`: `four_cues_four_calls_four_twins`, `cue_without_twin_fails`, `setting_off_zero_calls_twins_remain`, `selection_rate_limited_50ms`, `system_haptics_off_respected`, `no_vibration_support_silent`.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[ ]` cue functions do not exist; the permission style of detection that never throws is in `apps/web/src/platform/permissions.ts` (read).
 - **Arabic and RTL:** no direction-specific behavior.
+
