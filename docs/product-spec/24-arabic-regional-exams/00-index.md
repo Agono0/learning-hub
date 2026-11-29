@@ -752,5 +752,14 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-4584..ARE-4589 exam fee installment display rule depth (`737-exam-learner-fee-installment-display-rule-depth.md`)
 - ARE-4590..ARE-4595 exam fee sponsor note rule depth (`738-exam-learner-fee-sponsor-note-rule-depth.md`)
 - ARE-4596..ARE-4601 exam fee dispute contact rule depth (`739-exam-learner-fee-dispute-contact-rule-depth.md`)
+- ARE-4602..ARE-4607 exam audio prompt transcript rule depth (`740-exam-audio-prompt-transcript-rule-depth.md`)
+- ARE-4608..ARE-4613 exam audio prompt replay count display rule depth (`741-exam-audio-prompt-replay-count-display-rule-depth.md`)
+- ARE-4614..ARE-4619 exam audio prompt speed lock rule depth (`742-exam-audio-prompt-speed-lock-rule-depth.md`)
+- ARE-4620..ARE-4625 exam audio prompt volume control rule depth (`743-exam-audio-prompt-volume-control-rule-depth.md`)
+- ARE-4626..ARE-4631 exam audio prompt caption rule depth (`744-exam-audio-prompt-caption-rule-depth.md`)
+- ARE-4632..ARE-4637 exam audio prompt end notice rule depth (`745-exam-audio-prompt-end-notice-rule-depth.md`)
+- ARE-4638..ARE-4643 exam audio answer record notice rule depth (`746-exam-audio-answer-record-notice-rule-depth.md`)
+- ARE-4644..ARE-4649 exam audio answer playback check rule depth (`747-exam-audio-answer-playback-check-rule-depth.md`)
+- ARE-4650..ARE-4655 exam audio device fallback note depth (`748-exam-audio-device-fallback-note-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
