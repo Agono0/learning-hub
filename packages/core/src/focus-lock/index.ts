@@ -19,7 +19,7 @@ export const DEFAULT_ALLOWED_DOMAINS = [
   'googlevideo.com',
 ] as const
 
-export const SYSTEM_ALLOWED_APPS = [
+export const WINDOWS_SYSTEM_APPS = [
   'explorer.exe',
   'learning-hub.exe',
   'chrome.exe',
@@ -34,8 +34,15 @@ export const SYSTEM_ALLOWED_APPS = [
 ] as const
 
 /**
+ * @deprecated Alias of {@link WINDOWS_SYSTEM_APPS}. The Android dialer list is
+ * `ANDROID_SYSTEM_APPS` in `./emergency`.
+ */
+export const SYSTEM_ALLOWED_APPS = WINDOWS_SYSTEM_APPS
+
+/**
  * Normalizes a user-input domain or URL into a clean canonical hostname.
  * Strips scheme, credentials, ports, paths, queries, hashes, and leading `www.`.
+ * IPv6 literals (`::1`, `[::1]:3000`) normalize to the bare address.
  */
 export function normalizeDomain(input: string): string {
   if (!input) return ''
@@ -44,8 +51,19 @@ export function normalizeDomain(input: string): string {
   cleaned = cleaned.replace(/^[a-z][a-z0-9+.-]*:\/\//i, '')
   // Strip path/query/fragment
   cleaned = cleaned.split('/')[0]!.split('?')[0]!.split('#')[0]!
-  // Strip port
-  cleaned = cleaned.split(':')[0]!
+  // Strip credentials (everything up to the last @ of the authority)
+  const at = cleaned.lastIndexOf('@')
+  if (at >= 0) cleaned = cleaned.slice(at + 1)
+  if (cleaned.startsWith('[')) {
+    // Bracketed IPv6 literal, with or without a port: keep the text inside the brackets
+    const end = cleaned.indexOf(']')
+    cleaned = end > 0 ? cleaned.slice(1, end) : ''
+  } else if (cleaned.split(':').length > 2) {
+    // Bare IPv6 literal (more than one colon): there is no port to strip
+  } else {
+    // Strip port
+    cleaned = cleaned.split(':')[0]!
+  }
   // Strip leading www.
   cleaned = cleaned.replace(/^www\./, '')
   return cleaned
@@ -99,7 +117,7 @@ export function isAppAllowed(exeNameOrPath: string, allowedApps: string[]): bool
   const exe = normalizeExeName(exeNameOrPath)
   if (!exe) return false
 
-  for (const sys of SYSTEM_ALLOWED_APPS) {
+  for (const sys of WINDOWS_SYSTEM_APPS) {
     if (exe === sys) return true
   }
 
