@@ -7,9 +7,9 @@ block editor, workspace permissions, collaboration or sync.
 
 ## Storage and compatibility
 
-Provisional migration 043 adds `page_workspaces`, `workspace_pages`,
+Migration 044 adds `page_workspaces`, `workspace_pages`,
 `workspace_page_bodies`, `workspace_page_aliases` and `workspace_page_links`.
-The number follows the integration queue and may change before merge. Schema
+The integrator assigned slot 044 after plan lifecycle 043 merged. Schema
 and registry additions are additive. Existing numeric notes and their import,
 export, card links and APIs remain unchanged and authoritative.
 

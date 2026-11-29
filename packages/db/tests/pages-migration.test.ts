@@ -1,6 +1,6 @@
 import Database from 'better-sqlite3'
 import { expect, it } from 'vitest'
-import { pagesWorkspacesMigration } from '../src/migrations/043-pages-workspaces'
+import { pagesWorkspacesMigration } from '../src/migrations/044-pages-workspaces'
 import { createMigrationContext } from '../src/migrations/runner'
 import type { RawSqliteHandle } from '../src/index'
 it('adds only page tables idempotently and preserves legacy note bytes', () => {

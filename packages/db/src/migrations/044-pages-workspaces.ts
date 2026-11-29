@@ -1,8 +1,8 @@
 import type { Migration } from './runner'
 
-/** Slot is provisional until the integrator resolves the 040/041 queue. */
+/** Slot 044 follows the integrated plan lifecycle migration 043. */
 export const pagesWorkspacesMigration: Migration = {
-  id: 43,
+  id: 44,
   name: 'pages-workspaces',
   up(ctx) {
     ctx.raw.exec(`

@@ -51,10 +51,10 @@ import { shareChannelInvitesMigration } from './038-share-channel-invites'
 import { shareChannelSubscriptionInviteToken } from './039-share-channel-subscription-invite-token'
 import { notesImportMigration } from './040-notes-import'
 import { designsMigration } from './041-designs'
-import { pagesWorkspacesMigration } from './043-pages-workspaces'
 import type { Migration } from './runner'
 import { plansUsageMigration } from './042-plans-usage'
 import { planLifecycleMigration } from './043-plan-lifecycle'
+import { pagesWorkspacesMigration } from './044-pages-workspaces'
 
 export const MIGRATIONS: readonly Migration[] = [
   baseline,
