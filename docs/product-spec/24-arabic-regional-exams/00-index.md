@@ -464,5 +464,14 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-2856..ARE-2861 exam term closing checklist depth (`449-exam-term-closing-checklist-depth.md`)
 - ARE-2862..ARE-2867 exam room readiness check depth (`450-exam-room-readiness-check-depth.md`)
 - ARE-2868..ARE-2873 exam device readiness check depth (`451-exam-device-readiness-check-depth.md`)
+- ARE-2874..ARE-2879 exam term calendar view depth (`452-exam-term-calendar-view-depth.md`)
+- ARE-2880..ARE-2885 exam sitting day of week display depth (`453-exam-sitting-day-of-week-display-depth.md`)
+- ARE-2886..ARE-2891 exam weekend sitting rule depth (`454-exam-weekend-sitting-rule-depth.md`)
+- ARE-2892..ARE-2897 exam holiday clash warning depth (`455-exam-holiday-clash-warning-depth.md`)
+- ARE-2898..ARE-2903 exam time of day display form depth (`456-exam-time-of-day-display-form-depth.md`)
+- ARE-2904..ARE-2909 exam sitting time range wording depth (`457-exam-sitting-time-range-wording-depth.md`)
+- ARE-2910..ARE-2915 exam date wording on paper depth (`458-exam-date-wording-on-paper-depth.md`)
+- ARE-2916..ARE-2921 exam duration wording on cover depth (`459-exam-duration-wording-on-cover-depth.md`)
+- ARE-2922..ARE-2927 exam sitting number per day depth (`460-exam-sitting-number-per-day-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
