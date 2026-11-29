@@ -1,6 +1,6 @@
 # 24.117 Exam results transcript export depth (detailed entries)
 
-Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Continues the id registry in `00-index.md` (block ARE-810+). Anchors: results ARE-592, certificates ARE-609, verification ARE-594, privacy ARE-316.
+Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Continues the id registry in `00-index.md` (block ARE-810+). Anchors: results ARE-592, certificates ARE-609, verification ARE-594.
 
 ### ARE-810 Transcript scope and ownership
 
@@ -102,13 +102,13 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
   1. Transcripts leave the app only through the system share sheet after explicit learner action, enforced.
   2. The share flow warns once that the recipient sees all results in the chosen range, with a do-not-show-again choice, tested.
   3. Family sharing (ARE-694) shows results inside the app per its scope; transcripts are a separate export act, documented.
-  4. No transcript data feeds workspace stats or teacher views beyond what those surfaces already show (ARE-316 rules).
+  4. No transcript data feeds workspace stats or teacher views beyond what those surfaces already show, per the results privacy rules.
   5. The share log records that an export happened (time and format), never the recipient, documented.
 - **Data:** Export log rows.
 - **API and events:** Export routes.
 - **UI:** Share flow.
 - **Repo placement:** Exports.
-- **Dependencies:** ARE-316, ARE-694, ARE-810.
+- **Dependencies:** ARE-694, ARE-810.
 - **Acceptance:**
   - [ ] Explicit-share-only (code review check).
   - [ ] Log content (unit test).
