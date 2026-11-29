@@ -132,3 +132,12 @@ describe('normalizeHotkey is idempotent for every catalog default', () => {
     }
   })
 })
+
+describe('regression: Ctrl and Cmd held together', () => {
+  it('records literal meta+ctrl instead of an unparseable mod+ctrl', () => {
+    const e = { key: 'a', code: 'KeyA', metaKey: true, ctrlKey: true, altKey: false, shiftKey: false }
+    expect(hotkeyFromEvent(e, 'mac')).toBe('meta+ctrl+a')
+    expect(hotkeyFromEvent(e, 'other')).toBe('meta+ctrl+a')
+    expect(normalizeHotkey('meta+ctrl+a')).toBe('meta+ctrl+a')
+  })
+})

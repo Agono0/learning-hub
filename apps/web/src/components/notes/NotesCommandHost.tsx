@@ -15,6 +15,7 @@ import { pagesRequest } from '@/lib/pages-api'
 import { createPageLink, openDailyLink, resolveWorkspaceId } from '@/lib/notes-actions'
 import { openCommandPalette } from '../CommandPalette'
 import { QuickSwitcher } from './QuickSwitcher'
+import { ChordIndicator } from './ChordIndicator'
 
 const WORKSPACE_KEY = 'pages-active-workspace'
 
@@ -50,7 +51,12 @@ export function NotesCommandHost() {
     return () => offs.forEach((off) => off())
   }, [router])
 
-  return <QuickSwitcher />
+  return (
+    <>
+      <QuickSwitcher />
+      <ChordIndicator />
+    </>
+  )
 }
 
 export default NotesCommandHost

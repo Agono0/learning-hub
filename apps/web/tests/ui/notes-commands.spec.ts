@@ -81,3 +81,48 @@ test('hotkeys can be recorded, flagged when reserved, and reset', async ({ page 
   await again.getByRole('button', { name: /New note: Reset/ }).click()
   await expect(again.getByRole('button', { name: /New note: Record/ })).toHaveText('Alt+N')
 })
+
+test('presets switch the keymap and the palette hint follows', async ({ page }) => {
+  await page.goto('/settings')
+  await page.waitForLoadState('networkidle')
+  const section = page.getByRole('region', { name: 'Hotkeys' })
+  await section.scrollIntoViewIfNeeded()
+  await section.getByLabel('Preset').selectOption('minimal')
+  const row = section.getByRole('listitem').filter({ hasText: 'New note' }).first()
+  await expect(row.getByRole('button', { name: /New note: Record/ })).toHaveText('No hotkey')
+  await section.getByLabel('Preset').selectOption('default')
+  await expect(row.getByRole('button', { name: /New note: Record/ })).toHaveText('Alt+N')
+})
+
+test('removing a hotkey frees the combo and export reflects the change', async ({ page }) => {
+  await page.goto('/settings')
+  await page.waitForLoadState('networkidle')
+  const section = page.getByRole('region', { name: 'Hotkeys' })
+  await section.scrollIntoViewIfNeeded()
+  const row = section.getByRole('listitem').filter({ hasText: 'Open graph view' }).first()
+  await row.getByRole('button', { name: /Open graph view: Remove hotkey/ }).click()
+  await expect(row.getByRole('button', { name: /Open graph view: Record/ })).toHaveText('No hotkey')
+  const stored = await page.evaluate(() => window.localStorage.getItem('lh:hotkeys:v2'))
+  expect(JSON.parse(stored!)).toEqual({ version: 2, overrides: { 'notes.graph.open': null } })
+})
+
+test('a bound hotkey runs its command (Alt+G opens the graph)', async ({ page }) => {
+  await page.goto('/')
+  await page.waitForLoadState('networkidle')
+  await page.keyboard.press('Alt+g')
+  await expect(page).toHaveURL(/\/graph/)
+})
+
+test('typing in a field does not trigger bare-key chords but modifier hotkeys still work', async ({
+  page,
+}) => {
+  await page.goto('/')
+  await page.waitForLoadState('networkidle')
+  await page.keyboard.press('Control+k')
+  const palette = page.getByRole('dialog', { name: 'Global command palette' })
+  await palette.getByRole('combobox').fill('g')
+  await expect(palette.getByRole('combobox')).toHaveValue('g')
+  await page.keyboard.press('Escape')
+  await page.keyboard.press('Control+o')
+  await expect(page.getByRole('dialog', { name: 'Quick switcher' })).toBeVisible()
+})

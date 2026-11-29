@@ -372,8 +372,10 @@ export function hotkeyFromEvent(event: KeyEventLike, platform: HotkeyPlatform): 
   const step = stepFromEvent(event)
   if (!step) return null
   const primary = platform === 'mac' ? step.meta : step.ctrl
+  const other = platform === 'mac' ? step.ctrl : step.meta
   const out: HotkeyStep = { ...step }
-  if (primary) {
+  // With both Ctrl and Cmd held, `mod` would be ambiguous (and unparseable), so keep them literal.
+  if (primary && !other) {
     out.mod = true
     if (platform === 'mac') out.meta = false
     else out.ctrl = false
