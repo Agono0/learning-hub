@@ -88,6 +88,18 @@ async function setup(page: Page) {
   }
 }
 
+async function reconnectStaleDetail(page: Page, id: number, expectedStatus: number) {
+  // The full app keeps fetched data fresh for five seconds. Reconnect refetches stale data.
+  await page.waitForTimeout(5100)
+  const response = page.waitForResponse(
+    (result) =>
+      new URL(result.url()).pathname === `/api/notes/${id}` && result.request().method() === 'GET',
+  )
+  await page.evaluate(() => window.dispatchEvent(new Event('offline')))
+  await page.evaluate(() => window.dispatchEvent(new Event('online')))
+  expect((await response).status()).toBe(expectedStatus)
+}
+
 test('note and backlink navigation offer Keep, Discard and Save choices', async ({ page }) => {
   const fixture = await setup(page)
   await page.getByLabel('Note content', { exact: true }).fill('Unsaved work')
@@ -147,10 +159,7 @@ test('dirty background refresh does not erase edits; explicit reload accepts sav
   const fixture = await setup(page)
   await page.getByLabel('Note content', { exact: true }).fill('Keep local')
   fixture.notes[0]!.content = 'New saved elsewhere'
-  await page.evaluate(() => {
-    window.dispatchEvent(new Event('offline'))
-    window.dispatchEvent(new Event('online'))
-  })
+  await reconnectStaleDetail(page, 1, 200)
   await expect(
     page.getByText('Newer saved content was loaded in the background.', { exact: false }),
   ).toBeVisible({ timeout: 15000 })
@@ -175,10 +184,7 @@ test('late save cannot replace another note and detail failure has a retry bound
   await expect(page.getByLabel('Note content', { exact: true })).toHaveValue('Saved content 2')
   fixture.failDetail(true)
   // Invalidating by reconnect exercises a current selection refresh error.
-  await page.evaluate(() => {
-    window.dispatchEvent(new Event('offline'))
-    window.dispatchEvent(new Event('online'))
-  })
+  await reconnectStaleDetail(page, 2, 404)
   await expect(page.getByText('Could not load this note', { exact: true })).toBeVisible({
     timeout: 30000,
   })
