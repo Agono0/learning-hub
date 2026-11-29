@@ -590,5 +590,14 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-3612..ARE-3617 exam question pagination display style depth (`575-exam-question-pagination-display-style-depth.md`)
 - ARE-3618..ARE-3623 exam answer confidence mark rule depth (`576-exam-answer-confidence-mark-rule-depth.md`)
 - ARE-3624..ARE-3629 exam result chart display depth (`577-exam-exam-result-chart-display-depth.md`)
+- ARE-3630..ARE-3635 exam keyboard language switch rule depth (`578-exam-answer-keyboard-language-switch-rule-depth.md`)
+- ARE-3636..ARE-3641 exam answer digit display rule depth (`579-exam-answer-arabic-digit-display-rule-depth.md`)
+- ARE-3642..ARE-3647 exam answer diacritics marking rule depth (`580-exam-answer-diacritics-marking-rule-depth.md`)
+- ARE-3648..ARE-3653 exam answer alef variant marking rule depth (`581-exam-answer-alef-variant-marking-rule-depth.md`)
+- ARE-3654..ARE-3659 exam answer hamza spelling marking rule depth (`582-exam-answer-hamza-spelling-marking-rule-depth.md`)
+- ARE-3660..ARE-3665 exam answer punctuation marking rule depth (`583-exam-answer-punctuation-marking-rule-depth.md`)
+- ARE-3666..ARE-3671 exam answer line count hint display depth (`584-exam-answer-line-count-hint-display-depth.md`)
+- ARE-3672..ARE-3677 exam answer whitespace notice depth (`585-exam-answer-whitespace-trim-notice-depth.md`)
+- ARE-3678..ARE-3683 exam answer reading direction default rule depth (`586-exam-answer-reading-direction-default-rule-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
