@@ -23,6 +23,7 @@ import * as databaseBulkRoute from '../server/handlers/databases/[id]/bulk/route
 import * as databaseCellsRoute from '../server/handlers/databases/[id]/cells/route'
 import * as databaseTransferImportRoute from '../server/handlers/databases/import/route'
 import * as databaseRollbackRoute from '../server/handlers/databases/[id]/import/rollback/route'
+import * as databaseMappingsRoute from '../server/handlers/databases/[id]/import/mappings/route'
 import * as databaseMarkdownImportRoute from '../server/handlers/databases/[id]/import/markdown/route'
 import * as databaseExportAuditRoute from '../server/handlers/databases/[id]/export-audit/route'
 import * as databaseRoute0 from '../server/handlers/databases/route'
@@ -814,6 +815,7 @@ export function registeredRoutes(): { method: HubMethod; path: string }[] {
 
 add('databases/[id]/import', databaseImportRoute)
 add('databases/[id]/import/rollback', databaseRollbackRoute)
+add('databases/[id]/import/mappings', databaseMappingsRoute)
 add('databases/[id]/import/markdown', databaseMarkdownImportRoute)
 add('databases/[id]/export-audit', databaseExportAuditRoute)
 add('databases/[id]/export', databaseExportRoute)

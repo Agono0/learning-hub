@@ -10,10 +10,17 @@ import {
 import { decodeUtf8 } from '@learning-hub/core/import/encoding'
 import { createTranslator } from '@learning-hub/core/i18n/index'
 import { useStoredSetting } from '@/lib/settings-store'
-import { transferDatabase, downloadDatabase, undoImportRun } from '@/lib/databases-api'
+import {
+  transferDatabase,
+  downloadDatabase,
+  undoImportRun,
+  recallImportMapping,
+  type MappingRecallResult,
+} from '@/lib/databases-api'
 import { pasteToImport, PASTE_ROW_LIMIT } from '@/lib/database-transfer-ui'
 import { DatabaseTransferHistory } from './DatabaseTransferHistory'
 import { DatabaseImportMapping } from './DatabaseImportMapping'
+import { DatabaseMappingMemory, DatabaseMappingList } from './DatabaseMappingMemory'
 import { DatabaseMarkdownImport } from './DatabaseMarkdownImport'
 import { DatabaseImportResult } from './DatabaseImportResult'
 const control =
@@ -43,6 +50,7 @@ export function DatabaseTransfer({
     [version, setVersion] = useState(0),
     [notice, setNotice] = useState(''),
     [editedCount, setEditedCount] = useState(0),
+    [memory, setMemory] = useState<MappingRecallResult>({ status: 'none' }),
     [pasteText, setPasteText] = useState(''),
     [pasteCsv, setPasteCsv] = useState<{ rows: number; csv: string } | null>(null)
   const generation = useRef(0)
@@ -69,6 +77,7 @@ export function DatabaseTransfer({
   async function fileChanged(file: File | undefined) {
     if (!file) return
     const n = ++generation.current
+    setMemory({ status: 'none' })
     setInput(null)
     setPlan(null)
     setError('')
@@ -87,18 +96,34 @@ export function DatabaseTransfer({
         )
         return matches.length === 1 ? matches[0].id : null
       })
-      if (n === generation.current)
-        change({
-          source: decoded.text,
-          header: true,
-          delimiter: undefined,
-          mapping,
-          locale: { decimal: '.', dateOrder: 'iso' },
-          onDuplicate: 'skip',
-          createOptions: false,
-        })
+      const next = await recall({
+        source: decoded.text,
+        header: true,
+        delimiter: undefined,
+        mapping,
+        locale: { decimal: '.', dateOrder: 'iso' },
+        onDuplicate: 'skip',
+        createOptions: false,
+      })
+      if (n === generation.current) change(next)
     } catch (e) {
       if (n === generation.current) setError(e instanceof Error ? e.message : String(e))
+    }
+  }
+  /**
+   * DBS-312: look up the remembered mapping for these columns. Applied: use it.
+   * Stale: keep the name-based guess and flag the columns that no longer fit.
+   * A failed lookup is not an error for the import; the normal mapping step stays.
+   */
+  async function recall(next: DatabaseImportInput): Promise<DatabaseImportInput> {
+    try {
+      const header = parseDatabaseDelimited(next.source, next).header
+      const r = await recallImportMapping(database.id, database.workspaceId, header)
+      setMemory(r)
+      return r.status === 'applied' ? { ...next, mapping: r.mapping } : next
+    } catch {
+      setMemory({ status: 'none' })
+      return next
     }
   }
   function changeSource(next: DatabaseImportInput) {
@@ -140,8 +165,9 @@ export function DatabaseTransfer({
     }
   }
   /** DBS-305: pasted cells go through the same mapping, preview and commit flow as a file. */
-  function usePaste() {
+  async function usePaste() {
     setPasteCsv(null)
+    setMemory({ status: 'none' })
     const out = pasteToImport(database, pasteText)
     if (out.kind === 'not-table') {
       setError(t('database.transfer.pasteNotTable'))
@@ -151,7 +177,8 @@ export function DatabaseTransfer({
       setPasteCsv({ rows: out.rows, csv: out.csv })
       return
     }
-    change(out.input)
+    const next = await recall(out.input)
+    change(next)
   }
   function downloadPasteCsv() {
     if (!pasteCsv) return
@@ -236,7 +263,7 @@ export function DatabaseTransfer({
               type="button"
               className={control}
               disabled={!pasteText.trim()}
-              onClick={usePaste}
+              onClick={() => void usePaste()}
             >
               {t('database.transfer.pasteUse')}
             </button>
@@ -320,12 +347,14 @@ export function DatabaseTransfer({
                   ))}
                 </select>
               </label>
+              {parsed && <DatabaseMappingMemory memory={memory} t={t} />}
               {parsed && (
                 <DatabaseImportMapping
                   database={database}
                   parsed={parsed}
                   input={input}
                   change={change}
+                  flagged={memory.status === 'stale' ? memory.differences.map((d) => d.index) : []}
                   t={t}
                 />
               )}
@@ -467,6 +496,17 @@ export function DatabaseTransfer({
           )}
         </div>
         <p className="text-xs opacity-80">{t('database.transfer.jsonNote')}</p>
+        <DatabaseMappingList
+          databaseId={database.id}
+          scope={database.workspaceId}
+          version={version}
+          locale={locale}
+          t={t}
+          onCleared={() => {
+            setMemory({ status: 'none' })
+            setVersion((v) => v + 1)
+          }}
+        />
         <DatabaseMarkdownImport
           databaseId={database.id}
           scope={database.workspaceId}
