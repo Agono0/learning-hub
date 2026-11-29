@@ -3,11 +3,9 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, expect, it } from 'vitest'
-import { eq } from 'drizzle-orm'
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'db-bodies-')), 'db.sqlite')
 let H: Record<string, any>
 let dbm: typeof import('@learning-hub/db')
-let schema: typeof import('@learning-hub/db/schema')
 const req = (path: string, method = 'GET', body?: unknown) =>
   new Request(`http://localhost/api/${path}`, {
     method,
@@ -24,7 +22,6 @@ beforeAll(async () => {
     workspaces: await import('@/server/handlers/workspaces/route'),
   }
   dbm = await import('@learning-hub/db')
-  schema = await import('@learning-hub/db/schema')
 })
 const block = (id: string, text: string, deletedAt: number | null = null) => ({
   id,
@@ -61,17 +58,17 @@ it('round trips a row body and drops deleted blocks and bad bodies', async () =>
     ctx(d.id),
   )
   const [row] = dbm.getStoredDatabase(d.id, w.id).rows
+  // Raw SQL on the client handle: the schema sub-path is not typed for the web app.
   dbm
     .getDb()
-    .update(schema.workspacePageBodies)
-    .set({
-      blocks: [
+    .$client.prepare('UPDATE workspace_page_bodies SET blocks = ? WHERE page_id = ?')
+    .run(
+      JSON.stringify([
         block('01HZZZZZZZZZZZZZZZZZZZZZ01', 'hello body'),
         block('01HZZZZZZZZZZZZZZZZZZZZZ02', 'gone', 5),
-      ],
-    })
-    .where(eq(schema.workspacePageBodies.pageId, row.pageId))
-    .run()
+      ]),
+      row.pageId,
+    )
   const file = await (
     await H.exporter.GET(req(`databases/${d.id}/export?${scope}&format=json`), ctx(d.id))
   ).text()
@@ -83,12 +80,11 @@ it('round trips a row body and drops deleted blocks and bad bodies', async () =>
     await H.transfer.POST(req(`databases/import?${scope}`, 'POST', { kind: 'json', source: file }))
   ).json()
   const [copy] = dbm.getStoredDatabase(made.databaseId, w.id).rows
-  const stored = dbm
+  const raw = dbm
     .getDb()
-    .select()
-    .from(schema.workspacePageBodies)
-    .where(eq(schema.workspacePageBodies.pageId, copy.pageId))
-    .get()!
+    .$client.prepare('SELECT blocks FROM workspace_page_bodies WHERE page_id = ?')
+    .get(copy.pageId) as { blocks: string }
+  const stored = { blocks: JSON.parse(raw.blocks) as unknown[] }
   expect(stored.blocks).toHaveLength(1)
   expect((stored.blocks[0] as { pageId: string }).pageId).toBe(copy.pageId)
   expect(JSON.stringify(stored.blocks)).toContain('hello body')
