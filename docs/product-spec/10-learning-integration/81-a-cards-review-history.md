@@ -1,10 +1,10 @@
 # 10.81 A card's review history
 
-Header: repo read at branch head `ddb9e9af` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns the per-card view of its own `revlog`: every answer, what it did, and nothing hidden. The browser is 17's family; `revlog` is append-only (line 122's family); undo records are `revlog_undos`' family.
+Header: repo read at branch head `ddb9e9af` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns the per-card view of its own `revlog`: every answer, what it did, and nothing hidden. The browser is 17's family; `revlog` is append-only (line 163's family); undo records are `revlogUndos`' family.
 
 Read in the tree before writing:
 
-- `revlog` holds every review with `rating, confidence, retrievability, timeTakenMs`; `revlog_undos` holds undos. The card browser filters on history but nothing shows one card's story end to end.
+- `revlog` holds every review with `rating, confidence, retrievability, timeTakenMs`; `revlogUndos` holds undos. The card browser filters on history but nothing shows one card's story end to end.
 
 ### CRH-001 Every card has a history view listing each review in order: when, the rating, and what it did to the schedule
 
@@ -35,12 +35,12 @@ Read in the tree before writing:
 - **Parent / sub-features:** CRH-001. Children CRH-002.1 (the act rows), CRH-002.2 (the pairing rule).
 - **What it does:** Undo events, forget acts (FGT-001's family) and manual due-date sets (the set-due family's) appear as their own rows in the history, interleaved by time with the reviews they affected.
 - **Rules and edge cases:**
-  - 1. An undo row names what it undid and pairs visually with the review it reversed, per the `revlog_undos` discipline, because an unexplained reversal in the middle of a history reads as corruption to anyone auditing their own card.
+  - 1. An undo row names what it undid and pairs visually with the review it reversed, per the `revlogUndos` discipline, because an unexplained reversal in the middle of a history reads as corruption to anyone auditing their own card.
   - 2. A forget act shows as one row with its scope, because forgetting is a real scheduling event and hiding it makes the next interval look like the scheduler went soft.
   - 3. A manual due-date set shows as one row with the old and new dates, per the set-due family's audit rule, because a hand-moved date with no trace is how "the scheduler is broken" myths start.
   - 4. Act rows are visually distinct from review rows (an act, not an answer), because the owner's eye must separate "I did this" from "the machine did this" at a glance.
   - 5. A test performs an undo, a forget and a date set on one card and asserts the three act rows in place.
-- **Data:** reads across `revlog`, `revlog_undos` and the act records.
+- **Data:** reads across `revlog`, `revlogUndos` and the act records.
 - **API and events:** the card read path.
 - **UI:** the act rows in the history list.
 - **Repo placement:** the card view (`new`), tests (`new`).

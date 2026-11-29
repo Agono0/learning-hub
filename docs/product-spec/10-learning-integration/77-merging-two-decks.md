@@ -4,7 +4,7 @@ Header: repo read at branch head `ddb9e9af` (`docs/product-spec-1`). Template: `
 
 Read in the tree before writing:
 
-- Decks hold settings (`decks` table, line 93) and cards hold scheduling state (line 122), so a merge is a move of cards plus a decision about settings, never a card-data rewrite.
+- Decks hold settings (`decks` table, line 93) and cards hold scheduling state (line 120), so a merge is a move of cards plus a decision about settings, never a card-data rewrite.
 
 ### MDK-001 Merging moves every card from the source deck into the target with all scheduling state intact, then retires the source
 

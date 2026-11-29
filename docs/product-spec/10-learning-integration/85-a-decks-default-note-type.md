@@ -4,7 +4,7 @@ Header: repo read at branch head `54342bd4` (`docs/product-spec-1`). Template: `
 
 Read in the tree before writing:
 
-- `cards.type` names the note type per card (line 122); `decks` settings (line 93) carry no default. Every add flow currently picks a type per act; a deck default removes the repeated choice for decks with one shape.
+- `cards.type` names the note type per card (line 120); `decks` settings (line 93) carry no default. Every add flow currently picks a type per act; a deck default removes the repeated choice for decks with one shape.
 
 ### DNT-001 A deck can declare a default note type, and every add flow into that deck preselects it, still changeable per card
 

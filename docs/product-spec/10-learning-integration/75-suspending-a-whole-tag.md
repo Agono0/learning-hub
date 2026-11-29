@@ -4,7 +4,7 @@ Header: repo read at branch head `45bf663f` (`docs/product-spec-1`). Template: `
 
 Read in the tree before writing:
 
-- `cards` carries `suspended` and `tags` (schema line 122), and the session builder already excludes suspended cards and counts the exclusion (04's file). The missing piece is the tag-wide act.
+- `cards` carries `suspended` and `tags` (schema line 120), and the session builder already excludes suspended cards and counts the exclusion (04's file). The missing piece is the tag-wide act.
 
 ### TSP-001 The learner can suspend every card carrying a tag, across decks, with the count and the decks named on the confirm
 

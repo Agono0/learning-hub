@@ -4,7 +4,7 @@ Header: repo read at branch head `ddb9e9af` (`docs/product-spec-1`). Template: `
 
 Read in the tree before writing:
 
-- `cards.suspended` exists per card (line 122); deck-level suspension is a bulk state change with a reason and a reverse, not a schema invention.
+- `cards.suspended` exists per card (line 120); deck-level suspension is a bulk state change with a reason and a reverse, not a schema invention.
 
 ### DPS-001 Suspending a deck marks every card in it suspended as a reversible batch, and the deck says so everywhere it appears
 
