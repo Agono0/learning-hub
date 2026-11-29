@@ -1054,7 +1054,7 @@ html.theme-e-ink .panel {
    1. `.ambient-aura` — one fixed, heavily blurred wash of the palette's accent and status
       hues behind the whole app. This is what the glass panes sample, so the glass reads as
       glass on every page without touching a page component.
-   2. `.card-aura` — per-card shapes (star, arch, blob, ring, squircle) that peek out from
+   2. `.card-aura` — per-card shapes (clay sphere, torus, capsule, cube, cone, star, heart, cloud) that peek out from
       behind a pane. `<CardAura>` in components/ui/card-aura.tsx renders them; the pane is
       stacked above so the shape is seen through the glass, tinted by it.
 
@@ -1098,18 +1098,15 @@ html.theme-e-ink .panel {
   opacity: 0.42;
 }
 
-/* The host keeps the shape and the pane in one stacking context: shape at z-index 0, the
-   card above it. `inset: -18% -12%` lets the shape peek out on the sides the way a 3D object
-   behind a frosted panel would, without ever overlapping a neighbour's text. */
+/* Wrapper form (<CardAura>): the host owns the stacking context, the shape sits at z-index 0
+   and the pane above it at z-index 1, so the pane's own backdrop-filter blurs the part of the
+   shape it covers. The shape is placed by the same `.card-aura--*` rules as the in-pane form. */
 .card-aura-host {
   position: relative;
   isolation: isolate;
 }
 .card-aura-host > .card-aura {
-  position: absolute;
-  inset: -18% -12%;
   z-index: 0;
-  pointer-events: none;
 }
 .card-aura-host > :not(.card-aura) {
   position: relative;
@@ -1152,48 +1149,91 @@ html.theme-e-ink .panel {
   fill: url(#aura-sheen-gradient);
 }
 
-/* Placement: the shape sits behind the pane, larger than the card corner it hides under, and
-   is blurred so it reads as a soft coloured form through the glass rather than a sticker on
-   top. Cards are top-aligned, so `corner` (bottom-inline-end) never crosses a glyph. */
+/* Placement: the shape is a LAYER UNDER the card and pokes out past its edge, about half
+   hidden, like an object behind frosted glass.
+
+   In-pane form (Bento tiles, StatCard): the shape is a child of the pane, but the pane must
+   NOT form a stacking context, otherwise the child would paint on top of the pane's own
+   background. So a pane that hosts a shape gives up its own backdrop-filter, its overflow clip
+   and its isolation, and the glass blur moves to `::after`:
+
+     page / ancestor context
+       z -1  .card-aura          (the shape, sharp, painted first)
+       z -1  pane::after         (backdrop-filter: blurs only what is inside the pane box,
+                                  i.e. the part of the shape that overlaps the card)
+       pane background           (translucent tint, above the blur)
+       pane content              (text, above everything)
+
+   Outside the pane the shape stays sharp; inside it is blurred through the glass. The shape is
+   sized from the card (--aura-size) and each card takes a different corner by position. */
+.panel:has(> .card-aura),
+.panel-elevated:has(> .card-aura) {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  overflow: visible;
+  isolation: auto;
+}
+.panel:has(> .card-aura)::after,
+.panel-elevated:has(> .card-aura)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+}
+.bento-tile:has(> .card-aura)::before {
+  border-radius: inherit;
+}
 .card-aura {
+  --aura-size: clamp(110px, 52%, 190px);
   position: absolute;
   z-index: -1;
+  width: var(--aura-size);
+  height: var(--aura-size);
   pointer-events: none;
-  /* A light blur only: the shape must still read as a sphere, torus or capsule through the
-     glass. The pane's own frosted fill does the rest of the softening. */
-  filter: blur(3.5px) saturate(1.05);
-  opacity: 0.85;
+  /* Soft contact shadow lives on the svg; no blur filter here, the glass does the blurring. */
 }
+/* Four corners, each hanging ~40% of its size outside the card. */
+.card-aura--tr,
 .card-aura--corner {
-  inset: auto 5% 5% auto;
-  width: 44%;
-  height: 58%;
-  max-width: 190px;
-  max-height: 190px;
+  top: calc(var(--aura-size) * -0.4);
+  inset-inline-end: calc(var(--aura-size) * -0.32);
 }
+.card-aura--br {
+  bottom: calc(var(--aura-size) * -0.4);
+  inset-inline-end: calc(var(--aura-size) * -0.32);
+}
+.card-aura--bl {
+  bottom: calc(var(--aura-size) * -0.4);
+  inset-inline-start: calc(var(--aura-size) * -0.32);
+}
+.card-aura--tl,
 .card-aura--edge {
-  inset: 6% 5% auto auto;
-  width: 44%;
-  height: 60%;
-  max-width: 180px;
-  max-height: 180px;
+  top: calc(var(--aura-size) * -0.4);
+  inset-inline-start: calc(var(--aura-size) * -0.32);
 }
 .card-aura--wide {
-  inset: auto -8% -30% -8%;
-  width: 72%;
-  height: 64%;
-  max-width: 320px;
-  max-height: 200px;
+  --aura-size: clamp(130px, 60%, 240px);
+  bottom: calc(var(--aura-size) * -0.4);
+  inset-inline-start: 12%;
 }
-/* Wrapper placement: the shape lives in the host's stacking context, the card above it, so the
-   pane's own backdrop-filter does the blurring instead of the CSS filter. */
-.card-aura-host > .card-aura {
-  z-index: 0;
-  filter: blur(3px) saturate(1.05);
+/* Default `corner` rotates through the four corners by position so neighbours never match. */
+.bento > :nth-child(4n + 2) > .card-aura--corner {
+  top: auto;
+  bottom: calc(var(--aura-size) * -0.4);
 }
-.card-aura-host > :not(.card-aura) {
-  position: relative;
-  z-index: 1;
+.bento > :nth-child(4n + 3) > .card-aura--corner {
+  inset-inline-end: auto;
+  inset-inline-start: calc(var(--aura-size) * -0.32);
+}
+.bento > :nth-child(4n) > .card-aura--corner {
+  top: auto;
+  bottom: calc(var(--aura-size) * -0.4);
+  inset-inline-end: auto;
+  inset-inline-start: calc(var(--aura-size) * -0.32);
 }
 
 /* ── Glass fallbacks ──────────────────────────────────────────────────────

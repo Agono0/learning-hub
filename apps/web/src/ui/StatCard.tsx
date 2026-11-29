@@ -90,7 +90,7 @@ export function StatCard({
       className={cx(
         VARIANT_STYLES[variant],
         'block w-full text-left',
-        isInteractive && 'cursor-pointer hover:-translate-y-0.5 transition-transform duration-200',
+        isInteractive && 'cursor-pointer',
         className,
       )}
     >
