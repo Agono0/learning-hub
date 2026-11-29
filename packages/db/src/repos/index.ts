@@ -107,3 +107,4 @@ export * from './database-timeline'
 
 export * from './database-chart'
 export * from './daily-notes'
+export * from './page-history'

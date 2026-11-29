@@ -139,3 +139,45 @@ it('searches only the scoped title set and enforces icon length', async () => {
       .status,
   ).toBe(200)
 })
+
+it('creates a history version for a changing PATCH, none for an identical one, and restores a trashed page from history', async () => {
+  const history = await import('@/server/handlers/pages/[id]/history/route')
+  const restoreVersion =
+    await import('@/server/handlers/pages/[id]/history/[version]/restore/route')
+  const { workspace } = await (
+    await H.workspaces.POST(req('workspaces', 'POST', { action: 'create', name: 'History API' }))
+  ).json()
+  const scope = `workspaceId=${workspace.id}`
+  const { page } = await (
+    await H.pages.POST(req(`pages?${scope}`, 'POST', { title: 'Hist', markdown: 'First' }))
+  ).json()
+  const list = async () =>
+    (await (await history.GET(req(`pages/${page.id}/history?${scope}`), ctx(page.id))).json())
+      .versions as { version: number; reason: string }[]
+  expect(await list()).toEqual([])
+  await H.detail.PATCH(
+    req(`pages/${page.id}?${scope}`, 'PATCH', { markdown: 'Second' }),
+    ctx(page.id),
+  )
+  expect((await list()).map((v) => [v.version, v.reason])).toEqual([
+    [2, 'save'],
+    [1, 'baseline'],
+  ])
+  await H.detail.PATCH(
+    req(`pages/${page.id}?${scope}`, 'PATCH', { markdown: 'Second' }),
+    ctx(page.id),
+  )
+  expect(await list()).toHaveLength(2)
+  await H.detail.DELETE(req(`pages/${page.id}?${scope}`, 'DELETE'), ctx(page.id))
+  expect(await list()).toHaveLength(2)
+  const vctx = { params: Promise.resolve({ id: page.id, version: '1' }) }
+  const restored = await restoreVersion.POST(
+    req(`pages/${page.id}/history/1/restore?${scope}`, 'POST', {}),
+    vctx,
+  )
+  expect(restored.status).toBe(200)
+  expect((await restored.json()).restoredFromTrash).toBe(true)
+  const detail = await (await H.detail.GET(req(`pages/${page.id}?${scope}`), ctx(page.id))).json()
+  expect(detail.page.deletedAt).toBeNull()
+  expect(detail.markdown).toContain('First')
+})

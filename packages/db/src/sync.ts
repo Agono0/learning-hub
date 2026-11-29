@@ -65,6 +65,9 @@ const SKIP_TABLES = new Set([
   'workspace_page_aliases',
   'workspace_page_links',
   'workspace_blocks',
+  // Page history (bundle 6a): per device, like the page bodies it snapshots.
+  'page_snapshots',
+  'history_restores',
   'databases',
   'db_properties',
   'db_rows',

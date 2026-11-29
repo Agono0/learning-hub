@@ -216,6 +216,11 @@ import * as pagesDailyTemplate from '../server/handlers/pages/daily/template/rou
 import * as pagesId from '../server/handlers/pages/[id]/route'
 import * as pagesMove from '../server/handlers/pages/[id]/move/route'
 import * as pagesRestore from '../server/handlers/pages/[id]/restore/route'
+import * as pagesHistory from '../server/handlers/pages/[id]/history/route'
+import * as pagesHistoryDiff from '../server/handlers/pages/[id]/history/diff/route'
+import * as pagesHistoryVersion from '../server/handlers/pages/[id]/history/[version]/route'
+import * as pagesHistoryRestore from '../server/handlers/pages/[id]/history/[version]/restore/route'
+import * as pagesHistoryPin from '../server/handlers/pages/[id]/history/[version]/pin/route'
 import * as pageWorkspaces from '../server/handlers/workspaces/route'
 import * as notesExport from '../server/handlers/notes/export/route'
 import * as notesImport from '../server/handlers/notes/import/route'
@@ -587,6 +592,13 @@ add('pages', pages)
 add('pages/[id]', pagesId)
 add('pages/[id]/move', pagesMove)
 add('pages/[id]/restore', pagesRestore)
+// The literal `diff` segment is registered before `[version]`: both are dynamic routes, so the
+// first match wins and `history/diff` must not be read as a version number.
+add('pages/[id]/history', pagesHistory)
+add('pages/[id]/history/diff', pagesHistoryDiff)
+add('pages/[id]/history/[version]', pagesHistoryVersion)
+add('pages/[id]/history/[version]/restore', pagesHistoryRestore)
+add('pages/[id]/history/[version]/pin', pagesHistoryPin)
 add('pages/daily', pagesDaily)
 add('pages/daily/template', pagesDailyTemplate)
 add('workspaces', pageWorkspaces)

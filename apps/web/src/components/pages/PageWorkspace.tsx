@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import type { Page } from '@learning-hub/core/pages/index'
 import { PageTree } from './PageTree'
 import { DailyNotes } from './DailyNotes'
+import { VersionList } from '@/components/history/VersionList'
 import { pageLink, readRecentPages, recordRecentPage, type RecentPage } from '@/lib/page-navigation'
 import { pagesRequest, type StoredPageDetail, type WorkspaceSummary } from '@/lib/pages-api'
 
@@ -57,6 +58,7 @@ export function PageWorkspace() {
     [notice, setNotice] = useState(''),
     [busy, setBusy] = useState(false),
     [dirty, setDirty] = useState(false)
+  const [showHistory, setShowHistory] = useState(false)
   dirtyRef.current = dirty
   const classes =
     'min-h-11 rounded-lg border border-neutral-300 bg-transparent px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 dark:border-neutral-600'
@@ -172,6 +174,20 @@ export function PageWorkspace() {
     } finally {
       setBusy(false)
     }
+  }
+  /** Reload the open page after a restore from history replaced its body and fields. */
+  async function reloadAfterRestore(pageId: string) {
+    const r = await pagesRequest<StoredPageDetail>(
+      `pages/${encodeURIComponent(pageId)}`,
+      workspaceId,
+    )
+    setDetail(r)
+    setIcon(r.page.icon ?? '')
+    setTitle(r.page.title)
+    setMarkdown(r.markdown)
+    setParentId(r.page.parentId ?? '')
+    setDirty(false)
+    await refresh(workspaceId)
   }
   const readOnly = Boolean(detail?.legacyNoteId || detail?.page.locked || detail?.page.deletedAt)
   return (
@@ -512,6 +528,13 @@ export function PageWorkspace() {
                 )}
                 <button
                   className={classes}
+                  aria-expanded={showHistory}
+                  onClick={() => setShowHistory((v) => !v)}
+                >
+                  {showHistory ? 'Hide history' : 'History'}
+                </button>
+                <button
+                  className={classes}
                   disabled={busy || detail.page.locked}
                   onClick={async () => {
                     if (
@@ -535,6 +558,16 @@ export function PageWorkspace() {
                   Move to trash
                 </button>
               </div>
+              {showHistory && (
+                <VersionList
+                  pageId={detail.page.id}
+                  workspaceId={workspaceId}
+                  refreshKey={detail.page.updatedAt}
+                  restoreBlocked={Boolean(detail.legacyNoteId || detail.page.locked)}
+                  hasUnsavedChanges={dirty}
+                  onRestored={() => reloadAfterRestore(detail.page.id)}
+                />
+              )}
               <div className="mt-6 border-t pt-4">
                 <label htmlFor="page-parent" className="block text-sm font-medium">
                   Move under page

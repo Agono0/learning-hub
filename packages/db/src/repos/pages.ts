@@ -26,6 +26,13 @@ import { withTransaction } from '../transaction'
 import { assertStoredWorkspace } from './workspaces'
 import { rebuildWorkspacePageLinks, storedPageBacklinks } from './page-links'
 import { getPageTree, invalidatePageBlocks, readPageBlocks, reuseBlockIds } from './blocks'
+import {
+  readHistoryVersion,
+  recordPageBodySnapshot,
+  recordPageRestore,
+  snapshotProps,
+} from './page-history'
+import { diffVersions, type StoredBlock } from '@learning-hub/core/history/index'
 
 function pageMap(db: LearningHubDB, workspaceId: string) {
   assertStoredWorkspace(workspaceId, db)
@@ -179,7 +186,8 @@ export function updateStoredPage(
         pageId: id,
         newId: newBlockId,
       }).blocks
-      const blocks = reuseBlockIds(readPageBlocks(id, handle), imported).map(serializeBlock)
+      const previous = readPageBlocks(id, handle)
+      const blocks = reuseBlockIds(previous, imported).map(serializeBlock)
       tx.insert(workspacePageBodies)
         .values({ pageId: id, blocks, updatedAt: Date.now() })
         .onConflictDoUpdate({
@@ -188,9 +196,108 @@ export function updateStoredPage(
         })
         .run()
       invalidatePageBlocks(handle, id)
+      // Page history (bundle 6a): one version per body-changing save, in this same transaction.
+      recordPageBodySnapshot(handle, {
+        pageId: id,
+        previous: previous.map(serializeBlock) as StoredBlock[],
+        previousProps: snapshotProps(pages.get(id)!),
+        blocks: blocks as StoredBlock[],
+        props: snapshotProps(change.changed[0]),
+        now: Date.now(),
+      })
     }
     rebuildWorkspacePageLinks(handle, workspaceId)
     return change.changed[0]
+  }, db)
+}
+/**
+ * Write a stored version back as the page: body, title, icon, cover and properties. Locked, parent
+ * and position are never touched. A trashed page is restored from the trash first. The whole
+ * restore is one transaction, and the pre-restore body is kept as its own version when it differs
+ * from the latest one. Imported legacy notes stay read-only.
+ */
+export function restoreStoredPageVersion(
+  id: string,
+  workspaceId: string,
+  version: number,
+  db: LearningHubDB = getDb(),
+) {
+  return withTransaction((tx) => {
+    const handle = tx as unknown as LearningHubDB
+    const imported = tx
+      .select()
+      .from(workspacePageAliases)
+      .where(
+        and(eq(workspacePageAliases.workspaceId, workspaceId), eq(workspacePageAliases.pageId, id)),
+      )
+      .all()
+      .some((a) => a.legacyNoteId !== null)
+    if (imported)
+      throw new PageError(
+        'read_only_snapshot',
+        'Imported note snapshots are read-only; edit the original note',
+      )
+    let pages = pageMap(handle, workspaceId)
+    const existing = pageInWorkspace(pages, id, workspaceId, true)
+    const target = readHistoryVersion(handle, id, version)
+    let restoredFromTrash = false
+    let missingParentId: string | null = null
+    if (existing.deletedAt !== null) {
+      const trashChange = restorePage(pages, id, workspaceId)
+      save(handle, trashChange)
+      restoredFromTrash = true
+      missingParentId = trashChange.missingParentId
+      pages = pageMap(handle, workspaceId)
+    }
+    const before = pages.get(id)!
+    const previous = readPageBlocks(id, handle).map(serializeBlock) as StoredBlock[]
+    // Replace semantics: the four page fields come from the version. A locked page throws here.
+    const change = patchPage(pages, id, workspaceId, {
+      title: target.props.title,
+      icon: target.props.icon,
+      cover: target.props.cover,
+      properties: target.props.properties,
+    })
+    save(handle, change)
+    const now = Date.now()
+    // Keep what is being replaced, even when the latest version was written a moment ago.
+    recordPageBodySnapshot(handle, {
+      pageId: id,
+      previous,
+      previousProps: snapshotProps(before),
+      blocks: previous,
+      props: snapshotProps(before),
+      now,
+      collapse: false,
+    })
+    const restored = target.blocks.map((b) => ({ ...b, pageId: id }))
+    tx.insert(workspacePageBodies)
+      .values({ pageId: id, blocks: restored, updatedAt: now })
+      .onConflictDoUpdate({
+        target: workspacePageBodies.pageId,
+        set: { blocks: restored, updatedAt: now },
+      })
+      .run()
+    invalidatePageBlocks(handle, id)
+    rebuildWorkspacePageLinks(handle, workspaceId)
+    const newVersion = recordPageRestore(handle, {
+      pageId: id,
+      fromVersion: target.version,
+      blocks: restored,
+      props: snapshotProps(change.changed[0]),
+      now,
+    })
+    const diff = diffVersions(previous, restored)
+    return {
+      version: newVersion,
+      restoredVersion: target.version,
+      notice: target.notice ?? null,
+      restoredFromTrash,
+      missingParentId,
+      blocksAdded: diff.added.length,
+      blocksReplaced: diff.changed.length,
+      blocksRemoved: diff.removed.length,
+    }
   }, db)
 }
 export function changeStoredPageTree(
