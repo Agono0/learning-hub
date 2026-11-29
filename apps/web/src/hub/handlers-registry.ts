@@ -262,6 +262,7 @@ import * as scaffolding from '../server/handlers/scaffolding/route'
 import * as updateNotes from '../server/handlers/update/notes/route'
 import * as calendarImport from '../server/handlers/calendar/import/route'
 import * as embodiedLearningRoute from '../server/handlers/embodied-learning/route'
+import * as designsRoute from '../server/handlers/designs/route'
 import * as implementationIntentionsRoute from '../server/handlers/implementation-intentions/route'
 import * as feedbackStudioRoute from '../server/handlers/feedback-studio/route'
 import * as elaborativeInterrogationRoute from '../server/handlers/elaborative-interrogation/route'
@@ -553,6 +554,7 @@ add('share-channels', shareChannels)
 add('update/notes', updateNotes)
 add('calendar/import', calendarImport)
 add('embodied-learning', embodiedLearningRoute)
+add('designs', designsRoute)
 add('implementation-intentions', implementationIntentionsRoute)
 add('feedback-studio', feedbackStudioRoute)
 add('elaborative-interrogation', elaborativeInterrogationRoute)

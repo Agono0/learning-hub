@@ -15,8 +15,10 @@
  * `white`/`black`/`transparent`, `var(…)` chains with fallbacks, and
  * `color-mix(in oklab, A p%, B q%)` (weights normalized like CSS does when
  * they don't sum to 100%, with premultiplied-alpha handling for
- * `transparent`). No `lab()`/`lch()`/`oklch()` — none appear in the token
- * file; extend the parser if one is added.
+ * `transparent`). `oklch()` is also accepted: user design systems store their
+ * seeds in OKLCH (spec MKT-101 rule 4), and the design-system module parses
+ * them with this same function. `lab()`/`lch()` stay unsupported — nothing
+ * emits them; extend the parser if that changes.
  *
  * Consumed by `apps/web/tests/design-token-contrast.test.ts`, which resolves
  * every mode-scoped text token against its real surfaces in both modes and
@@ -153,6 +155,9 @@ export function parseColor(
 
   if (v.startsWith('#')) {
     const hex = v.slice(1)
+    // Reject anything that is not pure hex digits: `#  !` has length 3 and would
+    // otherwise parse to NaN channels and serialize as `#NaNNaNNaN`.
+    if (!/^[0-9a-fA-F]+$/.test(hex)) return null
     if (hex.length === 3 || hex.length === 4) {
       const [r, g, b, a = 'f'] = hex.split('')
       return {
@@ -173,7 +178,9 @@ export function parseColor(
     return null
   }
 
-  if (v in NAMED) return { ...NAMED[v] }
+  // `Object.hasOwn`, not `in`: `'toString' in NAMED` is true through the
+  // prototype chain and would return a function spread as a color.
+  if (Object.hasOwn(NAMED, v)) return { ...NAMED[v] }
 
   if (v.startsWith('color-mix')) {
     const open = v.indexOf('(')
@@ -195,9 +202,34 @@ export function parseColor(
     return mixOklab(a.color, b.color, w1, w2)
   }
 
+  if (v.startsWith('oklch')) {
+    // `oklch(L C H)` / `oklch(L C H / A)` — L is 0–1 (a percentage is allowed
+    // and divided by 100), C is a chroma number, H is degrees (unitless,
+    // `deg`, `grad`, `rad` or `turn`). Out-of-gamut results are clamped by
+    // oklabToSrgb, exactly like the browser's gamut mapping for sRGB output.
+    const open = v.indexOf('(')
+    const inner = v.slice(open + 1, v.lastIndexOf(')'))
+    const [colorPart, alphaPart] = inner.split('/')
+    const nums = (colorPart.match(/-?[\d.]+(?:e-?\d+)?/g) ?? []).map(Number)
+    if (nums.length < 3) return null
+    const [Lraw, C, Hraw] = nums
+    const L = colorPart.includes('%') ? Lraw / 100 : Lraw
+    const hue = colorPart.match(/(-?[\d.]+)\s*(deg|grad|rad|turn)/)
+    let H = Hraw
+    if (hue) {
+      H = Number(hue[1])
+      if (hue[2] === 'grad') H = (H * 360) / 400
+      else if (hue[2] === 'rad') H = (H * 180) / Math.PI
+      else if (hue[2] === 'turn') H = H * 360
+    }
+    const rad = (H * Math.PI) / 180
+    const rgb = oklabToSrgb([L, C * Math.cos(rad), C * Math.sin(rad)])
+    return { ...rgb, a: alphaPart === undefined ? 1 : parseAlpha(alphaPart) }
+  }
+
   if (v.startsWith('rgb')) {
     const nums = (v.match(/-?[\d.]+/g) ?? []).map(Number)
-    if (nums.length < 3) return null
+    if (nums.length < 3 || nums.some((n) => !Number.isFinite(n))) return null
     const pct = v.includes('%')
     const scale = (x: number) => (pct ? (x / 100) * 255 : x)
     return {
@@ -209,6 +241,14 @@ export function parseColor(
   }
 
   return null
+}
+
+/** Parse a CSS alpha component: `0.5`, `50%`. Clamped to 0–1. */
+function parseAlpha(raw: string): number {
+  const t = raw.trim()
+  const value = t.endsWith('%') ? parseFloat(t) / 100 : parseFloat(t)
+  if (!Number.isFinite(value)) return 1
+  return Math.min(1, Math.max(0, value))
 }
 
 /** Split on `sep` at paren-depth zero (so nested color-mix/var args survive). */

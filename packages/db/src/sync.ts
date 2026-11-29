@@ -265,6 +265,9 @@ export function computeRecordNaturalKey(
       return `start:${str(row['started_at'])}:place:${str(row['place'])}`
     case 'context_goals':
       return `label:${str(row['label']).toLowerCase()}:place:${str(row['place'])}`
+    // A design is identified by its document slug, which never changes after creation.
+    case 'designs':
+      return `design:${str(row['design_id'])}`
 
     // Keys use only fields that never change after creation (created_at, parent ids): a key that
     // included a title, text or name broke on rename (the renamed row stopped matching its twin
