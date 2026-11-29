@@ -104,5 +104,8 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-588..ARE-593 exam check-in depth (`80-exam-check-in-depth.md`)
 - ARE-594..ARE-599 exam section navigation rules depth (`81-exam-section-navigation-depth.md`)
 - ARE-600..ARE-605 exam instructions and honor text depth (`82-exam-instructions-honor-text.md`)
+- ARE-606..ARE-611 exam timezone edge cases depth (`83-exam-timezone-edge-cases-depth.md`)
+- ARE-612..ARE-617 contingency announcements depth (`84-contingency-announcements-depth.md`)
+- ARE-618..ARE-623 exam regrade workflow depth (`85-exam-regrade-workflow-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
