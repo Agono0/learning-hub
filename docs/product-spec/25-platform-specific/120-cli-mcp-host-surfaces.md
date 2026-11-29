@@ -88,4 +88,5 @@ Grounded in `apps/cli/src/{bounded-input,flags,index}.ts` and `apps/mcp/src/{too
   - [ ] An invalid tool input returns a tool error, not a process exit.
 - **Baseline:** [x] Implemented: `apps/mcp/src/tool-kit.ts` shipped.
 - **Dependencies:** PLAT-1019, DISC-370.
+- **Cross-references:** PLAT-1732 is a duplicate entry for the same subject (this entry is canonical, recorded in the duplicate-reconciliation pass).
 - **Notes:** One wrapper for results is what keeps tool output paste-able into other tools without reformatting surprises.

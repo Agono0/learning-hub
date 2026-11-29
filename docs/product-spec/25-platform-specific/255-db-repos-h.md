@@ -78,6 +78,8 @@ Baseline: Implemented. Notes repository shipped in packages/db.
 
 Dependencies: notes core DISC-1135; notes route PLAT-1313.
 
+Cross-references: Duplicate of DISC-813 (canonical) for the same subject.
+
 Notes: Backlinks are maintained by the repo, not computed at render time, so the graph is queryable.
 
 ### PLAT-1688 Notification center repository contract

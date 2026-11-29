@@ -18,6 +18,7 @@ Grounded in `packages/db/src/migrations/{runner,index}.ts` and `packages/db/test
   - [ ] A mid-migration failure leaves `schema_migrations` unchanged.
 - **Baseline:** [x] Implemented: `packages/db/src/migrations/runner.ts` shipped.
 - **Dependencies:** DISC-374, DISC-467.
+- **Cross-references:** PLAT-1341 is a duplicate entry for the same subject (this entry is canonical, recorded in the duplicate-reconciliation pass).
 - **Notes:** Idempotency is forced by the two creation paths; a non-idempotent migration breaks fresh installs, which never need it.
 
 ### DISC-479 Migration registry rules

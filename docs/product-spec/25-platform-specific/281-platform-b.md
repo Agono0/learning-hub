@@ -73,6 +73,8 @@ Baseline: Implemented. Lock task bridge shipped.
 
 Dependencies: device-owner PLAT-1801; accessibility-watcher PLAT-1800.
 
+Cross-references: PLAT-1072 pins the test file.
+
 Notes: Calm sentinels again: capability absence is data for the UI, not an exception.
 
 ### PLAT-1803 PWA platform glue contract

@@ -18,6 +18,7 @@ Grounded in `apps/worker/src/{league-room,study-room,boss-raid,telemetry,index}.
   - [ ] A storage failure leaves the served state byte-identical to before the envelope.
 - **Baseline:** [x] Implemented: `apps/worker/src/league-room.ts` shipped as groundwork, disabled.
 - **Dependencies:** DISC-430, DISC-431, PLAT-1003.
+- **Cross-references:** DISC-1259 is a duplicate entry for the same subject (this entry is canonical, recorded in the duplicate-reconciliation pass).
 - **Notes:** Persist-then-swap is the durability rule; swapping memory first would serve state that a crash could lose.
 
 ### PLAT-1007 StudyRoom Durable Object contract

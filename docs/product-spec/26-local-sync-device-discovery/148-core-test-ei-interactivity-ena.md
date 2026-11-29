@@ -69,6 +69,7 @@ Grounded in `packages/core/tests/{elaborative-interrogation,elaborative-interrog
   - [ ] Unknown scenario ids return undefined, not an error.
 - **Baseline:** [x] Implemented: `packages/core/tests/embodied-learning.test.ts` shipped.
 - **Dependencies:** DISC-338.
+- **Cross-references:** Test-side pair of PLAT-1624 (canonical implementation entry).
 - **Notes:** Concreteness fading (enactive to iconic to symbolic) is validated structurally on every scenario, so a broken ladder fails at import time.
 
 ### DISC-624 ENA engine contract

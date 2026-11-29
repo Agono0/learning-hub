@@ -33,6 +33,7 @@ Grounded in `packages/core/tests/{generate-apk-delta,generation,generation-ladde
   - [ ] Similarity boundaries hold.
 - **Baseline:** [x] Implemented: `packages/core/tests/generation.test.ts` shipped.
 - **Dependencies:** DISC-613, DISC-330.
+- **Cross-references:** Test-side pair of DISC-1122 (canonical implementation entry).
 - **Notes:** Deterministic scrambling matters because the same prompt must render identically on every device (id stability, DISC-460).
 
 ### DISC-649 Generation ladder comprehensive contract

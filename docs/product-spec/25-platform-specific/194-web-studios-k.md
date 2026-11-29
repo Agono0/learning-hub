@@ -15,6 +15,7 @@ Grounded in `apps/web/src/components/{KnowledgeSpaceStudio,ArgumentationStudio,S
   - [ ] Diagnosis rendering traces to the core LearnerDiagnosis.
 - **Baseline:** [x] Implemented: `apps/web/src/components/KnowledgeSpaceStudio.tsx` shipped.
 - **Dependencies:** PLAT-1372, DISC-665, DISC-670, PLAT-946.
+- **Cross-references:** PLAT-1094 pins the test file.
 - **Notes:** The studio is the KST family's authoring and assessment surface; the HUD is its readout.
 
 ### PLAT-1382 Argumentation studio contract
@@ -62,6 +63,7 @@ Grounded in `apps/web/src/components/{KnowledgeSpaceStudio,ArgumentationStudio,S
   - [ ] Exported cards equal the core export for the same session.
 - **Baseline:** [x] Implemented: `apps/web/src/components/DualCodingStudio.tsx` shipped.
 - **Dependencies:** PLAT-1361, PLAT-1378, DISC-718.
+- **Cross-references:** PLAT-1107 pins the test file.
 - **Notes:** ReferentialConnection is a first-class core type: links between verbal and visual traces are data, not annotations.
 
 ### PLAT-1385 Workload studio contract

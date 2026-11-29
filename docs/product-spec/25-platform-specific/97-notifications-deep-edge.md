@@ -121,6 +121,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One
 - **UI:** Lock screen.
 - **Repo placement:** `apps/native/` notification layer (`unknown`).
 - **Dependencies:** PLAT-180, LSYN-014, LSYN-176.
+- **Cross-references:** Overlapping but distinct: PLAT-520 cover the same scenario from their own edge-file angles; this entry is canonical for the general case (recorded in the duplicate-reconciliation pass).
 - **Acceptance:**
   - [ ] Lock screens never leak sensitive content by default.
 - **Test plan:** Privacy matrix.

@@ -47,6 +47,7 @@ Grounded in `packages/core/tests/{free-recall,freshStart,fsrs-optimizer,games,gc
   - [ ] A history replay under candidate weights is deterministic.
 - **Baseline:** [x] Implemented: `packages/core/tests/fsrs-optimizer.test.ts` shipped.
 - **Dependencies:** DISC-330, DISC-467.
+- **Cross-references:** Test-side pair of PLAT-1586 (canonical implementation entry).
 - **Notes:** Weight migration is how old Anki exports land in the FSRS-6 world without the user relearning their collection.
 
 ### DISC-645 Games module contract

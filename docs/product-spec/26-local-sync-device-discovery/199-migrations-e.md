@@ -28,6 +28,7 @@ Grounded in `packages/db/src/migrations/02{1,2,3}-*.ts` (read this session). Shi
   - [ ] An existing goal row gains both columns as NULL with every other field unchanged.
 - **Baseline:** [x] Implemented: `packages/db/src/migrations/022-goal-if-then.ts` shipped.
 - **Dependencies:** PLAT-1306, DISC-848.
+- **Cross-references:** Duplicate of PLAT-1839 (canonical) for the same subject.
 - **Notes:** Seventeen lines, two columns, zero data movement: the smallest possible behavior-enabling migration.
 
 ### DISC-870 Migration 023 deck delayed feedback contract

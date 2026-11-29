@@ -19,6 +19,7 @@ Grounded in `apps/web/src/lib/{import-summary,project-bookmarks,shortcut-overrid
   - [ ] No copy in the summary states a per-model note count or a rejection reason.
 - **Baseline:** [x] Implemented: `apps/web/src/lib/import-summary.ts` shipped.
 - **Dependencies:** DISC-381 (cards being imported).
+- **Cross-references:** PLAT-1718 is a duplicate entry for the same subject (this entry is canonical, recorded in the duplicate-reconciliation pass).
 - **Notes:** The "never invent" rule is the header's own contract; any new API field must be added to the interface before the copy may mention it.
 
 ### PLAT-972 Project bookmarks store contract

@@ -79,4 +79,5 @@ Grounded in `apps/web/src/components/{InteractiveMindmapStudio,InterleavingStudi
   - [ ] Generated cards come from the core generator.
 - **Baseline:** [x] Implemented: `apps/web/src/components/InquiryStudio.tsx` shipped.
 - **Dependencies:** PLAT-1349, PLAT-1377.
+- **Cross-references:** PLAT-1091 pins the test file.
 - **Notes:** Dynamic parameter simulation means the lab responds like a system, not a quiz: hypotheses meet simulated data.

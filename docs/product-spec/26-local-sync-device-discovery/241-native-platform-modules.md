@@ -14,6 +14,7 @@ Grounded in `apps/native/src-tauri/src/{idle.rs,lock_watchdog.rs,lock_win.rs,loo
   - [ ] Unsupported platforms report unavailable.
 - **Baseline:** [x] Implemented: `apps/native/src-tauri/src/idle.rs` shipped.
 - **Dependencies:** user32/kernel32 on Windows.
+- **Cross-references:** Duplicate of PLAT-1256 (canonical) for the same subject.
 - **Notes:** Native half of the idle gate.
 
 ### DISC-1077 Task Manager lock watchdog contract
@@ -42,6 +43,7 @@ Grounded in `apps/native/src-tauri/src/{idle.rs,lock_watchdog.rs,lock_win.rs,loo
   - [ ] Apply and release are idempotent.
 - **Baseline:** [x] Implemented: `apps/native/src-tauri/src/lock_win.rs` shipped.
 - **Dependencies:** Tauri window APIs.
+- **Cross-references:** PLAT-1258 is a duplicate entry for the same subject (this entry is canonical, recorded in the duplicate-reconciliation pass).
 - **Notes:** Windows desktop only; mobile uses web-layer gates per the lib.rs header.
 
 ### DISC-1079 Loopback HTTP helpers contract

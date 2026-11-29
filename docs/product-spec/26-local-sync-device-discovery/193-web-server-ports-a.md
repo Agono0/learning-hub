@@ -49,6 +49,7 @@ Grounded in `apps/web/src/server/{net,online-signing,storage,engine/index}.ts` (
   - [ ] put sanitizes the extension to lowercase alphanumerics with a png fallback.
 - **Baseline:** [x] Implemented: `apps/web/src/server/storage.ts` shipped.
 - **Dependencies:** PLAT-1310, DISC-836, PLAT-1249.
+- **Cross-references:** DISC-1072 is a duplicate entry for the same subject (this entry is canonical, recorded in the duplicate-reconciliation pass).
 - **Notes:** The port pattern is what lets the same upload route run inside a webview worker with no filesystem at all.
 
 ### DISC-847 In-app event engines contract

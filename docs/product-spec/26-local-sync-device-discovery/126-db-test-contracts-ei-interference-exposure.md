@@ -17,6 +17,7 @@ Grounded in `packages/db/tests/{elaborative-interrogation-repo,elaborative-inter
   - [ ] An archived fact leaves the queue but keeps its attempts.
 - **Baseline:** [x] Implemented: `packages/db/tests/elaborative-interrogation-repo.test.ts` shipped.
 - **Dependencies:** DISC-460, DISC-454.
+- **Cross-references:** Test-side pair of DISC-1162 (canonical implementation entry).
 - **Notes:** The bank cap keeps the elaboration habit focused; unlimited banks rot into noise.
 
 ### DISC-506 Elaborative interrogation sync round trip
@@ -51,6 +52,7 @@ Grounded in `packages/db/tests/{elaborative-interrogation-repo,elaborative-inter
   - [ ] Summaries reflect recorded drills.
 - **Baseline:** [x] Implemented: `packages/db/tests/interference-repo.test.ts` shipped.
 - **Dependencies:** DISC-460, DISC-454.
+- **Cross-references:** Test-side pair of PLAT-1679 (canonical implementation entry).
 - **Notes:** Interference drills target confusable pairs specifically; the caps keep the drill load bounded inside the daily review budget.
 
 ### DISC-508 Interference sync round trip

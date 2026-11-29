@@ -49,6 +49,7 @@ Grounded in `packages/db/src/repos/{index,interference,journal,knowledge-graph,l
   - [ ] Range listing is inclusive at both ends and newest first.
 - **Baseline:** [x] Implemented: `packages/db/src/repos/journal.ts` shipped.
 - **Dependencies:** PLAT-1282, DISC-449.
+- **Cross-references:** PLAT-1680 is a duplicate entry for the same subject (this entry is canonical, recorded in the duplicate-reconciliation pass).
 - **Notes:** The header cites Pennebaker 1997 and Emmons and McCullough 2003 and a "Rule 7" XP reference as the repo's own conventions, recorded descriptively.
 
 ### PLAT-1314 Prerequisite graph and Anki mapping repository contract

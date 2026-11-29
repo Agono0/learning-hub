@@ -81,4 +81,5 @@ Grounded in `packages/db/src/repos/{league-remote-sync,leagues,learning,memory,n
   - [ ] A deleted note tombstones under its natural key.
 - **Baseline:** [x] Implemented: `packages/db/src/repos/notes.ts` shipped.
 - **Dependencies:** DISC-460, DISC-461, PLAT-1031.
+- **Cross-references:** PLAT-1687 is a duplicate entry for the same subject (this entry is canonical, recorded in the duplicate-reconciliation pass).
 - **Notes:** The header cites Luhmann 1981 as the repo's framework note, recorded descriptively.

@@ -71,6 +71,8 @@ Baseline: Implemented. Instrumentation hook shipped.
 
 Dependencies: DISC-1291 Pinned Node fetch contract; bounded-fetch entries.
 
+Cross-references: Duplicate of DISC-940 (canonical) for the same subject.
+
 Notes: The fail-closed pairing is the security story: registration wires the guard, and its absence is still safe.
 
 ### DISC-1364 Proxy host guard contract

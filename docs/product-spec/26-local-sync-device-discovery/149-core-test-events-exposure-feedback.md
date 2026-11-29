@@ -18,6 +18,7 @@ Grounded in `packages/core/tests/{events,exposure,extract-json-linear,feedback-s
   - [ ] A throwing listener cannot starve later listeners.
 - **Baseline:** [x] Implemented: `packages/core/tests/events.test.ts` shipped.
 - **Dependencies:** DISC-454.
+- **Cross-references:** Test-side pair of PLAT-1597 (canonical implementation entry).
 - **Notes:** Synchronous dispatch is a deliberate simplicity call: ordering and visibility are guaranteed, and async work belongs inside listeners.
 
 ### DISC-626 Ambient exposure ledger contract
@@ -71,6 +72,7 @@ Grounded in `packages/core/tests/{events,exposure,extract-json-linear,feedback-s
   - [ ] The Shute audit covers every guideline exactly once.
 - **Baseline:** [x] Implemented: `packages/core/tests/feedback-studio.test.ts` shipped.
 - **Dependencies:** DISC-330, DISC-338.
+- **Cross-references:** Test-side pair of PLAT-1416 (canonical implementation entry).
 - **Notes:** Self-level praise is treated as a risk surface, not a nicety; the mix target keeping it rare is pinned arithmetic.
 
 ### DISC-629 Feynman readability contract

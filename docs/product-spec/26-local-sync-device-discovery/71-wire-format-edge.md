@@ -163,6 +163,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One
 - **UI:** None.
 - **Repo placement:** `packages/core/src/local-sync/wire.ts` (`new`).
 - **Dependencies:** LSYN-196.
+- **Cross-references:** Overlapping but distinct: LSYN-250 cover the same scenario from their own edge-file angles; this entry is canonical for the general case (recorded in the duplicate-reconciliation pass).
 - **Acceptance:**
   - [ ] Format changes never strand old peers.
 - **Test plan:** Downgrade matrix tests.

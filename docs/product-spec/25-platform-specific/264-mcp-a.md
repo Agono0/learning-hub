@@ -51,6 +51,8 @@ Baseline: Implemented. MCP tool kit shipped in apps/mcp.
 
 Dependencies: core MCP contract types.
 
+Cross-references: Duplicate of PLAT-1020 (canonical) for the same subject.
+
 Notes: Aliasing the core contract (instead of a local shape) is what keeps MCP tool declarations type-locked to the platform.
 
 ### PLAT-1733 MCP tools directory contract

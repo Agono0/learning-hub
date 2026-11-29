@@ -43,6 +43,7 @@ Grounded in `apps/native/src-tauri/src/{main.rs,lib.rs,focus.rs,idle.rs,lock_wat
   - [ ] Unavailable platforms report available: false instead of failing.
 - **Baseline:** [x] Implemented: `apps/native/src-tauri/src/idle.rs` shipped.
 - **Dependencies:** DISC-715, PLAT-1254.
+- **Cross-references:** DISC-1076 is a duplicate entry for the same subject (this entry is canonical, recorded in the duplicate-reconciliation pass).
 - **Notes:** The native side only measures; classification stays in core so every platform applies the same gate.
 
 ### PLAT-1257 Admin-tier lock hardening contract
@@ -72,4 +73,5 @@ Grounded in `apps/native/src-tauri/src/{main.rs,lib.rs,focus.rs,idle.rs,lock_wat
   - [ ] Every monitor gets a lock window.
 - **Baseline:** [x] Implemented: `apps/native/src-tauri/src/lock_win.rs` shipped.
 - **Dependencies:** PLAT-1255, PLAT-1254.
+- **Cross-references:** Duplicate of DISC-1078 (canonical) for the same subject.
 - **Notes:** Content-filled blackout matters: the exit gate must be reachable during the lock, not after it.

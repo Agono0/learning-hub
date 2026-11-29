@@ -52,6 +52,7 @@ Grounded in `packages/core/src/{html-scan.ts,ics.ts,ideas.ts,identity-crypto.ts,
   - [ ] Identity tables never sync.
 - **Baseline:** [x] Implemented: `packages/core/src/identity-crypto.ts` shipped.
 - **Dependencies:** WebCrypto.
+- **Cross-references:** DISC-657 pins the test file.
 - **Notes:** Key layer under DISC-1071's signing.
 
 ### PLAT-1634 Implementation intentions domain contract

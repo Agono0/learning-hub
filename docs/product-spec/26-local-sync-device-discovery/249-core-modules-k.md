@@ -12,6 +12,7 @@ Grounded in `packages/core/src/{focus-soundscape.ts,focus-timer/index.ts,focus.t
   - [ ] No bundled audio files.
 - **Baseline:** [x] Implemented: `packages/core/src/focus-soundscape.ts` shipped.
 - **Dependencies:** zod.
+- **Cross-references:** DISC-640 pins the test file.
 - **Notes:** Procedural generation keeps the bundle small.
 
 ### DISC-1117 Focus timer engine contract
@@ -25,6 +26,7 @@ Grounded in `packages/core/src/{focus-soundscape.ts,focus-timer/index.ts,focus.t
   - [ ] State restores after sleep.
 - **Baseline:** [x] Implemented: `packages/core/src/focus-timer/` shipped.
 - **Dependencies:** None.
+- **Cross-references:** DISC-641 pins the test file.
 - **Notes:** The drift-free rule is the load-bearing design.
 
 ### DISC-1118 Friction gate contract

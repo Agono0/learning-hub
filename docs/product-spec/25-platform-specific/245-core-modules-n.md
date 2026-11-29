@@ -37,6 +37,7 @@ Grounded in `packages/core/src/{index.ts,ingest.ts,inquiry/index.ts,insights.ts,
   - [ ] The engine exports through the barrel.
 - **Baseline:** [x] Implemented: `packages/core/src/inquiry/` shipped.
 - **Dependencies:** None.
+- **Cross-references:** DISC-661 pins the test file.
 - **Notes:** Serves the inquiry studio in PLAT-1465's cohort.
 
 ### PLAT-1638 Insights correlation contract

@@ -28,6 +28,8 @@ Baseline: Implemented. Max Focus Mode repository shipped in packages/db.
 
 Dependencies: focus-lock core DISC-1115; companion extension bridge family PLAT-1436.
 
+Cross-references: DISC-511 pins the test file.
+
 Notes: The cooldown-plus-reflection pair is the friction that gives the commitment lock its meaning.
 
 ### DISC-1167 FSRS repository contract
@@ -104,6 +106,8 @@ Baseline: Implemented. Goals repository shipped in packages/db.
 
 Dependencies: implementation-intentions core PLAT-1634; quotes PLAT-1652 for the bound quotes.
 
+Cross-references: Duplicate of PLAT-1306 (canonical) for the same subject.
+
 Notes: The d = 0.65 effect-size citation is the repo's own framework note, recorded descriptively.
 
 ### DISC-1170 Guilds repository contract
@@ -128,6 +132,8 @@ Acceptance:
 Baseline: Implemented. Guilds repository shipped in packages/db.
 
 Dependencies: guilds engine DISC-1124 (core); arena/duel surfaces.
+
+Cross-references: DISC-512 pins the test file.
 
 Notes: Three social-motivation families share one repo file; the 30-tier bound is the exact pass size.
 

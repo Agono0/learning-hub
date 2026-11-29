@@ -49,6 +49,7 @@ Grounded in `apps/web/tests/{goals-ifthen,global-timer,lock-task,manual-mode-sur
   - [ ] An empty allowlist never reaches the native pin call.
 - **Baseline:** [x] Implemented: `apps/web/tests/lock-task.test.ts` shipped.
 - **Dependencies:** PLAT-1048 (device-owner sibling), DISC-511.
+- **Cross-references:** Test-side pair of PLAT-1802 (canonical implementation entry).
 - **Notes:** The dialer guarantee is a safety property: lock mode must never wall the user off from emergency calls.
 
 ### PLAT-1073 Manual mode surface invariant

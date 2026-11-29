@@ -17,6 +17,7 @@ Grounded in `packages/db/src/migrations/{runner,index}.ts`, `packages/db/src/rev
   - [ ] A migration never adds a column schema.ts does not declare.
 - **Baseline:** [x] Implemented: `packages/db/src/migrations/runner.ts` shipped.
 - **Dependencies:** DISC-467, DISC-478, PLAT-1336.
+- **Cross-references:** Duplicate of DISC-478 (canonical) for the same subject.
 - **Notes:** Idempotent steps are what let one runner serve a fresh webview database and a two-year-old Node database with the same code.
 
 ### PLAT-1342 Migration registry contract

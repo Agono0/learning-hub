@@ -15,6 +15,7 @@ Grounded in `apps/web/src/components/{FeedbackStudio,InformationGapStudio,DeckDo
   - [ ] Generated FSRS cards export from a session.
 - **Baseline:** [x] Implemented: `apps/web/src/components/FeedbackStudio.tsx` shipped.
 - **Dependencies:** `@learning-hub/core/feedback-studio`; FeedbackStudioHUD (DISC-893).
+- **Cross-references:** DISC-628 pins the test file.
 - **Notes:** Local-only compute; no transport calls.
 
 ### PLAT-1417 Information gap studio contract

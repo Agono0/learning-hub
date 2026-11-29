@@ -163,6 +163,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One
 - **UI:** Upgrade messaging.
 - **Repo placement:** `packages/local-sync/` wire layer (`unknown`).
 - **Dependencies:** LSYN-202, DISC-144, DISC-149, LSYN-046.
+- **Cross-references:** Overlapping but distinct: LSYN-202 is canonical for the general case; this entry records its own edge-file angle.
 - **Acceptance:**
   - [ ] Old peers never break on new data.
 - **Test plan:** Version-pair matrix.

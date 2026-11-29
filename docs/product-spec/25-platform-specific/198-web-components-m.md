@@ -63,6 +63,7 @@ Grounded in `apps/web/src/components/{CommandPalette,PushSettingsPanel,SpatialCo
   - [ ] `evaluateInquirySession` scores a completed session and the FSRS deck export succeeds.
 - **Baseline:** [x] Implemented: `apps/web/src/components/ModelInquiryStudio.tsx` shipped.
 - **Dependencies:** `@learning-hub/core/model-inquiry`; `ModelInquiryHUD` (PLAT-1375).
+- **Cross-references:** PLAT-1211 pins the test file.
 - **Notes:** Phase 1 ships with a seeded intuition note about heavy objects and gravitational mass.
 
 ### PLAT-1405 Insights section contract

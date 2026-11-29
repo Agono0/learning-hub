@@ -17,6 +17,7 @@ Grounded in `apps/web/tests/{implementation-intentions-integration,inquiry-studi
   - [ ] Handler round trip works.
 - **Baseline:** [x] Implemented: `apps/web/tests/implementation-intentions-integration.test.ts` shipped.
 - **Dependencies:** PLAT-1070, PLAT-987.
+- **Cross-references:** Test-side pair of PLAT-1407 (canonical implementation entry).
 - **Notes:** The studio is the interactive front end of the same if-then data the goals API stores.
 
 ### PLAT-1091 Inquiry studio contract
@@ -33,6 +34,7 @@ Grounded in `apps/web/tests/{implementation-intentions-integration,inquiry-studi
   - [ ] Handler rejects invalid input with 400.
 - **Baseline:** [x] Implemented: `apps/web/tests/inquiry-studio-integration.test.ts` shipped.
 - **Dependencies:** PLAT-987, DISC-338.
+- **Cross-references:** Test-side pair of PLAT-1400 (canonical implementation entry).
 - **Notes:** Dual-space structure is the research model; pinning metrics to the engine keeps the studio honest about what it measures.
 
 ### PLAT-1092 Element interactivity studio contract
@@ -48,6 +50,7 @@ Grounded in `apps/web/tests/{implementation-intentions-integration,inquiry-studi
   - [ ] Studio renders via SSR without crashing.
 - **Baseline:** [x] Implemented: `apps/web/tests/interactivity-studio-integration.test.ts` shipped.
 - **Dependencies:** PLAT-987, DISC-338.
+- **Cross-references:** Test-side pair of PLAT-1442 (canonical implementation entry).
 - **Notes:** Load estimates guide content chunking; engine-sourced scores keep the guidance consistent across surfaces.
 
 ### PLAT-1093 Interleaving studio SSR contract
@@ -80,4 +83,5 @@ Grounded in `apps/web/tests/{implementation-intentions-integration,inquiry-studi
   - [ ] A fringe generates a valid FSRS-6 deck.
 - **Baseline:** [x] Implemented: `apps/web/tests/knowledge-space-studio.test.ts` shipped.
 - **Dependencies:** PLAT-1066, DISC-330.
+- **Cross-references:** Test-side pair of PLAT-1381 (canonical implementation entry).
 - **Notes:** The deck-generation step is where assessment becomes practice; it is pinned so KST never becomes a read-only curiosity.

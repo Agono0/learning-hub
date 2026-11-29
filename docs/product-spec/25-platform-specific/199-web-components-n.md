@@ -29,6 +29,7 @@ Grounded in `apps/web/src/components/{UniversalIngestStudio,ImplementationIntent
   - [ ] The studio works fully offline.
 - **Baseline:** [x] Implemented: `apps/web/src/components/ImplementationIntentionsStudio.tsx` shipped.
 - **Dependencies:** `@learning-hub/core/implementation-intentions`.
+- **Cross-references:** PLAT-1090 pins the test file.
 - **Notes:** No network calls; the offline guarantee is stated in the header.
 
 ### PLAT-1408 Timer chip contract

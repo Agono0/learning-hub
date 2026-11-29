@@ -114,6 +114,8 @@ Baseline: Implemented. GenerationPracticeModal shipped.
 
 Dependencies: generation API tests DISC-1339 (the route pins); generation engine entries.
 
+Cross-references: Duplicate of DISC-1274 (canonical) for the same subject.
+
 Notes: With this entry the components directory second pass closes: every component file is specced.
 
 ---

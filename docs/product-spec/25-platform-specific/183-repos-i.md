@@ -65,6 +65,7 @@ Grounded in `packages/db/src/repos/{share-channel-publish,share-channels,social,
   - [ ] Undone reviews never appear in today's tallies.
 - **Baseline:** [x] Implemented: `packages/db/src/repos/stats.ts` shipped.
 - **Dependencies:** DISC-800, DISC-792, PLAT-994.
+- **Cross-references:** PLAT-1696 is a duplicate entry for the same subject (this entry is canonical, recorded in the duplicate-reconciliation pass).
 - **Notes:** This is the canonical drift-repair example: one module replaced four to five divergent per-host copies.
 
 ### PLAT-1330 Study plan repository contract

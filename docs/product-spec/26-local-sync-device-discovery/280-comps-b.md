@@ -73,6 +73,8 @@ Baseline: Implemented. DualCodingAnalyzer shipped.
 
 Dependencies: dual-coding route (web handler) and dualcoding core PLAT-1619; MCP/CLI dualcoding DISC-1223 / PLAT-1756 (same engine).
 
+Cross-references: DISC-1360 is a duplicate entry for the same subject (this entry is canonical, recorded in the duplicate-reconciliation pass).
+
 Notes: The header records the endpoint was orphaned before this wiring, descriptively.
 
 ### DISC-1274 GenerationPracticeModal contract
@@ -94,6 +96,8 @@ Acceptance:
 Baseline: Implemented. GenerationPracticeModal shipped.
 
 Dependencies: generation core DISC-1122; CLI cognitive generation PLAT-1752 (same engine).
+
+Cross-references: PLAT-1860 is a duplicate entry for the same subject (this entry is canonical, recorded in the duplicate-reconciliation pass).
 
 Notes: The tier ladder escalates generation difficulty the way the socratic ladder DISC-1147 escalates hints, in reverse.
 

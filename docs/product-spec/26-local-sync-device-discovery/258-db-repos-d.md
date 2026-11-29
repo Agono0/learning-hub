@@ -53,6 +53,8 @@ Baseline: Implemented. Elaborative-interrogation repository shipped in packages/
 
 Dependencies: elaborative-interrogation core PLAT-1622.
 
+Cross-references: DISC-505 pins the test file.
+
 Notes: The epoch-day convention matching core is the alignment rule that keeps adaptive state consistent across the boundary.
 
 ### DISC-1163 Exam prep repository contract

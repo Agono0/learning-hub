@@ -24,6 +24,7 @@ Grounded in `packages/core/src/{games.ts,generation/index.ts,gkt/index.ts,guilds
   - [ ] Ladders and trials follow the engine schemas.
 - **Baseline:** [x] Implemented: `packages/core/src/generation/` shipped.
 - **Dependencies:** zod.
+- **Cross-references:** DISC-648 pins the test file.
 - **Notes:** Engine behind PLAT-1544; composed by the doctor in PLAT-1618.
 
 ### DISC-1123 GKT engine contract

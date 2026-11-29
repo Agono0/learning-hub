@@ -79,6 +79,8 @@ Baseline: Implemented. Global search shipped in packages/db.
 
 Dependencies: migrations 003 and 018 (search surface expansion); search route PLAT-1242.
 
+Cross-references: PLAT-1320 is a duplicate entry for the same subject (this entry is canonical, recorded in the duplicate-reconciliation pass).
+
 Notes: The LIKE fallback keeps search working on minimal wasm builds at reduced quality, never broken.
 
 ### DISC-1184 Share channel analytics repository contract

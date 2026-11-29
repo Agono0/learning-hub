@@ -37,6 +37,7 @@ Grounded in `packages/core/src/{cards.ts,math.ts,events.ts,errors.ts,types.ts}` 
   - [ ] Listener failures stay isolated.
 - **Baseline:** [x] Implemented: `packages/core/src/events.ts` shipped.
 - **Dependencies:** None.
+- **Cross-references:** DISC-625 pins the test file.
 - **Notes:** The decoupling seam for plugins and subsystems.
 
 ### PLAT-1598 Errors entry contract

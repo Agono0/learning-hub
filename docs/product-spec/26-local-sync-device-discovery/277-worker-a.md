@@ -99,6 +99,8 @@ Baseline: Implemented (inactive groundwork). LeagueRoom shipped unrouted.
 
 Dependencies: league-remote PLAT-1683 and league-remote-sync PLAT-1682 (the app-side counterparts); CLI leagues-remote DISC-1244 (same gate family).
 
+Cross-references: Duplicate of PLAT-1006 (canonical) for the same subject.
+
 Notes: This is the authority the league-remote bookkeeping signs toward; both sides spec'd as inactive groundwork.
 
 ### DISC-1260 Worker telemetry proxy contract

@@ -31,6 +31,8 @@ Baseline: Implemented. Habits repository shipped in packages/db.
 
 Dependencies: habits core PLAT-1589 (the convention source for the tasks domain too).
 
+Cross-references: Duplicate of PLAT-1308 (canonical) for the same subject.
+
 Notes: Idempotent check-ins make retry-safe UI free: a double-tap cannot double-count.
 
 ### PLAT-1676 Ideas repository contract
@@ -78,6 +80,8 @@ Acceptance:
 Baseline: Implemented. Images repository shipped in packages/db.
 
 Dependencies: visual learning core PLAT-1663 (occlusion cards); images route family PLAT-1210.
+
+Cross-references: Duplicate of PLAT-1310 (canonical) for the same subject.
 
 Notes: Small single-purpose repo: register, look up, list.
 
@@ -127,6 +131,8 @@ Acceptance:
 Baseline: Implemented. Interference repository shipped in packages/db.
 
 Dependencies: interference core PLAT-1640.
+
+Cross-references: DISC-507 pins the test file.
 
 Notes: Same never-write rule as context-variability: the audit observes and records decisions, it does not reschedule.
 

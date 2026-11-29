@@ -26,6 +26,7 @@ Grounded in `packages/core/src/{metrics.ts,model-inquiry/index.ts,motivation.ts,
   - [ ] The engine exports through the barrel.
 - **Baseline:** [x] Implemented: `packages/core/src/model-inquiry/` shipped.
 - **Dependencies:** None.
+- **Cross-references:** DISC-693 pins the test file.
 - **Notes:** Serves the model-inquiry studio in DISC-960's cohort.
 
 ### DISC-1133 Motivation contract

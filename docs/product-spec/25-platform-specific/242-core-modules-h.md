@@ -61,4 +61,5 @@ Grounded in `packages/core/src/{dualprocess/index.ts,dynamic-assessment/index.ts
   - [ ] Both modules export through the barrel.
 - **Baseline:** [x] Implemented: `packages/core/src/embodied-learning/` shipped.
 - **Dependencies:** None.
+- **Cross-references:** DISC-623 pins the test file.
 - **Notes:** Serves the embodied studio in PLAT-1465's cohort.

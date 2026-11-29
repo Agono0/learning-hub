@@ -26,6 +26,7 @@ Grounded in `packages/core/src/{fsrs.ts,fsrs-optimizer.ts,bkt.ts,elo.ts,xp.ts}` 
   - [ ] No I/O anywhere in the module.
 - **Baseline:** [x] Implemented: `packages/core/src/fsrs-optimizer.ts` shipped.
 - **Dependencies:** None beyond the runtime.
+- **Cross-references:** DISC-644 pins the test file.
 - **Notes:** Serves the optimize handler in DISC-960's cohort.
 
 ### PLAT-1587 BKT mastery contract

@@ -35,6 +35,7 @@ Grounded in `packages/db/tests/{focus-extras-repo,focus-lock-repo,guilds-repo,gr
   - [ ] An expired session closes with its reason recorded.
 - **Baseline:** [x] Implemented: `packages/db/tests/focus-lock-repo.test.ts` shipped.
 - **Dependencies:** DISC-510; PLAT-909 family (Tauri focus enforcement).
+- **Cross-references:** Test-side pair of DISC-1166 (canonical implementation entry).
 - **Notes:** The early-exit handshake is the anti-impulse design: leaving max focus takes a deliberate confirm, and the db is where that deliberation is recorded.
 
 ### DISC-512 Guilds repository contract
@@ -52,6 +53,7 @@ Grounded in `packages/db/tests/{focus-extras-repo,focus-lock-repo,guilds-repo,gr
   - [ ] A second claim of the same season reward fails.
 - **Baseline:** [x] Implemented: `packages/db/tests/guilds-repo.test.ts` shipped.
 - **Dependencies:** DISC-460; social surfaces consume these repos.
+- **Cross-references:** Test-side pair of DISC-1170 (canonical implementation entry).
 - **Notes:** Exactly-once reward claims mirror the arena settlement doctrine (PLAT-1040): anything that mints value gets a replay guard.
 
 ### DISC-513 Graph online repository contract

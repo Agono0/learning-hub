@@ -27,6 +27,7 @@ Grounded in `apps/extension/src/{manifest.json,service-worker.ts,capture.ts,fric
   - [ ] Rule application uses buildDnrRules output.
 - **Baseline:** [x] Implemented: `apps/extension/src/service-worker.ts` shipped.
 - **Dependencies:** PLAT-1239, DISC-738.
+- **Cross-references:** DISC-1261 is a duplicate entry for the same subject (this entry is canonical, recorded in the duplicate-reconciliation pass).
 - **Notes:** Fail-closed is the enforcer's reason to exist; a fail-open focus lock is a suggestion.
 
 ### PLAT-1241 Extension capture contract
@@ -41,6 +42,7 @@ Grounded in `apps/extension/src/{manifest.json,service-worker.ts,capture.ts,fric
   - [ ] Builders produce their pinned request shapes without a browser.
 - **Baseline:** [x] Implemented: `apps/extension/src/capture.ts` shipped.
 - **Dependencies:** PLAT-1240.
+- **Cross-references:** DISC-1263 is a duplicate entry for the same subject (this entry is canonical, recorded in the duplicate-reconciliation pass).
 - **Notes:** The chrome-free seam is why capture logic can be tested in the Node suite instead of an extension harness.
 
 ### PLAT-1242 Extension friction and popup contract

@@ -27,6 +27,8 @@ Baseline: Implemented. Journal repository shipped in packages/db.
 
 Dependencies: journal core PLAT-1642; XP system PLAT-1582.
 
+Cross-references: Duplicate of PLAT-1313 (canonical) for the same subject.
+
 Notes: Journal AI insights are persisted alongside the entries they derive from.
 
 ### PLAT-1681 Knowledge graph repository contract

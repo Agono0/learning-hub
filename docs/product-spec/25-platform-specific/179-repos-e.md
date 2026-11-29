@@ -17,6 +17,7 @@ Grounded in `packages/db/src/repos/{goals,guilds,habits,ideas,images}.ts` (read 
   - [ ] A deleted goal tombstones for sync.
 - **Baseline:** [x] Implemented: `packages/db/src/repos/goals.ts` shipped.
 - **Dependencies:** DISC-461, PLAT-1031.
+- **Cross-references:** DISC-1169 is a duplicate entry for the same subject (this entry is canonical, recorded in the duplicate-reconciliation pass).
 - **Notes:** The header cites Oettingen 2014 and Gollwitzer and Sheeran 2006 as the repo's framework notes, recorded descriptively.
 
 ### PLAT-1307 Guilds and seasonal pass repository contract
@@ -50,6 +51,7 @@ Grounded in `packages/db/src/repos/{goals,guilds,habits,ideas,images}.ts` (read 
   - [ ] todayDone respects the supplied timezone offset.
 - **Baseline:** [x] Implemented: `packages/db/src/repos/habits.ts` shipped.
 - **Dependencies:** DISC-461, PLAT-1282, DISC-449.
+- **Cross-references:** PLAT-1675 is a duplicate entry for the same subject (this entry is canonical, recorded in the duplicate-reconciliation pass).
 - **Notes:** The header cites Clear 2018 and Lally 2010 as the repo's framework notes, recorded descriptively.
 
 ### PLAT-1309 Ideas incubator repository contract
@@ -83,4 +85,5 @@ Grounded in `packages/db/src/repos/{goals,guilds,habits,ideas,images}.ts` (read 
   - [ ] Deleting a missing id returns false.
 - **Baseline:** [x] Implemented: `packages/db/src/repos/images.ts` shipped.
 - **Dependencies:** PLAT-1031, DISC-796.
+- **Cross-references:** PLAT-1677 is a duplicate entry for the same subject (this entry is canonical, recorded in the duplicate-reconciliation pass).
 - **Notes:** Occlusion cards (DISC-796 canvas family) hold their pixels here as ordinary image rows.

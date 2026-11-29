@@ -65,6 +65,7 @@ Grounded in `apps/web/src/components/{DifficultyAuditStudio,CollaborativeScripts
   - [ ] Optimistic and server values never render differently for the same input.
 - **Baseline:** [x] Implemented: `apps/web/src/components/DualProcessStudio.tsx` shipped.
 - **Dependencies:** DISC-839, DISC-840, PLAT-1366, PLAT-946.
+- **Cross-references:** PLAT-1108 pins the test file.
 - **Notes:** The mirror pattern (core in-browser plus same core behind the API) is the manual-mode guarantee; the deterministic engine is what makes the two equal.
 
 ### PLAT-1380 Skills studio contract

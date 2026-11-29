@@ -142,6 +142,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One
 - **UI:** Settings toggle.
 - **Repo placement:** Platform notification layers (`unknown`).
 - **Dependencies:** PLAT-514, 22-security-hardening entries.
+- **Cross-references:** Overlapping but distinct: PLAT-911 is canonical for the general case; this entry records its own edge-file angle.
 - **Acceptance:**
   - [ ] Hidden mode leaks nothing.
 - **Test plan:** Lock-screen inspection per mode.

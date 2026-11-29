@@ -14,6 +14,7 @@ Grounded in `packages/core/tests/{model-inquiry-engine,ontological-shift-engine,
   - [ ] The composite index combines the four pinned component scorers.
 - **Baseline:** [x] Implemented: `packages/core/tests/model-inquiry-engine.test.ts` shipped.
 - **Dependencies:** DISC-338, DISC-330.
+- **Cross-references:** Test-side pair of DISC-1132 (canonical implementation entry).
 - **Notes:** The web studio (PLAT-1211) serves this engine's scenarios; core owns the scoring.
 
 ### DISC-694 Ontological shift engine contract

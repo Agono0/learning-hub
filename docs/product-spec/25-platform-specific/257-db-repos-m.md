@@ -52,6 +52,8 @@ Baseline: Implemented. Learning stats repository shipped in packages/db.
 
 Dependencies: dashboard surfaces (stats route DISC-818); revlog and cards schema.
 
+Cross-references: Duplicate of PLAT-1329 (canonical) for the same subject.
+
 Notes: The per-host re-implementation counts in the header are the repo's own record of why this centralized.
 
 ### PLAT-1697 Study plan repository contract

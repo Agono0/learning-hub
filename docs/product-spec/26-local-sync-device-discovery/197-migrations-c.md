@@ -70,4 +70,5 @@ Grounded in `packages/db/src/migrations/01{1,2,3,4,5}-*.ts` (read this session).
   - [ ] The total_xp leaderboard index exists.
 - **Baseline:** [x] Implemented: `packages/db/src/migrations/015-guilds-seasons.ts` shipped.
 - **Dependencies:** DISC-810, PLAT-1307, DISC-848.
+- **Cross-references:** PLAT-1838 is a duplicate entry for the same subject (this entry is canonical, recorded in the duplicate-reconciliation pass).
 - **Notes:** Unique guild names are enforced in DDL, so the createGuild transaction never races into a duplicate.

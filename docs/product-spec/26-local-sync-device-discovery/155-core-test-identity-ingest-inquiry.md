@@ -15,6 +15,7 @@ Grounded in `packages/core/tests/{identity-crypto,implementation-intentions,info
   - [ ] Tampered payloads never verify.
 - **Baseline:** [x] Implemented: `packages/core/tests/identity-crypto.test.ts` shipped.
 - **Dependencies:** DISC-454, DISC-460.
+- **Cross-references:** Test-side pair of PLAT-1633 (canonical implementation entry).
 - **Notes:** This is the device-identity half of sync trust; verification failure is silent false, never an exception a caller could misread.
 
 ### DISC-658 Implementation intentions engine contract
@@ -77,4 +78,5 @@ Grounded in `packages/core/tests/{identity-crypto,implementation-intentions,info
   - [ ] A trial's metrics land in the pinned band for its fixture.
 - **Baseline:** [x] Implemented: `packages/core/tests/inquiry-engine.test.ts` shipped.
 - **Dependencies:** DISC-330, DISC-338.
+- **Cross-references:** Test-side pair of PLAT-1637 (canonical implementation entry).
 - **Notes:** VOTAT (vary one thing at a time) is the experiment-design skill the metrics reward; confounded designs score worse by construction.

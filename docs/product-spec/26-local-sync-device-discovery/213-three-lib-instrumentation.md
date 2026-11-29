@@ -75,4 +75,5 @@ Grounded in `apps/web/src/{lib/three/LowPolyCharacter.ts,lib/three/WorldMood.ts,
   - [ ] With registration missing, bounded fetch fails closed.
 - **Baseline:** [x] Implemented: `apps/web/src/instrumentation.ts` shipped.
 - **Dependencies:** `@/server/bounded-fetch`; `@/server/pinned-fetch-node`.
+- **Cross-references:** DISC-1363 is a duplicate entry for the same subject (this entry is canonical, recorded in the duplicate-reconciliation pass).
 - **Notes:** Fail-closed is the security property.

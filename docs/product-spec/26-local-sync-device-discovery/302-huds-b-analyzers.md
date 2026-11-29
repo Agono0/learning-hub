@@ -106,6 +106,8 @@ Baseline: Implemented. DualCodingAnalyzer shipped.
 
 Dependencies: dual coding studio PLAT-1107; canvas vein.
 
+Cross-references: Duplicate of DISC-1273 (canonical) for the same subject.
+
 Notes: Another orphaned-endpoint adoption, same pattern as QuickReviewWidget.
 
 ---

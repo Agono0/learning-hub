@@ -28,6 +28,8 @@ Baseline: Implemented. Extension service worker shipped.
 
 Dependencies: focus-lock core DISC-1115; sync orchestration DISC-1265.
 
+Cross-references: Duplicate of PLAT-1240 (canonical) for the same subject.
+
 Notes: Fail-closed means a sync failure during Max Focus keeps the block rules in place.
 
 ### DISC-1262 Extension popup contract
@@ -72,6 +74,8 @@ Acceptance:
 Baseline: Implemented. Extension capture shipped.
 
 Dependencies: service worker DISC-1261 (the injector).
+
+Cross-references: Duplicate of PLAT-1241 (canonical) for the same subject.
 
 Notes: chrome-free-by-construction is the testability stance shared across the extension's pure modules.
 

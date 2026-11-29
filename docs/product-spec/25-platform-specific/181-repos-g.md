@@ -83,4 +83,5 @@ Grounded in `packages/db/src/repos/{reminders,retention-planner,retrieval,retrie
   - [ ] Every hit kind is one of the 17 declared kinds.
 - **Baseline:** [x] Implemented: `packages/db/src/repos/search.ts` shipped.
 - **Dependencies:** PLAT-983, PLAT-1030.
+- **Cross-references:** Duplicate of DISC-1183 (canonical) for the same subject.
 - **Notes:** The header names migrations 003 and 018 as the FTS coverage history, recorded descriptively; those shipped migrations are not renumbered.

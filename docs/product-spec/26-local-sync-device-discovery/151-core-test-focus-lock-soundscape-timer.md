@@ -94,6 +94,7 @@ Grounded in `packages/core/tests/{focus-lock-battery,focus-lock-pin,focus-lock-r
   - [ ] Every generator honors its length and amplitude bounds.
 - **Baseline:** [x] Implemented: `packages/core/tests/focus-soundscape.test.ts` shipped.
 - **Dependencies:** DISC-632.
+- **Cross-references:** Test-side pair of DISC-1116 (canonical implementation entry).
 - **Notes:** Generators are deterministic-shaped but noise-filled; the suite pins invariants (length, bounds) instead of sample values.
 
 ### DISC-641 Focus timer engine contract
@@ -110,4 +111,5 @@ Grounded in `packages/core/tests/{focus-lock-battery,focus-lock-pin,focus-lock-r
   - [ ] Malformed persisted state deserializes to a safe idle, not a crash.
 - **Baseline:** [x] Implemented: `packages/core/tests/focus-timer.test.ts` shipped.
 - **Dependencies:** DISC-632, DISC-461.
+- **Cross-references:** Test-side pair of DISC-1117 (canonical implementation entry).
 - **Notes:** Same clock doctrine as the session machine (DISC-638): derive from wall time, treat persisted state as untrusted.

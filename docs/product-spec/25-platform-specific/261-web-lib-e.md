@@ -100,6 +100,8 @@ Baseline: Implemented. Import summary shipped in apps/web.
 
 Dependencies: anki-import route family PLAT-1190.
 
+Cross-references: Duplicate of PLAT-971 (canonical) for the same subject.
+
 Notes: "Built only from what the API returns" is the honesty rule for user-facing import reporting.
 
 ### PLAT-1719 Clay motion foundation contract

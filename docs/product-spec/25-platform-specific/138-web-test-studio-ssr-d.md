@@ -50,6 +50,7 @@ Grounded in `apps/web/tests/{deliberate-studio-integration,desirable-difficulty-
   - [ ] Metrics match the engine computation.
 - **Baseline:** [x] Implemented: `apps/web/tests/dual-coding-studio-integration.test.ts` shipped.
 - **Dependencies:** PLAT-1063, PLAT-987.
+- **Cross-references:** Test-side pair of PLAT-1384 (canonical implementation entry).
 - **Notes:** Mayer compliance is a checklist with teeth; engine-side audit means every surface grades identically.
 
 ### PLAT-1108 Dual process studio contract
@@ -66,6 +67,7 @@ Grounded in `apps/web/tests/{deliberate-studio-integration,desirable-difficulty-
   - [ ] Bias and decoupling scores match engine output.
 - **Baseline:** [x] Implemented: `apps/web/tests/dual-process-integration.test.ts` shipped.
 - **Dependencies:** PLAT-984, DISC-338.
+- **Cross-references:** Test-side pair of PLAT-1379 (canonical implementation entry).
 - **Notes:** The bias catalog is a research vocabulary; pinning it keeps the studio's labels meaningful across versions.
 
 ### PLAT-1109 Epistemic curiosity studio contract

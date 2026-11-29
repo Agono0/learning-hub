@@ -28,6 +28,7 @@ Grounded in `apps/web/tests/{flexibility-studio-integration,model-inquiry-studio
   - [ ] The 5-scenario catalog returns 200 with ok true and the pinned first id.
 - **Baseline:** [x] Implemented: `apps/web/tests/model-inquiry-studio-integration.test.ts` shipped.
 - **Dependencies:** PLAT-1159, DISC-338.
+- **Cross-references:** Test-side pair of PLAT-1404 (canonical implementation entry).
 - **Notes:** The scenario catalog is canonical and pinned, so a content change is a deliberate test change.
 
 ### PLAT-1212 Schema distillation studio contract

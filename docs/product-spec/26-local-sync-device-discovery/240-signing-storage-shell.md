@@ -26,6 +26,7 @@ Grounded in `apps/web/src/server/{online-signing.ts,storage.ts,pinned-fetch-node
   - [ ] Legacy on-disk rows still read.
 - **Baseline:** [x] Implemented: `apps/web/src/server/storage.ts` shipped.
 - **Dependencies:** `@learning-hub/db` images table.
+- **Cross-references:** Duplicate of DISC-846 (canonical) for the same subject.
 - **Notes:** The deliberate seam behind DISC-1056.
 
 ### DISC-1073 Pinned Node fetch contract

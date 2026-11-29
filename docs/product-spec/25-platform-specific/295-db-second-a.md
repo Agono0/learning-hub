@@ -47,6 +47,8 @@ Baseline: Implemented. Migration 015 shipped.
 
 Dependencies: league vein entries (the consumers); DISC-1323 tournaments.
 
+Cross-references: Duplicate of DISC-862 (canonical) for the same subject.
+
 Notes: Migration numbers are append-only history; new migrations take fresh numbers at implementation time.
 
 ### PLAT-1839 Migration 022 goal if-then contract
@@ -67,6 +69,8 @@ Acceptance:
 Baseline: Implemented. Migration 022 shipped.
 
 Dependencies: PLAT-1831 Implementation intentions engine contract (the consumer).
+
+Cross-references: DISC-869 is a duplicate entry for the same subject (this entry is canonical, recorded in the duplicate-reconciliation pass).
 
 Notes: Additive-only is the migration discipline: old data never needs rewriting for a coaching feature.
 

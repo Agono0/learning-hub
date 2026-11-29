@@ -28,6 +28,7 @@ Grounded in `apps/web/src/components/{SelfRegulatedLearningStudio,ElementInterac
   - [ ] The FSRS element deck exports.
 - **Baseline:** [x] Implemented: `apps/web/src/components/ElementInteractivityStudio.tsx` shipped.
 - **Dependencies:** `@learning-hub/core/interactivity`; ElementInteractivityHUD (PLAT-1429); `@/lib/audio-graph`; platform haptics.
+- **Cross-references:** PLAT-1092 pins the test file.
 - **Notes:** Display counterpart pairing follows the family pattern.
 
 ### PLAT-1443 System dynamics studio contract
