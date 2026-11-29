@@ -144,7 +144,9 @@ test('calendar setup drafts, range rendering, overflow, zone navigation and day 
     .toEqual({ start: '2026-11-29', end: '2026-12-10', hasTime: false })
   await page.getByLabel('Target day', { exact: true }).fill('2026-11-01')
   await page.getByRole('button', { name: 'Review date change', exact: true }).click()
-  await expect(page.getByRole('alert')).toContainText('before')
+  await expect(
+    page.getByRole('region', { name: 'Calendar', exact: true }).getByRole('alert'),
+  ).toContainText('before')
   // A new selection clears the error when the next valid reviewed edit begins.
   await page.getByLabel('Date change operation', { exact: true }).selectOption('move')
   await page.getByLabel('Target day', { exact: true }).fill('2026-11-27')
