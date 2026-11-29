@@ -14,7 +14,7 @@ Header: read at origin/main `3f6964447995e8a7b70dfbe5e2dd07ff91421b29`. Template
   5. `grade_diagnostics` with no responses scores 0 and bridges with base mastery 0.75.
   6. The last branch is `bridge_curriculum`, reached by fall-through, with defaults mastery 0.75, score 85 and level `L3_COUNTERFACTUAL`. `interventions` and `evidence` values are plain numbers with no range check; the equations clamp them later.
 - **Data:** none stored; the model is in code.
-- **API and events:** `GET /api/causal` returns model, problems and a baseline from `simulateIntervention(model, {})`. `POST /api/causal` returns `success`, `action` and one result key.
+- **API and events:** `GET /api/causal` returns model, problems and a baseline from `simulateIntervention(model, {})`. `POST /api/causal` returns `success` and `action` plus action-specific keys: `interventionalValues` for `simulate_intervention`, `result` for `evaluate_counterfactual`, `dsep` and `backdoor` for `check_dsep`, `assessment` and `bridge` for `grade_diagnostics`, and `bridge` for `bridge_curriculum`.
 - **UI:** `apps/web/app/causal` page and its studio.
 - **Repo placement:** handler above; re-export `apps/web/app/api/causal/route.ts`.
 - **Dependencies:** PLAT-1080, DISC-958 (contracts only; not re-specified here).
@@ -22,9 +22,9 @@ Header: read at origin/main `3f6964447995e8a7b70dfbe5e2dd07ff91421b29`. Template
   - [ ] An unknown variable id in `check_dsep` returns 400.
   - [ ] Each action has a handler test with and without a body.
   - [ ] The response documents which defaults were applied.
-- **Test plan:** handler tests per action; `packages/core/tests/counterfactual-engine.test.ts` covers the engine only.
-- **Sources:** the three files above (read); `apps/web/tests` has no causal integration test by that name.
-- **Baseline:** [~] works; no web test for the handler found.
+- **Test plan:** handler tests per action; `packages/core/tests/counterfactual-engine.test.ts` covers the engine; `apps/web/tests/causal-studio-integration.test.ts` already calls the handler for GET and for `simulate_intervention`, `evaluate_counterfactual` and `check_dsep`, so the missing handler cases are `grade_diagnostics`, `bridge_curriculum`, the empty-body defaults and the unknown-action rejection.
+- **Sources:** the three files above (read); `apps/web/tests/causal-studio-integration.test.ts` (read), which imports GET and POST from the handler.
+- **Baseline:** [~] works; the web handler test covers GET and three of the five actions only.
 - **Arabic and RTL:** variable names and labels are English.
 
 ### RSN-132 Abduction, intervention and d-separation rules

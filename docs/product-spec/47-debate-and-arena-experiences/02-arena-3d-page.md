@@ -158,8 +158,8 @@ Header: repo checked at commit 3f69644 of `main`. Template: `../00-entry-templat
   1. Grading is guarded: it no-ops without a mirror in `fighting` status, a config, or a current challenge; each grade resets reveal, confidence and the timer.
   2. `driveScene` maps the new mirror to the canvas handle: progress, boss phase, shield raise and break, counter, strike with crit flag, enrage, guardian or player defeat; without a handle all of it is skipped.
   3. Settlement sends `{ runId, exchanges: [{ cardId, grade, confidence, timeMs }], bestCombo, result }` from `buildArenaSummary`; ARN-102..108 own validation, atomicity and replay.
-  4. With no server-issued run id the page refuses to invent a payload: a danger toast "Settlement unavailable" explains there is nothing to settle against, and the results phase shows the no-settlement state (DBA-114).
-  5. A failed settlement POST shows a danger toast explaining that an already-settled run has its grades recorded and that otherwise nothing was scheduled and the run can be retried; settlement state stays null.
+  4. With no server-issued run id the page refuses to invent a payload: a danger toast titled "Settlement unavailable" explains there is nothing to settle against, and the results phase shows the no-settlement state (DBA-114).
+  5. A failed settlement POST shows a danger toast titled "Settlement failed" explaining that an already-settled run has its grades recorded and that otherwise nothing was scheduled and the run can be retried; settlement state stays null.
   6. Unlocked achievements surface as a success toast listing the badge keys; the weak-card count (grade 2 or lower) is computed here for the drill button (DBA-115).
 - **Data:** `settlement: SettlementResponse | null`, `settledRunId`, `weakCount`.
 - **API and events:** `POST /api/arena` (settlement).
@@ -207,7 +207,7 @@ Header: repo checked at commit 3f69644 of `main`. Template: `../00-entry-templat
 - **Rules and edge cases:**
   1. The rematch button renders only when the run settled and at least one card graded 2 or lower, and it requests `GET /api/arena?rematch={settledRunId}`.
   2. The nemesis drill requests `GET /api/arena?nemesis=1` from the NemesisPanel callback; it needs no settled run.
-  3. A drill that comes back empty (`drillEmpty`, no cards or no run id) returns to setup with a specific warning: "No weak cards left from that run" for rematch, "No nemesis cards yet, finish a few runs first" for nemesis.
+  3. A drill that comes back empty (`drillEmpty`, no cards or no run id) returns to setup with a specific warning. For rematch it says no weak cards are left from that run, with nothing to drill. For nemesis it says there are no nemesis cards yet and the learner should finish a few runs first. The code strings carry a dash and more words than this entry quotes.
   4. A started drill rebuilds the session exactly like a normal run (challenges, mirror, guardian, modifier) and clears `settledRunId` and `weakCount`, so a drill can itself settle and offer its own rematch.
   5. A failed drill request returns to setup with "The drill could not be started" and changes nothing else.
 - **Data:** `settledRunId`, `weakCount`; the drill branch of `SessionPayload` (`drill`, `drillEmpty`).
