@@ -91,46 +91,61 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 
 ### ORB-005 Capture receipts for long items
 - **Parent / sub-features:** ORB-001.
-- **What it does:** Large items show progress and a final receipt.
+- **What it does:** A receipt for long captures: progress while a big item saves and one final line with size, time and result. No upload progress exists in the app today, so the receipt is built from the timings the client already knows.
 - **Rules and edge cases:**
-  1. Receipt has size and time.
-  2. Failure receipt has reason.
-  3. Kept in activity list.
-  4. Cleared after 14 days.
-  5. Link to item.
-- **Data:** none.
-- **API and events:** none.
-- **UI:** a screen or setting.
+  1. Verified: the only real progress source in the web app is the update downloader (`progressRatio` clamps downloaded over total to 0..1 and returns 0 when total is 0 or not finite); capture saves send one request and have no progress events, so a bar is shown only for items over 1 MiB, where the client can read upload progress; below that the toast just says 'Saved'.
+  2. Verified `Toast.tsx`: default 4200 ms, at most 4 toasts, polite live region, `role='alert'` for danger, no action button; a receipt therefore cannot live in a toast and lives in the activity list.
+  3. Rule: a receipt row has `{id, itemId|null, kind, bytes, ms, result 'saved'|'failed', reason|null, at}`; text example 'Saved, 4.2 MB, 3 s'.
+  4. Rule: failure receipts keep the fixed reason code from the capture failure list (SNB-006) and one sentence; Retry is on the row.
+  5. Rule: the activity list keeps receipts 14 days, then removes them on the next open; the list is device local and never synced (proposal).
+  6. Rule: at most 200 receipts are kept; the 201st removes the oldest.
+  7. Rule: the row links to the item when `itemId` still exists; if the item was deleted the link is replaced by 'Item removed'.
+  8. Rule: sizes use MB with one decimal over 1 MiB and KB below; times use seconds, or 'under 1 s'.
+- **Data:** Receipt records as above in local storage, cap 200, age 14 days.
+- **API and events:** Pure `buildReceipt(input): Receipt` and `pruneReceipts(list, now): Receipt[]` (new); events `capture.receipt {result, bytes}` with no titles.
+- **UI:** Activity list rows with size, time and result, a Retry on failed rows and a link to the item; a progress bar with percent and text for items over 1 MiB.
 - **Repo placement:** `packages/core/src/confirm/receipt.ts` (new), tests `packages/core/tests/receipt.test.ts` (new)
 - **Dependencies:** OFL-003
 - **Acceptance:**
-  - [ ] Receipt shows size.
-- **Test plan:** Unit.
-- **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
-- **Arabic and RTL:** no direction-specific behavior.
+  - [ ] A 4404019 byte save that took 3100 ms reads 'Saved, 4.2 MB, 3 s'.
+  - [ ] A failed save shows its reason sentence and Retry.
+  - [ ] A receipt older than 14 days is gone after the next open.
+  - [ ] The 201st receipt removes the oldest.
+  - [ ] A receipt for a deleted item says 'Item removed'.
+  - [ ] Items under 1 MiB show no bar.
+- **Test plan:** Tests (new): `size_text_4404019_is_4_2_mb`, `time_text_under_1s`, `failed_receipt_has_reason_and_retry`, `prune_14_days_boundary` (day 13 kept, day 15 removed), `cap_200_drops_oldest`, `deleted_item_row_text`, `no_bar_under_1_mib`, `progress_ratio_total_0_is_0` (existing helper behavior), `event_has_no_title`.
+- **Sources:** `packages/db/src/schema.ts` (`notes`), `packages/db/src/repos/notes.ts`, `apps/web/src/server/handlers/notes/[id]/route.ts` and `apps/web/src/ui/Toast.tsx` (read) and `apps/web/src/platform/update-progress.ts` (read).
+- **Baseline:** `[ ]` no receipt list or upload progress for captures exists; `progressRatio` and the toast limits exist (verified).
+- **Arabic and RTL:** Receipt text exists in Arabic; sizes and seconds use the chosen digit set.
 
 ### ORB-006 Wrong destination fix
 - **Parent / sub-features:** ORB-001.
-- **What it does:** One tap moves a just captured item to another course or tag.
+- **What it does:** Fix a wrong destination right after capture. Real constraint: a note has one status (`inbox`, `project`, `area`, `resource`, `archive`) and an optional home deck; there is no tag list or course column on notes.
 - **Rules and edge cases:**
-  1. Move action in the toast and item.
-  2. Recent destinations first.
-  3. Keeps capture time.
-  4. Undo of move.
-  5. Audit entry.
-- **Data:** none.
-- **API and events:** none.
-- **UI:** a screen or setting.
+  1. Verified: `PATCH /api/notes/[id]` accepts `title`, `content`, `supertag`, `fields` and `status` (one of the 5 PARA values); the body has no `deckId`, so the home deck of a note cannot be changed through this route today (the `notes.deck_id` column exists).
+  2. Verified: the update keeps `created_at` and sets `updated_at` to now, and an unknown id returns 404 `{error:'not found'}`; so 'keeps capture time' holds for the created time and the list must sort by `created_at` for captures.
+  3. Verified: delete is a hard delete (`deleteNote`), there is no trash column on notes, so a trash and restore (ORB-003) needs a new column or table.
+  4. Rule: the Move action offers the 5 statuses, with the last 3 used first (recent destinations), and a deck picker once `deckId` is patchable (proposal: add `deckId: number|null` to the patch schema).
+  5. Rule: Move is one request; its undo sends the previous status back as a second PATCH; both are shown in the audit list as 'Moved from inbox to project'.
+  6. Rule: the Move button is in the capture toast area only while the toast lives (4200 ms default) and always in the item menu, so a missed toast is not a loss.
+  7. Rule: moving to `archive` asks nothing but shows 'Archived' with Undo for 8 seconds (proposal).
+  8. Rule: an audit entry has `{noteId, from, to, at}` stored locally, last 100 kept.
+- **Data:** Audit entries as above, local, cap 100; proposed patch field `deckId`.
+- **API and events:** `PATCH /api/notes/{id} {status}` (exists); proposed `{deckId}`; events `capture.moved {from, to}` with no titles.
+- **UI:** Move menu with 5 statuses and recent ones first; confirmation line 'Moved to project' with Undo; item menu entry 'Move to'.
 - **Repo placement:** `packages/core/src/confirm/move.ts` (new), tests `packages/core/tests/move.test.ts` (new)
 - **Dependencies:** ORB-001
 - **Acceptance:**
-  - [ ] Move keeps time.
-  - [ ] Undo works.
-- **Test plan:** Unit.
-- **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
-- **Arabic and RTL:** no direction-specific behavior.
+  - [ ] Moving a note to project changes `status` and keeps `created_at`.
+  - [ ] Undo restores the old status with one more request.
+  - [ ] An unknown note id shows the not found message.
+  - [ ] The recent list shows the last 3 destinations first.
+  - [ ] The item menu offers Move after the toast is gone.
+  - [ ] The audit row reads 'Moved from inbox to project'.
+- **Test plan:** Tests (new): `move_inbox_to_project_keeps_created_at`, `move_sets_updated_at`, `undo_sends_previous_status`, `unknown_id_404_message`, `invalid_status_rejected_400` (input 'trash'), `recent_destinations_last_3_first`, `move_available_after_toast_expires`, `audit_cap_100`, `deck_id_patch_after_change` (expected fail today), `event_has_no_title`.
+- **Sources:** `packages/db/src/schema.ts` (`notes`), `packages/db/src/repos/notes.ts`, `apps/web/src/server/handlers/notes/[id]/route.ts` and `apps/web/src/ui/Toast.tsx` (read).
+- **Baseline:** `[~]` status change by PATCH exists and keeps `created_at` (verified); deck change, recent list, undo and audit are `[ ]`; hard delete means no trash exists.
+- **Arabic and RTL:** Status names exist in Arabic; the menu aligns to the start side.
 
 ### ORB-007 Accessibility of confirmations
 - **Parent / sub-features:** ORB-001.
