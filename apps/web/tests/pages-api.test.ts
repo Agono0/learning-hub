@@ -1,7 +1,7 @@
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { beforeAll, expect, it } from 'vitest'
+import { beforeAll, expect, it, vi } from 'vitest'
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'pagesapi-')), 'db.sqlite')
 let H: {
   pages: typeof import('@/server/handlers/pages/route')
@@ -90,4 +90,26 @@ it('rejects undeclared API fields instead of mutating identity', async () => {
       )
     ).status,
   ).toBe(400)
+})
+
+const transport = vi.hoisted(() => ({ get: vi.fn(), send: vi.fn() }))
+vi.mock('@/lib/transport', () => ({ apiGet: transport.get, apiSend: transport.send }))
+it('uses the shared transport for reads and writes, preserving scope and payload', async () => {
+  const { pagesRequest } = await import('@/lib/pages-api')
+  transport.get.mockResolvedValue({ pages: [] })
+  transport.send.mockResolvedValue({ page: { id: 'p' } })
+  const directFetch = vi
+    .spyOn(globalThis, 'fetch')
+    .mockRejectedValue(new Error('raw fetch forbidden'))
+  try {
+    await expect(pagesRequest('pages?trash=1', 'scope')).resolves.toEqual({ pages: [] })
+    expect(transport.get).toHaveBeenCalledWith('/api/pages?trash=1&workspaceId=scope')
+    await pagesRequest('pages/p', 'scope', 'PATCH', { markdown: 'Body' })
+    expect(transport.send).toHaveBeenCalledWith('/api/pages/p?workspaceId=scope', 'PATCH', {
+      markdown: 'Body',
+    })
+    expect(directFetch).not.toHaveBeenCalled()
+  } finally {
+    directFetch.mockRestore()
+  }
 })

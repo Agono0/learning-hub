@@ -1,3 +1,4 @@
+import { apiGet, apiSend } from './transport'
 import type { Page } from '@learning-hub/core/pages/index'
 export interface WorkspaceSummary {
   id: string
@@ -15,18 +16,11 @@ export interface StoredPageDetail {
 export async function pagesRequest<T>(
   path: string,
   workspaceId?: string,
-  method = 'GET',
+  method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE' = 'GET',
   body?: unknown,
 ): Promise<T> {
-  const url = new URL(`/api/${path}`, window.location.origin)
+  const url = new URL(`/api/${path}`, 'http://localhost')
   if (workspaceId) url.searchParams.set('workspaceId', workspaceId)
-  const response = await fetch(url, {
-    method,
-    headers: body === undefined ? undefined : { 'content-type': 'application/json' },
-    body: body === undefined ? undefined : JSON.stringify(body),
-  })
-  const result = await response.json()
-  if (!response.ok)
-    throw new Error(typeof result.error === 'string' ? result.error : 'Page request failed')
-  return result as T
+  const target = url.pathname + url.search
+  return method === 'GET' ? apiGet<T>(target) : apiSend<T>(target, method, body)
 }

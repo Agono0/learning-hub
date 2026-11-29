@@ -59,7 +59,8 @@ an unsaved-changes confirmation. The page list intentionally uses ordinary
 navigation semantics, not an incomplete ARIA tree. It is not virtualized and
 has no drag/drop, keyboard tree mode, favorites, page properties editor, covers,
 alias editor, slug routes, live collaboration, command-palette integration or
-sidebar discovery link. Canonical `/p/<id>` routes are supported. The app's
+sidebar discovery link. Canonical `/p?pageId=<id>` links support reload and history selection on web and
+native static export. Page IDs are resolved locally, never enumerated at build time. The app's
 existing global navigation is unchanged.
 
 API: GET/POST `/api/workspaces`; GET/POST `/api/pages`; GET/PATCH/DELETE

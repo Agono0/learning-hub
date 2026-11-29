@@ -4,7 +4,20 @@ import type { Page } from '@learning-hub/core/pages/index'
 import { PageTree } from './PageTree'
 import { pagesRequest, type StoredPageDetail, type WorkspaceSummary } from '@/lib/pages-api'
 
-export function PageWorkspace({ initialPageId }: { initialPageId?: string }) {
+export function PageWorkspace() {
+  const [routePageId, setRoutePageId] = useState<string | null>(null)
+  useEffect(() => {
+    const readRoute = () => {
+      setRoutePageId(new URLSearchParams(window.location.search).get('pageId'))
+    }
+    readRoute()
+    window.addEventListener('popstate', readRoute)
+    return () => window.removeEventListener('popstate', readRoute)
+  }, [])
+  function navigatePage(id: string | null) {
+    window.history.pushState(null, '', id ? `/p?pageId=${encodeURIComponent(id)}` : '/p')
+    setRoutePageId(id)
+  }
   const [workspaces, setWorkspaces] = useState<WorkspaceSummary[]>([]),
     [workspaceId, setWorkspaceId] = useState('')
   const [pages, setPages] = useState<Page[]>([]),
@@ -65,11 +78,15 @@ export function PageWorkspace({ initialPageId }: { initialPageId?: string }) {
     }
   }, [workspaceId])
   useEffect(() => {
-    if (!initialPageId || !workspaceId) return
+    if (!routePageId || !workspaceId) {
+      setDetail(null)
+      setDirty(false)
+      return
+    }
     let current = true
     setDetail(null)
     setError('')
-    pagesRequest<StoredPageDetail>(`pages/${encodeURIComponent(initialPageId)}`, workspaceId)
+    pagesRequest<StoredPageDetail>(`pages/${encodeURIComponent(routePageId)}`, workspaceId)
       .then((r) => {
         if (current) {
           setDetail(r)
@@ -85,7 +102,7 @@ export function PageWorkspace({ initialPageId }: { initialPageId?: string }) {
     return () => {
       current = false
     }
-  }, [initialPageId, workspaceId])
+  }, [routePageId, workspaceId])
   useEffect(() => {
     const prevent = (e: BeforeUnloadEvent) => {
       if (dirty) e.preventDefault()
@@ -93,16 +110,8 @@ export function PageWorkspace({ initialPageId }: { initialPageId?: string }) {
     window.addEventListener('beforeunload', prevent)
     return () => window.removeEventListener('beforeunload', prevent)
   }, [dirty])
-  async function openPage(id: string) {
-    await action(async () => {
-      const opened = await pagesRequest<StoredPageDetail>(`pages/${id}`, workspaceId)
-      setDetail(opened)
-      setTitle(opened.page.title)
-      setMarkdown(opened.markdown)
-      setParentId(opened.page.parentId ?? '')
-      setDirty(false)
-      window.history.pushState(null, '', `/p/${id}`)
-    })
+  function openPage(id: string) {
+    navigatePage(id)
   }
   function mayLeave() {
     return !dirty || window.confirm('Discard unsaved page changes?')
@@ -154,7 +163,7 @@ export function PageWorkspace({ initialPageId }: { initialPageId?: string }) {
             onChange={(e) => {
               if (mayLeave()) {
                 setWorkspaceId(e.target.value)
-                window.history.pushState(null, '', '/p')
+                navigatePage(null)
               }
             }}
           >
@@ -182,7 +191,7 @@ export function PageWorkspace({ initialPageId }: { initialPageId?: string }) {
                     setWorkspaces([...workspaces, r.workspace])
                     setWorkspaceId(r.workspace.id)
                     setDetail(null)
-                    window.history.pushState(null, '', '/p')
+                    navigatePage(null)
                   })
               }}
             >
@@ -198,7 +207,7 @@ export function PageWorkspace({ initialPageId }: { initialPageId?: string }) {
                       title: 'Untitled page',
                     })
                     await refresh(workspaceId)
-                    window.history.pushState(null, '', `/p/${r.page.id}`)
+                    navigatePage(r.page.id)
                     const opened = await pagesRequest<StoredPageDetail>(
                       `pages/${r.page.id}`,
                       workspaceId,
@@ -218,7 +227,7 @@ export function PageWorkspace({ initialPageId }: { initialPageId?: string }) {
             workspaceId={workspaceId}
             selectedId={detail?.page.id}
             onOpen={(id) => {
-              if (mayLeave()) void openPage(id)
+              if (mayLeave()) openPage(id)
             }}
           />
           <details className="mt-5 border-t pt-3">
@@ -384,7 +393,7 @@ export function PageWorkspace({ initialPageId }: { initialPageId?: string }) {
                         setDetail(null)
                         setDirty(false)
                         await refresh(workspaceId)
-                        window.history.pushState(null, '', '/p')
+                        navigatePage(null)
                       })
                   }}
                 >
