@@ -257,5 +257,14 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-1506..ARE-1511 exam sitting end summary depth (`233-exam-sitting-end-summary-depth.md`)
 - ARE-1512..ARE-1517 exam late added learner handling depth (`234-exam-late-added-learner-handling-depth.md`)
 - ARE-1518..ARE-1523 exam result correction notice depth (`235-exam-result-correction-notice-depth.md`)
+- ARE-1524..ARE-1529 exam paper candidate number depth (`236-exam-paper-candidate-number-depth.md`)
+- ARE-1530..ARE-1535 exam open answer box size depth (`237-exam-open-answer-box-size-depth.md`)
+- ARE-1536..ARE-1541 exam learner review filters depth (`238-exam-learner-review-filters-depth.md`)
+- ARE-1542..ARE-1547 exam overall attempt comment depth (`239-exam-overall-attempt-comment-depth.md`)
+- ARE-1548..ARE-1553 exam room invigilation assignment depth (`240-exam-room-invigilation-assignment-depth.md`)
+- ARE-1554..ARE-1559 exam marking session resume depth (`241-exam-marking-session-resume-depth.md`)
+- ARE-1560..ARE-1565 exam question length warnings depth (`242-exam-question-length-warnings-depth.md`)
+- ARE-1566..ARE-1571 exam teacher results table view depth (`243-exam-teacher-results-table-view-depth.md`)
+- ARE-1572..ARE-1577 exam learner exam list depth (`244-exam-learner-exam-list-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
