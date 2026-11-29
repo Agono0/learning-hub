@@ -1,0 +1,141 @@
+/**
+ * Learning HUB — Message catalog core and locale formatting (I18N-001 core,
+ * LAN-002 direction, LAN formatting rules).
+ *
+ * The catalog is a flat map of message keys to strings per locale. Every
+ * user-facing label the new ambient/settings code adds is a catalog key,
+ * never a literal (SET-003 RTL rule: "Registry labels are keys into the
+ * message catalog, not literals"). The translator resolves a key with a
+ * fallback chain: requested locale → base language → English → the key
+ * itself (so a missing translation is visible in development, never blank).
+ *
+ * Direction is derived from the locale, not stored, so a language switch
+ * flips layout without a second setting (LAN-002).
+ */
+import { ar } from './catalogs/ar'
+import { en } from './catalogs/en'
+
+/** Locales with shipped catalogs. */
+export const SUPPORTED_LOCALES = ['en', 'ar'] as const
+export type SupportedLocale = (typeof SUPPORTED_LOCALES)[number]
+
+export const DEFAULT_LOCALE: SupportedLocale = 'en'
+
+/** Bundled catalogs. */
+export const CATALOGS: Record<SupportedLocale, Record<string, string>> = { en, ar }
+
+/** True when the locale's catalog exists. */
+export function isSupportedLocale(locale: string): locale is SupportedLocale {
+  return (SUPPORTED_LOCALES as readonly string[]).includes(locale)
+}
+
+/**
+ * Text direction for a locale (LAN-002). Arabic is RTL; everything else we
+ * ship today is LTR. Derived from the locale so direction can never drift
+ * from the active language.
+ */
+export function directionFor(locale: string): 'ltr' | 'rtl' {
+  return baseLanguage(locale) === 'ar' ? 'rtl' : 'ltr'
+}
+
+/** Base language subtag: "ar-EG" → "ar". */
+export function baseLanguage(locale: string): string {
+  return locale.split('-')[0]!.toLowerCase()
+}
+
+/** Interpolation params for {@link Translator.t}. */
+export type MessageParams = Record<string, string | number>
+
+export interface Translator {
+  locale: SupportedLocale
+  dir: 'ltr' | 'rtl'
+  /** Resolves a key with params; falls back to English, then to the key. */
+  t(key: string, params?: MessageParams): string
+  /** True when the key exists in the active locale or English. */
+  has(key: string): boolean
+}
+
+/**
+ * Creates a translator for a locale. Unknown locales fall back to English
+ * entirely (with the key visible on misses).
+ */
+export function createTranslator(
+  locale: string,
+  catalogs: Record<string, Record<string, string>> = CATALOGS,
+): Translator {
+  const resolved: SupportedLocale = isSupportedLocale(locale) ? locale : DEFAULT_LOCALE
+  const lookup = (key: string): string | undefined => {
+    const direct = catalogs[resolved]?.[key]
+    if (direct !== undefined) return direct
+    const base = baseLanguage(resolved)
+    const baseHit = catalogs[base]?.[key]
+    if (baseHit !== undefined) return baseHit
+    return catalogs[DEFAULT_LOCALE]?.[key]
+  }
+  return {
+    locale: resolved,
+    dir: directionFor(resolved),
+    t(key, params) {
+      const template = lookup(key) ?? key
+      if (!params) return template
+      return template.replace(/\{(\w+)\}/g, (m, name: string) =>
+        params[name] === undefined ? m : String(params[name]),
+      )
+    },
+    has: (key) => lookup(key) !== undefined,
+  }
+}
+
+/**
+ * Formats a number in the locale using Latin digits. Spec 13.11: digits in
+ * UI chrome stay Latin for consistency with timers and stats; Arabic content
+ * text keeps its own digits. `numberingSystem: 'latn'` makes that explicit
+ * and deterministic across platforms.
+ */
+export function formatNumber(
+  value: number,
+  locale: string,
+  options?: Intl.NumberFormatOptions,
+): string {
+  return new Intl.NumberFormat(withLatinDigits(locale), options).format(value)
+}
+
+/** Formats a duration in minutes as "h:mm" using locale digits rules. */
+export function formatMinutes(totalMinutes: number, locale: string): string {
+  const minutes = Math.max(0, Math.round(totalMinutes))
+  const h = Math.floor(minutes / 60)
+  const m = minutes % 60
+  const mm = formatNumber(m, locale).padStart(2, '0')
+  return `${formatNumber(h, locale)}:${mm}`
+}
+
+/** Formats a date for headers, Gregorian, locale month names. */
+export function formatDate(
+  date: Date,
+  locale: string,
+  options?: Intl.DateTimeFormatOptions,
+): string {
+  return new Intl.DateTimeFormat(withLatinDigits(locale), {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+    ...options,
+  }).format(date)
+}
+
+/** Formats a wall-clock time (HH:MM by default). */
+export function formatTime(
+  date: Date,
+  locale: string,
+  options?: Intl.DateTimeFormatOptions,
+): string {
+  return new Intl.DateTimeFormat(withLatinDigits(locale), {
+    hour: '2-digit',
+    minute: '2-digit',
+    ...options,
+  }).format(date)
+}
+
+function withLatinDigits(locale: string): string {
+  return `${locale}-u-nu-latn`
+}
