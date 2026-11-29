@@ -24,14 +24,14 @@ Migration note: any new table below says "new migration, number assigned at impl
   7. Links are never shown to non admins.
   8. Creating and revoking are audit events.
 - **Data:** none.
-- **API and events:** not yet designed; route names are assigned at implementation.
-- **UI:** as described in the rules above.
+- **API and events:** `POST /api/workspaces/[id]/invite-links`, `DELETE .../[linkId]`.
+- **UI:** Settings list with role, expiry, uses left and Revoke.
 - **Repo placement:** `packages/core/src/workspace/invite-links.ts` (new).
-- **Dependencies:** PGS-001
+- **Dependencies:** permissions surface (04.21), PGS-540 audit
 - **Acceptance:**
-  - [ ] An invite link has a role, an expiry and a use limit is tested.
-  - [ ] Expiry is 1 to 30 days, default 7 is tested.
-  - [ ] Limits are constants.
+  - [ ] Expiry outside 1 to 30 days is rejected.
+  - [ ] A revoked link returns the revoked message at once.
+  - [ ] Unlimited uses need an admin.
 - **Test plan:** link tests.
 - **Sources:** `../research/notion-inventory-02-blocks.md` (behavior only); our rules.
 - **Baseline:** [ ] nothing exists for this yet.
@@ -51,14 +51,14 @@ Migration note: any new table below says "new migration, number assigned at impl
   7. Accepting needs sign in with any email, then confirms the invited address.
   8. A declined invite is marked.
 - **Data:** none.
-- **API and events:** not yet designed; route names are assigned at implementation.
-- **UI:** as described in the rules above.
+- **API and events:** `POST /api/workspaces/[id]/invites` {emails[], role}.
+- **UI:** Invite dialog with chips, status list and Resend.
 - **Repo placement:** `packages/core/src/workspace/invite-email.ts` (new).
-- **Dependencies:** PGS-001
+- **Dependencies:** PGS-580, PGS-530 limits
 - **Acceptance:**
-  - [ ] An invite goes to one address with a role is tested.
-  - [ ] Up to 50 addresses per batch is tested.
-  - [ ] Limits are constants.
+  - [ ] The 51st address is refused.
+  - [ ] Resend within an hour is refused.
+  - [ ] An invite older than 14 days shows Expired.
 - **Test plan:** email invite tests.
 - **Sources:** `../research/notion-inventory-02-blocks.md` (behavior only); our rules.
 - **Baseline:** [ ] nothing exists for this yet.
@@ -78,14 +78,14 @@ Migration note: any new table below says "new migration, number assigned at impl
   7. Repeat denied requests are limited to 3 per 90 days.
   8. Requests are listed to admins only.
 - **Data:** none.
-- **API and events:** not yet designed; route names are assigned at implementation.
-- **UI:** as described in the rules above.
+- **API and events:** `POST /api/workspaces/[id]/join-requests`, `PATCH .../[id]` approve or deny.
+- **UI:** Request form with note; admin queue.
 - **Repo placement:** `packages/core/src/workspace/join-requests.ts` (new).
-- **Dependencies:** PGS-001
+- **Dependencies:** PGS-580, permissions surface (04.21)
 - **Acceptance:**
-  - [ ] A person can request access with a note up to 300 characters is tested.
-  - [ ] Admins approve or deny is tested.
-  - [ ] Limits are constants.
+  - [ ] A second open request is refused.
+  - [ ] Requests close after 30 days.
+  - [ ] A fourth denied request in 90 days is blocked.
 - **Test plan:** request tests.
 - **Sources:** `../research/notion-inventory-02-blocks.md` (behavior only); our rules.
 - **Baseline:** [ ] nothing exists for this yet.
@@ -105,14 +105,14 @@ Migration note: any new table below says "new migration, number assigned at impl
   7. Turning it off does not remove members.
   8. Changes are audit events.
 - **Data:** none.
-- **API and events:** not yet designed; route names are assigned at implementation.
-- **UI:** as described in the rules above.
+- **API and events:** `PUT /api/workspaces/[id]/domain-join`; verification record check job.
+- **UI:** Settings toggle with DNS instructions and status.
 - **Repo placement:** `packages/core/src/workspace/domain-join.ts` (new).
-- **Dependencies:** PGS-001
+- **Dependencies:** PGS-580, PGS-540
 - **Acceptance:**
-  - [ ] An admin can allow auto join for a verified email domain is tested.
-  - [ ] Default is off is tested.
-  - [ ] Limits are constants.
+  - [ ] Free mail domains are refused.
+  - [ ] Unverified domains never auto join.
+  - [ ] Turning off leaves members in place.
 - **Test plan:** domain tests.
 - **Sources:** `../research/notion-inventory-02-blocks.md` (behavior only); our rules.
 - **Baseline:** [ ] nothing exists for this yet.
@@ -132,14 +132,14 @@ Migration note: any new table below says "new migration, number assigned at impl
   7. Seats update at once.
   8. Both actions are audit events.
 - **Data:** none.
-- **API and events:** not yet designed; route names are assigned at implementation.
-- **UI:** as described in the rules above.
+- **API and events:** `POST /api/workspaces/[id]/leave`, `DELETE .../members/[id]` with reassign target.
+- **UI:** Confirm dialog with reassign picker.
 - **Repo placement:** `packages/core/src/workspace/leave.ts` (new).
-- **Dependencies:** PGS-001
+- **Dependencies:** ownership transfer (04.34), PGS-530
 - **Acceptance:**
-  - [ ] A member can leave unless they are the last admin is tested.
-  - [ ] Removal asks to reassign owned pages is tested.
-  - [ ] Limits are constants.
+  - [ ] The last admin cannot leave.
+  - [ ] Unassigned pages go to the workspace owner.
+  - [ ] Offline edits after removal are rejected on sync with a message.
 - **Test plan:** leave tests.
 - **Sources:** `../research/notion-inventory-02-blocks.md` (behavior only); our rules.
 - **Baseline:** [ ] nothing exists for this yet.

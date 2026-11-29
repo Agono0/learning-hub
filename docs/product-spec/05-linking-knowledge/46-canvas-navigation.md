@@ -24,14 +24,14 @@ Migration note: any new table below says "new migration, number assigned at impl
   7. Zoom is saved per board per device.
   8. Pinch zoom works on touch.
 - **Data:** none.
-- **API and events:** not yet designed; route names are assigned at implementation.
-- **UI:** as described in the rules above.
+- **API and events:** none; viewport state saved per board per device.
+- **UI:** Zoom control, fit actions.
 - **Repo placement:** `apps/web/src/components/canvas/viewport.ts` (new).
-- **Dependencies:** KNW-001
+- **Dependencies:** KNW-020
 - **Acceptance:**
-  - [ ] Zoom ranges from 10 to 400 percent is tested.
-  - [ ] Zoom shortcuts step by 10 percent is tested.
-  - [ ] Limits are constants.
+  - [ ] Zoom clamps at 10 and 400.
+  - [ ] Zoom centers on the pointer.
+  - [ ] Fit to selection works with one node.
 - **Test plan:** zoom tests.
 - **Sources:** `../research/obsidian-inventory-04-graph.md` (behavior only); our rules.
 - **Baseline:** [ ] nothing exists for this yet.
@@ -51,14 +51,14 @@ Migration note: any new table below says "new migration, number assigned at impl
   7. It is hidden under 3 nodes.
   8. It is not read by screen readers, which get a text summary.
 - **Data:** none.
-- **API and events:** not yet designed; route names are assigned at implementation.
-- **UI:** as described in the rules above.
+- **API and events:** none; client render.
+- **UI:** Minimap in a corner with viewport box.
 - **Repo placement:** `apps/web/src/components/canvas/Minimap.tsx` (new).
-- **Dependencies:** KNW-001
+- **Dependencies:** KNW-590
 - **Acceptance:**
-  - [ ] The minimap shows the board in a corner is tested.
-  - [ ] It can be hidden is tested.
-  - [ ] Limits are constants.
+  - [ ] Hidden under 3 nodes.
+  - [ ] Drag moves viewport.
+  - [ ] Updates within 200 ms.
 - **Test plan:** minimap tests.
 - **Sources:** `../research/obsidian-inventory-04-graph.md` (behavior only); our rules.
 - **Baseline:** [ ] nothing exists for this yet.
@@ -78,14 +78,14 @@ Migration note: any new table below says "new migration, number assigned at impl
   7. Search is case insensitive.
   8. Empty results show a message.
 - **Data:** none.
-- **API and events:** not yet designed; route names are assigned at implementation.
-- **UI:** as described in the rules above.
+- **API and events:** none; client search over loaded nodes.
+- **UI:** Find box with result list and next and previous keys.
 - **Repo placement:** `apps/web/src/components/canvas/find.ts` (new).
-- **Dependencies:** KNW-001
+- **Dependencies:** KNW-590
 - **Acceptance:**
-  - [ ] A search box finds nodes by text is tested.
-  - [ ] Selecting a result pans and zooms to it is tested.
-  - [ ] Limits are constants.
+  - [ ] Shows at most 10 results.
+  - [ ] Hidden nodes are not offered.
+  - [ ] Empty result shows a message.
 - **Test plan:** find tests.
 - **Sources:** `../research/obsidian-inventory-04-graph.md` (behavior only); our rules.
 - **Baseline:** [ ] nothing exists for this yet.
@@ -105,14 +105,14 @@ Migration note: any new table below says "new migration, number assigned at impl
   7. Names are up to 40 characters.
   8. Presentation mode can use views in order.
 - **Data:** `canvas_views`. New migration, number assigned at implementation.
-- **API and events:** not yet designed; route names are assigned at implementation.
-- **UI:** as described in the rules above.
+- **API and events:** `/api/canvases/[id]/views`.
+- **UI:** Views menu with numbered shortcuts.
 - **Repo placement:** `apps/web/src/components/canvas/views.ts` (new).
-- **Dependencies:** KNW-001
+- **Dependencies:** KNW-590, canvas presentation mode (05.19)
 - **Acceptance:**
-  - [ ] A view is a saved position and zoom with a name is tested.
-  - [ ] Up to 20 views per board is tested.
-  - [ ] Limits are constants.
+  - [ ] The 21st view is refused.
+  - [ ] Names are at most 40 characters.
+  - [ ] A view of a deleted area still opens.
 - **Test plan:** view tests.
 - **Sources:** `../research/obsidian-inventory-04-graph.md` (behavior only); our rules.
 - **Baseline:** [ ] nothing exists for this yet.
@@ -132,14 +132,14 @@ Migration note: any new table below says "new migration, number assigned at impl
   7. A perf test fixture of 5000 nodes exists.
   8. Limits are labeled proposals.
 - **Data:** none.
-- **API and events:** not yet designed; route names are assigned at implementation.
-- **UI:** as described in the rules above.
+- **API and events:** none; client culling.
+- **UI:** Notice banner on boards over 2000 nodes.
 - **Repo placement:** `apps/web/src/components/canvas/virtualize.ts` (new).
-- **Dependencies:** KNW-001
+- **Dependencies:** KNW-590
 - **Acceptance:**
-  - [ ] Only nodes in the viewport plus a margin are drawn is tested.
-  - [ ] Boards with over 2000 nodes show a notice and use simple rendering below 40 percent zoom is tested.
-  - [ ] Limits are constants.
+  - [ ] Only visible nodes are drawn plus a margin.
+  - [ ] Over 2000 nodes uses simple rendering below 40 percent zoom.
+  - [ ] The 5000 node fixture keeps 30 fps on the reference device.
 - **Test plan:** perf test.
 - **Sources:** `../research/obsidian-inventory-04-graph.md` (behavior only); our rules.
 - **Baseline:** [ ] nothing exists for this yet.

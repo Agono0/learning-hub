@@ -24,14 +24,14 @@ Migration note: any new table below says "new migration, number assigned at impl
   7. A capture records time and source.
   8. A failed save keeps the text and offers retry.
 - **Data:** none.
-- **API and events:** not yet designed; route names are assigned at implementation.
-- **UI:** as described in the rules above.
+- **API and events:** `POST /api/capture` {text, source}; emits `capture.created`.
+- **UI:** Dialog with textarea, counter at 4500, Save and Cancel; toast on save.
 - **Repo placement:** `apps/web/src/components/capture/CaptureDialog.tsx` (new).
-- **Dependencies:** PGS-001
+- **Dependencies:** page creation flow (04.10), offline surface (04.24)
 - **Acceptance:**
-  - [ ] Capture opens from a global shortcut, a button and the share target is tested.
-  - [ ] A capture is plain text up to 5000 characters is tested.
-  - [ ] Limits are constants.
+  - [ ] Text over 5000 characters is rejected with the counter in error state.
+  - [ ] Offline save is queued and appears in the inbox with a pending mark.
+  - [ ] Empty text keeps Save disabled.
 - **Test plan:** capture tests.
 - **Sources:** `../research/notion-inventory-02-blocks.md` (behavior only); our rules.
 - **Baseline:** [ ] nothing exists for this yet.
@@ -51,14 +51,14 @@ Migration note: any new table below says "new migration, number assigned at impl
   7. An empty inbox shows an empty state.
   8. The count shows on the sidebar item.
 - **Data:** none.
-- **API and events:** not yet designed; route names are assigned at implementation.
-- **UI:** as described in the rules above.
+- **API and events:** `GET /api/capture?cursor=&q=`.
+- **UI:** Sidebar item with count; list rows with first line and relative age.
 - **Repo placement:** `apps/web/src/components/capture/Inbox.tsx` (new).
-- **Dependencies:** PGS-001
+- **Dependencies:** PGS-560
 - **Acceptance:**
-  - [ ] The inbox lists captures newest first is tested.
-  - [ ] Each item shows a first line and age is tested.
-  - [ ] Limits are constants.
+  - [ ] The 501st item is refused with the limit message.
+  - [ ] Search filters by substring, case insensitive.
+  - [ ] Another person never sees these items.
 - **Test plan:** inbox tests.
 - **Sources:** `../research/notion-inventory-02-blocks.md` (behavior only); our rules.
 - **Baseline:** [ ] nothing exists for this yet.
@@ -78,14 +78,14 @@ Migration note: any new table below says "new migration, number assigned at impl
   7. Sorting is logged in history of the target page.
   8. Dropped targets show a picker with recents.
 - **Data:** none.
-- **API and events:** not yet designed; route names are assigned at implementation.
-- **UI:** as described in the rules above.
+- **API and events:** `POST /api/capture/[id]/sort` {target: block|page|task, targetId?}.
+- **UI:** Row menu Move to, with recents picker and 10 second undo toast.
 - **Repo placement:** `packages/core/src/capture/sort.ts` (new).
-- **Dependencies:** PGS-001
+- **Dependencies:** PGS-561, bulk tree actions (04.31), page creation flow (04.10)
 - **Acceptance:**
-  - [ ] An item can be moved into a page as a new block at the end is tested.
-  - [ ] An item can become a new page titled from its first line, capped at 100 characters is tested.
-  - [ ] Limits are constants.
+  - [ ] A new page title is the first line cut at 100 characters.
+  - [ ] Undo within 10 seconds restores the item and removes the block.
+  - [ ] Bulk sort of 51 items is refused.
 - **Test plan:** sort tests.
 - **Sources:** `../research/notion-inventory-02-blocks.md` (behavior only); our rules.
 - **Baseline:** [ ] nothing exists for this yet.
@@ -105,14 +105,14 @@ Migration note: any new table below says "new migration, number assigned at impl
   7. No item is shared.
   8. Purge is manual only.
 - **Data:** none.
-- **API and events:** not yet designed; route names are assigned at implementation.
-- **UI:** as described in the rules above.
+- **API and events:** `DELETE /api/capture/[id]`; export `GET /api/capture/export`.
+- **UI:** Settings line showing count and a banner at 450.
 - **Repo placement:** `packages/core/src/capture/retention.ts` (new).
-- **Dependencies:** PGS-001
+- **Dependencies:** PGS-561, trash.ts TRASH_TTL_DAYS
 - **Acceptance:**
-  - [ ] Unsorted items stay until sorted or deleted is tested.
-  - [ ] Deleted items go to trash for 30 days is tested.
-  - [ ] Limits are constants.
+  - [ ] Deleted item is restorable for 30 days then purged.
+  - [ ] Banner shows at 450 items.
+  - [ ] Account deletion removes all items.
 - **Test plan:** retention tests.
 - **Sources:** `../research/notion-inventory-02-blocks.md` (behavior only); our rules.
 - **Baseline:** [ ] nothing exists for this yet.
@@ -132,14 +132,14 @@ Migration note: any new table below says "new migration, number assigned at impl
   7. The source app name is stored when given.
   8. The capture is private.
 - **Data:** none.
-- **API and events:** not yet designed; route names are assigned at implementation.
-- **UI:** as described in the rules above.
+- **API and events:** `POST /api/capture/share` {text|url|file, app}.
+- **UI:** Share target page with confirmation screen.
 - **Repo placement:** `apps/web/src/lib/share-target.ts` (new).
-- **Dependencies:** PGS-001
+- **Dependencies:** PGS-560
 - **Acceptance:**
-  - [ ] Share from the system sheet creates a capture with the shared text or link is tested.
-  - [ ] A shared link keeps only the URL and title is tested.
-  - [ ] Limits are constants.
+  - [ ] A shared file over 10 MB is refused.
+  - [ ] Two identical shares within 10 seconds make one item.
+  - [ ] A link share stores URL and title only, with no fetch.
 - **Test plan:** share tests.
 - **Sources:** `../research/notion-inventory-02-blocks.md` (behavior only); our rules.
 - **Baseline:** [ ] nothing exists for this yet.

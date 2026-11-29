@@ -24,14 +24,14 @@ Migration note: any new table below says "new migration, number assigned at impl
   7. The card is at most 360 pixels wide.
   8. Previews load from a cache first.
 - **Data:** none.
-- **API and events:** not yet designed; route names are assigned at implementation.
-- **UI:** as described in the rules above.
+- **API and events:** `GET /api/notes/[id]/preview`.
+- **UI:** Hover card of at most 360 pixels.
 - **Repo placement:** `apps/web/src/components/knowledge/LinkPreview.tsx` (new).
-- **Dependencies:** KNW-001
+- **Dependencies:** wiki link syntax (05.14), links and sharing rules (05.27)
 - **Acceptance:**
-  - [ ] A preview shows title, first 300 characters and up to 3 tags is tested.
-  - [ ] Images in the preview are limited to one thumbnail is tested.
-  - [ ] Limits are constants.
+  - [ ] A locked target shows no title.
+  - [ ] A missing target shows the missing state.
+  - [ ] Preview text is plain with 300 characters at most.
 - **Test plan:** preview tests.
 - **Sources:** `../research/obsidian-inventory-04-graph.md` (behavior only); our rules.
 - **Baseline:** [ ] nothing exists for this yet.
@@ -51,14 +51,14 @@ Migration note: any new table below says "new migration, number assigned at impl
   7. Previews are off while dragging.
   8. Reduced motion removes fades.
 - **Data:** none.
-- **API and events:** not yet designed; route names are assigned at implementation.
-- **UI:** as described in the rules above.
+- **API and events:** none, client timing only.
+- **UI:** Delay settings in the preview card behavior.
 - **Repo placement:** `apps/web/src/lib/preview-timing.ts` (new).
-- **Dependencies:** KNW-001
+- **Dependencies:** KNW-570
 - **Acceptance:**
-  - [ ] Hover opens after 400 ms is tested.
-  - [ ] Moving away closes after 200 ms is tested.
-  - [ ] Limits are constants.
+  - [ ] Hover delay is 400 ms by default.
+  - [ ] Only one card is open at a time.
+  - [ ] Reduced motion removes the fade.
 - **Test plan:** timing tests.
 - **Sources:** `../research/obsidian-inventory-04-graph.md` (behavior only); our rules.
 - **Baseline:** [ ] nothing exists for this yet.
@@ -78,14 +78,14 @@ Migration note: any new table below says "new migration, number assigned at impl
   7. Actions are disabled for locked notes.
   8. No action edits the note.
 - **Data:** none.
-- **API and events:** not yet designed; route names are assigned at implementation.
-- **UI:** as described in the rules above.
+- **API and events:** none new; uses open note routes.
+- **UI:** Action row with Open, Open in split, Copy link.
 - **Repo placement:** `apps/web/src/components/knowledge/PreviewActions.tsx` (new).
-- **Dependencies:** KNW-001
+- **Dependencies:** KNW-570, tabs and split view (04.17)
 - **Acceptance:**
-  - [ ] Open, open in split and copy link are offered is tested.
-  - [ ] Open in split follows PGS-17x rules is tested.
-  - [ ] Limits are constants.
+  - [ ] Actions are disabled for locked notes.
+  - [ ] Up to 3 pinned cards.
+  - [ ] Copy gives the wiki link form.
 - **Test plan:** action tests.
 - **Sources:** `../research/obsidian-inventory-04-graph.md` (behavior only); our rules.
 - **Baseline:** [ ] nothing exists for this yet.
@@ -105,14 +105,14 @@ Migration note: any new table below says "new migration, number assigned at impl
   7. Settings are applied without reload.
   8. Values are validated.
 - **Data:** none.
-- **API and events:** not yet designed; route names are assigned at implementation.
-- **UI:** as described in the rules above.
+- **API and events:** none; local settings.
+- **UI:** Settings section with toggle, delay slider and length field.
 - **Repo placement:** `apps/web/src/lib/preview-settings.ts` (new).
-- **Dependencies:** KNW-001
+- **Dependencies:** KNW-570
 - **Acceptance:**
-  - [ ] A setting turns previews off is tested.
-  - [ ] A setting changes the delay from 200 to 1000 ms is tested.
-  - [ ] Limits are constants.
+  - [ ] Delay outside 200 to 1000 is rejected.
+  - [ ] Length outside 100 to 600 is rejected.
+  - [ ] Disabled previews make no request.
 - **Test plan:** settings tests.
 - **Sources:** `../research/obsidian-inventory-04-graph.md` (behavior only); our rules.
 - **Baseline:** [ ] nothing exists for this yet.
@@ -132,14 +132,14 @@ Migration note: any new table below says "new migration, number assigned at impl
   7. Failures show a retry, not a blank.
   8. Offline uses cache only.
 - **Data:** none.
-- **API and events:** not yet designed; route names are assigned at implementation.
-- **UI:** as described in the rules above.
+- **API and events:** none new; client cache of preview calls.
+- **UI:** Skeleton card after 1 second and retry on failure.
 - **Repo placement:** `apps/web/src/lib/preview-cache.ts` (new).
-- **Dependencies:** KNW-001
+- **Dependencies:** KNW-570
 - **Acceptance:**
-  - [ ] A preview fetch is cancelled when closed is tested.
-  - [ ] Cache holds the last 200 previews is tested.
-  - [ ] Limits are constants.
+  - [ ] Cache holds 200 entries with 5 minute expiry.
+  - [ ] Editing a note drops its entry.
+  - [ ] More than 2 parallel fetches are queued.
 - **Test plan:** cache tests.
 - **Sources:** `../research/obsidian-inventory-04-graph.md` (behavior only); our rules.
 - **Baseline:** [ ] nothing exists for this yet.

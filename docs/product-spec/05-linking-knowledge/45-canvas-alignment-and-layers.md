@@ -24,14 +24,14 @@ Migration note: any new table below says "new migration, number assigned at impl
   7. Settings are per board.
   8. Defaults are grid on at 16.
 - **Data:** none.
-- **API and events:** not yet designed; route names are assigned at implementation.
-- **UI:** as described in the rules above.
+- **API and events:** none; client only, grid size saved in canvas settings.
+- **UI:** Snap menu and guide lines.
 - **Repo placement:** `apps/web/src/components/canvas/snap.ts` (new).
-- **Dependencies:** KNW-001
+- **Dependencies:** packages db canvases table, canvas nodes (05.02)
 - **Acceptance:**
-  - [ ] Snap to grid is on or off with grid sizes 8, 16 and 32 is tested.
-  - [ ] Nodes snap to other nodes within 6 screen pixels is tested.
-  - [ ] Limits are constants.
+  - [ ] Grid sizes are 8, 16 and 32 only.
+  - [ ] Modifier key disables snap while held.
+  - [ ] Rotation snaps at 15 degrees.
 - **Test plan:** snap tests.
 - **Sources:** `../research/obsidian-inventory-04-graph.md` (behavior only); our rules.
 - **Baseline:** [ ] nothing exists for this yet.
@@ -51,14 +51,14 @@ Migration note: any new table below says "new migration, number assigned at impl
   7. Action names are in the context menu.
   8. Keyboard shortcuts exist for each.
 - **Data:** none.
-- **API and events:** not yet designed; route names are assigned at implementation.
-- **UI:** as described in the rules above.
+- **API and events:** none; applies a batch node update.
+- **UI:** Align and distribute menu items and shortcuts.
 - **Repo placement:** `apps/web/src/components/canvas/align.ts` (new).
-- **Dependencies:** KNW-001
+- **Dependencies:** KNW-580
 - **Acceptance:**
-  - [ ] Align left, center, right, top, middle and bottom act on 2 or more nodes is tested.
-  - [ ] Distribute horizontally or vertically needs 3 or more nodes is tested.
-  - [ ] Limits are constants.
+  - [ ] Distribute needs 3 nodes.
+  - [ ] Locked nodes are skipped and counted.
+  - [ ] One undo reverses the action.
 - **Test plan:** align tests.
 - **Sources:** `../research/obsidian-inventory-04-graph.md` (behavior only); our rules.
 - **Baseline:** [ ] nothing exists for this yet.
@@ -78,14 +78,14 @@ Migration note: any new table below says "new migration, number assigned at impl
   7. Order changes are one undo step.
   8. A layer panel lists nodes top first.
 - **Data:** `canvas_nodes.z`. New migration, number assigned at implementation.
-- **API and events:** not yet designed; route names are assigned at implementation.
-- **UI:** as described in the rules above.
+- **API and events:** batch node update with `z`.
+- **UI:** Layers panel and context menu.
 - **Repo placement:** `apps/web/src/components/canvas/layers.ts` (new).
-- **Dependencies:** KNW-001
+- **Dependencies:** KNW-580, canvas_nodes
 - **Acceptance:**
-  - [ ] Nodes have a z order is tested.
-  - [ ] Bring forward, send backward, to front and to back are actions is tested.
-  - [ ] Limits are constants.
+  - [ ] New nodes go on top.
+  - [ ] Groups keep inner order.
+  - [ ] Order change is one undo step.
 - **Test plan:** layer tests.
 - **Sources:** `../research/obsidian-inventory-04-graph.md` (behavior only); our rules.
 - **Baseline:** [ ] nothing exists for this yet.
@@ -105,14 +105,14 @@ Migration note: any new table below says "new migration, number assigned at impl
   7. Export skips hidden nodes by default.
   8. Lock state is shared with collaborators.
 - **Data:** none.
-- **API and events:** not yet designed; route names are assigned at implementation.
-- **UI:** as described in the rules above.
+- **API and events:** node update `locked`, `hidden`.
+- **UI:** Lock icon and hidden count chip.
 - **Repo placement:** `apps/web/src/components/canvas/lock.ts` (new).
-- **Dependencies:** KNW-001
+- **Dependencies:** KNW-580
 - **Acceptance:**
-  - [ ] A node can be locked against move and edit is tested.
-  - [ ] A hidden node is not drawn but stays in the file is tested.
-  - [ ] Limits are constants.
+  - [ ] Locked nodes can be selected but not moved.
+  - [ ] Export skips hidden nodes by default.
+  - [ ] Show all restores hidden nodes.
 - **Test plan:** lock tests.
 - **Sources:** `../research/obsidian-inventory-04-graph.md` (behavior only); our rules.
 - **Baseline:** [ ] nothing exists for this yet.
@@ -132,14 +132,14 @@ Migration note: any new table below says "new migration, number assigned at impl
   7. Units are pixels.
   8. Rulers mirror in right to left layout.
 - **Data:** none.
-- **API and events:** not yet designed; route names are assigned at implementation.
-- **UI:** as described in the rules above.
+- **API and events:** canvas settings `guides[]`.
+- **UI:** Rulers and guide lines.
 - **Repo placement:** `apps/web/src/components/canvas/guides.ts` (new).
-- **Dependencies:** KNW-001
+- **Dependencies:** KNW-580
 - **Acceptance:**
-  - [ ] Rulers can be shown or hidden is tested.
-  - [ ] Guides are drawn from rulers and stored per board is tested.
-  - [ ] Limits are constants.
+  - [ ] The 51st guide is refused.
+  - [ ] Guides are not exported.
+  - [ ] Nodes snap to guides.
 - **Test plan:** guide tests.
 - **Sources:** `../research/obsidian-inventory-04-graph.md` (behavior only); our rules.
 - **Baseline:** [ ] nothing exists for this yet.
