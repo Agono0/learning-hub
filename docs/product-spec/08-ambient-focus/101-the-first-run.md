@@ -1,6 +1,6 @@
 # 08.101 Ambient focus: the first run
 
-Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `apps/web/src/lib/focus-soundscape.ts` and `apps/web/src/lib/speech.ts`. The scenes a user has are AMB-4000; the session itself is AMB-2000.
+Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `packages/core/src/focus-soundscape.ts` and `apps/web/src/lib/speech.ts`. The scenes a user has are AMB-4000; the session itself is AMB-2000.
 
 ### AMB-10000 The first screen of the app
 
@@ -83,7 +83,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Device settings untouched.
 - **Test plan:** device checks with sound off and with speech absent.
 - **Sources:** our design.
-- **Baseline:** `[ ]` `apps/web/src/lib/focus-soundscape.ts` builds a scene's sound and `apps/web/src/lib/speech.ts` exports `isSpeechAvailable()`, and no screen asks either at a first run.
+- **Baseline:** `[ ]` `packages/core/src/focus-soundscape.ts` builds a scene's sound and `apps/web/src/lib/speech.ts` exports `isSpeechAvailable()`, and no screen asks either at a first run.
 - **Arabic and RTL:** The line is translated.
 
 ### AMB-10003 The app opened on a phone for the first time

@@ -1,6 +1,6 @@
 # 08.107 Ambient focus: a scene that is not there
 
-Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `apps/web/src/lib/focus-soundscape.ts` and `apps/web/src/components/SoundscapeBar.tsx`. The scene list order is AMB-9000; a scene's volume is AMB-9600.
+Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `packages/core/src/focus-soundscape.ts` and `apps/web/src/components/SoundscapeBar.tsx`. The scene list order is AMB-9000; a scene's volume is AMB-9600.
 
 ### AMB-10600 A chosen scene that will not play
 
@@ -27,7 +27,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Record keeps the chosen name.
 - **Test plan:** device check with a scene's file removed, unit (record's scene name).
 - **Sources:** our design.
-- **Baseline:** `[ ]` `apps/web/src/lib/focus-soundscape.ts` builds a scene's sound from the app's own parts, and nothing handles a part that is absent.
+- **Baseline:** `[ ]` `packages/core/src/focus-soundscape.ts` builds a scene's sound from the app's own parts, and nothing handles a part that is absent.
 - **Arabic and RTL:** The line is translated and the scene's name follows its own direction.
 
 ### AMB-10601 A scene list with one scene missing

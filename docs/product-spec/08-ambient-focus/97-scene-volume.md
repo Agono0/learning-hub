@@ -1,6 +1,6 @@
 # 08.97 Ambient focus: how loud a scene plays
 
-Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `apps/web/src/lib/focus-soundscape.ts` and `apps/web/src/lib/audio-graph.ts`. Changing the scene during a session is AMB-8900; the scene list order is AMB-9000.
+Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `packages/core/src/focus-soundscape.ts` and `apps/web/src/lib/audio-graph.ts`. Changing the scene during a session is AMB-8900; the scene list order is AMB-9000.
 
 ### AMB-9600 Setting a scene's volume
 
@@ -27,7 +27,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Silent still plays.
 - **Test plan:** unit (two scenes with different volumes), device check after closing and reopening the app.
 - **Sources:** our design.
-- **Baseline:** `[ ]` `apps/web/src/lib/focus-soundscape.ts` and `apps/web/src/lib/audio-graph.ts` build a scene's sound and carry one level for playback; no per scene setting is stored.
+- **Baseline:** `[ ]` `packages/core/src/focus-soundscape.ts` and `apps/web/src/lib/audio-graph.ts` build a scene's sound and carry one level for playback; no per scene setting is stored.
 - **Arabic and RTL:** The control mirrors and its label is translated.
 
 ### AMB-9601 A scene's volume during a session
@@ -83,7 +83,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Silent brings all parts back.
 - **Test plan:** unit (level sum at full volume), device check of a two sound scene.
 - **Sources:** our design.
-- **Baseline:** `[ ]` `apps/web/src/lib/focus-soundscape.ts` builds a scene from its parts with a fixed balance, and no per scene volume exists to move.
+- **Baseline:** `[ ]` `packages/core/src/focus-soundscape.ts` builds a scene from its parts with a fixed balance, and no per scene volume exists to move.
 - **Arabic and RTL:** Direction independent.
 
 ### AMB-9603 A scene that is too loud on a phone

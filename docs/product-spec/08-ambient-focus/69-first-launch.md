@@ -1,6 +1,6 @@
 # 08.69 Ambient focus: the first launch of the app
 
-Repo checked at commit 4ac509ef. Template: `../00-entry-template.md`. Baseline read from `apps/web/src/lib/focus-soundscape.ts` and the focus session entry screen. Everything below is our design unless a Sources line says otherwise. Starting a session is AMB-2700 and the app's own sounds are AMB-4700s; this covers the very first launch.
+Repo checked at commit 4ac509ef. Template: `../00-entry-template.md`. Baseline read from `packages/core/src/focus-soundscape.ts` and the focus session entry screen. Everything below is our design unless a Sources line says otherwise. Starting a session is AMB-2700 and the app's own sounds are AMB-4700s; this covers the very first launch.
 
 ### AMB-6700 What the first launch shows
 

@@ -1,6 +1,6 @@
 # 08.66 Ambient focus: a session on a watch or a very small screen
 
-Repo checked at commit 4ac509ef. Template: `../00-entry-template.md`. Baseline read from `apps/web/src/lib/focus-soundscape.ts` and the session screen code. Everything below is our design unless a Sources line says otherwise. Phone layouts are AMB-1400s; this covers screens smaller than a phone.
+Repo checked at commit 4ac509ef. Template: `../00-entry-template.md`. Baseline read from `packages/core/src/focus-soundscape.ts` and the session screen code. Everything below is our design unless a Sources line says otherwise. Phone layouts are AMB-1400s; this covers screens smaller than a phone.
 
 ### AMB-6400 There is no watch app
 

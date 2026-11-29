@@ -1,6 +1,6 @@
 # 08.51 Ambient focus: how many scenes a device can hold
 
-Repo checked at commit 004f0399. Template: `../00-entry-template.md`. Baseline read from `apps/web/src/lib/plugins.ts`, `plugin-loader.ts` and `apps/web/src/lib/focus-soundscape.ts`. Everything below is our design unless a Sources line says otherwise. Storage size limits are AMB-3700s; this covers counts.
+Repo checked at commit 004f0399. Template: `../00-entry-template.md`. Baseline read from `apps/web/src/lib/plugins.ts`, `plugin-loader.ts` and `packages/core/src/focus-soundscape.ts`. Everything below is our design unless a Sources line says otherwise. Storage size limits are AMB-3700s; this covers counts.
 
 ### AMB-4900 A cap on installed scenes and packs
 

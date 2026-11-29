@@ -1,6 +1,6 @@
 # 08.61 Ambient focus: the first time a scene is played
 
-Repo checked at commit ee1357e1. Template: `../00-entry-template.md`. Baseline read from `apps/web/src/lib/focus-soundscape.ts`, `audio-graph.ts` and the scene library code. Everything below is our design unless a Sources line says otherwise. Volume safety is AMB-2400s and previews are AMB-4300s; this covers the first session on a scene the app has never played.
+Repo checked at commit ee1357e1. Template: `../00-entry-template.md`. Baseline read from `packages/core/src/focus-soundscape.ts`, `audio-graph.ts` and the scene library code. Everything below is our design unless a Sources line says otherwise. Volume safety is AMB-2400s and previews are AMB-4300s; this covers the first session on a scene the app has never played.
 
 ### AMB-5900 What the first play does
 

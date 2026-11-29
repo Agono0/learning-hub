@@ -1,6 +1,6 @@
 # 08.56 Ambient focus: deleting and reinstalling the app
 
-Repo checked at commit 60380c19. Template: `../00-entry-template.md`. Baseline read from `apps/web/src/lib/plugins.ts`, the settings storage code and `apps/web/src/lib/focus-soundscape.ts`. Everything below is our design unless a Sources line says otherwise. Record sync is AMB-4003 and per device counts are AMB-4903; this covers a reinstall.
+Repo checked at commit 60380c19. Template: `../00-entry-template.md`. Baseline read from `apps/web/src/lib/plugins.ts`, the settings storage code and `packages/core/src/focus-soundscape.ts`. Everything below is our design unless a Sources line says otherwise. Record sync is AMB-4003 and per device counts are AMB-4903; this covers a reinstall.
 
 ### AMB-5400 What survives a reinstall
 

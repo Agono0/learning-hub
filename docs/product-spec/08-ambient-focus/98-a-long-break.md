@@ -1,6 +1,6 @@
 # 08.98 Ambient focus: a break that runs long
 
-Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `apps/worker/src/study-room.ts` and `apps/web/src/lib/focus-soundscape.ts`. The break between sessions is AMB-8800; a session's note is AMB-9500.
+Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `apps/worker/src/study-room.ts` and `packages/core/src/focus-soundscape.ts`. The break between sessions is AMB-8800; a session's note is AMB-9500.
 
 ### AMB-9700 A break the user set longer
 
@@ -111,7 +111,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] No device event recorded.
 - **Test plan:** device checks on a locked phone and during a call.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no break state exists; `apps/web/src/lib/focus-soundscape.ts` builds a scene's sound and nothing about locking.
+- **Baseline:** `[ ]` no break state exists; `packages/core/src/focus-soundscape.ts` builds a scene's sound and nothing about locking.
 - **Arabic and RTL:** Direction independent.
 
 ### AMB-9704 What a long break does not become

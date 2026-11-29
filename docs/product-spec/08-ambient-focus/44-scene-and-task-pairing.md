@@ -1,6 +1,6 @@
 # 08.44 Ambient focus: pairing a scene with a task
 
-Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `apps/web/app/planner`, `apps/web/src/lib/focus-soundscape.ts` and `packages/core/src/focus-lock/battery.ts`. Everything below is our design unless a Sources line says otherwise. Handing a focus session to the planner is AMB-3100; this covers the scene side of that pairing.
+Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `apps/web/app/planner`, `packages/core/src/focus-soundscape.ts` and `packages/core/src/focus-lock/battery.ts`. Everything below is our design unless a Sources line says otherwise. Handing a focus session to the planner is AMB-3100; this covers the scene side of that pairing.
 
 ### AMB-4200 Choosing a scene for a task type
 

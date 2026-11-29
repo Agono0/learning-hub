@@ -1,6 +1,6 @@
 # 08.55 Ambient focus: a session that spans a clock change
 
-Repo checked at commit 19e12154. Template: `../00-entry-template.md`. Baseline read from the timer and record code plus `apps/web/src/lib/focus-soundscape.ts`. Everything below is our design unless a Sources line says otherwise. Times and zones in records are AMB-5002; this covers the clock moving under a running session.
+Repo checked at commit 19e12154. Template: `../00-entry-template.md`. Baseline read from the timer and record code plus `packages/core/src/focus-soundscape.ts`. Everything below is our design unless a Sources line says otherwise. Times and zones in records are AMB-5002; this covers the clock moving under a running session.
 
 ### AMB-5300 A session that crosses a daylight saving change
 

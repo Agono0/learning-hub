@@ -1,6 +1,6 @@
 # 08.113 Ambient focus: a break a user starts
 
-Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `apps/worker/src/study-room.ts` and `apps/web/src/lib/focus-soundscape.ts`. The break between sessions is AMB-8800; a long break is AMB-9700.
+Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `apps/worker/src/study-room.ts` and `packages/core/src/focus-soundscape.ts`. The break between sessions is AMB-8800; a long break is AMB-9700.
 
 ### AMB-11200 Starting a break without a session
 

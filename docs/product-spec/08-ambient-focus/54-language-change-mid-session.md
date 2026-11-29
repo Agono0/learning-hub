@@ -1,6 +1,6 @@
 # 08.54 Ambient focus: changing the app's language while a session runs
 
-Repo checked at commit e6988733. Template: `../00-entry-template.md`. Baseline read from `apps/web/src/lib/focus-soundscape.ts`, the settings code and the string catalogue. Everything below is our design unless a Sources line says otherwise. Digit sets are AMB-5000; this covers a language switch.
+Repo checked at commit e6988733. Template: `../00-entry-template.md`. Baseline read from `packages/core/src/focus-soundscape.ts`, the settings code and the string catalogue. Everything below is our design unless a Sources line says otherwise. Digit sets are AMB-5000; this covers a language switch.
 
 ### AMB-5200 Changing language during a session
 

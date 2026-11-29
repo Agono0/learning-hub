@@ -1,6 +1,6 @@
 # 08.109 Ambient focus: a scene that plays for hours
 
-Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `apps/web/src/lib/focus-soundscape.ts` and `apps/web/src/lib/audio-graph.ts`. A scene's volume is AMB-9600; a long session is AMB-10400.
+Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `packages/core/src/focus-soundscape.ts` and `apps/web/src/lib/audio-graph.ts`. A scene's volume is AMB-9600; a long session is AMB-10400.
 
 ### AMB-10800 A scene that runs past its recording
 
@@ -27,7 +27,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Same on every device.
 - **Test plan:** device check of an hour of one scene, listen at the joins; unit (loop points).
 - **Sources:** our design.
-- **Baseline:** `[ ]` `apps/web/src/lib/focus-soundscape.ts` builds a scene's sound and `apps/web/src/lib/audio-graph.ts` plays it; nothing sets a loop point or a join.
+- **Baseline:** `[ ]` `packages/core/src/focus-soundscape.ts` builds a scene's sound and `apps/web/src/lib/audio-graph.ts` plays it; nothing sets a loop point or a join.
 - **Arabic and RTL:** Direction independent.
 
 ### AMB-10801 A scene whose join can be heard

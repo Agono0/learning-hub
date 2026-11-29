@@ -1,6 +1,6 @@
 # 08.52 Ambient focus: digits, times and durations on screen
 
-Repo checked at commit 321ebd0a. Template: `../00-entry-template.md`. Baseline read from `apps/web/src/lib/focus-soundscape.ts`, the timer code and `packages/core/src/design-tokens/index.ts`. Everything below is our design unless a Sources line says otherwise. Arabic layout and mirroring are AMB-304 and the app's own rules; this covers numerals and time formats.
+Repo checked at commit 321ebd0a. Template: `../00-entry-template.md`. Baseline read from `packages/core/src/focus-soundscape.ts`, the timer code and `packages/core/src/design-tokens/index.ts`. Everything below is our design unless a Sources line says otherwise. Arabic layout and mirroring are AMB-304 and the app's own rules; this covers numerals and time formats.
 
 ### AMB-5000 Which digits a timer uses
 

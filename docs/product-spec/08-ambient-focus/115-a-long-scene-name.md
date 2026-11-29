@@ -1,6 +1,6 @@
 # 08.115 Ambient focus: a scene's name that runs long
 
-Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `apps/web/src/lib/focus-soundscape.ts` and `apps/web/src/components/SoundscapeBar.tsx`. The scene list on a phone is AMB-10300; a scene's volume is AMB-9600.
+Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `packages/core/src/focus-soundscape.ts` and `apps/web/src/components/SoundscapeBar.tsx`. The scene list on a phone is AMB-10300; a scene's volume is AMB-9600.
 
 ### AMB-11400 A scene name longer than its row
 

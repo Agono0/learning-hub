@@ -1,6 +1,6 @@
 # 08.100 Ambient focus: what the app does not do with sound
 
-Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `apps/web/src/lib/focus-soundscape.ts`, `apps/web/src/lib/audio-engine.ts` and `apps/web/src/lib/plugins.ts`. A scene's volume is AMB-9600; the scenes a user has are AMB-4000.
+Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `packages/core/src/focus-soundscape.ts`, `apps/web/src/lib/audio-engine.ts` and `apps/web/src/lib/plugins.ts`. A scene's volume is AMB-9600; the scenes a user has are AMB-4000.
 
 ### AMB-9900 A sound file the user brings
 
@@ -27,7 +27,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Missing sound says so.
 - **Test plan:** device check of a dropped file, copy review of the line.
 - **Sources:** our design.
-- **Baseline:** `[ ]` `apps/web/src/lib/focus-soundscape.ts` builds a scene from the app's own parts, and nothing reads a user's file.
+- **Baseline:** `[ ]` `packages/core/src/focus-soundscape.ts` builds a scene from the app's own parts, and nothing reads a user's file.
 - **Arabic and RTL:** The line is translated.
 
 ### AMB-9901 A scene recorded in a room

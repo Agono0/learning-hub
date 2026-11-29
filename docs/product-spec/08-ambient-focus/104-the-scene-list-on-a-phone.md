@@ -1,6 +1,6 @@
 # 08.104 Ambient focus: the scene list on a phone
 
-Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `apps/web/src/lib/focus-soundscape.ts` and `apps/web/src/components/SoundscapeBar.tsx`. A scene's volume is AMB-9600; the order of the list is AMB-9000.
+Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `packages/core/src/focus-soundscape.ts` and `apps/web/src/components/SoundscapeBar.tsx`. A scene's volume is AMB-9600; the order of the list is AMB-9000.
 
 ### AMB-10300 The scene list on a narrow screen
 
@@ -27,7 +27,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Chosen scene in view.
 - **Test plan:** device check on a phone with eight scenes, visual check of a long name.
 - **Sources:** our design.
-- **Baseline:** `[ ]` `apps/web/src/components/SoundscapeBar.tsx` draws the scene controls and `apps/web/src/lib/focus-soundscape.ts` holds the scenes; neither sets a narrow screen shape.
+- **Baseline:** `[ ]` `apps/web/src/components/SoundscapeBar.tsx` draws the scene controls and `packages/core/src/focus-soundscape.ts` holds the scenes; neither sets a narrow screen shape.
 - **Arabic and RTL:** The row scrolls the other way on an Arabic device and names read right to left.
 
 ### AMB-10301 Choosing a scene with one hand

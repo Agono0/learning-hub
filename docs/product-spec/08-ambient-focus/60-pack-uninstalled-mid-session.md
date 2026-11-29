@@ -1,6 +1,6 @@
 # 08.60 Ambient focus: the scene's pack removed during a session
 
-Repo checked at commit 0321fc87. Template: `../00-entry-template.md`. Baseline read from `apps/web/src/lib/focus-soundscape.ts`, `audio-graph.ts` and the scene library code. Everything below is our design unless a Sources line says otherwise. Damaged packs are AMB-5300s and pack removal outside a session is AMB-4300s; this covers removal while the scene is playing.
+Repo checked at commit 0321fc87. Template: `../00-entry-template.md`. Baseline read from `packages/core/src/focus-soundscape.ts`, `audio-graph.ts` and the scene library code. Everything below is our design unless a Sources line says otherwise. Damaged packs are AMB-5300s and pack removal outside a session is AMB-4300s; this covers removal while the scene is playing.
 
 ### AMB-5800 Removing a scene that is playing
 

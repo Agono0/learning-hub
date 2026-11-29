@@ -1,6 +1,6 @@
 # 08.50 Ambient focus: choosing a scene with a keyboard or a screen reader
 
-Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `apps/web/src/lib/focus-soundscape.ts`, `SoundscapeBar.tsx` and `apps/web/src/lib/speech.ts`. Everything below is our design unless a Sources line says otherwise. The ambient screen itself is AMB-1500s; this covers the lists where a scene is chosen.
+Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `packages/core/src/focus-soundscape.ts`, `SoundscapeBar.tsx` and `apps/web/src/lib/speech.ts`. Everything below is our design unless a Sources line says otherwise. The ambient screen itself is AMB-1500s; this covers the lists where a scene is chosen.
 
 ### AMB-4800 The scene list with a screen reader
 

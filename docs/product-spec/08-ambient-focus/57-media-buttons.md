@@ -1,6 +1,6 @@
 # 08.57 Ambient focus: headphone and media buttons during a session
 
-Repo checked at commit a51a9b1e. Template: `../00-entry-template.md`. Baseline read from `apps/web/src/lib/audio-engine.ts`, `audio-graph.ts` and `apps/web/src/lib/focus-soundscape.ts`. Everything below is our design unless a Sources line says otherwise. System volume keys are AMB-2004; this covers the buttons on headphones and the platform's media controls.
+Repo checked at commit a51a9b1e. Template: `../00-entry-template.md`. Baseline read from `apps/web/src/lib/audio-engine.ts`, `audio-graph.ts` and `packages/core/src/focus-soundscape.ts`. Everything below is our design unless a Sources line says otherwise. System volume keys are AMB-2004; this covers the buttons on headphones and the platform's media controls.
 
 ### AMB-5500 What a headphone button does
 

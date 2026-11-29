@@ -1,6 +1,6 @@
 # 08.45 Ambient focus: finding scenes
 
-Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `apps/web/app/focus`, `apps/web/src/lib/focus-soundscape.ts` and `apps/web/src/lib/plugins.ts`. Everything below is our design unless a Sources line says otherwise.
+Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `apps/web/app/focus`, `packages/core/src/focus-soundscape.ts` and `apps/web/src/lib/plugins.ts`. Everything below is our design unless a Sources line says otherwise.
 
 ### AMB-4300 The scene list a user browses
 
