@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import type { Page } from '@learning-hub/core/pages/index'
 import { PageTree } from './PageTree'
 import { DailyNotes } from './DailyNotes'
+import { LivePreviewEditor } from './editor/LivePreviewEditor'
 import { VersionList } from '@/components/history/VersionList'
 import { pageLink, readRecentPages, recordRecentPage, type RecentPage } from '@/lib/page-navigation'
 import { pagesRequest, type StoredPageDetail, type WorkspaceSummary } from '@/lib/pages-api'
@@ -473,17 +474,15 @@ export function PageWorkspace() {
                   setDirty(true)
                 }}
               />
-              <label htmlFor="page-body" className="mt-5 block text-sm font-medium">
-                Markdown body
-              </label>
-              <textarea
+              <div className="mt-5 block text-sm font-medium">Markdown body</div>
+              <LivePreviewEditor
                 id="page-body"
+                label="Markdown body"
                 dir="auto"
-                className={`${classes} mt-2 min-h-64 w-full resize-y font-mono`}
                 value={detail.legacyNoteId ? (detail.legacyContent ?? markdown) : markdown}
                 readOnly={readOnly}
-                onChange={(e) => {
-                  setMarkdown(e.target.value)
+                onChange={(next) => {
+                  setMarkdown(next)
                   setDirty(true)
                 }}
               />
