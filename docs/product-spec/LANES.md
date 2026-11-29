@@ -233,5 +233,5 @@ One writer owns each group. No cross-edits. Folders 21 and 22 are created by the
 
 ## Open topics for replacement writers
 
-- Folder 11 (PRM): notification digests versus access changes.
-- Folder 27 (ENC): encrypted vault sync conflicts.
+- Folder 11 (PRM): notification digests versus access changes. TAKEN, done (PRM-290..299).
+- Folder 27 (ENC): encrypted vault sync conflicts. TAKEN, done (ENC-220..229). The 11/27 writer continues.
