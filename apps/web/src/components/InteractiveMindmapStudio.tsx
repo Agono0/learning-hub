@@ -339,7 +339,7 @@ export function InteractiveMindmapStudio({
         <div className="w-full lg:w-96 border-t lg:border-t-0 lg:border-l border-white/10 bg-slate-900/90 p-5 flex flex-col gap-4 backdrop-blur-xl">
           {/* Node Actions Toolbar */}
           {selectedNode && (
-            <div className="rounded-2xl border border-white/10 bg-white/5 p-4 space-y-3">
+            <div className="panel p-4 space-y-3">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-white tracking-tight">Active Node</span>
                 <span className="text-[10px] text-faint font-mono">{selectedNode.id}</span>

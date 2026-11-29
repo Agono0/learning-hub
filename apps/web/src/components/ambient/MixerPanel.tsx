@@ -359,10 +359,7 @@ export function MixerPanel({ className = '' }: { className?: string }) {
             // Tonal channels cap below the global maximum (AMB-105 rule 1).
             const max = tonal ? TONAL_VOLUME_CAP : 1
             return (
-              <li
-                key={channel.sound}
-                className="flex items-center gap-2 rounded-lg bg-neutral-50 px-2 py-1.5 dark:bg-neutral-800/60"
-              >
+              <li key={channel.sound} className="panel-inset flex items-center gap-2 px-2 py-1.5">
                 <button
                   type="button"
                   onClick={() => update(toggleChannel(mixer, channel.sound, !channel.on))}

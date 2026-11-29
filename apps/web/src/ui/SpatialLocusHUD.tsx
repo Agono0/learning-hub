@@ -94,7 +94,7 @@ export function SpatialLocusHUD({
 
       {/* Spatial Telemetry Bar */}
       <div className="my-3 grid grid-cols-2 gap-2 text-xs">
-        <div className="rounded-xl border border-white/5 bg-white/5 px-3 py-2">
+        <div className="panel-inset px-3 py-2">
           <span className="text-[10px] uppercase tracking-wider text-faint block mb-0.5">
             Proximity
           </span>
@@ -102,7 +102,7 @@ export function SpatialLocusHUD({
             {distanceMeters.toFixed(1)}m away
           </span>
         </div>
-        <div className="rounded-xl border border-white/5 bg-white/5 px-3 py-2">
+        <div className="panel-inset px-3 py-2">
           <span className="text-[10px] uppercase tracking-wider text-faint block mb-0.5 flex items-center gap-1">
             <Volume2 className="h-3 w-3 text-indigo-400" /> Spatial Pan
           </span>
@@ -173,7 +173,7 @@ export function SpatialLocusHUD({
           )}
         </div>
       ) : (
-        <div className="my-3 rounded-xl border border-white/5 bg-white/5 p-3 text-xs text-faint">
+        <div className="panel-inset my-3 p-3 text-xs text-faint">
           <p>
             {locus.contentPreview ||
               'Spatial anchor placeholder — link a flashcard to enable spatial review.'}

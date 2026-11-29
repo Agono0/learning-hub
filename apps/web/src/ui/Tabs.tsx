@@ -100,7 +100,7 @@ export function Tabs<K extends string>({ items, value, onChange, label }: TabsPr
       ref={container}
       role="tablist"
       aria-label={label}
-      className="scroll-x relative flex gap-1 rounded-xl bg-neutral-100 p-1 dark:bg-(--hub-panel)"
+      className="panel-inset scroll-x relative flex gap-1 p-1"
     >
       {pill && (
         <span

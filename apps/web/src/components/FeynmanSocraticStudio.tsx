@@ -212,7 +212,7 @@ export function FeynmanSocraticStudio({
         </div>
 
         {/* Target Audience Pill Selector */}
-        <div className="flex items-center gap-1 p-1 rounded-xl bg-neutral-100 dark:bg-neutral-800/80 border border-neutral-200 dark:border-neutral-700">
+        <div className="panel-inset flex items-center gap-1 p-1">
           {(Object.keys(AUDIENCE_CONFIG) as AudienceTier[]).map((tierKey) => {
             const cfg = AUDIENCE_CONFIG[tierKey]
             const active = audience === tierKey

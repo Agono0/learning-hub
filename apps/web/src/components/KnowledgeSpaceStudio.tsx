@@ -178,7 +178,7 @@ export function KnowledgeSpaceStudio() {
       />
 
       {/* Domain Selection Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl bg-neutral-100/70 dark:bg-neutral-800/40 border border-neutral-200 dark:border-neutral-700">
+      <div className="panel-inset flex flex-wrap items-center justify-between gap-3 p-3">
         <div className="flex items-center gap-2">
           <span className="text-xs font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
             Select Domain:
@@ -330,7 +330,7 @@ export function KnowledgeSpaceStudio() {
                 </div>
               ) : currentItem ? (
                 <div className="space-y-4">
-                  <div className="p-4 rounded-lg bg-neutral-50 dark:bg-neutral-800/40 text-neutral-800 dark:text-neutral-200 text-sm leading-relaxed whitespace-pre-line">
+                  <div className="panel-inset p-4 text-neutral-800 dark:text-neutral-200 text-sm leading-relaxed whitespace-pre-line">
                     {currentItem.prompt}
                   </div>
 
