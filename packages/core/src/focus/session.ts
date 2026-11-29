@@ -64,6 +64,8 @@ export interface SessionDraft {
   sceneName?: string
   taskId?: string
   taskLabel?: string
+  /** Habit this session was started from (AMB-401 rule 5); the id, never a name. */
+  habitId?: number
   /** Minutes between breaks; 0 = breaks off. */
   breakIntervalMin: number
   /** Fixed break length in minutes, or null for open ended. */
@@ -367,6 +369,7 @@ export class FocusSession {
           localDate: input.localDate,
           taskId: this.draft.taskId,
           taskLabel: this.draft.taskLabel,
+          habitId: this.draft.habitId,
           rating: input.rating,
           roomId: input.roomId,
           noteId: input.noteId,
@@ -450,7 +453,7 @@ export function addPreset(
  */
 export function repeatDraft(lastUsed: SessionDraft | null): SessionDraft {
   if (!lastUsed) return defaultSessionDraft()
-  const { taskId: _dropId, taskLabel: _dropLabel, ...rest } = lastUsed
+  const { taskId: _dropId, taskLabel: _dropLabel, habitId: _dropHabit, ...rest } = lastUsed
   return { ...rest }
 }
 

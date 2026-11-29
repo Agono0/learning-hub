@@ -38,6 +38,8 @@ export interface FocusSessionRecord {
   taskId?: string
   /** Label copy kept so a deleted task never deletes the session (rule 7). */
   taskLabel?: string
+  /** Habit the session was started from (AMB-401 rule 5), by id so a rename keeps history. */
+  habitId?: number
   courseId?: string
   /** 1..5, optional. */
   rating?: number
@@ -152,6 +154,7 @@ export function buildSessionRecord(input: {
   localDate: string
   taskId?: string
   taskLabel?: string
+  habitId?: number
   courseId?: string
   rating?: number
   roomId?: string
@@ -178,6 +181,7 @@ export function buildSessionRecord(input: {
     breaks: input.breaks,
     ...(input.taskId ? { taskId: input.taskId } : {}),
     ...(input.taskLabel ? { taskLabel: input.taskLabel } : {}),
+    ...(input.habitId ? { habitId: input.habitId } : {}),
     ...(input.courseId ? { courseId: input.courseId } : {}),
     ...(input.rating !== undefined ? { rating: input.rating } : {}),
     ...(input.roomId ? { roomId: input.roomId } : {}),

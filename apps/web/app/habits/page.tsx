@@ -5,7 +5,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { CalendarCheck, Coffee, Link2, PartyPopper, Plus, Trash2 } from 'lucide-react'
 import { DOPAMINE_MENU, type DopamineType } from '@learning-hub/core/src/habits'
 import { dayKey } from '@learning-hub/core/src/streaks'
-import { createTranslator } from '@learning-hub/core'
+import { createTranslator, getHabitLink, offerSession } from '@learning-hub/core'
 import { apiGet, apiSend } from '@/lib/transport'
 import { Callout, EmptyState, IconButton, PageHeader, Skeleton } from '@/ui'
 import { ClayIn } from '@/lib/motion'
@@ -23,6 +23,10 @@ import {
 } from '@/components/ui/alert-dialog'
 import { HabitInsights } from '@/components/habits/HabitInsights'
 import { HabitPlanEditor } from '@/components/habits/HabitPlanEditor'
+import { HabitRoutines } from '@/components/habits/HabitRoutines'
+import { HabitSceneLinkPanel, HABIT_LINK_OWNER } from '@/components/habits/HabitSceneLinkPanel'
+import { HabitStartOffer } from '@/components/habits/HabitStartOffer'
+import { loadSessionState } from '@/lib/focus-session-store'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useGsapCountUp } from '@/lib/useGsapCountUp'
 import { SimpleCounters } from '@/components/tasks/SimpleCounters'
@@ -79,6 +83,10 @@ export default function HabitsPage() {
   // Habit id awaiting destructive confirmation (AlertDialog) — null = none.
   const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null)
   const [insightId, setInsightId] = useState<number | null>(null)
+  // One line offered after a check in on a habit that has a scene (AMB-401).
+  const [offer, setOffer] = useState<{ habitId: number; name: string; minutes: number } | null>(
+    null,
+  )
   const locale = useStoredSetting<string>('language.locale')
   const practiceEnabled = useStoredSetting<boolean>('practice.enabled')
 
@@ -106,6 +114,29 @@ export default function HabitsPage() {
         tzOffset: new Date().getTimezoneOffset(),
       }),
     onSuccess: (_res, habitId) => {
+      // Offer a session only when the habit has a link, no session runs and
+      // the user has not dismissed it. It never starts anything (AMB-401).
+      const link = getHabitLink(window.localStorage, HABIT_LINK_OWNER, habitId)
+      const saved = loadSessionState(window.localStorage)
+      const running =
+        !!saved && saved.snapshot.phase !== 'ended' && saved.snapshot.phase !== 'draft'
+      void apiGet<{ plan: { target: { unit: string; value: number } | null } | null }>(
+        `/api/habits/${habitId}/plan`,
+      )
+        .catch(() => ({ plan: null }))
+        .then((r) => {
+          const target = r.plan?.target
+          const decision = offerSession({
+            link,
+            sessionRunning: running,
+            sharedView: false,
+            dismissedForThisCheckIn: false,
+            targetMinutes: target && target.unit === 'minutes' ? target.value : null,
+            defaultMinutes: 25,
+          })
+          const name = habitsQ.data?.habits.find((h) => h.id === habitId)?.name ?? ''
+          setOffer(decision.offer ? { habitId, name, minutes: decision.minutes } : null)
+        })
       setCelebrated(habitId)
       setTimeout(() => setCelebrated(null), 1200)
       void qc.invalidateQueries({ queryKey: ['habits'] })
@@ -255,6 +286,22 @@ export default function HabitsPage() {
         </div>
       )}
 
+      {offer && (
+        <div className="panel">
+          <HabitStartOffer
+            habitId={offer.habitId}
+            habitName={offer.name}
+            minutes={offer.minutes}
+            locale={locale}
+            onDismiss={() => setOffer(null)}
+          />
+        </div>
+      )}
+
+      <div className="panel">
+        <HabitRoutines locale={locale} />
+      </div>
+
       {/* per-habit insights (stats card, calendar strip, skip and repair) */}
       {habits.length > 0 && (
         <div className="panel space-y-3">
@@ -275,6 +322,7 @@ export default function HabitsPage() {
             ))}
           </div>
           <HabitInsights habitId={insightId ?? habits[0]!.id} locale={locale} />
+          <HabitSceneLinkPanel habitId={insightId ?? habits[0]!.id} locale={locale} />
           <HabitPlanEditor
             habitId={insightId ?? habits[0]!.id}
             others={habits.map((h) => ({ id: h.id, name: h.name }))}

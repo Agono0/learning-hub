@@ -74,6 +74,8 @@ const postSessionSchema = z.object({
   noteId: z.string().max(80).optional(),
   /** Scene by name (AMB-4000 rule 5). */
   sceneName: z.string().max(200).optional(),
+  /** Habit the session was started from, by id (AMB-401 rule 5). */
+  habitId: z.number().int().positive().optional(),
   /** Interruption facts from the tracker: time only, no types (AMB-2905). */
   interruptions: z
     .object({
@@ -113,6 +115,7 @@ export const POST = withRoute(async (req: Request) => {
     interruptions: body.interruptions,
     restored: body.restored,
     sceneName: body.sceneName,
+    habitId: body.habitId,
   })
   if (record && body.sessionNoteIds?.length) {
     attachNotesToSession(body.sessionNoteIds, record.id)
