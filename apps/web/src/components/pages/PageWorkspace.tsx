@@ -93,6 +93,7 @@ export function PageWorkspace() {
   const menus = useEditorMenus({
     workspaceId,
     translator,
+    currentPageId: detail?.page.id,
     readOnly: Boolean(detail?.legacyNoteId || detail?.page.locked || detail?.page.deletedAt),
   })
   dirtyRef.current = dirty

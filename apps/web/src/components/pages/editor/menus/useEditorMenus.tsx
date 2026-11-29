@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import type { Translator } from '@learning-hub/core/i18n/index'
 import {
   SLASH_ITEMS,
-  applyWikilink,
+  applyLinkTarget,
   applySlashItem,
   detectSlashTrigger,
   detectWikilinkTrigger,
@@ -11,9 +11,13 @@ import {
   isLinkableTitle,
   moveMenuIndex,
   rankPageTitles,
+  splitWikilinkQuery,
   type SlashItem,
 } from '@learning-hub/core/blocks/slash'
-import { searchPages } from '@/lib/pages-api'
+import { filterAnchors } from '@learning-hub/core/pages/anchors'
+import { normalizePageTarget } from '@learning-hub/core/pages/links'
+import type { PageAnchors } from '@learning-hub/core/pages/index'
+import { fetchPageAnchors, searchPages } from '@/lib/pages-api'
 import type { TriggerEvent, TriggerHandlers, TriggerKind } from '../contract'
 import { EditorMenuPopup, type MenuRow } from './EditorMenuPopup'
 
@@ -40,24 +44,36 @@ interface PageHit {
   kind: string
 }
 
+/** What a `[[` row writes: a page, a heading or a block. */
+type LinkRow =
+  | { id: string; label: string; hint?: string; target: { title: string } }
+  | { id: string; label: string; hint?: string; target: { title: string; heading: string } }
+  | { id: string; label: string; hint?: string; target: { title: string; blockId: string } }
+
 /**
  * The slash menu and the `[[` page autocomplete as editor trigger handlers.
  * Spread `handlers` onto the live preview editor and render `menu` next to
- * it. Page links are title only (`[[Title]]`); a query that holds `#`, `^` or
- * `|` closes the autocomplete, because the editor and these helpers agree on
- * those characters only for the title form.
+ * it. After `[[` it completes page titles; after `Title#` it lists that page's
+ * headings, after `Title#^` its blocks (the id is written upper case), and
+ * `[[#` works on `currentPageId`. A title that matches several pages, or none,
+ * completes nothing further. A `|` closes the menu (aliases are typed by hand).
  */
 export function useEditorMenus({
   workspaceId,
   translator,
   readOnly = false,
+  currentPageId,
 }: {
   workspaceId: string
+  /** The page being edited; `[[#` and `[[#^` complete against it. */
+  currentPageId?: string
   translator: Translator
   readOnly?: boolean
 }): { handlers: TriggerHandlers; menu: ReactNode; activeDescendant: string | null } {
   const { t } = translator
   const [event, setEvent] = useState<TriggerEvent | null>(null)
+  const kind = event?.kind
+  const query = event?.query
   const [index, setIndex] = useState(0)
   const [hits, setHits] = useState<PageHit[] | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
@@ -77,15 +93,92 @@ export function useEditorMenus({
   )
   itemsRef.current = slashItems
 
-  const ranked = useMemo(
-    () => (event?.kind === 'wikilink' && hits ? rankPageTitles(event.query, hits) : []),
-    [event, hits],
+  const parts = useMemo(
+    () => (event?.kind === 'wikilink' ? splitWikilinkQuery(event.query) : null),
+    [event],
   )
+  // Title text sent to the page search: the whole query, or the part before `#`.
+  const titleQuery = parts ? parts.title : ''
+  const stage = parts?.stage ?? 'title'
+
+  const ranked = useMemo(
+    () =>
+      event?.kind === 'wikilink' && hits && stage === 'title'
+        ? rankPageTitles(event.query, hits)
+        : [],
+    [event, hits, stage],
+  )
+
+  // The page a fragment points into: the current page, or the one page whose
+  // title equals the typed title the way the link reader compares them.
+  const target = useMemo((): {
+    id: string | null
+    why: 'none' | 'ambiguous' | 'loading' | null
+  } => {
+    if (!parts || parts.stage === 'title') return { id: null, why: null }
+    const typed = parts.title.trim()
+    if (typed === '') return { id: currentPageId ?? null, why: currentPageId ? null : 'none' }
+    if (!hits) return { id: null, why: 'loading' }
+    const key = normalizePageTarget(typed)
+    const same = hits.filter((h) => normalizePageTarget(h.title) === key)
+    if (same.length === 1) return { id: same[0].id, why: null }
+    return { id: null, why: same.length === 0 ? 'none' : 'ambiguous' }
+  }, [parts, hits, currentPageId])
+  const targetId = target.id
+
+  const [anchors, setAnchors] = useState<{ pageId: string; data: PageAnchors | null } | null>(null)
+  const anchorCache = useRef(new Map<string, PageAnchors>())
+  useEffect(() => {
+    if (!targetId || kind !== 'wikilink') return
+    const cached = anchorCache.current.get(targetId)
+    if (cached) {
+      setAnchors({ pageId: targetId, data: cached })
+      return
+    }
+    let live = true
+    setAnchors({ pageId: targetId, data: null })
+    fetchPageAnchors(workspaceId, targetId)
+      .then((d) => {
+        anchorCache.current.set(targetId, d)
+        if (live) setAnchors({ pageId: targetId, data: d })
+      })
+      .catch(() => {
+        if (live) setAnchors({ pageId: targetId, data: { headings: [], blocks: [] } })
+      })
+    return () => {
+      live = false
+    }
+  }, [targetId, workspaceId, kind])
+  // A new trigger session drops the cache so edits made meanwhile show up.
+  useEffect(() => {
+    if (kind === undefined) anchorCache.current.clear()
+  }, [kind])
+
+  const linkRows = useMemo((): LinkRow[] => {
+    if (!parts || parts.stage === 'title' || !targetId) return []
+    const data = anchors && anchors.pageId === targetId ? anchors.data : null
+    if (!data) return []
+    const title = parts.title.trim()
+    if (parts.stage === 'heading') {
+      return filterAnchors(data.headings, parts.needle).map((h) => ({
+        id: h.id,
+        label: h.text,
+        hint: `H${h.level}`,
+        target: { title, heading: h.text },
+      }))
+    }
+    return filterAnchors(data.blocks, parts.needle).map((b) => ({
+      id: b.id,
+      label: b.preview || b.type,
+      hint: b.type,
+      target: { title, blockId: b.id },
+    }))
+  }, [parts, targetId, anchors])
+  const linkRowsRef = useRef<LinkRow[]>([])
+  linkRowsRef.current = linkRows
   hitsRef.current = ranked
 
   // A new query or a new trigger starts at the first row and clears any notice.
-  const kind = event?.kind
-  const query = event?.query
   useEffect(() => {
     setIndex(0)
     setNotice(null)
@@ -93,14 +186,14 @@ export function useEditorMenus({
 
   // Page title search for `[[`, debounced, and a late answer never replaces a newer one.
   useEffect(() => {
-    if (kind !== 'wikilink' || !workspaceId) {
+    if (kind !== 'wikilink' || !workspaceId || (stage !== 'title' && titleQuery.trim() === '')) {
       setHits(null)
       return
     }
     let live = true
     setHits(null)
     const timer = setTimeout(() => {
-      searchPages(workspaceId, query ?? '')
+      searchPages(workspaceId, titleQuery)
         .then((r) => {
           if (live) setHits(r.pages.map((p) => ({ id: p.id, title: p.title, kind: p.kind })))
         })
@@ -112,7 +205,7 @@ export function useEditorMenus({
       live = false
       clearTimeout(timer)
     }
-  }, [kind, query, workspaceId])
+  }, [kind, titleQuery, stage, workspaceId])
 
   const choose = useCallback(
     (i: number) => {
@@ -134,16 +227,24 @@ export function useEditorMenus({
         )
         return true
       }
-      const hit = hitsRef.current[i]
-      if (!hit) return false
       const trigger = detectWikilinkTrigger(e.text, e.caret)
       if (!trigger) return false
-      const edit = applyWikilink(e.text, trigger, hit.title)
+      const row = linkRowsRef.current[i]
+      const hit = hitsRef.current[i]
+      const picked = row ? row.target : hit ? { title: hit.title } : null
+      if (!picked) return false
+      const edit = applyLinkTarget(e.text, trigger, picked)
       if (!edit) {
         setNotice(translator.t('editor.autocomplete.unlinkable'))
         return true
       }
-      e.replaceRange(trigger.start, trigger.closeEnd, `[[${hit.title.trim()}]]`)
+      // Write only the changed span so the editor keeps its undo history.
+      const tailLength = e.text.length - trigger.closeEnd
+      e.replaceRange(
+        trigger.start,
+        trigger.closeEnd,
+        edit.text.slice(trigger.start, edit.text.length - tailLength),
+      )
       return true
     },
     [translator],
@@ -163,7 +264,12 @@ export function useEditorMenus({
           e.dismiss()
           return true
         }
-        const count = k === 'slash' ? itemsRef.current.length : hitsRef.current.length
+        const count =
+          k === 'slash'
+            ? itemsRef.current.length
+            : stage === 'title'
+              ? hitsRef.current.length
+              : linkRowsRef.current.length
         if (count === 0) return false
         if (key === 'ArrowUp' || key === 'ArrowDown' || key === 'Tab') {
           setIndex((i) => moveMenuIndex(i, count, key))
@@ -173,7 +279,7 @@ export function useEditorMenus({
         return false
       },
     }),
-    [choose, readOnly],
+    [choose, readOnly, stage],
   )
 
   let menu: ReactNode = null
@@ -199,18 +305,28 @@ export function useEditorMenus({
       />
     )
   } else if (event?.kind === 'wikilink') {
-    const rows: MenuRow[] = ranked.map((p) => ({
-      id: p.id,
-      label: p.title.trim() || t('editor.autocomplete.untitled'),
-      hint: isLinkableTitle(p.title) ? undefined : '⚠',
-    }))
+    const rows: MenuRow[] =
+      stage === 'title'
+        ? ranked.map((p) => ({
+            id: p.id,
+            label: p.title.trim() || t('editor.autocomplete.untitled'),
+            hint: isLinkableTitle(p.title) ? undefined : '⚠',
+          }))
+        : linkRows.map((r) => ({ id: r.id, label: r.label, hint: r.hint }))
     activeDescendant = rows.length ? `editor-link-list-${index}` : null
+    const anchorsLoading =
+      stage !== 'title' && !!targetId && (!anchors || anchors.pageId !== targetId || !anchors.data)
+    let empty = t('editor.autocomplete.empty')
+    if (stage === 'heading') empty = t('editor.autocomplete.noHeading')
+    if (stage === 'block') empty = t('editor.autocomplete.noBlock')
+    if (target.why === 'ambiguous') empty = t('editor.autocomplete.ambiguous')
+    if (target.why === 'none') empty = t('editor.autocomplete.empty')
     const status =
       notice ??
-      (hits === null
+      (target.why === 'loading' || anchorsLoading || (stage === 'title' && hits === null)
         ? t('editor.autocomplete.loading')
         : rows.length === 0
-          ? t('editor.autocomplete.empty')
+          ? empty
           : undefined)
     menu = (
       <EditorMenuPopup

@@ -10,6 +10,8 @@
  * holds `#`, `^` or `|` opens no menu.
  */
 
+import { normalizeBlockId } from './refs'
+
 export interface SlashItem {
   /** Stable id, also the suffix of the catalog label key `editor.slash.item.<id>`. */
   id: string
@@ -244,9 +246,10 @@ export interface WikilinkTrigger {
 
 /**
  * The open `[[` at the caret, or null. The query is the text after `[[` up to
- * the caret on one line. It must hold no bracket and none of `#`, `^`, `|`,
- * which belong to the link syntax that is not agreed yet. An existing `]]`
- * right after the caret is reported so the insert does not double it.
+ * the caret on one line. It holds no bracket and no `|` (aliases are typed by
+ * hand). `#` may appear and starts a fragment (see `splitWikilinkQuery`); `^`
+ * only after that `#`. An existing `]]` right after the caret is reported so
+ * the insert does not double it.
  */
 export function detectWikilinkTrigger(text: string, caret: number): WikilinkTrigger | null {
   if (caret < 2 || caret > text.length) return null
@@ -255,11 +258,40 @@ export function detectWikilinkTrigger(text: string, caret: number): WikilinkTrig
   const open = before.lastIndexOf('[[')
   if (open === -1) return null
   const query = before.slice(open + 2)
-  if (/[[\]#^|]/.test(query)) return null
+  if (/[[\]|]/.test(query)) return null
+  // `#` starts a heading or block fragment; a `^` is only valid after it.
+  if (query.startsWith('^') || (query.includes('^') && !query.includes('#'))) return null
   if (insideFence(text, caret)) return null
   const rest = text.slice(caret)
   const closeEnd = rest.startsWith(']]') ? caret + 2 : caret
   return { start: from + open, end: caret, query, closeEnd }
+}
+
+export type WikilinkQuery =
+  | { stage: 'title'; title: string }
+  | { stage: 'heading'; title: string; needle: string }
+  | { stage: 'block'; title: string; needle: string }
+
+/**
+ * Split what was typed after `[[` the way the link reader does: the first `#`
+ * ends the title (an empty title means the page being edited). After it, a
+ * leading `^` means a block id link and the rest filters blocks; anything
+ * else filters headings, and later `#` or `^` characters stay in the heading.
+ */
+export function splitWikilinkQuery(query: string): WikilinkQuery {
+  const hash = query.indexOf('#')
+  if (hash === -1) return { stage: 'title', title: query }
+  const title = query.slice(0, hash)
+  const frag = query.slice(hash + 1)
+  if (frag.startsWith('^')) return { stage: 'block', title, needle: frag.slice(1) }
+  return { stage: 'heading', title, needle: frag }
+}
+
+export interface LinkTarget {
+  /** Page title; empty for a link to the same page. */
+  title: string
+  heading?: string
+  blockId?: string
 }
 
 /** Titles the title-only link form can hold. */
@@ -364,4 +396,38 @@ export function placeMenu(input: {
   const above = below < size.height && aboveRoom > below
   const top = above ? Math.max(margin, anchor.top - size.height) : anchor.bottom + 4
   return { left, top, width, above }
+}
+
+/**
+ * Write a link in place of `[[query`: `[[Title]]`, `[[Title#Heading]]` or
+ * `[[Title#^ID]]` (an empty title makes the same page form `[[#Heading]]`).
+ * The block id is written in upper case. Returns null when the link reader
+ * could not read the result back: a title with `#`, a leading `^`, a bracket,
+ * a bar or a line break, heading text with a bar, bracket, backslash or line
+ * break, a block id that is not 26 Crockford characters, both a heading and
+ * a block id, or an empty title with no fragment.
+ */
+export function applyLinkTarget(
+  text: string,
+  trigger: WikilinkTrigger,
+  target: LinkTarget,
+): TextEdit | null {
+  const title = target.title.trim()
+  if (title && !isLinkableTitle(title)) return null
+  if (target.heading !== undefined && target.blockId !== undefined) return null
+  let inner = title
+  if (target.heading !== undefined) {
+    const heading = target.heading.trim()
+    if (heading === '' || /[|[\]\\\n]/.test(heading)) return null
+    inner = `${title}#${heading}`
+  } else if (target.blockId !== undefined) {
+    const id = normalizeBlockId(target.blockId)
+    if (!id) return null
+    inner = `${title}#^${id}`
+  } else if (!title) return null
+  const link = `[[${inner}]]`
+  return {
+    text: text.slice(0, trigger.start) + link + text.slice(trigger.closeEnd),
+    caret: trigger.start + link.length,
+  }
 }

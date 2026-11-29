@@ -7,7 +7,9 @@ import {
   detectSlashTrigger,
   detectWikilinkTrigger,
   filterSlashItems,
+  applyLinkTarget,
   isLinkableTitle,
+  splitWikilinkQuery,
 } from '../src/blocks/slash'
 
 const item = (id: string) => SLASH_ITEMS.find((i) => i.id === id)!
@@ -98,8 +100,9 @@ describe('wikilink trigger and insert', () => {
     })
     expect(detectWikilinkTrigger('see [[Pla]] x', 9)?.closeEnd).toBe(11)
   })
-  it('stays closed for link syntax that is not agreed and for finished links', () => {
-    expect(detectWikilinkTrigger('[[Page#Head', 11)).toBeNull()
+  it('stays closed for aliases, a leading caret and finished links', () => {
+    expect(detectWikilinkTrigger('[[^Page', 7)).toBeNull()
+    expect(detectWikilinkTrigger('[[Pa^ge', 7)).toBeNull()
     expect(detectWikilinkTrigger('[[Page|alias', 12)).toBeNull()
     expect(detectWikilinkTrigger('[[Page]] more', 13)).toBeNull()
     expect(detectWikilinkTrigger('[[a\nb', 5)).toBeNull()
@@ -167,5 +170,47 @@ describe('rankPageTitles and placeMenu', () => {
         dir: 'rtl',
       }),
     ).toEqual({ left: 8, top: 124, width: 184, above: false })
+  })
+})
+
+describe('fragment completion (merged link syntax)', () => {
+  const ID = '01ARZ3NDEKTSV4RRFFQ69G5FAV'
+  it('keeps # and a later ^ in the query and splits the stages', () => {
+    expect(detectWikilinkTrigger('[[Page#He', 9)?.query).toBe('Page#He')
+    expect(detectWikilinkTrigger('[[Page#^ab', 10)?.query).toBe('Page#^ab')
+    expect(splitWikilinkQuery('Pla')).toEqual({ stage: 'title', title: 'Pla' })
+    expect(splitWikilinkQuery('Plan#Intro')).toEqual({
+      stage: 'heading',
+      title: 'Plan',
+      needle: 'Intro',
+    })
+    expect(splitWikilinkQuery('#a#b^c')).toEqual({ stage: 'heading', title: '', needle: 'a#b^c' })
+    expect(splitWikilinkQuery('Plan#^01')).toEqual({ stage: 'block', title: 'Plan', needle: '01' })
+    expect(splitWikilinkQuery('خطة#مقدمة')).toEqual({
+      stage: 'heading',
+      title: 'خطة',
+      needle: 'مقدمة',
+    })
+  })
+  it('writes heading, block and same-page links', () => {
+    const text = '[[Plan#In]] x'
+    const t = detectWikilinkTrigger(text, 9)!
+    expect(applyLinkTarget(text, t, { title: 'Plan', heading: 'Intro' })).toEqual({
+      text: '[[Plan#Intro]] x',
+      caret: 14,
+    })
+    expect(applyLinkTarget(text, t, { title: 'Plan', blockId: ID.toLowerCase() })?.text).toBe(
+      `[[Plan#^${ID}]] x`,
+    )
+    expect(applyLinkTarget(text, t, { title: '', heading: 'Intro' })?.text).toBe('[[#Intro]] x')
+  })
+  it('refuses what the Markdown reader could not read back', () => {
+    const t = detectWikilinkTrigger('[[P#', 4)!
+    expect(applyLinkTarget('[[P#', t, { title: 'P', heading: 'a|b' })).toBeNull()
+    expect(applyLinkTarget('[[P#', t, { title: 'P', heading: 'a\\b' })).toBeNull()
+    expect(applyLinkTarget('[[P#', t, { title: 'P', blockId: 'short' })).toBeNull()
+    expect(applyLinkTarget('[[P#', t, { title: 'P', heading: 'a', blockId: ID })).toBeNull()
+    expect(applyLinkTarget('[[P#', t, { title: '' })).toBeNull()
+    expect(applyLinkTarget('[[P#', t, { title: 'C#', heading: 'a' })).toBeNull()
   })
 })
