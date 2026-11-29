@@ -40,14 +40,14 @@ Migration note: any new table below says "new migration, number assigned at impl
 ### PGS-661 [ ] Grace period
 
 - **Parent / sub-features:** parent PGS-660. Children .1 rules, .2 states, .3 errors.
-- **What it does:** Deletion is scheduled with a 14 day grace period.
+- **What it does:** Deletion is scheduled with a 30 day grace period, matching the recovery window in PGS-007 rule 5.
 - **Rules and edge cases:**
-  1. Deletion is scheduled with a 14 day grace period.
+  1. Deletion is scheduled with a 30 day grace period, matching the recovery window in PGS-007 rule 5.
   2. The workspace is read only during grace.
   3. Members see a banner with the date.
   4. The owner can cancel at any time in grace.
   5. Cancel restores write access at once.
-  6. Reminders go to the owner at 7 days and 1 day.
+  6. Reminders go to the owner at 7 days and 1 day before final deletion.
   7. Exports remain available during grace.
   8. Sync from devices works read only.
 - **Data:** `workspaces.delete_at`. New migration, number assigned at implementation.
