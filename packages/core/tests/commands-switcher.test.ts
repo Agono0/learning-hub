@@ -3,6 +3,7 @@ import {
   SWITCHER_RECENT_MAX,
   cleanTitle,
   parseRecents,
+  parseSwitcherQuery,
   pruneRecents,
   pushRecent,
   rankSwitcher,
@@ -98,5 +99,36 @@ describe('rankSwitcher with a query', () => {
   it('is diacritic tolerant', () => {
     const rows = rankSwitcher([{ id: 'x', kind: 'note', title: 'Café plans' }], 'cafe plans')
     expect(titles(rows)).toEqual(['Café plans'])
+  })
+})
+
+describe('kind prefixes', () => {
+  it('parses prefixes case-insensitively', () => {
+    expect(parseSwitcherQuery('D: stand up')).toEqual({ kind: 'daily', query: 'stand up' })
+    expect(parseSwitcherQuery('page:  x')).toEqual({ kind: 'page', query: 'x' })
+    expect(parseSwitcherQuery('n:')).toEqual({ kind: 'note', query: '' })
+    expect(parseSwitcherQuery('plan: later')).toEqual({ kind: null, query: 'plan: later' })
+    expect(parseSwitcherQuery('  hello  world ')).toEqual({ kind: null, query: 'hello world' })
+  })
+  it('narrows ranking to the kind and never offers create for an empty filtered query', () => {
+    const rows = rankSwitcher(items, 'd:')
+    expect(titles(rows)).toEqual(['2026-11-30'])
+    expect(titles(rankSwitcher(items, 'n: gro', { allowCreate: false }))).toEqual(['Groceries'])
+    expect(titles(rankSwitcher(items, 'p: zzz', { allowCreate: false }))).toEqual([])
+  })
+})
+
+describe('scale', () => {
+  it('ranks 5000 items quickly', () => {
+    const many: SwitcherItem[] = Array.from({ length: 5000 }, (_, i) => ({
+      id: `page:${i}`,
+      kind: 'page' as const,
+      title: `Lecture ${i} on topic ${i % 37}`,
+      updatedAt: i,
+    }))
+    const t0 = performance.now()
+    const rows = rankSwitcher(many, 'lec 42 top', { limit: 20 })
+    expect(performance.now() - t0).toBeLessThan(1500)
+    expect(rows.length).toBeGreaterThan(0)
   })
 })

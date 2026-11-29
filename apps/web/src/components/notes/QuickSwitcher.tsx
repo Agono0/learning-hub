@@ -21,6 +21,7 @@ import { FilePlus2, FileText, CalendarDays, StickyNote } from 'lucide-react'
 import {
   createTranslator,
   parseRecents,
+  parseSwitcherQuery,
   pruneRecents,
   pushRecent,
   rankSwitcher,
@@ -146,7 +147,7 @@ export function QuickSwitcher() {
 
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (e.key !== 'Enter') return
-    const title = query.replace(/\s+/g, ' ').trim()
+    const title = parseSwitcherQuery(query).query
     if (e.shiftKey && title) {
       e.preventDefault()
       void createNote(title)
@@ -259,6 +260,7 @@ export function QuickSwitcher() {
           <span>⌘↵ {t('switcher.hint.split')}</span>
           <span>⇧↵ {t('switcher.hint.create')}</span>
           <span>Esc {t('switcher.hint.dismiss')}</span>
+          <span className="basis-full">{t('switcher.filterHint')}</span>
         </div>
       </div>
     </Command.Dialog>

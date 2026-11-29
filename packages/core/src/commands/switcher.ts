@@ -96,13 +96,37 @@ export function cleanTitle(text: string): string {
   return text.replace(/\s+/g, ' ').trim()
 }
 
-/** Rank `items` for `query`. */
+const KIND_PREFIXES: Record<string, SwitcherKind> = {
+  'page:': 'page',
+  'p:': 'page',
+  'note:': 'note',
+  'n:': 'note',
+  'daily:': 'daily',
+  'd:': 'daily',
+}
+
+/**
+ * Split an optional kind filter off the query: `d: standup` shows only daily
+ * notes matching "standup". The prefix must be at the very start and is
+ * case-insensitive; anything else is part of the title query.
+ */
+export function parseSwitcherQuery(raw: string): { kind: SwitcherKind | null; query: string } {
+  const text = raw.trimStart()
+  const lower = text.toLowerCase()
+  for (const [prefix, kind] of Object.entries(KIND_PREFIXES))
+    if (lower.startsWith(prefix)) return { kind, query: cleanTitle(text.slice(prefix.length)) }
+  return { kind: null, query: cleanTitle(raw) }
+}
+
+/** Rank `items` for `query`. A kind prefix (`d:`, `p:`, `n:`) narrows the list first. */
 export function rankSwitcher(
-  items: readonly SwitcherItem[],
-  query: string,
+  allItems: readonly SwitcherItem[],
+  rawQuery: string,
   opts: SwitcherOptions = {},
 ): SwitcherResultRow[] {
-  const q = cleanTitle(query)
+  const parsed = parseSwitcherQuery(rawQuery)
+  const items = parsed.kind ? allItems.filter((i) => i.kind === parsed.kind) : allItems
+  const q = parsed.query
   const recents = opts.recents ?? []
   const recentIndex = new Map(recents.map((id, i) => [id, i]))
   const limit = opts.limit ?? 50
