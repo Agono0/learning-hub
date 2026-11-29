@@ -181,9 +181,9 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Parent / sub-features:** TBR-001.
 - **What it does:** Named tests for toolbar keyboard model, overflow at four widths and mirrored layout, using the existing roving tabindex helpers as the keyboard oracle.
 - **Rules and edge cases:**
-  1. Keyboard oracle: `createRovingTabindexState`, `moveRovingIndex` and `handleRovingKey` in `packages/core/src/a11y/wcag.ts` (read) are called with a 5 item toolbar where item 3 is disabled; the disabled item stays focusable (rule TBR-001).
-  2. Case: ArrowRight from index 0 gives 1; ArrowRight from the last index wraps to 0 if wrap is on and stays if off (the toolbar spec says wrap off); Home gives 0; End gives 4; Tab leaves the toolbar and the tab stop count is 1.
-  3. Case: in RTL, ArrowLeft moves to the next item and ArrowRight to the previous.
+  1. Keyboard oracle: `createRovingTabindexState`, `moveRovingIndex` and `handleRovingKey` in `packages/core/src/a11y/wcag.ts` (read) are called with a 5 item toolbar where item 3 (index 2) is disabled.
+  2. Case: with the real helper (`moveRovingIndex` skips disabled items, verified): ArrowRight from index 1 gives 3 (index 2 is disabled and skipped); ArrowRight from the last index wraps to 0 when `loop` is true and stays when false; Home gives 0; End gives 4; Tab leaves the toolbar and the tab stop count is 1. The TBR-001 rule that disabled items stay focusable needs the `focusableWhenDisabled` flag of KNG-001, so that case is marked as expected to fail until the flag exists.
+  3. Case: in RTL, ArrowLeft should move to the next item; the real helper has no direction option, so this case is expected to fail until the `dir` option of KNG-001 exists.
   4. Overflow widths 320, 480, 768, 1024 pixels with 8 actions of 44 pixel width: expected visible actions 5, 5, 8, 8 and overflow menu counts 3, 3, 0, 0 (computed from 44 pixel targets plus 8 pixel gaps and a 44 pixel overflow button; the arithmetic is shown in the test).
   5. Case: every action in the overflow menu is reachable by keyboard and has the same accessible name as its toolbar form.
   6. Name checks: every toolbar has `aria-label`; a toolbar with no label fails with `toolbar_unlabeled`.
