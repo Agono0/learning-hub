@@ -199,7 +199,7 @@ export function PermissionCenter() {
               </div>
             </div>
 
-            <div className="mt-3 rounded-lg bg-neutral-50 px-3 py-2 text-xs text-secondary dark:bg-(--hub-sunken) dark:text-secondary">
+            <div className="panel-inset mt-3 px-3 py-2 text-xs text-secondary dark:text-secondary">
               <span className="font-medium">Without it:</span> {def.deniedImpact.join(' · ')}
             </div>
 

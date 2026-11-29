@@ -383,10 +383,7 @@ export function StudyPlannerMatrix({
         >
           <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
             {courses.map((c) => (
-              <div
-                key={c.courseId}
-                className="rounded-xl border border-neutral-200 dark:border-neutral-800 p-3 bg-neutral-50/50 dark:bg-neutral-900/50 space-y-2 text-xs"
-              >
+              <div key={c.courseId} className="panel-inset p-3 space-y-2 text-xs">
                 <div className="font-bold text-neutral-900 dark:text-neutral-100 truncate">
                   {c.title}
                 </div>

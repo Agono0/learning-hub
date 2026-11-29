@@ -517,7 +517,7 @@ export function ProductiveFailureStudio() {
                     {userRepresentations.map((r) => (
                       <div
                         key={r.id}
-                        className="p-2 rounded-lg bg-neutral-50 dark:bg-(--hub-panel-2) text-xs flex items-center justify-between text-strong"
+                        className="panel-inset p-2 text-xs flex items-center justify-between text-strong"
                       >
                         <span className="font-medium truncate">{r.title}</span>
                         <span className="text-[10px] text-tertiary font-mono">

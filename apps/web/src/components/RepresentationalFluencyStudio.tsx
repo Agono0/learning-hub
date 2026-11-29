@@ -401,7 +401,7 @@ export function RepresentationalFluencyStudio() {
             }`}
           >
             {/* Primary Modality Artifact */}
-            <div className="p-5 rounded-2xl bg-neutral-50 dark:bg-(--hub-panel-2) border border-neutral-200 dark:border-(--hub-border) space-y-4">
+            <div className="panel p-5 space-y-4">
               <div className="flex items-center justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-3">
                 <div className="flex items-center gap-2">
                   <Badge tone="accent">
@@ -452,7 +452,7 @@ export function RepresentationalFluencyStudio() {
 
             {/* Secondary Modality Artifact (If Dual Mode Active) */}
             {isDualCompareActive && (
-              <div className="p-5 rounded-2xl bg-neutral-50 dark:bg-(--hub-panel-2) border border-neutral-200 dark:border-(--hub-border) space-y-4">
+              <div className="panel p-5 space-y-4">
                 <div className="flex items-center justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-3">
                   <div className="flex items-center gap-2">
                     <Badge tone="violet">

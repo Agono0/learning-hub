@@ -287,7 +287,7 @@ export function AudioCommuteStudio({
         {/* Speed & Microphone Toggles */}
         <div className="flex items-center gap-2">
           {/* Rate Selector */}
-          <div className="flex items-center rounded-xl border border-white/10 bg-white/5 p-0.5 text-xs">
+          <div className="panel-inset flex items-center p-0.5 text-xs">
             {[0.85, 1.0, 1.25, 1.5].map((rate) => (
               <button
                 key={rate}

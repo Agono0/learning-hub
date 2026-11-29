@@ -533,7 +533,7 @@ export function MetacognitiveCalibrationCard({
               </div>
             ) : (
               <div className="space-y-3 pt-1 animate-fade-in">
-                <div className="p-3 rounded-lg bg-neutral-100 dark:bg-neutral-800 text-xs font-medium text-neutral-800 dark:text-neutral-200 border border-neutral-200 dark:border-neutral-700">
+                <div className="panel-inset p-3 text-xs font-medium text-neutral-800 dark:text-neutral-200">
                   {activePrompt.answer}
                 </div>
 

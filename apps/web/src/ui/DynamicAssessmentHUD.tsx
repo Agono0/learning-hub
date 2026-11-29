@@ -189,7 +189,7 @@ export function DynamicAssessmentHUD({
       </div>
 
       {/* Typology description callout */}
-      <div className="text-xs text-secondary p-2.5 rounded-lg bg-neutral-100/70 dark:bg-(--hub-panel-2)/60 border border-neutral-200 dark:border-(--hub-border) flex items-center justify-between gap-2">
+      <div className="panel-inset text-xs text-secondary p-2.5 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <Sparkles className="w-3.5 h-3.5 text-ac-text shrink-0" />
           <span>{currentTypology.desc}</span>

@@ -942,7 +942,7 @@ export function DualProcessStudio() {
 
           {/* Reflective Mind Outcome Banner */}
           {system2ChoiceId && (
-            <div className="p-5 rounded-2xl bg-neutral-50 dark:bg-(--hub-panel-2) border border-neutral-200 dark:border-(--hub-border) space-y-4">
+            <div className="panel p-5 space-y-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Sparkles className="w-5 h-5 text-ac-text" />

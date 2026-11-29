@@ -513,7 +513,7 @@ export function DualCodingStudio({
               </div>
 
               {/* Referential Invariant Note */}
-              <div className="rounded-lg border border-neutral-200/40 dark:border-(--hub-border)/40 bg-neutral-100/20 dark:bg-(--hub-panel-2)/20 p-2.5 text-xs text-tertiary flex items-center justify-between">
+              <div className="panel-inset p-2.5 text-xs text-tertiary flex items-center justify-between">
                 <span>
                   Spatial Contiguity Principle: Integrated labels near graphics eliminate
                   split-attention.
@@ -599,10 +599,7 @@ export function DualCodingStudio({
                     details: 'Verbal text does not duplicate spoken audio narration verbatim.',
                   },
                 ].map((item) => (
-                  <div
-                    key={item.name}
-                    className="rounded-xl border border-neutral-200/60 dark:border-(--hub-border)/60 bg-neutral-100/20 dark:bg-(--hub-panel-2)/20 p-3.5 space-y-1.5"
-                  >
+                  <div key={item.name} className="panel-inset p-3.5 space-y-1.5">
                     <div className="flex items-center justify-between text-xs">
                       <div className="font-semibold text-strong flex items-center gap-2">
                         <span>{item.name}</span>

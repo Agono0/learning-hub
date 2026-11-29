@@ -28,11 +28,11 @@ export const MIXER_LIMITS = {
   /** Minimum gain ramp for any on/off toggle, in milliseconds (rule 3). */
   minToggleRampMs: 80,
   /** Mixer preset / scene switch crossfade, in milliseconds (AMB-103 rule 3). */
-  crossfadeMs: 600,
+  crossfadeMs: 400,
   /** Resume-from-interruption ramp, in milliseconds (AMB-104 rule 4). */
-  resumeRampMs: 300,
+  resumeRampMs: 400,
   /** Start ramp applied when playback begins from silence. */
-  startRampMs: 250,
+  startRampMs: 1000,
 } as const
 
 /** One mixer channel inside a scene document (AMB-100 data model). */

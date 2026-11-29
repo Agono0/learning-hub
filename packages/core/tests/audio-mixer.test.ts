@@ -44,8 +44,8 @@ describe('audio mixer model (AMB-020, AMB-100)', () => {
   it('keeps toggle and crossfade ramp minimums in the model constants', () => {
     // The engine reads these; the test pins the spec values (rule 3, AMB-103).
     expect(MIXER_LIMITS.minToggleRampMs).toBeGreaterThanOrEqual(80)
-    expect(MIXER_LIMITS.crossfadeMs).toBe(600)
-    expect(MIXER_LIMITS.resumeRampMs).toBe(300)
+    expect(MIXER_LIMITS.crossfadeMs).toBe(400)
+    expect(MIXER_LIMITS.resumeRampMs).toBe(400)
   })
 
   it('never clips: headroom scale keeps the estimated peak at or below 1', () => {

@@ -164,23 +164,23 @@ export function MetacognitiveJournalStudio({
       {/* Weekly Metacognitive Progress Summary */}
       {weeklyStats && (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <div className="rounded-xl border border-white/10 bg-white/5 p-3">
+          <div className="panel-inset p-3">
             <span className="text-[10px] uppercase font-semibold text-faint">Reviews Done</span>
             <div className="text-xl font-bold text-white mt-0.5">{weeklyStats.totalReviews}</div>
           </div>
-          <div className="rounded-xl border border-white/10 bg-white/5 p-3">
+          <div className="panel-inset p-3">
             <span className="text-[10px] uppercase font-semibold text-faint">Deep Focus</span>
             <div className="text-xl font-bold text-white mt-0.5">
               {weeklyStats.totalFocusMinutes}m
             </div>
           </div>
-          <div className="rounded-xl border border-white/10 bg-white/5 p-3">
+          <div className="panel-inset p-3">
             <span className="text-[10px] uppercase font-semibold text-faint">Habit Streaks</span>
             <div className="text-xl font-bold text-white mt-0.5">
               {weeklyStats.habitsDone} check-ins
             </div>
           </div>
-          <div className="rounded-xl border border-white/10 bg-white/5 p-3">
+          <div className="panel-inset p-3">
             <span className="text-[10px] uppercase font-semibold text-faint">Avg Mood</span>
             <div className="text-xl font-bold text-white mt-0.5">
               {weeklyStats.moodAvg ? `${weeklyStats.moodAvg}/5` : '—'}
@@ -388,7 +388,7 @@ export function MetacognitiveJournalStudio({
             </p>
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div className="p-4 rounded-xl border border-white/10 bg-white/5 space-y-3">
+              <div className="panel p-4 space-y-3">
                 <div className="flex justify-between items-center">
                   <label htmlFor={predScoreId} className="text-xs font-semibold text-secondary">
                     Predicted Score / Subjective Confidence
@@ -408,7 +408,7 @@ export function MetacognitiveJournalStudio({
                 />
               </div>
 
-              <div className="p-4 rounded-xl border border-white/10 bg-white/5 space-y-3">
+              <div className="panel p-4 space-y-3">
                 <div className="flex justify-between items-center">
                   <label htmlFor={actScoreId} className="text-xs font-semibold text-secondary">
                     Actual Objective Score
@@ -536,7 +536,7 @@ export function MetacognitiveJournalStudio({
       </Panel>
 
       {/* Formatted Preview & Save Action */}
-      <div className="flex items-center justify-between p-4 rounded-xl border border-white/10 bg-white/5">
+      <div className="panel flex items-center justify-between p-4">
         <div>
           {saveSuccess && (
             <span className="text-xs text-status-success-text flex items-center gap-1 font-semibold">

@@ -38,10 +38,21 @@ import {
   setMasterVolume,
   toggleChannel,
   applySafetyCapsToMixer,
+  loudMarker,
+  rememberOutputVolume,
+  volumeForOutput,
+  type OutputKind,
+  type OutputProfiles,
   type MixerState,
   type SoundFamily,
 } from '@learning-hub/core'
 import { ambientEngine } from '@/lib/ambient-engine'
+import {
+  detectOutputKind,
+  loadOutputProfiles,
+  saveOutputProfiles,
+  watchOutputChanges,
+} from '@/lib/output-profile'
 import { apiSend } from '@/lib/transport'
 
 const STORAGE_KEY = 'ambient.mixer.v1'
@@ -78,6 +89,11 @@ export function MixerPanel({ className = '' }: { className?: string }) {
   // the default state over the saved one during SSR hydration.
   const hydrated = useRef(false)
   // Pending 9th-channel choice: the sound the user tried to add while full.
+  // Output type and the two stored levels (AMB-2402). Profiles stay null
+  // until the user moves the slider, so a first run never overrides a saved
+  // master level.
+  const [outputKind, setOutputKind] = useState<OutputKind>('unknown')
+  const profiles = useRef<OutputProfiles | null>(null)
   const [pendingAdd, setPendingAdd] = useState<string | null>(null)
   // Save-as-scene inline form state (AMB-020.5: presets live as scenes).
   const [savingAs, setSavingAs] = useState(false)
@@ -111,6 +127,53 @@ export function MixerPanel({ className = '' }: { className?: string }) {
     setMixer(reseedChannels(loadMixer(), () => Math.floor(Math.random() * 2 ** 31)))
     hydrated.current = true
   }, [])
+
+  // Follow the output: switching to another output applies its own level
+  // through the engine's ramp (AMB-2402 rule 3). The note in the panel names
+  // which level is active.
+  const kindRef = useRef<OutputKind>('unknown')
+  const mixerRef = useRef(mixer)
+  mixerRef.current = mixer
+  useEffect(() => {
+    profiles.current = loadOutputProfiles()
+    let live = true
+    const refresh = () =>
+      void detectOutputKind().then((kind) => {
+        if (!live) return
+        // No side effects inside a state updater: compare against a ref.
+        if (kindRef.current !== kind && profiles.current) {
+          setMixer(setMasterVolume(mixerRef.current, volumeForOutput(profiles.current, kind)))
+        }
+        kindRef.current = kind
+        setOutputKind(kind)
+      })
+    refresh()
+    const stop = watchOutputChanges(refresh)
+    return () => {
+      live = false
+      stop()
+    }
+  }, [])
+
+  /** Master slider change: also remembered for the active output. */
+  const changeMaster = (value: number) => {
+    const next = Math.min(value, volumeCap)
+    update(setMasterVolume(mixer, next))
+    if (next > 0) {
+      const base = profiles.current ?? { headphones: next, speakers: null }
+      profiles.current = rememberOutputVolume(base, outputKind, next)
+      saveOutputProfiles(profiles.current)
+    }
+  }
+
+  const marker = loudMarker(mixer.masterVolume)
+  const percentLabel = `${formatNumber(Math.round(mixer.masterVolume * 100), locale)}%`
+  const profileNote =
+    outputKind === 'headphones'
+      ? t('audio.volume.profileHeadphones')
+      : outputKind === 'speakers'
+        ? t('audio.volume.profileSpeakers')
+        : t('audio.volume.profileUnknown')
 
   // Forward every state change to the engine and persist it.
   useEffect(() => {
@@ -199,18 +262,38 @@ export function MixerPanel({ className = '' }: { className?: string }) {
                 <VolumeX className="h-3.5 w-3.5" />
               )}
             </button>
-            <input
-              type="range"
-              min={0}
-              max={volumeCap}
-              step={0.01}
-              value={Math.min(mixer.masterVolume, volumeCap)}
-              onChange={(e) =>
-                update(setMasterVolume(mixer, Math.min(Number(e.target.value), volumeCap)))
-              }
-              className="h-1.5 w-16 cursor-pointer accent-(--ac-strong)"
-              aria-label={t('audio.mixer.master')}
-            />
+            {/* The "loud" marker is a description, never a warning: it does not
+                snap or block the slider and no prompt ever follows it
+                (AMB-2403). The same text is the slider's value description. */}
+            <span className="group relative inline-flex items-center">
+              <input
+                type="range"
+                min={0}
+                max={volumeCap}
+                step={0.01}
+                value={Math.min(mixer.masterVolume, volumeCap)}
+                onChange={(e) => changeMaster(Number(e.target.value))}
+                className="h-1.5 w-16 cursor-pointer accent-(--ac-strong)"
+                aria-label={t('audio.mixer.master')}
+                aria-valuetext={
+                  marker.above
+                    ? t('audio.volume.loudValue', { percent: percentLabel })
+                    : t('audio.volume.quietValue', { percent: percentLabel })
+                }
+                title={profileNote}
+              />
+              {marker.visible && (
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-[-4px] h-2.5 w-px bg-neutral-400 dark:bg-neutral-500"
+                  style={{ insetInlineStart: `${Math.round(marker.position * 100)}%` }}
+                >
+                  <span className="absolute -top-3 -translate-x-1/2 whitespace-nowrap text-[9px] text-tertiary opacity-0 group-focus-within:opacity-100 group-hover:opacity-100">
+                    {t('audio.volume.loud')}
+                  </span>
+                </span>
+              )}
+            </span>
             <span className="w-7 text-right text-[11px] tabular-nums">
               {volumePercent(mixer.masterVolume)}
             </span>
@@ -233,6 +316,10 @@ export function MixerPanel({ className = '' }: { className?: string }) {
           </button>
         </div>
       </div>
+
+      {/* Two plain sentences, shown in place. It states that the app only
+          controls its own sound and makes no claim about hearing (AMB-2406). */}
+      <p className="text-[11px] text-tertiary">{t('audio.volume.limitNote')}</p>
 
       {tonalLowered && (
         <p className="mb-2 rounded-lg bg-amber-50 px-2.5 py-1.5 text-[11px] text-amber-800 dark:bg-amber-950/40 dark:text-amber-300">
@@ -272,10 +359,7 @@ export function MixerPanel({ className = '' }: { className?: string }) {
             // Tonal channels cap below the global maximum (AMB-105 rule 1).
             const max = tonal ? TONAL_VOLUME_CAP : 1
             return (
-              <li
-                key={channel.sound}
-                className="flex items-center gap-2 rounded-lg bg-neutral-50 px-2 py-1.5 dark:bg-neutral-800/60"
-              >
+              <li key={channel.sound} className="panel-inset flex items-center gap-2 px-2 py-1.5">
                 <button
                   type="button"
                   onClick={() => update(toggleChannel(mixer, channel.sound, !channel.on))}
