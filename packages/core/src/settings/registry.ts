@@ -18,6 +18,8 @@
  */
 
 /** Setting sections with stable route ids (SET-001). */
+import { PRACTICE_CITIES, PRACTICE_METHODS } from '../practices/prayer'
+
 export const SETTINGS_SECTIONS = [
   'account',
   'appearance',
@@ -200,6 +202,60 @@ export const SETTINGS_REGISTRY = defineRegistry([
     default: 0.7,
     min: 0.1,
     max: 0.8,
+    scope: 'account',
+    apply: 'live',
+  },
+  // Practice aware profile (spec 08 file 04, AMB-306). Everything is off or
+  // empty until the user turns it on; nothing is inferred from location.
+  {
+    id: 'practice.enabled',
+    section: 'study',
+    labelKey: 'settings.practice.enabled.label',
+    descriptionKey: 'settings.practice.enabled.description',
+    type: 'boolean',
+    default: false,
+    scope: 'account',
+    apply: 'live',
+  },
+  {
+    id: 'practice.method',
+    section: 'study',
+    labelKey: 'settings.practice.method.label',
+    descriptionKey: 'settings.practice.method.description',
+    type: 'enum',
+    options: PRACTICE_METHODS,
+    default: 'mwl',
+    scope: 'account',
+    apply: 'live',
+  },
+  {
+    id: 'practice.city',
+    section: 'study',
+    labelKey: 'settings.practice.city.label',
+    descriptionKey: 'settings.practice.city.description',
+    type: 'enum',
+    options: ['none', ...PRACTICE_CITIES.map((c) => c.id)],
+    default: 'none',
+    scope: 'account',
+    apply: 'live',
+  },
+  {
+    id: 'practice.ramadan-from',
+    section: 'study',
+    labelKey: 'settings.practice.ramadanFrom.label',
+    descriptionKey: 'settings.practice.ramadanFrom.description',
+    type: 'string',
+    default: '',
+    scope: 'account',
+    apply: 'live',
+  },
+  {
+    id: 'practice.ramadan-to',
+    section: 'study',
+    labelKey: 'settings.practice.ramadanTo.label',
+    descriptionKey: 'settings.practice.ramadanTo.description',
+    type: 'string',
+    default: '',
     scope: 'account',
     apply: 'live',
   },

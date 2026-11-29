@@ -1,0 +1,23 @@
+import { dayKey, removePrayerAnchors } from '@learning-hub/core'
+import { getHabitPlan, listHabits, saveHabitPlan } from '@learning-hub/db'
+import { withRoute } from '@/lib/api'
+
+/**
+ * POST /api/habits/practice-off (AMB-306 rule 4)
+ *
+ * Called when the user turns the practice profile off. Every habit stacked
+ * on the prayer anchor loses only that link (its stack parent becomes
+ * none). Habits, plans and history are kept. Returns how many changed so
+ * the settings page can say so.
+ */
+export const POST = withRoute(async () => {
+  const habits = listHabits({ includeArchived: true }).habits
+  const nodes = habits.map((h) => ({
+    id: String(h.id),
+    stackAfter: getHabitPlan(h.id)?.stackAfter ?? null,
+  }))
+  const { changed } = removePrayerAnchors(nodes)
+  const today = dayKey(new Date())
+  for (const id of changed) saveHabitPlan(Number(id), { stackAfter: null }, today)
+  return Response.json({ ok: true, count: changed.length })
+})
