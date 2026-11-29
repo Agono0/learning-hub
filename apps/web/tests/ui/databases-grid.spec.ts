@@ -59,8 +59,14 @@ test('range paste, fill handle, undo, and import as a new database', async ({ pa
   await expect(status).toContainText('Undone.')
   await expect(qtyCell(0)).toHaveValue('')
   // Fill: copy 7 down one row with the keyboard path of the fill handle.
+  // Wait for the edit to be saved: the fill reads the saved value of the anchor cell.
+  const saved = page.waitForResponse(
+    (r) =>
+      r.url().includes(`/api/databases/${did}/rows/`) && r.request().method() === 'PATCH' && r.ok(),
+  )
   await qtyCell(0).fill('7')
   await qtyCell(0).blur()
+  await saved
   await expect(qtyCell(0)).toHaveValue('7')
   await qtyCell(0).focus()
   await page.getByTestId('fill-handle').focus()
