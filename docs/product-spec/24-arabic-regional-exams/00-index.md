@@ -410,5 +410,14 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-2424..ARE-2429 exam final minutes announcement depth (`386-exam-final-minutes-announcement-depth.md`)
 - ARE-2430..ARE-2435 exam cover page instruction wording depth (`387-exam-cover-page-instruction-wording-depth.md`)
 - ARE-2436..ARE-2441 exam identity check at door note depth (`388-exam-identity-check-at-door-note-depth.md`)
+- ARE-2442..ARE-2447 exam listening section replay rule depth (`389-exam-listening-section-replay-rule-depth.md`)
+- ARE-2448..ARE-2453 exam speaking recording retake rule depth (`390-exam-speaking-recording-retake-rule-depth.md`)
+- ARE-2454..ARE-2459 exam dictation section pace depth (`391-exam-dictation-section-pace-depth.md`)
+- ARE-2460..ARE-2465 exam recitation delivery rule depth (`392-exam-recitation-delivery-rule-depth.md`)
+- ARE-2466..ARE-2471 exam interview panel note sheet depth (`393-exam-interview-panel-note-sheet-depth.md`)
+- ARE-2472..ARE-2477 exam scribe assistance note depth (`394-exam-scribe-assistance-note-depth.md`)
+- ARE-2478..ARE-2483 exam reader assistance note depth (`395-exam-reader-assistance-note-depth.md`)
+- ARE-2484..ARE-2489 exam sitting language instruction choice depth (`396-exam-sitting-language-instruction-choice-depth.md`)
+- ARE-2490..ARE-2495 exam sitting end confirmation wording depth (`397-exam-sitting-end-confirmation-wording-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
