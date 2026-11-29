@@ -9,6 +9,8 @@ import { deleteForm, getForm, listFormFields, updateForm } from '@learning-hub/d
 import {
   assertFormTransition,
   assertSafeRedirectUrl,
+  DAILY_UPLOAD_CAP_BYTES,
+  FormError,
   reopenSettings,
 } from '@learning-hub/core/forms'
 import { readJson, withRoute } from '@/lib/api'
@@ -24,6 +26,21 @@ const patchSchema = z.object({
   state: z.enum(['published', 'closed', 'draft']).optional(),
 })
 
+const uploadsSettingSchema = z
+  .object({
+    maxFileBytes: z
+      .number()
+      .int()
+      .min(1)
+      .max(15 * 1024 * 1024)
+      .optional(),
+    maxFiles: z.number().int().min(1).max(25).optional(),
+    acceptedMimes: z.array(z.string().min(1).max(100)).min(1).max(20).optional(),
+    dailyBytes: z.number().int().min(1).max(DAILY_UPLOAD_CAP_BYTES).optional(),
+  })
+  .strict()
+  .nullable()
+
 export const GET = withRoute(async (req: Request) => {
   const { id } = formParams(req)
   const form = getForm(id)
@@ -38,6 +55,15 @@ export const PATCH = withRoute(async (req: Request) => {
   const body = await readJson(req, patchSchema)
   return guardFormError(() => {
     if (body.settings?.redirectUrl) assertSafeRedirectUrl(String(body.settings.redirectUrl))
+    // FFM-006: the upload opt-in is stored as plain JSON, so the shape is
+    // checked here. `null` turns uploads off. The daily cap can only be
+    // lowered below the ceiling (the upload route clamps it as well).
+    if (body.settings && 'uploads' in body.settings) {
+      const parsed = uploadsSettingSchema.safeParse(body.settings.uploads)
+      if (!parsed.success)
+        throw new FormError('invalid_settings', 'The upload settings are not valid')
+      body.settings.uploads = parsed.data
+    }
     const patch: Parameters<typeof updateForm>[1] = {}
     if (body.title !== undefined) patch.title = body.title
     if (body.description !== undefined) patch.description = body.description

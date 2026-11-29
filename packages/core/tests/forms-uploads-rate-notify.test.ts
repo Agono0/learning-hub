@@ -4,6 +4,11 @@
 import { describe, expect, it } from 'vitest'
 import {
   checkUpload,
+  DAILY_UPLOAD_CAP_BYTES,
+  effectiveDailyCap,
+  planNotices,
+  uploadDayStart,
+  withinDailyCap,
   composeNotice,
   createRateTracker,
   digestDue,
@@ -15,7 +20,11 @@ import {
   verifyChallenge,
   RATE_LIMITS,
 } from '../src/forms'
-import { defaultNotificationPrefs } from '../src/notification-center'
+import {
+  defaultNotificationPrefs,
+  NOTIFICATION_CATEGORIES,
+  NOTIFICATION_CHANNELS,
+} from '../src/notification-center'
 
 const png = (extra = 0) =>
   new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, ...new Array(extra).fill(1)])
@@ -113,7 +122,7 @@ describe('notify (FRS-003)', () => {
     const n = composeNotice('f1', 'Signup', rs)!
     expect(n.count).toBe(4)
     expect(n.body).toBe('4 new responses. First at 09:01, 10:05, 11:00.')
-    expect(n.link).toContain('status=new')
+    expect(n.link).toContain('form=f1')
     // Fixture: a response with a secret answer; the notice has no access to it.
     expect(JSON.stringify(n)).not.toContain('secret-answer')
   })
@@ -136,5 +145,127 @@ describe('notify (FRS-003)', () => {
     expect(night).toBe('suppress_quiet_hours')
     const off = gateNotice({ ...s, enabled: false }, 'review_due', prefs, { deliveredToday: 0 })
     expect(off).toBe('suppress_form_off')
+  })
+})
+
+describe('daily upload cap (FFM-006 rule 10)', () => {
+  it('lets the owner lower the cap but never raise it above the ceiling', () => {
+    expect(effectiveDailyCap(undefined)).toBe(DAILY_UPLOAD_CAP_BYTES)
+    expect(effectiveDailyCap({ dailyBytes: 1000 })).toBe(1000)
+    expect(effectiveDailyCap({ dailyBytes: DAILY_UPLOAD_CAP_BYTES * 10 })).toBe(
+      DAILY_UPLOAD_CAP_BYTES,
+    )
+    expect(effectiveDailyCap({ dailyBytes: 0 })).toBe(DAILY_UPLOAD_CAP_BYTES)
+    expect(effectiveDailyCap({ dailyBytes: Number.NaN })).toBe(DAILY_UPLOAD_CAP_BYTES)
+  })
+  it('allows a file that lands exactly on the cap and refuses one byte over', () => {
+    expect(withinDailyCap(60, 40, 100)).toBe(true)
+    expect(withinDailyCap(60, 41, 100)).toBe(false)
+  })
+  it('starts the day at UTC midnight', () => {
+    expect(uploadDayStart('2026-11-29T23:59:59+02:00')).toBe('2026-11-29T00:00:00.000Z')
+    expect(uploadDayStart(new Date('2026-11-29T00:00:00Z'))).toBe('2026-11-29T00:00:00.000Z')
+  })
+})
+
+describe('readNotifySettings reads both stored shapes', () => {
+  it('reads the stored form settings shape (mode off means disabled)', () => {
+    expect(readNotifySettings({ notify: { mode: 'off', digestHour: 7 } })).toEqual({
+      enabled: false,
+      mode: 'digest',
+      hour: 7,
+    })
+    expect(readNotifySettings({ notify: { mode: 'immediate', digestHour: 22 } })).toMatchObject({
+      enabled: true,
+      mode: 'immediate',
+      hour: 22,
+    })
+  })
+  it('keeps the gate shape working and falls back on a bad hour', () => {
+    expect(readNotifySettings({ notify: { enabled: false, mode: 'digest', hour: 3 } })).toEqual({
+      enabled: false,
+      mode: 'digest',
+      hour: 3,
+    })
+    expect(readNotifySettings({ notify: { digestHour: 40 } }).hour).toBe(9)
+  })
+})
+
+describe('planNotices (FRS-003 rules 3, 4, 9, 10)', () => {
+  const r = (id: string, createdAt: string) => ({ id, createdAt })
+  const group = (
+    settings: Record<string, unknown>,
+    responses = [r('a', '2026-11-29T08:00:00.000Z')],
+  ) => ({
+    formId: 'f1',
+    title: 'Survey',
+    settings,
+    responses,
+  })
+  // UTC clock (offset 0) so the local hour is the UTC hour.
+  const at = (iso: string) => new Date(iso)
+
+  it('waits for the digest hour, sends once a day and only when something is new', () => {
+    const g = group({ notify: { mode: 'digest', digestHour: 9 } })
+    const early = planNotices([g], {}, at('2026-11-29T08:30:00Z'), 0)
+    expect(early.notices).toEqual([])
+    const due = planNotices([g], {}, at('2026-11-29T09:05:00Z'), 0)
+    expect(due.notices).toHaveLength(1)
+    expect(due.notices[0]).toMatchObject({ kind: 'digest', count: 1, formId: 'f1' })
+    expect(due.next.f1).toEqual({ cursor: '2026-11-29T08:00:00.000Z', lastDay: '2026-11-29' })
+    // Same day again: nothing, even with a new response.
+    const g2 = group({ notify: { mode: 'digest', digestHour: 9 } }, [
+      r('a', '2026-11-29T08:00:00.000Z'),
+      r('b', '2026-11-29T10:00:00.000Z'),
+    ])
+    expect(planNotices([g2], due.next, at('2026-11-29T11:00:00Z'), 0).notices).toEqual([])
+    // Next day: only the response past the cursor is counted.
+    const next = planNotices([g2], due.next, at('2026-11-30T09:10:00Z'), 0)
+    expect(next.notices[0].count).toBe(1)
+  })
+
+  it('sends immediate forms as responses arrive and advances the cursor', () => {
+    const g = group({ notify: { mode: 'immediate', digestHour: 9 } })
+    const first = planNotices([g], {}, at('2026-11-29T03:00:00Z'), 0)
+    expect(first.notices).toHaveLength(1)
+    expect(first.notices[0].kind).toBe('immediate')
+    expect(planNotices([g], first.next, at('2026-11-29T03:01:00Z'), 0).notices).toEqual([])
+  })
+
+  it('announces nothing for a form turned off and does not flood when it is turned back on', () => {
+    const off = group({ notify: { mode: 'off', digestHour: 9 } })
+    const res = planNotices([off], {}, at('2026-11-29T12:00:00Z'), 0)
+    expect(res.notices).toEqual([])
+    expect(res.next.f1.cursor).toBe('2026-11-29T08:00:00.000Z')
+    const on = group({ notify: { mode: 'immediate', digestHour: 9 } })
+    expect(planNotices([on], res.next, at('2026-11-29T12:01:00Z'), 0).notices).toEqual([])
+  })
+
+  it('uses the owner clock for the digest hour', () => {
+    // 07:30 UTC is 09:30 at UTC+2 (offset -120): due for an hour-9 digest.
+    const g = group({ notify: { mode: 'digest', digestHour: 9 } })
+    expect(planNotices([g], {}, at('2026-11-29T07:30:00Z'), -120).notices).toHaveLength(1)
+    expect(planNotices([g], {}, at('2026-11-29T07:30:00Z'), 0).notices).toEqual([])
+  })
+})
+
+describe('form_responses channel in the notification center', () => {
+  it('has its own category and gates like any channel', () => {
+    expect(NOTIFICATION_CATEGORIES).toContain('forms')
+    expect(NOTIFICATION_CHANNELS.form_responses.category).toBe('forms')
+    const prefs = defaultNotificationPrefs()
+    expect(
+      gateNotice({ enabled: true, mode: 'digest', hour: 9 }, 'form_responses', prefs, {
+        now: new Date('2026-11-29T12:00:00Z'),
+        deliveredToday: 0,
+      }),
+    ).toBe('deliver')
+    const off = { ...prefs, channels: { form_responses: { enabled: false, viaOs: false } } }
+    expect(
+      gateNotice({ enabled: true, mode: 'digest', hour: 9 }, 'form_responses', off, {
+        now: new Date('2026-11-29T12:00:00Z'),
+        deliveredToday: 0,
+      }),
+    ).toBe('suppress_channel')
   })
 })

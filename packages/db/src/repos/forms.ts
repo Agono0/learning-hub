@@ -7,7 +7,7 @@
  * validation rules themselves live in `@learning-hub/core/forms`; this repo
  * stores outcomes and never re-implements a rule.
  */
-import { and, asc, desc, eq, gte, inArray, isNull, lte, lt, notInArray, sql } from 'drizzle-orm'
+import { and, asc, desc, eq, gt, gte, inArray, isNull, lte, lt, notInArray, sql } from 'drizzle-orm'
 import { planRestore, selectBurst, type VersionDefinition } from '@learning-hub/core/forms'
 import { randomBytes, createHash } from 'node:crypto'
 import type { CellValue } from '@learning-hub/core/databases/index'
@@ -833,6 +833,22 @@ export function storeUpload(
   return { uploadId, deduped: Boolean(existing) }
 }
 
+/** Bytes this form accepted since `sinceIso` (the daily cap, FFM-006 rule 10).
+ * Counts every upload row, claimed or not, because each one was accepted
+ * storage; a deduped file still counts, as the submitter sent it again. */
+export function uploadBytesSince(
+  formId: string,
+  sinceIso: string,
+  db: LearningHubDB = getDb(),
+): number {
+  const row = db
+    .select({ total: sql<number>`coalesce(sum(${formUploads.bytes}), 0)` })
+    .from(formUploads)
+    .where(and(eq(formUploads.formId, formId), gte(formUploads.createdAt, sinceIso)))
+    .get()
+  return Number(row?.total ?? 0)
+}
+
 /** The staged, unclaimed uploads of this form among `ids`. A submission
  * with an id outside this set is refused as a whole (rule 7). */
 export function findStagedUploads(formId: string, ids: string[], db: LearningHubDB = getDb()) {
@@ -899,4 +915,57 @@ export function purgeOrphanUploads(
   for (const { hash } of orphans)
     db.delete(formUploadBlobs).where(eq(formUploadBlobs.hash, hash)).run()
   return { uploads: stale.length, blobs: orphans.length }
+}
+
+/**
+ * New (unread) responses created after `sinceIso`, grouped by form, for the
+ * owner notifier (FRS-003). Ids and times only: the answer text never leaves
+ * the submission row (rule 6). `workspaceId` scopes the owner's forms when
+ * given. Forms in draft or broken state are skipped, they take no responses.
+ */
+export function listNewResponsesSince(
+  sinceIso: string,
+  workspaceId?: string,
+  db: LearningHubDB = getDb(),
+) {
+  const rows = db
+    .select({
+      formId: forms.id,
+      title: forms.title,
+      settings: forms.settings,
+      submissionId: formSubmissions.id,
+      createdAt: formSubmissions.createdAt,
+    })
+    .from(formSubmissions)
+    .innerJoin(forms, eq(forms.id, formSubmissions.formId))
+    .where(
+      and(
+        eq(formSubmissions.status, 'new'),
+        gt(formSubmissions.createdAt, sinceIso),
+        workspaceId ? eq(forms.workspaceId, workspaceId) : undefined,
+      ),
+    )
+    .orderBy(asc(formSubmissions.createdAt))
+    .limit(2000)
+    .all()
+  const groups = new Map<
+    string,
+    {
+      formId: string
+      title: string
+      settings: Record<string, unknown>
+      responses: { id: string; createdAt: string }[]
+    }
+  >()
+  for (const r of rows) {
+    const g = groups.get(r.formId) ?? {
+      formId: r.formId,
+      title: r.title,
+      settings: (r.settings ?? {}) as Record<string, unknown>,
+      responses: [],
+    }
+    g.responses.push({ id: r.submissionId, createdAt: r.createdAt })
+    groups.set(r.formId, g)
+  }
+  return [...groups.values()]
 }

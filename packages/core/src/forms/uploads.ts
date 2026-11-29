@@ -19,10 +19,41 @@ export const UPLOAD_DEFAULTS = {
  * script stripped"; this slice picks refused and the builder states it). */
 export const REFUSED_MARKUP_MIMES = ['image/svg+xml', 'text/html', 'application/xhtml+xml'] as const
 
+/**
+ * Per-form daily storage cap (FFM-006 rule 10). The spec ties the cap to the
+ * workspace plan (area 15 USE entries), and no plan table exists in the tree,
+ * so the default is a fixed number `[unverified]` and the owner may only
+ * LOWER it with `settings.uploads.dailyBytes`; the ceiling stays this value.
+ * The cap is shown to the builder and never to the submitter.
+ */
+export const DAILY_UPLOAD_CAP_BYTES = 100 * 1024 * 1024
+
 export interface UploadRules {
   maxFileBytes?: number
   maxFiles?: number
   acceptedMimes?: readonly string[]
+  /** Owner-lowered daily cap in bytes; never above {@link DAILY_UPLOAD_CAP_BYTES}. */
+  dailyBytes?: number
+}
+
+/** The cap in force: the owner's value clamped into 1..ceiling. */
+export function effectiveDailyCap(rules: UploadRules | undefined): number {
+  const asked = rules?.dailyBytes
+  if (asked === undefined || !Number.isFinite(asked) || asked < 1) return DAILY_UPLOAD_CAP_BYTES
+  return Math.min(Math.floor(asked), DAILY_UPLOAD_CAP_BYTES)
+}
+
+/** UTC start of the day that contains `now`, as an ISO string. The day is
+ * UTC so the cap does not move with the server's local zone. */
+export function uploadDayStart(now: Date | string = new Date()): string {
+  const d = typeof now === 'string' ? new Date(now) : now
+  return `${d.toISOString().slice(0, 10)}T00:00:00.000Z`
+}
+
+/** Would adding `incoming` bytes pass the cap, given what the day holds? A
+ * file that lands exactly on the cap is allowed. */
+export function withinDailyCap(usedToday: number, incoming: number, cap: number): boolean {
+  return usedToday + incoming <= cap
 }
 
 export type UploadRefusal =

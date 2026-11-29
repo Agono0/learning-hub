@@ -106,14 +106,19 @@ export const POST = withRoute(async (req: Request) => {
     now,
     { challengeSolved: solved },
   )
-  if (decision === 'challenge')
+  if (decision === 'challenge') {
+    const challenge = issueChallenge(rateSecret, form.id, now, globalThis.crypto.randomUUID())
     return Response.json(
       {
         error: 'Please complete the quick check and send again',
-        challenge: issueChallenge(rateSecret, form.id, now, globalThis.crypto.randomUUID()),
+        challenge,
+        // The browser transport keeps only `detail` of an error body, so the
+        // challenge travels there too (the same object under both keys).
+        detail: { challenge },
       },
       { status: 429 },
     )
+  }
   if (decision !== 'allow') {
     countAbuseEvent(form.id, decision === 'refuse_duplicate' ? 'duplicate' : 'rate', today())
     return Response.json({ error: 'The submission could not be accepted' }, { status: 429 })
@@ -131,7 +136,14 @@ export const POST = withRoute(async (req: Request) => {
   if (!result.ok) {
     countAbuseEvent(form.id, 'validation', today())
     return Response.json(
-      { ok: false, errors: result.errors, formError: result.formError },
+      {
+        ok: false,
+        error: 'Some answers need attention',
+        errors: result.errors,
+        formError: result.formError,
+        // Same reason as the challenge: the transport surfaces `detail`.
+        detail: { errors: result.errors, formError: result.formError },
+      },
       { status: 400 },
     )
   }

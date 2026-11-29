@@ -9,8 +9,15 @@
  * check writes nothing. Rules come from `settings.uploads` (owner opt-in). Public path (by link id), not by internal form id.
  */
 import { z } from 'zod'
-import { getFormByPublicId, storeUpload, countAbuseEvent } from '@learning-hub/db'
-import { checkUpload, UPLOAD_DEFAULTS, type UploadRules } from '@learning-hub/core/forms'
+import { getFormByPublicId, storeUpload, countAbuseEvent, uploadBytesSince } from '@learning-hub/db'
+import {
+  checkUpload,
+  effectiveDailyCap,
+  uploadDayStart,
+  UPLOAD_DEFAULTS,
+  withinDailyCap,
+  type UploadRules,
+} from '@learning-hub/core/forms'
 import { readJson, withRoute } from '@/lib/api'
 import { clientHashOf, notFound, publicIdParam, rateTracker } from '../../../forms/guard'
 
@@ -45,8 +52,19 @@ export const POST = withRoute(async (req: Request) => {
     // The refusal names the limit or the accepted list (rules 1 and 2), the
     // field prints it; nothing was stored.
     return Response.json(
-      { error: 'The file was refused', ...checked, defaults: UPLOAD_DEFAULTS },
+      { error: 'The file was refused', ...checked, defaults: UPLOAD_DEFAULTS, detail: checked },
       { status: 400 },
+    )
+  }
+  // FFM-006 rule 10: the day's cap. The refusal is generic on purpose, the
+  // cap and the usage are shown to the builder only; the submitter just
+  // learns that uploads are unavailable right now.
+  const used = uploadBytesSince(form.id, uploadDayStart())
+  if (!withinDailyCap(used, checked.bytes, effectiveDailyCap(rules))) {
+    countAbuseEvent(form.id, 'storage_cap', new Date().toISOString().slice(0, 10))
+    return Response.json(
+      { error: 'Uploads are unavailable right now, try again later' },
+      { status: 429 },
     )
   }
   const stored = storeUpload(form.id, body.filename, checked, body.dataBase64)

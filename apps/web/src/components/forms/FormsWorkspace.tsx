@@ -1,0 +1,158 @@
+'use client'
+
+/**
+ * The owner's forms page: pick a workspace and a database, pick one of its
+ * forms, then work in three tabs: version history (restore, compare), abuse
+ * and storage (counts, burst archive, daily cap) and settings (notification
+ * mode, file uploads). The field editor and the inbox are other slices `[~]`.
+ */
+import React, { useCallback, useEffect, useState } from 'react'
+import { apiGet } from '@/lib/transport'
+import { databaseRequest } from '@/lib/databases-api'
+import { publicLink } from '@/lib/form-owner'
+import { Badge, SelectField, Tabs } from '@/ui'
+import { FormAbusePanel } from './FormAbusePanel'
+import { FormSettingsPanel } from './FormSettingsPanel'
+import { FormVersions } from './FormVersions'
+
+interface FormSummary {
+  id: string
+  title: string
+  state: string
+  ownerId: string
+  publicId: string | null
+  settings: Record<string, unknown>
+}
+
+type Tab = 'versions' | 'abuse' | 'settings'
+
+export function FormsWorkspace() {
+  const [workspaces, setWorkspaces] = useState<{ id: string; name: string }[]>([])
+  const [scope, setScope] = useState('')
+  const [databases, setDatabases] = useState<{ id: string; title: string }[]>([])
+  const [databaseId, setDatabaseId] = useState('')
+  const [forms, setForms] = useState<FormSummary[]>([])
+  const [formId, setFormId] = useState('')
+  const [tab, setTab] = useState<Tab>('versions')
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    const wanted = new URLSearchParams(window.location.search)
+    if (wanted.get('form')) setFormId(wanted.get('form') ?? '')
+    if (wanted.get('tab') === 'abuse' || wanted.get('tab') === 'settings')
+      setTab(wanted.get('tab') as Tab)
+    apiGet<{ workspaces: { id: string; name: string }[] }>('/api/workspaces')
+      .then((r) => {
+        setWorkspaces(r.workspaces)
+        setScope(r.workspaces[0]?.id ?? '')
+      })
+      .catch((e) => setError(e.message))
+  }, [])
+
+  useEffect(() => {
+    setDatabases([])
+    setDatabaseId('')
+    if (!scope) return
+    databaseRequest<{ databases: { id: string; title: string }[] }>('databases', scope)
+      .then((r) => {
+        setDatabases(r.databases)
+        setDatabaseId(r.databases[0]?.id ?? '')
+      })
+      .catch((e) => setError(e.message))
+  }, [scope])
+
+  const loadForms = useCallback(async () => {
+    if (!databaseId) {
+      setForms([])
+      return
+    }
+    try {
+      const r = await apiGet<{ forms: FormSummary[] }>(
+        `/api/forms?databaseId=${encodeURIComponent(databaseId)}`,
+      )
+      setForms(r.forms)
+      setFormId((cur) => (r.forms.some((f) => f.id === cur) ? cur : (r.forms[0]?.id ?? '')))
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'The forms could not be loaded')
+    }
+  }, [databaseId])
+  useEffect(() => {
+    void loadForms()
+  }, [loadForms])
+
+  const form = forms.find((f) => f.id === formId)
+  return (
+    <div className="space-y-4">
+      <h1 className="text-2xl font-semibold">Forms</h1>
+      {error ? (
+        <p role="alert" className="text-danger-text">
+          {error}
+        </p>
+      ) : null}
+      <div className="grid gap-3 sm:grid-cols-3">
+        <SelectField label="Workspace" value={scope} onChange={(e) => setScope(e.target.value)}>
+          {workspaces.map((w) => (
+            <option key={w.id} value={w.id}>
+              {w.name}
+            </option>
+          ))}
+        </SelectField>
+        <SelectField
+          label="Database"
+          value={databaseId}
+          onChange={(e) => setDatabaseId(e.target.value)}
+        >
+          {databases.map((d) => (
+            <option key={d.id} value={d.id}>
+              {d.title}
+            </option>
+          ))}
+        </SelectField>
+        <SelectField label="Form" value={formId} onChange={(e) => setFormId(e.target.value)}>
+          {forms.map((f) => (
+            <option key={f.id} value={f.id}>
+              {f.title}
+            </option>
+          ))}
+        </SelectField>
+      </div>
+      {!form ? (
+        <p>No forms on this database yet.</p>
+      ) : (
+        <>
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="text-lg font-semibold">{form.title}</h2>
+            <Badge tone={form.state === 'published' ? 'success' : 'neutral'}>{form.state}</Badge>
+            {form.publicId ? (
+              <span className="text-sm break-all" dir="ltr">
+                {publicLink(window.location.origin, form.publicId)}
+              </span>
+            ) : null}
+          </div>
+          <Tabs<Tab>
+            label="Form tools"
+            value={tab}
+            onChange={setTab}
+            items={[
+              { key: 'versions', label: 'Versions' },
+              { key: 'abuse', label: 'Abuse and storage' },
+              { key: 'settings', label: 'Settings' },
+            ]}
+          />
+          {tab === 'versions' ? (
+            <FormVersions formId={form.id} ownerId={form.ownerId} changed={loadForms} />
+          ) : null}
+          {tab === 'abuse' ? <FormAbusePanel formId={form.id} ownerId={form.ownerId} /> : null}
+          {tab === 'settings' ? (
+            <FormSettingsPanel
+              key={form.id + JSON.stringify(form.settings)}
+              formId={form.id}
+              settings={form.settings}
+              saved={loadForms}
+            />
+          ) : null}
+        </>
+      )}
+    </div>
+  )
+}

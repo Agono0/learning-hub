@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { ToastProvider } from '@/ui'
 import { GlobalTimerProvider } from '@/lib/use-global-timer'
 import { MaxFocusNotifier } from '@/lib/use-max-focus-notifier'
+import { FormNotifier } from '@/lib/use-form-notifier'
 import { ThemeSync } from './ThemeSync'
 import { PwaRegister } from './PwaRegister'
 
@@ -21,6 +22,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
       <ThemeSync />
       <PwaRegister />
       <MaxFocusNotifier />
+      <FormNotifier />
       <GlobalTimerProvider>
         <ToastProvider>{children}</ToastProvider>
       </GlobalTimerProvider>

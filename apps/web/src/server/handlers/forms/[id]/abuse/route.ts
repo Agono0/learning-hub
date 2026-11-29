@@ -1,14 +1,29 @@
 /**
  * GET /api/forms/:id/abuse — the owner's abuse panel data (FRS-005 rule 7):
  * refused-submission counts per day and kind, plus the recent owner actions
- * (burst purges, restores) from the forms log.
+ * (burst purges, restores) from the forms log, and today's upload storage
+ * against the daily cap (FFM-006 rule 10, builder only).
  */
-import { getForm, listAbuseCounts, listFormLog } from '@learning-hub/db'
+import { getForm, listAbuseCounts, listFormLog, uploadBytesSince } from '@learning-hub/db'
+import { effectiveDailyCap, uploadDayStart, type UploadRules } from '@learning-hub/core/forms'
 import { withRoute } from '@/lib/api'
 import { formParams, notFound } from '../../guard'
 
 export const GET = withRoute(async (req: Request) => {
   const { id } = formParams(req)
-  if (!getForm(id)) return notFound()
-  return Response.json({ counts: listAbuseCounts(id), log: listFormLog(id).slice(0, 50) })
+  const form = getForm(id)
+  if (!form) return notFound()
+  // FFM-006 rule 10: the builder sees today's upload storage against the cap.
+  const rules = (form.settings as { uploads?: UploadRules }).uploads
+  const since = uploadDayStart()
+  return Response.json({
+    counts: listAbuseCounts(id),
+    log: listFormLog(id).slice(0, 50),
+    storage: {
+      enabled: Boolean(rules),
+      dayStart: since,
+      usedBytes: uploadBytesSince(id, since),
+      capBytes: effectiveDailyCap(rules),
+    },
+  })
 })
