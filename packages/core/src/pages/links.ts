@@ -1,4 +1,5 @@
 import type { Block } from '../blocks/tree'
+import { toPlainText } from '../blocks/text'
 import type { Page, PageMap } from './types'
 
 /** One row per inline occurrence. Target titles are never copied into the index. */
@@ -10,6 +11,10 @@ export interface PageLink {
   targetBlockId: string | null
   kind: 'page' | 'block'
   rawTarget: string
+  /** Heading text from `[[Page#Heading]]`, as written; null for plain links. */
+  targetHeading: string | null
+  /** True for `![[Page]]` embeds. */
+  embed: boolean
 }
 export interface PageAlias {
   workspaceId: string
@@ -53,6 +58,27 @@ export function resolvePageTarget(
     ? { status: 'resolved', page: matched[0] }
     : { status: matched.length ? 'ambiguous' : 'unresolved' }
 }
+/** The block a `#Heading` or `#^anchor` fragment points at on a page, or null when it is not there (a broken fragment keeps the page link). */
+export function resolveFragment(
+  blocks: readonly Block[],
+  pageId: string,
+  fragment: { heading?: string; blockId?: string },
+): Block | null {
+  const live = blocks.filter((b) => b.pageId === pageId && b.deletedAt === null)
+  if (fragment.blockId) {
+    const want = fragment.blockId.toUpperCase()
+    return live.find((b) => b.id.toUpperCase() === want) ?? null
+  }
+  if (fragment.heading) {
+    const want = normalizePageTarget(fragment.heading)
+    return (
+      live.find((b) => b.type === 'heading' && normalizePageTarget(toPlainText(b.text)) === want) ??
+      null
+    )
+  }
+  return null
+}
+
 export function extractPageLinks(
   blocks: readonly Block[],
   pages: PageMap,
@@ -77,6 +103,8 @@ export function extractPageLinks(
       if (authoritativeId) {
         const page = pages.get(authoritativeId)
         if (page?.workspaceId === workspaceId && page.deletedAt === null) targetPageId = page.id
+      } else if (ref.kind === 'page' && rawTarget === '' && (ref.heading || ref.blockId)) {
+        targetPageId = sourcePageId
       } else if (ref.kind === 'page') {
         const resolved = resolvePageTarget(pages, workspaceId, rawTarget, aliases)
         if (resolved.status === 'resolved') targetPageId = resolved.page.id
@@ -84,14 +112,21 @@ export function extractPageLinks(
       const targetBlockId =
         ref.kind === 'block' && targetBlock?.pageId === targetPageId ? targetBlock.id : null
       if (ref.kind === 'block' && targetBlockId === null) targetPageId = null
+      const fragment = ref.kind === 'page' ? { heading: ref.heading, blockId: ref.blockId } : {}
+      const fragmentBlock =
+        ref.kind === 'page' && targetPageId && (ref.heading || ref.blockId)
+          ? resolveFragment(blocks, targetPageId, fragment)
+          : null
       rows.push({
         sourcePageId,
         sourceBlockId: block.id,
         occurrence: occurrence++,
         targetPageId,
-        targetBlockId,
+        targetBlockId: fragmentBlock ? fragmentBlock.id : targetBlockId,
         kind: ref.kind,
         rawTarget,
+        targetHeading: ref.kind === 'page' ? (ref.heading ?? null) : null,
+        embed: ref.kind === 'page' && ref.embed === true,
       })
     }
   }

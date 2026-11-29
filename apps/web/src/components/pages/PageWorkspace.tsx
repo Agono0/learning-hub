@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import type { Page } from '@learning-hub/core/pages/index'
 import { PageTree } from './PageTree'
 import { DailyNotes } from './DailyNotes'
+import { LinksPanel } from './LinksPanel'
 import { LivePreviewEditor } from './editor/LivePreviewEditor'
 import type { LivePreviewEditorHandle } from './editor/contract'
 import { editorRenderers } from './editor/renderers'
@@ -737,6 +738,13 @@ export function PageWorkspace() {
                       <p className="mt-2 text-sm opacity-60">No incoming page references.</p>
                     )}
                   </div>
+                  <LinksPanel
+                    workspaceId={workspaceId}
+                    pageId={detail.page.id}
+                    onOpen={async (id) => {
+                      if (await mayLeave()) void openPage(id)
+                    }}
+                  />
                 </>
               )}
             </div>
