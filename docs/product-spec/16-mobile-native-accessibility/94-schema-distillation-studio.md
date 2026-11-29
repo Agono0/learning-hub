@@ -12,7 +12,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   4. Verified defect by reading, not run: the length rule rewards long vague text: 'is in some way connected' (24 characters) scores 0.85 and is not flagged.
   5. Verified: the studio calls this check while typing (a live precision line), and the add button needs a source, a target and a non-empty phrase; the add itself is judged again by the session (SDS-002).
   6. Verified: the messages cite 'Novak 1984'; that is a repo claim and is unverified here.
-  7. Rule: match whole words (word boundaries) for the 14 markers, so 'improves' and 'because' no longer count; the exact vague list also rejects a phrase that starts with a vague phrase and adds fewer than 2 other words (proposal).
+  7. Rule: match whole words (word boundaries) for the 14 markers, so 'improves' and 'approves' no longer count; the exact vague list also rejects a phrase that starts with a vague phrase and adds fewer than 2 other words (proposal).
   8. Rule: a vague or short phrase is not blocked from being saved as a draft, but it is never exported to cards (SDS-003).
   9. Rule: the live line shows the score as words (vague, fair, precise) and not only a number, and says why in one sentence.
   10. Rule: the lists are English only; an Arabic phrase gets the length rule only and the line says 'Precision check works for English phrases only' (unverified for other languages).
@@ -23,7 +23,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Dependencies:** SDS-002
 - **Acceptance:**
   - [ ] 'improves' no longer scores 0.95.
-  - [ ] 'because of' no longer scores 0.95.
+  - [ ] 'approves' no longer scores 0.95.
   - [ ] 'is part of' stays vacuous at 0.25.
   - [ ] A 15 character non-marker phrase scores 0.85.
   - [ ] An Arabic phrase gets a notice that the check is English only.
