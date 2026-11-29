@@ -1,0 +1,308 @@
+'use client'
+import React, { useRef, useState } from 'react'
+import type { DatabaseState } from '@learning-hub/core/databases/types'
+import {
+  parseDatabaseDelimited,
+  TRANSFER_LIMITS,
+  type DatabaseImportInput,
+  type DatabaseImportPlan,
+} from '@learning-hub/core/databases/csv-import'
+import { decodeUtf8 } from '@learning-hub/core/import/encoding'
+import { createTranslator } from '@learning-hub/core/i18n/index'
+import { useStoredSetting } from '@/lib/settings-store'
+import { transferDatabase, downloadDatabase } from '@/lib/databases-api'
+import { DatabaseImportMapping } from './DatabaseImportMapping'
+import { DatabaseImportResult } from './DatabaseImportResult'
+const control =
+  'min-h-11 min-w-0 rounded-lg border border-neutral-300 bg-transparent px-3 py-2 text-sm dark:border-neutral-600'
+export function DatabaseTransfer({
+  database,
+  viewId,
+  changed,
+}: {
+  database: DatabaseState
+  viewId: string
+  changed: () => void
+}) {
+  const locale = useStoredSetting<string>('language.locale')
+  const { t } = createTranslator(locale)
+  const [input, setInput] = useState<DatabaseImportInput | null>(null)
+  const [plan, setPlan] = useState<DatabaseImportPlan | null>(null)
+  const [committed, setCommitted] = useState(false),
+    [busy, setBusy] = useState(false),
+    [error, setError] = useState(''),
+    [wide, setWide] = useState(false)
+  const generation = useRef(0)
+  const fileRef = useRef<HTMLInputElement>(null)
+  let parsed: ReturnType<typeof parseDatabaseDelimited> | null = null,
+    parseError = ''
+  if (input) {
+    try {
+      parsed = parseDatabaseDelimited(input.source, input)
+    } catch (e) {
+      parseError = e instanceof Error ? e.message : 'Invalid file'
+    }
+  }
+  function change(next: DatabaseImportInput) {
+    generation.current++
+    setInput(next)
+    setPlan(null)
+    setCommitted(false)
+    setError('')
+  }
+  async function fileChanged(file: File | undefined) {
+    if (!file) return
+    const n = ++generation.current
+    setInput(null)
+    setPlan(null)
+    setError('')
+    setCommitted(false)
+    try {
+      if (file.size > TRANSFER_LIMITS.bytes) throw new Error(t('database.transfer.limits'))
+      const decoded = decodeUtf8(new Uint8Array(await file.arrayBuffer()))
+      if (!decoded.ok) throw new Error(t('database.transfer.encoding'))
+      const parsed = parseDatabaseDelimited(decoded.text, { header: true })
+      const mapping = parsed.header.map((h) => {
+        const matches = database.properties.filter(
+          (p) =>
+            p.deletedAt === null &&
+            !['created_time', 'edited_time'].includes(p.type) &&
+            p.name.normalize('NFC').toLowerCase() === h.trim().normalize('NFC').toLowerCase(),
+        )
+        return matches.length === 1 ? matches[0].id : null
+      })
+      if (n === generation.current)
+        change({
+          source: decoded.text,
+          header: true,
+          delimiter: undefined,
+          mapping,
+          locale: { decimal: '.', dateOrder: 'iso' },
+          onDuplicate: 'skip',
+          createOptions: false,
+        })
+    } catch (e) {
+      if (n === generation.current) setError(e instanceof Error ? e.message : String(e))
+    }
+  }
+  function changeSource(next: DatabaseImportInput) {
+    try {
+      const p = parseDatabaseDelimited(next.source, next)
+      change({ ...next, mapping: p.header.map((_, i) => next.mapping[i] ?? null) })
+    } catch (e) {
+      change(next)
+      setError(e instanceof Error ? e.message : String(e))
+    }
+  }
+  async function run(commit: boolean) {
+    if (!input || (commit && !plan)) return
+    const n = generation.current
+    setBusy(true)
+    setError('')
+    try {
+      const result = await transferDatabase(
+        database.id,
+        database.workspaceId,
+        input,
+        commit ? plan!.fingerprint : undefined,
+      )
+      if (n !== generation.current) return
+      setPlan(result.plan)
+      setCommitted(result.committed)
+      if (result.committed) changed()
+    } catch (e) {
+      if (n === generation.current) {
+        setError(e instanceof Error ? e.message : String(e))
+        setPlan(null)
+      }
+    } finally {
+      setBusy(false)
+    }
+  }
+  async function download(format: 'csv' | 'markdown') {
+    setBusy(true)
+    setError('')
+    try {
+      await downloadDatabase(database.id, database.workspaceId, viewId, format, locale)
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e))
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <details className="min-w-0 rounded-xl border border-neutral-200 p-3 dark:border-neutral-700">
+      <summary className="min-h-11 cursor-pointer font-semibold">
+        {t('database.transfer.title')}
+      </summary>
+      <div className="min-w-0 space-y-4 pt-3">
+        <p className="text-sm opacity-80">{t('database.transfer.limits')}</p>
+        <fieldset disabled={busy || committed} className="min-w-0 space-y-4">
+          <label className="grid min-w-0 gap-2 text-sm">
+            {t('database.transfer.file')}
+            <input
+              ref={fileRef}
+              type="file"
+              accept=".csv,.tsv,text/csv,text/tab-separated-values"
+              className="min-h-11 w-full min-w-0 max-w-full text-sm file:me-2 file:min-h-11 file:max-w-40 file:rounded-lg file:border file:bg-transparent file:px-2"
+              onChange={(e) => void fileChanged(e.target.files?.[0])}
+            />
+          </label>
+          {input && (
+            <>
+              <label className="grid gap-1 text-sm">
+                {t('database.transfer.delimiter')}
+                <select
+                  className={control}
+                  value={input.delimiter ?? ''}
+                  onChange={(e) =>
+                    changeSource({
+                      ...input,
+                      delimiter: (e.target.value || undefined) as DatabaseImportInput['delimiter'],
+                    })
+                  }
+                >
+                  <option value="">{t('database.transfer.auto')}</option>
+                  <option value=",">{t('database.transfer.comma')}</option>
+                  <option value=";">{t('database.transfer.semicolon')}</option>
+                  <option value={'\t'}>{t('database.transfer.tab')}</option>
+                </select>
+              </label>
+              <label className="flex min-h-11 items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  checked={input.header}
+                  onChange={(e) => changeSource({ ...input, header: e.target.checked })}
+                />
+                {t('database.transfer.header')}
+              </label>
+              <label className="grid gap-1 text-sm">
+                {t('database.transfer.decimal')}
+                <select
+                  className={control}
+                  value={input.locale.decimal}
+                  onChange={(e) =>
+                    change({
+                      ...input,
+                      locale: { ...input.locale, decimal: e.target.value as '.' | ',' },
+                    })
+                  }
+                >
+                  <option value=".">{t('database.transfer.dot')}</option>
+                  <option value=",">{t('database.transfer.commaDecimal')}</option>
+                </select>
+              </label>
+              <label className="grid gap-1 text-sm">
+                {t('database.transfer.dateOrder')}
+                <select
+                  className={control}
+                  value={input.locale.dateOrder}
+                  onChange={(e) =>
+                    change({
+                      ...input,
+                      locale: {
+                        ...input.locale,
+                        dateOrder: e.target.value as 'iso' | 'dmy' | 'mdy',
+                      },
+                    })
+                  }
+                >
+                  {(['iso', 'dmy', 'mdy'] as const).map((key) => (
+                    <option key={key} value={key}>
+                      {t(`database.transfer.${key}`)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              {parsed && (
+                <DatabaseImportMapping
+                  database={database}
+                  parsed={parsed}
+                  input={input}
+                  change={change}
+                  t={t}
+                />
+              )}
+              <button
+                type="button"
+                className={control}
+                disabled={Boolean(parseError)}
+                onClick={() => void run(false)}
+              >
+                {t('database.transfer.preview')}
+              </button>
+            </>
+          )}
+        </fieldset>
+        {(error || parseError) && (
+          <p role="alert" className="break-words text-sm text-red-700 dark:text-red-300">
+            {error || parseError}
+          </p>
+        )}
+        {plan && (
+          <>
+            <DatabaseImportResult plan={plan} committed={committed} t={t} />
+            {!committed && (
+              <button
+                type="button"
+                className={control}
+                disabled={busy || plan.rows.length === 0}
+                onClick={() => void run(true)}
+              >
+                {t('database.transfer.commit')}
+              </button>
+            )}
+          </>
+        )}
+        {committed && (
+          <button
+            type="button"
+            className={control}
+            disabled={busy}
+            onClick={() => {
+              generation.current++
+              setInput(null)
+              setPlan(null)
+              setCommitted(false)
+              if (fileRef.current) fileRef.current.value = ''
+            }}
+          >
+            {t('database.transfer.reset')}
+          </button>
+        )}
+        <hr />
+        <p className="text-xs opacity-80">{t('database.transfer.exportNote')}</p>
+        {(database.views.find((v) => v.id === viewId)?.config.visiblePropertyIds.length ?? 0) >
+          12 && (
+          <label className="flex min-h-11 items-center gap-2 text-sm">
+            <input type="checkbox" checked={wide} onChange={(e) => setWide(e.target.checked)} />
+            {t('database.transfer.confirmWide')}
+          </label>
+        )}
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            className={control}
+            disabled={busy}
+            onClick={() => void download('csv')}
+          >
+            {t('database.transfer.exportCsv')}
+          </button>
+          <button
+            type="button"
+            className={control}
+            disabled={
+              busy ||
+              ((database.views.find((v) => v.id === viewId)?.config.visiblePropertyIds.length ??
+                0) > 12 &&
+                !wide)
+            }
+            onClick={() => void download('markdown')}
+          >
+            {t('database.transfer.exportMd')}
+          </button>
+        </div>
+      </div>
+    </details>
+  )
+}

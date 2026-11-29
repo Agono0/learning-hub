@@ -34,3 +34,34 @@ export function databaseViewPayload(
   const { id, name, layout, position, config } = view
   return { id, name, layout, position, config }
 }
+
+export function transferDatabase(
+  id: string,
+  scope: string,
+  input: import('@learning-hub/core/databases/csv-import').DatabaseImportInput,
+  fingerprint?: string,
+) {
+  return databaseRequest<{
+    committed: boolean
+    plan: import('@learning-hub/core/databases/csv-import').DatabaseImportPlan
+  }>(`databases/${id}/import`, scope, 'POST', { ...input, fingerprint })
+}
+export async function downloadDatabase(
+  id: string,
+  scope: string,
+  viewId: string,
+  format: 'csv' | 'markdown',
+  locale: string,
+) {
+  const { apiDownload } = await import('./transport')
+  const query = new URLSearchParams({
+    workspaceId: scope,
+    viewId,
+    format,
+    locale: locale.startsWith('ar') ? 'ar' : 'en',
+  })
+  return apiDownload(
+    `/api/databases/${id}/export?${query}`,
+    `database.${format === 'csv' ? 'csv' : 'md'}`,
+  )
+}
