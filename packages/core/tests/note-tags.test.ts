@@ -211,4 +211,17 @@ describe('tag suggestions and rename', () => {
   it('refuses an invalid target', () => {
     expect(renameTagInText('#a', 'a', '123')).toEqual({ text: '#a', changed: 0 })
   })
+  describe('wikilinks are not tags', () => {
+    it('ignores same-page heading and block links', () => {
+      expect(keys('see [[#Intro]] ... #real')).toEqual(['real'])
+      expect(keys('see [[#^abc123]] and #real')).toEqual(['real'])
+    })
+    it('ignores embeds and page heading links', () => {
+      expect(keys('![[Page#Heading]] then #real')).toEqual(['real'])
+      expect(keys('[[Page#Heading|alias]] #a/b')).toEqual(['a/b'])
+    })
+    it('still reads a tag right next to a link', () => {
+      expect(keys('[[#Intro]] #one [[#Two]] #two')).toEqual(['one', 'two'])
+    })
+  })
 })

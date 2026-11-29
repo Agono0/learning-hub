@@ -127,6 +127,9 @@ export function maskNonTagText(text: string): string {
   // Inline code, with matching backtick runs.
   for (const m of src.matchAll(/(`+)[^`][\s\S]*?\1(?!`)/g))
     hideUnits(m.index ?? 0, (m.index ?? 0) + m[0].length)
+  // Wikilinks and embeds: [[#Heading]], [[#^id]], ![[Page#Heading]] are links, not tags.
+  for (const m of src.matchAll(/!?\[\[[^\]\n]*\]\]/g))
+    hideUnits(m.index ?? 0, (m.index ?? 0) + m[0].length)
   // Markdown link and image targets: ](target)
   for (const m of src.matchAll(/\]\([^)\n]*\)/g))
     hideUnits(m.index ?? 0, (m.index ?? 0) + m[0].length)
