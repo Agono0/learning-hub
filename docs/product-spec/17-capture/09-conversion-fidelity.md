@@ -30,30 +30,32 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** the loss list and the badge text follow the interface direction; counts use Western digits in both locales per the numeral rule in ARS-003.
 
 ### CNV-002 Links keep their target
-
 - **Parent / sub-features:** CNV-001.
-- **What it does:** A link in the captured page stays a link in the stored text, with its absolute target, instead of becoming plain words.
+- **What it does:** Links today: the converter drops every link target and keeps only the link text. Observed by running the function, not guessed.
 - **Rules and edge cases:**
-  1. An anchor becomes `[text](absolute url)`.
-  2. A relative href is resolved against the page base before storage.
-  3. An anchor with no text takes its title, then its href as the label.
-  4. An empty or javascript href keeps the text and drops the link, and counts as one link loss.
-  5. A link to an image file is kept as a link, not turned into an image.
-  6. Anchors inside headings keep the heading marker and the link.
-  7. Duplicate links are not collapsed; the source order is kept.
-- **Data:** none beyond the text column.
-- **API and events:** handled inside `htmlFragmentToMarkdown`; no new route.
+  1. Observed: input `<p>See <a href="https://x.org/a">the docs</a> now.</p>` gives `See the docs now.`; the address is gone; the converter has no link rule, and the last step strips all remaining tags.
+  2. Observed: an image `<p>x<img src="a.png" alt="A chart">y</p>` gives `xy`: the image, its alt text and its address are all dropped and the words on both sides are fused with no space.
+  3. Verified by reading: the only existing test (`extractArticleFromHtml` on a page with a nav, an article, headings and a list) checks the title, a heading, a list item, and that scripts, nav and footer text are gone; no test checks links.
+  4. Rule: an anchor with an http(s) address becomes `[text](absolute address)`; a relative address is resolved against the page address (the final address after redirects) before it is stored; `javascript:`, `data:` and `mailto:` targets keep the text only; an anchor with no text uses the address as its text.
+  5. Rule: tracking parameters (utm_ and similar) are removed from stored targets only if the user turned that setting on; the default keeps the target exactly.
+  6. Rule: a fragment anchor (`#section`) is kept as a link inside the same item when the target id exists, else the text only.
+  7. Rule: an image becomes `![alt](address)` when the address is http(s), else its alt text in brackets; the surrounding words keep a space (see CNV-003).
+  8. Rule: every dropped or reduced link is counted in the loss list of CNV-001 as kind 'link' with the count; a page with 40 links that all survive reports 0 losses.
+- **Data:** Loss counter kind `link`; no new column beyond CNV-001.
+- **API and events:** `htmlFragmentToMarkdown(html, baseUrl?)` (extend with a base address).
 - **UI:** links are tappable in the reader; a link to an unreachable host shows the copy action, not an error page.
 - **Repo placement:** `packages/core/src/ingest.ts` (extend `replaceElements` usage with an anchor pass before the tag strip), tests `packages/core/tests/convert-links.test.ts` (new).
 - **Dependencies:** CNV-001, RDG-001.
 - **Acceptance:**
-  - [ ] A relative href is stored absolute.
-  - [ ] A javascript href drops the link and counts one loss.
-  - [ ] A heading with a link keeps both markers.
-- **Test plan:** unit with a fixture page containing relative, absolute, empty and image links; manual open in the reader.
-- **Sources:** `packages/core/src/ingest.ts` (verified).
-- **Baseline:** `[ ]` anchors are stripped today, which loses every link target.
-- **Arabic and RTL:** a Latin URL inside Arabic text is isolated so the surrounding punctuation stays correct.
+  - [ ] The sample anchor becomes `[the docs](https://x.org/a)`.
+  - [ ] A relative `/a` on `https://x.org/p` becomes `https://x.org/a`.
+  - [ ] A `javascript:` anchor keeps only its text.
+  - [ ] An empty anchor shows its address as the text.
+  - [ ] The image sample becomes `x![A chart](a.png)y` with a resolved address and spaces.
+- **Test plan:** Tests (core, `ingest.test.ts` additions; the first one documents today's output): `link_target_dropped_today` (expects `See the docs now.`), `link_becomes_markdown_link` (fails today), `relative_link_resolved_against_base` (fails today), `javascript_link_text_only`, `mailto_link_text_only`, `empty_anchor_uses_address`, `fragment_link_kept_when_target_exists`, `image_alt_kept` (fails today), `image_neighbors_not_fused` (fails today), `link_loss_counted`, `utm_removed_only_when_setting_on`.
+- **Sources:** `packages/core/src/ingest.ts` (lines 59 to 125 and 275 to 342: `htmlFragmentToMarkdown`, `extractArticleFromHtml`) and `packages/core/tests/ingest.test.ts` (lines 58 to 86); the outputs quoted below were produced by running a copy of `htmlFragmentToMarkdown` here (Node 22 with type stripping, no repo test runner), so they are observed results on the stated inputs.
+- **Baseline:** `[ ]` link and image conversion do not exist (observed by running the function); the article extraction and its test exist (`[x]`, verified by reading).
+- **Arabic and RTL:** Link text may be Arabic and the address is left to right; the stored markdown keeps the address in its own isolate when shown.
 
 ### CNV-003 Images and figures
 
@@ -83,83 +85,92 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** an image never flips; its caption paragraph follows the text direction.
 
 ### CNV-004 Tables
-
 - **Parent / sub-features:** CNV-001.
-- **What it does:** A table becomes a Markdown table with its header row and cell order, instead of a run of words with the structure gone.
+- **What it does:** Tables today: the cells run together and the header is lost. Observed by running the function.
 - **Rules and edge cases:**
-  1. The first row becomes the header when the source has a thead or a th in the first row.
-  2. A table without a header row gets an empty header and keeps the first row as data.
-  3. A cell containing a line break becomes a space, and the cell counts as one wrapped cell in the report.
-  4. Nested tables are flattened into the parent cell as text and count as one table loss.
-  5. A rowspan or colspan cell fills the spanned columns with the same value and notes the merge in the report.
-  6. A table wider than 12 columns keeps all columns; the reader scrolls horizontally.
-  7. A table with no rows is dropped and counts as one table loss.
-  8. Cell text keeps inline links and code per CNV-002 and CNV-006.
-- **Data:** none beyond the text column.
-- **API and events:** inside the converter.
+  1. Observed: input `<table><tr><th>Name</th><th>Age</th></tr><tr><td>Ann</td><td>31</td></tr></table>` gives `NameAge` then a blank line then `Ann31`; cells are joined with no separator and the header row is not marked, so the table cannot be read.
+  2. Verified by reading: the converter turns `</tr>` and `</table>` into blank lines and strips every `td` and `th` tag with an empty replacement; there is no table rule.
+  3. Rule: a table with a header row (`th` cells in the first row, or a `thead`) becomes a Markdown table: a header line, a separator line with one `---` per column, then one line per row, cells joined with ` | `; a pipe inside a cell is written `\|`; a line break inside a cell becomes a space.
+  4. Rule: a table without a header uses its first row as the header and records one loss of kind 'table header guessed'.
+  5. Rule: a cell that spans columns or rows (`colspan`, `rowspan`) repeats its text in each covered cell and records a loss of kind 'table span'.
+  6. Rule: a table wider than 12 columns or longer than 200 rows is kept as text lines `cell1 | cell2` with a loss 'table too large' (proposal limits).
+  7. Rule: a layout table (one row, or one column, with nested blocks) is flattened to paragraphs and is not counted as a loss.
+  8. Rule: nested tables are flattened to text in their parent cell with a loss 'nested table'.
+  9. Rule: the stored table renders in the reader through the shared Markdown component, which supports tables (verified in `Markdown.tsx` by reading, see RDG-004) and scrolls sideways.
+- **Data:** Loss counter kinds `table`, `table_span`, `table_too_large`; no new column.
+- **API and events:** `htmlFragmentToMarkdown` table rule (new).
 - **UI:** the reader renders a table with a sticky first row on scroll and a horizontal scroll container; a narrow screen keeps the table, never stacks it into a list.
 - **Repo placement:** `packages/core/src/convert/table.ts` (new), tests `packages/core/tests/convert-tables.test.ts` (new).
 - **Dependencies:** CNV-001, CNV-002.
 - **Acceptance:**
-  - [ ] A header row is detected from thead or th.
-  - [ ] A nested table is flattened and reported.
-  - [ ] A 12 column table renders with horizontal scroll on a narrow screen.
-- **Test plan:** unit on six table shapes, visual check of a wide table at 320 px and 1280 px, manual capture of a timetable page.
-- **Sources:** `packages/core/src/ingest.ts` (verified, tables are flattened today), `research/gap5-templates-clipping-capture-v2.md` (verified).
-- **Baseline:** `[ ]` tables are flattened to text by the block end rule today.
-- **Arabic and RTL:** the table direction follows the text direction and the column order is mirrored in RTL, with numbers and Latin cells isolated.
+  - [ ] The sample becomes `Name | Age`, `--- | ---`, `Ann | 31` as three lines.
+  - [ ] A cell with a pipe is escaped.
+  - [ ] A headerless table uses its first row as header and counts one loss.
+  - [ ] A 300 row table is kept as text lines and counts one loss.
+  - [ ] No cells are fused.
+- **Test plan:** Tests (core): `table_cells_fused_today` (expects `NameAge`), `table_header_separator_rows` (fails today), `table_cell_pipe_escaped`, `table_cell_newline_to_space`, `table_no_header_first_row_guess_counts_loss`, `table_colspan_repeats_text_counts_loss`, `table_rowspan_repeats_text`, `table_300_rows_text_fallback`, `table_13_columns_text_fallback`, `layout_table_flattened_no_loss`, `nested_table_flattened_loss`.
+- **Sources:** `packages/core/src/ingest.ts` (lines 59 to 125 and 275 to 342: `htmlFragmentToMarkdown`, `extractArticleFromHtml`) and `packages/core/tests/ingest.test.ts` (lines 58 to 86); the outputs quoted below were produced by running a copy of `htmlFragmentToMarkdown` here (Node 22 with type stripping, no repo test runner), so they are observed results on the stated inputs.
+- **Baseline:** `[ ]` table conversion does not exist (observed by running); the reader can render Markdown tables (`[x]`, verified by reading).
+- **Arabic and RTL:** Cell text direction is automatic per cell in the reader; column order in a right to left table is the source order and is not reversed by the converter.
 
 ### CNV-005 Ordered and nested lists
-
 - **Parent / sub-features:** CNV-001.
-- **What it does:** A numbered list keeps its numbers and a nested list keeps its depth, so a procedure reads as a procedure after capture.
+- **What it does:** Lists today: every item becomes a dash bullet, numbers are lost and nesting is fused into the parent line. Observed by running the function.
 - **Rules and edge cases:**
-  1. An ol item becomes `1.` style with the real start number preserved.
-  2. A ul item becomes `-` as today.
-  3. Nesting depth becomes two space indentation per level, capped at six levels.
-  4. A list item containing a nested list keeps its own text on the parent line.
-  5. A start value other than one is written on the first item only.
-  6. A list interrupted by a paragraph keeps both blocks in order.
-  7. A list deeper than six levels flattens at six and counts one nested list loss.
-- **Data:** none beyond the text column.
-- **API and events:** inside the converter.
+  1. Observed: `<ol><li>One</li><li>Two</li></ol>` gives `- One` and `- Two`; the numbers are gone, so a procedure reads as unordered.
+  2. Observed: `<ul><li>Top<ul><li>Child</li></ul></li><li>Next</li></ul>` gives `- TopChild`, a blank line, then `- Next`; the child is fused into the parent's text with no separator and its depth is lost.
+  3. Verified by reading: the converter turns every `li` into `\n- <inner>` and never looks at `ol`, `start` or the parent; the one existing test covers a flat unordered list only (`- Keep cards atomic`).
+  4. Rule: an `ol` item is written `n. text` with n counting from the list's `start` attribute (default 1); a `reversed` list counts down; the `type` attribute (letters, roman) is ignored and counted as a loss of kind 'list style' once per list.
+  5. Rule: nested lists indent by 2 spaces per level for bullets and 3 for numbers, up to 6 levels; deeper levels are flattened to level 6 with a loss 'list depth'.
+  6. Rule: a list item that contains paragraphs or code keeps them as indented continuation lines.
+  7. Rule: a task list item (a checkbox input inside the item) becomes `- [ ]` or `- [x]` (the reader supports task lists, verified by reading `Markdown.tsx`).
+  8. Rule: a definition list (`dl`, `dt`, `dd`) becomes bold term lines followed by indented definitions.
+  9. Rule: a paragraph break inside the item text never produces an extra dash.
+- **Data:** Loss counter kinds `list_style`, `list_depth`; no new column.
+- **API and events:** `htmlFragmentToMarkdown` list rules (new).
 - **UI:** the reader renders numbers and bullets from the stored markers, not from a separate structure.
 - **Repo placement:** `packages/core/src/convert/list.ts` (new), tests `packages/core/tests/convert-lists.test.ts` (new).
 - **Dependencies:** CNV-001.
 - **Acceptance:**
-  - [ ] A numbered list keeps its numbers and start value.
-  - [ ] A three level nested list keeps its depth.
-  - [ ] A list deeper than six levels flattens and reports one loss.
-- **Test plan:** unit on five list shapes, manual capture of a recipe page and a legal page.
-- **Sources:** `packages/core/src/ingest.ts` (verified, every li becomes a dash today).
-- **Baseline:** `[ ]` ordered and nested structure is lost today.
-- **Arabic and RTL:** markers sit on the right in RTL, and the stored Markdown stays direction neutral.
+  - [ ] The `ol` sample becomes `1. One` and `2. Two`.
+  - [ ] The nested sample keeps the child on its own indented line.
+  - [ ] An `ol start=5` begins at 5.
+  - [ ] A 7 level list is flattened at level 6 and counts one loss.
+  - [ ] A checkbox item becomes a task list item.
+- **Test plan:** Tests (core): `ol_numbers_lost_today` (expects `- One`), `ol_numbered_1_2` (fails today), `ol_start_5`, `ol_reversed_counts_down`, `ol_type_letters_counted_loss`, `nested_child_fused_today` (expects `- TopChild`), `nested_child_indented_line` (fails today), `nested_depth_7_flattened_loss`, `item_with_two_paragraphs_continuation`, `task_item_checked`, `definition_list_bold_terms`, `existing_flat_ul_test_still_passes`.
+- **Sources:** `packages/core/src/ingest.ts` (lines 59 to 125 and 275 to 342: `htmlFragmentToMarkdown`, `extractArticleFromHtml`) and `packages/core/tests/ingest.test.ts` (lines 58 to 86); the outputs quoted below were produced by running a copy of `htmlFragmentToMarkdown` here (Node 22 with type stripping, no repo test runner), so they are observed results on the stated inputs.
+- **Baseline:** `[~]` flat unordered lists convert and are tested (verified by reading and by running); numbers, nesting, task items and definition lists are `[ ]` (observed defects).
+- **Arabic and RTL:** List numbers are written in ASCII digits in storage; the reader shows them with the chosen digit set (see the digit rules in area 16).
 
 ### CNV-006 Code blocks, inline code and language hints
-
 - **Parent / sub-features:** CNV-001.
-- **What it does:** A code block keeps its line breaks and indentation and gains a language hint when the source states one, so a captured tutorial stays runnable.
+- **What it does:** Code today: line breaks survive but indentation and the language hint do not, and a code element inside a pre leaves stray backticks. Observed by running the function.
 - **Rules and edge cases:**
-  1. A pre becomes a fenced block and keeps internal blank lines and leading spaces.
-  2. A language class on the pre or its code child becomes the fence info string.
-  3. With no language class the fence stays bare; we never guess a language from the content.
-  4. Inline code becomes a single backtick span, and a span containing a backtick uses two.
-  5. Tabs are preserved in code and converted to two spaces only in prose.
-  6. A code block longer than 2000 lines is stored in full and the reader loads it lazily.
-  7. Code inside a table cell becomes inline code per CNV-004 rule 8.
-- **Data:** none beyond the text column.
-- **API and events:** inside the converter.
+  1. Observed: `<pre><code class="language-python">def f():\n    return 1\n</code></pre>` gives a fence line, then a line with a backtick and `def f():`, then `return 1` with its 4 spaces gone, then a backtick line, then the closing fence; so the fence holds stray backticks and the indentation is lost (it is trimmed by the whitespace step).
+  2. Observed: inline `<p>Use <code>a &lt; b</code> here</p>` gives ``Use `a < b` here`` (correct, entities decoded).
+  3. Verified by reading: `pre` is converted first to a fence and the inner `code` is then converted again to an inline code span, which makes the stray backticks; the final step collapses runs of spaces and tabs on every line and trims each line, which removes indentation for the whole document, including inside fences.
+  4. Rule: a `pre` is converted once: its text content is taken without converting inner tags, with entities decoded and line breaks and leading spaces kept exactly; tabs are kept.
+  5. Rule: the language hint is read from a `language-xxx` or `lang-xxx` class on the `pre` or its inner `code`, or a `data-lang` attribute, and written after the opening fence; an unknown or missing hint writes no hint (never guessed).
+  6. Rule: the whitespace collapse applies only outside fences; inside a fence the text is untouched except that a trailing blank line is removed.
+  7. Rule: a fence line inside the code (three backticks) lengthens the outer fence to four or more backticks.
+  8. Rule: inline code keeps its text exactly, including backticks (the span uses a longer delimiter), and never spans a line break.
+  9. Rule: syntax highlighting markup (many nested spans) is flattened to the plain text, with no loss counted.
+  10. Rule: a code block of more than 200 KB is kept but flagged 'very large'.
+- **Data:** No new column; loss counter unaffected.
+- **API and events:** `htmlFragmentToMarkdown` fence and inline code rules (fix).
 - **UI:** the reader shows a monospace block with a copy button and horizontal scroll; no syntax highlighting is claimed until a local highlighter exists.
 - **Repo placement:** `packages/core/src/convert/code.ts` (new), tests `packages/core/tests/convert-code.test.ts` (new).
 - **Dependencies:** CNV-001.
 - **Acceptance:**
-  - [ ] Indentation and blank lines survive in a fenced block.
-  - [ ] A language class becomes the info string and no class means a bare fence.
-  - [ ] A 2000 line block loads without freezing the reader.
-- **Test plan:** unit on three code shapes, manual capture of a documentation page, timing check on the long block.
-- **Sources:** `packages/core/src/ingest.ts` (verified, pre and code are mapped but indentation is not preserved).
-- **Baseline:** `[~]` pre and code are mapped, indentation is not.
-- **Arabic and RTL:** a code block is always left to right inside an RTL page and keeps its own direction attribute.
+  - [ ] The python sample is a fence with `python` and the four space indent intact and no stray backticks.
+  - [ ] A tab indented block keeps its tabs.
+  - [ ] Text outside fences is still whitespace collapsed.
+  - [ ] A block that contains a fence line gets a longer outer fence.
+  - [ ] Inline code with a backtick inside is a valid code span.
+- **Test plan:** Tests (core): `pre_code_stray_backticks_today` (documents the observed output), `pre_code_clean_fence` (fails today), `pre_indentation_kept` (fails today), `pre_tabs_kept`, `pre_language_from_class_language_python`, `pre_language_from_data_lang`, `pre_unknown_no_hint`, `fence_inside_code_longer_outer_fence`, `inline_code_entities_decoded` (passes today), `inline_code_with_backtick_delimiter`, `whitespace_collapse_outside_fence_only`, `highlight_spans_flattened`, `large_code_flagged`.
+- **Sources:** `packages/core/src/ingest.ts` (lines 59 to 125 and 275 to 342: `htmlFragmentToMarkdown`, `extractArticleFromHtml`) and `packages/core/tests/ingest.test.ts` (lines 58 to 86); the outputs quoted below were produced by running a copy of `htmlFragmentToMarkdown` here (Node 22 with type stripping, no repo test runner), so they are observed results on the stated inputs.
+- **Baseline:** `[~]` inline code and basic fences work (observed by running); correct fences, indentation, language hints and the outside-only whitespace rule are `[ ]` (observed defects).
+- **Arabic and RTL:** Code stays left to right; the reader shows a code block with `dir=ltr` (to be verified in the markdown styles; blocks other than pre get `dir=auto`, verified by reading).
 
 ### CNV-007 Conversion report on the item
 
