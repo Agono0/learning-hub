@@ -2,8 +2,8 @@
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover `ProgressBar` and `ProgressRing`, read from `Progress.tsx` and their call sites. Five call sites pass a percent where a fraction is expected (by reading, not run). No test file was found by name.
 
-### PGR-001 Progress bar contract and value scale
-- **Parent / sub-features:** PGR-000 progress display. Children PGR-002, PGR-003.
+### BRP-001 Progress bar contract and value scale
+- **Parent / sub-features:** BRP-000 progress display. Children BRP-002, BRP-003.
 - **What it does:** What `ProgressBar` takes and how its callers get the scale wrong in 5 places.
 - **Rules and edge cases:**
   1. Verified `ProgressBar({value, label?, className?})`: `value` is a fraction 0 to 1; it is clamped to 0..1 (not a number or infinity gives 0), rounded to a whole percent, and the fill width is that percent with a 500 ms width transition.
@@ -18,7 +18,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** `ProgressBar` and `ProgressRing` (exist); proposed `percent` prop and a dev warning for `value > 1`.
 - **UI:** A bar 8 px high with an indigo fill; a numeric text beside it supplied by the caller.
 - **Repo placement:** apps/web/src/ui/Progress.tsx (exists)
-- **Dependencies:** PGR-002
+- **Dependencies:** BRP-002
 - **Acceptance:**
   - [ ] `value` 0.4 gives `aria-valuenow` 40 and a 40 percent fill.
   - [ ] `value` 40 gives a warning in development and is clamped to 100.
@@ -28,10 +28,10 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Test plan:** Tests (new, `apps/web/tests/progress-bar.test.tsx`; none by that name found): `value_0_4_gives_valuenow_40`, `value_1_5_clamps_100`, `value_nan_gives_0`, `value_negative_gives_0`, `percent_40_gives_valuenow_40`, `value_40_warns_in_dev`, `rounding_0_995_gives_100`, `rounding_0_004_gives_0`, `inquiry_hud_ratio_0_4_shows_40` (fails today), `apprenticeship_fading_0_25_shows_25` (fails today), `information_gap_salience_0_6_shows_60` (fails today), `label_present_on_all_callers` (a ratchet, baseline 12 on the same line).
 - **Sources:** `apps/web/src/ui/Progress.tsx` (read); call sites found by grep over `apps/web/src` and `apps/web/app` (124 `<ProgressBar` lines, 6 `<ProgressRing` lines); ranges read in `packages/core/src/inquiry/inquiry-engine.ts`, `apprenticeship/cognitive-apprenticeship-engine.ts` and `curiosity/information-gap-engine.ts`.
 - **Baseline:** `[x]` the bar, the clamp and the ARIA values exist (verified); the `percent` prop, the warning, required labels and the 5 fixes are `[ ]`.
-- **Arabic and RTL:** The number beside the bar uses the chosen digits; the fill grows from the right in right to left (see PGR-003).
+- **Arabic and RTL:** The number beside the bar uses the chosen digits; the fill grows from the right in right to left (see BRP-003).
 
-### PGR-002 Progress ring and its names
-- **Parent / sub-features:** PGR-001.
+### BRP-002 Progress ring and its names
+- **Parent / sub-features:** BRP-001.
 - **What it does:** What `ProgressRing` shows and where it is named.
 - **Rules and edge cases:**
   1. Verified `ProgressRing({value, size = 48, label?})`: fraction 0 to 1 clamped, stroke width 5 px, the circle starts at the top (rotated -90 degrees), the arc length changes with a 500 ms transition, and the percent is drawn inside as text of 11 px.
@@ -46,7 +46,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** `ProgressRing` (exists).
 - **UI:** Ring with the percent in the middle; label for assistive technology.
 - **Repo placement:** apps/web/src/ui/Progress.tsx (exists)
-- **Dependencies:** PGR-001
+- **Dependencies:** BRP-001
 - **Acceptance:**
   - [ ] The ring for 0.5 at size 48 has a dash offset of about 67.5 (half of 135.1).
   - [ ] The ring has `role=progressbar` with `aria-valuenow` 50 and a label.
@@ -58,8 +58,8 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Baseline:** `[~]` the ring, its geometry and its default name exist (verified); the progressbar role, required labels, minimum size and the zero rule are `[ ]`.
 - **Arabic and RTL:** Percent text uses the chosen digits and a percent sign placed by locale; the ring starts at the top and runs clockwise in both directions (a ring is not mirrored).
 
-### PGR-003 Direction, color and motion of progress
-- **Parent / sub-features:** PGR-001, PGR-002.
+### BRP-003 Direction, color and motion of progress
+- **Parent / sub-features:** BRP-001, BRP-002.
 - **What it does:** Visual rules that the bar and ring do not meet yet.
 - **Rules and edge cases:**
   1. Verified: the bar fill is a plain block with `width` percent and no logical direction, and the container is not set to a direction, so in a right to left page the fill still starts from the container's start side (right), which is correct only because the browser flips an inline start; this was not run.
@@ -74,7 +74,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** Proposed `ProgressBar` prop `indeterminate` and `lowerIsBetter`.
 - **UI:** Bar with direction following the page, an 'Not measured' state, a 'lower is better' note, a hatched e-ink style.
 - **Repo placement:** apps/web/src/ui/Progress.tsx (exists)
-- **Dependencies:** PGR-001, PGR-002
+- **Dependencies:** BRP-001, BRP-002
 - **Acceptance:**
   - [ ] In a right to left page the fill grows from the right.
   - [ ] An unknown value shows 'Not measured' and has no `aria-valuenow`.
