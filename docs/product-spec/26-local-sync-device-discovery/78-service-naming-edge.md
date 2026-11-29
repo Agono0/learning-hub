@@ -79,6 +79,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One
 - **UI:** None.
 - **Repo placement:** `packages/core/src/local-sync/discovery.ts` (`new`).
 - **Dependencies:** DISC-067, LSYN-001, LSYN-117.
+- **Cross-references:** Overlapping but distinct: DISC-067 is canonical for the general two-installs case; LSYN-190 covers the LAN-server single-instance angle. This entry owns the two-profile (work plus personal) angle.
 - **Acceptance:**
   - [ ] Instances never confuse pairing.
 - **Test plan:** Dual-instance tests.

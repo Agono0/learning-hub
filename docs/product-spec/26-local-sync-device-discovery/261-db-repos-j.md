@@ -78,6 +78,8 @@ Baseline: Implemented. Reading repository shipped in packages/db.
 
 Dependencies: reading pipeline core PLAT-1654; reading route PLAT-1316.
 
+Cross-references: Duplicate of DISC-823 (canonical) for the same repository; DISC-524 covers the test file.
+
 Notes: The three families share the repo because highlights and triage are stages of the same reading pipeline.
 
 ### DISC-1179 Reminders repository contract

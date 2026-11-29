@@ -83,4 +83,5 @@ Grounded in `packages/db/src/repos/{notification-center,online,palace3d,physio,p
   - [ ] Marking a missing capture id returns false.
 - **Baseline:** [x] Implemented: `packages/db/src/repos/power-tools.ts` shipped.
 - **Dependencies:** DISC-461, PLAT-1031, PLAT-1261.
+- **Cross-references:** DISC-1173 is a duplicate entry for the same repository (this entry is canonical, recorded in the duplicate-reconciliation pass). DISC-519 pins the test file.
 - **Notes:** The header marks this the repo's Milestone 12 module, recorded descriptively. Embeddings come from the AI adapter surface (PLAT-1261..1264).

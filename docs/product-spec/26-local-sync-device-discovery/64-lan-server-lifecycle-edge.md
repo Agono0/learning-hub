@@ -79,6 +79,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One
 - **UI:** None.
 - **Repo placement:** `apps/native/src-tauri` server layer (`unknown`).
 - **Dependencies:** DISC-095, LSYN-117, PLAT-241.
+- **Cross-references:** Overlapping but distinct: DISC-067 is canonical for the general two-installs case; DISC-263 covers the two-profile angle. This entry owns the LAN-server single-instance rules.
 - **Acceptance:**
   - [ ] Co-hosted instances coexist without conflicts.
 - **Test plan:** Dual-instance run.

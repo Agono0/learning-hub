@@ -87,4 +87,5 @@ Grounded in `packages/db/tests/{prototype-exemplar-repo,quotes-ideas-repo,readin
   - [ ] A deleted source tombstones.
 - **Baseline:** [x] Implemented: `packages/db/tests/reading-repo.test.ts` shipped.
 - **Dependencies:** DISC-460, DISC-461, DISC-527, DISC-509 (exposure feeds reading difficulty).
+- **Cross-references:** Test-side pair of DISC-823 (canonical repository entry); DISC-1178 is a duplicate repository entry.
 - **Notes:** Reading is a card factory with provenance; the source tag is what keeps coverage stats honest.

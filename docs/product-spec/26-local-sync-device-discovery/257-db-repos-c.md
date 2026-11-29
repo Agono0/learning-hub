@@ -54,6 +54,8 @@ Baseline: Implemented. Context variability repository shipped in packages/db.
 
 Dependencies: context-variability core PLAT-1642-era contract (PLAT-1106 DISC entry covers the core contract).
 
+Cross-references: Duplicate of DISC-802 (canonical) for the same repository; DISC-500 covers the test file.
+
 Notes: The never-write rule keeps the audit read-side honest: it observes learning, it does not change it.
 
 ### DISC-1158 Curriculum repository contract

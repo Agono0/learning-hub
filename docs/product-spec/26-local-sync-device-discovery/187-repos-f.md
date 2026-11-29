@@ -81,4 +81,5 @@ Grounded in `packages/db/src/repos/{prototype-exemplar,quests,quotes,readiness,r
   - [ ] Converting an SQ3R session with a missing deck returns deck_not_found and writes nothing.
 - **Baseline:** [x] Implemented: `packages/db/src/repos/reading.ts` shipped.
 - **Dependencies:** DISC-449, DISC-461, PLAT-1031.
+- **Cross-references:** DISC-1178 is a duplicate entry for the same repository (this entry is canonical, recorded in the duplicate-reconciliation pass). DISC-524 pins the test file.
 - **Notes:** The header cites Wozniak 1999 and Robinson 1946 as the repo's framework notes, recorded descriptively.

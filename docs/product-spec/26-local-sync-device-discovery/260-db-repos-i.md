@@ -75,6 +75,8 @@ Baseline: Implemented. Power tools repository shipped in packages/db.
 
 Dependencies: embeddings core PLAT-1623; quick-capture surfaces.
 
+Cross-references: Duplicate of DISC-818 (canonical) for the same repository; DISC-519 covers the test file.
+
 Notes: Embedding search is local: vectors live in the database and similarity is computed with the core helper, no external service.
 
 ### DISC-1174 Prototype exemplar repository contract

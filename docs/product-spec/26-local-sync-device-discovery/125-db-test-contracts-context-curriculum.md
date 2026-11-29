@@ -17,6 +17,7 @@ Grounded in `packages/db/tests/{context-variability-repo,context-variability-syn
   - [ ] An archived goal no longer appears in the active list.
 - **Baseline:** [x] Implemented: `packages/db/tests/context-variability-repo.test.ts` shipped.
 - **Dependencies:** DISC-460, DISC-454.
+- **Cross-references:** Test-side pair of DISC-802 (canonical repository entry); DISC-1157 is a duplicate repository entry.
 - **Notes:** Context variability spaces practice across situations; the repo contract is what the rotation logic on top relies on.
 
 ### DISC-501 Context variability sync round trip

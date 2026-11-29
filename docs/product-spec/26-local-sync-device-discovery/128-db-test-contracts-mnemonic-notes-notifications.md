@@ -87,4 +87,5 @@ Grounded in `packages/db/tests/{mnemonic-repo,notes-journal-repo,notification-ce
   - [ ] Preview reads stay off the heavy columns.
 - **Baseline:** [x] Implemented: `packages/db/tests/power-tools-repo.test.ts` shipped.
 - **Dependencies:** DISC-460, DISC-461.
+- **Cross-references:** Test-side pair of DISC-818 (canonical repository entry); DISC-1173 is a duplicate repository entry.
 - **Notes:** Embedding storage is local-only compute product; it syncs as derived data that any device can recompute.

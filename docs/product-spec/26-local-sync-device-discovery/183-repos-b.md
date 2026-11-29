@@ -51,6 +51,7 @@ Grounded in `packages/db/src/repos/{cognitive-telemetry,cognitive-trials,commitm
   - [ ] The audit reads but never writes review data.
 - **Baseline:** [x] Implemented: `packages/db/src/repos/context-variability.ts` shipped.
 - **Dependencies:** DISC-801, DISC-330.
+- **Cross-references:** DISC-1157 is a duplicate entry for the same repository (this entry is canonical, recorded in the duplicate-reconciliation pass). DISC-500 pins the test file.
 - **Notes:** The write-scope restriction is the contract: measurement cannot distort the thing measured.
 
 ### DISC-803 Curriculum repository contract

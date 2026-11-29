@@ -61,6 +61,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One
 - **UI:** None.
 - **Repo placement:** `packages/core/src/discovery/` (`new`).
 - **Dependencies:** DISC-003, PLAT-241.
+- **Cross-references:** Overlapping but distinct: LSYN-190 covers the LAN-server single-instance angle of the same scenario; DISC-263 covers the two-profile (work plus personal) angle. This entry is canonical for the general two-installs case.
 - **Acceptance:**
   - [ ] Two installs coexist without port or name conflicts.
 - **Test plan:** Dual-install walkthrough.
