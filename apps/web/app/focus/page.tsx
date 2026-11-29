@@ -26,6 +26,7 @@ import {
   createFrictionGate,
   type FrictionGate,
 } from '@learning-hub/core/src/focus'
+import { parseHabitStartQuery } from '@learning-hub/core'
 import {
   DEFAULT_ALLOWED_DOMAINS,
   normalizeDomain,
@@ -313,6 +314,19 @@ export default function FocusPage() {
   // ── standard session starter state ──
   const [minutes, setMinutes] = useState(25)
   const [task, setTask] = useState('')
+  // Habit this session was opened from (spec 08 file 33): an id from the link, never a name.
+  const [habitId, setHabitId] = useState<number | undefined>(undefined)
+  // Opened from a habit's offer (AMB-401): prefill the length and the label
+  // once. Nothing starts here; the user still presses Start.
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search)
+    const parsed = parseHabitStartQuery(q.get('habit'), q.get('minutes'))
+    if (!parsed) return
+    setHabitId(parsed.habitId)
+    if (parsed.minutes !== null) setMinutes(Math.min(180, Math.max(5, parsed.minutes)))
+    const name = q.get('name')
+    if (name) setTask(name.slice(0, 200))
+  }, [])
   const [protocol, setProtocol] = useState<Record<string, boolean>>({})
   // Hydration-safe: the finish line depends on the wall clock, which can never
   // match the prerendered HTML — compute it after mount (null until then).
@@ -774,6 +788,7 @@ export default function FocusPage() {
           <FocusLifecycle
             minutes={minutes}
             task={task}
+            habitId={habitId}
             locale={locale}
             legacyRunning={running}
             onRequestLegacyStart={() => startSession.mutate()}

@@ -64,6 +64,8 @@ interface Props {
   /** Current legacy timer length/task inputs; mirrored into the draft. */
   minutes: number
   task: string
+  /** Habit the session was opened from, recorded on the session (AMB-401 rule 5). */
+  habitId?: number
   locale: string
   /** Legacy /api/focus session running flag. */
   legacyRunning: boolean
@@ -86,6 +88,7 @@ async function postRecord(outcome: SessionOutcome, extra?: FinishExtra) {
     breaks: outcome.breaks,
     localDate: record.localDate,
     taskLabel: record.taskLabel,
+    habitId: record.habitId,
     sceneName: record.sceneName,
     // Interruption facts and the session's notes ride along (slice 5k).
     interruptions: record.interruptions,
@@ -98,6 +101,7 @@ async function postRecord(outcome: SessionOutcome, extra?: FinishExtra) {
 export function FocusLifecycle({
   minutes,
   task,
+  habitId,
   locale,
   legacyRunning,
   onRequestLegacyStart,
@@ -147,8 +151,9 @@ export function FocusLifecycle({
       ...d,
       plannedMinutes: minutes,
       taskLabel: task.trim() === '' ? undefined : task.trim(),
+      habitId,
     }))
-  }, [minutes, task, phase])
+  }, [minutes, task, habitId, phase])
 
   /** What only the UI knows, added to the record at the end. */
   const finishExtra = useCallback(

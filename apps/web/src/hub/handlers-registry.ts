@@ -172,6 +172,7 @@ import * as habitsIdInsights from '../server/handlers/habits/[id]/insights/route
 import * as habitsIdPlan from '../server/handlers/habits/[id]/plan/route'
 import * as habitsReminders from '../server/handlers/habits/reminders/route'
 import * as habitsPracticeOff from '../server/handlers/habits/practice-off/route'
+import * as habitsSessionTime from '../server/handlers/habits/session-time/route'
 import * as habitsId from '../server/handlers/habits/[id]/route'
 import * as habits from '../server/handlers/habits/route'
 import * as hudCapture from '../server/handlers/hud/capture/route'
@@ -535,6 +536,7 @@ add('habits', habits)
 add('habits/checkin', habitsCheckin)
 add('habits/reminders', habitsReminders)
 add('habits/practice-off', habitsPracticeOff)
+add('habits/session-time', habitsSessionTime)
 add('habits/[id]', habitsId)
 add('habits/[id]/entries', habitsIdEntries)
 add('habits/[id]/insights', habitsIdInsights)

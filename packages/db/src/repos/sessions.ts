@@ -47,6 +47,7 @@ function rowToRecord(row: SessionRecordRow): FocusSessionRecord {
         }
       : {}),
     ...(row.sceneName ? { sceneName: row.sceneName } : {}),
+    ...(row.habitId ? { habitId: row.habitId } : {}),
     ...(row.endedEarly ? { endedEarly: true } : {}),
     ...(row.restored ? { restored: true } : {}),
     ...(row.interruptionsUntracked ? { interruptionsUntracked: true } : {}),
@@ -120,6 +121,7 @@ export function insertSessionRecord(
       totalAwaySeconds: record.interruptions?.totalAwaySeconds ?? null,
       longestAwaySeconds: record.interruptions?.longestAwaySeconds ?? null,
       sceneName: record.sceneName ?? null,
+      habitId: record.habitId ?? null,
       endedEarly: record.endedEarly ?? false,
       restored: record.restored ?? false,
       interruptionsUntracked: record.interruptionsUntracked ?? false,

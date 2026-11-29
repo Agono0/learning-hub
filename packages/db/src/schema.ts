@@ -3367,6 +3367,8 @@ export const focusSessionRecords = table(
       .default(false),
     /** Scene by name (AMB-4000 rule 5) and the ended-early flag (rule 1). */
     sceneName: text('scene_name'),
+    /** Habit the session was started from, by id (spec 08 file 33). */
+    habitId: integer('habit_id'),
     endedEarly: integer('ended_early', { mode: 'boolean' }).notNull().default(false),
     deletedAt: text('deleted_at'),
     createdAt: text('created_at').notNull(),
@@ -3374,6 +3376,7 @@ export const focusSessionRecords = table(
   (t) => [
     index('focus_session_records_local_date_idx').on(t.localDate),
     index('focus_session_records_scene_idx').on(t.sceneName),
+    index('focus_session_records_habit_idx').on(t.habitId),
     index('focus_session_records_task_idx').on(t.taskId),
   ],
 )

@@ -1,0 +1,37 @@
+import { dayKey, habitTimeCsv, habitTimeTotals } from '@learning-hub/core'
+import { listHabits, listSessionRecords } from '@learning-hub/db'
+import { tzOffsetFromQuery } from '@/lib/api'
+
+/**
+ * GET /api/habits/session-time?tzOffset=N[&format=csv] (AMB-405)
+ *
+ * Time spent in sessions started from each habit over the last 30 days, as
+ * seconds. Durations only: no rate, no ratio, no comparison. A habit with no
+ * sessions reports zero. The link is by habit id, so a renamed habit keeps
+ * its past time and shows today's name. It reads session records only, never
+ * a habit's schedule or completion. `format=csv` returns the plain table.
+ */
+export async function GET(req: Request) {
+  const tz = tzOffsetFromQuery(req)
+  const today = dayKey(new Date(), tz)
+  const habits = listHabits({ includeArchived: false, tzOffset: tz }).habits
+  const totals = habitTimeTotals(
+    listSessionRecords().map((r) => ({
+      habitId: r.habitId,
+      localDate: r.localDate,
+      focusedSeconds: r.focusedSeconds,
+    })),
+    habits.map((h) => h.id),
+    today,
+  )
+  if (new URL(req.url).searchParams.get('format') === 'csv') {
+    const names = new Map(habits.map((h) => [h.id, h.name]))
+    const csv = habitTimeCsv(
+      totals.map((t) => ({ name: names.get(t.habitId) ?? '', seconds: t.seconds })),
+    )
+    return new Response(csv, {
+      headers: { 'content-type': 'text/csv; charset=utf-8' },
+    })
+  }
+  return Response.json({ today, totals })
+}
