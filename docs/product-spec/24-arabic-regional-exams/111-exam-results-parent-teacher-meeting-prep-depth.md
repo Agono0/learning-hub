@@ -77,7 +77,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
 - **What it does:** the sheet prints on one or two pages with a fixed layout contract: summary first, details after, charts simplified for print.
 - **Rules and edge cases:**
   1. The print layout puts learner identity, results summary and notes on page one; charts and trends follow, documented.
-  2. Charts render in print-safe form (PRN rules): no reliance on color alone, tested.
+  2. Charts render in print-safe form per the print surface rules: no reliance on color alone, tested.
   3. The layout holds in both locales, including RTL mirroring, tested.
   4. Page footer carries the framing lines of ARE-775 and the generation date.
   5. Print uses the system print flow; no custom print backend, documented.
