@@ -133,53 +133,62 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 
 ### OFL-006 Cleanup of synced local media
 - **Parent / sub-features:** OFL-001.
-- **What it does:** Synced media can be removed locally to free space with the cloud copy kept.
+- **What it does:** Free space by removing local copies of media that are already synced, with the synced copy kept. Today the app has no local media store; the only local copies are service worker caches, so this entry fixes the rules for cleanup of those and of the future capture store.
 - **Rules and edge cases:**
-  1. User action or auto after 30 days (proposal).
-  2. Thumbnails stay.
-  3. Re download on open.
-  4. Offline need warns first.
-  5. Never touches unsynced.
-  6. Log of freed space.
-- **Data:** none.
-- **API and events:** none.
-- **UI:** a screen or setting.
+  1. Verified in `sw.js`: 3 caches exist, `lh-sw-v1-static` (build assets, cache first), `lh-sw-v1-pages` (visited pages and `/offline.html`) and `lh-sw-v1-api` (successful same origin API GET responses); on activate every cache whose name does not start with `lh-sw-v1` is deleted. There is no size cap, no age limit and no code that removes entries.
+  2. Verified gap: the `-api` cache keeps GET responses (which can hold notes and cards) after sign out, because nothing clears it; cleanup must delete it on sign out (proposal, a privacy fix).
+  3. Rule: user action 'Free up space' removes only media whose upload is confirmed by the server (OFL-003 ack) and never an item that is queued, failed or edited since upload (OFL-005).
+  4. Rule: automatic cleanup after 30 days since last open (proposal) is off by default and is a setting; never runs when the device is offline, because the copy could not be fetched again.
+  5. Rule: thumbnails (at most 20 KB each, proposal) stay so lists still show; opening the full item downloads it again, with a progress line, and says 'Needs a connection' when offline.
+  6. Rule: before removing, the screen shows the count and total size, 'Remove 14 items (212 MB)', and requires one confirm; after removal it shows the freed size read from storage estimate before and after.
+  7. Rule: a removal log keeps the last 20 entries `{at, count, bytes}` locally.
+  8. Rule: removing a local copy never changes the server item and never writes a tombstone.
+- **Data:** Cleanup state `{auto: boolean, autoDays: 30}` and log `{at, count, bytes}[20]` locally; media record gains `syncedAt` and `localBytes`.
+- **API and events:** Pure `selectCleanable(items, now): item[]` (new); the browser calls `navigator.storage.estimate()` for the before and after sizes; events `media.cleanup {count, bytes}`; sign out calls `caches.delete` for the 3 cache names.
+- **UI:** Settings 'Storage' section: used and available, 'Free up space' with the confirm text above, auto toggle, freed size line, last 20 log rows.
 - **Repo placement:** `packages/core/src/offline/cleanup.ts` (new), tests `packages/core/tests/cleanup.test.ts` (new)
 - **Dependencies:** OFL-002
 - **Acceptance:**
-  - [ ] Behavior matches the rules.
-  - [ ] State is shown in text.
-  - [ ] Works with keyboard.
-  - [ ] Both languages.
-- **Test plan:** unit and UI test.
-- **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
-- **Arabic and RTL:** no direction-specific behavior.
+  - [ ] An unsynced item is never in the cleanable list.
+  - [ ] Removal needs one confirm that shows count and size.
+  - [ ] Freed bytes are shown after removal.
+  - [ ] Opening a removed item offline says 'Needs a connection'.
+  - [ ] Sign out clears the 3 service worker caches.
+  - [ ] Auto cleanup does nothing offline.
+- **Test plan:** Tests (new): `unsynced_never_cleanable`, `edited_since_upload_kept` (input editedAt after syncedAt), `failed_upload_kept`, `auto_off_by_default`, `auto_30_days_boundary` (day 29 kept, day 31 removed), `offline_skips_auto`, `confirm_text_count_size`, `freed_bytes_from_estimate_delta`, `signout_deletes_three_caches` (fake CacheStorage), `log_keeps_last_20`, `thumbnail_kept_full_removed`.
+- **Sources:** `apps/web/public/sw.js` and `apps/web/public/offline.html` (read).
+- **Baseline:** `[ ]` no local media store or cleanup exists; `sw.js` has 3 caches with no cap or clearing and the `-api` cache outlives sign out (read).
+- **Arabic and RTL:** Sizes and counts use the chosen digit set; the confirm text exists in Arabic.
 
 ### OFL-007 Airplane mode drills
 - **Parent / sub-features:** OFL-001.
-- **What it does:** A test script runs capture flows with the network off and on.
+- **What it does:** Airplane mode drills: a scripted offline test of capture and review, with the exact results expected from the real service worker.
 - **Rules and edge cases:**
-  1. Flows: text, photo, voice, share.
-  2. Network toggled mid upload.
-  3. Pass criteria listed.
-  4. Run each release.
-  5. Results stored in the repo docs.
-  6. Device list.
-- **Data:** none.
-- **API and events:** none.
-- **UI:** a screen or setting.
+  1. Verified in `sw.js`: an offline navigation returns the cached page for that URL, else the cached `/offline.html`, else a plain 503 'Offline'; an offline static asset not in cache returns an empty 504; an offline API GET returns the cached copy or a 503 (`{ok:false, error:'offline'}`, verified earlier); a non GET is not intercepted, so it fails in the page.
+  2. Verified: install caches only `/offline.html` and calls `skipWaiting`; activate calls `clients.claim`, so the first load after install is controlled only after that activation.
+  3. Drill 1 (cold): open the app online once, go offline, reload; expected: the shell opens or `/offline.html` shows within 3 seconds (proposal).
+  4. Drill 2 (capture): offline, capture 1 text note and 1 photo; expected: both show 'Saved on this device' and the pending count is 2.
+  5. Drill 3 (reconnect): go online; expected: pending 0 within 60 seconds and no duplicates (OFL-004).
+  6. Drill 4 (mid upload): cut the network during an upload; expected: the item stays pending, retries follow OFL-003, no partial item on the server.
+  7. Drill 5 (review): offline, review 20 cards from the cached queue; expected: grades are kept locally and sent after reconnect (needs an outbox that does not exist yet; see Baseline).
+  8. Drill 6 (storage): fill quota (OFL-002); expected: a clear warning and no lost item.
+  9. Rule: each drill has a runner script for Playwright with `context.setOffline(true)` and a manual checklist for a real phone in airplane mode; both record pass or fail text in the PR.
+- **Data:** Drill result `{drill, pass, ms, note}` written to the test report only; no product data.
+- **API and events:** No product API; Playwright `context.setOffline(true|false)` and the service worker `lh-sw-v1` under test.
+- **UI:** No product UI; the offline page `/offline.html` and the pending count from OFL-008 are what the drills read.
 - **Repo placement:** `packages/core/src/offline/drills.ts` (new), tests `packages/core/tests/drills.test.ts` (new)
 - **Dependencies:** OFL-001
 - **Acceptance:**
-  - [ ] Behavior matches the rules.
-  - [ ] State is shown in text.
-  - [ ] Works with keyboard.
-  - [ ] Both languages.
-- **Test plan:** unit and UI test.
-- **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
-- **Arabic and RTL:** no direction-specific behavior.
+  - [ ] Drill 1 shows the shell or offline page in under 3 seconds.
+  - [ ] Drill 2 shows pending count 2.
+  - [ ] Drill 3 ends with pending 0 and 0 duplicates.
+  - [ ] Drill 4 leaves no partial server item.
+  - [ ] Drill 5 is marked 'blocked until an outbox exists' rather than passed.
+  - [ ] Every drill result is written in the PR.
+- **Test plan:** Tests (new, Playwright, `apps/web/e2e/offline-drills.spec.ts`): `cold_reload_offline_shows_shell`, `uncached_route_shows_offline_html`, `uncached_asset_504`, `api_get_offline_cached_or_503`, `capture_two_items_pending_2`, `reconnect_drains_no_duplicates`, `mid_upload_cut_no_partial`, `quota_full_warns_keeps_items`, `review_offline_blocked_no_outbox` (expected skip with reason).
+- **Sources:** `apps/web/public/sw.js` and `apps/web/public/offline.html` (read) and our design.
+- **Baseline:** `[~]` the service worker gives an offline shell, offline page and cached API reads (verified); there is no outbox, so drills 2 to 5 cannot pass today; no offline e2e spec exists.
+- **Arabic and RTL:** Run drills 1 and 2 with the Arabic UI and check the offline page text is right to left.
 
 ### OFL-008 Offline capture status screen
 - **Parent / sub-features:** OFL-001.
