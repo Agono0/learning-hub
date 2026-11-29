@@ -1,6 +1,6 @@
 # 20.16 Extensions, accommodations and keeping a course fair
 
-Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Builds on LMS-001..008 and LMS-090..097. Grounded in the assignment and submission entries in folder 20 (LMS-090..097, including the late policy in LMS-094), the timed practice run in LMS-220..227, the completion rules in LMS-007 and LMS-041, and the audit in LMS-130. The repo has no extension or accommodation model, so all of this is new work and is marked as such. Nothing here verifies a medical condition, and no accommodation is visible to another learner.
+Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Builds on LMS-001..008 and LMS-090..097. Grounded in the assignment and submission entries in folder 20 (LMS-090..097, including the late policy in LMS-094), the timed practice run in PLN-220..227, the completion rules in LMS-007 and LMS-041, and the audit in LMS-130. The repo has no extension or accommodation model, so all of this is new work and is marked as such. Nothing here verifies a medical condition, and no accommodation is visible to another learner.
 
 ### LMS-168 An extension on one assignment, with a reason and a date
 
@@ -32,7 +32,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 
 ### LMS-169 An accommodation that applies to every timed assessment in a course
 
-- **Parent / sub-features:** LMS-168, LMS-220.
+- **Parent / sub-features:** LMS-168, PLN-220.
 - **What it does:** A teacher can record an accommodation that adds time to every timed assessment for one learner, and the learner never has to ask for it again.
 - **Rules and edge cases:**
   - 1. An accommodation sets an extra-time factor (`proposal`: 25 or 50 per cent, or a stated number of minutes) and applies to every timed assessment in the course.
@@ -47,14 +47,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **API and events:** `POST /api/courses/:id/accommodations`. Events: `accommodation.granted`, `accommodation.withdrawn` (`new`).
 - **UI:** accommodation control in the course roster, ordinary timer for the learner.
 - **Repo placement:** `packages/core/src/assignments/accommodations.ts` (`new`).
-- **Dependencies:** LMS-168, LMS-220, LMS-152.
+- **Dependencies:** LMS-168, PLN-220, LMS-152.
 - **Acceptance:**
   - [ ] The factor is applied by the system and shown as the limit.
   - [ ] No badge or label marks the learner's screen as extended.
   - [ ] A submitted run is not changed retroactively.
   - [ ] A run already started keeps its limit after a withdrawal.
 - **Test plan:** the 25 per cent case with rounding; a withdrawal-mid-run test; a payload test asserting no extra-time label on the learner screen.
-- **Sources:** our design; timed runs are LMS-220..227 and rounding is LMS-152.
+- **Sources:** our design; timed runs are PLN-220..227 and rounding is LMS-152.
 - **Baseline:** `[ ]` no accommodation model.
 - **Arabic and RTL:** The timer mirrors and uses the user's numerals; the roster control shows the factor as words plus a number.
 
@@ -166,7 +166,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] A withdrawal does not shorten a recorded run.
   - [ ] The learner is told what happened and what to do next.
 - **Test plan:** an interruption at half the limit; a resume-window expiry test with a fake clock; a completion-not-lowered test.
-- **Sources:** our design; timed runs are LMS-220..227 and completion is LMS-156.
+- **Sources:** our design; timed runs are PLN-220..227 and completion is LMS-156.
 - **Baseline:** `[ ]` no run record with a captured limit.
 - **Arabic and RTL:** The interruption notice mirrors and the remaining time uses the user's numerals.
 
