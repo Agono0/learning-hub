@@ -119,7 +119,7 @@ Repo facts checked at commit 37105ab by reading apps/cli/src/commands/share-chan
   - [ ] Same cases.
 - **Test plan:** unit tests per rule.
 - **Sources:** none external; limits marked proposal are ours.
-- **Baseline:** [~] three exitCode lines at 305-317 seen; the exact messages were not read.
+- **Baseline:** [x] three exitCode lines at 305-317; messages read and match the server texts.
 - **Arabic and RTL:** None.
 
 ### HIS-1025 CLI host and proposal commands
