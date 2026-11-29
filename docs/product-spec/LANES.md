@@ -39,7 +39,7 @@ One writer owns each group. No cross-edits. Folders 21 and 22 are created by the
 
 ## Entry id prefixes
 
-21 social-groups-tutoring uses SOC. 22 observability-testing-release uses REL. Other prefixes are whatever each folder already uses (BLK, DBS, PGS, KNW, DSG, MKT, COL, HIS, PRM, SET, ARE, PLAT, DISC, LSYN, ENC, A11, MOB, DSK, PRF, ARB, PLN, LMS). Ids are unique across the whole spec.
+21 social-groups-tutoring uses SOC. 22 observability-testing-release uses REL. Other prefixes are whatever each folder already uses (ENT, USE, ADX, XAR, IPT, PRT, MIG, BIL, SUP in folder 15; SES, CRD in 10; AMB, MKT, DSG, CLP, QCP, SHR, TPL, EML, OCR, VOX in their folders; BLK, DBS, PGS, KNW, DSG, MKT, COL, HIS, PRM, SET, ARE, PLAT, DISC, LSYN, ENC, A11, MOB, DSK, PRF, ARB, PLN, LMS). Ids are unique across the whole spec.
 
 ## Lanes
 
