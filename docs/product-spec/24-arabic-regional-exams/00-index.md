@@ -65,5 +65,8 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-347..ARE-352 proctoring and integrity depth (`41-proctoring-integrity-depth.md`)
 - ARE-353..ARE-359 question types depth (`42-question-types-depth.md`)
 - ARE-360..ARE-366 grading and rubric depth (`43-grading-rubric-depth.md`)
+- ARE-367..ARE-372 workspace management depth (`44-workspace-management-depth.md`)
+- ARE-373..ARE-379 exam import and export depth (`45-exam-import-export-depth.md`)
+- ARE-380..ARE-386 self-exam library depth (`46-self-exam-library-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
