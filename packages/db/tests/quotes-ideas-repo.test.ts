@@ -196,6 +196,20 @@ describe('Ideas repository (Batch B5)', () => {
     expect(promoted.project?.title).toBe('Build a distributed raft cluster')
   })
 
+  it('promoting an already-promoted idea creates no second project', () => {
+    const idea = createIdea({ title: 'Ship the beta' }, { db: testDb })
+
+    const first = updateIdea(idea.id, { promote: true }, { db: testDb })
+    expect(first.project).toBeDefined()
+    expect(first.idea?.projectId).toBe(first.project?.id)
+
+    const second = updateIdea(idea.id, { promote: true }, { db: testDb })
+    expect(second.project).toBeUndefined()
+    expect(second.idea?.projectId).toBe(first.project?.id)
+
+    expect(testDb.select().from(projects).all()).toHaveLength(1)
+  })
+
   it('evolves two parent ideas into a hybrid offspring with parent-of links and XP', () => {
     const a = createIdea({ title: 'Knowledge Graph Visualization' }, { db: testDb })
     const b = createIdea({ title: 'Adaptive Audio Ambience' }, { db: testDb })

@@ -198,7 +198,8 @@ export function updateIdea(
         .run()
     }
 
-    if (patch.promote) {
+    // Re-promote guard: an already-promoted idea never spawns a second project row.
+    if (patch.promote && existing.projectId == null && existing.stage !== 'project') {
       const fields = promoteToProject(existing.id, {
         title: patch.title ?? existing.title,
         content: patch.content ?? existing.content,
