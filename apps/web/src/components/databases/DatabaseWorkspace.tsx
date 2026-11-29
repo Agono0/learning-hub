@@ -458,7 +458,12 @@ export function DatabaseWorkspace() {
               }
             />
           )}
-          <DatabaseTransfer key={`${scope}:${id}`} database={database} viewId={viewId} changed={() => setRevision((r) => r + 1)} />
+          <DatabaseTransfer
+            key={`${scope}:${id}`}
+            database={database}
+            viewId={viewId}
+            changed={() => setRevision((r) => r + 1)}
+          />
           <DatabaseTable
             database={effectiveDatabase!}
             result={result}

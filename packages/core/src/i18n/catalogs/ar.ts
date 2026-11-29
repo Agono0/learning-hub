@@ -320,6 +320,7 @@ export const ar: Record<string, string> = {
   'database.transfer.title': 'استيراد وتصدير',
   'database.transfer.file': 'ملف CSV أو TSV',
   'database.transfer.limits':
+    'استيراد مباشر: حتى ٥١٢ كيلوبايت و٥٠٠٠ صف و١٠٠ عمود و١٠٠٠٠ حرف لكل خلية. الخصائص الموجودة فقط.',
   'database.transfer.delimiter': 'الفاصل',
   'database.transfer.auto': 'اكتشاف تلقائي',
   'database.transfer.comma': 'فاصلة',
@@ -348,14 +349,17 @@ export const ar: Record<string, string> = {
   'database.transfer.ready': 'مراجعة قبل الاستيراد',
   'database.transfer.done': 'اكتمل الاستيراد',
   'database.transfer.counts':
+    '{rows} مقبول، {skipped} صف غير صالح، {duplicates} تكرار، {options} خيار جديد.',
   'database.transfer.downloadReport': 'تنزيل تقرير الصفوف المتجاهلة',
   'database.transfer.sourceRow': 'صف المصدر',
   'database.transfer.reason': 'السبب',
   'database.transfer.raw': 'القيمة الأصلية',
   'database.transfer.reportNote':
+    'يضيف التقرير عمودي صف المصدر والخطأ. اختر تجاهلهما عند إعادة الاستيراد. تضاف فاصلة عليا لحماية النص الذي يبدأ برموز الصيغ.',
   'database.transfer.exportCsv': 'تصدير العرض المحفوظ CSV',
   'database.transfer.exportMd': 'تصدير العرض المحفوظ Markdown',
   'database.transfer.exportNote':
+    'يستخدم التصدير العرض المحفوظ لا الإعدادات غير المحفوظة أو مربع البحث. جميع الصفوف المطابقة حتى ٥٠٠٠٠ صف. تضاف فاصلة عليا قبل النص ذي رموز الصيغ. التواريخ والأرقام بصيغة قياسية.',
   'database.transfer.wide': 'جدول Markdown يحتوي أكثر من ١٢ عموداً. تأكيد التصدير العريض.',
   'database.transfer.confirmWide': 'السماح بجدول Markdown عريض',
   'database.transfer.encoding': 'يجب أن يكون الملف UTF-8 صالحاً. حوّله إلى UTF-8 وحاول مجدداً.',

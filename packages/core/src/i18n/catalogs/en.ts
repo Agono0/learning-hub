@@ -325,6 +325,7 @@ export const en: Record<string, string> = {
   'database.transfer.title': 'Import and export',
   'database.transfer.file': 'CSV or TSV file',
   'database.transfer.limits':
+    'Foreground import: up to 512 KiB, 5000 rows, 100 columns and 10000 characters per cell. Existing properties only.',
   'database.transfer.delimiter': 'Delimiter',
   'database.transfer.auto': 'Detect automatically',
   'database.transfer.comma': 'Comma',
@@ -353,14 +354,17 @@ export const en: Record<string, string> = {
   'database.transfer.ready': 'Review before importing',
   'database.transfer.done': 'Import complete',
   'database.transfer.counts':
+    '{rows} accepted, {skipped} invalid rows, {duplicates} duplicate matches, {options} new options.',
   'database.transfer.downloadReport': 'Download skipped rows report',
   'database.transfer.sourceRow': 'Source row',
   'database.transfer.reason': 'Reason',
   'database.transfer.raw': 'Original value',
   'database.transfer.reportNote':
+    'Report adds source-row and error columns. Map those columns to Skip when re-importing. Text starting with formula characters gets an apostrophe safety prefix.',
   'database.transfer.exportCsv': 'Export saved view as CSV',
   'database.transfer.exportMd': 'Export saved view as Markdown',
   'database.transfer.exportNote':
+    'Exports use the saved view, not unsaved settings or the search box. All matching rows, up to 50000 output rows. CSV text with formula-leading characters gets an apostrophe prefix. Dates and numbers are canonical.',
   'database.transfer.wide': 'This Markdown table has more than 12 columns. Confirm wide export.',
   'database.transfer.confirmWide': 'Allow wide Markdown table',
   'database.transfer.encoding': 'File must be valid UTF-8. Convert it to UTF-8 and try again.',
