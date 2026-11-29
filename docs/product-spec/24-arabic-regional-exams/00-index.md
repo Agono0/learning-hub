@@ -473,5 +473,14 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-2910..ARE-2915 exam date wording on paper depth (`458-exam-date-wording-on-paper-depth.md`)
 - ARE-2916..ARE-2921 exam duration wording on cover depth (`459-exam-duration-wording-on-cover-depth.md`)
 - ARE-2922..ARE-2927 exam sitting number per day depth (`460-exam-sitting-number-per-day-depth.md`)
+- ARE-2928..ARE-2933 exam chart reading question display depth (`461-exam-chart-reading-question-display-depth.md`)
+- ARE-2934..ARE-2939 exam figure numbering in questions depth (`462-exam-figure-numbering-in-questions-depth.md`)
+- ARE-2940..ARE-2945 exam formula rendering in questions depth (`463-exam-formula-rendering-in-questions-depth.md`)
+- ARE-2946..ARE-2951 exam geometry figure rule depth (`464-exam-geometry-figure-rule-depth.md`)
+- ARE-2952..ARE-2957 exam figure text alternative rule depth (`465-exam-figure-text-alternative-rule-depth.md`)
+- ARE-2958..ARE-2963 exam diagram label font size depth (`466-exam-diagram-label-font-size-depth.md`)
+- ARE-2964..ARE-2969 exam image question data saver depth (`467-exam-image-question-data-saver-depth.md`)
+- ARE-2970..ARE-2975 exam table question small screen layout depth (`468-exam-table-question-small-screen-layout-depth.md`)
+- ARE-2976..ARE-2981 exam graph axis label direction depth (`469-exam-graph-axis-label-direction-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
