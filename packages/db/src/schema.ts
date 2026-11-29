@@ -3291,6 +3291,50 @@ export const workspaceBlocks = table(
     index('workspace_blocks_page_deleted_idx').on(t.pageId, t.deletedAt),
   ],
 )
+/**
+ * Page history (bundle 6a). One row per stored version of a page body: a full snapshot at version 1
+ * and every 50th version, deltas by block id between them. Device-local like the other page tables:
+ * it is listed in the sync skip list and the outbound cloud strip list. `content_hash` ignores
+ * createdAt and updatedAt; `checksum` covers the stored bytes.
+ */
+export const pageSnapshots = table(
+  'page_snapshots',
+  {
+    id: text('id').primaryKey(),
+    pageId: text('page_id')
+      .notNull()
+      .references(() => workspacePages.id),
+    version: integer('version').notNull(),
+    parentVersion: integer('parent_version'),
+    kind: text('kind').$type<'full' | 'delta'>().notNull(),
+    blocksJson: text('blocks_json').notNull(),
+    removedIdsJson: text('removed_ids_json').notNull().default('[]'),
+    propsJson: text('props_json').notNull(),
+    contentHash: text('content_hash').notNull(),
+    checksum: text('checksum').notNull(),
+    bytes: integer('bytes').notNull(),
+    authorId: text('author_id').notNull().default('local'),
+    reason: text('reason').$type<'save' | 'restore' | 'baseline'>().notNull(),
+    schemaVersion: integer('schema_version').notNull().default(1),
+    pinned: integer('pinned').notNull().default(0),
+    name: text('name'),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [
+    uniqueIndex('page_snapshots_page_version_idx').on(t.pageId, t.version),
+    index('page_snapshots_page_created_idx').on(t.pageId, t.createdAt),
+  ],
+)
+/** One row per restore from page history: which version was written back and what it replaced. */
+export const historyRestores = table('history_restores', {
+  id: text('id').primaryKey(),
+  pageId: text('page_id').notNull(),
+  fromVersion: integer('from_version').notNull(),
+  toVersion: integer('to_version').notNull(),
+  scopeJson: text('scope_json').notNull(),
+  actorId: text('actor_id').notNull().default('local'),
+  createdAt: integer('created_at').notNull(),
+})
 export const workspacePageAliases = table(
   'workspace_page_aliases',
   {

@@ -3,7 +3,13 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, expect, it } from 'vitest'
 import { eq } from 'drizzle-orm'
-import { initDb, type LearningHubDB, workspacePages, workspacePageBodies } from '../src/index'
+import {
+  initDb,
+  type LearningHubDB,
+  workspacePages,
+  workspacePageBodies,
+  pageSnapshots,
+} from '../src/index'
 import {
   createStoredPage,
   getStoredPage,
@@ -75,4 +81,21 @@ it('title search is scoped, Unicode-aware, bounded and excludes trash', () => {
   changeStoredPageTree(p.id, w.id, { kind: 'trash' }, db)
   expect(searchStoredPages(w.id, 'أحمد', db)).toEqual([])
   expect(() => searchStoredPages(w.id, 'x'.repeat(4097), db)).toThrow('4096')
+})
+it('keeps one history version per changing save, none for an unchanged one, and a baseline first', () => {
+  const w = createPageWorkspace('History hook', db),
+    p = createStoredPage({ workspaceId: w.id, title: 'H', markdown: 'Before' }, db)
+  const count = () => db.select().from(pageSnapshots).where(eq(pageSnapshots.pageId, p.id)).all()
+  expect(count()).toHaveLength(0)
+  updateStoredPage(p.id, w.id, { title: 'No body change' }, db)
+  expect(count()).toHaveLength(0)
+  updateStoredPage(p.id, w.id, { markdown: 'Before' }, db)
+  expect(count()).toHaveLength(0)
+  updateStoredPage(p.id, w.id, { markdown: 'After' }, db)
+  expect(count().map((r) => [r.version, r.reason])).toEqual([
+    [1, 'baseline'],
+    [2, 'save'],
+  ])
+  updateStoredPage(p.id, w.id, { markdown: 'After' }, db)
+  expect(count()).toHaveLength(2)
 })

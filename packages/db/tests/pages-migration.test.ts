@@ -34,12 +34,14 @@ it('preserves local backups but strips pages from the actual outbound cloud payl
   const { initDb, getRawDb, backupAll, saveSyncConfig, executeCloudSync } =
     await import('../src/index')
   const { createPageWorkspace } = await import('../src/repos/workspaces')
-  const { createStoredPage } = await import('../src/repos/pages')
+  const { createStoredPage, updateStoredPage } = await import('../src/repos/pages')
   const db = await initDb({ path: join(mkdtempSync(join(tmpdir(), 'pages-sync-')), 'db.sqlite') })
   const workspace = createPageWorkspace('Local only', db)
-  createStoredPage({ workspaceId: workspace.id, title: 'Private local page' }, db)
+  const page = createStoredPage({ workspaceId: workspace.id, title: 'Private local page' }, db)
+  updateStoredPage(page.id, workspace.id, { markdown: 'Edited so a history version exists' }, db)
   const raw = getRawDb()
   expect(backupAll(raw).tables.workspace_pages).toHaveLength(1)
+  expect(backupAll(raw).tables.page_snapshots.length).toBeGreaterThan(0)
   saveSyncConfig(
     {
       provider: 'webdav',
@@ -65,10 +67,15 @@ it('preserves local backups but strips pages from the actual outbound cloud payl
     'workspace_page_aliases',
     'workspace_page_links',
     'workspace_blocks',
+    'page_snapshots',
+    'history_restores',
   ])
     expect(snapshot.tables[table]).toBeUndefined()
   expect(backupAll(raw).tables.workspace_pages).toHaveLength(1)
   expect(backupAll(raw).tables.workspace_blocks).toBeDefined()
+  // Page history stays in local backups like the other page tables.
+  expect(backupAll(raw).tables.page_snapshots).toBeDefined()
+  expect(backupAll(raw).tables.history_restores).toBeDefined()
 })
 
 it('refuses inbound page rows while leaving local pages intact', async () => {

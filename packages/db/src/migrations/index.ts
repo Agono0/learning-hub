@@ -64,6 +64,7 @@ import { blocksMigration } from './056-blocks'
 import { captureTriageMigration } from './057-capture-triage'
 import { habitSessionLinkMigration } from './058-habit-session-link'
 import { databaseImportMappingsMigration } from './059-database-import-mappings'
+import { pageHistoryMigration } from './060-page-history'
 import type { Migration } from './runner'
 import { plansUsageMigration } from './042-plans-usage'
 import { planLifecycleMigration } from './043-plan-lifecycle'
@@ -132,6 +133,7 @@ export const MIGRATIONS: readonly Migration[] = [
   captureTriageMigration,
   habitSessionLinkMigration,
   databaseImportMappingsMigration,
+  pageHistoryMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

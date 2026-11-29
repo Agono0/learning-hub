@@ -694,6 +694,8 @@ export async function executeCloudSync(opts: {
       'workspace_page_aliases',
       'workspace_page_links',
       'workspace_blocks',
+      'page_snapshots',
+      'history_restores',
       'databases',
       'db_properties',
       'db_rows',

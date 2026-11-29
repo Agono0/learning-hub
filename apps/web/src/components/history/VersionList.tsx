@@ -1,0 +1,293 @@
+'use client'
+import React, { useCallback, useEffect, useState } from 'react'
+import { useConfirm } from '@/components/ui/use-confirm'
+import {
+  diffHistory,
+  listHistory,
+  pinHistoryVersion,
+  readHistoryPreview,
+  restoreHistoryVersion,
+  unpinHistoryVersion,
+  type HistoryDiffResult,
+  type HistoryPreview,
+  type HistoryVersion,
+} from '@/lib/history-api'
+import { CompareView } from './CompareView'
+
+const button =
+  'min-h-11 rounded-lg border border-neutral-300 bg-transparent px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50 dark:border-neutral-600'
+const REASON: Record<HistoryVersion['reason'], string> = {
+  save: 'Saved',
+  restore: 'Restored',
+  baseline: 'Before first save',
+}
+
+interface Props {
+  pageId: string
+  workspaceId: string
+  /** Changes whenever the page is saved or restored, so the list reloads. */
+  refreshKey: number
+  /** True for a locked, trashed-and-locked or imported page: restore is not offered. */
+  restoreBlocked: boolean
+  /** True when the editor holds unsaved text that a restore would replace. */
+  hasUnsavedChanges: boolean
+  onRestored: () => Promise<void>
+}
+
+export function VersionList({
+  pageId,
+  workspaceId,
+  refreshKey,
+  restoreBlocked,
+  hasUnsavedChanges,
+  onRestored,
+}: Props) {
+  const { ask, confirmDialog } = useConfirm()
+  const [versions, setVersions] = useState<HistoryVersion[]>([])
+  const [selected, setSelected] = useState<number | null>(null)
+  const [against, setAgainst] = useState<'current' | number>('current')
+  const [preview, setPreview] = useState<HistoryPreview | null>(null)
+  const [compare, setCompare] = useState<HistoryDiffResult | null>(null)
+  const [pinName, setPinName] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const [notice, setNotice] = useState('')
+
+  const load = useCallback(async () => {
+    const r = await listHistory(pageId, workspaceId)
+    setVersions(r.versions)
+  }, [pageId, workspaceId])
+
+  useEffect(() => {
+    let current = true
+    setSelected(null)
+    setPreview(null)
+    setCompare(null)
+    listHistory(pageId, workspaceId)
+      .then((r) => current && setVersions(r.versions))
+      .catch(
+        (e) => current && setError(e instanceof Error ? e.message : 'History could not be loaded'),
+      )
+    return () => {
+      current = false
+    }
+  }, [pageId, workspaceId, refreshKey])
+
+  useEffect(() => {
+    if (selected === null) return
+    let current = true
+    setError('')
+    Promise.all([
+      readHistoryPreview(pageId, workspaceId, selected),
+      against === 'current'
+        ? diffHistory(pageId, workspaceId, selected)
+        : diffHistory(
+            pageId,
+            workspaceId,
+            Math.min(selected, against),
+            Math.max(selected, against),
+          ),
+    ])
+      .then(([p, d]) => {
+        if (!current) return
+        setPreview(p)
+        setCompare(d)
+      })
+      .catch(
+        (e) => current && setError(e instanceof Error ? e.message : 'Version could not be read'),
+      )
+    return () => {
+      current = false
+    }
+  }, [pageId, workspaceId, selected, against, refreshKey])
+
+  async function run(fn: () => Promise<void>) {
+    setBusy(true)
+    setError('')
+    setNotice('')
+    try {
+      await fn()
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'History request failed')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function restore(version: number) {
+    const ok = await ask({
+      title: hasUnsavedChanges
+        ? `Restore version ${version}? Your unsaved edits will be replaced.`
+        : `Restore version ${version}? The current page is kept as a version.`,
+      confirmLabel: 'Restore version',
+      destructive: true,
+    })
+    if (!ok) return
+    await run(async () => {
+      const r = await restoreHistoryVersion(pageId, workspaceId, version)
+      await onRestored()
+      await load()
+      setNotice(
+        `Restored version ${r.restoredVersion} as version ${r.version}: ${r.blocksAdded} added, ${r.blocksReplaced} changed, ${r.blocksRemoved} removed.` +
+          (r.restoredFromTrash ? ' The page was moved out of the trash.' : ''),
+      )
+    })
+  }
+
+  const label = (v: number) => `version ${v}`
+  const other = versions.filter((v) => v.version !== selected)
+
+  return (
+    <section
+      aria-label="Page history"
+      className="mt-4 rounded-xl border border-neutral-200 p-3 dark:border-neutral-700"
+    >
+      {confirmDialog}
+      <h3 className="text-sm font-medium">History</h3>
+      {error && (
+        <p role="alert" className="mt-2 rounded-lg border border-rose-400 p-2 text-sm">
+          {error}
+        </p>
+      )}
+      {notice && (
+        <p role="status" className="mt-2 rounded-lg border p-2 text-sm">
+          {notice}
+        </p>
+      )}
+      {versions.length === 0 ? (
+        <p className="mt-2 text-sm opacity-70">
+          No versions yet. A version is kept each time you save a change to the body.
+        </p>
+      ) : (
+        <ul className="mt-2 max-h-72 space-y-1 overflow-y-auto">
+          {versions.map((v) => (
+            <li key={v.version}>
+              <button
+                className={`${button} flex w-full flex-wrap items-center justify-between gap-2 text-start`}
+                aria-pressed={selected === v.version}
+                onClick={() => {
+                  setSelected(v.version)
+                  setAgainst('current')
+                }}
+              >
+                <span dir="auto" className="min-w-0 break-words">
+                  Version {v.version}
+                  {v.pinned ? (v.name ? `, pinned: ${v.name}` : ', pinned') : ''}
+                </span>
+                <span className="text-xs opacity-70">
+                  {REASON[v.reason]}, {new Date(v.createdAt).toLocaleString()}
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {selected !== null && preview && (
+        <div className="mt-4">
+          <div className="flex flex-wrap items-center gap-2">
+            <label htmlFor="history-against" className="text-sm">
+              Compare version {selected} with
+            </label>
+            <select
+              id="history-against"
+              className={`${button} min-w-0`}
+              value={String(against)}
+              onChange={(e) =>
+                setAgainst(e.target.value === 'current' ? 'current' : Number(e.target.value))
+              }
+            >
+              <option value="current">The page now</option>
+              {other.map((v) => (
+                <option key={v.version} value={v.version}>
+                  Version {v.version}
+                </option>
+              ))}
+            </select>
+          </div>
+          {preview.notice && (
+            <p role="status" className="mt-2 text-sm">
+              {preview.notice}
+            </p>
+          )}
+          {compare && (
+            <div className="mt-3">
+              <CompareView
+                diff={compare.diff}
+                fromLabel={label(compare.from)}
+                toLabel={compare.to === null ? 'the page now' : label(compare.to)}
+              />
+            </div>
+          )}
+          <h4 className="mt-4 text-sm font-medium">Preview of version {selected}</h4>
+          <p dir="auto" className="mt-1 text-sm font-medium">
+            {preview.props.title || 'Untitled'}
+          </p>
+          <pre
+            dir="auto"
+            className="mt-1 max-h-60 overflow-auto whitespace-pre-wrap break-words rounded-lg border border-neutral-200 p-2 text-sm dark:border-neutral-700"
+          >
+            {preview.markdown || '(empty)'}
+          </pre>
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <button
+              className={button}
+              disabled={busy || restoreBlocked}
+              onClick={() => void restore(selected)}
+            >
+              Restore this version
+            </button>
+            {preview.pinned ? (
+              <button
+                className={button}
+                disabled={busy}
+                onClick={() =>
+                  void run(async () => {
+                    await unpinHistoryVersion(pageId, workspaceId, selected)
+                    await load()
+                    setPreview({ ...preview, pinned: false, name: null })
+                  })
+                }
+              >
+                Unpin version
+              </button>
+            ) : (
+              <>
+                <label htmlFor="history-pin-name" className="sr-only">
+                  Name for this version
+                </label>
+                <input
+                  id="history-pin-name"
+                  dir="auto"
+                  maxLength={60}
+                  placeholder="Optional name"
+                  className={`${button} min-w-0 flex-1`}
+                  value={pinName}
+                  onChange={(e) => setPinName(e.target.value)}
+                />
+                <button
+                  className={button}
+                  disabled={busy}
+                  onClick={() =>
+                    void run(async () => {
+                      await pinHistoryVersion(pageId, workspaceId, selected, pinName.trim() || null)
+                      setPinName('')
+                      await load()
+                      setPreview({ ...preview, pinned: true })
+                    })
+                  }
+                >
+                  Pin version
+                </button>
+              </>
+            )}
+          </div>
+          {restoreBlocked && (
+            <p className="mt-2 text-xs opacity-70">
+              Restore is off while the page is locked or read-only.
+            </p>
+          )}
+        </div>
+      )}
+    </section>
+  )
+}
