@@ -437,8 +437,8 @@ function StudyRoomsSection({ identity }: { identity?: IdentityResponse['identity
                   maxLength={500}
                 />
               </div>
-              <Button variant="primary" disabled={!chatInput.trim()}>
-                <Send className="h-4 w-4" />
+              <Button variant="primary" disabled={!chatInput.trim()} aria-label="Send message">
+                <Send className="h-4 w-4" aria-hidden />
               </Button>
             </form>
           </Panel>

@@ -821,8 +821,8 @@ function CardEditorModal({
           <h2 className="text-lg font-bold">
             {existing ? `Edit card #${existing.id}` : 'New card'}
           </h2>
-          <Button variant="ghost" className="px-2" onClick={onClose}>
-            <X className="h-4 w-4" />
+          <Button variant="ghost" className="px-2" onClick={onClose} aria-label="Close dialog">
+            <X className="h-4 w-4" aria-hidden />
           </Button>
         </div>
 
@@ -1544,8 +1544,8 @@ function BulkImportModal({
       <div className="panel w-full max-w-2xl space-y-3">
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-bold">Bulk create from pasted text</h2>
-          <Button variant="ghost" className="px-2" onClick={onClose}>
-            <X className="h-4 w-4" />
+          <Button variant="ghost" className="px-2" onClick={onClose} aria-label="Close dialog">
+            <X className="h-4 w-4" aria-hidden />
           </Button>
         </div>
         <p className="text-xs text-tertiary">
@@ -1660,8 +1660,8 @@ function AiGenerateModal({
           <h2 className="flex items-center gap-2 text-lg font-bold">
             <Sparkles className="h-4 w-4 text-status-warning-text" /> Generate cloze cards
           </h2>
-          <Button variant="ghost" className="px-2" onClick={onClose}>
-            <X className="h-4 w-4" />
+          <Button variant="ghost" className="px-2" onClick={onClose} aria-label="Close dialog">
+            <X className="h-4 w-4" aria-hidden />
           </Button>
         </div>
         <p className="text-xs text-tertiary">
