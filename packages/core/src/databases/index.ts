@@ -22,6 +22,7 @@ export * from './import-rollback'
 export * from './paste'
 export * from './grid-paste'
 export * from './import-markdown'
+export * from './import-mapping-memory'
 
 export * from './chart'
 export * from './presentation'

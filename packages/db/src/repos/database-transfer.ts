@@ -9,6 +9,7 @@ import { between } from '@learning-hub/core/blocks/order'
 import { createPage, type Page } from '@learning-hub/core/pages/index'
 import {
   planDatabaseImport,
+  parseDatabaseDelimited,
   type DatabaseImportInput,
 } from '@learning-hub/core/databases/csv-import'
 import { exportDatabaseCsv } from '@learning-hub/core/databases/csv-export'
@@ -35,6 +36,7 @@ import {
 } from '../schema'
 import { getStoredDatabase, assertDatabaseEditable, createStoredDatabase } from './databases'
 import { recordExportAudit, recordImportRun } from './database-import-runs'
+import { rememberImportMapping } from './database-import-mappings'
 import { invalidatePageBlocks } from './blocks'
 
 /** One transaction protects both new row pages and their typed values/options. No existing row is updated. */
@@ -126,6 +128,14 @@ export function importStoredDatabase(
       options: plan.options.map((o) => ({ propertyId: o.propertyId, optionId: o.id })),
       stamp: now,
     })
+    // DBS-312: remember this mapping for the next import with the same columns.
+    rememberImportMapping(
+      handle,
+      state,
+      parseDatabaseDelimited(input.source, input).header,
+      input.mapping,
+      now,
+    )
     return { committed: true, plan, runId }
   }, db)
 }

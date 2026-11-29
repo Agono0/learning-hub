@@ -504,6 +504,17 @@ export const ar: Record<string, string> = {
   'database.grid.confirmBody': 'سيغيّر هذا {cells} خلية في خطوة واحدة. يمكنك التراجع مباشرة بعدها.',
   'database.grid.confirmGo': 'كتابة الخلايا',
   'database.grid.cancel': 'إلغاء',
+  'database.mapping.remembered': 'تم تذكّر الربط من آخر استيراد بالأعمدة نفسها.',
+  'database.mapping.stale':
+    'الربط المحفوظ لم يعد مناسبًا ولذلك لم يُطبَّق. راجع الأعمدة المحددة بإطار.',
+  'database.mapping.missing': 'العمود {column}: حُذفت الخاصية {property}.',
+  'database.mapping.typeChanged': 'العمود {column}: تغيّرت الخاصية {property} من {was} إلى {now}.',
+  'database.mapping.title': 'الارتباطات المحفوظة ({count})',
+  'database.mapping.help':
+    'الاستيراد بالأعمدة نفسها يعيد استخدام آخر ربط. احذف واحدًا لتربطه يدويًا من جديد.',
+  'database.mapping.mapped': '{count} أعمدة مربوطة',
+  'database.mapping.clear': 'نسيان',
+  'database.mapping.clearAll': 'نسيان الكل',
   'database.markdown.title': 'استيراد ملفات Markdown كصفوف',
   'database.markdown.help':
     'يصبح كل ملف صفًا: اسم الملف هو العنوان، والنص هو محتوى الصفحة، وتملأ بيانات الواجهة الأمامية الخصائص المطابقة.',
