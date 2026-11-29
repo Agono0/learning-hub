@@ -3570,3 +3570,233 @@ export const workspaceAuditLog = table(
   },
   (t) => [index('workspace_audit_log_ws_at_idx').on(t.workspaceId, t.at)],
 )
+// ─── Forms (bundle 9 slice 9b) ──────────────────────────────────────────────
+
+/**
+ * Forms (FFM-001, spec 14.2): a form is a saved view over exactly one
+ * database that writes rows. There is no second response store: a
+ * submission is a database row, and the metadata linking it back to the
+ * form lives on `form_submission_keys` and the row's properties. `settings`
+ * is the JSON document the core model owns (identity, closing rules,
+ * confirmation, notify, timezone, language). `publicId` is the unguessable
+ * link id, separate from the form id (FRS-001 rule 3).
+ */
+export const forms = table(
+  'forms',
+  {
+    id: text('id').primaryKey(),
+    databaseId: text('database_id').notNull(),
+    workspaceId: text('workspace_id').notNull(),
+    ownerId: text('owner_id').notNull(),
+    title: text('title').notNull(),
+    description: text('description').notNull().default(''),
+    state: text('state')
+      .$type<'draft' | 'published' | 'closed' | 'broken'>()
+      .notNull()
+      .default('draft'),
+    publicId: text('public_id'),
+    publicIdRotatedAt: text('public_id_rotated_at'),
+    closesAt: text('closes_at'),
+    maxResponses: integer('max_responses'),
+    closedReason: text('closed_reason').$type<'switch' | 'date' | 'count'>(),
+    settings: text('settings', { mode: 'json' }).$type<Record<string, unknown>>().notNull(),
+    createdAt: text('created_at').notNull(),
+    updatedAt: text('updated_at').notNull(),
+  },
+  (t) => [
+    index('forms_database_idx').on(t.databaseId),
+    index('forms_workspace_idx').on(t.workspaceId),
+    index('forms_public_id_idx').on(t.publicId),
+  ],
+)
+export type FormRow = typeof forms.$inferSelect
+
+/**
+ * Form fields (FFM-002): one per mapped property, with the form's own
+ * label, help and rules — view settings that never overwrite the property
+ * (FFM-001 rule 2). `position` is an integer index in render order.
+ */
+export const formFields = table(
+  'form_fields',
+  {
+    id: text('id').primaryKey(),
+    formId: text('form_id')
+      .notNull()
+      .references(() => forms.id),
+    propertyId: text('property_id').notNull(),
+    propertyType: text('property_type').notNull(),
+    label: text('label').notNull(),
+    help: text('help').notNull().default(''),
+    required: integer('required', { mode: 'boolean' }).notNull().default(false),
+    readOnly: integer('read_only', { mode: 'boolean' }).notNull().default(false),
+    position: integer('position').notNull(),
+    sectionId: text('section_id'),
+    defaultValue: text('default_value', { mode: 'json' }),
+    rules: text('rules', { mode: 'json' }).$type<Record<string, unknown>>().notNull(),
+    createdAt: text('created_at').notNull(),
+  },
+  (t) => [index('form_fields_form_idx').on(t.formId, t.position)],
+)
+export type FormFieldRow = typeof formFields.$inferSelect
+
+/**
+ * Form versions (FFM-008): one per publish, never per keystroke, so the
+ * history is a list of what submitters saw. `definition` holds the field
+ * set, conditions, validation rules and the consent text (FRS-006 rule 5),
+ * never submissions.
+ */
+export const formVersions = table(
+  'form_versions',
+  {
+    id: text('id').primaryKey(),
+    formId: text('form_id')
+      .notNull()
+      .references(() => forms.id),
+    definition: text('definition', { mode: 'json' }).$type<Record<string, unknown>>().notNull(),
+    consentText: text('consent_text').notNull().default(''),
+    publishedBy: text('published_by').notNull(),
+    createdAt: text('created_at').notNull(),
+  },
+  (t) => [index('form_versions_form_idx').on(t.formId, t.createdAt)],
+)
+export type FormVersionRow = typeof formVersions.$inferSelect
+
+/**
+ * Idempotency keys (FRS-004): unique per form, stored hashed (rule 9), so a
+ * retried submit returns the original row instead of writing a second one.
+ */
+export const formSubmissionKeys = table(
+  'form_submission_keys',
+  {
+    formId: text('form_id')
+      .notNull()
+      .references(() => forms.id),
+    keyHash: text('key_hash').notNull(),
+    rowId: text('row_id').notNull(),
+    formVersionId: text('form_version_id'),
+    createdAt: text('created_at').notNull(),
+  },
+  (t) => [index('form_submission_keys_unique_idx').on(t.formId, t.keyHash)],
+)
+export type FormSubmissionKeyRow = typeof formSubmissionKeys.$inferSelect
+
+/**
+ * Submission tokens (FRS-009): single-purpose, one per submission, lets the
+ * submitter see their own confirmation and nothing else (rules 2 and 8).
+ * Stored hashed like the idempotency keys.
+ */
+export const formSubmissionTokens = table(
+  'form_submission_tokens',
+  {
+    tokenHash: text('token_hash').primaryKey(),
+    rowId: text('row_id').notNull(),
+    formId: text('form_id')
+      .notNull()
+      .references(() => forms.id),
+    expiresAt: text('expires_at').notNull(),
+    createdAt: text('created_at').notNull(),
+  },
+  (t) => [index('form_submission_tokens_row_idx').on(t.rowId)],
+)
+export type FormSubmissionTokenRow = typeof formSubmissionTokens.$inferSelect
+
+/**
+ * Form drafts (FFM-004): server-side answers for save-and-resume, kept 30
+ * days (`proposal`, rule 5) and deleted on submit (rule 6). The token hash
+ * identifies the draft; the answers never live in the browser token
+ * (rule 4).
+ */
+export const formDrafts = table(
+  'form_drafts',
+  {
+    id: text('id').primaryKey(),
+    formId: text('form_id')
+      .notNull()
+      .references(() => forms.id),
+    tokenHash: text('token_hash').notNull(),
+    answers: text('answers', { mode: 'json' }).$type<Record<string, unknown>>().notNull(),
+    createdAt: text('created_at').notNull(),
+    expiresAt: text('expires_at').notNull(),
+  },
+  (t) => [index('form_drafts_token_idx').on(t.tokenHash)],
+)
+export type FormDraftRow = typeof formDrafts.$inferSelect
+
+/**
+ * Abuse counters (FRS-005): refused submissions aggregated per form, kind
+ * and day. No raw client addresses are stored, only a salted hash inside
+ * `kind`-scoped bookkeeping done by the repo (rule 10 and the Data note).
+ */
+export const formAbuseEvents = table(
+  'form_abuse_events',
+  {
+    id: text('id').primaryKey(),
+    formId: text('form_id')
+      .notNull()
+      .references(() => forms.id),
+    kind: text('kind').notNull(),
+    day: text('day').notNull(),
+    count: integer('count').notNull().default(0),
+  },
+  (t) => [index('form_abuse_events_form_day_idx').on(t.formId, t.day)],
+)
+export type FormAbuseEventRow = typeof formAbuseEvents.$inferSelect
+
+/**
+ * Form uploads (FFM-006): file metadata for submissions; bytes live in the
+ * shared media storage keyed by hash (rule 4: the same file twice is stored
+ * once).
+ */
+export const formUploads = table(
+  'form_uploads',
+  {
+    id: text('id').primaryKey(),
+    formId: text('form_id')
+      .notNull()
+      .references(() => forms.id),
+    submissionId: text('submission_id'),
+    hash: text('hash').notNull(),
+    filename: text('filename').notNull(),
+    mime: text('mime').notNull(),
+    bytes: integer('bytes').notNull(),
+    createdAt: text('created_at').notNull(),
+  },
+  (t) => [index('form_uploads_form_idx').on(t.formId), index('form_uploads_hash_idx').on(t.hash)],
+)
+export type FormUploadRow = typeof formUploads.$inferSelect
+
+/**
+ * Submissions (FRS-002): the response rows. The spec's rule is "no second
+ * store — the response is a database row"; database row persistence does
+ * not exist in the tree yet (the typed contracts from bundle 5 are
+ * storage-free), so this side table is the row store the spec allows
+ * ("new columns on the row or a side table"), keyed by the database the
+ * form targets. When database row persistence lands, these rows reconcile
+ * onto it. `values` is the cell map keyed by property id; `status` is the
+ * inbox triage state (new, read, archived); `submitterAccountId` is null
+ * for anonymous (FRS-006 rule 3); `editPrevious` keeps the pre-edit values
+ * so the owner can see what changed (FRS-009 rule 6).
+ */
+export const formSubmissions = table(
+  'form_submissions',
+  {
+    id: text('id').primaryKey(),
+    // No FK to forms: deleting a form deletes no rows (FFM-001 rule 7), so
+    // a submission can outlive its form by design.
+    formId: text('form_id').notNull(),
+    formVersionId: text('form_version_id'),
+    databaseId: text('database_id').notNull(),
+    title: text('title').notNull().default(''),
+    values: text('values', { mode: 'json' }).$type<Record<string, unknown>>().notNull(),
+    status: text('status').$type<'new' | 'read' | 'archived'>().notNull().default('new'),
+    submitterAccountId: text('submitter_account_id'),
+    editedAt: text('edited_at'),
+    editPrevious: text('edit_previous', { mode: 'json' }).$type<Record<string, unknown> | null>(),
+    createdAt: text('created_at').notNull(),
+  },
+  (t) => [
+    index('form_submissions_form_idx').on(t.formId, t.createdAt),
+    index('form_submissions_database_idx').on(t.databaseId),
+  ],
+)
+export type FormSubmissionRow = typeof formSubmissions.$inferSelect
