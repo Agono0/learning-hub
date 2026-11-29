@@ -356,5 +356,14 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-2100..ARE-2105 exam feedback release window depth (`332-exam-feedback-release-window-depth.md`)
 - ARE-2106..ARE-2111 exam sitting calendar export depth (`333-exam-sitting-calendar-export-depth.md`)
 - ARE-2112..ARE-2117 exam result notice wording for email depth (`334-exam-result-notice-wording-for-email-depth.md`)
+- ARE-2118..ARE-2123 exam worked solution display depth (`335-exam-worked-solution-display-depth.md`)
+- ARE-2124..ARE-2129 exam question reuse warning depth (`336-exam-question-reuse-warning-depth.md`)
+- ARE-2130..ARE-2135 exam mark entry validation messages depth (`337-exam-mark-entry-validation-messages-depth.md`)
+- ARE-2136..ARE-2141 exam sitting close after window depth (`338-exam-sitting-close-after-window-depth.md`)
+- ARE-2142..ARE-2147 exam blank page notice for paper depth (`339-exam-blank-page-notice-for-paper-depth.md`)
+- ARE-2148..ARE-2153 exam pre sitting reminder email wording depth (`340-exam-pre-sitting-reminder-email-wording-depth.md`)
+- ARE-2154..ARE-2159 exam result contact route text depth (`341-exam-result-contact-route-text-depth.md`)
+- ARE-2160..ARE-2165 exam question source note depth (`342-exam-question-source-note-depth.md`)
+- ARE-2166..ARE-2171 exam sitting language choice at start depth (`343-exam-sitting-language-choice-at-start-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
