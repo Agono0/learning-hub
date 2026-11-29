@@ -54,7 +54,7 @@ it('previews no writes, commits permitted snapshot only, undo preserves later ed
 })
 it('trashes and restores real row page operations, title edits never become stored values', () => {
   const { w, d, rows } = fixture(),
-    input = { rowIds: [rows[0].id], change: { kind: 'trash' } } as const
+    input = { rowIds: [rows[0].id], change: { kind: 'trash' as const } }
   const preview = bulkStoredRows(d, w, input, undefined, db),
     result = bulkStoredRows(d, w, input, preview.plan.fingerprint, db)
   expect(listStoredDatabaseTrash(d, w, db).map((r) => r.id)).toContain(rows[0].id)
@@ -63,8 +63,8 @@ it('trashes and restores real row page operations, title edits never become stor
   const titleId = getStoredDatabase(d, w, db).properties[0].id
   const title = {
     rowIds: [rows[0].id],
-    change: { kind: 'cell', propertyId: titleId, mode: 'set', value: 'One' },
-  } as const
+    change: { kind: 'cell' as const, propertyId: titleId, mode: 'set' as const, value: 'One' },
+  }
   const p = bulkStoredRows(d, w, title, undefined, db)
   bulkStoredRows(d, w, title, p.plan.fingerprint, db)
   expect(getStoredDatabase(d, w, db).rows[0].values[titleId]).toBeUndefined()
