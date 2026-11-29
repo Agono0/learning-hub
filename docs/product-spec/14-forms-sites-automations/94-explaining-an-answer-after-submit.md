@@ -6,9 +6,9 @@ Read in the tree before writing:
 
 - `33-a-scored-form-with-an-answer-key.md` for where the answer key lives
 
-### XPL-001 A scored question can carry an explanation, shown only after the response is final
+### AFX-001 A scored question can carry an explanation, shown only after the response is final
 
-- **Parent / sub-features:** 33's answer-key family. Children XPL-001.1 (authoring), XPL-001.2 (display).
+- **Parent / sub-features:** 33's answer-key family. Children AFX-001.1 (authoring), AFX-001.2 (display).
 - **What it does:** The owner can write a short explanation per scored question; a respondent sees the explanations for their own answers once, on the confirmation page or the lookup page, never before submit.
 - **Rules and edge cases:**
   - 1. The explanation is one text per question, not per option, because per-option rationales are a course, and this is a form.
