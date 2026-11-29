@@ -88,7 +88,7 @@ Repo facts checked at commit 37105ab against `apps/web/public/sw.js`, `packages/
 - **Data:** none.
 - **API and events:** none.
 - **UI:** a reload prompt.
-- **Repo placement:** `apps/web/public/sw.js` (new).
+- **Repo placement:** `apps/web/public/sw.js`.
 - **Dependencies:** HIS-100
 - **Acceptance:**
   - [ ] Content rules hold.

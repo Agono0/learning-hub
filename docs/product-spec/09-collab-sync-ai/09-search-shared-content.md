@@ -172,7 +172,7 @@ Search today is over the learner's own library. Once pages are shared, a search 
 - **Data:** `saved_searches` (id, account, query, scope, created_at).
 - **API and events:** open route for a result link; `POST /api/search/saved`.
 - **UI:** saved searches list; result links with the three states above.
-- **Repo placement:** `apps/web/src/server/handlers/search/` (new), `packages/db/src/schema.ts`.
+- **Repo placement:** `apps/web/src/server/handlers/search/`, `packages/db/src/schema.ts`.
 - **Dependencies:** COL-120, COL-121, COL-034 (invite links), HIS-042 (settings merge).
 - **Acceptance:**
   - [ ] Reopening a saved search reflects current access.

@@ -16,7 +16,7 @@ Repo facts checked at commit 37105ab against apps/worker/src/study-room.ts and a
 - **Data:** none; room state only, not stored.
 - **API and events:** room message `hand_raise` on the worker socket.
 - **UI:** a hand icon and an ordered list.
-- **Repo placement:** `apps/worker/src/study-room.ts` (new)
+- **Repo placement:** `apps/worker/src/study-room.ts`
 - **Dependencies:** COL-010
 - **Acceptance:**
   - [ ] Order holds.
@@ -40,7 +40,7 @@ Repo facts checked at commit 37105ab against apps/worker/src/study-room.ts and a
 - **Data:** none.
 - **API and events:** room message `hand_clear`.
 - **UI:** a clear action.
-- **Repo placement:** `apps/worker/src/validation.ts` (new)
+- **Repo placement:** `apps/worker/src/validation.ts`
 - **Dependencies:** COL-1030
 - **Acceptance:**
   - [ ] Clear lowers all.
@@ -64,7 +64,7 @@ Repo facts checked at commit 37105ab against apps/worker/src/study-room.ts and a
 - **Data:** none.
 - **API and events:** room message `hand_call`.
 - **UI:** a call button.
-- **Repo placement:** `apps/worker/src/study-room.ts` (new)
+- **Repo placement:** `apps/worker/src/study-room.ts`
 - **Dependencies:** COL-1030
 - **Acceptance:**
   - [ ] One call at a time.
@@ -88,7 +88,7 @@ Repo facts checked at commit 37105ab against apps/worker/src/study-room.ts and a
 - **Data:** room setting; no stored data.
 - **API and events:** room message `hand_policy`.
 - **UI:** a room setting.
-- **Repo placement:** `apps/worker/src/study-room.ts` (new)
+- **Repo placement:** `apps/worker/src/study-room.ts`
 - **Dependencies:** COL-1030
 - **Acceptance:**
   - [ ] Names hidden.
@@ -112,7 +112,7 @@ Repo facts checked at commit 37105ab against apps/worker/src/study-room.ts and a
 - **Data:** none.
 - **API and events:** none.
 - **UI:** a reconnecting mark.
-- **Repo placement:** `apps/worker/src/study-room.ts` (new)
+- **Repo placement:** `apps/worker/src/study-room.ts`
 - **Dependencies:** COL-1030
 - **Acceptance:**
   - [ ] Hand kept in window.

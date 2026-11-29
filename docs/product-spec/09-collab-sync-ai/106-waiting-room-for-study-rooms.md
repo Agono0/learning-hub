@@ -16,7 +16,7 @@ Repo facts checked at commit 37105ab against apps/worker/src/study-room.ts and a
 - **Data:** none; live state only.
 - **API and events:** room message `lobby_join`.
 - **UI:** a waiting list.
-- **Repo placement:** `apps/worker/src/study-room.ts` (new)
+- **Repo placement:** `apps/worker/src/study-room.ts`
 - **Dependencies:** COL-010
 - **Acceptance:**
   - [ ] Admit works.
@@ -40,7 +40,7 @@ Repo facts checked at commit 37105ab against apps/worker/src/study-room.ts and a
 - **Data:** none.
 - **API and events:** error code `lobby_full`.
 - **UI:** a full note.
-- **Repo placement:** `apps/worker/src/validation.ts` (new)
+- **Repo placement:** `apps/worker/src/validation.ts`
 - **Dependencies:** COL-1090
 - **Acceptance:**
   - [ ] Count rule holds.
@@ -64,7 +64,7 @@ Repo facts checked at commit 37105ab against apps/worker/src/study-room.ts and a
 - **Data:** none.
 - **API and events:** room message `lobby_policy`.
 - **UI:** a setting.
-- **Repo placement:** `apps/worker/src/study-room.ts` (new)
+- **Repo placement:** `apps/worker/src/study-room.ts`
 - **Dependencies:** COL-1090
 - **Acceptance:**
   - [ ] Rules apply.
@@ -88,7 +88,7 @@ Repo facts checked at commit 37105ab against apps/worker/src/study-room.ts and a
 - **Data:** none.
 - **API and events:** error code `token_used`.
 - **UI:** an error note.
-- **Repo placement:** `apps/worker/src/study-room.ts` (new)
+- **Repo placement:** `apps/worker/src/study-room.ts`
 - **Dependencies:** COL-1090
 - **Acceptance:**
   - [ ] Reuse refused.
@@ -112,7 +112,7 @@ Repo facts checked at commit 37105ab against apps/worker/src/study-room.ts and a
 - **Data:** none.
 - **API and events:** none.
 - **UI:** a neutral message.
-- **Repo placement:** `apps/worker/src/study-room.ts` (new)
+- **Repo placement:** `apps/worker/src/study-room.ts`
 - **Dependencies:** COL-1090
 - **Acceptance:**
   - [ ] Teacher required.
@@ -136,7 +136,7 @@ Repo facts checked at commit 37105ab against apps/worker/src/study-room.ts and a
 - **Data:** none.
 - **API and events:** none.
 - **UI:** none.
-- **Repo placement:** `apps/worker/src/study-room.ts` (new)
+- **Repo placement:** `apps/worker/src/study-room.ts`
 - **Dependencies:** COL-1090
 - **Acceptance:**
   - [ ] Place kept.

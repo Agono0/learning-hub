@@ -16,7 +16,7 @@ Repo facts checked at commit 37105ab against apps/worker/src/study-room.ts and a
 - **Data:** room state only, not stored.
 - **API and events:** room message `breakout_create`.
 - **UI:** a breakout panel.
-- **Repo placement:** `apps/worker/src/study-room.ts` (new)
+- **Repo placement:** `apps/worker/src/study-room.ts`
 - **Dependencies:** COL-010
 - **Acceptance:**
   - [ ] One breakout each.
@@ -40,7 +40,7 @@ Repo facts checked at commit 37105ab against apps/worker/src/study-room.ts and a
 - **Data:** none.
 - **API and events:** room message `breakout_assign`.
 - **UI:** drag and drop plus a random button.
-- **Repo placement:** `apps/worker/src/study-room.ts` (new)
+- **Repo placement:** `apps/worker/src/study-room.ts`
 - **Dependencies:** COL-1040
 - **Acceptance:**
   - [ ] Even split.
@@ -64,7 +64,7 @@ Repo facts checked at commit 37105ab against apps/worker/src/study-room.ts and a
 - **Data:** none.
 - **API and events:** room message `breakout_chat`.
 - **UI:** a group chat pane.
-- **Repo placement:** `apps/worker/src/validation.ts` (new)
+- **Repo placement:** `apps/worker/src/validation.ts`
 - **Dependencies:** COL-1040
 - **Acceptance:**
   - [ ] Scoped delivery.
@@ -88,7 +88,7 @@ Repo facts checked at commit 37105ab against apps/worker/src/study-room.ts and a
 - **Data:** none.
 - **API and events:** room message `breakout_close`.
 - **UI:** a countdown.
-- **Repo placement:** `apps/worker/src/study-room.ts` (new)
+- **Repo placement:** `apps/worker/src/study-room.ts`
 - **Dependencies:** COL-1040
 - **Acceptance:**
   - [ ] Warning shown.
@@ -136,7 +136,7 @@ Repo facts checked at commit 37105ab against apps/worker/src/study-room.ts and a
 - **Data:** none.
 - **API and events:** room message `breakout_policy`.
 - **UI:** a notice.
-- **Repo placement:** `apps/worker/src/study-room.ts` (new)
+- **Repo placement:** `apps/worker/src/study-room.ts`
 - **Dependencies:** COL-1040
 - **Acceptance:**
   - [ ] Teacher rule holds.

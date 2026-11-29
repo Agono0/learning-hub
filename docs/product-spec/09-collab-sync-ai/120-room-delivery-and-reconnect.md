@@ -1,6 +1,6 @@
 # 09.120 Room delivery and reconnect
 
-Repo facts checked at commit 37105ab against apps/worker/src/study-room.ts and apps/worker/src/validation.ts. Marks: `[x]` exists, `[~]` partial, `[ ]` not built. Room state is memory only.
+Repo facts checked at commit 37105ab against apps/worker/src/study-room.ts and apps/worker/src/validation.ts. Marks: `[x]` exists, `[~]` partial, `[ ]` not built. Room settings persist in durable storage; participants are cleared on boot.
 
 ### COL-1230 Room message order and duplicates
 
@@ -16,7 +16,7 @@ Repo facts checked at commit 37105ab against apps/worker/src/study-room.ts and a
 - **Data:** none; room state only.
 - **API and events:** room message field `cid` and `seq`.
 - **UI:** a pending mark.
-- **Repo placement:** `apps/worker/src/study-room.ts` (new)
+- **Repo placement:** `apps/worker/src/study-room.ts`
 - **Dependencies:** COL-010
 - **Acceptance:**
   - [ ] Order by seq.
@@ -58,13 +58,13 @@ Repo facts checked at commit 37105ab against apps/worker/src/study-room.ts and a
   1. The client sends its last seen sequence on reconnect.
   2. The server replays up to 200 messages after it (proposal).
   3. If the gap is larger, the client sees a gap marker and the newest 200.
-  4. The server keeps the last 200 messages per room in memory only.
+  4. The server keeps the last 200 messages per room in memory only (proposal).
   5. A room that ended keeps nothing.
   6. A test asserts the 200 message replay cap.
 - **Data:** none.
 - **API and events:** room message `resume`.
 - **UI:** a gap marker.
-- **Repo placement:** `apps/worker/src/study-room.ts` (new)
+- **Repo placement:** `apps/worker/src/study-room.ts`
 - **Dependencies:** COL-1230
 - **Acceptance:**
   - [ ] Replay works.
@@ -88,7 +88,7 @@ Repo facts checked at commit 37105ab against apps/worker/src/study-room.ts and a
 - **Data:** none.
 - **API and events:** room messages `ping` and `pong`.
 - **UI:** none.
-- **Repo placement:** `apps/worker/src/study-room.ts` (new)
+- **Repo placement:** `apps/worker/src/study-room.ts`
 - **Dependencies:** COL-1230
 - **Acceptance:**
   - [ ] Dead closed.
@@ -112,7 +112,7 @@ Repo facts checked at commit 37105ab against apps/worker/src/study-room.ts and a
 - **Data:** none.
 - **API and events:** error code `msg_rate_limited`.
 - **UI:** a retry note.
-- **Repo placement:** `apps/worker/src/validation.ts` (new)
+- **Repo placement:** `apps/worker/src/validation.ts`
 - **Dependencies:** COL-1230
 - **Acceptance:**
   - [ ] Limits hold.
@@ -122,26 +122,26 @@ Repo facts checked at commit 37105ab against apps/worker/src/study-room.ts and a
 - **Baseline:** [~] The size constant exists; no rate rule.
 - **Arabic and RTL:** Characters are counted as code points.
 
-### COL-1235 Room state recovery
+### COL-1235 Room recovery after a restart
 
 - **Parent / sub-features:** parent COL-1230, children COL-1235.1 to COL-1235.2
 - **What it does:** Handles a worker restart.
 - **Rules and edge cases:**
-  1. Room state is memory only, so a restart empties rooms.
-  2. Clients see a room ended note and can rejoin with a new token.
+  1. Room settings, title and timer persist in durable storage, so a restart keeps the room itself.
+  2. The participant list is cleared on boot, so clients see a reconnect and rejoin with the same token if it is still valid.
   3. Invite tokens issued before the restart stay valid until their end.
-  4. Used token memory is lost on restart.
-  5. A lost used token memory is an accepted risk bounded by token expiry.
-  6. A test asserts that clients get the ended note.
+  4. Used token ids persist in durable storage, up to MAX_REMEMBERED_JTIS (1,000).
+  5. A used token id stays refused for replay until the store is full.
+  6. A test asserts that a used token is still refused after a restart.
 - **Data:** none.
-- **API and events:** close code `room_ended`.
-- **UI:** an ended note.
-- **Repo placement:** `apps/worker/src/study-room.ts` (new)
+- **API and events:** close code `room_restarted`.
+- **UI:** a reconnecting note.
+- **Repo placement:** `apps/worker/src/study-room.ts`
 - **Dependencies:** COL-1230
 - **Acceptance:**
-  - [ ] Note shown.
-  - [ ] Rejoin works.
+  - [ ] Rejoin note shown.
+  - [ ] Used token refused after restart.
 - **Test plan:** unit tests per rule.
 - **Sources:** none external; limits marked proposal are ours.
-- **Baseline:** [~] MAX_REMEMBERED_JTIS is in memory in apps/worker/src/study-room.ts.
+- **Baseline:** [~] study-room.ts persists the room under the room key, clears participants on boot and stores used token ids under jtis; the client rejoin note is not built.
 - **Arabic and RTL:** Note text is translated.

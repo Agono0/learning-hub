@@ -16,7 +16,7 @@ Repo facts checked at commit 37105ab against apps/worker/src/study-room.ts. Mark
 - **Data:** quiz rows; new migration, number assigned at implementation.
 - **API and events:** room message `quiz_start`.
 - **UI:** a quiz panel.
-- **Repo placement:** `apps/worker/src/study-room.ts` (new)
+- **Repo placement:** `apps/worker/src/study-room.ts`
 - **Dependencies:** COL-010
 - **Acceptance:**
   - [ ] Quiz runs.
@@ -40,7 +40,7 @@ Repo facts checked at commit 37105ab against apps/worker/src/study-room.ts. Mark
 - **Data:** answer rows kept until quiz ends; new migration, number assigned at implementation.
 - **API and events:** room message `quiz_answer`.
 - **UI:** option buttons and a timer.
-- **Repo placement:** `apps/worker/src/study-room.ts` (new)
+- **Repo placement:** `apps/worker/src/study-room.ts`
 - **Dependencies:** COL-1060
 - **Acceptance:**
   - [ ] Once only.
@@ -64,7 +64,7 @@ Repo facts checked at commit 37105ab against apps/worker/src/study-room.ts. Mark
 - **Data:** none.
 - **API and events:** room message `quiz_reveal`.
 - **UI:** a score view.
-- **Repo placement:** `apps/worker/src/study-room.ts` (new)
+- **Repo placement:** `apps/worker/src/study-room.ts`
 - **Dependencies:** COL-1060
 - **Acceptance:**
   - [ ] Hidden until reveal.
@@ -112,7 +112,7 @@ Repo facts checked at commit 37105ab against apps/worker/src/study-room.ts. Mark
 - **Data:** none.
 - **API and events:** none.
 - **UI:** a connected list.
-- **Repo placement:** `apps/worker/src/study-room.ts` (new)
+- **Repo placement:** `apps/worker/src/study-room.ts`
 - **Dependencies:** COL-1060
 - **Acceptance:**
   - [ ] Rejoin works.

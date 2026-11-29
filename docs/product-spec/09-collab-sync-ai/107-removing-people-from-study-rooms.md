@@ -16,7 +16,7 @@ Repo facts checked at commit 37105ab against apps/worker/src/study-room.ts. Mark
 - **Data:** log rows; new migration, number assigned at implementation.
 - **API and events:** room message `participant_remove`.
 - **UI:** a remove action.
-- **Repo placement:** `apps/worker/src/study-room.ts` (new)
+- **Repo placement:** `apps/worker/src/study-room.ts`
 - **Dependencies:** COL-010
 - **Acceptance:**
   - [ ] Disconnect works.
@@ -40,7 +40,7 @@ Repo facts checked at commit 37105ab against apps/worker/src/study-room.ts. Mark
 - **Data:** none; live state only.
 - **API and events:** error code `participant_blocked`.
 - **UI:** a block choice.
-- **Repo placement:** `apps/worker/src/study-room.ts` (new)
+- **Repo placement:** `apps/worker/src/study-room.ts`
 - **Dependencies:** COL-1100
 - **Acceptance:**
   - [ ] Rejoin refused.
@@ -64,7 +64,7 @@ Repo facts checked at commit 37105ab against apps/worker/src/study-room.ts. Mark
 - **Data:** none.
 - **API and events:** room message `participant_mute`.
 - **UI:** a mute menu.
-- **Repo placement:** `apps/worker/src/study-room.ts` (new)
+- **Repo placement:** `apps/worker/src/study-room.ts`
 - **Dependencies:** COL-1100
 - **Acceptance:**
   - [ ] Send refused.
