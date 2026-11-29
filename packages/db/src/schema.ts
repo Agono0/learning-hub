@@ -14,6 +14,7 @@ import {
   uniqueIndex,
 } from 'drizzle-orm/sqlite-core'
 import type {
+  Scene,
   AIProvider,
   BinauralMode,
   CardContent,
@@ -27,7 +28,6 @@ import type {
   IdeaStage,
   NoteLinkType,
   PARStatus,
-  Scene,
   QuestItem,
   SourceKind,
   SpatialLocus,
@@ -2899,6 +2899,19 @@ export const designs = table(
     /** 1 on the one design currently applied; at most one row may hold it. */
     isActive: integer('is_active').notNull().default(0),
     archivedAt: text('archived_at'),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    updatedAt: text('updated_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [
+    uniqueIndex('designs_design_id_idx').on(t.designId),
+    index('designs_updated_idx').on(t.updatedAt),
+  ],
+)
+
 // ─── Ambient focus (bundle 5) ───────────────────────────────────────────────
 
 /**
@@ -2923,11 +2936,6 @@ export const scenes = table(
     updatedAt: text('updated_at')
       .notNull()
       .$defaultFn(() => new Date().toISOString()),
-  },
-  (t) => [
-    uniqueIndex('designs_design_id_idx').on(t.designId),
-    index('designs_updated_idx').on(t.updatedAt),
-  ],
     deletedAt: text('deleted_at'),
   },
   (t) => [index('scenes_updated_idx').on(t.updatedAt)],

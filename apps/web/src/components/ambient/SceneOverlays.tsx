@@ -176,7 +176,7 @@ export function SceneOverlays({
     }
     raf = requestAnimationFrame(paint)
     return () => cancelAnimationFrame(raf)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // deps intentionally pinned to the overlay lifecycle
   }, [key])
 
   if (overlays.length === 0) return null

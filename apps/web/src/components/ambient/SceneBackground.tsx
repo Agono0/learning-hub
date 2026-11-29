@@ -238,7 +238,7 @@ export function SceneBackgroundView({
       setLayers((prev) => prev.filter((layer) => layer.key === key))
     }, SCENE_CROSSFADE_MS + 60)
     return () => clearTimeout(timer)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // deps intentionally pinned to the renderer lifecycle
   }, [background, reducedMotion])
 
   return (
