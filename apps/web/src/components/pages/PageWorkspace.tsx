@@ -5,6 +5,11 @@ import type { Page } from '@learning-hub/core/pages/index'
 import { PageTree } from './PageTree'
 import { DailyNotes } from './DailyNotes'
 import { LinksPanel } from './LinksPanel'
+import { TagPane } from './TagPane'
+import { NoteSearch } from './NoteSearch'
+import { PeriodicNotes } from './PeriodicNotes'
+import { PropertiesPanel } from './PropertiesPanel'
+import { TemplatePicker } from './TemplatePicker'
 import { VersionList } from '@/components/history/VersionList'
 import { pageLink, readRecentPages, recordRecentPage, type RecentPage } from '@/lib/page-navigation'
 import { pagesRequest, type StoredPageDetail, type WorkspaceSummary } from '@/lib/pages-api'
@@ -60,6 +65,12 @@ export function PageWorkspace() {
     [busy, setBusy] = useState(false),
     [dirty, setDirty] = useState(false)
   const [showHistory, setShowHistory] = useState(false)
+  // Note system: the body textarea (template insert), a counter that reloads the tag pane after
+  // changes, and the query the properties panel or tag pane hands to the search box.
+  const bodyRef = useRef<HTMLTextAreaElement | null>(null)
+  const [tagVersion, setTagVersion] = useState(0)
+  const [searchSeed, setSearchSeed] = useState<{ query: string; n: number } | null>(null)
+  const seedSearch = (query: string) => setSearchSeed((s) => ({ query, n: (s?.n ?? 0) + 1 }))
   dirtyRef.current = dirty
   const classes =
     'min-h-11 rounded-lg border border-neutral-300 bg-transparent px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 dark:border-neutral-600'
@@ -296,6 +307,41 @@ export function PageWorkspace() {
               )
             }}
           />
+          <PeriodicNotes
+            workspaceId={workspaceId}
+            disabled={busy}
+            classes={classes}
+            mayLeave={mayLeave}
+            onError={setError}
+            onOpened={async (id, how) => {
+              await refresh(workspaceId)
+              setTagVersion((v) => v + 1)
+              navigatePage(id)
+              setNotice(
+                how === 'created'
+                  ? 'Note created from your template.'
+                  : how === 'restored'
+                    ? 'Note restored from the trash.'
+                    : '',
+              )
+            }}
+          />
+          <TagPane
+            workspaceId={workspaceId}
+            classes={classes}
+            version={tagVersion}
+            mayLeave={mayLeave}
+            onOpenPage={openPage}
+            onError={setError}
+          />
+          <NoteSearch
+            workspaceId={workspaceId}
+            classes={classes}
+            seed={searchSeed}
+            mayLeave={mayLeave}
+            onOpenPage={openPage}
+            onError={setError}
+          />
           <label htmlFor="page-search" className="mt-4 block text-sm font-medium">
             Find a page
           </label>
@@ -479,6 +525,7 @@ export function PageWorkspace() {
               </label>
               <textarea
                 id="page-body"
+                ref={bodyRef}
                 dir="auto"
                 className={`${classes} mt-2 min-h-64 w-full resize-y font-mono`}
                 value={detail.legacyNoteId ? (detail.legacyContent ?? markdown) : markdown}
@@ -488,6 +535,33 @@ export function PageWorkspace() {
                   setDirty(true)
                 }}
               />
+              {!detail.legacyNoteId && (
+                <TemplatePicker
+                  workspaceId={workspaceId}
+                  disabled={busy || readOnly}
+                  classes={classes}
+                  title={title}
+                  markdown={markdown}
+                  bodyRef={bodyRef}
+                  onError={setError}
+                  onInsert={(next) => {
+                    setMarkdown(next)
+                    setDirty(true)
+                  }}
+                />
+              )}
+              {!detail.legacyNoteId && (
+                <PropertiesPanel
+                  key={detail.page.id}
+                  workspaceId={workspaceId}
+                  pageId={detail.page.id}
+                  readOnly={readOnly}
+                  classes={classes}
+                  onSearch={seedSearch}
+                  onError={setError}
+                  onChanged={() => setTagVersion((v) => v + 1)}
+                />
+              )}
               <div className="mt-4 flex flex-wrap gap-2">
                 <button
                   className={`${classes} bg-neutral-800! text-white! dark:bg-neutral-100! dark:text-neutral-900! disabled:opacity-50`}
@@ -501,6 +575,7 @@ export function PageWorkspace() {
                       })
                       setDirty(false)
                       await refresh(workspaceId)
+                      setTagVersion((v) => v + 1)
                       setNotice('Page saved.')
                     })
                   }
