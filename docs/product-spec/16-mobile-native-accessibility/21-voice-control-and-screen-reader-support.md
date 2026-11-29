@@ -16,7 +16,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** labels.
 - **Repo placement:** `packages/core/src/a11y/label-in-name.ts` (new), tests `packages/core/tests/label-in-name.test.ts` (new)
-- **Dependencies:** ['A11-001']
+- **Dependencies:** A11-001
 - **Acceptance:**
   - [ ] Name contains label on all controls.
   - [ ] Lint exists.
@@ -41,7 +41,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** none.
 - **Repo placement:** `packages/core/src/a11y/dictation.ts` (new), tests `packages/core/tests/dictation.test.ts` (new)
-- **Dependencies:** ['A11-001']
+- **Dependencies:** A11-001
 - **Acceptance:**
   - [ ] Dictation works in notes and prompts.
   - [ ] Composition events are handled.
@@ -66,7 +66,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** event `voice.command` local only.
 - **UI:** a mic button with state.
 - **Repo placement:** `packages/core/src/voice/commands.ts` (new), tests `packages/core/tests/commands.test.ts` (new)
-- **Dependencies:** ['VCT-001', 'PRF-002']
+- **Dependencies:** VCT-001, PRF-002
 - **Acceptance:**
   - [ ] Off by default.
   - [ ] No audio leaves the device by our code.
@@ -91,7 +91,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** a sounds section.
 - **Repo placement:** `packages/core/src/a11y/sounds.ts` (new), tests `packages/core/tests/sounds.test.ts` (new)
-- **Dependencies:** ['A11-006']
+- **Dependencies:** A11-006
 - **Acceptance:**
   - [ ] Every sound has a twin.
   - [ ] Master toggle works.
@@ -116,7 +116,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** live regions.
 - **Repo placement:** `packages/core/src/a11y/announce.ts` (new), tests `packages/core/tests/announce.test.ts` (new)
-- **Dependencies:** ['A11-003']
+- **Dependencies:** A11-003
 - **Acceptance:**
   - [ ] Polite and assertive used correctly.
   - [ ] Progress steps limited.
@@ -141,7 +141,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** none.
 - **Repo placement:** `packages/core/src/a11y/structure.ts` (new), tests `packages/core/tests/structure.test.ts` (new)
-- **Dependencies:** ['A11-001']
+- **Dependencies:** A11-001
 - **Acceptance:**
   - [ ] One h1 per route.
   - [ ] No skipped levels.
@@ -166,7 +166,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** inline errors.
 - **Repo placement:** `packages/core/src/a11y/forms.ts` (new), tests `packages/core/tests/forms.test.ts` (new)
-- **Dependencies:** ['A11-001']
+- **Dependencies:** A11-001
 - **Acceptance:**
   - [ ] All fields labeled.
   - [ ] Focus moves to first error.
@@ -191,7 +191,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** a table view toggle.
 - **Repo placement:** `packages/core/src/a11y/math-charts.ts` (new), tests `packages/core/tests/math-charts.test.ts` (new)
-- **Dependencies:** ['TLR-001']
+- **Dependencies:** TLR-001
 - **Acceptance:**
   - [ ] Formulas have spoken text.
   - [ ] Charts have a table view.

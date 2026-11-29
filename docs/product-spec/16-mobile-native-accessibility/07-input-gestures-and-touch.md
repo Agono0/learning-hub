@@ -24,6 +24,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. `ap
   - [ ] Leaving the window cancels a gesture.
 - **Test plan:** device test on Android with gesture navigation, e2e synthetic pointer sequences, manual.
 - **Sources:** our design; the edge width follows the system gesture inset, which is read at runtime where available.
+- **Baseline:** `[ ]` new; no existing code was checked for this entry (unverified).
 - **Arabic and RTL:** swipe left and right swap meaning in RTL so "swipe toward the reading end" stays consistent; the gesture page documents both directions.
 
 ### INP-002 Swipe actions on list rows
@@ -49,6 +50,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. `ap
   - [ ] Rows in a table do not swipe.
 - **Test plan:** e2e with synthetic swipes, manual on a phone, screen reader check.
 - **Sources:** our design.
+- **Baseline:** `[ ]` new; no existing code was checked for this entry (unverified).
 - **Arabic and RTL:** the action appears on the reading end side and the threshold is measured in the same logical direction.
 
 ### INP-003 Long press, context menu and drag threshold
@@ -73,6 +75,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. `ap
   - [ ] The menu stays inside the window.
 - **Test plan:** e2e with timed pointer events, manual on a phone and a tablet.
 - **Sources:** our design.
+- **Baseline:** `[ ]` new; no existing code was checked for this entry (unverified).
 - **Arabic and RTL:** the menu opens aligned to the reading start side of the press point and mirrors.
 
 ### INP-004 Pinch zoom and two finger pan
@@ -97,6 +100,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. `ap
   - [ ] Zoom range limits are enforced.
 - **Test plan:** e2e with synthetic multi-touch, manual on a tablet.
 - **Sources:** our design.
+- **Baseline:** `[ ]` new; no existing code was checked for this entry (unverified).
 - **Arabic and RTL:** the zoom indicator is direction free; the canvas never mirrors.
 
 ### INP-005 Drag handles, reorder and drop targets
@@ -121,6 +125,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. `ap
   - [ ] One mutation per moved item.
 - **Test plan:** e2e drag sequences, manual on a phone, unit on the position math.
 - **Sources:** our design.
+- **Baseline:** `[ ]` new; no existing code was checked for this entry (unverified).
 - **Arabic and RTL:** the drop line and handle mirror; position indexes stay logical from the reading start.
 
 ### INP-006 Keyboard on tablets and hardware keyboards
@@ -145,6 +150,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. `ap
   - [ ] Focus rings appear for keyboard navigation only.
 - **Test plan:** device test with a Bluetooth keyboard, manual.
 - **Sources:** our design.
+- **Baseline:** `[ ]` new; no existing code was checked for this entry (unverified).
 - **Arabic and RTL:** the shortcut sheet shows keys as they appear on the active layout.
 
 ### INP-007 Stylus pressure, tilt and eraser end
@@ -169,6 +175,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. `ap
   - [ ] Timestamps are stored for replay.
 - **Test plan:** device test on two stylus models, unit on the pressure mapping.
 - **Sources:** our design; per device capabilities are `[unverified]`.
+- **Baseline:** `[ ]` new; no existing code was checked for this entry (unverified).
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### INP-008 Text selection handles on touch
@@ -193,6 +200,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. `ap
   - [ ] The menu never covers the selection.
 - **Test plan:** device test on Android and iOS, e2e with synthetic touch, manual.
 - **Sources:** our design.
+- **Baseline:** `[ ]` new; no existing code was checked for this entry (unverified).
 - **Arabic and RTL:** handles and the menu follow reading direction and the selection stays logical.
 
 ### INP-009 Pull to refresh and its limits
@@ -217,6 +225,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. `ap
   - [ ] The gesture is disabled in the reader.
 - **Test plan:** e2e with synthetic pulls, manual on a phone, unit on the queue.
 - **Sources:** our design.
+- **Baseline:** `[ ]` new; no existing code was checked for this entry (unverified).
 - **Arabic and RTL:** the indicator mirrors and the last sync time uses locale format.
 
 ### INP-010 Hover, focus and pointer on desktop
@@ -241,6 +250,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. `ap
   - [ ] Hover previews open by keyboard.
 - **Test plan:** e2e hover and keyboard, manual, visual check.
 - **Sources:** our design.
+- **Baseline:** `[ ]` new; no existing code was checked for this entry (unverified).
 - **Arabic and RTL:** hover cards align to the reading start side and mirror.
 
 ### INP-011 Undo toast and accidental action recovery
@@ -265,6 +275,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. `ap
   - [ ] The toast never covers the primary action.
 - **Test plan:** e2e with a screen reader, manual, visual check at 200 percent.
 - **Sources:** our design.
+- **Baseline:** `[ ]` new; no existing code was checked for this entry (unverified).
 - **Arabic and RTL:** the toast mirrors and the progress line fills from the reading start side.
 
 ### INP-012 Input latency and gesture feedback budget
@@ -289,4 +300,5 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. `ap
   - [ ] The measurement runs in CI.
 - **Test plan:** synthetic pointer timing test, profiler capture, manual.
 - **Sources:** our design.
+- **Baseline:** `[ ]` new; no existing code was checked for this entry (unverified).
 - **Arabic and RTL:** no direction-specific behavior.

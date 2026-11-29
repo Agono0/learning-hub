@@ -16,7 +16,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** event `ingest.checked`.
 - **UI:** a check result card.
 - **Repo placement:** `packages/core/src/reading/intake.ts` (new), tests `packages/core/tests/intake.test.ts` (new)
-- **Dependencies:** ['PDF-001', 'OCR-001']
+- **Dependencies:** PDF-001, OCR-001
 - **Acceptance:**
   - [ ] Type list single.
   - [ ] Password not stored.
@@ -41,7 +41,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** a thumbnail strip.
 - **Repo placement:** `packages/core/src/reading/thumbs.ts` (new), tests `packages/core/tests/thumbs.test.ts` (new)
-- **Dependencies:** ['DCT-001', 'PGM-001']
+- **Dependencies:** DCT-001, PGM-001
 - **Acceptance:**
   - [ ] Lazy render.
   - [ ] Cap holds.
@@ -66,7 +66,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** a loading indicator.
 - **Repo placement:** `packages/core/src/reading/large-docs.ts` (new), tests `packages/core/tests/large-docs.test.ts` (new)
-- **Dependencies:** ['DCT-001', 'IRQ-001']
+- **Dependencies:** DCT-001, IRQ-001
 - **Acceptance:**
   - [ ] Pages on demand.
   - [ ] Memory cap.
@@ -91,7 +91,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** a prompt.
 - **Repo placement:** `packages/core/src/reading/dupes.ts` (new), tests `packages/core/tests/dupes.test.ts` (new)
-- **Dependencies:** ['DCT-001']
+- **Dependencies:** DCT-001
 - **Acceptance:**
   - [ ] Hash on device.
   - [ ] Prompt offered.
@@ -116,7 +116,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** event `reading.version_replaced`.
 - **UI:** a replace dialog.
 - **Repo placement:** `packages/core/src/reading/versions.ts` (new), tests `packages/core/tests/versions.test.ts` (new)
-- **Dependencies:** ['ANN-006']
+- **Dependencies:** ANN-006
 - **Acceptance:**
   - [ ] Quote matching.
   - [ ] Report shown.
@@ -141,7 +141,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** event `reading.doc_deleted`.
 - **UI:** a delete dialog.
 - **Repo placement:** `packages/core/src/reading/delete.ts` (new), tests `packages/core/tests/delete.test.ts` (new)
-- **Dependencies:** ['CHR-004', 'ARV-005']
+- **Dependencies:** CHR-004, ARV-005
 - **Acceptance:**
   - [ ] Notes choice.
   - [ ] 30 day trash.
@@ -166,7 +166,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** a source and note section.
 - **Repo placement:** `packages/core/src/reading/licence.ts` (new), tests `packages/core/tests/licence.test.ts` (new)
-- **Dependencies:** ['CIT-002']
+- **Dependencies:** CIT-002
 - **Acceptance:**
   - [ ] Source field.
   - [ ] Warning on share.
@@ -191,7 +191,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** none.
 - **Repo placement:** `packages/core/src/reading/intake-evidence.ts` (new), tests `packages/core/tests/intake-evidence.test.ts` (new)
-- **Dependencies:** ['DCT-001']
+- **Dependencies:** DCT-001
 - **Acceptance:**
   - [ ] Table exists.
   - [ ] Evidence cited.

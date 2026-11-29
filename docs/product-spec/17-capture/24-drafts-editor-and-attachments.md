@@ -16,7 +16,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** event `capture.draft_saved`.
 - **UI:** a draft badge.
 - **Repo placement:** `packages/core/src/capture/drafts.ts` (new), tests `packages/core/tests/drafts.test.ts` (new)
-- **Dependencies:** ['HND-002']
+- **Dependencies:** HND-002
 - **Acceptance:**
   - [ ] 3 second save.
   - [ ] Crash recovery.
@@ -41,7 +41,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** a viewer.
 - **Repo placement:** `packages/core/src/capture/viewer.ts` (new), tests `packages/core/tests/viewer.test.ts` (new)
-- **Dependencies:** ['MAG-003', 'CLN-001']
+- **Dependencies:** MAG-003, CLN-001
 - **Acceptance:**
   - [ ] Three types.
   - [ ] Alt editable.
@@ -66,7 +66,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** an editor.
 - **Repo placement:** `packages/core/src/capture/editor.ts` (new), tests `packages/core/tests/editor.test.ts` (new)
-- **Dependencies:** ['VCT-002']
+- **Dependencies:** VCT-002
 - **Acceptance:**
   - [ ] Set of styles.
   - [ ] Clean paste.
@@ -91,7 +91,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** a checklist block.
 - **Repo placement:** `packages/core/src/capture/checklist.ts` (new), tests `packages/core/tests/checklist.test.ts` (new)
-- **Dependencies:** ['CXS-001', 'SWC-005']
+- **Dependencies:** CXS-001, SWC-005
 - **Acceptance:**
   - [ ] Check works.
   - [ ] Reorder by keyboard.
@@ -116,7 +116,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** event `capture.voice_attached`.
 - **UI:** a record control.
 - **Repo placement:** `packages/core/src/capture/voice-attach.ts` (new), tests `packages/core/tests/voice-attach.test.ts` (new)
-- **Dependencies:** ['VOX-001']
+- **Dependencies:** VOX-001
 - **Acceptance:**
   - [ ] Context permission.
   - [ ] Cue.
@@ -141,7 +141,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** a crop tool.
 - **Repo placement:** `packages/core/src/capture/photo.ts` (new), tests `packages/core/tests/photo.test.ts` (new)
-- **Dependencies:** ['CAP-005', 'CLN-001']
+- **Dependencies:** CAP-005, CLN-001
 - **Acceptance:**
   - [ ] Non destructive.
   - [ ] Metadata stripped on share.
@@ -166,7 +166,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** a count line.
 - **Repo placement:** `packages/core/src/capture/limits.ts` (new), tests `packages/core/tests/limits.test.ts` (new)
-- **Dependencies:** ['DFT-003']
+- **Dependencies:** DFT-003
 - **Acceptance:**
   - [ ] Counts shown.
   - [ ] Warning.
@@ -191,7 +191,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** none.
 - **Repo placement:** `packages/core/src/capture/editor-tests.ts` (new), tests `packages/core/tests/editor-tests.test.ts` (new)
-- **Dependencies:** ['DFT-003']
+- **Dependencies:** DFT-003
 - **Acceptance:**
   - [ ] Paste cases.
   - [ ] Mixed text.

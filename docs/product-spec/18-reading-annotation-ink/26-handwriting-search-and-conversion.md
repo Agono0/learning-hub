@@ -16,7 +16,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** a results list with thumbnails.
 - **Repo placement:** `packages/core/src/reading/handwriting-search.ts` (new), tests `packages/core/tests/handwriting-search.test.ts` (new)
-- **Dependencies:** ['TLR-001', 'QRY-006']
+- **Dependencies:** TLR-001, QRY-006
 - **Acceptance:**
   - [ ] Recognized text only.
   - [ ] Thumbnails show.
@@ -41,7 +41,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** event `ink.text_corrected`.
 - **UI:** a correct action.
 - **Repo placement:** `packages/core/src/reading/ink-correct.ts` (new), tests `packages/core/tests/ink-correct.test.ts` (new)
-- **Dependencies:** ['HWR-001']
+- **Dependencies:** HWR-001
 - **Acceptance:**
   - [ ] Corrections win in search.
   - [ ] Original kept.
@@ -66,7 +66,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** event `ink.converted`.
 - **UI:** a convert action.
 - **Repo placement:** `packages/core/src/reading/ink-convert.ts` (new), tests `packages/core/tests/ink-convert.test.ts` (new)
-- **Dependencies:** ['LYR-003', 'HWR-001']
+- **Dependencies:** LYR-003, HWR-001
 - **Acceptance:**
   - [ ] Preview first.
   - [ ] Ink kept or deleted by choice.
@@ -91,7 +91,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** a language list.
 - **Repo placement:** `packages/core/src/reading/ink-lang.ts` (new), tests `packages/core/tests/ink-lang.test.ts` (new)
-- **Dependencies:** ['HWR-001', 'PRF-001']
+- **Dependencies:** HWR-001, PRF-001
 - **Acceptance:**
   - [ ] Status per language.
   - [ ] No handwriting leaves device.
@@ -116,7 +116,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** event `ink.snapped`.
 - **UI:** a snap indicator.
 - **Repo placement:** `packages/core/src/reading/ink-snap.ts` (new), tests `packages/core/tests/ink-snap.test.ts` (new)
-- **Dependencies:** ['SHE-001']
+- **Dependencies:** SHE-001
 - **Acceptance:**
   - [ ] Hold to snap.
   - [ ] Undo restores.
@@ -141,7 +141,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** event `ink.math_converted`.
 - **UI:** a preview card.
 - **Repo placement:** `packages/core/src/reading/ink-math.ts` (new), tests `packages/core/tests/ink-math.test.ts` (new)
-- **Dependencies:** ['TLR-001', 'VCT-008']
+- **Dependencies:** TLR-001, VCT-008
 - **Acceptance:**
   - [ ] Preview and raw text.
   - [ ] Marked unknown symbols.
@@ -166,7 +166,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** `POST /api/ink/pages/:id/text`.
 - **UI:** an export action.
 - **Repo placement:** `packages/core/src/reading/ink-text-export.ts` (new), tests `packages/core/tests/ink-text-export.test.ts` (new)
-- **Dependencies:** ['HWR-002', 'INX-001']
+- **Dependencies:** HWR-002, INX-001
 - **Acceptance:**
   - [ ] Header states accuracy.
   - [ ] Corrections used.
@@ -191,7 +191,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** none.
 - **Repo placement:** `packages/core/src/reading/ink-evidence.ts` (new), tests `packages/core/tests/ink-evidence.test.ts` (new)
-- **Dependencies:** ['HWR-001']
+- **Dependencies:** HWR-001
 - **Acceptance:**
   - [ ] Table exists.
   - [ ] Consent for samples.

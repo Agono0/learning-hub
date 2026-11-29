@@ -16,7 +16,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** a lock setting.
 - **Repo placement:** `packages/core/src/privacy/lock.ts` (new), tests `packages/core/tests/lock.test.ts` (new)
-- **Dependencies:** ['PRF-001']
+- **Dependencies:** PRF-001
 - **Acceptance:**
   - [ ] Off by default.
   - [ ] Platform prompt used.
@@ -41,7 +41,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** a privacy section.
 - **Repo placement:** `packages/core/src/privacy/screen.ts` (new), tests `packages/core/tests/screen.test.ts` (new)
-- **Dependencies:** ['LKS-001']
+- **Dependencies:** LKS-001
 - **Acceptance:**
   - [ ] Blank preview with lock.
   - [ ] No blocking of study content.
@@ -66,7 +66,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** event `privacy.locked_open`.
 - **UI:** a lock toggle.
 - **Repo placement:** `packages/core/src/privacy/locked-items.ts` (new), tests `packages/core/tests/locked-items.test.ts` (new)
-- **Dependencies:** ['LKS-001', 'QRY-001']
+- **Dependencies:** LKS-001, QRY-001
 - **Acceptance:**
   - [ ] Per item lock.
   - [ ] Excluded from search.
@@ -91,7 +91,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** a security page.
 - **Repo placement:** `packages/core/src/privacy/statement.ts` (new), tests `packages/core/tests/statement.test.ts` (new)
-- **Dependencies:** ['CLN-006']
+- **Dependencies:** CLN-006
 - **Acceptance:**
   - [ ] Only verified claims.
   - [ ] Unknown is stated.
@@ -116,7 +116,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** `DELETE /api/sessions/:id`.
 - **UI:** a device list.
 - **Repo placement:** `packages/core/src/privacy/sessions.ts` (new), tests `packages/core/tests/sessions.test.ts` (new)
-- **Dependencies:** ['ONM-007']
+- **Dependencies:** ONM-007
 - **Acceptance:**
   - [ ] List shows devices.
   - [ ] Remote sign out works.
@@ -141,7 +141,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** a suggestion chip.
 - **Repo placement:** `packages/core/src/privacy/clipboard.ts` (new), tests `packages/core/tests/clipboard.test.ts` (new)
-- **Dependencies:** ['CLP-001']
+- **Dependencies:** CLP-001
 - **Acceptance:**
   - [ ] Explicit read only.
   - [ ] No background read.
@@ -166,7 +166,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** a permissions list.
 - **Repo placement:** `packages/core/src/privacy/permissions.ts` (new), tests `packages/core/tests/permissions.test.ts` (new)
-- **Dependencies:** ['CLN-007']
+- **Dependencies:** CLN-007
 - **Acceptance:**
   - [ ] States shown.
   - [ ] Reasons shown.
@@ -191,7 +191,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** none.
 - **Repo placement:** `packages/core/src/privacy/checklist.ts` (new), tests `packages/core/tests/checklist.test.ts` (new)
-- **Dependencies:** ['AXR-008']
+- **Dependencies:** AXR-008
 - **Acceptance:**
   - [ ] Ten items.
   - [ ] Stored.

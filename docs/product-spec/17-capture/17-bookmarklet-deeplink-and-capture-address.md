@@ -16,7 +16,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** `POST /api/capture/web`; event `capture.created`.
 - **UI:** a settings page with the bookmarklet to drag.
 - **Repo placement:** `packages/core/src/capture/bookmarklet.ts` (new), tests `packages/core/tests/bookmarklet.test.ts` (new)
-- **Dependencies:** ['CLP-001', 'EML-001']
+- **Dependencies:** CLP-001, EML-001
 - **Acceptance:**
   - [ ] Bookmarklet saves URL, title and selection.
   - [ ] Strict CSP pages use the popup path.
@@ -41,7 +41,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** event `capture.deeplink_opened`.
 - **UI:** a confirm sheet.
 - **Repo placement:** `packages/core/src/capture/deeplink.ts` (new), tests `packages/core/tests/deeplink.test.ts` (new)
-- **Dependencies:** ['BKL-001', 'ITG-001']
+- **Dependencies:** BKL-001, ITG-001
 - **Acceptance:**
   - [ ] Link opens a prefilled sheet.
   - [ ] No auto save.
@@ -66,7 +66,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** event `capture.email_in`.
 - **UI:** an address card with copy and rotate.
 - **Repo placement:** `packages/core/src/capture/email-address.ts` (new), tests `packages/core/tests/email-address.test.ts` (new)
-- **Dependencies:** ['EML-001', 'CAP-005']
+- **Dependencies:** EML-001, CAP-005
 - **Acceptance:**
   - [ ] Rotate invalidates the old address at once.
   - [ ] Unverified senders are rejected and logged.
@@ -91,7 +91,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** `POST /api/capture/web`.
 - **UI:** a range field.
 - **Repo placement:** `packages/core/src/capture/pdf-link.ts` (new), tests `packages/core/tests/pdf-link.test.ts` (new)
-- **Dependencies:** ['BKL-001', 'PDF-001']
+- **Dependencies:** BKL-001, PDF-001
 - **Acceptance:**
   - [ ] Range is stored and shown.
   - [ ] Login PDFs become links.
@@ -116,7 +116,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** a prompt with the existing item.
 - **Repo placement:** `packages/core/src/capture/url-key.ts` (new), tests `packages/core/tests/url-key.test.ts` (new)
-- **Dependencies:** ['BKL-001']
+- **Dependencies:** BKL-001
 - **Acceptance:**
   - [ ] Normalization passes 30 cases.
   - [ ] No silent merge.
@@ -141,7 +141,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** `PATCH /api/capture/prefs`.
 - **UI:** a settings page.
 - **Repo placement:** `packages/core/src/capture/prefs.ts` (new), tests `packages/core/tests/prefs.test.ts` (new)
-- **Dependencies:** ['BKL-001', 'PRF-001']
+- **Dependencies:** BKL-001, PRF-001
 - **Acceptance:**
   - [ ] Per source defaults work.
   - [ ] Future only.
@@ -166,7 +166,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** event `capture.retried`.
 - **UI:** a log list.
 - **Repo placement:** `packages/core/src/capture/log.ts` (new), tests `packages/core/tests/log.test.ts` (new)
-- **Dependencies:** ['BKL-001']
+- **Dependencies:** BKL-001
 - **Acceptance:**
   - [ ] Last 100 shown.
   - [ ] Retry works.
@@ -191,7 +191,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** a help page.
 - **Repo placement:** `packages/core/src/capture/help.ts` (new), tests `packages/core/tests/help.test.ts` (new)
-- **Dependencies:** ['BKL-006']
+- **Dependencies:** BKL-006
 - **Acceptance:**
   - [ ] Each route is covered.
   - [ ] Offline readable.

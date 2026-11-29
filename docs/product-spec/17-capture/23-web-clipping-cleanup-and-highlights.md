@@ -16,7 +16,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** event `capture.cleaned`.
 - **UI:** a clean view toggle.
 - **Repo placement:** `packages/core/src/capture/clean.ts` (new), tests `packages/core/tests/clean.test.ts` (new)
-- **Dependencies:** ['BKL-001', 'RDG-001']
+- **Dependencies:** BKL-001, RDG-001
 - **Acceptance:**
   - [ ] Structure kept.
   - [ ] Scripts dropped.
@@ -41,7 +41,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** table view.
 - **Repo placement:** `packages/core/src/capture/tables.ts` (new), tests `packages/core/tests/tables.test.ts` (new)
-- **Dependencies:** ['TXD-001']
+- **Dependencies:** TXD-001
 - **Acceptance:**
   - [ ] Header rows kept.
   - [ ] Code exact.
@@ -66,7 +66,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** image list.
 - **Repo placement:** `packages/core/src/capture/images.ts` (new), tests `packages/core/tests/images.test.ts` (new)
-- **Dependencies:** ['CAP-005']
+- **Dependencies:** CAP-005
 - **Acceptance:**
   - [ ] Size rules.
   - [ ] Alt kept.
@@ -91,7 +91,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** a notice.
 - **Repo placement:** `packages/core/src/capture/gated.ts` (new), tests `packages/core/tests/gated.test.ts` (new)
-- **Dependencies:** ['TXD-001']
+- **Dependencies:** TXD-001
 - **Acceptance:**
   - [ ] No credentials used.
   - [ ] Selection saved.
@@ -116,7 +116,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** a language chip.
 - **Repo placement:** `packages/core/src/capture/lang.ts` (new), tests `packages/core/tests/lang.test.ts` (new)
-- **Dependencies:** ['AXR-007']
+- **Dependencies:** AXR-007
 - **Acceptance:**
   - [ ] Local detection.
   - [ ] User override.
@@ -141,7 +141,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** event `reading.annotation_created`.
 - **UI:** selection toolbar.
 - **Repo placement:** `packages/core/src/capture/highlight.ts` (new), tests `packages/core/tests/highlight.test.ts` (new)
-- **Dependencies:** ['ANN-001', 'ARV-001']
+- **Dependencies:** ANN-001, ARV-001
 - **Acceptance:**
   - [ ] ANN model reused.
   - [ ] Labels on colors.
@@ -166,7 +166,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** a summary field.
 - **Repo placement:** `packages/core/src/capture/summary.ts` (new), tests `packages/core/tests/summary.test.ts` (new)
-- **Dependencies:** ['CHR-005']
+- **Dependencies:** CHR-005
 - **Acceptance:**
   - [ ] 200 limit.
   - [ ] Searchable.
@@ -191,7 +191,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** none.
 - **Repo placement:** `packages/core/src/capture/clean-tests.ts` (new), tests `packages/core/tests/clean-tests.test.ts` (new)
-- **Dependencies:** ['TXD-001']
+- **Dependencies:** TXD-001
 - **Acceptance:**
   - [ ] 30 samples.
   - [ ] Three checks.

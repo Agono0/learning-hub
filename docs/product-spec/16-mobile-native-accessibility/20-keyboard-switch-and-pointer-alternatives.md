@@ -16,7 +16,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** focus ring and skip links.
 - **Repo placement:** `packages/core/src/a11y/keyboard.ts` (new), tests `packages/core/tests/keyboard.test.ts` (new)
-- **Dependencies:** ['A11-001', 'PSG-001']
+- **Dependencies:** A11-001, PSG-001
 - **Acceptance:**
   - [ ] Every route is tab reachable.
   - [ ] No trap exists.
@@ -41,7 +41,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** scan highlight and a settings page.
 - **Repo placement:** `packages/core/src/a11y/scan.ts` (new), tests `packages/core/tests/scan.test.ts` (new)
-- **Dependencies:** ['SWC-001']
+- **Dependencies:** SWC-001
 - **Acceptance:**
   - [ ] Auto scan runs at the set interval.
   - [ ] Groups then items order holds.
@@ -66,7 +66,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** a shortcut table.
 - **Repo placement:** `packages/core/src/a11y/chords.ts` (new), tests `packages/core/tests/chords.test.ts` (new)
-- **Dependencies:** ['SWC-001']
+- **Dependencies:** SWC-001
 - **Acceptance:**
   - [ ] No function needs a chord.
   - [ ] Destructive keys act on release.
@@ -91,7 +91,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** a target size selector.
 - **Repo placement:** `packages/core/src/a11y/targets.ts` (new), tests `packages/core/tests/targets.test.ts` (new)
-- **Dependencies:** ['A11-002']
+- **Dependencies:** A11-002
 - **Acceptance:**
   - [ ] All targets reach 44 px.
   - [ ] Large option reaches 56 px.
@@ -116,7 +116,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** menu items and numeric fields.
 - **Repo placement:** `packages/core/src/a11y/drag.ts` (new), tests `packages/core/tests/drag.test.ts` (new)
-- **Dependencies:** ['LYR-007', 'A11-001']
+- **Dependencies:** LYR-007, A11-001
 - **Acceptance:**
   - [ ] Every drag has an alternative.
   - [ ] Escape cancels a drag.
@@ -141,7 +141,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** event `session.expiring`.
 - **UI:** a dialog with extend action.
 - **Repo placement:** `packages/core/src/a11y/timeouts.ts` (new), tests `packages/core/tests/timeouts.test.ts` (new)
-- **Dependencies:** ['A11-006']
+- **Dependencies:** A11-006
 - **Acceptance:**
   - [ ] Warning arrives 60 seconds early.
   - [ ] Extend works.
@@ -166,7 +166,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** buttons next to the canvas.
 - **Repo placement:** `packages/core/src/a11y/gestures.ts` (new), tests `packages/core/tests/gestures.test.ts` (new)
-- **Dependencies:** ['MAG-003']
+- **Dependencies:** MAG-003
 - **Acceptance:**
   - [ ] Every gesture has a button route.
   - [ ] Edge gestures are not unique.
@@ -191,7 +191,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** none.
 - **Repo placement:** `packages/core/src/a11y/dwell.ts` (new), tests `packages/core/tests/dwell.test.ts` (new)
-- **Dependencies:** ['SWC-004']
+- **Dependencies:** SWC-004
 - **Acceptance:**
   - [ ] No hover only functions.
   - [ ] Menus stay open.

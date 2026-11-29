@@ -16,7 +16,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** event `capture.search_saved`.
 - **UI:** a smart list sidebar.
 - **Repo placement:** `packages/core/src/capture/saved-search.ts` (new), tests `packages/core/tests/saved-search.test.ts` (new)
-- **Dependencies:** ['CHR-005']
+- **Dependencies:** CHR-005
 - **Acceptance:**
   - [ ] Stores query only.
   - [ ] Live counts.
@@ -41,7 +41,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** a search bar with a builder.
 - **Repo placement:** `packages/core/src/capture/filter-syntax.ts` (new), tests `packages/core/tests/filter-syntax.test.ts` (new)
-- **Dependencies:** ['QRY-001']
+- **Dependencies:** QRY-001
 - **Acceptance:**
   - [ ] Keys work.
   - [ ] Invalid hint shown.
@@ -66,7 +66,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** a view menu.
 - **Repo placement:** `packages/core/src/capture/sort.ts` (new), tests `packages/core/tests/sort.test.ts` (new)
-- **Dependencies:** ['QRY-001']
+- **Dependencies:** QRY-001
 - **Acceptance:**
   - [ ] Three sorts.
   - [ ] Three groups.
@@ -91,7 +91,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** a recent list.
 - **Repo placement:** `packages/core/src/capture/search-history.ts` (new), tests `packages/core/tests/search-history.test.ts` (new)
-- **Dependencies:** ['QRY-001']
+- **Dependencies:** QRY-001
 - **Acceptance:**
   - [ ] Max 20.
   - [ ] Local only.
@@ -116,7 +116,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** result rows.
 - **Repo placement:** `packages/core/src/capture/snippets.ts` (new), tests `packages/core/tests/snippets.test.ts` (new)
-- **Dependencies:** ['CHR-005']
+- **Dependencies:** CHR-005
 - **Acceptance:**
   - [ ] Snippet size holds.
   - [ ] Not color alone.
@@ -141,7 +141,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** a scope selector.
 - **Repo placement:** `packages/core/src/capture/global-search.ts` (new), tests `packages/core/tests/global-search.test.ts` (new)
-- **Dependencies:** ['ARV-001', 'QRY-001']
+- **Dependencies:** ARV-001, QRY-001
 - **Acceptance:**
   - [ ] Four scopes.
   - [ ] Grouped results.
@@ -166,7 +166,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** a rebuild action.
 - **Repo placement:** `packages/core/src/capture/search-perf.ts` (new), tests `packages/core/tests/search-perf.test.ts` (new)
-- **Dependencies:** ['QRY-001', 'IRQ-001']
+- **Dependencies:** QRY-001, IRQ-001
 - **Acceptance:**
   - [ ] Budget measured.
   - [ ] Background build.
@@ -191,7 +191,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** `POST /api/capture/search/export`.
 - **UI:** an export action.
 - **Repo placement:** `packages/core/src/capture/search-export.ts` (new), tests `packages/core/tests/search-export.test.ts` (new)
-- **Dependencies:** ['QRY-001', 'FDV-008']
+- **Dependencies:** QRY-001, FDV-008
 - **Acceptance:**
   - [ ] Current results exported.
   - [ ] Header states query.

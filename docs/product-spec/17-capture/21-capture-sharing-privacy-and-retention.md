@@ -16,7 +16,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** `POST /api/capture/:id/share`.
 - **UI:** a share sheet.
 - **Repo placement:** `packages/core/src/capture/share.ts` (new), tests `packages/core/tests/share.test.ts` (new)
-- **Dependencies:** ['PRM-001']
+- **Dependencies:** PRM-001
 - **Acceptance:**
   - [ ] Named or expiring links.
   - [ ] Revoke is immediate.
@@ -41,7 +41,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** a local only toggle.
 - **Repo placement:** `packages/core/src/capture/local-only.ts` (new), tests `packages/core/tests/local-only.test.ts` (new)
-- **Dependencies:** ['CLN-001']
+- **Dependencies:** CLN-001
 - **Acceptance:**
   - [ ] Local items never sync.
   - [ ] Loss warning shown.
@@ -66,7 +66,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** a warning chip.
 - **Repo placement:** `packages/core/src/capture/sensitive.ts` (new), tests `packages/core/tests/sensitive.test.ts` (new)
-- **Dependencies:** ['CLN-002']
+- **Dependencies:** CLN-002
 - **Acceptance:**
   - [ ] Warning appears.
   - [ ] Detection is local.
@@ -91,7 +91,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** event `capture.conflict`.
 - **UI:** a conflict list.
 - **Repo placement:** `packages/core/src/capture/sync.ts` (new), tests `packages/core/tests/sync.test.ts` (new)
-- **Dependencies:** ['HND-004']
+- **Dependencies:** HND-004
 - **Acceptance:**
   - [ ] Both versions kept.
   - [ ] Tags merge.
@@ -116,7 +116,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** event `capture.auto_cleanup`.
 - **UI:** a retention setting.
 - **Repo placement:** `packages/core/src/capture/retention.ts` (new), tests `packages/core/tests/retention.test.ts` (new)
-- **Dependencies:** ['CHR-004']
+- **Dependencies:** CHR-004
 - **Acceptance:**
   - [ ] Off by default.
   - [ ] Exempt pinned.
@@ -141,7 +141,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** event `account.deleted`.
 - **UI:** a delete flow.
 - **Repo placement:** `packages/core/src/capture/delete-account.ts` (new), tests `packages/core/tests/delete-account.test.ts` (new)
-- **Dependencies:** ['CLN-001']
+- **Dependencies:** CLN-001
 - **Acceptance:**
   - [ ] Export offered first.
   - [ ] Shares end at once.
@@ -166,7 +166,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** a permissions page.
 - **Repo placement:** `packages/core/src/capture/permissions.ts` (new), tests `packages/core/tests/permissions.test.ts` (new)
-- **Dependencies:** ['DPL-001', 'PRF-001']
+- **Dependencies:** DPL-001, PRF-001
 - **Acceptance:**
   - [ ] In context prompts.
   - [ ] Denied state helps.
@@ -191,7 +191,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** none.
 - **Repo placement:** `packages/core/src/capture/privacy-tests.ts` (new), tests `packages/core/tests/privacy-tests.test.ts` (new)
-- **Dependencies:** ['CLN-001']
+- **Dependencies:** CLN-001
 - **Acceptance:**
   - [ ] Two user fixture exists.
   - [ ] Logs checked.

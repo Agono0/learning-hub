@@ -16,7 +16,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** a modal palette.
 - **Repo placement:** `packages/core/src/nav/palette.ts` (new), tests `packages/core/tests/palette.test.ts` (new)
-- **Dependencies:** ['PSG-001', 'SWC-001']
+- **Dependencies:** PSG-001, SWC-001
 - **Acceptance:**
   - [ ] Shortcut and button.
   - [ ] Fuzzy match.
@@ -41,7 +41,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** a switcher list.
 - **Repo placement:** `packages/core/src/nav/switcher.ts` (new), tests `packages/core/tests/switcher.test.ts` (new)
-- **Dependencies:** ['PAL-001', 'QRY-006']
+- **Dependencies:** PAL-001, QRY-006
 - **Acceptance:**
   - [ ] Local search.
   - [ ] Type shown.
@@ -66,7 +66,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** back and forward buttons.
 - **Repo placement:** `packages/core/src/nav/history.ts` (new), tests `packages/core/tests/history.test.ts` (new)
-- **Dependencies:** ['PAL-001']
+- **Dependencies:** PAL-001
 - **Acceptance:**
   - [ ] 50 entries.
   - [ ] Scroll restored.
@@ -91,7 +91,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** a breadcrumb bar.
 - **Repo placement:** `packages/core/src/nav/breadcrumbs.ts` (new), tests `packages/core/tests/breadcrumbs.test.ts` (new)
-- **Dependencies:** ['VCT-006']
+- **Dependencies:** VCT-006
 - **Acceptance:**
   - [ ] Shown from depth three.
   - [ ] Current marked.
@@ -116,7 +116,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** a home list.
 - **Repo placement:** `packages/core/src/nav/recent.ts` (new), tests `packages/core/tests/recent.test.ts` (new)
-- **Dependencies:** ['LKS-003']
+- **Dependencies:** LKS-003
 - **Acceptance:**
   - [ ] 20 recent.
   - [ ] Remove safe.
@@ -141,7 +141,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** an overlay.
 - **Repo placement:** `packages/core/src/nav/shortcut-help.ts` (new), tests `packages/core/tests/shortcut-help.test.ts` (new)
-- **Dependencies:** ['PSG-001']
+- **Dependencies:** PSG-001
 - **Acceptance:**
   - [ ] Generated.
   - [ ] Searchable.
@@ -166,7 +166,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** copy link action.
 - **Repo placement:** `packages/core/src/nav/deeplinks.ts` (new), tests `packages/core/tests/deeplinks.test.ts` (new)
-- **Dependencies:** ['BKL-002', 'TBF-002']
+- **Dependencies:** BKL-002, TBF-002
 - **Acceptance:**
   - [ ] Id based.
   - [ ] Not found helpful.
@@ -191,7 +191,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** none.
 - **Repo placement:** `packages/core/src/nav/perf.ts` (new), tests `packages/core/tests/perf.test.ts` (new)
-- **Dependencies:** ['QRY-007']
+- **Dependencies:** QRY-007
 - **Acceptance:**
   - [ ] Budget set.
   - [ ] Fixture exists.

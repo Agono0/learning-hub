@@ -16,7 +16,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** a short guided sheet.
 - **Repo placement:** `packages/core/src/capture/walkthrough.ts` (new), tests `packages/core/tests/walkthrough.test.ts` (new)
-- **Dependencies:** ['ONB-001']
+- **Dependencies:** ONB-001
 - **Acceptance:**
   - [ ] Three steps run.
   - [ ] Sample is removed.
@@ -41,7 +41,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** states.
 - **Repo placement:** `packages/core/src/capture/states.ts` (new), tests `packages/core/tests/states.test.ts` (new)
-- **Dependencies:** ['CHR-001']
+- **Dependencies:** CHR-001
 - **Acceptance:**
   - [ ] Each screen has both states.
   - [ ] Offline is distinct.
@@ -66,7 +66,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** a usage page.
 - **Repo placement:** `packages/core/src/capture/usage.ts` (new), tests `packages/core/tests/usage.test.ts` (new)
-- **Dependencies:** ['CAP-005']
+- **Dependencies:** CAP-005
 - **Acceptance:**
   - [ ] Totals by type show.
   - [ ] Largest 20 listed.
@@ -91,7 +91,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** event `capture.restored`.
 - **UI:** a trash view.
 - **Repo placement:** `packages/core/src/capture/trash.ts` (new), tests `packages/core/tests/trash.test.ts` (new)
-- **Dependencies:** ['CHR-001']
+- **Dependencies:** CHR-001
 - **Acceptance:**
   - [ ] Restore works with tags.
   - [ ] Purge at 30 days.
@@ -116,7 +116,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** a search box.
 - **Repo placement:** `packages/core/src/capture/search.ts` (new), tests `packages/core/tests/search.test.ts` (new)
-- **Dependencies:** ['OCR-001']
+- **Dependencies:** OCR-001
 - **Acceptance:**
   - [ ] Local search works.
   - [ ] Arabic fold applies.
@@ -141,7 +141,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** `POST /api/capture/batch`.
 - **UI:** a selection bar.
 - **Repo placement:** `packages/core/src/capture/batch.ts` (new), tests `packages/core/tests/batch.test.ts` (new)
-- **Dependencies:** ['CHR-004']
+- **Dependencies:** CHR-004
 - **Acceptance:**
   - [ ] Count is stated.
   - [ ] Tag adds by default.
@@ -166,7 +166,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** a privacy page.
 - **Repo placement:** `packages/core/src/capture/privacy.ts` (new), tests `packages/core/tests/privacy.test.ts` (new)
-- **Dependencies:** ['CHR-001']
+- **Dependencies:** CHR-001
 - **Acceptance:**
   - [ ] Generated from the route table.
   - [ ] States no analytics.
@@ -191,7 +191,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** a create bundle action.
 - **Repo placement:** `packages/core/src/capture/support-bundle.ts` (new), tests `packages/core/tests/support-bundle.test.ts` (new)
-- **Dependencies:** ['BKL-007']
+- **Dependencies:** BKL-007
 - **Acceptance:**
   - [ ] Content excluded.
   - [ ] User previews.

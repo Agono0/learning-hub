@@ -299,4 +299,5 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] No hardcoded byte cap remains in a capture module.
 - **Test plan:** grep test for byte literals, unit on message building, manual rejection per kind.
 - **Sources:** our design; existing limits in `packages/core/src/html-scan.ts` are migrated into the table.
+- **Baseline:** `[ ]` new; no existing code was checked for this entry (unverified).
 - **Arabic and RTL:** sizes use locale units and the message is translated.

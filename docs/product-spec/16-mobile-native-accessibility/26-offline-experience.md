@@ -16,7 +16,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** event `net.state_changed` local.
 - **UI:** a status chip.
 - **Repo placement:** `packages/core/src/offline/status.ts` (new), tests `packages/core/tests/status.test.ts` (new)
-- **Dependencies:** ['VCT-005']
+- **Dependencies:** VCT-005
 - **Acceptance:**
   - [ ] Four states shown.
   - [ ] Reasons for disabled items.
@@ -41,7 +41,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** event `offline.pinned`.
 - **UI:** a download badge.
 - **Repo placement:** `packages/core/src/offline/pins.ts` (new), tests `packages/core/tests/pins.test.ts` (new)
-- **Dependencies:** ['ONM-001', 'CHR-003']
+- **Dependencies:** ONM-001, CHR-003
 - **Acceptance:**
   - [ ] Three states.
   - [ ] Pin survives cleanup.
@@ -66,7 +66,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** event `sync.queue_flushed`.
 - **UI:** a pending list.
 - **Repo placement:** `packages/core/src/offline/queue.ts` (new), tests `packages/core/tests/queue.test.ts` (new)
-- **Dependencies:** ['HND-004']
+- **Dependencies:** HND-004
 - **Acceptance:**
   - [ ] Count visible.
   - [ ] Order kept.
@@ -91,7 +91,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** event `storage.low`.
 - **UI:** a storage banner.
 - **Repo placement:** `packages/core/src/offline/low-storage.ts` (new), tests `packages/core/tests/low-storage.test.ts` (new)
-- **Dependencies:** ['CHR-003']
+- **Dependencies:** CHR-003
 - **Acceptance:**
   - [ ] Warning threshold.
   - [ ] Cache first.
@@ -116,7 +116,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** a data saver toggle.
 - **Repo placement:** `packages/core/src/offline/data-saver.ts` (new), tests `packages/core/tests/data-saver.test.ts` (new)
-- **Dependencies:** ['ONM-002']
+- **Dependencies:** ONM-002
 - **Acceptance:**
   - [ ] Large files deferred.
   - [ ] Text loads.
@@ -141,7 +141,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** none.
 - **Repo placement:** `packages/core/src/offline/time.ts` (new), tests `packages/core/tests/time.test.ts` (new)
-- **Dependencies:** ['NFH-001']
+- **Dependencies:** NFH-001
 - **Acceptance:**
   - [ ] Zone stored.
   - [ ] No repeats.
@@ -166,7 +166,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** a session banner.
 - **Repo placement:** `packages/core/src/offline/session.ts` (new), tests `packages/core/tests/session.test.ts` (new)
-- **Dependencies:** ['PRF-001']
+- **Dependencies:** PRF-001
 - **Acceptance:**
   - [ ] Local access offline.
   - [ ] Expired shows banner.
@@ -191,7 +191,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** none.
 - **Repo placement:** `packages/core/src/offline/tests.ts` (new), tests `packages/core/tests/tests.test.ts` (new)
-- **Dependencies:** ['ONM-003']
+- **Dependencies:** ONM-003
 - **Acceptance:**
   - [ ] Five flows.
   - [ ] No data loss.

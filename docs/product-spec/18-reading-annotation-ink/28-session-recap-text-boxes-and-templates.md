@@ -16,7 +16,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** a recap card.
 - **Repo placement:** `packages/core/src/reading/recap.ts` (new), tests `packages/core/tests/recap.test.ts` (new)
-- **Dependencies:** ['BMK-004', 'ARV-001']
+- **Dependencies:** BMK-004, ARV-001
 - **Acceptance:**
   - [ ] Counts shown.
   - [ ] Skippable.
@@ -41,7 +41,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** event `reading.suggestion_shown`.
 - **UI:** a suggestion line.
 - **Repo placement:** `packages/core/src/reading/next-step.ts` (new), tests `packages/core/tests/next-step.test.ts` (new)
-- **Dependencies:** ['RPI-001']
+- **Dependencies:** RPI-001
 - **Acceptance:**
   - [ ] One suggestion.
   - [ ] Reason stated.
@@ -66,7 +66,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** a color manager.
 - **Repo placement:** `packages/core/src/reading/color-sets.ts` (new), tests `packages/core/tests/color-sets.test.ts` (new)
-- **Dependencies:** ['ARV-002']
+- **Dependencies:** ARV-002
 - **Acceptance:**
   - [ ] Max 6.
   - [ ] Names required.
@@ -91,7 +91,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** event `ink.textbox_added`.
 - **UI:** a text tool.
 - **Repo placement:** `packages/core/src/reading/textbox.ts` (new), tests `packages/core/tests/textbox.test.ts` (new)
-- **Dependencies:** ['LYR-001', 'INX-002']
+- **Dependencies:** LYR-001, INX-002
 - **Acceptance:**
   - [ ] Above ink.
   - [ ] Searchable text.
@@ -116,7 +116,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** a stamp palette.
 - **Repo placement:** `packages/core/src/reading/stamps.ts` (new), tests `packages/core/tests/stamps.test.ts` (new)
-- **Dependencies:** ['LYR-001']
+- **Dependencies:** LYR-001
 - **Acceptance:**
   - [ ] Four stamps.
   - [ ] Named.
@@ -141,7 +141,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** a template picker.
 - **Repo placement:** `packages/core/src/reading/page-templates.ts` (new), tests `packages/core/tests/page-templates.test.ts` (new)
-- **Dependencies:** ['LYR-001']
+- **Dependencies:** LYR-001
 - **Acceptance:**
   - [ ] Five templates.
   - [ ] Locked layer.
@@ -166,7 +166,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** a toolbar.
 - **Repo placement:** `packages/core/src/reading/fast-marking.ts` (new), tests `packages/core/tests/fast-marking.test.ts` (new)
-- **Dependencies:** ['PSG-001', 'TRK-003']
+- **Dependencies:** PSG-001, TRK-003
 - **Acceptance:**
   - [ ] Repeat key.
   - [ ] Number keys.
@@ -191,7 +191,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** event `reading.annotation_conflict`.
 - **UI:** a conflict mark.
 - **Repo placement:** `packages/core/src/reading/annotation-conflicts.ts` (new), tests `packages/core/tests/annotation-conflicts.test.ts` (new)
-- **Dependencies:** ['HND-004', 'ARV-007']
+- **Dependencies:** HND-004, ARV-007
 - **Acceptance:**
   - [ ] Both kept.
   - [ ] Duplicates flagged.

@@ -16,7 +16,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** menu bar.
 - **Repo placement:** `packages/core/src/desktop/menu.ts` (new), tests `packages/core/tests/menu.test.ts` (new)
-- **Dependencies:** ['DSK-001', 'PSG-001']
+- **Dependencies:** DSK-001, PSG-001
 - **Acceptance:**
   - [ ] Six menus exist.
   - [ ] Shortcuts match registry.
@@ -41,7 +41,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** none.
 - **Repo placement:** `packages/core/src/desktop/window-state.ts` (new), tests `packages/core/tests/window-state.test.ts` (new)
-- **Dependencies:** ['WNM-001']
+- **Dependencies:** WNM-001
 - **Acceptance:**
   - [ ] State saves and restores.
   - [ ] Missing monitor handled.
@@ -66,7 +66,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** tray icon.
 - **Repo placement:** `packages/core/src/desktop/tray.ts` (new), tests `packages/core/tests/tray.test.ts` (new)
-- **Dependencies:** ['DSK-001', 'NFH-001']
+- **Dependencies:** DSK-001, NFH-001
 - **Acceptance:**
   - [ ] Off by default.
   - [ ] Quit exists.
@@ -91,7 +91,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** event `ingest.file_opened`.
 - **UI:** a confirm dialog.
 - **Repo placement:** `packages/core/src/desktop/open-with.ts` (new), tests `packages/core/tests/open-with.test.ts` (new)
-- **Dependencies:** ['DSK-001', 'CAP-005']
+- **Dependencies:** DSK-001, CAP-005
 - **Acceptance:**
   - [ ] Four types open.
   - [ ] Confirm before upload.
@@ -116,7 +116,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** event `capture.created`.
 - **UI:** a small window.
 - **Repo placement:** `packages/core/src/desktop/quick-capture.ts` (new), tests `packages/core/tests/quick-capture.test.ts` (new)
-- **Dependencies:** ['QCP-001', 'WNM-003']
+- **Dependencies:** QCP-001, WNM-003
 - **Acceptance:**
   - [ ] No default shortcut.
   - [ ] Clipboard offered not inserted.
@@ -141,7 +141,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** event `update.available`.
 - **UI:** an update dialog.
 - **Repo placement:** `packages/core/src/desktop/update.ts` (new), tests `packages/core/tests/update.test.ts` (new)
-- **Dependencies:** ['UPD-001']
+- **Dependencies:** UPD-001
 - **Acceptance:**
   - [ ] Daily check.
   - [ ] Install on click.
@@ -166,7 +166,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** none.
 - **Repo placement:** `packages/core/src/desktop/a11y.ts` (new), tests `packages/core/tests/a11y.test.ts` (new)
-- **Dependencies:** ['MAG-005', 'SWC-001']
+- **Dependencies:** MAG-005, SWC-001
 - **Acceptance:**
   - [ ] Checks per platform.
   - [ ] Dialogs return focus.
@@ -191,7 +191,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** a report notice.
 - **Repo placement:** `packages/core/src/desktop/crash.ts` (new), tests `packages/core/tests/crash.test.ts` (new)
-- **Dependencies:** ['WNM-001']
+- **Dependencies:** WNM-001
 - **Acceptance:**
   - [ ] Reports exclude content.
   - [ ] Nothing auto sent.

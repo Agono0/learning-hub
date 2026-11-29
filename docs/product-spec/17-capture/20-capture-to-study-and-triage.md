@@ -16,7 +16,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** event `capture.converted`.
 - **UI:** an action sheet.
 - **Repo placement:** `packages/core/src/capture/convert.ts` (new), tests `packages/core/tests/convert.test.ts` (new)
-- **Dependencies:** ['CAP-001', 'RPI-001']
+- **Dependencies:** CAP-001, RPI-001
 - **Acceptance:**
   - [ ] Four actions exist.
   - [ ] Links shown both ways.
@@ -41,7 +41,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** suggestion chips.
 - **Repo placement:** `packages/core/src/capture/suggest.ts` (new), tests `packages/core/tests/suggest.test.ts` (new)
-- **Dependencies:** ['CXS-001']
+- **Dependencies:** CXS-001
 - **Acceptance:**
   - [ ] Max three suggestions.
   - [ ] No auto apply.
@@ -66,7 +66,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** event `capture.triaged`.
 - **UI:** a triage view.
 - **Repo placement:** `packages/core/src/capture/triage.ts` (new), tests `packages/core/tests/triage.test.ts` (new)
-- **Dependencies:** ['CXS-001', 'SWC-001']
+- **Dependencies:** CXS-001, SWC-001
 - **Acceptance:**
   - [ ] Four actions with keys.
   - [ ] Undo works.
@@ -91,7 +91,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** a related list.
 - **Repo placement:** `packages/core/src/capture/related.ts` (new), tests `packages/core/tests/related.test.ts` (new)
-- **Dependencies:** ['BKL-005']
+- **Dependencies:** BKL-005
 - **Acceptance:**
   - [ ] Rule is as stated.
   - [ ] Max five.
@@ -116,7 +116,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** an attribution line.
 - **Repo placement:** `packages/core/src/capture/quote.ts` (new), tests `packages/core/tests/quote.test.ts` (new)
-- **Dependencies:** ['CIT-001']
+- **Dependencies:** CIT-001
 - **Acceptance:**
   - [ ] Never guessed.
   - [ ] Kept on convert.
@@ -141,7 +141,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** event `capture.reminded`.
 - **UI:** a reminder chip.
 - **Repo placement:** `packages/core/src/capture/reminder.ts` (new), tests `packages/core/tests/reminder.test.ts` (new)
-- **Dependencies:** ['NFH-001']
+- **Dependencies:** NFH-001
 - **Acceptance:**
   - [ ] Presets work.
   - [ ] Quiet hours respected.
@@ -166,7 +166,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** a pin toggle.
 - **Repo placement:** `packages/core/src/capture/pin.ts` (new), tests `packages/core/tests/pin.test.ts` (new)
-- **Dependencies:** ['SWC-005']
+- **Dependencies:** SWC-005
 - **Acceptance:**
   - [ ] Max 20.
   - [ ] Manual order.
@@ -191,7 +191,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** a template picker.
 - **Repo placement:** `packages/core/src/capture/study-templates.ts` (new), tests `packages/core/tests/study-templates.test.ts` (new)
-- **Dependencies:** ['TPL-001']
+- **Dependencies:** TPL-001
 - **Acceptance:**
   - [ ] Three templates.
   - [ ] Built in is read only.

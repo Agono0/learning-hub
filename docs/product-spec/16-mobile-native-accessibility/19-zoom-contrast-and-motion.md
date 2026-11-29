@@ -16,7 +16,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none; event `a11y.zoom_changed` stays local.
 - **UI:** a zoom control in the reading toolbar and the settings page.
 - **Repo placement:** `packages/core/src/a11y/zoom.ts` (new), tests `packages/core/tests/zoom.test.ts` (new)
-- **Dependencies:** ['A11-001', 'INK-001']
+- **Dependencies:** A11-001, INK-001
 - **Acceptance:**
   - [ ] Eight zoom steps work on reading and study.
   - [ ] No horizontal scroll at 200 percent.
@@ -41,7 +41,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** a slider with steps and a preview line.
 - **Repo placement:** `packages/core/src/a11y/text-scale.ts` (new), tests `packages/core/tests/text-scale.test.ts` (new)
-- **Dependencies:** ['MAG-001']
+- **Dependencies:** MAG-001
 - **Acceptance:**
   - [ ] Text scales to 200 percent without clipping.
   - [ ] Images and ink stay unscaled.
@@ -66,7 +66,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** gestures on the canvas.
 - **Repo placement:** `apps/web/src/ink/pinch.tsx` (new), tests `apps/web/tests/pinch.test.ts` (new)
-- **Dependencies:** ['MAG-001', 'IKT-001']
+- **Dependencies:** MAG-001, IKT-001
 - **Acceptance:**
   - [ ] A pinch cancels a stroke cleanly.
   - [ ] Center stays fixed.
@@ -91,7 +91,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** a circular lens with a close control.
 - **Repo placement:** `packages/core/src/ink/lens.ts` (new), tests `packages/core/tests/lens.test.ts` (new)
-- **Dependencies:** ['MAG-003', 'IRQ-001']
+- **Dependencies:** MAG-003, IRQ-001
 - **Acceptance:**
   - [ ] Lens strokes land correctly.
   - [ ] The lens avoids the hand side.
@@ -116,7 +116,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** a theme selector with three options.
 - **Repo placement:** `packages/core/src/a11y/contrast.ts` (new), tests `packages/core/tests/contrast.test.ts` (new)
-- **Dependencies:** ['A11-004']
+- **Dependencies:** A11-004
 - **Acceptance:**
   - [ ] Forced colors keeps borders and focus.
   - [ ] Tokens meet the ratios.
@@ -141,7 +141,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** a toggle with a short explanation.
 - **Repo placement:** `packages/core/src/a11y/motion.ts` (new), tests `packages/core/tests/motion.test.ts` (new)
-- **Dependencies:** ['A11-005']
+- **Dependencies:** A11-005
 - **Acceptance:**
   - [ ] OS setting is read.
   - [ ] Loops stop.
@@ -166,7 +166,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** a focus size selector.
 - **Repo placement:** `packages/core/src/a11y/focus-size.ts` (new), tests `packages/core/tests/focus-size.test.ts` (new)
-- **Dependencies:** ['MAG-005']
+- **Dependencies:** MAG-005
 - **Acceptance:**
   - [ ] Ring reaches the stated size.
   - [ ] Sticky bars never hide focus.
@@ -191,7 +191,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** none.
 - **Repo placement:** `packages/core/src/a11y/release-check.ts` (new), tests `packages/core/tests/release-check.test.ts` (new)
-- **Dependencies:** ['A11-009', 'TST-001']
+- **Dependencies:** A11-009, TST-001
 - **Acceptance:**
   - [ ] Checklist exists with ten screens.
   - [ ] Results stored per release.

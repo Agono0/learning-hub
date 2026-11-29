@@ -16,7 +16,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** `POST /api/reading/bookmarks`; event `reading.bookmarked`.
 - **UI:** a corner mark and a list.
 - **Repo placement:** `packages/core/src/reading/bookmarks.ts` (new), tests `packages/core/tests/bookmarks.test.ts` (new)
-- **Dependencies:** ['ANN-001', 'RDG-001']
+- **Dependencies:** ANN-001, RDG-001
 - **Acceptance:**
   - [ ] Toggle works by tap and key.
   - [ ] Locator survives reflow.
@@ -41,7 +41,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** `PATCH /api/reading/bookmarks/:id`.
 - **UI:** a name field and color picker.
 - **Repo placement:** `packages/core/src/reading/bookmark-meta.ts` (new), tests `packages/core/tests/bookmark-meta.test.ts` (new)
-- **Dependencies:** ['BMK-001']
+- **Dependencies:** BMK-001
 - **Acceptance:**
   - [ ] Color has a text label.
   - [ ] Default is the nearest heading.
@@ -66,7 +66,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** an outline panel.
 - **Repo placement:** `packages/core/src/reading/outline.ts` (new), tests `packages/core/tests/outline.test.ts` (new)
-- **Dependencies:** ['BMK-001', 'PGM-001']
+- **Dependencies:** BMK-001, PGM-001
 - **Acceptance:**
   - [ ] Outline from structure or detection.
   - [ ] Current heading marked.
@@ -91,7 +91,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** event `reading.position_saved`.
 - **UI:** a resume card.
 - **Repo placement:** `packages/core/src/reading/resume.ts` (new), tests `packages/core/tests/resume.test.ts` (new)
-- **Dependencies:** ['HND-001', 'ANN-001']
+- **Dependencies:** HND-001, ANN-001
 - **Acceptance:**
   - [ ] Position saves and resumes.
   - [ ] Changed documents use anchors.
@@ -116,7 +116,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** event `reading.goal_set`.
 - **UI:** a goal card.
 - **Repo placement:** `packages/core/src/reading/goals.ts` (new), tests `packages/core/tests/goals.test.ts` (new)
-- **Dependencies:** ['BMK-004']
+- **Dependencies:** BMK-004
 - **Acceptance:**
   - [ ] Off by default.
   - [ ] No penalty text.
@@ -141,7 +141,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** a stats page.
 - **Repo placement:** `packages/core/src/reading/stats.ts` (new), tests `packages/core/tests/stats.test.ts` (new)
-- **Dependencies:** ['BMK-005']
+- **Dependencies:** BMK-005
 - **Acceptance:**
   - [ ] 12 weeks shown.
   - [ ] No sharing.
@@ -166,7 +166,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** a layout toggle.
 - **Repo placement:** `packages/core/src/reading/spread.ts` (new), tests `packages/core/tests/spread.test.ts` (new)
-- **Dependencies:** ['MAG-001', 'PGM-001']
+- **Dependencies:** MAG-001, PGM-001
 - **Acceptance:**
   - [ ] Spread at the width limit.
   - [ ] Offset toggle works.
@@ -191,7 +191,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** a split layout.
 - **Repo placement:** `packages/core/src/reading/split.ts` (new), tests `packages/core/tests/split.test.ts` (new)
-- **Dependencies:** ['ARV-001', 'BMK-007']
+- **Dependencies:** ARV-001, BMK-007
 - **Acceptance:**
   - [ ] Notes follow visible pages.
   - [ ] Small screens use tabs.

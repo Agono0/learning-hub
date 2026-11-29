@@ -16,7 +16,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** a search box.
 - **Repo placement:** `packages/core/src/settings/search.ts` (new), tests `packages/core/tests/search.test.ts` (new)
-- **Dependencies:** ['PRF-001']
+- **Dependencies:** PRF-001
 - **Acceptance:**
   - [ ] Search matches names and keywords.
   - [ ] Path shown.
@@ -41,7 +41,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** `GET /api/settings`.
 - **UI:** generated pages.
 - **Repo placement:** `packages/core/src/settings/registry.ts` (new), tests `packages/core/tests/registry.test.ts` (new)
-- **Dependencies:** ['PRF-001']
+- **Dependencies:** PRF-001
 - **Acceptance:**
   - [ ] Typed entries.
   - [ ] Scope field.
@@ -66,7 +66,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** a reset menu.
 - **Repo placement:** `packages/core/src/settings/reset.ts` (new), tests `packages/core/tests/reset.test.ts` (new)
-- **Dependencies:** ['STL-002']
+- **Dependencies:** STL-002
 - **Acceptance:**
   - [ ] Reset names changes.
   - [ ] Content untouched.
@@ -91,7 +91,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** scope labels.
 - **Repo placement:** `packages/core/src/settings/scope.ts` (new), tests `packages/core/tests/scope.test.ts` (new)
-- **Dependencies:** ['STL-002']
+- **Dependencies:** STL-002
 - **Acceptance:**
   - [ ] Labels shown.
   - [ ] Scope fixed.
@@ -116,7 +116,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** a history list.
 - **Repo placement:** `packages/core/src/settings/history.ts` (new), tests `packages/core/tests/history.test.ts` (new)
-- **Dependencies:** ['STL-002']
+- **Dependencies:** STL-002
 - **Acceptance:**
   - [ ] 50 entries.
   - [ ] Undo works.
@@ -141,7 +141,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** a hub page.
 - **Repo placement:** `packages/core/src/settings/a11y-hub.ts` (new), tests `packages/core/tests/a11y-hub.test.ts` (new)
-- **Dependencies:** ['MAG-001', 'SWC-001', 'HFB-001']
+- **Dependencies:** MAG-001, SWC-001, HFB-001
 - **Acceptance:**
   - [ ] Five sections.
   - [ ] Live apply.
@@ -166,7 +166,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** a region page.
 - **Repo placement:** `packages/core/src/settings/region.ts` (new), tests `packages/core/tests/region.test.ts` (new)
-- **Dependencies:** ['AXR-007']
+- **Dependencies:** AXR-007
 - **Acceptance:**
   - [ ] Follows OS by default.
   - [ ] Digit option.
@@ -191,7 +191,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** help lines.
 - **Repo placement:** `packages/core/src/settings/help.ts` (new), tests `packages/core/tests/help.test.ts` (new)
-- **Dependencies:** ['STL-002']
+- **Dependencies:** STL-002
 - **Acceptance:**
   - [ ] Help for all.
   - [ ] Reasons documented.

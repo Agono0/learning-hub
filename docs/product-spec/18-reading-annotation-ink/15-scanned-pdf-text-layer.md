@@ -216,4 +216,5 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] A mismatched highlight is listed, not moved.
 - **Test plan:** unit on the four change kinds, manual rebuild after a file update, check of a highlight after rebuild.
 - **Sources:** our design; the anchoring model from `packages/core/src/anchored/` (verified).
+- **Baseline:** `[ ]` new; no existing code was checked for this entry (unverified).
 - **Arabic and RTL:** no direction-specific behavior beyond the layer rules in TLR-003.

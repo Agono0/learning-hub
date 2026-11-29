@@ -16,7 +16,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** a statement page.
 - **Repo placement:** `packages/core/src/a11y/statement.ts` (new), tests `packages/core/tests/statement.test.ts` (new)
-- **Dependencies:** ['MAG-008']
+- **Dependencies:** MAG-008
 - **Acceptance:**
   - [ ] Only run checks are listed.
   - [ ] Failures have workarounds.
@@ -41,7 +41,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** none.
 - **Repo placement:** `packages/core/src/a11y/ci.ts` (new), tests `packages/core/tests/ci.test.ts` (new)
-- **Dependencies:** ['TST-001']
+- **Dependencies:** TST-001
 - **Acceptance:**
   - [ ] Ten routes checked.
   - [ ] New findings fail.
@@ -66,7 +66,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** none.
 - **Repo placement:** `packages/core/src/a11y/matrix.ts` (new), tests `packages/core/tests/matrix.test.ts` (new)
-- **Dependencies:** ['AXR-001']
+- **Dependencies:** AXR-001
 - **Acceptance:**
   - [ ] Matrix covers five platforms.
   - [ ] Default is not run.
@@ -91,7 +91,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** `POST /api/a11y/report`.
 - **UI:** a feedback form.
 - **Repo placement:** `packages/core/src/a11y/feedback.ts` (new), tests `packages/core/tests/feedback.test.ts` (new)
-- **Dependencies:** ['AXR-001']
+- **Dependencies:** AXR-001
 - **Acceptance:**
   - [ ] No sign in needed.
   - [ ] Minimal data.
@@ -116,7 +116,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** none.
 - **Repo placement:** `packages/core/src/a11y/authoring.ts` (new), tests `packages/core/tests/authoring.test.ts` (new)
-- **Dependencies:** ['VCT-006']
+- **Dependencies:** VCT-006
 - **Acceptance:**
   - [ ] Alt text rule enforced.
   - [ ] Link names checked.
@@ -141,7 +141,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** none.
 - **Repo placement:** `packages/core/src/a11y/color.ts` (new), tests `packages/core/tests/color.test.ts` (new)
-- **Dependencies:** ['MAG-005']
+- **Dependencies:** MAG-005
 - **Acceptance:**
   - [ ] List exists.
   - [ ] Twins found for each.
@@ -166,7 +166,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** none.
 - **Repo placement:** `packages/core/src/a11y/lang.ts` (new), tests `packages/core/tests/lang.test.ts` (new)
-- **Dependencies:** ['VCT-006']
+- **Dependencies:** VCT-006
 - **Acceptance:**
   - [ ] Lang set on all pages.
   - [ ] Spans carry lang.
@@ -191,7 +191,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** none.
 - **Repo placement:** `packages/core/src/a11y/review.ts` (new), tests `packages/core/tests/review.test.ts` (new)
-- **Dependencies:** ['AXR-001']
+- **Dependencies:** AXR-001
 - **Acceptance:**
   - [ ] Role named.
   - [ ] Checklist of ten.

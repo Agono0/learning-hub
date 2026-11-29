@@ -16,7 +16,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** responsive layouts.
 - **Repo placement:** `packages/core/src/layout/width-class.ts` (new), tests `packages/core/tests/width-class.test.ts` (new)
-- **Dependencies:** ['A11-001']
+- **Dependencies:** A11-001
 - **Acceptance:**
   - [ ] Three classes defined in one file.
   - [ ] Resize keeps place and focus.
@@ -41,7 +41,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** a divider and two panes.
 - **Repo placement:** `packages/core/src/layout/two-pane.ts` (new), tests `packages/core/tests/two-pane.test.ts` (new)
-- **Dependencies:** ['TBF-001']
+- **Dependencies:** TBF-001
 - **Acceptance:**
   - [ ] Two panes on medium and up.
   - [ ] Compact navigates.
@@ -66,7 +66,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** event `layout.posture_changed` local.
 - **UI:** posture layouts.
 - **Repo placement:** `packages/core/src/layout/posture.ts` (new), tests `packages/core/tests/posture.test.ts` (new)
-- **Dependencies:** ['TBF-002']
+- **Dependencies:** TBF-002
 - **Acceptance:**
   - [ ] Hinge strip avoided.
   - [ ] Unfold keeps state.
@@ -91,7 +91,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** none.
 - **Repo placement:** `packages/core/src/layout/multiwindow.ts` (new), tests `packages/core/tests/multiwindow.test.ts` (new)
-- **Dependencies:** ['TBF-001', 'HND-004']
+- **Dependencies:** TBF-001, HND-004
 - **Acceptance:**
   - [ ] Windows have own routes.
   - [ ] Shared data updates.
@@ -116,7 +116,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** none.
 - **Repo placement:** `packages/core/src/layout/orientation.ts` (new), tests `packages/core/tests/orientation.test.ts` (new)
-- **Dependencies:** ['TBF-001']
+- **Dependencies:** TBF-001
 - **Acceptance:**
   - [ ] Both orientations work.
   - [ ] Ink keeps zoom.
@@ -141,7 +141,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** none.
 - **Repo placement:** `packages/core/src/layout/wide.ts` (new), tests `packages/core/tests/wide.test.ts` (new)
-- **Dependencies:** ['TBF-001']
+- **Dependencies:** TBF-001
 - **Acceptance:**
   - [ ] Line width caps.
   - [ ] Tables scroll inside.
@@ -166,7 +166,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** context menus.
 - **Repo placement:** `packages/core/src/layout/input-mix.ts` (new), tests `packages/core/tests/input-mix.test.ts` (new)
-- **Dependencies:** ['SWC-001', 'PSG-001']
+- **Dependencies:** SWC-001, PSG-001
 - **Acceptance:**
   - [ ] Context menus match long press.
   - [ ] Hover is never alone.
@@ -191,7 +191,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** none.
 - **Repo placement:** `packages/core/src/layout/evidence.ts` (new), tests `packages/core/tests/evidence.test.ts` (new)
-- **Dependencies:** ['TBF-001', 'MAG-008']
+- **Dependencies:** TBF-001, MAG-008
 - **Acceptance:**
   - [ ] Ten screens at three widths.
   - [ ] Sign off recorded.

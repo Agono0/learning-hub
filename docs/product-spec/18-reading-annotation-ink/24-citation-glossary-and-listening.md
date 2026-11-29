@@ -16,7 +16,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** a cite action in the selection menu.
 - **Repo placement:** `packages/core/src/reading/cite.ts` (new), tests `packages/core/tests/cite.test.ts` (new)
-- **Dependencies:** ['PGM-008', 'ANN-001']
+- **Dependencies:** PGM-008, ANN-001
 - **Acceptance:**
   - [ ] Missing fields stay empty.
   - [ ] Three formats offered.
@@ -41,7 +41,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** `PATCH /api/reading/docs/:id/meta`.
 - **UI:** a metadata form.
 - **Repo placement:** `packages/core/src/reading/meta.ts` (new), tests `packages/core/tests/meta.test.ts` (new)
-- **Dependencies:** ['CIT-001']
+- **Dependencies:** CIT-001
 - **Acceptance:**
   - [ ] Source is shown.
   - [ ] User wins.
@@ -66,7 +66,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** a references action.
 - **Repo placement:** `packages/core/src/reading/references.ts` (new), tests `packages/core/tests/references.test.ts` (new)
-- **Dependencies:** ['CIT-001']
+- **Dependencies:** CIT-001
 - **Acceptance:**
   - [ ] Only cited sources listed.
   - [ ] Missing flagged.
@@ -91,7 +91,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** event `reading.term_added`.
 - **UI:** a glossary page.
 - **Repo placement:** `packages/core/src/reading/glossary.ts` (new), tests `packages/core/tests/glossary.test.ts` (new)
-- **Dependencies:** ['RPI-001', 'ANN-001']
+- **Dependencies:** RPI-001, ANN-001
 - **Acceptance:**
   - [ ] Terms are unique.
   - [ ] Feeds review on request.
@@ -116,7 +116,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** a player bar.
 - **Repo placement:** `packages/core/src/reading/tts.ts` (new), tests `packages/core/tests/tts.test.ts` (new)
-- **Dependencies:** ['RDG-001', 'AUD-001']
+- **Dependencies:** RDG-001, AUD-001
 - **Acceptance:**
   - [ ] Highlight follows words.
   - [ ] Speed range holds.
@@ -141,7 +141,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** a display panel.
 - **Repo placement:** `packages/core/src/reading/display.ts` (new), tests `packages/core/tests/display.test.ts` (new)
-- **Dependencies:** ['MAG-002']
+- **Dependencies:** MAG-002
 - **Acceptance:**
   - [ ] Options apply to reflow text.
   - [ ] PDF gets a note.
@@ -166,7 +166,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** `POST /api/reading/docs/:id/export`.
 - **UI:** an export dialog.
 - **Repo placement:** `packages/core/src/reading/annotated-export.ts` (new), tests `packages/core/tests/annotated-export.test.ts` (new)
-- **Dependencies:** ['INX-002', 'ARV-008']
+- **Dependencies:** INX-002, ARV-008
 - **Acceptance:**
   - [ ] Original unchanged.
   - [ ] Flatten burns layers.
@@ -191,7 +191,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** none.
 - **Repo placement:** `packages/core/src/reading/evidence.ts` (new), tests `packages/core/tests/evidence.test.ts` (new)
-- **Dependencies:** ['CIT-001']
+- **Dependencies:** CIT-001
 - **Acceptance:**
   - [ ] Table exists.
   - [ ] Generated from entries.

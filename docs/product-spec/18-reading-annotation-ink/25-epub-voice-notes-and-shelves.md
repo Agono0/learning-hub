@@ -16,7 +16,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** event `ingest.epub_added`.
 - **UI:** a book reader.
 - **Repo placement:** `packages/core/src/reading/epub.ts` (new), tests `packages/core/tests/epub.test.ts` (new)
-- **Dependencies:** ['RDG-001', 'BMK-003']
+- **Dependencies:** RDG-001, BMK-003
 - **Acceptance:**
   - [ ] DRM files refused.
   - [ ] Scripts never run.
@@ -41,7 +41,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** event `reading.annotation_created`.
 - **UI:** none.
 - **Repo placement:** `packages/core/src/reading/epub-anchor.ts` (new), tests `packages/core/tests/epub-anchor.test.ts` (new)
-- **Dependencies:** ['ANN-001', 'EPB-001']
+- **Dependencies:** ANN-001, EPB-001
 - **Acceptance:**
   - [ ] Anchors survive font changes.
   - [ ] Quote fallback works.
@@ -66,7 +66,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** a popover.
 - **Repo placement:** `packages/core/src/reading/epub-links.ts` (new), tests `packages/core/tests/epub-links.test.ts` (new)
-- **Dependencies:** ['EPB-001']
+- **Dependencies:** EPB-001
 - **Acceptance:**
   - [ ] Popover works.
   - [ ] Back returns exactly.
@@ -91,7 +91,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** a fixed viewer.
 - **Repo placement:** `packages/core/src/reading/epub-fixed.ts` (new), tests `packages/core/tests/epub-fixed.test.ts` (new)
-- **Dependencies:** ['MAG-003', 'BMK-007']
+- **Dependencies:** MAG-003, BMK-007
 - **Acceptance:**
   - [ ] Detected from metadata.
   - [ ] Ink works.
@@ -116,7 +116,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** a search panel.
 - **Repo placement:** `packages/core/src/reading/book-search.ts` (new), tests `packages/core/tests/book-search.test.ts` (new)
-- **Dependencies:** ['EPB-001', 'CHR-005']
+- **Dependencies:** EPB-001, CHR-005
 - **Acceptance:**
   - [ ] Local search.
   - [ ] Chapter grouping.
@@ -141,7 +141,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** event `reading.voice_note`.
 - **UI:** a record button.
 - **Repo placement:** `packages/core/src/reading/voice-note.ts` (new), tests `packages/core/tests/voice-note.test.ts` (new)
-- **Dependencies:** ['ARV-001', 'VOX-001']
+- **Dependencies:** ARV-001, VOX-001
 - **Acceptance:**
   - [ ] Length limit holds.
   - [ ] Permission in context.
@@ -166,7 +166,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** event `reading.shelf_changed`.
 - **UI:** a shelf list.
 - **Repo placement:** `packages/core/src/reading/shelves.ts` (new), tests `packages/core/tests/shelves.test.ts` (new)
-- **Dependencies:** ['RDG-001']
+- **Dependencies:** RDG-001
 - **Acceptance:**
   - [ ] Many to many.
   - [ ] Delete keeps documents.
@@ -191,7 +191,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** `POST /api/reading/import`.
 - **UI:** an import wizard.
 - **Repo placement:** `packages/core/src/reading/data-io.ts` (new), tests `packages/core/tests/data-io.test.ts` (new)
-- **Dependencies:** ['ARV-008', 'BMK-004']
+- **Dependencies:** ARV-008, BMK-004
 - **Acceptance:**
   - [ ] Round trip lossless.
   - [ ] Hash match.

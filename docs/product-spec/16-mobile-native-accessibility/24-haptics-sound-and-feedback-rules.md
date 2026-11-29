@@ -16,7 +16,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** a haptics setting.
 - **Repo placement:** `packages/core/src/feedback/haptics.ts` (new), tests `packages/core/tests/haptics.test.ts` (new)
-- **Dependencies:** ['VCT-004']
+- **Dependencies:** VCT-004
 - **Acceptance:**
   - [ ] Table of five events.
   - [ ] Twins exist.
@@ -41,7 +41,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** ink settings.
 - **Repo placement:** `packages/core/src/feedback/pencil.ts` (new), tests `packages/core/tests/pencil.test.ts` (new)
-- **Dependencies:** ['IKT-001']
+- **Dependencies:** IKT-001
 - **Acceptance:**
   - [ ] No haptic during strokes.
   - [ ] Off by default.
@@ -66,7 +66,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** a sound section.
 - **Repo placement:** `packages/core/src/feedback/sound.ts` (new), tests `packages/core/tests/sound.test.ts` (new)
-- **Dependencies:** ['VCT-004', 'NFH-001']
+- **Dependencies:** VCT-004, NFH-001
 - **Acceptance:**
   - [ ] Quiet by default.
   - [ ] None in exam or quiet hours.
@@ -91,7 +91,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** a completion note.
 - **Repo placement:** `packages/core/src/feedback/progress.ts` (new), tests `packages/core/tests/progress.test.ts` (new)
-- **Dependencies:** ['MAG-006']
+- **Dependencies:** MAG-006
 - **Acceptance:**
   - [ ] Under 400 ms.
   - [ ] Reduced motion text only.
@@ -116,7 +116,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** error components.
 - **Repo placement:** `packages/core/src/feedback/errors.ts` (new), tests `packages/core/tests/errors.test.ts` (new)
-- **Dependencies:** ['VCT-007']
+- **Dependencies:** VCT-007
 - **Acceptance:**
   - [ ] Fixed order used.
   - [ ] No blame.
@@ -141,7 +141,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** skeletons.
 - **Repo placement:** `packages/core/src/feedback/loading.ts` (new), tests `packages/core/tests/loading.test.ts` (new)
-- **Dependencies:** ['VCT-005']
+- **Dependencies:** VCT-005
 - **Acceptance:**
   - [ ] Skeleton at 100 ms.
   - [ ] Single announce.
@@ -166,7 +166,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** a category list.
 - **Repo placement:** `packages/core/src/feedback/notify.ts` (new), tests `packages/core/tests/notify.test.ts` (new)
-- **Dependencies:** ['NFH-001', 'HFB-003']
+- **Dependencies:** NFH-001, HFB-003
 - **Acceptance:**
   - [ ] Toggles per category.
   - [ ] Quiet hours respected.
@@ -191,7 +191,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** none.
 - **Repo placement:** `packages/core/src/feedback/checklist.ts` (new), tests `packages/core/tests/checklist.test.ts` (new)
-- **Dependencies:** ['MAG-008']
+- **Dependencies:** MAG-008
 - **Acceptance:**
   - [ ] Ten checks.
   - [ ] Stored per release.

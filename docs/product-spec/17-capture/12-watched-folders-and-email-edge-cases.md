@@ -26,6 +26,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] An unavailable folder is reported once.
 - **Test plan:** manual with a temp folder, a subfolder and an unmounted volume, unit on the scan scope.
 - **Sources:** `apps/native/src-tauri/capabilities/default.json` (verified: no folder read grant today).
+- **Baseline:** `[ ]` new; no existing code was checked for this entry (unverified).
 - **Arabic and RTL:** Arabic folder and file names are shown as given; the settings section follows interface direction.
 
 ### WFD-002 What gets read, and what is skipped

@@ -16,7 +16,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** `POST /api/feeds`; event `feed.item_new`.
 - **UI:** a feeds page.
 - **Repo placement:** `packages/core/src/capture/feeds.ts` (new), tests `packages/core/tests/feeds.test.ts` (new)
-- **Dependencies:** ['BKL-001']
+- **Dependencies:** BKL-001
 - **Acceptance:**
   - [ ] Feed added and fetched hourly.
   - [ ] Private addresses refused.
@@ -41,7 +41,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** event `feed.item_saved`.
 - **UI:** item actions.
 - **Repo placement:** `packages/core/src/capture/feed-items.ts` (new), tests `packages/core/tests/feed-items.test.ts` (new)
-- **Dependencies:** ['FDV-001', 'RDG-001']
+- **Dependencies:** FDV-001, RDG-001
 - **Acceptance:**
   - [ ] Save, read and dismiss work.
   - [ ] Dedupe holds.
@@ -66,7 +66,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** event `capture.media_note`.
 - **UI:** a time stamped note list.
 - **Repo placement:** `packages/core/src/capture/video-notes.ts` (new), tests `packages/core/tests/video-notes.test.ts` (new)
-- **Dependencies:** ['VOX-001']
+- **Dependencies:** VOX-001
 - **Acceptance:**
   - [ ] Notes keep times.
   - [ ] Links open at the time.
@@ -91,7 +91,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** event `capture.created`.
 - **UI:** a social card style.
 - **Repo placement:** `packages/core/src/capture/social.ts` (new), tests `packages/core/tests/social.test.ts` (new)
-- **Dependencies:** ['SHR-001']
+- **Dependencies:** SHR-001
 - **Acceptance:**
   - [ ] Only shared data is stored.
   - [ ] No scraping.
@@ -116,7 +116,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** a queue page.
 - **Repo placement:** `packages/core/src/capture/queue.ts` (new), tests `packages/core/tests/queue.test.ts` (new)
-- **Dependencies:** ['RDG-001']
+- **Dependencies:** RDG-001
 - **Acceptance:**
   - [ ] Read time shows.
   - [ ] Sort works.
@@ -141,7 +141,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** event `capture.queued`.
 - **UI:** a pending badge.
 - **Repo placement:** `packages/core/src/capture/offline-queue.ts` (new), tests `packages/core/tests/offline-queue.test.ts` (new)
-- **Dependencies:** ['BKL-001', 'IRQ-001']
+- **Dependencies:** BKL-001, IRQ-001
 - **Acceptance:**
   - [ ] Offline captures send later.
   - [ ] Order is kept.
@@ -166,7 +166,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** event `capture.import_done`.
 - **UI:** an import wizard.
 - **Repo placement:** `packages/core/src/capture/import.ts` (new), tests `packages/core/tests/import.test.ts` (new)
-- **Dependencies:** ['BKL-005']
+- **Dependencies:** BKL-005
 - **Acceptance:**
   - [ ] Three formats work.
   - [ ] Preview shows counts.
@@ -191,7 +191,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** `POST /api/capture/export`.
 - **UI:** an export action.
 - **Repo placement:** `packages/core/src/capture/export.ts` (new), tests `packages/core/tests/export.test.ts` (new)
-- **Dependencies:** ['BKL-007']
+- **Dependencies:** BKL-007
 - **Acceptance:**
   - [ ] Export is whole or fails.
   - [ ] Large exports split.
