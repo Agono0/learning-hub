@@ -151,21 +151,28 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 
 ### TMP-008 Timeout tests
 - **Parent / sub-features:** TMP-001.
-- **What it does:** Tests with a fake clock for every timeout row.
+- **What it does:** Fake clock tests for every row of the TMP-001 table, starting with the two real timers that exist today: the toast and the exit transition.
 - **Rules and edge cases:**
-  1. Fake clock.
-  2. Warning timing.
-  3. Extension.
-  4. Draft safety.
-  5. CI.
-- **Data:** none.
-- **API and events:** none.
-- **UI:** a screen or setting.
+  1. Verified in `ToastProvider`: the default `durationMs` is 4200; a value of 0 or less never auto dismisses; the exit plays 180 ms before the item is removed; at most 4 toasts are kept (`prev.slice(-3)` plus the new one), so a fifth toast drops the oldest.
+  2. Verified: the timer is a bare `setTimeout` that is not paused on hover or focus and is never cleared; TMP-003 requires pause, so the test for pause is expected to fail until the provider changes, and is marked as such.
+  3. Use a fake clock (`vi.useFakeTimers`) so no test waits in real time; every test advances by exact milliseconds.
+  4. Each row of TMP-001 gets one test at its value minus 1 ms (still present) and at its value (gone or warned).
+  5. Warning timing: the session warning of TMP-002 shows at the configured lead time, at least 60 seconds before expiry (proposal), and Continue resets the full timer.
+  6. Draft safety: expiry never discards an unsaved draft; the test types text, expires the session and expects the draft in storage.
+- **Data:** Fixture `timeouts.json`: rows `{id, valueMs, extendable, warnLeadMs}`; seeded: toast 4200, toast exit 180, toast cap 4 (verified), session and lock values from TMP-001 (proposal).
+- **API and events:** Test helper `advance(ms)` wrapping the fake clock; no runtime API.
+- **UI:** Test only; toasts and the warning dialog are rendered with the screen reader spy.
 - **Repo placement:** `packages/core/src/time/tests.ts` (new), tests `packages/core/tests/tests.test.ts` (new)
 - **Dependencies:** TMP-001
 - **Acceptance:**
-  - [ ] All rows tested.
-- **Test plan:** CI.
-- **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+  - [ ] Toast with default duration exists at 4199 ms and is leaving at 4200 ms; it is removed at 4380 ms.
+  - [ ] A toast with durationMs 0 is still present after 60000 ms.
+  - [ ] Five toasts in a row leave exactly 4, the oldest dropped.
+  - [ ] The pause on hover test exists and is marked expected failure with a link to TMP-003.
+  - [ ] The session warning appears at expiry minus lead and Continue resets it.
+  - [ ] An unsaved draft survives expiry.
+- **Test plan:** Named cases: `toast_default_4200_boundary`, `toast_exit_180ms`, `toast_zero_never_dismisses`, `toast_cap_4_drops_oldest`, `toast_pause_on_hover_expected_fail`, `session_warning_lead_time`, `continue_resets_timer`, `draft_survives_expiry`, `every_tmp001_row_has_a_test`. Inputs are in ms; outputs are presence in the live region.
+- **Sources:** `apps/web/src/ui/Toast.tsx` and `apps/web/src/ui/OfflineBanner.tsx` (read).
+- **Baseline:** `[~]` toast timing exists (4200 ms, 180 ms exit, cap 4, `apps/web/src/ui/Toast.tsx`, verified); no timeout tests exist; pause, session and lock rows are `[ ]`.
 - **Arabic and RTL:** no direction-specific behavior.
+

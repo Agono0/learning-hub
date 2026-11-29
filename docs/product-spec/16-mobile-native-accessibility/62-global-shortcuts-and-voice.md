@@ -151,21 +151,27 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 
 ### GLB-008 Global action tests
 - **Parent / sub-features:** GLB-001.
-- **What it does:** Tests for registration and names.
+- **What it does:** Tests that every global action is registered once, has a localized name, appears in the palette and has no conflicting key.
 - **Rules and edge cases:**
-  1. Registration.
-  2. Names localized.
-  3. Conflict.
-  4. Palette parity.
-  5. CI.
-- **Data:** none.
-- **API and events:** none.
-- **UI:** a screen or setting.
+  1. Registration: the registry holds one entry per action id; a duplicate id fails the test.
+  2. Names: every action has an English and an Arabic name; a missing name fails; the Arabic name is not equal to the English one.
+  3. Conflict: two actions with the same key chord in the same scope fail; the same chord in different scopes passes.
+  4. Palette parity (GLB-006): every action with a shortcut is in the palette list; the palette can hold actions with no shortcut.
+  5. Native: the desktop shell has no global shortcut or floating capture window today (verified by reading `apps/native/src-tauri/src`: focus.rs, idle.rs, lib.rs, lock_watchdog.rs, lock_win.rs, loopback_http.rs, main.rs, update.rs), so the tray capture test is marked expected failure.
+  6. Voice control: visible label and accessible name must match (WCAG 2.5.3, label in name).
+- **Data:** Registry row `{id, nameEn, nameAr, chord, scope, inPalette}` (proposal).
+- **API and events:** Registry function `listActions()` (new).
+- **UI:** Test only.
 - **Repo placement:** `packages/core/src/global/tests.ts` (new), tests `packages/core/tests/tests.test.ts` (new)
 - **Dependencies:** GLB-001
 - **Acceptance:**
-  - [ ] Cases pass.
-- **Test plan:** CI.
-- **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+  - [ ] Registry has no duplicate ids.
+  - [ ] Each action has two distinct names.
+  - [ ] No chord is shared inside one scope.
+  - [ ] Every shortcut action is in the palette.
+  - [ ] The tray capture test exists and is marked expected failure.
+- **Test plan:** Named cases: `registry_unique_ids`, `names_en_ar_present_and_distinct`, `chord_conflict_same_scope_fails`, `chord_same_in_other_scope_ok`, `palette_contains_all_shortcut_actions`, `label_in_name_matches`, `tray_capture_expected_fail`. Inputs: registry fixtures; outputs: pass or fail with the id.
+- **Sources:** Read `apps/native/src-tauri/src` file list; our design.
+- **Baseline:** `[ ]` no global shortcut registry exists; the native shell has no global shortcut (verified by file list).
 - **Arabic and RTL:** no direction-specific behavior.
+

@@ -151,21 +151,27 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 
 ### HLD-008 State tests
 - **Parent / sub-features:** HLD-001.
-- **What it does:** Tests render each state with the screen reader spy.
+- **What it does:** Render tests for each state in the HLD-001 vocabulary, starting with the offline banner that exists today.
 - **Rules and edge cases:**
-  1. Each state snapshot.
-  2. Message checks.
-  3. Reduced motion.
-  4. RTL.
-  5. CI.
-- **Data:** none.
-- **API and events:** none.
-- **UI:** a screen or setting.
+  1. Verified in `OfflineBanner`: it renders nothing before mount and while online; offline shows `role="status"` text 'You're offline. Saved data still works' with a long dash and a Dismiss button of 44 by 44 px; dismissing hides it until the next online to offline change (the `dismissed` flag resets when online returns).
+  2. Verified: the banner reads `navigator.onLine` and listens to `online` and `offline`; it is English only (gap, see ARS rows).
+  3. Each state is rendered with the screen reader spy and must produce one announcement: a name, a reason and the next step.
+  4. Message check: no state text is empty, none is only an icon, and none uses color alone.
+  5. Reduced motion: with `prefers-reduced-motion` the skeleton and spinner states show a static form.
+  6. RTL: the icon sits on the start side and the dismiss button on the end side in an RTL render.
+- **Data:** Fixture `states.json`: `{state, expectedText, role, hasNextStep}` for syncing, paused, offline, error, done, readOnly, lowPower.
+- **API and events:** No runtime API; the spy records announcements.
+- **UI:** Test only.
 - **Repo placement:** `packages/core/src/states/tests.ts` (new), tests `packages/core/tests/tests.test.ts` (new)
 - **Dependencies:** HLD-001
 - **Acceptance:**
-  - [ ] All states snapshotted.
-- **Test plan:** CI.
-- **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+  - [ ] Online render gives no banner.
+  - [ ] Offline render gives one status announcement containing 'offline'.
+  - [ ] Dismiss hides it; online then offline shows it again.
+  - [ ] All 7 states have a snapshot and an announcement.
+  - [ ] Reduced motion and RTL variants pass.
+- **Test plan:** Named cases: `offline_banner_hidden_online`, `offline_banner_status_role`, `offline_dismiss_then_reappear_on_new_drop`, `dismiss_button_44px`, `error_state_has_next_step`, `paused_state_has_resume`, `no_state_color_only`, `reduced_motion_static_skeleton`, `rtl_icon_on_start`. Inputs: online flag and events; outputs: announcements and DOM roles.
+- **Sources:** `apps/web/src/ui/Toast.tsx` and `apps/web/src/ui/OfflineBanner.tsx` (read).
+- **Baseline:** `[~]` offline banner exists (`apps/web/src/ui/OfflineBanner.tsx`, verified); the other states and tests are `[ ]`.
 - **Arabic and RTL:** no direction-specific behavior.
+
