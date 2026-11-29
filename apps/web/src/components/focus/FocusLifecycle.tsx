@@ -25,14 +25,23 @@ import { Coffee, Trash2 } from 'lucide-react'
 import {
   FocusSession,
   InterruptionTracker,
+  CUE_VISUAL_KEYS,
+  DEFAULT_CUE_SETTINGS,
+  NO_ALLOWANCE,
   STATE_WRITE_INTERVAL_SECONDS,
   createTranslator,
   dayKey,
+  decideCue,
   decideRestore,
   defaultSessionDraft,
   formatNumber,
+  grantAllowance,
   isBreakStale,
+  milestoneDue,
   shouldAutoResume,
+  speakerSilenced,
+  type AppCueId,
+  type CueSettings,
   type SessionDraft,
   type SessionOutcome,
   type WrapUpSummary,
@@ -43,6 +52,8 @@ import {
   type FinishExtra,
   type FocusSessionController,
 } from '@/lib/focus-session-controller'
+import { useStoredSetting } from '@/lib/settings-store'
+import { isAppSpeaking, isInBackground, playAppCue, readDeviceSound } from '@/lib/session-cues'
 import { isNoteShortcut } from '@/lib/session-notes-client'
 import { ReflectionPrompt, SessionNotePanel, SessionNotesList } from './SessionNotes'
 import { SessionHistory } from './SessionHistory'
@@ -140,6 +151,86 @@ export function FocusLifecycle({
   const [notePanelOpen, setNotePanelOpen] = useState(false)
   const [reflectionOpen, setReflectionOpen] = useState(false)
   const reflectionShownRef = useRef(false)
+
+  // ── The app's own sounds (AMB-4500 to 4504) ──
+  // Three cues only: start, end, milestone. Core decides whether one plays
+  // (switch, screen, background, speech, silent mode); this code asks and
+  // obeys. Every cue also shows a line on screen, played or not.
+  const cueStart = useStoredSetting<boolean>('focus.cue.start')
+  const cueEnd = useStoredSetting<boolean>('focus.cue.end')
+  const cueMilestone = useStoredSetting<boolean>('focus.cue.milestone')
+  const cueMilestoneMin = useStoredSetting<number>('focus.cue.milestone-minutes')
+  const cueVolume = useStoredSetting<number>('focus.cue.volume')
+  const cueSettings: CueSettings = {
+    start: cueStart ?? DEFAULT_CUE_SETTINGS.start,
+    end: cueEnd ?? DEFAULT_CUE_SETTINGS.end,
+    milestone: cueMilestone ?? DEFAULT_CUE_SETTINGS.milestone,
+    milestoneEveryMin: cueMilestoneMin ?? DEFAULT_CUE_SETTINGS.milestoneEveryMin,
+    volume: cueVolume ?? DEFAULT_CUE_SETTINGS.volume,
+  }
+  const cueSettingsRef = useRef(cueSettings)
+  cueSettingsRef.current = cueSettings
+  // Allowance to sound on a silent device: this session only, never saved.
+  const [allowance, setAllowance] = useState(NO_ALLOWANCE)
+  const allowanceRef = useRef(allowance)
+  allowanceRef.current = allowance
+  const [cueLine, setCueLine] = useState<string | null>(null)
+  const [silentNote, setSilentNote] = useState(false)
+  const prevPhaseRef = useRef<LifecyclePhase>('draft')
+
+  const fireCue = useCallback((cue: AppCueId, sessionEnded = false) => {
+    const device = readDeviceSound()
+    const decision = decideCue({
+      cue,
+      settings: cueSettingsRef.current,
+      device,
+      allowance: allowanceRef.current,
+      onSessionScreen: true,
+      inBackground: isInBackground(),
+      speaking: isAppSpeaking(),
+      sessionEnded,
+    })
+    if (decision.play) void playAppCue(cue, cueSettingsRef.current.volume)
+    if (decision.reason === 'silent') setSilentNote(true)
+    // The visual counterpart. The end is already on screen as the wrap-up.
+    if (cue !== 'end') setCueLine(CUE_VISUAL_KEYS[cue])
+  }, [])
+
+  // Start cue when the countdown hands over to the running session, end cue
+  // when it ends. A break or a restore is neither a start nor an end.
+  useEffect(() => {
+    const prev = prevPhaseRef.current
+    prevPhaseRef.current = phase
+    if (prev === 'countdown' && phase === 'running') fireCue('start')
+    if (phase === 'ended' && prev !== 'ended') fireCue('end', true)
+    if (phase === 'draft' || phase === 'ended') {
+      // The allowance ends with the session (AMB-4501 rule 3 and 4).
+      setAllowance(NO_ALLOWANCE)
+      setSilentNote(false)
+    }
+  }, [phase, fireCue])
+
+  // Milestone cue: focused time crossing a multiple of the spacing.
+  useEffect(() => {
+    if (phase !== 'running') return
+    let prev = controllerRef.current?.machine.focusedSeconds() ?? 0
+    const id = setInterval(() => {
+      const machine = controllerRef.current?.machine
+      if (!machine) return
+      const now = machine.focusedSeconds()
+      const s = cueSettingsRef.current
+      if (s.milestone && milestoneDue(prev, now, s.milestoneEveryMin)) fireCue('milestone')
+      prev = now
+    }, 1000)
+    return () => clearInterval(id)
+  }, [phase, fireCue])
+
+  // The one-line visual counterpart fades after a few seconds.
+  useEffect(() => {
+    if (!cueLine) return
+    const id = setTimeout(() => setCueLine(null), 4000)
+    return () => clearTimeout(id)
+  }, [cueLine])
 
   // Keep the page informed so it can hide its legacy start panel.
   useEffect(() => onPhaseChange?.(phase), [phase, onPhaseChange])
@@ -693,6 +784,23 @@ export function FocusLifecycle({
     // lifecycle actions (break, discard) next to it.
     return (
       <div className="flex flex-wrap items-center justify-center gap-2">
+        {cueLine && (
+          <p className="w-full text-center text-xs text-tertiary" role="status">
+            {t(cueLine)}
+          </p>
+        )}
+        {silentNote && speakerSilenced(readDeviceSound(), allowance) && (
+          <p className="w-full text-center text-xs text-tertiary" role="status">
+            {t('focus.cue.silentNote')}{' '}
+            <button
+              type="button"
+              onClick={() => setAllowance(grantAllowance())}
+              className="text-hub-accent underline-offset-2 hover:underline"
+            >
+              {t('focus.cue.allowSound')}
+            </button>
+          </p>
+        )}
         {resumePrompt && (
           <p className="w-full text-center text-sm text-tertiary" role="status">
             {t('focus.interrupt.back', { time: minutesLabel(resumePrompt.awaySeconds) })}{' '}
