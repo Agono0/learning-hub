@@ -65,8 +65,8 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
   - 4. 4. History of a removed blueprint is kept.
   - 5. 5. `startInLibrary` starts a session for an installed id.
   - 6. 6. A read of untrusted data drops invalid entries and counts them.
-  - 7. 7. Past the cap an install is refused with a plain message.
-  - 8. 8. A test installs 51 and asserts the 51st is refused.
+  - 7. 7. Finding: the cap of 50 is applied when the library is read (extra entries are dropped and counted); `installIntoLibrary` has no cap check, so install past 50 is not refused today. A cap on install is a proposal.
+  - 8. 8. A test reads a stored library of 51 and asserts 50 kept and 1 dropped; a test of install past 50 is a proposal.
 - **Data:** the library list.
 - **API and events:** none.
 - **UI:** a library list.
