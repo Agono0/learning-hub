@@ -18,7 +18,7 @@ This file details the FKM block: a small card that shows where a link leads befo
 - **API and events:** Local persistence; no network calls.
 - **UI:** Toggle with sample.
 - **Repo placement:** Settings -> Reading; reading surfaces.
-- **Dependencies:** STG-001.
+- **Dependencies:** the Settings reading options.
 - **Acceptance:**
   - [ ] Preview on or off behavior (unit tests).
   - [ ] Preview on or off display (UI test).
@@ -41,7 +41,7 @@ This file details the FKM block: a small card that shows where a link leads befo
 - **API and events:** Local persistence; no network calls.
 - **UI:** Picker.
 - **Repo placement:** Settings -> Reading; reading surfaces.
-- **Dependencies:** FKM-001, STG-001.
+- **Dependencies:** FKM-001, the Settings reading options.
 - **Acceptance:**
   - [ ] Preview delay behavior (unit tests).
   - [ ] Preview delay display (UI test).
@@ -64,7 +64,7 @@ This file details the FKM block: a small card that shows where a link leads befo
 - **API and events:** Local persistence; no network calls.
 - **UI:** Card marker.
 - **Repo placement:** Settings -> Reading; reading surfaces.
-- **Dependencies:** FKM-001, STG-001.
+- **Dependencies:** FKM-001, the Settings reading options.
 - **Acceptance:**
   - [ ] External link marking behavior (unit tests).
   - [ ] External link marking display (UI test).
@@ -87,7 +87,7 @@ This file details the FKM block: a small card that shows where a link leads befo
 - **API and events:** Local persistence; no network calls.
 - **UI:** Warning state.
 - **Repo placement:** Settings -> Reading; reading surfaces.
-- **Dependencies:** FKM-001, STG-001.
+- **Dependencies:** FKM-001, the Settings reading options.
 - **Acceptance:**
   - [ ] Unsafe link warning behavior (unit tests).
   - [ ] Unsafe link warning display (UI test).
@@ -110,7 +110,7 @@ This file details the FKM block: a small card that shows where a link leads befo
 - **API and events:** Local persistence; no network calls.
 - **UI:** Card.
 - **Repo placement:** Settings -> Reading; reading surfaces.
-- **Dependencies:** FKM-001, STG-001.
+- **Dependencies:** FKM-001, the Settings reading options.
 - **Acceptance:**
   - [ ] Preview accessibility behavior (unit tests).
   - [ ] Preview accessibility display (UI test).

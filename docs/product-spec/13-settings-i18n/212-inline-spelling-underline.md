@@ -18,7 +18,7 @@ This file details the NTX block: the inline spelling underlines while typing, th
 - **API and events:** Platform spellcheck.
 - **UI:** Inline underlines.
 - **Repo placement:** All text editors.
-- **Dependencies:** EDT-001, STG-001.
+- **Dependencies:** EDT-001, the Settings reading options.
 - **Acceptance:**
   - [ ] Underline rendering (UI tests).
   - [ ] No auto-correct (code review check).

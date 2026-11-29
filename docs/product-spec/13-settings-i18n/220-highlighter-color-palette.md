@@ -18,7 +18,7 @@ This file details the HXR block: the colors learners can use for highlights and 
 - **API and events:** Local persistence; no network calls.
 - **UI:** Palette picker.
 - **Repo placement:** Settings -> Reading; reading surfaces.
-- **Dependencies:** STG-001.
+- **Dependencies:** the Settings reading options.
 - **Acceptance:**
   - [ ] Palette choices behavior (unit tests).
   - [ ] Palette choices display (UI test).
@@ -41,7 +41,7 @@ This file details the HXR block: the colors learners can use for highlights and 
 - **API and events:** Local persistence; no network calls.
 - **UI:** Picker.
 - **Repo placement:** Settings -> Reading; reading surfaces.
-- **Dependencies:** HXR-001, STG-001.
+- **Dependencies:** HXR-001, the Settings reading options.
 - **Acceptance:**
   - [ ] Default highlight color behavior (unit tests).
   - [ ] Default highlight color display (UI test).
@@ -64,7 +64,7 @@ This file details the HXR block: the colors learners can use for highlights and 
 - **API and events:** Local persistence; no network calls.
 - **UI:** Toggle with sample.
 - **Repo placement:** Settings -> Reading; reading surfaces.
-- **Dependencies:** HXR-001, STG-001.
+- **Dependencies:** HXR-001, the Settings reading options.
 - **Acceptance:**
   - [ ] Pattern marks for color-blind use behavior (unit tests).
   - [ ] Pattern marks for color-blind use display (UI test).
@@ -87,7 +87,7 @@ This file details the HXR block: the colors learners can use for highlights and 
 - **API and events:** Local persistence; no network calls.
 - **UI:** Preview.
 - **Repo placement:** Settings -> Reading; reading surfaces.
-- **Dependencies:** HXR-001, STG-001.
+- **Dependencies:** HXR-001, the Settings reading options.
 - **Acceptance:**
   - [ ] Highlight color in dark themes behavior (unit tests).
   - [ ] Highlight color in dark themes display (UI test).
@@ -110,7 +110,7 @@ This file details the HXR block: the colors learners can use for highlights and 
 - **API and events:** Local persistence; no network calls.
 - **UI:** Filter chips.
 - **Repo placement:** Settings -> Reading; reading surfaces.
-- **Dependencies:** HXR-001, STG-001.
+- **Dependencies:** HXR-001, the Settings reading options.
 - **Acceptance:**
   - [ ] Highlight color filter behavior (unit tests).
   - [ ] Highlight color filter display (UI test).

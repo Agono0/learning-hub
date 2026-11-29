@@ -18,7 +18,7 @@ This file details the CJX block: how fast keyboard, wheel and auto-scroll move l
 - **API and events:** Local persistence; no network calls.
 - **UI:** Level picker with preview.
 - **Repo placement:** Settings -> Reading; scrollable surfaces.
-- **Dependencies:** STG-001.
+- **Dependencies:** the Settings reading options.
 - **Acceptance:**
   - [ ] Scroll speed levels behavior (unit tests).
   - [ ] Scroll speed levels display (UI test).
@@ -41,7 +41,7 @@ This file details the CJX block: how fast keyboard, wheel and auto-scroll move l
 - **API and events:** Local persistence; no network calls.
 - **UI:** Play control with speed.
 - **Repo placement:** Settings -> Reading; scrollable surfaces.
-- **Dependencies:** CJX-001, STG-001.
+- **Dependencies:** CJX-001, the Settings reading options.
 - **Acceptance:**
   - [ ] Auto-scroll for reading behavior (unit tests).
   - [ ] Auto-scroll for reading display (UI test).
@@ -64,7 +64,7 @@ This file details the CJX block: how fast keyboard, wheel and auto-scroll move l
 - **API and events:** Local persistence; no network calls.
 - **UI:** Toggle with preview.
 - **Repo placement:** Settings -> Reading; scrollable surfaces.
-- **Dependencies:** CJX-001, STG-001.
+- **Dependencies:** CJX-001, the Settings reading options.
 - **Acceptance:**
   - [ ] Smooth scrolling choice behavior (unit tests).
   - [ ] Smooth scrolling choice display (UI test).
@@ -87,7 +87,7 @@ This file details the CJX block: how fast keyboard, wheel and auto-scroll move l
 - **API and events:** Local persistence; no network calls.
 - **UI:** Picker.
 - **Repo placement:** Settings -> Reading; scrollable surfaces.
-- **Dependencies:** CJX-001, STG-001.
+- **Dependencies:** CJX-001, the Settings reading options.
 - **Acceptance:**
   - [ ] Page-jump key distance behavior (unit tests).
   - [ ] Page-jump key distance display (UI test).
@@ -110,7 +110,7 @@ This file details the CJX block: how fast keyboard, wheel and auto-scroll move l
 - **API and events:** Local persistence; no network calls.
 - **UI:** Toggle.
 - **Repo placement:** Settings -> Reading; scrollable surfaces.
-- **Dependencies:** CJX-001, STG-001.
+- **Dependencies:** CJX-001, the Settings reading options.
 - **Acceptance:**
   - [ ] Scroll position restore behavior (unit tests).
   - [ ] Scroll position restore display (UI test).

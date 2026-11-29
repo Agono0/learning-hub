@@ -152,5 +152,8 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-876..ARE-881 exam matching-pairs authoring depth (`128-exam-matching-pairs-authoring-depth.md`)
 - ARE-882..ARE-887 exam workspace teacher notes depth (`129-exam-workspace-teacher-notes-depth.md`)
 - ARE-888..ARE-893 exam results score distribution depth (`130-exam-results-score-distribution-depth.md`)
+- ARE-894..ARE-899 exam fill-in-the-blank authoring depth (`131-exam-fill-blank-authoring-depth.md`)
+- ARE-900..ARE-905 exam workspace question tags depth (`132-exam-workspace-question-tags-depth.md`)
+- ARE-906..ARE-911 exam results release schedule depth (`133-exam-results-release-schedule-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).

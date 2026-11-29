@@ -18,7 +18,7 @@ This file details the RWJ block: row density choices for list surfaces (comforta
 - **API and events:** Local persistence; sync.
 - **UI:** Density picker.
 - **Repo placement:** Settings -> Appearance; list surfaces.
-- **Dependencies:** LST-001, STG-001, SYN-001.
+- **Dependencies:** LST-001, the Settings reading options, SYN-001.
 - **Acceptance:**
   - [ ] Cross-surface application (UI tests).
   - [ ] Preview (UI test).

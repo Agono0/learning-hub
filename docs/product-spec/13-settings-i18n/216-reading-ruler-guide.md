@@ -18,7 +18,7 @@ This file details the BVH block: a highlight band that follows the reader's line
 - **API and events:** Local persistence; no network calls.
 - **UI:** Switch with preview.
 - **Repo placement:** Settings -> Reading; reading surfaces.
-- **Dependencies:** STG-001.
+- **Dependencies:** the Settings reading options.
 - **Acceptance:**
   - [ ] Ruler on and off behavior (unit tests).
   - [ ] Ruler on and off display (UI test).
@@ -41,7 +41,7 @@ This file details the BVH block: a highlight band that follows the reader's line
 - **API and events:** Local persistence; no network calls.
 - **UI:** Pickers with preview.
 - **Repo placement:** Settings -> Reading; reading surfaces.
-- **Dependencies:** BVH-001, STG-001.
+- **Dependencies:** BVH-001, the Settings reading options.
 - **Acceptance:**
   - [ ] Ruler height and tint behavior (unit tests).
   - [ ] Ruler height and tint display (UI test).
@@ -64,7 +64,7 @@ This file details the BVH block: a highlight band that follows the reader's line
 - **API and events:** Local persistence; no network calls.
 - **UI:** Mode picker.
 - **Repo placement:** Settings -> Reading; reading surfaces.
-- **Dependencies:** BVH-001, STG-001.
+- **Dependencies:** BVH-001, the Settings reading options.
 - **Acceptance:**
   - [ ] Ruler follow mode behavior (unit tests).
   - [ ] Ruler follow mode display (UI test).
@@ -87,7 +87,7 @@ This file details the BVH block: a highlight band that follows the reader's line
 - **API and events:** Local persistence; no network calls.
 - **UI:** Preview with motion state.
 - **Repo placement:** Settings -> Reading; reading surfaces.
-- **Dependencies:** BVH-001, STG-001.
+- **Dependencies:** BVH-001, the Settings reading options.
 - **Acceptance:**
   - [ ] Ruler and reduced motion behavior (unit tests).
   - [ ] Ruler and reduced motion display (UI test).
@@ -110,7 +110,7 @@ This file details the BVH block: a highlight band that follows the reader's line
 - **API and events:** Local persistence; no network calls.
 - **UI:** Reset button.
 - **Repo placement:** Settings -> Reading; reading surfaces.
-- **Dependencies:** BVH-001, STG-001.
+- **Dependencies:** BVH-001, the Settings reading options.
 - **Acceptance:**
   - [ ] Ruler reset and defaults behavior (unit tests).
   - [ ] Ruler reset and defaults display (UI test).

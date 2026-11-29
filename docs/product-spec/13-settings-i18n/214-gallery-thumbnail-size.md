@@ -18,7 +18,7 @@ This file details the SZY block: thumbnail size choices in the media gallery, th
 - **API and events:** Local persistence.
 - **UI:** Size control.
 - **Repo placement:** Gallery surfaces; settings.
-- **Dependencies:** GRL-001, STG-001, TRX-001.
+- **Dependencies:** GRL-001, the Settings reading options, TRX-001.
 - **Acceptance:**
   - [ ] Control sync (UI test).
   - [ ] Animation behavior (UI test).

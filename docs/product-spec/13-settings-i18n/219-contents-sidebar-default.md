@@ -18,7 +18,7 @@ This file details the GPY block: whether the table of contents sidebar starts op
 - **API and events:** Local persistence; no network calls.
 - **UI:** Picker.
 - **Repo placement:** Settings -> Reading; document surfaces.
-- **Dependencies:** STG-001.
+- **Dependencies:** the Settings reading options.
 - **Acceptance:**
   - [ ] Sidebar default behavior (unit tests).
   - [ ] Sidebar default display (UI test).
@@ -41,7 +41,7 @@ This file details the GPY block: whether the table of contents sidebar starts op
 - **API and events:** Local persistence; no network calls.
 - **UI:** Picker and drag handle.
 - **Repo placement:** Settings -> Reading; document surfaces.
-- **Dependencies:** GPY-001, STG-001.
+- **Dependencies:** GPY-001, the Settings reading options.
 - **Acceptance:**
   - [ ] Sidebar width behavior (unit tests).
   - [ ] Sidebar width display (UI test).
@@ -64,7 +64,7 @@ This file details the GPY block: whether the table of contents sidebar starts op
 - **API and events:** Local persistence; no network calls.
 - **UI:** Picker.
 - **Repo placement:** Settings -> Reading; document surfaces.
-- **Dependencies:** GPY-001, STG-001.
+- **Dependencies:** GPY-001, the Settings reading options.
 - **Acceptance:**
   - [ ] Heading depth behavior (unit tests).
   - [ ] Heading depth display (UI test).
@@ -87,7 +87,7 @@ This file details the GPY block: whether the table of contents sidebar starts op
 - **API and events:** Local persistence; no network calls.
 - **UI:** Toggle.
 - **Repo placement:** Settings -> Reading; document surfaces.
-- **Dependencies:** GPY-001, STG-001.
+- **Dependencies:** GPY-001, the Settings reading options.
 - **Acceptance:**
   - [ ] Sidebar follows reading behavior (unit tests).
   - [ ] Sidebar follows reading display (UI test).
@@ -110,7 +110,7 @@ This file details the GPY block: whether the table of contents sidebar starts op
 - **API and events:** Local persistence; no network calls.
 - **UI:** Focus ring.
 - **Repo placement:** Settings -> Reading; document surfaces.
-- **Dependencies:** GPY-001, STG-001.
+- **Dependencies:** GPY-001, the Settings reading options.
 - **Acceptance:**
   - [ ] Sidebar keyboard use behavior (unit tests).
   - [ ] Sidebar keyboard use display (UI test).

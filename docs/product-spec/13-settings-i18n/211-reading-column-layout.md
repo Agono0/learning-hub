@@ -18,7 +18,7 @@ This file details the GVQ block: single- and multi-column reading layouts for lo
 - **API and events:** Local persistence.
 - **UI:** Layout picker with preview.
 - **Repo placement:** Settings -> Reading; reading surfaces.
-- **Dependencies:** STG-001.
+- **Dependencies:** the Settings reading options.
 - **Acceptance:**
   - [ ] Width fallback (UI test).
   - [ ] Preview (UI test).
