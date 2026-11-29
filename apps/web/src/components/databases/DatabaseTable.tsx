@@ -1,5 +1,5 @@
 'use client'
-import React, { useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import {
   cellText,
   cellValue,
@@ -171,6 +171,11 @@ export function DatabaseTable({
   trash: (rowId: string) => Promise<void>
 }) {
   const [top, setTop] = useState(0)
+  const viewport = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    setTop(0)
+    if (viewport.current) viewport.current.scrollTop = 0
+  }, [viewId, result])
   const view = database.views.find((v) => v.id === viewId)!
   const properties = view.config.visiblePropertyIds
     .map((id) => database.properties.find((p) => p.id === id && p.deletedAt === null))
@@ -209,6 +214,7 @@ export function DatabaseTable({
     )
   return (
     <div
+      ref={viewport}
       className="max-h-[480px] max-w-full overflow-auto rounded-xl border border-neutral-300 dark:border-neutral-600"
       onScroll={(e) => setTop(e.currentTarget.scrollTop)}
     >

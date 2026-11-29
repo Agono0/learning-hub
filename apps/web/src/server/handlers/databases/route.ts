@@ -78,3 +78,16 @@ export const POST = withRoute(async (req: Request) => {
     ),
   )
 })
+
+export const viewConfigInput = z
+  .object({
+    version: z.literal(1),
+    visiblePropertyIds: z.array(entityId).max(100),
+    filter: z.unknown(),
+    sorts: z
+      .array(z.object({ propertyId: entityId, direction: z.enum(['asc', 'desc']) }).strict())
+      .max(100),
+    groupBy: entityId.nullable(),
+    showNewProperties: z.boolean(),
+  })
+  .strict()

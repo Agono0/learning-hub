@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { beforeAll, expect, it, vi } from 'vitest'
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'databases-api-')), 'db.sqlite')
 let H: {
+  draftQuery: typeof import('@/server/handlers/databases/[id]/query/route')
   root: typeof import('@/server/handlers/databases/route')
   detail: typeof import('@/server/handlers/databases/[id]/route')
   properties: typeof import('@/server/handlers/databases/[id]/properties/route')
@@ -21,6 +22,7 @@ const req = (path: string, method = 'GET', body?: unknown) =>
 const ctx = (id: string) => ({ params: Promise.resolve({ id }) })
 beforeAll(async () => {
   H = {
+    draftQuery: await import('@/server/handlers/databases/[id]/query/route'),
     root: await import('@/server/handlers/databases/route'),
     detail: await import('@/server/handlers/databases/[id]/route'),
     properties: await import('@/server/handlers/databases/[id]/properties/route'),
@@ -162,4 +164,76 @@ it('uses native transport with explicit scope for reads and writes', async () =>
   expect(transport.send).toHaveBeenCalledWith('/api/databases?workspaceId=scope', 'POST', {
     title: 'New',
   })
+})
+
+it('queries temporary configs without persisting filters, and rejects invalid draft references', async () => {
+  const { workspace: w } = await (
+    await H.workspaces.POST(req('workspaces', 'POST', { action: 'create', name: 'Draft query' }))
+  ).json()
+  const scope = `workspaceId=${w.id}`
+  const { database: d } = await (
+    await H.root.POST(req(`databases?${scope}`, 'POST', { title: 'Drafts' }))
+  ).json()
+  await H.rows.POST(req(`databases/${d.id}/rows?${scope}`, 'POST', { title: 'Match' }), ctx(d.id))
+  await H.rows.POST(req(`databases/${d.id}/rows?${scope}`, 'POST', { title: 'Other' }), ctx(d.id))
+  const config = {
+    ...d.views[0].config,
+    filter: {
+      op: 'and',
+      items: [{ propertyId: d.properties[0].id, operator: 'contains', value: 'Match' }],
+    },
+  }
+  const response = await H.draftQuery.POST(
+    req(`databases/${d.id}/query?${scope}`, 'POST', { viewId: d.defaultViewId, config, limit: 1 }),
+    ctx(d.id),
+  )
+  expect(response.status).toBe(200)
+  expect((await response.json()).total).toBe(1)
+  const after = await (await H.detail.GET(req(`databases/${d.id}?${scope}`), ctx(d.id))).json()
+  expect(after.database.views[0].config.filter.items).toEqual([])
+  config.filter.items[0].propertyId = '0'.repeat(26)
+  expect(
+    (
+      await H.draftQuery.POST(
+        req(`databases/${d.id}/query?${scope}`, 'POST', { viewId: d.defaultViewId, config }),
+        ctx(d.id),
+      )
+    ).status,
+  ).toBe(404)
+  expect(
+    (
+      await H.draftQuery.POST(
+        req(`databases/${d.id}/query?${scope}`, 'POST', {
+          viewId: d.defaultViewId,
+          config: d.views[0].config,
+          limit: 1001,
+        }),
+        ctx(d.id),
+      )
+    ).status,
+  ).toBe(400)
+})
+
+it('saves a stored view through the strict API without leaking storage metadata', async () => {
+  const { databaseViewPayload } = await import('@/lib/databases-api')
+  const { workspace: w } = await (
+    await H.workspaces.POST(req('workspaces', 'POST', { action: 'create', name: 'Saved views' }))
+  ).json()
+  const scope = `workspaceId=${w.id}`
+  const { database: d } = await (
+    await H.root.POST(req(`databases?${scope}`, 'POST', { title: 'Save contract' }))
+  ).json()
+  const stored = d.views[0]
+  expect(stored.databaseId).toBe(d.id)
+  const config = { ...stored.config, sorts: [{ propertyId: d.properties[0].id, direction: 'asc' }] }
+  const response = await H.views.POST(
+    req(`databases/${d.id}/views?${scope}`, 'POST', {
+      action: 'update',
+      view: databaseViewPayload({ ...stored, config }),
+    }),
+    ctx(d.id),
+  )
+  expect(response.status).toBe(200)
+  const after = await (await H.detail.GET(req(`databases/${d.id}?${scope}`), ctx(d.id))).json()
+  expect(after.database.views[0].config.sorts).toEqual(config.sorts)
 })

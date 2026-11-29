@@ -2,13 +2,25 @@
 import React, { useEffect, useRef, useState } from 'react'
 import {
   PROPERTY_TYPES,
+  validateView,
+  type ViewConfig,
   type CellValue,
   type DatabaseState,
   type PropertyType,
   type QueryResult,
 } from '@learning-hub/core/databases/index'
 import { apiGet, apiSend } from '@/lib/transport'
-import { databaseRequest } from '@/lib/databases-api'
+import { createTranslator } from '@learning-hub/core/i18n/index'
+import { useStoredSetting } from '@/lib/settings-store'
+import {
+  readViewDraft,
+  viewDraftKey,
+  sameConfig,
+  draftConflict,
+  type ViewDraft,
+} from '@/lib/database-view-drafts'
+import { DatabaseViewSettings } from './DatabaseViewSettings'
+import { databaseRequest, queryDatabaseDraft, databaseViewPayload } from '@/lib/databases-api'
 import { DatabaseTable } from './DatabaseTable'
 const control =
   'min-h-11 min-w-0 rounded-lg border border-neutral-300 bg-transparent px-3 py-2 text-sm dark:border-neutral-600'
@@ -32,8 +44,10 @@ export function DatabaseWorkspace() {
     [busy, setBusy] = useState(false)
   const [propertyType, setPropertyType] = useState<PropertyType>('text'),
     [propertyName, setPropertyName] = useState('')
-  const [settings, setSettings] = useState(''),
+  const [draft, setDraft] = useState<ViewDraft | null>(null),
     [revision, setRevision] = useState(0)
+  const locale = useStoredSetting<string>('language.locale')
+  const { t } = createTranslator(locale)
   const sequence = useRef(0)
   useEffect(() => {
     let alive = true
@@ -91,19 +105,24 @@ export function DatabaseWorkspace() {
     databaseRequest<{ database: DatabaseState }>(`databases/${id}`, scope)
       .then(async ({ database: d }) => {
         const selected = d.views.some((v) => v.id === viewId) ? viewId : d.defaultViewId
-        const q = new URLSearchParams({
-          viewId: selected,
-          offset: String(offset),
-          limit: '100',
-          search,
-          locale: document.documentElement.lang.startsWith('ar') ? 'ar' : 'en',
-        })
-        const rows = await databaseRequest<QueryResult>(`databases/${id}/rows?${q}`, scope)
+        const savedView = d.views.find((v) => v.id === selected)!
+        const local = readViewDraft(
+          localStorage.getItem(viewDraftKey(scope, id, selected)),
+          d,
+          savedView,
+        )
+        const rows = await queryDatabaseDraft(
+          id,
+          scope,
+          selected,
+          local?.config ?? savedView.config,
+          { offset, limit: 100, search, locale: locale.startsWith('ar') ? 'ar' : 'en' },
+        )
         if (alive && n === sequence.current) {
           setDatabase(d)
           setViewId(selected)
           setResult(rows)
-          setSettings(JSON.stringify(d.views.find((v) => v.id === selected)!.config, null, 2))
+          setDraft(local)
         }
       })
       .catch((e) => {
@@ -112,7 +131,7 @@ export function DatabaseWorkspace() {
     return () => {
       alive = false
     }
-  }, [scope, id, viewId, offset, search, revision])
+  }, [scope, id, viewId, offset, search, revision, locale])
   async function action(fn: () => Promise<void>) {
     setError('')
     setBusy(true)
@@ -130,9 +149,52 @@ export function DatabaseWorkspace() {
     setCollections(r.databases)
   }
   async function viewAction(body: unknown) {
-    await databaseRequest(`databases/${id}/views`, scope, 'POST', body)
+    const action = body as {
+      action: string
+      view?: import('@learning-hub/core/databases/index').DatabaseView
+    }
+    const payload =
+      action.action === 'update' && action.view
+        ? { action: 'update', view: databaseViewPayload(action.view) }
+        : body
+    await databaseRequest(`databases/${id}/views`, scope, 'POST', payload)
   }
   const view = database?.views.find((v) => v.id === viewId)
+  const effectiveConfig = draft?.config ?? view?.config
+  const effectiveDatabase =
+    database && view && effectiveConfig
+      ? {
+          ...database,
+          views: database.views.map((v) =>
+            v.id === viewId ? { ...v, config: effectiveConfig } : v,
+          ),
+        }
+      : database
+  function updateDraft(config: ViewConfig) {
+    if (!database || !view) return
+    try {
+      validateView(database, { ...view, config })
+      const next: ViewDraft = {
+        version: 1,
+        base: draft?.base ?? structuredClone(view.config),
+        config: structuredClone(config),
+        savedAt: Date.now(),
+      }
+      const key = viewDraftKey(scope, id, viewId)
+      if (sameConfig(config, view.config)) {
+        localStorage.removeItem(key)
+        setDraft(null)
+      } else {
+        localStorage.setItem(key, JSON.stringify(next))
+        setDraft(next)
+      }
+      setOffset(0)
+      setRevision((r) => r + 1)
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Invalid view')
+    }
+  }
+
   return (
     <main className="mx-auto max-w-7xl px-4 pt-8 pb-28 text-neutral-900 sm:px-6 dark:text-neutral-100">
       <header className="mb-6">
@@ -369,8 +431,34 @@ export function DatabaseWorkspace() {
               New row
             </button>
           </div>
+          {effectiveConfig && (
+            <DatabaseViewSettings
+              state={database}
+              view={view}
+              config={effectiveConfig}
+              modified={!!draft}
+              conflict={!!draft && draftConflict(draft, view.config)}
+              busy={busy}
+              t={t}
+              onChange={updateDraft}
+              onReset={() => {
+                localStorage.removeItem(viewDraftKey(scope, id, viewId))
+                setDraft(null)
+                setOffset(0)
+                setRevision((r) => r + 1)
+              }}
+              onSave={() =>
+                void action(async () => {
+                  if (!draft) return
+                  await viewAction({ action: 'update', view: { ...view, config: draft.config } })
+                  localStorage.removeItem(viewDraftKey(scope, id, viewId))
+                  setDraft(null)
+                })
+              }
+            />
+          )}
           <DatabaseTable
-            database={database}
+            database={effectiveDatabase!}
             result={result}
             viewId={viewId}
             edit={async (rowId, propertyId, value: CellValue) => {
@@ -516,41 +604,6 @@ export function DatabaseWorkspace() {
                 )}
               </div>
             ))}
-            <label className="mt-4 block">
-              View configuration JSON
-              <textarea
-                aria-label="View configuration JSON"
-                className={`${control} mt-2 min-h-48 w-full font-mono text-xs`}
-                value={settings}
-                onChange={(e) => setSettings(e.target.value)}
-              />
-            </label>
-            <div className="mt-2 flex gap-2">
-              <button
-                className={control}
-                disabled={busy}
-                onClick={() =>
-                  void action(() =>
-                    viewAction({
-                      action: 'update',
-                      view: { ...view, config: JSON.parse(settings) },
-                    }),
-                  )
-                }
-              >
-                Save view settings
-              </button>
-              <button
-                className={control}
-                onClick={() => setSettings(JSON.stringify(view.config, null, 2))}
-              >
-                Reset view settings
-              </button>
-            </div>
-            <p className="mt-2 text-xs opacity-70">
-              Advanced local configuration: visiblePropertyIds, filter, sorts, groupBy and
-              showNewProperties. Invalid changes are rejected without saving.
-            </p>
           </details>
         </section>
       ) : (

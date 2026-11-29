@@ -11,3 +11,26 @@ export async function databaseRequest<T>(
     ? apiGet<T>(url.pathname + url.search)
     : apiSend<T>(url.pathname + url.search, method, body)
 }
+
+export async function queryDatabaseDraft(
+  databaseId: string,
+  workspaceId: string,
+  viewId: string,
+  config: import('@learning-hub/core/databases/index').ViewConfig,
+  options: { offset?: number; limit?: number; search?: string; locale?: 'en' | 'ar' } = {},
+) {
+  return databaseRequest<import('@learning-hub/core/databases/index').QueryResult>(
+    `databases/${databaseId}/query`,
+    workspaceId,
+    'POST',
+    { viewId, config, ...options },
+  )
+}
+
+/** Omit storage metadata when sending a view through the strict update contract. */
+export function databaseViewPayload(
+  view: import('@learning-hub/core/databases/index').DatabaseView,
+) {
+  const { id, name, layout, position, config } = view
+  return { id, name, layout, position, config }
+}
