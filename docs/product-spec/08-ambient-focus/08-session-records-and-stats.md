@@ -180,7 +180,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
 - **API and events:** none; local generation.
 - **UI:** an export dialog with format, range and a size estimate.
 - **Repo placement:** `apps/web/src/lib/export-sessions.ts` (new), tests `apps/web/tests/export-sessions.test.ts` (new).
-- **Dependencies:** AMB-900, AMB-901, AMB-901.
+- **Dependencies:** AMB-900, AMB-901.
 - **Acceptance:**
   - [ ] CSV opens with Arabic intact.
   - [ ] JSON round trips without duplicates.
