@@ -788,5 +788,14 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-4800..ARE-4805 exam learner note view by staff rule depth (`773-exam-learner-note-view-by-staff-rule-depth.md`)
 - ARE-4806..ARE-4811 exam learner note offline save rule depth (`774-exam-learner-note-offline-save-rule-depth.md`)
 - ARE-4812..ARE-4817 exam learner note print rule depth (`775-exam-learner-note-print-rule-depth.md`)
+- ARE-4818..ARE-4823 exam invigilator call button rule depth (`776-exam-invigilator-call-button-rule-depth.md`)
+- ARE-4824..ARE-4829 exam invigilator call wording rule depth (`777-exam-invigilator-call-wording-rule-depth.md`)
+- ARE-4830..ARE-4835 exam invigilator call queue rule depth (`778-exam-invigilator-call-queue-rule-depth.md`)
+- ARE-4836..ARE-4841 exam invigilator call timer rule depth (`779-exam-invigilator-call-timer-rule-depth.md`)
+- ARE-4842..ARE-4847 exam invigilator call privacy rule depth (`780-exam-invigilator-call-privacy-rule-depth.md`)
+- ARE-4848..ARE-4853 exam invigilator call keyboard rule depth (`781-exam-invigilator-call-keyboard-rule-depth.md`)
+- ARE-4854..ARE-4859 exam invigilator call offline rule depth (`782-exam-invigilator-call-offline-rule-depth.md`)
+- ARE-4860..ARE-4865 exam invigilator call log rule depth (`783-exam-invigilator-call-log-rule-depth.md`)
+- ARE-4866..ARE-4871 exam invigilator call closing rule depth (`784-exam-invigilator-call-closing-rule-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
