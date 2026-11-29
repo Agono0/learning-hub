@@ -260,6 +260,11 @@ import * as conceptualChange from '../server/handlers/conceptual-change/route'
 import * as deliberate from '../server/handlers/deliberate/route'
 import * as scaffolding from '../server/handlers/scaffolding/route'
 import * as updateNotes from '../server/handlers/update/notes/route'
+import * as plansLimitsRoute from '../server/handlers/plans/limits/route'
+import * as plansCurrentRoute from '../server/handlers/plans/current/route'
+import * as plansTrialRoute from '../server/handlers/plans/trial/route'
+import * as plansSeatsRoute from '../server/handlers/plans/seats/route'
+import * as usageRoute from '../server/handlers/usage/route'
 import * as calendarImport from '../server/handlers/calendar/import/route'
 import * as embodiedLearningRoute from '../server/handlers/embodied-learning/route'
 import * as designsRoute from '../server/handlers/designs/route'
@@ -552,6 +557,11 @@ add('deliberate', deliberate)
 add('scaffolding', scaffolding)
 add('share-channels', shareChannels)
 add('update/notes', updateNotes)
+add('plans/limits', plansLimitsRoute)
+add('plans/current', plansCurrentRoute)
+add('plans/trial', plansTrialRoute)
+add('plans/seats', plansSeatsRoute)
+add('usage', usageRoute)
 add('calendar/import', calendarImport)
 add('embodied-learning', embodiedLearningRoute)
 add('designs', designsRoute)

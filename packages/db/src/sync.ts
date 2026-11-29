@@ -72,6 +72,13 @@ const SKIP_TABLES = new Set([
   'import_jobs',
   'import_mappings',
   'imported_objects',
+  // Plans and usage (bundle 9 slice 9e): hosted state mirrored locally; merging
+  // from another device would double-count usage or resurrect an expired grant.
+  'workspace_entitlements',
+  'usage_meters',
+  'usage_corrections',
+  'limit_changes',
+  'seat_count_snapshots',
 ])
 
 function str(val: unknown): string {
