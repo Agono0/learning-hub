@@ -23,7 +23,9 @@ test('cards render as glass over palette shapes', async ({ page }) => {
 
   // The pane is translucent, not opaque: an opaque card would hide the shapes behind it.
   const bg = await panel.evaluate((el) => getComputedStyle(el).backgroundColor)
-  expect(bg).toMatch(/rgba?\(/)
+  // Browsers report the colour as rgba() or, for color-mix tokens, oklab(... / alpha).
+  const alpha = Number(/(?:,\s*|\/\s*)(0?\.\d+)\s*\)/.exec(bg)?.[1] ?? '1')
+  expect(alpha).toBeLessThan(0.95)
 
   // Exactly one ambient wash and one scatter layer for the page.
   await expect(page.getByTestId('ambient-aura')).toHaveCount(1)
