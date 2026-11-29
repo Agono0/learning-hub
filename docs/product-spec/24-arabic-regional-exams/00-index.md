@@ -797,5 +797,14 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-4854..ARE-4859 exam invigilator call offline rule depth (`782-exam-invigilator-call-offline-rule-depth.md`)
 - ARE-4860..ARE-4865 exam invigilator call log rule depth (`783-exam-invigilator-call-log-rule-depth.md`)
 - ARE-4866..ARE-4871 exam invigilator call closing rule depth (`784-exam-invigilator-call-closing-rule-depth.md`)
+- ARE-4872..ARE-4877 exam break request button rule depth (`785-exam-break-request-button-rule-depth.md`)
+- ARE-4878..ARE-4883 exam break request wording rule depth (`786-exam-break-request-wording-rule-depth.md`)
+- ARE-4884..ARE-4889 exam break request timer rule depth (`787-exam-break-request-timer-rule-depth.md`)
+- ARE-4890..ARE-4895 exam break request approval rule depth (`788-exam-break-request-approval-rule-depth.md`)
+- ARE-4896..ARE-4901 exam break request privacy rule depth (`789-exam-break-request-privacy-rule-depth.md`)
+- ARE-4902..ARE-4907 exam break request keyboard rule depth (`790-exam-break-request-keyboard-rule-depth.md`)
+- ARE-4908..ARE-4913 exam break request offline rule depth (`791-exam-break-request-offline-rule-depth.md`)
+- ARE-4914..ARE-4919 exam break request return rule depth (`792-exam-break-request-return-rule-depth.md`)
+- ARE-4920..ARE-4925 exam break request log rule depth (`793-exam-break-request-log-rule-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
