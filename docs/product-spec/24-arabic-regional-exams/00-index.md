@@ -59,5 +59,8 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-307..ARE-313 exam analytics depth (`35-exam-analytics-depth.md`)
 - ARE-314..ARE-319 practice mode depth (`36-practice-mode-depth.md`)
 - ARE-320..ARE-326 exam accessibility depth (`37-exam-accessibility-depth.md`)
+- ARE-327..ARE-332 results and certificates (`38-results-and-certificates.md`)
+- ARE-333..ARE-339 regional calendar depth (`39-regional-calendar-depth.md`)
+- ARE-340..ARE-346 exam sharing discovery (`40-exam-sharing-discovery.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
