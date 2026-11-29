@@ -60,7 +60,15 @@ for (const [name, path] of PAGES) {
         (v) => v.impact === 'serious' || v.impact === 'critical',
       )
       const summary = blocking.map(
-        (v) => `${v.id} x${v.nodes.length}: ${v.nodes[0]?.target.join(' ')} (${v.help})`,
+        (v) =>
+          `${v.id} x${v.nodes.length} (${v.help})\n` +
+          v.nodes
+            .slice(0, 3)
+            .map(
+              (n) =>
+                `   ${n.target.join(' ')} :: ${n.html.slice(0, 160)} :: ${(n.any[0]?.message ?? n.all[0]?.message ?? n.none[0]?.message ?? '').slice(0, 160)}`,
+            )
+            .join('\n'),
       )
       expect(summary, summary.join('\n')).toEqual([])
     })
