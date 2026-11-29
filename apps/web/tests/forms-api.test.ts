@@ -34,6 +34,7 @@ type Handlers = {
   copy: typeof import('@/server/handlers/forms/[id]/copy/route')
   rotate: typeof import('@/server/handlers/forms/[id]/rotate-link/route')
   exportCsv: typeof import('@/server/handlers/forms/[id]/export.csv/route')
+  versions: typeof import('@/server/handlers/forms/[id]/versions/route')
   responses: typeof import('@/server/handlers/forms/[id]/responses/route')
   responseRow: typeof import('@/server/handlers/forms/[id]/responses/[rowId]/route')
   publicForm: typeof import('@/server/handlers/f/[publicId]/route')
@@ -54,6 +55,7 @@ beforeAll(async () => {
     copy: await import('@/server/handlers/forms/[id]/copy/route'),
     rotate: await import('@/server/handlers/forms/[id]/rotate-link/route'),
     exportCsv: await import('@/server/handlers/forms/[id]/export.csv/route'),
+    versions: await import('@/server/handlers/forms/[id]/versions/route'),
     responses: await import('@/server/handlers/forms/[id]/responses/route'),
     responseRow: await import('@/server/handlers/forms/[id]/responses/[rowId]/route'),
     publicForm: await import('@/server/handlers/f/[publicId]/route'),
@@ -283,6 +285,14 @@ describe('drafts and the submitter token (FFM-004, FRS-009)', () => {
   })
 })
 
+describe('the version history (FFM-008)', () => {
+  it('lists published versions', async () => {
+    const { formId } = await makePublishedForm()
+    const body = await readJson(await H.versions.GET(new Request(url(`/api/forms/${formId}/versions`))))
+    expect((body.versions as unknown[]).length).toBeGreaterThanOrEqual(1)
+  })
+})
+
 describe('the export (FRS-007)', () => {
   it('exports quoted CSV with a BOM and honors the status filter', async () => {
     const { formId, publicId, nameFieldId } = await makePublishedForm()
@@ -292,8 +302,10 @@ describe('the export (FRS-007)', () => {
     const res = await H.exportCsv.GET(new Request(url(`/api/forms/${formId}/export.csv`)))
     expect(res.status).toBe(200)
     expect(res.headers.get('content-type')).toContain('text/csv')
-    const text = await res.text()
-    expect(text.startsWith('\uFEFF')).toBe(true)
+    const bytes = new Uint8Array(await res.arrayBuffer())
+    // res.text() strips the BOM, so check the raw bytes (EF BB BF).
+    expect([...bytes.slice(0, 3)]).toEqual([0xef, 0xbb, 0xbf])
+    const text = new TextDecoder().decode(bytes)
     expect(text).toContain('"a, ""b"""')
     const none = await H.exportCsv.GET(
       new Request(url(`/api/forms/${formId}/export.csv?status=archived`)),

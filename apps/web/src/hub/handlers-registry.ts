@@ -26,6 +26,7 @@ import * as formsIdPublish from '../server/handlers/forms/[id]/publish/route'
 import * as formsIdCopy from '../server/handlers/forms/[id]/copy/route'
 import * as formsIdRotateLink from '../server/handlers/forms/[id]/rotate-link/route'
 import * as formsIdExportCsv from '../server/handlers/forms/[id]/export.csv/route'
+import * as formsIdVersions from '../server/handlers/forms/[id]/versions/route'
 import * as formsIdResponses from '../server/handlers/forms/[id]/responses/route'
 import * as formsIdResponseRow from '../server/handlers/forms/[id]/responses/[rowId]/route'
 import * as formsIdDraft from '../server/handlers/forms/[id]/draft/route'
@@ -371,6 +372,7 @@ add('forms/[id]/publish', formsIdPublish)
 add('forms/[id]/copy', formsIdCopy)
 add('forms/[id]/rotate-link', formsIdRotateLink)
 add('forms/[id]/export.csv', formsIdExportCsv)
+add('forms/[id]/versions', formsIdVersions)
 add('forms/[id]/responses', formsIdResponses)
 add('forms/[id]/responses/[rowId]', formsIdResponseRow)
 add('forms/[id]/draft', formsIdDraft)
