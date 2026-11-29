@@ -3,7 +3,7 @@ import { defaultRegistry, exportMarkdown, toBlockMap } from '@learning-hub/core/
 import { noteTags } from '@learning-hub/core/note-system/index'
 import type { LearningHubDB } from '../index'
 import { noteTagIndex, workspacePages } from '../schema'
-import { getPageTree } from './blocks'
+import { readPageBlocks } from './blocks'
 
 /**
  * The tag index writer (notes bundle C), kept apart from `note-system.ts` so the page repository
@@ -14,7 +14,9 @@ export function pageMarkdown(db: LearningHubDB, pageId: string): string {
   try {
     return exportMarkdown(
       defaultRegistry,
-      toBlockMap(getPageTree(pageId, { includeDeleted: false, db })),
+      // readPageBlocks reads the JSON body without copying it into block rows, so indexing a page
+      // never migrates a body. Deleted blocks are skipped by the exporter's live child walk.
+      toBlockMap(readPageBlocks(pageId, db)),
     )
   } catch {
     // An unreadable body keeps the page out of text search but never breaks the others.
