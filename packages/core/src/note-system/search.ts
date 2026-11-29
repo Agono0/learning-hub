@@ -135,10 +135,16 @@ export interface SearchableNote {
   text: string
   properties: Record<string, unknown>
   updatedAt?: number
+  /**
+   * Tag keys already known for this note (from the tag index). When present they
+   * replace reading the text, so a tag only search never needs the body.
+   */
+  tags?: readonly string[]
 }
 
 /** The tag keys of a note (text and property), as the search sees them. */
 export function searchTagKeys(note: SearchableNote): string[] {
+  if (note.tags) return [...note.tags]
   return noteTags({ text: note.text, properties: note.properties }).map((t) => t.key)
 }
 

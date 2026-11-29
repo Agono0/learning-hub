@@ -2959,6 +2959,68 @@ export const designs = table(
   ],
 )
 
+/**
+ * Note tag index (notes bundle C). One row per tag on one page: the tag in its normalized form
+ * (`project/alpha`), the spelling the author used, how many times it is used on the page and where
+ * it came from (`inline` text, the `tags` property, or both). It is derived data: the page body and
+ * `properties.tags` stay the truth, and `rebuildPageTags` can recreate every row. Device-local like
+ * the page tables it indexes (sync skip list and the outbound cloud strip list).
+ */
+export const noteTagIndex = table(
+  'note_tag_index',
+  {
+    pageId: text('page_id')
+      .notNull()
+      .references(() => workspacePages.id),
+    workspaceId: text('workspace_id').notNull(),
+    tag: text('tag').notNull(),
+    label: text('label').notNull(),
+    uses: integer('uses').notNull().default(1),
+    source: text('source').$type<'inline' | 'property' | 'both'>().notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.pageId, t.tag] }),
+    index('note_tag_index_workspace_tag_idx').on(t.workspaceId, t.tag),
+  ],
+)
+/**
+ * Declared property types of a workspace (notes bundle C): `status` is text, `rating` is a number.
+ * The value itself stays in `workspace_pages.properties`; this only says how the panel edits it and
+ * how the search compares it. `name_key` is the case-folded name, so `Status` and `status` are one
+ * property. Device-local.
+ */
+export const notePropertyDefs = table(
+  'note_property_defs',
+  {
+    workspaceId: text('workspace_id')
+      .notNull()
+      .references(() => pageWorkspaces.id),
+    nameKey: text('name_key').notNull(),
+    name: text('name').notNull(),
+    type: text('type')
+      .$type<'text' | 'number' | 'checkbox' | 'date' | 'datetime' | 'list' | 'tags' | 'link'>()
+      .notNull(),
+    createdAt: integer('created_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.workspaceId, t.nameKey] })],
+)
+/**
+ * Per workspace settings of the note system (notes bundle C): the weekday a week starts on for
+ * weekly notes, and when the tag index was last built in full (null until the first full build, so
+ * pages that existed before the index get indexed once). Device-local.
+ */
+export const noteSystemSettings = table('note_system_settings', {
+  workspaceId: text('workspace_id')
+    .primaryKey()
+    .references(() => pageWorkspaces.id),
+  weekStart: text('week_start')
+    .$type<'monday' | 'sunday' | 'saturday'>()
+    .notNull()
+    .default('monday'),
+  tagsIndexedAt: integer('tags_indexed_at'),
+  updatedAt: integer('updated_at').notNull(),
+})
 // ─── Ambient focus (bundle 5) ───────────────────────────────────────────────
 
 /**
