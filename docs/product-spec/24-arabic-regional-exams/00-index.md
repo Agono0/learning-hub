@@ -275,5 +275,14 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-1614..ARE-1619 exam question stem snippets depth (`251-exam-question-stem-snippets-depth.md`)
 - ARE-1620..ARE-1625 exam print draft watermark depth (`252-exam-print-draft-watermark-depth.md`)
 - ARE-1626..ARE-1631 exam at a glance card depth (`253-exam-at-a-glance-card-depth.md`)
+- ARE-1632..ARE-1637 exam support person note depth (`254-exam-support-person-note-depth.md`)
+- ARE-1638..ARE-1643 exam questions per screen depth (`255-exam-questions-per-screen-depth.md`)
+- ARE-1644..ARE-1649 exam moderation sampling depth (`256-exam-moderation-sampling-depth.md`)
+- ARE-1650..ARE-1655 exam section by section release depth (`257-exam-section-by-section-release-depth.md`)
+- ARE-1656..ARE-1661 exam mark edit history view depth (`258-exam-mark-edit-history-view-depth.md`)
+- ARE-1662..ARE-1667 exam passage side by side layout depth (`259-exam-passage-side-by-side-layout-depth.md`)
+- ARE-1668..ARE-1673 exam rules summary for learners depth (`260-exam-rules-summary-for-learners-depth.md`)
+- ARE-1674..ARE-1679 exam marking step size depth (`261-exam-marking-step-size-depth.md`)
+- ARE-1680..ARE-1685 exam reference sheet depth (`262-exam-reference-sheet-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
