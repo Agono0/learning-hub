@@ -37,7 +37,6 @@ export type AuraShape =
 /** Which palette hue a shape wears (1 accent, 2 info, 3 warning). */
 export type AuraHue = 1 | 2 | 3
 
-
 /** Where the shape sits behind the card. Cards are top-aligned, so `corner` keeps clear of text. */
 export type AuraPlacement = 'corner' | 'edge' | 'wide' | 'tr' | 'br' | 'bl' | 'tl'
 
