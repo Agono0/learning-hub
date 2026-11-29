@@ -288,7 +288,9 @@ describe('drafts and the submitter token (FFM-004, FRS-009)', () => {
 describe('the version history (FFM-008)', () => {
   it('lists published versions', async () => {
     const { formId } = await makePublishedForm()
-    const body = await readJson(await H.versions.GET(new Request(url(`/api/forms/${formId}/versions`))))
+    const body = await readJson(
+      await H.versions.GET(new Request(url(`/api/forms/${formId}/versions`))),
+    )
     expect((body.versions as unknown[]).length).toBeGreaterThanOrEqual(1)
   })
 })
