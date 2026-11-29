@@ -45,6 +45,8 @@ import { ChipPicker } from '@/components/ui/chip-picker'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { useGsapCountUp } from '@/lib/useGsapCountUp'
 import { MixerPanel } from '@/components/ambient/MixerPanel'
+import { BreathingBreak } from '@/components/focus/BreathingBreak'
+import { useStoredSetting } from '@/lib/settings-store'
 import { FlowStatePanel } from '@/components/FlowStatePanel'
 import Link from 'next/link'
 import dynamic from 'next/dynamic'
@@ -336,6 +338,8 @@ export default function FocusPage() {
   const [leaks, setLeaks] = useState(0)
   const [xpToast, setXpToast] = useState<string | null>(null)
   const [show3DMode, setShow3DMode] = useState(false)
+  const [showBreathing, setShowBreathing] = useState(false)
+  const locale = useStoredSetting<string>('language.locale')
   const running = session !== null
 
   const startedAtMs = useRef<number | null>(null)
@@ -737,6 +741,19 @@ export default function FocusPage() {
       {activeTab === 'standard' && (
         <>
           <MixerPanel />
+          {/* Breathing and grounding breaks (AMB-2100..2105): user-started
+              only, never counted as focus time. */}
+          {showBreathing ? (
+            <BreathingBreak locale={locale} onClose={() => setShowBreathing(false)} />
+          ) : (
+            <button
+              type="button"
+              onClick={() => setShowBreathing(true)}
+              className="mt-2 inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs text-neutral-600 hover:bg-neutral-100 dark:text-secondary dark:hover:bg-neutral-800"
+            >
+              Breathing break
+            </button>
+          )}
           {/* Immersive scene screen (AMB-002): full-viewport scene view. */}
           <Link
             href="/scene"
