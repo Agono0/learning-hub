@@ -37,5 +37,6 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-158..ARE-165 exam notifications and reminders (`13-exam-notifications.md`)
 - ARE-166..ARE-173 grading review and disputes (`14-grading-disputes.md`)
 - ARE-174..ARE-181 oral and practical exams (`15-oral-practical-exams.md`)
+- ARE-182..ARE-188 exam question import (`16-exam-question-import.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
