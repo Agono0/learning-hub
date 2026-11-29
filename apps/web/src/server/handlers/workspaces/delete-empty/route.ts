@@ -1,0 +1,20 @@
+/**
+ * POST /api/workspaces/delete-empty — the one-step delete for an empty
+ * workspace (WCR-004, spec 15.12): typed name confirmation, no grace
+ * period, slug freed immediately. A workspace with content or history goes
+ * through the two-step delete instead (rule 3).
+ */
+import { z } from 'zod'
+import { deleteEmptyWorkspace } from '@learning-hub/db'
+import { readJson, withRoute } from '@/lib/api'
+
+const bodySchema = z.object({
+  workspaceId: z.string().trim().min(1).max(200),
+  actorId: z.string().trim().min(1).max(200),
+  typedName: z.string().trim().min(1).max(200),
+})
+
+export const POST = withRoute(async (req: Request) => {
+  const body = await readJson(req, bodySchema)
+  return Response.json(deleteEmptyWorkspace(body))
+})

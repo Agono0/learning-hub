@@ -1,10 +1,37 @@
+/**
+ * /api/workspaces — two workspace concepts share this route:
+ *
+ * - Page workspaces (bundle 2b): the pages tree, action-dispatched. These
+ *   actions and their response shapes are unchanged from main.
+ * - The tenant registry (bundle 9 slice 9g, WCR-001, spec 15.12): the new
+ *   `create-tenant` action. One transaction: one owner, free plan,
+ *   first-run defaults, no content (rules 1 to 3). The response is the id,
+ *   the slug and the owner's role — nothing the client has to guess
+ *   (rule 8).
+ */
 import { z } from 'zod'
-import { createPageWorkspace, listPageWorkspaces, projectLegacyNotes } from '@learning-hub/db'
+import {
+  createPageWorkspace,
+  createWorkspace,
+  listPageWorkspaces,
+  projectLegacyNotes,
+} from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
 import { pageAction } from '../pages/route'
+
 export const GET = withRoute(async () => {
   return Response.json({ workspaces: listPageWorkspaces() })
 })
+
+const createTenantSchema = z.object({
+  action: z.literal('create-tenant'),
+  name: z.string().trim().min(1).max(200),
+  slug: z.string().trim().min(3).max(40).optional(),
+  creatorId: z.string().trim().min(1).max(200),
+  creatorEmail: z.string().trim().email().max(320),
+  creatorLanguage: z.string().trim().min(2).max(20).default('en'),
+})
+
 /** Projection is an explicit user action, never a mutating GET or automatic overwrite. */
 export const POST = withRoute(async (req: Request) => {
   const body = await readJson(
@@ -12,8 +39,13 @@ export const POST = withRoute(async (req: Request) => {
     z.discriminatedUnion('action', [
       z.object({ action: z.literal('create'), name: z.string().min(1).max(200) }).strict(),
       z.object({ action: z.literal('project-notes') }).strict(),
+      createTenantSchema,
     ]),
   )
+  if (body.action === 'create-tenant') {
+    const { action: _action, ...input } = body
+    return Response.json(createWorkspace(input), { status: 201 })
+  }
   return pageAction(() =>
     Response.json(
       body.action === 'create'

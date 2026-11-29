@@ -340,7 +340,13 @@ export function listMembers(workspaceId: string, opts: { db?: LearningHubDB } = 
   return members.map((m) => ({
     ...m,
     countsAsSeat: seatMap.get(m.id) ?? false,
-    pendingInvite: invites.find((i) => i.email === m.email) ?? null,
+    // Project to the PendingInviteRow summary the list type promises: id,
+    // email, role and invitedAt only, never the token hash or internals.
+    pendingInvite:
+      invites
+        .filter((i) => i.email === m.email)
+        .map((i) => ({ id: i.id, email: i.email, role: i.role, invitedAt: i.createdAt }))[0] ??
+      null,
   }))
 }
 

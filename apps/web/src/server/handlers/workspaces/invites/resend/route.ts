@@ -1,0 +1,19 @@
+/**
+ * POST /api/workspaces/invites/resend — resend an invite (INV-003, spec
+ * 15.14). Issues a new token and invalidates the old one (rule 1); a resend
+ * after expiry issues a fresh expiry (rule 6).
+ */
+import { z } from 'zod'
+import { resendInvite } from '@learning-hub/db'
+import { readJson, withRoute } from '@/lib/api'
+
+const bodySchema = z.object({
+  workspaceId: z.string().trim().min(1).max(200),
+  actorId: z.string().trim().min(1).max(200),
+  inviteId: z.string().trim().min(1).max(200),
+})
+
+export const POST = withRoute(async (req: Request) => {
+  const body = await readJson(req, bodySchema)
+  return Response.json(resendInvite(body))
+})
