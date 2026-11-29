@@ -1,6 +1,20 @@
 import { expect, test } from '@playwright/test'
-import { join } from 'node:path'
+import { strToU8, zipSync } from 'fflate'
 /** DBS-307: a Notion export zip becomes rows, with ids stripped from titles. */
+const A = 'a1b2c3d4e5f60718293a4b5c6d7e8f90'
+const B = '0123456789abcdef0123456789abcdef'
+/** Built here, not committed: the repo ignores *.zip. */
+const notionZip = () =>
+  Buffer.from(
+    zipSync({
+      [`Export/Write plan ${B}.md`]: strToU8(
+        `# Write plan\n\nStatus: Done\n\nSee [Other](Other%20page%20${A}.md).\n`,
+      ),
+      [`Export/Other page ${A}.md`]: strToU8('# Other page\n\nHello\n'),
+      'Export/Tasks.csv': strToU8('Name\nx\n'),
+      'Export/pic.png': strToU8('x'),
+    }),
+  )
 test('imports a Notion export zip as rows', async ({ page }) => {
   test.setTimeout(120000)
   await page.goto('/databases', { waitUntil: 'domcontentloaded' })
@@ -18,7 +32,7 @@ test('imports a Notion export zip as rows', async ({ page }) => {
   await panel.locator('summary').click()
   await panel
     .getByLabel('Notion export (.zip)', { exact: true })
-    .setInputFiles(join(__dirname, 'fixtures', 'notion.zip'))
+    .setInputFiles({ name: 'export.zip', mimeType: 'application/zip', buffer: notionZip() })
   await expect(panel).toContainText('2 rows will be created.')
   await expect(panel).toContainText('Not imported: 1 CSV files')
   for (const [width, dark] of [
