@@ -16,7 +16,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Data:** `SttEngine {model, transcribe, ready}`, progress info `{status, progress?, file?}` (verified).
 - **API and events:** `getWhisperEngine(onProgress?)`, `getAvailableSpeechMode()`, `recordMicAudio(maxDurationMs=15000, onAudioLevel?)` (exist).
 - **UI:** A dictate button, an engine label ('On this device' or 'Browser speech'), a download dialog, a level meter.
-- **Repo placement:** `packages/core/src/apps/web/src/lib/stt-client.ts (exists).ts` (new), tests `packages/core/tests/stt-client.ts (exists).test.ts` (new)
+- **Repo placement:** apps/web/src/lib/stt-client.ts (exists)
 - **Dependencies:** LGV-001
 - **Acceptance:**
   - [ ] The first dictation without the model shows the download dialog with a size and Cancel.
@@ -44,7 +44,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Data:** Recording result `{audio16k: Float32Array}`; 16 kHz mono; 15 s is 240000 samples.
 - **API and events:** `recordMicAudio` (exists, to change).
 - **UI:** Record button toggles to Stop, level meter, countdown text, permission help.
-- **Repo placement:** `packages/core/src/apps/web/src/lib/stt-client.ts (exists).ts` (new), tests `packages/core/tests/stt-client.ts (exists).test.ts` (new)
+- **Repo placement:** apps/web/src/lib/stt-client.ts (exists)
 - **Dependencies:** WHS-001
 - **Acceptance:**
   - [ ] Pressing Stop returns audio within 300 ms.
@@ -71,7 +71,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Data:** Note fields `{source: 'dictation'|'typed', engine?: 'whisper'|'webspeech', lang?}` (proposal).
 - **API and events:** Event `annotation.dictated {engine, lang, chars}` (no text).
 - **UI:** Note editor with a microphone button, transcript in an editable field, Save and Discard.
-- **Repo placement:** `packages/core/src/apps/web annotation editor (new part).ts` (new), tests `packages/core/tests/web annotation editor (new part).test.ts` (new)
+- **Repo placement:** apps/web annotation editor (new part)
 - **Dependencies:** WHS-001, WHS-002
 - **Acceptance:**
   - [ ] A dictated note is not saved until Save is pressed.

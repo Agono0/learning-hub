@@ -16,7 +16,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Data:** Baseline file `titles-missing.txt` with route paths (proposal).
 - **API and events:** Next.js `metadata` export or `generateMetadata` per page.
 - **UI:** Browser tab, history and window list show the page name.
-- **Repo placement:** `packages/core/src/apps/web/app/**/page.tsx (116 files), apps/web/app/layout.tsx (exists).ts` (new), tests `packages/core/tests/layout.tsx (exists).test.ts` (new)
+- **Repo placement:** apps/web/app/**/page.tsx (116 files), apps/web/app/layout.tsx (exists)
 - **Dependencies:** TRN-002
 - **Acceptance:**
   - [ ] Every page has a distinct title.
@@ -44,7 +44,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Data:** No stored data; reads `tasks` and `currentTask` (verified shape `{title, timeSpentOnDay}`).
 - **API and events:** `trackedTitle`, `useTrackedTitle` (exist).
 - **UI:** Browser tab title only.
-- **Repo placement:** `packages/core/src/packages/core/src/tasks/work-context.ts, apps/web/src/lib/use-tracked-title.ts (exist).ts` (new), tests `packages/core/tests/use-tracked-title.ts (exist).test.ts` (new)
+- **Repo placement:** packages/core/src/tasks/work-context.ts, apps/web/src/lib/use-tracked-title.ts (exist)
 - **Dependencies:** PGT-001
 - **Acceptance:**
   - [ ] A tracked task shows its minutes in the tab and the number grows each minute.
@@ -72,7 +72,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Data:** Lock shape `{active, mode, sessionId, endsAt}` (verified).
 - **API and events:** `maxFocusNotificationDecision`, `maxFocusNotificationCopy`, `useMaxFocusNotifier` (exist).
 - **UI:** Notification, lock screen text, exit form.
-- **Repo placement:** `packages/core/src/apps/web/src/lib/use-max-focus-notifier.tsx (exists).ts` (new), tests `packages/core/tests/use-max-focus-notifier.tsx (exists).test.ts` (new)
+- **Repo placement:** apps/web/src/lib/use-max-focus-notifier.tsx (exists)
 - **Dependencies:** PGT-001, FNL-001
 - **Acceptance:**
   - [ ] engaged then unlocked replace each other by tag.

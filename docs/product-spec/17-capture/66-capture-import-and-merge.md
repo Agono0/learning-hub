@@ -16,7 +16,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Data:** Reads `BackupFile` envelope; writes through `mergeBackup`; result `MergeResult` (verified).
 - **API and events:** Function `mergeBackup`; events `import.started`, `import.finished {inserted, updated, tombstoned}`.
 - **UI:** File chooser, a confirm step showing the file name and size, a progress state and a result summary with the five counts.
-- **Repo placement:** `packages/core/src/packages/db/src/sync.ts (exists), capture import screen (new).ts` (new), tests `packages/core/tests/sync.ts (exists), capture import screen (new).test.ts` (new)
+- **Repo placement:** packages/db/src/sync.ts (exists), capture import screen (new)
 - **Dependencies:** BCK-001
 - **Acceptance:**
   - [ ] A file with an unknown table is refused before any write with the table named.
@@ -41,7 +41,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Data:** No table. In memory preview `{tables: {name, rowCount}[], fileDate}`.
 - **API and events:** Function `previewBackup(file)` (new) using the same schema.
 - **UI:** A summary list, a warning line, Import and Cancel buttons.
-- **Repo placement:** `packages/core/src/packages/db/src/backup.ts (exists), capture import screen (new).ts` (new), tests `packages/core/tests/backup.ts (exists), capture import screen (new).test.ts` (new)
+- **Repo placement:** packages/db/src/backup.ts (exists), capture import screen (new)
 - **Dependencies:** IMQ-001
 - **Acceptance:**
   - [ ] The preview of a valid file lists row counts and writes nothing (row counts in the database unchanged).
@@ -65,7 +65,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Data:** Reads `MergeResult` plus a per row log `{table, key, outcome: inserted|updated|kept_local|tombstoned, at}` (new, in memory).
 - **API and events:** Event `import.conflicts_listed {count}`.
 - **UI:** A summary sentence, a list with Show more, and a text export button.
-- **Repo placement:** `packages/core/src/packages/db/src/sync.ts (exists), capture import screen (new).ts` (new), tests `packages/core/tests/sync.ts (exists), capture import screen (new).test.ts` (new)
+- **Repo placement:** packages/db/src/sync.ts (exists), capture import screen (new)
 - **Dependencies:** IMQ-001
 - **Acceptance:**
   - [ ] With 3 changed items the list has 3 rows each with outcome and time.

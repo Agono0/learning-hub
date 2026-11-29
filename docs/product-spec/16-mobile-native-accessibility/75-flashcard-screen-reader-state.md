@@ -16,7 +16,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Data:** Existing state `{id, front, back, hint?, deckTitle?, currentIndex?, totalCount?, currentFace, isFlipped, flipCount}` (verified). Proposed new field `lang`.
 - **API and events:** Functions `createFlashcardA11yState`, `flipCardA11y`, `getFlashcardA11yAttributes` (exist). Event `card.flipped {flipCount}`.
 - **UI:** Card region with a flip button, the face text, and a visually hidden live region for the announcement.
-- **Repo placement:** `packages/core/src/packages/core/src/a11y/wcag.ts (exists), apps/web card view (new wiring).ts` (new), tests `packages/core/tests/web card view (new wiring).test.ts` (new)
+- **Repo placement:** packages/core/src/a11y/wcag.ts (exists), apps/web card view (new wiring)
 - **Dependencies:** LNS-001
 - **Acceptance:**
   - [ ] For index 0 of 10 the region label is 'Card 1 of 10: Question side'.
@@ -42,7 +42,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Data:** Uses `currentIndex`, `totalCount`, `deckTitle` of the verified state.
 - **API and events:** Event `session.queue_changed {total}`.
 - **UI:** Progress text above the card and an announcement on queue change.
-- **Repo placement:** `packages/core/src/packages/core/src/a11y/wcag.ts (exists).ts` (new), tests `packages/core/tests/wcag.ts (exists).test.ts` (new)
+- **Repo placement:** packages/core/src/a11y/wcag.ts (exists)
 - **Dependencies:** FSR-001
 - **Acceptance:**
   - [ ] Index 11 of 12 reads 'Card 12 of 12'.
@@ -67,7 +67,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Data:** No new table. Uses the scheduler preview result `{rating, intervalDays}`.
 - **API and events:** Event `card.rated {rating}` after the existing review write.
 - **UI:** Four buttons with minimum 44 pixel targets, visible only on the answer face.
-- **Repo placement:** `packages/core/src/packages/core/src/a11y/wcag.ts, apps/web review view (new wiring).ts` (new), tests `packages/core/tests/web review view (new wiring).test.ts` (new)
+- **Repo placement:** packages/core/src/a11y/wcag.ts, apps/web review view (new wiring)
 - **Dependencies:** FSR-001, LNS-001
 - **Acceptance:**
   - [ ] On the question face no rating button is reachable by Tab.

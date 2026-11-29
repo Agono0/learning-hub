@@ -17,7 +17,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Data:** Constants above (verified). Response bodies `{ok:true, source, characters}` and `{ok:false, error}` (verified for the success and 502 forms).
 - **API and events:** POST ingest route with modes `url`, `epub`, `markdown` (exists).
 - **UI:** An error line under the import field with the fixed text and a Paste text button that focuses the Markdown tab.
-- **Repo placement:** `packages/core/src/apps/web/src/server/handlers/reading/ingest/route.ts, apps/web/src/lib/html-limit.ts, packages/core/src/html-scan.ts (exist).ts` (new), tests `packages/core/tests/html-scan.ts (exist).test.ts` (new)
+- **Repo placement:** apps/web/src/server/handlers/reading/ingest/route.ts, apps/web/src/lib/html-limit.ts, packages/core/src/html-scan.ts (exist)
 - **Dependencies:** WKM-001
 - **Acceptance:**
   - [ ] HTML of exactly 4194304 chars imports as a chapter; 4194305 gives 422.
@@ -44,7 +44,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Data:** `ScanStats {chars}` (verified).
 - **API and events:** `withScanStats`, scan helpers (exist).
 - **UI:** No UI.
-- **Repo placement:** `packages/core/src/packages/core/src/html-scan.ts (exists).ts` (new), tests `packages/core/tests/html-scan.ts (exists).test.ts` (new)
+- **Repo placement:** packages/core/src/html-scan.ts (exists)
 - **Dependencies:** HLM-001
 - **Acceptance:**
   - [ ] 10000 unclosed `<p` openings scan with work under 4 times the input.
@@ -71,7 +71,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Data:** Event `{kind: 'article'|'chapter', reason: 'too_large'|'too_little_text'|'bytes_cap'}` (proposal).
 - **API and events:** The ingest route (exists).
 - **UI:** Error line, Paste text button, optional chapter list for EPUB.
-- **Repo placement:** `packages/core/src/apps/web reading import dialog (exists, edit), chapter list (new).ts` (new), tests `packages/core/tests/web reading import dialog (exists, edit), chapter list (new).test.ts` (new)
+- **Repo placement:** apps/web reading import dialog (exists, edit), chapter list (new)
 - **Dependencies:** HLM-001, RTY-001
 - **Acceptance:**
   - [ ] A refused import leaves the source count unchanged.

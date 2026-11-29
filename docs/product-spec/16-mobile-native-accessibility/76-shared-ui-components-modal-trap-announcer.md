@@ -17,7 +17,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Data:** No data. Props (verified): `open, onClose, title, description?, children, footer?, size (sm md lg xl), role, className`.
 - **API and events:** No API. Proposed new props: `initialFocus`, `closeLabel`, `dismissOnBackdrop`.
 - **UI:** A centered panel with title, optional description, body, optional footer; sizes max-w-md, lg, 2xl, 4xl.
-- **Repo placement:** `packages/core/src/apps/web/src/ui/Modal.tsx (exists).ts` (new), tests `packages/core/tests/Modal.tsx (exists).test.ts` (new)
+- **Repo placement:** apps/web/src/ui/Modal.tsx (exists)
 - **Dependencies:** UIC-002
 - **Acceptance:**
   - [ ] An alertdialog for permanent delete opens with focus on Cancel.
@@ -45,7 +45,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Data:** No data. Props (verified): `children, active, onEscape, initialFocusRef, restoreFocus, className, as`.
 - **API and events:** No API.
 - **UI:** No visible UI; behavior only.
-- **Repo placement:** `packages/core/src/apps/web/src/ui/FocusTrap.tsx (exists).ts` (new), tests `packages/core/tests/FocusTrap.tsx (exists).test.ts` (new)
+- **Repo placement:** apps/web/src/ui/FocusTrap.tsx (exists)
 - **Dependencies:** LNS-001
 - **Acceptance:**
   - [ ] Tab on the last element goes to the first; Shift+Tab on the first goes to the last.
@@ -72,7 +72,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Data:** No data. Hidden regions with ids above (verified).
 - **API and events:** `announce`, `useAnnounce`, `LiveRegion`; events `online`, `offline` (verified).
 - **UI:** A hidden live region pair and a calm banner with icon, text and dismiss.
-- **Repo placement:** `packages/core/src/apps/web/src/ui/LiveAnnouncer.tsx, apps/web/src/ui/OfflineBanner.tsx (exist).ts` (new), tests `packages/core/tests/OfflineBanner.tsx (exist).test.ts` (new)
+- **Repo placement:** apps/web/src/ui/LiveAnnouncer.tsx, apps/web/src/ui/OfflineBanner.tsx (exist)
 - **Dependencies:** PWS-004, LNS-001
 - **Acceptance:**
   - [ ] Announcing the same text twice in a row is read twice.

@@ -16,7 +16,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Data:** localStorage `lh-project-bookmarks`: `{ [projectId]: ProjectBookmark[] }` (verified); proposed per project cap 50.
 - **API and events:** `loadBookmarks(projectId)`, `addBookmark({projectId, type, value, title})`, `removeBookmark(projectId, bookmarkId)` (exist); proposed `removeProjectBookmarks(projectId)`.
 - **UI:** List under the project: type badge, title or value, Remove; empty text 'No bookmarks yet'.
-- **Repo placement:** `packages/core/src/apps/web/src/lib/project-bookmarks.ts (exists).ts` (new), tests `packages/core/tests/project-bookmarks.ts (exists).test.ts` (new)
+- **Repo placement:** apps/web/src/lib/project-bookmarks.ts (exists)
 - **Dependencies:** PJB-002
 - **Acceptance:**
   - [ ] Two projects keep separate lists.
@@ -43,7 +43,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Data:** No new data.
 - **API and events:** Pure `isSafeBookmarkUrl(value): boolean` (new); clipboard write via `navigator.clipboard.writeText`.
 - **UI:** Row actions by type: url opens in a new tab; file and command show Copy; unsafe URL shows plain text with 'Not a web link'.
-- **Repo placement:** `packages/core/src/apps/web/app/tasks/projects/detail/page.tsx (exists).ts` (new), tests `packages/core/tests/page.tsx (exists).test.ts` (new)
+- **Repo placement:** apps/web/app/tasks/projects/detail/page.tsx (exists)
 - **Dependencies:** PJB-001
 - **Acceptance:**
   - [ ] A javascript: value never becomes a link.
@@ -70,7 +70,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Data:** Form state `{type, value, title}` in component state only.
 - **API and events:** Uses `addBookmark` (exists).
 - **UI:** Select, value input, optional title, Add button, inline error and status line.
-- **Repo placement:** `packages/core/src/apps/web/app/tasks/projects/detail/page.tsx (exists).ts` (new), tests `packages/core/tests/page.tsx (exists).test.ts` (new)
+- **Repo placement:** apps/web/app/tasks/projects/detail/page.tsx (exists)
 - **Dependencies:** PJB-001, PJB-002
 - **Acceptance:**
   - [ ] Add stays disabled for blank or spaces.

@@ -16,7 +16,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Data:** No data. Props (verified): `checked, onChange, label, description?, disabled?, className?`.
 - **API and events:** No API.
 - **UI:** A row: label and description at the start, switch at the end; states on, off, disabled on, disabled off, focus.
-- **Repo placement:** `packages/core/src/apps/web/src/ui/Toggle.tsx (exists).ts` (new), tests `packages/core/tests/Toggle.tsx (exists).test.ts` (new)
+- **Repo placement:** apps/web/src/ui/Toggle.tsx (exists)
 - **Dependencies:** BIN-001
 - **Acceptance:**
   - [ ] The accessible name is the label text and the role is switch.
@@ -43,7 +43,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Data:** No data. Props (verified): `items [{key, label, icon?}], value, onChange, label`.
 - **API and events:** No API.
 - **UI:** A segmented control row; states selected, unselected, focus; the pill slides to the selected tab.
-- **Repo placement:** `packages/core/src/apps/web/src/ui/Tabs.tsx (exists).ts` (new), tests `packages/core/tests/Tabs.tsx (exists).test.ts` (new)
+- **Repo placement:** apps/web/src/ui/Tabs.tsx (exists)
 - **Dependencies:** UIK-001, UIC-001
 - **Acceptance:**
   - [ ] Every tab has `aria-controls` and the panel has `aria-labelledby` after the fix.
@@ -70,7 +70,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Data:** No data. Props (verified): `label, value, onChange, min, max, step, format, disabled, className` plus input attributes.
 - **API and events:** No API.
 - **UI:** A label row with value, a track with thumb; states default, focus, disabled.
-- **Repo placement:** `packages/core/src/apps/web/src/ui/Slider.tsx (exists).ts` (new), tests `packages/core/tests/Slider.tsx (exists).test.ts` (new)
+- **Repo placement:** apps/web/src/ui/Slider.tsx (exists)
 - **Dependencies:** UIK-001
 - **Acceptance:**
   - [ ] `aria-valuetext` reads '15 minutes' when `format` adds the unit.
@@ -95,7 +95,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Data:** App setting `reduce_motion` boolean (proposal) in the device local prefs.
 - **API and events:** `useReducedMotion(): boolean`.
 - **UI:** Settings row 'Reduce motion' with state word.
-- **Repo placement:** `packages/core/src/apps/web/src/lib/useReducedMotion.ts (exists).ts` (new), tests `packages/core/tests/useReducedMotion.ts (exists).test.ts` (new)
+- **Repo placement:** apps/web/src/lib/useReducedMotion.ts (exists)
 - **Dependencies:** UIK-002
 - **Acceptance:**
   - [ ] With the system preference on, the hook returns true after mount.

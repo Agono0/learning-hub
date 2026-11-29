@@ -16,7 +16,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Data:** Props as listed; no stored data.
 - **API and events:** No API; role attributes as listed.
 - **UI:** EmptyState with icon, title, body, action; Callout in 7 tones; Skeleton block; hidden loading status text beside skeletons.
-- **Repo placement:** `packages/core/src/apps/web/src/ui/Feedback.tsx (exists).ts` (new), tests `packages/core/tests/Feedback.tsx (exists).test.ts` (new)
+- **Repo placement:** apps/web/src/ui/Feedback.tsx (exists)
 - **Dependencies:** FBK-002
 - **Acceptance:**
   - [ ] A danger Callout has role alert.
@@ -43,7 +43,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Data:** Props as listed.
 - **API and events:** No API; optional `data-testid` passes through (verified).
 - **UI:** Pill with optional dot and icon; 7 tones.
-- **Repo placement:** `packages/core/src/apps/web/src/ui/Feedback.tsx (exists).ts` (new), tests `packages/core/tests/Feedback.tsx (exists).test.ts` (new)
+- **Repo placement:** apps/web/src/ui/Feedback.tsx (exists)
 - **Dependencies:** FBK-001
 - **Acceptance:**
   - [ ] Each of the 7 tones renders its classes.
@@ -71,7 +71,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Data:** Props as listed; no stored data.
 - **API and events:** No API.
 - **UI:** Tile with header row (icon, label, badge or trend), large value, optional bar with label and percent, hint line.
-- **Repo placement:** `packages/core/src/apps/web/src/ui/StatCard.tsx (exists).ts` (new), tests `packages/core/tests/StatCard.tsx (exists).test.ts` (new)
+- **Repo placement:** apps/web/src/ui/StatCard.tsx (exists)
 - **Dependencies:** FBK-001, FBK-002
 - **Acceptance:**
   - [ ] Value 3 of max 4 shows 75 percent.

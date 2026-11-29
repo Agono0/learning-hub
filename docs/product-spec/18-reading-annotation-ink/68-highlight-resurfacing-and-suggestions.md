@@ -16,7 +16,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Data:** Existing `HighlightRow {id, sourceId, text, strength 0..1, lastReviewedAt?, triaged 0|1|2}` (verified).
 - **API and events:** Function `resurfaceHighlights(rows, today, limit)` (exists); endpoint reads rows server side.
 - **UI:** A list of up to 10 highlights with source title, one explanation sentence and Keep and Discard buttons.
-- **Repo placement:** `packages/core/src/packages/core/src/reading.ts (exists), apps/web reading queue (new wiring).ts` (new), tests `packages/core/tests/web reading queue (new wiring).test.ts` (new)
+- **Repo placement:** packages/core/src/reading.ts (exists), apps/web reading queue (new wiring)
 - **Dependencies:** RSM-001
 - **Acceptance:**
   - [ ] With the six worked inputs the weights equal the listed values to 4 decimals.
@@ -43,7 +43,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Data:** Writes `triaged`, `strength`, `lastReviewedAt` on the highlight row (verified `TriageUpdate`).
 - **API and events:** Functions `triageUpdate`, `resurfaceSeen` (exist); events `highlight.kept`, `highlight.discarded`, `highlight.seen`.
 - **UI:** Keep and Discard buttons, an Undo toast, polite announcement 'Kept' or 'Discarded, undo available'.
-- **Repo placement:** `packages/core/src/packages/core/src/reading.ts (exists).ts` (new), tests `packages/core/tests/reading.ts (exists).test.ts` (new)
+- **Repo placement:** packages/core/src/reading.ts (exists)
 - **Dependencies:** HLX-001
 - **Acceptance:**
   - [ ] Keep at 0.9 returns strength 1.
@@ -69,7 +69,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Data:** No table. Result is `string[]`; saved ones become highlight rows with `strength` 0.5 (proposal initial value).
 - **API and events:** Function `extractHighlightCandidates` (exists); endpoint `POST /api/reading/highlights` as the source comment states.
 - **UI:** A checklist of up to 10 sentences, a Save highlights button and a count.
-- **Repo placement:** `packages/core/src/packages/core/src/reading.ts (exists).ts` (new), tests `packages/core/tests/reading.ts (exists).test.ts` (new)
+- **Repo placement:** packages/core/src/reading.ts (exists)
 - **Dependencies:** HLX-001
 - **Acceptance:**
   - [ ] A 29 character sentence is never suggested and a 31 character sentence can be.
@@ -96,7 +96,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Data:** Cards go to the existing cards store after review; no new table.
 - **API and events:** Function `sourceToClozePrompt` (exists); local checker `verifyClozeAnswers(text, cards)` (new).
 - **UI:** A review list showing each card text with the blank, the answer and a checkbox, plus the dropped count.
-- **Repo placement:** `packages/core/src/packages/core/src/reading.ts (exists), packages/core/src/ai.ts (referenced by the source comment, not read).ts` (new), tests `packages/core/tests/ai.ts (referenced by the source comment, not read).test.ts` (new)
+- **Repo placement:** packages/core/src/reading.ts (exists), packages/core/src/ai.ts (referenced by the source comment, not read)
 - **Dependencies:** HLX-003
 - **Acceptance:**
   - [ ] A card whose answer is not in the excerpt is dropped and counted.

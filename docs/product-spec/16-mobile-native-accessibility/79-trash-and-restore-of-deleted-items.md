@@ -16,7 +16,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Data:** Entry shape above (verified); key `lh:task-trash`; limit 200.
 - **API and events:** `DELETE /api/tasks/<id>` returns the entry; `POST /api/tasks/<id>/restore`; functions `listTrashEntries`, `putTrashEntry`, `removeTrashEntry`, `purgeExpiredEntries`, `restoreFromTrash`.
 - **UI:** A Trash list showing title, deleted via, days left with text, Restore and Delete now buttons.
-- **Repo placement:** `packages/core/src/packages/core/src/tasks/trash.ts, apps/web/src/lib/task-trash.ts (exist).ts` (new), tests `packages/core/tests/task-trash.ts (exist).test.ts` (new)
+- **Repo placement:** packages/core/src/tasks/trash.ts, apps/web/src/lib/task-trash.ts (exist)
 - **Dependencies:** CNF-001
 - **Acceptance:**
   - [ ] A task deleted 29.5 days ago shows '1 day left'.
@@ -43,7 +43,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Data:** No data beyond TTH-001.
 - **API and events:** No new API.
 - **UI:** List rows with title, via, days left text; confirmation dialogs.
-- **Repo placement:** `packages/core/src/apps/web/src/ui trash view (exists, name only).ts` (new), tests `packages/core/tests/ui trash view (exists, name only).test.ts` (new)
+- **Repo placement:** apps/web/src/ui trash view (exists, name only)
 - **Dependencies:** TTH-001, UIC-001
 - **Acceptance:**
   - [ ] Rows at 0, 3 and 20 days show danger, warning and neutral tones with text.
@@ -69,7 +69,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Data:** Proposal: reuse `TrashEntry` with `kind`; capture snapshot includes media references.
 - **API and events:** `DELETE /api/hud/capture` changes to move to trash; new restore call `POST /api/hud/capture/<id>/restore` (proposal).
 - **UI:** The trash list shows tasks and captures with a type word.
-- **Repo placement:** `packages/core/src/packages/core/src/tasks/trash.ts (exists), shared trash module (new).ts` (new), tests `packages/core/tests/trash.ts (exists), shared trash module (new).test.ts` (new)
+- **Repo placement:** packages/core/src/tasks/trash.ts (exists), shared trash module (new)
 - **Dependencies:** TTH-001, QIB-004
 - **Acceptance:**
   - [ ] Deleting a capture keeps it restorable for 30 days.

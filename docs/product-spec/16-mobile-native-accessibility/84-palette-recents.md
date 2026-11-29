@@ -16,7 +16,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Data:** localStorage `lh-palette-recent-searches`: JSON array of up to 5 strings (verified); proposed setting `search.keepRecents` default true.
 - **API and events:** Exports `pushRecentSearch`, `getRecentSearches`, `saveRecentSearches`, `rememberSearch`, `clearRecentSearches`, `RECENT_SEARCH_LIMIT` (exist).
 - **UI:** No UI here; shown by RCN-002.
-- **Repo placement:** `packages/core/src/apps/web/src/lib/recent-searches.ts (exists).ts` (new), tests `packages/core/tests/recent-searches.ts (exists).test.ts` (new)
+- **Repo placement:** apps/web/src/lib/recent-searches.ts (exists)
 - **Dependencies:** RCN-002
 - **Acceptance:**
   - [ ] Six distinct queries leave the 5 newest.
@@ -44,7 +44,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Data:** State `recents: string[]` (max 5), `debounced`, `query`.
 - **API and events:** Calls `GET /api/search?q=` (exists); no new endpoint.
 - **UI:** Palette with empty input: 'Recent' heading, up to 5 rows, 'Clear recents' row; with input: results and 'Search everything for ...'.
-- **Repo placement:** `packages/core/src/apps/web/src/components/CommandPalette.tsx (exists).ts` (new), tests `packages/core/tests/CommandPalette.tsx (exists).test.ts` (new)
+- **Repo placement:** apps/web/src/components/CommandPalette.tsx (exists)
 - **Dependencies:** RCN-001
 - **Acceptance:**
   - [ ] Opening the palette with 3 stored queries shows 3 rows.
@@ -70,7 +70,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Data:** No new data; diagnostics include `search.keepRecents` only.
 - **API and events:** `/api/search` unchanged.
 - **UI:** Empty states as listed; a polite status line with the result count.
-- **Repo placement:** `packages/core/src/apps/web/src/components/CommandPalette.tsx (exists).ts` (new), tests `packages/core/tests/CommandPalette.tsx (exists).test.ts` (new)
+- **Repo placement:** apps/web/src/components/CommandPalette.tsx (exists)
 - **Dependencies:** RCN-001, RCN-002
 - **Acceptance:**
   - [ ] No match shows the hint text.

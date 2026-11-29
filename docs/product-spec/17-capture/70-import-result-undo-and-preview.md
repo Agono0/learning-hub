@@ -17,7 +17,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Data:** Response `{ok, deckId, deckName, imported, rejectedCards, skippedModels[]}` (verified); proposed `rejections[{index, reason}]`.
 - **API and events:** POST `/api/import` (exists).
 - **UI:** A status line with the headline, an amber warning line and an alert role when partial.
-- **Repo placement:** `packages/core/src/apps/web/src/server/handlers/import/route.ts, apps/web/src/lib/import-summary.ts (exist).ts` (new), tests `packages/core/tests/import-summary.ts (exist).test.ts` (new)
+- **Repo placement:** apps/web/src/server/handlers/import/route.ts, apps/web/src/lib/import-summary.ts (exist)
 - **Dependencies:** SPT-001
 - **Acceptance:**
   - [ ] A clean file reports 'Imported 120 cards' with no warning.
@@ -44,7 +44,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Data:** No new table; import record `{deckId, importedAt, kind}` can be read from the deck description or stored (proposal).
 - **API and events:** `DELETE` of the deck (exists); `POST /api/import/undo {deckId}` (new, proposal).
 - **UI:** Undo button on the result line, confirm dialog with counts and the keep reviewed choice.
-- **Repo placement:** `packages/core/src/apps/web/app/backup/page.tsx (exists), undo route (new).ts` (new), tests `packages/core/tests/page.tsx (exists), undo route (new).test.ts` (new)
+- **Repo placement:** apps/web/app/backup/page.tsx (exists), undo route (new)
 - **Dependencies:** IRS-001, SPT-006
 - **Acceptance:**
   - [ ] Undo within 7 days with no reviews removes the deck and cards.
@@ -71,7 +71,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Data:** Response `{ok, dryRun: true, wouldImport, wouldReject, skippedModels, deckName, samples[]}` (proposal).
 - **API and events:** POST `/api/import` with `dryRun` (extend).
 - **UI:** Step 1 choose file, step 2 preview with counts and samples, step 3 Import.
-- **Repo placement:** `packages/core/src/apps/web/src/server/handlers/import/route.ts (exists), backup page (exists).ts` (new), tests `packages/core/tests/route.ts (exists), backup page (exists).test.ts` (new)
+- **Repo placement:** apps/web/src/server/handlers/import/route.ts (exists), backup page (exists)
 - **Dependencies:** IRS-001
 - **Acceptance:**
   - [ ] A dry run leaves the deck count unchanged.

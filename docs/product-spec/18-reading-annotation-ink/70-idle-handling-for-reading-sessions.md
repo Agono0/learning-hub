@@ -16,7 +16,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Data:** No data. Types `IdleClassification {verdict, idleMs, subtractMs, suppressedBy}` (verified).
 - **API and events:** Functions `classifyIdle`, `applyIdleSubtraction` (exist).
 - **UI:** A dialog with the sentence, the three buttons and focus on Keep the time.
-- **Repo placement:** `packages/core/src/packages/core/src/tasks/idle.ts (exists).ts` (new), tests `packages/core/tests/idle.ts (exists).test.ts` (new)
+- **Repo placement:** packages/core/src/tasks/idle.ts (exists)
 - **Dependencies:** FCL-001
 - **Acceptance:**
   - [ ] The five worked values give the listed verdicts and subtractions.
@@ -43,7 +43,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Data:** Command result `{idle_ms, available}` (verified).
 - **API and events:** Tauri command `system_idle_ms`; in page events `scroll`, `keydown`, `pointerdown`, `touchstart`, `visibilitychange`.
 - **UI:** No visible UI except the dialog of IDG-001.
-- **Repo placement:** `packages/core/src/apps/native/src-tauri/src/idle.rs (exists), reader activity tracker (new).ts` (new), tests `packages/core/tests/idle.rs (exists), reader activity tracker (new).test.ts` (new)
+- **Repo placement:** apps/native/src-tauri/src/idle.rs (exists), reader activity tracker (new)
 - **Dependencies:** IDG-001
 - **Acceptance:**
   - [ ] On Windows the command returns available true and a multiple of 1000 ms.
@@ -69,7 +69,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Data:** Session record `{docId, startedAt, endedAt, countedMs, removedMs}` (proposal).
 - **API and events:** Function reuse `classifyIdle`, `applyIdleSubtraction`; events `reading.idle_prompted {verdict}`, `reading.idle_answered {action}`.
 - **UI:** The question dialog of IDG-001 and a session summary line.
-- **Repo placement:** `packages/core/src/packages/core/src/tasks/idle.ts (exists), reading session module (new).ts` (new), tests `packages/core/tests/idle.ts (exists), reading session module (new).test.ts` (new)
+- **Repo placement:** packages/core/src/tasks/idle.ts (exists), reading session module (new)
 - **Dependencies:** IDG-001, FCL-001, RCH-001
 - **Acceptance:**
   - [ ] A 1 minute gap is counted and asks nothing.

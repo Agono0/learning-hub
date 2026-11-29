@@ -15,7 +15,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Data:** Shapes `ShortcutBinding {id, defaultCombo, label, surface}`, `ShortcutEvent {key, ctrlKey, shiftKey, altKey}` (verified); proposed addition `metaKey`, `code`.
 - **API and events:** Functions `normalizeCombo`, `effectiveShortcuts`, `comboFromEvent`, `resolveShortcut` (exist).
 - **UI:** The cheat sheet lists label and combo for each binding; a combo is shown as separate key caps.
-- **Repo placement:** `packages/core/src/packages/core/src/tasks/shortcuts.ts (exists).ts` (new), tests `packages/core/tests/shortcuts.ts (exists).test.ts` (new)
+- **Repo placement:** packages/core/src/tasks/shortcuts.ts (exists)
 - **Dependencies:** GLB-001
 - **Acceptance:**
   - [ ] `ctrl+enter` is accepted as an override.
@@ -43,7 +43,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Data:** localStorage key `lh:shortcut-overrides` with `{ [bindingId]: combo }`.
 - **API and events:** Functions `loadShortcutOverrides`, `saveShortcutOverrides`, `clearShortcutOverride` (exist).
 - **UI:** A settings list: label, key caps, Edit, Reset; conflict text under both rows; notice for storage failure.
-- **Repo placement:** `packages/core/src/apps/web/src/lib/shortcut-overrides.ts, apps/web/src/components/settings/ShortcutsSection.tsx (exist).ts` (new), tests `packages/core/tests/ShortcutsSection.tsx (exist).test.ts` (new)
+- **Repo placement:** apps/web/src/lib/shortcut-overrides.ts, apps/web/src/components/settings/ShortcutsSection.tsx (exist)
 - **Dependencies:** SCO-001
 - **Acceptance:**
   - [ ] A corrupt stored value loads as empty.
@@ -70,7 +70,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Data:** Binding rows add `scope: 'page' | 'system'` (proposal).
 - **API and events:** Native command `register_global_shortcut(combo)` returning `{ok, reason?}` (new).
 - **UI:** Settings row with a scope label and a taken notice.
-- **Repo placement:** `packages/core/src/packages/core/src/tasks/shortcuts.ts (extend), apps/native/src-tauri/src (new module).ts` (new), tests `packages/core/tests/src (new module).test.ts` (new)
+- **Repo placement:** packages/core/src/tasks/shortcuts.ts (extend), apps/native/src-tauri/src (new module)
 - **Dependencies:** SCO-001, SCO-002, GLB-003
 - **Acceptance:**
   - [ ] The new bindings appear in the cheat sheet.

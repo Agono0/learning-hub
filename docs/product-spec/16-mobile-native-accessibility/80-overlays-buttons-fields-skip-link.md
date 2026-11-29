@@ -16,7 +16,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Data:** No stored data. `MenuItem {label, icon?, onSelect, danger?, disabled?}` and `SheetProps {open, onClose, title, children, footer?}` (verified).
 - **API and events:** Props only; no events.
 - **UI:** Sheet on phone slides from the bottom with a sticky footer; Menu popup with danger items in the danger color; disabled items at half opacity.
-- **Repo placement:** `packages/core/src/apps/web/src/ui/Sheet.tsx, apps/web/src/ui/Menu.tsx (exist).ts` (new), tests `packages/core/tests/Menu.tsx (exist).test.ts` (new)
+- **Repo placement:** apps/web/src/ui/Sheet.tsx, apps/web/src/ui/Menu.tsx (exist)
 - **Dependencies:** KNG-001, UIC-001
 - **Acceptance:**
   - [ ] Sheet: Escape closes, focus returns to the opener, background does not scroll.
@@ -44,7 +44,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Data:** No data. `ButtonProps`, `IconButtonProps` (verified).
 - **API and events:** Props only.
 - **UI:** Primary one per screen, secondary and ghost for the rest; spinner replaces the glyph; focus ring 2 px accent.
-- **Repo placement:** `packages/core/src/apps/web/src/ui/Button.tsx, apps/web/src/ui/IconButton.tsx (exist).ts` (new), tests `packages/core/tests/IconButton.tsx (exist).test.ts` (new)
+- **Repo placement:** apps/web/src/ui/Button.tsx, apps/web/src/ui/IconButton.tsx (exist)
 - **Dependencies:** none
 - **Acceptance:**
   - [ ] A button without type inside a form does not submit.
@@ -70,7 +70,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Data:** No data.
 - **API and events:** Props only.
 - **UI:** Label above the control, hint or error below in 12 px text; skip link appears at top start on focus.
-- **Repo placement:** `packages/core/src/apps/web/src/ui/Field.tsx, apps/web/src/ui/SkipLink.tsx, apps/web/src/components/AppShell.tsx (exist).ts` (new), tests `packages/core/tests/AppShell.tsx (exist).test.ts` (new)
+- **Repo placement:** apps/web/src/ui/Field.tsx, apps/web/src/ui/SkipLink.tsx, apps/web/src/components/AppShell.tsx (exist)
 - **Dependencies:** SHT-001
 - **Acceptance:**
   - [ ] Clicking the label focuses the input.

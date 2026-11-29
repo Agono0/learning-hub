@@ -16,7 +16,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Data:** `AppError {code, title, recovery, canRetry, detail?}` and 8 codes (verified); proposed extra codes `rate_limited`, `conflict`, `too_large`.
 - **API and events:** Functions `classifyError`, `appError`, `appErrorSchema` (exist).
 - **UI:** A capture row shows an icon, the title, the recovery line and Retry or no button.
-- **Repo placement:** `packages/core/src/packages/core/src/errors/index.ts (exists), capture status list (new).ts` (new), tests `packages/core/tests/index.ts (exists), capture status list (new).test.ts` (new)
+- **Repo placement:** packages/core/src/errors/index.ts (exists), capture status list (new)
 - **Dependencies:** OFL-001
 - **Acceptance:**
   - [ ] A 404 shows no Retry button.
@@ -43,7 +43,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Data:** Constants above (verified). Attempt record `{captureId, attempt, nextAt, lastCode}` (proposal).
 - **API and events:** Functions `shouldRetry`, `nextRetryMs`, `apiGetRetry` (exist).
 - **UI:** Status list line 'Retrying in 2 seconds (attempt 2 of 5)'.
-- **Repo placement:** `packages/core/src/packages/core/src/errors/index.ts (exists), apps/web/src/lib/transport-retry.ts (exists).ts` (new), tests `packages/core/tests/transport-retry.ts (exists).test.ts` (new)
+- **Repo placement:** packages/core/src/errors/index.ts (exists), apps/web/src/lib/transport-retry.ts (exists)
 - **Dependencies:** RTY-001, OFL-004
 - **Acceptance:**
   - [ ] nextRetryMs gives 800, 1600, 3200, 6400, 12800, 15000 for attempts 1 to 6.
@@ -70,7 +70,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Data:** Per item `{state: queued|retrying|failed|uploaded, lastCode, attempts, nextAt}` (proposal).
 - **API and events:** Events `capture.retry_scheduled`, `capture.retry_manual`, `capture.failed {code}`.
 - **UI:** Status list rows, Retry all button, one sign in banner.
-- **Repo placement:** `packages/core/src/apps/web capture status screen (new).ts` (new), tests `packages/core/tests/web capture status screen (new).test.ts` (new)
+- **Repo placement:** apps/web capture status screen (new)
 - **Dependencies:** RTY-002, OFL-008
 - **Acceptance:**
   - [ ] An offline capture shows 'Waiting to upload' and survives a reload.

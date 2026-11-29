@@ -17,7 +17,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Data:** Types `CalendarFeedEvent`, `CalendarFeedTodo`, `ParsedCalendarFeed` (verified); proposed `tzid?: string`, `rrule?: string`, `unsupported: {name, count}[]`.
 - **API and events:** `parseCalendarFeed`, `parseCalendarResponseBody` (also extracts the VCALENDAR from a CalDAV multistatus body, handling XML escaped data), `extractVCalendarSegments`, `toICS` (exist).
 - **UI:** Import result lists 'Imported 14 events, 2 todos. Skipped 1 cancelled. Not supported: repeats (3), attendees (14).'
-- **Repo placement:** `packages/core/src/packages/core/src/ics.ts (exists); not `packages/core/src/import/ics.ts` as SPT-004 proposed.ts` (new), tests `packages/core/tests/ics.ts` as SPT-004 proposed.test.ts` (new)
+- **Repo placement:** packages/core/src/ics.ts (exists); not `packages/core/src/import/ics.ts` as SPT-004 proposed
 - **Dependencies:** SPT-004, TZN-001
 - **Acceptance:**
   - [ ] A feed with TZID Africa/Cairo at 09:00 keeps 09:00 Cairo after the fix.
@@ -45,7 +45,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Data:** localStorage keys above; subscription and cache records as listed.
 - **API and events:** POST `/api/calendar/import {url, kind}` (exists); `loadSubscriptions`, `saveSubscriptions`, `addSubscription`, `loadFeedCache`, `putFeedCache` (exist).
 - **UI:** Subscription list with color dot, visibility toggle, last imported time, Refresh, Remove; masked URL.
-- **Repo placement:** `packages/core/src/apps/web/src/lib/calendar-feeds.ts, apps/web/src/server/handlers/calendar/import/route.ts (exist).ts` (new), tests `packages/core/tests/route.ts (exist).test.ts` (new)
+- **Repo placement:** apps/web/src/lib/calendar-feeds.ts, apps/web/src/server/handlers/calendar/import/route.ts (exist)
 - **Dependencies:** ICL-001
 - **Acceptance:**
   - [ ] An http URL is refused by the schema.
@@ -73,7 +73,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Data:** Item mapping `{feedUid, subscriptionId, title, due, allDay, status, userEdited}` (proposal).
 - **API and events:** Events `calendar.imported {created, updated, skipped, unsupported}` with no titles.
 - **UI:** Result line with counts; a 'from calendar' label on items.
-- **Repo placement:** `packages/core/src/packages/core/src/ics.ts (exists), capture mapping (new).ts` (new), tests `packages/core/tests/ics.ts (exists), capture mapping (new).test.ts` (new)
+- **Repo placement:** packages/core/src/ics.ts (exists), capture mapping (new)
 - **Dependencies:** ICL-001, ICL-002, SPT-004
 - **Acceptance:**
   - [ ] Refreshing a feed twice creates no duplicates.

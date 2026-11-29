@@ -17,7 +17,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Data:** Types `TransportInfo`, `TransportResult`, `ManualModeInfo` in the component; `AIEnvelope` in core (verified).
 - **API and events:** `GET` and `POST /api/ai/transport` (exist); `useAiStatus` reads provider status with a 30 s stale time (exists).
 - **UI:** Header row (title, Copy envelope, manual mode, Hide or Show prompt), prompt preview (max height 160 px, scrolls), expected reply shape, paste box, Validate and use, result text.
-- **Repo placement:** `packages/core/src/apps/web/src/components/TransportPanel.tsx (exists).ts` (new), tests `packages/core/tests/TransportPanel.tsx (exists).test.ts` (new)
+- **Repo placement:** apps/web/src/components/TransportPanel.tsx (exists)
 - **Dependencies:** TRP-002
 - **Acceptance:**
   - [ ] A 3001 character parameter set uses POST.
@@ -46,7 +46,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Data:** No stored data.
 - **API and events:** `POST /api/ai/transport` error body `{ok:false, error}` with status 400 (exists).
 - **UI:** Under the paste box: a status line with the schema problems; the box keeps the text.
-- **Repo placement:** `packages/core/src/apps/web/src/components/TransportPanel.tsx (exists).ts` (new), tests `packages/core/tests/TransportPanel.tsx (exists).test.ts` (new)
+- **Repo placement:** apps/web/src/components/TransportPanel.tsx (exists)
 - **Dependencies:** TRP-001
 - **Acceptance:**
   - [ ] A reply missing a required field shows the field path and message.
@@ -74,7 +74,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Data:** No stored data.
 - **API and events:** Clipboard API with a fallback message.
 - **UI:** Labeled paste box, named preview, text status for copy, expanded states on both toggles.
-- **Repo placement:** `packages/core/src/apps/web/src/components/TransportPanel.tsx (exists).ts` (new), tests `packages/core/tests/TransportPanel.tsx (exists).test.ts` (new)
+- **Repo placement:** apps/web/src/components/TransportPanel.tsx (exists)
 - **Dependencies:** TRP-001, TRP-002
 - **Acceptance:**
   - [ ] The paste box has a label.

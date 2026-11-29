@@ -17,7 +17,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Data:** Script `{totalEstimatedSeconds, cardCount, cues: [{id, cardId?, phase, text, pauseMs}]}` (verified shape).
 - **API and events:** `GET /api/audio/digest` (exists); `generateAudioDigestScript(cards, maxMinutes)` (exists).
 - **UI:** No UI here; see ADC-002.
-- **Repo placement:** `packages/core/src/packages/core/src/audio/index.ts, apps/web/src/server/handlers/audio/digest/route.ts (exist).ts` (new), tests `packages/core/tests/route.ts (exist).test.ts` (new)
+- **Repo placement:** packages/core/src/audio/index.ts, apps/web/src/server/handlers/audio/digest/route.ts (exist)
 - **Dependencies:** ADC-002
 - **Acceptance:**
   - [ ] 10 fetched and 6 fitting gives an intro that says 6.
@@ -46,7 +46,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Data:** Component state `playing`, `cursor`.
 - **API and events:** Uses `apiGet('/api/audio/digest?limit=10&minutes=8')`, `speakText`, `stopSpeaking`, `isSpeechAvailable`.
 - **UI:** Header with count and minutes; Play or Stop; script list with phase labels; fallback line when speech is missing.
-- **Repo placement:** `packages/core/src/apps/web/src/components/AudioDigestCard.tsx, apps/web/src/lib/cue-sequencer.ts (exist).ts` (new), tests `packages/core/tests/cue-sequencer.ts (exist).test.ts` (new)
+- **Repo placement:** apps/web/src/components/AudioDigestCard.tsx, apps/web/src/lib/cue-sequencer.ts (exist)
 - **Dependencies:** ADC-001
 - **Acceptance:**
   - [ ] Stop during a pause never starts the next cue.
@@ -74,7 +74,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Data:** Review log gains `source` value 'audio_digest' (placeholder migration); no new table.
 - **API and events:** Existing review route; no new endpoint.
 - **UI:** After the outro: list of cards with 2 buttons each and a 'Done' button; nothing selected means no review is written.
-- **Repo placement:** `packages/core/src/apps/web/src/components/AudioDigestCard.tsx (exists).ts` (new), tests `packages/core/tests/AudioDigestCard.tsx (exists).test.ts` (new)
+- **Repo placement:** apps/web/src/components/AudioDigestCard.tsx (exists)
 - **Dependencies:** ADC-001, ADC-002
 - **Acceptance:**
   - [ ] After the digest no rating is written unless the user taps one.

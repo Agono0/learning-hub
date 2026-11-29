@@ -16,7 +16,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Data:** Table above (verified). No new columns are proposed in this entry.
 - **API and events:** Repo functions above (verified); no new events.
 - **UI:** Not a screen. The repo is the base for the HUD, extension and inbox views.
-- **Repo placement:** `packages/core/src/packages/db/src/repos/power-tools.ts (exists).ts` (new), tests `packages/core/tests/power-tools.ts (exists).test.ts` (new)
+- **Repo placement:** packages/db/src/repos/power-tools.ts (exists)
 - **Dependencies:** QIB-002
 - **Acceptance:**
   - [ ] Create with only text stores null url and title and an empty tags array.
@@ -43,7 +43,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Data:** Request and response shapes above (verified).
 - **API and events:** `GET`, `POST`, `PATCH`, `DELETE` on `/api/hud/capture`.
 - **UI:** Clients show: list, empty state 'Inbox is empty', error state with retry.
-- **Repo placement:** `packages/core/src/apps/web/src/server/handlers/hud/capture/route.ts (exists).ts` (new), tests `packages/core/tests/route.ts (exists).test.ts` (new)
+- **Repo placement:** apps/web/src/server/handlers/hud/capture/route.ts (exists)
 - **Dependencies:** QIB-001
 - **Acceptance:**
   - [ ] POST with text 'x' returns ok true and the stored row.
@@ -70,7 +70,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Data:** Key `created:<ISO ms>` (verified); proposal column `client_id` TEXT.
 - **API and events:** No new API; merge via `mergeBackup` and the sync path.
 - **UI:** No UI change except the count in the import result.
-- **Repo placement:** `packages/core/src/packages/db/src/sync.ts (exists).ts` (new), tests `packages/core/tests/sync.ts (exists).test.ts` (new)
+- **Repo placement:** packages/db/src/sync.ts (exists)
 - **Dependencies:** QIB-001, IMQ-001
 - **Acceptance:**
   - [ ] Two captures at the same millisecond from two devices both survive after the change.
@@ -96,7 +96,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Data:** Fields `processed`, `created_at` (verified).
 - **API and events:** `PATCH /api/hud/capture`, `DELETE /api/hud/capture`; events `inbox.processed`, `inbox.deleted`.
 - **UI:** Inbox list, Show processed toggle, count text, Undo toast, delete confirm dialog.
-- **Repo placement:** `packages/core/src/packages/db/src/repos/power-tools.ts, apps/web inbox view (new).ts` (new), tests `packages/core/tests/web inbox view (new).test.ts` (new)
+- **Repo placement:** packages/db/src/repos/power-tools.ts, apps/web inbox view (new)
 - **Dependencies:** QIB-002, TGS-001, CNF-001
 - **Acceptance:**
   - [ ] Filing an item marks it processed and creates the destination in one step; a failed destination write leaves it new.

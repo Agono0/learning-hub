@@ -16,7 +16,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Data:** Constants `TEMPLATE_LIMITS`; node types text, field and cond; 15 refusal codes (`RefusalCode`).
 - **API and events:** Exports `parseTemplate`, `validateTemplate`, `renderTemplate`, `normalizeAnswerSource`, `hasHtmlOrMedia`, `isEmptyField`, `UnsupportedModelError` (exist).
 - **UI:** Import result lists each refused note type with its code and one plain sentence.
-- **Repo placement:** `packages/core/src/packages/core/src/anki-import/template.ts (exists).ts` (new), tests `packages/core/tests/template.ts (exists).test.ts` (new)
+- **Repo placement:** packages/core/src/anki-import/template.ts (exists)
 - **Dependencies:** NTY-002
 - **Acceptance:**
   - [ ] A conditional on a missing field renders nothing.
@@ -45,7 +45,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Data:** `ReadNotetype {name, fields[], known, templates: Map<ord, {ord, question, answer}>, referenced}`.
 - **API and events:** `readNotetype(model, fallbackName)` (exists); `SPECIAL_FIELDS` Tags and Type.
 - **UI:** Import result table: note type, cards mapped, notes skipped, reason code sentence.
-- **Repo placement:** `packages/core/src/packages/core/src/anki-import/notetype.ts (exists).ts` (new), tests `packages/core/tests/notetype.ts (exists).test.ts` (new)
+- **Repo placement:** packages/core/src/anki-import/notetype.ts (exists)
 - **Dependencies:** NTY-001
 - **Acceptance:**
   - [ ] A note type with 101 fields is refused.
@@ -73,7 +73,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Data:** No stored data; constants as above.
 - **API and events:** `MAP_LIMITS`, `APKG_SQLITE_BUDGETS` (exist); event `import.budget_hit {name}`.
 - **UI:** Refusal sentence with the budget name and the number; preview line 'About 12000 cards'.
-- **Repo placement:** `packages/core/src/packages/core/src/anki-import/map.ts, packages/core/src/anki.ts (exist).ts` (new), tests `packages/core/tests/anki.ts (exist).test.ts` (new)
+- **Repo placement:** packages/core/src/anki-import/map.ts, packages/core/src/anki.ts (exist)
 - **Dependencies:** NTY-001, NTY-002
 - **Acceptance:**
   - [ ] 1000001 card rows refuse the whole file.

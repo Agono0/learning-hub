@@ -17,7 +17,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Data:** `DeviceOwnerStatus {packageName, isDeviceOwner, isLockTaskPermitted}`, `WatchStateResult {active, watcherConnected}`, `LockTaskStartResult {active: true, packages}` (verified).
 - **API and events:** Tauri commands `focus_android_provision_status`, `focus_android_start_lock_task`, `focus_android_stop_lock_task`, `focus_android_set_watch_state`, `focus_android_open_accessibility_settings` (called, verified by the bridge files).
 - **UI:** Tier label, setup wizard with the copyable command, watcher off warning.
-- **Repo placement:** `packages/core/src/apps/web/src/platform/*.ts (exist).ts` (new), tests `packages/core/tests/*.ts (exist).test.ts` (new)
+- **Repo placement:** apps/web/src/platform/*.ts (exist)
 - **Dependencies:** FNL-001
 - **Acceptance:**
   - [ ] On a non owner device startLockTask returns null and the UI shows the watcher path.
@@ -45,7 +45,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Data:** Acknowledgement `{kind: 'accessibility'|'device_admin', textVersion, at}` (proposal, device local).
 - **API and events:** Callbacks `onAccessibilityAcknowledged`, `onDeviceAdminAcknowledged` (exist).
 - **UI:** Callout style disclosure with icon, three paragraphs, one button, revoke path text.
-- **Repo placement:** `packages/core/src/apps/web/src/components/MaxFocusDisclosures.tsx (exists).ts` (new), tests `packages/core/tests/MaxFocusDisclosures.tsx (exists).test.ts` (new)
+- **Repo placement:** apps/web/src/components/MaxFocusDisclosures.tsx (exists)
 - **Dependencies:** MFD-001
 - **Acceptance:**
   - [ ] Settings are not opened before the button press.
@@ -72,7 +72,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Data:** Constant `SYSTEM_ALLOWED_APPS` (verified); proposed Android list resolved at runtime.
 - **API and events:** `mergeAllowlists`, `isAppAlwaysAllowed`, `normalizeAppName` (exist).
 - **UI:** Emergency button, tile in the allowlist screen (`EmergencyDialerTile.tsx` exists).
-- **Repo placement:** `packages/core/src/packages/core/src/focus-lock/index.ts, apps/web/src/components/EmergencyDialerTile.tsx (exist).ts` (new), tests `packages/core/tests/EmergencyDialerTile.tsx (exist).test.ts` (new)
+- **Repo placement:** packages/core/src/focus-lock/index.ts, apps/web/src/components/EmergencyDialerTile.tsx (exist)
 - **Dependencies:** MFD-001, FNL-001
 - **Acceptance:**
   - [ ] With an empty user list the dialer is still reachable.

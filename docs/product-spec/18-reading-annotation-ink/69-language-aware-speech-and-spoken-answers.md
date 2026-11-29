@@ -16,7 +16,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Data:** No data. Output is a BCP-47 string.
 - **API and events:** Function `detectSpeechLang` (exists).
 - **UI:** A voice language label in the read aloud bar ('Arabic', 'English') the user can change.
-- **Repo placement:** `packages/core/src/apps/web/src/lib/speech-text.ts (exists).ts` (new), tests `packages/core/tests/speech-text.ts (exists).test.ts` (new)
+- **Repo placement:** apps/web/src/lib/speech-text.ts (exists)
 - **Dependencies:** ECH-001
 - **Acceptance:**
   - [ ] The five worked values give the listed tags.
@@ -43,7 +43,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Data:** No data. Inputs target and transcript strings; output `number | null`.
 - **API and events:** Functions `normalizeForMatch`, `spokenMatchPercent` (exist).
 - **UI:** A result line 'Words found: 2 of 3', a Hear it again button.
-- **Repo placement:** `packages/core/src/apps/web/src/lib/speech-text.ts (exists).ts` (new), tests `packages/core/tests/speech-text.ts (exists).test.ts` (new)
+- **Repo placement:** apps/web/src/lib/speech-text.ts (exists)
 - **Dependencies:** LGV-001
 - **Acceptance:**
   - [ ] 'the cat sat' against 'the cat' scores 67.
@@ -69,7 +69,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Data:** Setting `speech.pause_ms` (proposal).
 - **API and events:** Sequencer `start`, `stop`, callbacks `speak`, `setTimer`, `onDone` (as used by the harness in the existing tests).
 - **UI:** A Play, Stop pair of buttons, cue text, 'Cue 3 of 12' progress.
-- **Repo placement:** `packages/core/src/apps/web/src/lib/cue-sequencer.ts (exists, file not read in full).ts` (new), tests `packages/core/tests/cue-sequencer.ts (exists, file not read in full).test.ts` (new)
+- **Repo placement:** apps/web/src/lib/cue-sequencer.ts (exists, file not read in full)
 - **Dependencies:** LGV-001, ECH-001
 - **Acceptance:**
   - [ ] Cues play in order with the pause between them.

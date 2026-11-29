@@ -16,7 +16,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Data:** No data. Item shape `RovingTabindexItem {id?, disabled?}` (verified from the helper API).
 - **API and events:** `createRovingTabindexState`, `moveRovingIndex`, `handleRovingKey`; callback `onFocusChange(index, item)`.
 - **UI:** Wrapper `div` with the role and label; children render with `getItemProps`.
-- **Repo placement:** `packages/core/src/apps/web/src/ui/KeyboardNavGroup.tsx, packages/core/src/a11y/wcag.ts (exist).ts` (new), tests `packages/core/tests/wcag.ts (exist).test.ts` (new)
+- **Repo placement:** apps/web/src/ui/KeyboardNavGroup.tsx, packages/core/src/a11y/wcag.ts (exist)
 - **Dependencies:** TBR-001, UIK-002
 - **Acceptance:**
   - [ ] Arrow keys skip disabled items unless `focusableWhenDisabled` is set.
@@ -43,7 +43,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Data:** No data. Reads the permission snapshot; catalog fields `title, deniedImpact[], canRequest` (verified).
 - **API and events:** Hooks `usePermissionSnapshot`, `useRequestPermission` (exist in `apps/web/src/lib/use-permissions.ts`, name seen, file not read).
 - **UI:** A warning colored line with icon, text, link and an optional button; loading button state while requesting.
-- **Repo placement:** `packages/core/src/apps/web/src/ui/PermissionGate.tsx (exists).ts` (new), tests `packages/core/tests/PermissionGate.tsx (exists).test.ts` (new)
+- **Repo placement:** apps/web/src/ui/PermissionGate.tsx (exists)
 - **Dependencies:** RCH-002, SWK-003
 - **Acceptance:**
   - [ ] Granted or unsupported hides the notice.
@@ -70,7 +70,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Data:** No data. Props `children, as, className` plus HTML attributes (verified).
 - **API and events:** No API.
 - **UI:** No visible UI.
-- **Repo placement:** `packages/core/src/apps/web/src/ui/VisuallyHidden.tsx (exists).ts` (new), tests `packages/core/tests/VisuallyHidden.tsx (exists).test.ts` (new)
+- **Repo placement:** apps/web/src/ui/VisuallyHidden.tsx (exists)
 - **Dependencies:** KNG-001
 - **Acceptance:**
   - [ ] The element is not visible but is read by a screen reader.
