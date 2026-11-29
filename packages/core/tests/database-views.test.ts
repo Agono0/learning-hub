@@ -101,3 +101,20 @@ it('calendar conversion permits setup, validates dates and retains config on rou
   state = trashProperty(state, id(8), 1)
   expect(state.views[0].config.calendar?.datePropertyId).toBeNull()
 })
+
+it('timeline setup persists on duplicate and selected date-property trash returns to setup', () => {
+  let state = seed()
+  state = addProperty(state, { id: id(9), name: 'When', type: 'date' })
+  state = convertView(state, state.views[0].id, 'timeline')
+  expect(state.views[0].config.timeline?.datePropertyId).toBeNull()
+  state = putView(state, {
+    ...state.views[0],
+    config: {
+      ...state.views[0].config,
+      timeline: { datePropertyId: id(9), zoom: 'quarter', showToday: false },
+    },
+  })
+  const copied = duplicateView(state, state.views[0].id, id(10))
+  expect(copied.views[1].config.timeline?.zoom).toBe('quarter')
+  expect(trashProperty(copied, id(9), 3).views[1].config.timeline?.datePropertyId).toBeNull()
+})

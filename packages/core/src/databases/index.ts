@@ -15,3 +15,4 @@ export * from './markdown-export'
 export * from './bulk-rows'
 
 export * from './calendar'
+export * from './timeline'

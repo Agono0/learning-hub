@@ -17,7 +17,7 @@ export function validateView(state: DatabaseState, view: DatabaseView): void {
   databaseId(view.id)
   databaseName(view.name)
   dbAssert(
-    ['table', 'board', 'calendar'].includes(view.layout),
+    ['table', 'board', 'calendar', 'timeline'].includes(view.layout),
     'invalid_layout',
     'Unsupported database layout',
   )
@@ -53,6 +53,24 @@ export function validateView(state: DatabaseState, view: DatabaseView): void {
         activeProperty(state, c.calendar.datePropertyId).type === 'date',
         'invalid_calendar',
         'Calendar requires a date property',
+      )
+  }
+  if (c.timeline !== undefined) {
+    const settings = c.timeline
+    dbAssert(
+      settings &&
+        typeof settings === 'object' &&
+        ['day', 'week', 'month', 'quarter'].includes(settings.zoom) &&
+        typeof settings.showToday === 'boolean' &&
+        Object.keys(settings).every((key) => ['datePropertyId', 'zoom', 'showToday'].includes(key)),
+      'invalid_timeline',
+      'Invalid timeline settings',
+    )
+    if (settings.datePropertyId !== null)
+      dbAssert(
+        activeProperty(state, settings.datePropertyId).type === 'date',
+        'invalid_timeline',
+        'Timeline requires a date property',
       )
   }
   validateFilter(state, c.filter)
@@ -145,6 +163,15 @@ export function convertView(
     config: {
       ...structuredClone(source.config),
       groupBy: groupBy ?? source.config.groupBy,
+      ...(layout === 'timeline'
+        ? {
+            timeline: source.config.timeline ?? {
+              datePropertyId: null,
+              zoom: 'week' as const,
+              showToday: true,
+            },
+          }
+        : {}),
       ...(layout === 'calendar'
         ? { calendar: source.config.calendar ?? { datePropertyId: null, mode: 'month' as const } }
         : {}),

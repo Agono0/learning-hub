@@ -85,6 +85,9 @@ export function DatabaseViewSettings({
           t={t}
           onChange={onChange}
         />
+        {view.layout === 'timeline' && (
+          <p className="text-xs">{t('database.timeline.draftNote')}</p>
+        )}
         {view.layout === 'calendar' && (
           <p className="text-xs">{t('database.calendar.draftNote')}</p>
         )}

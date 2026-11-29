@@ -130,3 +130,20 @@ it('creates a calendar view with explicit unset date setup without a schema migr
     'calendar',
   )
 })
+
+it('adds a timeline view with explicit null setup in existing layout/config columns', () => {
+  const workspace = createPageWorkspace('Timeline setup', db)
+  const database = createStoredDatabase({ workspaceId: workspace.id, title: 'Timeline' }, db)
+  const next = changeStoredView(
+    database.id,
+    workspace.id,
+    { action: 'add', name: 'Timeline', layout: 'timeline' },
+    db,
+  )
+  expect(next.views.find((view) => view.name === 'Timeline')?.config.timeline).toEqual({
+    datePropertyId: null,
+    zoom: 'week',
+    showToday: true,
+  })
+  expect(getStoredDatabase(database.id, workspace.id, db).views).toHaveLength(2)
+})

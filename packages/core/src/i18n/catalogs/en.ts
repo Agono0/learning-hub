@@ -5,6 +5,60 @@
  * (see tests/i18n-catalog.test.ts).
  */
 export const en: Record<string, string> = {
+  'database.timeline.title': 'Timeline',
+  'database.timeline.property': 'Timeline date property',
+  'database.timeline.choose': 'Choose',
+  'database.timeline.setup': 'Choose an existing date property, or add one in Properties.',
+  'database.timeline.zoom': 'Timeline scale',
+  'database.timeline.zone': 'Timeline viewer timezone',
+  'database.timeline.zoneNote':
+    'Viewer-local timezone, not shared workspace settings. Chronology stays left to right in every language.',
+  'database.timeline.day': 'Day',
+  'database.timeline.week': 'Week',
+  'database.timeline.month': 'Month',
+  'database.timeline.quarter': 'Quarter',
+  'database.timeline.navigation': 'Timeline navigation',
+  'database.timeline.previous': 'Previous timeline period',
+  'database.timeline.next': 'Next timeline period',
+  'database.timeline.today': 'Timeline today',
+  'database.timeline.focus': 'Timeline focus date',
+  'database.timeline.showChart': 'Show timeline chart',
+  'database.timeline.showList': 'Show timeline list',
+  'database.timeline.showToday': 'Show today marker',
+  'database.timeline.list': 'Timeline list twin',
+  'database.timeline.chart': 'Timeline chart',
+  'database.timeline.all': 'All dated rows',
+  'database.timeline.noValue': 'No group value',
+  'database.timeline.milestone': 'Milestone',
+  'database.timeline.loading': 'Loading timeline',
+  'database.timeline.truncated':
+    'Showing first 1000 of {count} intersecting events. Narrow the range or filters.',
+  'database.timeline.empty':
+    'No dated rows intersect this window. Choose another period or schedule an undated row.',
+  'database.timeline.noMatches': 'No dated rows match this search and window.',
+  'database.timeline.undated': 'Unscheduled rows: {count}',
+  'database.timeline.undatedLimit': 'First 100 matching undated rows.',
+  'database.timeline.edit': 'Review timeline dates',
+  'database.timeline.event': 'Timeline row to edit',
+  'database.timeline.target': 'Timeline target day',
+  'database.timeline.operation': 'Timeline date operation',
+  'database.timeline.move': 'Move, keep wall clock and span',
+  'database.timeline.start': 'Resize start',
+  'database.timeline.end': 'Resize end',
+  'database.timeline.preview': 'Review timeline change',
+  'database.timeline.undo': 'Undo last timeline change',
+  'database.timeline.confirmNote':
+    'Each change uses bulk preflight, confirmation and session-only conflict-aware undo. Milestones cannot resize.',
+  'database.timeline.confirmWrite': 'Apply this reviewed timeline date change?',
+  'database.timeline.noResize':
+    'Milestones have no duration. Use a range date value before resizing.',
+  'database.timeline.unavailable': 'This row left the current timeline window. Choose it again.',
+  'database.timeline.untitled': 'Untitled',
+  'database.timeline.draftNote':
+    'Timeline date property, scale and today marker use this same local draft. Save is explicit.',
+  'database.timeline.limits':
+    'Foreground limits: 50000 source rows, 1000 events, 1096 days; first100 undated plus total. No dependency links, pointer drag, shared workspace zone, background loads or durable history. Undo ends after session restart or expiry.',
+
   'database.calendar.draftNote':
     'Calendar property and mode are part of this draft. Save view to keep them; focus day, viewer timezone and week start stay local to the current display.',
   'database.calendar.title': 'Calendar',

@@ -92,12 +92,17 @@ export interface ViewConfig {
   sorts: Sort[]
   groupBy: string | null
   showNewProperties: boolean
+  timeline?: {
+    datePropertyId: string | null
+    zoom: 'day' | 'week' | 'month' | 'quarter'
+    showToday: boolean
+  }
   calendar?: { datePropertyId: string | null; mode: 'month' | 'agenda' }
 }
 export interface DatabaseView {
   id: string
   name: string
-  layout: 'table' | 'board' | 'calendar'
+  layout: 'table' | 'board' | 'calendar' | 'timeline'
   position: string
   config: ViewConfig
 }
