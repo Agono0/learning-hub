@@ -554,5 +554,14 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-3396..ARE-3401 exam missed section notice depth (`539-exam-exam-missed-section-notice-depth.md`)
 - ARE-3402..ARE-3407 exam question translation toggle depth (`540-exam-exam-question-translation-toggle-depth.md`)
 - ARE-3408..ARE-3413 exam sitting language notice depth (`541-exam-exam-sitting-language-notice-depth.md`)
+- ARE-3414..ARE-3419 exam answer recovery prompt depth (`542-exam-exam-answer-recovery-prompt-depth.md`)
+- ARE-3420..ARE-3425 exam section order display depth (`543-exam-exam-section-order-display-depth.md`)
+- ARE-3426..ARE-3431 exam unsupported browser notice depth (`544-exam-exam-unsupported-browser-notice-depth.md`)
+- ARE-3432..ARE-3437 exam answer sheet preview depth (`545-exam-exam-answer-sheet-preview-depth.md`)
+- ARE-3438..ARE-3443 exam text direction switch rule depth (`546-exam-exam-text-direction-switch-rule-depth.md`)
+- ARE-3444..ARE-3449 exam sitting end sound rule depth (`547-exam-exam-sitting-end-sound-rule-depth.md`)
+- ARE-3450..ARE-3455 exam first screen checklist depth (`548-exam-exam-first-screen-checklist-depth.md`)
+- ARE-3456..ARE-3461 exam result explanation link depth (`549-exam-exam-result-explanation-link-depth.md`)
+- ARE-3462..ARE-3467 exam session code entry rule depth (`550-exam-exam-session-code-entry-rule-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
