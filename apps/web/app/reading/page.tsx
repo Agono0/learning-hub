@@ -12,7 +12,7 @@ import React from 'react'
  * CLIENT component — uses `@/lib/transport` and `<Markdown>` exclusively (Hard Rules #1, #11).
  */
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   BookOpen,
   CheckCircle2,
@@ -37,6 +37,14 @@ import { apiGet, apiSend, apiUpload } from '@/lib/transport'
 import { Badge, Button, Markdown, PageHeader, Sheet, Slider, Tabs } from '@/ui'
 import { queryKeys } from '@/lib/query-keys'
 import { ClayIn, Reveal } from '@/lib/motion'
+import { ReadingLibraryPanel } from '@/components/reading/ReadingLibraryPanel'
+import {
+  libraryRequestUrl,
+  mergeLibraryPages,
+  normalizeLibraryScope,
+  type LibraryScope,
+  type LibraryPage,
+} from '@/lib/reading-library-state'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 
 interface Source {
@@ -123,10 +131,38 @@ export default function ReadingPage() {
   const { data: aiStatus } = useAiStatus()
   const manual = aiStatus?.configured === false
 
-  const { data: lib } = useQuery<{ sources: Source[] }>({
-    queryKey: ['sources'],
-    queryFn: () => apiGet<{ sources: Source[] }>('/api/reading'),
+  const [libraryScope, setLibraryScope] = useState<LibraryScope>({
+    query: '',
+    kind: 'all',
+    status: 'all',
   })
+  const [titleQuery, setTitleQuery] = useState('')
+  useEffect(() => {
+    const timer = setTimeout(
+      () => setLibraryScope((scope) => ({ ...scope, query: titleQuery })),
+      250,
+    )
+    return () => clearTimeout(timer)
+  }, [titleQuery])
+  const normalizedScope = normalizeLibraryScope(libraryScope)
+  const libraryKey = [
+    'sources',
+    'library',
+    normalizedScope.query,
+    normalizedScope.kind,
+    normalizedScope.status,
+  ]
+  const library = useInfiniteQuery<LibraryPage<Source>>({
+    queryKey: libraryKey,
+    initialPageParam: 0,
+    queryFn: ({ pageParam }) =>
+      apiGet<LibraryPage<Source>>(libraryRequestUrl(normalizedScope, pageParam as number)),
+    getNextPageParam: (lastPage) => (lastPage.hasMore ? lastPage.nextOffset : undefined),
+  })
+  const librarySources = mergeLibraryPages(library.data?.pages ?? [])
+  const refreshLibrary = () => {
+    void qc.resetQueries({ queryKey: libraryKey, exact: true })
+  }
 
   const [activeId, setActiveId] = useState<number | null>(null)
   const [studyMode, setStudyMode] = useState<StudyMode>('incremental')
@@ -586,31 +622,27 @@ export default function ReadingPage() {
               the framer <Reveal> wrapper but is not itself animated by it
               (one animation owner per element). */}
           <aside ref={queueRevealRef} className="space-y-2">
-            <div className="label px-1">Queue (by priority)</div>
-            {(lib?.sources ?? []).map((s) => (
-              <button
-                key={s.id}
-                className={`panel w-full text-left text-sm ${activeId === s.id ? 'border-indigo-500' : ''}`}
-                onClick={() => setActiveId(s.id)}
-              >
-                <div className="flex items-center gap-2">
-                  <BookOpen className="h-3.5 w-3.5 shrink-0 opacity-50" />
-                  <span className="flex-1 truncate">{s.title}</span>
-                </div>
-                <div className="mt-1 h-1 overflow-hidden rounded-full bg-neutral-200 dark:bg-(--hub-border)">
-                  <div className="h-full bg-indigo-500" style={{ width: `${s.position}%` }} />
-                </div>
-                <div className="mt-1 text-xs text-tertiary">
-                  {s.kind} · {Math.round(s.position)}% · priority {s.priority}
-                </div>
-              </button>
-            ))}
-            {lib?.sources.length === 0 && (
-              <p className="px-1 text-sm text-tertiary">
-                Nothing queued yet — click “Add source” to import a PDF, EPUB, URL, YouTube video,
-                or Markdown note.
-              </p>
-            )}
+            <ReadingLibraryPanel
+              scope={{ ...libraryScope, query: titleQuery }}
+              onScope={(scope) => {
+                setTitleQuery(scope.query)
+                setLibraryScope((current) => ({
+                  ...scope,
+                  query: scope.query === '' ? '' : current.query,
+                }))
+              }}
+              sources={librarySources}
+              activeId={activeId}
+              onSelect={setActiveId}
+              pending={library.isPending}
+              error={library.isError}
+              moreError={library.isFetchNextPageError}
+              fetchingMore={library.isFetchingNextPage}
+              hasMore={library.hasNextPage}
+              onMore={() => void library.fetchNextPage()}
+              onRetry={() => void library.refetch()}
+              onRefresh={refreshLibrary}
+            />
 
             <div className="panel mt-4">
               <div className="label mb-2 flex items-center justify-between">

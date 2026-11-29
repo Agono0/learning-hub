@@ -4,7 +4,7 @@
  * active reading sessions (Robinson 1946).
  */
 import { rowLimit } from '../limits'
-import { desc, eq, inArray } from 'drizzle-orm'
+import { and, desc, eq, inArray, sql, type SQL } from 'drizzle-orm'
 import {
   extractSurveyHeadings,
   nextFragment,
@@ -85,6 +85,39 @@ export function listSources(
     query = query.where(eq(sources.status, opts.status))
   }
   return query.orderBy(desc(sources.priority)).limit(rowLimit(limit)).all()
+}
+
+/** Source-title-only paging. Offset pages are not a consistent snapshot. */
+export interface SourceLibraryScope {
+  query?: string
+  kind?: string
+  status?: string
+  limit?: number
+  offset?: number
+  db?: LearningHubDB
+}
+export function listSourceLibrary(opts: SourceLibraryScope = {}) {
+  const db = opts.db ?? getDb()
+  const limit = Math.max(1, rowLimit(opts.limit ?? 24, 24, 100))
+  const offset = rowLimit(opts.offset ?? 0, 0, 100000)
+  const query = (opts.query ?? '').trim().slice(0, 200)
+  const filters: SQL[] = []
+  if (query) {
+    const escaped = query.replace(/[\\%_]/g, (value) => `\\${value}`)
+    filters.push(sql`${sources.title} LIKE ${`%${escaped}%`} ESCAPE '\\'`)
+  }
+  if (opts.kind && opts.kind !== 'all') filters.push(eq(sources.kind, opts.kind as SourceKind))
+  if (opts.status && opts.status !== 'all') filters.push(eq(sources.status, opts.status))
+  const rows = db
+    .select()
+    .from(sources)
+    .where(and(...filters))
+    .orderBy(desc(sources.priority), desc(sources.id))
+    .limit(limit + 1)
+    .offset(offset)
+    .all()
+  const hasMore = rows.length > limit
+  return { sources: rows.slice(0, limit), hasMore, nextOffset: hasMore ? offset + limit : null }
 }
 
 /**
