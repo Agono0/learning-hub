@@ -44,7 +44,7 @@ function FlowchartSvg({ model }: { model: MermaidFlowchart }) {
               markerEnd="url(#lh-mm-arrow)"
             />
             {e.label !== null && (
-              <text x={midX} y={midY - 4} textAnchor="middle" font={SVG_FONT} fill="currentColor" dir="auto">
+              <text x={midX} y={midY - 4} textAnchor="middle" style={{ font: SVG_FONT, unicodeBidi: 'plaintext' }} fill="currentColor">
                 {e.label}
               </text>
             )}
@@ -72,7 +72,7 @@ function FlowchartSvg({ model }: { model: MermaidFlowchart }) {
               strokeWidth={1.25}
             />
           )}
-          <text x={n.x + n.w / 2} y={n.y + n.h / 2} textAnchor="middle" dominantBaseline="central" font={SVG_FONT} fill="currentColor" dir="auto">
+          <text x={n.x + n.w / 2} y={n.y + n.h / 2} textAnchor="middle" dominantBaseline="central" style={{ font: SVG_FONT, unicodeBidi: 'plaintext' }} fill="currentColor">
             {n.label}
           </text>
         </g>
@@ -96,7 +96,7 @@ function SequenceSvg({ model }: { model: MermaidSequence }) {
       {model.actors.map((a) => (
         <g key={a.id}>
           <rect x={a.x - a.w / 2} y={top} width={a.w} height={actorH} rx={4} fill="none" stroke="currentColor" strokeWidth={1.25} />
-          <text x={a.x} y={top + actorH / 2} textAnchor="middle" dominantBaseline="central" font={SVG_FONT} fill="currentColor" dir="auto">
+          <text x={a.x} y={top + actorH / 2} textAnchor="middle" dominantBaseline="central" style={{ font: SVG_FONT, unicodeBidi: 'plaintext' }} fill="currentColor">
             {a.label}
           </text>
           <line x1={a.x} y1={top + actorH} x2={a.x} y2={bottom} stroke="currentColor" strokeWidth={1} strokeDasharray="4 4" opacity={0.5} />
@@ -135,9 +135,8 @@ function SequenceSvg({ model }: { model: MermaidSequence }) {
               x={self ? from.x + 34 : (from.x + to.x) / 2}
               y={m.y - 5}
               textAnchor={self ? 'start' : 'middle'}
-              font={SVG_FONT}
+              style={{ font: SVG_FONT, unicodeBidi: 'plaintext' }}
               fill="currentColor"
-              dir="auto"
             >
               {m.text}
             </text>

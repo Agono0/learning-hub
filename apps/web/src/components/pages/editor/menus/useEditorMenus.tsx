@@ -29,7 +29,7 @@ const ICONS: Record<string, string> = {
   quote: '❝',
   callout: '!',
   code: '</>',
-  divider: '—',
+  divider: '---',
   equation: '∑',
   image: '▣',
 }

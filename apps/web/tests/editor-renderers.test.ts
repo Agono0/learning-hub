@@ -87,6 +87,6 @@ describe('MermaidBlock', () => {
   it('keeps Arabic labels in the SVG text', () => {
     const html = render({ kind: 'mermaid', code: 'flowchart TB\n  ب[البداية] --> ت[النهاية]' })
     expect(html).toContain('البداية')
-    expect(html).toContain('dir="auto"')
+    expect(html).toContain('unicode-bidi:plaintext')
   })
 })

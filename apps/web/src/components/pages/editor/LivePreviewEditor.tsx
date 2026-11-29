@@ -293,6 +293,7 @@ export function LivePreviewEditor(props: LivePreviewEditorProps) {
                 areaRef.current = el
               }}
               aria-label={label}
+              aria-activedescendant={props.activeDescendant ?? undefined}
               dir={dir}
               rows={1}
               spellCheck
