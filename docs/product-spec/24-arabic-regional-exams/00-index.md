@@ -698,5 +698,14 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-4260..ARE-4265 exam peer study moderation note depth (`683-exam-peer-study-moderation-note-depth.md`)
 - ARE-4266..ARE-4271 exam peer study notice quiet rule depth (`684-exam-peer-study-notice-quiet-rule-depth.md`)
 - ARE-4272..ARE-4277 exam peer study schedule display rule depth (`685-exam-peer-study-schedule-display-rule-depth.md`)
+- ARE-4278..ARE-4283 exam venue seating map text alternative depth (`686-exam-venue-seating-map-text-alternative-depth.md`)
+- ARE-4284..ARE-4289 exam venue entrance instruction note depth (`687-exam-venue-entrance-instruction-note-depth.md`)
+- ARE-4290..ARE-4295 exam venue arrival window note depth (`688-exam-venue-arrival-window-note-depth.md`)
+- ARE-4296..ARE-4301 exam venue item allowed list display depth (`689-exam-venue-item-allowed-list-display-depth.md`)
+- ARE-4302..ARE-4307 exam venue prohibited item note depth (`690-exam-venue-prohibited-item-note-depth.md`)
+- ARE-4308..ARE-4313 exam venue id requirement note depth (`691-exam-venue-id-requirement-note-depth.md`)
+- ARE-4314..ARE-4319 exam venue lateness policy note depth (`692-exam-venue-lateness-policy-note-depth.md`)
+- ARE-4320..ARE-4325 exam venue emergency procedure note depth (`693-exam-venue-emergency-procedure-note-depth.md`)
+- ARE-4326..ARE-4331 exam venue quiet room request note depth (`694-exam-venue-quiet-room-request-note-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
