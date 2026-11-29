@@ -80,55 +80,66 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. `pa
 - **Arabic and RTL:** hyphenation is disabled for Arabic and the justification rule is stated for both directions.
 
 ### RDG-004 Saved web articles in reader mode
-
 - **Parent / sub-features:** RDG-000, CLP-002.
-- **What it does:** A saved web article opens in a clean reader view with images, captions and code blocks preserved, and a link back to the original.
+- **What it does:** How saved articles are shown today. The reading page shows a source one fragment at a time through the shared Markdown component; the clean article view with a link back is not there yet.
 - **Rules and edge cases:**
-  1. The reader uses the stored markdown from the clip, not a refetch of the page.
-  2. Images are shown from storage or from the reference, with the retention stated on the item.
-  3. A partial clip shows the partial notice at the top of the article.
-  4. The original URL is always shown and opens in the system browser.
-  5. Code blocks keep monospace and do not wrap unless the user asks.
-- **Data:** none beyond the clip.
-- **API and events:** none.
-- **UI:** article view with a header line (site, date, original link).
+  1. Verified: the reading page renders each fragment's text with `<Markdown>` inside a box with `max-height: 48vh`, vertical scroll and 14 px text (`text-sm leading-relaxed`); an article is read fragment by fragment with 'Next fragment' and 'Finish source', not as one scrolling page.
+  2. Verified in `Markdown.tsx`: GFM (tables, task lists, strikethrough, autolinks) and math through KaTeX; raw HTML is not rendered (react-markdown's default), so a clip cannot inject markup or scripts.
+  3. Verified: every block (paragraph, list item, headings 1 to 6, quote, table cell) gets `dir=auto`, so an Arabic paragraph inside an English article renders right to left and aligns right, and the reverse.
+  4. Verified in `globals.css`: code blocks (`pre`) scroll sideways (`overflow-x: auto`) and do not wrap, with 13 px text and 12 px padding; tables are `display: block` with horizontal scroll; this already matches the old rule 5 (code does not wrap).
+  5. Verified: the stored text comes from the ingest, so the reader does not refetch the page (old rule 1 holds); images appear only if the markdown holds an image link, and nothing states where the image comes from or for how long; the old rule 2 (retention stated on the item) is `[ ]`.
+  6. Verified gap: no link back to the original URL appears in the fragment box (the source row was not read in full here, unverified); no partial clip notice was found by grep.
+  7. Rule: the article view shows a header with the title, the original address as text (shown in full and as a link that opens in a new tab with `rel=noopener noreferrer`), the saved date and the reading time estimate (words / 200 per minute, proposal).
+  8. Rule: a partial or short clip shows 'Partial copy: the page text was short' at the top.
+  9. Rule: an image link to another site is loaded only after the user taps 'Show images' once per article (privacy: no request to a third party on open), proposal.
+  10. Rule: a fragment box has a 'Read whole article' view without the 48vh limit, because a nested scroll area is hard for keyboard and screen reader users.
+- **Data:** Source fields used today: fragment text, position, `done`; proposed `showImages` flag per source.
+- **API and events:** `PATCH` source position (exists, named in the page); no new API.
+- **UI:** Article header, fragment box, a full page view, a Show images button.
 - **Repo placement:** `apps/web/src/components/ArticleReader.tsx` (new), tests `apps/web/tests/article-reader.test.ts` (new).
 - **Dependencies:** CLP-002, RDG-002.
 - **Acceptance:**
-  - [ ] The reader renders stored markdown without a network call.
-  - [ ] A partial clip shows its notice.
-  - [ ] The original link is present.
-  - [ ] Code blocks keep monospace.
-- **Test plan:** e2e with the network disabled, manual with 3 saved articles.
-- **Sources:** our design; the clip storage path is defined in CLP-002.
-- **Baseline:** `[ ]` no article reader exists.
-- **Arabic and RTL:** an Arabic article renders right to left with the header line mirrored.
+  - [ ] The article header shows the original address as text and as a safe link.
+  - [ ] A raw html tag in the markdown is shown as text, not rendered.
+  - [ ] An Arabic paragraph in an English article is right to left.
+  - [ ] A code block scrolls sideways and does not wrap.
+  - [ ] Images from other sites are not requested until the user taps Show images.
+  - [ ] A short clip shows the partial notice.
+- **Test plan:** Tests (new, `apps/web/tests/reader-article-view.test.tsx`; none by that name): `raw_html_not_rendered` (a script tag stays text), `block_dir_auto_on_p_li_h1_td` (renders each and checks `dir`), `arabic_paragraph_dir_rtl_resolved`, `code_block_overflow_x_auto_not_wrap` (computed style), `table_block_scroll`, `math_dollar_rendered_katex`, `original_url_link_rel_noopener`, `images_not_requested_before_tap`, `partial_notice_on_short_clip`, `read_whole_article_no_max_height`; manual: a 3000 word article on a phone.
+- **Sources:** `apps/web/app/reading/page.tsx` (lines 735 to 775 and greps over 1458 lines), `apps/web/src/ui/Markdown.tsx` (all 55 lines), `apps/web/src/lib/speech.ts` (all lines) and `apps/web/app/globals.css` (lines 860 to 870), read.
+- **Baseline:** `[~]` the Markdown rendering (GFM, math, no raw html, automatic direction, scrolling code) and fragment reading exist (verified by reading, not run); the header with the original link, partial notice, image consent and whole article view are `[ ]`.
+- **Arabic and RTL:** Block direction is automatic (verified); the header texts need Arabic; the original address stays left to right in an isolate.
 
 ### RDG-005 Text to speech for reading
-
 - **Parent / sub-features:** RDG-000, A11-003.
-- **What it does:** The reader can speak the current chapter or article with the system voice, highlighting the sentence being read, with speed and voice choice.
+- **What it does:** Text to speech. The app has a small speak helper used on the review page; the reader has no speech, no sentence highlight and no speed control.
 - **Rules and edge cases:**
-  1. Speech uses the system voice by default; no audio leaves the device.
-  2. Sentence highlighting follows the spoken position and scrolls to keep it visible.
-  3. Speed range is 0.75x to 2x and the choice persists.
-  4. Arabic uses an Arabic voice when one is installed; otherwise the control is disabled with the reason.
-  5. Speech pauses on a call, on a screen lock and when the app backgrounds, and resumes only on an explicit action.
-  6. Reading position advances with speech so a spoken chapter updates progress.
-- **Data:** none; preferences per device.
-- **API and events:** platform speech APIs through `apps/web/src/platform/shims/speech.ts` (new).
-- **UI:** play, pause, speed and voice controls in the reader toolbar.
+  1. Verified in `speech.ts`: `speak(text, lang?)` uses the Web Speech API when `speechSynthesis` exists, cancels any speech in progress first, cuts the text to 600 characters, uses `navigator.language` as the language when none is given and a fixed rate of 1; `stopSpeaking` cancels; every call is a silent no-op when the API is missing or throws.
+  2. Verified by grep: the helper is imported only by `AudioDigestCard.tsx` (availability check) and `app/review/page.tsx` (speak), and not by `apps/web/app/reading/page.tsx`, so a reader cannot speak a fragment today (the old text said it could).
+  3. Verified: there is no pause, resume, speed, voice choice, sentence boundary event or progress callback in the helper, so highlight following and position update (old rules 2, 3 and 6) need new code.
+  4. Verified: the 600 character cut means a long fragment is read only to its first 600 characters with no notice.
+  5. Rule: the reader speaks by sentence: split the fragment on sentence ends (period, question mark, exclamation, Arabic question mark and full stop) into chunks of at most 200 characters, speak them in order, and highlight the current chunk using the utterance `boundary` or `start` events; the highlight scrolls into view only if the user has not scrolled away in the last 5 seconds.
+  6. Rule: speed choices 0.75, 1, 1.25, 1.5, 2 stored per device; voice defaults to the system voice for the text language; the language comes from the fragment (detected from its first strong character), not only from the interface language.
+  7. Rule: if no voice for the language is installed, the control is disabled with 'No voice for Arabic on this device'.
+  8. Rule: pause and resume are buttons and keyboard keys; speech stops when the page is hidden (`visibilitychange`) and does not resume by itself.
+  9. Rule: speech never leaves the device: only the browser's own speech service is used; if the browser's voice is a network voice, the settings line says 'This voice may send text to your browser vendor' (unverified per browser).
+  10. Rule: advancing speech to the next fragment is an explicit setting 'Continue to next fragment' off by default.
+- **Data:** Local `tts {rate, voiceUri, continueNext}`; no server data.
+- **API and events:** `speechSynthesis`, `SpeechSynthesisUtterance` events (browser); new helper `speakChunks(chunks, {rate, voice, onChunk, onEnd})`.
+- **UI:** Play, pause, speed, voice, a highlighted sentence, a disabled state with reason.
 - **Repo placement:** `apps/web/src/components/ReaderTts.tsx` (new), tests `apps/web/tests/reader-tts.test.ts` (new).
 - **Dependencies:** RDG-002, A11-003.
 - **Acceptance:**
-  - [ ] Sentence highlighting follows speech.
-  - [ ] A missing Arabic voice disables the control with a reason.
-  - [ ] Speech pauses on lock and does not auto-resume.
-  - [ ] Progress advances with speech.
-- **Test plan:** device test on 3 platforms, manual with an Arabic book, unit on the position mapping.
-- **Sources:** our design; voice availability per platform is `[unverified]`.
-- **Baseline:** `[ ]` no speech path exists.
-- **Arabic and RTL:** the Arabic voice and sentence highlighting are tested on each platform and marked `[unverified]` until run.
+  - [ ] A 1500 character fragment is spoken in full (no 600 cut).
+  - [ ] The current sentence is highlighted and stays visible.
+  - [ ] Speed 1.5 applies to the next chunk.
+  - [ ] No Arabic voice disables the control with the reason.
+  - [ ] Hiding the tab pauses and does not auto resume.
+  - [ ] Continue to next fragment is off by default.
+- **Test plan:** Tests (new, `apps/web/tests/reader-tts.test.ts`, with a fake `speechSynthesis`): `split_sentences_english`, `split_sentences_arabic_question_mark`, `chunk_max_200_chars`, `long_text_1500_all_chunks_spoken`, `old_speak_cuts_600_documented`, `highlight_follows_start_event`, `no_scroll_when_user_scrolled_within_5s`, `rate_1_5_on_next_chunk`, `no_voice_disables_with_reason`, `pause_resume_buttons`, `hidden_tab_pauses_no_resume`, `continue_next_default_off`, `api_missing_is_noop`.
+- **Sources:** `apps/web/app/reading/page.tsx` (lines 735 to 775 and greps over 1458 lines), `apps/web/src/ui/Markdown.tsx` (all 55 lines), `apps/web/src/lib/speech.ts` (all lines) and `apps/web/app/globals.css` (lines 860 to 870), read.
+- **Baseline:** `[~]` the basic speak and stop helper exists (verified by reading, not run); chunking, highlight, speed, voices, pause and the reader wiring are `[ ]`.
+- **Arabic and RTL:** Arabic voice choice by detected language; the highlight follows right to left text; the disabled reason needs Arabic text.
 
 ### RDG-006 Dictionary lookup on a word
 
@@ -281,26 +292,33 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. `pa
 - **Arabic and RTL:** progress numbers use locale digits and the line mirrors.
 
 ### RDG-012 Text selection, copy and quote sharing
-
 - **Parent / sub-features:** RDG-000.
-- **What it does:** Selection in any reader offers copy, quote with citation, highlight and share, and the copied quote carries its source line.
+- **What it does:** Text selection in the reader. Today selection is read only on mouse release and is used as input for highlights and the define, simplify and flashcard helpers; copy quote and share do not exist.
 - **Rules and edge cases:**
-  1. "Copy quote" puts the quote, the title and the page or chapter on separate lines.
-  2. A share of a quote creates a text share with the same source line, never a link to a private item.
-  3. Selection across a page break in a PDF joins with a single space and a note that it spans pages.
-  4. Selection inside a code block copies with monospace preserved.
-  5. A selection longer than 2,000 characters offers "copy all" and "copy first 2,000" (proposal).
-- **Data:** none.
-- **API and events:** none.
-- **UI:** selection menu with four actions.
+  1. Verified at `reading/page.tsx` line 747: the selection is captured by `onMouseUp` on the fragment box (`window.getSelection()?.toString()`); selection made by touch (long press and drag handles) or by keyboard (Shift plus arrows) does not fire a mouse up, so `selected` stays empty and the buttons say 'Extract highlights (auto)' instead of '(from selection)'.
+  2. Verified: the selected text is used by the 'Extract highlight' button and the three helper buttons (define, simplify, flashcard); there is no copy quote, no source line and no share button (old rules 1 and 2 are `[ ]`).
+  3. Verified: the selection state is a plain string with no length limit and no position; the same text appearing twice in a fragment cannot be told apart.
+  4. Rule: listen to `selectionchange` on the document (debounced 150 ms) and keep the selection only when it lies inside the fragment box, so touch and keyboard selections work; clear it when the fragment changes.
+  5. Rule: 'Copy quote' puts on the clipboard: the quote in quotation marks, a new line, then 'Title, section or fragment N' and the original address if there is one; plain text only.
+  6. Rule: a selection over 2000 characters offers 'Copy all' and 'Copy first 2000' (proposal number), and the helper buttons cut to 2000 with a notice.
+  7. Rule: a code block selection copies as selected, with its line breaks.
+  8. Rule: sharing a quote shares text only, never a link to a private item.
+  9. Rule: the selection range (fragment id, start and end character offsets) is kept so a highlight lands on the right occurrence.
+  10. Rule: the clipboard call is an explicit user action; a failure shows 'Could not copy'.
+- **Data:** Component state `selection {text, fragmentId, start, end}`; no stored data until a highlight is saved.
+- **API and events:** `document.addEventListener('selectionchange')`, `navigator.clipboard.writeText` (browser).
+- **UI:** Selection toolbar near the text with Copy quote, Highlight, Define, Simplify, Flashcard; a source line on copy.
 - **Repo placement:** `apps/web/src/ui/SelectionMenu.tsx` (new), tests `apps/web/tests/selection-menu.test.ts` (new).
 - **Dependencies:** RDG-002, ANN-001.
 - **Acceptance:**
-  - [ ] A copied quote includes the source line.
-  - [ ] A shared quote never links to a private item.
-  - [ ] A cross page selection is joined with a note.
-  - [ ] Code selection keeps monospace.
-- **Test plan:** clipboard test in a headless browser, manual on device.
-- **Sources:** our design.
-- **Baseline:** `[ ]` no selection menu exists.
-- **Arabic and RTL:** the copied quote keeps logical order and the source line follows the document language.
+  - [ ] A touch selection and a Shift plus arrow selection both enable the selection buttons.
+  - [ ] Copy quote gives quote, title and fragment on separate lines.
+  - [ ] A 3000 character selection offers Copy all and Copy first 2000.
+  - [ ] The selection clears when the fragment changes.
+  - [ ] The same text twice in a fragment keeps its own offsets.
+  - [ ] A copy failure shows a message.
+- **Test plan:** Tests (new): `selection_via_selectionchange_enabled_buttons` (fails today for touch and keyboard), `selection_outside_box_ignored`, `selection_cleared_on_fragment_change`, `copy_quote_format` ('"text"\nTitle, fragment 3'), `copy_quote_with_original_url_line`, `copy_3000_offers_two_choices`, `helper_buttons_cut_2000_with_notice`, `code_selection_keeps_newlines`, `offsets_for_duplicate_text`, `clipboard_failure_message`, `share_is_text_only`.
+- **Sources:** `apps/web/app/reading/page.tsx` (lines 735 to 775 and greps over 1458 lines), `apps/web/src/ui/Markdown.tsx` (all 55 lines), `apps/web/src/lib/speech.ts` (all lines) and `apps/web/app/globals.css` (lines 860 to 870), read.
+- **Baseline:** `[~]` mouse selection is captured and feeds highlight extraction and the three helpers (verified by reading, not run); touch and keyboard selection, copy quote, share, offsets and the length rule are `[ ]`.
+- **Arabic and RTL:** Quotes use the right quotation marks for the language; the source line keeps its own direction in an isolate.
+
