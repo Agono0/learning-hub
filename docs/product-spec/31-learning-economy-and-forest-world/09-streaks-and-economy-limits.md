@@ -82,7 +82,7 @@ Boundary with area 19: PLN-242 owns the planner-facing streak rules (what a day 
 ### ECO-904 One missed day is repaired by a freeze first, then the weekend amulet
 
 - **Parent / sub-features:** ECO-903.
-- **What it does:** AS-BUILT — a gap of exactly one day consumes a freeze if any are left. With no freezes, the weekend amulet saves the streak, but only when the current day is a weekend day. This is a named divergence from PLN-242 in area 19, which describes the amulet as covering the weekend days that were missed; the shipped check reads the day of return, and the divergence stays open.
+- **What it does:** AS-BUILT: a gap of exactly one day consumes a freeze if any are left. With no freezes, the weekend amulet saves the streak, but only when the current day is a weekend day. This is a named divergence from PLN-242 in area 19, which describes the amulet as covering the weekend days that were missed; the shipped check reads the day of return, and the divergence stays open.
 - **Rules and edge cases:**
   - 1. The freeze is consumed before the amulet is consulted, so the amulet only matters when the freeze count is zero.
   - 2. The amulet test checks whether today is Saturday or Sunday, not whether the missed day was. A learner who missed a Wednesday and returns on a Saturday is saved; one who missed a Saturday and returns on a Monday is not.
@@ -182,7 +182,7 @@ Boundary with area 19: PLN-242 owns the planner-facing streak rules (what a day 
 ### ECO-908 The economy's only hard limits are the review cap and the balance floor
 
 - **Parent / sub-features:** ECO-403, ECO-506.
-- **What it does:** AS-BUILT — two limits bound the economy: reviews pay at most thirty-five coins per five minutes, and a ledger write cannot take a balance below zero. There is no daily cap, no weekly cap and no decay. This entry is the record of the divergence from PLN-244 in area 19, which states that no reward has a wallet or a spendable balance; the repository has both.
+- **What it does:** AS-BUILT: two limits bound the economy: reviews pay at most thirty-five coins per five minutes, and a ledger write cannot take a balance below zero. There is no daily cap, no weekly cap and no decay. This entry is the record of the divergence from PLN-244 in area 19, which states that no reward has a wallet or a spendable balance; the repository has both.
 - **Rules and edge cases:**
   - 1. The review cap is a sliding five-minute window, so it bounds bursts rather than daily totals.
   - 2. The focus payout has no cap, only the completion checks.

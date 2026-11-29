@@ -5,7 +5,7 @@ Header: repo checked at commit bc8b076 of `docs/product-spec-1`. Template: `../0
 ### ECO-401 Only two routes mint coins, and both verify first
 
 - **Parent / sub-features:** area 31. Children ECO-402 (review rule), ECO-405 (focus rule).
-- **What it does:** AS-BUILT — Coins are earned from a verified review and a verified focus block. Each route checks the evidence, then writes a ledger row. PLN-244 states that no reward has a wallet or a spendable balance; the repository mints into one. This entry records the shipped behaviour, and the divergence stays open.
+- **What it does:** AS-BUILT: Coins are earned from a verified review and a verified focus block. Each route checks the evidence, then writes a ledger row. PLN-244 states that no reward has a wallet or a spendable balance; the repository mints into one. This entry records the shipped behaviour, and the divergence stays open.
 - **Rules and edge cases:**
   - 1. The review route checks a duration floor, a rating range and a five-minute cap before awarding.
   - 2. The focus route checks a completion flag, a duration target and a heartbeat count.
@@ -30,7 +30,7 @@ Header: repo checked at commit bc8b076 of `docs/product-spec-1`. Template: `../0
 ### ECO-402 A review pays one, two or three by grade, after a 1.5 second floor
 
 - **Parent / sub-features:** ECO-401.
-- **What it does:** AS-BUILT — A review earns one coin on the hardest grade, two on a good grade and three on an easy grade, provided the card was on screen for at least fifteen hundred milliseconds and the grade is one of the four valid ones. PLN-244 states that no reward has a wallet or a spendable balance; the repository mints into one. This entry records the shipped behaviour, and the divergence stays open.
+- **What it does:** AS-BUILT: A review earns one coin on the hardest grade, two on a good grade and three on an easy grade, provided the card was on screen for at least fifteen hundred milliseconds and the grade is one of the four valid ones. PLN-244 states that no reward has a wallet or a spendable balance; the repository mints into one. This entry records the shipped behaviour, and the divergence stays open.
 - **Rules and edge cases:**
   - 1. The floor is a constant of fifteen hundred milliseconds.
   - 2. A faster review is refused with a message naming the elapsed time and the threshold.
@@ -55,7 +55,7 @@ Header: repo checked at commit bc8b076 of `docs/product-spec-1`. Template: `../0
 ### ECO-403 Reviews are capped at thirty-five coins per five minutes
 
 - **Parent / sub-features:** ECO-402, ECO-307.
-- **What it does:** AS-BUILT — The verifier receives the coins already earned from reviews in the last five minutes and refuses once the total reaches thirty-five. Below the cap it awards the grade's amount, trimmed so the window never exceeds the cap. PLN-244 states that no reward has a wallet or a spendable balance; the repository mints into one. This entry records the shipped behaviour, and the divergence stays open.
+- **What it does:** AS-BUILT: The verifier receives the coins already earned from reviews in the last five minutes and refuses once the total reaches thirty-five. Below the cap it awards the grade's amount, trimmed so the window never exceeds the cap. PLN-244 states that no reward has a wallet or a spendable balance; the repository mints into one. This entry records the shipped behaviour, and the divergence stays open.
 - **Rules and edge cases:**
   - 1. The cap is a constant of thirty-five.
   - 2. The check is on the running total at or above the cap, so the last review that fits is trimmed rather than refused.
@@ -80,7 +80,7 @@ Header: repo checked at commit bc8b076 of `docs/product-spec-1`. Template: `../0
 ### ECO-404 The cap is per learner and per sliding window
 
 - **Parent / sub-features:** ECO-403.
-- **What it does:** AS-BUILT — The window is the five minutes before the current moment, not a fixed quarter-hour, and it is read for one learner. PLN-244 states that no reward has a wallet or a spendable balance; the repository mints into one. This entry records the shipped behaviour, and the divergence stays open.
+- **What it does:** AS-BUILT: The window is the five minutes before the current moment, not a fixed quarter-hour, and it is read for one learner. PLN-244 states that no reward has a wallet or a spendable balance; the repository mints into one. This entry records the shipped behaviour, and the divergence stays open.
 - **Rules and edge cases:**
   - 1. Because the window slides, capacity returns gradually rather than at a boundary.
   - 2. A burst that ends just before the boundary can be followed by another burst as the old rows age out.
@@ -105,7 +105,7 @@ Header: repo checked at commit bc8b076 of `docs/product-spec-1`. Template: `../0
 ### ECO-405 A focus block pays a coin a minute plus a depth bonus
 
 - **Parent / sub-features:** ECO-401.
-- **What it does:** AS-BUILT — A completed focus block earns one coin per whole minute actually focused, plus fifteen when the plan was fifty minutes or longer and plus five when it was twenty-five or longer. PLN-244 states that no reward has a wallet or a spendable balance; the repository mints into one. This entry records the shipped behaviour, and the divergence stays open.
+- **What it does:** AS-BUILT: A completed focus block earns one coin per whole minute actually focused, plus fifteen when the plan was fifty minutes or longer and plus five when it was twenty-five or longer. PLN-244 states that no reward has a wallet or a spendable balance; the repository mints into one. This entry records the shipped behaviour, and the divergence stays open.
 - **Rules and edge cases:**
   - 1. The bonus is chosen by the planned length, while the base is paid on the actual minutes, so a short actual session with a long plan earns the bonus but few base coins.
   - 2. A plan of exactly fifty gets fifteen; a plan of exactly twenty-five gets five.
@@ -130,7 +130,7 @@ Header: repo checked at commit bc8b076 of `docs/product-spec-1`. Template: `../0
 ### ECO-406 A focus block must finish, reach ninety percent and keep heartbeats
 
 - **Parent / sub-features:** ECO-405.
-- **What it does:** AS-BUILT — Three checks guard the focus payout: the session must end without an early exit, the actual seconds must reach ninety percent of the planned time, and the heartbeat count must be at least one per seventy-five seconds once the session passes two minutes. PLN-244 states that no reward has a wallet or a spendable balance; the repository mints into one. This entry records the shipped behaviour, and the divergence stays open.
+- **What it does:** AS-BUILT: Three checks guard the focus payout: the session must end without an early exit, the actual seconds must reach ninety percent of the planned time, and the heartbeat count must be at least one per seventy-five seconds once the session passes two minutes. PLN-244 states that no reward has a wallet or a spendable balance; the repository mints into one. This entry records the shipped behaviour, and the divergence stays open.
 - **Rules and edge cases:**
   - 1. The ninety percent rule allows a small overrun margin, so a session that ends slightly early still pays.
   - 2. The heartbeat check only applies at two minutes or longer, so very short blocks are judged on duration alone.
@@ -155,7 +155,7 @@ Header: repo checked at commit bc8b076 of `docs/product-spec-1`. Template: `../0
 ### ECO-407 The two routes record different references
 
 - **Parent / sub-features:** ECO-308, ECO-405.
-- **What it does:** AS-BUILT — The review route records the card as its reference, while the focus route records a timestamp-shaped reference rather than a session id. PLN-244 states that no reward has a wallet or a spendable balance; the repository mints into one. This entry records the shipped behaviour, and the divergence stays open.
+- **What it does:** AS-BUILT: The review route records the card as its reference, while the focus route records a timestamp-shaped reference rather than a session id. PLN-244 states that no reward has a wallet or a spendable balance; the repository mints into one. This entry records the shipped behaviour, and the divergence stays open.
 - **Rules and edge cases:**
   - 1. The asymmetry means a review coin row can be traced to a card, while a focus coin row cannot be traced to a specific session row.
   - 2. Nothing enforces one award per reference on either side, so a repeated call for the same card still mints.
@@ -180,7 +180,7 @@ Header: repo checked at commit bc8b076 of `docs/product-spec-1`. Template: `../0
 ### ECO-408 A refusal returns a reason and changes nothing
 
 - **Parent / sub-features:** ECO-401.
-- **What it does:** AS-BUILT — When a check fails, the verifier returns an invalid verdict with zero coins and a human-readable reason, and the route writes no row. PLN-244 states that no reward has a wallet or a spendable balance; the repository mints into one. This entry records the shipped behaviour, and the divergence stays open.
+- **What it does:** AS-BUILT: When a check fails, the verifier returns an invalid verdict with zero coins and a human-readable reason, and the route writes no row. PLN-244 states that no reward has a wallet or a spendable balance; the repository mints into one. This entry records the shipped behaviour, and the divergence stays open.
 - **Rules and edge cases:**
   - 1. The reason strings name the measured value and the threshold, which is what makes a refusal explainable.
   - 2. The zero amount is returned explicitly rather than omitted.

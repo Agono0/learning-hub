@@ -59,7 +59,7 @@ Scope note: area 19's PLN-240 to PLN-247 already cover study goals with a measur
 ### ECO-1003 Goal state is a status, a percentage and optional pinned quotes
 
 - **Parent / sub-features:** ECO-1001.
-- **What it does:** AS-BUILT — a goal carries a status defaulting to active, a progress percentage defaulting to zero, and a link to motivational quotes through both a column and a join table. This diverges from PLN-240 in area 19, which requires a goal's progress to be computed from the records the planner already writes rather than stored; the shipped column is stored, and the divergence stays open.
+- **What it does:** AS-BUILT: a goal carries a status defaulting to active, a progress percentage defaulting to zero, and a link to motivational quotes through both a column and a join table. This diverges from PLN-240 in area 19, which requires a goal's progress to be computed from the records the planner already writes rather than stored; the shipped column is stored, and the divergence stays open.
 - **Rules and edge cases:**
   - 1. The progress percentage is a real number stored on the row, so it is written rather than derived; nothing in the repository recomputes it from activity.
   - 2. The status is free text with a default, not a closed set, so a caller can write a value the interface does not know.

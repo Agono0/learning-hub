@@ -132,7 +132,7 @@ Boundary with area 19: PLN-241 in `19-study-planning/15-goals-motivation-and-str
 ### ECO-706 Completing an item is by index, and the reward pays once
 
 - **Parent / sub-features:** ECO-701.
-- **What it does:** AS-BUILT — a completion request names an item by its position in the day's set. When the last item is marked, a guarded flag pays the quest experience exactly once. This is a named divergence from PLN-241 in area 19, which says a quest completion records the underlying action and not a separate quest completion; the shipped code keeps a daily quest row with that flag, and the divergence stays open.
+- **What it does:** AS-BUILT: a completion request names an item by its position in the day's set. When the last item is marked, a guarded flag pays the quest experience exactly once. This is a named divergence from PLN-241 in area 19, which says a quest completion records the underlying action and not a separate quest completion; the shipped code keeps a daily quest row with that flag, and the divergence stays open.
 - **Rules and edge cases:**
   - 1. The route validates the index as a non-negative whole number.
   - 2. An index beyond the set is refused with a bad-request status; a day with no set is refused as not found.

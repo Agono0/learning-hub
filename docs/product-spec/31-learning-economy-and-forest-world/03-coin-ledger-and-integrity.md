@@ -5,7 +5,7 @@ Header: repo checked at commit bc8b076 of `docs/product-spec-1`. Template: `../0
 ### ECO-301 Coins are a ledger, and the balance is the last row
 
 - **Parent / sub-features:** area 31. Children ECO-302 (reasons), ECO-303 (the chain), ECO-306 (balance reads).
-- **What it does:** AS-BUILT — Every coin movement is one append-only row carrying the amount, the balance after it, a reason, an optional reference and a signature. There is no balance column to update. PLN-244 in area 19 states that no reward has a price, a wallet or a balance that can be spent; the repository has all three. This entry records the shipped behaviour, and the divergence stays open for reconciliation.
+- **What it does:** AS-BUILT: Every coin movement is one append-only row carrying the amount, the balance after it, a reason, an optional reference and a signature. There is no balance column to update. PLN-244 in area 19 states that no reward has a price, a wallet or a balance that can be spent; the repository has all three. This entry records the shipped behaviour, and the divergence stays open for reconciliation.
 - **Rules and edge cases:**
   - 1. The balance is read by taking the newest row and returning its balance-after value; an empty ledger reads zero.
   - 2. Each row stores the balance it produced, so the history is self-describing.
@@ -30,7 +30,7 @@ Header: repo checked at commit bc8b076 of `docs/product-spec-1`. Template: `../0
 ### ECO-302 Five reasons, and two of them have no caller yet
 
 - **Parent / sub-features:** ECO-301.
-- **What it does:** AS-BUILT — The ledger's reason is a closed set of five: verified review, verified focus block, market purchase, daily study goal and welcome bonus. PLN-244 in area 19 states that no reward has a price, a wallet or a balance that can be spent; the repository has all three. This entry records the shipped behaviour, and the divergence stays open for reconciliation.
+- **What it does:** AS-BUILT: The ledger's reason is a closed set of five: verified review, verified focus block, market purchase, daily study goal and welcome bonus. PLN-244 in area 19 states that no reward has a price, a wallet or a balance that can be spent; the repository has all three. This entry records the shipped behaviour, and the divergence stays open for reconciliation.
 - **Rules and edge cases:**
   - 1. The review and focus reasons are written by the two verification routes.
   - 2. The purchase reason is written by the market purchase with the item id as the reference.
@@ -55,7 +55,7 @@ Header: repo checked at commit bc8b076 of `docs/product-spec-1`. Template: `../0
 ### ECO-303 Each row signs the previous signature plus seven fields
 
 - **Parent / sub-features:** ECO-301.
-- **What it does:** AS-BUILT — A row's signature is a hash over the previous row's signature and the row's own user, amount, balance after, reason, reference and creation time, joined by a vertical bar. PLN-244 in area 19 states that no reward has a price, a wallet or a balance that can be spent; the repository has all three. This entry records the shipped behaviour, and the divergence stays open for reconciliation.
+- **What it does:** AS-BUILT: A row's signature is a hash over the previous row's signature and the row's own user, amount, balance after, reason, reference and creation time, joined by a vertical bar. PLN-244 in area 19 states that no reward has a price, a wallet or a balance that can be spent; the repository has all three. This entry records the shipped behaviour, and the divergence stays open for reconciliation.
 - **Rules and edge cases:**
   - 1. The first row signs against a genesis value of sixty-four zeros.
   - 2. The previous signature is substituted with the genesis value when it is empty, so a missing predecessor cannot silently shorten the payload.
@@ -80,7 +80,7 @@ Header: repo checked at commit bc8b076 of `docs/product-spec-1`. Template: `../0
 ### ECO-304 The verifier reports the first broken index and the expected hash
 
 - **Parent / sub-features:** ECO-303.
-- **What it does:** AS-BUILT — A chain check walks the rows in order, recomputes each signature and stops at the first mismatch, returning the index and a message with the expected and actual values. PLN-244 in area 19 states that no reward has a price, a wallet or a balance that can be spent; the repository has all three. This entry records the shipped behaviour, and the divergence stays open for reconciliation.
+- **What it does:** AS-BUILT: A chain check walks the rows in order, recomputes each signature and stops at the first mismatch, returning the index and a message with the expected and actual values. PLN-244 in area 19 states that no reward has a price, a wallet or a balance that can be spent; the repository has all three. This entry records the shipped behaviour, and the divergence stays open for reconciliation.
 - **Rules and edge cases:**
   - 1. The result is either valid or invalid with an index and a reason.
   - 2. The index is a zero-based position in the array passed in, not the database id, even though the field is named as an id. A caller reporting a break to a person must translate it.
@@ -105,7 +105,7 @@ Header: repo checked at commit bc8b076 of `docs/product-spec-1`. Template: `../0
 ### ECO-305 The signature is integrity, not authorisation
 
 - **Parent / sub-features:** ECO-304.
-- **What it does:** AS-BUILT — The chain makes silent edits to stored rows detectable. It does not stop a writer from appending a valid row, and it does not authenticate a learner. PLN-244 in area 19 states that no reward has a price, a wallet or a balance that can be spent; the repository has all three. This entry records the shipped behaviour, and the divergence stays open for reconciliation.
+- **What it does:** AS-BUILT: The chain makes silent edits to stored rows detectable. It does not stop a writer from appending a valid row, and it does not authenticate a learner. PLN-244 in area 19 states that no reward has a price, a wallet or a balance that can be spent; the repository has all three. This entry records the shipped behaviour, and the divergence stays open for reconciliation.
 - **Rules and edge cases:**
   - 1. The hash is unkeyed: anyone who can compute the payload can compute a valid signature.
   - 2. Its value is that a database edit which skips the writer breaks the chain, so an auditor can tell an edited row from a written one.
@@ -130,7 +130,7 @@ Header: repo checked at commit bc8b076 of `docs/product-spec-1`. Template: `../0
 ### ECO-306 Writing a row reads the balance, refuses negatives and signs
 
 - **Parent / sub-features:** ECO-301.
-- **What it does:** AS-BUILT — The writer reads the newest row, adds the amount, refuses a result below zero, signs the new row against the previous signature and inserts it. PLN-244 in area 19 states that no reward has a price, a wallet or a balance that can be spent; the repository has all three. This entry records the shipped behaviour, and the divergence stays open for reconciliation.
+- **What it does:** AS-BUILT: The writer reads the newest row, adds the amount, refuses a result below zero, signs the new row against the previous signature and inserts it. PLN-244 in area 19 states that no reward has a price, a wallet or a balance that can be spent; the repository has all three. This entry records the shipped behaviour, and the divergence stays open for reconciliation.
 - **Rules and edge cases:**
   - 1. A negative result throws with a message naming the balance and the required amount, which is the only overdraft guard in the economy.
   - 2. The writer stamps the creation time itself, so a caller cannot backdate a row through this path.
@@ -155,7 +155,7 @@ Header: repo checked at commit bc8b076 of `docs/product-spec-1`. Template: `../0
 ### ECO-307 The five-minute earnings read is scoped to reviews
 
 - **Parent / sub-features:** ECO-306, ECO-403.
-- **What it does:** AS-BUILT — A read sums the positive verified-review amounts written in the last five minutes for one learner, and that sum feeds the review rate limit. PLN-244 in area 19 states that no reward has a price, a wallet or a balance that can be spent; the repository has all three. This entry records the shipped behaviour, and the divergence stays open for reconciliation.
+- **What it does:** AS-BUILT: A read sums the positive verified-review amounts written in the last five minutes for one learner, and that sum feeds the review rate limit. PLN-244 in area 19 states that no reward has a price, a wallet or a balance that can be spent; the repository has all three. This entry records the shipped behaviour, and the divergence stays open for reconciliation.
 - **Rules and edge cases:**
   - 1. The window is computed from the current time minus five minutes, compared against the row's stored creation time.
   - 2. It filters to the review reason and to positive amounts, so a purchase in the window is not counted.
@@ -180,7 +180,7 @@ Header: repo checked at commit bc8b076 of `docs/product-spec-1`. Template: `../0
 ### ECO-308 The reference field records what caused the row
 
 - **Parent / sub-features:** ECO-306.
-- **What it does:** AS-BUILT — A row may carry a reference: the item id for a purchase, or whatever the caller supplies for an earning. PLN-244 in area 19 states that no reward has a price, a wallet or a balance that can be spent; the repository has all three. This entry records the shipped behaviour, and the divergence stays open for reconciliation.
+- **What it does:** AS-BUILT: A row may carry a reference: the item id for a purchase, or whatever the caller supplies for an earning. PLN-244 in area 19 states that no reward has a price, a wallet or a balance that can be spent; the repository has all three. This entry records the shipped behaviour, and the divergence stays open for reconciliation.
 - **Rules and edge cases:**
   - 1. The purchase path passes the market item id.
   - 2. The review route's choice of reference is described in ECO-406, where the asymmetry between the two verify routes matters.
@@ -205,7 +205,7 @@ Header: repo checked at commit bc8b076 of `docs/product-spec-1`. Template: `../0
 ### ECO-309 What the ledger does not do
 
 - **Parent / sub-features:** ECO-305, ECO-308.
-- **What it does:** AS-BUILT — The ledger records movements. It does not price anything, decide who may earn, or reconcile itself against the events that caused the rows. PLN-244 in area 19 states that no reward has a price, a wallet or a balance that can be spent; the repository has all three. This entry records the shipped behaviour, and the divergence stays open for reconciliation.
+- **What it does:** AS-BUILT: The ledger records movements. It does not price anything, decide who may earn, or reconcile itself against the events that caused the rows. PLN-244 in area 19 states that no reward has a price, a wallet or a balance that can be spent; the repository has all three. This entry records the shipped behaviour, and the divergence stays open for reconciliation.
 - **Rules and edge cases:**
   - 1. It holds no item prices; the catalogue does.
   - 2. It holds no verification rules; the verification module does.

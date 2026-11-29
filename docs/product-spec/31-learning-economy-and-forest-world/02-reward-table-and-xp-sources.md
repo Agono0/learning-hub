@@ -180,7 +180,7 @@ Header: repo checked at commit bc8b076 of `docs/product-spec-1`. Template: `../0
 ### ECO-208 Spending coins earns no experience
 
 - **Parent / sub-features:** ECO-201, ECO-501.
-- **What it does:** AS-BUILT — a purchase writes a coin transaction and unlocks an item. It writes no experience row and cannot pay a source. PLN-244 in area 19 states that no reward has a balance that can be spent; the repository has one, and this entry records the shipped separation of the two currencies rather than the intended rule.
+- **What it does:** AS-BUILT: a purchase writes a coin transaction and unlocks an item. It writes no experience row and cannot pay a source. PLN-244 in area 19 states that no reward has a balance that can be spent; the repository has one, and this entry records the shipped separation of the two currencies rather than the intended rule.
 - **Rules and edge cases:**
   - 1. The market purchase path writes a coin transaction with a purchase reason and updates the avatar.
   - 2. No experience source corresponds to a purchase.

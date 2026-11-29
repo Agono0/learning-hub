@@ -5,7 +5,7 @@ Header: repo checked at commit bc8b076 of `docs/product-spec-1`. Template: `../0
 ### ECO-501 The catalogue is data: forty-five items in one constant
 
 - **Parent / sub-features:** area 31. Children ECO-502 (categories and rarities), ECO-503 (prices).
-- **What it does:** AS-BUILT — The marketplace is a frozen array of forty-five item records. There is no admin surface and no database table for items; the shop is the constant. PLN-244 states that no reward has a price, a balance or a purchase; the repository has a priced catalogue and a purchase path. This entry records the shipped behaviour, and the divergence stays open.
+- **What it does:** AS-BUILT: The marketplace is a frozen array of forty-five item records. There is no admin surface and no database table for items; the shop is the constant. PLN-244 states that no reward has a price, a balance or a purchase; the repository has a priced catalogue and a purchase path. This entry records the shipped behaviour, and the divergence stays open.
 - **Rules and edge cases:**
   - 1. Each record carries an id, a category, a name, a description, a coin price, a rarity, optional preview properties and a default flag.
   - 2. The array is declared read-only, so a caller cannot add an item at runtime.
@@ -30,7 +30,7 @@ Header: repo checked at commit bc8b076 of `docs/product-spec-1`. Template: `../0
 ### ECO-502 Six categories and four rarities
 
 - **Parent / sub-features:** ECO-501.
-- **What it does:** AS-BUILT — Items fall into six categories (character, accessory, companion, decor, tree, timer theme) and four rarities (common, rare, epic, legendary). PLN-244 states that no reward has a price, a balance or a purchase; the repository has a priced catalogue and a purchase path. This entry records the shipped behaviour, and the divergence stays open.
+- **What it does:** AS-BUILT: Items fall into six categories (character, accessory, companion, decor, tree, timer theme) and four rarities (common, rare, epic, legendary). PLN-244 states that no reward has a price, a balance or a purchase; the repository has a priced catalogue and a purchase path. This entry records the shipped behaviour, and the divergence stays open.
 - **Rules and edge cases:**
   - 1. The catalogue holds six characters, ten accessories, eight companions, eight decor pieces, eight tree species and five timer themes.
   - 2. By rarity it holds seventeen common, thirteen rare, nine epic and six legendary items.
@@ -55,7 +55,7 @@ Header: repo checked at commit bc8b076 of `docs/product-spec-1`. Template: `../0
 ### ECO-503 Prices run from free to sixteen hundred coins
 
 - **Parent / sub-features:** ECO-501.
-- **What it does:** AS-BUILT — Prices are whole coins, non-negative, and range from zero for eight starter items to sixteen hundred for the most expensive legendary piece. PLN-244 states that no reward has a price, a balance or a purchase; the repository has a priced catalogue and a purchase path. This entry records the shipped behaviour, and the divergence stays open.
+- **What it does:** AS-BUILT: Prices are whole coins, non-negative, and range from zero for eight starter items to sixteen hundred for the most expensive legendary piece. PLN-244 states that no reward has a price, a balance or a purchase; the repository has a priced catalogue and a purchase path. This entry records the shipped behaviour, and the divergence stays open.
 - **Rules and edge cases:**
   - 1. Eight items cost nothing and carry the default flag; they are the starting wardrobe and tree species.
   - 2. The schema forbids a negative or fractional price.
@@ -80,7 +80,7 @@ Header: repo checked at commit bc8b076 of `docs/product-spec-1`. Template: `../0
 ### ECO-504 The starting wardrobe is granted, not bought
 
 - **Parent / sub-features:** ECO-503.
-- **What it does:** AS-BUILT — A new learner's avatar starts with one character, two tree species and an empty item list, and the catalogue marks those items as defaults. PLN-244 states that no reward has a price, a balance or a purchase; the repository has a priced catalogue and a purchase path. This entry records the shipped behaviour, and the divergence stays open.
+- **What it does:** AS-BUILT: A new learner's avatar starts with one character, two tree species and an empty item list, and the catalogue marks those items as defaults. PLN-244 states that no reward has a price, a balance or a purchase; the repository has a priced catalogue and a purchase path. This entry records the shipped behaviour, and the divergence stays open.
 - **Rules and edge cases:**
   - 1. The avatar's unlocked lists default to the apprentice character and the oak and pine trees.
   - 2. The equipped character, skin and empty slots have defaults, so the world renders before any choice is made.
@@ -105,7 +105,7 @@ Header: repo checked at commit bc8b076 of `docs/product-spec-1`. Template: `../0
 ### ECO-505 A purchase deducts coins and unlocks in one transaction
 
 - **Parent / sub-features:** ECO-501, ECO-301.
-- **What it does:** AS-BUILT — Buying an item looks it up, checks it is purchasable and not owned, writes a negative ledger row with the item id as reference, then adds the item to the right unlock list, all inside one transaction. PLN-244 states that no reward has a price, a balance or a purchase; the repository has a priced catalogue and a purchase path. This entry records the shipped behaviour, and the divergence stays open.
+- **What it does:** AS-BUILT: Buying an item looks it up, checks it is purchasable and not owned, writes a negative ledger row with the item id as reference, then adds the item to the right unlock list, all inside one transaction. PLN-244 states that no reward has a price, a balance or a purchase; the repository has a priced catalogue and a purchase path. This entry records the shipped behaviour, and the divergence stays open.
 - **Rules and edge cases:**
   - 1. The lookup runs against the catalogue; an unknown id throws before any write.
   - 2. A timer theme is refused with a message saying it cannot be purchased.
@@ -130,7 +130,7 @@ Header: repo checked at commit bc8b076 of `docs/product-spec-1`. Template: `../0
 ### ECO-506 An unaffordable purchase is refused by the ledger, not the shop
 
 - **Parent / sub-features:** ECO-505.
-- **What it does:** AS-BUILT — The market has no balance check of its own. The ledger writer refuses a negative result, and that refusal aborts the transaction so the unlock never happens. PLN-244 states that no reward has a price, a balance or a purchase; the repository has a priced catalogue and a purchase path. This entry records the shipped behaviour, and the divergence stays open.
+- **What it does:** AS-BUILT: The market has no balance check of its own. The ledger writer refuses a negative result, and that refusal aborts the transaction so the unlock never happens. PLN-244 states that no reward has a price, a balance or a purchase; the repository has a priced catalogue and a purchase path. This entry records the shipped behaviour, and the divergence stays open.
 - **Rules and edge cases:**
   - 1. The refusal message names the current balance and the amount required.
   - 2. Because the write happens inside the transaction, a refused purchase leaves the avatar untouched.
@@ -155,7 +155,7 @@ Header: repo checked at commit bc8b076 of `docs/product-spec-1`. Template: `../0
 ### ECO-507 The purchase response returns the avatar, the row and the new balance
 
 - **Parent / sub-features:** ECO-505.
-- **What it does:** AS-BUILT — The route answers a successful purchase with the updated avatar, the ledger row it wrote and a fresh balance read. PLN-244 states that no reward has a price, a balance or a purchase; the repository has a priced catalogue and a purchase path. This entry records the shipped behaviour, and the divergence stays open.
+- **What it does:** AS-BUILT: The route answers a successful purchase with the updated avatar, the ledger row it wrote and a fresh balance read. PLN-244 states that no reward has a price, a balance or a purchase; the repository has a priced catalogue and a purchase path. This entry records the shipped behaviour, and the divergence stays open.
 - **Rules and edge cases:**
   - 1. The balance in the response is re-read after the write rather than computed from the row.
   - 2. The ledger row carries the amount, the balance after, the reason, the item reference and the signature.
@@ -180,7 +180,7 @@ Header: repo checked at commit bc8b076 of `docs/product-spec-1`. Template: `../0
 ### ECO-508 A purchase is signed like any other movement
 
 - **Parent / sub-features:** ECO-505, ECO-303.
-- **What it does:** AS-BUILT — The purchase row is signed against the previous row, so a deletion of the purchase or an edit to its amount breaks the chain. PLN-244 states that no reward has a price, a balance or a purchase; the repository has a priced catalogue and a purchase path. This entry records the shipped behaviour, and the divergence stays open.
+- **What it does:** AS-BUILT: The purchase row is signed against the previous row, so a deletion of the purchase or an edit to its amount breaks the chain. PLN-244 states that no reward has a price, a balance or a purchase; the repository has a priced catalogue and a purchase path. This entry records the shipped behaviour, and the divergence stays open.
 - **Rules and edge cases:**
   - 1. The amount is signed as a negative decimal string.
   - 2. The reference is the item id, so the signature binds the purchase to the item.
@@ -205,7 +205,7 @@ Header: repo checked at commit bc8b076 of `docs/product-spec-1`. Template: `../0
 ### ECO-509 Nothing in the shop can be undone
 
 - **Parent / sub-features:** ECO-505.
-- **What it does:** AS-BUILT — There is no refund, no resale, no un-buy and no gifting. A purchase is final in the product surface. PLN-244 states that no reward has a price, a balance or a purchase; the repository has a priced catalogue and a purchase path. This entry records the shipped behaviour, and the divergence stays open.
+- **What it does:** AS-BUILT: There is no refund, no resale, no un-buy and no gifting. A purchase is final in the product surface. PLN-244 states that no reward has a price, a balance or a purchase; the repository has a priced catalogue and a purchase path. This entry records the shipped behaviour, and the divergence stays open.
 - **Rules and edge cases:**
   - 1. No reason exists for a refund or a sale, so a reversal would have to borrow an existing reason and mislabel itself.
   - 2. An item already owned cannot be bought again, so there is no duplicate spend.
@@ -230,7 +230,7 @@ Header: repo checked at commit bc8b076 of `docs/product-spec-1`. Template: `../0
 ### ECO-510 The shop sells appearance and nothing else
 
 - **Parent / sub-features:** ECO-502.
-- **What it does:** AS-BUILT — Every item is a character, an accessory, a companion, a decor piece, a tree species or a timer theme. Nothing sold changes learning, scheduling or scoring. PLN-244 states that no reward has a price, a balance or a purchase; the repository has a priced catalogue and a purchase path. This entry records the shipped behaviour, and the divergence stays open.
+- **What it does:** AS-BUILT: Every item is a character, an accessory, a companion, a decor piece, a tree species or a timer theme. Nothing sold changes learning, scheduling or scoring. PLN-244 states that no reward has a price, a balance or a purchase; the repository has a priced catalogue and a purchase path. This entry records the shipped behaviour, and the divergence stays open.
 - **Rules and edge cases:**
   - 1. No item grants experience, coins, streak protection or extra reviews.
   - 2. No item changes a quest, a review interval or an arena rule.
