@@ -44,13 +44,15 @@ export function transferDatabase(
   return databaseRequest<{
     committed: boolean
     plan: import('@learning-hub/core/databases/csv-import').DatabaseImportPlan
+    /** Set when committed: the import run that Undo refers to (DBS-314). */
+    runId?: string
   }>(`databases/${id}/import`, scope, 'POST', { ...input, fingerprint })
 }
 export async function downloadDatabase(
   id: string,
   scope: string,
   viewId: string,
-  format: 'csv' | 'markdown',
+  format: 'csv' | 'markdown' | 'json',
   locale: string,
   rowIds?: string[],
 ) {
@@ -64,7 +66,7 @@ export async function downloadDatabase(
   for (const id of rowIds ?? []) query.append('rowId', id)
   return apiDownload(
     `/api/databases/${id}/export?${query}`,
-    `database.${format === 'csv' ? 'csv' : 'md'}`,
+    `database.${format === 'csv' ? 'csv' : format === 'json' ? 'json' : 'md'}`,
   )
 }
 
@@ -129,3 +131,53 @@ export function queryDatabaseChart(
     { viewId, config, ...window },
   )
 }
+
+export interface ImportRunSummary {
+  id: string
+  source: 'csv' | 'json' | 'trello'
+  createdDatabase: boolean
+  rows: number
+  createdAt: number
+  rolledBackAt: number | null
+  status: 'available' | 'rolled_back' | 'expired'
+}
+export interface ExportAuditEntry {
+  id: string
+  format: 'csv' | 'markdown' | 'json'
+  rowCount: number
+  createdAt: number
+}
+export const listImportRuns = (id: string, scope: string) =>
+  databaseRequest<{ runs: ImportRunSummary[] }>(`databases/${id}/import/rollback`, scope)
+export const listExportAudit = (id: string, scope: string) =>
+  databaseRequest<{ exports: ExportAuditEntry[] }>(`databases/${id}/export-audit`, scope)
+
+/** Undo one import. Resolves `{ editedRowIds }` when imported rows were edited and `skipEdited` was not set. */
+export async function undoImportRun(
+  id: string,
+  scope: string,
+  runId: string,
+  skipEdited = false,
+): Promise<{ removedRows: number; keptEditedRowIds: string[] } | { editedRowIds: string[] }> {
+  const { HubApiError } = await import('./transport')
+  try {
+    return await databaseRequest(`databases/${id}/import/rollback`, scope, 'POST', {
+      runId,
+      skipEdited,
+    })
+  } catch (e) {
+    const detail = e instanceof HubApiError && e.status === 409 ? e.detail : undefined
+    const ids = (detail as { editedRowIds?: unknown } | undefined)?.editedRowIds
+    if (Array.isArray(ids)) return { editedRowIds: ids as string[] }
+    throw e
+  }
+}
+
+/** Create a NEW database from a Learning Hub JSON file or a Trello board export. */
+export const importWholeDatabase = (scope: string, kind: 'json' | 'trello', source: string) =>
+  databaseRequest<{ databaseId: string; rows: number; warnings: string[] }>(
+    'databases/import',
+    scope,
+    'POST',
+    { kind, source },
+  )

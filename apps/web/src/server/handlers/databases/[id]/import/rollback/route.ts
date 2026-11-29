@@ -27,6 +27,16 @@ export const POST = withRoute(async (req: Request, ctx: DatabaseContext) => {
     if (!listImportRuns(id, workspaceId).some((r) => r.id === body.runId))
       return Response.json({ error: 'Import run not found' }, { status: 404 })
     const result = rollbackImportRun(workspaceId, body.runId, { skipEdited: body.skipEdited })
-    return Response.json(result, { status: result.rolledBack ? 200 : 409 })
+    if (result.rolledBack) return Response.json(result)
+    // `{ error, detail }` is the envelope the browser client turns into HubApiError.detail.
+    return Response.json(
+      {
+        rolledBack: false,
+        error: 'Some imported rows were edited after the import',
+        detail: { editedRowIds: result.editedRowIds },
+        editedRowIds: result.editedRowIds,
+      },
+      { status: 409 },
+    )
   })
 })

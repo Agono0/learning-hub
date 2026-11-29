@@ -15,8 +15,10 @@
  *   refused, not guessed.
  * - A view reference to a property that is not in the file is dropped and
  *   reported as a warning; the rest of the view survives.
- * - Row page bodies are not carried (the database model stores row titles and
- *   typed values; bodies live in pages). Listed as a gap in the PR.
+ * - Row page bodies travel inline as `body` (the row page's stored blocks,
+ *   without deleted blocks), as DBS-172 rule 5 asks. `body` is optional, so a
+ *   file without it (older export, Trello) imports fine and version stays 1.
+ *   Bodies are re-parsed through the block registry on import (db layer).
  */
 import { between } from '../blocks/order'
 import { defaultViewConfig } from './views'
@@ -49,9 +51,14 @@ export interface TransferView {
   layout: DatabaseView['layout']
   config: ViewConfig
 }
+/** Most blocks one row body may carry; larger bodies are refused, not truncated. */
+export const MAX_BODY_BLOCKS = 5000
+
 export interface TransferRow {
   title: string
   values: Record<string, CellValue>
+  /** The row page's blocks as stored, in order. Omitted when the page is empty. */
+  body?: Record<string, unknown>[]
 }
 export interface TransferDoc {
   format: typeof TRANSFER_FORMAT
@@ -75,7 +82,11 @@ function canonical(value: unknown): unknown {
 }
 
 /** The full-fidelity export: live properties, views and rows only. Computed time columns export no values. */
-export function exportDatabaseJson(state: DatabaseState): string {
+export function exportDatabaseJson(
+  state: DatabaseState,
+  /** Stored blocks by row page id. Deleted blocks are left out here. */
+  bodies: ReadonlyMap<string, readonly unknown[]> = new Map(),
+): string {
   const live = state.properties.filter((p) => p.deletedAt === null)
   const liveIds = new Set(live.map((p) => p.id))
   const computed = new Set(
@@ -94,14 +105,20 @@ export function exportDatabaseJson(state: DatabaseState): string {
     rows: [...state.rows]
       .filter((r) => r.deletedAt === null)
       .sort((a, b) => (a.position < b.position ? -1 : 1))
-      .map((r) => ({
-        title: r.title,
-        values: Object.fromEntries(
-          Object.entries(r.values).filter(
-            ([id, v]) => liveIds.has(id) && !computed.has(id) && v !== null,
+      .map((r) => {
+        const body = (bodies.get(r.pageId) ?? []).filter(
+          (b) => isObject(b) && (b.deletedAt === null || b.deletedAt === undefined),
+        ) as Record<string, unknown>[]
+        return {
+          title: r.title,
+          values: Object.fromEntries(
+            Object.entries(r.values).filter(
+              ([id, v]) => liveIds.has(id) && !computed.has(id) && v !== null,
+            ),
           ),
-        ),
-      })),
+          ...(body.length ? { body } : {}),
+        }
+      }),
   }
   return JSON.stringify(canonical(doc), null, 2) + '\n'
 }
@@ -195,10 +212,20 @@ export function parseDatabaseJson(text: string): TransferDoc {
       layout: v.layout === 'board' ? 'board' : 'table',
       config: v.config as ViewConfig,
     })),
-    rows: (raw.rows as Record<string, unknown>[]).map((r) => ({
-      title: r.title as string,
-      values: (r.values ?? {}) as Record<string, CellValue>,
-    })),
+    rows: (raw.rows as Record<string, unknown>[]).map((r) => {
+      const body = r.body
+      dbAssert(
+        body === undefined ||
+          (Array.isArray(body) && body.length <= MAX_BODY_BLOCKS && body.every(isObject)),
+        'invalid_file',
+        `A row body is malformed or has more than ${MAX_BODY_BLOCKS} blocks`,
+      )
+      return {
+        title: r.title as string,
+        values: (r.values ?? {}) as Record<string, CellValue>,
+        ...(body && body.length ? { body: body as Record<string, unknown>[] } : {}),
+      }
+    }),
   }
 }
 
@@ -244,7 +271,7 @@ export function planTransfer(doc: TransferDoc, newId: () => string): TransferPla
       const to = map.get(oldId)
       if (to && to !== titleId && v !== null) values[to] = v
     }
-    return { title: r.title, values }
+    return { title: r.title, values, ...(r.body ? { body: r.body } : {}) }
   })
   const sourceViews = doc.views.length
     ? doc.views
