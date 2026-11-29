@@ -31,25 +31,34 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 
 ### LNS-002 Save and sync status messages
 - **Parent / sub-features:** LNS-001.
-- **What it does:** Saves announce once with the item name.
+- **What it does:** What a screen reader hears when something saves, fails or goes offline. Today saves are heard only if a toast shows; the announcer is used by one component.
 - **Rules and edge cases:**
-  1. Text: saved, item name.
-  2. Batch saves announce a count.
-  3. Failures name the reason.
-  4. Sync done is silent unless it was long.
-  5. Offline state announced once on change.
-- **Data:** none.
-- **API and events:** none.
-- **UI:** a screen or setting.
+  1. Verified by grep: only `AccessibleFlashcard.tsx` calls `useAnnounce`; 22 lines use `role="status"` and 26 use `aria-live`, scattered by component; so there is no single save announcement path, and each screen decides alone.
+  2. Verified in `OfflineBanner.tsx`: it renders nothing while online; when `navigator.onLine` is false it shows a `role=status` banner 'You're offline. Saved data still works...' with a 44 px dismiss button (`aria-label` 'Dismiss offline notice'); it is dismissible for the session and shows again on a new drop. Because the region is mounted at the moment of the drop, some screen readers do not read it (a region that appears with its text is not always announced); unverified on a real reader.
+  3. Verified in earlier reads of `Toast.tsx`: toasts use a polite live region and `role=alert` for danger, 4200 ms default, at most 4; a toast disappears after 4.2 s, so a screen reader that is slow to speak can lose it, and there is no way to hear it again.
+  4. Rule: one helper `announceSaved(name)` in the announcer gives the text 'Saved, <item name>' (polite) once per save; it is called from the save success path, not from each screen's effect.
+  5. Rule: a batch of N saves in one 1000 ms window gives one message 'Saved N items' (proposal window).
+  6. Rule: a failed save is assertive and says what failed and why in one sentence: 'Could not save <name>: you are offline' or 'Could not save <name>: server error, will retry'; the error code text from core errors is mapped to the words, never shown raw.
+  7. Rule: a background sync that finishes in under 3000 ms is silent; one that ran longer announces 'Sync complete' once (proposal numbers).
+  8. Rule: going offline is announced once when the state changes (polite, 'You are offline, changes will not save'); coming back online announces 'Back online'; a flapping connection announces at most once per 10 seconds.
+  9. Rule: the live region for these messages is mounted at app start (the provider already hosts it) and never created at the moment of the message.
+  10. Rule: the same string appears in the toast and the announcement; the toast is marked `aria-hidden` when the announcer has spoken it, to avoid hearing it twice.
+- **Data:** Announcement log in memory only: last 20 messages with time and kind (for the test spy); no stored data.
+- **API and events:** `announce(message, priority)` (exists); new pure `saveMessage(name|count, result, reason)` returning the text and priority; event `a11y.announced {kind}` with no text.
+- **UI:** Visually hidden polite and assertive regions (exist); toast and banner as today.
 - **Repo placement:** `packages/core/src/announce/save.ts` (new), tests `packages/core/tests/save.test.ts` (new)
 - **Dependencies:** LNS-001
 - **Acceptance:**
-  - [ ] One message per save.
-  - [ ] Failures include reason.
-- **Test plan:** UI test with a live region spy.
-- **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
-- **Arabic and RTL:** no direction-specific behavior.
+  - [ ] One save gives one polite message 'Saved, Chapter 3 notes'.
+  - [ ] Three saves within 1000 ms give one message 'Saved 3 items'.
+  - [ ] A failed save gives one assertive message with the reason words.
+  - [ ] A sync of 2500 ms is silent; a sync of 3500 ms announces once.
+  - [ ] An offline event gives one message; 5 flaps in 10 s give one.
+  - [ ] The offline region exists before the drop.
+- **Test plan:** Tests (new, with a live region spy that records text and priority): `save_one_message_with_name`, `batch_3_in_1000ms_one_message`, `batch_3_over_1000ms_three_messages`, `failure_assertive_with_reason_offline`, `failure_code_mapped_not_raw`, `sync_2500ms_silent`, `sync_3500ms_announces_once`, `offline_once_on_change`, `flapping_5_in_10s_one_message`, `back_online_message`, `region_mounted_before_message`, `toast_and_announce_not_duplicated`, `empty_name_falls_back_to_saved`.
+- **Sources:** `apps/web/src/ui/OfflineBanner.tsx`, `apps/web/src/ui/LiveAnnouncer.tsx`, `apps/web/src/ui/Toast.tsx` (named in earlier entries) and grep counts over `apps/web/src` and `apps/web/app` (22 `role="status"` lines, 26 `aria-live` lines, 1 file calling `useAnnounce`).
+- **Baseline:** `[~]` the live regions, the offline banner and the toast regions exist (verified by reading, not run); one caller of the announcer only, so the save, batch, sync and flap rules are `[ ]`.
+- **Arabic and RTL:** Messages are translated with the item name in its own direction (wrap the name in an isolate so 'Saved' and an Arabic title do not reorder); counts use the chosen digits.
 
 ### LNS-003 Focus management after actions
 - **Parent / sub-features:** LNS-001.
