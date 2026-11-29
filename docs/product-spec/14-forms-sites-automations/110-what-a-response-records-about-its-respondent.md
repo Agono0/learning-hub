@@ -52,3 +52,25 @@ Read in the tree before writing:
 - **Sources:** our design.
 - **Baseline:** [ ] none.
 - **Arabic and RTL:** both lines localize.
+
+### RRM-003 The row records which surface answered it, never which page hosted it
+
+- **Parent / sub-features:** RRM-001.
+- **What it does:** The response row records the surface kind - the standalone page or an embed - as one stated value, and never the embedding page's address, because "someone answered from a page that is not ours" is a fact the form needs for abuse reading, while "which page they were reading" is the respondent's business.
+- **Rules and edge cases:**
+  - 1. The surface kind is one of two values, direct or embed, recorded at submit from the serving route, not from a client-sent parameter, because a client-sent origin is an attacker-written field (FRS-004's server-truth discipline).
+  - 2. Two different embedding pages are indistinguishable on the row, stated where the owner sees the column, so nobody reads per-site truth into a per-response value.
+  - 3. The owner asking "which of my embeds works" is answered in aggregate only, by counts per registered embed surface with FAN-001's minimum-count rule, never by joining rows to hosts; the aggregate store keeps no per-response link, per RRM-001 rule 2's no-join discipline.
+  - 4. The kind rides exports as its own column, per RRM-001 rule 6's verifiability stance, and the export's header note says what the two values mean.
+  - 5. A test asserts the row holds no host, path or referrer-shaped column, and that a crafted origin parameter does not change the recorded kind.
+- **Data:** the response row's surface-kind column (`new`, two values), migration placeholder 128; the aggregate per-surface counter store follows 81's short-lived pattern with its own stated retention.
+- **API and events:** none new.
+- **UI:** the inbox filter by surface kind; the export header note.
+- **Repo placement:** the submit path's route-known kind (`new`), the aggregate counter beside FAN's (`new`), tests (`new`).
+- **Dependencies:** RRM-001; FRS-004; FAN-001's family; EMB-001's family; 81's family.
+- **Acceptance:**
+  - [ ] The row holds the two-value kind and no host material; the owner-facing answer to per-site questions is aggregate-only.
+- **Test plan:** the row-shape test; a crafted-parameter test; an aggregate-no-join inspection test.
+- **Sources:** our design; RRM-001's minimization stance extended to the origin dimension; FAN-001's count-things discipline read in the tree.
+- **Baseline:** [ ] no surface record exists today; the two serving routes do, so the kind is known at the point of truth.
+- **Arabic and RTL:** the kind's labels and the export note localize.
