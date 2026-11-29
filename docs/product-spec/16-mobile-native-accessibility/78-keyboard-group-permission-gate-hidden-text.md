@@ -38,7 +38,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   3. Verified: after a successful request the gate hides itself locally without waiting for a refetch.
   4. Difference: status manual (exact alarms, battery) is not settled, so the gate shows with no Grant button (`canRequest` false in the catalog) and points to the Permission Center; this matches the 'never fake a prompt' rule.
   5. Gap: a loading or failed snapshot hides the notice (fail open), so a user can toggle a feature before the status is known; proposal: show nothing for up to 2 seconds, then a neutral 'Checking permission' line, and on error a retry.
-  6. Gap: the text is English only and uses an em dash join for the reason (`needed for this to work — reason`); strings should come from the language files with the dash removed.
+  6. Gap: the text is English only and joins the reason with a long dash character in its template; strings should come from the language files with the dash removed.
   7. Rule: the gate never asks on mount; the Grant button is the only trigger (one ask rule).
 - **Data:** No data. Reads the permission snapshot; catalog fields `title, deniedImpact[], canRequest` (verified).
 - **API and events:** Hooks `usePermissionSnapshot`, `useRequestPermission` (exist in `apps/web/src/lib/use-permissions.ts`, name seen, file not read).
