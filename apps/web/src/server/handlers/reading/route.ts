@@ -6,7 +6,7 @@
 import { queryId } from '@/lib/query-params'
 import { z } from 'zod'
 import { extractEpubBytes } from '@learning-hub/core'
-import { createSource, deleteSource, listSources } from '@learning-hub/db'
+import { createSource, deleteSource, listSourceLibrary, listSources } from '@learning-hub/db'
 import { htmlLimitError } from '@/lib/html-limit'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 
@@ -21,9 +21,25 @@ const pasteSourceSchema = z.object({
   priority: z.number().int().min(0).max(100).optional(),
 })
 
-export const GET = withRoute(async () => {
-  const rows = listSources({ limit: 200 })
-  return Response.json({ sources: rows })
+const libraryQuerySchema = z.object({
+  q: z.string().trim().max(200).default(''),
+  kind: z.enum(['all', 'pdf', 'epub', 'article', 'paste', 'youtube', 'markdown']).default('all'),
+  status: z.enum(['all', 'queued', 'reading', 'done']).default('all'),
+  limit: z.coerce.number().int().min(1).max(100).default(24),
+  offset: z.coerce.number().int().min(0).max(100000).default(0),
+})
+export const GET = withRoute(async (req: Request) => {
+  const params = new URL(req.url).searchParams
+  const scoped = ['q', 'kind', 'status', 'limit', 'offset'].some((key) => params.has(key))
+  if (!scoped) return Response.json({ sources: listSources({ limit: 200 }) })
+  const parsed = libraryQuerySchema.safeParse(Object.fromEntries(params))
+  if (!parsed.success)
+    throw new ApiError(400, 'Invalid Reading library query, filter or page bounds')
+  const { q, ...scope } = parsed.data
+  return Response.json({
+    ...listSourceLibrary({ ...scope, query: q }),
+    scope: { query: q, kind: scope.kind, status: scope.status },
+  })
 })
 
 export const POST = withRoute(async (req: Request) => {
