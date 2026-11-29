@@ -7,7 +7,7 @@
  * fallback shows the content so nothing is hidden.
  */
 
-import React from 'react'
+import React, { useContext } from 'react'
 import {
   markdownToRuns,
   parseCallout,
@@ -18,8 +18,54 @@ import {
   type Segment,
 } from '@learning-hub/core/blocks/index'
 import type { BlockMeta, BlockRenderers } from './contract'
+import { RefHandlersContext } from './RefHandlersContext'
+import { findRefSpans } from './refLinks'
 
 function InlineRuns({ text }: { text: string }) {
+  const refs = useContext(RefHandlersContext)
+  const spans = refs ? findRefSpans(text) : []
+  if (!refs || spans.length === 0) return <PlainRuns text={text} />
+  const out: React.ReactNode[] = []
+  let at = 0
+  spans.forEach((span, i) => {
+    if (span.start > at) out.push(<PlainRuns key={`t${i}`} text={text.slice(at, span.start)} />)
+    const status = refs.status(span)
+    out.push(
+      <a
+        key={`r${i}`}
+        role="link"
+        tabIndex={0}
+        data-ref-status={status}
+        dir="auto"
+        className={
+          status === 'resolved'
+            ? 'cursor-pointer text-blue-700 underline dark:text-blue-300'
+            : 'cursor-pointer text-neutral-500 underline decoration-dotted dark:text-neutral-400'
+        }
+        onMouseDown={(e) => e.stopPropagation()}
+        onClick={(e) => {
+          e.stopPropagation()
+          refs.open(span)
+        }}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault()
+            e.stopPropagation()
+            refs.open(span)
+          }
+        }}
+      >
+        {span.embed ? '!' : ''}
+        {span.label}
+      </a>,
+    )
+    at = span.end
+  })
+  if (at < text.length) out.push(<PlainRuns key="tail" text={text.slice(at)} />)
+  return <>{out}</>
+}
+
+function PlainRuns({ text }: { text: string }) {
   const runs: Run[] = markdownToRuns(text)
   return (
     <>

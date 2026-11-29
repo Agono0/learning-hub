@@ -8,6 +8,8 @@ import { LinksPanel } from './LinksPanel'
 import { LivePreviewEditor } from './editor/LivePreviewEditor'
 import type { LivePreviewEditorHandle } from './editor/contract'
 import { editorRenderers } from './editor/renderers'
+import { resolveRefSpan, type RefSpan } from './editor/refLinks'
+import { scrollTargetOffset } from './editor/refNavigation'
 import { useEditorMenus } from './editor/menus/useEditorMenus'
 import { PageOutline } from './outline/PageOutline'
 import { PageTabs } from './PageTabs'
@@ -97,6 +99,41 @@ export function PageWorkspace() {
     readOnly: Boolean(detail?.legacyNoteId || detail?.page.locked || detail?.page.deletedAt),
   })
   dirtyRef.current = dirty
+  const pendingScroll = useRef<{
+    pageId: string
+    target: { heading?: string; blockId?: string }
+  } | null>(null)
+  const resolveRef = (span: RefSpan) =>
+    resolveRefSpan(span, {
+      pages: new Map(pages.map((p) => [p.id, p])),
+      workspaceId,
+      currentPageId: detail?.page.id ?? '',
+      blocks: [],
+    })
+  const refHandlers = {
+    status: (span: RefSpan) => resolveRef(span).status,
+    open: async (span: RefSpan) => {
+      const r = resolveRef(span)
+      if (r.status !== 'resolved') return
+      const target = { heading: span.parsed.heading, blockId: span.parsed.blockId }
+      if (r.page.id === detail?.page.id) {
+        const at = scrollTargetOffset(markdown, target)
+        if (at !== null) editorRef.current?.scrollToOffset(at)
+        return
+      }
+      if (!(await mayLeave())) return
+      pendingScroll.current = { pageId: r.page.id, target }
+      navigatePage(r.page.id)
+    },
+  }
+  const loadedId = detail?.page.id
+  useEffect(() => {
+    const p = pendingScroll.current
+    if (!p || !loadedId || p.pageId !== loadedId) return
+    pendingScroll.current = null
+    const at = scrollTargetOffset(markdown, p.target)
+    if (at !== null) editorRef.current?.scrollToOffset(at)
+  }, [loadedId])
   const classes =
     'min-h-11 rounded-lg border border-neutral-300 bg-transparent px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 dark:border-neutral-600'
   async function refresh(scope: string) {
@@ -584,6 +621,7 @@ export function PageWorkspace() {
                     editorRef={editorRef}
                     onCaretChange={setCaret}
                     renderers={editorRenderers}
+                    refs={refHandlers}
                     activeDescendant={menus.activeDescendant}
                     {...menus.handlers}
                     label="Markdown body"

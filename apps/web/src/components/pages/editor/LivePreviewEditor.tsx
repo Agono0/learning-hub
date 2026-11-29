@@ -37,11 +37,20 @@ import { createTranslator } from '@learning-hub/core'
 import { useStoredSetting } from '@/lib/settings-store'
 import { caretRect } from './caret'
 import { SegmentView } from './SegmentView'
+import { RefHandlersContext } from './RefHandlersContext'
 import type { LivePreviewEditorProps, TriggerEvent } from './contract'
 
 const FORWARDED_KEYS = new Set(['ArrowUp', 'ArrowDown', 'Enter', 'Tab', 'Escape'])
 
 export function LivePreviewEditor(props: LivePreviewEditorProps) {
+  return (
+    <RefHandlersContext.Provider value={props.refs ?? null}>
+      <LivePreviewEditorInner {...props} />
+    </RefHandlersContext.Provider>
+  )
+}
+
+function LivePreviewEditorInner(props: LivePreviewEditorProps) {
   const { value, onChange, readOnly = false, renderers, id, label } = props
   const locale = useStoredSetting<string>('language.locale')
   const { t } = createTranslator(locale)

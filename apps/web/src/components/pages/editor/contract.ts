@@ -13,6 +13,7 @@
  * unit indexes into the whole document string, so they are safe with Arabic text.
  */
 import type { ComponentType, Ref } from 'react'
+import type { RefSpan } from './refLinks'
 
 /** Kinds that have a pluggable inactive rendering. Unknown kinds use the core renderer. */
 export type RenderableKind = 'callout' | 'math' | 'footnote' | 'mermaid'
@@ -89,6 +90,17 @@ export interface LivePreviewEditorHandle {
   scrollToOffset: (from: number, to?: number) => void
 }
 
+/**
+ * Click-through for `[[...]]` links in drawn blocks. The host owns the page list,
+ * navigation and the dirty guard; the editor only draws and reports clicks.
+ */
+export interface RefHandlers {
+  /** Style hint for a link: 'resolved' opens a page, anything else draws as unresolved. */
+  status: (span: RefSpan) => 'resolved' | 'ambiguous' | 'unresolved'
+  /** Called on click or Enter on a drawn link. */
+  open: (span: RefSpan) => void
+}
+
 export interface LivePreviewEditorProps extends TriggerHandlers {
   /** Markdown source of truth. */
   value: string
@@ -98,6 +110,8 @@ export interface LivePreviewEditorProps extends TriggerHandlers {
   dir?: 'auto' | 'ltr' | 'rtl'
   renderers?: BlockRenderers
   id?: string
+  /** Click-through for drawn `[[...]]` links. Omit for plain text links. */
+  refs?: RefHandlers
   /** DOM id of the highlighted menu option, set as aria-activedescendant on the editing surface. */
   activeDescendant?: string | null
   /** Called with the caret offset whenever it changes (for the outline's active heading). */
