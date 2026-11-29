@@ -64,6 +64,12 @@ export interface VaultImportOptions {
   onExisting?: ExistingPolicy
   /** Ids of live pages that already exist in the target workspace. */
   existingPageIds?: ReadonlySet<string>
+  /**
+   * Ids that are taken but cannot be edited here: pages of another workspace and trashed pages.
+   * Page ids are unique across the whole database, so a page that carries one of these ids
+   * gets a fresh id instead.
+   */
+  blockedPageIds?: ReadonlySet<string>
   /** Title of an existing page to attach new top-level pages under; null for the root. */
   parentId?: string | null
   /** Id factory, replaceable in tests. */
@@ -186,6 +192,7 @@ export function planVaultImport(bytes: Uint8Array, opts: VaultImportOptions = {}
   const newId = opts.newId ?? (() => newBlockId())
   const existing = opts.existingPageIds ?? new Set<string>()
   const policy = opts.onExisting ?? 'skip'
+  const blocked = opts.blockedPageIds ?? new Set<string>()
   const issues: VaultIssue[] = []
   const skipped: VaultPlan['skipped'] = []
 
@@ -252,7 +259,7 @@ export function planVaultImport(bytes: Uint8Array, opts: VaultImportOptions = {}
     const declared = fm.properties['lh-id']
     let id: string
     let action: PlannedPage['action'] = 'create'
-    if (declared && ULID.test(declared) && !takenIds.has(declared)) {
+    if (declared && ULID.test(declared) && !takenIds.has(declared) && !blocked.has(declared)) {
       if (existing.has(declared)) {
         if (policy === 'copy') id = newId()
         else {
@@ -501,6 +508,7 @@ export function planVaultImport(bytes: Uint8Array, opts: VaultImportOptions = {}
       policy,
       parent: opts.parentId ?? null,
       existing: [...existing].sort(),
+      blocked: [...blocked].sort(),
       archive: bytesFingerprint(bytes),
       size: bytes.length,
     }),

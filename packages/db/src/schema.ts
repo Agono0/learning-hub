@@ -36,6 +36,7 @@ import type {
 } from '@learning-hub/core'
 import type { LhcfCourse, LhcfLesson } from '@learning-hub/core/curriculum'
 import type { RememberedColumn } from '@learning-hub/core/databases/import-mapping-memory'
+import type { CanvasDoc } from '@learning-hub/core/vault/canvas-model'
 
 // ─── Content ────────────────────────────────────────────────────────────────
 
@@ -4074,3 +4075,69 @@ export const databaseExportAudit = table('database_export_audit', {
   createdAt: integer('created_at').notNull(),
 })
 export type DatabaseExportAuditRow = typeof databaseExportAudit.$inferSelect
+
+// ─── Vault attachments, canvases and import runs (PR D, migration 063) ──────
+//
+// All four tables are device-local (sync.ts SKIP_TABLES). Bytes are base64 text
+// because the schema has no blob column type; `workspace_file_blobs` is the one
+// place to swap for real file storage later.
+
+export const workspaceFileBlobs = table('workspace_file_blobs', {
+  hash: text('hash').primaryKey(),
+  bytes: integer('bytes').notNull(),
+  dataBase64: text('data_base64').notNull(),
+  createdAt: integer('created_at').notNull(),
+})
+
+export const workspaceFiles = table(
+  'workspace_files',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id')
+      .notNull()
+      .references(() => pageWorkspaces.id),
+    name: text('name').notNull(),
+    mime: text('mime').notNull(),
+    bytes: integer('bytes').notNull(),
+    hash: text('hash')
+      .notNull()
+      .references(() => workspaceFileBlobs.hash),
+    createdAt: integer('created_at').notNull(),
+    deletedAt: integer('deleted_at'),
+  },
+  (t) => [index('workspace_files_workspace_idx').on(t.workspaceId, t.deletedAt)],
+)
+export type WorkspaceFileRow = typeof workspaceFiles.$inferSelect
+
+export const workspaceCanvases = table(
+  'workspace_canvases',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id')
+      .notNull()
+      .references(() => pageWorkspaces.id),
+    title: text('title').notNull(),
+    doc: text('doc', { mode: 'json' }).$type<CanvasDoc>().notNull(),
+    createdAt: integer('created_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+    deletedAt: integer('deleted_at'),
+  },
+  (t) => [index('workspace_canvases_workspace_idx').on(t.workspaceId, t.deletedAt)],
+)
+export type WorkspaceCanvasRow = typeof workspaceCanvases.$inferSelect
+
+export const vaultImportRuns = table('vault_import_runs', {
+  id: text('id').primaryKey(),
+  workspaceId: text('workspace_id')
+    .notNull()
+    .references(() => pageWorkspaces.id),
+  pageIds: text('page_ids', { mode: 'json' }).$type<string[]>().notNull(),
+  fileIds: text('file_ids', { mode: 'json' }).$type<string[]>().notNull(),
+  canvasIds: text('canvas_ids', { mode: 'json' }).$type<string[]>().notNull(),
+  overwrittenIds: text('overwritten_ids', { mode: 'json' }).$type<string[]>().notNull(),
+  summary: text('summary', { mode: 'json' }).$type<Record<string, number>>().notNull(),
+  stamp: integer('stamp').notNull(),
+  createdAt: integer('created_at').notNull(),
+  undoneAt: integer('undone_at'),
+})
+export type VaultImportRunRow = typeof vaultImportRuns.$inferSelect
