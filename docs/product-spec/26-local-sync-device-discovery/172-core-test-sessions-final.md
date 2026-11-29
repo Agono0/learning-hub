@@ -80,6 +80,7 @@ Grounded in `packages/core/tests/{study-session-filter,study-session-select,succ
   - [ ] Fading status follows the pinned load levels.
 - **Baseline:** [x] Implemented: `packages/core/tests/worked-example-engine.test.ts` shipped.
 - **Dependencies:** PLAT-1232, DISC-330.
+- **Cross-references:** Test-side pair of DISC-1331 (canonical implementation entry, spelling variant).
 - **Notes:** The engine behind the worked-example studio (PLAT-1232); fading is per-step, not per-problem.
 
 ### DISC-748 ZPD engine contract

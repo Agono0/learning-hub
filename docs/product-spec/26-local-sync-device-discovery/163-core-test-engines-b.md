@@ -29,6 +29,7 @@ Grounded in `packages/core/tests/{schema-distillation-engine,self-regulated-lear
   - [ ] Goal attainment scoring matches pinned values.
 - **Baseline:** [x] Implemented: `packages/core/tests/self-regulated-learning-engine.test.ts` shipped.
 - **Dependencies:** DISC-338, DISC-696.
+- **Cross-references:** Test-side pair of DISC-1332 (canonical implementation entry, spelling variant).
 - **Notes:** The SRL web studio (PLAT-1217) renders this engine's challenges and attributions.
 
 ### DISC-700 Structural invariance engine contract

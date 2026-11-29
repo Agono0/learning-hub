@@ -31,6 +31,7 @@ Grounded in `packages/db/src/{backup.ts,sync.ts,limits.ts,transaction.ts,paths.t
   - [ ] Replayed FSRS state matches a single-device history with the same reviews.
 - **Baseline:** [x] Implemented: `packages/db/src/sync.ts` shipped.
 - **Dependencies:** DISC-449, DISC-330, LSYN-006.
+- **Cross-references:** Duplicate of DISC-835 (canonical) for the same subject under a spelling variant. DISC-1081 covers the same subject.
 - **Notes:** This is the merge guarantee (DISC-449) implemented: the replay rule is why two offline devices converge to identical memory state.
 
 ### PLAT-1267 Row limit guard contract

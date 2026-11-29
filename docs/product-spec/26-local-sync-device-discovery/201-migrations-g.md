@@ -15,6 +15,7 @@ Grounded in `packages/db/src/migrations/02{9}-*.ts` and `03{0,1,2,3}-*.ts` (read
   - [ ] accuracy is a hoisted real column, not buried in JSON.
 - **Baseline:** [x] Implemented: `packages/db/src/migrations/029-prototype-exemplar.ts` shipped.
 - **Dependencies:** DISC-819, DISC-873, DISC-848.
+- **Cross-references:** PLAT-1840 is a duplicate entry for the same subject under a spelling variant (this entry is canonical, recorded in the duplicate-reconciliation pass).
 - **Notes:** The hoisted accuracy column is the pragmatist's concession: stats read a real, history reads the JSON.
 
 ### DISC-877 Migration 030 learner profile contract
@@ -46,6 +47,7 @@ Grounded in `packages/db/src/migrations/02{9}-*.ts` and `03{0,1,2,3}-*.ts` (read
   - [ ] On a pre-031 database every batch A table appears.
 - **Baseline:** [x] Implemented: `packages/db/src/migrations/031-sp-tasks.ts` shipped.
 - **Dependencies:** DISC-826, DISC-848.
+- **Cross-references:** PLAT-1841 is a duplicate entry for the same subject under a spelling variant (this entry is canonical, recorded in the duplicate-reconciliation pass).
 - **Notes:** The integrity note is the important part: identical behavior is guaranteed by the repos, not by pragma luck.
 
 ### DISC-879 Migration 032 sp-views contract
@@ -62,6 +64,7 @@ Grounded in `packages/db/src/migrations/02{9}-*.ts` and `03{0,1,2,3}-*.ts` (read
   - [ ] Counters and their daily logs are separate tables as documented.
 - **Baseline:** [x] Implemented: `packages/db/src/migrations/032-sp-views.ts` shipped.
 - **Dependencies:** DISC-878, DISC-826, DISC-848.
+- **Cross-references:** PLAT-1842 is a duplicate entry for the same subject under a spelling variant (this entry is canonical, recorded in the duplicate-reconciliation pass).
 - **Notes:** The young and old archive tiers land here; the archive pass logic lives in core (DISC-827).
 
 ### DISC-880 Migration 033 max focus sessions contract

@@ -76,6 +76,7 @@ Grounded in `apps/web/src/lib/{import-summary,project-bookmarks,shortcut-overrid
   - [ ] `manual` sort renders tasks in stored ordinal order.
 - **Baseline:** [x] Implemented: `apps/web/src/lib/task-view-settings.ts` shipped.
 - **Dependencies:** DISC-385; PLAT-969.
+- **Cross-references:** DISC-1214 is a duplicate entry for the same subject under a spelling variant (this entry is canonical, recorded in the duplicate-reconciliation pass).
 - **Notes:** Presentation is personal and per-screen; the shareable definition of "the view" is what syncs.
 
 ### PLAT-975 Weekly review server query layer

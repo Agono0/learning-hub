@@ -25,6 +25,8 @@ Baseline: Implemented. League head-to-head shipped.
 
 Dependencies: db leagues repos; league Elo entries (league vein).
 
+Cross-references: DISC-675 pins the test file.
+
 Notes: The core/db split again: core computes the summary, db gathers the events.
 
 ### DISC-1322 League invites contract

@@ -71,4 +71,5 @@ Grounded in `apps/native/src-tauri/src/{idle.rs,lock_watchdog.rs,lock_win.rs,loo
   - [ ] https is enforced per request.
 - **Baseline:** [x] Implemented: `apps/native/src-tauri/src/update.rs` shipped.
 - **Dependencies:** `minisign-verify`, `sha2`, `ureq`.
+- **Cross-references:** PLAT-1259 is a duplicate entry for the same subject under a spelling variant (this entry is canonical, recorded in the duplicate-reconciliation pass).
 - **Notes:** Native half of the update notes flow in PLAT-1513.

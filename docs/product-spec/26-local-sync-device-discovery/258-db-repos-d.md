@@ -29,6 +29,8 @@ Baseline: Implemented. Difficulty-audit repository shipped in packages/db.
 
 Dependencies: difficulty-audit engine PLAT-1617 (core); route-level contract DISC-806.
 
+Cross-references: DISC-806 is a duplicate entry for the same subject under a spelling variant (this entry is canonical, recorded in the duplicate-reconciliation pass).
+
 Notes: House-rule citations (AGENTS.md, Hard Rule #8) are recorded as the file's own notes, not adopted as spec directives.
 
 ### DISC-1162 Elaborative interrogation repository contract
@@ -78,6 +80,8 @@ Acceptance:
 Baseline: Implemented. Exam-prep repository shipped in packages/db.
 
 Dependencies: exam-prep core PLAT-1627.
+
+Cross-references: DISC-808 is a duplicate entry for the same subject under a spelling variant (this entry is canonical, recorded in the duplicate-reconciliation pass).
 
 Notes: Read-only planning repos keep "what if" surfaces side-effect free.
 

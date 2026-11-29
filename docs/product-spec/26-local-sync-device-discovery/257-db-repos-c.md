@@ -108,6 +108,8 @@ Baseline: Implemented. Delayed-feedback repository shipped in packages/db.
 
 Dependencies: review pipeline PLAT-1496 (executeReview); feedback timing family PLAT-1514.
 
+Cross-references: DISC-804 is a duplicate entry for the same subject under a spelling variant (this entry is canonical, recorded in the duplicate-reconciliation pass).
+
 Notes: Single-owner query rule prevents divergent restudy windows across surfaces.
 
 ### DISC-1160 Dialectic arena repository contract

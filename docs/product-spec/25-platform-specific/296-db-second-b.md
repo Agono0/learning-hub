@@ -25,6 +25,8 @@ Baseline: Implemented. Migration 029 shipped.
 
 Dependencies: prototype/exemplar studio entries (the session producer).
 
+Cross-references: Duplicate of DISC-876 (canonical) for the same subject under a spelling variant.
+
 Notes: The no-update rule is what makes the History feed trustworthy.
 
 ### PLAT-1841 Migration 031 SP tasks contract
@@ -47,6 +49,8 @@ Baseline: Implemented. Migration 031 shipped.
 
 Dependencies: DISC-529 SP tasks core repository contract; PLAT-1842 (batch B).
 
+Cross-references: Duplicate of DISC-878 (canonical) for the same subject under a spelling variant.
+
 Notes: Batch A carries the entities; batch B carries their logs and views.
 
 ### PLAT-1842 Migration 032 SP views contract
@@ -68,6 +72,8 @@ Acceptance:
 Baseline: Implemented. Migration 032 shipped.
 
 Dependencies: PLAT-1841 (batch A); counter route DISC-1276 family.
+
+Cross-references: Duplicate of DISC-879 (canonical) for the same subject under a spelling variant.
 
 Notes: The streak dependency is recorded in the header: daily logs are not optional.
 

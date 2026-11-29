@@ -46,6 +46,8 @@ Baseline: Implemented. PostCSS config shipped.
 
 Dependencies: Tailwind; globals.css (the clay surfaces).
 
+Cross-references: Duplicate of PLAT-1460 (canonical) for the same subject under a spelling variant.
+
 Notes: Recorded for completeness: the styling pipeline has exactly one moving part.
 
 ### DISC-1303 CI workflow contract

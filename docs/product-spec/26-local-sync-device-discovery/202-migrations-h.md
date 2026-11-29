@@ -16,6 +16,7 @@ Grounded in `packages/db/src/migrations/03{4,5,6,7}-*.ts` (read this session). S
   - [ ] All three columns are nullable so existing rows need no backfill.
 - **Baseline:** [x] Implemented: `packages/db/src/migrations/034-sp-task-columns.ts` shipped.
 - **Dependencies:** DISC-826, DISC-879, DISC-848.
+- **Cross-references:** PLAT-1843 is a duplicate entry for the same subject under a spelling variant (this entry is canonical, recorded in the duplicate-reconciliation pass).
 - **Notes:** The offset_ms story is the canonical encoding-migration: new real column, old encoding honored forever.
 
 ### DISC-882 Migration 035 task FTS contract

@@ -118,6 +118,8 @@ Baseline: Implemented. sqlite-wasm shim shipped.
 
 Dependencies: PLAT-1806 (the directory rules); hub worker PLAT-1786; the vendored asset pipeline entries PLAT-998 family.
 
+Cross-references: DISC-1095 is a duplicate entry for the same subject under a spelling variant (this entry is canonical, recorded in the duplicate-reconciliation pass).
+
 Notes: Serving the untouched dist keeps upgrades honest: vendor script, no forked code.
 
 ---

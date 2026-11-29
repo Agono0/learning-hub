@@ -74,4 +74,5 @@ Grounded in `packages/db/src/{cloud-sync.ts,mastery-service.ts,review-service.ts
   - [ ] The merge preserves learner state across a sync.
 - **Baseline:** [x] Implemented: `packages/db/src/share-channel-sync.ts` shipped.
 - **Dependencies:** DISC-769, DISC-738.
+- **Cross-references:** DISC-1093 is a duplicate entry for the same subject under a spelling variant (this entry is canonical, recorded in the duplicate-reconciliation pass).
 - **Notes:** Host parity by construction: there is one sync implementation, not three that must agree.

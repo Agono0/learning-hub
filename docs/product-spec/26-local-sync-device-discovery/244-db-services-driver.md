@@ -42,6 +42,7 @@ Grounded in `packages/db/src/{mastery-service.ts,review-service.ts,share-channel
   - [ ] Merges preserve learner state.
 - **Baseline:** [x] Implemented: `packages/db/src/share-channel-sync.ts` shipped.
 - **Dependencies:** Core SyncCoordinator and transports.
+- **Cross-references:** Duplicate of PLAT-1285 (canonical) for the same subject under a spelling variant.
 - **Notes:** Serves the share-channels surface in PLAT-1502's family.
 
 ### DISC-1094 Starter catalog contract
@@ -67,4 +68,5 @@ Grounded in `packages/db/src/{mastery-service.ts,review-service.ts,share-channel
   - [ ] The same drizzle code runs on both drivers unmodified.
 - **Baseline:** [x] Implemented: `packages/db/src/driver/sqlite-wasm.ts` shipped.
 - **Dependencies:** `@sqlite.org/sqlite-wasm`.
+- **Cross-references:** Duplicate of PLAT-1809 (canonical) for the same subject under a spelling variant.
 - **Notes:** The portability seam for the native shell in DISC-1074.

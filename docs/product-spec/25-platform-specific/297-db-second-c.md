@@ -25,6 +25,8 @@ Baseline: Implemented. Migration 034 shipped.
 
 Dependencies: DISC-1285 sections/assignments route (the section_id consumer); DISC-1280 reminders (the offset consumer).
 
+Cross-references: Duplicate of DISC-881 (canonical) for the same subject under a spelling variant.
+
 Notes: The assignments route's sparse map reads exactly this section_id column.
 
 ### PLAT-1844 Migration 037 arena drill lineage contract

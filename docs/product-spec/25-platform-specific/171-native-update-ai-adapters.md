@@ -15,6 +15,7 @@ Grounded in `apps/native/src-tauri/src/{update.rs,loopback_http.rs}` and `packag
   - [ ] Non-https URLs refuse before the request.
 - **Baseline:** [x] Implemented: `apps/native/src-tauri/src/update.rs` shipped.
 - **Dependencies:** PLAT-1234, DISC-454.
+- **Cross-references:** Duplicate of DISC-1080 (canonical) for the same subject under a spelling variant.
 - **Notes:** The Play channel gate (PLAT-1234) decides whether this path is even visible; when visible, it is strict.
 
 ### PLAT-1260 Loopback server hardening contract

@@ -69,4 +69,5 @@ Grounded in `apps/web/app/global-error.tsx`, `packages/db/drizzle.config.ts`, `a
   - [ ] Tailwind utilities compile through PostCSS.
 - **Baseline:** [x] Implemented: `apps/web/postcss.config.mjs` shipped.
 - **Dependencies:** `@tailwindcss/postcss`.
+- **Cross-references:** DISC-1302 is a duplicate entry for the same subject under a spelling variant (this entry is canonical, recorded in the duplicate-reconciliation pass).
 - **Notes:** Theme tokens it compiles live in globals.css (see PLAT-1425).

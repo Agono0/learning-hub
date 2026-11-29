@@ -99,6 +99,8 @@ Baseline: Implemented. Task view settings store shipped in apps/web.
 
 Dependencies: board-views PLAT-1708 (same audit family); task_views schema family.
 
+Cross-references: Duplicate of PLAT-974 (canonical) for the same subject under a spelling variant.
+
 Notes: The server/device split mirrors board-views: shareable structure syncs, personal presentation stays put.
 
 ### DISC-1215 Web telemetry contract

@@ -49,6 +49,7 @@ Grounded in `packages/db/src/{limits,transaction,sync,index}.ts` (read this sess
   - [ ] An incoming payload cannot overwrite the local AI key or identity key pair.
 - **Baseline:** [x] Implemented: `packages/db/src/sync.ts` shipped.
 - **Dependencies:** DISC-449, DISC-461, DISC-825, PLAT-1304.
+- **Cross-references:** PLAT-1266 and DISC-1081 are a duplicate entry for the same subject under a spelling variant (this entry is canonical, recorded in the duplicate-reconciliation pass).
 - **Notes:** The four numbered guarantees in the header are the merge contract; DISC-449 anchors them as doctrine.
 
 ### DISC-836 Driver-agnostic database client contract

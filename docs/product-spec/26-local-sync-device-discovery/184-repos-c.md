@@ -13,6 +13,7 @@ Grounded in `packages/db/src/repos/{delayed-feedback,dialectic,difficulty-audit,
   - [ ] Misses from the pinned window surface in the next session's restudy set.
 - **Baseline:** [x] Implemented: `packages/db/src/repos/delayed-feedback.ts` shipped.
 - **Dependencies:** DISC-330.
+- **Cross-references:** Duplicate of DISC-1159 (canonical) for the same subject under a spelling variant.
 - **Notes:** Blind grading is the mechanism: no answer shown at grade time, so the miss list is honest.
 
 ### DISC-805 Dialectic arena repository contract
@@ -40,6 +41,7 @@ Grounded in `packages/db/src/repos/{delayed-feedback,dialectic,difficulty-audit,
   - [ ] All four hosts compute identical numbers from the same history.
 - **Baseline:** [x] Implemented: `packages/db/src/repos/difficulty-audit.ts` shipped.
 - **Dependencies:** DISC-800, DISC-792.
+- **Cross-references:** Duplicate of DISC-1161 (canonical) for the same subject under a spelling variant.
 - **Notes:** Same pattern as cognitive-trials: the parity suite guards the sameness this repo provides.
 
 ### DISC-807 Elaborative-interrogation repository contract
@@ -67,4 +69,5 @@ Grounded in `packages/db/src/repos/{delayed-feedback,dialectic,difficulty-audit,
   - [ ] A plan call performs no writes.
 - **Baseline:** [x] Implemented: `packages/db/src/repos/exam-prep.ts` shipped.
 - **Dependencies:** DISC-689, DISC-782.
+- **Cross-references:** Duplicate of DISC-1163 (canonical) for the same subject under a spelling variant.
 - **Notes:** Read-only planning means asking "am I ready" can never change the answer.

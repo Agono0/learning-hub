@@ -25,6 +25,8 @@ Baseline: Implemented. Worked example engine shipped.
 
 Dependencies: PLAT-1784 WorkedExampleStudio contract (the display); scaffolding route PLAT-1498.
 
+Cross-references: DISC-747 pins the test file.
+
 Notes: This is the server-side engine the studio's snapshot protocol drives.
 
 ### DISC-1332 Self regulated learning engine contract
@@ -45,6 +47,8 @@ Acceptance:
 Baseline: Implemented. SRL engine shipped.
 
 Dependencies: SRL studio/route entries.
+
+Cross-references: DISC-699 pins the test file.
 
 Notes: The cycle is the contract: engines never skip straight to reflection.
 

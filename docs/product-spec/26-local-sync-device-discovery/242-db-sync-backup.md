@@ -15,6 +15,7 @@ Grounded in `packages/db/src/{sync.ts,cloud-sync.ts,push.ts,backup.ts,paths.ts}`
   - [ ] Combined logs replay to the exact FSRS state.
 - **Baseline:** [x] Implemented: `packages/db/src/sync.ts` shipped.
 - **Dependencies:** ts-fsrs Reschedule; schema.
+- **Cross-references:** Duplicate of DISC-835 (canonical) for the same subject under a spelling variant. PLAT-1266 covers the same subject.
 - **Notes:** The heart of this folder's namesake feature.
 
 ### DISC-1082 Cloud sync engine contract

@@ -58,6 +58,7 @@ Grounded in `packages/core/tests/{league-achievements,league-authority-fuzz,leag
   - [ ] Summaries handle wins, losses, and draws on pinned encounters.
 - **Baseline:** [x] Implemented: `packages/core/tests/league-headtohead.test.ts` shipped.
 - **Dependencies:** DISC-672, DISC-651.
+- **Cross-references:** Test-side pair of DISC-1321 (canonical implementation entry, spelling variant).
 - **Notes:** Head-to-head is the rivalry view: same two players, full history, independent of the league table.
 
 ### DISC-676 League membership contract
