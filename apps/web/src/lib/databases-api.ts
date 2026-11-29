@@ -233,3 +233,45 @@ export const importMarkdownFiles = (
     files,
     ...(fingerprint ? { fingerprint } : {}),
   })
+
+/** DBS-312: remembered import mappings. */
+export type MappingRecallResult =
+  | { status: 'none' }
+  | { status: 'applied'; mapping: (string | null)[] }
+  | {
+      status: 'stale'
+      differences: {
+        index: number
+        column: string
+        reason: 'property_missing' | 'type_changed'
+        propertyName: string | null
+        expectedType: string | null
+        actualType: string | null
+      }[]
+    }
+export interface RememberedMappingSummary {
+  signature: string
+  columns: string[]
+  mapped: number
+  updatedAt: number
+}
+export const recallImportMapping = (id: string, scope: string, header: string[]) =>
+  databaseRequest<{ recall: MappingRecallResult }>(
+    `databases/${id}/import/mappings`,
+    scope,
+    'POST',
+    {
+      action: 'recall',
+      header,
+    },
+  ).then((r) => r.recall)
+export const listRememberedMappings = (id: string, scope: string) =>
+  databaseRequest<{ mappings: RememberedMappingSummary[] }>(
+    `databases/${id}/import/mappings`,
+    scope,
+  )
+export const clearRememberedMappings = (id: string, scope: string, signature?: string) =>
+  databaseRequest<{ removed: number }>(`databases/${id}/import/mappings`, scope, 'POST', {
+    action: 'clear',
+    ...(signature ? { signature } : {}),
+  })

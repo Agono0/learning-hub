@@ -88,6 +88,8 @@ const SKIP_TABLES = new Set([
   // exports that happened on THIS device; a run id means nothing on another.
   'database_import_runs',
   'database_export_audit',
+  // Import mapping memory (DBS-312): remembered per device like the runs it comes from.
+  'database_import_mappings',
   // Plans and usage (bundle 9 slice 9e): hosted state mirrored locally; merging
   // from another device would double-count usage or resurrect an expired grant.
   // Workspace tenancy and admin (bundle 9 slice 9g): membership and invite

@@ -35,6 +35,7 @@ import type {
   XPSource,
 } from '@learning-hub/core'
 import type { LhcfCourse, LhcfLesson } from '@learning-hub/core/curriculum'
+import type { RememberedColumn } from '@learning-hub/core/databases/import-mapping-memory'
 
 // ─── Content ────────────────────────────────────────────────────────────────
 
@@ -4005,6 +4006,20 @@ export const databaseImportRuns = table('database_import_runs', {
   rolledBackAt: integer('rolled_back_at'),
 })
 export type DatabaseImportRunRow = typeof databaseImportRuns.$inferSelect
+
+// DBS-312: the last mapping per (database, source signature). `columns` holds
+// the remembered column list from core `rememberColumns`.
+export const databaseImportMappings = table(
+  'database_import_mappings',
+  {
+    databaseId: text('database_id').notNull(),
+    workspaceId: text('workspace_id').notNull(),
+    signature: text('signature').notNull(),
+    columns: text('columns', { mode: 'json' }).$type<RememberedColumn[]>().notNull(),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.databaseId, t.signature] })],
+)
 
 export const databaseExportAudit = table('database_export_audit', {
   id: text('id').primaryKey(),

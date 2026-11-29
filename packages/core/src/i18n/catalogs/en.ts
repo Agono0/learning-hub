@@ -516,6 +516,18 @@ export const en: Record<string, string> = {
     'This changes {cells} cells in one step. You can undo it right after.',
   'database.grid.confirmGo': 'Write cells',
   'database.grid.cancel': 'Cancel',
+  'database.mapping.remembered': 'Mapping remembered from your last import with these columns.',
+  'database.mapping.stale':
+    'A remembered mapping no longer fits, so it was not applied. Check the outlined columns.',
+  'database.mapping.missing': 'Column {column}: the property {property} was removed.',
+  'database.mapping.typeChanged':
+    'Column {column}: the property {property} changed from {was} to {now}.',
+  'database.mapping.title': 'Remembered mappings ({count})',
+  'database.mapping.help':
+    'Imports with the same columns reuse the last mapping. Clear one to map it again by hand.',
+  'database.mapping.mapped': '{count} columns mapped',
+  'database.mapping.clear': 'Forget',
+  'database.mapping.clearAll': 'Forget all',
   'database.markdown.title': 'Import Markdown files as rows',
   'database.markdown.help':
     'Each file becomes a row: the file name is the title, the text is the page body, and frontmatter fills matching properties.',

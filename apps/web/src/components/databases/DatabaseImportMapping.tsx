@@ -15,12 +15,15 @@ export function DatabaseImportMapping({
   parsed,
   input,
   change,
+  flagged = [],
   t,
 }: {
   database: DatabaseState
   parsed: DelimitedInput
   input: DatabaseImportInput
   change: (next: DatabaseImportInput) => void
+  /** Source columns whose remembered mapping no longer fits (DBS-312); outlined in rose. */
+  flagged?: number[]
   t: Translator['t']
 }) {
   const writable = database.properties.filter(
@@ -31,7 +34,15 @@ export function DatabaseImportMapping({
       <fieldset className="min-w-0 space-y-2">
         <legend>{t('database.transfer.mapping')}</legend>
         {parsed.header.map((label, index) => (
-          <label key={index} className="grid min-w-0 gap-1 text-sm">
+          <label
+            key={index}
+            className={`grid min-w-0 gap-1 text-sm ${
+              flagged.includes(index)
+                ? 'rounded-lg border border-rose-700 p-2 dark:border-rose-300'
+                : ''
+            }`}
+            data-flagged={flagged.includes(index) ? 'true' : undefined}
+          >
             <span className="break-words">
               {index + 1}. {label} (
               {inferImportType(
