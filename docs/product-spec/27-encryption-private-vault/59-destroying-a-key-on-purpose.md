@@ -108,7 +108,7 @@ Sometimes the fastest way to make content unreadable is to destroy its key. Thes
 - **API and events:** none.
 - **UI:** The history view with a destroyed version.
 - **Repo placement:** `packages/core/src/vault/key-destroy.ts` (new).
-- **Dependencies:** ENC-380, ENC-580, ENC-583.
+- **Dependencies:** ENC-380, ENC-580, ENC-581.
 - **Acceptance:**
   - [ ] Versions have their own keys.
   - [ ] The destroyed version stays listed.
