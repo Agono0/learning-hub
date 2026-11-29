@@ -34,6 +34,7 @@ One writer owns each group. No cross-edits. Folders 21 and 22 are created by the
 | 16-18           | 16-mobile-native-accessibility, 17-capture, 18-reading-annotation-ink                          |
 | 19-22           | 19-study-planning, 20-courses-lms, 21-social-groups-tutoring, 22-observability-testing-release |
 | 25/26           | 25-platform-specific, 26-local-sync-device-discovery                                           |
+| 49 (VTB)        | 49-visual-template-builder                                                                     |
 | bro (ideas)     | 23-brainstorm-original-ideas                                                                   |
 | integrator (me) | 00-_, 01-_, 99-traceability.md, QUARANTINE.md, LANES.md, research/                             |
 

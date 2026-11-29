@@ -24,17 +24,18 @@ The baseline marks come from `01-existing-baseline.md`, which was written by rea
 
 `AREA-NNN` for a feature, `AREA-NNN.k` for a sub-feature, `AREA-NNN.k.j` for a sub-sub-feature. Areas:
 
-| Prefix | Folder                     | Scope                                                                    |
-| ------ | -------------------------- | ------------------------------------------------------------------------ |
-| BLK    | `02-editor-blocks/`        | Block model, rich text, slash menu, block types, editing behaviors       |
-| DBS    | `03-databases/`            | Tables, views, properties, relations, formulas, filters                  |
-| PGS    | `04-pages-workspace/`      | Page tree, sharing, publishing, trash, offline, workspace settings       |
-| KNW    | `05-linking-knowledge/`    | Links, backlinks, graph, canvas, properties, daily notes, search, vaults |
-| DSG    | `06-page-designer/`        | User-designed dashboards and note pages, layouts, widgets                |
-| MKT    | `07-design-marketplace/`   | Design systems: tokens, theme editor, publish, share, import             |
-| AMB    | `08-ambient-focus/`        | Backgrounds, sound mixer, timers, focus rooms, session journaling        |
-| COL    | `09-collab-sync-ai/`       | Collaboration, comments, history, sync, AI, import/export, API           |
-| LRN    | `10-learning-integration/` | Where every feature feeds the learning-science engine                    |
+| Prefix | Folder                        | Scope                                                                         |
+| ------ | ----------------------------- | ----------------------------------------------------------------------------- |
+| BLK    | `02-editor-blocks/`           | Block model, rich text, slash menu, block types, editing behaviors            |
+| DBS    | `03-databases/`               | Tables, views, properties, relations, formulas, filters                       |
+| PGS    | `04-pages-workspace/`         | Page tree, sharing, publishing, trash, offline, workspace settings            |
+| KNW    | `05-linking-knowledge/`       | Links, backlinks, graph, canvas, properties, daily notes, search, vaults      |
+| DSG    | `06-page-designer/`           | User-designed dashboards and note pages, layouts, widgets                     |
+| MKT    | `07-design-marketplace/`      | Design systems: tokens, theme editor, publish, share, import                  |
+| AMB    | `08-ambient-focus/`           | Backgrounds, sound mixer, timers, focus rooms, session journaling             |
+| COL    | `09-collab-sync-ai/`          | Collaboration, comments, history, sync, AI, import/export, API                |
+| LRN    | `10-learning-integration/`    | Where every feature feeds the learning-science engine                         |
+| VTB    | `49-visual-template-builder/` | Visual template builder: document model, editor, widgets, publishing, updates |
 
 IDs are permanent. A removed feature keeps its ID with a `Superseded by` note so links never break.
 
