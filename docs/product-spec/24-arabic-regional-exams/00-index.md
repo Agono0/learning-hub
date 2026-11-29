@@ -320,5 +320,14 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-1884..ARE-1889 exam paper correction rules depth (`296-exam-paper-correction-rules-depth.md`)
 - ARE-1890..ARE-1895 exam marker break reminder depth (`297-exam-marker-break-reminder-depth.md`)
 - ARE-1896..ARE-1901 exam mark distribution preview depth (`298-exam-mark-distribution-preview-depth.md`)
+- ARE-1902..ARE-1907 exam bulk accommodation import depth (`299-exam-bulk-accommodation-import-depth.md`)
+- ARE-1908..ARE-1913 exam answer key correction rescore depth (`300-exam-answer-key-correction-rescore-depth.md`)
+- ARE-1914..ARE-1919 exam rubric preview for learners depth (`301-exam-rubric-preview-for-learners-depth.md`)
+- ARE-1920..ARE-1925 exam sitting attendance list depth (`302-exam-sitting-attendance-list-depth.md`)
+- ARE-1926..ARE-1931 exam late arrival entry rule depth (`303-exam-late-arrival-entry-rule-depth.md`)
+- ARE-1932..ARE-1937 exam learner name header display depth (`304-exam-learner-name-header-display-depth.md`)
+- ARE-1938..ARE-1943 exam question skipping policy depth (`305-exam-question-skipping-policy-depth.md`)
+- ARE-1944..ARE-1949 exam accommodation summary card depth (`306-exam-accommodation-summary-card-depth.md`)
+- ARE-1950..ARE-1955 exam section end confirmation depth (`307-exam-section-end-confirmation-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
