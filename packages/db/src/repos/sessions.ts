@@ -8,10 +8,11 @@
  * propagates them, and rows keep their `taskLabel` copy when a linked
  * task is deleted (rule 7).
  */
-import { and, asc, desc, eq, isNull } from 'drizzle-orm'
+import { and, asc, desc, eq, gte, isNull, lte } from 'drizzle-orm'
 import {
   applySessionEdit,
   buildSessionRecord,
+  checkRangeDelete,
   type FocusSessionRecord,
   type SessionEdit,
 } from '@learning-hub/core'
@@ -45,6 +46,8 @@ function rowToRecord(row: SessionRecordRow): FocusSessionRecord {
           },
         }
       : {}),
+    ...(row.sceneName ? { sceneName: row.sceneName } : {}),
+    ...(row.endedEarly ? { endedEarly: true } : {}),
     ...(row.restored ? { restored: true } : {}),
     ...(row.interruptionsUntracked ? { interruptionsUntracked: true } : {}),
   }
@@ -116,6 +119,8 @@ export function insertSessionRecord(
       interruptionCount: record.interruptions?.count ?? null,
       totalAwaySeconds: record.interruptions?.totalAwaySeconds ?? null,
       longestAwaySeconds: record.interruptions?.longestAwaySeconds ?? null,
+      sceneName: record.sceneName ?? null,
+      endedEarly: record.endedEarly ?? false,
       restored: record.restored ?? false,
       interruptionsUntracked: record.interruptionsUntracked ?? false,
       createdAt: new Date().toISOString(),
@@ -181,4 +186,56 @@ export function listSessionTaskLabels(database?: LearningHubDB): string[] {
     if (r.taskLabel && !seen.has(r.taskLabel)) seen.add(r.taskLabel)
   }
   return [...seen]
+}
+
+/**
+ * Live records whose local date falls in [from, to] (inclusive), oldest
+ * first. Used to name the count before a range delete (AMB-4002 rule 1).
+ */
+export function listSessionRecordsInRange(
+  from: string,
+  to: string,
+  database?: LearningHubDB,
+): SessionRecordRow[] {
+  const conn = database ?? getDb()
+  return conn
+    .select()
+    .from(focusSessionRecords)
+    .where(
+      and(
+        gte(focusSessionRecords.localDate, from),
+        lte(focusSessionRecords.localDate, to),
+        isNull(focusSessionRecords.deletedAt),
+      ),
+    )
+    .orderBy(asc(focusSessionRecords.startedAt))
+    .all()
+}
+
+/**
+ * Deletes (tombstones) every record in a date range after checking the
+ * count the user confirmed (AMB-4002 rules 1 and 6). Touches only
+ * `focus_session_records`: scenes, packs and habits are never read or
+ * written here (rule 5). Throws the core check message when the count
+ * is over the cap or differs from what the user was shown.
+ */
+export function deleteSessionRecordsInRange(
+  from: string,
+  to: string,
+  statedCount: number,
+  database?: LearningHubDB,
+): number {
+  const conn = database ?? getDb()
+  const rows = listSessionRecordsInRange(from, to, conn)
+  const problem = checkRangeDelete(rows.length, statedCount)
+  if (problem) throw new Error(problem)
+  const stamp = new Date().toISOString()
+  for (const row of rows) {
+    conn
+      .update(focusSessionRecords)
+      .set({ deletedAt: stamp })
+      .where(eq(focusSessionRecords.id, row.id))
+      .run()
+  }
+  return rows.length
 }

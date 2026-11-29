@@ -372,6 +372,7 @@ export class FocusSession {
           noteId: input.noteId,
           interruptions: input.interruptions,
           restored: input.restored,
+          sceneName: this.draft.sceneName,
           // Automatic pause off: the record says so as a plain note (AMB-2906 rule 7).
           interruptionsUntracked: this.draft.autoPause === false,
         })
