@@ -235,7 +235,7 @@ export function KnowledgeSpaceStudio() {
           }`}
         >
           <span className="flex items-center justify-center gap-1.5">
-            <GitBranch className="w-4 h-4 text-indigo-600" aria-hidden="true" />
+            <GitBranch className="w-4 h-4 text-ac-text" aria-hidden="true" />
             2. Prerequisite Graph
           </span>
         </button>

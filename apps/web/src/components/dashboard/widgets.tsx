@@ -398,9 +398,9 @@ interface TimelineEntry {
  * ledger events.
  */
 const TIMELINE_KIND_META: Record<string, { icon: LucideIcon; className: string }> = {
-  review: { icon: Repeat2, className: 'text-hub-accent' },
-  xp: { icon: Zap, className: 'text-hub-accent' },
-  achievement: { icon: Sparkles, className: 'text-hub-accent' },
+  review: { icon: Repeat2, className: 'text-ac-text' },
+  xp: { icon: Zap, className: 'text-ac-text' },
+  achievement: { icon: Sparkles, className: 'text-ac-text' },
   focus: { icon: Timer, className: 'text-status-success-text' },
   tree: { icon: Sprout, className: 'text-status-success-text' },
   habit: { icon: CheckCircle2, className: 'text-status-success-text' },

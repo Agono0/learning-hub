@@ -224,7 +224,7 @@ export function DeliberatePracticeHUD({
         <div className="panel-inset p-4 space-y-3">
           <div className="flex items-center justify-between text-xs">
             <span className="font-semibold text-strong">Ericsson Deliberate Effort (D)</span>
-            <span className="text-indigo-600 dark:text-indigo-400 font-bold text-sm">
+            <span className="text-ac-text dark:text-indigo-400 font-bold text-sm">
               {deliberateEffort.deliberateEffortIndex}
             </span>
           </div>

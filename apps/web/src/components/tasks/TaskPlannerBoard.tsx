@@ -247,13 +247,18 @@ export function TaskPlannerBoard() {
       </div>
 
       {loading ? (
-        <div className="scroll-x mt-3 flex gap-2 pb-2" aria-hidden>
+        <div className="mt-3 flex gap-2 overflow-hidden pb-2" aria-hidden>
           {Array.from({ length: 4 }, (_, i) => (
             <Skeleton key={i} className="h-56 w-44 shrink-0 rounded-xl" />
           ))}
         </div>
       ) : (
-        <div className="scroll-x mt-3 flex gap-2 pb-2">
+        <div
+          className="scroll-x mt-3 flex gap-2 pb-2"
+          role="region"
+          aria-label="Planner days"
+          tabIndex={0}
+        >
           {columns.map((col) => {
             const pct = capacityPct(col.estimatedMs, capacityMinutes ?? DEFAULT_CAPACITY_MINUTES)
             const events = eventsForDay(feedCache, col.day, visibleSubIds)

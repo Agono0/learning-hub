@@ -305,7 +305,7 @@ function Lesson() {
         <section className="space-y-3 rounded-2xl border border-indigo-500/20 bg-indigo-500/5 p-4 dark:border-indigo-500/30">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="text-sm font-bold text-indigo-600 flex items-center gap-1.5 dark:text-indigo-300">
+              <h2 className="text-sm font-bold text-ac-text flex items-center gap-1.5 dark:text-indigo-300">
                 <Sparkles className="h-4 w-4 text-status-warning-text" />
                 Priming Pretest (Pretesting Effect)
               </h2>
@@ -327,7 +327,7 @@ function Lesson() {
               <button
                 type="button"
                 onClick={() => setPretestOpen(true)}
-                className="btn-ghost text-xs border border-indigo-500/40 text-indigo-600 dark:text-indigo-300"
+                className="btn-ghost text-xs border border-indigo-500/40 text-ac-text dark:text-indigo-300"
               >
                 Take Priming Pretest
               </button>
@@ -419,7 +419,7 @@ function Lesson() {
                     href={r.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-indigo-600 underline underline-offset-2 dark:text-indigo-300"
+                    className="inline-flex items-center gap-1 text-ac-text underline underline-offset-2 dark:text-indigo-300"
                   >
                     {r.title} <ExternalLink className="h-3 w-3" />
                   </a>

@@ -185,7 +185,7 @@ export function DynamicAssessmentStudio() {
                     : 'border-neutral-200 dark:border-(--hub-border) hover:bg-neutral-50 dark:hover:bg-(--hub-panel-2) text-secondary'
                 }`}
               >
-                <span className="text-[10px] font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 truncate w-full">
+                <span className="text-[10px] font-semibold uppercase tracking-wider text-ac-text dark:text-indigo-400 truncate w-full">
                   {sc.domain.split('&')[0]}
                 </span>
                 <span className="text-xs font-bold text-strong truncate w-full mt-0.5">
@@ -441,7 +441,7 @@ export function DynamicAssessmentStudio() {
                     variant="secondary"
                     disabled={currentPromptTier >= 5 || mediatedSubmitted}
                     onClick={handleRevealNextPrompt}
-                    className="flex items-center gap-1.5 border-indigo-500/30 text-indigo-600 dark:text-indigo-400 text-xs px-2.5 py-1"
+                    className="flex items-center gap-1.5 border-indigo-500/30 text-ac-text dark:text-indigo-400 text-xs px-2.5 py-1"
                   >
                     <Lightbulb className="w-3.5 h-3.5 text-status-warning-text" />
                     <span>
@@ -476,7 +476,7 @@ export function DynamicAssessmentStudio() {
                           className="p-3.5 rounded-lg border border-indigo-500/20 bg-indigo-50/20 dark:bg-indigo-950/10 space-y-1.5 text-xs"
                         >
                           <div className="flex items-center justify-between">
-                            <span className="font-bold text-indigo-600 dark:text-indigo-400 flex items-center gap-1.5">
+                            <span className="font-bold text-ac-text dark:text-indigo-400 flex items-center gap-1.5">
                               <span className="w-4 h-4 rounded-full bg-indigo-500 text-white text-[10px] flex items-center justify-center font-mono">
                                 {prompt.tierLevel}
                               </span>
@@ -860,7 +860,7 @@ export function DynamicAssessmentStudio() {
             {/* Feuerstein Mediated Learning Criteria Accordion */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
               <div className="panel-inset p-4 space-y-1.5 text-xs">
-                <span className="font-bold text-indigo-600 dark:text-indigo-400 block">
+                <span className="font-bold text-ac-text dark:text-indigo-400 block">
                   1. Intentionality & Reciprocity
                 </span>
                 <p className="text-secondary leading-relaxed">
@@ -870,7 +870,7 @@ export function DynamicAssessmentStudio() {
               </div>
 
               <div className="panel-inset p-4 space-y-1.5 text-xs">
-                <span className="font-bold text-indigo-600 dark:text-indigo-400 block">
+                <span className="font-bold text-ac-text dark:text-indigo-400 block">
                   2. Meaning Transcendence
                 </span>
                 <p className="text-secondary leading-relaxed">
@@ -880,7 +880,7 @@ export function DynamicAssessmentStudio() {
               </div>
 
               <div className="panel-inset p-4 space-y-1.5 text-xs">
-                <span className="font-bold text-indigo-600 dark:text-indigo-400 block">
+                <span className="font-bold text-ac-text dark:text-indigo-400 block">
                   3. Mediation of Competence
                 </span>
                 <p className="text-secondary leading-relaxed">
@@ -963,7 +963,7 @@ export function DynamicAssessmentStudio() {
                         {probe.surfaceContext}
                       </div>
                       <div>
-                        <strong className="text-indigo-600 dark:text-indigo-400">
+                        <strong className="text-ac-text dark:text-indigo-400">
                           Isomorphic Relational Principle:
                         </strong>{' '}
                         {probe.isomorphicPrinciple}
@@ -1092,7 +1092,7 @@ export function DynamicAssessmentStudio() {
                           {card.concept}
                         </span>
                         <div className="flex items-center gap-1.5">
-                          <span className="text-[10px] px-2 py-0.5 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 font-mono font-bold">
+                          <span className="text-[10px] px-2 py-0.5 rounded-full bg-indigo-500/10 text-ac-text dark:text-indigo-400 font-mono font-bold">
                             S₀: {card.recommendedStabilityDays}d
                           </span>
                         </div>

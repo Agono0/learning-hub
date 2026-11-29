@@ -307,7 +307,7 @@ function SectionJumpNav({ onJump }: { onJump: (id: string) => void }) {
             className={[
               'shrink-0 whitespace-nowrap rounded-full border border-(--glass-border) px-3 py-1.5',
               'text-xs font-medium text-secondary transition-colors duration-(--duration-fast)',
-              'hover:bg-hub-accent/5 hover:text-hub-accent [@media(pointer:coarse)]:min-h-11',
+              'hover:bg-hub-accent/5 hover:text-ac-text [@media(pointer:coarse)]:min-h-11',
               'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-(--ac-strong)',
               'focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg)',
             ].join(' ')}
@@ -642,7 +642,7 @@ export default function SettingsPage() {
                     setModel(preset.model)
                     setBaseUrl(preset.baseUrl)
                   }}
-                  className="rounded-lg border border-neutral-200 bg-white px-2.5 py-1 text-xs font-medium text-neutral-700 transition-colors hover:border-indigo-500 hover:text-indigo-600 [@media(pointer:coarse)]:min-h-11 dark:border-(--hub-border) dark:bg-(--hub-panel-2) dark:text-secondary dark:hover:border-indigo-500 dark:hover:text-indigo-300"
+                  className="rounded-lg border border-neutral-200 bg-white px-2.5 py-1 text-xs font-medium text-neutral-700 transition-colors hover:border-indigo-500 hover:text-ac-text [@media(pointer:coarse)]:min-h-11 dark:border-(--hub-border) dark:bg-(--hub-panel-2) dark:text-secondary dark:hover:border-indigo-500 dark:hover:text-indigo-300"
                 >
                   {preset.label}
                 </button>
@@ -805,7 +805,7 @@ export default function SettingsPage() {
                     aria-pressed={active}
                     className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition-colors [@media(pointer:coarse)]:min-h-11 ${
                       active
-                        ? 'bg-white text-indigo-600 shadow-xs dark:bg-(--hub-panel-2) dark:text-indigo-300'
+                        ? 'bg-white text-ac-text shadow-xs dark:bg-(--hub-panel-2) dark:text-indigo-300'
                         : 'text-neutral-600 hover:text-neutral-900 dark:text-faint dark:hover:text-neutral-200'
                     }`}
                   >
@@ -1326,7 +1326,7 @@ function LearnerProfileSection() {
               disabled={applyPreset.isPending}
               className={`min-h-[44px] rounded-xl border p-3 text-left transition-colors ${
                 active
-                  ? 'border-transparent bg-hub-accent/10 text-hub-accent ring-2 ring-(--ac-strong)'
+                  ? 'border-transparent bg-hub-accent/10 text-ac-text ring-2 ring-(--ac-strong)'
                   : 'border-(--glass-border) text-secondary hover:bg-hub-accent/5'
               }`}
             >

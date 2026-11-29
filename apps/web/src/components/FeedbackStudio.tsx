@@ -194,7 +194,7 @@ function PracticePanel() {
               </Badge>
             )}
             {result.hypercorrectionFlag && (
-              <Badge className="bg-amber-500/10 text-amber-700 dark:text-amber-300">
+              <Badge className="bg-amber-500/10 text-status-warning-text dark:text-amber-300">
                 High-confidence error — prioritized for review
               </Badge>
             )}

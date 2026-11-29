@@ -226,7 +226,7 @@ export default function NotesPage() {
                 {(list?.notes ?? []).map((n, i) => (
                   <StaggerItem key={n.id} index={i}>
                     <button
-                      className={`w-full rounded-lg px-2 py-1.5 text-left text-sm [@media(pointer:coarse)]:min-h-11 ${activeId === n.id ? 'bg-indigo-600/10 font-medium text-indigo-600 dark:text-indigo-300' : 'hover:bg-neutral-100 dark:hover:bg-(--hub-panel-2)'}`}
+                      className={`w-full rounded-lg px-2 py-1.5 text-left text-sm [@media(pointer:coarse)]:min-h-11 ${activeId === n.id ? 'bg-indigo-600/10 font-medium text-ac-text dark:text-indigo-300' : 'hover:bg-neutral-100 dark:hover:bg-(--hub-panel-2)'}`}
                       disabled={createNote.isPending}
                       onClick={() => editor.requestNavigation({ kind: 'note', id: n.id })}
                     >

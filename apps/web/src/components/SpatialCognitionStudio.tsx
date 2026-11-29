@@ -179,7 +179,7 @@ export function SpatialCognitionStudio() {
             key: 'crucible',
             label: (
               <span className="flex items-center gap-2">
-                <Rotate3d className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+                <Rotate3d className="w-4 h-4 text-ac-text dark:text-indigo-400" />
                 Shepard-Metzler Crucible
               </span>
             ),
@@ -221,7 +221,7 @@ export function SpatialCognitionStudio() {
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
                 <h3 className="text-base font-semibold text-strong flex items-center gap-2">
-                  <Compass className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+                  <Compass className="w-4 h-4 text-ac-text dark:text-indigo-400" />
                   3D Mental Rotation & Chiral Enantiomer Crucible
                 </h3>
                 <p className="text-xs text-secondary mt-0.5">
@@ -280,7 +280,7 @@ export function SpatialCognitionStudio() {
             <Panel className="p-5 space-y-3">
               <div className="flex items-center justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-2">
                 <span className="text-xs font-semibold text-strong flex items-center gap-1.5">
-                  <Eye className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
+                  <Eye className="w-3.5 h-3.5 text-ac-text dark:text-indigo-400" />
                   Reference Target Figure (A)
                 </span>
                 <span className="text-[11px] font-mono text-secondary">
@@ -360,7 +360,7 @@ export function SpatialCognitionStudio() {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <h4 className="text-sm font-semibold text-strong flex items-center gap-2">
-                  <Activity className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+                  <Activity className="w-4 h-4 text-ac-text dark:text-indigo-400" />
                   Congruence vs Chirality Judgment
                 </h4>
                 <p className="text-xs text-secondary mt-0.5">
@@ -485,7 +485,7 @@ export function SpatialCognitionStudio() {
                     }
                   }}
                 >
-                  <RotateCw className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" /> Predict
+                  <RotateCw className="w-3.5 h-3.5 text-ac-text dark:text-indigo-400" /> Predict
                   Clockwise
                 </Button>
 
@@ -632,7 +632,7 @@ export function SpatialCognitionStudio() {
                 {activeScenario.scientificBackground}
               </p>
               <div className="flex items-center gap-2 pt-1 text-[11px] text-secondary">
-                <Compass className="w-3 h-3 text-indigo-600 dark:text-indigo-400" />
+                <Compass className="w-3 h-3 text-ac-text dark:text-indigo-400" />
                 <span>Reference Frame: {activeScenario.canonicalReferenceFrame}</span>
               </div>
             </div>
@@ -680,7 +680,7 @@ export function SpatialCognitionStudio() {
             {/* Scenario Questions & Diagnostic Prompts */}
             <div className="space-y-4 pt-3 border-t border-neutral-200 dark:border-(--hub-border)">
               <h4 className="text-xs font-semibold text-strong flex items-center gap-1.5">
-                <Award className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
+                <Award className="w-3.5 h-3.5 text-ac-text dark:text-indigo-400" />
                 Spatial Verification Questions:
               </h4>
 
@@ -712,7 +712,7 @@ export function SpatialCognitionStudio() {
                                 : 'bg-white dark:bg-(--hub-panel) border-neutral-200 dark:border-(--hub-border) hover:border-neutral-400 dark:hover:border-neutral-600 text-secondary'
                             }`}
                           >
-                            <span className="font-mono text-[11px] font-bold text-indigo-600 dark:text-indigo-400">
+                            <span className="font-mono text-[11px] font-bold text-ac-text dark:text-indigo-400">
                               {String.fromCharCode(65 + optIdx)}.
                             </span>
                             <span className="flex-1">{opt}</span>
@@ -775,7 +775,7 @@ export function SpatialCognitionStudio() {
               <div className="p-6 rounded-xl bg-neutral-50 dark:bg-(--hub-panel-2) border border-neutral-200 dark:border-(--hub-border) space-y-4 min-h-[260px] flex flex-col justify-between">
                 <div className="space-y-2">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="font-semibold text-indigo-600 dark:text-indigo-400 flex items-center gap-1.5">
+                    <span className="font-semibold text-ac-text dark:text-indigo-400 flex items-center gap-1.5">
                       <Compass className="w-3.5 h-3.5" />
                       {cards[currentCardIdx].prompt}
                     </span>

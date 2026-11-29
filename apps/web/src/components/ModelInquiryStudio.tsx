@@ -196,7 +196,7 @@ export function ModelInquiryStudio() {
       {/* Studio Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2 text-indigo-500 font-semibold text-xs tracking-wider uppercase">
+          <div className="flex items-center gap-2 text-ac-text font-semibold text-xs tracking-wider uppercase">
             <Telescope className="h-4 w-4" />
             Model-Based Inquiry & Gedankenexperiment Studio
           </div>
@@ -268,7 +268,7 @@ export function ModelInquiryStudio() {
           onClick={() => setActivePhase('initial_model')}
           className={`px-4 py-2 rounded-lg text-sm font-semibold transition-colors flex items-center gap-2 whitespace-nowrap ${
             activePhase === 'initial_model'
-              ? 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/30'
+              ? 'bg-indigo-500/10 text-ac-text dark:text-indigo-400 border border-indigo-500/30'
               : 'text-secondary hover:text-strong'
           }`}
         >
@@ -280,7 +280,7 @@ export function ModelInquiryStudio() {
           onClick={() => setActivePhase('extreme_perturbation')}
           className={`px-4 py-2 rounded-lg text-sm font-semibold transition-colors flex items-center gap-2 whitespace-nowrap ${
             activePhase === 'extreme_perturbation'
-              ? 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/30'
+              ? 'bg-indigo-500/10 text-ac-text dark:text-indigo-400 border border-indigo-500/30'
               : 'text-secondary hover:text-strong'
           }`}
         >
@@ -292,7 +292,7 @@ export function ModelInquiryStudio() {
           onClick={() => setActivePhase('simulative_animation')}
           className={`px-4 py-2 rounded-lg text-sm font-semibold transition-colors flex items-center gap-2 whitespace-nowrap ${
             activePhase === 'simulative_animation'
-              ? 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/30'
+              ? 'bg-indigo-500/10 text-ac-text dark:text-indigo-400 border border-indigo-500/30'
               : 'text-secondary hover:text-strong'
           }`}
         >
@@ -304,7 +304,7 @@ export function ModelInquiryStudio() {
           onClick={() => setActivePhase('bridging_synthesis')}
           className={`px-4 py-2 rounded-lg text-sm font-semibold transition-colors flex items-center gap-2 whitespace-nowrap ${
             activePhase === 'bridging_synthesis'
-              ? 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/30'
+              ? 'bg-indigo-500/10 text-ac-text dark:text-indigo-400 border border-indigo-500/30'
               : 'text-secondary hover:text-strong'
           }`}
         >
@@ -318,7 +318,7 @@ export function ModelInquiryStudio() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <Panel className="space-y-4">
             <h3 className="text-base font-bold text-strong flex items-center gap-2">
-              <BookOpen className="h-4 w-4 text-indigo-500" />
+              <BookOpen className="h-4 w-4 text-ac-text" />
               Folk Model & Initial Assumptions
             </h3>
             <p className="text-xs text-secondary leading-relaxed">
@@ -338,7 +338,7 @@ export function ModelInquiryStudio() {
               ))}
             </div>
 
-            <div className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/30 text-xs text-amber-700 dark:text-amber-400">
+            <div className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/30 text-xs text-status-warning-text dark:text-amber-400">
               <span className="font-semibold">Intuitive Barrier: </span>
               {activeScenario.folkConception}
             </div>
@@ -346,7 +346,7 @@ export function ModelInquiryStudio() {
 
           <Panel className="space-y-4">
             <h3 className="text-base font-bold text-strong flex items-center gap-2">
-              <Sparkles className="h-4 w-4 text-indigo-500" />
+              <Sparkles className="h-4 w-4 text-ac-text" />
               Your Initial Model Formulation (M0)
             </h3>
             <p className="text-xs text-secondary">
@@ -473,8 +473,8 @@ export function ModelInquiryStudio() {
 
                     {result && (
                       <div className="p-3.5 rounded-lg border border-indigo-500/30 bg-indigo-500/10 space-y-2">
-                        <div className="flex items-center gap-2 text-xs font-bold text-indigo-700 dark:text-indigo-300">
-                          <CheckCircle2 className="h-4 w-4 text-indigo-500" />
+                        <div className="flex items-center gap-2 text-xs font-bold text-ac-text dark:text-indigo-300">
+                          <CheckCircle2 className="h-4 w-4 text-ac-text" />
                           {result.behavior}
                         </div>
                         <div className="text-xs text-secondary leading-relaxed">
@@ -547,8 +547,8 @@ export function ModelInquiryStudio() {
                   className="p-3.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] space-y-2"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-indigo-500 flex items-center gap-1.5">
-                      <span className="h-5 w-5 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-[11px] font-bold">
+                    <span className="text-xs font-bold text-ac-text flex items-center gap-1.5">
+                      <span className="h-5 w-5 rounded-full bg-indigo-500/10 text-ac-text dark:text-indigo-400 flex items-center justify-center text-[11px] font-bold">
                         {idx + 1}
                       </span>
                       Step {step.stepOrder}
@@ -660,7 +660,7 @@ export function ModelInquiryStudio() {
                         </div>
                       </div>
                       <div className="p-2.5 rounded-lg bg-indigo-500/10 border border-indigo-500/20 space-y-1">
-                        <div className="text-[10px] uppercase font-bold text-indigo-500">
+                        <div className="text-[10px] uppercase font-bold text-ac-text">
                           Intermediate Stepping-Stone
                         </div>
                         <div className="text-strong leading-relaxed font-medium">
@@ -726,7 +726,7 @@ export function ModelInquiryStudio() {
 
             <Panel className="space-y-4">
               <h3 className="text-base font-bold text-strong flex items-center gap-2">
-                <Sparkles className="h-4 w-4 text-indigo-500" />
+                <Sparkles className="h-4 w-4 text-ac-text" />
                 Synthesize Revised Model (Mk+1)
               </h3>
               <p className="text-xs text-secondary">
@@ -761,7 +761,7 @@ export function ModelInquiryStudio() {
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                   <h3 className="text-base font-bold text-strong flex items-center gap-2">
-                    <Layers className="h-4 w-4 text-indigo-500" />
+                    <Layers className="h-4 w-4 text-ac-text" />
                     Calibrated FSRS-6 Review Deck ({generatedDeck.length} Cards)
                   </h3>
                   <p className="text-xs text-secondary mt-0.5">
@@ -779,7 +779,7 @@ export function ModelInquiryStudio() {
                   >
                     <div className="flex items-center justify-between text-[11px] text-tertiary">
                       <span className="font-mono">{card.id}</span>
-                      <span className="px-2 py-0.5 rounded bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 font-semibold">
+                      <span className="px-2 py-0.5 rounded bg-indigo-500/10 text-ac-text dark:text-indigo-400 font-semibold">
                         Difficulty: {card.initialDifficulty}/10
                       </span>
                     </div>
