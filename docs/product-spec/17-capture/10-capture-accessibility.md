@@ -60,56 +60,56 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Texts need Arabic; the time and port numbers use the chosen digits; titles are shown in their own direction.
 
 ### CAX-003 Focus returns where the user left it
-
 - **Parent / sub-features:** CAX-001.
-- **What it does:** Closing the clip panel or the capture sheet puts focus back on the element that opened it, so the keyboard user is not dropped at the top of the page.
+- **What it does:** Focus handling in the extension, corrected: the extension has no clip panel, capture sheet or preview. Capture is two context menu items that run in the service worker, and the only page is the pairing popup.
 - **Rules and edge cases:**
-  1. On close, focus returns to the opener; if the opener is gone, focus goes to the inbox list heading.
-  2. On save, focus returns to the opener on a selection clip and to the status line on a full page clip.
-  3. A modal preview traps focus while open and releases it on close.
-  4. The return happens after the announcement (CAX-002), not before.
-  5. A capture that opens a new tab returns focus to the opener when that tab closes, where the platform allows it.
-  6. Nothing steals focus while the user is typing elsewhere in the page.
-  7. The behaviour is identical in the extension side panel and the web modal.
-- **Data:** none.
-- **API and events:** none.
-- **UI:** focus ring visible on the restored element, with no scroll jump beyond bringing it into view.
+  1. Verified: the extension has `popup.html` (a pairing form and status rows) and `blocked.html`; capture runs from context menu items in the service worker and builds a request without showing any panel (`capture.ts` builders return a request or null); so the 'clip panel', 'modal preview' and 'opener' in the old rules do not exist in the extension.
+  2. Verified: the browser owns focus for the popup: it opens with the browser's own default focus (here no element has `autofocus`, so the first tab stop is the token field, by reading) and closing it returns focus to the toolbar button; the extension cannot and should not move focus back.
+  3. Verified: after a context menu capture there is no visible result in the files read: no notification, action badge or page message was found by grep over all extension source files; a keyboard or screen reader user gets no sign that the save worked (the service worker's own feedback was not re-read here, unverified).
+  4. Rule: add a result the user can perceive without a pointer: a browser notification or badge text 'Saved' or 'Failed' with a title; the notification text is the only announcement, because focus does not move.
+  5. Rule: the popup puts focus on the first field when it opens (the token field when no token is saved, else the save button), and the 'Saved & connected' message is a status region (see CAX-004).
+  6. Rule: for the web app's own capture sheet (a different surface, area 17 web), focus returns to the opener on close and to the status line after save, with a focus trap while a modal preview is open (the shared `Modal` already does this, see 16/76).
+- **Data:** No stored data; badge or notification text only.
+- **API and events:** `chrome.notifications` or `chrome.action.setBadgeText` (needs a permission check: the manifest lists no `notifications` permission, verified; the badge needs none).
+- **UI:** Popup first focus, badge text, a notification title.
 - **Repo placement:** `apps/web/src/components/capture/` (extend), tests `apps/web/tests/capture-focus.test.ts` (new).
 - **Dependencies:** CAX-001, CAX-002.
 - **Acceptance:**
-  - [ ] Focus returns to the opener on close.
-  - [ ] A missing opener falls back to the list heading.
-  - [ ] A preview traps and releases focus.
-- **Test plan:** manual keyboard script, unit on the fallback, visual check of the focus ring.
-- **Sources:** `packages/core/src/a11y/wcag.ts` (verified roving tabindex and focus helpers).
-- **Baseline:** `[ ]` no focus restoration exists.
-- **Arabic and RTL:** no direction-specific behavior.
+  - [ ] The popup opens with focus on the token field when there is no token.
+  - [ ] A successful context menu capture sets the badge to a check text and clears it after 4 seconds.
+  - [ ] A failed capture sets a different badge text and a notification or popup line.
+  - [ ] No code tries to move page focus from the extension.
+- **Test plan:** Tests (extension, new `apps/extension/tests/focus.test.ts`; unit tests of the builders live elsewhere): `popup_first_focus_token_when_empty`, `popup_first_focus_save_when_token_saved`, `badge_set_on_success`, `badge_cleared_after_4s`, `badge_failure_text_differs`, `no_focus_call_in_service_worker` (grep style test); `buildReaderIngest_null_for_chrome_url` (builder, exists in behavior).
+- **Sources:** `apps/extension/src/popup.html` (all lines), `popup.ts` (all 50 lines), `capture.ts` (all 115 lines) and `blocked.html` (greps); contrast ratios computed here from the hex colors in those files with the WCAG relative luminance formula (not measured in a browser), read.
+- **Baseline:** `[~]` the popup and builders exist (verified by reading, not run); a result signal, deliberate first focus and the badge are `[ ]`; the old panel and preview rules do not apply to the extension and are kept only for the web capture sheet.
+- **Arabic and RTL:** Popup language is fixed to `lang=en` (verified); the badge and notification texts need Arabic and the popup needs `dir` handling.
 
 ### CAX-004 The clip preview is editable without a pointer
-
 - **Parent / sub-features:** CAX-001.
-- **What it does:** In the preview, the title, the destination, the tags and the template can all be changed from the keyboard, with the same validation as the pointer path.
+- **What it does:** Editing what is captured, corrected: the extension has no preview. What the user can set today is a pairing token and a port; the title, deck and tags are chosen by code.
 - **Rules and edge cases:**
-  1. The title field is a plain input with the document title as its value and selected text as the selection.
-  2. Tags are a combobox that accepts a new tag with Enter and removes one with Backspace on an empty field.
-  3. The template picker lists templates with their field counts and applies on Enter.
-  4. Validation errors are announced and move focus to the first invalid field.
-  5. The preview body is read only; editing happens after saving, in the reader.
-  6. Reordering tags is possible from the keyboard, not only by drag.
-  7. Every control has a visible label, not a placeholder only.
-- **Data:** none.
-- **API and events:** the preview uses the existing capture route with the edited fields.
-- **UI:** preview panel with labelled controls and an inline error summary above the fields.
+  1. Verified in `capture.ts`: the reader request sends the page URL and the tab title, trimmed and cut to 300 characters; if the title is empty it is left out; a non-http(s) address returns null and nothing is sent.
+  2. Verified: the card request uses the selection with whitespace collapsed and cut to 1000 characters (`MAX_CARD_FRONT`), a back text 'Source: <url>' or 'Captured from the web', the fixed tag 'browser-captured', and the deck is the first deck the backend lists (`pickDeckId`: the first numeric id above 0); the user cannot choose a deck, tags or a template.
+  3. Verified: a selection over 1000 characters is cut with no notice, so a long quote loses its end without a sign.
+  4. Verified in `popup.html`: the form has a text field for the token with a `label for`, a number field for the port (default 47615) with a `label for`, and a submit button; every control is a native element, so Tab, Shift Tab, Enter and the number spin keys work (by reading, not run).
+  5. Verified in `popup.ts`: the port is normalized by `normalizePort` and the field is rewritten; the token is trimmed; there is no validation message, no empty-token check and no connection test, and the success line appears after a plain storage write (see the earlier defect in CPA entries).
+  6. Rule: the popup shows an error line for an empty token and for a port outside 1024 to 65535 (proposal), marks the field `aria-invalid`, links it with `aria-describedby` and focuses the first invalid field.
+  7. Rule: a capture with a cut selection says 'Cut to 1000 characters' in the notification text.
+  8. Rule: a deck choice (default: the first deck, shown by name) is an option in the popup; tags and templates are set in the web app after saving, since the extension has no place to edit them.
+- **Data:** Stored: `pairingToken`, `loopbackPort`; proposed `captureDeckId`.
+- **API and events:** `POST /api/reading/ingest` body `{mode:'url', url, title?}`, `POST /api/cards` body `{deckId, type:'basic', content:{basic:{front, back}}, tags:['browser-captured'], source}`, `GET /api/decks` (all verified in `capture.ts`).
+- **UI:** Pairing form fields with error lines, a deck select (proposal).
 - **Repo placement:** `apps/web/src/components/capture/ClipPreview.tsx` (extend), tests `apps/web/tests/clip-preview-a11y.test.ts` (new).
 - **Dependencies:** CAX-001, CLP-004, TPL-001.
 - **Acceptance:**
-  - [ ] Title, destination, tags and template are all reachable and editable.
-  - [ ] An invalid field is announced and focused.
-  - [ ] Tag reorder works without a pointer.
-- **Test plan:** manual keyboard and screen reader script, unit on the error summary.
-- **Sources:** `research/obsidian-inventory-14-web-clipper.md` (verified), our design.
-- **Baseline:** `[~]` a preview exists; keyboard editing is not specified.
-- **Arabic and RTL:** the tag field accepts Arabic tags and does not fold them on entry, only on matching.
+  - [ ] A 1500 character selection is saved cut to 1000 and the notice says so.
+  - [ ] An empty token shows an error and focus moves to the token field.
+  - [ ] A port of 80 shows an error.
+  - [ ] The deck name is shown and can be changed in the popup.
+- **Test plan:** Tests (extension; `capture.ts` builders are pure and testable in Node; new names): `reader_title_cut_300`, `reader_empty_title_omitted`, `reader_chrome_url_null`, `card_front_whitespace_collapsed`, `card_front_cut_1000`, `card_back_source_line`, `card_back_default_text`, `card_blank_selection_null`, `pickDeckId_first_positive_number`, `pickDeckId_skips_zero_and_strings`; popup: `empty_token_error_focus` (fails today), `port_80_error` (fails today), `aria_invalid_set`, `deck_select_persists`.
+- **Sources:** `apps/extension/src/popup.html` (all lines), `popup.ts` (all 50 lines), `capture.ts` (all 115 lines) and `blocked.html` (greps); contrast ratios computed here from the hex colors in those files with the WCAG relative luminance formula (not measured in a browser), read.
+- **Baseline:** `[~]` the builders, limits and the pairing form exist (verified by reading, not run); validation messages, a cut notice and deck choice are `[ ]`; the preview, tag combobox and templates do not exist in the extension.
+- **Arabic and RTL:** The popup is English only; labels and error lines need Arabic; tokens and ports stay left to right.
 
 ### CAX-005 Alt text for captured images
 
@@ -139,31 +139,34 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Arabic alt text is stored and read as given; the field follows interface direction.
 
 ### CAX-006 Contrast, zoom and reduced motion in capture surfaces
-
 - **Parent / sub-features:** CAX-001.
-- **What it does:** The clip panel, the preview and the mobile sheet meet the contrast thresholds, survive 200 percent zoom and respect reduced motion.
+- **What it does:** Contrast, zoom and motion in the extension pages, with real numbers. The only surfaces are the popup and the blocked page; there is no clip panel or mobile sheet in the extension.
 - **Rules and edge cases:**
-  1. Text contrast meets the AA thresholds already encoded in the contrast helper, 4.5 for body and 3.0 for large text and interface boundaries.
-  2. At 200 percent zoom the panel scrolls instead of clipping its save button.
-  3. The panel is at most 400 points wide and never forces a horizontal scrollbar at the default zoom.
-  4. The slide in animation is replaced by a fade under reduced motion, and the sheet opens without motion.
-  5. A high contrast mode removes the translucent background and uses solid surfaces.
-  6. Focus rings meet 3.0 against both the surface and the adjacent color.
-  7. The success flash is a text and icon state, never a color change alone.
-- **Data:** none.
-- **API and events:** none.
-- **UI:** clip panel, preview, mobile sheet and the inbox row badge.
+  1. Computed here from the hex values in `popup.html` (WCAG formula, not measured in a browser): muted text #b0b0c4 on the page background #09090f is 9.32 and on a card #12121c is 8.73; the placeholder #8a8aa3 on the background is 5.90; the green status text #34d399 on a card is 9.68; the focus ring #a5b4fc on the form card is 8.80; all pass 4.5 or 3.0.
+  2. Computed: the button text white on the gradient start #6366f1 is 4.47, below 4.5 by 0.03, and on the end #4f46e5 is 6.29; at 13 px bold it is not large text, so the top of the button fails AA body text (by calculation).
+  3. Computed defect: the input and card borders (#2a2a40) are 1.42 against the page background and 1.33 against a card, below the 3.0 required for interface component boundaries (WCAG 1.4.11); the input has no other visible boundary, so an empty field is hard to find for low vision users; focus does show a 2 px ring (verified in the CSS).
+  4. Verified: the popup body is fixed at 320 px wide with 14 px padding and fixed 13 px and 12 px text; it is a browser popup that the browser sizes, so a 200 percent zoom is the browser's zoom of the popup, and the form stays a single column (no horizontal overflow expected, by reading, not run).
+  5. Verified: the reduced motion rule removes only the button's 120 ms filter transition; `blocked.html` has a 0.15 s background transition on its button (line 76) with no reduced motion rule found by grep; the popup has no other animation.
+  6. Verified: `blocked.html` footnote color #71717a (see CPA entries for its measured 3.80) fails 4.5 at 12 px.
+  7. Verified: the page is dark only (`color-scheme: dark`); a forced colors mode (Windows high contrast) is not styled, and the status badge relies on color plus its text, so it stays readable.
+  8. Rule: the button gradient starts at #5558e8 or darker so white text reaches 4.5; borders for inputs become #6b6b8f or lighter than 3.0 against the card (proposal values, to be checked by the contrast helper in a test).
+  9. Rule: add `@media (prefers-reduced-motion: reduce)` to `blocked.html` and a `forced-colors` rule that keeps borders visible.
+  10. Rule: for the web capture sheet and clip UI, the same thresholds apply and the width cap of 400 points stays a proposal there.
+- **Data:** No data; color constants.
+- **API and events:** Contrast helper in the repo (`packages/core` accessibility helper named by the old text; not re-read here, unverified).
+- **UI:** Popup form, status badge, blocked page button and footnote.
 - **Repo placement:** `apps/web/app/globals.css` (extend, following the existing reduced motion rules), tests `apps/web/tests/capture-contrast.test.ts` (new).
 - **Dependencies:** CAX-001, A11-001, A11-005.
 - **Acceptance:**
-  - [ ] Contrast passes the AA thresholds in both themes.
-  - [ ] The save button stays reachable at 200 percent zoom.
-  - [ ] Reduced motion removes the slide.
-  - [ ] The success state is not color only.
-- **Test plan:** automated contrast check on the three surfaces, manual zoom at 200 percent, manual reduced motion toggle.
-- **Sources:** `packages/core/src/a11y/wcag.ts` (verified thresholds), `apps/web/app/globals.css` (verified reduced motion rules).
-- **Baseline:** `[~]` reduced motion rules exist globally; capture surfaces are not checked.
-- **Arabic and RTL:** the panel mirrors in RTL and the contrast pairs are direction independent.
+  - [ ] Every text and boundary color in the popup and blocked page passes the helper: text 4.5, boundaries 3.0.
+  - [ ] The button gradient start passes 4.5 with white text.
+  - [ ] Input borders pass 3.0 against their background.
+  - [ ] The blocked page button has no transition under reduced motion.
+  - [ ] Forced colors mode keeps field borders visible.
+- **Test plan:** Tests (extension, new `apps/extension/tests/contrast.test.ts` that parses the css variables and computes ratios): `muted_on_bg_9_32`, `placeholder_on_bg_5_9`, `white_on_primary_start_fails_4_47_documented`, `white_on_primary_end_6_29`, `input_border_on_bg_1_42_fails_3_0_documented`, `footnote_3_80_fails_documented`, `focus_ring_on_card_8_8`; after fixes: `all_text_pairs_pass_4_5`, `all_boundary_pairs_pass_3_0`; `blocked_reduced_motion_rule_exists`, `forced_colors_rule_exists`.
+- **Sources:** `apps/extension/src/popup.html` (all lines), `popup.ts` (all 50 lines), `capture.ts` (all 115 lines) and `blocked.html` (greps); contrast ratios computed here from the hex colors in those files with the WCAG relative luminance formula (not measured in a browser), read.
+- **Baseline:** `[~]` focus ring, a reduced motion rule for the popup button and most contrast pairs exist (verified by reading and calculation); the button gradient start, input borders, the blocked page motion rule, the footnote and forced colors are `[ ]` or defects.
+- **Arabic and RTL:** Both pages are `lang=en` and left to right; mirroring and Arabic text size (Arabic needs more line height) are not handled.
 
 ### CAX-007 The mobile capture sheet is usable with a screen reader
 
