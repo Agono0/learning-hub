@@ -56,42 +56,25 @@ function shapePath(shape: AuraShape): string {
   return BLOB_PATH
 }
 
-function ShapeBody({ shape }: { shape: AuraShape }) {
-  if (shape === 'ring') {
-    return (
-      <circle
-        cx="100"
-        cy="100"
-        r="78"
-        fill="none"
-        className="aura-stroke-1"
-        strokeWidth="26"
-        strokeLinecap="round"
-      />
-    )
-  }
-  return <path d={shapePath(shape)} className="aura-fill-1" />
-}
-
 /**
- * The highlight: a smaller copy of the silhouette, offset toward the light and filled with a
- * white gradient that fades out. This is what makes a flat fill read as a lit 3D body.
+ * Clay body: three stop classes in CSS so the gradient is built from palette tokens
+ * (`--aura-1-lit`, `--aura-1`, `--aura-1-shade`) instead of hardcoded colours.
  */
-function ShapeHighlight({ shape, gradientId }: { shape: AuraShape; gradientId: string }) {
-  const fill = `url(#${gradientId})`
-  if (shape === 'ring') {
-    return (
-      <circle cx="92" cy="92" r="78" fill="none" stroke={fill} strokeWidth="9" opacity="0.55" />
-    )
-  }
+function ClayDefs({ gradientId, blurId }: { gradientId: string; blurId: string }) {
   return (
-    <path
-      d={shapePath(shape)}
-      fill={fill}
-      opacity="0.6"
-      transform="translate(-6 -8) scale(0.86)"
-      style={{ transformOrigin: '100px 100px' }}
-    />
+    <defs>
+      {/* A wide, off-centre radial gradient is what makes a matte shape look inflated: the
+          light sits up and to the left, the body darkens toward the lower right. */}
+      <radialGradient id={gradientId} cx="34%" cy="26%" r="86%">
+        <stop offset="0%" className="aura-clay-lit" />
+        <stop offset="55%" className="aura-clay-base" />
+        <stop offset="100%" className="aura-clay-shade" />
+      </radialGradient>
+      {/* One blur shared by the highlight and the shade; clay has no sharp edges inside. */}
+      <filter id={blurId} x="-30%" y="-30%" width="160%" height="160%">
+        <feGaussianBlur stdDeviation="7" />
+      </filter>
+    </defs>
   )
 }
 
@@ -102,21 +85,55 @@ function ShapeHighlight({ shape, gradientId }: { shape: AuraShape; gradientId: s
  * where a wrapper would become the grid item and change the span.
  */
 export function AuraSvg({ shape = 'star' }: { shape?: AuraShape }) {
-  // Unique per instance: two shapes sharing one gradient id would share one definition and the
-  // second would silently inherit the first's stops.
-  const rawId = useId()
-  const gradientId = `aura-sheen-${rawId.replace(/[^a-zA-Z0-9_-]/g, '')}`
+  const rawId = useId().replace(/[^a-zA-Z0-9_-]/g, '')
+  const gradientId = `aura-clay-${rawId}`
+  const blurId = `aura-soft-${rawId}`
+  const d = shapePath(shape)
   return (
     <svg viewBox="0 0 200 200" role="presentation" focusable="false">
-      <defs>
-        <linearGradient id={gradientId} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="rgba(255,255,255,0.85)" />
-          <stop offset="55%" stopColor="rgba(255,255,255,0.18)" />
-          <stop offset="100%" stopColor="rgba(255,255,255,0)" />
-        </linearGradient>
-      </defs>
-      <ShapeBody shape={shape} />
-      <ShapeHighlight shape={shape} gradientId={gradientId} />
+      <ClayDefs gradientId={gradientId} blurId={blurId} />
+      {shape === 'ring' ? (
+        <>
+          <circle
+            cx="100"
+            cy="100"
+            r="76"
+            fill="none"
+            stroke={`url(#${gradientId})`}
+            strokeWidth="34"
+          />
+          <circle
+            cx="94"
+            cy="90"
+            r="76"
+            fill="none"
+            stroke="rgba(255,255,255,0.34)"
+            strokeWidth="10"
+            filter={`url(#${blurId})`}
+          />
+        </>
+      ) : (
+        <>
+          <path d={d} fill={`url(#${gradientId})`} />
+          {/* Highlight: a smaller copy pushed toward the light. Blurred and low-opacity, because
+              clay is matte — a bright specular dot would read as plastic. */}
+          <path
+            d={d}
+            fill="rgba(255,255,255,0.32)"
+            filter={`url(#${blurId})`}
+            transform="translate(-7 -9) scale(0.78)"
+            style={{ transformOrigin: '100px 100px' }}
+          />
+          {/* Shade: the same silhouette at the bottom, darkened, which gives the body its weight. */}
+          <path
+            d={d}
+            fill="rgba(0,0,0,0.14)"
+            filter={`url(#${blurId})`}
+            transform="translate(6 10) scale(0.9)"
+            style={{ transformOrigin: '100px 100px' }}
+          />
+        </>
+      )}
     </svg>
   )
 }
