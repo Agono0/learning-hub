@@ -42,6 +42,7 @@
     "check:scripts": "node scripts/check-package-scripts.mjs",
     "check:api": "node scripts/check-api-flows.mjs",
     "check:i18n": "tsx scripts/check-i18n-parity.mjs",
+    "check:direction": "node scripts/check-logical-direction.mjs",
     "ci:changes": "node scripts/ci-changes.mjs",
     "ci:changes:test": "node --test scripts/ci-changes.test.mjs"
   },

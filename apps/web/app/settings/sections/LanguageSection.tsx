@@ -15,6 +15,7 @@ import { createTranslator } from '@learning-hub/core'
 import { SectionHeader } from '@/components/ui/section-header'
 import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
 import { useAppFormatters } from '@/lib/format'
+import { ReloadPendingBadge } from '@/components/settings/ReloadPendingBadge'
 
 interface EnumRowProps {
   id: string
@@ -117,6 +118,8 @@ export function LanguageSection() {
         onChange={(next) => writeStoredSetting('language.direction-override', next)}
         t={t}
       />
+
+      <ReloadPendingBadge />
 
       <div className="rounded-xl border border-neutral-200/70 px-3 py-2 text-sm text-tertiary dark:border-(--hub-border)">
         <span className="label me-2">{t('settings.language.preview')}</span>
