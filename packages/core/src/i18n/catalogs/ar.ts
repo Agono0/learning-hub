@@ -843,4 +843,27 @@ export const ar: Record<string, string> = {
   'audio.volume.profileUnknown': 'لم يُعرف مخرج الصوت، فيُستخدم المستوى الأقل',
   'audio.volume.limitNote':
     'هذا يحدّ من صوت التطبيق وحده. مستوى صوت جهازك وسماعاتك هما اللذان يحددان مدى ارتفاعه عندك.',
+  'settings.focus.cue.start.label': 'نغمة البدء',
+  'settings.focus.cue.start.description': 'صوت قصير عند بدء الجلسة.',
+  'settings.focus.cue.end.label': 'نغمة الانتهاء',
+  'settings.focus.cue.end.description':
+    'صوت قصير عند انتهاء الجلسة. ويظهر الانتهاء على الشاشة أيضًا.',
+  'settings.focus.cue.milestone.label': 'نغمة المحطات',
+  'settings.focus.cue.milestone.description':
+    'صوت قصير عند نقاط منتظمة من وقت التركيز. متوقفة افتراضيًا.',
+  'settings.focus.cue.milestoneMinutes.label': 'المسافة بين المحطات',
+  'settings.focus.cue.milestoneMinutes.description': 'دقائق التركيز بين نغمة محطة وأخرى.',
+  'settings.focus.cue.volume.label': 'مستوى صوت النغمات',
+  'settings.focus.cue.volume.description': 'مستوى واحد للنغمات الثلاث، منفصل عن الأصوات المحيطة.',
+  'focus.cue.section': 'أصوات الجلسة',
+  'focus.cue.start': 'البدء',
+  'focus.cue.end': 'الانتهاء',
+  'focus.cue.milestone': 'المحطة',
+  'focus.cue.visual.start': 'بدأت الجلسة',
+  'focus.cue.visual.end': 'انتهت الجلسة',
+  'focus.cue.visual.milestone': 'بلغت محطة',
+  'focus.cue.note': 'النغمة صوت قصير، ويظهر انتهاء الجلسة على الشاشة أيضًا.',
+  'focus.cue.allowSound': 'اسمح بالصوت في هذه الجلسة',
+  'focus.cue.silentNote': 'الجهاز في الوضع الصامت، فالصوت متوقف. وتستمر الجلسة.',
+  'focus.cue.platformPause': 'أوقف النظام الجلسة مؤقتًا أثناء غياب التطبيق.',
 }

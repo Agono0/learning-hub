@@ -864,4 +864,28 @@ export const en: Record<string, string> = {
   'audio.volume.profileUnknown': 'Output not recognised, using the lower level',
   'audio.volume.limitNote':
     "This only limits the app's own sound. Your device volume and your headphones decide how loud it is for you.",
+  'settings.focus.cue.start.label': 'Start cue',
+  'settings.focus.cue.start.description': 'A short sound when a session starts.',
+  'settings.focus.cue.end.label': 'End cue',
+  'settings.focus.cue.end.description':
+    'A short sound when a session ends. The end is shown on screen too.',
+  'settings.focus.cue.milestone.label': 'Milestone cue',
+  'settings.focus.cue.milestone.description':
+    'A short sound at regular points of focused time. Off by default.',
+  'settings.focus.cue.milestoneMinutes.label': 'Milestone spacing',
+  'settings.focus.cue.milestoneMinutes.description': 'Focused minutes between milestone cues.',
+  'settings.focus.cue.volume.label': 'Cue volume',
+  'settings.focus.cue.volume.description':
+    'One level for all three cues, separate from the soundscape.',
+  'focus.cue.section': 'Session sounds',
+  'focus.cue.start': 'Start',
+  'focus.cue.end': 'End',
+  'focus.cue.milestone': 'Milestone',
+  'focus.cue.visual.start': 'Session started',
+  'focus.cue.visual.end': 'Session ended',
+  'focus.cue.visual.milestone': 'Milestone reached',
+  'focus.cue.note': 'A cue is a short sound, and the session end is shown on screen as well.',
+  'focus.cue.allowSound': 'Allow sound this session',
+  'focus.cue.silentNote': 'The device is on silent, so sound is off. The session keeps running.',
+  'focus.cue.platformPause': 'The system paused the session while the app was away.',
 }
