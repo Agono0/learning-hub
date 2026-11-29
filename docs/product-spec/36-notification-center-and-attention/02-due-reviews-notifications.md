@@ -41,7 +41,7 @@ Header: derived from `packages/core/src/notifications.ts` and `apps/web/src/comp
 - **Data:** two localStorage keys. No database column.
 - **API and events:** no route. It calls `requestPermission('notifications')` and `deliverLocalNotification` from `apps/web/src/platform/permissions.ts`.
 - **UI:** "Reminders: on/off" text button in the bell panel header; bell icon switches between Bell and BellOff.
-- **Repo placement:** `apps/web/src/components/NotificationBell.tsx`; tests new `apps/web/tests/notification-bell.test.tsx`.
+- **Repo placement:** `apps/web/src/components/NotificationBell.tsx`; test `apps/web/tests/ui/notification-bell.spec.ts` (Playwright, read: with permission granted and the opt-in key set, one notification is delivered per page load although the shell mounts two bells).
 - **Dependencies:** NTI-111, NTI-121, permission adapter.
 - **Acceptance:**
   - [x] The reminder fires at most once per day and only marks the day after success.

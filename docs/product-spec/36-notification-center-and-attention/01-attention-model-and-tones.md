@@ -15,7 +15,7 @@ Header: derived from `packages/core/src/notifications.ts`, `apps/web/src/server/
 - **Data:** no stored data. Items are derived on each `GET /api/dashboard` call and are not persisted.
 - **API and events:** `notifications: NotificationItem[]` in the `DashboardData` payload of `apps/web/src/server/handlers/dashboard/route.ts`. No events.
 - **UI:** bell icon button in `AppShell.tsx` (sidebar on wide screens, top bar on phones). Panel states: closed, open with items, open and empty, loading (no items yet, since the query has no data).
-- **Repo placement:** core `packages/core/src/notifications.ts`; web `apps/web/src/components/NotificationBell.tsx`; tests `packages/core/tests/notifications.test.ts`, new `apps/web/tests/notification-bell.test.tsx`.
+- **Repo placement:** core `packages/core/src/notifications.ts`; web `apps/web/src/components/NotificationBell.tsx`; tests `packages/core/tests/notifications.test.ts`, `apps/web/tests/ui/notification-bell.spec.ts` (Playwright, read: one bell at 390, 800 and 1280 px, panel inside the viewport).
 - **Dependencies:** NTI-102, NTI-111, NTI-121, NTI-122.
 - **Acceptance:**
   - [x] Three tones exist and the bell colours each one.
@@ -65,7 +65,7 @@ Header: derived from `packages/core/src/notifications.ts`, `apps/web/src/server/
 - **Data:** none; uses the dashboard query under `queryKeys.dashboard`.
 - **API and events:** `GET /api/dashboard`.
 - **UI:** states today: closed, open with items, open empty. Missing: loading, error, offline.
-- **Repo placement:** `apps/web/src/components/NotificationBell.tsx`; test new `apps/web/tests/notification-bell.test.tsx`.
+- **Repo placement:** `apps/web/src/components/NotificationBell.tsx`; PROPOSED test: new `apps/web/tests/ui/notification-bell-panel.spec.ts` (Playwright; apps/web vitest is node-only, so a `.test.tsx` cannot render the bell). The existing `apps/web/tests/ui/notification-bell.spec.ts` answers every API call with 200 and does not cover pending, error or retry.
 - **Dependencies:** NTI-101.
 - **Acceptance:**
   - [ ] A failed request shows an error line, not the all-quiet text.
