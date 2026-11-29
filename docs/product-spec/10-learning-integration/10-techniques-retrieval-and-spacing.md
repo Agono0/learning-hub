@@ -58,7 +58,7 @@ Read in the tree before writing:
   - 2. Scoring thresholds are the repo's own: `RECALLED_AT` for a unit counted as recalled, `PARTIAL_AT` for a partial, and `INTRUSION_BELOW` for text that is in the answer but not in the passage.
   - 3. `scoreRecall` returns per-unit status plus the intrusions, and an intrusion is reported, not silently ignored, because a confident wrong idea is the most useful signal in the report.
   - 4. `gapList` orders the gaps by unit position, so the report reads in the passage's own order.
-  - 5. `gapsToEiFacts` converts a gap into an elaborative interrogation fact (ELB entries in `11-explanation-and-representation.md`), which keeps the follow-up question tied to the text.
+  - 5. `gapsToEiFacts` converts a gap into an elaborative interrogation fact (ELB entries in `16-explanation-and-representation.md`), which keeps the follow-up question tied to the text.
   - 6. `nextStep` decides between rereading, a second recall, or moving on, from the score and the number of rounds.
   - 7. `suggestedDelayMinutes` gives the wait before the next recall of the same passage, and the wait is a suggestion the learner can override.
   - 8. The passage is hidden during writing and cannot be revealed without ending the attempt, so a partial reveal does not contaminate the score.
