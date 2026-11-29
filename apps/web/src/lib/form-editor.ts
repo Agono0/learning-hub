@@ -108,7 +108,8 @@ export function healthNote(
   field: Pick<EditorField, 'propertyId' | 'propertyType'>,
   properties: SnapshotProperty[],
 ): string | null {
-  const h = fieldHealth(field, properties)
+  // The stored type is a plain string here; core types it as the writable union.
+  const h = fieldHealth(field as Parameters<typeof fieldHealth>[0], properties)
   if (h === 'ok') return null
   return h === 'broken'
     ? 'The database property is gone. Remove this field or restore the property.'
