@@ -61,7 +61,7 @@ Grounded in `apps/web/tests/{code-runner-worker-sandbox,code-runner-stop,arena-a
 - **What it does:** tests/categorization-host-parity.test.ts (114 lines) pins byte-for-byte agreement for the categorization domain across all four hosts: web, headless REST, MCP tools, and CLI.
 - **Repo placement:** `apps/web/tests/categorization-host-parity.test.ts`.
 - **Rules:**
-  - The four hosts covered: web handler (/api/categorization and /api/prototype-exemplar), headless REST (/cognitive/categorization/_), MCP tools (categorization__ and prototype_exemplar_*), and CLI (learning-hub categorization).
+  - The four hosts covered: web handler (/api/categorization and /api/prototype-exemplar), headless REST (/cognitive/categorization/_), MCP tools (categorization\__ and prototype_exemplar_*), and CLI (learning-hub categorization).
   - All hosts call the pure engines in @learning-hub/core and must return identical response envelopes; envelope shape is part of parity, not just payload values.
   - A host-specific fork (own categorization logic, own envelope) fails this suite.
   - Parity suites exist per cognitive domain; this one is the categorization slice (PLAT-994 pattern).
