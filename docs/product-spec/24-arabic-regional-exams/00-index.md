@@ -779,5 +779,14 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-4746..ARE-4751 exam low bandwidth resume rule depth (`764-exam-low-bandwidth-resume-rule-depth.md`)
 - ARE-4752..ARE-4757 exam low bandwidth pack download rule depth (`765-exam-low-bandwidth-pack-download-rule-depth.md`)
 - ARE-4758..ARE-4763 exam low bandwidth staff notice rule depth (`766-exam-low-bandwidth-staff-notice-rule-depth.md`)
+- ARE-4764..ARE-4769 exam learner note during sitting rule depth (`767-exam-learner-note-during-sitting-rule-depth.md`)
+- ARE-4770..ARE-4775 exam learner note size limit rule depth (`768-exam-learner-note-size-limit-rule-depth.md`)
+- ARE-4776..ARE-4781 exam learner note clear at submit rule depth (`769-exam-learner-note-clear-at-submit-rule-depth.md`)
+- ARE-4782..ARE-4787 exam learner note keyboard access rule depth (`770-exam-learner-note-keyboard-access-rule-depth.md`)
+- ARE-4788..ARE-4793 exam learner note direction rule depth (`771-exam-learner-note-direction-rule-depth.md`)
+- ARE-4794..ARE-4799 exam learner note copy to answer rule depth (`772-exam-learner-note-copy-to-answer-rule-depth.md`)
+- ARE-4800..ARE-4805 exam learner note view by staff rule depth (`773-exam-learner-note-view-by-staff-rule-depth.md`)
+- ARE-4806..ARE-4811 exam learner note offline save rule depth (`774-exam-learner-note-offline-save-rule-depth.md`)
+- ARE-4812..ARE-4817 exam learner note print rule depth (`775-exam-learner-note-print-rule-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
