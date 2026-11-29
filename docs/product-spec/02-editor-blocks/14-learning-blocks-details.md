@@ -1,6 +1,6 @@
 # 02.14 Learning block details (full template entries)
 
-Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Research: `../research/brilliant-inventory-01-assessment.md` (assessment layer concepts, ideas only, proprietary source), `../research/notion-inventory-02-blocks.md` (block concepts). Learning blocks are the BLK-080s family; deck and card lifecycle belong to the LRN lane (coordinate); this file owns the editor-side blocks.
+Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Research: `../research/brilliant-inventory-01-assessment.md` (assessment layer concepts, ideas only, proprietary source), `../research/notion-inventory-02-blocks.md` (block concepts). Learning blocks are the BLK-080 to BLK-083 family; deck and card lifecycle belong to the LRN lane (coordinate); this file owns the editor-side blocks.
 
 ### BLK-246 Flashcard block card model
 

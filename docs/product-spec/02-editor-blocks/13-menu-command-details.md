@@ -54,11 +54,11 @@ These entries deepen BLK-032 (slash menu), BLK-033 (block handle and menu), BLK-
 
 ### BLK-237 Slash menu groups and plugin blocks
 
-- **Parent / sub-features:** BLK-032, BLK-032.3. Children: BLK-080s (learning blocks).
+- **Parent / sub-features:** BLK-032, BLK-032.3. Children: BLK-080 to BLK-083 (learning blocks).
 - **What it does:** the menu's grouping: Basic, Media, Learning, Layout, Advanced, Embeds, plus plugin groups.
 - **Rules and edge cases:**
   1. The six core groups are pinned (BLK-032); a block type declares exactly one group in its registry entry (proposal; no dual listing).
-  2. The Learning group holds the BLK-080s blocks (flashcards, quizzes, BLK-155, BLK-156) and appears only when the page's workspace has learning features enabled (proposal; religious and learning features are opt-in per LANES).
+  2. The Learning group holds the BLK-080 to BLK-083 blocks (flashcards, quizzes, BLK-155, BLK-156) and appears only when the page's workspace has learning features enabled (proposal; religious and learning features are opt-in per LANES).
   3. A plugin-registered block appears under its declared group (BLK-032 acceptance, pinned); a plugin can declare a new group which sorts after the core six (proposal).
   4. Groups with no matching items hide during filtering (proposal).
   5. Group headers are not selectable (keyboard skips them, proposal).

@@ -113,7 +113,7 @@ These entries define how a view's filter, sort and group config becomes rows on 
 - **Dependencies:** DBS-031, DBS-101, DBS-264, DBS-273.
 - **Acceptance:**
   - [ ] Each error kind rendered and fixable in UI tests.
-  - [ ] Fail-open banner and API-400 split tested.
+  - [ ] Fail-open banner versus API 400 status split tested.
 - **Test plan:** unit; UI.
 - **Sources:** proposal.
 - **Baseline:** [ ] new.

@@ -65,7 +65,7 @@ Acceptance:
   Sub-features:
 - [ ] BLK-032.1 Trigger rules (start of block, after space, not inside code).
 - [ ] BLK-032.2 Fuzzy ranking with keyword lists and recents.
-- [ ] BLK-032.3 Groups and a section for learning blocks (cards, quizzes, see BLK-080s).
+- [ ] BLK-032.3 Groups and a section for learning blocks (cards, quizzes, see BLK-080 to BLK-083).
 - [ ] BLK-032.4 Touch bottom-sheet version with 44 px targets.
 - [ ] BLK-032.5 Color commands in the menu (text color and background for the block or selection).
 

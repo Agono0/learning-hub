@@ -78,7 +78,7 @@ These entries specify the machinery behind BLK-160 to BLK-178: pipeline, envelop
 - **What it does:** each supported flavor is a data record the pipelines read.
 - **Rules and edge cases:**
   1. Flavors: `commonmark`, `gfm`, `obsidian` (proposal set; the flavor record lists supported constructs per mapping area: tables, strikethrough, task lists, highlights, wiki-links, callouts, footnotes, comments).
-  2. A mapping that needs an unsupported construct degrades per its BLK-16x entry's fallback and reports it (BLK-322) (proposal; the flavor record drives degradation, no per-flavor code branches outside the record's readers).
+  2. A mapping that needs an unsupported construct degrades per its BLK-161 to BLK-177 entry's fallback and reports it (BLK-322) (proposal; the flavor record drives degradation, no per-flavor code branches outside the record's readers).
   3. The default flavor is `gfm` (proposal; the most portable with the needed constructs).
   4. Adding a flavor is adding a record plus fixtures (proposal; the test harness, BLK-325, runs every flavor against every fixture).
 - **Data:** flavor records in core.
