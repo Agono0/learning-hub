@@ -1,4 +1,5 @@
 'use client'
+import { useConfirm } from '@/components/ui/use-confirm'
 import React, { useEffect, useRef, useState } from 'react'
 import {
   PROPERTY_TYPES,
@@ -38,6 +39,7 @@ const control =
   'min-h-11 min-w-0 rounded-lg border border-neutral-300 bg-transparent px-3 py-2 text-sm dark:border-neutral-600'
 type Summary = { id: string; title: string; pageId: string }
 export function DatabaseWorkspace() {
+  const { ask, confirmDialog } = useConfirm()
   const [workspaces, setWorkspaces] = useState<{ id: string; name: string }[]>([]),
     [scope, setScope] = useState('')
   const [collections, setCollections] = useState<Summary[]>([]),
@@ -240,7 +242,7 @@ export function DatabaseWorkspace() {
         </p>
       </header>
       {error && (
-        <p role="alert" className="mb-4 rounded-lg border border-red-400 p-3">
+        <p role="alert" className="mb-4 rounded-lg border border-rose-400 p-3">
           {error}
         </p>
       )}
@@ -402,8 +404,15 @@ export function DatabaseWorkspace() {
             <button
               className={control}
               disabled={database.views.length === 1}
-              onClick={() => {
-                if (window.confirm('Delete this view? Rows are kept.'))
+              onClick={async () => {
+                if (
+                  await ask({
+                    title: 'Delete this view?',
+                    description: 'Rows are kept.',
+                    confirmLabel: 'Delete view',
+                    destructive: true,
+                  })
+                )
                   void action(() => viewAction({ action: 'delete', id: viewId }))
               }}
             >
@@ -524,9 +533,10 @@ export function DatabaseWorkspace() {
                 if (!preview.plan.succeeded.length)
                   throw new Error(preview.plan.refused.map((r) => r.message).join('; '))
                 if (
-                  !window.confirm(
-                    `${t('database.timeline.confirmWrite')}\n${value.start}${value.end ? ` / ${value.end}` : ''}`,
-                  )
+                  !(await ask({
+                    title: t('database.timeline.confirmWrite'),
+                    description: `${value.start}${value.end ? ` / ${value.end}` : ''}`,
+                  }))
                 )
                   return null
                 const result = await databaseRequest<{
@@ -589,9 +599,10 @@ export function DatabaseWorkspace() {
                 if (!preview.plan.succeeded.length)
                   throw new Error(preview.plan.refused.map((r) => r.message).join('; '))
                 if (
-                  !window.confirm(
-                    `${t('database.calendar.confirmWrite')}\n${value.start}${value.end ? ` / ${value.end}` : ''}`,
-                  )
+                  !(await ask({
+                    title: t('database.calendar.confirmWrite'),
+                    description: `${value.start}${value.end ? ` / ${value.end}` : ''}`,
+                  }))
                 )
                   return null
                 const result = await databaseRequest<{
@@ -834,6 +845,7 @@ export function DatabaseWorkspace() {
           Choose or create a collection to begin.
         </p>
       )}
+      {confirmDialog}
     </main>
   )
 }
