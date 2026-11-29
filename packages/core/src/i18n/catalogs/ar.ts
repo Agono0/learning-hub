@@ -994,7 +994,7 @@ export const ar: Record<string, string> = {
   'switcher.alias': 'يُعرف أيضًا باسم {alias}',
   'switcher.hint.open': 'للفتح',
   'switcher.hint.create': 'للإنشاء',
-  'switcher.hint.split': 'فتح في لوحة جديدة',
+  'switcher.hint.split': 'للفتح في تبويب جديد',
   'switcher.hint.dismiss': 'للإغلاق',
   'switcher.loading': 'جارٍ تحميل الملاحظات…',
   'switcher.untitled': 'بلا عنوان',

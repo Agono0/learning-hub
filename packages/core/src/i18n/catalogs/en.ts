@@ -1018,7 +1018,7 @@ export const en: Record<string, string> = {
   'switcher.alias': 'Also known as {alias}',
   'switcher.hint.open': 'to open',
   'switcher.hint.create': 'to create',
-  'switcher.hint.split': 'open in new pane',
+  'switcher.hint.split': 'to open in a new tab',
   'switcher.hint.dismiss': 'to close',
   'switcher.loading': 'Loading notes…',
   'switcher.untitled': 'Untitled',
