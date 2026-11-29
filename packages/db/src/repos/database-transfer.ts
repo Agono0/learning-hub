@@ -35,6 +35,7 @@ import {
 } from '../schema'
 import { getStoredDatabase, assertDatabaseEditable, createStoredDatabase } from './databases'
 import { recordExportAudit, recordImportRun } from './database-import-runs'
+import { invalidatePageBlocks } from './blocks'
 
 /** One transaction protects both new row pages and their typed values/options. No existing row is updated. */
 export function importStoredDatabase(
@@ -105,6 +106,7 @@ export function importStoredDatabase(
         .insert(workspacePageBodies)
         .values({ pageId: page.id, blocks: [], updatedAt: now })
         .run()
+      invalidatePageBlocks(handle, page.id)
       handle
         .insert(databaseRows)
         .values({ id: row.id, databaseId: id, pageId: page.id, position })
@@ -268,6 +270,7 @@ export function importTransferDocument(
         .insert(workspacePageBodies)
         .values({ pageId: page.id, blocks: bodyBlocks(incoming.body, page.id), updatedAt: now })
         .run()
+      invalidatePageBlocks(handle, page.id)
       handle
         .insert(databaseRows)
         .values({ id: row.id, databaseId: created.id, pageId: page.id, position })

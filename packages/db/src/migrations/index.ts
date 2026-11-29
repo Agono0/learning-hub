@@ -60,6 +60,7 @@ import { sessionNotesMigration } from './052-session-notes'
 import { sessionHistoryMigration } from './053-session-history'
 import { habitPlansMigration } from './054-habit-plans'
 import { databaseImportAuditMigration } from './055-database-import-audit'
+import { blocksMigration } from './056-blocks'
 import type { Migration } from './runner'
 import { plansUsageMigration } from './042-plans-usage'
 import { planLifecycleMigration } from './043-plan-lifecycle'
@@ -124,6 +125,7 @@ export const MIGRATIONS: readonly Migration[] = [
   sessionHistoryMigration,
   habitPlansMigration,
   databaseImportAuditMigration,
+  blocksMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

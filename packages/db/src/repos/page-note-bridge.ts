@@ -3,6 +3,7 @@ import { getDb, type LearningHubDB } from '../index'
 import { notes, workspacePageAliases, workspacePageBodies } from '../schema'
 import { withTransaction } from '../transaction'
 import { createStoredPage } from './pages'
+import { invalidatePageBlocks } from './blocks'
 import { ensurePersonalPageWorkspace } from './workspaces'
 
 /** One-time additive projection. Never overwrites a snapshot or mutates a legacy note. */
@@ -29,6 +30,8 @@ export function projectLegacyNotes(db: LearningHubDB = getDb()) {
         .set({ legacyContent: note.content })
         .where(eq(workspacePageBodies.pageId, page.id))
         .run()
+      // Not a body write today; kept so a later body write here cannot leave stale block rows.
+      invalidatePageBlocks(handle, page.id)
       imported++
     }
     return { workspaceId, imported }

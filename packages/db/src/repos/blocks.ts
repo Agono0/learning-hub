@@ -1,0 +1,392 @@
+/**
+ * Block storage (bundle 1b): one row per block in `workspace_blocks`, built on the pure tree
+ * operations in `@learning-hub/core/blocks`.
+ *
+ * `workspace_page_bodies.blocks` (the JSON array) stays the copy every existing writer produces.
+ * A page is copied into rows lazily, on its first tree read or block edit, and the copy is
+ * recorded in `blocks_migrated_at`. Any code that writes the JSON array must call
+ * `invalidatePageBlocks` in the same transaction, which drops the rows and clears the marker so the
+ * next read copies again. The JSON array is never modified by this module.
+ */
+import { eq, sql } from 'drizzle-orm'
+import {
+  BlockOpError,
+  childrenOf,
+  checkIntegrity,
+  convertBlock,
+  defaultRegistry,
+  deleteBlock,
+  insertBlock,
+  moveBlock,
+  parseBlock,
+  restoreBlock,
+  serializeBlock,
+  sortSiblings,
+  toBlockMap,
+  updateBlock,
+  type Block,
+  type BlockMap,
+  type IntegrityIssue,
+  type InsertInput,
+  type OpResult,
+  type Runs,
+} from '@learning-hub/core/blocks/index'
+import { getDb, type LearningHubDB } from '../index'
+import { workspaceBlocks, workspacePageBodies, workspacePages } from '../schema'
+import { withTransaction } from '../transaction'
+
+/** Proposed limits from BLK-008. They are constants here, not measured values. */
+export const MAX_PAGE_BLOCKS = 20_000
+export const MAX_BLOCK_TEXT_CHARS = 100_000
+export const MAX_BLOCK_PROPS_BYTES = 64 * 1024
+
+export class BlockLimitError extends Error {
+  constructor(
+    readonly code: 'page-full' | 'text-too-long' | 'props-too-large',
+    message: string,
+  ) {
+    super(message)
+    this.name = 'BlockLimitError'
+  }
+}
+
+type Row = typeof workspaceBlocks.$inferSelect
+
+function rowToBlock(row: Row): Block {
+  // parseBlock never throws: an unknown type comes back as an `unsupported` block.
+  return parseBlock(defaultRegistry, { ...row }, row.pageId)
+}
+
+function blockToRow(block: Block): Row {
+  const raw = serializeBlock(block)
+  return {
+    id: block.id,
+    pageId: block.pageId,
+    parentId: block.parentId,
+    type: raw.type as string,
+    props: (raw.props ?? {}) as Record<string, unknown>,
+    text: (raw.text ?? []) as unknown[],
+    position: block.position,
+    createdAt: block.createdAt,
+    updatedAt: block.updatedAt,
+    deletedAt: block.deletedAt,
+  }
+}
+
+/** Rows or the JSON copy, without writing anything. Used to read the previous body before an overwrite. */
+export function readPageBlocks(pageId: string, db: LearningHubDB = getDb()): Block[] {
+  const body = db
+    .select()
+    .from(workspacePageBodies)
+    .where(eq(workspacePageBodies.pageId, pageId))
+    .get()
+  if (!body) return []
+  if (body.blocksMigratedAt === null || body.blocksMigratedAt === undefined)
+    return Array.isArray(body.blocks)
+      ? body.blocks.map((raw) => parseBlock(defaultRegistry, raw, pageId))
+      : []
+  return db
+    .select()
+    .from(workspaceBlocks)
+    .where(eq(workspaceBlocks.pageId, pageId))
+    .all()
+    .map(rowToBlock)
+}
+
+/**
+ * Drop the page's block rows and clear the marker. Call it in the same transaction as any write of
+ * `workspace_page_bodies.blocks`, so the rows can never be older than the JSON array.
+ */
+export function invalidatePageBlocks(db: LearningHubDB, pageId: string): void {
+  db.delete(workspaceBlocks).where(eq(workspaceBlocks.pageId, pageId)).run()
+  db.update(workspacePageBodies)
+    .set({ blocksMigratedAt: null })
+    .where(eq(workspacePageBodies.pageId, pageId))
+    .run()
+}
+
+/**
+ * Copy the JSON body into rows when the page has not been copied yet. Block ids are preserved and
+ * nothing is parsed from Markdown. A raw entry with no id, or an id already used on the page, cannot
+ * be a row; those are counted and left in the JSON array. Returns the number of rows written.
+ */
+function migrateLocked(db: LearningHubDB, pageId: string): { written: number; skipped: number } {
+  const body = db
+    .select()
+    .from(workspacePageBodies)
+    .where(eq(workspacePageBodies.pageId, pageId))
+    .get()
+  if (!body || (body.blocksMigratedAt !== null && body.blocksMigratedAt !== undefined))
+    return { written: 0, skipped: 0 }
+  // Rows from an interrupted copy cannot exist (one transaction), but a stale set would be wrong.
+  db.delete(workspaceBlocks).where(eq(workspaceBlocks.pageId, pageId)).run()
+  const seen = new Set<string>()
+  const rows: Row[] = []
+  let skipped = 0
+  for (const raw of Array.isArray(body.blocks) ? body.blocks : []) {
+    const block = parseBlock(defaultRegistry, raw, pageId)
+    if (block.id === '' || seen.has(block.id)) {
+      skipped++
+      continue
+    }
+    seen.add(block.id)
+    // The row always belongs to the page it is stored for, as the JSON read in pages.ts already assumes.
+    rows.push(blockToRow({ ...block, pageId }))
+  }
+  for (let i = 0; i < rows.length; i += 200)
+    db.insert(workspaceBlocks)
+      .values(rows.slice(i, i + 200))
+      .run()
+  db.update(workspacePageBodies)
+    .set({ blocksMigratedAt: Date.now() })
+    .where(eq(workspacePageBodies.pageId, pageId))
+    .run()
+  return { written: rows.length, skipped }
+}
+
+/** Depth first, siblings in order. Deleted blocks are left out unless asked for. One pass to group, no rescans. */
+function inTreeOrder(blocks: BlockMap, includeDeleted: boolean): Block[] {
+  const byParent = new Map<string | null, Block[]>()
+  for (const b of blocks.values()) {
+    if (!includeDeleted && b.deletedAt !== null) continue
+    const list = byParent.get(b.parentId)
+    if (list) list.push(b)
+    else byParent.set(b.parentId, [b])
+  }
+  const out: Block[] = []
+  const walk = (parentId: string | null) => {
+    for (const b of sortSiblings(byParent.get(parentId) ?? [])) {
+      out.push(b)
+      walk(b.id)
+    }
+  }
+  walk(null)
+  return out
+}
+
+function loadMap(db: LearningHubDB, pageId: string): Map<string, Block> {
+  return toBlockMap(
+    db
+      .select()
+      .from(workspaceBlocks)
+      .where(eq(workspaceBlocks.pageId, pageId))
+      .all()
+      .map(rowToBlock),
+  )
+}
+
+/**
+ * The page's blocks in tree order (one SELECT on the page index once copied). The first call for a
+ * page that has only the JSON array copies it in one transaction.
+ */
+export function getPageTree(
+  pageId: string,
+  opts: { includeDeleted?: boolean; db?: LearningHubDB } = {},
+): Block[] {
+  const db = opts.db ?? getDb()
+  return withTransaction((tx) => {
+    const handle = tx as unknown as LearningHubDB
+    migrateLocked(handle, pageId)
+    return inTreeOrder(loadMap(handle, pageId), opts.includeDeleted ?? false)
+  }, db)
+}
+
+function textLength(text: Runs | undefined): number {
+  let n = 0
+  for (const run of text ?? []) n += typeof run.t === 'string' ? run.t.length : 0
+  return n
+}
+
+function assertBlockLimits(block: Block): void {
+  if (textLength(block.text) > MAX_BLOCK_TEXT_CHARS)
+    throw new BlockLimitError(
+      'text-too-long',
+      `block text is over ${MAX_BLOCK_TEXT_CHARS} characters`,
+    )
+  if (JSON.stringify(block.props).length > MAX_BLOCK_PROPS_BYTES)
+    throw new BlockLimitError(
+      'props-too-large',
+      `block props are over ${MAX_BLOCK_PROPS_BYTES} bytes`,
+    )
+}
+
+/** Run one tree operation on the page's rows and persist exactly the blocks it changed. */
+function applyOp(
+  pageId: string,
+  db: LearningHubDB | undefined,
+  op: (blocks: BlockMap) => OpResult,
+): Block[] {
+  return withTransaction((tx) => {
+    const handle = tx as unknown as LearningHubDB
+    const page = handle.select().from(workspacePages).where(eq(workspacePages.id, pageId)).get()
+    if (!page) throw new BlockOpError('not-found', `page not found: ${pageId}`)
+    const body = handle
+      .select()
+      .from(workspacePageBodies)
+      .where(eq(workspacePageBodies.pageId, pageId))
+      .get()
+    if (!body)
+      handle.insert(workspacePageBodies).values({ pageId, blocks: [], updatedAt: Date.now() }).run()
+    migrateLocked(handle, pageId)
+    const before = loadMap(handle, pageId)
+    const result = op(before)
+    for (const b of result.changed) assertBlockLimits(b)
+    for (const b of result.changed) {
+      const row = blockToRow(b)
+      handle
+        .insert(workspaceBlocks)
+        .values(row)
+        .onConflictDoUpdate({ target: [workspaceBlocks.pageId, workspaceBlocks.id], set: row })
+        .run()
+    }
+    return result.changed
+  }, db)
+}
+
+/** Insert a block. Refused with `page-full` once the page holds MAX_PAGE_BLOCKS rows (deleted rows count). */
+export function insertPageBlock(
+  input: InsertInput,
+  opts: { maxDepth?: number; db?: LearningHubDB } = {},
+): Block[] {
+  return applyOp(input.pageId, opts.db, (blocks) => {
+    if (blocks.size >= MAX_PAGE_BLOCKS)
+      throw new BlockLimitError('page-full', `a page holds at most ${MAX_PAGE_BLOCKS} blocks`)
+    return insertBlock(defaultRegistry, blocks, input, opts.maxDepth)
+  })
+}
+
+export function movePageBlock(
+  pageId: string,
+  id: string,
+  newParentId: string | null,
+  index: number,
+  opts: { maxDepth?: number; now?: number; db?: LearningHubDB } = {},
+): Block[] {
+  return applyOp(pageId, opts.db, (blocks) =>
+    moveBlock(defaultRegistry, blocks, id, newParentId, index, opts),
+  )
+}
+
+export function updatePageBlock(
+  pageId: string,
+  id: string,
+  patch: { text?: Runs; props?: unknown },
+  opts: { now?: number; db?: LearningHubDB } = {},
+): Block[] {
+  return applyOp(pageId, opts.db, (blocks) =>
+    updateBlock(defaultRegistry, blocks, id, patch, opts.now),
+  )
+}
+
+export function convertPageBlock(
+  pageId: string,
+  id: string,
+  type: string,
+  props?: unknown,
+  opts: { now?: number; db?: LearningHubDB } = {},
+): Block[] {
+  return applyOp(pageId, opts.db, (blocks) =>
+    convertBlock(defaultRegistry, blocks, id, type, props, opts.now),
+  )
+}
+
+/** Soft delete a block and its subtree with one shared deletedAt (BLK-007). */
+export function deletePageBlock(
+  pageId: string,
+  id: string,
+  opts: { now?: number; db?: LearningHubDB } = {},
+): Block[] {
+  return applyOp(pageId, opts.db, (blocks) => deleteBlock(blocks, id, opts.now))
+}
+
+/** Restore a soft deleted block with the descendants removed by the same delete. */
+export function restorePageBlock(
+  pageId: string,
+  id: string,
+  opts: { now?: number; db?: LearningHubDB } = {},
+): Block[] {
+  return applyOp(pageId, opts.db, (blocks) => restoreBlock(blocks, id, opts.now))
+}
+
+/**
+ * Hard delete soft deleted rows deleted before `olderThan`, at most `limit` rows per call. Leaves go
+ * first and a row that still has a child is kept, so a partial run never orphans a subtree.
+ * Nothing calls this on a schedule in this slice.
+ */
+export function purgeDeletedBlocks(
+  olderThan: number,
+  limit = 500,
+  db: LearningHubDB = getDb(),
+): { removed: number } {
+  const cap = Math.max(0, Math.min(Math.floor(limit), 500))
+  return withTransaction((tx) => {
+    let removed = 0
+    while (removed < cap) {
+      const result = tx.run(sql`
+        DELETE FROM workspace_blocks WHERE rowid IN (
+          SELECT b.rowid FROM workspace_blocks b
+          WHERE b.deleted_at IS NOT NULL AND b.deleted_at < ${olderThan}
+            AND NOT EXISTS (
+              SELECT 1 FROM workspace_blocks c WHERE c.page_id = b.page_id AND c.parent_id = b.id
+            )
+          LIMIT ${cap - removed}
+        )`)
+      if (result.changes === 0) break
+      removed += result.changes
+    }
+    return { removed }
+  }, db)
+}
+
+/** Run the core integrity check over every stored row of the page, deleted rows included. */
+export function checkPageIntegrity(pageId: string, db: LearningHubDB = getDb()): IntegrityIssue[] {
+  return withTransaction((tx) => {
+    const handle = tx as unknown as LearningHubDB
+    migrateLocked(handle, pageId)
+    return checkIntegrity(defaultRegistry, loadMap(handle, pageId))
+  }, db)
+}
+
+function sameRuns(a: Runs, b: Runs): boolean {
+  return JSON.stringify(a) === JSON.stringify(b)
+}
+
+/**
+ * Give a freshly imported Markdown tree the ids of the previous body (BLK-001.1.2 / R6). A new block
+ * keeps an old block's id only when it matches that block on type AND text AND ordinal (its index
+ * among the live siblings) and sits under the same parent after remapping. Anything else gets the
+ * new id it already has. A block whose parent got a new id never matches, so its children get new
+ * ids too; that is the conservative side of the rule. `createdAt` of a kept block is carried over.
+ */
+export function reuseBlockIds(previous: readonly Block[], next: readonly Block[]): Block[] {
+  const oldLive = previous.filter((b) => b.deletedAt === null)
+  const oldMap = toBlockMap(oldLive)
+  const oldOrdered = new Map<string | null, Block[]>()
+  for (const b of oldLive)
+    if (!oldOrdered.has(b.parentId)) oldOrdered.set(b.parentId, childrenOf(oldMap, b.parentId))
+  const nextMap = toBlockMap(next)
+  const taken = new Set<string>()
+  const out: Block[] = []
+  const walk = (parentNew: string | null, parentFinal: string | null) => {
+    const siblings = childrenOf(nextMap, parentNew)
+    siblings.forEach((block, ordinal) => {
+      const candidate = oldOrdered.get(parentFinal)?.[ordinal]
+      const keep =
+        candidate !== undefined &&
+        !taken.has(candidate.id) &&
+        candidate.type === block.type &&
+        sameRuns(candidate.text, block.text)
+      const id = keep ? candidate.id : block.id
+      if (keep) taken.add(id)
+      out.push({
+        ...block,
+        id,
+        parentId: parentFinal,
+        createdAt: keep ? candidate.createdAt : block.createdAt,
+      })
+      walk(block.id, id)
+    })
+  }
+  walk(null, null)
+  return out
+}

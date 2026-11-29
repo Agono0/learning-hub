@@ -83,6 +83,7 @@ export * from './workspace-admin'
 export * from './pages'
 export * from './workspaces'
 export * from './page-links'
+export * from './blocks'
 export * from './page-note-bridge'
 export * from './scenes'
 
