@@ -707,5 +707,14 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-4314..ARE-4319 exam venue lateness policy note depth (`692-exam-venue-lateness-policy-note-depth.md`)
 - ARE-4320..ARE-4325 exam venue emergency procedure note depth (`693-exam-venue-emergency-procedure-note-depth.md`)
 - ARE-4326..ARE-4331 exam venue quiet room request note depth (`694-exam-venue-quiet-room-request-note-depth.md`)
+- ARE-4332..ARE-4337 exam sitting calendar event title rule depth (`695-exam-sitting-calendar-event-title-rule-depth.md`)
+- ARE-4338..ARE-4343 exam sitting calendar reminder default rule depth (`696-exam-sitting-calendar-reminder-default-rule-depth.md`)
+- ARE-4344..ARE-4349 exam sitting calendar location field rule depth (`697-exam-sitting-calendar-location-field-rule-depth.md`)
+- ARE-4350..ARE-4355 exam sitting calendar update notice rule depth (`698-exam-sitting-calendar-update-notice-rule-depth.md`)
+- ARE-4356..ARE-4361 exam sitting calendar cancel notice rule depth (`699-exam-sitting-calendar-cancel-notice-rule-depth.md`)
+- ARE-4362..ARE-4367 exam sitting calendar hijri date note depth (`700-exam-sitting-calendar-hijri-date-note-depth.md`)
+- ARE-4368..ARE-4373 exam sitting calendar export format note depth (`701-exam-sitting-calendar-export-format-note-depth.md`)
+- ARE-4374..ARE-4379 exam sitting calendar time zone label rule depth (`702-exam-sitting-calendar-time-zone-label-rule-depth.md`)
+- ARE-4380..ARE-4385 exam sitting calendar recurring exam rule depth (`703-exam-sitting-calendar-recurring-exam-rule-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
