@@ -2,6 +2,8 @@
 
 Header: repo checked at commit ada9df660bd5523b1b1ab20bf23e788acc38651b of `main` (the spec branch tip is 192ce38cd3b77dec2de552a7c3e86206d047998e). Template: `../00-entry-template.md`. Grounded in `apps/web/app/scene/page.tsx` (87 lines, read in full), `apps/web/src/components/ambient/SceneSwitcher.tsx` (75 lines, read in full), `apps/web/src/components/ambient/SceneScreen.tsx` (217 lines, read at lines 1 to 90), `apps/web/src/server/handlers/scenes/route.ts` (31 lines, read in full) and `apps/web/src/lib/settings-store.ts` (`useStoredSetting`, read in full). Folder 08 owns the scene model, the scene screen behavior (AMB-002) and the online-scenes opt-in (AMB-011.2); this file records only what the route itself does, which no entry describes.
 
+Reading, not running: every claim in this file comes from reading the code. Anything that only a run can settle, and every bug candidate, is marked `[unverified]` and is a note for review, not a finding.
+
 ### SCNP-101 Resolving the current scene and persisting the choice
 
 - **Parent / sub-features:** area 55 as-built web pages. Children SCNP-102 (the switcher and the exit path).
@@ -12,7 +14,7 @@ Header: repo checked at commit ada9df660bd5523b1b1ab20bf23e788acc38651b of `main
   3. Resolution happens in an effect: with no current scene and a non-empty list, the stored id is looked up, and when it is missing or no longer installed the first installed scene is used. A stale id therefore degrades to the first scene instead of an empty screen.
   4. The fallback is not written back, so a device that has never chosen a scene keeps showing the first installed scene without recording a choice, and a pack or scene removal that invalidates the stored id silently moves the user to the first scene.
   5. Selecting a scene from either switcher sets it, writes `ambient.current-scene`, and closes the overlay. Nothing else is stored.
-  6. There is no loading and no error branch. While the query is pending, and after a failed query, the page renders the chooser with an empty listbox, so a failed `GET /api/scenes` looks like "no scenes installed" with no message and no retry.
+  6. There is no loading and no error branch. While the query is pending, and after a failed query, the page renders the chooser with an empty listbox, so a failed `GET /api/scenes` looks like "no scenes installed" with no message and no retry. `[unverified]` until the failing case is run.
   7. The page is a client component and reads `localStorage` only inside the effect, so the server render is the chooser, not a scene.
   8. The scene document is passed straight from the route row to the screen; the page does not validate or migrate it, so a stored document that no longer matches the core `Scene` schema reaches the screen as is.
 - **Data:** `SceneRow { id, name, document: Scene, builtIn }`; `current: Scene | null`; the `ambient.current-scene` string.
@@ -38,7 +40,7 @@ Header: repo checked at commit ada9df660bd5523b1b1ab20bf23e788acc38651b of `main
   1. The switcher is the same component in both branches: a `role="listbox"` with the label "Scenes", one `role="option"` button per installed scene, `aria-selected` on the current one, a live thumbnail rendered by `SceneBackgroundView` from the scene's own background, the name, and the count of channels with `on` as "N sounds".
   2. The switcher runs its own `GET /api/scenes` query under the key `['scenes']`, which is the same key the route uses, so the two never issue two requests and one invalidation refreshes both.
   3. In the immersive branch the control is a fixed button labelled "Scenes" at `right-4 top-4` with `z-[60]` and a translucent dark background; it toggles a panel fixed at `inset-x-4 top-16` with `max-w-2xl`, a light and dark surface, blur and shadow.
-  4. The control is positioned with the physical `right-4` utility rather than the logical `end-4`, so in a right-to-left interface it stays on the right and can cover the screen's own top-right affordances. The overlay itself is symmetric (`inset-x-4`) and mirrors correctly.
+  4. The control is positioned with the physical `right-4` utility rather than the logical `end-4`, so in a right-to-left interface it stays on the right and can cover the screen's own top-right affordances. `[unverified]` until looked at in a right-to-left layout. The overlay itself is symmetric (`inset-x-4`) and mirrors correctly.
   5. The exit path is `onExit`, which pushes `/focus`; the route never renders its own back link, so the only way out of the immersive branch is the screen's exit control.
   6. The overlay is closed by selecting a scene; it is not closed by Escape, by a click outside, or by the same control being pressed again, which only toggles it (pressing it again does close it, but nothing else does).
   7. The switcher renders nothing when the list is empty, so an empty install in the immersive branch is impossible (the chooser branch is shown instead) and an empty list inside the overlay can only happen after the list fails.

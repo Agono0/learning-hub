@@ -2,7 +2,9 @@
 
 Header: repo checked at commit ada9df660bd5523b1b1ab20bf23e788acc38651b of `main` (the spec branch tip is 192ce38cd3b77dec2de552a7c3e86206d047998e). Template: `../00-entry-template.md`. Grounded in `apps/web/app/inbox/page.tsx` (279 lines, read in full), `apps/web/src/server/handlers/capture/items/route.ts` (28 lines, read), the four `[id]` action routes (26 to 36 lines each, read), `packages/db/src/repos/capture-inbox.ts` (279 lines, read in full) and the `apiGet`/`apiSend` import from `@/lib/transport`. Folder 17 owns the triage feature model (ITG-001 to ITG-008); this file records only what the page and its four routes actually do today, and cites ITG instead of restating it.
 
-Baseline note for the integrator: the ITG-001 to ITG-005 marks in `17-capture/14-inbox-triage.md` are stale. That file says `[~]` "there is no triage state" and `[ ]` "no accept flow exists", and places triage in `packages/core/src/capture/triage.ts` (new). The shipped code has four states, accept into a note or a card, defer with a 30 day cap, discard, restore and undo, all in `packages/db/src/repos/capture-inbox.ts`, which the page's own header cites as ITG-001 to ITG-005. The page also renders at `apps/web/app/inbox/page.tsx`, not `apps/web/app/ingest/inbox/`.
+Reading, not running: every claim in this file comes from reading the code and the spec files. Anything that only a run can settle, and every bug candidate, is marked `[unverified]` and is a note for review, not a finding.
+
+Baseline note for the integrator (UNVERIFIED, from reading two files, not reviewed by the folder 17 owner): the ITG-001 to ITG-005 marks in `17-capture/14-inbox-triage.md` read as stale. That file says `[~]` "there is no triage state" and `[ ]` "no accept flow exists", and places triage in `packages/core/src/capture/triage.ts` (new). The shipped code has four states, accept into a note or a card, defer with a 30 day cap, discard, restore and undo, all in `packages/db/src/repos/capture-inbox.ts`, which the page's own header cites as ITG-001 to ITG-005. The page also renders at `apps/web/app/inbox/page.tsx`, not `apps/web/app/ingest/inbox/`.
 
 ### INBX-101 The page shell: state tabs, the local-date query and its states
 
@@ -13,7 +15,7 @@ Baseline note for the integrator: the ITG-001 to ITG-005 marks in `17-capture/14
   2. The read is `GET /api/capture/items?state=<tab>&today=<local date>`. `today` is the browser's own calendar date built by `localDate()`, and it is sent on every read and every mutation, so a deferred capture returns on the user's day rather than the UTC day.
   3. `localDate(offset)` builds `YYYY-MM-DD` from `new Date()` plus an offset in days with zero padding; it never uses `toISOString`, so the value is not shifted by the UTC offset.
   4. The read is cached under the query key `['capture-items', tab]`; every mutation invalidates `['capture-items']` as a prefix, so the active tab and any previously visited tab both refetch.
-  5. Loading renders one `Skeleton` block of height 32. There is no error branch: when the request fails, `items.data` is undefined and the page renders the same empty state as an empty tab, with the copy "Captures from the quick HUD, the browser extension and the CLI show up in New." That is an as-built gap; the per-row actions do surface their own errors.
+  5. Loading renders one `Skeleton` block of height 32. There is no error branch: when the request fails, `items.data` is undefined and the page renders the same empty state as an empty tab, with the copy "Captures from the quick HUD, the browser extension and the CLI show up in New." That is an as-built gap, `[unverified]` until the failing-fetch case is run; the per-row actions do surface their own errors.
   6. The empty state uses the `Inbox` icon with `aria-hidden` and the title "Nothing here".
   7. The deck list is fetched on mount (`GET /api/decks`, key `['decks']`) whether or not a card form is ever opened, so the card form opens without a second request.
   8. Page chrome is English literals (title "Inbox", subtitle, tab labels, empty copy) and does not go through the i18n catalog that `/settings/storage` uses. Capture text itself is rendered with `dir="auto"` and `whitespace-pre-wrap break-words`, so Arabic captures keep their direction and their line breaks.
@@ -30,7 +32,7 @@ Baseline note for the integrator: the ITG-001 to ITG-005 marks in `17-capture/14
   - [ ] Switching tabs and returning refetches the first tab.
 - **Test plan:** component test with a mocked transport for the four tabs and the empty and loading states; repo test that `listInbox` folds a due deferral into new and honours the 500 cap; a failing-fetch case that today shows the empty state.
 - **Sources:** repo verified at ada9df66: `apps/web/app/inbox/page.tsx` (read in full), `apps/web/src/server/handlers/capture/items/route.ts` (read in full), `packages/db/src/repos/capture-inbox.ts` (`effectiveState` and `listInbox`, lines 88 to 133).
-- **Baseline:** `[x]` implemented: the page, the list route and the repo ship. `[ ]` for the missing error branch.
+- **Baseline:** `[x]` implemented: the page, the list route and the repo ship. `[ ]` for the missing error branch, `[unverified]` as a defect claim.
 - **Arabic and RTL:** capture text is `dir="auto"`; the row meta line and the tab bar are English literals; tab order and the flex rows mirror through logical flow, and no physical `left`/`right` utility is used on this page.
 
 ### INBX-102 A row: accept as note, accept as card, defer, discard

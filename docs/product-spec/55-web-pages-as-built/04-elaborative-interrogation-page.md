@@ -2,18 +2,20 @@
 
 Header: repo checked at commit ada9df660bd5523b1b1ab20bf23e788acc38651b of `main` (the spec branch tip is 192ce38cd3b77dec2de552a7c3e86206d047998e). Template: `../00-entry-template.md`. Grounded in `apps/web/app/elaborative-interrogation/page.tsx` (335 lines, read in full) and `apps/web/src/server/handlers/elaborative-interrogation/route.ts` (99 lines, read in full). The persistent bank route, the core engine and the three test suites already have contracts at PLAT-1478 (`25-platform-specific/213-api-handlers-f.md`), PLAT-1622 (`25-platform-specific/242-core-modules-h.md`) and PLAT-1087 (`25-platform-specific/134-web-test-cross-studio-ei-focus.md`); PLAT-1087 says only that "handler, page, and nav entry are wired". This file records what the page itself does, which is the whole client of the stateless route.
 
+Reading, not running: every claim in this file comes from reading the code. Anything that only a run can settle, and every bug candidate, is marked `[unverified]` and is a note for review, not a finding.
+
 ### EIP-101 The device-local bank and its three calls on every change
 
 - **Parent / sub-features:** area 55 as-built web pages. Children EIP-102 (extract and queue), EIP-103 (grading and export).
 - **What it does:** The page keeps its facts and their per-fact state in the browser and sends them to the stateless handler on each call. Nothing is stored on the server, and no card is created.
 - **Rules and edge cases:**
-  1. The bank lives in `localStorage` under `lh.ei.v1` as `{ facts, states, points? }`. A read failure or invalid JSON reads as an empty bank with no message, so a corrupt value silently discards the learner's facts on the next write.
+  1. The bank lives in `localStorage` under `lh.ei.v1` as `{ facts, states, points? }`. A read failure or invalid JSON reads as an empty bank with no message, so a corrupt value silently discards the learner's facts on the next write. `[unverified]` until the corrupt-value case is run.
   2. The first effect loads the bank and sets `ready`; the second effect depends on `[saved, ready]`, so every change to the bank runs it again.
   3. When the bank has facts, that effect makes up to three `POST /api/elaborative-interrogation` calls in sequence: `action: 'lint'` with the facts, `action: 'calibration'` with `saved.points` when that array is non-empty, and `action: 'queue'` with the facts, the states and `today`.
   4. `today` is `Math.floor(Date.now() / 86_400_000)`, a day number, not a date string; the route requires an integer of at least 0 for every action that schedules.
   5. When the bank is empty the effect clears the queue, the summary and the issue list and returns, so an empty bank makes no request at all.
   6. A failed queue call sets the single page error to its message; a failed lint or calibration call is swallowed and clears its own panel instead. A failure therefore looks different depending on which call broke.
-  7. The `points` array is declared, read and sent, and nothing on the page ever writes it: no `setSaved` call carries `points`. The calibration panel therefore cannot appear from this page, whatever the learner predicts (EIP-103).
+  7. The `points` array is declared, read and sent, and nothing on the page ever writes it: no `setSaved` call carries `points`. The calibration panel therefore cannot appear from this page, whatever the learner predicts (EIP-103). `[unverified]` until a graded attempt is inspected in storage.
   8. Facts are appended, never edited or deleted, and their ids are `f1`, `f2` and so on by position. A learner who pastes the same text twice gets two sets of facts with different ids.
   9. The route caps the bank at 200 facts; once the bank holds 200, the next extract call answers 400 because the facts field fails validation, and the page shows that error text.
 - **Data:** `Saved { facts: EiFact[], states: EiFactState[], points?: CalibrationPoint[] }`; `EiFact`, `EiFactState`, `EiQueueItem`, `EiSummary`, `EiGrade`, `EiPrompt`, `FactIssue`, `CalibrationReport` from `@learning-hub/core/elaborative-interrogation`.
@@ -65,12 +67,12 @@ Header: repo checked at commit ada9df660bd5523b1b1ab20bf23e788acc38651b of `main
 - **What it does:** The learner rates how well they expect to explain, writes the explanation, gets a rubric score with feedback, and can export the whole bank as Markdown.
 - **Rules and edge cases:**
   1. The confidence slider starts at 60, moves in steps of 5 between 0 and 100, is labelled "How well do you think you will explain it? 60/100", and is disabled once a result exists.
-  2. The predicted value is never sent: the grade body is `{ action: 'grade', fact, state, style, answer, today }`, with no prediction field. The route returns no calibration point, and the page never appends one, so the prediction is collected and discarded.
+  2. The predicted value is never sent: the grade body is `{ action: 'grade', fact, state, style, answer, today }`, with no prediction field. The route returns no calibration point, and the page never appends one, so the prediction is collected and discarded. `[unverified]` until a graded attempt is inspected.
   3. "Check my explanation" is disabled while the trimmed answer is empty and while a request runs. The route caps the answer at 4000 characters.
   4. The grade response carries `grade`, `state`, `fsrsRating` and `nextPrompt`. The page uses the grade and the state, and ignores `fsrsRating` and `nextPrompt`: the next prompt is rebuilt from the new queue instead, so the core's own style progression for this fact is not what the learner sees next.
   5. The result block is `aria-live="polite"` and shows `Score <total>/<sum of maxima> (<band>)`, then one line per rubric row as `label: score/max (note)`, then the feedback bullets, then a "Next" button.
   6. "Next" clears the result and the answer but leaves the slider where it was, so the next fact inherits the previous fact's predicted confidence.
-  7. The result block renders inside the prompt panel, which is keyed on the current queue item. Grading rewrites the state and so rebuilds the queue, and if the graded fact leaves the due queue the prompt becomes a different fact while the result of the previous one is still shown under it. When the queue empties entirely the panel switches to "Nothing due. Come back later." and the rubric is lost. Verified by reading; not run.
+  7. The result block renders inside the prompt panel, which is keyed on the current queue item. Grading rewrites the state and so rebuilds the queue, and if the graded fact leaves the due queue the prompt becomes a different fact while the result of the previous one is still shown under it. When the queue empties entirely the panel switches to "Nothing due. Come back later." and the rubric is lost. `[unverified]` until a two fact queue is driven through a grade.
   8. The export button appears only when the bank has facts. It posts `{ action: 'export', facts, states }` and renders the returned Markdown in a read-only textarea of 8 rows labelled "Exported Markdown". There is no download, no copy button and no file name.
   9. No card is ever created from a graded explanation: the page does not call the cards API, and `gradeToFsrsRating` is exposed by the route but unused here.
 - **Data:** `answer`, `result: { grade, nextPrompt }`, `predicted`, `markdown`.
