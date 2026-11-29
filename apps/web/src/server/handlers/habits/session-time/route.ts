@@ -17,7 +17,7 @@ export async function GET(req: Request) {
   const habits = listHabits({ includeArchived: false, tzOffset: tz }).habits
   const totals = habitTimeTotals(
     listSessionRecords().map((r) => ({
-      habitId: r.habitId,
+      habitId: r.habitId ?? undefined,
       localDate: r.localDate,
       focusedSeconds: r.focusedSeconds,
     })),
