@@ -17,13 +17,14 @@
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Plus, RotateCcw, Volume2, VolumeX, Waves, X } from 'lucide-react'
+import { Plus, RotateCcw, Save, Volume2, VolumeX, Waves, X } from 'lucide-react'
 import {
   MIXER_LIMITS,
   SOUND_GENERATORS,
   TONAL_DISCLOSURE_KEYS,
   TONAL_VOLUME_CAP,
   addChannel,
+  createDefaultScene,
   createMixerState,
   createTranslator,
   enforceTonalMasterRule,
@@ -41,6 +42,7 @@ import {
   type SoundFamily,
 } from '@learning-hub/core'
 import { ambientEngine } from '@/lib/ambient-engine'
+import { apiSend } from '@/lib/transport'
 
 const STORAGE_KEY = 'ambient.mixer.v1'
 
@@ -77,6 +79,31 @@ export function MixerPanel({ className = '' }: { className?: string }) {
   const hydrated = useRef(false)
   // Pending 9th-channel choice: the sound the user tried to add while full.
   const [pendingAdd, setPendingAdd] = useState<string | null>(null)
+  // Save-as-scene inline form state (AMB-020.5: presets live as scenes).
+  const [savingAs, setSavingAs] = useState(false)
+  const [sceneName, setSceneName] = useState('')
+  const [saveNote, setSaveNote] = useState<string | null>(null)
+
+  const saveAsScene = async () => {
+    const name = sceneName.trim()
+    if (!name) return
+    const scene = createDefaultScene(
+      typeof crypto !== 'undefined' && 'randomUUID' in crypto
+        ? crypto.randomUUID()
+        : `scene-${Date.now()}`,
+      name,
+    )
+    scene.mixer = mixer
+    try {
+      await apiSend('/api/scenes', 'POST', scene)
+      setSaveNote(t('audio.mixer.sceneSaved'))
+      setSavingAs(false)
+      setSceneName('')
+    } catch {
+      setSaveNote(t('audio.mixer.sceneSaveFailed'))
+    }
+    setTimeout(() => setSaveNote(null), 3000)
+  }
 
   useEffect(() => {
     // Fresh seeds per session so restored mixers do not audibly loop the
@@ -184,6 +211,14 @@ export function MixerPanel({ className = '' }: { className?: string }) {
           </div>
           <button
             type="button"
+            onClick={() => setSavingAs((s) => !s)}
+            className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] text-neutral-600 hover:bg-neutral-100 dark:text-secondary dark:hover:bg-neutral-800"
+          >
+            <Save className="h-3 w-3" />
+            {t('audio.mixer.saveAsScene')}
+          </button>
+          <button
+            type="button"
             onClick={() => update(resetChannels(mixer))}
             className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] text-neutral-600 hover:bg-neutral-100 dark:text-secondary dark:hover:bg-neutral-800"
           >
@@ -198,6 +233,29 @@ export function MixerPanel({ className = '' }: { className?: string }) {
           {t('audio.mixer.loweredForTonal')}
         </p>
       )}
+
+      {savingAs && (
+        <div className="mb-2 flex items-center gap-1.5">
+          <input
+            type="text"
+            value={sceneName}
+            onChange={(e) => setSceneName(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') void saveAsScene()
+            }}
+            placeholder={t('audio.mixer.sceneNamePlaceholder')}
+            className="h-7 flex-1 rounded-lg border border-neutral-300 bg-white px-2 text-xs dark:border-neutral-700 dark:bg-neutral-900"
+          />
+          <button
+            type="button"
+            onClick={() => void saveAsScene()}
+            className="rounded-lg bg-emerald-600 px-2.5 py-1 text-[11px] font-medium text-white hover:bg-emerald-700"
+          >
+            {t('audio.mixer.saveAsScene')}
+          </button>
+        </div>
+      )}
+      {saveNote && <p className="mb-2 text-[11px] text-tertiary">{saveNote}</p>}
 
       {/* Channel rows: toggle, name, volume, remove. */}
       {mixer.channels.length > 0 && (

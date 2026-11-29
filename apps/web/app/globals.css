@@ -1183,3 +1183,37 @@ input:not([type]) {
   unicode-bidi: plaintext;
   text-align: start;
 }
+
+/* Ambient scene backgrounds (bundle 5): crossfade and generated presets. */
+@keyframes scene-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes scene-drift {
+  from {
+    background-position:
+      0% 0%,
+      100% 100%,
+      50% 100%;
+  }
+  to {
+    background-position:
+      12% 18%,
+      88% 82%,
+      45% 92%;
+  }
+}
+
+@keyframes scene-hue-rotate {
+  from {
+    filter: hue-rotate(0deg);
+  }
+  to {
+    filter: hue-rotate(360deg);
+  }
+}

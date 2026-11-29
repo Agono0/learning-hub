@@ -14,6 +14,7 @@ import {
   uniqueIndex,
 } from 'drizzle-orm/sqlite-core'
 import type {
+  Scene,
   AIProvider,
   BinauralMode,
   CardContent,
@@ -2909,6 +2910,35 @@ export const designs = table(
     uniqueIndex('designs_design_id_idx').on(t.designId),
     index('designs_updated_idx').on(t.updatedAt),
   ],
+)
+
+// ─── Ambient focus (bundle 5) ───────────────────────────────────────────────
+
+/**
+ * Saved ambient scenes (AMB-001.2). The whole scene document (background,
+ * overlays, mixer, timer, layout and theme refs - core `Scene`, schema v1)
+ * is stored as one JSON document; id and name are lifted into columns for
+ * listing and sync. Soft-deleted (`deletedAt`) so tombstones sync.
+ */
+export const scenes = table(
+  'scenes',
+  {
+    /** Scene id from the document (nanoid/ulid), stable across devices. */
+    id: text('id').primaryKey(),
+    name: text('name').notNull(),
+    /** Full scene document, validated by `validateScene` in core (64 KB cap). */
+    document: text('document', { mode: 'json' }).$type<Scene>().notNull(),
+    /** Built-in scenes ship with the app and cannot be deleted, only hidden. */
+    builtIn: integer('built_in', { mode: 'boolean' }).notNull().default(false),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    updatedAt: text('updated_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    deletedAt: text('deleted_at'),
+  },
+  (t) => [index('scenes_updated_idx').on(t.updatedAt)],
 )
 // ─── Plans and usage (bundle 9 slice 9e, spec 15.2/15.3) ────────────────────
 // Device-local by design (sync.ts SKIP_TABLES): entitlement and meter state is

@@ -1,0 +1,217 @@
+'use client'
+
+/**
+ * Immersive scene screen (AMB-002): full-viewport scene with the timer and
+ * fading controls above the background layer.
+ *
+ * - Controls fade after 5 s without pointer movement and return on movement,
+ *   any key, or a tap (AMB-002.2).
+ * - Keys: `F` toggles browser fullscreen, `Space` pauses/resumes the timer,
+ *   `M` mutes the mixer, `Esc` exits (AMB-002 summary).
+ * - The timer never hides while running: it sits on a scrim with a minimum
+ *   contrast backing, and an aria-live region announces state changes
+ *   without scene noise (AMB-002 acceptance 1 and 3).
+ * - Named preset durations are fixed (25/50/90 minutes); `custom` uses the
+ *   scene's focusMinutes; `flow` runs an open count-up.
+ *
+ * Gaps for the next pass: scrim strength is fixed instead of computed from
+ * background luminance (AMB-002.3), and the opt-in wake lock (AMB-002.5)
+ * is not wired yet.
+ */
+
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { Maximize, Minimize, Pause, Play, Volume2, VolumeX, X } from 'lucide-react'
+import { formatNumber, type Scene } from '@learning-hub/core'
+import { ambientEngine } from '@/lib/ambient-engine'
+import { SceneBackgroundView } from './SceneBackground'
+import { SceneOverlays } from './SceneOverlays'
+
+/** Fixed focus durations for the named timer presets. */
+const PRESET_FOCUS_MINUTES: Record<string, number | undefined> = {
+  'pomodoro-25-5': 25,
+  'extended-50-10': 50,
+  'deep-90-20': 90,
+  flow: undefined,
+}
+
+const CONTROLS_HIDE_MS = 5000
+
+export function SceneScreen({
+  scene,
+  onlineScenesEnabled = false,
+  onExit,
+}: {
+  scene: Scene
+  /** Mirrors the Online scenes opt-in setting (AMB-011.2). */
+  onlineScenesEnabled?: boolean
+  onExit: () => void
+}) {
+  const focusMinutes =
+    scene.timer.kind === 'custom'
+      ? scene.timer.focusMinutes
+      : PRESET_FOCUS_MINUTES[scene.timer.kind]
+
+  const [controlsVisible, setControlsVisible] = useState(true)
+  const [fullscreen, setFullscreen] = useState(false)
+  const [muted, setMuted] = useState(scene.mixer.masterVolume === 0)
+  const [running, setRunning] = useState(focusMinutes !== undefined)
+  // Seconds elapsed; countdown derives from the preset length.
+  const [elapsed, setElapsed] = useState(0)
+  const [announcement, setAnnouncement] = useState('')
+  const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const locale =
+    typeof navigator !== 'undefined' && navigator.language?.startsWith('ar') ? 'ar' : 'en'
+
+  // Drive the mixer from the scene document (AMB-001: scene = background +
+  // overlays + mixer + timer).
+  useEffect(() => {
+    void ambientEngine.applyMixer(scene.mixer)
+  }, [scene])
+
+  // Auto-hide controls after 5 s of stillness; any pointer or key shows them.
+  useEffect(() => {
+    const show = () => {
+      setControlsVisible(true)
+      if (hideTimer.current) clearTimeout(hideTimer.current)
+      hideTimer.current = setTimeout(() => setControlsVisible(false), CONTROLS_HIDE_MS)
+    }
+    show()
+    window.addEventListener('pointermove', show)
+    window.addEventListener('pointerdown', show)
+    window.addEventListener('keydown', show)
+    return () => {
+      window.removeEventListener('pointermove', show)
+      window.removeEventListener('pointerdown', show)
+      window.removeEventListener('keydown', show)
+      if (hideTimer.current) clearTimeout(hideTimer.current)
+    }
+  }, [])
+
+  // Timer tick: one second resolution is enough for a focus countdown.
+  useEffect(() => {
+    if (!running) return
+    const interval = setInterval(() => setElapsed((e) => e + 1), 1000)
+    return () => clearInterval(interval)
+  }, [running])
+
+  const announce = useCallback((text: string) => setAnnouncement(text), [])
+
+  const toggleFullscreen = useCallback(() => {
+    if (document.fullscreenElement) {
+      void document.exitFullscreen()
+      setFullscreen(false)
+    } else {
+      void document.documentElement.requestFullscreen()
+      setFullscreen(true)
+    }
+  }, [])
+
+  const toggleMute = useCallback(() => {
+    setMuted((m) => {
+      const next = !m
+      void ambientEngine.applyMixer({
+        ...scene.mixer,
+        masterVolume: next ? 0 : scene.mixer.masterVolume || 0.5,
+      })
+      announce(next ? 'Mixer muted' : 'Mixer unmuted')
+      return next
+    })
+  }, [scene, announce])
+
+  const toggleRunning = useCallback(() => {
+    setRunning((r) => {
+      announce(r ? 'Timer paused' : 'Timer running')
+      return !r
+    })
+  }, [announce])
+
+  // Keyboard shortcuts (AMB-002.2). Esc exits; the rest mirror the buttons.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'f' || event.key === 'F') toggleFullscreen()
+      else if (event.key === 'm' || event.key === 'M') toggleMute()
+      else if (event.key === ' ') {
+        event.preventDefault()
+        toggleRunning()
+      } else if (event.key === 'Escape') onExit()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [toggleFullscreen, toggleMute, toggleRunning, onExit])
+
+  const totalSeconds = focusMinutes !== undefined ? focusMinutes * 60 : undefined
+  const remaining = totalSeconds !== undefined ? Math.max(0, totalSeconds - elapsed) : elapsed
+  const done = totalSeconds !== undefined && remaining === 0
+
+  useEffect(() => {
+    if (done) announce('Focus block complete')
+  }, [done, announce])
+
+  return (
+    <div className="fixed inset-0 z-50 bg-black" role="dialog" aria-label={scene.name}>
+      <SceneBackgroundView
+        background={scene.background}
+        onlineScenesEnabled={onlineScenesEnabled}
+      />
+      <SceneOverlays overlays={scene.overlays} />
+
+      {/* Contrast scrim behind the timer and controls (AMB-002 acceptance 1:
+          fixed strength this pass; luminance-adaptive is a listed gap). */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-black/60 to-transparent" />
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/60 to-transparent" />
+
+      {/* Timer: always visible while running, on a contrast backing. */}
+      <div className="absolute left-1/2 top-16 -translate-x-1/2 rounded-2xl bg-black/45 px-8 py-4 text-center backdrop-blur-sm">
+        <p className="text-6xl font-light tabular-nums text-white">
+          {formatNumber(Math.floor(remaining / 60), locale)}:
+          {String(remaining % 60).padStart(2, '0')}
+        </p>
+        <p className="mt-1 text-xs uppercase tracking-widest text-white/70">{scene.name}</p>
+      </div>
+
+      {/* Screen reader announcements without scene noise (acceptance 3). */}
+      <div aria-live="polite" className="sr-only">
+        {announcement}
+      </div>
+
+      {/* Controls: fade out after 5 s idle, return on any activity. */}
+      <div
+        className={`absolute inset-x-0 bottom-6 flex justify-center gap-2 transition-opacity duration-500 ${
+          controlsVisible ? 'opacity-100' : 'pointer-events-none opacity-0'
+        }`}
+      >
+        {(
+          [
+            {
+              label: running ? 'Pause' : 'Play',
+              icon: running ? Pause : Play,
+              onClick: toggleRunning,
+            },
+            {
+              label: muted ? 'Unmute' : 'Mute',
+              icon: muted ? VolumeX : Volume2,
+              onClick: toggleMute,
+            },
+            {
+              label: fullscreen ? 'Exit fullscreen' : 'Fullscreen',
+              icon: fullscreen ? Minimize : Maximize,
+              onClick: toggleFullscreen,
+            },
+            { label: 'Exit scene', icon: X, onClick: onExit },
+          ] as const
+        ).map(({ label, icon: Icon, onClick }) => (
+          <button
+            key={label}
+            type="button"
+            onClick={onClick}
+            aria-label={label}
+            title={label}
+            className="rounded-full bg-black/50 p-3 text-white/90 backdrop-blur-sm transition-colors hover:bg-black/70"
+          >
+            <Icon className="h-5 w-5" />
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}
