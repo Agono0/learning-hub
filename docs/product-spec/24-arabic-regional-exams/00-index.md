@@ -89,5 +89,8 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-498..ARE-503 question feedback loops depth (`65-question-feedback-loops-depth.md`)
 - ARE-504..ARE-509 exam scheduling windows depth (`66-exam-scheduling-windows-depth.md`)
 - ARE-510..ARE-515 exam score normalization depth (`67-exam-score-normalization-depth.md`)
+- ARE-516..ARE-521 oral rubric calibration depth (`68-oral-rubric-calibration-depth.md`)
+- ARE-522..ARE-527 exam print package depth (`69-exam-print-package-depth.md`)
+- ARE-528..ARE-533 question pool governance depth (`70-question-pool-governance-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
