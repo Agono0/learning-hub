@@ -33,6 +33,7 @@ import { PermissionNudge } from './PermissionNudge'
 import { TimerChip } from './TimerChip'
 import { NotificationBell } from './NotificationBell'
 import { CommandPalette, openCommandPalette } from './CommandPalette'
+import { NotesCommandHost } from './notes/NotesCommandHost'
 import { QuickHudModal } from './QuickHudModal'
 import { OnboardingWizard } from './OnboardingWizard'
 import { UpdateController } from './UpdateController'
@@ -693,6 +694,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <Rail pathname={pathname} />
         <PhoneChrome pathname={pathname} />
         <CommandPalette />
+        <NotesCommandHost />
         <QuickHudModal />
         <OnboardingWizard />
         <main
