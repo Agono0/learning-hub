@@ -4,8 +4,12 @@
  * Pure helpers, no storage. The text inside `[[ ]]` is read in two steps: the alias splits at the
  * first `|`, then the target splits at the first `#`. Whatever follows that `#` is a block id when
  * it is `^` plus a block id, and heading text otherwise (later `#` characters stay in the heading).
- * An empty page part means the reference points inside the current page.
+ * An empty page part means the reference points inside the current page. Nothing is trimmed, so the
+ * result equals what the Markdown reader stores.
  */
+
+import { normalizePageTarget, resolveFragment } from '../pages/links'
+import type { Block } from './tree'
 
 const TOKEN_RE = /^[0-9A-HJKMNP-TV-Za-hjkmnp-tv-z]{26}$/
 
@@ -20,62 +24,65 @@ export function normalizeBlockId(value: unknown): string | null {
 }
 
 export interface ParsedRefTarget {
-  /** Page title or path as written, trimmed. Empty for a same-page reference. */
+  /** Page title as written. Empty for a same-page reference. */
   page: string
-  /** Display text after the first `|`, when present and not empty. */
+  /** Display text after the first `|`, when not empty. */
   alias?: string
-  /** Heading text after the first `#`, trimmed. Never set together with `blockId`. */
+  /** Heading text after the first `#`, as written. Never set together with `blockId`. */
   heading?: string
   /** Stored (uppercase) block id from `#^ID`. */
   blockId?: string
 }
 
-/** Parse the inside of `[[...]]`. Never throws. */
+/**
+ * Parse the inside of `[[...]]` exactly the way `markdownToRuns` reads it: no trimming anywhere.
+ * Never throws.
+ */
 export function parseRefTarget(raw: string): ParsedRefTarget {
-  let target = raw
-  let alias: string | undefined
   const bar = raw.indexOf('|')
-  if (bar >= 0) {
-    target = raw.slice(0, bar)
-    const a = raw.slice(bar + 1).trim()
-    if (a !== '') alias = a
-  }
-  let page = target
-  let fragment = ''
+  const target = bar >= 0 ? raw.slice(0, bar) : raw
+  const alias = bar >= 0 ? raw.slice(bar + 1) : ''
   const hash = target.indexOf('#')
-  if (hash >= 0) {
-    page = target.slice(0, hash)
-    fragment = target.slice(hash + 1).trim()
-  }
-  const out: ParsedRefTarget = { page: page.trim() }
-  if (alias !== undefined) out.alias = alias
+  const out: ParsedRefTarget = { page: hash >= 0 ? target.slice(0, hash) : target }
+  const fragment = hash >= 0 ? target.slice(hash + 1) : ''
   if (fragment !== '') {
     const id = fragment.startsWith('^') ? normalizeBlockId(fragment.slice(1)) : null
     if (id) out.blockId = id
     else out.heading = fragment
   }
+  if (alias !== '') out.alias = alias
   return out
 }
 
-const INVISIBLE = /[\u00AD\u200B-\u200F\u202A-\u202E\u2060\u2066-\u2069\uFEFF]/g
-// Arabic harakat, Quranic marks, superscript alef, and tatweel.
-const ARABIC_MARKS =
-  /[\u0640\u064B-\u065F\u0670\u06D6-\u06DC\u06DF-\u06E4\u06E7\u06E8\u06EA-\u06ED]/g
-
 /**
- * Comparison key for heading text. Two headings match when their keys are equal. It is
- * case, spacing, bidi-control and Arabic-diacritic insensitive, and folds alef and alef maqsura forms.
+ * Comparison key for heading text. It is the rule the link resolver applies (`normalizePageTarget`),
+ * so a key match here is a match there.
  */
 export function headingKey(text: string): string {
-  return text
-    .normalize('NFKC')
-    .replace(INVISIBLE, '')
-    .replace(ARABIC_MARKS, '')
-    .replace(/[\u0622\u0623\u0625\u0671]/g, '\u0627')
-    .replace(/\u0649/g, '\u064A')
-    .toLowerCase()
-    .replace(/\s+/g, ' ')
-    .trim()
+  return normalizePageTarget(text)
+}
+
+export type RefAnchor =
+  | { status: 'page'; block: null }
+  | { status: 'found'; block: Block }
+  | { status: 'missing'; block: null }
+
+/**
+ * Where a parsed reference points on its target page. A reference with no fragment points at the
+ * page. A fragment that finds no live block is `missing`; the page link itself stays valid. This
+ * calls the shipped `resolveFragment`, so duplicate-heading and id-case rules are the resolver's.
+ */
+export function resolveRefAnchor(
+  parsed: ParsedRefTarget,
+  blocks: readonly Block[],
+  targetPageId: string,
+): RefAnchor {
+  if (!parsed.heading && !parsed.blockId) return { status: 'page', block: null }
+  const block = resolveFragment(blocks, targetPageId, {
+    heading: parsed.heading,
+    blockId: parsed.blockId,
+  })
+  return block ? { status: 'found', block } : { status: 'missing', block: null }
 }
 
 /** Trailing `^ID` token on a line: returns the text without it and the stored id. */
