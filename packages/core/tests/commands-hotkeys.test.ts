@@ -120,3 +120,15 @@ describe('events', () => {
     expect(resolveMod(b, 'other').ctrl).toBe(true)
   })
 })
+
+describe('normalizeHotkey is idempotent for every catalog default', () => {
+  it('re-normalizing changes nothing and formats on both platforms', async () => {
+    const { NOTES_COMMANDS } = await import('../src/commands/catalog')
+    for (const d of NOTES_COMMANDS) {
+      if (!d.hotkey) continue
+      expect(normalizeHotkey(normalizeHotkey(d.hotkey)!)).toBe(d.hotkey)
+      expect(formatHotkey(d.hotkey, 'mac').length).toBeGreaterThan(0)
+      expect(formatHotkey(d.hotkey, 'other')).not.toContain('mod')
+    }
+  })
+})

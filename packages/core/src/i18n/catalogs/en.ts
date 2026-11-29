@@ -1050,4 +1050,5 @@ export const en: Record<string, string> = {
   'hotkeys.unavailable': 'Not available yet',
   'hotkeys.noResults': 'No commands match your search.',
   'switcher.filterHint': 'Filter with p: (pages), n: (notes) or d: (daily)',
+  'command.notes.hotkeys.open': 'Show and edit hotkeys',
 }

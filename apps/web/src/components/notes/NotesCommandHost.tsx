@@ -43,6 +43,7 @@ export function NotesCommandHost() {
       }),
       commandBus.register('notes.graph.open', () => router.push('/graph')),
       commandBus.register('notes.search.vault', () => openCommandPalette()),
+      commandBus.register('notes.hotkeys.open', () => router.push('/settings#hotkeys')),
       commandBus.register('notes.back', () => window.history.back()),
       commandBus.register('notes.forward', () => window.history.forward()),
     ]

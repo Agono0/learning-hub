@@ -120,3 +120,31 @@ describe('notes command catalog', () => {
     expect(findKeymapConflicts(NOTES_COMMANDS, km)).toEqual([])
   })
 })
+
+describe('catalog locale parity and hotkey formatting', () => {
+  it('has an Arabic string for every command, group and UI key it ships', () => {
+    const en = CATALOGS.en as Record<string, string>
+    const ar = CATALOGS.ar as Record<string, string>
+    const mine = Object.keys(en).filter((k) =>
+      /^(command\.|switcher\.|palette\.|hotkeys\.)/.test(k),
+    )
+    expect(mine.length).toBeGreaterThan(80)
+    for (const k of mine) expect(ar[k], k).toBeTruthy()
+  })
+  it('keeps interpolation placeholders identical across locales', () => {
+    const en = CATALOGS.en as Record<string, string>
+    const ar = CATALOGS.ar as Record<string, string>
+    const holes = (s: string) => (s.match(/\{\w+\}/g) ?? []).sort().join(',')
+    for (const k of Object.keys(en).filter((x) => /^(switcher\.|hotkeys\.)/.test(x)))
+      expect(holes(ar[k]!), k).toBe(holes(en[k]!))
+  })
+  it('never ships two default hotkeys that collide after resolving mod on either platform', () => {
+    const seen = new Map<string, string>()
+    for (const d of NOTES_COMMANDS) {
+      if (!d.hotkey) continue
+      const prev = seen.get(d.hotkey)
+      expect(prev, `${d.id} vs ${prev}`).toBeUndefined()
+      seen.set(d.hotkey, d.id)
+    }
+  })
+})

@@ -66,6 +66,7 @@ const ROWS: readonly Row[] = [
   ['notes.split.down', 'panes', undefined, 'note', ['stack', 'below']],
   ['notes.pane.close', 'panes', undefined, 'note', ['close tab']],
   ['notes.pane.focus-next', 'panes', undefined, 'note', ['switch pane']],
+  ['notes.hotkeys.open', 'tools', 'mod+/', 'global', ['shortcuts', 'keybindings', 'keyboard']],
   ['notes.canvas.new', 'tools', undefined, 'global', ['whiteboard', 'board']],
 ]
 

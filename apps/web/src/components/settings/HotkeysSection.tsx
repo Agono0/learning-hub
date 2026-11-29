@@ -134,7 +134,7 @@ export function HotkeysSection() {
   const customized = Object.keys(pruneOverrides(defs, overrides)).length
 
   return (
-    <section className="space-y-3" aria-labelledby="hotkeys-heading">
+    <section id="hotkeys" className="scroll-mt-24 space-y-3" aria-labelledby="hotkeys-heading">
       <h2 id="hotkeys-heading" className="label">
         {t('hotkeys.title')}
       </h2>

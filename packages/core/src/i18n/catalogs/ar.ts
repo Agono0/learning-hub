@@ -1026,4 +1026,5 @@ export const ar: Record<string, string> = {
   'hotkeys.unavailable': 'غير متاح بعد',
   'hotkeys.noResults': 'لا توجد أوامر مطابقة لبحثك.',
   'switcher.filterHint': 'صفِّ بـ p: (صفحات) أو n: (ملاحظات) أو d: (يومية)',
+  'command.notes.hotkeys.open': 'عرض الاختصارات وتعديلها',
 }
