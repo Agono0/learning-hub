@@ -215,14 +215,14 @@ One writer owns each group. No cross-edits. Folders 21 and 22 are created by the
 
 - **Owns:** `26-local-sync-device-discovery/` (1 files, 3 lines today)
 - **Repo anchors (verify first):** no discovery or transport code exists today. Sync: packages/db/src/{sync,cloud-sync,backup,share-channel-sync}.ts, core/src/sync-crypto.ts
-- **Research:** `local-discovery-sync-08.md`, `local-discovery-lifecycle-09.md`, `sync-protocols-webdav-caldav-10.md`, `platform-secret-storage-12.md` (provisional, see banners), `obsidian-inventory-05-sync.md` (comparison only)
+- **Research:** `sqlite-storage-guarantees-20.md`, `http-conditional-caching-22.md`, `local-discovery-sync-08.md`, `local-discovery-lifecycle-09.md`, `sync-protocols-webdav-caldav-10.md`, `platform-secret-storage-12.md` (provisional, see banners), `obsidian-inventory-05-sync.md` (comparison only)
 - **Brief:** upgrade any short entries in your folder to the full template, then add new distinct features for the area, covering every feature type (settings, states, errors, limits, permissions, offline, import and export, accessibility, Arabic and RTL).
 
 ### 27-encryption-private-vault: Encryption, private vault, app lock
 
 - **Owns:** `27-encryption-private-vault/` (1 files, 3 lines today)
 - **Repo anchors (verify first):** core/src/{sync-crypto,crypto-sync,identity-crypto}.ts, db/src/backup.ts, core/src/focus-lock/pin.ts
-- **Research:** `encryption-local-first-E1.md`, `encryption-blocks-11.md`, `platform-secret-storage-12.md`, `private-vaults-privacy-10-v3.md` (provisional, dedupe overlap)
+- **Research:** `encryption-local-first-E1.md`, `webauthn-passkeys-21.md`, `encryption-blocks-11.md`, `platform-secret-storage-12.md`, `private-vaults-privacy-10-v3.md` (provisional, dedupe overlap)
 - **Brief:** upgrade any short entries in your folder to the full template, then add new distinct features for the area, covering every feature type (settings, states, errors, limits, permissions, offline, import and export, accessibility, Arabic and RTL).
 
 ## Notes for the three new areas

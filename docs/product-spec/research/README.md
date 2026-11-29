@@ -186,3 +186,4 @@ Files under `research/quarantine/` are held from credit and reuse because the so
 - `research/android-platform-07.md`: Android platform features (provisional, input for area 25)
 - `research/private-vaults-privacy-10-v3.md`: private vaults and privacy (provisional, input for area 27)
 - `research/decomposition/`: bro decomposition batch 1 (five files, 831 raw, raw credit only, no distinct-feature credit)
+- `research/sqlite-storage-guarantees-20.md`, `webauthn-passkeys-21.md`, `http-conditional-caching-22.md`: approved-research docs (raw credit only). Inputs for folders 12, 26, 27, 11.
