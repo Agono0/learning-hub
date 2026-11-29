@@ -31,7 +31,12 @@
  * at 10 per mode list (rule 4).
  */
 
-import { buildSessionRecord, type FocusSessionRecord, type TimerSegment } from './session-record'
+import {
+  buildSessionRecord,
+  type FocusSessionRecord,
+  type SessionInterruptionStats,
+  type TimerSegment,
+} from './session-record'
 
 export type SessionPhase = 'draft' | 'countdown' | 'running' | 'break' | 'ended'
 
@@ -343,6 +348,8 @@ export class FocusSession {
     rating?: number
     roomId?: string
     noteId?: string
+    interruptions?: SessionInterruptionStats
+    restored?: boolean
   }): SessionOutcome {
     if (this.phaseValue === 'ended') throw new Error('session already ended')
     if (this.phaseValue === 'running' && !this.pausedValue) this.closeSegment()
@@ -363,6 +370,10 @@ export class FocusSession {
           rating: input.rating,
           roomId: input.roomId,
           noteId: input.noteId,
+          interruptions: input.interruptions,
+          restored: input.restored,
+          // Automatic pause off: the record says so as a plain note (AMB-2906 rule 7).
+          interruptionsUntracked: this.draft.autoPause === false,
         })
       : null
     return {

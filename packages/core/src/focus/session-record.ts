@@ -43,6 +43,22 @@ export interface FocusSessionRecord {
   noteId?: string
   /** Set when a session older than the edit window is changed (rule 4). */
   correctedAt?: string
+  /**
+   * Interruption facts (AMB-2905 rule 1): count, total and longest away
+   * time, in seconds, with no type. Absent = none recorded.
+   */
+  interruptions?: SessionInterruptionStats
+  /** True when the session was restored after a close or crash (AMB-2900 rule 7). */
+  restored?: boolean
+  /** True when automatic pausing was off, so interruptions were not tracked (AMB-2906). */
+  interruptionsUntracked?: boolean
+}
+
+/** Time only, never a score or a deduction (AMB-2905 rule 4). */
+export interface SessionInterruptionStats {
+  count: number
+  totalAwaySeconds: number
+  longestAwaySeconds: number
 }
 
 /** One span of running (unpaused) timer time. */
@@ -134,6 +150,9 @@ export function buildSessionRecord(input: {
   rating?: number
   roomId?: string
   noteId?: string
+  interruptions?: SessionInterruptionStats
+  restored?: boolean
+  interruptionsUntracked?: boolean
 }): FocusSessionRecord | null {
   const focusedSeconds = focusedSecondsFromSegments(input.segments)
   if (shouldDiscardSession(focusedSeconds)) return null
@@ -156,5 +175,11 @@ export function buildSessionRecord(input: {
     ...(input.rating !== undefined ? { rating: input.rating } : {}),
     ...(input.roomId ? { roomId: input.roomId } : {}),
     ...(input.noteId ? { noteId: input.noteId } : {}),
+    // Only a session that was interrupted carries the stats (a clean one stays small).
+    ...(input.interruptions && input.interruptions.count > 0
+      ? { interruptions: input.interruptions }
+      : {}),
+    ...(input.restored ? { restored: true } : {}),
+    ...(input.interruptionsUntracked ? { interruptionsUntracked: true } : {}),
   }
 }

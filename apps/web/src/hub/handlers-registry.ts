@@ -170,6 +170,8 @@ import * as importRoute from '../server/handlers/import/route'
 import * as journalAi from '../server/handlers/journal/ai/route'
 import * as journalWeekly from '../server/handlers/journal/weekly/route'
 import * as scenes from '../server/handlers/scenes/route'
+import * as sessionNotesId from '../server/handlers/session-notes/[id]/route'
+import * as sessionNotes from '../server/handlers/session-notes/route'
 import * as sessionsId from '../server/handlers/sessions/[id]/route'
 import * as sessions from '../server/handlers/sessions/route'
 import * as metricsFocus from '../server/handlers/metrics/focus/route'
@@ -511,6 +513,8 @@ add('images', images)
 add('images/[id]', imagesId)
 add('import', importRoute)
 add('scenes', scenes)
+add('session-notes', sessionNotes)
+add('session-notes/[id]', sessionNotesId)
 add('sessions', sessions)
 add('sessions/[id]', sessionsId)
 add('metrics/focus', metricsFocus)

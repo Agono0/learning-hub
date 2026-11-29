@@ -36,6 +36,17 @@ function rowToRecord(row: SessionRecordRow): FocusSessionRecord {
     ...(row.roomId ? { roomId: row.roomId } : {}),
     ...(row.noteId ? { noteId: row.noteId } : {}),
     ...(row.correctedAt ? { correctedAt: row.correctedAt } : {}),
+    ...(row.interruptionCount
+      ? {
+          interruptions: {
+            count: row.interruptionCount,
+            totalAwaySeconds: row.totalAwaySeconds ?? 0,
+            longestAwaySeconds: row.longestAwaySeconds ?? 0,
+          },
+        }
+      : {}),
+    ...(row.restored ? { restored: true } : {}),
+    ...(row.interruptionsUntracked ? { interruptionsUntracked: true } : {}),
   }
 }
 
@@ -102,6 +113,11 @@ export function insertSessionRecord(
       roomId: record.roomId ?? null,
       noteId: record.noteId ?? null,
       correctedAt: record.correctedAt ?? null,
+      interruptionCount: record.interruptions?.count ?? null,
+      totalAwaySeconds: record.interruptions?.totalAwaySeconds ?? null,
+      longestAwaySeconds: record.interruptions?.longestAwaySeconds ?? null,
+      restored: record.restored ?? false,
+      interruptionsUntracked: record.interruptionsUntracked ?? false,
       createdAt: new Date().toISOString(),
     })
     .run()

@@ -16,7 +16,7 @@
  */
 import { calendarDay } from '@/lib/query-params'
 import { z } from 'zod'
-import { insertSessionRecord, listSessionRecords } from '@learning-hub/db'
+import { attachNotesToSession, insertSessionRecord, listSessionRecords } from '@learning-hub/db'
 import { dayKey } from '@learning-hub/core'
 import { readJson, tzOffsetFromQuery, withRoute } from '@/lib/api'
 
@@ -66,6 +66,25 @@ const postSessionSchema = z.object({
   rating: z.number().int().min(1).max(5).optional(),
   roomId: z.string().max(80).optional(),
   noteId: z.string().max(80).optional(),
+  /** Interruption facts from the tracker: time only, no types (AMB-2905). */
+  interruptions: z
+    .object({
+      count: z.number().int().min(0).max(10000),
+      totalAwaySeconds: z
+        .number()
+        .int()
+        .min(0)
+        .max(7 * 24 * 3600),
+      longestAwaySeconds: z
+        .number()
+        .int()
+        .min(0)
+        .max(7 * 24 * 3600),
+    })
+    .optional(),
+  restored: z.boolean().optional(),
+  /** Session notes written during the session; attached once the record exists. */
+  sessionNoteIds: z.array(z.string().max(80)).max(200).optional(),
 })
 
 export const POST = withRoute(async (req: Request) => {
@@ -83,7 +102,12 @@ export const POST = withRoute(async (req: Request) => {
     rating: body.rating,
     roomId: body.roomId,
     noteId: body.noteId,
+    interruptions: body.interruptions,
+    restored: body.restored,
   })
+  if (record && body.sessionNoteIds?.length) {
+    attachNotesToSession(body.sessionNoteIds, record.id)
+  }
   if (!record) {
     // Under 60 focused seconds: discarded by rule 3, nothing to store.
     return new Response(null, { status: 204 })
