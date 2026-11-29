@@ -115,30 +115,33 @@ Baseline checked at commit 37105ab. `[x]` exists, `[~]` partial, `[ ]` not built
 - **Arabic and RTL:** tag chips mirror, the property label is translated, and a numeric value uses locale digits.
 
 ### CLP-005 Preview, parse failure and bookmark fallback
-
 - **Parent / sub-features:** CLP-001.
-- **What it does:** The preview shows what will be saved before saving. When extraction fails, the clipper falls back to bookmark only with a visible notice and keeps the page title and URL.
+- **What it does:** What the clipper does today when a page cannot be read, and the preview and fallback the spec wants. Today the extension never reads the page: it sends the URL and the server fetches it.
 - **Rules and edge cases:**
-  1. The preview shows title, word count, the first lines and the number of images.
-  2. Extraction fails when the article body is under 200 words after cleaning (proposal) or when the scanner throws `HtmlTooLargeError`.
-  3. A failure notice says which mode failed and what will be saved instead, and the user can cancel.
-  4. A page over 8 MB is refused with the limit named, matching `MAX_ARTICLE_HTML_CHARS`.
-  5. A page that requires a login clips only what is rendered and says so once.
-  6. The preview is skippable with a setting for one-tap clips.
-- **Data:** none beyond the clip payload.
-- **API and events:** the clip response carries `fallback: true` and a reason code.
-- **UI:** preview panel with a fallback banner and two buttons, save as bookmark or cancel.
+  1. Verified in `capture.ts`: `buildReaderIngest(url, title)` returns a request `{mode: 'url', url, title?}` for `POST /api/reading/ingest`, or null for a non http(s) target (chrome://, file://); the title is trimmed and cut to 300 characters; no page text, selection or html is sent.
+  2. Verified: so the clip is a server side fetch of the URL: a page behind a login, a paywall or a client side render is fetched as an anonymous visitor would see it, and the extension cannot know what the user saw; rule 5 of the old text ('clips only what is rendered') is wrong for the current design and is replaced by this one: the clip says 'Saved from the public page, not from what you see'.
+  3. Verified limits: the ingest route caps an article download at 5 MiB (5 * 1024 * 1024 bytes, route line 21) and the scanner constant `MAX_ARTICLE_HTML_CHARS` is 8 MiB of characters (html-scan line 23); the two numbers differ, so the 5 MiB route cap is the one a clip hits first, and the old rule 4 ('8 MB') is wrong for clips. Rule: tell the user 'over 5 MB' for clips.
+  4. Verified in the service worker (earlier read): failures are silent; the context menu handler returns without any notice when no backend answers 2xx or a request fails.
+  5. Verified: `sendToFirst` tries `http://127.0.0.1:<port>` then `http://localhost:3000` and returns the first 2xx; a 4xx or 5xx from the first base moves on to the second, so a validation error is retried against a different server and the real reason (for example a 422 'under 40 characters') is lost.
+  6. Rule: the extension shows one result per click through a badge or notification: 'Saved to Reader', 'Saved as bookmark only: page could not be read', or 'Not saved: no Learning HUB running'; the server reply (422 too short, 413 too large) is mapped to words.
+  7. Rule: a 422 or 413 is not retried on the next base; only network errors and 5xx are.
+  8. Rule: the preview step needs page text, so it is only possible if the extension reads the page (new permission, see CLP-011); until then the 'preview' is the title and URL with the note that the server will fetch the page.
+  9. Rule: when the server cannot extract (under 40 characters of text gives 422, verified earlier), the extension offers 'Save as bookmark only' using the title and URL.
+- **Data:** Request `{mode:'url', url, title?}`; no new stored data; proposed local `lastClipResult {at, url, outcome}` for the badge.
+- **API and events:** `POST /api/reading/ingest` (exists); `buildReaderIngest`, `sendToFirst` (exist).
+- **UI:** Badge or notification per click with the outcome words; no preview panel yet.
 - **Repo placement:** `packages/core/src/ingest.ts` (existing), `packages/core/src/capture/preview.ts` (new), extension `apps/extension/src/capture.ts` (existing), tests `packages/core/tests/clip-fallback.test.ts` (new).
 - **Dependencies:** CLP-002, CLP-006.
 - **Acceptance:**
-  - [ ] The preview matches the saved content in the fixture test.
-  - [ ] A parse failure falls back to bookmark with a notice.
-  - [ ] An oversize page is refused with the limit named.
-  - [ ] The preview can be turned off.
-- **Test plan:** unit on the fallback decision, fixture test for preview and save equality, manual on a paywalled page.
-- **Sources:** our design; the size limits are the real constants in `packages/core/src/html-scan.ts` (verified).
-- **Baseline:** `[~]` the scanner and its limits exist; the preview and fallback are `[ ]`.
-- **Arabic and RTL:** the preview renders Arabic text right to left and reports the word count with locale numerals.
+  - [ ] A chrome:// page gives no request and the message 'Cannot save this page type'.
+  - [ ] A 422 reply gives 'Could not read this page' and is not retried on the second base.
+  - [ ] A 5xx on the first base retries on the second.
+  - [ ] A page of 6 MB gives 'Page too large (over 5 MB)'.
+  - [ ] Every click ends in one visible message.
+- **Test plan:** Tests (extend `apps/extension/tests/capture.test.ts` by names; its current cases were not read here): `ingest_request_null_for_chrome_url`, `ingest_request_null_for_file_url`, `title_cut_at_300`, `title_blank_omitted`, `send_first_stops_on_422` (fails today: it moves on), `send_first_retries_on_network_error`, `send_first_retries_on_503`, `outcome_text_for_422`, `outcome_text_for_413`, `outcome_text_for_no_backend`, `limit_text_names_5_mb`, `no_page_text_in_request_body` (documents the design).
+- **Sources:** `apps/extension/src/manifest.json`, `apps/extension/src/capture.ts`, `apps/extension/src/service-worker.ts` (lines 100 to 177), `packages/core/src/html-scan.ts` (line 23), `apps/web/src/server/handlers/reading/ingest/route.ts` (line 21 and 100).
+- **Baseline:** `[~]` the URL ingest request builder, the two base fallback and the server limits exist (verified by reading, not run); user visible outcomes, the 4xx stop rule and any preview are `[ ]`; the old 8 MB and rendered page wording is corrected here.
+- **Arabic and RTL:** Outcome texts need Arabic; titles keep their own direction.
 
 ### CLP-006 Sanitization of clipped HTML
 
@@ -270,30 +273,32 @@ Baseline checked at commit 37105ab. `[x]` exists, `[~]` partial, `[ ]` not built
 - **Arabic and RTL:** queued Arabic titles render with their direction in the list.
 
 ### CLP-011 Minimum extension permissions and install disclosure
-
 - **Parent / sub-features:** CLP-009, area 11.
-- **What it does:** The extension asks for the fewest permissions that make clipping work and lists each one in plain words on install and in settings.
+- **What it does:** The real extension permissions today, which are broader than the old text assumed, and the plan to narrow them.
 - **Rules and edge cases:**
-  1. Required: active tab, scripting on the active tab, storage, context menu.
-  2. Optional and off by default: access to all sites, notifications, clipboard read.
-  3. The install screen names each permission and what it enables, and the same list is in extension settings.
-  4. A permission that is needed for a feature is requested at the moment of use, not at install.
-  5. Revoking an optional permission disables the feature with a reason and keeps the rest working.
-  6. The extension never requests a permission for a feature that does not exist yet.
-- **Data:** none.
-- **API and events:** permission requests through the extension API.
-- **UI:** install disclosure page and a permissions section in extension settings.
+  1. Verified in `manifest.json` (Manifest V3, name 'Learning HUB, Max Focus Enforcer', version 0.1.0): permissions are declarativeNetRequest, declarativeNetRequestWithHostAccess, storage, alarms, tabs, contextMenus, webNavigation; host permissions are `http://127.0.0.1/*`, `http://localhost/*` and `<all_urls>`.
+  2. Verified: the old text required 'active tab and scripting'; neither is in the manifest. The extension does not inject scripts, so it does not need `scripting`; it blocks sites by network rules, which is why `<all_urls>` and `declarativeNetRequestWithHostAccess` are there. The old rule 'only four required permissions' is wrong for the current product and is replaced by the list below.
+  3. Verified: `<all_urls>` is a required host permission, so installing shows the 'read and change all your data on all websites' warning in the browser; and `tabs` exposes URL and title of every tab. For a focus blocker this is the real cost: the disclosure must say it plainly.
+  4. Verified: `web_accessible_resources` exposes `blocked.html` to all pages (`<all_urls>`), so any site can load the blocked page in a frame or link to it; it carries no secret by reading its role (its content was not read here, unverified).
+  5. Rule: the disclosure lists each permission with a plain sentence: 'tabs: see the address of the open tab so the blocker can compare it with your list', 'webNavigation: notice page loads', 'alarms: end a session on time', 'storage: remember your list', 'contextMenus: add Save to Reader and Create flashcard', 'declarativeNetRequest: block sites you listed', 'all sites: needed to block any site you list'.
+  6. Rule: if the product later wants clip preview with page text, that is a separate optional permission (`activeTab` plus `scripting`) requested at the moment of use; the manifest does not add it before the feature exists.
+  7. Rule: 'all sites' cannot be made optional for the blocker, so offer a 'Clip only' mode (proposal) that needs only contextMenus, storage and the two local hosts, for people who do not want blocking.
+  8. Rule: the disclosure text and the manifest are checked together: a test fails when the manifest has a permission without a description line.
+- **Data:** Manifest fields; proposed `permissions.ts` table `{name, plain words, required, feature}`.
+- **API and events:** Browser permission request for optional items (proposal).
+- **UI:** Install disclosure page and a permissions list in the popup settings.
 - **Repo placement:** `apps/extension/src/manifest.json` (existing), `apps/extension/src/permissions.ts` (new), tests `apps/extension/tests/permissions.test.ts` (new).
 - **Dependencies:** CLP-009.
 - **Acceptance:**
-  - [ ] The manifest requests only the four required permissions.
-  - [ ] Each permission has a plain-words description.
-  - [ ] Revoking an optional permission disables only its feature.
-  - [ ] No permission is requested for a missing feature.
-- **Test plan:** manifest assertion test, manual install and revoke flow, review of the disclosure text.
-- **Sources:** our design; the existing manifest is verified code.
-- **Baseline:** `[~]` a manifest exists; the disclosure and optional flow are `[ ]`.
-- **Arabic and RTL:** the disclosure is translated and the permission names stay in the browser's own language.
+  - [ ] The disclosure lists all 7 permissions and the host access with plain words.
+  - [ ] A test fails if a permission has no description.
+  - [ ] No scripting or activeTab permission exists until a feature needs it.
+  - [ ] The Clip only mode works without the all sites permission (proposal).
+  - [ ] The popup shows the same list.
+- **Test plan:** Tests (new, `apps/extension/tests/permissions.test.ts`; `extension.test.ts` exists, its content was not read): `manifest_permissions_exact_list` (the 7 names), `manifest_host_permissions_exact` (3 entries), `every_permission_has_description`, `no_scripting_permission_now`, `no_active_tab_permission_now`, `all_urls_disclosure_mentions_all_websites`, `blocked_html_exposure_documented`, `clip_only_mode_needs_no_all_urls` (proposal), `popup_list_equals_disclosure`.
+- **Sources:** `apps/extension/src/manifest.json`, `apps/extension/src/capture.ts`, `apps/extension/src/service-worker.ts` (lines 100 to 177), `packages/core/src/html-scan.ts` (line 23), `apps/web/src/server/handlers/reading/ingest/route.ts` (line 21 and 100).
+- **Baseline:** `[x]` a manifest exists with the listed permissions (verified by reading, not run); the disclosure, the description table and the clip only mode are `[ ]`; the old four permission list was wrong and is replaced.
+- **Arabic and RTL:** Descriptions need Arabic; the extension name contains a long dash character in the manifest (a repo string, recorded here as is).
 
 ### CLP-012 Clip into learning: card and cloze drafts
 
