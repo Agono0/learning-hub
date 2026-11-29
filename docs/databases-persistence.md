@@ -61,7 +61,7 @@ Partial DBS-170/171/173/174/175/310/311 only. Not JSON/block-tree backup, relati
 
 ## Bundle 3e: bounded snapshot bulk actions
 
-Dependency: this branch is explicitly stacked on the unmerged transfer slice (#256), targeting feat/3-database-transfer. Retarget main only after that dependency merges, preserving its serializers and registration additions. This slice adds one runtime-neutral `databases/[id]/bulk/route` registration and matching Next shim, with additive core and DB barrel exports. It reuses typed query, page tree, lock, trash/restore and transfer serializers. No migration, new dependency, sync, provider or tracker change is included.
+Dependency: transfer slice #256 merged as 712855e531ee42e0d8d1089de9c22f164e4819f3. This slice was rebased onto that verified main and retargeted to main, preserving its serializers and registration additions. This slice adds one runtime-neutral `databases/[id]/bulk/route` registration and matching Next shim, with additive core and DB barrel exports. It reuses typed query, page tree, lock, trash/restore and transfer serializers. No migration, new dependency, sync, provider or tracker change is included.
 
 Selection is an explicit snapshot of at most 100 unique row IDs, never a matching-filter wildcard. Table and board checkboxes support current-window selection, Shift range within the mounted response order, Escape and clear-selection. A localized live count includes selected IDs outside the current result window. View, collection and workspace switches clear selection; filter and pagination changes retain IDs and expose the hidden count. Selection is not saved across reload.
 
