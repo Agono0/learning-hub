@@ -184,11 +184,11 @@ A person can restore a backup that is older than what is on their devices. These
 
 ### ENC-596 A restore of a backup from another account
 
-- **Parent / sub-features:** parent ENC-590; children ENC-029
+- **Parent / sub-features:** parent ENC-590; children ENC-280
 - **What it does:** A backup from another account is refused unless the content was transferred through the transfer flow first.
 - **Rules and edge cases:**
   - 1. The backup records the account id it was taken from, and a restore into a different account is refused.
-  - 2. The transfer flow (ENC-029) is the only route, and it re-wraps the content under the new account's keys.
+  - 2. The transfer flow (ENC-280) is the only route, and it re-wraps the content under the new account's keys.
   - 3. The refusal names the account mismatch and links the transfer flow.
   - 4. A workspace move between accounts uses the transfer flow, not a restore.
   - 5. A test asserts that a cross account restore is refused before any write.
@@ -198,7 +198,7 @@ A person can restore a backup that is older than what is on their devices. These
 - **API and events:** none.
 - **UI:** The refusal and the link.
 - **Repo placement:** `packages/core/src/vault/restore.ts` (new).
-- **Dependencies:** ENC-029, ENC-590, ENC-599.
+- **Dependencies:** ENC-280, ENC-590, ENC-599.
 - **Acceptance:**
   - [ ] The account id is recorded on the backup.
   - [ ] A mismatch is refused.
