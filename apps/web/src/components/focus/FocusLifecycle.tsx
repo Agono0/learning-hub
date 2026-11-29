@@ -152,49 +152,6 @@ export function FocusLifecycle({
     if (!was || legacyRunning) return
     const controller = controllerRef.current
     if (!controller) return
-    // Plain-time notes for the wrap-up (AMB-2905 rules 4-5, AMB-2906 rule 7):
-    // time away, a restore marker without a cause, a neutral untracked note.
-    const interruptions = trackerRef.current.summary()
-    const wrapNotes: string[] = []
-    if (interruptions.count > 0) {
-      wrapNotes.push(
-        t('focus.wrapup.away', {
-          count: formatNumber(interruptions.count, locale),
-          time: minutesLabel(interruptions.totalAwaySeconds),
-        }),
-      )
-    }
-    if (restoredRef.current) wrapNotes.push(t('focus.wrapup.restored'))
-    if (draft.autoPause === false) wrapNotes.push(t('focus.wrapup.untracked'))
-
-    if (restoreOffer && legacyRunning) {
-      // AMB-2900 rule 2/6: continue offer with the gap named; dismissible.
-      const away = Math.max(0, (Date.now() - restoreOffer.snapshot.savedAtMs) / 1000)
-      return (
-        <section className="panel space-y-3 p-4" aria-label={t('focus.restore.title')}>
-          <p className="text-sm" role="status">
-            {t('focus.restore.offer', { time: minutesLabel(away) })}
-          </p>
-          <div className="flex gap-2">
-            <button
-              type="button"
-              onClick={continueRestored}
-              className="rounded-lg bg-hub-accent px-4 py-1.5 text-sm font-medium text-white hover:opacity-90"
-            >
-              {t('focus.restore.continue')}
-            </button>
-            <button
-              type="button"
-              onClick={() => void dismissRestore()}
-              className="rounded-lg border border-neutral-300 px-4 py-1.5 text-sm dark:border-neutral-700"
-            >
-              {t('focus.restore.dismiss')}
-            </button>
-          </div>
-        </section>
-      )
-    }
-
     if (phase === 'countdown') {
       // The legacy start failed or was cancelled: no session exists.
       controller.machine.cancelCountdown()
@@ -228,6 +185,41 @@ export function FocusLifecycle({
     }, 1000)
     return () => clearInterval(id)
   }, [phase])
+
+  const minutesLabel = useCallback(
+    (seconds: number) =>
+      t('focus.wrapup.minutesValue', {
+        n: formatNumber(Math.max(1, Math.ceil(seconds / 60)), locale),
+      }),
+    [t, locale],
+  )
+
+  const buildController = useCallback(
+    (d: SessionDraft, todayBefore: number, existing?: FocusSession) =>
+      createFocusSessionController(
+        d,
+        todayBefore,
+        {
+          saveRecord: (outcome) => postRecord(outcome),
+          saveNote: async (text) => {
+            const res = await apiSend<{ note: { id: number | string } }>('/api/notes', 'POST', {
+              title: text.slice(0, 80),
+              content: text,
+              status: 'inbox',
+            })
+            return String(res.note.id)
+          },
+          linkNote: async (recId, noteId) => {
+            await apiSend(`/api/sessions/${recId}`, 'PATCH', { noteId })
+          },
+          now: () => Date.now(),
+          localDateKey: () => dayKey(new Date(), new Date().getTimezoneOffset()),
+          newId: () => crypto.randomUUID(),
+        },
+        existing,
+      ),
+    [],
+  )
 
   /** Rebuilds the machine from a saved snapshot with the open segment closed at the last save. */
   const rebuild = useCallback((saved: PersistedSession, clock: () => number) => {
@@ -293,41 +285,6 @@ export function FocusLifecycle({
     // AMB-2900 rule 6: dismissing ends the session; its record is kept.
     await closeRestored(saved)
   }, [restoreOffer, closeRestored])
-
-  const minutesLabel = useCallback(
-    (seconds: number) =>
-      t('focus.wrapup.minutesValue', {
-        n: formatNumber(Math.max(1, Math.ceil(seconds / 60)), locale),
-      }),
-    [t, locale],
-  )
-
-  const buildController = useCallback(
-    (d: SessionDraft, todayBefore: number, existing?: FocusSession) =>
-      createFocusSessionController(
-        d,
-        todayBefore,
-        {
-          saveRecord: (outcome) => postRecord(outcome),
-          saveNote: async (text) => {
-            const res = await apiSend<{ note: { id: number | string } }>('/api/notes', 'POST', {
-              title: text.slice(0, 80),
-              content: text,
-              status: 'inbox',
-            })
-            return String(res.note.id)
-          },
-          linkNote: async (recId, noteId) => {
-            await apiSend(`/api/sessions/${recId}`, 'PATCH', { noteId })
-          },
-          now: () => Date.now(),
-          localDateKey: () => dayKey(new Date(), new Date().getTimezoneOffset()),
-          newId: () => crypto.randomUUID(),
-        },
-        existing,
-      ),
-    [],
-  )
 
   // ── Interruptions (AMB-2901, 2903, 2906) ──
   // Hidden tab / screen lock / audio taken: pause. Coming back: resume
@@ -492,6 +449,49 @@ export function FocusLifecycle({
     setStaleBreakNote(false)
     setPhase('draft')
   }, [])
+
+  // Plain-time notes for the wrap-up (AMB-2905 rules 4-5, AMB-2906 rule 7):
+  // time away, a restore marker without a cause, a neutral untracked note.
+  const interruptions = trackerRef.current.summary()
+  const wrapNotes: string[] = []
+  if (interruptions.count > 0) {
+    wrapNotes.push(
+      t('focus.wrapup.away', {
+        count: formatNumber(interruptions.count, locale),
+        time: minutesLabel(interruptions.totalAwaySeconds),
+      }),
+    )
+  }
+  if (restoredRef.current) wrapNotes.push(t('focus.wrapup.restored'))
+  if (draft.autoPause === false) wrapNotes.push(t('focus.wrapup.untracked'))
+
+  if (restoreOffer && legacyRunning) {
+    // AMB-2900 rule 2/6: continue offer with the gap named; dismissible.
+    const away = Math.max(0, (Date.now() - restoreOffer.snapshot.savedAtMs) / 1000)
+    return (
+      <section className="panel space-y-3 p-4" aria-label={t('focus.restore.title')}>
+        <p className="text-sm" role="status">
+          {t('focus.restore.offer', { time: minutesLabel(away) })}
+        </p>
+        <div className="flex gap-2">
+          <button
+            type="button"
+            onClick={continueRestored}
+            className="rounded-lg bg-hub-accent px-4 py-1.5 text-sm font-medium text-white hover:opacity-90"
+          >
+            {t('focus.restore.continue')}
+          </button>
+          <button
+            type="button"
+            onClick={() => void dismissRestore()}
+            className="rounded-lg border border-neutral-300 px-4 py-1.5 text-sm dark:border-neutral-700"
+          >
+            {t('focus.restore.dismiss')}
+          </button>
+        </div>
+      </section>
+    )
+  }
 
   if (phase === 'countdown') {
     return (
