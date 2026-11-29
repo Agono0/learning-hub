@@ -120,6 +120,7 @@ There is no parent deck column and no presets table today. Both facts matter for
   - 8. A deck with the cap at 0 introduces nothing and says so in the header, instead of appearing broken.
   - 9. New cards that fail validation (CRD-001) are not counted against the cap, since they cannot be studied.
   - 10. The cap interacts with the exam prep plan (XPR-002), which plans reviews only and never introduces new cards; a prep plan therefore does not consume the new-card budget.
+  - 11. Unused allowance does not roll over: the day's count is derived from today's `revlog` rows (rule 2), so tomorrow starts at the cap again, never at cap plus leftovers, because a banked allowance is a debt the deck quietly signed the learner up for.
 - **Data:** `decks` needs `newPerDay`, `intakeOrder`, `intakeSeed` (`new`), and `cards` needs `intakePosition` (`new`). Migration number placeholder.
 - **API and events:** deck settings route, session build; events `deck.new_limit.changed`, `card.intake.reordered`.
 - **UI:** settings fields for the cap and the order, a drag handle on the card list when the order is manual, and a header line "3 new today of 20".
