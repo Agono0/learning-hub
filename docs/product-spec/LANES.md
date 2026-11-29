@@ -230,3 +230,8 @@ One writer owns each group. No cross-edits. Folders 21 and 22 are created by the
 - 25 platform-specific: per-platform behavior of the same feature (Android back button and share sheet, intents, widgets, haptics, notifications channels, background limits, file pickers; Windows and macOS menus, tray, shortcuts, deep links; Linux packaging; browser extension; CLI; MCP). Tauri capabilities are the real anchor. Nothing here may need a paid store or service.
 - 26 local sync and device discovery: discovery on the local network without a server, pairing with a code or QR, trust and revocation, transports (LAN over HTTP with TLS, Bluetooth, Wi-Fi Direct), transfer of changes using the existing merge model (`mergeBackup`, natural keys, tombstones), conflict rules, resume after interruption, bandwidth and battery limits, permissions per platform, privacy (no discovery broadcast of personal data), failure and fallback states. No implementation exists today. Platform capabilities and limits for Bluetooth and Wi-Fi Direct must be taken from official platform docs and marked `[unverified]` until read.
 - 27 encryption and private vault: at rest and in transit, key derivation and rotation, vault items and per-item encryption, unlock methods (passphrase, device biometrics where the platform offers it), auto-lock, clipboard clearing, export of vault data, recovery and its limits, what stays unencrypted and why, threat model per feature, secure deletion limits. Build on `sync-crypto.ts` and `identity-crypto.ts`. Never design homemade primitives.
+
+## Open topics for replacement writers
+
+- Folder 11 (PRM): notification digests versus access changes.
+- Folder 27 (ENC): encrypted vault sync conflicts.
