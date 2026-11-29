@@ -878,5 +878,14 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-5340..ARE-5345 exam quiet period access rule depth (`863-exam-quiet-period-access-rule-depth.md`)
 - ARE-5346..ARE-5351 exam quiet period end rule depth (`864-exam-quiet-period-end-rule-depth.md`)
 - ARE-5352..ARE-5357 exam quiet period log rule depth (`865-exam-quiet-period-log-rule-depth.md`)
+- ARE-5358..ARE-5363 exam sitting handover start rule depth (`866-exam-sitting-handover-start-rule-depth.md`)
+- ARE-5364..ARE-5369 exam sitting handover wording rule depth (`867-exam-sitting-handover-wording-rule-depth.md`)
+- ARE-5370..ARE-5375 exam sitting handover roster rule depth (`868-exam-sitting-handover-roster-rule-depth.md`)
+- ARE-5376..ARE-5381 exam sitting handover note rule depth (`869-exam-sitting-handover-note-rule-depth.md`)
+- ARE-5382..ARE-5387 exam sitting handover timer rule depth (`870-exam-sitting-handover-timer-rule-depth.md`)
+- ARE-5388..ARE-5393 exam sitting handover notice rule depth (`871-exam-sitting-handover-notice-rule-depth.md`)
+- ARE-5394..ARE-5399 exam sitting handover access rule depth (`872-exam-sitting-handover-access-rule-depth.md`)
+- ARE-5400..ARE-5405 exam sitting handover remote rule depth (`873-exam-sitting-handover-remote-rule-depth.md`)
+- ARE-5406..ARE-5411 exam sitting handover log rule depth (`874-exam-sitting-handover-log-rule-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
