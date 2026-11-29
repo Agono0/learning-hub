@@ -2,7 +2,7 @@
 
 Grounded in `apps/web/next.config.ts` and `apps/web/src/platform/shims/*.ts` (read this session).
 
-## PLAT-930 Two-target build selection
+### PLAT-930 Two-target build selection
 
 - **What it does:** One Next.js app builds two targets from the same source, selected by the `LEARNING_HUB_TARGET` environment variable. The default `web` target runs the Node server where `app/api/**` route shims serve the shared handlers on better-sqlite3. The `tauri` target produces a static export bundled into the Tauri shell for Windows and Android, where the in-webview hub worker serves the same handlers on sqlite-wasm through `src/lib/transport.ts`.
 - **Repo placement:** `apps/web/next.config.ts` (`isTauri` flag, target-dependent config spreads).
@@ -22,7 +22,7 @@ Grounded in `apps/web/next.config.ts` and `apps/web/src/platform/shims/*.ts` (re
 - **Dependencies:** PLAT-130; DISC-370 (the worker-side driver the Tauri target loads).
 - **Notes:** The deterministic build ID exists specifically to keep docs-only nightlies from re-hashing every page.
 
-## PLAT-931 Browser alias contract for Node-only imports
+### PLAT-931 Browser alias contract for Node-only imports
 
 - **What it does:** The hub worker is part of the client bundle in both build targets, and its import graph reaches Node-only branches (db path resolution, fs image store, filesystem plugin scanning) that never execute in the browser but must still resolve at bundle time. `next.config.ts` maps five Node built-ins plus two packages to browser shims under `src/platform/shims/` via Turbopack `resolveAlias`.
 - **Repo placement:** `apps/web/next.config.ts` (`NODE_BUILTINS`, `browserAliases`, `turbopack.resolveAlias`); `apps/web/src/platform/shims/node-builtins.ts`.
@@ -42,7 +42,7 @@ Grounded in `apps/web/next.config.ts` and `apps/web/src/platform/shims/*.ts` (re
 - **Dependencies:** PLAT-930.
 - **Notes:** The shim default-exports the full surface so namespace imports also resolve.
 
-## PLAT-932 better-sqlite3 Tauri stand-in
+### PLAT-932 better-sqlite3 Tauri stand-in
 
 - **What it does:** `drizzle-orm/better-sqlite3` imports the native addon at module top level to support constructing a database from a path string. The hub worker never takes that path (it hands drizzle the sqlite-wasm driver), so under Tauri the import only has to resolve; the alias maps the package to a stand-in class whose constructor throws.
 - **Repo placement:** `apps/web/src/platform/shims/better-sqlite3.ts`; alias in `apps/web/next.config.ts`; the real package stays in `serverExternalPackages` for the Node target.
@@ -60,7 +60,7 @@ Grounded in `apps/web/next.config.ts` and `apps/web/src/platform/shims/*.ts` (re
 - **Dependencies:** PLAT-930, PLAT-931; DISC-366 (the shim's graduation criteria for the driver that replaces this path).
 - **Notes:** The comment on the stand-in documents why the import must resolve even though it never runs: drizzle imports the addon unconditionally at module scope.
 
-## PLAT-933 Vendored sqlite-wasm loader
+### PLAT-933 Vendored sqlite-wasm loader
 
 - **What it does:** The browser build of `@sqlite.org/sqlite-wasm` contains dynamic Worker construction code paths (the Worker1 promiser and the OPFS async proxy) that Turbopack refuses to bundle. The hub worker uses neither, running sqlite in-thread on the opfs-sahpool VFS, so the alias maps the package to a loader that imports the untouched dist files served as static assets at runtime.
 - **Repo placement:** `apps/web/src/platform/shims/sqlite-wasm.ts`; vendoring script `scripts/vendor-sqlite-wasm.mjs` (repo root) copies the dist files to `public/vendor/sqlite-wasm`.
