@@ -128,5 +128,8 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-732..ARE-737 exam question numeric tolerance grading depth (`104-exam-numeric-tolerance-grading-depth.md`)
 - ARE-738..ARE-743 workspace exam announcements digest depth (`105-workspace-exam-announcements-digest-depth.md`)
 - ARE-744..ARE-749 exam attempt review session mode depth (`106-exam-attempt-review-session-depth.md`)
+- ARE-750..ARE-755 exam question fill-blank authoring depth (`107-exam-question-fill-blank-authoring-depth.md`)
+- ARE-756..ARE-761 exam section weight publishing depth (`108-exam-section-weight-publishing-depth.md`)
+- ARE-762..ARE-767 exam practice-mode conversion depth (`109-exam-practice-mode-conversion-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
