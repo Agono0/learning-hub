@@ -4,6 +4,7 @@ import type { Block } from '../src/blocks'
 import {
   buildLinkGraph,
   createPage,
+  documentOrderBlocks,
   extractPageLinks,
   findUnlinkedMentions,
   localGraph,
@@ -161,4 +162,37 @@ it('builds the link graph, a local graph and the orphan list', () => {
   ).toEqual([a, b])
   expect(localGraph(g, c, 2).nodes.map((n) => n.id)).toEqual([c])
   expect(localGraph(g, 'nope').nodes).toEqual([])
+})
+
+it('picks the first heading in document order, not in stored array order', () => {
+  const map = pages()
+  const later = block('0000000000000000000000000b', b, [{ t: 'Same' }], {
+    type: 'heading',
+    position: 'W',
+  })
+  const earlier = block('0000000000000000000000000c', b, [{ t: 'Same' }], {
+    type: 'heading',
+    position: 'A',
+  })
+  const nestedFirst = block('0000000000000000000000000d', b, [{ t: 'Same' }], {
+    type: 'heading',
+    parentId: earlier.id,
+    position: 'A',
+  })
+  const source = block('0000000000000000000000000s', a, [
+    { t: '\uFFFC', ref: { kind: 'page', title: 'Target', heading: 'same' } },
+  ])
+  // Stored order puts the later heading first; the tree says `earlier` comes first.
+  for (const stored of [
+    [later, nestedFirst, earlier, source],
+    [source, earlier, nestedFirst, later],
+  ]) {
+    const [link] = extractPageLinks(stored, map, a, w)
+    expect(link.targetBlockId).toBe(earlier.id)
+  }
+  expect(documentOrderBlocks([later, nestedFirst, earlier]).map((x) => x.id)).toEqual([
+    earlier.id,
+    nestedFirst.id,
+    later.id,
+  ])
 })

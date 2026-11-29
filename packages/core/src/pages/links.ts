@@ -1,4 +1,5 @@
-import type { Block } from '../blocks/tree'
+import { buildTree, toBlockMap, type Block, type TreeNode } from '../blocks/tree'
+import { sortSiblings } from '../blocks/order'
 import { toPlainText } from '../blocks/text'
 import type { Page, PageMap } from './types'
 
@@ -58,13 +59,36 @@ export function resolvePageTarget(
     ? { status: 'resolved', page: matched[0] }
     : { status: matched.length ? 'ambiguous' : 'unresolved' }
 }
+/**
+ * Live blocks in document order: parents before children, siblings by position. The stored body
+ * array has no order guarantee after block edits and moves, and "first heading wins" must mean first
+ * in the page. A block whose parent is missing is kept, after the tree, in position order.
+ */
+export function documentOrderBlocks(blocks: readonly Block[]): Block[] {
+  const out: Block[] = []
+  const walk = (nodes: TreeNode[]) => {
+    for (const n of nodes) {
+      out.push(n.block)
+      walk(n.children)
+    }
+  }
+  walk(buildTree(toBlockMap(blocks)))
+  if (out.length < blocks.length) {
+    const seen = new Set(out.map((b) => b.id))
+    out.push(...sortSiblings(blocks.filter((b) => !seen.has(b.id))))
+  }
+  return out
+}
+
 /** The block a `#Heading` or `#^anchor` fragment points at on a page, or null when it is not there (a broken fragment keeps the page link). */
 export function resolveFragment(
   blocks: readonly Block[],
   pageId: string,
   fragment: { heading?: string; blockId?: string },
 ): Block | null {
-  const live = blocks.filter((b) => b.pageId === pageId && b.deletedAt === null)
+  const live = documentOrderBlocks(
+    blocks.filter((b) => b.pageId === pageId && b.deletedAt === null),
+  )
   if (fragment.blockId) {
     const want = fragment.blockId.toUpperCase()
     return live.find((b) => b.id.toUpperCase() === want) ?? null
