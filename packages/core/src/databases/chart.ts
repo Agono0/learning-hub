@@ -4,17 +4,17 @@ import { cellText, cellValue } from './properties'
 import { emptyCell } from './filters'
 import { activeProperty, dbAssert } from './validation'
 import { addCalendarDays, calendarToday, checkCalendarZone, civilStamp } from './calendar'
-import type { DatabaseRow, DatabaseState, DatabaseView, DateValue } from './types'
+import type {
+  ChartAggregation,
+  ChartSettings,
+  ChartType,
+  DatabaseRow,
+  DatabaseState,
+  DatabaseView,
+  DateValue,
+} from './types'
 
-export type ChartType = 'bar' | 'line' | 'donut' | 'number'
-export type ChartAggregation = 'count' | 'sum' | 'average' | 'min' | 'max'
-export interface ChartSettings {
-  chartType: ChartType
-  groupPropertyId: string | null
-  metricPropertyId: string | null
-  aggregation: ChartAggregation
-  dateGranularity: 'day' | 'week' | 'month' | 'year'
-}
+export type { ChartType, ChartAggregation, ChartSettings }
 export interface ChartWindow {
   timeZone: string
   locale?: string

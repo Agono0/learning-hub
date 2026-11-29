@@ -1,5 +1,10 @@
-import { eq } from 'drizzle-orm'
-import { newBlockId } from '@learning-hub/core/blocks/index'
+import { eq, inArray } from 'drizzle-orm'
+import {
+  defaultRegistry,
+  newBlockId,
+  parseBlock,
+  serializeBlock,
+} from '@learning-hub/core/blocks/index'
 import { between } from '@learning-hub/core/blocks/order'
 import { createPage, type Page } from '@learning-hub/core/pages/index'
 import {
@@ -140,7 +145,17 @@ export function exportStoredDatabase(
     recordExportAudit({ databaseId: id, workspaceId, format: options.format, rowCount }, db)
   if (options.format === 'json') {
     audit(live)
-    return exportDatabaseJson(state)
+    // Row bodies travel inline (DBS-172 rule 5): read each live row page's stored blocks.
+    const pageIds = state.rows.filter((r) => r.deletedAt === null).map((r) => r.pageId)
+    const bodies = new Map<string, readonly unknown[]>()
+    for (let i = 0; i < pageIds.length; i += 500)
+      for (const b of db
+        .select()
+        .from(workspacePageBodies)
+        .where(inArray(workspacePageBodies.pageId, pageIds.slice(i, i + 500)))
+        .all())
+        bodies.set(b.pageId, b.blocks)
+    return exportDatabaseJson(state, bodies)
   }
   const view = state.views.find((v) => v.id === (options.viewId ?? state.defaultViewId)) as
     DatabaseView | undefined
@@ -251,7 +266,7 @@ export function importTransferDocument(
       handle.insert(workspacePages).values(page).run()
       handle
         .insert(workspacePageBodies)
-        .values({ pageId: page.id, blocks: [], updatedAt: now })
+        .values({ pageId: page.id, blocks: bodyBlocks(incoming.body, page.id), updatedAt: now })
         .run()
       handle
         .insert(databaseRows)
@@ -281,4 +296,16 @@ export function importTransferDocument(
       warnings: plan.warnings,
     }
   }, db)
+}
+
+/**
+ * A row body from a transfer file, re-read through the block registry so an
+ * unknown block type survives as an "unsupported" block instead of breaking the
+ * page, and stamped with the new row page id. Block ids are kept: they only
+ * need to be unique inside one page body.
+ */
+function bodyBlocks(body: Record<string, unknown>[] | undefined, pageId: string): unknown[] {
+  return (body ?? []).map((raw) =>
+    serializeBlock(parseBlock(defaultRegistry, { ...raw, pageId }, pageId)),
+  )
 }
