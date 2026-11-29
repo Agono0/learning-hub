@@ -151,21 +151,28 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 
 ### BDY-008 Limits tests
 - **Parent / sub-features:** BDY-001.
-- **What it does:** Tests at, below and above each limit.
+- **What it does:** Boundary tests at, just below and just above each limit, starting from the limits that already exist in code.
 - **Rules and edge cases:**
-  1. Boundary tests.
-  2. All types.
-  3. Client and server.
-  4. Messages.
-  5. CI.
-- **Data:** none.
-- **API and events:** none.
-- **UI:** a screen or setting.
+  1. Verified limit 1: JSON request bodies are capped at `DEFAULT_JSON_BODY_BYTES` = 1048576 bytes (1 MiB) in `apps/web/src/lib/api.ts`; a declared `content-length` above it, or a stream that passes it, answers 413 'Request body too large' and the stream is cancelled; a route may pass `maxBytes` and the exceptions are listed in `tests/request-size-policy.test.ts` (named in the comment, not read).
+  2. Verified limit 2: web import refuses HTML over `MAX_ARTICLE_HTML_CHARS` = 8388608 characters and a chapter over `MAX_CHAPTER_HTML_CHARS` = 4194304 characters (`packages/core/src/html-scan.ts`); the route turns the error into status 422 with fixed text that never echoes the page.
+  3. Boundary cases for 1 MiB: a body of 1048575 bytes passes size check, 1048576 passes (the check is `size > limit`), 1048577 is refused with 413; a chunked body with no `content-length` that reaches 1048577 bytes is cancelled and refused; a wrong small `content-length` on a large body is still caught by the stream count.
+  4. Boundary cases for HTML: 8388608 characters passes and 8388609 raises `HtmlTooLargeError` with kind article; 4194304 and 4194305 for chapter kind; the 422 text equals the fixed message and contains no digits from the page.
+  5. Proposed limits to add (values are proposals): text capture 20000 characters (QIB-001), image 10 MB, audio 25 MB, file 50 MB, 200 queued items; each has the three boundary cases at limit minus 1, limit and limit plus 1 with the exact message.
+  6. Client and server must agree: the client check runs first and shows the same words as the server error; a test sends a 1 MiB plus 1 byte body straight to the server to prove the server holds even if the client check is bypassed.
+  7. The limits table (BDY-001) is data: a test reads each row and asserts both a passing and a failing case exist for it.
+- **Data:** Fixtures generated in memory: bodies of 1048575, 1048576, 1048577 bytes; HTML strings of 8388608 and 8388609 characters.
+- **API and events:** Functions under test: `readJson` with default and custom `maxBytes` (exists), `scanHtml` size guard (exists), `htmlLimitError` (exists).
+- **UI:** Messages: 'This file is too large. The limit is 50 MB.' shown before upload when the size is known.
 - **Repo placement:** `packages/core/src/limits/tests.ts` (new), tests `packages/core/tests/tests.test.ts` (new)
 - **Dependencies:** BDY-001
 - **Acceptance:**
-  - [ ] Boundaries covered.
-- **Test plan:** CI.
+  - [ ] 1048576 bytes passes and 1048577 gives 413.
+  - [ ] A chunked 1048577 byte body is cancelled and refused.
+  - [ ] 8388609 characters raises the article error and a 422 with fixed text.
+  - [ ] Each proposed limit has three boundary cases that pass.
+  - [ ] The server refuses an oversize body even without the client check.
+- **Test plan:** Existing: `tests/request-size-policy.test.ts` (name only). New in `apps/web/tests/limits-boundary.test.ts`: `json_1048575_ok`, `json_1048576_ok`, `json_1048577_413`, `json_chunked_over_limit_cancelled`, `json_wrong_content_length_still_caught`, `html_article_8388608_ok_8388609_error`, `html_chapter_4194304_ok_4194305_error`, `html_422_text_fixed_no_digits`, `each_limit_row_has_three_boundaries`, `server_refuses_without_client_check`.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` the 1 MiB JSON cap and the HTML caps exist (`apps/web/src/lib/api.ts`, `packages/core/src/html-scan.ts`, `apps/web/src/lib/html-limit.ts`, read). Per type capture limits and the limits table are `[ ]`.
 - **Arabic and RTL:** no direction-specific behavior.
+

@@ -151,21 +151,30 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 
 ### RNW-008 Stale capture tests
 - **Parent / sub-features:** RNW-001.
-- **What it does:** Tests for thresholds and archive.
+- **What it does:** Named tests for stale inbox detection, time zones, archiving and undo with a fixed clock and exact day counts.
 - **Rules and edge cases:**
-  1. Threshold cases.
-  2. Zone cases.
-  3. Archive cases.
-  4. Undo cases.
-  5. CI.
-- **Data:** none.
-- **API and events:** none.
-- **UI:** a screen or setting.
+  1. Fixed clock: now is 2026-11-29 20:00 in Africa/Cairo; threshold is 14 days (proposal).
+  2. Threshold cases: a capture created 2026-11-15 20:00 is exactly 14 days old and is stale (age greater than or equal to 14 days); created 2026-11-15 20:01 is 13 days 23 h 59 min old and is not stale; threshold 7 makes the 2026-11-22 capture stale.
+  3. Zone case: the age is measured in absolute time, so a device moved from Cairo to New York does not change which captures are stale; the label 'older than 14 days' is the same.
+  4. Count case: an inbox with 10 items of which 4 are stale shows 'Old items: 4' and the first stale item is the oldest.
+  5. Archive case: archiving all 4 sets `processed` true (QIB-004) and adds an `archivedAt`; nothing is deleted and no tombstone is written.
+  6. Undo case: undo within 10 seconds restores all 4 to new in one step; undo after 11 seconds is not offered but the archive list can restore them one by one.
+  7. Not deleted rule: no code path in the stale feature calls delete; a test scans the module for delete calls and expects none.
+  8. Setting case: threshold 0 or 'off' marks nothing; the setting accepts 3 to 90 days (proposal) and refuses 2 and 91.
+- **Data:** Fixtures: fixed clock, 10 captures with set ages, 3 thresholds.
+- **API and events:** Functions under test: `isStale(capture, now, thresholdDays)`, `archiveStale`, `undoArchive`.
+- **UI:** Render test: the count is text 'Old items: 4' with a button 'Archive old items' that names the count in its confirm.
 - **Repo placement:** `packages/core/src/stale/tests.ts` (new), tests `packages/core/tests/tests.test.ts` (new)
 - **Dependencies:** RNW-001
 - **Acceptance:**
-  - [ ] Cases pass.
-- **Test plan:** CI.
+  - [ ] Exactly 14 days is stale and 13 days 23 h 59 min is not.
+  - [ ] Moving time zones changes no result.
+  - [ ] 4 stale of 10 give the count and order.
+  - [ ] Archive deletes nothing and writes no tombstone.
+  - [ ] Undo within 10 seconds restores all 4.
+  - [ ] Thresholds 2 and 91 are refused.
+- **Test plan:** Vitest `packages/core/tests/stale-captures.test.ts`: `age_exactly_14_days_stale`, `age_14_days_minus_1_minute_not_stale`, `threshold_7_marks_22_nov`, `zone_change_same_result`, `count_4_of_10_oldest_first`, `archive_no_delete_no_tombstone`, `undo_within_10s_restores_4`, `undo_after_11s_not_offered`, `no_delete_calls_in_module`, `threshold_range_3_to_90`.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[ ]` stale detection does not exist; the processed flag and list functions it builds on are in `packages/db/src/repos/power-tools.ts` (read).
 - **Arabic and RTL:** no direction-specific behavior.
+
