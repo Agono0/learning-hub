@@ -8,7 +8,16 @@ import {
 } from '@learning-hub/core/databases/csv-import'
 import { exportDatabaseCsv } from '@learning-hub/core/databases/csv-export'
 import { exportDatabaseMarkdown } from '@learning-hub/core/databases/markdown-export'
-import { dbAssert, validateRow, type DatabaseView } from '@learning-hub/core/databases/index'
+import {
+  dbAssert,
+  exportDatabaseJson,
+  planTransfer,
+  validateProperty,
+  validateRow,
+  validateView,
+  type DatabaseView,
+  type TransferDoc,
+} from '@learning-hub/core/databases/index'
 import { getDb, type LearningHubDB } from '../index'
 import { withTransaction } from '../transaction'
 import {
@@ -17,8 +26,10 @@ import {
   databaseRows,
   databaseValues,
   databaseProperties,
+  databaseViews,
 } from '../schema'
-import { getStoredDatabase, assertDatabaseEditable } from './databases'
+import { getStoredDatabase, assertDatabaseEditable, createStoredDatabase } from './databases'
+import { recordExportAudit, recordImportRun } from './database-import-runs'
 
 /** One transaction protects both new row pages and their typed values/options. No existing row is updated. */
 export function importStoredDatabase(
@@ -62,6 +73,7 @@ export function importStoredDatabase(
     let position =
       [...state.rows].sort((a, b) => (a.position < b.position ? -1 : 1)).at(-1)?.position ?? null
     const now = Math.max(Date.now(), ...[...pages.values()].map((p) => p.updatedAt))
+    const createdRowIds: string[] = []
     for (const incoming of plan.rows) {
       const change = createPage(
         pages,
@@ -82,6 +94,7 @@ export function importStoredDatabase(
         deletedAt: null,
       }
       validateRow(row, state.properties)
+      createdRowIds.push(row.id)
       handle.insert(workspacePages).values(page).run()
       handle
         .insert(workspacePageBodies)
@@ -96,19 +109,44 @@ export function importStoredDatabase(
         if (value !== null)
           handle.insert(databaseValues).values({ rowId: row.id, propertyId, value }).run()
     }
-    return { committed: true, plan }
+    const runId = recordImportRun(handle, {
+      databaseId: id,
+      workspaceId,
+      source: 'csv',
+      createdDatabase: false,
+      rowIds: createdRowIds,
+      propertyIds: [],
+      options: plan.options.map((o) => ({ propertyId: o.propertyId, optionId: o.id })),
+      stamp: now,
+    })
+    return { committed: true, plan, runId }
   }, db)
 }
 export function exportStoredDatabase(
   id: string,
   workspaceId: string,
-  options: { viewId?: string; format: 'csv' | 'markdown'; locale?: 'en' | 'ar'; rowIds?: string[] },
+  options: {
+    viewId?: string
+    format: 'csv' | 'markdown' | 'json'
+    locale?: 'en' | 'ar'
+    rowIds?: string[]
+  },
   db: LearningHubDB = getDb(),
 ) {
   const state = getStoredDatabase(id, workspaceId, db)
+  // JSON is the whole database (every property, view and row), so it ignores the view and row filters.
+  const live = state.rows.filter((r) => r.deletedAt === null).length
+  const audit = (rowCount: number) =>
+    recordExportAudit({ databaseId: id, workspaceId, format: options.format, rowCount }, db)
+  if (options.format === 'json') {
+    audit(live)
+    return exportDatabaseJson(state)
+  }
   const view = state.views.find((v) => v.id === (options.viewId ?? state.defaultViewId)) as
     DatabaseView | undefined
   dbAssert(view, 'view_not_found', 'View is unavailable')
+  // Audit counts the rows asked for; a view filter can export fewer than the database holds.
+  audit(options.rowIds?.length ?? live)
   return options.format === 'csv'
     ? exportDatabaseCsv(
         state,
@@ -118,4 +156,129 @@ export function exportStoredDatabase(
         options.rowIds,
       )
     : exportDatabaseMarkdown(state, view, options.locale, options.rowIds)
+}
+
+/**
+ * Create a whole new database from a parsed transfer document (JSON file or
+ * Trello board). One transaction: either the database, its properties, views
+ * and every row exist, or nothing does. The existing-database importer above
+ * only appends; this one never touches an existing database.
+ */
+export function importTransferDocument(
+  workspaceId: string,
+  doc: TransferDoc,
+  source: 'json' | 'trello' = 'json',
+  db: LearningHubDB = getDb(),
+) {
+  return withTransaction((tx) => {
+    const handle = tx as unknown as LearningHubDB
+    const plan = planTransfer(doc, newBlockId)
+    const created = createStoredDatabase({ workspaceId, title: plan.title }, handle)
+    // The new database starts with one title property and one view. Reuse both
+    // so the stored defaults stay valid, and point the plan at their ids.
+    const titleStored = created.properties[0]
+    const titlePlan = plan.properties.find((p) => p.type === 'title')!
+    const rename = (text: string) => text.replaceAll(titlePlan.id, titleStored.id)
+    const defaultView = created.views[0]
+    const views = plan.views.map((v, i) => ({
+      ...v,
+      id: i === 0 ? defaultView.id : v.id,
+      config: JSON.parse(rename(JSON.stringify(v.config))),
+    }))
+    handle
+      .update(databaseProperties)
+      .set({ name: titlePlan.name })
+      .where(eq(databaseProperties.id, titleStored.id))
+      .run()
+    const properties = plan.properties.map((p) =>
+      p.id === titlePlan.id ? { ...titleStored, name: titlePlan.name } : p,
+    )
+    for (const p of properties) {
+      validateProperty(p)
+      if (p.id !== titleStored.id)
+        handle
+          .insert(databaseProperties)
+          .values({ ...p, databaseId: created.id })
+          .run()
+    }
+    const draft = { ...created, properties, views }
+    for (const v of views) {
+      validateView(draft, v)
+      if (v.id === defaultView.id)
+        handle
+          .update(databaseViews)
+          .set({ name: v.name, layout: v.layout, config: v.config })
+          .where(eq(databaseViews.id, v.id))
+          .run()
+      else
+        handle
+          .insert(databaseViews)
+          .values({ ...v, databaseId: created.id })
+          .run()
+    }
+    let pages = new Map<string, Page>(
+      handle
+        .select()
+        .from(workspacePages)
+        .where(eq(workspacePages.workspaceId, workspaceId))
+        .all()
+        .map((p) => [p.id, p]),
+    )
+    let position: string | null = null
+    const createdRowIds: string[] = []
+    const now = Math.max(Date.now(), ...[...pages.values()].map((p) => p.updatedAt))
+    for (const incoming of plan.rows) {
+      const change = createPage(
+        pages,
+        { workspaceId, parentId: created.pageId, kind: 'row', title: incoming.title },
+        now,
+      )
+      const page = change.changed[0]
+      pages = change.pages
+      position = between(position, null)
+      const row = {
+        id: newBlockId(),
+        pageId: page.id,
+        title: page.title,
+        values: incoming.values,
+        position,
+        createdAt: page.createdAt,
+        updatedAt: page.updatedAt,
+        deletedAt: null,
+      }
+      validateRow(row, properties)
+      createdRowIds.push(row.id)
+      handle.insert(workspacePages).values(page).run()
+      handle
+        .insert(workspacePageBodies)
+        .values({ pageId: page.id, blocks: [], updatedAt: now })
+        .run()
+      handle
+        .insert(databaseRows)
+        .values({ id: row.id, databaseId: created.id, pageId: page.id, position })
+        .run()
+      for (const [propertyId, value] of Object.entries(row.values))
+        if (value !== null)
+          handle.insert(databaseValues).values({ rowId: row.id, propertyId, value }).run()
+    }
+    const runId = recordImportRun(handle, {
+      databaseId: created.id,
+      workspaceId,
+      source,
+      createdDatabase: true,
+      rowIds: createdRowIds,
+      propertyIds: properties.filter((p) => p.id !== titleStored.id).map((p) => p.id),
+      options: [],
+      stamp: now,
+    })
+    return {
+      runId,
+      databaseId: created.id,
+      pageId: created.pageId,
+      rows: plan.rows.length,
+      properties: properties.length,
+      views: views.length,
+      warnings: plan.warnings,
+    }
+  }, db)
 }
