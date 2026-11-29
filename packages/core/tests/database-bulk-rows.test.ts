@@ -165,7 +165,7 @@ it('undo of a restore refuses to trash a newly created live descendant', () => {
     ...state,
     rows: state.rows.map((r) => (r.id === row.id ? { ...r, deletedAt: 3 } : r)),
   }
-  const input = { rowIds: [row.id], change: { kind: 'restore' } } as const
+  const input = { rowIds: [row.id], change: { kind: 'restore' as const } }
   const restored = planBulkRows(deletedState, deletedPages, input, 4)
   const livePages = new Map(deletedPages)
   for (const p of restored.patches[0].afterPages) livePages.set(p.id, p)
