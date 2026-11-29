@@ -4,7 +4,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 
 ### SOC-901 Creating a guild and what founding costs
 
-- **Parent / sub-features:** SOC-200 area. Children SOC-902 (roles).
+- **Parent / sub-features:** area 21 leagues. Children SOC-902 (roles).
 - **What it does:** A user can found a guild with a name, a short description and a join rule, and founding is free and limited so the list does not fill with empty shells.
 - **Rules and edge cases:**
   - 1. Founding takes a name of 3 to 40 characters, a description of up to 280, a language and a join rule.

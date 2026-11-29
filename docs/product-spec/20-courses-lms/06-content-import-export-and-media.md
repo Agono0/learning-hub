@@ -88,7 +88,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 
 ### LMS-073 A question bank shared across courses
 
-- **Parent / sub-features:** LMS-030 assessment. Children LMS-074 (rubrics).
+- **Parent / sub-features:** LMS-001..008 assessment. Children LMS-074 (rubrics).
 - **What it does:** Questions live in a bank that any course can draw from, and a course that draws a question keeps its own copy so a later bank edit does not change a published quiz.
 - **Rules and edge cases:**
   - 1. A bank question has a kind, a prompt, answers, an explanation and tags, and the kinds match the ones the app already grades.
@@ -103,14 +103,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **API and events:** `POST /api/bank/questions`, `POST /api/authoring/lessons/:id/draw`, `POST /api/bank/questions/:id/archive`. Events: `bank.question_copied` (`new`).
 - **UI:** bank browser inside the lesson editor.
 - **Repo placement:** `packages/core/src/authoring/question-bank.ts` (`new`).
-- **Dependencies:** LMS-030, LMS-067, LMS-020.
+- **Dependencies:** LMS-001..008, LMS-067, LMS-020.
 - **Acceptance:**
   - [ ] A drawn question is a copy and grading uses the copy.
   - [ ] Editing the source does not change a copy.
   - [ ] A question in use cannot be deleted, only archived.
   - [ ] Each copy records its source version.
 - **Test plan:** unit tests for the copy and the source edit isolation; a test that grading reads the copy; a test for the delete refusal.
-- **Sources:** our design; the question kinds are restated from LMS-030 in this folder, and the bank idea is compared with `../research/moodle-inventory-01.md` (official docs, not tested).
+- **Sources:** our design; the question kinds are restated from LMS-001..008 in this folder, and the bank idea is compared with `../research/moodle-inventory-01.md` (official docs, not tested).
 - **Baseline:** `[ ]` no question bank exists.
 - **Arabic and RTL:** Prompts and answers follow their own direction; the browser reads right to left; tags in Arabic keep direction.
 
@@ -131,7 +131,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **API and events:** `POST /api/authoring/rubrics`, `POST /api/grading/rubric/:submissionId`. Events: `rubric.result_recorded` (`new`).
 - **UI:** rubric editor and the grading panel.
 - **Repo placement:** `packages/core/src/grading/rubric.ts` (`new`, scoring as a pure function).
-- **Dependencies:** LMS-030, LMS-050, LMS-057.
+- **Dependencies:** LMS-001..008, LMS-050, LMS-057.
 - **Acceptance:**
   - [ ] A rubric total must equal the assignment maximum.
   - [ ] The score is the sum of the picks.

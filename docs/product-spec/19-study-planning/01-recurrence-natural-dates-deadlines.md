@@ -12,7 +12,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Res
 
 ### PLN-101 Recurrence base: scheduled versus completion
 
-- **Parent / sub-features:** PLN-100 recurring tasks. Children: PLN-102 end bounds, PLN-103 undo of a completed occurrence.
+- **Parent / sub-features:** area 19 planning, recurring tasks. Children: PLN-102 end bounds, PLN-103 undo of a completed occurrence.
 - **What it does:** a repeating task can compute its next date from the schedule or from the day the user actually completed it. The user picks one when creating the repeat, and the dialog shows the next three dates as a preview.
 - **Rules and edge cases:**
   1. `scheduled` keeps the calendar rhythm even if completed late.
@@ -39,7 +39,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Res
 
 ### PLN-102 Natural-language dates and repeat phrases in Arabic and English
 
-- **Parent / sub-features:** PLN-100. Children: PLN-104 durations.
+- **Parent / sub-features:** area 19 planning. Children: PLN-104 durations.
 - **What it does:** when the user types a task title, date and repeat words are recognized and highlighted, then removed from the title and turned into fields. It works in English and Arabic.
 - **Rules and edge cases:**
   1. Recognized words are tokenized with positions so they can be highlighted and edited.
@@ -65,7 +65,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Res
 
 ### PLN-103 Deadlines are separate from scheduled dates
 
-- **Parent / sub-features:** PLN-100. Related: RMD-011.
+- **Parent / sub-features:** area 19 planning. Related: RMD-011.
 - **What it does:** a task can have a scheduled date (when to work on it) and a deadline (when it is due). Lists show urgency from the deadline and never move the scheduled date.
 - **Rules and edge cases:**
   1. Urgency levels: none, past, today, soon (within 3 days), later. The 3 days is the current constant and is a proposal to confirm.

@@ -1,10 +1,10 @@
 # 19.8 Import, export and calendar sync
 
-Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Builds on PLN-100..167 and CAL-001..006. No calendar provider is connected in the repo today; the sync entries below describe what the app must do and mark plainly which parts have no code behind them. Time zone rules follow CAL-004.
+Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Builds on PLN-101..167 and CAL-001..006. No calendar provider is connected in the repo today; the sync entries below describe what the app must do and mark plainly which parts have no code behind them. Time zone rules follow CAL-004.
 
 ### PLN-170 Export the plan as a calendar file
 
-- **Parent / sub-features:** PLN-100 planning area. Children PLN-171 (import), PLN-173 (CSV).
+- **Parent / sub-features:** area 19 planning. Children PLN-171 (import), PLN-173 (CSV).
 - **What it does:** The user can download the plan as one iCalendar file, with blocks, exam dates and deadlines as events, so the plan can sit in a calendar the app does not talk to.
 - **Rules and edge cases:**
   - 1. The file is built on the server from the same query the week view reads, so the export cannot disagree with the screen.

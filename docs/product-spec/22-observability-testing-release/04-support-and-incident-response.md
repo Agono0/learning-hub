@@ -4,7 +4,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 
 ### REL-501 Incident severity ladder and who is paged
 
-- **Parent / sub-features:** REL-100 area. Children REL-502 (status copy), REL-505 (review).
+- **Parent / sub-features:** area 22 observability. Children REL-502 (status copy), REL-505 (review).
 - **What it does:** Every incident gets a severity from a fixed ladder, and the severity decides who is told and how fast. The ladder is written down so the decision is not made in the moment.
 - **Rules and edge cases:**
   - 1. Four severities: S1 data loss or total outage, S2 a core flow broken for many users, S3 a flow degraded or broken for few, S4 cosmetic or single user.

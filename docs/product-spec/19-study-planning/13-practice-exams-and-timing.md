@@ -1,6 +1,6 @@
 # 19.13 Practice exams and timing
 
-Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Builds on PLN-100..217 and LMS-030. Grounded in `packages/core/src/exam-prep/model.ts` (`perDay` 30, `maxPerDay` 500, `minGain` 0.01, `maxReviewsPerCard` 3, `maxCards` 4000 and 8000, `maxHorizonDays` 366) and `packages/core/src/study-session/model.ts` (`maxCards` 100). A practice exam is a timed run of the course's own items; it does not predict a real result, and every entry says so where it matters.
+Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Builds on PLN-101..217 and LMS-001..008. Grounded in `packages/core/src/exam-prep/model.ts` (`perDay` 30, `maxPerDay` 500, `minGain` 0.01, `maxReviewsPerCard` 3, `maxCards` 4000 and 8000, `maxHorizonDays` 366) and `packages/core/src/study-session/model.ts` (`maxCards` 100). A practice exam is a timed run of the course's own items; it does not predict a real result, and every entry says so where it matters.
 
 ### PLN-220 A timed practice run
 
@@ -19,7 +19,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **API and events:** `POST /api/practice/runs`, `POST /api/practice/runs/:id/end`. Events: `practice.started`, `practice.ended` (`new`).
 - **UI:** setup screen and the timed run screen.
 - **Repo placement:** `packages/core/src/practice/run.ts` (`new`).
-- **Dependencies:** PLN-120, LMS-030, PLN-211.
+- **Dependencies:** PLN-120, LMS-001..008, PLN-211.
 - **Acceptance:**
   - [ ] A short paper is offered at the available count and stated before starting.
   - [ ] At the time limit unanswered items are recorded as unanswered.
@@ -47,7 +47,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **API and events:** none new beyond the run end.
 - **UI:** result screen.
 - **Repo placement:** `packages/core/src/practice/score.ts` (`new`).
-- **Dependencies:** PLN-220, LMS-030, LMS-050.
+- **Dependencies:** PLN-220, LMS-001..008, LMS-050.
 - **Acceptance:**
   - [ ] Unanswered items count as not correct and this is stated.
   - [ ] No grade is written to the gradebook.

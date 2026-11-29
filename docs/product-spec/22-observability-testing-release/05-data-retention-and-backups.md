@@ -4,7 +4,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 
 ### REL-601 A retention schedule per kind of data
 
-- **Parent / sub-features:** REL-500 area. Children REL-604 (deletion), REL-605 (logs).
+- **Parent / sub-features:** area 22 retention. Children REL-604 (deletion), REL-605 (logs).
 - **What it does:** Every kind of row has a stated retention period and a stated reason, and one job enforces it, so data is not kept forever by inattention.
 - **Rules and edge cases:**
   - 1. The schedule is a table in code: kind, table, period, reason, and whether it is deleted or anonymised.

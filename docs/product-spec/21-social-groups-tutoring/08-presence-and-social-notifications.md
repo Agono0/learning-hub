@@ -4,7 +4,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 
 ### SOC-801 Presence: what the app says about who is here
 
-- **Parent / sub-features:** SOC-300 area, SOC-303. Children SOC-802 (invites), SOC-805 (typing).
+- **Parent / sub-features:** area 21 rooms, SOC-303. Children SOC-802 (invites), SOC-805 (typing).
 - **What it does:** In a room the app shows who is present, and presence is a live connection state, not a last seen timestamp that lingers for days.
 - **Rules and edge cases:**
   - 1. Presence exists only inside a room, a duel or a raid, and there is no global online list and no last seen time on a profile.
@@ -32,7 +32,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 
 ### SOC-802 Invitations with a stated lifetime
 
-- **Parent / sub-features:** SOC-801, SOC-200 area. Children SOC-803 (room codes).
+- **Parent / sub-features:** SOC-801, area 21 leagues. Children SOC-803 (room codes).
 - **What it does:** A user invites someone to a room, a guild or a league with a link that expires, can be used a stated number of times, and can be revoked.
 - **Rules and edge cases:**
   - 1. An invite carries a lifetime between 60 seconds and 7 days, 20 uses, 5 active invites per user, a 7 day tombstone after use and at most 1000 stored, matching `packages/core/src/leagues/invites.ts`.

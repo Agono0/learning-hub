@@ -75,7 +75,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **API and events:** `POST /api/authoring/lessons/:id/check`. Events: none.
 - **UI:** checklist panel next to the publish action.
 - **Repo placement:** `packages/core/src/authoring/publish-check.ts` (`new`, one function per item).
-- **Dependencies:** LMS-060, LMS-021, LMS-030.
+- **Dependencies:** LMS-060, LMS-021, LMS-001..008.
 - **Acceptance:**
   - [ ] Every checklist item is computed by code except the placeholder scan.
   - [ ] A failing item names its reason.

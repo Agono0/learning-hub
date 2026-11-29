@@ -1,10 +1,10 @@
 # 19.6 Routines, templates and the weekly review
 
-Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Builds on PLN-100..146. The weekly report exists in `packages/core/src/weekly.ts` (`computeWeeklyReportMetrics`, `ruleBasedSuggestions`) and the page `apps/web/app/weekly/page.tsx` exists. Template ideas are compared with `../research/obsidian-inventory-13-templates.md` (ideas only) and `../research/notion-inventory-03-templates.md` (ideas only).
+Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Builds on PLN-101..146. The weekly report exists in `packages/core/src/weekly.ts` (`computeWeeklyReportMetrics`, `ruleBasedSuggestions`) and the page `apps/web/app/weekly/page.tsx` exists. Template ideas are compared with `../research/obsidian-inventory-13-templates.md` (ideas only) and `../research/notion-inventory-03-templates.md` (ideas only).
 
 ### PLN-150 Study routines as a weekly template
 
-- **Parent / sub-features:** PLN-100 planning area. Children PLN-151 (templates), PLN-152 (weekly review).
+- **Parent / sub-features:** area 19 planning. Children PLN-151 (templates), PLN-152 (weekly review).
 - **What it does:** A routine is a named weekly pattern of blocks, such as weekday mornings at 7 for 45 minutes. Applying it writes blocks for the chosen weeks, and editing the routine never rewrites blocks already written.
 - **Rules and edge cases:**
   - 1. A routine has a name, up to 14 entries of weekday, start, minutes and course, and a colour from the theme palette.

@@ -4,7 +4,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 
 ### REL-801 Mobile release channels and who gets a build
 
-- **Parent / sub-features:** REL-400 area. Children REL-802 (submission), REL-804 (rollout).
+- **Parent / sub-features:** area 22 release. Children REL-802 (submission), REL-804 (rollout).
 - **What it does:** Mobile builds move through three channels (internal, beta, production) and a build is promoted by moving a pointer, matching the update model already described in `docs/updates.md`.
 - **Rules and edge cases:**
   - 1. The channels are internal, beta and production, and a build belongs to exactly one at a time.

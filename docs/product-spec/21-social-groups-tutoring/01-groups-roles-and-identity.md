@@ -4,7 +4,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Thi
 
 ### SOC-101 The group as the base social unit
 
-- **Parent / sub-features:** SOC-100 social area. Children SOC-102 (guild identity), SOC-103 (invites), SOC-105 (roles).
+- **Parent / sub-features:** area 21 groups. Children SOC-102 (guild identity), SOC-103 (invites), SOC-105 (roles).
 - **What it does:** A group is a small set of people studying together, with a name, an optional topic, a roster with roles and a shared space for chat and shared decks. A guild is a group that also pools study XP and levels up. One model carries both, so a study group can become a guild without a migration of its people.
 - **Rules and edge cases:**
   - 1. A group has an id, a name of 2 to 30 characters, a tag of 2 to 6 characters and an optional description of up to 200 characters, matching the guild shape already in `packages/core/src/guilds/index.ts`.

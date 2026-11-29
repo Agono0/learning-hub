@@ -1,10 +1,10 @@
 # 21.11 Tutor availability and matching
 
-Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Builds on SOC-401..408 and SOC-1001..1008. This file extends tutoring (SOC-400 area) with the part that decides who can help whom and when. The rule from SOC-401 stands: the app records sessions and never moves money, so there is no price, no charge, no payout and no booking fee anywhere below.
+Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Builds on SOC-401..408 and SOC-1001..1008. This file extends tutoring (area 21 tutoring) with the part that decides who can help whom and when. The rule from SOC-401 stands: the app records sessions and never moves money, so there is no price, no charge, no payout and no booking fee anywhere below.
 
 ### SOC-1101 Availability windows a tutor states
 
-- **Parent / sub-features:** SOC-400 area, SOC-406. Children SOC-1102 (matching).
+- **Parent / sub-features:** area 21 tutoring, SOC-406. Children SOC-1102 (matching).
 - **What it does:** A tutor states the windows when they are willing to help, in their own zone, and a learner can only ask inside a window.
 - **Rules and edge cases:**
   - 1. A window has a weekday, a start time, an end time and a zone, and at most 20 windows are stored per tutor (`proposal`).

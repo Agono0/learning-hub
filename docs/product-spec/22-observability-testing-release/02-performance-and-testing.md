@@ -4,7 +4,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Pre
 
 ### REL-201 The test pyramid as it exists, stated honestly
 
-- **Parent / sub-features:** REL-200 testing. Children REL-202 (fixtures), REL-203 (visual), REL-204 (flaky policy).
+- **Parent / sub-features:** area 22 testing. Children REL-202 (fixtures), REL-203 (visual), REL-204 (flaky policy).
 - **What it does:** The repo has four kinds of test: pure unit tests in core, handler tests, browser tests with Playwright, and worker tests. This entry states where a new behaviour belongs, so a test lands at the cheapest level that can catch the bug.
 - **Rules and edge cases:**
   - 1. Pure logic goes in `packages/core/tests/<module>.test.ts`, next to the module it covers.
@@ -172,7 +172,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Pre
 
 ### REL-207 Performance of the heavy read paths, measured where they run
 
-- **Parent / sub-features:** REL-107, REL-200.
+- **Parent / sub-features:** REL-107, area 22 testing.
 - **What it does:** Three reads are known to be heavy: the deck list with card counts, the planner review forecast and the weekly report. Each has a query budget and a time budget, and a change that exceeds either is visible before merge.
 - **Rules and edge cases:**
   - 1. Each has a stated query count for a dataset of 1000 cards and 50 decks (`proposal`), asserted in a test that counts queries.
@@ -215,7 +215,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Pre
 - **API and events:** none.
 - **UI:** none.
 - **Repo placement:** this file and the release notes; manual scripts under `docs/` (`proposal`).
-- **Dependencies:** REL-201, REL-500 range.
+- **Dependencies:** REL-201, area 22 retention.
 - **Acceptance:**
   - [ ] Every untested area has a manual script.
   - [ ] A release note names the scripts that were run.

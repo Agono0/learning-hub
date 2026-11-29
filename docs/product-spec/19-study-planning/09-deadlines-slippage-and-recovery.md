@@ -1,10 +1,10 @@
 # 19.9 Deadlines, slippage and recovery
 
-Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Builds on PLN-100..177 and CAL-001..006. Deadline handling rests on the existing block and task model; the exam-prep plan limits in `packages/core/src/exam-prep/model.ts` (perDay 30, maxPerDay 500, minGain 0.01, maxReviewsPerCard 3, maxHorizonDays 366) are the numbers used where a plan is rebuilt. Nothing here promises a grade or a guaranteed finish date.
+Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Builds on PLN-101..177 and CAL-001..006. Deadline handling rests on the existing block and task model; the exam-prep plan limits in `packages/core/src/exam-prep/model.ts` (perDay 30, maxPerDay 500, minGain 0.01, maxReviewsPerCard 3, maxHorizonDays 366) are the numbers used where a plan is rebuilt. Nothing here promises a grade or a guaranteed finish date.
 
 ### PLN-180 Deadlines: hard, soft and the difference
 
-- **Parent / sub-features:** PLN-100 planning area. Children PLN-181 (slippage).
+- **Parent / sub-features:** area 19 planning. Children PLN-181 (slippage).
 - **What it does:** A deadline is marked hard or soft, and the marker changes what the planner will do: a hard deadline is never moved automatically, and a soft one can be renegotiated with the user's consent.
 - **Rules and edge cases:**
   - 1. Every deadline has a kind of hard or soft, and the kind is set at creation with soft as the default.

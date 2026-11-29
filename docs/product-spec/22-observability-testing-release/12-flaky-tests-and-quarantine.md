@@ -4,7 +4,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 
 ### REL-1401 A retry that is recorded, not hidden
 
-- **Parent / sub-features:** REL-200 area. Children REL-1402 (flake report).
+- **Parent / sub-features:** area 22 testing. Children REL-1402 (flake report).
 - **What it does:** A failed test may be retried once, and every retry is recorded with the test name and the job, so a passing pipeline cannot hide a test that only passes on the second try.
 - **Rules and edge cases:**
   - 1. The retry count is one per test, and the job fails if the retry also fails.

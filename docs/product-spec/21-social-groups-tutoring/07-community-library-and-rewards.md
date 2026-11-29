@@ -4,7 +4,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 
 ### SOC-701 Community items: what may be shared and by whom
 
-- **Parent / sub-features:** SOC-300 area, SOC-303. Children SOC-702 (review), SOC-704 (rewards).
+- **Parent / sub-features:** area 21 rooms, SOC-303. Children SOC-702 (review), SOC-704 (rewards).
 - **What it does:** A user can share a deck or a set of cards with the community library, and the item carries its author, its language and its licence line. Sharing is opt in and reversible.
 - **Rules and edge cases:**
   - 1. An item is one of deck, card set or quiz, matching the kinds already in `communityItemSchema`, and a kind not in that list is refused.
@@ -88,7 +88,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 
 ### SOC-704 Study rewards that are not money
 
-- **Parent / sub-features:** SOC-700 area, SOC-705. Children SOC-706 (guild bonuses).
+- **Parent / sub-features:** area 21 community, SOC-705. Children SOC-706 (guild bonuses).
 - **What it does:** Consistent study earns badges and a streak, and the rewards are cosmetic and visible only where the user chooses. Nothing is bought, sold or converted.
 - **Rules and edge cases:**
   - 1. The reward set is badges for stated milestones and a streak count, and there is no currency, no balance and no store.
@@ -116,7 +116,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 
 ### SOC-705 Guild milestones and bonuses, honestly bounded
 
-- **Parent / sub-features:** SOC-704, SOC-200 area. Children SOC-706.
+- **Parent / sub-features:** SOC-704, area 21 leagues. Children SOC-706.
 - **What it does:** A guild earns a milestone at stated point totals and the milestone gives a stated bonus, and the numbers are the ones already in the code rather than new ones.
 - **Rules and edge cases:**
   - 1. The milestones are 0, 1000, 3500, 8000, 16000 and 30000 points, and the bonuses are 0, 2, 5, 8, 12 and 15 percent, matching `packages/core/src/guilds/index.ts`.

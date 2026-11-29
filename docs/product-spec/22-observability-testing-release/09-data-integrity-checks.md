@@ -4,7 +4,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 
 ### REL-1001 Orphan rows: what points at nothing
 
-- **Parent / sub-features:** REL-600 area. Children REL-1002 (counts), REL-1004 (repair).
+- **Parent / sub-features:** area 22 capacity. Children REL-1002 (counts), REL-1004 (repair).
 - **What it does:** A scheduled check finds rows that point at a parent that no longer exists, and reports each kind with a count and a sample id, so a delete path that forgot a child is found before a user notices.
 - **Rules and edge cases:**
   - 1. The check covers the relations that have a foreign key and the ones that do not, and the two lists are separate and both stated.

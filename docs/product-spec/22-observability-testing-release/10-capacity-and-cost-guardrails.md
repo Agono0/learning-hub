@@ -4,7 +4,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 
 ### REL-1101 Knowing how big the database actually is
 
-- **Parent / sub-features:** REL-600 area. Children REL-1102 (storage growth).
+- **Parent / sub-features:** area 22 capacity. Children REL-1102 (storage growth).
 - **What it does:** A daily job records the row count and size per table, so growth is a number with a history rather than a surprise.
 - **Rules and edge cases:**
   - 1. The job records row count and total size per table, and the run time, once a day.

@@ -4,7 +4,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Eve
 
 ### LMS-020 Course, track, unit, lesson hierarchy
 
-- **Parent / sub-features:** LMS-000 course area. Children LMS-021 (lesson types), LMS-022 (project stages), LMS-023 (ordering and prerequisites).
+- **Parent / sub-features:** area 20 course. Children LMS-021 (lesson types), LMS-022 (project stages), LMS-023 (ordering and prerequisites).
 - **What it does:** Content is a four-level tree: a track groups courses, a course groups units, a unit groups lessons. The learner sees the tree, the course shows progress over it, and the planner reads lesson estimates from it.
 - **Rules and edge cases:**
   - 1. A course belongs to exactly one track (`courses.trackId` is not null, `packages/db/src/schema.ts:365`).

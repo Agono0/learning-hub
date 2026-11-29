@@ -1,10 +1,10 @@
 # 19.5 Planner views, reminders and nudges
 
-Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Builds on PLN-100..137. The reminder and notification modules exist (`packages/core/src/tasks/reminders.ts`, `packages/core/src/reminders`, `packages/core/src/notification-center`), and the pages `apps/web/app/planner/page.tsx`, `apps/web/app/schedule/page.tsx` and `apps/web/app/workload/page.tsx` exist. Nothing in this file claims a notification behaviour that was not read in those modules.
+Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Builds on PLN-101..137. The reminder and notification modules exist (`packages/core/src/tasks/reminders.ts`, `packages/core/src/reminders`, `packages/core/src/notification-center`), and the pages `apps/web/app/planner/page.tsx`, `apps/web/app/schedule/page.tsx` and `apps/web/app/workload/page.tsx` exist. Nothing in this file claims a notification behaviour that was not read in those modules.
 
 ### PLN-140 Planner views: day, week, agenda
 
-- **Parent / sub-features:** PLN-100 planning area. Children PLN-141 (reminders), PLN-145 (nudges).
+- **Parent / sub-features:** area 19 planning. Children PLN-141 (reminders), PLN-145 (nudges).
 - **What it does:** The same blocks and tasks appear in three views: a day column, a week grid and a plain agenda list. Each view states its range, and switching views keeps the selected date.
 - **Rules and edge cases:**
   - 1. The day view shows one local day from the day boundary in CAL-004, with blocks placed by their start and end.

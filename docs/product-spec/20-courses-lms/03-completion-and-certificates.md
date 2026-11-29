@@ -4,7 +4,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Pre
 
 ### LMS-040 Completion rules per lesson type
 
-- **Parent / sub-features:** LMS-000 course area. Children LMS-041 (progress), LMS-046 (complete versus pass).
+- **Parent / sub-features:** area 20 course. Children LMS-041 (progress), LMS-046 (complete versus pass).
 - **What it does:** Each lesson type has one completion rule: reading and video by time or by a manual mark, exercise and quiz by a score threshold, project and capstone by a checklist. The rule is shown on the lesson and in the course settings.
 - **Rules and edge cases:**
   - 1. Reading completes on a manual mark, or after a reading time the author sets (`proposal`, default 2 minutes) if they chose time-based completion.

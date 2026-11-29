@@ -4,7 +4,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 
 ### REL-901 What is searchable, and what never is
 
-- **Parent / sub-features:** REL-100 area. Children REL-902 (freshness), REL-906 (privacy).
+- **Parent / sub-features:** area 22 observability. Children REL-902 (freshness), REL-906 (privacy).
 - **What it does:** One table in code lists every searchable kind of content and its scope, so a new table cannot become searchable by accident and private content cannot leak through a search box.
 - **Rules and edge cases:**
   - 1. The searchable kinds are: courses the user can open, lessons in them, community items that are listed, and the user's own cards, decks and notes.

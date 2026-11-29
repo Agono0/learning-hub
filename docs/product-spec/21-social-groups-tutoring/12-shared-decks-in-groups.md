@@ -4,7 +4,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 
 ### SOC-1201 Sharing a deck with a group
 
-- **Parent / sub-features:** SOC-100 area, SOC-303. Children SOC-1202 (roles).
+- **Parent / sub-features:** area 21 groups, SOC-303. Children SOC-1202 (roles).
 - **What it does:** A user can share a deck with a group or guild they belong to, and the share is a snapshot the group can study from, not a live link to the author's deck.
 - **Rules and edge cases:**
   - 1. Only the deck's owner can share it, and the share names one group.

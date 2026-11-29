@@ -1,10 +1,10 @@
 # 19.3 Exam countdown, coverage pace and readiness-gated review planning
 
-Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Builds on PLN-100..114. Every constant quoted as a repo value was read in the tree; every other number is marked `proposal`. Research is cited per entry from `../research/` and nothing was fetched for this file.
+Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Builds on PLN-101..114. Every constant quoted as a repo value was read in the tree; every other number is marked `proposal`. Research is cited per entry from `../research/` and nothing was fetched for this file.
 
 ### PLN-120 Exam countdown anchors
 
-- **Parent / sub-features:** PLN-100 planning area. Children PLN-121 (coverage pace), PLN-127 (after the exam). Related PLN-103.
+- **Parent / sub-features:** area 19 planning. Children PLN-121 (coverage pace), PLN-127 (after the exam). Related PLN-103.
 - **What it does:** An exam is one row with a title, an optional course and a date. The planner, the exam-prep planner and the countdown card all read that row. One course may have several exams, and an exam may have no course at all, for a national exam that is not taught inside the app.
 - **Rules and edge cases:**
   - 1. `exam_dates.date` is an ISO date with no time of day. A start time, when the user gives one, goes in a separate field and never inside the date string.
@@ -199,7 +199,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 
 ### PLN-127 After the exam: archive, debrief and carry-over
 
-- **Parent / sub-features:** PLN-120. Children PLN-128 (debrief prompts).
+- **Parent / sub-features:** PLN-120. Debrief prompts live in this entry.
 - **What it does:** When an exam passes, the plan closes, the app asks three short questions about what worked, and the review load that was aimed at the exam returns to the normal scheduler.
 - **Rules and edge cases:**
   - 1. On the day after the exam the plan is archived, not deleted, and the exam row is kept as past.

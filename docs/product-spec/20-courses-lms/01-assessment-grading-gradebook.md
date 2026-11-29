@@ -4,7 +4,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Sou
 
 ### LMS-001 Assignment with three separate dates
 
-- **Parent / sub-features:** LMS-000 assignments. Children: LMS-002 states, LMS-003 attempts.
+- **Parent / sub-features:** area 20 course assignments. Children: LMS-002 states, LMS-003 attempts.
 - **What it does:** A teacher creates an assignment with an optional open date, due date and cut-off date. Each does one job: open date blocks early submission, due date marks late, cut-off date removes the submit action.
 - **Rules and edge cases:**
   1. Open date blocks submitting but the instructions stay readable.
@@ -31,7 +31,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Sou
 
 ### LMS-002 Submission states and teacher actions
 
-- **Parent / sub-features:** LMS-000. Parent of LMS-004 grading.
+- **Parent / sub-features:** area 20 course. Parent of LMS-004 grading.
 - **What it does:** A submission moves through draft, submitted, locked and reopened. A teacher can lock a submission or revert it to draft, one at a time or in bulk.
 - **Rules and edge cases:**
   1. With 'require submit' on, a learner edits a draft freely and cannot edit after submitting.
@@ -81,7 +81,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Sou
 
 ### LMS-004 Grading with rubric and marking-guide forms
 
-- **Parent / sub-features:** LMS-000. Children: LMS-005 release.
+- **Parent / sub-features:** area 20 course. Children: LMS-005 release.
 - **What it does:** A teacher grades with a rubric or a per-criterion marking guide. The form has a status (draft or ready) and a version. Editing a form in use flags existing grades 'needs review' and never rescores silently.
 - **Rules and edge cases:**
   1. Only a ready form can grade.
@@ -131,7 +131,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Sou
 
 ### LMS-006 Quiz behaviours, attempts and review options
 
-- **Parent / sub-features:** LMS-000. Related: exam-prep.
+- **Parent / sub-features:** area 20 course. Related: exam-prep.
 - **What it does:** A quiz is built from a question bank. Its behaviour (deferred, immediate, interactive with tries, adaptive, certainty-based) changes when feedback and grades appear. Review options control what a learner sees and when.
 - **Rules and edge cases:**
   1. Behaviour is a property of the quiz.
@@ -158,7 +158,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Sou
 
 ### LMS-007 Completion rules and access restrictions on the same node
 
-- **Parent / sub-features:** LMS-000. Related: course-path.
+- **Parent / sub-features:** area 20 course. Related: course-path.
 - **What it does:** Each course item can have completion rules (viewed, score reached, marked by learner) and access restrictions (date, grade, group, another item's completion). The path view shows both on one node.
 - **Rules and edge cases:**
   1. Rules combine with all or any.
@@ -182,7 +182,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Sou
 
 ### LMS-008 Gradebook categories, weights and periods
 
-- **Parent / sub-features:** LMS-000.
+- **Parent / sub-features:** area 20 course.
 - **What it does:** A course gradebook groups items in categories with weights and shows a total. Grading periods can limit what counts.
 - **Rules and edge cases:**
   1. Aggregation methods are explicit and shown to the teacher.
@@ -206,7 +206,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Sou
 
 ### LMS-009 Interoperability: SCORM and LTI as a bounded decision
 
-- **Parent / sub-features:** LMS-000.
+- **Parent / sub-features:** area 20 course.
 - **What it does:** Decide whether the app imports SCORM packages or acts as an LTI tool. This entry records the decision, scope and risk. No implementation is assumed.
 - **Rules and edge cases:**
   1. Importing third-party packages runs untrusted code, so any import runs in a sandboxed frame with no access to the app origin.
@@ -217,7 +217,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Sou
 - **API and events:** None until decided.
 - **UI:** None until decided.
 - **Repo placement:** `packages/core/src/share*/` (existing import and scan code).
-- **Dependencies:** LMS-000, area 11 permissions.
+- **Dependencies:** area 20 course, area 11 permissions.
 - **Acceptance:**
   - [ ] A decision record exists with scope and a threat model.
   - [ ] A sandboxed frame prototype proves a package cannot read the app's storage.

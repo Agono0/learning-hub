@@ -4,7 +4,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 
 ### REL-701 Static accessibility rules in the pipeline
 
-- **Parent / sub-features:** REL-200 area. Children REL-702 (keyboard).
+- **Parent / sub-features:** area 22 testing. Children REL-702 (keyboard).
 - **What it does:** The static job checks the rendered pages for a fixed set of accessibility rules and fails on a violation, so the cheapest checks run on every push instead of in a manual audit.
 - **Rules and edge cases:**
   - 1. The rules checked are: every image has a text alternative, every form control has a label, every button has an accessible name, heading levels do not skip, and no element sets `tabindex` above zero.
@@ -116,7 +116,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 
 ### REL-705 Localisation coverage and missing strings
 
-- **Parent / sub-features:** REL-200 area, LMS-086. Children REL-706 (RTL layout).
+- **Parent / sub-features:** area 22 testing, LMS-086. Children REL-706 (RTL layout).
 - **What it does:** The pipeline reports how much of the interface each language actually covers, and a string that exists in one language and not another fails the job rather than falling back silently.
 - **Rules and edge cases:**
   - 1. The source language is English, and every other language is compared against its key set.

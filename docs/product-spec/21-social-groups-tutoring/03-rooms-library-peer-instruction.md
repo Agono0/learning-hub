@@ -4,7 +4,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Pre
 
 ### SOC-301 Room codes and joining a study room
 
-- **Parent / sub-features:** SOC-300 rooms. Children SOC-302 (timer), SOC-303 (presence).
+- **Parent / sub-features:** area 21 rooms. Children SOC-302 (timer), SOC-303 (presence).
 - **What it does:** A room is joined with a six character code, a link or a scan. The code avoids characters that look alike when read aloud or written down, and the room shows whether each person joined with a verified device or as a guest.
 - **Rules and edge cases:**
   - 1. The code alphabet is `23456789ABCDEFGHJKMNPQRSTUVWXYZ`, 32 characters, excluding 0, 1, I, L and O, and a code is exactly 6 characters.
@@ -116,7 +116,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Pre
 
 ### SOC-305 Party raid: a shared goal with hit points
 
-- **Parent / sub-features:** SOC-303, SOC-300.
+- **Parent / sub-features:** SOC-303, area 21 rooms.
 - **What it does:** A small party takes on a study boss. Each review deals damage, the party has its own hit points, and the raid ends in victory or defeat with a combat log the party can read afterwards.
 - **Rules and edge cases:**
   - 1. A raid has a boss key, a boss name, boss hit points and a maximum, party hit points and a maximum, and one of four states: waiting, fighting, victory or defeat.
@@ -144,7 +144,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Pre
 
 ### SOC-306 Community library: shared decks and courses
 
-- **Parent / sub-features:** SOC-300. Children SOC-307.
+- **Parent / sub-features:** area 21 rooms. Children SOC-307.
 - **What it does:** People publish decks and courses to a community library, others download them, and a download records which version was taken so an update by the author can reach everyone who took it.
 - **Rules and edge cases:**
   - 1. An item is a deck or a course, with a title of 1 to 120 characters, an optional description of up to 1000, tags, a download count and a rating from 0 to 5.
@@ -172,7 +172,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Pre
 
 ### SOC-307 Peer instruction session with a concept test
 
-- **Parent / sub-features:** SOC-300. Related area 20 course sessions.
+- **Parent / sub-features:** area 21 rooms. Related area 20 course sessions.
 - **What it does:** A group runs a concept test in the classic sequence: individual vote, peer discussion, revote, synthesis, transfer question. The engine computes the gain and recommends the next move from the vote distribution.
 - **Rules and edge cases:**
   - 1. Phases are initial vote, peer discussion, revote, canonical synthesis and isomorphic transfer, in that order (`PIPhaseEnum`).

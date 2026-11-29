@@ -1,6 +1,6 @@
 # 20.7 Learner onboarding and placement
 
-Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Builds on LMS-020..077 and PLN-100..187. The course tree is `courses` (`packages/db/src/schema.ts` line 355), `units` (383), `lessons` (about 400) and `courseProjectStages` (526). Onboarding does not exist in the repo; every entry states what is missing. The rule across this file is that onboarding asks only for what it uses immediately and says what it will do with each answer.
+Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Builds on LMS-020..077 and PLN-101..187. The course tree is `courses` (`packages/db/src/schema.ts` line 355), `units` (383), `lessons` (about 400) and `courseProjectStages` (526). Onboarding does not exist in the repo; every entry states what is missing. The rule across this file is that onboarding asks only for what it uses immediately and says what it will do with each answer.
 
 ### LMS-080 First run: what is asked and what is skipped
 
@@ -47,7 +47,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **API and events:** `POST /api/onboarding/placement`, `GET /api/onboarding/placement/result`. Events: `placement.completed` (`new`).
 - **UI:** placement screens in the onboarding flow and a result page.
 - **Repo placement:** `packages/core/src/onboarding/placement.ts` (`new`).
-- **Dependencies:** LMS-080, LMS-073, LMS-030, PLN-110.
+- **Dependencies:** LMS-080, LMS-073, LMS-001..008, PLN-110.
 - **Acceptance:**
   - [ ] The check is optional and skipping starts at the first lesson.
   - [ ] The result places at a unit and shows no grade.

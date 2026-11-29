@@ -1,10 +1,10 @@
 # 19.4 Study sessions, daily targets and the study day
 
-Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Builds on PLN-100..127. Session selection exists in `packages/core/src/study-session/`; the daily target and the study day close-out are new. Constants quoted as repo values were read in the tree.
+Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Builds on PLN-101..127. Session selection exists in `packages/core/src/study-session/`; the daily target and the study day close-out are new. Constants quoted as repo values were read in the tree.
 
 ### PLN-130 Daily study target from the weekly template
 
-- **Parent / sub-features:** PLN-100 planning area. Children PLN-131 (breaks), PLN-134 (close-out), PLN-135 (missed sessions).
+- **Parent / sub-features:** area 19 planning. Children PLN-131 (breaks), PLN-134 (close-out), PLN-135 (missed sessions).
 - **What it does:** The weekly plan already divides available minutes across courses. The daily target turns that template into today's number: minutes of lessons, minutes of review, and a single progress ring on the planner. It never adds up to more than the capacity in PLN-126.
 - **Rules and edge cases:**
   - 1. Lesson minutes for today are the sum of the blocks whose weekday is today, using the rest day exclusion in `buildStudyPlan`.

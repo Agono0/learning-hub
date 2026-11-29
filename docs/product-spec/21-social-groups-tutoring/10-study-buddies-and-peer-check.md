@@ -4,7 +4,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 
 ### SOC-1001 Pairing with one buddy
 
-- **Parent / sub-features:** SOC-400 area, SOC-303. Children SOC-1002 (peer check).
+- **Parent / sub-features:** area 21 tutoring, SOC-303. Children SOC-1002 (peer check).
 - **What it does:** A user can pair with one buddy at a time for a course, and the pairing is mutual, stated, and ends in one action by either side.
 - **Rules and edge cases:**
   - 1. A pairing requires an invitation from one side and an explicit accept from the other, and neither side is paired by being added.

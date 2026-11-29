@@ -4,7 +4,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Pre
 
 ### SOC-501 Reports and the moderation queue
 
-- **Parent / sub-features:** SOC-500 safety. Children SOC-505 (enforcement), SOC-506 (audit).
+- **Parent / sub-features:** area 21 safety. Children SOC-505 (enforcement), SOC-506 (audit).
 - **What it does:** Any person can report a message, a question, a shared item, a tutor profile or a session. A report carries the item, a reason and an optional note, and lands in one queue that a moderator works through with the item in front of them.
 - **Rules and edge cases:**
   - 1. Report reasons are a fixed list: harassment, hate, sexual content, spam, copyright, impersonation, safety of a minor, other.
@@ -32,7 +32,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Pre
 
 ### SOC-502 Blocking, muting and what a block hides
 
-- **Parent / sub-features:** SOC-500.
+- **Parent / sub-features:** area 21 safety.
 - **What it does:** A block hides a person from you and you from them across the app. A mute hides their messages without changing anything else. Both are private and reversible.
 - **Rules and edge cases:**
   - 1. A block is mutual in effect: neither side sees the other's messages, questions, library items or group activity.
@@ -60,7 +60,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Pre
 
 ### SOC-503 Spam, rate limits and new-account limits
 
-- **Parent / sub-features:** SOC-500.
+- **Parent / sub-features:** area 21 safety.
 - **What it does:** Social actions are rate limited per person and per device, and a new account has tighter limits until it has some history. Limits are stated in the error, so a real person is never left guessing.
 - **Rules and edge cases:**
   - 1. Limits per hour (`proposal`): 20 questions, 40 answers, 10 library publishes, 20 join requests, 10 reports.
@@ -88,7 +88,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Pre
 
 ### SOC-504 Shared material: copyright, licence and the report path
 
-- **Parent / sub-features:** SOC-500, SOC-306.
+- **Parent / sub-features:** area 21 safety, SOC-306.
 - **What it does:** A person publishing a deck or a course states that they have the right to share it. A copyright report follows the same queue with a different resolution path, and a takedown hides the item from new downloads without deleting anyone's local copy.
 - **Rules and edge cases:**
   - 1. Publishing requires a checkbox that the content is the author's own or is shared under a licence they name.

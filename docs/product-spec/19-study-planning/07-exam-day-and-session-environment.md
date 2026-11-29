@@ -1,10 +1,10 @@
 # 19.7 Exam day and the session environment
 
-Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Builds on PLN-100..156 and LMS-050. Exam dates are a table in the schema (`examDates`, `packages/db/src/schema.ts` line 490) and past attempts are `courseExamAttempts` (line 551). Nothing here claims a notification or a device capability that was not read in the repo.
+Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Builds on PLN-101..156 and LMS-050. Exam dates are a table in the schema (`examDates`, `packages/db/src/schema.ts` line 490) and past attempts are `courseExamAttempts` (line 551). Nothing here claims a notification or a device capability that was not read in the repo.
 
 ### PLN-160 Exam day checklist built from the plan
 
-- **Parent / sub-features:** PLN-100 planning area, PLN-120 countdown. Children PLN-161 (last review), PLN-164 (debrief).
+- **Parent / sub-features:** area 19 planning, PLN-120 countdown. Children PLN-161 (last review), PLN-164 (debrief).
 - **What it does:** For an exam date the user marked, the planner builds a checklist for the day: the sitting time, the room or link if the user typed one, what to bring, and the last review slot. The checklist is generated from the plan, not typed twice.
 - **Rules and edge cases:**
   - 1. The checklist exists only for a date in `examDates` that is today or later in the user's zone.

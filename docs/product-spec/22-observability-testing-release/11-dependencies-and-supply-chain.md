@@ -4,7 +4,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 
 ### REL-1301 The lockfile is the only source of versions
 
-- **Parent / sub-features:** REL-400 area. Children REL-1302 (audit).
+- **Parent / sub-features:** area 22 release. Children REL-1302 (audit).
 - **What it does:** Builds install from the lockfile only, and a change that would resolve a different version fails the job, so two builds of the same commit use the same packages.
 - **Rules and edge cases:**
   - 1. Every install in CI uses the frozen lockfile mode, and a test asserts no workflow runs an install without it.

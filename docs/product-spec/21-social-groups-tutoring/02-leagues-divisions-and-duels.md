@@ -4,7 +4,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Pre
 
 ### SOC-201 Division and round model
 
-- **Parent / sub-features:** SOC-200 leagues. Children SOC-202 (scoring), SOC-203 (promotion), SOC-204 (seasons).
+- **Parent / sub-features:** area 21 leagues. Children SOC-202 (scoring), SOC-203 (promotion), SOC-204 (seasons).
 - **What it does:** A league is a set of players split into five divisions, bronze through diamond. Time is cut into rounds of a week by default, each round resets round points into season totals and moves the top and bottom of each division.
 - **Rules and edge cases:**
   - 1. Divisions are exactly bronze, silver, gold, platinum, diamond, in that order (`DIVISION_ORDER`).
@@ -116,7 +116,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Pre
 
 ### SOC-205 Duels: one card at a time, with a scoring rule
 
-- **Parent / sub-features:** SOC-200. Children SOC-206 (tournaments), SOC-207 (head to head).
+- **Parent / sub-features:** area 21 leagues. Children SOC-206 (tournaments), SOC-207 (head to head).
 - **What it does:** Two players answer the same cards at the same time. A correct answer scores 100 plus up to 50 for speed under two seconds, and the higher total wins. A duel is decided by the module, not by either client.
 - **Rules and edge cases:**
   - 1. Round score is 100 for a correct answer plus a speed bonus that reaches 50 at or under 2000 ms, per `calculateDuelRoundScore` in `packages/core/src/guilds/index.ts`.
@@ -201,7 +201,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Pre
 
 ### SOC-208 Signed league updates and honest anti-cheat limits
 
-- **Parent / sub-features:** SOC-200. Related SOC-205, SOC-507.
+- **Parent / sub-features:** area 21 leagues. Related SOC-205, SOC-501..506.
 - **What it does:** When a league is hosted, every state change arrives as a signed envelope and is applied by an authority that owns the clock and the answer order. The app says what this proves and what it does not.
 - **Rules and edge cases:**
   - 1. A mutation is signed by the member's device key, and the authority verifies the envelope before the reducer sees it (`verifyLeagueEnvelope` in `packages/core/src/leagues/signed.ts`).

@@ -4,7 +4,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Pre
 
 ### LMS-050 Class overview without a public ranking
 
-- **Parent / sub-features:** LMS-500 teaching. Children LMS-053 (learner detail), LMS-055 (guardian report).
+- **Parent / sub-features:** LMS-050..057 teaching. Children LMS-053 (learner detail), LMS-055 (guardian report).
 - **What it does:** A teacher sees the cohort at a glance: how many are behind, on pace and ahead, which assignments are open, and which learners need attention. The view groups people into bands and never sorts them by score in a list anyone can see.
 - **Rules and edge cases:**
   - 1. The overview shows four counts: not started, behind, on pace, ahead. Bands are defined by progress against the cohort's own dates, not by comparing learners to each other.
@@ -32,7 +32,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Pre
 
 ### LMS-051 The marking queue
 
-- **Parent / sub-features:** LMS-500, LMS-005.
+- **Parent / sub-features:** LMS-050..057, LMS-005.
 - **What it does:** A teacher works through submissions in a queue: one submission at a time, with the rubric beside it, a next and previous action, and a running count of what is left. Grading a batch is the same screen repeated, not a table of empty boxes.
 - **Rules and edge cases:**
   - 1. The queue holds submissions that need a grade, ordered by the assignment due date and then by submission time.
@@ -60,7 +60,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Pre
 
 ### LMS-052 Question-level analysis for one assessment
 
-- **Parent / sub-features:** LMS-500, LMS-006.
+- **Parent / sub-features:** LMS-050..057, LMS-006.
 - **What it does:** For a quiz, the teacher sees per-question results: how many chose each option, which distractor caught the most people, and which questions nobody got right. The point is to fix a question, not to name a student.
 - **Rules and edge cases:**
   - 1. Each question shows the count and share per option, and marks the correct option.
@@ -116,7 +116,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Pre
 
 ### LMS-054 Exporting grades and submissions
 
-- **Parent / sub-features:** LMS-500, LMS-008.
+- **Parent / sub-features:** LMS-050..057, LMS-008.
 - **What it does:** A teacher exports the cohort gradebook as a file with one row per learner and one column per graded item, plus a column for the computed total. The file opens in a spreadsheet without a conversion step.
 - **Rules and edge cases:**
   - 1. The export is CSV with a header row, UTF-8 with a byte order mark so Arabic names open correctly in common spreadsheets.
@@ -172,7 +172,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Pre
 
 ### LMS-056 Co-teachers and the audit trail
 
-- **Parent / sub-features:** LMS-500.
+- **Parent / sub-features:** LMS-050..057.
 - **What it does:** A cohort can have more than one teacher, with the same grading powers and a full record of who changed what. The owner keeps the settings and the enrollment actions.
 - **Rules and edge cases:**
   - 1. Roles are owner, co-teacher and assistant. Owner changes settings and enrollment; co-teacher grades and posts; assistant grades drafts only.
@@ -200,7 +200,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Pre
 
 ### LMS-057 A classroom session that works with no connection
 
-- **Parent / sub-features:** LMS-500, area 12.
+- **Parent / sub-features:** LMS-050..057, area 12.
 - **What it does:** A teacher can run a lesson in a room with no network: the class pack is on the device, learners join a local session, answers are collected and grades sync when the connection returns.
 - **Rules and edge cases:**
   - 1. The class pack holds the lesson, its questions and the cohort roster, and is downloaded before the session with its size shown.

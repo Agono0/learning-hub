@@ -4,7 +4,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Thi
 
 ### REL-101 Crash report path from client to worker
 
-- **Parent / sub-features:** REL-100 observability. Children REL-102 (consent), REL-103 (diagnostics bundle).
+- **Parent / sub-features:** area 22 observability. Children REL-102 (consent), REL-103 (diagnostics bundle).
 - **What it does:** A crash in the web or native app becomes one report: error name, message, stack, the component that failed, app version, platform, optional breadcrumbs and a timestamp. It goes to the worker proxy route and nowhere else.
 - **Rules and edge cases:**
   - 1. The payload is exactly `CrashReportPayload` in `apps/web/src/lib/telemetry.ts`: errorName, errorMessage, stack, component, appVersion, platform, deviceAbi, breadcrumbs, timestamp.
@@ -117,7 +117,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Thi
 
 ### REL-105 Error taxonomy and what the user is told
 
-- **Parent / sub-features:** REL-100. Related REL-101.
+- **Parent / sub-features:** area 22 observability. Related REL-101.
 - **What it does:** Errors carry a stable code and one of a small number of kinds: input, permission, conflict, unavailable, rate limited, offline and internal. The UI maps the kind to a message and an action, so a failure is never a bare red box.
 - **Rules and edge cases:**
   - 1. Every API error returns a code, a kind and a message key. The client never renders a server message directly.
@@ -145,7 +145,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Thi
 
 ### REL-106 Local activity metrics and the heatmap
 
-- **Parent / sub-features:** REL-100. Related PLN-113.
+- **Parent / sub-features:** area 22 observability. Related PLN-113.
 - **What it does:** The app computes its own activity figures on the device: a day series of reviews, minutes and cards, aggregates, and a heatmap with four levels. These figures are local and are never sent anywhere.
 - **Rules and edge cases:**
   - 1. A metric day is built from sessions and reviews (`metricDaysFromSessions`, `packages/core/src/metrics.ts`).
@@ -173,7 +173,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Thi
 
 ### REL-107 Performance budgets with honest measurement
 
-- **Parent / sub-features:** REL-100. Children the 2xx range in `02-performance-and-testing.md`.
+- **Parent / sub-features:** area 22 observability. Children the 2xx range in `02-performance-and-testing.md`.
 - **What it does:** Each key screen has a budget for load and interaction, measured on a fixed profile, and a build that misses a budget fails a check instead of shipping quietly.
 - **Rules and edge cases:**
   - 1. Budgets are numbers in one file (`proposal`): first contentful paint, time to interactive, and the interaction cost of opening a 1000 card deck and grading one card.
@@ -188,7 +188,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Thi
 - **API and events:** CI only.
 - **UI:** none.
 - **Repo placement:** `perf/budgets.json` (`new`), the check in `.github/workflows/ci.yml` (exists).
-- **Dependencies:** REL-400 range, REL-108.
+- **Dependencies:** area 22 release, REL-108.
 - **Acceptance:**
   - [ ] A budget miss fails the check and names the screen.
   - [ ] The check runs against the production build.

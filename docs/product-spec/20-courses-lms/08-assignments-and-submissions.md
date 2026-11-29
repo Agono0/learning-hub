@@ -1,10 +1,10 @@
 # 20.8 Assignments, submissions and late policy
 
-Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Builds on LMS-030, LMS-040..057, LMS-074 and LMS-083. Project work exists in the schema as `courseProjectStages` (`packages/db/src/schema.ts` line 526) and exam attempts as `courseExamAttempts` (551). Submission handling, file upload for learners and late policy are not in the repo; each entry states that. Nothing here grades automatically without a stated rule, and nothing moves money.
+Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Builds on LMS-001..008, LMS-040..057, LMS-074 and LMS-083. Project work exists in the schema as `courseProjectStages` (`packages/db/src/schema.ts` line 526) and exam attempts as `courseExamAttempts` (551). Submission handling, file upload for learners and late policy are not in the repo; each entry states that. Nothing here grades automatically without a stated rule, and nothing moves money.
 
 ### LMS-090 An assignment and what it asks for
 
-- **Parent / sub-features:** LMS-030 assessment. Children LMS-091 (submission), LMS-094 (late policy).
+- **Parent / sub-features:** LMS-001..008 assessment. Children LMS-091 (submission), LMS-094 (late policy).
 - **What it does:** An assignment states what to hand in, how it will be judged, and when it is due, in one place the learner can read before starting.
 - **Rules and edge cases:**
   - 1. An assignment has a title, instructions, a due date with a time and zone, a points maximum and a submission kind.
@@ -19,7 +19,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **API and events:** `POST /api/authoring/assignments`, `PATCH /api/authoring/assignments/:id`. Events: `assignment.published` (`new`).
 - **UI:** assignment page and the authoring form.
 - **Repo placement:** `packages/core/src/courses/assignments.ts` (`new`).
-- **Dependencies:** LMS-030, LMS-074, LMS-060.
+- **Dependencies:** LMS-001..008, LMS-074, LMS-060.
 - **Acceptance:**
   - [ ] Publishing without a due date or a maximum is refused with both named.
   - [ ] The judging basis is stated in one line and links the rubric when present.

@@ -4,7 +4,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Pre
 
 ### SOC-401 Tutor profile and the subjects a person offers
 
-- **Parent / sub-features:** SOC-400 tutoring. Children SOC-402 (requests), SOC-407 (safeguarding).
+- **Parent / sub-features:** area 21 tutoring. Children SOC-402 (requests), SOC-407 (safeguarding).
 - **What it does:** A person can offer tutoring in named subjects at a level and in a language, with a short introduction. The tutor profile is separate from the learner profile, and a learner profile never reveals that someone tutors.
 - **Rules and edge cases:**
   - 1. A tutor profile has a headline of up to 120 characters, an introduction of up to 2000, and at most 10 subject entries.
@@ -103,7 +103,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Pre
 - **API and events:** `POST /api/tutor-sessions/:id/notes`, `POST /api/tutor-sessions/:id/followups`, `POST /api/followups/:id/accept`. Events: note.added, followup.accepted, followup.declined.
 - **UI:** notes panel after the session and a follow-up list with accept and decline.
 - **Repo placement:** `packages/core/src/tutoring/notes.ts` (`new`), task creation through `packages/core/src/tasks` (exists).
-- **Dependencies:** SOC-403, PLN-100.
+- **Dependencies:** SOC-403, area 19 planning.
 - **Acceptance:**
   - [ ] A follow-up creates no task until accepted.
   - [ ] An accepted task links back to the session.
@@ -116,7 +116,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Pre
 
 ### SOC-405 Peer help: asking a question and accepting an answer
 
-- **Parent / sub-features:** SOC-400.
+- **Parent / sub-features:** area 21 tutoring.
 - **What it does:** A learner posts a question attached to a lesson, deck or card, others answer, and the asker accepts one answer. The question and the accepted answer stay with the item, so the next person with the same problem finds it.
 - **Rules and edge cases:**
   - 1. A question is attached to one item: a lesson, a deck or a card. A question with no attachment is refused, because it has no home.

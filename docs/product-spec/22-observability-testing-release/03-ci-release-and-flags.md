@@ -4,7 +4,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Pre
 
 ### REL-401 The CI job map and the single gate
 
-- **Parent / sub-features:** REL-400 CI. Children REL-402 (pinning), REL-403 (nightly), REL-404 (updates).
+- **Parent / sub-features:** area 22 release. Children REL-402 (pinning), REL-403 (nightly), REL-404 (updates).
 - **What it does:** Pull requests run five jobs in parallel and one gate. The gate fails unless every job succeeded, with one stated exception, so a green check means every job really ran.
 - **Rules and edge cases:**
   - 1. Jobs are static (typecheck, lint, prettier, commitlint on PRs), unit, e2e (db push, seed, vitest e2e config), ui (Playwright smoke in 3 shards on ports 3100, 3101, 3102 against the production build) and prod (next build, production UI pass, pinned fetch smoke, native web bundle).
@@ -172,7 +172,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Pre
 
 ### REL-407 Feature flags and staged rollout without a vendor service
 
-- **Parent / sub-features:** REL-400. Related area 15 plans.
+- **Parent / sub-features:** area 22 release. Related area 15 plans.
 - **What it does:** A risky feature ships behind a flag that can be turned off for a channel, a platform or a share of devices, decided locally from a signed config, with no paid service and no per-user tracking.
 - **Rules and edge cases:**
   - 1. A flag has a name, a default, an owner and an expiry date. An expired flag is reported and must be removed or renewed.

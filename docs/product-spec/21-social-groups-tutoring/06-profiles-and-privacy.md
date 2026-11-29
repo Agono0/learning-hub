@@ -4,7 +4,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Pre
 
 ### SOC-601 Handle and display name
 
-- **Parent / sub-features:** SOC-600 identity. Children SOC-602 (visibility), SOC-606 (changes).
+- **Parent / sub-features:** area 21 profiles. Children SOC-602 (visibility), SOC-606 (changes).
 - **What it does:** A person has a handle that is unique and used in leagues, rooms and the library, and a display name that can differ and is shown in groups. The real name is never required and never shown by default.
 - **Rules and edge cases:**
   - 1. A handle is 3 to 30 characters from letters, digits, underscore and hyphen, compared case-insensitively, so `Ag` and `ag` cannot both exist.
@@ -116,7 +116,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Pre
 
 ### SOC-605 Deleting an account and what remains
 
-- **Parent / sub-features:** SOC-600.
+- **Parent / sub-features:** area 21 profiles.
 - **What it does:** Deleting an account removes the person's content and identity, keeps the minimum needed for other people's records, and says exactly what stays before the delete runs.
 - **Rules and edge cases:**
   - 1. The delete screen lists what is removed and what stays, with counts, before the confirmation.

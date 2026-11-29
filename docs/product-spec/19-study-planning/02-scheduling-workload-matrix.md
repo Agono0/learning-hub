@@ -1,10 +1,10 @@
 # 19. Study planning: scheduling, auto-rescheduling, workload and matrix
 
-Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Sources are research files (official help, docs only, nothing run). Vendor defaults and plan limits are not adopted. Builds on PLN-100..104 in `01-recurrence-natural-dates-deadlines.md`.
+Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Sources are research files (official help, docs only, nothing run). Vendor defaults and plan limits are not adopted. Builds on PLN-101..104 in `01-recurrence-natural-dates-deadlines.md`.
 
 ### PLN-110 Study-hours availability and auto-placement of study blocks
 
-- **Parent / sub-features:** PLN-100 planning. Children: PLN-111 overcommit, PLN-112 reschedule.
+- **Parent / sub-features:** area 19 planning. Children: PLN-111 overcommit, PLN-112 reschedule.
 - **What it does:** The user sets study hours per weekday (or unavailable). The planner places a task's estimated time into free gaps of the chosen day, never in the past and never outside study hours unless the user allows it.
 - **Rules and edge cases:**
   1. Study hours: a start and end per weekday, or unavailable. The default is a product decision (not copied from any product).
@@ -104,7 +104,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Sou
 
 ### PLN-114 Priority matrix as a derived view
 
-- **Parent / sub-features:** PLN-100.
+- **Parent / sub-features:** area 19 planning.
 - **What it does:** A 2 by 2 view (urgent and important) places tasks by rules. It is a view: tasks stay in their lists. Creating or dragging in a quadrant sets the attributes of that quadrant.
 - **Rules and edge cases:**
   1. Placement is derived from priority and date rules, never stored.
