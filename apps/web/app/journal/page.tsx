@@ -10,6 +10,7 @@ import { PageHeader } from '@/ui'
 import { ClayIn } from '@/lib/motion'
 import { MetacognitiveJournalStudio } from '@/components/MetacognitiveJournalStudio'
 import { KeyMetricRow } from '@/components/ui/key-metric-row'
+import { JournalHistoryPanel } from '@/components/journal/JournalHistoryPanel'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 
 interface JournalEntry {
@@ -61,7 +62,9 @@ export default function JournalPage() {
   const [worryDump, setWorryDump] = useState('')
   const [savedMsg, setSavedMsg] = useState<string | null>(null)
   const [aiResult, setAiResult] = useState<{ ok: boolean; text: string } | null>(null)
-  const [viewMode, setViewMode] = useState<'metacognitive' | 'daily' | 'weekly'>('metacognitive')
+  const [viewMode, setViewMode] = useState<'metacognitive' | 'daily' | 'weekly' | 'history'>(
+    'metacognitive',
+  )
 
   const entryQ = useQuery({
     queryKey: ['journal', 'range', weekStart, today],
@@ -149,7 +152,7 @@ export default function JournalPage() {
       />
 
       {/* View Mode Switcher */}
-      <div ref={switcherRef} className="flex gap-2 border-b border-(--hub-border) pb-3">
+      <div ref={switcherRef} className="flex flex-wrap gap-2 border-b border-(--hub-border) pb-3">
         <button
           type="button"
           onClick={() => setViewMode('metacognitive')}
@@ -188,9 +191,18 @@ export default function JournalPage() {
           <Calendar className="h-4 w-4" />
           <span>Weekly Retrospective</span>
         </button>
+        <button
+          type="button"
+          className={`rounded-xl px-4 py-2 text-xs font-semibold [@media(pointer:coarse)]:min-h-11 ${viewMode === 'history' ? 'bg-hub-accent/10 text-hub-accent ring-2 ring-(--ac-strong)' : 'text-tertiary hover:bg-hub-accent/5'}`}
+          onClick={() => setViewMode('history')}
+        >
+          History
+        </button>
       </div>
 
-      {viewMode === 'metacognitive' ? (
+      {viewMode === 'history' ? (
+        <JournalHistoryPanel />
+      ) : viewMode === 'metacognitive' ? (
         <MetacognitiveJournalStudio
           weeklyStats={{
             totalReviews: weekly.data?.totals.reviews ?? 0,
