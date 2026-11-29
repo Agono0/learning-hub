@@ -1,0 +1,85 @@
+import { mkdtempSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { beforeAll, expect, it } from 'vitest'
+import { eq } from 'drizzle-orm'
+import { initDb, type LearningHubDB, databaseValues, databaseRows } from '../src/index'
+import {
+  createStoredDatabase,
+  getStoredDatabase,
+  changeStoredProperty,
+  listStoredDatabases,
+} from '../src/repos/databases'
+import { createStoredDatabaseRow, updateStoredDatabaseCell } from '../src/repos/database-rows'
+import { changeStoredView } from '../src/repos/database-views'
+import { createPageWorkspace } from '../src/repos/workspaces'
+import { updateStoredPage } from '../src/repos/pages'
+let db: LearningHubDB
+beforeAll(async () => {
+  db = await initDb({ path: join(mkdtempSync(join(tmpdir(), 'databases-')), 'db.sqlite') })
+})
+it('creates an isolated collection with stable property and view identities', () => {
+  const w = createPageWorkspace('DB one', db),
+    other = createPageWorkspace('DB two', db)
+  let d = createStoredDatabase({ workspaceId: w.id, title: 'قراءة' }, db)
+  expect(d.properties.map((p) => p.type)).toEqual(['title'])
+  expect(d.views).toHaveLength(1)
+  expect(listStoredDatabases(other.id, db)).toEqual([])
+  expect(() => getStoredDatabase(d.id, other.id, db)).toThrow('unavailable')
+  d = changeStoredProperty(d.id, w.id, { action: 'add', name: 'Score', type: 'number' }, db)
+  const p = d.properties[1],
+    row = createStoredDatabaseRow(d.id, w.id, { title: 'Book', values: { [p.id]: 0 } }, db)
+  const before = db.select().from(databaseValues).where(eq(databaseValues.rowId, row.id)).all()
+  d = changeStoredProperty(d.id, w.id, { action: 'rename', id: p.id, name: 'Rating' }, db)
+  d = changeStoredProperty(d.id, w.id, { action: 'reorder', ids: [p.id, d.properties[0].id] }, db)
+  expect(db.select().from(databaseValues).where(eq(databaseValues.rowId, row.id)).all()).toEqual(
+    before,
+  )
+  d = changeStoredProperty(d.id, w.id, { action: 'trash', id: p.id }, db)
+  expect(d.rows[0].values[p.id]).toBe(0)
+  d = changeStoredProperty(d.id, w.id, { action: 'restore', id: p.id }, db)
+  expect(d.rows[0].values[p.id]).toBe(0)
+  expect(() =>
+    changeStoredProperty(
+      d.id,
+      w.id,
+      { action: 'trash', id: d.properties.find((p) => p.type === 'title')!.id },
+      db,
+    ),
+  ).toThrow('title')
+})
+it('rolls back invalid cell writes and page creation together', () => {
+  const w = createPageWorkspace('Rollback', db)
+  let d = createStoredDatabase({ workspaceId: w.id, title: 'Safe' }, db)
+  d = changeStoredProperty(d.id, w.id, { action: 'add', name: 'Number', type: 'number' }, db)
+  expect(() =>
+    createStoredDatabaseRow(d.id, w.id, { values: { [d.properties[1].id]: 'bad' } }, db),
+  ).toThrow('finite')
+  expect(getStoredDatabase(d.id, w.id, db).rows).toHaveLength(0)
+  expect(
+    db.select().from(databaseRows).where(eq(databaseRows.databaseId, d.id)).all(),
+  ).toHaveLength(0)
+  const row = createStoredDatabaseRow(d.id, w.id, { title: 'Locked' }, db)
+  updateStoredPage(row.pageId, w.id, { locked: true }, db)
+  expect(() => updateStoredDatabaseCell(d.id, w.id, row.id, d.properties[1].id, 9, db)).toThrow(
+    'locked',
+  )
+  expect(getStoredDatabase(d.id, w.id, db).rows[0].values).toEqual({})
+})
+it('persists independent views and refuses deleting the last view', () => {
+  const w = createPageWorkspace('Views', db)
+  let d = createStoredDatabase({ workspaceId: w.id, title: 'Views' }, db)
+  expect(() => changeStoredView(d.id, w.id, { action: 'delete', id: d.defaultViewId }, db)).toThrow(
+    'last',
+  )
+  const original = d.views[0]
+  d = changeStoredView(d.id, w.id, { action: 'duplicate', id: original.id }, db)
+  const copy = d.views.find((v) => v.id !== original.id)!
+  copy.name = 'Arabic'
+  copy.config.sorts = [{ propertyId: d.properties[0].id, direction: 'desc' }]
+  d = changeStoredView(d.id, w.id, { action: 'update', view: copy }, db)
+  expect(d.views.find((v) => v.id === original.id)).toEqual(original)
+  d = changeStoredView(d.id, w.id, { action: 'default', id: copy.id }, db)
+  d = changeStoredView(d.id, w.id, { action: 'delete', id: copy.id }, db)
+  expect(d.defaultViewId).toBe(original.id)
+})

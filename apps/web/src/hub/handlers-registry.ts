@@ -13,6 +13,12 @@
  * asserts every exported method exists here — a new API route added without
  * registry coverage fails tests, not production.
  */
+import * as databaseRoute0 from '../server/handlers/databases/route'
+import * as databaseRoute1 from '../server/handlers/databases/[id]/route'
+import * as databaseRoute2 from '../server/handlers/databases/[id]/properties/route'
+import * as databaseRoute3 from '../server/handlers/databases/[id]/rows/route'
+import * as databaseRoute4 from '../server/handlers/databases/[id]/rows/[rowId]/route'
+import * as databaseRoute5 from '../server/handlers/databases/[id]/views/route'
 import * as achievements from '../server/handlers/achievements/route'
 import * as aiChat from '../server/handlers/ai/chat/route'
 import * as aiChatSessions from '../server/handlers/ai/chat/sessions/route'
@@ -449,6 +455,12 @@ add('mindmaps', mindmaps)
 add('mindmaps/[id]', mindmapsId)
 add('mindmaps/[id]/cards', mindmapsIdCards)
 add('notes', notes)
+add('databases', databaseRoute0)
+add('databases/[id]', databaseRoute1)
+add('databases/[id]/properties', databaseRoute2)
+add('databases/[id]/rows', databaseRoute3)
+add('databases/[id]/rows/[rowId]', databaseRoute4)
+add('databases/[id]/views', databaseRoute5)
 add('pages', pages)
 add('pages/[id]', pagesId)
 add('pages/[id]/move', pagesMove)

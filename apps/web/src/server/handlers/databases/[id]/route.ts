@@ -1,0 +1,30 @@
+import { z } from 'zod'
+import { getStoredDatabase, mutateStoredDatabase } from '@learning-hub/db'
+import { readJson, withRoute } from '@/lib/api'
+import { databaseAction, databaseScope, name, type DatabaseContext } from '../route'
+export const GET = withRoute(async (req: Request, ctx: DatabaseContext) => {
+  const { id } = await ctx.params
+  return databaseAction(() => {
+    const database = getStoredDatabase(id, databaseScope(req))
+    // Rows are served only through the bounded query endpoint.
+    return Response.json({
+      database: { ...database, rows: [] },
+      rowCount: database.rows.filter((r) => r.deletedAt === null).length,
+    })
+  })
+})
+export const PATCH = withRoute(async (req: Request, ctx: DatabaseContext) => {
+  const { id } = await ctx.params
+  const input = await readJson(req, z.object({ title: name }).strict())
+  return databaseAction(() =>
+    Response.json({
+      database: {
+        ...mutateStoredDatabase(id, databaseScope(req), (state) => ({
+          ...state,
+          title: input.title,
+        })),
+        rows: [],
+      },
+    }),
+  )
+})

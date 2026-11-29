@@ -1,0 +1,121 @@
+import { newBlockId } from '@learning-hub/core/blocks/index'
+import {
+  addRow,
+  setCell,
+  setRowDeleted,
+  queryDatabase,
+  dbAssert,
+  type CellValue,
+} from '@learning-hub/core/databases/index'
+import { getDb, type LearningHubDB } from '../index'
+import { databaseRows, databaseValues } from '../schema'
+import { withTransaction } from '../transaction'
+import { createStoredPage, updateStoredPage, changeStoredPageTree } from './pages'
+import { getStoredDatabase, assertDatabaseEditable } from './databases'
+
+export function queryStoredDatabase(
+  id: string,
+  workspaceId: string,
+  options: {
+    viewId?: string
+    locale?: string
+    offset?: number
+    limit?: number
+    search?: string
+  } = {},
+  db: LearningHubDB = getDb(),
+) {
+  const state = getStoredDatabase(id, workspaceId, db)
+  const view = state.views.find((v) => v.id === (options.viewId ?? state.defaultViewId))
+  dbAssert(view, 'view_not_found', 'View is unavailable')
+  return queryDatabase(state, view, options)
+}
+export function createStoredDatabaseRow(
+  id: string,
+  workspaceId: string,
+  input: { title?: string; values?: Record<string, CellValue>; markdown?: string },
+  db: LearningHubDB = getDb(),
+) {
+  return withTransaction((tx) => {
+    const handle = tx as unknown as LearningHubDB
+    const state = getStoredDatabase(id, workspaceId, handle)
+    assertDatabaseEditable(state, handle)
+    const page = createStoredPage(
+      {
+        workspaceId,
+        parentId: state.pageId,
+        kind: 'row',
+        title: input.title ?? '',
+        markdown: input.markdown,
+      },
+      handle,
+    )
+    const rowId = newBlockId()
+    const after = addRow(
+      state,
+      { id: rowId, pageId: page.id, title: page.title, values: input.values },
+      page.createdAt,
+    )
+    const row = after.rows.find((r) => r.id === rowId)!
+    handle
+      .insert(databaseRows)
+      .values({ id: row.id, databaseId: id, pageId: row.pageId, position: row.position })
+      .run()
+    for (const [propertyId, value] of Object.entries(row.values))
+      handle.insert(databaseValues).values({ rowId, propertyId, value }).run()
+    return row
+  }, db)
+}
+export function updateStoredDatabaseCell(
+  id: string,
+  workspaceId: string,
+  rowId: string,
+  propertyId: string,
+  value: CellValue,
+  db: LearningHubDB = getDb(),
+) {
+  return withTransaction((tx) => {
+    const handle = tx as unknown as LearningHubDB
+    const state = getStoredDatabase(id, workspaceId, handle)
+    assertDatabaseEditable(state, handle)
+    const after = setCell(state, rowId, propertyId, value, Date.now())
+    const row = after.rows.find((r) => r.id === rowId)!
+    // The page layer checks both row and ancestor locks before any value write.
+    updateStoredPage(
+      row.pageId,
+      workspaceId,
+      state.properties.find((p) => p.id === propertyId)?.type === 'title'
+        ? { title: row.title }
+        : {},
+      handle,
+    )
+    if (state.properties.find((p) => p.id === propertyId)?.type !== 'title')
+      handle
+        .insert(databaseValues)
+        .values({ rowId, propertyId, value })
+        .onConflictDoUpdate({
+          target: [databaseValues.rowId, databaseValues.propertyId],
+          set: { value },
+        })
+        .run()
+    return getStoredDatabase(id, workspaceId, handle).rows.find((r) => r.id === rowId)!
+  }, db)
+}
+export function deleteStoredDatabaseRow(
+  id: string,
+  workspaceId: string,
+  rowId: string,
+  deleted: boolean,
+  db: LearningHubDB = getDb(),
+) {
+  return withTransaction((tx) => {
+    const handle = tx as unknown as LearningHubDB
+    const state = getStoredDatabase(id, workspaceId, handle)
+    assertDatabaseEditable(state, handle)
+    const after = setRowDeleted(state, rowId, deleted, Date.now())
+    const row = after.rows.find((r) => r.id === rowId)!
+    // Page tree operations preserve the operation-scoped trash/restore semantics.
+    changeStoredPageTree(row.pageId, workspaceId, { kind: deleted ? 'trash' : 'restore' }, handle)
+    return getStoredDatabase(id, workspaceId, handle).rows.find((r) => r.id === rowId)!
+  }, db)
+}

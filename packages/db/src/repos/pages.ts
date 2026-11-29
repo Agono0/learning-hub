@@ -19,6 +19,7 @@ import {
   type Page,
   type PageChange,
   type PagePatch,
+  type PageKind,
 } from '@learning-hub/core/pages/index'
 import { getDb, type LearningHubDB } from '../index'
 import { workspacePages, workspacePageBodies, workspacePageAliases } from '../schema'
@@ -120,6 +121,7 @@ export function createStoredPage(
     parentId?: string | null
     title?: string
     markdown?: string
+    kind?: PageKind
   },
   db: LearningHubDB = getDb(),
 ) {
