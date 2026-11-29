@@ -56,7 +56,7 @@ Repo facts checked at commit 37105ab by reading apps/web/app/shared/detail/page.
 - **What it does:** States what a failed host lookup does.
 - **Rules and edge cases:**
   1. Any error from the host lookup is swallowed and the page tries the local store.
-  2. A host lookup answered 404 may throw in the transport and take the same path (the transport was not read).
+  2. A host lookup answered 404 throws HubApiError in the transport and takes the same path.
   3. A malformed local value is ignored the same way.
   4. The page does not use the tolerant parser of HIS-1030.
   5. A bad stored entry without a manifest can throw on find and is caught.
@@ -71,7 +71,7 @@ Repo facts checked at commit 37105ab by reading apps/web/app/shared/detail/page.
   - [ ] Own parser.
 - **Test plan:** unit tests per rule.
 - **Sources:** none external; limits marked proposal are ours.
-- **Baseline:** [~] the catch blocks are read; the transport status handling was not.
+- **Baseline:** [x] the catch blocks and the transport status handling are read.
 - **Arabic and RTL:** None.
 
 ### COL-1773 Header and badges
