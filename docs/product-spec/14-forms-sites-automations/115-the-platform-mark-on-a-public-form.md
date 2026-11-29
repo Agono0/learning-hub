@@ -37,13 +37,13 @@ Read in the tree before writing:
 - **What it does:** The credit's wording is attribution only, and the owner's own branding (FBR-001's family) may not use our name or logo, because a form that looks operated by us is a trust problem with a stylesheet.
 - **Rules and edge cases:**
   - 1. The wording is "made with" or its localized equivalent, never "powered by" paired with the owner's name in a way that implies we operate the form, because respondents should never think their answers go to us.
-  - 2. The owner's branding upload refuses our name and logo marks, with the refusal stated, per the same honesty rule as the phishing-surface reasoning in FBR-004's family.
+  - 2. The owner's branding upload refuses our name and logo marks, with the refusal stated, per the same honesty rule as the phishing-surface reasoning in FBR-001's family.
   - 3. The privacy line on the form (03's family) already names the owner as the data's recipient; the mark must never contradict it, and a render test asserts both coexist unchanged.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** the wording; the upload refusal.
 - **Repo placement:** the refusal with the branding upload validation (`new` check).
-- **Dependencies:** PMK-001; FBR-001's, FBR-004's families; 03's family.
+- **Dependencies:** PMK-001; FBR-001's family; 03's family.
 - **Acceptance:**
   - [ ] Attribution wording only; owner branding cannot imitate us; the privacy line stands.
 - **Test plan:** the refusal test; the coexistence render test.
