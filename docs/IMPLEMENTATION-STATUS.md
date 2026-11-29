@@ -117,7 +117,7 @@ Squash merges on main, oldest first, all with green CI on the exact head.
 - Fixes from the bro lane: ideas incubator (#273), insights (#278), focus lock (#279), agenda ranking (#281), journal writes (#283), notifications (#284), quotes (#286), physio logs (#287).
 - Guards: `architecture.test.ts` now always runs when core changes (#277); `design-laws.test.ts` passes again (#282). Native `window.confirm` is replaced by `useConfirm()` in `apps/web/src/components/ui/use-confirm.tsx`; new code must use it.
 - Learning integration and editor: daily notes, template and highlight link (#289, 8a), blocks (#290, 1b, migration 056), i18n and numerals (#291, 5d1), capture inbox (#292, 8b, migration 057). Also removed accidental `node_modules` entries from git and ignored them.
-- Annotation review (8c, no migration): highlights list with filters and counts, bulk keep/discard with undo, card draft list, Markdown/CSV/citation export and Arabic-normalized search, at `/reading/highlights` (ANN-005, ANN-009, ANN-011). Gaps: no card is created from drafts (CLP-012), author/page/color are not stored, "delete" is a reversible discard.
+- Annotation review (8c, no migration): highlights list with filters and counts, bulk keep/discard with undo, card draft list, Markdown/CSV/citation export and Arabic-normalized search, at `/reading/highlights` (ANN-005, ANN-009, ANN-011). Cards from drafts (CLP-012, no migration): pick a deck, write fronts, create linked basic cards, at most 50 per action. Gaps: author/page/color are not stored, "delete" is a reversible discard.
 - Test hygiene: journal history fixtures isolated from reminders (#260).
 
 ## Spec progress

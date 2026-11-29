@@ -1,7 +1,7 @@
 import { and, eq, inArray } from 'drizzle-orm'
 import type { AnnotationRecord } from '@learning-hub/core'
 import { getDb, type LearningHubDB } from '../index'
-import { highlights, sources } from '../schema'
+import { cards, decks, highlights, sources } from '../schema'
 import { withTransaction } from '../transaction'
 
 /**
@@ -98,4 +98,79 @@ export function undoBulkTriage(
     }
     return restored
   }, opts.db)
+}
+
+export const MAX_CARDS_FROM_HIGHLIGHTS = 50
+
+export interface HighlightCardInput {
+  highlightId: number
+  front: string
+  /** Defaults to the highlight text. */
+  back?: string
+}
+
+export interface CreateHighlightCardsResult {
+  created: Array<{ highlightId: number; cardId: number }>
+  /** Highlights that already have a card (nothing is created twice). */
+  skippedLinked: number[]
+  /** Highlights that do not exist or have an empty front or back. */
+  skippedInvalid: number[]
+}
+
+/**
+ * CLP-012: turn reviewed highlight drafts into basic cards in a deck the learner picked, and
+ * link each highlight to its new card. One transaction. Returns null for an unknown deck.
+ * Kept highlights stay kept; a new highlight becomes kept because the learner accepted it.
+ */
+export function createCardsFromHighlights(
+  deckId: number,
+  items: HighlightCardInput[],
+  opts: { now?: Date; db?: LearningHubDB } = {},
+): CreateHighlightCardsResult | null {
+  if (items.length > MAX_CARDS_FROM_HIGHLIGHTS) items = items.slice(0, MAX_CARDS_FROM_HIGHLIGHTS)
+  const db = opts.db ?? getDb()
+  const [deck] = db.select().from(decks).where(eq(decks.id, deckId)).limit(1).all()
+  if (!deck) return null
+  const due = (opts.now ?? new Date()).toISOString()
+  return withTransaction((tx) => {
+    const out: CreateHighlightCardsResult = { created: [], skippedLinked: [], skippedInvalid: [] }
+    const seen = new Set<number>()
+    for (const it of items) {
+      if (seen.has(it.highlightId)) continue
+      seen.add(it.highlightId)
+      const [h] = tx
+        .select()
+        .from(highlights)
+        .where(eq(highlights.id, it.highlightId))
+        .limit(1)
+        .all()
+      const front = it.front.trim()
+      const back = (it.back ?? h?.text ?? '').trim()
+      if (!h || !front || !back) {
+        out.skippedInvalid.push(it.highlightId)
+        continue
+      }
+      if (h.cardId !== null) {
+        out.skippedLinked.push(it.highlightId)
+        continue
+      }
+      const [card] = tx
+        .insert(cards)
+        .values({
+          deckId,
+          type: 'basic',
+          content: { basic: { front, back } },
+          due,
+          source: 'highlight',
+        })
+        .returning()
+        .all()
+      tx.update(highlights)
+        .set({ cardId: card!.id, triaged: h.triaged === 0 ? 1 : h.triaged })
+        .where(eq(highlights.id, h.id))
+        .run()
+      out.created.push({ highlightId: h.id, cardId: card!.id })
+    }
+    return out
+  }, db)
 }
