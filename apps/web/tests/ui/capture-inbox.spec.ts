@@ -19,7 +19,7 @@ test('accept as card requires an explicit deck choice', async ({ page, request }
   await request.post('/api/hud/capture', { data: { text: `${text} card` } })
   await page.goto('/inbox')
   await page.getByRole('button', { name: 'Accept as card', exact: true }).first().click()
-  await expect(page.getByLabel('Deck')).toBeVisible()
+  await expect(page.getByLabel('Deck', { exact: true })).toBeVisible()
   await expect(page.getByLabel('Front')).toBeVisible()
   await expect(page.getByLabel('Back')).toBeVisible()
 })
