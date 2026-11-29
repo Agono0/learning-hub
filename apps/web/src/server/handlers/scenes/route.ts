@@ -1,9 +1,10 @@
 import { z } from 'zod'
-import { deleteScene, listScenes, saveScene } from '@learning-hub/db'
+import { deleteScene, ensureBuiltinScenes, listScenes, saveScene } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
 
 /** GET /api/scenes — installed scenes (not deleted), oldest first. */
 export async function GET() {
+  ensureBuiltinScenes()
   const rows = listScenes()
   return Response.json({ scenes: rows })
 }

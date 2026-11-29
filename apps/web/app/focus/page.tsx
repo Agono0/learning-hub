@@ -737,6 +737,13 @@ export default function FocusPage() {
       {activeTab === 'standard' && (
         <>
           <MixerPanel />
+          {/* Immersive scene screen (AMB-002): full-viewport scene view. */}
+          <Link
+            href="/scene"
+            className="mt-2 inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs text-neutral-600 hover:bg-neutral-100 dark:text-secondary dark:hover:bg-neutral-800"
+          >
+            Immersive scene
+          </Link>
 
           {!running && (
             <Reveal>
