@@ -8,11 +8,16 @@ import {
   createCanvas,
   createChatSession,
   deleteCanvas,
+  deletePhysioLog,
   deleteChatSession,
   getCanvas,
   getChatSession,
   getPhysioInsights,
   getPhysioLog,
+  getRawDb,
+  backupAll,
+  mergeBackup,
+  listTombstones,
   gradeChatSession,
   initDb,
   listCanvases,
@@ -112,6 +117,48 @@ describe('Physiology repository (Batch B6)', () => {
     expect(insightsResult.insights.caffeine).toBeDefined()
     expect(insightsResult.insights.arousal.value).toBe(10)
     expect(insightsResult.bedtimeHour).toBe(22)
+  })
+})
+
+describe('Physiology repository: clear, delete and merge rules', () => {
+  it('null or missing values leave a stored field unchanged, and zero overwrites', () => {
+    upsertPhysioLog({ date: '2026-11-08', sleepHours: 7.5, exerciseMinutes: 45 }, { db: testDb })
+    const kept = upsertPhysioLog(
+      { date: '2026-11-08', sleepHours: null, exerciseMinutes: 0 },
+      { db: testDb },
+    )
+    expect(kept.created).toBe(false)
+    expect(kept.log.sleepHours).toBe(7.5)
+    expect(kept.log.exerciseMinutes).toBe(0)
+  })
+
+  it('clear empties only the named fields', () => {
+    upsertPhysioLog(
+      { date: '2026-11-08', sleepHours: 7, arousal: 6, notes: 'wrong day' },
+      { db: testDb },
+    )
+    const { log } = upsertPhysioLog({ date: '2026-11-08', clear: ['notes'] }, { db: testDb })
+    expect(log.notes).toBeNull()
+    expect(log.sleepHours).toBe(7)
+    expect(log.arousal).toBe(6)
+  })
+
+  it('refuses a field that is both set and cleared', () => {
+    expect(() =>
+      upsertPhysioLog({ date: '2026-11-08', sleepHours: 7, clear: ['sleepHours'] }, { db: testDb }),
+    ).toThrow(RangeError)
+  })
+
+  it('deletePhysioLog removes the row and reports whether one existed', () => {
+    upsertPhysioLog({ date: '2026-11-08', sleepHours: 7 }, { db: testDb })
+    expect(deletePhysioLog('2026-11-08', { db: testDb })).toBe(true)
+    expect(getPhysioLog('2026-11-08', { db: testDb })).toBeNull()
+    expect(deletePhysioLog('2026-11-08', { db: testDb })).toBe(false)
+  })
+
+  it('insights.caffeine carries the cutoff hour and no advice text', () => {
+    const { insights } = getPhysioInsights({ bedtimeHour: 22, db: testDb })
+    expect(insights.caffeine).toEqual({ cutoffHour: 14 })
   })
 })
 
@@ -220,5 +267,18 @@ describe('Chat Sessions repository (Batch B6)', () => {
     const deleted = deleteChatSession(session.id, { db: testDb })
     expect(deleted).toBe(true)
     expect(getChatSession(session.id, { db: testDb })).toBeNull()
+  })
+})
+
+describe('Physiology tombstone round trip', () => {
+  it('keeps a deleted global day absent when an older backup is merged', async () => {
+    const date = '2026-10-01'
+    upsertPhysioLog({ date, sleepHours: 7 })
+    const raw = getRawDb()
+    const older = backupAll(raw)
+    expect(deletePhysioLog(date)).toBe(true)
+    expect(listTombstones({ tableName: 'physio_log' }).length).toBeGreaterThan(0)
+    await mergeBackup(older, raw)
+    expect(getPhysioLog(date)).toBeNull()
   })
 })
