@@ -12,6 +12,12 @@ export interface AgendaInput {
   dueCount: number
   /** exams within their countdown window, soonest first */
   exams: { title: string; daysLeft: number }[]
+  /**
+   * exam countdown window in whole calendar days: an exam this close ranks
+   * first (priority 0); a farther exam stays listed below review (1.5).
+   * Defaults to AGENDA_EXAM_WINDOW_DAYS.
+   */
+  windowDays?: number
   /** lessons started but not completed, most recent first */
   inProgressLessons: { lessonId: number; title: string; courseTitle: string }[]
   /** focus minutes actually completed today */
@@ -35,6 +41,9 @@ export interface AgendaItem {
 
 export const FOCUS_TARGET_MINUTES = 25
 
+/** Default exam countdown window: an exam this many days out (or fewer) ranks first. */
+export const AGENDA_EXAM_WINDOW_DAYS = 7
+
 /**
  * Build today's agenda: prioritized, honest, calm — one row per real
  * commitment, nothing that isn't actually pending.
@@ -42,16 +51,18 @@ export const FOCUS_TARGET_MINUTES = 25
 export function buildAgenda(input: AgendaInput): AgendaItem[] {
   const items: AgendaItem[] = []
 
+  const examWindow = input.windowDays ?? AGENDA_EXAM_WINDOW_DAYS
   for (const exam of input.exams) {
-    if (exam.daysLeft >= 0) {
-      items.push({
-        kind: 'exam',
-        priority: 0,
-        title: exam.title,
-        detail: exam.daysLeft === 0 ? 'today' : `in ${exam.daysLeft} day(s)`,
-        href: '/courses',
-      })
+    if (Number.isNaN(exam.daysLeft) || exam.daysLeft < 0) {
+      continue
     }
+    items.push({
+      kind: 'exam',
+      priority: exam.daysLeft <= examWindow ? 0 : 1.5,
+      title: exam.title,
+      detail: exam.daysLeft === 0 ? 'today' : `in ${exam.daysLeft} day(s)`,
+      href: '/courses',
+    })
   }
 
   if (input.dueCount > 0) {
@@ -87,7 +98,7 @@ export function buildAgenda(input: AgendaInput): AgendaItem[] {
     items.push({
       kind: 'quest',
       priority: 4,
-      title: `Daily quest: ${input.quest.title}`,
+      title: input.quest.title ? `Daily quest: ${input.quest.title}` : 'Daily quest',
       href: '/motivation',
     })
   }
@@ -102,4 +113,40 @@ export function buildAgenda(input: AgendaInput): AgendaItem[] {
   }
 
   return items.sort((a, b) => a.priority - b.priority)
+}
+
+const DAY_MS = 86_400_000
+
+function parseDayKey(key: string): number {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(key)
+  if (!m) {
+    return NaN
+  }
+  const month = Number(m[2])
+  const day = Number(m[3])
+  if (month < 1 || month > 12 || day < 1 || day > 31) {
+    return NaN
+  }
+  return Date.UTC(Number(m[1]), month - 1, day)
+}
+
+/**
+ * Whole calendar days between two YYYY-MM-DD day keys (UTC, no clock-time
+ * drift). Returns NaN when either key is not a valid day key.
+ */
+export function examDaysLeft(examDate: string, today: string): number {
+  return Math.round((parseDayKey(examDate) - parseDayKey(today)) / DAY_MS)
+}
+
+/**
+ * The agenda label for the daily quest: the first unfinished item with a
+ * non-blank label, or '' when nothing is pending (or nothing is labeled).
+ */
+export function questAgendaLabel(items: { label: string; done: boolean }[]): string {
+  for (const item of items) {
+    if (!item.done && item.label.trim() !== '') {
+      return item.label
+    }
+  }
+  return ''
 }
