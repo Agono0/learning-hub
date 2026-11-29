@@ -90,7 +90,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
   - 3. Counts come from the catalog list and not from a second call, `[unverified]`.
   - 4. The stats are private to the learner.
   - 5. No stat ranks the learner against anyone.
-  - 6. Certified means a certificate was issued, as in LMS-338.
+  - 6. Certified means a certificate was issued, as in LMS-229.
   - 7. The numbers use the learner's numerals.
   - 8. The test asserts the label and the count line.
 - **Data:** none stored.
