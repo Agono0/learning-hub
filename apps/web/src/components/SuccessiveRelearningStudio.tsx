@@ -296,7 +296,7 @@ export function SuccessiveRelearningStudio() {
       {activeTab === 'recall' && (
         <div className="space-y-6">
           {currentItem ? (
-            <div className="rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) p-6 space-y-6 shadow-sm">
+            <div className="panel p-6 space-y-6">
               {/* Item Metadata */}
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200 dark:border-(--hub-border) pb-3">
                 <div className="flex items-center gap-2">

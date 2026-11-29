@@ -472,7 +472,7 @@ export function DeliberatePracticeStudio() {
       {/* TAB 1: Micro-Skill Repetition Drills */}
       {activeTab === 'drills' && (
         <div className="space-y-6">
-          <div className="rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) p-5 space-y-4">
+          <div className="panel p-5 space-y-4">
             <div className="flex items-center justify-between">
               <div>
                 <h3 className="text-base font-semibold text-strong">

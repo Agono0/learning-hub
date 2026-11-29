@@ -304,7 +304,7 @@ export function ProductiveFailureStudio() {
       {activeTab === 'exploration' && (
         <div className="space-y-6">
           {/* Challenge Brief Panel */}
-          <Panel className="p-5 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-4">
+          <Panel className="p-5 space-y-4">
             <div className="flex items-center justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-3">
               <div>
                 <span className="text-[10px] font-semibold tracking-wider uppercase text-status-warning-text dark:text-status-warning-text">
@@ -415,7 +415,7 @@ export function ProductiveFailureStudio() {
             </div>
 
             {/* Right: Author Custom Student Representation */}
-            <Panel className="p-5 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-4">
+            <Panel className="p-5 space-y-4">
               <div className="border-b border-neutral-200 dark:border-(--hub-border) pb-2">
                 <h3 className="text-sm font-bold text-strong flex items-center gap-1.5">
                   <Sparkles className="w-4 h-4 text-status-warning-text" />
@@ -548,7 +548,7 @@ export function ProductiveFailureStudio() {
       {/* TAB 2: IMPASSE CRUCIBLE & BOUNDARY STRESS-TESTING */}
       {activeTab === 'impasse' && (
         <div className="space-y-6">
-          <Panel className="p-5 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-4">
+          <Panel className="p-5 space-y-4">
             <div className="flex items-center justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-3">
               <div>
                 <span className="text-[10px] font-semibold tracking-wider uppercase text-danger-text dark:text-danger-text">
@@ -709,7 +709,7 @@ export function ProductiveFailureStudio() {
       {activeTab === 'consolidation' && (
         <div className="space-y-6">
           {/* Formal Principle Showcase */}
-          <Panel className="p-5 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-4">
+          <Panel className="p-5 space-y-4">
             <div className="flex items-center justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-3">
               <div>
                 <span className="text-[10px] font-semibold tracking-wider uppercase text-indigo-600 dark:text-indigo-400">
@@ -765,7 +765,7 @@ export function ProductiveFailureStudio() {
           </Panel>
 
           {/* Juxtaposition & Comparison Matrix */}
-          <Panel className="p-5 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-4">
+          <Panel className="p-5 space-y-4">
             <div className="border-b border-neutral-200 dark:border-(--hub-border) pb-2">
               <h3 className="text-sm font-bold text-strong flex items-center gap-1.5">
                 <Compass className="w-4 h-4 text-ac-text" />
@@ -855,7 +855,7 @@ export function ProductiveFailureStudio() {
           </Panel>
 
           {/* Consolidation Self-Evaluation Sliders */}
-          <Panel className="p-5 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-4">
+          <Panel className="p-5 space-y-4">
             <h3 className="text-sm font-bold text-strong">
               Consolidation Integration Self-Rating (CIG):
             </h3>
@@ -963,10 +963,7 @@ export function ProductiveFailureStudio() {
                 }
 
                 return (
-                  <Panel
-                    key={probe.probeId}
-                    className="p-5 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-4"
-                  >
+                  <Panel key={probe.probeId} className="panel p-5 space-y-4">
                     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-200 dark:border-(--hub-border) pb-2.5">
                       <div className="flex items-center gap-2">
                         <span className="text-xs font-bold text-strong">
@@ -1073,7 +1070,7 @@ export function ProductiveFailureStudio() {
           </div>
 
           {/* FSRS-6 Calibrated Spaced Repetition Flashcards */}
-          <Panel className="p-5 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-4">
+          <Panel className="p-5 space-y-4">
             <div className="flex items-center justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-3">
               <div>
                 <span className="text-[10px] font-semibold tracking-wider uppercase text-status-warning-text dark:text-status-warning-text">

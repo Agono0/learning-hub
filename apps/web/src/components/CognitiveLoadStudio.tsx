@@ -146,7 +146,7 @@ export function CognitiveLoadStudio() {
       <CognitiveLoadFlowHUD evaluation={evaluation} activeScenarioTitle={scenario.title} />
 
       {/* Scenario Selection Header */}
-      <Panel className="p-4 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel)">
+      <Panel className="p-4">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
@@ -218,7 +218,7 @@ export function CognitiveLoadStudio() {
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             {/* Left 2 Cols: Interactive Telemetry Controls */}
             <div className="lg:col-span-2 space-y-4">
-              <Panel className="p-5 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-5">
+              <Panel className="p-5 space-y-5">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-200 dark:border-(--hub-border) pb-3">
                   <div className="flex items-center gap-2">
                     <Sliders className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
@@ -391,7 +391,7 @@ export function CognitiveLoadStudio() {
               </Panel>
 
               {/* Diagnostic Narrative Callout */}
-              <Panel className="p-4 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-3">
+              <Panel className="p-4 space-y-3">
                 <div className="flex items-center gap-2">
                   <Sparkles className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
                   <h4 className="text-xs font-bold text-strong uppercase tracking-wider">
@@ -421,7 +421,7 @@ export function CognitiveLoadStudio() {
 
             {/* Right Col: Csikszentmihalyi Flow Corridor Visualization */}
             <div className="space-y-4">
-              <Panel className="p-5 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-4">
+              <Panel className="p-5 space-y-4">
                 <div className="flex items-center gap-2 border-b border-neutral-200 dark:border-(--hub-border) pb-3">
                   <Flame className="w-4 h-4 text-amber-500" />
                   <h3 className="text-sm font-bold text-strong">Csikszentmihalyi Flow Corridor</h3>
@@ -477,7 +477,7 @@ export function CognitiveLoadStudio() {
               </Panel>
 
               {/* Prescribed Micro-Intervention */}
-              <Panel className="p-4 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-3">
+              <Panel className="p-4 space-y-3">
                 <div className="flex items-center gap-2">
                   <Lightbulb className="w-4 h-4 text-amber-500" />
                   <h4 className="text-xs font-bold text-strong uppercase tracking-wider">
@@ -524,7 +524,7 @@ export function CognitiveLoadStudio() {
         <div className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Left: Paas & Van Merriënboer 2D Efficiency Matrix */}
-            <Panel className="p-5 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-4">
+            <Panel className="p-5 space-y-4">
               <div className="flex items-center justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-3">
                 <div className="flex items-center gap-2">
                   <Activity className="w-4 h-4 text-indigo-500" />
@@ -648,7 +648,7 @@ export function CognitiveLoadStudio() {
             </Panel>
 
             {/* Right: Yerkes-Dodson Inverted-U Arousal Law */}
-            <Panel className="p-5 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-4">
+            <Panel className="p-5 space-y-4">
               <div className="flex items-center justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-3">
                 <div className="flex items-center gap-2">
                   <Flame className="w-4 h-4 text-amber-500" />
@@ -720,7 +720,7 @@ export function CognitiveLoadStudio() {
       {/* TAB 3: SWELLER INTRINSIC LOAD & SCAFFOLDING CRUCIBLE */}
       {activeTab === 'pollock_scaffold' && (
         <div className="space-y-6">
-          <Panel className="p-5 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-5">
+          <Panel className="p-5 space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-200 dark:border-(--hub-border) pb-3">
               <div>
                 <div className="flex items-center gap-2">
@@ -866,7 +866,7 @@ export function CognitiveLoadStudio() {
       {/* TAB 4: FSRS COGNITIVE MODULATION */}
       {activeTab === 'fsrs_modulation' && (
         <div className="space-y-6">
-          <Panel className="p-5 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-5">
+          <Panel className="p-5 space-y-5">
             <div className="flex items-center justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-3">
               <div className="flex items-center gap-2">
                 <Zap className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />

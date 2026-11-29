@@ -155,7 +155,7 @@ export function DynamicAssessmentStudio() {
   return (
     <div className="flex flex-col gap-6 w-full">
       {/* 1. Multidisciplinary Scenario Selector */}
-      <Panel className="p-4 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-3">
+      <Panel className="p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-200 dark:border-(--hub-border) pb-2.5">
           <div className="flex items-center gap-2">
             <BookOpen className="w-4 h-4 text-ac-text" />
@@ -308,7 +308,7 @@ export function DynamicAssessmentStudio() {
 
           {/* PHASE 1: PRE-TEST (ADL) */}
           {activeStep === 'pre_test' && (
-            <Panel className="p-6 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-5">
+            <Panel className="p-6 space-y-5">
               <div className="flex items-center justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-3">
                 <div className="space-y-0.5">
                   <div className="flex items-center gap-2">
@@ -421,7 +421,7 @@ export function DynamicAssessmentStudio() {
           {/* PHASE 2: MEDIATED PROBLEM & GRADUATED PROMPTS */}
           {activeStep === 'mediated' && (
             <div className="space-y-6">
-              <Panel className="p-6 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-5">
+              <Panel className="p-6 space-y-5">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-200 dark:border-(--hub-border) pb-3">
                   <div className="space-y-0.5">
                     <div className="flex items-center gap-2">
@@ -569,7 +569,7 @@ export function DynamicAssessmentStudio() {
 
           {/* PHASE 3: POST-TEST (PDL) */}
           {activeStep === 'post_test' && (
-            <Panel className="p-6 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-5">
+            <Panel className="p-6 space-y-5">
               <div className="flex items-center justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-3">
                 <div className="space-y-0.5">
                   <div className="flex items-center gap-2">
@@ -680,7 +680,7 @@ export function DynamicAssessmentStudio() {
       {/* ========================================================================= */}
       {activeTab === 'zpd_radar' && (
         <div className="space-y-6">
-          <Panel className="p-6 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-6">
+          <Panel className="p-6 space-y-6">
             <div className="border-b border-neutral-200 dark:border-(--hub-border) pb-3">
               <h3 className="text-base font-bold text-strong">
                 Vygotskian Zone of Proximal Development Radar
@@ -898,7 +898,7 @@ export function DynamicAssessmentStudio() {
       {/* ========================================================================= */}
       {activeTab === 'transfer_crucible' && (
         <div className="space-y-6">
-          <Panel className="p-6 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-6">
+          <Panel className="p-6 space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-200 dark:border-(--hub-border) pb-3">
               <div>
                 <h3 className="text-base font-bold text-strong">
@@ -1043,7 +1043,7 @@ export function DynamicAssessmentStudio() {
       {/* ========================================================================= */}
       {activeTab === 'fsrs_deck' && (
         <div className="space-y-6">
-          <Panel className="p-6 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-6">
+          <Panel className="p-6 space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200 dark:border-(--hub-border) pb-3">
               <div>
                 <h3 className="text-base font-bold text-strong">

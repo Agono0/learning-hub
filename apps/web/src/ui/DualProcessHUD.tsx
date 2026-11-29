@@ -55,7 +55,7 @@ export function DualProcessHUD({
   const isSnapJudgement = metrics.system1DecisionLatencyMs < 3000
 
   return (
-    <Panel className="p-4 sm:p-5 border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) shadow-xs space-y-4">
+    <Panel className="p-4 sm:p-5 space-y-4">
       {/* Top Banner: Scenario Context & Reflective Tier */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-neutral-200 dark:border-(--hub-border) pb-3">
         <div className="flex items-center gap-2.5">

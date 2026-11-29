@@ -193,7 +193,7 @@ export function PeerInstructionStudio() {
       {/* TAB 1: INDIVIDUAL VOTE 1 (Q1) */}
       {activeTab === 'initial_vote' && (
         <div className="space-y-6">
-          <Panel className="p-5 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-4">
+          <Panel className="p-5 space-y-4">
             <div className="flex items-center justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-3">
               <div>
                 <span className="text-[10px] font-semibold tracking-wider uppercase text-status-info-text dark:text-status-info-text">
@@ -325,7 +325,7 @@ export function PeerInstructionStudio() {
       {activeTab === 'peer_discussion' && (
         <div className="space-y-6">
           {/* Mazur Decision Window & Polling Distribution */}
-          <Panel className="p-5 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-4">
+          <Panel className="p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-200 dark:border-(--hub-border) pb-3">
               <div>
                 <span className="text-[10px] font-semibold tracking-wider uppercase text-status-info-text dark:text-status-info-text">
@@ -468,7 +468,7 @@ export function PeerInstructionStudio() {
             </div>
 
             {/* Peer Deliberation Acknowledgment & Schema Reflection */}
-            <Panel className="p-5 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-4">
+            <Panel className="p-5 space-y-4">
               <div className="border-b border-neutral-200 dark:border-(--hub-border) pb-2">
                 <h3 className="text-sm font-bold text-strong flex items-center gap-1.5">
                   <Lightbulb className="w-4 h-4 text-status-warning-text" />
@@ -524,7 +524,7 @@ export function PeerInstructionStudio() {
       {/* TAB 3: REVOTE & CANONICAL SYNTHESIS */}
       {activeTab === 'revote' && (
         <div className="space-y-6">
-          <Panel className="p-5 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-4">
+          <Panel className="p-5 space-y-4">
             <div className="flex items-center justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-3">
               <div>
                 <span className="text-[10px] font-semibold tracking-wider uppercase text-status-success-text dark:text-status-success-text">
@@ -672,7 +672,7 @@ export function PeerInstructionStudio() {
       {activeTab === 'isomorphic_transfer' && (
         <div className="space-y-6">
           {/* Smith et al. (Science 2009) Isomorphic Probe (Q2) */}
-          <Panel className="p-5 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-4">
+          <Panel className="p-5 space-y-4">
             <div className="flex items-center justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-3">
               <div>
                 <span className="text-[10px] font-semibold tracking-wider uppercase text-status-info-text dark:text-status-info-text">
@@ -774,7 +774,7 @@ export function PeerInstructionStudio() {
           </Panel>
 
           {/* FSRS-6 Spaced Repetition Flashcards */}
-          <Panel className="p-5 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-4">
+          <Panel className="p-5 space-y-4">
             <div className="flex items-center justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-3">
               <div>
                 <span className="text-[10px] font-semibold tracking-wider uppercase text-status-warning-text dark:text-status-warning-text">

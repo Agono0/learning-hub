@@ -337,7 +337,7 @@ export function CounterfactualStudio() {
 
                 {/* Counterfactual Prediction Card */}
                 {counterfactualResult && (
-                  <div className="rounded-xl p-4 bg-white dark:bg-(--hub-panel) border border-neutral-200 dark:border-(--hub-border) space-y-3">
+                  <div className="panel p-4 space-y-3">
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-medium text-secondary">
                         Counterfactual Score Prediction:

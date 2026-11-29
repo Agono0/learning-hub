@@ -95,7 +95,7 @@ export function MaxFocusReportCard() {
     <section
       role="status"
       aria-label="Max Focus session ended"
-      className="relative rounded-xl border border-neutral-200 bg-white p-4 pr-10 dark:border-(--hub-border) dark:bg-(--hub-panel)"
+      className="panel relative p-4 pr-10"
     >
       <div className="flex items-start gap-3">
         {byBattery ? (
