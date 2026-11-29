@@ -13,7 +13,7 @@ Boundary: spec 28 owns protege explanation, meaning `respondAsProtege` and the `
   - 2. If the request fails, the catch block is empty and the offline numbers stay. The learner gets no signal that the server was unreachable.
   - 3. The server and the offline path must produce identical numbers. They share the core primitives (`calculateTacitExtractionRate`, `calculateFadingIndex`, `determineParticipationLevel`) but the six readiness rules are copied in the handler, so they can drift (APT-403).
   - 4. The suite corpus is fetched once with `GET /api/apprenticeship`; the bundled constant is used first and when the fetch fails, so the studio never shows an empty corpus.
-  - 5. The analogy studio has no server calls at all. Its engine runs in the browser only (APT-802).
+  - 5. The web analogy studio makes no hub calls. Its engine runs in the browser; the server route and MCP tool for analogy are a separate path (APT-802).
 - **Data:** None stored server-side. The handler states it makes no database reads.
 - **API and events:** `GET /api/apprenticeship` returns `{ ok, suites }`; `POST` actions `metrics` and `deck`. Unknown suite id on POST returns 404 with the id in the message. A body that fails the zod union is rejected through `readJson`.
 - **UI:** Metrics panel and deck tab of `CognitiveApprenticeshipStudio`; no loading or offline indicator beyond the toast.

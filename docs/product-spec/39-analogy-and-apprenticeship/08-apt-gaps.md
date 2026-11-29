@@ -1,6 +1,6 @@
 # 39-08 Gaps and open reconciliations
 
-Scope: what the analogy and apprenticeship features lack, and where the shipped code differs from an owned spec entry. Each entry is a gap found by reading the files named in Sources. Entry IDs APT-801 to APT-805. Verified against branch `docs/product-spec-1`.
+Scope: what the analogy and apprenticeship features lack, and where the shipped code differs from an owned spec entry. Each entry is a gap found by reading the files named in Sources. Entry IDs APT-801 to APT-807. Verified against branch `docs/product-spec-1`.
 
 Boundary: spec 28 owns protege explanation and spec 21 owns tutoring. Gaps that belong to those folders are listed as pointers inside the entries, not written as separate features. Themes that ran out: there is no verified code for model-written analogies, learner-authored suites, analytics or MCP and CLI access to either studio, so those appear only as gap entries and no feature entries were written for them.
 
@@ -28,28 +28,30 @@ Boundary: spec 28 owns protege explanation and spec 21 owns tutoring. Gaps that 
 - **Baseline:** [ ] no persistence; only React state in the two components named.
 - **Arabic and RTL:** no direction-specific behavior; saved text such as schema text must keep its direction mark.
 
-### APT-802 The analogy engine has no route and its schemas have no caller
+### APT-802 Analogy scoring is reachable from the server and MCP with weaker input checks than its callers assume
 
-- **Parent / sub-features:** APT-304.
-- **What it does:** `structure-mapping-engine.ts` exports `structureMappingAttemptSchema` and `analogyEvaluateInputSchema` under a "Route-level input schemas" heading. The handler tree checked has `apprenticeship` and no analogy folder (`handlers/analogy`, `handlers/analogical` and `handlers/analogical-transfer` returned not found). The analogy studio calls the engine directly in the browser.
+- **Parent / sub-features:** APT-302, APT-304. Reconciliation of an earlier assumption: this spec first said no analogy route existed; the cognitive routes show otherwise.
+- **What it does:** AS-BUILT: the web hub has no analogy handler (`apps/web/src/hub/handlers-registry.ts` registers `apprenticeship` and no analogy entry, and `handlers/analogy` does not exist), yet scoring is exposed elsewhere. `apps/server/src/routes/cognitive.ts` serves `POST /cognitive/analogy`: with no `attempt` it lists suites, with one it returns `evaluateStructureMappingAttempt` telemetry (404 for an unknown `attempt.suiteId`). `apps/mcp/src/tools/cognitive.ts` defines the tool `analogical_transfer` with the same two modes. Both are covered by no owned entry that was read; the divergence is with this folder's earlier statement and stays open for reconciliation.
 - **Rules and edge cases:**
-  - 1. A headless host (server app, MCP, CLI) cannot score an analogy attempt without importing the core package.
-  - 2. If a route is added, the attempt schema allows duplicate entity pairs (APT-302) and trusts the client-sent confidence and time (APT-304).
-  - 3. The optional `suiteKey` and `attempt` pair in `analogyEvaluateInputSchema` leaves open what happens when both are missing; the schema accepts that.
-  - 4. MCP tools and CLI commands for either studio were not found in the files checked (the MCP tool list was seen only in part), so this is stated as not found, not as proven absent.
+  - 1. The two surfaces repeat the same inline attempt schema instead of importing `structureMappingAttemptSchema`, so a change to the core schema reaches neither.
+  - 2. `timeSpentMs` is `nonnegative()` on the server and `nonnegative().max(86_400_000)` in the MCP tool, so the same call is valid on one surface and rejected on the other.
+  - 3. The MCP `suiteKey` is a hard-coded enum of three suite ids. A fourth suite in `CALIBRATED_ANALOGICAL_SUITES` is listed by the server and missing from the MCP enum.
+  - 4. `suiteKey` is used only for listing. When `attempt` is present the suite comes from `attempt.suiteId`, so a mismatched pair scores the attempt's suite without error.
+  - 5. An unknown `selectedBaseAnalogId` returns 200 with telemetry for base 0. The existing end-to-end test posts `military_raids`, which is not a base id in the first suite, and expects success.
+  - 6. Duplicate entity pairs are accepted and inflate scores (APT-302).
 - **Data:** None.
-- **API and events:** Proposed `POST /api/analogy` with `evaluate` and `deck` actions, mirroring the apprenticeship handler.
-- **UI:** None; the studio keeps its local path as the offline fallback, as the apprenticeship studio does.
-- **Repo placement:** `apps/web/src/server/handlers/analogy/route.ts` (new), `apps/web/app/analogy/page.tsx`, core schemas in `structure-mapping-engine.ts`.
-- **Dependencies:** APT-302, APT-304, APT-601.
+- **API and events:** `POST /cognitive/analogy` (server) and MCP tool `analogical_transfer`. No events.
+- **UI:** None; the web studio keeps its local path.
+- **Repo placement:** `apps/server/src/routes/cognitive.ts` (`postAnalogy`), `apps/mcp/src/tools/cognitive.ts`, core schemas in `packages/core/src/analogy/structure-mapping-engine.ts`; test `tests/e2e/tier1-features/server-cognitive-routes.test.ts`.
+- **Dependencies:** APT-302, APT-304.
 - **Acceptance:**
-  - [ ] `POST /api/analogy` returns telemetry for a valid attempt and 404 for an unknown suite.
-  - [ ] The route rejects duplicate entity pairs.
-  - [ ] The studio falls back to local scoring when the route is unreachable.
-- **Test plan:** handler tests for valid, unknown-suite and duplicate-pair bodies; component test for the fallback.
-- **Sources:** `packages/core/src/analogy/structure-mapping-engine.ts` (read, zod schemas at the end); `apps/web/src/server/handlers/apprenticeship/route.ts` (read, as the pattern); handler path probes under `apps/web/src/server/handlers/` (checked).
-- **Baseline:** [ ] no analogy route; schemas exist in `structure-mapping-engine.ts`.
-- **Arabic and RTL:** no direction-specific behavior in the route.
+  - [ ] Both surfaces import one shared attempt schema from core.
+  - [ ] An unknown base analog id returns an error on both surfaces.
+  - [ ] The MCP suite enum is built from the bank's keys.
+- **Test plan:** extend the end-to-end route test with an unknown base id, a duplicate pair and a mismatched `suiteKey`; an MCP tool test of the same cases.
+- **Sources:** `apps/server/src/routes/cognitive.ts` (read, `postAnalogy`); `apps/mcp/src/tools/cognitive.ts` (read, `analogical_transfer`); `tests/e2e/tier1-features/server-cognitive-routes.test.ts` (read, analogy case); `apps/web/src/hub/handlers-registry.ts` (read, grep for analogy and apprenticeship).
+- **Baseline:** [~] server route and MCP tool exist in the two files named; shared schema and base-id check are [ ]. Read at `docs/product-spec-1`; the same file sizes were returned at main `8ae1ecab9716c2b22cd55fa498943773fd473e78`.
+- **Arabic and RTL:** no direction-specific behavior in the routes; schema text is passed as typed (APT-804).
 
 ### APT-803 No way to author or review a suite
 
@@ -121,3 +123,51 @@ Boundary: spec 28 owns protege explanation and spec 21 owns tutoring. Gaps that 
 - **Sources:** `docs/product-spec/10-learning-integration/16-explanation-and-representation.md` (read, ELB-005 rules 3 and 5 and its baseline line); `packages/core/src/analogy/structure-mapping-engine.ts` (read); `apps/web/src/components/AnalogicalTransferStudio.tsx` (read).
 - **Baseline:** [ ] reconciliation not done.
 - **Arabic and RTL:** no direction-specific behavior in this entry.
+
+### APT-806 Apprenticeship has no headless surface, and the analogy CLI only prints
+
+- **Parent / sub-features:** APT-802.
+- **What it does:** Analogy has a CLI command `analogy plan` (`analogyCommand` in `apps/cli/src/commands/cognitive.ts`, registered in `analogyCommands`). It prints each suite's title, target problem, a narrative cut to 140 characters followed by an ellipsis, and the base analog titles, and does no scoring. Apprenticeship has none of this. A search at main for the word "apprenticeship" returns the web handler, the studio, the HUD, tests and docs, and no server, MCP or CLI file; the three cognitive files contain no apprenticeship reference.
+- **Rules and edge cases:**
+  - 1. A terminal or agent user cannot read an apprenticeship suite, submit an articulation or get the deck without calling the web handler.
+  - 2. `analogy plan --suite <bad>` prints the available keys and sets a non-zero exit code, but continues to the next key when several are requested.
+  - 3. The 140-character cut can end mid-word, and the ellipsis is added even when the text was shorter than 140.
+  - 4. `analogy plan` takes only a `--suite` flag. The sub-command is `plan` or nothing; anything else exits 1.
+  - 5. A learner who wants scored practice from the terminal has to use the server route, since the CLI offers no evaluate step.
+- **Data:** None.
+- **API and events:** CLI `learning-hub analogy plan [--suite <key>]`; proposed `learning-hub apprenticeship plan` and `apprenticeship evaluate`, and an MCP tool mirroring the web `metrics` and `deck` actions.
+- **UI:** Terminal output only.
+- **Repo placement:** `apps/cli/src/commands/cognitive.ts`, `apps/mcp/src/tools/cognitive.ts` (or a new file), reusing `packages/core/src/apprenticeship/`.
+- **Dependencies:** APT-802, APT-602.
+- **Acceptance:**
+  - [ ] `learning-hub apprenticeship plan` lists suites, traces and prompts without option scores.
+  - [ ] An MCP tool returns metrics for a list of answered `{ promptId, optionId }` pairs.
+  - [x] `learning-hub analogy plan` prints the three calibrated suites.
+- **Test plan:** CLI command test with a bad suite key and the default; MCP tool test for the apprenticeship pair format.
+- **Sources:** `apps/cli/src/commands/cognitive.ts` (read, `analogyCommand`); `apps/mcp/src/tools/cognitive.ts` (read, grep); `apps/server/src/routes/cognitive.ts` (read, grep); code search at main for "apprenticeship" (18 files, none in server, MCP or CLI).
+- **Baseline:** [~] analogy plan exists in `cognitive.ts` (CLI); apprenticeship is [ ].
+- **Arabic and RTL:** terminal output is English; no direction-specific behavior.
+
+### APT-807 Test coverage map and what it does not check
+
+- **Parent / sub-features:** APT.
+- **What it does:** Tests that touch these features: `packages/core/tests/structure-mapping-engine.test.ts` (scoring and session), `packages/core/tests/cognitive-apprenticeship-engine.test.ts` (rate, fading, LPP level, three suites), `apps/web/tests/analogy-studio-integration.test.ts` and `apps/web/tests/apprenticeship-studio-integration.test.ts` (server-rendered HTML contains expected labels), and `tests/e2e/tier1-features/server-cognitive-routes.test.ts` (server analogy route, status 200 and number-typed fields).
+- **Rules and edge cases:**
+  - 1. The web integration tests check static text such as "Isomorphic Mapping" and "Master Modeler Persona". They render once with no user input, so a click, a score or an API swap is never exercised.
+  - 2. The apprenticeship integration test asserts the exact ordered key list of the three suites with `toEqual`, so adding a suite fails the test without any logic being wrong.
+  - 3. The e2e analogy test asserts only that fields are numbers and the feedback is a string. It does not check a value, so it passes for the unknown-base fallback in APT-802.
+  - 4. A search of main for "apprenticeship" returns no test of the handler `apps/web/src/server/handlers/apprenticeship/route.ts`; the `metrics` and `deck` actions and the 404 path have no test in those results.
+  - 5. No test found for the MCP tool `analogical_transfer`, the CLI `analogy plan`, or the teach-back grade route's repeat-grading case (APT-502).
+- **Data:** None.
+- **API and events:** None.
+- **UI:** None.
+- **Repo placement:** `apps/web/tests/` for a handler test, `packages/core/tests/` for engine edge cases, `tests/e2e/tier1-features/` for server and MCP.
+- **Dependencies:** APT-302, APT-602, APT-704, APT-802.
+- **Acceptance:**
+  - [ ] A handler test covers `metrics`, `deck` and the unknown-suite 404 of the apprenticeship route.
+  - [ ] A scoring test fixes exact values for duplicate pairs, an empty attempt and an unknown base id.
+  - [ ] The suite-list assertion compares against the bank's keys instead of a literal list.
+- **Test plan:** the three tests above, each failing before its fix lands.
+- **Sources:** `apps/web/tests/analogy-studio-integration.test.ts` (read); `apps/web/tests/apprenticeship-studio-integration.test.ts` (read); `tests/e2e/tier1-features/server-cognitive-routes.test.ts` (read, analogy case); `packages/core/tests/structure-mapping-engine.test.ts` (read); `packages/core/tests/cognitive-apprenticeship-engine.test.ts` (read).
+- **Baseline:** [~] five test files exist as listed; handler, MCP and CLI tests are [ ].
+- **Arabic and RTL:** no direction-specific test exists; a right-to-left render check is [ ].

@@ -35,10 +35,10 @@ Boundary: spec 28 owns protege explanation and spec 21 owns tutoring. ELB-005 ow
   - 1. In the first suite there are three keys. Sending four correct entries gives a ratio of 4/3, stored as 1.33, so `entityAlignmentAccuracy` exceeds 1.
   - 2. With full predicate credit that attempt gives `round(1.33 * 40 + 60)` = 113 systematicity (by arithmetic on the code; not executed).
   - 3. The stability bonus `1.3 + s * 1.2` then exceeds the documented 2.50 ceiling and the card's suggested stability exceeds 12.5 days.
-  - 4. The studio is safe because its mappings are a record keyed by base entity id; a route that accepts an array, as `structureMappingAttemptSchema` allows, is not.
+  - 4. The studio is safe because its mappings are a record keyed by base entity id. The server route `POST /cognitive/analogy` (`apps/server/src/routes/cognitive.ts`) and the MCP tool `analogical_transfer` (`apps/mcp/src/tools/cognitive.ts`) both take `entityMappings` as a plain array with no uniqueness rule, so the inflation is reachable today through them.
   - 5. The same attempt shape with an unknown base entity counts as misaligned, so errors hide behind repeats.
 - **Data:** Output fields on `MappingEvaluationTelemetry`; no storage.
-- **API and events:** The input schema `structureMappingAttemptSchema` accepts arrays with no uniqueness rule. No route calls it yet (APT-802).
+- **API and events:** The inline attempt schemas of `POST /cognitive/analogy` and the MCP tool `analogical_transfer` accept arrays with no uniqueness rule (APT-802).
 - **UI:** None needed beyond the existing score badge.
 - **Repo placement:** `packages/core/src/analogy/structure-mapping-engine.ts` (`evaluateStructureMappingAttempt`, `structureMappingAttemptSchema`); tests `packages/core/tests/structure-mapping-engine.test.ts`.
 - **Dependencies:** APT-102.
@@ -47,7 +47,7 @@ Boundary: spec 28 owns protege explanation and spec 21 owns tutoring. ELB-005 ow
   - [ ] `entityAlignmentAccuracy` and `systematicityScore` never exceed 1 and 100.
   - [ ] The attempt schema rejects two entries for the same base entity id.
 - **Test plan:** unit test with the same correct pair repeated four times; schema test for duplicates.
-- **Sources:** `packages/core/src/analogy/structure-mapping-engine.ts` (read, steps 1 to 3 of the evaluator and the zod schemas at the end).
+- **Sources:** `packages/core/src/analogy/structure-mapping-engine.ts` (read, steps 1 to 3 of the evaluator and the zod schemas at the end); `apps/server/src/routes/cognitive.ts` (read, `postAnalogy`); `apps/mcp/src/tools/cognitive.ts` (read, `analogical_transfer`).
 - **Baseline:** [ ] no de-duplication in `structure-mapping-engine.ts`.
 - **Arabic and RTL:** no direction-specific behavior.
 
@@ -83,9 +83,9 @@ Boundary: spec 28 owns protege explanation and spec 21 owns tutoring. ELB-005 ow
   - 1. A learner who is sure and wrong looks identical to one who is unsure and wrong, so the confidence signal that tutoring would use (spec 21) is lost.
   - 2. The constant confidence of 5 would mislead any later analysis that reads session attempts as real data.
   - 3. `surfaceFeatureDisparity` is a fixed 0.85 for every suite, whether the base and target are far apart or not.
-  - 4. The route schema validates `confidenceScore` between 1 and 5 and `timeSpentMs` as non-negative, so a future caller is already promised these fields matter.
+  - 4. The server route and the MCP tool validate `confidenceScore` between 1 and 5 and `timeSpentMs` as non-negative, so callers of those surfaces are already promised these fields matter.
 - **Data:** Fields on `StructureMappingAttempt` and `MappingEvaluationTelemetry`.
-- **API and events:** `analogyEvaluateInputSchema` (optional `suiteKey`, optional `attempt`) exists with no handler.
+- **API and events:** `POST /cognitive/analogy` and the MCP tool `analogical_transfer` declare the same fields with their own inline zod objects; the exported `analogyEvaluateInputSchema` is not imported by either file as read.
 - **UI:** A confidence selector and a real elapsed timer are not in the studio.
 - **Repo placement:** `packages/core/src/analogy/structure-mapping-engine.ts`; `AnalogicalTransferStudio.tsx`.
 - **Dependencies:** APT-102.
@@ -94,7 +94,7 @@ Boundary: spec 28 owns protege explanation and spec 21 owns tutoring. ELB-005 ow
   - [ ] Elapsed time is measured, not constant.
   - [ ] Telemetry reports a calibration gap when high confidence meets a low score.
 - **Test plan:** unit test of the gap; component test that the confidence value reaches the evaluator.
-- **Sources:** `packages/core/src/analogy/structure-mapping-engine.ts` (read, `evaluateCurrentMapping` and the zod schemas).
+- **Sources:** `packages/core/src/analogy/structure-mapping-engine.ts` (read, `evaluateCurrentMapping` and the zod schemas); `apps/server/src/routes/cognitive.ts` (read, inline attempt schema).
 - **Baseline:** [ ] the fields exist in `structure-mapping-engine.ts` but nothing consumes them.
 - **Arabic and RTL:** no direction-specific behavior; a numeric 1 to 5 control keeps Western digits unless the locale setting says otherwise.
 
