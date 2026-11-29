@@ -85,7 +85,7 @@ export function SceneAudioControl({ mixer }: { mixer: MixerState }) {
   // session may start the new scene's mixer immediately.
   useEffect(() => {
     if (status === 'playing') void sessionRef.current?.startFromGesture(mixer)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // deps pinned to the mixer object: status changes must not restart audio
   }, [mixer])
 
   const start = () => void sessionRef.current?.startFromGesture(mixerRef.current)

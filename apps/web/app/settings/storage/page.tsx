@@ -15,7 +15,7 @@
  * downloads will land on.
  */
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import Link from 'next/link'
 import { Trash2 } from 'lucide-react'
@@ -66,11 +66,11 @@ export default function StorageSettingsPage() {
   const [packs, setPacks] = useState<InstalledPackRecord[] | null>(null)
   const [confirmRemove, setConfirmRemove] = useState<string | null>(null)
 
-  // Hydration-safe local read (packs are device-local).
-  if (packs === null && typeof window !== 'undefined') {
-    // eslint-disable-next-line react-hooks/set-state-in-render
+  // Hydration-safe local read (packs are device-local): the server renders
+  // the loading state, the effect fills the list after mount.
+  useEffect(() => {
     setPacks(readInstalledPacks())
-  }
+  }, [])
 
   const scenes = useQuery({
     queryKey: ['scenes'],
