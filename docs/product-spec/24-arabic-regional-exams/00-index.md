@@ -401,5 +401,14 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-2370..ARE-2375 exam sitting disruption log summary depth (`377-exam-sitting-disruption-log-summary-depth.md`)
 - ARE-2376..ARE-2381 exam evacuation notice wording depth (`378-exam-evacuation-notice-wording-depth.md`)
 - ARE-2382..ARE-2387 exam emergency contact text display depth (`379-exam-emergency-contact-text-display-depth.md`)
+- ARE-2388..ARE-2393 exam permitted stationery list depth (`380-exam-permitted-stationery-list-depth.md`)
+- ARE-2394..ARE-2399 exam dictionary use rule depth (`381-exam-dictionary-use-rule-depth.md`)
+- ARE-2400..ARE-2405 exam ruler and drawing tools rule depth (`382-exam-ruler-and-drawing-tools-rule-depth.md`)
+- ARE-2406..ARE-2411 exam water and snack rule depth (`383-exam-water-and-snack-rule-depth.md`)
+- ARE-2412..ARE-2417 exam desk clearing notice depth (`384-exam-desk-clearing-notice-depth.md`)
+- ARE-2418..ARE-2423 exam scrap paper rule depth (`385-exam-scrap-paper-rule-depth.md`)
+- ARE-2424..ARE-2429 exam final minutes announcement depth (`386-exam-final-minutes-announcement-depth.md`)
+- ARE-2430..ARE-2435 exam cover page instruction wording depth (`387-exam-cover-page-instruction-wording-depth.md`)
+- ARE-2436..ARE-2441 exam identity check at door note depth (`388-exam-identity-check-at-door-note-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
