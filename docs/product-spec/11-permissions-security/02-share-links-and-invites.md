@@ -492,3 +492,31 @@ Every entry here assumes the principal model in `01-roles-sharing-privacy.md` (P
 - **Sources:** our design; research `../research/gap1-permissions-roles-audit-logs.md` section 1 (`[V]` Airtable `WORKSPACE` tag) as an idea for the label.
 - **Baseline:** `[ ]` no share dialog.
 - **Arabic and RTL:** The struck previous role keeps a bidi isolate so the Arabic sentence does not reorder around the role key.
+
+### PRM-029 Seats and plan limits on sharing
+
+- **Parent / sub-features:** parent PRM-004; children PRM-022 (pending invites), PRM-024 (expiry)
+- **What it does:** A workspace has a number of seats, and an invite that would exceed them is refused at creation with a message that says which limit was hit.
+- **Rules and edge cases:**
+  - 1. Seats count accepted members plus pending invites, so a burst of invites cannot overfill a workspace.
+  - 2. Guests do not consume a member seat, but a plan may cap guest count separately and the cap is checked the same way.
+  - 3. A seat is freed when a member is removed, and when a pending invite is revoked or expires (PRM-024).
+  - 4. A plan downgrade below the current member count keeps every existing member and blocks new invites until the count fits, rather than removing anyone.
+  - 5. The limit is checked again at acceptance, because a seat may have been taken between invite and acceptance; the acceptance fails with `no_seat` and the person is told to ask an owner.
+  - 6. A test asserts that a pending invite counts against the limit and that revoking it frees the seat.
+- **Data:** `workspaces.seat_limit`, `workspaces.guest_limit`; no new table, counts derived from `memberships` and `invites`.
+- **API and events:** `POST /api/workspaces/:id/invites` returns `seat_limit_reached`; audit `workspace.seat_limit_reached`.
+- **UI:** The invite dialog shows seats used against the limit and the upgrade path when full.
+- **Repo placement:** `packages/core/src/permissions/seats.ts` (new), `apps/web/src/server/handlers/workspaces/invites/route.ts` (verified area).
+- **Dependencies:** PRM-004, PRM-022, PRM-024.
+- **Acceptance:**
+  - [ ] Pending invites count as seats.
+  - [ ] Guests are counted separately.
+  - [ ] Revoke and expiry free a seat.
+  - [ ] A downgrade removes nobody.
+  - [ ] Acceptance re-checks the limit.
+  - [ ] The revoke test exists.
+- **Test plan:** unit tests for the count function, handler test for the refusal code, UI test for the full state.
+- **Sources:** our design; plan tiers are outside this repo, so the numbers are proposals.
+- **Baseline:** `[ ]` no seat accounting exists in `packages/core/src/permissions/index.ts` (verified).
+- **Arabic and RTL:** The seat count reads right to left as "3 من 5", with Western digits.

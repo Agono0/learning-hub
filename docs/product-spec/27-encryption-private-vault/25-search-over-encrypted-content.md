@@ -144,12 +144,12 @@ The service stores ciphertext, so it cannot search. These entries cover how a pe
 
 ### ENC-245 The index on a shared or borrowed device
 
-- **Parent / sub-features:** parent ENC-241; children ENC-252 (shared devices)
+- **Parent / sub-features:** parent ENC-241; children ENC-130 (shared devices)
 - **What it does:** On a shared device the index is per vault and per profile, and signing out removes it with the rest of the local data.
 - **Rules and edge cases:**
   - 1. Each vault profile has its own index file and its own device key, so one profile cannot search another's records.
   - 2. Signing out deletes the index file and the key, and the deletion is reported in settings as done before the app closes.
-  - 3. A kiosk or shared-device mode (ENC-140) disables the persistent index and searches only what is decrypted in the current session, so nothing remains on disk.
+  - 3. A kiosk or shared-device mode (ENC-130) disables the persistent index and searches only what is decrypted in the current session, so nothing remains on disk.
   - 4. Switching profiles is a full unload, not a cache swap, and the previous profile's index is closed first.
   - 5. A crash during a profile switch must not leave an index file whose key is gone; the file is deleted before the key, and an orphan file is deleted at next start.
   - 6. A test asserts that after sign-out no index file remains in the app data directory.
@@ -157,7 +157,7 @@ The service stores ciphertext, so it cannot search. These entries cover how a pe
 - **API and events:** audit `vault.index_cleared` with profile id only.
 - **UI:** The sign-out confirmation lists the index among what is removed.
 - **Repo placement:** `packages/core/src/vault/search-index.ts` (new), `apps/native/src-tauri/` (verified area).
-- **Dependencies:** ENC-241, ENC-140, ENC-230.
+- **Dependencies:** ENC-241, ENC-130, ENC-230.
 - **Acceptance:**
   - [ ] Index is per profile.
   - [ ] Sign-out deletes file and key.
@@ -172,7 +172,7 @@ The service stores ciphertext, so it cannot search. These entries cover how a pe
 
 ### ENC-246 Searching an encrypted export
 
-- **Parent / sub-features:** parent ENC-240; children ENC-250 (export to recipient)
+- **Parent / sub-features:** parent ENC-240; children ENC-180 (export to recipient)
 - **What it does:** An encrypted export carries its own index, so the recipient can search it without the sender's device and without the service.
 - **Rules and edge cases:**
   - 1. The export bundle contains the index file encrypted under the export key, so the recipient gets search without a rebuild.
@@ -185,7 +185,7 @@ The service stores ciphertext, so it cannot search. These entries cover how a pe
 - **API and events:** none.
 - **UI:** The export dialog states whether the index is included and its size.
 - **Repo placement:** `packages/core/src/vault/export.ts` (new), `apps/web/src/app/(vault)/export/` (verified area).
-- **Dependencies:** ENC-240, ENC-250, ENC-241.
+- **Dependencies:** ENC-240, ENC-180, ENC-241.
 - **Acceptance:**
   - [ ] The bundle carries an index.
   - [ ] No tokens and no epoch in the bundle.
@@ -264,12 +264,12 @@ The service stores ciphertext, so it cannot search. These entries cover how a pe
   - 3. No search over a vault the device has not unlocked, including a search initiated from a notification.
   - 4. No server-side ranking, since ranking needs the text.
   - 5. No saved search that the service stores; a saved search lives on the device and is encrypted like content.
-  - 6. No search inside attachments whose text has not been extracted locally (ENC-120), and the result list says so when a match might be inside one.
+  - 6. No search inside attachments whose text has not been extracted locally (ENC-190), and the result list says so when a match might be inside one.
 - **Data:** saved searches are device-local records with the same encryption as content.
 - **API and events:** none.
 - **UI:** The search panel states the limits in a short help section.
 - **Repo placement:** `packages/core/src/vault/search.ts` (new).
-- **Dependencies:** ENC-240, ENC-120.
+- **Dependencies:** ENC-240, ENC-190.
 - **Acceptance:**
   - [ ] No service-side fuzzy match.
   - [ ] No cross-vault search.

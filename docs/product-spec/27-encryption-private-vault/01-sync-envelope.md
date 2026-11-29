@@ -209,3 +209,31 @@ The envelope is the only container that leaves the device when the user turns on
 - **Sources:** our design; research `../research/encryption-local-first-E1.md` section 4.2 states that 0-RTT data is not forward secret, which is the reason for rule 2. The research file is provisional and used as a standards reference only.
 - **Baseline:** `[~]` `executeCloudSync` exists in `packages/db/src/cloud-sync.ts`; there is no transport policy or sync log.
 - **Arabic and RTL:** The status line uses a relative time from 13 and mirrors; the transport state words are translated with the code kept in an LTR span.
+
+### ENC-009 Upgrading an old envelope
+
+- **Parent / sub-features:** parent ENC-001; children ENC-006 (refusal), ENC-003 (iterations)
+- **What it does:** A reader accepts every envelope version it knows and a writer only ever produces the current one, so an old envelope is upgraded by rewriting it on the next save.
+- **Rules and edge cases:**
+  - 1. The reader keeps a table of supported versions with their parsing and key derivation rules, and an envelope is parsed by the version it declares, not the current one.
+  - 2. The writer always emits the current version, so any save of an old record upgrades it.
+  - 3. Upgrade on save is silent to the person, and the sync record's `updated_at` moves with it.
+  - 4. A downgrade is never offered, because writing an older envelope would weaken a record that was already stronger.
+  - 5. An envelope whose declared version is newer than the app is refused with `envelope_too_new` and the app tells the person to update, rather than guessing at the format.
+  - 6. A test asserts that a version 1 envelope opens, and that saving it writes the current version.
+- **Data:** `version` field on the envelope; a supported-versions table in code.
+- **API and events:** error `envelope_too_new`.
+- **UI:** The update prompt when a newer envelope is met.
+- **Repo placement:** `packages/core/src/sync-crypto.ts` (verified), tests `packages/core/tests/sync-crypto.test.ts` (verified area).
+- **Dependencies:** ENC-001, ENC-003, ENC-006.
+- **Acceptance:**
+  - [ ] The reader parses by declared version.
+  - [ ] The writer emits the current version.
+  - [ ] Upgrade on save is silent.
+  - [ ] No downgrade path exists.
+  - [ ] A newer version is refused by name.
+  - [ ] The old-envelope test exists.
+- **Test plan:** unit test with a stored version 1 fixture, manual script opening an old backup.
+- **Sources:** our design; `packages/core/src/sync-crypto.ts` holds the current single version (verified).
+- **Baseline:** `[~]` `packages/core/src/sync-crypto.ts` validates one version and has no upgrade path (verified).
+- **Arabic and RTL:** no direction-specific behavior.
