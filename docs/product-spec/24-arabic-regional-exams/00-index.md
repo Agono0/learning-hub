@@ -482,5 +482,14 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-2964..ARE-2969 exam image question data saver depth (`467-exam-image-question-data-saver-depth.md`)
 - ARE-2970..ARE-2975 exam table question small screen layout depth (`468-exam-table-question-small-screen-layout-depth.md`)
 - ARE-2976..ARE-2981 exam graph axis label direction depth (`469-exam-graph-axis-label-direction-depth.md`)
+- ARE-2982..ARE-2987 exam multiple answer question rule depth (`470-exam-multiple-answer-question-rule-depth.md`)
+- ARE-2988..ARE-2993 exam answer word count display depth (`471-exam-answer-word-count-display-depth.md`)
+- ARE-2994..ARE-2999 exam essay planning space note depth (`472-exam-essay-planning-space-note-depth.md`)
+- ARE-3000..ARE-3005 exam short answer length hint depth (`473-exam-short-answer-length-hint-depth.md`)
+- ARE-3006..ARE-3011 exam fill blank width hint depth (`474-exam-fill-blank-width-hint-depth.md`)
+- ARE-3012..ARE-3017 exam matching line alternative depth (`475-exam-matching-line-alternative-depth.md`)
+- ARE-3018..ARE-3023 exam ordering keyboard move rule depth (`476-exam-ordering-keyboard-move-rule-depth.md`)
+- ARE-3024..ARE-3029 exam true false unsure option rule depth (`477-exam-true-false-unsure-option-rule-depth.md`)
+- ARE-3030..ARE-3035 exam answer lock after section rule depth (`478-exam-answer-lock-after-section-rule-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
