@@ -52,6 +52,7 @@ import { shareChannelSubscriptionInviteToken } from './039-share-channel-subscri
 import { notesImportMigration } from './040-notes-import'
 import { designsMigration } from './041-designs'
 import type { Migration } from './runner'
+import { plansUsageMigration } from './042-plans-usage'
 
 export const MIGRATIONS: readonly Migration[] = [
   baseline,
@@ -95,6 +96,7 @@ export const MIGRATIONS: readonly Migration[] = [
   shareChannelSubscriptionInviteToken,
   notesImportMigration,
   designsMigration,
+  plansUsageMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

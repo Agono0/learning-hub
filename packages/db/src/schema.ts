@@ -2910,3 +2910,119 @@ export const designs = table(
     index('designs_updated_idx').on(t.updatedAt),
   ],
 )
+// ─── Plans and usage (bundle 9 slice 9e, spec 15.2/15.3) ────────────────────
+// Device-local by design (sync.ts SKIP_TABLES): entitlement and meter state is
+// per-workspace hosted state mirrored locally; merging it from another device
+// would double-count usage and could resurrect an expired grant.
+
+/** The workspace's current plan inputs and the time they were resolved (ENT-002). */
+export const workspaceEntitlements = table(
+  'workspace_entitlements',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    /** The local app has one workspace; the column exists so hosted rows join later. */
+    workspaceId: text('workspace_id').notNull().default('local'),
+    planId: text('plan_id').notNull().default('free'),
+    /** EntitlementGrant[] (reason, author, expiry each). */
+    grants: text('grants', { mode: 'json' }).$type<unknown[]>().notNull().default([]),
+    /** EntitlementRestriction[] (reason, author each). */
+    restrictions: text('restrictions', { mode: 'json' }).$type<unknown[]>().notNull().default([]),
+    /** ISO time the inputs were last resolved against. */
+    resolvedAt: text('resolved_at').notNull(),
+    /** Where the inputs came from: 'billing', 'cache', 'fallback-free', 'local-default'. */
+    source: text('source').notNull().default('local-default'),
+    /** True once any trial was granted; a second trial is refused by default (ENT-005 rule 4). */
+    hadTrial: integer('had_trial', { mode: 'boolean' }).notNull().default(false),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    updatedAt: text('updated_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [uniqueIndex('workspace_entitlements_workspace_idx').on(t.workspaceId)],
+)
+
+/**
+ * One row per (workspace, meter, window, member). The window end is stored so
+ * a later config change cannot move an existing window (USE-002 rule 8).
+ * memberId '' is the workspace-level row.
+ */
+export const usageMeters = table(
+  'usage_meters',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    workspaceId: text('workspace_id').notNull().default('local'),
+    limitKey: text('limit_key').notNull(),
+    windowStart: text('window_start').notNull(),
+    /** Null for a level meter (storage, seats): no reset (USE-002 rule 7). */
+    windowEnd: text('window_end'),
+    memberId: text('member_id').notNull().default(''),
+    value: integer('value').notNull().default(0),
+    unit: text('unit').notNull(),
+    updatedAt: text('updated_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [
+    uniqueIndex('usage_meters_key_window_member_idx').on(
+      t.workspaceId,
+      t.limitKey,
+      t.windowStart,
+      t.memberId,
+    ),
+  ],
+)
+
+/** Every correction, never a bare update (USE-005 rule 1). */
+export const usageCorrections = table(
+  'usage_corrections',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    workspaceId: text('workspace_id').notNull().default('local'),
+    limitKey: text('limit_key').notNull(),
+    windowStart: text('window_start'),
+    oldValue: integer('old_value').notNull(),
+    newValue: integer('new_value').notNull(),
+    reason: text('reason').notNull(),
+    author: text('author').notNull(),
+    /** 'support' or 'repair-job' (USE-005 rule 2). */
+    source: text('source').notNull(),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [index('usage_corrections_key_idx').on(t.workspaceId, t.limitKey)],
+)
+
+/** Audit row for every change to the limit table's values (ENT-001 rule 9). */
+export const limitChanges = table(
+  'limit_changes',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    tableVersion: integer('table_version').notNull(),
+    limitKey: text('limit_key').notNull(),
+    field: text('field').notNull(),
+    oldValue: text('old_value').notNull(),
+    newValue: text('new_value').notNull(),
+    reason: text('reason').notNull(),
+    author: text('author').notNull(),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [index('limit_changes_key_idx').on(t.limitKey)],
+)
+
+/** Point-in-time seat counts with the breakdown behind them (ENT-004 rule 8). */
+export const seatCountSnapshots = table(
+  'seat_count_snapshots',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    workspaceId: text('workspace_id').notNull().default('local'),
+    count: integer('count').notNull(),
+    breakdown: text('breakdown', { mode: 'json' }).$type<unknown[]>().notNull().default([]),
+    takenAt: text('taken_at').notNull(),
+  },
+  (t) => [index('seat_count_snapshots_workspace_idx').on(t.workspaceId, t.takenAt)],
+)
