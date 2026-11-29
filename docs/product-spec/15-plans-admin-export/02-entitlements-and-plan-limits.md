@@ -5,6 +5,7 @@ Header: repo read at branch head `fe7e1d88` (`docs/product-spec-1`). Template: `
 Read in the tree before writing:
 
 - `packages/db/src/schema.ts` (136 tables) has no plan, subscription, entitlement, seat or billing table. `packages/core/src/ai/settings.ts` holds `aiApiKey` and AI settings on one settings row, and that is the closest thing to a quota record.
+- `packages/db/src/limits.ts` is a row-limit guard (`MAX_ROW_LIMIT = 10_000`, `rowLimit`), not a plan limit table; it is named here so it is not mistaken for one.
 - `packages/core/src/permissions/index.ts` is the capability model; entitlements sit beside it and are checked through it rather than in place of it.
 - Settings are read through the existing settings table, which is where a cached plan state would live for offline reads.
 - `../research/gap9-plan-limits-admin-export.md` and `../research/gap9c-limits-admin-export.md` are docs only; nothing in them was tested, no vendor limit or price is adopted here.

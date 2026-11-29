@@ -7,7 +7,8 @@ Read in the tree before writing:
 - `apps/web/src/server/handlers/export/route.ts` is the only export route today: `GET /api/export?deckId=<id>&format=txt|json`, where `txt` is Anki-importable tab-separated text through `formatAnkiTxt` and `json` is the full-fidelity deck through `exportDeckToJSON`, both sent with `Content-Disposition: attachment`.
 - `safeFileName` in that route strips everything outside `[\w -]`, trims, collapses spaces and truncates to 60 characters, falling back to `deck`. An Arabic deck name therefore becomes `deck` or loses its words, which is a real defect this file has to fix for export filenames.
 - `packages/core/src/curriculum/lhcf/` holds a content format with `parse.ts` and `prompts.ts`, which is the closest thing to a native package format in the tree.
-- No job queue table, no archive table and no restore path exists in `packages/db/src/schema.ts`.
+- `packages/db/src/backup.ts` already implements a whole-database backup and restore: `backupAll` dumps every schema table into `{ version, exportedAt, tables }` with `BACKUP_VERSION = 1`, and `restoreAll` validates that envelope with zod, then truncates and reinserts inside one transaction with `PRAGMA defer_foreign_keys`, keeping explicit ids so append-only tables (`revlog`, `xp_events`, `elo_events`) round-trip. That is the envelope this file builds on; it has no manifest, no scope, no readable formats, no job, no expiring link and no user-facing screen.
+- No job queue table and no export-job table exists in `packages/db/src/schema.ts`.
 - `../research/gap9c-limits-admin-export.md` is docs only; its vendor export claims are comparisons.
 
 ### XAR-001 An export states what it contains and what it leaves out
@@ -38,7 +39,7 @@ Read in the tree before writing:
   - [ ] A failed export still writes a manifest naming what is missing.
 - **Test plan:** a manifest-first test; a type-coverage test against the schema; a failed-export test; a secret-absence test.
 - **Sources:** our design; EXP-001 states the manifest requirement.
-- **Baseline:** `[~]` one deck export route exists; there is no manifest and no workspace export.
+- **Baseline:** `[~]` one deck export route and the whole-database `backupAll`/`restoreAll` pair exist; there is no manifest, no scope, no job and no user-facing workspace export.
 - **Arabic and RTL:** The manifest is UTF-8 and keeps Arabic text as authored; field names stay ASCII.
 
 ### XAR-002 Two formats: a lossless archive and readable files
@@ -69,7 +70,7 @@ Read in the tree before writing:
   - [ ] An unsupported format is refused with the list.
 - **Test plan:** a round-trip test; a CSV encoding test opened in a spreadsheet-compatible reader; a multiline cell test; a format-refusal test.
 - **Sources:** our design; the existing deck export was read in `apps/web/src/server/handlers/export/route.ts`, and its two formats are kept.
-- **Baseline:** `[~]` deck-level `txt` and `json` exist; the archive and the readable workspace formats do not.
+- **Baseline:** `[~]` deck-level `txt` and `json` and the whole-database JSON envelope in `backup.ts` exist; the scoped archive and the readable workspace formats do not.
 - **Arabic and RTL:** CSV and Markdown carry Arabic as UTF-8 with no reordering; PDF export renders with the correct direction per page language.
 
 ### XAR-003 A large export runs as a job with a link that expires
@@ -164,5 +165,5 @@ Read in the tree before writing:
   - [ ] A scoped restore does not duplicate.
 - **Test plan:** the round-trip test itself; an old-format fixture test; a corruption test by truncating a byte; a scoped-restore test.
 - **Sources:** our design; EXP-001 and EXP-006 state the requirement.
-- **Baseline:** `[ ]` no restore path exists, so no export can be proven today.
+- **Baseline:** `[~]` `restoreAll` proves the whole-database envelope round-trips inside one transaction; there is no test comparing per-type counts and hashes, and no scoped restore at all.
 - **Arabic and RTL:** The fixture includes Arabic page titles and Arabic card text, so the round trip proves the encoding rather than assuming it.

@@ -5,7 +5,7 @@ Header: repo read at branch head `4a2757ae` (`docs/product-spec-1`). Template: `
 Read in the tree before writing:
 
 - `packages/core/src/curriculum/lhcf/parse.ts` is the only parser in the tree that turns an external document into our objects; it is the model for a dry run that reports before it writes.
-- `packages/db/src/schema.ts` has 136 tables and no import job, staging or migration-log table. Schema changes are applied by drizzle migrations; there is no recorded migration history for content.
+- `packages/db/src/schema.ts` has 136 tables and no import job, staging or migration-log table. Schema changes are applied by numbered migration files under `packages/db/src/migrations/` (`001-baseline.ts` through `037-arena-session-drill-of.ts`, 39 files including `index.ts` and `runner.ts`); there is no migration-run record and no fixture test over an old shape.
 - `../research/obsidian-inventory-15-importer.md` covers Obsidian, Notion, Evernote and Apple Notes imports; `../research/logseq-inventory-06-publishing-export.md` covers Logseq export formats. Both are docs only and neither was tested, so every claim taken from them is `[unverified]` here.
 
 ### IPT-001 A dry run reports before a single row is written
@@ -151,7 +151,7 @@ Read in the tree before writing:
 - **Data:** the existing drizzle migration files; `migration_runs(version, started_at, finished_at, batch, status)` (`new`).
 - **API and events:** none public; a startup check.
 - **UI:** a version line in the about screen.
-- **Repo placement:** `packages/db/drizzle/` (`[~]` exists), `packages/db/src/migrate.ts` (`[~]`), tests (`new`).
+- **Repo placement:** `packages/db/src/migrations/` (`[~]` exists, numbered files plus `runner.ts`), tests (`new`).
 - **Dependencies:** MIG-002, HIS-051.
 - **Acceptance:**
   - [ ] Every migration states reversibility.
@@ -161,7 +161,7 @@ Read in the tree before writing:
   - [ ] A failed migration records its batch.
 - **Test plan:** a fixture-migration test per migration; a byte-preservation test; a re-run test; a forced-failure resume test.
 - **Sources:** our design; the migration numbers in this spec are placeholders because the last existing number is 037.
-- **Baseline:** `[~]` migrations exist; there is no migration-run record and no fixture test.
+- **Baseline:** `[~]` 37 numbered migrations exist with a runner; there is no migration-run record, no version gate and no fixture test.
 - **Arabic and RTL:** The byte-preservation test uses Arabic and a combining mark, because a normalization bug here would be invisible in English.
 
 ### MIG-002 A schema change never leaves a row the app cannot read
@@ -182,7 +182,7 @@ Read in the tree before writing:
 - **Data:** per migration.
 - **API and events:** none public.
 - **UI:** none.
-- **Repo placement:** `packages/db/drizzle/` (`[~]`), tests (`new`).
+- **Repo placement:** `packages/db/src/migrations/` (`[~]`), tests (`new`).
 - **Dependencies:** MIG-001, MIG-003.
 - **Acceptance:**
   - [ ] A read during backfill works from either shape.
@@ -213,7 +213,7 @@ Read in the tree before writing:
 - **Data:** `schema_version(version, applied_at)` (`new`).
 - **API and events:** none public.
 - **UI:** the about screen version line and the refusal page.
-- **Repo placement:** `packages/db/src/migrate.ts` (`[~]`), startup in `apps/web/src/server/` (`[~]`), tests (`new`).
+- **Repo placement:** migration runner `packages/db/src/migrations/runner.ts` (`[~]`), startup in `apps/web/src/server/` (`[~]`), tests (`new`).
 - **Dependencies:** MIG-001, MIG-002.
 - **Acceptance:**
   - [ ] A newer database refuses to start with a message naming both versions.
