@@ -355,6 +355,7 @@ export const en: Record<string, string> = {
   'focus.wrapup.another': 'Start another session',
   'focus.wrapup.close': 'Close',
   'focus.session.discard': 'Discard session',
+  'focus.confirm.cancel': 'Cancel',
   'focus.summary.autoPause': 'Pause when interrupted',
   'focus.summary.autoPauseOn': 'Pauses when the tab is hidden or the screen locks',
   'focus.summary.autoPauseOff': 'Keeps running while you look away',

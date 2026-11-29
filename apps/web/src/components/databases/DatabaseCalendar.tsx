@@ -530,7 +530,7 @@ export function DatabaseCalendar({
         </>
       )}
       {error && (
-        <p role="alert" className="break-words text-sm text-red-700 dark:text-red-300">
+        <p role="alert" className="break-words text-sm text-rose-700 dark:text-rose-300">
           {error}
         </p>
       )}

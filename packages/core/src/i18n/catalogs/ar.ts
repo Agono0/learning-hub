@@ -345,6 +345,7 @@ export const ar: Record<string, string> = {
   'focus.wrapup.another': 'ابدأ جلسة أخرى',
   'focus.wrapup.close': 'إغلاق',
   'focus.session.discard': 'تجاهل الجلسة',
+  'focus.confirm.cancel': 'إلغاء',
   'focus.summary.autoPause': 'إيقاف مؤقت عند المقاطعة',
   'focus.summary.autoPauseOn': 'يتوقف عند إخفاء التبويب أو قفل الشاشة',
   'focus.summary.autoPauseOff': 'يستمر أثناء ابتعادك',

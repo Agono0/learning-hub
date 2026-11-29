@@ -1,4 +1,5 @@
 'use client'
+import { useConfirm } from '@/components/ui/use-confirm'
 import React, { useEffect, useRef, useState } from 'react'
 import type { Page } from '@learning-hub/core/pages/index'
 import { PageTree } from './PageTree'
@@ -6,6 +7,9 @@ import { pageLink, readRecentPages, recordRecentPage, type RecentPage } from '@/
 import { pagesRequest, type StoredPageDetail, type WorkspaceSummary } from '@/lib/pages-api'
 
 export function PageWorkspace() {
+  const { ask, confirmDialog } = useConfirm()
+  const confirmRef = useRef(ask)
+  confirmRef.current = ask
   const dirtyRef = useRef(false),
     acceptedUrl = useRef('/p')
   const [search, setSearch] = useState(''),
@@ -13,10 +17,19 @@ export function PageWorkspace() {
     [recents, setRecents] = useState<RecentPage[]>([])
   const [routePageId, setRoutePageId] = useState<string | null>(null)
   useEffect(() => {
-    const readRoute = () => {
-      if (dirtyRef.current && !window.confirm('Discard unsaved page changes?')) {
+    const readRoute = async () => {
+      if (dirtyRef.current) {
+        // Put the address back first, then ask; a "yes" moves to the address
+        // the browser had navigated to.
+        const wanted = window.location.pathname + window.location.search
         window.history.replaceState(null, '', acceptedUrl.current)
-        return
+        const ok = await confirmRef.current({
+          title: 'Discard unsaved page changes?',
+          confirmLabel: 'Discard changes',
+          destructive: true,
+        })
+        if (!ok) return
+        window.history.replaceState(null, '', wanted)
       }
       acceptedUrl.current = window.location.pathname + window.location.search
       setRoutePageId(new URLSearchParams(window.location.search).get('pageId'))
@@ -137,8 +150,15 @@ export function PageWorkspace() {
   function openPage(id: string) {
     navigatePage(id)
   }
-  function mayLeave() {
-    return !dirty || window.confirm('Discard unsaved page changes?')
+  async function mayLeave() {
+    return (
+      !dirty ||
+      (await ask({
+        title: 'Discard unsaved page changes?',
+        confirmLabel: 'Discard changes',
+        destructive: true,
+      }))
+    )
   }
   async function action(fn: () => Promise<void>) {
     setBusy(true)
@@ -165,7 +185,7 @@ export function PageWorkspace() {
         </p>
       </header>
       {error && (
-        <p role="alert" className="mb-4 rounded-xl border border-red-400 p-3 text-sm">
+        <p role="alert" className="mb-4 rounded-xl border border-rose-400 p-3 text-sm">
           {error}
         </p>
       )}
@@ -184,8 +204,8 @@ export function PageWorkspace() {
             className={`${classes} w-full`}
             value={workspaceId}
             disabled={busy}
-            onChange={(e) => {
-              if (mayLeave()) {
+            onChange={async (e) => {
+              if (await mayLeave()) {
                 setDetail(null)
                 setWorkspaceId(e.target.value)
                 navigatePage(null)
@@ -203,8 +223,8 @@ export function PageWorkspace() {
             <button
               className={classes}
               disabled={busy}
-              onClick={() => {
-                if (!mayLeave()) return
+              onClick={async () => {
+                if (!(await mayLeave())) return
                 const name = window.prompt('Workspace name')
                 if (name?.trim())
                   void action(async () => {
@@ -226,8 +246,8 @@ export function PageWorkspace() {
             <button
               className={classes}
               disabled={busy || !workspaceId}
-              onClick={() => {
-                if (mayLeave())
+              onClick={async () => {
+                if (await mayLeave())
                   void action(async () => {
                     const r = await pagesRequest<{ page: Page }>('pages', workspaceId, 'POST', {
                       title: 'Untitled page',
@@ -257,8 +277,8 @@ export function PageWorkspace() {
             pages={pages}
             workspaceId={workspaceId}
             selectedId={detail?.page.id}
-            onOpen={(id) => {
-              if (mayLeave()) openPage(id)
+            onOpen={async (id) => {
+              if (await mayLeave()) openPage(id)
             }}
           />
           {recents.some((r) => pages.some((p) => p.id === r.id)) && (
@@ -272,8 +292,8 @@ export function PageWorkspace() {
                     <button
                       key={r.id}
                       className={`${classes} mt-1 w-full truncate text-start`}
-                      onClick={() => {
-                        if (mayLeave()) openPage(r.id)
+                      onClick={async () => {
+                        if (await mayLeave()) openPage(r.id)
                       }}
                     >
                       <span dir="auto">{p.title || 'Untitled page'}</span>
@@ -318,12 +338,14 @@ export function PageWorkspace() {
           <button
             className={`${classes} mt-4 w-full`}
             disabled={busy}
-            onClick={() => {
+            onClick={async () => {
               if (
-                mayLeave() &&
-                window.confirm(
-                  'Create read-only snapshots of existing notes? Originals stay in Notes.',
-                )
+                (await mayLeave()) &&
+                (await ask({
+                  title: 'Create read-only snapshots of existing notes?',
+                  description: 'Originals stay in Notes.',
+                  confirmLabel: 'Create snapshots',
+                }))
               )
                 void action(async () => {
                   const r = await pagesRequest<{ workspaceId: string; imported: number }>(
@@ -472,8 +494,15 @@ export function PageWorkspace() {
                 <button
                   className={classes}
                   disabled={busy || detail.page.locked}
-                  onClick={() => {
-                    if (mayLeave() && window.confirm('Move this page and its children to trash?'))
+                  onClick={async () => {
+                    if (
+                      (await mayLeave()) &&
+                      (await ask({
+                        title: 'Move this page and its children to trash?',
+                        confirmLabel: 'Move to trash',
+                        destructive: true,
+                      }))
+                    )
                       void action(async () => {
                         await pagesRequest(`pages/${detail.page.id}`, workspaceId, 'DELETE')
                         setDetail(null)
@@ -536,8 +565,8 @@ export function PageWorkspace() {
                       <li key={i}>
                         <button
                           className="min-h-11 text-start text-sm underline"
-                          onClick={() => {
-                            if (mayLeave()) void openPage(b.sourcePageId)
+                          onClick={async () => {
+                            if (await mayLeave()) void openPage(b.sourcePageId)
                           }}
                         >
                           {b.title || 'Untitled'}
@@ -553,6 +582,7 @@ export function PageWorkspace() {
           )}
         </section>
       </div>
+      {confirmDialog}
     </main>
   )
 }
