@@ -57,7 +57,14 @@ export interface SearchHit {
   href: string
 }
 
+export interface ScopedSearchOptions {
+  kind: SearchKind
+  offset?: number
+}
+
 export interface SearchResult {
+  hasMore?: boolean
+  nextOffset?: number | null
   hits: SearchHit[]
   /** which engine answered — surfaced in the UI for honesty */
   mode: 'fts5' | 'like'
@@ -235,10 +242,33 @@ export function ftsExpression(query: string): string {
   return tokens.map((t) => `"${t}"*`).join(' OR ')
 }
 
-export function searchAll(db: LearningHubDB, query: string, limit = 24): SearchResult {
+export function searchAll(
+  db: LearningHubDB,
+  query: string,
+  limit = 24,
+  options?: ScopedSearchOptions,
+): SearchResult {
+  const scoped = options !== undefined
+  const specs = scoped ? SPECS.filter((spec) => spec.kind === options.kind) : SPECS
+  const boundedLimit = Number.isFinite(limit) ? Math.max(1, Math.min(100, Math.floor(limit))) : 24
+  const offset =
+    scoped && Number.isFinite(options.offset)
+      ? Math.max(0, Math.min(5000, Math.floor(options.offset ?? 0)))
+      : 0
+  const page = (hits: SearchHit[], mode: SearchResult['mode']): SearchResult => {
+    if (!scoped) return { hits: hits.slice(0, boundedLimit), mode }
+    const hasMore = hits.length > boundedLimit && offset + boundedLimit <= 5000
+    return {
+      hits: hits.slice(0, boundedLimit),
+      mode,
+      hasMore,
+      nextOffset: hasMore ? offset + boundedLimit : null,
+    }
+  }
+  const take = scoped ? boundedLimit + 1 : PER_KIND
   // A NUL (or other C0 control) in the term makes SQLite fail with "unterminated string" (500).
   const q = query.replace(/[\u0000-\u001f\u007f]/g, ' ').trim()
-  if (!q) return { hits: [], mode: 'fts5' }
+  if (!q || !specs.length) return page([], 'fts5')
 
   // FTS5 first; fall back to LIKE when the shadow tables are missing
   let ftsAvailable = false
@@ -253,9 +283,9 @@ export function searchAll(db: LearningHubDB, query: string, limit = 24): SearchR
 
   if (ftsAvailable) {
     const match = ftsExpression(q)
-    if (!match) return { hits: [], mode: 'fts5' }
+    if (!match) return page([], 'fts5')
     const hits: SearchHit[] = []
-    for (const spec of SPECS) {
+    for (const spec of specs) {
       // Only query kinds whose shadow table actually exists (older databases
       // created before migration 018 pre-apply still work mid-migration).
       const exists = db.all<{ name: string }>(
@@ -269,7 +299,7 @@ export function searchAll(db: LearningHubDB, query: string, limit = 24): SearchR
             JOIN (${spec.title}) s ON s.id = f.ref
             WHERE ${sql.raw(spec.fts)} MATCH ${match}
             ORDER BY bm25(${sql.raw(spec.fts)}) ASC, f.rowid ASC
-            LIMIT ${PER_KIND}`,
+            LIMIT ${take} OFFSET ${offset}`,
       )
       for (const r of rows)
         hits.push({
@@ -280,14 +310,16 @@ export function searchAll(db: LearningHubDB, query: string, limit = 24): SearchR
           href: spec.href(r.id),
         })
     }
-    return { hits: hits.slice(0, limit), mode: 'fts5' }
+    return page(hits, 'fts5')
   }
 
   // LIKE fallback — substring match over the same surfaces
   const like = `%${q.replace(/[%_]/g, '')}%`
   const hits: SearchHit[] = []
-  for (const spec of SPECS) {
-    const rows = db.all<{ id: number; title: string }>(spec.like(like))
+  for (const spec of specs) {
+    const rows = db.all<{ id: number; title: string }>(
+      sql`SELECT * FROM (${spec.like(like)}) ORDER BY id ASC LIMIT ${scoped ? take : boundedLimit} OFFSET ${offset}`,
+    )
     for (const r of rows)
       hits.push({
         kind: spec.kind,
@@ -297,5 +329,5 @@ export function searchAll(db: LearningHubDB, query: string, limit = 24): SearchR
         href: spec.href(r.id),
       })
   }
-  return { hits: hits.slice(0, limit), mode: 'like' }
+  return page(hits, 'like')
 }
