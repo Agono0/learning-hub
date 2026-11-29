@@ -36,7 +36,8 @@ const ICONS: Record<CalloutKindMeta['icon'], typeof Info> = {
 }
 
 const TONE_BOX: Record<CalloutKindMeta['tone'], string> = {
-  neutral: 'border-neutral-300 bg-neutral-50/60 dark:border-(--hub-border) dark:bg-(--hub-panel)/40',
+  neutral:
+    'border-neutral-300 bg-neutral-50/60 dark:border-(--hub-border) dark:bg-(--hub-panel)/40',
   accent: 'border-indigo-300 bg-indigo-50/60 dark:border-indigo-500/40 dark:bg-indigo-500/10',
   success: 'border-emerald-300 bg-emerald-50/60 dark:border-emerald-500/40 dark:bg-emerald-500/10',
   warning: 'border-amber-300 bg-amber-50/60 dark:border-amber-500/40 dark:bg-amber-500/10',
@@ -59,17 +60,15 @@ export function CalloutBlock({ dir, meta, activate }: BlockRenderProps) {
   const locale = useStoredSetting<string>('language.locale')
   const { t } = createTranslator(locale)
   if (meta.kind !== 'callout') return null
-  const info = CALLOUT_KIND_META[meta.calloutKind as keyof typeof CALLOUT_KIND_META] ?? CALLOUT_KIND_META.note
+  const info =
+    CALLOUT_KIND_META[meta.calloutKind as keyof typeof CALLOUT_KIND_META] ?? CALLOUT_KIND_META.note
   const Icon = ICONS[info.icon]
   return (
     <div
       role="note"
       dir={dir}
       onClick={activate}
-      className={cx(
-        'cursor-text rounded-xl border px-3 py-2',
-        TONE_BOX[info.tone],
-      )}
+      className={cx('cursor-text rounded-xl border px-3 py-2', TONE_BOX[info.tone])}
     >
       <p className={cx('flex items-center gap-1.5 text-xs font-semibold', TONE_TEXT[info.tone])}>
         <Icon className="size-4 shrink-0" aria-hidden />

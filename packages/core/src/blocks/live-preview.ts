@@ -267,10 +267,7 @@ export function detectTrigger(md: string, caret: number): TriggerMatch | null {
 
 // ─── Typing helpers ─────────────────────────────────────────────────────────
 
-export type EnterAction =
-  | { kind: 'continue'; prefix: string }
-  | { kind: 'exit' }
-  | null
+export type EnterAction = { kind: 'continue'; prefix: string } | { kind: 'exit' } | null
 
 /**
  * What Enter should do at the end of a list or task line. `continue` gives the
@@ -308,7 +305,11 @@ export function toggleWrap(
   }
   const sel = md.slice(a, b)
   if (sel.length >= 2 * n && sel.startsWith(marker) && sel.endsWith(marker)) {
-    return { text: md.slice(0, a) + sel.slice(n, sel.length - n) + md.slice(b), start: a, end: b - 2 * n }
+    return {
+      text: md.slice(0, a) + sel.slice(n, sel.length - n) + md.slice(b),
+      start: a,
+      end: b - 2 * n,
+    }
   }
   return { text: md.slice(0, a) + marker + sel + marker + md.slice(b), start: a + n, end: b + n }
 }

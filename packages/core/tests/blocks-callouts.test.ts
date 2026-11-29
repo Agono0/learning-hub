@@ -34,7 +34,12 @@ describe('parseCalloutFirstLine', () => {
 
   it('reads a marker with a custom title', () => {
     const p = parseCalloutFirstLine('[!warning] Read this first')
-    expect(p).toEqual({ kind: 'warning', rawKind: 'warning', known: true, title: 'Read this first' })
+    expect(p).toEqual({
+      kind: 'warning',
+      rawKind: 'warning',
+      known: true,
+      title: 'Read this first',
+    })
   })
 
   it('lowercases the kind and keeps an empty title when only spaces follow', () => {

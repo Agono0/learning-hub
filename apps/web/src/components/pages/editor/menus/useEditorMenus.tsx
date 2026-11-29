@@ -114,33 +114,40 @@ export function useEditorMenus({
     }
   }, [kind, query, workspaceId])
 
-  const choose = useCallback((i: number) => {
-    const e = eventRef.current
-    if (!e) return false
-    if (e.kind === 'slash') {
-      const item = itemsRef.current[i]
-      if (!item) return false
-      const trigger = detectSlashTrigger(e.text, e.caret)
+  const choose = useCallback(
+    (i: number) => {
+      const e = eventRef.current
+      if (!e) return false
+      if (e.kind === 'slash') {
+        const item = itemsRef.current[i]
+        if (!item) return false
+        const trigger = detectSlashTrigger(e.text, e.caret)
+        if (!trigger) return false
+        const edit = applySlashItem(e.text, trigger, item)
+        // Write only the changed span so the editor keeps its caret and undo
+        // history. The caret lands after the inserted Markdown.
+        const tailLength = e.text.length - trigger.end
+        e.replaceRange(
+          trigger.start,
+          trigger.end,
+          edit.text.slice(trigger.start, edit.text.length - tailLength),
+        )
+        return true
+      }
+      const hit = hitsRef.current[i]
+      if (!hit) return false
+      const trigger = detectWikilinkTrigger(e.text, e.caret)
       if (!trigger) return false
-      const edit = applySlashItem(e.text, trigger, item)
-      // Write only the changed span so the editor keeps its caret and undo
-      // history. The caret lands after the inserted Markdown.
-      const tailLength = e.text.length - trigger.end
-      e.replaceRange(trigger.start, trigger.end, edit.text.slice(trigger.start, edit.text.length - tailLength))
+      const edit = applyWikilink(e.text, trigger, hit.title)
+      if (!edit) {
+        setNotice(translator.t('editor.autocomplete.unlinkable'))
+        return true
+      }
+      e.replaceRange(trigger.start, trigger.closeEnd, `[[${hit.title.trim()}]]`)
       return true
-    }
-    const hit = hitsRef.current[i]
-    if (!hit) return false
-    const trigger = detectWikilinkTrigger(e.text, e.caret)
-    if (!trigger) return false
-    const edit = applyWikilink(e.text, trigger, hit.title)
-    if (!edit) {
-      setNotice(translator.t('editor.autocomplete.unlinkable'))
-      return true
-    }
-    e.replaceRange(trigger.start, trigger.closeEnd, `[[${hit.title.trim()}]]`)
-    return true
-  }, [translator])
+    },
+    [translator],
+  )
 
   const handlers: TriggerHandlers = useMemo(
     () => ({

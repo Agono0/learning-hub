@@ -175,7 +175,12 @@ export function LivePreviewEditor(props: LivePreviewEditorProps) {
     if (!active || readOnly) return
     const el = e.currentTarget
     if (composing.current || e.nativeEvent.isComposing || e.keyCode === 229) return
-    if (openTrigger.current && eventRef.current && FORWARDED_KEYS.has(e.key) && props.onTriggerKey) {
+    if (
+      openTrigger.current &&
+      eventRef.current &&
+      FORWARDED_KEYS.has(e.key) &&
+      props.onTriggerKey
+    ) {
       if (props.onTriggerKey(openTrigger.current.kind, e.key, eventRef.current)) {
         e.preventDefault()
         return
@@ -203,7 +208,8 @@ export function LivePreviewEditor(props: LivePreviewEditorProps) {
       const lineEnd = el.value.indexOf('\n', a)
       const atEnd = lineEnd === -1 || lineEnd === a
       const line = el.value.slice(lineStart, atEnd && lineEnd === -1 ? undefined : lineEnd)
-      const act = atEnd && (active.kind === 'list' || active.kind === 'task') ? listEnter(line) : null
+      const act =
+        atEnd && (active.kind === 'list' || active.kind === 'task') ? listEnter(line) : null
       if (act) {
         e.preventDefault()
         if (act.kind === 'exit') {
@@ -227,14 +233,24 @@ export function LivePreviewEditor(props: LivePreviewEditorProps) {
       setCaret(at)
       return
     }
-    if (e.key === 'ArrowUp' && a === b && !el.value.slice(0, a).includes('\n') && active.index > 0) {
+    if (
+      e.key === 'ArrowUp' &&
+      a === b &&
+      !el.value.slice(0, a).includes('\n') &&
+      active.index > 0
+    ) {
       e.preventDefault()
       const at = active.start - 1
       pendingCaret.current = at
       setCaret(at)
       return
     }
-    if (e.key === 'ArrowDown' && a === b && !el.value.slice(a).includes('\n') && active.index < segments.length - 1) {
+    if (
+      e.key === 'ArrowDown' &&
+      a === b &&
+      !el.value.slice(a).includes('\n') &&
+      active.index < segments.length - 1
+    ) {
       e.preventDefault()
       const at = active.end + 1
       pendingCaret.current = at

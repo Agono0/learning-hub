@@ -340,7 +340,14 @@ function layoutFlow(
   const crossTotal = crossMax + 2 * PAD
   const width = horizontal ? alongTotal : crossTotal
   const height = horizontal ? crossTotal : alongTotal
-  return { kind: 'flowchart', direction, nodes: out, edges: outEdges, width: Math.ceil(width), height: Math.ceil(height) }
+  return {
+    kind: 'flowchart',
+    direction,
+    nodes: out,
+    edges: outEdges,
+    width: Math.ceil(width),
+    height: Math.ceil(height),
+  }
 }
 
 const PARTICIPANT_RE = /^participant\s+([A-Za-z0-9_؀-ۿ][^\s:]*)(?:\s+as\s+(.+))?$/
@@ -350,7 +357,12 @@ const MESSAGE_RE =
 function parseSequence(lines: string[]): MermaidModel {
   const actors: RawNode[] = []
   const actorIds = new Set<string>()
-  const messages: Array<{ from: string; to: string; text: string; style: MermaidSequenceMessage['style'] }> = []
+  const messages: Array<{
+    from: string
+    to: string
+    text: string
+    style: MermaidSequenceMessage['style']
+  }> = []
   const addActor = (id: string, label?: string) => {
     if (!actorIds.has(id)) {
       actorIds.add(id)
@@ -373,13 +385,23 @@ function parseSequence(lines: string[]): MermaidModel {
       addActor(m[1])
       addActor(m[3])
       const style: MermaidSequenceMessage['style'] =
-        m[2] === '->>' ? 'solid-arrow' : m[2] === '-->>' ? 'dotted-arrow' : m[2] === '->' ? 'solid-line' : 'dotted-line'
+        m[2] === '->>'
+          ? 'solid-arrow'
+          : m[2] === '-->>'
+            ? 'dotted-arrow'
+            : m[2] === '->'
+              ? 'solid-line'
+              : 'dotted-line'
       messages.push({ from: m[1], to: m[3], text: m[4], style })
       continue
     }
-    return { kind: 'unsupported', reason: `sequence line not in the supported subset: ${line.slice(0, 40)}` }
+    return {
+      kind: 'unsupported',
+      reason: `sequence line not in the supported subset: ${line.slice(0, 40)}`,
+    }
   }
-  if (actors.length === 0) return { kind: 'unsupported', reason: 'sequence diagram has no participants' }
+  if (actors.length === 0)
+    return { kind: 'unsupported', reason: 'sequence diagram has no participants' }
 
   const PAD = 16
   const ACTOR_H = 32
@@ -437,8 +459,14 @@ export function renderMermaidLite(source: string): MermaidModel {
     }
     const other = KNOWN_UNSUPPORTED.exec(first)
     if (other) return { kind: 'unsupported', reason: `${other[1]} is not in the supported subset` }
-    return { kind: 'unsupported', reason: 'no supported diagram header (flowchart or sequenceDiagram)' }
+    return {
+      kind: 'unsupported',
+      reason: 'no supported diagram header (flowchart or sequenceDiagram)',
+    }
   } catch (err) {
-    return { kind: 'unsupported', reason: `parse failed: ${err instanceof Error ? err.message : String(err)}` }
+    return {
+      kind: 'unsupported',
+      reason: `parse failed: ${err instanceof Error ? err.message : String(err)}`,
+    }
   }
 }

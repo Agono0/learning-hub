@@ -11,7 +11,15 @@ import { CALLOUT_KINDS, type CalloutKind } from './specs'
 
 export interface CalloutKindMeta {
   /** lucide-react component name for the header icon. */
-  icon: 'StickyNote' | 'Info' | 'Lightbulb' | 'TriangleAlert' | 'OctagonAlert' | 'CircleHelp' | 'Quote' | 'CircleCheck'
+  icon:
+    | 'StickyNote'
+    | 'Info'
+    | 'Lightbulb'
+    | 'TriangleAlert'
+    | 'OctagonAlert'
+    | 'CircleHelp'
+    | 'Quote'
+    | 'CircleCheck'
   /** Kit tone (the BADGE_TONE keys in apps/web/src/ui/Feedback.tsx). */
   tone: 'neutral' | 'accent' | 'success' | 'warning' | 'danger' | 'violet' | 'cyan'
   /** i18n catalog key for the kind label. */
