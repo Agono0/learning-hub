@@ -3,6 +3,7 @@ import { useConfirm } from '@/components/ui/use-confirm'
 import React, { useEffect, useRef, useState } from 'react'
 import type { Page } from '@learning-hub/core/pages/index'
 import { PageTree } from './PageTree'
+import { DailyNotes } from './DailyNotes'
 import { pageLink, readRecentPages, recordRecentPage, type RecentPage } from '@/lib/page-navigation'
 import { pagesRequest, type StoredPageDetail, type WorkspaceSummary } from '@/lib/pages-api'
 
@@ -260,6 +261,24 @@ export function PageWorkspace() {
               New page
             </button>
           </div>
+          <DailyNotes
+            workspaceId={workspaceId}
+            disabled={busy}
+            classes={classes}
+            mayLeave={mayLeave}
+            onError={setError}
+            onOpened={async (id, how) => {
+              await refresh(workspaceId)
+              navigatePage(id)
+              setNotice(
+                how === 'created'
+                  ? 'Daily note created from your template.'
+                  : how === 'restored'
+                    ? 'Daily note restored from the trash.'
+                    : '',
+              )
+            }}
+          />
           <label htmlFor="page-search" className="mt-4 block text-sm font-medium">
             Find a page
           </label>

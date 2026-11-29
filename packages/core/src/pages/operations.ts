@@ -45,6 +45,8 @@ export interface CreatePage {
   parentId?: string | null
   kind?: PageKind
   title?: string
+  /** Plain record; must be JSON-like and is copied, never shared with the caller. */
+  properties?: Record<string, unknown>
 }
 /** No note rows or stored bodies are changed by this pure contract. */
 export function createPage(pages: PageMap, input: CreatePage, now = Date.now()): PageChange {
@@ -68,7 +70,7 @@ export function createPage(pages: PageMap, input: CreatePage, now = Date.now()):
     title: input.title ?? '',
     icon: null,
     cover: null,
-    properties: {},
+    properties: structuredClone(input.properties ?? {}),
     position: between(siblings.at(-1)?.position ?? null, null),
     locked: false,
     createdAt: now,

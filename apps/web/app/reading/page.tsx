@@ -1,5 +1,6 @@
 'use client'
 
+import { HighlightLinkRow, ManualHighlightForm } from '@/components/reading/HighlightLinks'
 import React from 'react'
 
 /**
@@ -64,6 +65,8 @@ interface Highlight {
   text: string
   triaged: number
   strength: number
+  note?: string | null
+  cardId?: number | null
 }
 
 interface Fragment {
@@ -1302,25 +1305,31 @@ export default function ReadingPage() {
                 <div className="panel">
                   <div className="label mb-2">Highlights of this source</div>
                   {(detail?.highlights ?? []).map((h) => (
-                    <div key={h.id} className="mb-2 flex items-center gap-2 text-sm">
-                      <span
-                        className={`h-2 w-2 rounded-full ${h.triaged === 1 ? 'bg-emerald-500' : h.triaged === 2 ? 'bg-rose-500' : 'bg-neutral-400'}`}
-                      />
-                      <span className="flex-1 truncate text-secondary">{h.text}</span>
-                      <Button
-                        variant="ghost"
-                        className="px-2 py-1 text-xs"
-                        onClick={() => setMineText(h.text)}
-                      >
-                        → cards
-                      </Button>
-                      <span className="text-xs text-tertiary">
-                        strength {Math.round(h.strength * 100)}
-                      </span>
+                    <div key={h.id}>
+                      <div className="mb-2 flex items-center gap-2 text-sm">
+                        <span
+                          className={`h-2 w-2 rounded-full ${h.triaged === 1 ? 'bg-emerald-500' : h.triaged === 2 ? 'bg-rose-500' : 'bg-neutral-400'}`}
+                        />
+                        <span className="flex-1 truncate text-secondary">{h.text}</span>
+                        <Button
+                          variant="ghost"
+                          className="px-2 py-1 text-xs"
+                          onClick={() => setMineText(h.text)}
+                        >
+                          → cards
+                        </Button>
+                        <span className="text-xs text-tertiary">
+                          strength {Math.round(h.strength * 100)}
+                        </span>
+                      </div>
+                      <HighlightLinkRow h={h} onChanged={invalidate} />
                     </div>
                   ))}
                   {(detail?.highlights ?? []).length === 0 && (
                     <p className="text-xs text-tertiary">None yet.</p>
+                  )}
+                  {detail && (
+                    <ManualHighlightForm sourceId={detail.source.id} onAdded={invalidate} />
                   )}
                 </div>
               </>

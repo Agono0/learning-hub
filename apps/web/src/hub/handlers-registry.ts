@@ -200,6 +200,8 @@ import * as mindmaps from '../server/handlers/mindmaps/route'
 import * as notesId from '../server/handlers/notes/[id]/route'
 import * as notes from '../server/handlers/notes/route'
 import * as pages from '../server/handlers/pages/route'
+import * as pagesDaily from '../server/handlers/pages/daily/route'
+import * as pagesDailyTemplate from '../server/handlers/pages/daily/template/route'
 import * as pagesId from '../server/handlers/pages/[id]/route'
 import * as pagesMove from '../server/handlers/pages/[id]/move/route'
 import * as pagesRestore from '../server/handlers/pages/[id]/restore/route'
@@ -561,6 +563,8 @@ add('pages', pages)
 add('pages/[id]', pagesId)
 add('pages/[id]/move', pagesMove)
 add('pages/[id]/restore', pagesRestore)
+add('pages/daily', pagesDaily)
+add('pages/daily/template', pagesDailyTemplate)
 add('workspaces', pageWorkspaces)
 add('notes/[id]', notesId)
 add('notes/export', notesExport)

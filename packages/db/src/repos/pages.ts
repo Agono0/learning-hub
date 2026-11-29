@@ -123,6 +123,7 @@ export function createStoredPage(
     title?: string
     markdown?: string
     kind?: PageKind
+    properties?: Record<string, unknown>
   },
   db: LearningHubDB = getDb(),
 ) {
