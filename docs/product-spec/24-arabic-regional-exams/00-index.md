@@ -365,5 +365,14 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-2154..ARE-2159 exam result contact route text depth (`341-exam-result-contact-route-text-depth.md`)
 - ARE-2160..ARE-2165 exam question source note depth (`342-exam-question-source-note-depth.md`)
 - ARE-2166..ARE-2171 exam sitting language choice at start depth (`343-exam-sitting-language-choice-at-start-depth.md`)
+- ARE-2172..ARE-2177 exam marker anchor papers depth (`344-exam-marker-anchor-papers-depth.md`)
+- ARE-2178..ARE-2183 exam moderation meeting pack depth (`345-exam-moderation-meeting-pack-depth.md`)
+- ARE-2184..ARE-2189 exam learner data retention notice depth (`346-exam-learner-data-retention-notice-depth.md`)
+- ARE-2190..ARE-2195 exam bulk sittings export depth (`347-exam-bulk-sittings-export-depth.md`)
+- ARE-2196..ARE-2201 exam candidate desk card depth (`348-exam-candidate-desk-card-depth.md`)
+- ARE-2202..ARE-2207 exam marker guidance note per question depth (`349-exam-marker-guidance-note-per-question-depth.md`)
+- ARE-2208..ARE-2213 exam marker recheck request depth (`350-exam-marker-recheck-request-depth.md`)
+- ARE-2214..ARE-2219 exam result hold flag depth (`351-exam-result-hold-flag-depth.md`)
+- ARE-2220..ARE-2225 exam learner sitting history view depth (`352-exam-learner-sitting-history-view-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
