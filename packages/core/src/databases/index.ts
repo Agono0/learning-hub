@@ -23,6 +23,7 @@ export * from './paste'
 export * from './grid-paste'
 export * from './import-markdown'
 export * from './import-mapping-memory'
+export * from './import-xlsx'
 
 export * from './chart'
 export * from './presentation'

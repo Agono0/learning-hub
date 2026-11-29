@@ -516,6 +516,14 @@ export const en: Record<string, string> = {
     'This changes {cells} cells in one step. You can undo it right after.',
   'database.grid.confirmGo': 'Write cells',
   'database.grid.cancel': 'Cancel',
+  'database.xlsx.file': 'Excel file (.xlsx)',
+  'database.xlsx.sheet': 'Sheet',
+  'database.xlsx.warn.error_cell': '{count} cells with Excel errors were left empty.',
+  'database.xlsx.warn.merged':
+    '{count} merged ranges were unmerged: the value stays in the top-left cell.',
+  'database.xlsx.warn.fake_leap_day':
+    '{count} cells hold 29 Feb 1900, a date Excel invented. They were imported as numbers.',
+  'database.xlsx.warn.truncated': 'Only the first rows and columns were read.',
   'database.mapping.remembered': 'Mapping remembered from your last import with these columns.',
   'database.mapping.stale':
     'A remembered mapping no longer fits, so it was not applied. Check the outlined columns.',
