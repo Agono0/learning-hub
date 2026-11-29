@@ -35,13 +35,7 @@ import {
   VAULT_MANIFEST_PATH,
   type VaultIssue,
 } from './types'
-import {
-  decodePathFromLink,
-  extensionOf,
-  resolveRelative,
-  splitPath,
-  stemOf,
-} from './paths'
+import { decodePathFromLink, extensionOf, resolveRelative, splitPath, stemOf } from './paths'
 import { findLinks, embedWidth, rewriteLinks, type WikiLink } from './wikilinks'
 import { MAX_ATTACHMENT_BYTES, mimeForName } from './mime'
 import { parseJsonCanvas } from './jsoncanvas'
@@ -134,7 +128,14 @@ export class VaultReadError extends Error {
 
 const RESERVED = new Set<string>(VAULT_FRONTMATTER_KEYS)
 const ULID = /^[0-9A-HJKMNP-TV-Z]{26}$/
-const IGNORED_DIRS = new Set(['.obsidian', '.trash', '.git', '__MACOSX', 'node_modules', '.stfolder'])
+const IGNORED_DIRS = new Set([
+  '.obsidian',
+  '.trash',
+  '.git',
+  '__MACOSX',
+  'node_modules',
+  '.stfolder',
+])
 
 interface Source {
   path: string
@@ -255,7 +256,12 @@ export function planVaultImport(bytes: Uint8Array, opts: VaultImportOptions = {}
     }
     text = text.replace(/^\uFEFF/, '')
     const fm = parseFrontmatter(text)
-    if (fm.error) issues.push({ severity: 'warning', path: s.path, message: `Frontmatter could not be read: ${fm.error}` })
+    if (fm.error)
+      issues.push({
+        severity: 'warning',
+        path: s.path,
+        message: `Frontmatter could not be read: ${fm.error}`,
+      })
     const declared = fm.properties['lh-id']
     let id: string
     let action: PlannedPage['action'] = 'create'
@@ -306,7 +312,11 @@ export function planVaultImport(bytes: Uint8Array, opts: VaultImportOptions = {}
       }
       placeholders.set(key, ph)
       ph.parentId = parentOf(folder)
-      issues.push({ severity: 'info', path: folder, message: 'Folder has no note of the same name, so an empty page was created for it' })
+      issues.push({
+        severity: 'info',
+        path: folder,
+        message: 'Folder has no note of the same name, so an empty page was created for it',
+      })
     }
     return ph.id
   }
@@ -326,13 +336,19 @@ export function planVaultImport(bytes: Uint8Array, opts: VaultImportOptions = {}
     }
   }
   const titleCounts = new Map<string, number>()
-  for (const d of drafts) titleCounts.set(normalizePageTarget(d.title), (titleCounts.get(normalizePageTarget(d.title)) ?? 0) + 1)
+  for (const d of drafts)
+    titleCounts.set(
+      normalizePageTarget(d.title),
+      (titleCounts.get(normalizePageTarget(d.title)) ?? 0) + 1,
+    )
 
   const stats = { resolved: 0, unresolved: 0, embeds: 0, missingEmbeds: 0 }
 
   /** Resolve a wikilink target written in `from` to a page draft. */
   const findPage = (target: string, from: string): Draft | null => {
-    const clean = decodePathFromLink(target).replace(/\.(md|markdown)$/i, '').replace(/^\/+/, '')
+    const clean = decodePathFromLink(target)
+      .replace(/\.(md|markdown)$/i, '')
+      .replace(/^\/+/, '')
     if (clean === '') return null
     const exact = pageByPathNoExt.get(clean.toLowerCase())
     if (exact) return exact
@@ -343,8 +359,11 @@ export function planVaultImport(bytes: Uint8Array, opts: VaultImportOptions = {}
     }
     // Shortest path: a suffix of the full path, as Obsidian resolves `[[Folder/Note]]`.
     const low = clean.toLowerCase()
-    const stemHits = (pagesByStem.get(splitPath(low)[1] as string) ?? []).filter(
-      (d) => d.path.replace(/\.(md|markdown)$/i, '').toLowerCase().endsWith(low),
+    const stemHits = (pagesByStem.get(splitPath(low)[1] as string) ?? []).filter((d) =>
+      d.path
+        .replace(/\.(md|markdown)$/i, '')
+        .toLowerCase()
+        .endsWith(low),
     )
     if (stemHits.length === 1) return stemHits[0] as Draft
     if (stemHits.length > 1) {
@@ -367,10 +386,14 @@ export function planVaultImport(bytes: Uint8Array, opts: VaultImportOptions = {}
     const viaRel = rel ? fileByPath.get(rel.toLowerCase()) : undefined
     if (viaRel) return viaRel
     const name = splitPath(clean)[1].toLowerCase()
-    const hits = (filesByName.get(name) ?? []).filter((f) => f.path.toLowerCase().endsWith(clean.toLowerCase()))
+    const hits = (filesByName.get(name) ?? []).filter((f) =>
+      f.path.toLowerCase().endsWith(clean.toLowerCase()),
+    )
     if (hits.length >= 1) {
       const folder = splitPath(from)[0].toLowerCase()
-      return hits.find((f) => splitPath(f.path)[0].toLowerCase() === folder) ?? (hits[0] as PlannedFile)
+      return (
+        hits.find((f) => splitPath(f.path)[0].toLowerCase() === folder) ?? (hits[0] as PlannedFile)
+      )
     }
     return null
   }
@@ -391,13 +414,27 @@ export function planVaultImport(bytes: Uint8Array, opts: VaultImportOptions = {}
         }
         stats.resolved += 1
         // Keep the words the author used: an alias, or the alias name that reached the page.
-        const viaName = normalizePageTarget(link.target) !== normalizePageTarget(page.title) && !link.target.includes('/') ? link.target : ''
-        const shown = link.alias || (link.anchor ? `${page.title} > ${link.anchor.replace(/^\^/, '')}` : viaName)
+        const viaName =
+          normalizePageTarget(link.target) !== normalizePageTarget(page.title) &&
+          !link.target.includes('/')
+            ? link.target
+            : ''
+        const shown =
+          link.alias ||
+          (link.anchor ? `${page.title} > ${link.anchor.replace(/^\^/, '')}` : viaName)
         const unique = (titleCounts.get(normalizePageTarget(page.title)) ?? 0) === 1
         const safeTitle = !/[|\][\n]/.test(page.title)
-        if (unique && safeTitle) return shown && shown !== page.title ? `[[${page.title}|${shown.replace(/[|\][\n]/g, ' ')}]]` : `[[${page.title}]]`
+        if (unique && safeTitle)
+          return shown && shown !== page.title
+            ? `[[${page.title}|${shown.replace(/[|\][\n]/g, ' ')}]]`
+            : `[[${page.title}]]`
         // Duplicate or awkward title: point by id. The reader turns this comment into a page mention.
-        const ref = { kind: 'page', pageId: page.id, title: page.title, ...(shown ? { alias: shown } : {}) }
+        const ref = {
+          kind: 'page',
+          pageId: page.id,
+          title: page.title,
+          ...(shown ? { alias: shown } : {}),
+        }
         return `<!--lh:ref ${JSON.stringify(ref).replace(/-/g, '\\u002d').replace(/>/g, '\\u003e')}-->`
       }
       if (link.kind === 'embed') {
@@ -411,19 +448,32 @@ export function planVaultImport(bytes: Uint8Array, opts: VaultImportOptions = {}
         const page = findPage(link.target, d.path)
         if (page) {
           stats.resolved += 1
-          issues.push({ severity: 'info', path: d.path, message: `Embedded note "${page.title}" became a link` })
+          issues.push({
+            severity: 'info',
+            path: d.path,
+            message: `Embedded note "${page.title}" became a link`,
+          })
           return `[[${page.title}]]`
         }
         stats.missingEmbeds += 1
-        issues.push({ severity: 'warning', path: d.path, message: `Embed "${link.target}" was not found in the archive` })
+        issues.push({
+          severity: 'warning',
+          path: d.path,
+          message: `Embed "${link.target}" was not found in the archive`,
+        })
         return null
       }
       // Standard Markdown image.
-      if (/^(https?:|data:|mailto:)/i.test(link.target) || link.target.startsWith(FILE_SRC_SCHEME)) return null
+      if (/^(https?:|data:|mailto:)/i.test(link.target) || link.target.startsWith(FILE_SRC_SCHEME))
+        return null
       const file = findFile(link.target, d.path)
       if (!file) {
         stats.missingEmbeds += 1
-        issues.push({ severity: 'warning', path: d.path, message: `Image "${link.target}" was not found in the archive` })
+        issues.push({
+          severity: 'warning',
+          path: d.path,
+          message: `Image "${link.target}" was not found in the archive`,
+        })
         return null
       }
       stats.embeds += 1
@@ -435,7 +485,8 @@ export function planVaultImport(bytes: Uint8Array, opts: VaultImportOptions = {}
   const planned: PlannedPage[] = []
   for (const d of drafts) {
     const props: Record<string, string> = {}
-    for (const [k, v] of Object.entries(d.fm.properties)) if (!RESERVED.has(k.toLowerCase())) props[k] = v
+    for (const [k, v] of Object.entries(d.fm.properties))
+      if (!RESERVED.has(k.toLowerCase())) props[k] = v
     const lockedRaw = (d.fm.properties['lh-locked'] ?? '').toLowerCase()
     planned.push({
       id: d.id,
@@ -443,7 +494,9 @@ export function planVaultImport(bytes: Uint8Array, opts: VaultImportOptions = {}
       parentId: parentOf(d.path),
       title: d.title.slice(0, 4096),
       icon: d.fm.properties['icon']?.slice(0, 16) || null,
-      kind: ['doc', 'template', 'layout'].includes(d.fm.properties['lh-kind'] ?? '') ? (d.fm.properties['lh-kind'] as string) : 'doc',
+      kind: ['doc', 'template', 'layout'].includes(d.fm.properties['lh-kind'] ?? '')
+        ? (d.fm.properties['lh-kind'] as string)
+        : 'doc',
       locked: lockedRaw === 'true',
       aliases: splitList(d.fm.properties['aliases']),
       properties: props,
@@ -482,7 +535,8 @@ export function planVaultImport(bytes: Uint8Array, opts: VaultImportOptions = {}
   const canvases: PlannedCanvas[] = []
   for (const s of canvasSources) {
     const parsed = parseJsonCanvas(strFromU8(s.bytes))
-    for (const i of parsed.issues) issues.push({ severity: i.severity, path: s.path, message: i.message })
+    for (const i of parsed.issues)
+      issues.push({ severity: i.severity, path: s.path, message: i.message })
     const doc = fromJsonCanvas(parsed.canvas, {
       pageIdForPath: (p) => {
         const clean = decodePathFromLink(p).replace(/^\/+/, '')
@@ -496,7 +550,12 @@ export function planVaultImport(bytes: Uint8Array, opts: VaultImportOptions = {}
       },
     })
     if (doc.nodes.some((n) => n.type === 'unresolved'))
-      issues.push({ severity: 'warning', path: s.path, message: 'Some file cards point at files that are not in the archive and were kept as unresolved cards' })
+      issues.push({
+        severity: 'warning',
+        path: s.path,
+        message:
+          'Some file cards point at files that are not in the archive and were kept as unresolved cards',
+      })
     canvases.push({ id: newId(), path: s.path, title: stemOf(s.path) || 'Canvas', doc })
   }
 

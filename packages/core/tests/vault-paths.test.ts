@@ -57,9 +57,18 @@ describe('NameAllocator', () => {
 })
 
 describe('layoutPagePaths', () => {
-  const p = (id: string, parentId: string | null, title: string, position = id) => ({ id, parentId, title, position })
+  const p = (id: string, parentId: string | null, title: string, position = id) => ({
+    id,
+    parentId,
+    title,
+    position,
+  })
   it('lays children in a folder named after the parent', () => {
-    const paths = layoutPagePaths([p('a', null, 'Projects'), p('b', 'a', 'Alpha'), p('c', 'b', 'Spec')])
+    const paths = layoutPagePaths([
+      p('a', null, 'Projects'),
+      p('b', 'a', 'Alpha'),
+      p('c', 'b', 'Spec'),
+    ])
     expect(paths.get('a')).toBe('Projects.md')
     expect(paths.get('b')).toBe('Projects/Alpha.md')
     expect(paths.get('c')).toBe('Projects/Alpha/Spec.md')
@@ -77,7 +86,11 @@ describe('layoutPagePaths', () => {
     expect(paths.size).toBe(0)
   })
   it('does not let a sibling take the folder name of a page with children', () => {
-    const paths = layoutPagePaths([p('a', null, 'Docs', '1'), p('b', 'a', 'Child'), p('c', null, 'Docs', '2')])
+    const paths = layoutPagePaths([
+      p('a', null, 'Docs', '1'),
+      p('b', 'a', 'Child'),
+      p('c', null, 'Docs', '2'),
+    ])
     expect(new Set(paths.values()).size).toBe(3)
     expect(paths.get('c')).toBe('Docs (2).md')
   })
@@ -139,7 +152,12 @@ describe('frontmatter writer', () => {
 describe('wikilink scanner', () => {
   it('reads targets, anchors and aliases', () => {
     const [l] = findLinks('see [[Folder/Note#Head|shown]] now')
-    expect(l).toMatchObject({ kind: 'wikilink', target: 'Folder/Note', anchor: 'Head', alias: 'shown' })
+    expect(l).toMatchObject({
+      kind: 'wikilink',
+      target: 'Folder/Note',
+      anchor: 'Head',
+      alias: 'shown',
+    })
   })
   it('reads embeds and markdown images', () => {
     const links = findLinks('![[a.png|300]] and ![alt](b/c%20d.png "t")')
@@ -159,7 +177,9 @@ describe('wikilink scanner', () => {
     expect(splitWikiBody('A\\|B')).toEqual({ target: 'A', anchor: '', alias: 'B' })
   })
   it('rewrites back to front so offsets stay valid', () => {
-    const out = rewriteLinks('[[a]] and [[bb]] and [[c]]', (l) => (l.target === 'bb' ? '[[LONGER NAME]]' : null))
+    const out = rewriteLinks('[[a]] and [[bb]] and [[c]]', (l) =>
+      l.target === 'bb' ? '[[LONGER NAME]]' : null,
+    )
     expect(out).toBe('[[a]] and [[LONGER NAME]] and [[c]]')
   })
   it('reads embed sizes', () => {

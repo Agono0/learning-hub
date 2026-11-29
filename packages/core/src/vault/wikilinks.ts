@@ -79,7 +79,8 @@ export function splitWikiBody(body: string): { target: string; anchor: string; a
   return { target, anchor, alias }
 }
 
-const TOKEN = /(!?)\[\[([^\[\]\n]+?)\]\]|!\[([^\]\n]*)\]\(((?:[^()\s]|\([^()\s]*\))+)(?:\s+"[^"\n]*")?\)/g
+const TOKEN =
+  /(!?)\[\[([^\[\]\n]+?)\]\]|!\[([^\]\n]*)\]\(((?:[^()\s]|\([^()\s]*\))+)(?:\s+"[^"\n]*")?\)/g
 
 /** Every link-like token outside code, in source order. */
 export function findLinks(text: string): WikiLink[] {

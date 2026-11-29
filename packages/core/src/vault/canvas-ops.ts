@@ -13,7 +13,13 @@ import {
   MIN_NODE_SIZE,
   type Side,
 } from './jsoncanvas'
-import { DEFAULT_CARD, DEFAULT_TEXT_CARD, type CanvasDoc, type CanvasEdge, type CanvasNode } from './canvas-model'
+import {
+  DEFAULT_CARD,
+  DEFAULT_TEXT_CARD,
+  type CanvasDoc,
+  type CanvasEdge,
+  type CanvasNode,
+} from './canvas-model'
 
 /** A short unique id, 16 hex characters like Obsidian's. `random` is injectable for tests. */
 export function newCanvasId(random: () => number = Math.random): string {
@@ -44,7 +50,12 @@ export function addCard(
   id: string = newCanvasId(),
 ): CanvasDoc {
   if (doc.nodes.length >= MAX_CANVAS_NODES) return doc
-  const size = card.type === 'text' ? DEFAULT_TEXT_CARD : card.type === 'group' ? { width: 600, height: 400 } : DEFAULT_CARD
+  const size =
+    card.type === 'text'
+      ? DEFAULT_TEXT_CARD
+      : card.type === 'group'
+        ? { width: 600, height: 400 }
+        : DEFAULT_CARD
   const base = {
     id,
     x: clampCoord(cx - size.width / 2),
@@ -72,8 +83,7 @@ export function moveCard(doc: CanvasDoc, id: string, dx: number, dy: number): Ca
   if (!target) return doc
   const moving = new Set([id])
   if (target.type === 'group') {
-    for (const n of doc.nodes)
-      if (n.id !== id && containedIn(n, target)) moving.add(n.id)
+    for (const n of doc.nodes) if (n.id !== id && containedIn(n, target)) moving.add(n.id)
   }
   return {
     ...doc,
@@ -97,7 +107,9 @@ export function resizeCard(doc: CanvasDoc, id: string, width: number, height: nu
 export function setCardText(doc: CanvasDoc, id: string, text: string): CanvasDoc {
   return {
     ...doc,
-    nodes: doc.nodes.map((n) => (n.id === id && n.type === 'text' ? { ...n, text: text.slice(0, 50_000) } : n)),
+    nodes: doc.nodes.map((n) =>
+      n.id === id && n.type === 'text' ? { ...n, text: text.slice(0, 50_000) } : n,
+    ),
   }
 }
 
@@ -140,7 +152,9 @@ export function connectCards(
 }
 
 export function removeEdge(doc: CanvasDoc, id: string): CanvasDoc {
-  return doc.edges.some((e) => e.id === id) ? { ...doc, edges: doc.edges.filter((e) => e.id !== id) } : doc
+  return doc.edges.some((e) => e.id === id)
+    ? { ...doc, edges: doc.edges.filter((e) => e.id !== id) }
+    : doc
 }
 
 export function setEdgeLabel(doc: CanvasDoc, id: string, label: string): CanvasDoc {
@@ -285,7 +299,8 @@ export function treeOfPages(
     seen.add(id)
     const children = (kids.get(id) ?? []).filter((c) => !seen.has(c))
     const xs = children.map((c) => place(c, depth + 1))
-    const col = xs.length > 0 ? ((xs[0] as number) + (xs[xs.length - 1] as number)) / 2 : nextColumn++
+    const col =
+      xs.length > 0 ? ((xs[0] as number) + (xs[xs.length - 1] as number)) / 2 : nextColumn++
     nodes.push({
       id: `page-${id}`,
       type: 'page',
@@ -296,7 +311,13 @@ export function treeOfPages(
       height: DEFAULT_CARD.height,
     })
     for (const c of children)
-      edges.push({ id: `edge-${id}-${c}`, fromNode: `page-${id}`, fromSide: 'bottom', toNode: `page-${c}`, toSide: 'top' })
+      edges.push({
+        id: `edge-${id}-${c}`,
+        fromNode: `page-${id}`,
+        fromSide: 'bottom',
+        toNode: `page-${c}`,
+        toSide: 'top',
+      })
     return col
   }
   for (const root of kids.get(null) ?? []) if (!seen.has(root)) place(root, 0)

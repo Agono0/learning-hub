@@ -4,7 +4,9 @@ import { deleteWorkspaceCanvas, getWorkspaceCanvas, updateWorkspaceCanvas } from
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { pageAction, pageScope } from '../../../pages/route'
 
-const patchSchema = z.object({ title: z.string().max(200).optional(), doc: z.unknown().optional() }).strict()
+const patchSchema = z
+  .object({ title: z.string().max(200).optional(), doc: z.unknown().optional() })
+  .strict()
 
 export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
   const { id } = await ctx.params
@@ -18,7 +20,9 @@ export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: s
 export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
   const { id } = await ctx.params
   const body = await readJson(req, patchSchema)
-  return pageAction(() => Response.json({ canvas: updateWorkspaceCanvas(id, pageScope(req), body) }))
+  return pageAction(() =>
+    Response.json({ canvas: updateWorkspaceCanvas(id, pageScope(req), body) }),
+  )
 })
 
 export const DELETE = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {

@@ -40,7 +40,10 @@ export const vaultFilesCanvasesMigration: Migration = {
       "created_at" INTEGER NOT NULL,
       "deleted_at" INTEGER
     );`)
-    ctx.createIndex('workspace_files_workspace_idx', 'workspace_files', ['workspace_id', 'deleted_at'])
+    ctx.createIndex('workspace_files_workspace_idx', 'workspace_files', [
+      'workspace_id',
+      'deleted_at',
+    ])
     ctx.raw.exec(`CREATE TABLE IF NOT EXISTS "workspace_canvases" (
       "id" TEXT PRIMARY KEY,
       "workspace_id" TEXT NOT NULL REFERENCES "page_workspaces"("id"),
@@ -50,7 +53,10 @@ export const vaultFilesCanvasesMigration: Migration = {
       "updated_at" INTEGER NOT NULL,
       "deleted_at" INTEGER
     );`)
-    ctx.createIndex('workspace_canvases_workspace_idx', 'workspace_canvases', ['workspace_id', 'deleted_at'])
+    ctx.createIndex('workspace_canvases_workspace_idx', 'workspace_canvases', [
+      'workspace_id',
+      'deleted_at',
+    ])
     ctx.raw.exec(`CREATE TABLE IF NOT EXISTS "vault_import_runs" (
       "id" TEXT PRIMARY KEY,
       "workspace_id" TEXT NOT NULL REFERENCES "page_workspaces"("id"),

@@ -30,7 +30,12 @@ describe('migration 063', () => {
     pagesWorkspacesMigration.up(ctx)
     vaultFilesCanvasesMigration.up(ctx)
     vaultFilesCanvasesMigration.up(ctx)
-    for (const t of ['workspace_file_blobs', 'workspace_files', 'workspace_canvases', 'vault_import_runs'])
+    for (const t of [
+      'workspace_file_blobs',
+      'workspace_files',
+      'workspace_canvases',
+      'vault_import_runs',
+    ])
       expect(ctx.hasTable(t)).toBe(true)
   })
 })
@@ -38,7 +43,8 @@ describe('migration 063', () => {
 describe('attachments', () => {
   it('stores bytes once per hash, serves them by workspace, and soft deletes', async () => {
     const { db, workspaceId, createPageWorkspace } = await setup()
-    const { storeWorkspaceFile, readWorkspaceFile, listWorkspaceFiles, deleteWorkspaceFile } = await import('../src/repos/vault')
+    const { storeWorkspaceFile, readWorkspaceFile, listWorkspaceFiles, deleteWorkspaceFile } =
+      await import('../src/repos/vault')
     const { workspaceFileBlobs } = await import('../src/schema')
     const a = storeWorkspaceFile(workspaceId, { name: '../evil/pic.PNG', bytes: png }, db)
     const b = storeWorkspaceFile(workspaceId, { name: 'copy.png', bytes: png }, db)
@@ -57,8 +63,16 @@ describe('attachments', () => {
   it('refuses oversized files and uses the extension, not the claimed type', async () => {
     const { db, workspaceId } = await setup()
     const { storeWorkspaceFile } = await import('../src/repos/vault')
-    expect(() => storeWorkspaceFile(workspaceId, { name: 'big.bin', bytes: new Uint8Array(13 * 1024 * 1024) }, db)).toThrow(/12 MiB/)
-    expect(storeWorkspaceFile(workspaceId, { name: 'page.html', bytes: png }, db).mime).toBe('application/octet-stream')
+    expect(() =>
+      storeWorkspaceFile(
+        workspaceId,
+        { name: 'big.bin', bytes: new Uint8Array(13 * 1024 * 1024) },
+        db,
+      ),
+    ).toThrow(/12 MiB/)
+    expect(storeWorkspaceFile(workspaceId, { name: 'page.html', bytes: png }, db).mime).toBe(
+      'application/octet-stream',
+    )
   })
 })
 
@@ -72,8 +86,12 @@ describe('canvases', () => {
     const u = v.updateWorkspaceCanvas(c.id, workspaceId, { doc: { nodes: [text], edges: [] } }, db)
     expect(u.updatedAt).toBeGreaterThan(c.updatedAt)
     expect(v.getWorkspaceCanvas(c.id, workspaceId, db)!.doc.nodes).toHaveLength(1)
-    expect(() => v.updateWorkspaceCanvas(c.id, workspaceId, { doc: { nodes: [text, text], edges: [] } }, db)).toThrow(/unique/)
-    expect(() => v.updateWorkspaceCanvas('nope', workspaceId, { title: 'x' }, db)).toThrow(/not found/)
+    expect(() =>
+      v.updateWorkspaceCanvas(c.id, workspaceId, { doc: { nodes: [text, text], edges: [] } }, db),
+    ).toThrow(/unique/)
+    expect(() => v.updateWorkspaceCanvas('nope', workspaceId, { title: 'x' }, db)).toThrow(
+      /not found/,
+    )
     expect(v.listWorkspaceCanvases(workspaceId, db)).toHaveLength(1)
     expect(v.deleteWorkspaceCanvas(c.id, workspaceId, db)).toBe(true)
     expect(v.listWorkspaceCanvases(workspaceId, db)).toHaveLength(0)
@@ -86,12 +104,25 @@ describe('export, import and undo', () => {
     const { createStoredPage, updateStoredPage } = await import('../src/repos/pages')
     const v = await import('../src/repos/vault')
     const file = v.storeWorkspaceFile(ctx.workspaceId, { name: 'diagram.png', bytes: png }, ctx.db)
-    const projects = createStoredPage({ workspaceId: ctx.workspaceId, title: 'Projects', markdown: 'Top\n' }, ctx.db)
-    const alpha = createStoredPage(
-      { workspaceId: ctx.workspaceId, parentId: projects.id, title: 'Alpha', markdown: `See [[Projects]]\n\n![](lh-file:${file.id})\n` },
+    const projects = createStoredPage(
+      { workspaceId: ctx.workspaceId, title: 'Projects', markdown: 'Top\n' },
       ctx.db,
     )
-    updateStoredPage(projects.id, ctx.workspaceId, { markdown: 'Top, see [[Alpha]]\n', icon: '📁' }, ctx.db)
+    const alpha = createStoredPage(
+      {
+        workspaceId: ctx.workspaceId,
+        parentId: projects.id,
+        title: 'Alpha',
+        markdown: `See [[Projects]]\n\n![](lh-file:${file.id})\n`,
+      },
+      ctx.db,
+    )
+    updateStoredPage(
+      projects.id,
+      ctx.workspaceId,
+      { markdown: 'Top, see [[Alpha]]\n', icon: '📁' },
+      ctx.db,
+    )
     const canvas = v.createWorkspaceCanvas(
       ctx.workspaceId,
       {
@@ -139,7 +170,10 @@ describe('export, import and undo', () => {
     const zip = v.exportStoredVault(workspaceId, db).bytes
     const target = createPageWorkspace('Target', db).id
     // Same ids as the source live in another workspace, so the target is a fresh workspace by id check.
-    const plan = planVaultImport(zip, { existingPageIds: v.livePageIds(target, db), blockedPageIds: v.blockedPageIds(target, db) })
+    const plan = planVaultImport(zip, {
+      existingPageIds: v.livePageIds(target, db),
+      blockedPageIds: v.blockedPageIds(target, db),
+    })
     expect(plan.pages.find((p) => p.title === 'Alpha')!.action).toBe('create')
     expect(plan.pages.find((p) => p.title === 'Alpha')!.id).not.toBe(alpha.id)
     const result = v.importStoredVault(target, plan, db)
@@ -156,7 +190,10 @@ describe('export, import and undo', () => {
     expect(getStoredPage(tAlpha.id, target, db).backlinks.map((b) => b.title)).toContain('Projects')
     expect(v.listWorkspaceFiles(target, db)).toHaveLength(1)
     const [canvas] = v.listWorkspaceCanvases(target, db)
-    expect(v.getWorkspaceCanvas(canvas!.id, target, db)!.doc.nodes.map((n) => n.type)).toEqual(['page', 'file'])
+    expect(v.getWorkspaceCanvas(canvas!.id, target, db)!.doc.nodes.map((n) => n.type)).toEqual([
+      'page',
+      'file',
+    ])
     void projects
     void alpha
   })
@@ -166,12 +203,19 @@ describe('export, import and undo', () => {
     const zip = v.exportStoredVault(workspaceId, db).bytes
     const { updateStoredPage, getStoredPage } = await import('../src/repos/pages')
     updateStoredPage(alpha.id, workspaceId, { markdown: 'edited after export\n' }, db)
-    const skip = v.importStoredVault(workspaceId, planVaultImport(zip, { existingPageIds: v.livePageIds(workspaceId, db) }), db)
+    const skip = v.importStoredVault(
+      workspaceId,
+      planVaultImport(zip, { existingPageIds: v.livePageIds(workspaceId, db) }),
+      db,
+    )
     expect(skip).toMatchObject({ created: 0, skipped: 2 })
     expect(getStoredPage(alpha.id, workspaceId, db).markdown).toContain('edited after export')
     const over = v.importStoredVault(
       workspaceId,
-      planVaultImport(zip, { existingPageIds: v.livePageIds(workspaceId, db), onExisting: 'overwrite' }),
+      planVaultImport(zip, {
+        existingPageIds: v.livePageIds(workspaceId, db),
+        onExisting: 'overwrite',
+      }),
       db,
     )
     expect(over).toMatchObject({ created: 0, overwritten: 2 })
@@ -181,7 +225,10 @@ describe('export, import and undo', () => {
   it('copies when asked, so nothing is replaced', async () => {
     const { db, v, workspaceId } = await seed()
     const zip = v.exportStoredVault(workspaceId, db).bytes
-    const plan = planVaultImport(zip, { existingPageIds: v.livePageIds(workspaceId, db), onExisting: 'copy' })
+    const plan = planVaultImport(zip, {
+      existingPageIds: v.livePageIds(workspaceId, db),
+      onExisting: 'copy',
+    })
     expect(v.importStoredVault(workspaceId, plan, db)).toMatchObject({ created: 2, skipped: 0 })
     const { listStoredPages } = await import('../src/repos/pages')
     expect(listStoredPages(workspaceId, false, db)).toHaveLength(4)
@@ -190,7 +237,10 @@ describe('export, import and undo', () => {
   it('writes nothing when one page cannot be created', async () => {
     const { db, v, workspaceId } = await seed()
     const zip = v.exportStoredVault(workspaceId, db).bytes
-    const plan = planVaultImport(zip, { onExisting: 'copy', parentId: '01ARZ3NDEKTSV4RRFFQ69G5FAV' })
+    const plan = planVaultImport(zip, {
+      onExisting: 'copy',
+      parentId: '01ARZ3NDEKTSV4RRFFQ69G5FAV',
+    })
     expect(() => v.importStoredVault(workspaceId, plan, db)).toThrow()
     const { listStoredPages } = await import('../src/repos/pages')
     expect(listStoredPages(workspaceId, false, db)).toHaveLength(2)
@@ -201,13 +251,24 @@ describe('export, import and undo', () => {
     const { db, v, workspaceId, createPageWorkspace } = await seed()
     const zip = v.exportStoredVault(workspaceId, db).bytes
     const target = createPageWorkspace('T2', db).id
-    const run = v.importStoredVault(target, planVaultImport(zip, { blockedPageIds: v.blockedPageIds(target, db) }), db)
-    expect(v.listVaultImportRuns(target, db)[0]).toMatchObject({ pages: 2, files: 1, canvases: 1, undone: false })
+    const run = v.importStoredVault(
+      target,
+      planVaultImport(zip, { blockedPageIds: v.blockedPageIds(target, db) }),
+      db,
+    )
+    expect(v.listVaultImportRuns(target, db)[0]).toMatchObject({
+      pages: 2,
+      files: 1,
+      canvases: 1,
+      undone: false,
+    })
     const { listStoredPages, updateStoredPage } = await import('../src/repos/pages')
     const first = listStoredPages(target, false, db)[0]!
     await new Promise((r) => setTimeout(r, 5))
     updateStoredPage(first.id, target, { markdown: 'mine now\n' }, db)
-    expect(() => v.undoStoredVaultImport(target, run.runId, {}, db)).toThrow(/edited after the import/)
+    expect(() => v.undoStoredVaultImport(target, run.runId, {}, db)).toThrow(
+      /edited after the import/,
+    )
     const undone = v.undoStoredVaultImport(target, run.runId, { force: true }, db)
     expect(undone.trashedPages).toBe(2)
     expect(listStoredPages(target, false, db)).toHaveLength(0)
@@ -220,7 +281,13 @@ describe('export, import and undo', () => {
   it('does not undo an import from another workspace', async () => {
     const { db, v, workspaceId, createPageWorkspace } = await seed()
     const target = createPageWorkspace('T3', db).id
-    const run = v.importStoredVault(target, planVaultImport(v.exportStoredVault(workspaceId, db).bytes, { blockedPageIds: v.blockedPageIds(target, db) }), db)
+    const run = v.importStoredVault(
+      target,
+      planVaultImport(v.exportStoredVault(workspaceId, db).bytes, {
+        blockedPageIds: v.blockedPageIds(target, db),
+      }),
+      db,
+    )
     expect(() => v.undoStoredVaultImport(workspaceId, run.runId, {}, db)).toThrow(/not found/)
   })
 })

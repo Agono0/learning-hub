@@ -177,7 +177,10 @@ export function parseJsonCanvas(source: string): ParsedCanvas {
       return
     }
     if (ids.has(id)) {
-      issues.push({ severity: 'warning', message: `${where} repeats the id "${id}" and was skipped` })
+      issues.push({
+        severity: 'warning',
+        message: `${where} repeats the id "${id}" and was skipped`,
+      })
       return
     }
     const base = { id, x, y, width, height } as RawNodeBase
@@ -209,7 +212,11 @@ export function parseJsonCanvas(source: string): ParsedCanvas {
         if (label) node.label = label
         const bg = str(n.background, 2000)
         if (bg) node.background = bg
-        if (n.backgroundStyle === 'cover' || n.backgroundStyle === 'ratio' || n.backgroundStyle === 'repeat')
+        if (
+          n.backgroundStyle === 'cover' ||
+          n.backgroundStyle === 'ratio' ||
+          n.backgroundStyle === 'repeat'
+        )
           node.backgroundStyle = n.backgroundStyle
         break
       }
@@ -255,7 +262,10 @@ export function parseJsonCanvas(source: string): ParsedCanvas {
       return
     }
     if (edgeIds.has(id)) {
-      issues.push({ severity: 'warning', message: `${where} repeats the id "${id}" and was skipped` })
+      issues.push({
+        severity: 'warning',
+        message: `${where} repeats the id "${id}" and was skipped`,
+      })
       return
     }
     edgeIds.add(id)
@@ -286,5 +296,7 @@ export function serializeJsonCanvas(canvas: RawCanvas): string {
     for (const k of Object.keys(record).sort()) if (!(k in out)) out[k] = record[k]
     return out
   }
-  return JSON.stringify({ nodes: canvas.nodes.map(ordered), edges: canvas.edges }, null, '\t') + '\n'
+  return (
+    JSON.stringify({ nodes: canvas.nodes.map(ordered), edges: canvas.edges }, null, '\t') + '\n'
+  )
 }

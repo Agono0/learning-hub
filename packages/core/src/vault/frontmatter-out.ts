@@ -49,7 +49,9 @@ export function yamlKey(key: string): string {
  * Build the `---` block, or an empty string when there is nothing to write.
  * Empty arrays and undefined entries are skipped. Entry order is the caller's order.
  */
-export function buildFrontmatter(entries: readonly (readonly [string, FrontmatterValue | undefined])[]): string {
+export function buildFrontmatter(
+  entries: readonly (readonly [string, FrontmatterValue | undefined])[],
+): string {
   const lines: string[] = []
   for (const [key, value] of entries) {
     if (value === undefined) continue
@@ -71,7 +73,8 @@ export function propertiesToFrontmatter(
     const v = properties[key]
     if (v === null || typeof v === 'string' || typeof v === 'number' || typeof v === 'boolean')
       entries.push([key, v])
-    else if (Array.isArray(v) && v.every((x) => typeof x === 'string')) entries.push([key, v as string[]])
+    else if (Array.isArray(v) && v.every((x) => typeof x === 'string'))
+      entries.push([key, v as string[]])
     else dropped.push(key)
   }
   return { entries, dropped }

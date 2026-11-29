@@ -77,7 +77,8 @@ function mentionRun(run: Run, ctx: BodyContext): Run {
   }
   const alias = ref.alias && !UNSAFE_IN_WIKILINK.test(ref.alias) ? ref.alias : undefined
   const ambiguous =
-    ctx.ambiguousTitles.has(normalizePageTarget(target.title)) || UNSAFE_IN_WIKILINK.test(target.title)
+    ctx.ambiguousTitles.has(normalizePageTarget(target.title)) ||
+    UNSAFE_IN_WIKILINK.test(target.title)
   if (ambiguous) {
     const shown = UNSAFE_IN_WIKILINK.test(target.title) ? undefined : target.title
     return { ...run, ref: { kind: 'page', title: linkPathOf(target.path), alias: alias ?? shown } }

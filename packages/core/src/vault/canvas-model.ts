@@ -185,8 +185,11 @@ export function fromJsonCanvas(raw: RawCanvas, resolve: ImportResolvers): Canvas
  * only sender is our own editor, so a malformed document is a bug and is refused
  * with the first problem found.
  */
-export function validateCanvasDoc(value: unknown): { ok: true; doc: CanvasDoc } | { ok: false; error: string } {
-  if (typeof value !== 'object' || value === null) return { ok: false, error: 'Canvas must be an object' }
+export function validateCanvasDoc(
+  value: unknown,
+): { ok: true; doc: CanvasDoc } | { ok: false; error: string } {
+  if (typeof value !== 'object' || value === null)
+    return { ok: false, error: 'Canvas must be an object' }
   const v = value as { nodes?: unknown; edges?: unknown }
   if (!Array.isArray(v.nodes) || !Array.isArray(v.edges))
     return { ok: false, error: 'Canvas needs nodes and edges lists' }
@@ -210,7 +213,13 @@ export function validateCanvasDoc(value: unknown): { ok: true; doc: CanvasDoc } 
       if (typeof c !== 'number' || !Number.isInteger(c) || c < MIN_NODE_SIZE || c > 100_000)
         return { ok: false, error: `Node ${k} is out of range` }
     }
-    const base = { id, x: n.x as number, y: n.y as number, width: n.width as number, height: n.height as number } as NodeBase
+    const base = {
+      id,
+      x: n.x as number,
+      y: n.y as number,
+      width: n.width as number,
+      height: n.height as number,
+    } as NodeBase
     if (n.color !== undefined) {
       const color = normalizeColor(n.color)
       if (!color) return { ok: false, error: 'Node color is not valid' }
@@ -229,7 +238,9 @@ export function validateCanvasDoc(value: unknown): { ok: true; doc: CanvasDoc } 
           ...base,
           type: 'page',
           pageId: n.pageId,
-          ...(typeof n.subpath === 'string' && n.subpath.startsWith('#') ? { subpath: n.subpath.slice(0, 500) } : {}),
+          ...(typeof n.subpath === 'string' && n.subpath.startsWith('#')
+            ? { subpath: n.subpath.slice(0, 500) }
+            : {}),
         })
         break
       case 'file':
@@ -265,11 +276,17 @@ export function validateCanvasDoc(value: unknown): { ok: true; doc: CanvasDoc } 
     if (typeof e.id !== 'string' || e.id === '' || edgeIds.has(e.id))
       return { ok: false, error: 'Edge ids must be unique non-empty strings' }
     edgeIds.add(e.id)
-    if (typeof e.fromNode !== 'string' || typeof e.toNode !== 'string' || !ids.has(e.fromNode) || !ids.has(e.toNode))
+    if (
+      typeof e.fromNode !== 'string' ||
+      typeof e.toNode !== 'string' ||
+      !ids.has(e.fromNode) ||
+      !ids.has(e.toNode)
+    )
       return { ok: false, error: 'An edge points at a missing card' }
     const edge: CanvasEdge = { id: e.id, fromNode: e.fromNode, toNode: e.toNode }
     const sides = ['top', 'right', 'bottom', 'left']
-    if (typeof e.fromSide === 'string' && sides.includes(e.fromSide)) edge.fromSide = e.fromSide as Side
+    if (typeof e.fromSide === 'string' && sides.includes(e.fromSide))
+      edge.fromSide = e.fromSide as Side
     if (typeof e.toSide === 'string' && sides.includes(e.toSide)) edge.toSide = e.toSide as Side
     if (e.fromEnd === 'none' || e.fromEnd === 'arrow') edge.fromEnd = e.fromEnd
     if (e.toEnd === 'none' || e.toEnd === 'arrow') edge.toEnd = e.toEnd

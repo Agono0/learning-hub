@@ -32,7 +32,16 @@ const sample = JSON.stringify({
     { id: 'n1', type: 'text', x: 0, y: 0, width: 250, height: 60, text: 'Hello', color: '1' },
     { id: 'n2', type: 'file', x: 300, y: 0, width: 400, height: 300, file: 'Projects/Alpha.md' },
     { id: 'n3', type: 'link', x: 0, y: 200, width: 250, height: 100, url: 'https://example.com' },
-    { id: 'n4', type: 'group', x: -50, y: -50, width: 900, height: 500, label: 'G', backgroundStyle: 'cover' },
+    {
+      id: 'n4',
+      type: 'group',
+      x: -50,
+      y: -50,
+      width: 900,
+      height: 500,
+      label: 'G',
+      backgroundStyle: 'cover',
+    },
     { id: 'n5', type: 'file', x: 0, y: 400, width: 200, height: 200, file: 'attachments/a.png' },
   ],
   edges: [{ id: 'e1', fromNode: 'n1', toNode: 'n2', toEnd: 'arrow', label: 'see', color: '#ABC' }],
@@ -76,13 +85,28 @@ describe('parseJsonCanvas', () => {
   })
   it('clamps coordinates', () => {
     const { canvas } = parseJsonCanvas(
-      JSON.stringify({ nodes: [{ id: 'a', type: 'text', x: 1e12, y: -1e12, width: 50, height: 50, text: '' }] }),
+      JSON.stringify({
+        nodes: [{ id: 'a', type: 'text', x: 1e12, y: -1e12, width: 50, height: 50, text: '' }],
+      }),
     )
     expect(canvas.nodes[0]).toMatchObject({ x: 1_000_000, y: -1_000_000 })
   })
   it('drops file subpaths that do not start with #', () => {
     const { canvas } = parseJsonCanvas(
-      JSON.stringify({ nodes: [{ id: 'a', type: 'file', file: 'x.md', subpath: 'bad', x: 0, y: 0, width: 50, height: 50 }] }),
+      JSON.stringify({
+        nodes: [
+          {
+            id: 'a',
+            type: 'file',
+            file: 'x.md',
+            subpath: 'bad',
+            x: 0,
+            y: 0,
+            width: 50,
+            height: 50,
+          },
+        ],
+      }),
     )
     expect(canvas.nodes[0]).not.toHaveProperty('subpath')
   })
@@ -113,7 +137,10 @@ describe('serializeJsonCanvas', () => {
 })
 
 describe('model mapping', () => {
-  const paths = new Map([['Projects/Alpha.md', 'PAGE1'], ['attachments/a.png', 'FILE1']])
+  const paths = new Map([
+    ['Projects/Alpha.md', 'PAGE1'],
+    ['attachments/a.png', 'FILE1'],
+  ])
   const resolveIn = {
     pageIdForPath: (p: string) => (p.endsWith('.md') ? (paths.get(p) ?? null) : null),
     fileIdForPath: (p: string) => (p.endsWith('.md') ? null : (paths.get(p) ?? null)),
@@ -121,7 +148,10 @@ describe('model mapping', () => {
   it('turns file nodes into page, file and unresolved cards', () => {
     const doc = fromJsonCanvas(parseJsonCanvas(sample).canvas, resolveIn)
     expect(doc.nodes.map((n) => n.type)).toEqual(['text', 'page', 'link', 'group', 'file'])
-    const none = fromJsonCanvas(parseJsonCanvas(sample).canvas, { pageIdForPath: () => null, fileIdForPath: () => null })
+    const none = fromJsonCanvas(parseJsonCanvas(sample).canvas, {
+      pageIdForPath: () => null,
+      fileIdForPath: () => null,
+    })
     expect(none.nodes[1]).toMatchObject({ type: 'unresolved', path: 'Projects/Alpha.md' })
   })
   it('round trips through paths', () => {
@@ -134,9 +164,15 @@ describe('model mapping', () => {
     expect(back).toEqual(raw)
   })
   it('writes a text card for a page that is not in the export', () => {
-    const doc: CanvasDoc = { nodes: [{ id: 'a', type: 'page', pageId: 'X', x: 0, y: 0, width: 100, height: 100 }], edges: [] }
+    const doc: CanvasDoc = {
+      nodes: [{ id: 'a', type: 'page', pageId: 'X', x: 0, y: 0, width: 100, height: 100 }],
+      edges: [],
+    }
     const raw = toJsonCanvas(doc, { pagePath: () => null, filePath: () => null })
-    expect(raw.nodes[0]).toMatchObject({ type: 'text', text: expect.stringContaining('not included') })
+    expect(raw.nodes[0]).toMatchObject({
+      type: 'text',
+      text: expect.stringContaining('not included'),
+    })
   })
   it('drops edges whose card is gone', () => {
     const doc: CanvasDoc = {
@@ -159,7 +195,9 @@ describe('validateCanvasDoc', () => {
     expect(ok({ nodes: [{ ...text, x: 1.5 }], edges: [] }).ok).toBe(false)
     expect(ok({ nodes: [{ ...text, width: 5 }], edges: [] }).ok).toBe(false)
     expect(ok({ nodes: [{ ...text, color: 'red' }], edges: [] }).ok).toBe(false)
-    expect(ok({ nodes: [{ ...text, type: 'link', url: 'javascript:alert(1)' }], edges: [] }).ok).toBe(false)
+    expect(
+      ok({ nodes: [{ ...text, type: 'link', url: 'javascript:alert(1)' }], edges: [] }).ok,
+    ).toBe(false)
     expect(ok({ nodes: [{ ...text, type: 'page', pageId: 'short' }], edges: [] }).ok).toBe(false)
     expect(ok({ nodes: [text], edges: [{ id: 'e', fromNode: 'a', toNode: 'b' }] }).ok).toBe(false)
   })
@@ -227,11 +265,19 @@ describe('geometry', () => {
     expect(containedIn({ x: 10, y: 10, width: 10, height: 10 }, r)).toBe(true)
     expect(containedIn({ x: 95, y: 10, width: 10, height: 10 }, r)).toBe(false)
     expect(canvasBounds({ nodes: [], edges: [] })).toEqual({ x: 0, y: 0, width: 800, height: 600 })
-    const d = addCard(addCard({ nodes: [], edges: [] }, { type: 'text' }, 0, 0, 'a'), { type: 'text' }, 1000, 500, 'b')
+    const d = addCard(
+      addCard({ nodes: [], edges: [] }, { type: 'text' }, 0, 0, 'a'),
+      { type: 'text' },
+      1000,
+      500,
+      'b',
+    )
     expect(canvasBounds(d)).toEqual({ x: -125, y: -30, width: 1250, height: 560 })
   })
   it('draws a cubic path', () => {
-    expect(edgePath({ x: 0, y: 0 }, 'right', { x: 400, y: 0 }, 'left')).toMatch(/^M 0 0 C 200 0, 200 0, 400 0$/)
+    expect(edgePath({ x: 0, y: 0 }, 'right', { x: 400, y: 0 }, 'left')).toMatch(
+      /^M 0 0 C 200 0, 200 0, 400 0$/,
+    )
   })
 })
 

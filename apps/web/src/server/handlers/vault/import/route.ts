@@ -55,14 +55,12 @@ function previewOf(plan: ReturnType<typeof planVaultImport>) {
       action: p.action,
       placeholder: p.placeholder,
     })),
-    files: plan.files
-      .slice(0, 200)
-      .map((f) => ({
-        name: f.name,
-        path: f.path,
-        bytes: f.bytes.length,
-        referenced: f.referenced,
-      })),
+    files: plan.files.slice(0, 200).map((f) => ({
+      name: f.name,
+      path: f.path,
+      bytes: f.bytes.length,
+      referenced: f.referenced,
+    })),
     canvases: plan.canvases.map((c) => ({
       path: c.path,
       title: c.title,

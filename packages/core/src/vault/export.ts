@@ -30,7 +30,15 @@ import {
   type VaultIssue,
   type VaultManifest,
 } from './types'
-import { NameAllocator, encodePathForLink, extensionOf, layoutPagePaths, safeSegment, splitPath, stemOf } from './paths'
+import {
+  NameAllocator,
+  encodePathForLink,
+  extensionOf,
+  layoutPagePaths,
+  safeSegment,
+  splitPath,
+  stemOf,
+} from './paths'
 import { buildFrontmatter, propertiesToFrontmatter, type FrontmatterValue } from './frontmatter-out'
 import { blocksToVaultMarkdown, findAmbiguousTitles, type BodyContext } from './export-body'
 import { rewriteLinks } from './wikilinks'
@@ -61,7 +69,12 @@ const RESERVED = new Set<string>(VAULT_FRONTMATTER_KEYS)
 const iso = (ms: number) => new Date(ms).toISOString()
 
 /** Frontmatter block for one page. Key order is fixed so output is reproducible. */
-export function pageFrontmatter(page: VaultExportPage, stem: string, issues: VaultIssue[], path: string): string {
+export function pageFrontmatter(
+  page: VaultExportPage,
+  stem: string,
+  issues: VaultIssue[],
+  path: string,
+): string {
   const entries: [string, FrontmatterValue | undefined][] = [
     ['lh-id', page.id],
     // The file name already carries the title unless sanitizing changed it.
@@ -86,17 +99,24 @@ export function pageFrontmatter(page: VaultExportPage, stem: string, issues: Vau
 /** Zip level 0 for formats that are already compressed, 6 for the rest. */
 function levelFor(name: string): 0 | 6 {
   const kind = embedKindForName(name)
-  return kind === 'image' || kind === 'audio' || kind === 'video' || extensionOf(name) === 'zip' ? 0 : 6
+  return kind === 'image' || kind === 'audio' || kind === 'video' || extensionOf(name) === 'zip'
+    ? 0
+    : 6
 }
 
 /** For a page given as ready Markdown: point `lh-file:<id>` images at the archive path. */
-export function markdownAttachmentLinks(markdown: string, filePaths: ReadonlyMap<string, string>): string {
+export function markdownAttachmentLinks(
+  markdown: string,
+  filePaths: ReadonlyMap<string, string>,
+): string {
   return rewriteLinks(markdown, (link) => {
     if (link.kind !== 'image' || !link.target.startsWith(FILE_SRC_SCHEME)) return null
     const path = filePaths.get(link.target.slice(FILE_SRC_SCHEME.length))
     if (!path) return ''
     const name = path.slice(path.lastIndexOf('/') + 1)
-    return link.alias === '' || link.alias === name ? `![[${path}]]` : `![${link.alias}](${encodePathForLink(path)})`
+    return link.alias === '' || link.alias === name
+      ? `![[${path}]]`
+      : `![${link.alias}](${encodePathForLink(path)})`
   })
 }
 
@@ -132,10 +152,15 @@ export function buildVaultArchive(input: VaultExportInput): VaultExportResult {
     const path = pagePaths.get(page.id)
     if (!path) continue
     const blocks = input.blocks?.get(page.id)
-    const body = blocks ? blocksToVaultMarkdown(defaultRegistry, blocks, ctx) : markdownAttachmentLinks(page.markdown, filePaths)
+    const body = blocks
+      ? blocksToVaultMarkdown(defaultRegistry, blocks, ctx)
+      : markdownAttachmentLinks(page.markdown, filePaths)
     const stem = stemOf(path)
     const text = pageFrontmatter(page, stem, issues, path) + (body === '' ? '' : `${body}`)
-    zip[path] = [strToU8(text.endsWith('\n') || text === '' ? text : `${text}\n`), { ...opts, level: 6 }]
+    zip[path] = [
+      strToU8(text.endsWith('\n') || text === '' ? text : `${text}\n`),
+      { ...opts, level: 6 },
+    ]
   }
   for (const file of input.files) {
     const path = filePaths.get(file.id) as string
@@ -146,7 +171,11 @@ export function buildVaultArchive(input: VaultExportInput): VaultExportResult {
   const canvasNames = new NameAllocator()
   const canvasPaths = new Map<string, string>()
   for (const canvas of input.canvases) {
-    const claimed = canvasNames.claim(VAULT_CANVAS_DIR, safeSegment(canvas.title, 'Canvas'), '.canvas')
+    const claimed = canvasNames.claim(
+      VAULT_CANVAS_DIR,
+      safeSegment(canvas.title, 'Canvas'),
+      '.canvas',
+    )
     const path = `${VAULT_CANVAS_DIR}/${claimed}`
     canvasPaths.set(canvas.id, path)
     const raw = toJsonCanvas(canvas.doc, {
@@ -155,13 +184,23 @@ export function buildVaultArchive(input: VaultExportInput): VaultExportResult {
     })
     const missing = canvas.doc.nodes.length - raw.nodes.filter((n) => n.type !== 'text').length
     if (raw.nodes.some((n) => n.type === 'text' && n.text.startsWith('[Page not included')))
-      issues.push({ severity: 'warning', path, message: 'Some page cards point at pages that are not in this export' })
+      issues.push({
+        severity: 'warning',
+        path,
+        message: 'Some page cards point at pages that are not in this export',
+      })
     void missing
     zip[path] = [strToU8(serializeJsonCanvas(raw)), { ...opts, level: 6 }]
   }
 
   zip['.obsidian/app.json'] = [
-    strToU8(JSON.stringify({ attachmentFolderPath: VAULT_ATTACHMENT_DIR, newLinkFormat: 'shortest' }, null, 2) + '\n'),
+    strToU8(
+      JSON.stringify(
+        { attachmentFolderPath: VAULT_ATTACHMENT_DIR, newLinkFormat: 'shortest' },
+        null,
+        2,
+      ) + '\n',
+    ),
     opts,
   ]
 

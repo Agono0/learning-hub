@@ -89,7 +89,10 @@ const toStoredFile = (r: WorkspaceFileRow): StoredFile => ({
 export function cleanFileName(raw: string): string {
   const last = raw.replace(/\\/g, '/').split('/').pop() ?? ''
   // eslint-disable-next-line no-control-regex
-  const name = last.replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, 200)
+  const name = last
+    .replace(/[\u0000-\u001f\u007f]/g, '')
+    .trim()
+    .slice(0, 200)
   return name === '' || name === '.' || name === '..' ? 'file' : name
 }
 
@@ -181,7 +184,11 @@ export function readWorkspaceFile(
 }
 
 /** Soft delete. Pages that still embed the file show a missing file note. */
-export function deleteWorkspaceFile(id: string, workspaceId: string, db: LearningHubDB = getDb()): boolean {
+export function deleteWorkspaceFile(
+  id: string,
+  workspaceId: string,
+  db: LearningHubDB = getDb(),
+): boolean {
   assertStoredWorkspace(workspaceId, db)
   const res = db
     .update(workspaceFiles)
@@ -245,7 +252,9 @@ export function getWorkspaceCanvas(
       ),
     )
     .get()
-  return r ? { id: r.id, title: r.title, doc: r.doc, createdAt: r.createdAt, updatedAt: r.updatedAt } : null
+  return r
+    ? { id: r.id, title: r.title, doc: r.doc, createdAt: r.createdAt, updatedAt: r.updatedAt }
+    : null
 }
 
 export function createWorkspaceCanvas(
@@ -294,7 +303,11 @@ export function updateWorkspaceCanvas(
   }, db)
 }
 
-export function deleteWorkspaceCanvas(id: string, workspaceId: string, db: LearningHubDB = getDb()): boolean {
+export function deleteWorkspaceCanvas(
+  id: string,
+  workspaceId: string,
+  db: LearningHubDB = getDb(),
+): boolean {
   assertStoredWorkspace(workspaceId, db)
   return (
     db
@@ -347,10 +360,12 @@ export function exportStoredVault(workspaceId: string, db: LearningHubDB = getDb
     properties: p.properties,
     aliases: aliasesByPage.get(p.id) ?? [],
   }))
-  const files = listWorkspaceFiles(workspaceId, db).reverse().flatMap((f) => {
-    const full = readWorkspaceFile(f.id, workspaceId, db)
-    return full ? [{ id: f.id, name: f.name, mime: f.mime, bytes: full.data }] : []
-  })
+  const files = listWorkspaceFiles(workspaceId, db)
+    .reverse()
+    .flatMap((f) => {
+      const full = readWorkspaceFile(f.id, workspaceId, db)
+      return full ? [{ id: f.id, name: f.name, mime: f.mime, bytes: full.data }] : []
+    })
   const canvases = listWorkspaceCanvases(workspaceId, db).flatMap((c) => {
     const full = getWorkspaceCanvas(c.id, workspaceId, db)
     return full ? [{ id: full.id, title: full.title, doc: full.doc }] : []
@@ -385,7 +400,11 @@ export function blockedPageIds(workspaceId: string, db: LearningHubDB = getDb())
   assertStoredWorkspace(workspaceId, db)
   return new Set(
     db
-      .select({ id: workspacePages.id, ws: workspacePages.workspaceId, deletedAt: workspacePages.deletedAt })
+      .select({
+        id: workspacePages.id,
+        ws: workspacePages.workspaceId,
+        deletedAt: workspacePages.deletedAt,
+      })
       .from(workspacePages)
       .all()
       .filter((r) => r.ws !== workspaceId || r.deletedAt !== null)
@@ -436,14 +455,24 @@ export function importStoredVault(
       if (planned.action === 'overwrite') {
         // Overwrite goes through the same patch rules as an edit: a locked page refuses.
         const before = pages.get(planned.id) as Page
-        const change = patchPage(pages, planned.id, workspaceId, {
-          title: planned.title,
-          icon: planned.icon,
-          properties: planned.properties,
-        }, now)
+        const change = patchPage(
+          pages,
+          planned.id,
+          workspaceId,
+          {
+            title: planned.title,
+            icon: planned.icon,
+            properties: planned.properties,
+          },
+          now,
+        )
         pages = change.pages
         for (const p of change.changed)
-          handle.insert(workspacePages).values(p).onConflictDoUpdate({ target: workspacePages.id, set: p }).run()
+          handle
+            .insert(workspacePages)
+            .values(p)
+            .onConflictDoUpdate({ target: workspacePages.id, set: p })
+            .run()
         // Keep the old body as a page history version, so an overwrite can be reverted.
         const previous = readPageBlocks(planned.id, handle)
         const nextBlocks = writeBody(handle, planned.id, planned.markdown, now)
@@ -490,7 +519,8 @@ export function importStoredVault(
       }
       created.push(page.id)
     }
-    for (const f of plan.files) insertFile(handle, workspaceId, { id: f.id, name: f.name, bytes: f.bytes }, now)
+    for (const f of plan.files)
+      insertFile(handle, workspaceId, { id: f.id, name: f.name, bytes: f.bytes }, now)
     for (const c of plan.canvases) {
       handle
         .insert(workspaceCanvases)
@@ -591,7 +621,8 @@ export function undoStoredVaultImport(
       .where(and(eq(vaultImportRuns.id, runId), eq(vaultImportRuns.workspaceId, workspaceId)))
       .get()
     if (!run) throw new PageError('not_found', 'Import not found')
-    if (run.undoneAt !== null) throw new PageError('already_undone', 'This import was already undone')
+    if (run.undoneAt !== null)
+      throw new PageError('already_undone', 'This import was already undone')
     let pages = new Map<string, Page>(
       handle
         .select()
@@ -601,7 +632,9 @@ export function undoStoredVaultImport(
         .map((p) => [p.id, p]),
     )
     const mine = new Set(run.pageIds)
-    const live = run.pageIds.map((id) => pages.get(id)).filter((p): p is Page => !!p && p.deletedAt === null)
+    const live = run.pageIds
+      .map((id) => pages.get(id))
+      .filter((p): p is Page => !!p && p.deletedAt === null)
     const edited = live.filter((p) => p.updatedAt > run.stamp)
     if (edited.length > 0 && !opts.force)
       throw new PageError(
@@ -618,7 +651,11 @@ export function undoStoredVaultImport(
       const change = trashPage(pages, root.id, workspaceId, now)
       pages = change.pages
       for (const p of change.changed) {
-        handle.insert(workspacePages).values(p).onConflictDoUpdate({ target: workspacePages.id, set: p }).run()
+        handle
+          .insert(workspacePages)
+          .values(p)
+          .onConflictDoUpdate({ target: workspacePages.id, set: p })
+          .run()
         trashed += 1
       }
     }
@@ -632,7 +669,9 @@ export function undoStoredVaultImport(
       handle
         .update(workspaceCanvases)
         .set({ deletedAt: now })
-        .where(and(inArray(workspaceCanvases.id, run.canvasIds), isNull(workspaceCanvases.deletedAt)))
+        .where(
+          and(inArray(workspaceCanvases.id, run.canvasIds), isNull(workspaceCanvases.deletedAt)),
+        )
         .run()
     handle.update(vaultImportRuns).set({ undoneAt: now }).where(eq(vaultImportRuns.id, runId)).run()
     rebuildWorkspacePageLinks(handle, workspaceId)
@@ -658,7 +697,11 @@ export function workspacePathMaps(workspaceId: string, db: LearningHubDB = getDb
   const filePaths = new Map<string, string>()
   for (const f of listWorkspaceFiles(workspaceId, db).reverse()) {
     const ext = extensionOf(f.name)
-    const claimed = names.claim(VAULT_ATTACHMENT_DIR, safeSegment(stemOf(f.name), 'file'), ext ? `.${ext}` : '')
+    const claimed = names.claim(
+      VAULT_ATTACHMENT_DIR,
+      safeSegment(stemOf(f.name), 'file'),
+      ext ? `.${ext}` : '',
+    )
     filePaths.set(f.id, `${VAULT_ATTACHMENT_DIR}/${claimed}`)
   }
   const pageByPath = new Map([...pagePaths].map(([id, p]) => [p.toLowerCase(), id]))

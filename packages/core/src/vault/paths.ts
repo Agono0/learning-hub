@@ -25,13 +25,12 @@ export const MAX_NAME_CHARS = 120
 
 /** Make one path segment safe. Never returns an empty string. */
 export function safeSegment(raw: string, fallback = 'Untitled'): string {
-  let name = raw
-    .normalize('NFC')
-    .replace(FORBIDDEN, ' ')
-    .replace(/\s+/g, ' ')
-    .trim()
+  let name = raw.normalize('NFC').replace(FORBIDDEN, ' ').replace(/\s+/g, ' ').trim()
   // A leading dot hides the file in Obsidian and Unix; a trailing dot or space breaks Windows.
-  name = name.replace(/^\.+/, '').replace(/[. ]+$/, '').trim()
+  name = name
+    .replace(/^\.+/, '')
+    .replace(/[. ]+$/, '')
+    .trim()
   if (name.length > MAX_NAME_CHARS) name = Array.from(name).slice(0, MAX_NAME_CHARS).join('').trim()
   if (name === '') return fallback
   if (WINDOWS_DEVICE.test(name)) return `${name}_`
