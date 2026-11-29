@@ -227,6 +227,10 @@ import * as palace from '../server/handlers/palace/route'
 import * as physio from '../server/handlers/physio/route'
 import * as quests from '../server/handlers/quests/route'
 import * as quotes from '../server/handlers/quotes/route'
+import * as highlightsList from '../server/handlers/highlights/route'
+import * as highlightsBulk from '../server/handlers/highlights/bulk/route'
+import * as highlightsExport from '../server/handlers/highlights/export/route'
+import * as highlightsSearch from '../server/handlers/highlights/search/route'
 import * as readingHighlights from '../server/handlers/reading/highlights/route'
 import * as readingIngest from '../server/handlers/reading/ingest/route'
 import * as readingSq3r from '../server/handlers/reading/sq3r/route'
@@ -596,6 +600,10 @@ add('quotes', quotes)
 add('reading', reading)
 add('reading/[id]', readingId)
 add('reading/highlights', readingHighlights)
+add('highlights', highlightsList)
+add('highlights/bulk', highlightsBulk)
+add('highlights/export', highlightsExport)
+add('highlights/search', highlightsSearch)
 add('reading/ingest', readingIngest)
 add('reading/sq3r', readingSq3r)
 add('reminders/click', remindersClick)

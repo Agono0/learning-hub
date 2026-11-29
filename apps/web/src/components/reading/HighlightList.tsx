@@ -1,0 +1,392 @@
+'use client'
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import {
+  annotationState,
+  invertSelection,
+  selectAllIds,
+  type AnnotationCardDraft,
+  type AnnotationCounts,
+  type AnnotationHit,
+  type AnnotationRecord,
+  type AnnotationState,
+} from '@learning-hub/core'
+import { apiGet, apiSend } from '@/lib/transport'
+
+/** Rows above this count are windowed: only the visible slice is in the DOM (ANN-005 rule 5). */
+export const VIRTUALIZE_ABOVE = 200
+const ROW_HEIGHT = 72
+const VIEWPORT_HEIGHT = 480
+const OVERSCAN = 6
+
+const chip =
+  'min-h-11 rounded-full border border-neutral-300 px-3 text-sm dark:border-neutral-600 aria-pressed:bg-neutral-200 dark:aria-pressed:bg-neutral-700'
+const field =
+  'min-h-11 rounded-lg border border-neutral-300 bg-transparent px-3 py-2 text-sm dark:border-neutral-600'
+
+interface ListResponse {
+  highlights: AnnotationRecord[]
+  counts: AnnotationCounts
+  total: number
+}
+interface BulkResult {
+  changed: Array<{ id: number; previous: number }>
+  missing: number[]
+}
+
+/** Query string for the shared filters, used for both the list and the export links. */
+export function filterQuery(f: {
+  states: AnnotationState[]
+  card: '' | 'linked' | 'unlinked'
+  from: string
+  to: string
+}): string {
+  const p = new URLSearchParams()
+  if (f.states.length) p.set('states', f.states.join(','))
+  if (f.card) p.set('card', f.card)
+  if (f.from) p.set('from', f.from)
+  if (f.to) p.set('to', f.to)
+  return p.toString()
+}
+
+/** Highlight list with filters, selection, bulk actions, export and search (bundle 8c). */
+export function HighlightList() {
+  const [states, setStates] = useState<AnnotationState[]>([])
+  const [card, setCard] = useState<'' | 'linked' | 'unlinked'>('')
+  const [from, setFrom] = useState('')
+  const [to, setTo] = useState('')
+  const [data, setData] = useState<ListResponse | null>(null)
+  const [selected, setSelected] = useState<Set<number>>(new Set())
+  const [error, setError] = useState('')
+  const [notice, setNotice] = useState('')
+  const [undo, setUndo] = useState<{
+    action: 'keep' | 'discard'
+    changed: BulkResult['changed']
+  } | null>(null)
+  const [drafts, setDrafts] = useState<{
+    drafts: AnnotationCardDraft[]
+    skippedLinked: number
+    skippedOverCap: number
+  } | null>(null)
+  const [q, setQ] = useState('')
+  const [hits, setHits] = useState<AnnotationHit[] | null>(null)
+  const [scrollTop, setScrollTop] = useState(0)
+  const query = useMemo(() => filterQuery({ states, card, from, to }), [states, card, from, to])
+  const seq = useRef(0)
+
+  const load = useCallback(async () => {
+    const mine = ++seq.current
+    try {
+      const r = await apiGet<ListResponse>(
+        '/api/highlights',
+        Object.fromEntries(new URLSearchParams(query)),
+      )
+      if (mine !== seq.current) return
+      setData(r)
+      // Selection never keeps ids that fell out of the filtered list.
+      const visible = new Set(r.highlights.map((h) => h.id))
+      setSelected((prev) => new Set([...prev].filter((id) => visible.has(id))))
+      setError('')
+    } catch (e) {
+      if (mine === seq.current)
+        setError(e instanceof Error ? e.message : 'Could not load highlights')
+    }
+  }, [query])
+  useEffect(() => {
+    void load()
+  }, [load])
+
+  useEffect(() => {
+    if (!q.trim()) return setHits(null)
+    const t = setTimeout(() => {
+      apiGet<{ hits: AnnotationHit[] }>('/api/highlights/search', { q })
+        .then((r) => setHits(r.hits))
+        .catch((e) => setError(e instanceof Error ? e.message : 'Search failed'))
+    }, 250)
+    return () => clearTimeout(t)
+  }, [q])
+
+  const rows = data?.highlights ?? []
+  const toggleState = (s: AnnotationState) =>
+    setStates((cur) => (cur.includes(s) ? cur.filter((x) => x !== s) : [...cur, s]))
+  const toggleId = (id: number) =>
+    setSelected((cur) => {
+      const next = new Set(cur)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
+
+  async function run(action: 'keep' | 'discard') {
+    if (!selected.size) return
+    try {
+      const r = await apiSend<BulkResult>('/api/highlights/bulk', 'POST', {
+        action,
+        ids: [...selected],
+      })
+      setUndo(r.changed.length ? { action, changed: r.changed } : null)
+      setNotice(
+        `${r.changed.length} highlight${r.changed.length === 1 ? '' : 's'} ${action === 'keep' ? 'kept' : 'discarded'}.`,
+      )
+      await load()
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Bulk action failed')
+    }
+  }
+  async function undoLast() {
+    if (!undo) return
+    try {
+      const r = await apiSend<{ restored: number }>('/api/highlights/bulk', 'POST', {
+        action: 'undo',
+        undoOf: undo.action,
+        changed: undo.changed,
+      })
+      setNotice(`Restored ${r.restored}.`)
+      setUndo(null)
+      await load()
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Undo failed')
+    }
+  }
+  async function makeDrafts() {
+    if (!selected.size) return
+    try {
+      setDrafts(
+        await apiSend('/api/highlights/bulk', 'POST', { action: 'cards', ids: [...selected] }),
+      )
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not build the draft list')
+    }
+  }
+  async function copySelected() {
+    const text = rows
+      .filter((r) => selected.has(r.id))
+      .map((r) => r.text)
+      .join('\n\n')
+    try {
+      await navigator.clipboard.writeText(text)
+      setNotice(`Copied ${selected.size}.`)
+    } catch {
+      setError('Copy is blocked in this browser.')
+    }
+  }
+
+  const windowed = rows.length > VIRTUALIZE_ABOVE
+  const start = windowed ? Math.max(0, Math.floor(scrollTop / ROW_HEIGHT) - OVERSCAN) : 0
+  const end = windowed
+    ? Math.min(rows.length, start + Math.ceil(VIEWPORT_HEIGHT / ROW_HEIGHT) + OVERSCAN * 2)
+    : rows.length
+  const shown = rows.slice(start, end)
+  const exportHref = (format: string) =>
+    `/api/highlights/export?format=${format}${query ? `&${query}` : ''}${selected.size ? `&ids=${[...selected].join(',')}` : ''}`
+  const counts = data?.counts
+
+  return (
+    <section aria-label="Highlight list" className="panel">
+      <div className="label mb-2">All highlights</div>
+      {error && (
+        <p role="alert" className="mb-2 text-sm text-rose-600">
+          {error}
+        </p>
+      )}
+      {notice && (
+        <p role="status" className="mb-2 flex items-center gap-2 text-sm">
+          {notice}
+          {undo && (
+            <button className={field} onClick={() => void undoLast()}>
+              Undo
+            </button>
+          )}
+        </p>
+      )}
+      <input
+        type="search"
+        dir="auto"
+        aria-label="Search highlights"
+        className={`${field} mb-3 w-full`}
+        placeholder="Search quotes, notes and titles"
+        value={q}
+        onChange={(e) => setQ(e.target.value)}
+      />
+      {hits ? (
+        <ul className="mb-3 space-y-2" aria-label="Search results">
+          {hits.length === 0 && <li className="text-sm text-tertiary">No matches.</li>}
+          {hits.map((h) => (
+            <li key={h.annotation.id} className="text-sm">
+              <span className="text-xs text-tertiary">
+                {h.annotation.sourceTitle} · {h.field}
+              </span>
+              <p dir="auto">
+                <Marked text={h.snippet.text} ranges={h.snippet.ranges} />
+              </p>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <>
+          <div className="mb-2 flex flex-wrap gap-2" role="group" aria-label="State filter">
+            {(['new', 'kept', 'discarded'] as const).map((s) => (
+              <button
+                key={s}
+                className={chip}
+                aria-pressed={states.includes(s)}
+                onClick={() => toggleState(s)}
+              >
+                {s} {counts ? `(${counts.state[s]})` : ''}
+              </button>
+            ))}
+            {(['linked', 'unlinked'] as const).map((c) => (
+              <button
+                key={c}
+                className={chip}
+                aria-pressed={card === c}
+                onClick={() => setCard(card === c ? '' : c)}
+              >
+                card {c} {counts ? `(${counts.card[c]})` : ''}
+              </button>
+            ))}
+          </div>
+          <div className="mb-3 flex flex-wrap items-center gap-2 text-sm">
+            <label>
+              From{' '}
+              <input
+                type="date"
+                className={field}
+                value={from}
+                onChange={(e) => setFrom(e.target.value)}
+              />
+            </label>
+            <label>
+              To{' '}
+              <input
+                type="date"
+                className={field}
+                value={to}
+                onChange={(e) => setTo(e.target.value)}
+              />
+            </label>
+            <span className="text-tertiary">
+              {counts?.total ?? 0} of {data?.total ?? 0}
+            </span>
+          </div>
+          <div className="mb-2 flex flex-wrap gap-2 text-sm">
+            <button className={field} onClick={() => setSelected(selectAllIds(rows))}>
+              Select all
+            </button>
+            <button className={field} onClick={() => setSelected(invertSelection(rows, selected))}>
+              Invert
+            </button>
+            <button className={field} disabled={!selected.size} onClick={() => void run('keep')}>
+              Keep
+            </button>
+            <button className={field} disabled={!selected.size} onClick={() => void run('discard')}>
+              Discard
+            </button>
+            <button className={field} disabled={!selected.size} onClick={() => void makeDrafts()}>
+              To card drafts
+            </button>
+            <button className={field} disabled={!selected.size} onClick={() => void copySelected()}>
+              Copy
+            </button>
+            <span className="self-center text-tertiary">{selected.size} selected</span>
+          </div>
+          <div className="mb-2 flex flex-wrap gap-3 text-sm">
+            Export{selected.size ? ' selected' : ' filtered'}:
+            <a className="underline" href={exportHref('markdown')} download>
+              Markdown
+            </a>
+            <a className="underline" href={exportHref('csv')} download>
+              CSV
+            </a>
+            <a className="underline" href={exportHref('citations')} download>
+              Citations
+            </a>
+          </div>
+          <div
+            data-testid="highlight-scroll"
+            className="overflow-y-auto"
+            style={windowed ? { height: VIEWPORT_HEIGHT } : undefined}
+            onScroll={(e) => windowed && setScrollTop(e.currentTarget.scrollTop)}
+          >
+            <ul
+              style={
+                windowed ? { height: rows.length * ROW_HEIGHT, position: 'relative' } : undefined
+              }
+            >
+              {shown.map((h, i) => (
+                <li
+                  key={h.id}
+                  className="flex items-start gap-2 border-b border-neutral-200 py-2 text-sm dark:border-neutral-700"
+                  style={
+                    windowed
+                      ? {
+                          position: 'absolute',
+                          top: (start + i) * ROW_HEIGHT,
+                          height: ROW_HEIGHT,
+                          left: 0,
+                          right: 0,
+                          overflow: 'hidden',
+                        }
+                      : undefined
+                  }
+                >
+                  <input
+                    type="checkbox"
+                    aria-label={`Select highlight ${h.id}`}
+                    checked={selected.has(h.id)}
+                    onChange={() => toggleId(h.id)}
+                    className="mt-1 h-5 w-5"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <p dir="auto" className="line-clamp-2">
+                      {h.text}
+                    </p>
+                    <p className="text-xs text-tertiary">
+                      {h.sourceTitle} · {annotationState(h.triaged)}
+                      {h.cardId !== null ? ` · card ${h.cardId}` : ''}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+            {rows.length === 0 && <p className="text-xs text-tertiary">No highlights match.</p>}
+          </div>
+          {drafts && (
+            <div className="mt-3 border-t pt-3 text-sm">
+              <div className="label mb-1">Card drafts ({drafts.drafts.length})</div>
+              <ul className="space-y-1">
+                {drafts.drafts.map((d) => (
+                  <li key={d.highlightId} dir="auto">
+                    {d.quote}
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-1 text-xs text-tertiary">
+                {drafts.skippedLinked ? `${drafts.skippedLinked} already have a card. ` : ''}
+                {drafts.skippedOverCap
+                  ? `${drafts.skippedOverCap} left out: at most 50 drafts per action. `
+                  : ''}
+                Drafts are a list only; no card is created yet.
+              </p>
+              <button className={`${field} mt-2`} onClick={() => setDrafts(null)}>
+                Close drafts
+              </button>
+            </div>
+          )}
+        </>
+      )}
+    </section>
+  )
+}
+
+/** Renders text with <mark> over the given ranges. Ranges are in `text` and already sorted. */
+function Marked({ text, ranges }: { text: string; ranges: Array<{ start: number; end: number }> }) {
+  const out: React.ReactNode[] = []
+  let at = 0
+  ranges.forEach((r, i) => {
+    if (r.start > at) out.push(text.slice(at, r.start))
+    out.push(<mark key={i}>{text.slice(r.start, r.end)}</mark>)
+    at = r.end
+  })
+  if (at < text.length) out.push(text.slice(at))
+  return <>{out}</>
+}

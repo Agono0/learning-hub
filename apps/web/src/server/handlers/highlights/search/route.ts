@@ -1,0 +1,23 @@
+/**
+ * GET /api/highlights/search?q=...&limit=50 (ANN-011)
+ * Quote, note and source title together, with the shared Arabic and Latin folding. Each hit
+ * carries ranges in the original text and a snippet. The spec's `GET /api/search?kinds=annotation`
+ * is not wired here: that route belongs to the global search slice, which can call this one.
+ */
+import { z } from 'zod'
+import { searchAnnotations } from '@learning-hub/core'
+import { listAnnotations } from '@learning-hub/db'
+import { ApiError, withRoute } from '@/lib/api'
+
+const params = z.object({
+  q: z.string().max(200),
+  limit: z.coerce.number().int().min(1).max(100).default(50),
+})
+
+export const GET = withRoute(async (req: Request) => {
+  const parsed = params.safeParse(Object.fromEntries(new URL(req.url).searchParams))
+  if (!parsed.success) throw new ApiError(400, parsed.error.issues[0]?.message ?? 'invalid query')
+  return Response.json({
+    hits: searchAnnotations(listAnnotations(), parsed.data.q, parsed.data.limit),
+  })
+})
