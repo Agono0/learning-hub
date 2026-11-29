@@ -252,6 +252,22 @@ describe('Tier 1: MCP Server Tools Execution', () => {
     expect(physioRes.log?.sleepHours).toBe(7.5)
     expect(physioRes.insights.caffeine).toBeDefined()
     expect(physioRes.insights.arousal.zone).toBeDefined()
+
+    // out-of-range values and impossible or future dates are rejected, not clamped
+    const tooLong = await client
+      .callTool<{ ok?: boolean }>('physio_log', { date: '2026-11-09', exerciseMinutes: 700 })
+      .catch(() => ({ ok: false }))
+    expect(tooLong.ok).not.toBe(true)
+    const badDay = await client.callTool<{ ok: boolean; error?: string }>('physio_log', {
+      date: '2026-99-99',
+      sleepHours: 7,
+    })
+    expect(badDay.ok).toBe(false)
+    const future = await client.callTool<{ ok: boolean; error?: string }>('physio_log', {
+      date: '2999-01-01',
+      sleepHours: 7,
+    })
+    expect(future.ok).toBe(false)
   })
 
   it('manages reading, study-plan, and gkt via learning-path tools (Batch C2)', async () => {

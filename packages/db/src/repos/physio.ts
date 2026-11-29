@@ -5,15 +5,19 @@
 import { rowLimit } from '../limits'
 import { desc, eq, sql } from 'drizzle-orm'
 import {
+  PHYSIO_FIELDS,
+  PHYSIO_LIMITS,
   caffeineCutoffAdvice,
   dayKey,
   exerciseNudge,
   sleepVsRetention,
   yerkesDodsonZone,
+  type PhysioField,
   type SleepRetentionDay,
 } from '@learning-hub/core'
 import { getDb, type LearningHubDB } from '../index'
 import { physioLog } from '../schema'
+import { pendingTombstone } from '../sync'
 
 export type PhysioLogRow = typeof physioLog.$inferSelect
 
@@ -26,6 +30,8 @@ export interface UpsertPhysioLogInput {
   caffeineCutoffHour?: number | null
   arousal?: number | null
   notes?: string | null
+  /** Fields to set back to null. Defaults to none; null or missing values elsewhere leave a field unchanged. */
+  clear?: PhysioField[]
   tzOffset?: number
 }
 
@@ -35,7 +41,8 @@ export interface PhysioInsights {
     hoursAfterLearning: number | null
     nudge: ReturnType<typeof exerciseNudge>
   }
-  caffeine: ReturnType<typeof caffeineCutoffAdvice>
+  /** Cutoff hour for the assumed bedtime. No advice text: the app does not coach caffeine. */
+  caffeine: { cutoffHour: number }
   arousal: {
     value: number | null
     zone: string
@@ -87,13 +94,37 @@ export function upsertPhysioLog(
   const date = input.date ?? dayKey(new Date(), input.tzOffset ?? 0)
 
   const values = {
-    sleepHours: clamp(0, 24, input.sleepHours),
-    sleepQuality: clamp(1, 5, input.sleepQuality),
-    exerciseMinutes: clamp(0, 600, input.exerciseMinutes),
-    exerciseHoursAfterLearning: clamp(0, 48, input.exerciseHoursAfterLearning),
-    caffeineCutoffHour: clamp(0, 23, input.caffeineCutoffHour),
-    arousal: clamp(1, 10, input.arousal),
+    sleepHours: clamp(PHYSIO_LIMITS.sleepHours.min, PHYSIO_LIMITS.sleepHours.max, input.sleepHours),
+    sleepQuality: clamp(
+      PHYSIO_LIMITS.sleepQuality.min,
+      PHYSIO_LIMITS.sleepQuality.max,
+      input.sleepQuality,
+    ),
+    exerciseMinutes: clamp(
+      PHYSIO_LIMITS.exerciseMinutes.min,
+      PHYSIO_LIMITS.exerciseMinutes.max,
+      input.exerciseMinutes,
+    ),
+    exerciseHoursAfterLearning: clamp(
+      PHYSIO_LIMITS.exerciseHoursAfterLearning.min,
+      PHYSIO_LIMITS.exerciseHoursAfterLearning.max,
+      input.exerciseHoursAfterLearning,
+    ),
+    caffeineCutoffHour: clamp(
+      PHYSIO_LIMITS.caffeineCutoffHour.min,
+      PHYSIO_LIMITS.caffeineCutoffHour.max,
+      input.caffeineCutoffHour,
+    ),
+    arousal: clamp(PHYSIO_LIMITS.arousal.min, PHYSIO_LIMITS.arousal.max, input.arousal),
     notes: input.notes?.trim() || null,
+  }
+
+  const cleared = new Set<PhysioField>(input.clear ?? [])
+  for (const field of cleared) {
+    if (!PHYSIO_FIELDS.includes(field)) throw new RangeError(`unknown field to clear: ${field}`)
+    if (values[field] != null) {
+      throw new RangeError(`${field} cannot be set and cleared in the same save`)
+    }
   }
 
   const existing = getPhysioLog(date, { db })
@@ -101,14 +132,21 @@ export function upsertPhysioLog(
     const [row] = db
       .update(physioLog)
       .set({
-        sleepHours: values.sleepHours ?? existing.sleepHours,
-        sleepQuality: values.sleepQuality ?? existing.sleepQuality,
-        exerciseMinutes: values.exerciseMinutes ?? existing.exerciseMinutes,
-        exerciseHoursAfterLearning:
-          values.exerciseHoursAfterLearning ?? existing.exerciseHoursAfterLearning,
-        caffeineCutoffHour: values.caffeineCutoffHour ?? existing.caffeineCutoffHour,
-        arousal: values.arousal ?? existing.arousal,
-        notes: values.notes ?? existing.notes,
+        sleepHours: cleared.has('sleepHours') ? null : (values.sleepHours ?? existing.sleepHours),
+        sleepQuality: cleared.has('sleepQuality')
+          ? null
+          : (values.sleepQuality ?? existing.sleepQuality),
+        exerciseMinutes: cleared.has('exerciseMinutes')
+          ? null
+          : (values.exerciseMinutes ?? existing.exerciseMinutes),
+        exerciseHoursAfterLearning: cleared.has('exerciseHoursAfterLearning')
+          ? null
+          : (values.exerciseHoursAfterLearning ?? existing.exerciseHoursAfterLearning),
+        caffeineCutoffHour: cleared.has('caffeineCutoffHour')
+          ? null
+          : (values.caffeineCutoffHour ?? existing.caffeineCutoffHour),
+        arousal: cleared.has('arousal') ? null : (values.arousal ?? existing.arousal),
+        notes: cleared.has('notes') ? null : (values.notes ?? existing.notes),
       })
       .where(eq(physioLog.date, date))
       .returning()
@@ -124,6 +162,21 @@ export function upsertPhysioLog(
     .all()
 
   return { log: row!, created: true }
+}
+
+/**
+ * Delete one day's log. Records a sync tombstone so a restored or synced copy
+ * does not bring the day back. Returns false when the date has no row.
+ */
+export function deletePhysioLog(date: string, opts: { db?: LearningHubDB } = {}): boolean {
+  const db = opts.db ?? getDb()
+  const existing = getPhysioLog(date, { db })
+  if (!existing) return false
+  const commit = pendingTombstone('physio_log', existing.id, Boolean(opts.db))
+  const res = db.delete(physioLog).where(eq(physioLog.date, date)).run()
+  const ok = (res.changes ?? 0) > 0
+  if (ok) commit()
+  return ok
 }
 
 /**
@@ -175,7 +228,7 @@ export function getPhysioInsights(
     insights: {
       sleep: sleepVsRetention(sleepRetentionDays),
       exercise: { hoursAfterLearning: latestExercise, nudge: exerciseNudge(latestExercise) },
-      caffeine: caffeineCutoffAdvice(bedtimeHour),
+      caffeine: { cutoffHour: caffeineCutoffAdvice(bedtimeHour).cutoffHour },
       arousal: {
         value: latestArousal,
         zone: arousalZone.zone,

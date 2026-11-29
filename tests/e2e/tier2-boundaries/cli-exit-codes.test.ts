@@ -34,6 +34,12 @@ describe('Tier 2: CLI exit codes on bad input', () => {
     [['plan', 'set', '--minutes', '60', '--rest-day', '9'], '--rest-day'],
     [['physio', 'log', '--sleep', 'abc'], '--sleep'],
     [['physio', 'log', '--sleep', '99'], '--sleep'],
+    [['physio', 'log', '--quality', '6'], '--quality'],
+    [['physio', 'log', '--cutoff', '24'], '--cutoff'],
+    [['physio', 'log', '--exercise', '601'], '--exercise'],
+    [['physio', 'log', '--arousal', '0'], '--arousal'],
+    [['physio', 'log', '--sleep', '7', '--date', '2026-99-99'], '--date'],
+    [['physio', 'log', '--sleep', '7', '--date', '2999-01-01'], '--date'],
   ])('%j exits 2 with a one-line message', async (args, flag) => {
     const res = await runCli(args, getActiveDbPath())
     expect(res.exitCode).toBe(2)
