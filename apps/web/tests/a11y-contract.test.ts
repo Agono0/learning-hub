@@ -2,6 +2,9 @@ import { readFileSync, existsSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
+import React from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { Sheet } from '../src/ui/Sheet'
 import { IconButton } from '../src/ui/IconButton'
 import * as ui from '../src/ui'
 import { NotificationBell } from '../src/components/NotificationBell'
@@ -10,10 +13,10 @@ import { PermissionNudge } from '../src/components/PermissionNudge'
 /**
  * Accessibility wiring contract (docs/accessibility.md).
  *
- * Node-level, no DOM rendering: the components are imported to pin that the
+ * Node-level, with static rendering for close labels: the components are imported to pin that the
  * modules exist and export their component (a broken export or a typo'd
  * circular import fails here), and the source files are scanned to pin the
- * wiring a11y depends on — the skip link target, the accessible names, and
+ * wiring a11y depends on, the skip link target, the accessible names, and
  * the focus-visible standard. These greps are the mechanical half of the
  * 12-point review gate (ui-signature §6, points 3 and 4).
  */
@@ -35,7 +38,7 @@ describe('IconButton kit component', () => {
     expect(source).toContain('aria-hidden') // loading spinner is decorative
   })
 
-  it('follows the focus-visible standard — ring on --ac-strong, offset on --hub-bg', () => {
+  it('follows the focus-visible standard, ring on --ac-strong, offset on --hub-bg', () => {
     const source = src('src/ui/IconButton.tsx')
     expect(source).toContain('focus-visible:ring-2')
     expect(source).toContain('focus-visible:ring-(--ac-strong)')
@@ -55,7 +58,7 @@ describe('IconButton kit component', () => {
   it('keeps a ≥44px touch target on coarse pointers in EVERY size', () => {
     const source = src('src/ui/IconButton.tsx')
     // Pin the merged size map (#83 review: the earlier draft pinned
-    // "md: 'h-11 w-11'", an API that never shipped — main's md is h-9 w-9
+    // "md: 'h-11 w-11'", an API that never shipped, main's md is h-9 w-9
     // behind a mouse and grows to 44px on coarse pointers via the shared law).
     expect(source).toContain("sm: 'h-8 w-8'")
     expect(source).toContain("md: 'h-9 w-9'")
@@ -93,9 +96,22 @@ describe('hand-rolled icon buttons retired by IconButton', () => {
   it('Sheet close button keeps aria-label="Close" and uses IconButton', () => {
     // NOTE: the task also named apps/web/src/ui/OfflineBanner.tsx, which does
     // not exist on this branch (it lives on the unmerged feat/error-handling
-    // branch) — the kit Sheet close button is migrated instead.
+    // branch), the kit Sheet close button is migrated instead.
     const source = src('src/ui/Sheet.tsx')
-    expect(source).toContain('label="Close"')
+    const defaultHtml = renderToStaticMarkup(
+      React.createElement(Sheet, { open: true, onClose() {}, title: 'Title', children: 'Body' }),
+    )
+    expect(defaultHtml).toContain('aria-label="Close"')
+    const localizedHtml = renderToStaticMarkup(
+      React.createElement(Sheet, {
+        open: true,
+        onClose() {},
+        title: 'Title',
+        children: 'Body',
+        closeLabel: 'إغلاق',
+      }),
+    )
+    expect(localizedHtml).toContain('aria-label="إغلاق"')
     expect(source).toContain('<IconButton')
     expect(source).not.toContain('grid h-10 w-10 place-items-center')
   })
