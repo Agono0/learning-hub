@@ -842,5 +842,14 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-5124..ARE-5129 exam mock sitting access rule depth (`827-exam-mock-sitting-access-rule-depth.md`)
 - ARE-5130..ARE-5135 exam mock sitting privacy rule depth (`828-exam-mock-sitting-privacy-rule-depth.md`)
 - ARE-5136..ARE-5141 exam mock sitting log rule depth (`829-exam-mock-sitting-log-rule-depth.md`)
+- ARE-5142..ARE-5147 exam answer recheck window rule depth (`830-exam-answer-recheck-window-rule-depth.md`)
+- ARE-5148..ARE-5153 exam answer recheck wording rule depth (`831-exam-answer-recheck-wording-rule-depth.md`)
+- ARE-5154..ARE-5159 exam answer recheck timer rule depth (`832-exam-answer-recheck-timer-rule-depth.md`)
+- ARE-5160..ARE-5165 exam answer recheck edit rule depth (`833-exam-answer-recheck-edit-rule-depth.md`)
+- ARE-5166..ARE-5171 exam answer recheck navigation rule depth (`834-exam-answer-recheck-navigation-rule-depth.md`)
+- ARE-5172..ARE-5177 exam answer recheck keyboard rule depth (`835-exam-answer-recheck-keyboard-rule-depth.md`)
+- ARE-5178..ARE-5183 exam answer recheck summary rule depth (`836-exam-answer-recheck-summary-rule-depth.md`)
+- ARE-5184..ARE-5189 exam answer recheck submit rule depth (`837-exam-answer-recheck-submit-rule-depth.md`)
+- ARE-5190..ARE-5195 exam answer recheck log rule depth (`838-exam-answer-recheck-log-rule-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
