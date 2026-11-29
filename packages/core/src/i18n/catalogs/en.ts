@@ -72,6 +72,12 @@ export const en: Record<string, string> = {
   'audio.mixer.preset.search': 'Search presets',
   'audio.mixer.loweredForTonal': 'Master volume was lowered to 70% while a tonal channel plays.',
 
+  // Picker family group labels
+  'audio.family.noise': 'Noise',
+  'audio.family.weather': 'Weather',
+  'audio.family.place': 'Places',
+  'audio.family.tonal': 'Tonal focus',
+
   // Settings sections (SET-001)
   'settings.section.account': 'Account',
   'settings.section.appearance': 'Appearance',

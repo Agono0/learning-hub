@@ -44,7 +44,7 @@ import { IconTile } from '@/components/ui/icon-tile'
 import { ChipPicker } from '@/components/ui/chip-picker'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { useGsapCountUp } from '@/lib/useGsapCountUp'
-import { SoundscapeBar } from '@/components/SoundscapeBar'
+import { MixerPanel } from '@/components/ambient/MixerPanel'
 import { FlowStatePanel } from '@/components/FlowStatePanel'
 import Link from 'next/link'
 import dynamic from 'next/dynamic'
@@ -736,7 +736,7 @@ export default function FocusPage() {
       {/* ─── TAB 1: STANDARD FOCUS ────────────────────────────────────────── */}
       {activeTab === 'standard' && (
         <>
-          <SoundscapeBar />
+          <MixerPanel />
 
           {!running && (
             <Reveal>

@@ -70,6 +70,12 @@ export const ar: Record<string, string> = {
   'audio.mixer.preset.search': 'بحث في الإعدادات المسبقة',
   'audio.mixer.loweredForTonal': 'تم خفض مستوى الصوت الرئيسي إلى 70% أثناء تشغيل قناة نغمية.',
 
+  // Picker family group labels
+  'audio.family.noise': 'ضجيج',
+  'audio.family.weather': 'طقس',
+  'audio.family.place': 'أماكن',
+  'audio.family.tonal': 'نغمات التركيز',
+
   // Settings sections
   'settings.section.account': 'الحساب',
   'settings.section.appearance': 'المظهر',
