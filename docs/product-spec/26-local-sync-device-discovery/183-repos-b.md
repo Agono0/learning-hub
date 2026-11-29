@@ -12,6 +12,7 @@ Grounded in `packages/db/src/repos/{cognitive-telemetry,cognitive-trials,commitm
   - [ ] Events persist and query back in order.
 - **Baseline:** [x] Implemented: `packages/db/src/repos/cognitive-telemetry.ts` shipped.
 - **Dependencies:** DISC-733, PLAT-1267.
+- **Cross-references:** Duplicate of PLAT-1673 (canonical) for the same subject.
 - **Notes:** Telemetry is append-only by shape; analysis reads, never rewrites.
 
 ### DISC-800 Cognitive trials repository contract
@@ -25,6 +26,7 @@ Grounded in `packages/db/src/repos/{cognitive-telemetry,cognitive-trials,commitm
   - [ ] An undone review counts on no host.
 - **Baseline:** [x] Implemented: `packages/db/src/repos/cognitive-trials.ts` shipped.
 - **Dependencies:** DISC-733, DISC-792.
+- **Cross-references:** Duplicate of PLAT-1674 (canonical) for the same subject.
 - **Notes:** This is one of the drift classes the cross-host parity suite (DISC-792) now guards.
 
 ### DISC-801 Commitments repository contract
@@ -38,6 +40,7 @@ Grounded in `packages/db/src/repos/{cognitive-telemetry,cognitive-trials,commitm
   - [ ] Contract state transitions persist with their day keys.
 - **Baseline:** [x] Implemented: `packages/db/src/repos/commitments.ts` shipped.
 - **Dependencies:** DISC-461.
+- **Cross-references:** Duplicate of DISC-1156 (canonical) for the same subject.
 - **Notes:** Honest tracking means missed commitments stay visible; the repo has no delete-and-forget path.
 
 ### DISC-802 Context variability repository contract
@@ -65,4 +68,5 @@ Grounded in `packages/db/src/repos/{cognitive-telemetry,cognitive-trials,commitm
   - [ ] Re-importing a course preserves progress and creates no duplicates.
 - **Baseline:** [x] Implemented: `packages/db/src/repos/curriculum.ts` shipped.
 - **Dependencies:** PLAT-1279, DISC-757.
+- **Cross-references:** Duplicate of DISC-1158 (canonical) for the same subject.
 - **Notes:** Slug-keyed upsert is what makes "import the new version" a safe everyday operation.

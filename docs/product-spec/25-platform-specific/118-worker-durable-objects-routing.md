@@ -55,6 +55,7 @@ Grounded in `apps/worker/src/{league-room,study-room,boss-raid,telemetry,index}.
   - [ ] A frame from a connection acts only as its attached member.
 - **Baseline:** [x] Implemented: `apps/worker/src/boss-raid.ts` shipped.
 - **Dependencies:** PLAT-1005, PLAT-1007, DISC-402.
+- **Cross-references:** DISC-1258 is a duplicate entry for the same subject (this entry is canonical, recorded in the duplicate-reconciliation pass).
 - **Notes:** Boss data staying in core is what lets the client render the same roster the worker enforces.
 
 ### PLAT-1009 Crash telemetry proxy contract

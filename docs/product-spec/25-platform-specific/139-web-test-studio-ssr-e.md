@@ -65,6 +65,7 @@ Grounded in `apps/web/tests/{equilibrium-studio-integration,conceptual-change-in
   - [ ] A malformed submission is a 400.
 - **Baseline:** [x] Implemented: `apps/web/tests/contrasting-studio-integration.test.ts` shipped.
 - **Dependencies:** PLAT-984, DISC-338.
+- **Cross-references:** Test-side pair of PLAT-1447 (canonical implementation entry).
 - **Notes:** Invention-first ordering is the active ingredient of the pedagogy; the engine enforces it so no UI path can skip it.
 
 ### PLAT-1114 Cognitive load and flow studio contract

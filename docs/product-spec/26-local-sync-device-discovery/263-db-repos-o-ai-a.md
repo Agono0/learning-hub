@@ -104,6 +104,8 @@ Baseline: Implemented. Provider factories shipped in packages/ai-adapters.
 
 Dependencies: core AI registry; the four AI SDK packages.
 
+Cross-references: PLAT-1262 is a duplicate entry for the same subject (this entry is canonical, recorded in the duplicate-reconciliation pass).
+
 Notes: The fifth provider is the custom endpoint DISC-1191; the four here are the SDK-backed ones.
 
 ### DISC-1190 AI SDK client wrapper contract
@@ -127,6 +129,8 @@ Acceptance:
 Baseline: Implemented. SDK client wrapper shipped in packages/ai-adapters.
 
 Dependencies: core AIClient port (pinned contract); the `ai` package.
+
+Cross-references: PLAT-1264 is a duplicate entry for the same subject (this entry is canonical, recorded in the duplicate-reconciliation pass).
 
 Notes: Pinning the port in core while the SDK lives here is what lets SDK versions bump without touching domain code.
 

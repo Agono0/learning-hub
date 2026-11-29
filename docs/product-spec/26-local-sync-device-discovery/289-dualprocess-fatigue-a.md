@@ -26,6 +26,8 @@ Baseline: Implemented. Cognitive forcing engine shipped.
 
 Dependencies: DISC-1307 (the content corpus); dual process studio PLAT-1108 and HUD PLAT-1366 (display side).
 
+Cross-references: DISC-600 pins the test file.
+
 Notes: Research citations in the header are recorded as provenance for the engine's framing.
 
 ### DISC-1307 Dual process content corpus contract

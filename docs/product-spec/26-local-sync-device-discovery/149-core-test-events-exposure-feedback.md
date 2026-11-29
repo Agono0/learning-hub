@@ -35,6 +35,7 @@ Grounded in `packages/core/tests/{events,exposure,extract-json-linear,feedback-s
   - [ ] The 5-encounters-3-days rule holds on every pinned case.
 - **Baseline:** [x] Implemented: `packages/core/tests/exposure.test.ts` shipped.
 - **Dependencies:** DISC-330, DISC-338.
+- **Cross-references:** Test-side pair of PLAT-1301 (canonical implementation entry).
 - **Notes:** Distinct days, not just counts, is the spacing guarantee: cramming encounters into one day never promotes a word into the SRS.
 
 ### DISC-627 JSON extraction contract

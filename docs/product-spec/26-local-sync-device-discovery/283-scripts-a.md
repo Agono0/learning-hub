@@ -72,6 +72,8 @@ Baseline: Implemented. Curriculum docs generator shipped.
 
 Dependencies: LHCF curriculum core entries (the schema and prompt sources).
 
+Cross-references: PLAT-1287 is a duplicate test-side entry for the same subject (this entry is canonical, recorded in the duplicate-reconciliation pass).
+
 Notes: The publish path for the curriculum format: change code, run the script, commit both.
 
 ### DISC-1294 APK delta generator contract

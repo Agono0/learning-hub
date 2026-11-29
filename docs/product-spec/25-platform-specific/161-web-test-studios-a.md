@@ -13,6 +13,7 @@ Grounded in `apps/web/tests/{flexibility-studio-integration,model-inquiry-studio
   - [ ] HUD HTML contains the hat, lens, and meter markers from the pinned fixture.
 - **Baseline:** [x] Implemented: `apps/web/tests/flexibility-studio-integration.test.ts` shipped.
 - **Dependencies:** PLAT-987, DISC-338.
+- **Cross-references:** Test-side pair of PLAT-1378 (canonical implementation entry).
 - **Notes:** Perspective shifting is rendered as data, not prose: hats, lenses, and meters all come from the evaluation object.
 
 ### PLAT-1211 Model inquiry studio contract

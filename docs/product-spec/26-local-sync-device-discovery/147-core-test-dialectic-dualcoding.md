@@ -67,6 +67,7 @@ Grounded in `packages/core/tests/{dialectic,dialectic-toulmin-engine,difficulty-
   - [ ] Single-channel items report vulnerability.
 - **Baseline:** [x] Implemented: `packages/core/tests/dual-coding-engine.test.ts` shipped.
 - **Dependencies:** DISC-338, DISC-330.
+- **Cross-references:** Test-side pair of PLAT-1619 (canonical implementation entry).
 - **Notes:** The retention multiplier is a model claim (Paivio additive coding), kept as a pinned expectation rather than a validated learning gain.
 
 ### DISC-618 Dualcoding retention contract

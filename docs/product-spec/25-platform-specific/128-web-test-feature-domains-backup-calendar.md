@@ -102,4 +102,5 @@ Grounded in `apps/web/tests/{feature-domains-api,backup-api,calendar-import,impo
   - [ ] No input throws.
 - **Baseline:** [x] Implemented: `apps/web/tests/channel-subscriptions-storage.test.ts` shipped.
 - **Dependencies:** DISC-457 (share channel subscriptions).
+- **Cross-references:** Test-side pair of PLAT-1710 (canonical implementation entry).
 - **Notes:** Local-storage parsers are where corrupt-state crashes come from; degrade-to-empty is the house rule and it is pinned here.

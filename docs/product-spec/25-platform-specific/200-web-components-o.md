@@ -45,6 +45,7 @@ Grounded in `apps/web/src/components/{MaxFocusPrecheck,EpistemicNetworkStudio,Co
   - [ ] Session evaluation and FSRS deck export succeed.
 - **Baseline:** [x] Implemented: `apps/web/src/components/ComplexProblemSolvingStudio.tsx` shipped.
 - **Dependencies:** `@learning-hub/core/complex-problem-solving`; ComplexProblemSolvingHUD (PLAT-1375).
+- **Cross-references:** PLAT-1082 pins the test file.
 - **Notes:** Core computes, UI displays; no engine math in the component.
 
 ### PLAT-1414 Cognitive apprenticeship studio contract
@@ -60,6 +61,7 @@ Grounded in `apps/web/src/components/{MaxFocusPrecheck,EpistemicNetworkStudio,Co
   - [ ] The deck action exports through the same seam.
 - **Baseline:** [x] Implemented: `apps/web/src/components/CognitiveApprenticeshipStudio.tsx` shipped.
 - **Dependencies:** `/api/apprenticeship` route; `@learning-hub/core` apprenticeship engine; transport seam (PLAT-1375).
+- **Cross-references:** PLAT-1078 pins the test file.
 - **Notes:** Fallback parity is asserted as byte-identical in the header.
 
 ### PLAT-1415 Deliberate practice studio contract
@@ -76,4 +78,5 @@ Grounded in `apps/web/src/components/{MaxFocusPrecheck,EpistemicNetworkStudio,Co
   - [ ] The micro-repair deck export succeeds.
 - **Baseline:** [x] Implemented: `apps/web/src/components/DeliberatePracticeStudio.tsx` shipped.
 - **Dependencies:** `@learning-hub/core` deliberate practice engine; transport seam (PLAT-1375).
+- **Cross-references:** PLAT-1105 pins the test file.
 - **Notes:** The in-browser fallback doubles as the instant optimistic value.

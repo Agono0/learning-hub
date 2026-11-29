@@ -73,6 +73,8 @@ Baseline: Implemented. Activity timeline shipped in packages/db.
 
 Dependencies: timeline route DISC-886; the five ledger tables as sources.
 
+Cross-references: Duplicate of DISC-828 (canonical) for the same subject.
+
 Notes: Because the timeline writes nothing, it can never disagree with the ledgers it merges.
 
 ### PLAT-1703 Visual repository contract

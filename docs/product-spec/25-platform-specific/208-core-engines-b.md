@@ -13,6 +13,7 @@ Grounded in `packages/core/src/{knowledge-space/canonical-spaces.ts,metacognitio
   - [ ] Each of the four spaces builds with its surmise relations.
 - **Baseline:** [x] Implemented: `packages/core/src/knowledge-space/canonical-spaces.ts` shipped.
 - **Dependencies:** knowledge-space types and surmise builder.
+- **Cross-references:** PLAT-1835 is a duplicate entry for the same subject (this entry is canonical, recorded in the duplicate-reconciliation pass).
 - **Notes:** Calibrated content, not user data.
 
 ### PLAT-1452 Correction crucible contract

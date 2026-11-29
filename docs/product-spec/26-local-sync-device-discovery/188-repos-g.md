@@ -82,4 +82,5 @@ Grounded in `packages/db/src/repos/{study-session,sync-meta,tasks,tasks-rollups,
   - [ ] An empty ledger table never fails the whole timeline.
 - **Baseline:** [x] Implemented: `packages/db/src/repos/timeline.ts` shipped.
 - **Dependencies:** DISC-449, PLAT-1328.
+- **Cross-references:** PLAT-1702 is a duplicate entry for the same subject (this entry is canonical, recorded in the duplicate-reconciliation pass).
 - **Notes:** Because it writes nothing, the timeline can never disagree with the ledgers; it is a view with a formatter.

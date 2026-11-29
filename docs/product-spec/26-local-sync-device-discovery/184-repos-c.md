@@ -26,6 +26,7 @@ Grounded in `packages/db/src/repos/{delayed-feedback,dialectic,difficulty-audit,
   - [ ] Debate XP lands through the canonical award path.
 - **Baseline:** [x] Implemented: `packages/db/src/repos/dialectic.ts` shipped.
 - **Dependencies:** DISC-781, PLAT-1282.
+- **Cross-references:** Duplicate of DISC-1160 (canonical) for the same subject.
 - **Notes:** Even the arena's repository uses the shared XP writer; the single-grading-path rule has no feature exceptions.
 
 ### DISC-806 Difficulty-audit repository contract

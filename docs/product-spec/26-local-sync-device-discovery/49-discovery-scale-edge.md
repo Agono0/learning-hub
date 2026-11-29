@@ -142,6 +142,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One
 - **UI:** None.
 - **Repo placement:** `packages/core/src/local-sync/discovery.ts` (`new`).
 - **Dependencies:** DISC-015, DISC-109.
+- **Cross-references:** Overlapping but distinct: DISC-319 cover the same scenario from their own edge-file angles; this entry is canonical for the general case (recorded in the duplicate-reconciliation pass).
 - **Acceptance:**
   - [ ] A buggy state loop never floods the network.
 - **Test plan:** Forced state-flap loop.

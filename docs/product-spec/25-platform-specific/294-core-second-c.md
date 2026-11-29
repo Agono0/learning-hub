@@ -87,6 +87,8 @@ Baseline: Implemented. Canonical knowledge spaces shipped.
 
 Dependencies: PLAT-1836 well-graded (the theory they instantiate).
 
+Cross-references: Duplicate of PLAT-1451 (canonical) for the same subject.
+
 Notes: Fixed benchmarks make knowledge-space behavior comparable across runs and studies.
 
 ### PLAT-1836 Well graded spaces contract

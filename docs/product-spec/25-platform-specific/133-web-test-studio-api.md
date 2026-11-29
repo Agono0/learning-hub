@@ -52,6 +52,7 @@ Grounded in `apps/web/tests/{causal-studio-integration,collaborative-studio-inte
   - [ ] Unknown id is a 404.
 - **Baseline:** [x] Implemented: `apps/web/tests/complex-problem-solving-studio-integration.test.ts` shipped.
 - **Dependencies:** PLAT-984, DISC-338.
+- **Cross-references:** Test-side pair of PLAT-1413 (canonical implementation entry).
 - **Notes:** Micro-worlds are stateful simulations; keeping the state machine in core is what makes the CLI and MCP versions agree.
 
 ### PLAT-1083 Epistemic studio API contract

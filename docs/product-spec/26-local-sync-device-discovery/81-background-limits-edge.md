@@ -142,6 +142,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One
 - **UI:** Completion notification.
 - **Repo placement:** `apps/native/` (`unknown`).
 - **Dependencies:** LSYN-101, LSYN-133, DISC-237.
+- **Cross-references:** Overlapping but distinct: LSYN-101 is canonical for the general case; this entry records its own edge-file angle.
 - **Acceptance:**
   - [ ] Completion promises are kept or explained.
 - **Test plan:** Background completion tests.

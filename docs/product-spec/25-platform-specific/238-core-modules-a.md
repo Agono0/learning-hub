@@ -64,4 +64,5 @@ Grounded in `packages/core/src/{agenda.ts,analytics.ts,anki-export.ts,archive-li
   - [ ] A drop and an edit produce identical state.
 - **Baseline:** [x] Implemented: `packages/core/src/boards.ts` shipped.
 - **Dependencies:** `./tasks`.
+- **Cross-references:** DISC-587 pins the test file.
 - **Notes:** Built-in boards need no rows (PLAT-1527).

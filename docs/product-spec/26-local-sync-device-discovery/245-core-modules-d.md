@@ -26,6 +26,7 @@ Grounded in `packages/core/src/{circadian/index.ts,cognitive-load/index.ts,crypt
   - [ ] Interventions map to the flow channel.
 - **Baseline:** [x] Implemented: `packages/core/src/cognitive-load/` shipped.
 - **Dependencies:** `../embeddings` for cosine similarity.
+- **Cross-references:** DISC-601 pins the test file.
 - **Notes:** Engine behind PLAT-1548.
 
 ### DISC-1098 Crypto sync helpers contract

@@ -60,4 +60,5 @@ Grounded in `packages/core/src/{context-variability/index.ts,contrasting/index.t
   - [ ] The engine exports through the barrel.
 - **Baseline:** [x] Implemented: `packages/core/src/deliberate/` shipped.
 - **Dependencies:** None.
+- **Cross-references:** DISC-612 pins the test file.
 - **Notes:** Serves the deliberate studio in PLAT-1465's cohort.

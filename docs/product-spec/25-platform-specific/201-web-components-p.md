@@ -63,6 +63,7 @@ Grounded in `apps/web/src/components/{FeedbackStudio,InformationGapStudio,DeckDo
   - [ ] The calibrated FSRS deck exports from the mission decision tab.
 - **Baseline:** [x] Implemented: `apps/web/src/components/AnchoredInstructionStudio.tsx` shipped.
 - **Dependencies:** `@learning-hub/core/anchored`; AnchoredInstructionHUD (DISC-896).
+- **Cross-references:** PLAT-1077 pins the test file.
 - **Notes:** Core computes, UI displays (PLAT-1375).
 
 ### PLAT-1420 Global error boundary contract

@@ -73,6 +73,8 @@ Baseline: Implemented. BossRaid Durable Object shipped.
 
 Dependencies: boss core PLAT-1614; raid-validation worker module.
 
+Cross-references: Duplicate of PLAT-1008 (canonical) for the same subject.
+
 Notes: Byte-bounded frames keep raid traffic predictable under a full party.
 
 ### DISC-1259 LeagueRoom Durable Object contract

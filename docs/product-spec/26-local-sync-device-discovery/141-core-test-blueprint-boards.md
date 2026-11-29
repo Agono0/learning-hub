@@ -84,4 +84,5 @@ Grounded in `packages/core/tests/{blueprint,blueprint-directory,blueprint-histor
   - [ ] Moving a won't-do task does not silently clear that state.
 - **Baseline:** [x] Implemented: `packages/core/tests/boards.test.ts` shipped.
 - **Dependencies:** DISC-529 (SP tasks), PLAT-983 (zod boundary).
+- **Cross-references:** Test-side pair of PLAT-1604 (canonical implementation entry).
 - **Notes:** Rules-as-chips means user boards and built-ins share one evaluation engine; the won't-do guard is the pinned example of a business rule surviving UI gestures.

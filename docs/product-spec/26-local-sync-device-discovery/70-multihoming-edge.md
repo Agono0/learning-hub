@@ -100,6 +100,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One
 - **UI:** None.
 - **Repo placement:** `packages/core/src/local-sync/discovery.ts` (`new`).
 - **Dependencies:** DISC-070.
+- **Cross-references:** Overlapping but distinct: DISC-070 is canonical for the general case; this entry records its own edge-file angle.
 - **Acceptance:**
   - [ ] Coexistence conflicts resolve silently.
 - **Test plan:** Responder conflict tests.

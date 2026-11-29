@@ -16,6 +16,7 @@ Grounded in `packages/core/tests/{complex-problem-solving-engine,conceptest-engi
   - [ ] A session evaluates and generates a deck.
 - **Baseline:** [x] Implemented: `packages/core/tests/complex-problem-solving-engine.test.ts` shipped.
 - **Dependencies:** PLAT-1082, DISC-593.
+- **Cross-references:** Test-side pair of DISC-1104 (canonical implementation entry).
 - **Notes:** Deterministic stepping is what lets a session be reviewed and replayed; micro-worlds without it are just animations.
 
 ### DISC-604 ConcepTest engine contract

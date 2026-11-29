@@ -16,6 +16,7 @@ Grounded in `apps/web/tests/{deliberate-studio-integration,desirable-difficulty-
   - [ ] The frontier reflects the seeded performance state.
 - **Baseline:** [x] Implemented: `apps/web/tests/deliberate-studio-integration.test.ts` shipped.
 - **Dependencies:** PLAT-987, DISC-338.
+- **Cross-references:** Test-side pair of PLAT-1415 (canonical implementation entry).
 - **Notes:** ZPD targeting is the pedagogical core; a static frontier would make the studio decorative.
 
 ### PLAT-1106 Desirable difficulty studio contract
@@ -32,6 +33,7 @@ Grounded in `apps/web/tests/{deliberate-studio-integration,desirable-difficulty-
   - [ ] Strength curves match engine computation.
 - **Baseline:** [x] Implemented: `apps/web/tests/desirable-difficulty-studio-integration.test.ts` shipped.
 - **Dependencies:** PLAT-987, DISC-330.
+- **Cross-references:** Test-side pair of DISC-935 (canonical implementation entry).
 - **Notes:** Storage versus retrieval strength is the Bjork distinction; the studio surfaces both from one engine.
 
 ### PLAT-1107 Dual coding studio contract

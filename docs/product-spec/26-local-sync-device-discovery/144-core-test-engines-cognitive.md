@@ -49,6 +49,7 @@ Grounded in `packages/core/tests/{cognitive-apprenticeship-engine,cognitive-flex
   - [ ] Debiasing cards generate and schedule.
 - **Baseline:** [x] Implemented: `packages/core/tests/cognitive-forcing-engine.test.ts` shipped.
 - **Dependencies:** PLAT-1108, DISC-593.
+- **Cross-references:** Test-side pair of DISC-1306 (canonical implementation entry).
 - **Notes:** Matching the forcing function to the bias class is the Croskerry point; a generic "slow down" prompt would not be it.
 
 ### DISC-601 Cognitive load engine contract
@@ -65,6 +66,7 @@ Grounded in `packages/core/tests/{cognitive-apprenticeship-engine,cognitive-flex
   - [ ] A known scenario yields its documented efficiency.
 - **Baseline:** [x] Implemented: `packages/core/tests/cognitive-load-engine.test.ts` shipped.
 - **Dependencies:** PLAT-1114, PLAT-1092.
+- **Cross-references:** Test-side pair of DISC-1097 (canonical implementation entry).
 - **Notes:** Keystroke jitter is the telemetry half of load measurement; the suite pins it as signal, separate from self-report.
 
 ### DISC-602 Collaborative engine contract
@@ -81,4 +83,5 @@ Grounded in `packages/core/tests/{cognitive-apprenticeship-engine,cognitive-flex
   - [ ] Metrics match pinned fixture outputs.
 - **Baseline:** [x] Implemented: `packages/core/tests/collaborative-engine.test.ts` shipped.
 - **Dependencies:** PLAT-1081, DISC-338.
+- **Cross-references:** Test-side pair of DISC-1103 (canonical implementation entry).
 - **Notes:** Engine-level pinning plus API-level pinning (PLAT-1081) covers both the math and the wire shape.

@@ -18,6 +18,7 @@ Grounded in `packages/db/src/repos/{exposure,focus-extras,focus-lock,fsrs,gkt}.t
   - [ ] A word already present as a basic card front reports isAlreadyCard.
 - **Baseline:** [x] Implemented: `packages/db/src/repos/exposure.ts` shipped.
 - **Dependencies:** PLAT-1031, PLAT-1267.
+- **Cross-references:** DISC-626 pins the test file.
 - **Notes:** The header cites Waring and Nation on spaced encounters as the repo's framework note, recorded here as a descriptive fact.
 
 ### PLAT-1302 Focus extras repository contract

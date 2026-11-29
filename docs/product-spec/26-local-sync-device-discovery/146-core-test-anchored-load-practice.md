@@ -68,6 +68,7 @@ Grounded in `packages/core/tests/{anchored-engine,cognitive-load,contrasting-eng
   - [ ] A session walkthrough records bug classes, triggers and repairs the impasse, and exports mnemonic-bearing cards.
 - **Baseline:** [x] Implemented: `packages/core/tests/deliberate-practice-engine.test.ts` shipped.
 - **Dependencies:** DISC-330, DISC-611.
+- **Cross-references:** Test-side pair of DISC-1110 (canonical implementation entry).
 - **Notes:** Errors are treated as information (Error Management Training), not failures; the exported card mnemonic carries that framing into review.
 
 ### DISC-613 Desirable difficulty engine contract

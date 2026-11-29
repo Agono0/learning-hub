@@ -59,6 +59,7 @@ Grounded in `apps/native/src-tauri/src/{update.rs,loopback_http.rs}` and `packag
   - [ ] Each factory registers under its pinned provider name.
 - **Baseline:** [x] Implemented: `packages/ai-adapters/src/providers.ts` shipped.
 - **Dependencies:** PLAT-1261, PLAT-983.
+- **Cross-references:** Duplicate of DISC-1189 (canonical) for the same subject.
 - **Notes:** The verbatim-move note matters: the refactor changed ownership, not behavior.
 
 ### PLAT-1263 Custom endpoint and network seam contract
@@ -86,4 +87,5 @@ Grounded in `apps/native/src-tauri/src/{update.rs,loopback_http.rs}` and `packag
   - [ ] The retry-once JSON behavior reproduces on malformed model output.
 - **Baseline:** [x] Implemented: `packages/ai-adapters/src/sdk-client.ts` shipped.
 - **Dependencies:** PLAT-1262.
+- **Cross-references:** Duplicate of DISC-1190 (canonical) for the same subject.
 - **Notes:** Containing the SDK to one file is what keeps a provider-SDK upgrade from becoming a monorepo-wide diff.

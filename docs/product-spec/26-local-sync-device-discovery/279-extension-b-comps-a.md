@@ -51,6 +51,8 @@ Baseline: Implemented. AppShell shipped in apps/web.
 
 Dependencies: PermissionNudge DISC-1273 mounts here; design tokens PLAT-1615.
 
+Cross-references: PLAT-1857 is a duplicate entry for the same subject (this entry is canonical, recorded in the duplicate-reconciliation pass).
+
 Notes: One-shell-many-classes keeps navigation behavior consistent instead of per-breakpoint reimplementation.
 
 ### DISC-1268 NotificationBell contract

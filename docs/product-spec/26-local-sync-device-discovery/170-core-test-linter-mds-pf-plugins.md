@@ -14,6 +14,7 @@ Grounded in `packages/core/tests/{linter,metacognition-calibration-comprehensive
   - [ ] Every rule has both a failing and a passing pinned case.
 - **Baseline:** [x] Implemented: `packages/core/tests/linter.test.ts` shipped.
 - **Dependencies:** DISC-330.
+- **Cross-references:** Test-side pair of PLAT-1594 (canonical implementation entry).
 - **Notes:** The one-trigger-one-pass pattern means a rule that never fires (or always fires) fails the suite.
 
 ### DISC-733 Metacognition calibration comprehensive contract

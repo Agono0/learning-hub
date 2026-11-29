@@ -48,6 +48,7 @@ Grounded in `apps/web/tests/{interference-integration,cer-studio-integration,cir
   - [ ] Frequency suggestions match the engine table.
 - **Baseline:** [x] Implemented: `apps/web/tests/circadian-alertness-studio-integration.test.ts` shipped.
 - **Dependencies:** PLAT-987; coherence/audio surfaces.
+- **Cross-references:** Test-side pair of PLAT-1389 (canonical implementation entry).
 - **Notes:** Simulation studios are only useful if repeatable; determinism is the pinned property.
 
 ### PLAT-1103 Coherence, audio commute and sleep TMR surfaces contract

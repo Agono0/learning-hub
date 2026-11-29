@@ -142,6 +142,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One
 - **UI:** Indicator interruption hint.
 - **Repo placement:** `packages/core/src/local-sync/session.ts` (`new`).
 - **Dependencies:** LSYN-011, LSYN-081.
+- **Cross-references:** Overlapping but distinct: DISC-282 cover the same scenario from their own edge-file angles; this entry is canonical for the general case (recorded in the duplicate-reconciliation pass).
 - **Acceptance:**
   - [ ] Background time-limit approach triggers clean checkpoint pause.
 - **Test plan:** Background with expiring OS credit.

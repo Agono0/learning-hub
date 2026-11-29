@@ -63,6 +63,7 @@ Grounded in `apps/web/src/components/{EmergencyDialerTile,OnboardingWizard,Quick
   - [ ] Entrainment audio registers with the shared audio graph.
 - **Baseline:** [x] Implemented: `apps/web/src/components/CircadianAlertnessStudio.tsx` shipped.
 - **Dependencies:** DISC-798, DISC-817, PLAT-1383.
+- **Cross-references:** PLAT-1102 pins the test file.
 - **Notes:** Pairs with the circadian and physio repos: those persist, this simulates and renders.
 
 ### PLAT-1390 Online identity label contract

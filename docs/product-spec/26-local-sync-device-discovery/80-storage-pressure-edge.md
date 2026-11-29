@@ -121,6 +121,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One
 - **UI:** Retry affordance.
 - **Repo placement:** `packages/core/src/local-sync/transfer.ts` (`new`).
 - **Dependencies:** LSYN-098, LSYN-205, LSYN-227, LSYN-229, LSYN-230.
+- **Cross-references:** Overlapping but distinct: LSYN-098 is canonical for the general case; this entry records its own edge-file angle.
 - **Acceptance:**
   - [ ] Pressure never loses attachment metadata.
 - **Test plan:** Pressure fetch tests.

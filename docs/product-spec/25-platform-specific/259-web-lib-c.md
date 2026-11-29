@@ -102,6 +102,8 @@ Baseline: Implemented. Board views store shipped in apps/web.
 
 Dependencies: tasks views schema family; calendar-feeds PLAT-1709 (same audit family).
 
+Cross-references: Duplicate of PLAT-976 (canonical) for the same subject.
+
 Notes: Device-local here is a staging decision: the header records the intent to move once schema supports it.
 
 ### PLAT-1709 Calendar feeds store contract

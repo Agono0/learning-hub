@@ -62,4 +62,5 @@ Grounded in `packages/core/src/{streaks.ts,review.ts,retrieval.ts,memory.ts,lint
   - [ ] Each recorded rule fires on its pattern.
 - **Baseline:** [x] Implemented: `packages/core/src/linter.ts` shipped.
 - **Dependencies:** Card content types.
+- **Cross-references:** DISC-732 pins the test file.
 - **Notes:** Runs on every content edit (PLAT-1519, DISC-1035).

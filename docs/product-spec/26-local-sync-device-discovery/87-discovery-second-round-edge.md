@@ -79,6 +79,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One
 - **UI:** None.
 - **Repo placement:** `packages/local-sync/` discovery layer (`unknown`).
 - **Dependencies:** DISC-134, DISC-109, DISC-061, LSYN-039.
+- **Cross-references:** Overlapping but distinct: DISC-134 is canonical for the general case; this entry records its own edge-file angle.
 - **Acceptance:**
   - [ ] Storms never degrade the device.
 - **Test plan:** Flood simulation.

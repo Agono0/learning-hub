@@ -34,4 +34,5 @@ Grounded in `packages/core/src/anki-export.ts` and `packages/core/src/anki-conne
   - [ ] A mirror_readonly sync performs no mutation against Anki.
 - **Baseline:** [x] Implemented: `packages/core/src/anki-connect/index.ts` shipped.
 - **Dependencies:** PLAT-1270, PLAT-1314.
+- **Cross-references:** DISC-576 pins the test file.
 - **Notes:** Loopback-only by design: the bridge never talks to a remote host, which keeps the user's card data off the network.

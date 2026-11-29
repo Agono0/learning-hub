@@ -27,6 +27,8 @@ Baseline: Implemented. Tolerant subscription storage shipped in apps/web.
 
 Dependencies: share-channels repo PLAT-1694 (server side); share panel and update banner surfaces.
 
+Cross-references: PLAT-1058 pins the test file.
+
 Notes: Tolerant reads of device-local JSON are the recovery path when a stored shape predates the current code.
 
 ### PLAT-1711 Cue sequencer contract

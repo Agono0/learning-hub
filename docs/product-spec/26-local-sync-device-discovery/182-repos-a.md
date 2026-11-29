@@ -13,6 +13,7 @@ Grounded in `packages/db/src/repos/{arena,audio,canvas,cards,circadian}.ts` (rea
   - [ ] A replayed settlement id writes no second row.
 - **Baseline:** [x] Implemented: `packages/db/src/repos/arena.ts` shipped.
 - **Dependencies:** PLAT-1040, DISC-789.
+- **Cross-references:** Duplicate of PLAT-1668 (canonical) for the same subject.
 - **Notes:** Sharing the idempotency key with the ledger is the design: two systems, one fact.
 
 ### DISC-795 Audio repository contract
@@ -26,6 +27,7 @@ Grounded in `packages/db/src/repos/{arena,audio,canvas,cards,circadian}.ts` (rea
   - [ ] Due-card scripts pull their pinned card set.
 - **Baseline:** [x] Implemented: `packages/db/src/repos/audio.ts` shipped.
 - **Dependencies:** DISC-740, PLAT-1267.
+- **Cross-references:** Duplicate of PLAT-1669 (canonical) for the same subject.
 - **Notes:** Hands-free sessions live or die on text fidelity; the shared helpers guarantee it.
 
 ### DISC-796 Canvas and chat sessions repository contract
@@ -52,6 +54,7 @@ Grounded in `packages/db/src/repos/{arena,audio,canvas,cards,circadian}.ts` (rea
   - [ ] All three pinned text formats parse into cards.
 - **Baseline:** [x] Implemented: `packages/db/src/repos/cards.ts` shipped.
 - **Dependencies:** DISC-746, DISC-721.
+- **Cross-references:** Duplicate of PLAT-1671 (canonical) for the same subject.
 - **Notes:** Another drift-repair consolidation: one definition, every host.
 
 ### DISC-798 Circadian repository contract
@@ -65,4 +68,5 @@ Grounded in `packages/db/src/repos/{arena,audio,canvas,cards,circadian}.ts` (rea
   - [ ] Hands-free grade events persist and read back.
 - **Baseline:** [x] Implemented: `packages/db/src/repos/circadian.ts` shipped.
 - **Dependencies:** DISC-721, DISC-722.
+- **Cross-references:** Duplicate of PLAT-1672 (canonical) for the same subject.
 - **Notes:** Passive learning still writes real rows; the audit trail for sleep and commute sessions lives here.

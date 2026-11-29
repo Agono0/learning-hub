@@ -121,6 +121,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One
 - **UI:** Placeholder with retry.
 - **Repo placement:** `packages/core/src/local-sync/attachments.ts` (`new`).
 - **Dependencies:** LSYN-096.
+- **Cross-references:** Overlapping but distinct: LSYN-232 cover the same scenario from their own edge-file angles; this entry is canonical for the general case (recorded in the duplicate-reconciliation pass).
 - **Acceptance:**
   - [ ] Deferred fetches resume after space recovers.
 - **Test plan:** Pressure, recover, verify auto-resume.

@@ -82,4 +82,5 @@ Grounded in `apps/web/tests/{design-laws,design-token-contrast,blueprints-studio
   - [ ] An unknown refactor kind is rejected.
 - **Baseline:** [x] Implemented: `apps/web/tests/course-authoring.test.ts` shipped.
 - **Dependencies:** DISC-559 (merge engine), DISC-502.
+- **Cross-references:** Test-side pair of DISC-932 (canonical implementation entry).
 - **Notes:** Authoring is the producer side of the curriculum pipeline; the closed op set is what keeps course files well-formed.

@@ -48,6 +48,7 @@ Grounded in `apps/web/src/components/{DifficultyAuditStudio,CollaborativeScripts
   - [ ] Exported cards match the core export output.
 - **Baseline:** [x] Implemented: `apps/web/src/components/CognitiveFlexibilityStudio.tsx` shipped.
 - **Dependencies:** PLAT-1377, DISC-718.
+- **Cross-references:** PLAT-1210 pins the test file.
 - **Notes:** Multiple orthogonal lenses are a first-class data type (PerspectiveLens), not a UI mode.
 
 ### PLAT-1379 Dual process studio contract

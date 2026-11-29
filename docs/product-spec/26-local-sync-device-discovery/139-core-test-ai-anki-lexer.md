@@ -67,6 +67,7 @@ Grounded in `packages/core/tests/{ai-modules,ai-registry,ai-transport,anki-conne
   - [ ] A card round-trips through the mapping with fields intact.
 - **Baseline:** [x] Implemented: `packages/core/tests/anki-connect.test.ts` shipped.
 - **Dependencies:** DISC-547 (import sibling).
+- **Cross-references:** Test-side pair of DISC-838 (canonical implementation entry).
 - **Notes:** AnkiConnect is the live-sync counterpart to file import; both pin their protocol shapes against the same upstream behavior.
 
 ### DISC-577 Anki RFC 4180 lexer contract

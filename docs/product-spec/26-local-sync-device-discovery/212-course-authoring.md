@@ -28,6 +28,7 @@ Grounded in `apps/web/src/components/{course-authoring/ActionPanels.tsx,course-a
   - [ ] The disclaimer renders alongside review output.
 - **Baseline:** [x] Implemented: `apps/web/src/components/course-authoring/CourseAuthoringStudio.tsx` shipped.
 - **Dependencies:** local analysis module; ActionPanels (DISC-931); EXAMPLE_COURSE (DISC-933).
+- **Cross-references:** PLAT-1119 pins the test file.
 - **Notes:** Review heuristics themselves live in core (DISC-943).
 
 ### DISC-933 Course authoring example course contract
@@ -71,4 +72,5 @@ Grounded in `apps/web/src/components/{course-authoring/ActionPanels.tsx,course-a
   - [ ] Challenges export to FSRS cards.
 - **Baseline:** [x] Implemented: `apps/web/src/components/DesirableDifficultyStudio.tsx` shipped.
 - **Dependencies:** `@learning-hub/core/generation`; DesirableDifficultyHUD (DISC-894).
+- **Cross-references:** PLAT-1106 pins the test file.
 - **Notes:** Studio and HUD split follows the family pattern (PLAT-1375).

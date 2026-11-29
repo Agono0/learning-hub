@@ -29,6 +29,7 @@ Grounded in `apps/web/src/components/{ReciprocalTeachingStudio,ContrastingCasesS
   - [ ] The far-transfer deck exports.
 - **Baseline:** [x] Implemented: `apps/web/src/components/ContrastingCasesStudio.tsx` shipped.
 - **Dependencies:** `@learning-hub/core` contrasting cases engine.
+- **Cross-references:** PLAT-1113 pins the test file.
 - **Notes:** Stage order is fixed by the macro-script.
 
 ### PLAT-1448 Threshold studio contract

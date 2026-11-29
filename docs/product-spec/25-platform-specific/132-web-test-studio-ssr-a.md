@@ -49,6 +49,7 @@ Grounded in `apps/web/tests/{adaptive-exam-studio-integration,analogy-studio-int
   - [ ] A malformed submission is rejected.
 - **Baseline:** [x] Implemented: `apps/web/tests/anchored-studio-integration.test.ts` shipped.
 - **Dependencies:** PLAT-987, PLAT-983.
+- **Cross-references:** Test-side pair of PLAT-1419 (canonical implementation entry).
 - **Notes:** Page-level coverage matters: wiring bugs live between the studio and the route, not inside either.
 
 ### PLAT-1078 Cognitive apprenticeship studio contract
@@ -65,6 +66,7 @@ Grounded in `apps/web/tests/{adaptive-exam-studio-integration,analogy-studio-int
   - [ ] Page, studio, and HUD render from calibrated data.
 - **Baseline:** [x] Implemented: `apps/web/tests/apprenticeship-studio-integration.test.ts` shipped.
 - **Dependencies:** PLAT-1077 (page-wiring doctrine), PLAT-987.
+- **Cross-references:** Test-side pair of PLAT-1414 (canonical implementation entry).
 - **Notes:** Nav registration is pinned because an unlinked feature is a dead feature, however good its engine.
 
 ### PLAT-1079 Cardiac coherence HUD contract

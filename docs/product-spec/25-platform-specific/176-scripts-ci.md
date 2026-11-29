@@ -26,6 +26,7 @@ Grounded in `scripts/{check-package-scripts.mjs,gen-curriculum-docs.ts,new-featu
   - [ ] A schema change without regeneration fails the staleness test.
 - **Baseline:** [x] Implemented: `scripts/gen-curriculum-docs.ts` shipped.
 - **Dependencies:** PLAT-1279.
+- **Cross-references:** Duplicate test-side entry of DISC-1293 (canonical) for the same subject.
 - **Notes:** Generated docs plus a staleness test means the published format documentation cannot drift from the code.
 
 ### PLAT-1288 Feature scaffold contract

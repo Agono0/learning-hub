@@ -47,6 +47,8 @@ Baseline: Implemented. AppShell shipped.
 
 Dependencies: PLAT-1854 SkipLink; NotificationBell and PermissionNudge DISC-1268/DISC-1269 (top-bar residents).
 
+Cross-references: Duplicate of DISC-1267 (canonical) for the same subject.
+
 Notes: One shell component, not three: divergence between screen classes is data in one file.
 
 ### PLAT-1858 AnalogicalTransferStudio contract
@@ -67,6 +69,8 @@ Baseline: Implemented. AnalogicalTransferStudio shipped.
 
 Dependencies: AnalogicalTransferHUD (the kit HUD); analogical transfer engine entries.
 
+Cross-references: Duplicate of DISC-1271 (canonical) for the same subject.
+
 Notes: Surface-decoy versus relational-transfer distinction is the engine's teaching point.
 
 ### PLAT-1859 BreathingCoherenceStudio contract
@@ -86,6 +90,8 @@ Acceptance:
 Baseline: Implemented. BreathingCoherenceStudio shipped.
 
 Dependencies: CardiacCoherenceHUD (the kit HUD); circadian/calming entries.
+
+Cross-references: Duplicate of DISC-1272 (canonical) for the same subject.
 
 Notes: Pairs with the calm-sensory family: practice surfaces that lower arousal before study.
 

@@ -60,6 +60,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One
 - **UI:** None.
 - **Repo placement:** `packages/core/src/discovery/responder.ts` (`new`).
 - **Dependencies:** DISC-002, DISC-021, PLAT-153.
+- **Cross-references:** Overlapping but distinct: DISC-232 cover the same scenario from their own edge-file angles; this entry is canonical for the general case (recorded in the duplicate-reconciliation pass).
 - **Acceptance:**
   - [ ] The app never owns port 5353 where a platform API exists.
   - [ ] Uninstall leaves no orphan records.

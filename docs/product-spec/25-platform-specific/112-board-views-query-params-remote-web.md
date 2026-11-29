@@ -18,6 +18,7 @@ Grounded in `apps/web/src/lib/{board-views,query-keys,query-params,remote-roster
   - [ ] Saving a 21st view respects the 20-view cap.
 - **Baseline:** [x] Implemented: `apps/web/src/lib/board-views.ts` shipped, device-local.
 - **Dependencies:** PLAT-974, DISC-385, PLAT-969.
+- **Cross-references:** PLAT-1708 is a duplicate entry for the same subject (this entry is canonical, recorded in the duplicate-reconciliation pass).
 - **Notes:** The header references the repo's own shared-changes doc as the process for requesting the schema column; that is recorded as a description of the repo's convention, and the store works without it.
 
 ### PLAT-977 Typed query key factory

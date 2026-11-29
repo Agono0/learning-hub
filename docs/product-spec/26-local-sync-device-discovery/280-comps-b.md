@@ -25,6 +25,8 @@ Baseline: Implemented. AnalogicalTransferStudio shipped.
 
 Dependencies: analogy core PLAT-1607; the HUD/studio pattern PLAT-1375 (core computes, UI displays).
 
+Cross-references: PLAT-1858 is a duplicate entry for the same subject (this entry is canonical, recorded in the duplicate-reconciliation pass).
+
 Notes: A large studio (813 lines) over the analogy engine; core carries the comparison math.
 
 ### DISC-1272 BreathingCoherenceStudio contract
@@ -46,6 +48,8 @@ Acceptance:
 Baseline: Implemented. BreathingCoherenceStudio shipped.
 
 Dependencies: coherence core DISC-1102; physio family PLAT-1645.
+
+Cross-references: PLAT-1859 is a duplicate entry for the same subject (this entry is canonical, recorded in the duplicate-reconciliation pass).
 
 Notes: Display-side entry; the coherence core entry carries the breathing-math rules.
 

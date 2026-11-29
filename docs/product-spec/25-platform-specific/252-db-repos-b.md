@@ -54,6 +54,8 @@ Baseline: Implemented. Cards repository shipped in packages/db.
 
 Dependencies: cards core PLAT-1586; weakness radar PLAT-1664, TMR PLAT-1661 and pretesting PLAT-1649 as projection consumers.
 
+Cross-references: DISC-797 is a duplicate entry for the same subject (this entry is canonical, recorded in the duplicate-reconciliation pass).
+
 Notes: The "one definition, every host" note is the repo's own record of why these projections centralized here, recorded descriptively.
 
 ### PLAT-1672 Circadian repository contract
@@ -78,6 +80,8 @@ Baseline: Implemented. Circadian repository shipped in packages/db.
 
 Dependencies: TMR engine PLAT-1661 and circadian domain DISC-1096 (core).
 
+Cross-references: DISC-798 is a duplicate entry for the same subject (this entry is canonical, recorded in the duplicate-reconciliation pass).
+
 Notes: Core-computes, repo-persists is the standing split; this repo is a clean instance.
 
 ### PLAT-1673 Cognitive telemetry repository contract
@@ -100,6 +104,8 @@ Acceptance:
 Baseline: Implemented. Cognitive telemetry repository shipped in packages/db.
 
 Dependencies: cognitive-load engine DISC-1097 (core); schema table in packages/db schema PLAT-1606.
+
+Cross-references: DISC-799 is a duplicate entry for the same subject (this entry is canonical, recorded in the duplicate-reconciliation pass).
 
 Notes: Deliberately small surface: write events, read recent events.
 
@@ -125,6 +131,8 @@ Acceptance:
 Baseline: Implemented. Cognitive trials repository shipped in packages/db.
 
 Dependencies: metacognition DISC-1130 (core engine consumer); `revlog` schema PLAT-624.
+
+Cross-references: DISC-800 is a duplicate entry for the same subject (this entry is canonical, recorded in the duplicate-reconciliation pass).
 
 Notes: The drift record (only web excluded undone reviews) is the repo's own history note, recorded descriptively - it is why the projection centralized.
 

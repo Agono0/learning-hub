@@ -29,6 +29,8 @@ Baseline: Implemented. Commitments repository shipped in packages/db.
 
 Dependencies: core `dayKey` convention PLAT-1665; sync tombstone convention (sync module).
 
+Cross-references: DISC-801 is a duplicate entry for the same subject (this entry is canonical, recorded in the duplicate-reconciliation pass).
+
 Notes: Honest accountability means the tracking records what happened, not what the goal hoped for.
 
 ### DISC-1157 Context variability repository contract
@@ -80,6 +82,8 @@ Baseline: Implemented. Curriculum repository shipped in packages/db.
 
 Dependencies: curriculum core barrel DISC-1099; LHCF format family PLAT-1345 (course export/import).
 
+Cross-references: DISC-803 is a duplicate entry for the same subject (this entry is canonical, recorded in the duplicate-reconciliation pass).
+
 Notes: Slug-keyed idempotency is what makes re-importing a course safe on every host.
 
 ### DISC-1159 Delayed feedback repository contract
@@ -127,6 +131,8 @@ Acceptance:
 Baseline: Implemented. Dialectic arena repository shipped in packages/db.
 
 Dependencies: dialectic engine PLAT-1616 (core).
+
+Cross-references: DISC-805 is a duplicate entry for the same subject (this entry is canonical, recorded in the duplicate-reconciliation pass).
 
 Notes: Core-types-in-repo is the standing convention; the arena's turn shape is defined once in core.
 

@@ -37,6 +37,7 @@ Grounded in `packages/core/src/{causal/index.ts,coherence/index.ts,collaborative
   - [ ] The engine exports through the barrel.
 - **Baseline:** [x] Implemented: `packages/core/src/collaborative/` shipped.
 - **Dependencies:** None.
+- **Cross-references:** DISC-602 pins the test file.
 - **Notes:** Serves the collaborative studio in PLAT-1465's cohort.
 
 ### DISC-1104 Complex problem solving engine contract
@@ -49,6 +50,7 @@ Grounded in `packages/core/src/{causal/index.ts,coherence/index.ts,collaborative
   - [ ] The engine exports through the barrel.
 - **Baseline:** [x] Implemented: `packages/core/src/complex-problem-solving/` shipped.
 - **Dependencies:** None.
+- **Cross-references:** DISC-603 pins the test file.
 - **Notes:** Serves the studio in PLAT-1465's cohort.
 
 ### DISC-1105 Conceptual change engine contract

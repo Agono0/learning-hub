@@ -101,6 +101,8 @@ Baseline: Implemented. Arena repository shipped in packages/db.
 
 Dependencies: arena engine PLAT-1610 (core); the coin ledger's shared idempotency key.
 
+Cross-references: DISC-794 is a duplicate entry for the same subject (this entry is canonical, recorded in the duplicate-reconciliation pass).
+
 Notes: The shared-key design is the consistency guarantee between game history and economy.
 
 ### PLAT-1669 Audio repository contract
@@ -124,6 +126,8 @@ Acceptance:
 Baseline: Implemented. Audio repository shipped in packages/db.
 
 Dependencies: audio domain PLAT-1612 (core); `rowLimit` limits module PLAT-1611 in packages/db.
+
+Cross-references: DISC-795 is a duplicate entry for the same subject (this entry is canonical, recorded in the duplicate-reconciliation pass).
 
 Notes: Commute-mode queries are part of this repo, not a separate surface.
 

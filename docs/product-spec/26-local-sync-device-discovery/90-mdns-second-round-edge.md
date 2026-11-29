@@ -37,6 +37,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One
 - **UI:** None.
 - **Repo placement:** `packages/local-sync/` discovery layer (`unknown`).
 - **Dependencies:** DISC-132, DISC-136, LSYN-039, LSYN-146.
+- **Cross-references:** Overlapping but distinct: DISC-270 is canonical for the general case; this entry records its own edge-file angle.
 - **Acceptance:**
   - [ ] Poisoned records never reach pairing.
 - **Test plan:** Adversarial simulation.

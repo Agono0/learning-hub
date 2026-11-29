@@ -61,4 +61,5 @@ Grounded in `packages/core/src/{design-tokens.ts,dialectic/index.ts,difficulty-a
   - [ ] Retrieval probability follows the recorded model.
 - **Baseline:** [x] Implemented: `packages/core/src/dualcoding/` shipped.
 - **Dependencies:** zod.
+- **Cross-references:** DISC-617 pins the test file.
 - **Notes:** Engine behind PLAT-1541.
