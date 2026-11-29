@@ -151,21 +151,27 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 
 ### BIN-008 State tests
 - **Parent / sub-features:** BIN-001.
-- **What it does:** Tests for wording lint and revert.
+- **What it does:** Named test cases for the state wording lint, revert timers, dependent toggles and sync of binary settings, runnable in core with no UI.
 - **Rules and edge cases:**
-  1. Lint.
-  2. Revert timers.
-  3. Dependencies.
-  4. Sync.
-  5. CI.
-- **Data:** none.
-- **API and events:** none.
-- **UI:** a screen or setting.
+  1. Lint cases: label 'Notifications' alone fails (no state word); 'Notifications: On' passes; 'Dark mode off' passes; a label whose state is shown only by color fails with code `state_color_only`.
+  2. Revert timer cases with a fake clock: a setting changed with a 15 second revert window reverts at 15000 ms if not confirmed; confirm at 14999 ms keeps it; the timer is cancelled when the screen unmounts.
+  3. Dependency cases: turning Quiet hours off while Do not disturb is on leaves Do not disturb on; turning the master switch off disables the child rows and reports each as 'off because master is off'.
+  4. Sync cases: two devices set the same toggle to different values at 10:00:00 and 10:00:05; the later write wins and the loser device shows the winner after merge.
+  5. Restore cases (BIN-007): restoring 3 changed settings of 40 reports `changed: 3`; a second restore reports `changed: 0` and does not write.
+  6. Every case is a pure function call with inputs and expected outputs listed in the test file; the UI is covered only by two render tests (state word present, focus kept after toggle).
+- **Data:** Test fixtures: `state_fixtures.json` with 12 labeled settings (6 passing, 6 failing lint) and 3 sync scenarios.
+- **API and events:** Functions under test: `lintStateLabel(label, state)`, `createRevertTimer(clock, ms)`, `resolveDependents(settings)`, `mergeSetting(a, b)`, `restoreDefaults(settings, defaults)`.
+- **UI:** Two render tests only: a toggle row shows its state word; focus stays on the toggle after change.
 - **Repo placement:** `packages/core/src/state/tests.ts` (new), tests `packages/core/tests/tests.test.ts` (new)
 - **Dependencies:** BIN-001
 - **Acceptance:**
-  - [ ] Cases pass.
-- **Test plan:** CI.
+  - [ ] All 12 lint fixtures give the expected pass or fail code.
+  - [ ] Revert at 15000 ms reverts, at 14999 ms confirm keeps.
+  - [ ] Dependent rows report their reason text.
+  - [ ] The later of two sync writes wins in 3 of 3 scenarios.
+  - [ ] Restore twice reports 3 then 0 changes.
+- **Test plan:** Vitest in `packages/core/tests/state-tests.test.ts`: `lint_requires_state_word`, `lint_color_only_fails`, `revert_fires_at_15000ms`, `confirm_before_revert_keeps`, `unmount_cancels_timer`, `master_off_disables_children`, `dnd_independent_of_quiet_hours`, `later_write_wins`, `restore_counts_3_then_0`. Runs in CI with the other core tests.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[ ]` none of these functions exist; the test style follows `packages/core/tests/notification-center.test.ts` (read), which already tests dependent switches in that order.
 - **Arabic and RTL:** no direction-specific behavior.
+
