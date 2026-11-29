@@ -12,6 +12,7 @@ import {
   DEFAULT_BREAK_LENGTH_MIN,
   FocusSession,
   MAX_PRESETS_PER_MODE,
+  type SessionPreset,
   addPreset,
   buildWrapUpSummary,
   defaultSessionDraft,
@@ -240,7 +241,7 @@ describe('presets and repeat (AMB-2705)', () => {
   }
 
   it('caps presets at 10 per mode (rule 4)', () => {
-    let list: (typeof preset)[] = []
+    let list: SessionPreset[] = []
     for (let i = 0; i < MAX_PRESETS_PER_MODE; i++) {
       const next = addPreset(list, { ...preset, name: `p${i}` })
       expect(next).not.toBeNull()

@@ -130,6 +130,7 @@ export function editSessionRecord(
       endedAt: record.endedAt,
       focusedSeconds: record.focusedSeconds,
       rating: record.rating ?? null,
+      noteId: record.noteId ?? null,
       correctedAt: record.correctedAt ?? null,
     })
     .where(eq(focusSessionRecords.id, id))

@@ -1,8 +1,8 @@
 /**
  * Session edits and removal (AMB-900 rule 4).
  *
- * PATCH /api/sessions/:id — length (endedAt/focusedSeconds) and rating
- * edits. Inside the 7-day window they apply directly; afterwards the
+ * PATCH /api/sessions/:id — length (endedAt/focusedSeconds), rating and
+ * wrap-up note (noteId) edits. Inside the 7-day window they apply directly; afterwards the
  * change is kept and stamped `corrected_at`, and the response carries
  * `correction: true` so the log can mark it. Unknown id answers 404.
  * DELETE /api/sessions/:id — soft-delete tombstone the next sync
@@ -21,6 +21,8 @@ const patchSessionSchema = z.object({
     .max(24 * 3600)
     .optional(),
   rating: z.number().int().min(1).max(5).nullable().optional(),
+  /** Wrap-up note link (AMB-1601); null unlinks. */
+  noteId: z.string().max(80).nullable().optional(),
 })
 
 type Params = { params: Promise<{ id: string }> }
