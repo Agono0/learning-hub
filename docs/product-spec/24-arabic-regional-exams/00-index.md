@@ -950,5 +950,14 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-5772..ARE-5777 exam score scale comparison rule depth (`935-exam-score-scale-comparison-rule-depth.md`)
 - ARE-5778..ARE-5783 exam score scale print rule depth (`936-exam-score-scale-print-rule-depth.md`)
 - ARE-5784..ARE-5789 exam score scale log rule depth (`937-exam-score-scale-log-rule-depth.md`)
+- ARE-5790..ARE-5795 exam attendance sheet content rule depth (`938-exam-attendance-sheet-content-rule-depth.md`)
+- ARE-5796..ARE-5801 exam attendance sheet wording rule depth (`939-exam-attendance-sheet-wording-rule-depth.md`)
+- ARE-5802..ARE-5807 exam attendance sheet language rule depth (`940-exam-attendance-sheet-language-rule-depth.md`)
+- ARE-5808..ARE-5813 exam attendance sheet digit rule depth (`941-exam-attendance-sheet-digit-rule-depth.md`)
+- ARE-5814..ARE-5819 exam attendance sheet access rule depth (`942-exam-attendance-sheet-access-rule-depth.md`)
+- ARE-5820..ARE-5825 exam attendance sheet print rule depth (`943-exam-attendance-sheet-print-rule-depth.md`)
+- ARE-5826..ARE-5831 exam attendance sheet privacy rule depth (`944-exam-attendance-sheet-privacy-rule-depth.md`)
+- ARE-5832..ARE-5837 exam attendance sheet correction rule depth (`945-exam-attendance-sheet-correction-rule-depth.md`)
+- ARE-5838..ARE-5843 exam attendance sheet log rule depth (`946-exam-attendance-sheet-log-rule-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
