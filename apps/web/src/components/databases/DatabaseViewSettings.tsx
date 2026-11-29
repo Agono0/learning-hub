@@ -1,6 +1,7 @@
 'use client'
 import React from 'react'
 import type { DatabaseState, DatabaseView, ViewConfig } from '@learning-hub/core/databases/index'
+import { DatabasePresentationSettings } from './DatabasePresentationSettings'
 import { DatabaseFilterBuilder } from './DatabaseFilterBuilder'
 import { DatabaseSortEditor } from './DatabaseSortEditor'
 import { DatabasePropertyVisibility } from './DatabasePropertyVisibility'
@@ -79,7 +80,15 @@ export function DatabaseViewSettings({
           t={t}
           onChange={onChange}
         />
+        <DatabasePresentationSettings
+          state={state}
+          view={view}
+          config={config}
+          onChange={onChange}
+          t={t}
+        />
         <DatabasePropertyVisibility
+          layout={view.layout}
           properties={state.properties}
           config={config}
           t={t}

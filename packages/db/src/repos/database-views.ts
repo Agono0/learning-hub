@@ -2,6 +2,8 @@ import { newBlockId } from '@learning-hub/core/blocks/index'
 import { between } from '@learning-hub/core/blocks/order'
 import {
   putView,
+  defaultListPresentation,
+  defaultTablePresentation,
   defaultViewConfig,
   deleteView,
   duplicateView,
@@ -41,6 +43,8 @@ export function changeStoredView(
                 state.properties.filter((p) => p.deletedAt === null).map((p) => p.id),
               ),
               groupBy: input.groupBy ?? null,
+              ...(input.layout === 'list' ? { list: defaultListPresentation(state) } : {}),
+              ...(input.layout === 'table' ? { table: defaultTablePresentation() } : {}),
               ...(input.layout === 'timeline'
                 ? { timeline: { datePropertyId: null, zoom: 'week' as const, showToday: true } }
                 : {}),
