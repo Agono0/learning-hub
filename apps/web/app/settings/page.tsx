@@ -115,8 +115,8 @@ import {
 import { IconTile } from '@/components/ui/icon-tile'
 import { KeyMetricRow } from '@/components/ui/key-metric-row'
 import { SectionHeader } from '@/components/ui/section-header'
-import { AmbientSection } from '@/app/settings/sections/AmbientSection'
-import { LanguageSection } from '@/app/settings/sections/LanguageSection'
+import { AmbientSection } from './sections/AmbientSection'
+import { LanguageSection } from './sections/LanguageSection'
 import { DetoxWizard } from '@/components/DetoxWizard'
 import { queryKeys } from '@/lib/query-keys'
 
