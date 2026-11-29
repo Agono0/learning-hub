@@ -455,5 +455,14 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-2802..ARE-2807 exam archive export bundle note depth (`440-exam-archive-export-bundle-note-depth.md`)
 - ARE-2808..ARE-2813 exam archive access log view depth (`441-exam-archive-access-log-view-depth.md`)
 - ARE-2814..ARE-2819 exam archive label wording depth (`442-exam-archive-label-wording-depth.md`)
+- ARE-2820..ARE-2825 exam teacher handbook link note depth (`443-exam-teacher-handbook-link-note-depth.md`)
+- ARE-2826..ARE-2831 exam staff training mode depth (`444-exam-staff-training-mode-depth.md`)
+- ARE-2832..ARE-2837 exam learner faq page depth (`445-exam-learner-faq-page-depth.md`)
+- ARE-2838..ARE-2843 exam field help text depth (`446-exam-field-help-text-depth.md`)
+- ARE-2844..ARE-2849 exam pilot sitting flag depth (`447-exam-pilot-sitting-flag-depth.md`)
+- ARE-2850..ARE-2855 exam sitting experience note depth (`448-exam-sitting-experience-note-depth.md`)
+- ARE-2856..ARE-2861 exam term closing checklist depth (`449-exam-term-closing-checklist-depth.md`)
+- ARE-2862..ARE-2867 exam room readiness check depth (`450-exam-room-readiness-check-depth.md`)
+- ARE-2868..ARE-2873 exam device readiness check depth (`451-exam-device-readiness-check-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
