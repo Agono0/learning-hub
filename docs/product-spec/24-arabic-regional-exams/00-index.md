@@ -392,5 +392,14 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-2316..ARE-2321 exam screen magnifier compatibility depth (`368-exam-screen-magnifier-compatibility-depth.md`)
 - ARE-2322..ARE-2327 exam diagram color use rules depth (`369-exam-diagram-color-use-rules-depth.md`)
 - ARE-2328..ARE-2333 exam non visual time alerts depth (`370-exam-non-visual-time-alerts-depth.md`)
+- ARE-2334..ARE-2339 exam emergency stop of sitting depth (`371-exam-emergency-stop-of-sitting-depth.md`)
+- ARE-2340..ARE-2345 exam emergency resume after stop depth (`372-exam-emergency-resume-after-stop-depth.md`)
+- ARE-2346..ARE-2351 exam power cut handling for device rooms depth (`373-exam-power-cut-handling-for-device-rooms-depth.md`)
+- ARE-2352..ARE-2357 exam mid sitting correction notice depth (`374-exam-mid-sitting-correction-notice-depth.md`)
+- ARE-2358..ARE-2363 exam learner raise hand request depth (`375-exam-learner-raise-hand-request-depth.md`)
+- ARE-2364..ARE-2369 exam emergency time compensation rule depth (`376-exam-emergency-time-compensation-rule-depth.md`)
+- ARE-2370..ARE-2375 exam sitting disruption log summary depth (`377-exam-sitting-disruption-log-summary-depth.md`)
+- ARE-2376..ARE-2381 exam evacuation notice wording depth (`378-exam-evacuation-notice-wording-depth.md`)
+- ARE-2382..ARE-2387 exam emergency contact text display depth (`379-exam-emergency-contact-text-display-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
