@@ -22,6 +22,7 @@ import {
 import { DatabaseViewSettings } from './DatabaseViewSettings'
 import { databaseRequest, queryDatabaseDraft, databaseViewPayload } from '@/lib/databases-api'
 import { DatabaseTable } from './DatabaseTable'
+import { DatabaseTransfer } from './DatabaseTransfer'
 const control =
   'min-h-11 min-w-0 rounded-lg border border-neutral-300 bg-transparent px-3 py-2 text-sm dark:border-neutral-600'
 type Summary = { id: string; title: string; pageId: string }
@@ -457,6 +458,7 @@ export function DatabaseWorkspace() {
               }
             />
           )}
+          <DatabaseTransfer key={`${scope}:${id}`} database={database} viewId={viewId} changed={() => setRevision((r) => r + 1)} />
           <DatabaseTable
             database={effectiveDatabase!}
             result={result}
