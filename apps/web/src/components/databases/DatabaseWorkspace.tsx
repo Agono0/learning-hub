@@ -23,6 +23,14 @@ import { DatabaseViewSettings } from './DatabaseViewSettings'
 import { databaseRequest, queryDatabaseDraft, databaseViewPayload } from '@/lib/databases-api'
 import { DatabaseTable } from './DatabaseTable'
 import { DatabaseTransfer } from './DatabaseTransfer'
+import { DatabaseBulkActions } from './DatabaseBulkActions'
+import { DatabaseTrash } from './DatabaseTrash'
+import {
+  toggleRowSelection,
+  selectVisibleRows,
+  hiddenSelectedCount,
+  type RowSelection,
+} from '@/lib/database-selection'
 const control =
   'min-h-11 min-w-0 rounded-lg border border-neutral-300 bg-transparent px-3 py-2 text-sm dark:border-neutral-600'
 type Summary = { id: string; title: string; pageId: string }
@@ -49,7 +57,18 @@ export function DatabaseWorkspace() {
     [revision, setRevision] = useState(0)
   const locale = useStoredSetting<string>('language.locale')
   const { t } = createTranslator(locale)
+  const [selection, setSelection] = useState<RowSelection>({ ids: [], anchor: null })
   const sequence = useRef(0)
+  useEffect(() => {
+    setSelection({ ids: [], anchor: null })
+  }, [scope, id, viewId])
+  useEffect(() => {
+    const clear = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSelection({ ids: [], anchor: null })
+    }
+    window.addEventListener('keydown', clear)
+    return () => window.removeEventListener('keydown', clear)
+  }, [])
   useEffect(() => {
     let alive = true
     apiGet<{ workspaces: { id: string; name: string }[] }>('/api/workspaces')
@@ -476,7 +495,64 @@ export function DatabaseWorkspace() {
             viewId={viewId}
             changed={() => setRevision((r) => r + 1)}
           />
+          <p role="status" className="text-sm">
+            {t('database.bulk.counts', {
+              count: new Intl.NumberFormat(locale).format(selection.ids.length),
+              hidden: new Intl.NumberFormat(locale).format(
+                hiddenSelectedCount(
+                  selection.ids,
+                  result.rows.map((r) => r.id),
+                ),
+              ),
+            })}
+          </p>
+          {selection.ids.length > 0 && (
+            <button className={control} onClick={() => setSelection({ ids: [], anchor: null })}>
+              {t('database.bulk.clearSelection')}
+            </button>
+          )}
+          <DatabaseBulkActions
+            key={`${scope}:${id}:bulk`}
+            database={database}
+            selected={selection.ids}
+            changed={() => setRevision((r) => r + 1)}
+          />
+          <DatabaseTrash
+            key={`${scope}:${id}:trash`}
+            database={database}
+            revision={revision}
+            changed={() => setRevision((r) => r + 1)}
+          />
           <DatabaseTable
+            selected={selection.ids}
+            selectionLabel={t('database.bulk.selection')}
+            selectWindow={(checked) => {
+              try {
+                setSelection(
+                  selectVisibleRows(
+                    selection,
+                    result.rows.map((r) => r.id),
+                    checked,
+                  ),
+                )
+              } catch {
+                setError(t('database.bulk.limit'))
+              }
+            }}
+            toggleSelection={(rowId, range) => {
+              try {
+                setSelection(
+                  toggleRowSelection(
+                    selection,
+                    rowId,
+                    result.rows.map((r) => r.id),
+                    range,
+                  ),
+                )
+              } catch {
+                setError(t('database.bulk.limit'))
+              }
+            }}
             database={effectiveDatabase!}
             result={result}
             viewId={viewId}

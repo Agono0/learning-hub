@@ -1,174 +1,35 @@
 'use client'
 import React, { useEffect, useRef, useState } from 'react'
 import {
-  cellText,
-  cellValue,
   type CellValue,
   type DatabaseProperty,
-  type DatabaseRow,
   type DatabaseState,
   type QueryResult,
 } from '@learning-hub/core/databases/index'
+import { DatabaseCellEditor } from './DatabaseCellEditor'
 
 const control =
   'min-h-11 w-full min-w-28 rounded border border-neutral-300 bg-transparent px-2 py-2 text-sm dark:border-neutral-600'
-function CellEditor({
-  row,
-  property,
-  commit,
-}: {
-  row: DatabaseRow
-  property: DatabaseProperty
-  commit: (value: CellValue) => Promise<void>
-}) {
-  const value = cellValue(row, property)
-  const [draft, setDraft] = useState(
-    typeof value === 'object' && value !== null
-      ? JSON.stringify(value)
-      : value === null
-        ? ''
-        : String(value),
-  )
-  const [busy, setBusy] = useState(false),
-    [error, setError] = useState('')
-  const label = `${property.name} for ${row.title || 'Untitled'}`
-  async function save(next: CellValue) {
-    setError('')
-    setBusy(true)
-    try {
-      await commit(next)
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'Cell could not be saved')
-    } finally {
-      setBusy(false)
-    }
-  }
-  if (['created_time', 'edited_time'].includes(property.type))
-    return <span>{cellText(row, property)}</span>
-  if (property.type === 'checkbox')
-    return (
-      <div>
-        <input
-          aria-label={label}
-          type="checkbox"
-          className="h-6 w-6"
-          checked={value === true}
-          disabled={busy}
-          onChange={(e) => void save(e.target.checked)}
-        />
-        {error && (
-          <p role="alert" className="text-xs text-red-700 dark:text-red-300">
-            {error}
-          </p>
-        )}
-      </div>
-    )
-  if (property.type === 'select' || property.type === 'multi_select')
-    return (
-      <div>
-        <select
-          aria-label={label}
-          className={control}
-          multiple={property.type === 'multi_select'}
-          value={
-            property.type === 'multi_select'
-              ? Array.isArray(value)
-                ? value
-                : []
-              : typeof value === 'string'
-                ? value
-                : ''
-          }
-          disabled={busy}
-          onChange={(e) =>
-            void save(
-              property.type === 'multi_select'
-                ? Array.from(e.currentTarget.selectedOptions).map((o) => o.value)
-                : e.target.value || null,
-            )
-          }
-        >
-          {property.type === 'select' && <option value="">No value</option>}
-          {property.config.options?.map((o) => (
-            <option key={o.id} value={o.id}>
-              {o.label}
-            </option>
-          ))}
-        </select>
-        {error && <p role="alert">{error}</p>}
-      </div>
-    )
-  return (
-    <form
-      onSubmit={(e) => {
-        e.preventDefault()
-        try {
-          const parsed: CellValue =
-            property.type === 'number'
-              ? draft.trim() === ''
-                ? null
-                : Number(draft)
-              : property.type === 'date'
-                ? draft.trim() === ''
-                  ? null
-                  : JSON.parse(draft)
-                : draft
-          if (property.type === 'number' && parsed !== null && !Number.isFinite(parsed))
-            throw new Error('Enter a finite number')
-          void save(parsed)
-        } catch {
-          setError(
-            property.type === 'date'
-              ? 'Use a date object with start, hasTime and optional end/tz'
-              : 'Enter a valid value',
-          )
-        }
-      }}
-      className="min-w-40"
-    >
-      <input
-        className={control}
-        aria-label={label}
-        dir="auto"
-        value={draft}
-        disabled={busy}
-        onChange={(e) => setDraft(e.target.value)}
-        placeholder={property.type === 'date' ? '{"start":"2026-01-01","hasTime":false}' : ''}
-      />
-      <button
-        className="min-h-11 px-2 text-xs underline disabled:opacity-50"
-        disabled={
-          busy ||
-          draft ===
-            (typeof value === 'object' && value !== null
-              ? JSON.stringify(value)
-              : value === null
-                ? ''
-                : String(value))
-        }
-      >
-        Save cell
-      </button>
-      {error && (
-        <p role="alert" className="text-xs text-red-700 dark:text-red-300">
-          {error}
-        </p>
-      )}
-    </form>
-  )
-}
 export function DatabaseTable({
   database,
   result,
   viewId,
   edit,
   trash,
+  selected = [],
+  toggleSelection,
+  selectWindow,
+  selectionLabel,
 }: {
   database: DatabaseState
   result: QueryResult
   viewId: string
   edit: (rowId: string, propertyId: string, value: CellValue) => Promise<void>
   trash: (rowId: string) => Promise<void>
+  selected?: string[]
+  toggleSelection?: (id: string, range: boolean) => void
+  selectWindow?: (checked: boolean) => void
+  selectionLabel?: string
 }) {
   const [top, setTop] = useState(0)
   const viewport = useRef<HTMLDivElement>(null)
@@ -197,14 +58,26 @@ export function DatabaseTable({
             {g.rowIds.map((id) => {
               const row = result.rows.find((r) => r.id === id)!
               return (
-                <a
-                  className="mb-2 block min-h-11 rounded border border-neutral-300 p-3 dark:border-neutral-600"
-                  key={id}
-                  href={`/p?pageId=${encodeURIComponent(row.pageId)}`}
-                  dir="auto"
-                >
-                  {row.title || 'Untitled'}
-                </a>
+                <div key={id} className="mb-2">
+                  {toggleSelection && (
+                    <input
+                      type="checkbox"
+                      aria-label={`${selectionLabel}: ${row.title || row.id}`}
+                      checked={selected.includes(row.id)}
+                      onChange={() => {}}
+                      onClick={(e) => toggleSelection(row.id, e.shiftKey)}
+                      className="h-5 w-5"
+                    />
+                  )}
+                  <a
+                    className="mb-2 block min-h-11 rounded border border-neutral-300 p-3 dark:border-neutral-600"
+                    key={id}
+                    href={`/p?pageId=${encodeURIComponent(row.pageId)}`}
+                    dir="auto"
+                  >
+                    {row.title || 'Untitled'}
+                  </a>
+                </div>
               )
             })}
           </section>
@@ -222,7 +95,20 @@ export function DatabaseTable({
         <caption className="sr-only">{database.title} rows</caption>
         <thead className="sticky top-0 z-10 bg-neutral-100 dark:bg-neutral-900">
           <tr>
-            <th className="p-3 text-start">Row</th>
+            <th className="p-3 text-start">
+              {selectWindow && (
+                <input
+                  type="checkbox"
+                  aria-label={selectionLabel}
+                  checked={
+                    result.rows.length > 0 && result.rows.every((r) => selected.includes(r.id))
+                  }
+                  onChange={(e) => selectWindow(e.target.checked)}
+                  className="me-2 h-5 w-5"
+                />
+              )}
+              Row
+            </th>
             {properties.map((p) => (
               <th key={p.id} scope="col" className="p-3 text-start" dir="auto">
                 {p.name}
@@ -244,6 +130,16 @@ export function DatabaseTable({
               className="border-t border-neutral-200 dark:border-neutral-700"
             >
               <th scope="row" className="min-w-32 p-3 text-start">
+                {toggleSelection && (
+                  <input
+                    type="checkbox"
+                    aria-label={`${selectionLabel}: ${row.title || row.id}`}
+                    checked={selected.includes(row.id)}
+                    onChange={() => {}}
+                    onClick={(e) => toggleSelection(row.id, e.shiftKey)}
+                    className="me-2 h-5 w-5"
+                  />
+                )}
                 <a
                   className="underline"
                   href={`/p?pageId=${encodeURIComponent(row.pageId)}`}
@@ -254,7 +150,7 @@ export function DatabaseTable({
               </th>
               {properties.map((p) => (
                 <td key={p.id} className="p-3 align-top">
-                  <CellEditor
+                  <DatabaseCellEditor
                     key={`${row.updatedAt}:${p.id}`}
                     row={row}
                     property={p}

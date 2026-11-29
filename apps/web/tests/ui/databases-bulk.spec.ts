@@ -1,0 +1,75 @@
+import { expect, test } from '@playwright/test'
+test('snapshot row selection, typed bulk clear, undo, hidden selection and trash restore', async ({
+  page,
+}) => {
+  await page.goto('/databases', { waitUntil: 'domcontentloaded' })
+  page.once('dialog', (d) => d.accept('Bulk browser workspace'))
+  await page.getByRole('button', { name: 'New workspace', exact: true }).click()
+  await expect(page.getByLabel('Database workspace', { exact: true })).not.toHaveValue('')
+  page.once('dialog', (d) => d.accept('Bulk collection'))
+  await page.getByRole('button', { name: 'New collection', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Bulk collection', exact: true })).toBeVisible()
+  for (const title of ['One', 'Two']) {
+    page.once('dialog', (d) => d.accept(title))
+    await page.getByRole('button', { name: 'New row', exact: true }).click()
+    await expect(page.getByRole('link', { name: title, exact: true })).toBeVisible()
+  }
+  await page.getByText('Properties and view settings', { exact: true }).click()
+  await page.getByLabel('Property name', { exact: true }).fill('Score')
+  await page.getByLabel('Property type', { exact: true }).selectOption('number')
+  await page.getByRole('button', { name: 'Add property', exact: true }).click()
+  await page.getByRole('checkbox', { name: 'Select rows: One', exact: true }).check()
+  await page.getByRole('checkbox', { name: 'Select rows: Two', exact: true }).check()
+  const bulk = page.getByRole('region', { name: 'Selected row actions', exact: true }).first()
+  await bulk.getByLabel('Property', { exact: true }).selectOption({ label: 'Score' })
+  await bulk.getByLabel('Score for Untitled', { exact: true }).fill('42')
+  await bulk.getByRole('button', { name: 'Save cell', exact: true }).click()
+  await bulk.getByRole('button', { name: 'Preview selected changes', exact: true }).click()
+  await expect(
+    bulk.getByText(
+      '2 rows can change, 0 refused. 2 pages affected, including descendants for trash/restore.',
+      { exact: true },
+    ),
+  ).toBeVisible()
+  await bulk.getByRole('button', { name: 'Apply reviewed changes', exact: true }).click()
+  await expect(page.getByLabel('Score for One', { exact: true })).toHaveValue('42')
+  await expect(page.getByLabel('Score for Two', { exact: true })).toHaveValue('42')
+  await bulk.getByLabel('Edit mode', { exact: true }).selectOption('clear')
+  await bulk.getByRole('button', { name: 'Preview selected changes', exact: true }).click()
+  await bulk.getByRole('button', { name: 'Apply reviewed changes', exact: true }).click()
+  await expect(page.getByLabel('Score for One', { exact: true })).toHaveValue('')
+  await bulk.getByRole('button', { name: 'Undo last bulk action', exact: true }).click()
+  await expect(page.getByLabel('Score for One', { exact: true })).toHaveValue('42')
+  await page.getByLabel('Search this collection', { exact: true }).fill('One')
+  await expect(
+    page.getByText('2 selected (1 outside current window)', { exact: true }),
+  ).toBeVisible()
+  for (const dark of [false, true]) {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.evaluate((d) => {
+      document.documentElement.dir = 'rtl'
+      document.documentElement.classList.toggle('dark', d)
+    }, dark)
+    await page.screenshot({
+      path: `ui-screenshots/database-bulk-${dark ? 'dark' : 'light'}.png`,
+      fullPage: true,
+    })
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  }
+  await bulk.getByRole('button', { name: 'Move selected rows to trash', exact: true }).click()
+  await bulk.getByRole('button', { name: 'Apply reviewed changes', exact: true }).click()
+  await expect(page.getByRole('link', { name: 'One', exact: true })).not.toBeVisible()
+  await page.getByText('Collection trash (first 100 rows)', { exact: true }).click()
+  const trash = page
+    .locator('details')
+    .filter({ has: page.locator('summary', { hasText: /^Collection trash/ }) })
+  await trash.getByRole('checkbox', { name: 'One', exact: true }).check()
+  await trash.getByRole('button', { name: 'Restore selected rows', exact: true }).click()
+  await trash.getByRole('button', { name: 'Apply reviewed changes', exact: true }).click()
+  await expect(page.getByRole('link', { name: 'One', exact: true })).toBeVisible()
+  await page.reload({ waitUntil: 'domcontentloaded' })
+  await expect(page.getByLabel('Score for One', { exact: true })).toHaveValue('42')
+  await expect(
+    page.getByText('0 selected (0 outside current window)', { exact: true }),
+  ).toBeVisible()
+})

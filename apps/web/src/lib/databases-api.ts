@@ -65,3 +65,20 @@ export async function downloadDatabase(
     `database.${format === 'csv' ? 'csv' : 'md'}`,
   )
 }
+
+export interface BulkResponse {
+  committed: boolean
+  plan: import('@learning-hub/core/databases/bulk-rows').BulkRowsPlan
+  undoToken: string | null
+}
+export function bulkDatabase(
+  id: string,
+  scope: string,
+  input: import('@learning-hub/core/databases/bulk-rows').BulkRowsInput | { undoToken: string },
+  fingerprint?: string,
+) {
+  return databaseRequest<BulkResponse>(`databases/${id}/bulk`, scope, 'POST', {
+    ...input,
+    ...('undoToken' in input ? {} : { fingerprint }),
+  })
+}
