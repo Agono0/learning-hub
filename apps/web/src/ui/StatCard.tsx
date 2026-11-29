@@ -72,7 +72,7 @@ export function StatCard({
   variant = 'glass',
   accent = 'indigo',
   className,
-  aura = 'squircle',
+  aura = 'sphere',
   onClick,
 }: StatCardProps) {
   const isInteractive = Boolean(onClick)
@@ -95,7 +95,7 @@ export function StatCard({
       )}
     >
       {aura !== 'none' && (
-        <span className="card-aura card-aura--inner" aria-hidden="true">
+        <span className="card-aura card-aura--corner" aria-hidden="true">
           <AuraSvg shape={aura} />
         </span>
       )}

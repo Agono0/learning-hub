@@ -1120,8 +1120,8 @@ html.theme-e-ink .panel {
   height: 100%;
   overflow: visible;
   /* Clay reads as a physical object because of its contact shadow: soft, wide, low opacity. */
-  filter: drop-shadow(0 10px 14px rgb(var(--shadow-rgb) / 0.22))
-    drop-shadow(0 22px 30px rgb(var(--shadow-rgb) / 0.16));
+  filter: drop-shadow(0 12px 18px rgb(var(--shadow-rgb) / 0.2))
+    drop-shadow(0 24px 34px rgb(var(--shadow-rgb) / 0.14));
 }
 /* Shape colours come from the palette, never a literal. */
 .aura-fill-1 {
@@ -1152,45 +1152,48 @@ html.theme-e-ink .panel {
   fill: url(#aura-sheen-gradient);
 }
 
-/* Placement variants: a shape behind a wide hero tile and behind a small stat tile cannot sit
-   at the same offset. */
-.card-aura--hero {
-  inset: -26% -8% -18% auto;
-  width: 58%;
-}
-.card-aura--tile {
-  inset: -22% -14% auto auto;
-  width: 52%;
-  height: 72%;
-}
-.card-aura--corner {
-  inset: auto -10% -20% auto;
-  width: 44%;
-  height: 58%;
-}
-/* Inside-the-pane variant: the shape lives in the card's own stacking context at z-index -1, so
-   it paints over the pane's translucent background but under every bit of content. No wrapper
-   element, so a grid item keeps its identity and its span. */
-/* Bottom-inline-end corner, never over the text: card content is top-aligned, so the lower
-   corner is the one place a shape can sit at every card size without crossing a glyph. Sized as
-   a fraction of the pane so it scales with the tile, and capped so a wide card does not get a
-   giant shape. */
-.card-aura--inner {
+/* Placement: the shape sits behind the pane, larger than the card corner it hides under, and
+   is blurred so it reads as a soft coloured form through the glass rather than a sticker on
+   top. Cards are top-aligned, so `corner` (bottom-inline-end) never crosses a glyph. */
+.card-aura {
   position: absolute;
-  inset: auto 4% 5% auto;
-  width: 30%;
-  height: 44%;
-  max-width: 104px;
-  max-height: 104px;
   z-index: -1;
   pointer-events: none;
+  /* A light blur only: the shape must still read as a sphere, torus or capsule through the
+     glass. The pane's own frosted fill does the rest of the softening. */
+  filter: blur(3.5px) saturate(1.05);
+  opacity: 0.85;
 }
-.card-aura--inner.card-aura--hero {
-  inset: auto 3% 6% auto;
-  width: 22%;
-  height: 44%;
-  max-width: 132px;
-  max-height: 132px;
+.card-aura--corner {
+  inset: auto 5% 5% auto;
+  width: 44%;
+  height: 58%;
+  max-width: 190px;
+  max-height: 190px;
+}
+.card-aura--edge {
+  inset: 6% 5% auto auto;
+  width: 44%;
+  height: 60%;
+  max-width: 180px;
+  max-height: 180px;
+}
+.card-aura--wide {
+  inset: auto -8% -30% -8%;
+  width: 72%;
+  height: 64%;
+  max-width: 320px;
+  max-height: 200px;
+}
+/* Wrapper placement: the shape lives in the host's stacking context, the card above it, so the
+   pane's own backdrop-filter does the blurring instead of the CSS filter. */
+.card-aura-host > .card-aura {
+  z-index: 0;
+  filter: blur(3px) saturate(1.05);
+}
+.card-aura-host > :not(.card-aura) {
+  position: relative;
+  z-index: 1;
 }
 
 /* ── Glass fallbacks ──────────────────────────────────────────────────────

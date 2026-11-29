@@ -77,7 +77,7 @@ export function TodayHeroTile({ data: d }: { data: DashboardData }) {
       hero
       size="lg"
       tall
-      aura="star"
+      aura="sphere"
       aria-labelledby="today-next-title"
       className="flex flex-col"
     >
@@ -113,7 +113,7 @@ export function TodayStatTiles({ data: d }: { data: DashboardData }) {
   const focusGoal = Math.min(1, d.focusMinutesToday / FOCUS_TARGET_MINUTES)
   return (
     <>
-      <BentoTile size="stat" eyebrow="Streak" aria-label="Streak" aura="ring">
+      <BentoTile size="stat" eyebrow="Streak" aria-label="Streak" aura="torus">
         <div className="flex items-end gap-2">
           <Flame className="mb-1 h-6 w-6 text-status-warning-text" aria-hidden="true" />
           <span className="text-4xl font-bold leading-none text-strong">
@@ -131,7 +131,7 @@ export function TodayStatTiles({ data: d }: { data: DashboardData }) {
         </p>
       </BentoTile>
 
-      <BentoTile size="stat" eyebrow={`Level ${level}`} aria-label="Level progress" aura="arch">
+      <BentoTile size="stat" eyebrow={`Level ${level}`} aria-label="Level progress" aura="capsule">
         <div className="flex items-end gap-2">
           <span className="text-4xl font-bold leading-none text-strong">
             <CountUp value={d.xpToday} />
@@ -144,7 +144,7 @@ export function TodayStatTiles({ data: d }: { data: DashboardData }) {
         </p>
       </BentoTile>
 
-      <BentoTile size="stat" eyebrow="Focus" aria-label="Focus today" aura="blob">
+      <BentoTile size="stat" eyebrow="Focus" aria-label="Focus today" aura="cone">
         <div className="flex items-center gap-3">
           <ProgressRing value={focusGoal} size={56} label="Focus goal" />
           <div>

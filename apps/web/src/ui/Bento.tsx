@@ -81,7 +81,7 @@ export function BentoTile({
       {...rest}
     >
       {aura && (
-        <span className="card-aura card-aura--inner" aria-hidden="true">
+        <span className="card-aura card-aura--corner" aria-hidden="true">
           <AuraSvg shape={aura} />
         </span>
       )}

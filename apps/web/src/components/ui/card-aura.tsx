@@ -4,143 +4,108 @@ import { useId, type ReactNode } from 'react'
 import { cn } from './lib'
 
 /**
- * Decorative 3D shapes behind a glass card.
+ * Clay 3D shapes seen *through* a glass card.
  *
- * Ag's request (Nov 2026): cards are transparent glassmorphism panes, and a coloured 3D shape
- * (star, U/arch, blob, ring, squircle) sits behind each one. The shape is not a picture and
- * carries no information: it is `aria-hidden`, `pointer-events: none`, never animated, and its
- * colours are palette tokens (`--aura-1..3`, derived from the active palette's accent and
- * status hues in globals.css), so switching palette re-tints the shapes with the rest of the UI.
+ * Ag's brief (Nov 2026): the shapes sit behind the card, blurred by the glass, in the soft
+ * inflated clay style — chunky primitives with a matte body, a wide gradient and a gentle
+ * contact shadow. They are decoration: `aria-hidden`, `pointer-events: none`, never animated,
+ * and every colour comes from palette tokens (`--aura-1-lit`, `--aura-1`, `--aura-1-shade`), so
+ * a palette switch re-tints them with the rest of the UI.
  *
- * Depth comes from three cheap tricks, all visible in the SVG: a two-stop gradient for the
- * body, a low-alpha white highlight offset toward the light (top-left), and a drop shadow from
- * CSS. No WebGL, no per-frame work, nothing to gate behind reduced motion.
+ * The shape is painted at `z-index: -1` inside the card's own stacking context and blurred, so
+ * what a reader sees is a soft coloured form behind the frosted pane: exactly the look of a
+ * backdrop-blurred object without needing the shape to be a separate page layer (a card inside
+ * a grid cannot gain a wrapper without changing the grid item).
  *
- * Usage:
- *   <CardAura shape="star" placement="hero">
- *     <section className="panel">…</section>
- *   </CardAura>
- *
- * The wrapper is a stacking context: shape at z-index 0, the card above it, so the pane's
- * frosted blur tints the shape the way real glass would.
+ * Shapes: sphere, torus, capsule (pill), cube with rounded edges, cone, star, heart, cloud.
  */
-export type AuraShape = 'star' | 'arch' | 'blob' | 'ring' | 'squircle'
+export type AuraShape =
+  'sphere' | 'torus' | 'capsule' | 'cube' | 'cone' | 'star' | 'heart' | 'cloud'
 
-/** Where the shape sits relative to the card. Small tiles cannot take a hero-sized shape. */
-export type AuraPlacement = 'hero' | 'tile' | 'corner'
+/** Where the shape sits behind the card. Cards are top-aligned, so `corner` keeps clear of text. */
+export type AuraPlacement = 'corner' | 'edge' | 'wide'
 
 export interface CardAuraProps {
   shape?: AuraShape
   placement?: AuraPlacement
-  /** Extra classes on the wrapper (layout classes only; never colours). */
+  /** Extra classes on the wrapper (layout only). */
   className?: string
   children: ReactNode
 }
 
-/** A 5-point star, drawn once in a 200x200 box so every shape shares one coordinate space. */
-const STAR_PATH = 'M100 12 122 74 188 76 135 116 154 180 100 142 46 180 65 116 12 76 78 74 Z'
-/** A U (arch) shape: two legs and a rounded trough, the "u shape" Ag asked for. */
-const ARCH_PATH = 'M34 22h44v72a22 22 0 0 0 44 0V22h44v72a66 66 0 0 1-132 0Z'
-/** An organic blob: asymmetric on purpose, so it reads as a 3D body rather than a circle. */
-const BLOB_PATH =
-  'M104 14c42 0 76 22 82 56 6 34-20 62-52 78-32 16-72 18-96-2-24-20-26-58-10-88 16-30 44-44 76-44Z'
-/** A squircle: a rounded square with the superellipse feel of the clay surfaces. */
-const SQUIRCLE_PATH =
-  'M100 10c46 0 66 6 78 18 12 12 18 32 18 72s-6 60-18 72c-12 12-32 18-78 18s-66-6-78-18c-12-12-18-32-18-72s6-60 18-72C34 16 54 10 100 10Z'
+const STAR = 'M100 16 121 72 181 74 133 112 150 172 100 138 50 172 67 112 19 74 79 72 Z'
+const HEART =
+  'M100 176C60 146 24 118 24 84c0-26 20-44 44-44 16 0 26 8 32 20 6-12 16-20 32-20 24 0 44 18 44 44 0 34-36 62-76 92Z'
+const CLOUD =
+  'M62 150c-20 0-36-15-36-34 0-18 14-32 32-34 4-22 23-38 45-38 24 0 44 17 47 40 16 3 28 16 28 32 0 19-16 34-36 34Z'
+const CONE =
+  'M100 18c8 0 14 6 18 16l50 122c4 10-2 20-14 20H46c-12 0-18-10-14-20L82 34c4-10 10-16 18-16Z'
 
-/** Silhouette per shape. The ring is stroked rather than filled, so it needs its own element. */
-function shapePath(shape: AuraShape): string {
-  if (shape === 'star') return STAR_PATH
-  if (shape === 'arch') return ARCH_PATH
-  if (shape === 'squircle') return SQUIRCLE_PATH
-  return BLOB_PATH
+/** A filled silhouette per shape; stroked shapes (torus) are handled separately. */
+function shapePath(shape: AuraShape): string | null {
+  if (shape === 'star') return STAR
+  if (shape === 'heart') return HEART
+  if (shape === 'cloud') return CLOUD
+  if (shape === 'cone') return CONE
+  return null
 }
 
-/**
- * Clay body: three stop classes in CSS so the gradient is built from palette tokens
- * (`--aura-1-lit`, `--aura-1`, `--aura-1-shade`) instead of hardcoded colours.
- */
-function ClayDefs({ gradientId, blurId }: { gradientId: string; blurId: string }) {
+function ClayDefs({ gradientId }: { gradientId: string }) {
   return (
     <defs>
-      {/* A wide, off-centre radial gradient is what makes a matte shape look inflated: the
-          light sits up and to the left, the body darkens toward the lower right. */}
-      <radialGradient id={gradientId} cx="34%" cy="26%" r="86%">
+      {/* One wide off-centre radial gradient is the whole clay recipe: lit up-left, deep
+          down-right, no specular dot, so the body reads matte. */}
+      <radialGradient id={gradientId} cx="34%" cy="26%" r="88%">
         <stop offset="0%" className="aura-clay-lit" />
         <stop offset="55%" className="aura-clay-base" />
         <stop offset="100%" className="aura-clay-shade" />
       </radialGradient>
-      {/* One blur shared by the highlight and the shade; clay has no sharp edges inside. */}
-      <filter id={blurId} x="-30%" y="-30%" width="160%" height="160%">
-        <feGaussianBlur stdDeviation="7" />
-      </filter>
     </defs>
   )
 }
 
+/** The clay body of one shape, drawn in a 200x200 box so every form shares a coordinate space. */
+function ClayBody({ shape, fill }: { shape: AuraShape; fill: string }) {
+  switch (shape) {
+    case 'sphere':
+      return <circle cx="100" cy="100" r="82" fill={fill} />
+    case 'torus':
+      // Two rings, even-odd so the hole is real geometry rather than a white circle on top.
+      return (
+        <path
+          d="M100 20a80 80 0 1 0 0 160 80 80 0 0 0 0-160Zm0 46a34 34 0 1 1 0 68 34 34 0 0 1 0-68Z"
+          fill={fill}
+          fillRule="evenodd"
+        />
+      )
+    case 'capsule':
+      return <rect x="24" y="58" width="152" height="84" rx="42" fill={fill} />
+    case 'cube':
+      return <rect x="30" y="30" width="140" height="140" rx="34" fill={fill} />
+    default:
+      return <path d={shapePath(shape) ?? STAR} fill={fill} />
+  }
+}
+
 /**
  * The shape alone, for a card that already owns a stacking context (a `.bento-tile` or `.panel`
- * is `position: relative`). Put it in `<span className="card-aura card-aura--inner">` and the CSS
- * paints it behind the pane's content with no extra wrapper element, which matters inside a grid
- * where a wrapper would become the grid item and change the span.
+ * is `position: relative`). Put it in `<span className="card-aura card-aura--behind">` and the CSS
+ * paints it behind the pane's content, blurred, with no extra wrapper element.
  */
-export function AuraSvg({ shape = 'star' }: { shape?: AuraShape }) {
-  const rawId = useId().replace(/[^a-zA-Z0-9_-]/g, '')
-  const gradientId = `aura-clay-${rawId}`
-  const blurId = `aura-soft-${rawId}`
-  const d = shapePath(shape)
+export function AuraSvg({ shape = 'sphere' }: { shape?: AuraShape }) {
+  const gradientId = `aura-clay-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`
+  const fill = `url(#${gradientId})`
   return (
     <svg viewBox="0 0 200 200" role="presentation" focusable="false">
-      <ClayDefs gradientId={gradientId} blurId={blurId} />
-      {shape === 'ring' ? (
-        <>
-          <circle
-            cx="100"
-            cy="100"
-            r="76"
-            fill="none"
-            stroke={`url(#${gradientId})`}
-            strokeWidth="34"
-          />
-          <circle
-            cx="94"
-            cy="90"
-            r="76"
-            fill="none"
-            stroke="rgba(255,255,255,0.34)"
-            strokeWidth="10"
-            filter={`url(#${blurId})`}
-          />
-        </>
-      ) : (
-        <>
-          <path d={d} fill={`url(#${gradientId})`} />
-          {/* Highlight: a smaller copy pushed toward the light. Blurred and low-opacity, because
-              clay is matte — a bright specular dot would read as plastic. */}
-          <path
-            d={d}
-            fill="rgba(255,255,255,0.32)"
-            filter={`url(#${blurId})`}
-            transform="translate(-7 -9) scale(0.78)"
-            style={{ transformOrigin: '100px 100px' }}
-          />
-          {/* Shade: the same silhouette at the bottom, darkened, which gives the body its weight. */}
-          <path
-            d={d}
-            fill="rgba(0,0,0,0.14)"
-            filter={`url(#${blurId})`}
-            transform="translate(6 10) scale(0.9)"
-            style={{ transformOrigin: '100px 100px' }}
-          />
-        </>
-      )}
+      <ClayDefs gradientId={gradientId} />
+      <ClayBody shape={shape} fill={fill} />
     </svg>
   )
 }
 
 export function CardAura({
-  shape = 'star',
-  placement = 'tile',
+  shape = 'sphere',
+  placement = 'corner',
   className,
   children,
 }: CardAuraProps) {
@@ -155,9 +120,9 @@ export function CardAura({
 }
 
 /**
- * The page-level wash the glass samples. One fixed layer behind the app, three blurred blobs in
- * the palette's accent and status hues. Rendered once (see app/layout.tsx), purely decorative,
- * and hidden in e-ink, forced-colors and reduce-transparency modes by globals.css.
+ * The page-level wash the glass samples: three blurred blobs in the palette's accent and status
+ * hues, rendered once (app/layout.tsx). Decorative, hidden in e-ink, forced-colors and
+ * reduce-transparency modes by globals.css.
  */
 export function AmbientAura() {
   return (

@@ -99,7 +99,7 @@ utilities plus 112 unconditioned `text-indigo-300/400`.
   → strong pane, no blur, no shapes; `forced-colors` → `Canvas`/`CanvasText`; e-ink and print →
   opaque, no shapes.
 - Decorative 3D shapes behind panes come from `components/ui/card-aura.tsx` (`CardAura`,
-  `AuraSvg`, `AmbientAura`; star, arch/U, blob, ring, squircle). They are `aria-hidden`,
+  `AuraSvg`, `AmbientAura`; clay sphere, torus, capsule, rounded cube, cone, star, heart, cloud). They are `aria-hidden`,
   `pointer-events: none`, never animated, and clipped so they never cross a neighbour's text.
   Every glass pairing is contrast-locked by `apps/web/tests/glass-contrast.test.ts`.
 - `bg-indigo-600` = `--ac-strong` (the palette-switching alias) stays the way to render
