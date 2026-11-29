@@ -80,13 +80,13 @@ Header: repo checked at commit bc8b076 of `docs/product-spec-1`. Template: `../0
 ### ECO-204 Journals, idea capture, idea evolution, courses and achievements
 
 - **Parent / sub-features:** ECO-201.
-- **What it does:** A journal entry pays fifteen, an idea capture ten, an idea evolve twenty-five, a completed course five hundred and an unlocked achievement one hundred.
+- **What it does:** AS-BUILT: the table declares fifteen for a journal entry, ten for an idea capture, twenty-five for an idea evolve, five hundred for a completed course and one hundred for an unlocked achievement. One of those five has no payment path. The idea-capture amount appears only in the table: no call site awards it, and the experience source map in `packages/db/src/repos/xp.ts` maps the idea action to idea evolve alone. So in shipped code an idea capture pays nothing, and the divergence between the declared amount and the shipped behaviour stays open. This was found while comparing folder 32's IDE-115 against this entry, and the correction is theirs.
 - **Rules and edge cases:**
   - 1. A completed course is the largest single award in the table, which makes finishing a course the biggest event in the economy.
   - 2. An achievement pays a hundred, five times a lesson, so milestones are worth more than a day's work.
-  - 3. Evolving an idea pays two and a half times capturing one, which rewards development over collection.
-  - 4. A journal entry pays more than an idea capture, which is a deliberate ordering rather than an accident.
-  - 5. Each award is written under its own source name.
+  - 3. The declared evolve amount is two and a half times the declared capture amount; only evolve has a payment path.
+  - 4. The declared journal amount exceeds the declared capture amount; this is a table comparison, not evidence that capture pays.
+  - 5. Each source in the table has its own name, but naming is not payment: the idea-capture source has no caller, while the journal, evolve, course and achievement amounts are awarded where their features complete.
   - 6. Nothing in the table caps how many times a source can pay in a day.
 - **Data:** the experience rows.
 - **API and events:** the journal, idea, course and achievement paths.
@@ -95,6 +95,7 @@ Header: repo checked at commit bc8b076 of `docs/product-spec-1`. Template: `../0
 - **Dependencies:** ECO-805.
 - **Acceptance:**
   - [ ] A course completion awards five hundred.
+  - [ ] No call site awards the idea-capture amount, which is the stated gap.
   - [ ] An achievement awards one hundred.
   - [ ] Evolving an idea awards more than capturing one.
 - **Test plan:** unit tests on each amount.
@@ -105,9 +106,9 @@ Header: repo checked at commit bc8b076 of `docs/product-spec-1`. Template: `../0
 ### ECO-205 The debate and league sources belong to other areas
 
 - **Parent / sub-features:** ECO-201, ECO-206.
-- **What it does:** A judged debate ruling or protege explanation pays thirty-five, and topping a division when a league round closes pays seventy-five. Both amounts live in this table and both events belong to other areas.
+- **What it does:** AS-BUILT against APT-603 (`39-analogy-and-apprenticeship/06-protege-and-studio-boundary.md`): a judged debate ruling pays thirty-five under the debate source, and only when the verdict score reaches the threshold of 40 and only for the first verdict per debate (`apps/web/src/server/handlers/dialectic/arena/route.ts`, `submit_verdict`). A protege explanation pays nothing in this tree: the `protege_explain` case at lines 196 to 205 of that route returns the peer reply and never calls `awardXp`, although a comment in `packages/core/src/xp.ts` says the debate source covers it. The divergence stays open for area 28. Topping a division when a league round closes pays seventy-five. Both amounts live in this table and both events belong to other areas.
 - **Rules and edge cases:**
-  - 1. The debate source is the one area 28's studio uses for a ruling or a protege explanation.
+  - 1. The debate source is the one area 28's studio uses for a ruling. The protege path does not use it today (see the AS-BUILT note above).
   - 2. The league source is the one area 21's league rounds use at close.
   - 3. The amounts are declared here so that all experience in the product comes from one table.
   - 4. This area does not restate how a ruling is scored or how a league round is won; it only names the amount.
@@ -119,7 +120,7 @@ Header: repo checked at commit bc8b076 of `docs/product-spec-1`. Template: `../0
 - **Repo placement:** the reward table.
 - **Dependencies:** ECO-201.
 - **Acceptance:**
-  - [ ] The debate amount is thirty-five.
+  - [ ] The debate amount is thirty-five for a passing verdict, and a protege explanation awards no experience until area 28 decides otherwise.
   - [ ] The league round amount is seventy-five.
   - [ ] This area does not restate the scoring rules of areas 21 or 28.
 - **Test plan:** unit test on the two amounts; a review against the other areas' entries.
