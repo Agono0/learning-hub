@@ -19,6 +19,19 @@ import * as databaseRoute2 from '../server/handlers/databases/[id]/properties/ro
 import * as databaseRoute3 from '../server/handlers/databases/[id]/rows/route'
 import * as databaseRoute4 from '../server/handlers/databases/[id]/rows/[rowId]/route'
 import * as databaseRoute5 from '../server/handlers/databases/[id]/views/route'
+import * as forms from '../server/handlers/forms/route'
+import * as formsId from '../server/handlers/forms/[id]/route'
+import * as formsIdFields from '../server/handlers/forms/[id]/fields/route'
+import * as formsIdPublish from '../server/handlers/forms/[id]/publish/route'
+import * as formsIdCopy from '../server/handlers/forms/[id]/copy/route'
+import * as formsIdRotateLink from '../server/handlers/forms/[id]/rotate-link/route'
+import * as formsIdResponses from '../server/handlers/forms/[id]/responses/route'
+import * as formsIdResponseRow from '../server/handlers/forms/[id]/responses/[rowId]/route'
+import * as formsIdDraft from '../server/handlers/forms/[id]/draft/route'
+import * as formsDraftToken from '../server/handlers/forms/draft/[token]/route'
+import * as formsSubmissionToken from '../server/handlers/forms/submission/[token]/route'
+import * as fPublic from '../server/handlers/f/[publicId]/route'
+import * as fPublicSubmit from '../server/handlers/f/[publicId]/submit/route'
 import * as achievements from '../server/handlers/achievements/route'
 import * as aiChat from '../server/handlers/ai/chat/route'
 import * as aiChatSessions from '../server/handlers/ai/chat/sessions/route'
@@ -350,6 +363,19 @@ function add(path: string, mod: Record<string, unknown>): void {
 
 // ─── The route table (mirrors app/api/**) ───────────────────────────────────
 
+add('forms', forms)
+add('forms/[id]', formsId)
+add('forms/[id]/fields', formsIdFields)
+add('forms/[id]/publish', formsIdPublish)
+add('forms/[id]/copy', formsIdCopy)
+add('forms/[id]/rotate-link', formsIdRotateLink)
+add('forms/[id]/responses', formsIdResponses)
+add('forms/[id]/responses/[rowId]', formsIdResponseRow)
+add('forms/[id]/draft', formsIdDraft)
+add('forms/draft/[token]', formsDraftToken)
+add('forms/submission/[token]', formsSubmissionToken)
+add('f/[publicId]', fPublic)
+add('f/[publicId]/submit', fPublicSubmit)
 add('achievements', achievements)
 add('ai/chat', aiChat)
 add('ai/chat/sessions', aiChatSessions)
