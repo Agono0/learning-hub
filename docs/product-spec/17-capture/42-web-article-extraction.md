@@ -97,69 +97,84 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 
 ### WKM-005 Reader copy styling
 - **Parent / sub-features:** WKM-001.
-- **What it does:** Reader copies use the reader's type settings, not the site styles.
+- **What it does:** The reader copy is the extracted Markdown shown with the reader's own type settings. What survives extraction decides what styling can do, so this entry records exactly what `htmlFragmentToMarkdown` keeps and drops.
 - **Rules and edge cases:**
-  1. Site CSS dropped.
-  2. Code blocks kept.
-  3. Math kept if present as text.
-  4. Links stay links.
-  5. Dark mode works.
-- **Data:** none.
-- **API and events:** none.
-- **UI:** a screen or setting.
+  1. Verified kept: headings h1 to h4 (as #, ##, ###, ####), `pre` as a fenced block, inline `code` as backticks, `blockquote` as '> ', list items as '- ' lines (ordered lists lose their numbers), paragraph and div ends as blank lines, `br` as a newline; HTML entities are decoded (named and numeric).
+  2. Verified dropped: script, style, noscript, svg, canvas, iframe, template and comments are removed first; then every other tag is stripped. So links lose their href and keep only the link text, images and figures disappear (no alt text is kept), table cells run together as text, and bold and italic marks are lost. Math written as text stays; math in MathML or images is lost.
+  3. Verified: whitespace is collapsed per line and 3 or more blank lines become 2; the page's own CSS never reaches the copy, because only text is stored (`sources.content` is plain text).
+  4. Conflict with an earlier rule: 'Links stay links' is not true today. Decision proposal: keep links as Markdown `[text](https://...)` for http and https only, dropping other schemes; this needs a change in `htmlFragmentToMarkdown` and its 1 existing article test.
+  5. Rule: the reader copy uses the reader theme tokens (font family, size, line height, theme including dark and e-ink) and nothing from the site; code blocks use the monospace token and scroll sideways instead of wrapping, with a visible focus ring.
+  6. Rule: ordered lists keep their numbers (proposal: emit '1. ' for `ol` items); headings keep levels but the copy never shows more than 4 levels.
+  7. Rule: a copy with zero headings still shows a title line taken from `title`.
+- **Data:** Reader copy is `sources.content` Markdown text plus `title`; no style data is stored.
+- **API and events:** Pure `htmlFragmentToMarkdown(html)` (exists); proposed `linkMode: 'text'|'markdown'` option defaulting to 'markdown'.
+- **UI:** Reader view with theme, size and line height controls; code blocks scroll sideways; links are underlined and open in a new tab with noopener.
 - **Repo placement:** `packages/core/src/extract/style.ts` (new), tests `packages/core/tests/style.test.ts` (new)
 - **Dependencies:** PTN-005
 - **Acceptance:**
-  - [ ] Site CSS absent.
-  - [ ] Dark mode readable.
-- **Test plan:** Visual.
-- **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
-- **Arabic and RTL:** no direction-specific behavior.
+  - [ ] The copy has no site CSS and no script text.
+  - [ ] A fenced code block keeps its lines.
+  - [ ] A link keeps its https href after the change; a javascript link keeps text only.
+  - [ ] An ordered list shows 1., 2., 3. after the change.
+  - [ ] Dark mode and e-ink show the copy readable at the contrast target of the theme.
+- **Test plan:** Tests (new, `packages/core/tests/ingest-markdown.test.ts`): `heading_levels_h1_to_h4`, `pre_becomes_fence`, `inline_code_backticks`, `anchor_text_kept_href_dropped_today` (documents current behavior), `anchor_https_becomes_markdown_link` (after change), `anchor_javascript_text_only`, `img_dropped_no_alt_today`, `ol_numbers_kept` (input two items, expects '1. a' and '2. b'), `script_style_svg_removed`, `entities_decoded` (input '&amp; &#8217;'), `blank_lines_collapsed_to_two`. Existing: 'extracts clean Markdown from web HTML while stripping nav, scripts, and footers'.
+- **Sources:** `packages/core/src/ingest.ts` (lines 59 to 345), `packages/db/src/schema.ts` (the `sources` table) and `packages/core/tests/ingest.test.ts` (read).
+- **Baseline:** `[~]` extraction to Markdown with headings, code, quotes and lists exists (verified); links, images, ordered numbers and emphasis are dropped today (verified); the link and number changes are `[ ]`.
+- **Arabic and RTL:** Arabic text and mixed code blocks keep their direction: code stays left to right inside a right to left page.
 
 ### WKM-006 Duplicate saves of the same page
 - **Parent / sub-features:** WKM-001.
-- **What it does:** Saving the same canonical URL twice offers to open the existing copy.
+- **What it does:** Saving the same page twice. Today nothing detects it, so each save makes a new source row.
 - **Rules and edge cases:**
-  1. Match by canonical.
-  2. Option to save a new version.
-  3. Versions listed.
-  4. Diff is not shown by default.
-  5. Notes stay with the first.
-- **Data:** none.
-- **API and events:** none.
-- **UI:** a screen or setting.
+  1. Verified in `schema.ts`: `sources.url` is a nullable text column with no unique index and no canonical column; only an index on `priority` exists. The article extractor reads og:title and the title tag but never reads a canonical link (grep for 'canonical' in `ingest.ts` finds only the YouTube comment), so duplicate detection by canonical URL needs new code.
+  2. Rule: the comparison key is the normalized URL: lower case scheme and host, drop the fragment, drop `utm_*`, `fbclid` and `gclid` parameters, sort the remaining parameters, remove a trailing slash; if the page declares a canonical link that has the same host, use it as the key (proposal).
+  3. Rule: on a match the save screen says 'You saved this page on 12 Mar' with Open, Save a new copy and Cancel; the default focus is Open.
+  4. Rule: 'Save a new copy' creates a new row titled with ' (2)' and keeps the first; there is no automatic merge; highlights and notes stay on the first row (`highlights.source_id` cascades from one source).
+  5. Rule: a list of copies of the same key shows under the source as 'Other copies (2)' with their saved dates; no diff view by default.
+  6. Rule: matching is local and exact on the key; no title similarity is used (avoids false matches).
+  7. Rule: a 50000 character page saved twice stores 2 rows only when the user chooses it.
+- **Data:** Proposed column `sources.url_key` (text, indexed, placeholder migration, not unique) filled on insert; no other change.
+- **API and events:** Pure `normalizeUrlKey(url, canonical?)` in core (new); `POST` ingest returns `{duplicateOf: id|null}` before saving when the key matches and `force` is not set (proposal).
+- **UI:** A dialog with 3 buttons and the earlier save date; the 'Other copies' list under the source.
 - **Repo placement:** `packages/core/src/extract/dupes.ts` (new), tests `packages/core/tests/dupes.test.ts` (new)
 - **Dependencies:** WKM-002
 - **Acceptance:**
-  - [ ] Prompt appears.
-  - [ ] New version option works.
-- **Test plan:** Unit and UI.
-- **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
-- **Arabic and RTL:** no direction-specific behavior.
+  - [ ] Saving the same URL with a utm parameter offers Open.
+  - [ ] Choosing Save a new copy makes row 2 and leaves row 1 intact.
+  - [ ] Notes and highlights stay on row 1.
+  - [ ] Two different pages with similar titles are never flagged.
+  - [ ] The default focus is on Open.
+- **Test plan:** Tests (new): `utm_params_ignored` (input 'https://a.dev/p?utm_source=x' equals 'https://a.dev/p'), `fragment_dropped`, `trailing_slash_removed`, `param_order_sorted`, `host_case_lowered`, `canonical_same_host_used`, `canonical_other_host_ignored`, `similar_titles_not_matched`, `force_saves_second_copy`, `highlights_stay_on_first`, `dialog_default_focus_open`.
+- **Sources:** `packages/core/src/ingest.ts` (lines 59 to 345), `packages/db/src/schema.ts` (the `sources` table) and `packages/core/tests/ingest.test.ts` (read).
+- **Baseline:** `[ ]` no duplicate check, canonical read or url key exists (schema and `ingest.ts` read); the nullable `sources.url` it would use exists.
+- **Arabic and RTL:** Dialog text exists in Arabic; the URL stays left to right.
 
 ### WKM-007 Extraction quality feedback
 - **Parent / sub-features:** WKM-001.
-- **What it does:** A report problem action stores the URL locally for review.
+- **What it does:** A 'Report a problem with this page' action keeps a local list that the user can export, to grow the test fixtures. The extractor has a clear set of known failure modes to offer as reasons.
 - **Rules and edge cases:**
-  1. Local list of reported pages.
-  2. User can export the list.
-  3. No upload without consent.
-  4. Reason pick list.
-  5. Used to extend fixtures.
-- **Data:** none.
-- **API and events:** none.
-- **UI:** a screen or setting.
+  1. Verified extraction facts the reasons map to: page title comes from og:title, then the title tag, then the first h1, then the host name, then 'Web Article'; the body region is chosen in the order article, main, body, whole page, taking the first whose Markdown has at least 200 characters, else the longest; nav, footer, aside, form, menu and dialog are removed first; text under 40 characters is refused by the route with 422 (verified earlier).
+  2. Reasons pick list (fixed codes): `wrong_title`, `missing_text`, `extra_junk` (menus, cookie text), `cut_short`, `paywall_page`, `garbled_characters`, `other`.
+  3. Rule: a report stores `{id, urlKey, host, reason, note (max 280), at, extractedChars}`; it stores no page text and no cookies.
+  4. Rule: the list keeps at most 100 reports on this device; the 101st removes the oldest; each report can be deleted.
+  5. Rule: Export writes a JSON file with only host, reason, note, date and extracted length; the URL path and query are left out unless the user ticks 'Include the full address' (default off).
+  6. Rule: nothing is uploaded; sending the file to the team is a user action outside the app.
+  7. Rule: a fixture request (maintainer step) needs the saved HTML from the user separately; the app never reads the page again to attach it.
+- **Data:** Local `extractionReports` list as above, cap 100.
+- **API and events:** No server call; pure `buildReportExport(reports, includeUrl)` (new); events `extract.reported {reason}` with no URL.
+- **UI:** A 'Report a problem' action in the source menu; a sheet with the reason list, a note field and Save; a 'Reports (N)' page with Export and Delete.
 - **Repo placement:** `packages/core/src/extract/feedback.ts` (new), tests `packages/core/tests/feedback.test.ts` (new)
 - **Dependencies:** WKM-001
 - **Acceptance:**
-  - [ ] Report stored locally.
-  - [ ] Export works.
-- **Test plan:** Manual.
-- **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
-- **Arabic and RTL:** no direction-specific behavior.
+  - [ ] A report stores no page text.
+  - [ ] The 101st report removes the oldest.
+  - [ ] Export without the tick contains no path or query.
+  - [ ] Export with the tick contains the full address.
+  - [ ] Nothing is sent over the network.
+- **Test plan:** Tests (new): `report_has_no_page_text`, `cap_100_drops_oldest`, `note_281_rejected`, `export_omits_path_by_default` (input 'https://a.dev/x?y=1' gives host 'a.dev' only), `export_includes_url_when_ticked`, `reason_codes_fixed_list`, `no_network_call_on_save` (fetch spy), `delete_one_report`, `event_has_no_url`.
+- **Sources:** `packages/core/src/ingest.ts` (lines 59 to 345), `packages/db/src/schema.ts` (the `sources` table) and `packages/core/tests/ingest.test.ts` (read) and our design.
+- **Baseline:** `[ ]` no report action or list exists; the extraction order and thresholds it describes are verified in `extractArticleFromHtml`.
+- **Arabic and RTL:** Reason names exist in Arabic; the note field accepts Arabic and keeps its direction.
 
 ### WKM-008 Extraction limits and timeouts
 - **Parent / sub-features:** WKM-001.
