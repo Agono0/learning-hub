@@ -13,7 +13,7 @@ These entries own the filter builder's interaction layer. Operator semantics liv
   2. The builder opens as a panel under the button (desktop) or a sheet (phone, BLK-347's family), showing the clause tree (proposal).
   3. Active filters also render as chips on the view chrome (DBS-420), removable without opening the builder (proposal).
   4. The builder applies live to the open view as a DBS-400 draft (pinned; Save and Reset per that entry).
-  5. The panel never covers the first rows of the view it filters (proposal; anchored placement, the BLK-393 hint-placement posture).
+  5. The panel never covers the first rows of the view it filters (proposal; anchored placement, the DBS-393 rule 4 non-covering posture).
 - **Data:** none beyond view config.
 - **API and events:** none.
 - **UI:** button, panel, chips.
