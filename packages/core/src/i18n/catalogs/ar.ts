@@ -901,4 +901,29 @@ export const ar: Record<string, string> = {
   'focus.notice.sessionEndedShared': 'انتهت جلستك.',
   'focus.notice.startAnother': 'ابدأ جلسة أخرى',
   'focus.notice.dismiss': 'إغلاق',
+  'settings.focus.shared.enabled.label': 'وضع المكان المشترك',
+  'settings.focus.shared.enabled.description':
+    'أخفِ المهمة والخطة والملاحظة والسلسلة واسم الحساب على هذا الجهاز. يبقى المؤقت والصوت فقط.',
+  'settings.focus.shared.hideTitle.label': 'إخفاء عنوان المهمة',
+  'settings.focus.shared.hideTitle.description':
+    'اعرض تسمية محايدة بدل عنوان المهمة على هذا الجهاز.',
+  'settings.focus.shared.lockScreenTitle.label': 'العنوان على شاشة القفل',
+  'settings.focus.shared.lockScreenTitle.description':
+    'اعرض عنوان المهمة على شاشة القفل. متوقف افتراضيًا، ويتجاوزه وضع المكان المشترك.',
+  'focus.shared.titleHidden': 'جلسة تركيز',
+  'focus.shared.confirm':
+    'وضع المكان المشترك يعمل. المهمة والخطة والملاحظة والسلسلة واسم الحساب مخفية على هذه الشاشة.',
+  'focus.shared.quickExit': 'خروج سريع',
+  'focus.shared.quickExitRunning': 'الجلسة تعمل',
+  'focus.shared.quickExitBack': 'أظهر الجلسة مرة أخرى',
+  'focus.shared.checklist.shown': 'ظاهر',
+  'focus.shared.checklist.hidden': 'مخفي',
+  'focus.shared.checklist.warning': 'وضعت علامة حساس على هذا العنصر وهو ظاهر.',
+  'focus.shared.item.task-title': 'عنوان المهمة',
+  'focus.shared.item.plan-block': 'كتلة الخطة',
+  'focus.shared.item.note': 'الملاحظة',
+  'focus.shared.item.streak': 'السلسلة',
+  'focus.shared.item.journal': 'اليوميات',
+  'focus.shared.item.participant-names': 'أسماء المشاركين',
+  'focus.shared.item.account-name': 'اسم الحساب',
 }

@@ -159,6 +159,8 @@ export function FocusLifecycle({
   // (switch, screen, background, speech, silent mode); this code asks and
   // obeys. Every cue also shows a line on screen, played or not.
   const cueStart = useStoredSetting<boolean>('focus.cue.start')
+  // Shared space mode (AMB-2200) also counts as a shared device for notices.
+  const sharedDeviceOn = useStoredSetting<boolean>('focus.shared.enabled') === true
   const cueEnd = useStoredSetting<boolean>('focus.cue.end')
   const cueMilestone = useStoredSetting<boolean>('focus.cue.milestone')
   const cueMilestoneMin = useStoredSetting<number>('focus.cue.milestone-minutes')
@@ -249,7 +251,7 @@ export function FocusLifecycle({
             endedByUser: false,
             discarded: false,
             alreadyShown: false,
-            sharedDevice: false,
+            sharedDevice: sharedDeviceOn,
             focusedMinutes: typeof saved.minutes === 'number' ? saved.minutes : 0,
           }),
         )

@@ -26,7 +26,15 @@ import {
   createFrictionGate,
   type FrictionGate,
 } from '@learning-hub/core/src/focus'
-import { parseHabitStartQuery } from '@learning-hub/core'
+import { createTranslator, parseHabitStartQuery } from '@learning-hub/core'
+import {
+  QUICK_EXIT_OFF,
+  quickExit,
+  returnFromQuickExit,
+  titleFor,
+  type DisplayPrivacy,
+  type QuickExit,
+} from '@learning-hub/core/src/focus/shared-display'
 import {
   DEFAULT_ALLOWED_DOMAINS,
   normalizeDomain,
@@ -359,6 +367,26 @@ export default function FocusPage() {
   const [lifecyclePhase, setLifecyclePhase] = useState<LifecyclePhase>('draft')
   const locale = useStoredSetting<string>('language.locale')
   const running = session !== null
+  // Shared screens (AMB-2200 to 2202): device settings choose what the
+  // screen shows; quick exit hides it all behind a neutral screen while the
+  // timer keeps running.
+  const sharedOn = useStoredSetting<boolean>('focus.shared.enabled') === true
+  const hideTitleOn = useStoredSetting<boolean>('focus.shared.hide-title') === true
+  const privacy: DisplayPrivacy = { shared: sharedOn, hideTitle: hideTitleOn }
+  const { t: tShared } = createTranslator(locale ?? 'en')
+  const [quick, setQuick] = useState<QuickExit>(QUICK_EXIT_OFF)
+  // Quick exit key (AMB-2202): Ctrl+Shift+X works in every mode.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'x') setQuick(quickExit())
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
+  const sessionTitle = (raw: string | null | undefined): string => {
+    const c = titleFor('screen', raw ?? null, privacy)
+    return c.title ?? (c.labelKey !== null ? tShared(c.labelKey) : 'Focus session')
+  }
 
   const startedAtMs = useRef<number | null>(null)
   const endTimeRef = useRef<number | null>(null)
@@ -880,12 +908,32 @@ export default function FocusPage() {
             </Reveal>
           )}
 
+          {quick.active && (
+            <div
+              role="dialog"
+              aria-label={tShared('focus.shared.quickExitRunning')}
+              className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-neutral-100 dark:bg-neutral-900"
+            >
+              <p className="label">{tShared('focus.shared.quickExitRunning')}</p>
+              <Button variant="ghost" onClick={() => setQuick((q) => returnFromQuickExit(q, true))}>
+                {tShared('focus.shared.quickExitBack')}
+              </Button>
+            </div>
+          )}
+
           {running && (
             <Reveal>
               <div className="panel space-y-4 text-center">
                 <div className="flex items-center justify-between">
-                  <p className="label">{session?.task ?? 'Focus session'}</p>
+                  <p className="label">{sessionTitle(session?.task)}</p>
                   <div className="flex items-center gap-2">
+                    <Button
+                      variant="ghost"
+                      className="border border-neutral-200 text-xs py-1 px-2.5"
+                      onClick={() => setQuick(quickExit())}
+                    >
+                      {tShared('focus.shared.quickExit')}
+                    </Button>
                     <Button
                       variant="ghost"
                       className="border border-emerald-500/30 text-status-success-text text-xs py-1 px-2.5 flex items-center"
@@ -1335,7 +1383,11 @@ export default function FocusPage() {
                   },
                 ]}
               />
-              <SessionHistoryRows sessions={sessions} />
+              <SessionHistoryRows
+                sessions={sessions}
+                hideTitles={sharedOn || hideTitleOn}
+                hiddenLabel={tShared('focus.shared.titleHidden')}
+              />
             </>
           )}
         </div>
@@ -1416,7 +1468,15 @@ export default function FocusPage() {
  * animation owner per element). Extracted as a component so the reveal hook
  * mounts exactly when rows exist.
  */
-function SessionHistoryRows({ sessions }: { sessions: FocusSession[] }) {
+function SessionHistoryRows({
+  sessions,
+  hideTitles,
+  hiddenLabel,
+}: {
+  sessions: FocusSession[]
+  hideTitles: boolean
+  hiddenLabel: string
+}) {
   const listRef = useGsapReveal<HTMLUListElement>({ stagger: 0.04 })
   return (
     <ul className="divide-y divide-neutral-200 text-sm dark:divide-(--hub-border)" ref={listRef}>
@@ -1429,7 +1489,7 @@ function SessionHistoryRows({ sessions }: { sessions: FocusSession[] }) {
                   MAX
                 </span>
               )}
-              {s.task ?? 'Focus session'}
+              {hideTitles ? hiddenLabel : (s.task ?? 'Focus session')}
             </p>
             <p className="text-xs text-tertiary">
               {new Date(s.startedAt).toLocaleString()} · planned {s.plannedMinutes}m
