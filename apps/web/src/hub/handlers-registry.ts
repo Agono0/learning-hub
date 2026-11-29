@@ -213,6 +213,14 @@ import * as notes from '../server/handlers/notes/route'
 import * as pages from '../server/handlers/pages/route'
 import * as pagesDaily from '../server/handlers/pages/daily/route'
 import * as pagesDailyTemplate from '../server/handlers/pages/daily/template/route'
+import * as noteSystemNoteTags from '../server/handlers/note-tags/route'
+import * as noteSystemNoteSearch from '../server/handlers/note-search/route'
+import * as noteSystemNoteProperties from '../server/handlers/note-properties/route'
+import * as noteSystemNotePropertiesId from '../server/handlers/note-properties/[id]/route'
+import * as noteSystemNoteTemplates from '../server/handlers/note-templates/route'
+import * as noteSystemNoteTemplatesId from '../server/handlers/note-templates/[id]/route'
+import * as noteSystemPeriodicNotes from '../server/handlers/periodic-notes/route'
+import * as noteSystemPeriodicNotesTemplate from '../server/handlers/periodic-notes/template/route'
 import * as pagesId from '../server/handlers/pages/[id]/route'
 import * as pagesMove from '../server/handlers/pages/[id]/move/route'
 import * as pagesRestore from '../server/handlers/pages/[id]/restore/route'
@@ -601,6 +609,14 @@ add('pages/[id]/history/[version]/restore', pagesHistoryRestore)
 add('pages/[id]/history/[version]/pin', pagesHistoryPin)
 add('pages/daily', pagesDaily)
 add('pages/daily/template', pagesDailyTemplate)
+add('note-tags', noteSystemNoteTags)
+add('note-search', noteSystemNoteSearch)
+add('note-properties', noteSystemNoteProperties)
+add('note-properties/[id]', noteSystemNotePropertiesId)
+add('note-templates', noteSystemNoteTemplates)
+add('note-templates/[id]', noteSystemNoteTemplatesId)
+add('periodic-notes', noteSystemPeriodicNotes)
+add('periodic-notes/template', noteSystemPeriodicNotesTemplate)
 add('workspaces', pageWorkspaces)
 add('notes/[id]', notesId)
 add('notes/export', notesExport)
