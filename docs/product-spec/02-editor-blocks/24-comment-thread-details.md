@@ -203,14 +203,14 @@ These entries expand BLK-317 (block-level comments entry points) into the full c
 - **Rules and edge cases:**
   1. Subset of inline marks: bold, italic, strikethrough, inline code, links, person mentions, emoji (proposal; no colors, no equations, no blocks).
   2. Bodies cap at 2,000 characters with a counter from 1,800 (proposal; comments are conversation, not documents).
-  3. Links auto-linkify (BLK-306 family rules, pinned) and unfurl never (proposal; no external fetches from comment rendering, privacy posture per the html-scan rules).
+  3. Links auto-linkify (BLK-128 rules, pinned) and unfurl never (proposal; no external fetches from comment rendering, privacy posture per the html-scan rules).
   4. Code spans render monospace with the LTR-run bidi rules (BLK-117, pinned).
   5. Editing history is not exposed in UI; only the edited mark (BLK-348 rule 1, pinned).
 - **Data:** body stored as the same rich-text run model (BLK-020, pinned).
 - **API and events:** none.
 - **UI:** message rendering.
 - **Repo placement:** web (new), tests (new).
-- **Dependencies:** BLK-020, BLK-117, BLK-306, BLK-348, html-scan rules.
+- **Dependencies:** BLK-020, BLK-117, BLK-128, BLK-348, html-scan rules.
 - **Acceptance:**
   - [ ] Subset enforcement test (a pasted color mark strips).
   - [ ] Cap and counter test.
