@@ -203,5 +203,14 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-1182..ARE-1187 exam question numeric answer tolerance authoring depth (`179-exam-numeric-answer-tolerance-authoring-depth.md`)
 - ARE-1188..ARE-1193 exam workspace instructions page depth (`180-exam-workspace-instructions-page-depth.md`)
 - ARE-1194..ARE-1199 exam results answer review comments depth (`181-exam-results-answer-review-comments-depth.md`)
+- ARE-1200..ARE-1205 exam reading time period depth (`182-exam-reading-time-period-depth.md`)
+- ARE-1206..ARE-1211 exam question image alt text depth (`183-exam-question-image-alt-text-depth.md`)
+- ARE-1212..ARE-1217 exam practice hint penalty depth (`184-exam-practice-hint-penalty-depth.md`)
+- ARE-1218..ARE-1223 exam mark rounding rules depth (`185-exam-mark-rounding-rules-depth.md`)
+- ARE-1224..ARE-1229 exam workspace handover notes depth (`186-exam-workspace-handover-notes-depth.md`)
+- ARE-1230..ARE-1235 exam results class summary page depth (`187-exam-results-class-summary-page-depth.md`)
+- ARE-1236..ARE-1241 exam question suggested time depth (`188-exam-question-suggested-time-depth.md`)
+- ARE-1242..ARE-1247 exam results learner reflection note depth (`189-exam-results-learner-reflection-note-depth.md`)
+- ARE-1248..ARE-1253 exam workspace cover sheet depth (`190-exam-workspace-cover-sheet-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
