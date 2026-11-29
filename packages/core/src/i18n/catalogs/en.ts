@@ -500,6 +500,33 @@ export const en: Record<string, string> = {
   'database.transfer.preview': 'Preview import',
   'database.transfer.commit': 'Import reviewed rows',
   'database.transfer.reset': 'Choose another file',
+  'database.grid.handle': 'Fill from this cell',
+  'database.grid.handleHelp':
+    'Drag, or press an arrow key, to copy this value into the next cells. Hold Alt to count numbers up.',
+  'database.grid.nothing': 'Nothing was written. No pasted cell could be read.',
+  'database.grid.pasted': 'Pasted {cells} cells.',
+  'database.grid.filled': 'Filled {cells} cells.',
+  'database.grid.rowsAdded': '{count} rows added.',
+  'database.grid.issues': '{count} cells could not be read and were left unchanged.',
+  'database.grid.undo': 'Undo',
+  'database.grid.undone': 'Undone.',
+  'database.grid.report': 'Download the unread cells',
+  'database.grid.confirmTitle': 'Write {cells} cells?',
+  'database.grid.confirmBody':
+    'This changes {cells} cells in one step. You can undo it right after.',
+  'database.grid.confirmGo': 'Write cells',
+  'database.grid.cancel': 'Cancel',
+  'database.importNew.title': 'Import as a new database',
+  'database.importNew.help':
+    'Creates a new database from a Learning Hub JSON file or a Trello board export. The current database is not changed.',
+  'database.importNew.kind': 'File type',
+  'database.importNew.json': 'Learning Hub JSON',
+  'database.importNew.trello': 'Trello board',
+  'database.importNew.file': 'Choose file',
+  'database.importNew.done': 'Created a database with {rows} rows. It is selected now.',
+  'database.importNew.warnings':
+    '{count} notes: some settings pointed at missing items and were dropped.',
+  'database.importNew.toolarge': 'That file is too large to import.',
   'database.transfer.json': 'Export whole database as JSON',
   'database.transfer.jsonNote':
     'JSON holds every property, view, row and row page. It ignores the saved view and any row selection.',

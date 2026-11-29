@@ -13,6 +13,8 @@ import { createTranslator } from '@learning-hub/core/i18n/index'
 import { useStoredSetting } from '@/lib/settings-store'
 import { DatabaseList } from './DatabaseList'
 import { DatabaseCellEditor } from './DatabaseCellEditor'
+import { useGridEdit } from './useGridEdit'
+import type { GridAnchor } from '@/lib/database-grid-ui'
 
 const control =
   'min-h-11 w-full min-w-28 rounded border border-neutral-300 bg-transparent px-2 py-2 text-sm dark:border-neutral-600'
@@ -26,6 +28,7 @@ export function DatabaseTable({
   toggleSelection,
   selectWindow,
   selectionLabel,
+  changed,
 }: {
   database: DatabaseState
   result: QueryResult
@@ -36,6 +39,8 @@ export function DatabaseTable({
   toggleSelection?: (id: string, range: boolean) => void
   selectWindow?: (checked: boolean) => void
   selectionLabel?: string
+  /** Reload the rows after a range paste or fill; without it grid editing is off. */
+  changed?: () => void
 }) {
   const [top, setTop] = useState(0)
   const viewport = useRef<HTMLDivElement>(null)
@@ -44,6 +49,9 @@ export function DatabaseTable({
     if (viewport.current) viewport.current.scrollTop = 0
   }, [viewId, result])
   const view = database.views.find((v) => v.id === viewId)!
+  // DBS-228: the focused cell is where a range paste starts and a fill copies from.
+  const [anchor, setAnchor] = useState<GridAnchor | null>(null)
+  const [dragTarget, setDragTarget] = useState<GridAnchor | null>(null)
   const locale = useStoredSetting<string>('language.locale'),
     { t } = createTranslator(locale)
   const settings = view.config.table ?? defaultTablePresentation(),
@@ -55,6 +63,13 @@ export function DatabaseTable({
       before,
       after,
     } = presentationWindow(result.rows.length, Math.max(0, top - 52), settings)
+  const grid = useGridEdit({
+    database,
+    rowIds: result.rows.map((r) => r.id),
+    propertyIds: columns.map((c) => c.property.id),
+    changed,
+    t,
+  })
   if (view.layout === 'list')
     return (
       <DatabaseList
@@ -125,6 +140,7 @@ export function DatabaseTable({
         data-testid="database-table-viewport"
         className="max-h-[480px] max-w-full overflow-auto rounded-xl border border-neutral-300 dark:border-neutral-600"
         onScroll={(e) => setTop(e.currentTarget.scrollTop)}
+        onPaste={(e) => grid.onPaste(e, anchor)}
       >
         <table
           className="table-fixed border-separate border-spacing-0 text-start text-sm"
@@ -175,8 +191,16 @@ export function DatabaseTable({
                   return (
                     <td
                       key={p.id}
+                      data-cell=""
+                      data-row-id={row.id}
+                      data-property-id={p.id}
+                      onFocus={() => setAnchor({ rowId: row.id, propertyId: p.id })}
                       style={columnStyle(column)}
-                      className={`${column.pinned ? 'z-10 md:sticky ' : ''}border-b border-neutral-200 bg-white align-top dark:border-neutral-700 dark:bg-neutral-950`}
+                      className={`${column.pinned ? 'z-10 md:sticky ' : 'relative '}${
+                        dragTarget?.rowId === row.id || dragTarget?.propertyId === p.id
+                          ? 'bg-neutral-100 dark:bg-neutral-900 '
+                          : ''
+                      }border-b border-neutral-200 bg-white align-top dark:border-neutral-700 dark:bg-neutral-950`}
                     >
                       <div style={{ height: rowHeight - 1 }} className="overflow-auto p-2">
                         {p.type === 'title' && (
@@ -212,6 +236,60 @@ export function DatabaseTable({
                           commit={(v) => edit(row.id, p.id, v)}
                         />
                       </div>
+                      {grid.enabled &&
+                        anchor?.rowId === row.id &&
+                        anchor.propertyId === p.id &&
+                        p.type !== 'title' && (
+                          <button
+                            type="button"
+                            data-testid="fill-handle"
+                            aria-label={t('database.grid.handle')}
+                            title={t('database.grid.handleHelp')}
+                            className="absolute bottom-0 end-0 z-20 h-4 w-4 cursor-crosshair touch-none rounded-sm border border-neutral-500 bg-white dark:bg-neutral-950"
+                            onPointerDown={(e) => {
+                              e.currentTarget.setPointerCapture(e.pointerId)
+                            }}
+                            onPointerMove={(e) => {
+                              if (!(e.buttons & 1)) return
+                              const hit = document
+                                .elementFromPoint(e.clientX, e.clientY)
+                                ?.closest<HTMLElement>('[data-cell]')
+                              setDragTarget(
+                                hit
+                                  ? {
+                                      rowId: hit.dataset.rowId!,
+                                      propertyId: hit.dataset.propertyId!,
+                                    }
+                                  : null,
+                              )
+                            }}
+                            onPointerUp={(e) => {
+                              const target = dragTarget
+                              setDragTarget(null)
+                              if (target) grid.fill(anchor, target, e.altKey)
+                            }}
+                            onKeyDown={(e) => {
+                              // Keyboard fill: one step per arrow press, Alt counts numbers up.
+                              const i = result.rows.findIndex((x) => x.id === row.id)
+                              const j = columns.findIndex((c) => c.property.id === p.id)
+                              if (e.key === 'ArrowDown' && result.rows[i + 1]) {
+                                e.preventDefault()
+                                grid.fill(
+                                  anchor,
+                                  { rowId: result.rows[i + 1].id, propertyId: p.id },
+                                  e.altKey,
+                                )
+                              } else if (e.key === 'ArrowRight' && columns[j + 1]) {
+                                e.preventDefault()
+                                grid.fill(
+                                  anchor,
+                                  { rowId: row.id, propertyId: columns[j + 1].property.id },
+                                  e.altKey,
+                                )
+                              }
+                            }}
+                          />
+                        )}
                     </td>
                   )
                 })}
@@ -248,6 +326,7 @@ export function DatabaseTable({
           </tbody>
         </table>
       </div>
+      {grid.panel}
     </section>
   )
 }
