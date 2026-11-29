@@ -101,7 +101,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A reader on
 - **Data:** the badge's own words.
 - **API and events:** none.
 - **UI:** the listing page; states: badge in dark theme.
-- **Repo placement:** `packages/core/src/a11y.ts` for contrast rules.
+- **Repo placement:** `packages/core/src/design-tokens/index.ts` for contrast math.
 - **Dependencies:** MKT-38200.
 - **Acceptance:**
   - [ ] Contrast kept.
@@ -111,7 +111,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A reader on
   - [ ] Large text works.
 - **Test plan:** unit (contrast path), manual script (read each badge at the largest text size).
 - **Sources:** our design.
-- **Baseline:** `[ ]` `packages/core/src/a11y.ts` holds contrast rules at commit 37105ab and no rule covers badges on a dark marketplace page.
+- **Baseline:** `[ ]` `packages/core/src/design-tokens/index.ts` holds `contrastRatio` and `assertAA` at commit 37105ab and no rule covers badges on a dark marketplace page.
 - **Arabic and RTL:** Direction independent.
 
 ### MKT-38204 Limits of a dark theme in the marketplace
