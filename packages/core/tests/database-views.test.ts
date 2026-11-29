@@ -1,0 +1,79 @@
+import { describe, expect, it } from 'vitest'
+import {
+  createDatabase,
+  addProperty,
+  duplicateView,
+  convertView,
+  deleteView,
+  putView,
+  trashProperty,
+  validateView,
+} from '../src/databases/index'
+const id = (n: number) => `0000000000000000000000${String(n).padStart(4, '0')}`
+const seed = () =>
+  addProperty(
+    createDatabase({
+      id: id(1),
+      workspaceId: id(2),
+      pageId: id(3),
+      title: 'DB',
+      titlePropertyId: id(4),
+      viewId: id(5),
+    }),
+    { id: id(6), name: 'Done', type: 'checkbox' },
+  )
+describe('isolated database views', () => {
+  it('duplicates config without copying rows or aliasing nested state', () => {
+    const s = seed(),
+      n = duplicateView(s, id(5), id(7))
+    expect(n.rows).toBe(s.rows)
+    n.views[1].config.filter.items.push({ propertyId: id(6), operator: 'eq', value: true })
+    expect(n.views[0].config.filter.items).toEqual([])
+  })
+  it('requires board grouping and preserves filters/sorts during conversion', () => {
+    const s = seed(),
+      v = {
+        ...s.views[0],
+        config: {
+          ...s.views[0].config,
+          sorts: [{ propertyId: id(4), direction: 'asc' as const }],
+          filter: {
+            op: 'and' as const,
+            items: [{ propertyId: id(6), operator: 'eq' as const, value: true }],
+          },
+        },
+      }
+    const n = putView(s, v)
+    expect(() => convertView(n, id(5), 'board')).toThrow('requires')
+    const board = convertView(n, id(5), 'board', id(6))
+    expect(board.views[0].config.filter).toEqual(v.config.filter)
+    expect(convertView(board, id(5), 'table').views[0].config.sorts).toEqual(v.config.sorts)
+  })
+  it('refuses last view deletion and moves default when needed', () => {
+    const s = seed()
+    expect(() => deleteView(s, id(5))).toThrow('last')
+    const n = deleteView(duplicateView(s, id(5), id(7)), id(5))
+    expect(n.defaultViewId).toBe(id(7))
+  })
+  it('refuses unknown/deleted visible properties, duplicate sorts and future versions', () => {
+    const s = seed()
+    for (const config of [
+      { ...s.views[0].config, version: 2 },
+      { ...s.views[0].config, visiblePropertyIds: [id(99)] },
+      {
+        ...s.views[0].config,
+        sorts: [
+          { propertyId: id(4), direction: 'asc' },
+          { propertyId: id(4), direction: 'desc' },
+        ],
+      },
+    ])
+      expect(() => validateView(s, { ...s.views[0], config } as never)).toThrow()
+  })
+  it('requires clearing query dependencies before property deletion', () => {
+    const s = seed(),
+      n = convertView(s, id(5), 'board', id(6))
+    expect(() => trashProperty(n, id(6), 1)).toThrow('Remove')
+    expect(trashProperty(s, id(6), 1).views[0].config.visiblePropertyIds).toEqual([id(4)])
+  })
+})
