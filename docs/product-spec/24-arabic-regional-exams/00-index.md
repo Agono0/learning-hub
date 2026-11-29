@@ -581,5 +581,14 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-3558..ARE-3563 exam calendar view choice depth (`566-exam-exam-calendar-view-choice-depth.md`)
 - ARE-3564..ARE-3569 exam sitting reminder time choice depth (`567-exam-sitting-reminder-time-choice-depth.md`)
 - ARE-3570..ARE-3575 exam result view printing rule depth (`568-exam-result-view-printing-rule-depth.md`)
+- ARE-3576..ARE-3581 exam undo last change rule depth (`569-exam-answer-undo-last-change-rule-depth.md`)
+- ARE-3582..ARE-3587 exam question navigation direction rule depth (`570-exam-question-navigation-direction-rule-depth.md`)
+- ARE-3588..ARE-3593 exam accessibility summary panel depth (`571-exam-sitting-accessibility-summary-panel-depth.md`)
+- ARE-3594..ARE-3599 exam answer spacing preserve rule depth (`572-exam-answer-spacing-preserve-rule-depth.md`)
+- ARE-3600..ARE-3605 exam form field error wording depth (`573-exam-exam-form-field-error-wording-depth.md`)
+- ARE-3606..ARE-3611 exam save failure notice depth (`574-exam-sitting-save-failure-notice-depth.md`)
+- ARE-3612..ARE-3617 exam question pagination display style depth (`575-exam-question-pagination-display-style-depth.md`)
+- ARE-3618..ARE-3623 exam answer confidence mark rule depth (`576-exam-answer-confidence-mark-rule-depth.md`)
+- ARE-3624..ARE-3629 exam result chart display depth (`577-exam-exam-result-chart-display-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
