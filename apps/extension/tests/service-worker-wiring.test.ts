@@ -14,6 +14,7 @@ type Listener = (...a: unknown[]) => unknown
 let store: Record<string, unknown>
 let dynamicRules: Array<{ id: number }>
 let alarmListener: Listener
+let navListener: Listener
 let webCalls = 0
 const updates: Array<{ removeRuleIds: number[]; addRules: unknown[] }> = []
 
@@ -29,7 +30,7 @@ function installChrome() {
     contextMenus: undefined,
     alarms: { create: () => {}, onAlarm: { addListener: (l: Listener) => (alarmListener = l) } },
     tabs: { onUpdated: noop },
-    webNavigation: undefined,
+    webNavigation: { onBeforeNavigate: { addListener: (l: Listener) => (navListener = l) } },
     storage: {
       local: {
         get: async () => ({ ...store }),
@@ -120,6 +121,28 @@ describe('service worker + mocked chrome', () => {
     })
     expect(updates.length).toBeGreaterThan(0)
     expect(JSON.stringify(updates.at(-1)?.addRules)).toContain('a.example')
+  })
+
+  it('reports a blocked top-level navigation once and ignores a sub-frame load', async () => {
+    const frictionPosts: string[] = []
+    store = {
+      lastKnownLock: {
+        active: true,
+        endsAt: iso(NOW + 3_600_000),
+        domains: ['a.example'],
+        source: 'loopback',
+      },
+    }
+    await load((u) => {
+      if (u.includes('/api/friction')) frictionPosts.push(u)
+      return new Response('{}')
+    })
+    navListener({ url: 'https://blocked.example/', frameId: 2, tabId: 1 })
+    await flush()
+    expect(frictionPosts).toEqual([])
+    navListener({ url: 'https://blocked.example/', frameId: 0, tabId: 1 })
+    await flush()
+    expect(frictionPosts).toHaveLength(1)
   })
 
   it('a legacy cached lock keeps blocking offline, is stamped once and stays legacy', async () => {

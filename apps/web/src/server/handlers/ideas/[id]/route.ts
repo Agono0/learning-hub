@@ -36,6 +36,8 @@ export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id:
 export const DELETE = withRoute(async (_req: Request, ctx: { params: Promise<{ id: string }> }) => {
   const { id } = await ctx.params
   const ideaId = Number(id)
-  deleteIdea(ideaId)
+  // Honest result: 404 when nothing was deleted (headless server parity).
+  const ok = deleteIdea(ideaId)
+  if (!ok) return Response.json({ error: 'not found' }, { status: 404 })
   return Response.json({ ok: true })
 })

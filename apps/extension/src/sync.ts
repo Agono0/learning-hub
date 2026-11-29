@@ -110,6 +110,13 @@ async function fromLoopback(deps: SyncDeps, state: ExtensionState): Promise<Stor
   })
   const json = r?.ok ? (r.json as Record<string, unknown> | null) : null
   if (!json || typeof json !== 'object') return null
+  // Unauthenticated path: refuse an active lock that claims to outlast the product ceiling, so a
+  // process squatting on the port cannot install a lock longer than any signed one could be.
+  const endsAt = typeof json.endsAt === 'string' ? json.endsAt : null
+  if (json.active && endsAt !== null) {
+    const end = Date.parse(endsAt)
+    if (Number.isFinite(end) && end - deps.now() > MAX_LOCK_HORIZON_MS) return null
+  }
   // Periodic heartbeat, fire and forget.
   void fetchJson(deps, `${base}/v1/heartbeat`, {
     method: 'POST',
@@ -121,7 +128,7 @@ async function fromLoopback(deps: SyncDeps, state: ExtensionState): Promise<Stor
   })
   return {
     active: Boolean(json.active),
-    endsAt: typeof json.endsAt === 'string' ? json.endsAt : null,
+    endsAt,
     domains: Array.isArray(json.domains)
       ? json.domains.filter((d): d is string => typeof d === 'string')
       : [],

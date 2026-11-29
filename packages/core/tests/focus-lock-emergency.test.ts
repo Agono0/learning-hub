@@ -5,14 +5,14 @@ import {
   mergeAllowlists,
   normalizeAppName,
   sessionAllowlistSchema,
-  SYSTEM_ALLOWED_APPS,
+  ANDROID_SYSTEM_APPS,
 } from '../src/focus-lock/emergency.js'
 
 describe('emergency allowlist enforcement (M2-15)', () => {
   it('keeps the dialer reachable even with an empty user allowlist', () => {
     const enforced = mergeAllowlists([])
-    expect(enforced.length).toBeGreaterThanOrEqual(SYSTEM_ALLOWED_APPS.length)
-    for (const system of SYSTEM_ALLOWED_APPS) {
+    expect(enforced.length).toBeGreaterThanOrEqual(ANDROID_SYSTEM_APPS.length)
+    for (const system of ANDROID_SYSTEM_APPS) {
       expect(enforced).toContain(normalizeAppName(system))
     }
   })
@@ -62,7 +62,7 @@ describe('sessionAllowlistSchema', () => {
   it('applies calm defaults for empty input', () => {
     const parsed = sessionAllowlistSchema.parse({})
     expect(parsed.domains).toEqual([])
-    expect(parsed.apps).toEqual(SYSTEM_ALLOWED_APPS.map((a) => normalizeAppName(a)))
+    expect(parsed.apps).toEqual(ANDROID_SYSTEM_APPS.map((a) => normalizeAppName(a)))
   })
 
   it('round-trips through JSON the way the session record stores it', () => {

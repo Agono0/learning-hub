@@ -190,6 +190,36 @@ describe('runSync fallback orchestration', () => {
     expect(h.urls.some((u) => u.includes('/api/focus/max'))).toBe(false)
   })
 
+  it('refuses a loopback lock past the 4h ceiling and falls back to the verified web proof', async () => {
+    const h = harness(
+      { pairingToken: TOKEN },
+      async (u) => json({ proof: await goodProof(u) }),
+      () => json({ active: true, endsAt: iso(NOW + 5 * H), domains: ['squat.example'] }),
+    )
+    expect(await runSync(h.deps)).toBe('fallback-verified')
+    expect(h.saved[0]).toMatchObject({ source: 'fallback-verified', domains: ['a.example'] })
+    expect(h.urls.some((u) => u.includes('/v1/heartbeat'))).toBe(false)
+  })
+
+  it('a loopback lock past the ceiling with no web proof leaves the cache in charge', async () => {
+    const h = harness(
+      { pairingToken: TOKEN, lastKnownLock: cached() },
+      () => json({}),
+      () => json({ active: true, endsAt: iso(NOW + 5 * H), domains: ['squat.example'] }),
+    )
+    expect(await runSync(h.deps)).toBe('cache')
+    expect(h.rules).toEqual([['cached.example']])
+  })
+
+  it('accepts a loopback lock exactly at the 4h ceiling', async () => {
+    const h = harness(
+      { pairingToken: TOKEN },
+      () => json({}),
+      () => json({ active: true, endsAt: iso(NOW + 4 * H), domains: ['l.example'] }),
+    )
+    expect(await runSync(h.deps)).toBe('loopback')
+  })
+
   it('never sends the token in a URL or body of the web fallback', async () => {
     const h = harness({ pairingToken: TOKEN }, async (u) => json({ proof: await goodProof(u) }))
     await runSync(h.deps)
