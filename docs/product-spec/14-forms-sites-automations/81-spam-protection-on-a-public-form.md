@@ -36,7 +36,7 @@ Read in the tree before writing:
 - **Parent / sub-features:** SPM-001. Children SPM-002.1 (the folder), SPM-002.2 (rescue).
 - **What it does:** Junk submissions sit in a separate junk view per form, excluded from inbox, summary, export and response counts; the owner can rescue a false positive into the inbox or empty the folder.
 - **Rules and edge cases:**
-  - 1. Junk is excluded from every count and view by default, including MXR-001's response cap counting, because spam must not consume the owner's limits or pollute their numbers.
+  - 1. Junk is excluded from every count and view by default, including the response cap's counting (FRS-008's family), because spam must not consume the owner's limits or pollute their numbers.
   - 2. The junk view shows the reason class per item, because "we hid your responses" with no explanation is how trust dies.
   - 3. Rescue moves the submission to the inbox as if it arrived then, triggers nothing retroactively beyond the ordinary new-response path (notifications and automation fire on rescue, stated), because a rescued response that silently skips automation is a half-rescue.
   - 4. The junk folder empties itself after a stated retention (weeks), because keeping junk forever is a storage leak with extra steps.
@@ -45,7 +45,7 @@ Read in the tree before writing:
 - **API and events:** `response_rescue`, `junk_empty` mutations. Event `response.rescued`.
 - **UI:** the junk view with reason classes, rescue and empty actions.
 - **Repo placement:** the response views beside FRS-002's family, tests (`new`).
-- **Dependencies:** SPM-001, FRS-002, MXR-001, FRS-007.
+- **Dependencies:** SPM-001, FRS-002, FRS-008, FRS-007.
 - **Acceptance:**
   - [ ] Junk excluded everywhere, counts included.
   - [ ] Rescue restores fully.
