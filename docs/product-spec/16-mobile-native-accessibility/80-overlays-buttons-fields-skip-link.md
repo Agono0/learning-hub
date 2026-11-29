@@ -3,7 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover shared UI pieces in `apps/web/src/ui` (Sheet, Menu, Button, IconButton, Field, SkipLink), read in full, with the gaps found. See 16.76 and 16.77 for other shared pieces.
 
 ### SHT-001 Sheet and Menu behavior
-- **Parent / sub-features:** SHT-000 overlays. Children SHT-002.
+- **Parent / sub-features:** SHT-000 overlays.
 - **What it does:** The bottom sheet and the overflow menu are real shared components; this entry records what they do and the gaps against the keyboard patterns.
 - **Rules and edge cases:**
   1. Verified in `Sheet` (`apps/web/src/ui/Sheet.tsx`): a bottom sheet on phones and a centered modal from `md` up, `role="dialog"`, `aria-modal="true"`, `max-h-[90dvh]`; Escape closes; body scroll is locked by setting `overflow: hidden` and restored on close; focus moves to the panel (tabIndex -1) on open and returns to the opener on close; Tab and Shift+Tab cycle between the first and last focusable inside.
@@ -31,7 +31,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** The menu aligns to the start edge in RTL and the Close button label exists in Arabic.
 
 ### CTL-001 Button and IconButton rules
-- **Parent / sub-features:** CTL-000 controls. Children CTL-002.
+- **Parent / sub-features:** CTL-000 controls.
 - **What it does:** The two shared buttons carry the 44 px touch rule and the loading state; screens must use them instead of raw buttons.
 - **Rules and edge cases:**
   1. Verified in `Button` (`apps/web/src/ui/Button.tsx`): variants `primary`, `secondary`, `ghost`, `danger`, `bare`; `type` defaults to `button` so a button inside a form never submits by accident; `loading` shows a spinner, sets `aria-busy` and disables the button; an optional leading icon.
@@ -45,7 +45,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** Props only.
 - **UI:** Primary one per screen, secondary and ghost for the rest; spinner replaces the glyph; focus ring 2 px accent.
 - **Repo placement:** `packages/core/src/apps/web/src/ui/Button.tsx, apps/web/src/ui/IconButton.tsx (exist).ts` (new), tests `packages/core/tests/IconButton.tsx (exist).test.ts` (new)
-- **Dependencies:** CTL-002
+- **Dependencies:** none
 - **Acceptance:**
   - [ ] A button without type inside a form does not submit.
   - [ ] IconButton without a label does not compile.
@@ -58,7 +58,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Icons that show direction (arrows, chevrons) are mirrored in RTL.
 
 ### SKL-001 Field labels and skip link
-- **Parent / sub-features:** SKL-000 form chrome. Children SKL-002.
+- **Parent / sub-features:** SKL-000 form chrome.
 - **What it does:** Form fields and the skip link are shared pieces; the app uses one of them directly and has an unused duplicate of the other.
 - **Rules and edge cases:**
   1. Verified in `Field` (`apps/web/src/ui/Field.tsx`): `TextField`, `TextArea` (min height 96 px) and `SelectField` wrap a label bound with `htmlFor` and a `useId` id; an error sets `aria-invalid` and `aria-describedby` to the error paragraph, otherwise the hint is the description.
