@@ -155,7 +155,7 @@ export function MaxFocusExitGate({
   // ── Step 3a: first use — set the PIN that will gate this and future exits. ──
   if (!vault) {
     return (
-      <div className="mx-auto max-w-md space-y-3 rounded-xl border border-(--hub-border) bg-(--hub-panel-2) p-4 text-left">
+      <div className="mx-auto max-w-md space-y-3 rounded-xl border border-(--glass-border) bg-(--hub-panel-2) p-4 text-left">
         <div className="flex items-center gap-2 text-sm font-semibold text-strong">
           <ShieldCheck className="h-4 w-4 text-status-success-text" />
           {vaultChecked ? 'Set your exit PIN (first use)' : 'Checking PIN setup…'}

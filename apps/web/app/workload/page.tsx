@@ -62,7 +62,7 @@ export default function WorkloadStudioPage() {
       {/* Spaced Repetition Scheduling Foundations — entrance beat 2 */}
       <ClayIn
         delayS={staggerDelay(2)}
-        className="rounded-2xl border border-(--hub-border) bg-(--hub-panel) p-6"
+        className="rounded-2xl border border-(--glass-border) bg-(--hub-panel) p-6"
       >
         <div className="flex items-center gap-2.5 mb-3">
           <Sparkles className="h-5 w-5 text-indigo-400" />

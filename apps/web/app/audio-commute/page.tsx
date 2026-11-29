@@ -319,7 +319,7 @@ export default function AudioCommutePage() {
 
       {/* Studio View Mode Switcher */}
       <ClayIn delayS={staggerDelay(1)}>
-        <div className="border-b border-(--hub-border) pb-3">
+        <div className="border-b border-(--glass-border) pb-3">
           <ChipPicker<'studio' | 'classic'>
             label="Audio commute view"
             items={[

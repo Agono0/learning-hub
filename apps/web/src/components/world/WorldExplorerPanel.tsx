@@ -44,7 +44,7 @@ export function WorldExplorerPanel({
             type="button"
             aria-pressed={selected === item.id}
             onClick={() => onSelect(item.id)}
-            className="min-h-11 rounded-xl border border-(--hub-border) p-3 text-left text-sm hover:bg-(--hub-surface-hover) focus-visible:outline-2 focus-visible:outline-offset-2"
+            className="min-h-11 rounded-xl border border-(--glass-border) p-3 text-left text-sm hover:bg-(--hub-surface-hover) focus-visible:outline-2 focus-visible:outline-offset-2"
           >
             <span className="block font-semibold">{item.name}</span>
             <span className="text-secondary">{item.activity}</span>
@@ -53,7 +53,7 @@ export function WorldExplorerPanel({
       </div>
       {landmark ? (
         <div
-          className="space-y-3 rounded-xl border border-(--hub-border) p-3"
+          className="space-y-3 rounded-xl border border-(--glass-border) p-3"
           aria-label="Selected landmark"
         >
           <h3 className="font-semibold">{landmark.name}</h3>

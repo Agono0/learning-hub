@@ -1107,7 +1107,7 @@ function GuildsSection({ identity }: { identity?: IdentityResponse['identity'] }
         </div>
 
         {showCreate && (
-          <div className="space-y-3 rounded-xl border border-(--hub-border) bg-(--hub-panel-2) p-4">
+          <div className="space-y-3 rounded-xl border border-(--glass-border) bg-(--hub-panel-2) p-4">
             <h3 className="text-xs font-semibold uppercase tracking-wider text-faint">
               Found a Study Clan
             </h3>
@@ -1165,7 +1165,7 @@ function GuildsSection({ identity }: { identity?: IdentityResponse['identity'] }
                 className={`cursor-pointer rounded-xl border p-4 transition-colors ${
                   selectedGuildId === g.id
                     ? 'border-indigo-500 bg-indigo-500/10'
-                    : 'border-(--hub-border) bg-(--hub-panel-2) hover:border-indigo-400'
+                    : 'border-(--glass-border) bg-(--hub-panel-2) hover:border-indigo-400'
                 }`}
               >
                 <div className="flex items-start justify-between">
@@ -1245,7 +1245,7 @@ function GuildsSection({ identity }: { identity?: IdentityResponse['identity'] }
               {(guildDetailQuery.data.members ?? []).map((m) => (
                 <div
                   key={m.id}
-                  className="flex items-center justify-between rounded-lg border border-(--hub-border) bg-(--hub-panel-2) p-2.5 text-xs"
+                  className="flex items-center justify-between rounded-lg border border-(--glass-border) bg-(--hub-panel-2) p-2.5 text-xs"
                 >
                   <div className="flex items-center gap-2">
                     <span className="font-semibold text-strong">{m.alias}</span>

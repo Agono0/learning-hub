@@ -339,7 +339,7 @@ export default function AnalyticsPage() {
 
         {/* Visual Reliability Diagram (SVG: Expected vs Empirical Accuracy) */}
         {d && d.calibration.some((c) => c.actual != null) && (
-          <div className="rounded-xl border border-(--hub-border) bg-(--hub-panel) p-4 space-y-2">
+          <div className="rounded-xl border border-(--glass-border) bg-(--hub-panel) p-4 space-y-2">
             <div className="flex items-center justify-between text-xs text-faint">
               <span>Reliability Curve (Dashed line = Ideal y=x calibration)</span>
               <span className="text-xs text-tertiary">x: predicted | y: empirical</span>

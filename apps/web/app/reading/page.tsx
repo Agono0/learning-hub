@@ -1157,7 +1157,7 @@ export default function ReadingPage() {
                     </div>
 
                     {exposureQuery.data?.coverageAnalysis && (
-                      <div className="rounded-xl border border-(--hub-border) bg-(--hub-panel) p-4 space-y-2">
+                      <div className="rounded-xl border border-(--glass-border) bg-(--hub-panel) p-4 space-y-2">
                         <div className="flex items-center justify-between text-xs">
                           <span className="font-semibold text-body">
                             Current Reading Text Lexical Coverage
@@ -1206,7 +1206,7 @@ export default function ReadingPage() {
                           exposure ledger!
                         </p>
                       ) : (
-                        <div className="divide-y divide-(--hub-border) rounded-xl border border-(--hub-border) bg-(--hub-sunken)">
+                        <div className="divide-y divide-(--hub-border) rounded-xl border border-(--glass-border) bg-(--hub-sunken)">
                           {(exposureQuery.data?.words ?? []).map((word) => (
                             <div
                               key={word.normalized}
@@ -1244,7 +1244,7 @@ export default function ReadingPage() {
                                       snippet: `Encountered ${word.encounterCount} times across reading.`,
                                     })
                                   }
-                                  className="text-xs flex items-center gap-1 border border-(--hub-border) hover:border-indigo-500/60"
+                                  className="text-xs flex items-center gap-1 border border-(--glass-border) hover:border-indigo-500/60"
                                 >
                                   <Plus className="h-3.5 w-3.5 text-indigo-400" />
                                   Turn into Card

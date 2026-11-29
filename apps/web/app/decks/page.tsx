@@ -423,7 +423,7 @@ export default function DecksPage() {
             className={`rounded-lg border px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-(--ac-strong) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg) focus-visible:outline-none [@media(pointer:coarse)]:min-h-11 ${
               activeDeck === null
                 ? 'border-indigo-500 bg-indigo-600/10 text-indigo-600 dark:text-indigo-300'
-                : 'border-(--hub-border) text-secondary'
+                : 'border-(--glass-border) bg-(--glass-bg) text-secondary'
             }`}
           >
             <Layers className="h-3.5 w-3.5" aria-hidden /> All decks
@@ -435,7 +435,7 @@ export default function DecksPage() {
               className={`group flex items-center gap-2 rounded-lg border px-3 py-2 text-sm ${
                 activeDeck === d.id
                   ? 'border-indigo-500 bg-indigo-600/10 text-indigo-600 dark:text-indigo-300'
-                  : 'border-(--hub-border) text-secondary'
+                  : 'border-(--glass-border) bg-(--glass-bg) text-secondary'
               }`}
             >
               <button

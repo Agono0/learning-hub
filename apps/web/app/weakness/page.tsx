@@ -457,7 +457,7 @@ export default function WeaknessRadarPage() {
                       <div className="rounded-lg bg-neutral-50 p-3 text-xs dark:bg-neutral-900/50">
                         <div className="font-semibold text-faint mb-1">Overloaded Leech:</div>
                         <div className="text-sm font-medium text-body">{leech.originalFront}</div>
-                        <div className="mt-1 border-t border-(--hub-border) pt-1 text-tertiary">
+                        <div className="mt-1 border-t border-(--glass-border) pt-1 text-tertiary">
                           {leech.originalBack}
                         </div>
                       </div>

@@ -1051,7 +1051,7 @@ export default function FocusPage() {
                 </div>
 
                 {/* Allowlist Snapshot Notice */}
-                <div className="mx-auto max-w-lg rounded-xl border border-(--hub-border) bg-(--hub-panel-2) p-3.5 text-left text-xs">
+                <div className="mx-auto max-w-lg rounded-xl border border-(--glass-border) bg-(--hub-panel-2) p-3.5 text-left text-xs">
                   <div className="font-semibold text-secondary mb-1 flex items-center gap-1.5">
                     <Globe className="h-3.5 w-3.5 text-indigo-400" />
                     Allowed Destinations:
@@ -1071,7 +1071,7 @@ export default function FocusPage() {
                       .map((d) => (
                         <span
                           key={d}
-                          className="rounded border border-(--hub-border) bg-(--hub-panel-2) px-2 py-0.5 text-secondary"
+                          className="rounded border border-(--glass-border) bg-(--hub-panel-2) px-2 py-0.5 text-secondary"
                         >
                           {d}
                         </span>
@@ -1172,7 +1172,7 @@ export default function FocusPage() {
                         {extraDomains.map((d) => (
                           <span
                             key={d}
-                            className="inline-flex items-center gap-1 rounded border border-(--hub-border) bg-(--hub-panel-2) px-2 py-0.5 text-xs text-secondary"
+                            className="inline-flex items-center gap-1 rounded border border-(--glass-border) bg-(--hub-panel-2) px-2 py-0.5 text-xs text-secondary"
                           >
                             {d}
                             <IconButton
@@ -1210,7 +1210,7 @@ export default function FocusPage() {
                         {extraApps.map((a) => (
                           <span
                             key={a}
-                            className="inline-flex items-center gap-1 rounded border border-(--hub-border) bg-(--hub-panel-2) px-2 py-0.5 text-xs text-secondary"
+                            className="inline-flex items-center gap-1 rounded border border-(--glass-border) bg-(--hub-panel-2) px-2 py-0.5 text-xs text-secondary"
                           >
                             {a}
                             <IconButton
