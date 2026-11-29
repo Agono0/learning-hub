@@ -262,3 +262,32 @@ it('refuses excess distinct groups and orders numbers numerically', () => {
   }))
   expect(() => queryChart({ ...state, rows }, view, { timeZone: 'UTC' })).toThrow('1000 groups')
 })
+
+it('applies saved filters to numeric aggregation before grouping', () => {
+  let { state } = fixture()
+  const property = state.properties[2].id
+  const selected = {
+    ...state.views[0],
+    config: {
+      ...state.views[0].config,
+      filter: {
+        op: 'and' as const,
+        items: [{ propertyId: property, operator: 'gt' as const, value: 5 }],
+      },
+    },
+  }
+  for (const value of [2, 7, 9])
+    state = addRow(
+      state,
+      {
+        id: newBlockId(),
+        pageId: newBlockId(),
+        title: String(value),
+        values: { [property]: value },
+      },
+      1,
+    )
+  const result = queryChart(state, selected, { timeZone: 'UTC' })
+  expect(result.rowCount).toBe(2)
+  expect(result.total).toBe(16)
+})

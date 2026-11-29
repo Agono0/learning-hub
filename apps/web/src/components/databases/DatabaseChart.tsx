@@ -52,6 +52,7 @@ export function DatabaseChart({
     (settings.aggregation === 'count' || !!property)
   useEffect(() => {
     setResult(null)
+    setError('')
     if (!setup) return
     let alive = true
     queryDatabaseChart(database.id, database.workspaceId, view.id, view.config, {
@@ -395,10 +396,14 @@ export function DatabaseChart({
                           strokeWidth="28"
                         />
                         {(() => {
-                          const total = result.groups.reduce((sum, g) => sum + (g.value ?? 0), 0)
+                          const scale = Math.max(1, ...result.groups.map((g) => g.value ?? 0))
+                          const total = result.groups.reduce(
+                            (sum, g) => sum + (g.value ?? 0) / scale,
+                            0,
+                          )
                           let offset = 0
                           return result.groups.map((group) => {
-                            const fraction = total ? (group.value ?? 0) / total : 0,
+                            const fraction = total ? (group.value ?? 0) / scale / total : 0,
                               start = offset
                             offset += fraction
                             return (
@@ -422,7 +427,7 @@ export function DatabaseChart({
                           })
                         })()}
                         <text x="120" y="120" textAnchor="middle" fontSize="14" fill="currentColor">
-                          {format(result.groups.reduce((sum, g) => sum + (g.value ?? 0), 0))}
+                          {format(result.total)}
                         </text>
                       </svg>
                       {result.groups.every((g) => !g.value) && (
@@ -465,7 +470,7 @@ export function DatabaseChart({
           )}
         </>
       ) : (
-        <p role="status">{t('database.chart.loading')}</p>
+        !error && <p role="status">{t('database.chart.loading')}</p>
       )}
       {error && (
         <p role="alert" className="break-words text-sm text-red-700 dark:text-red-300">

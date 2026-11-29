@@ -92,4 +92,44 @@ test('chart drafts, aggregates, table, negative refusal and narrow RTL rendering
     })
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
   }
+  await page.getByLabel('Group by', { exact: true }).selectOption(metric)
+  await page.getByLabel('Chart type', { exact: true }).selectOption('line')
+  await expect(
+    page.getByRole('img', { name: 'Ordered line chart, gaps stay disconnected', exact: true }),
+  ).toBeVisible()
+  await page.screenshot({
+    path: 'ui-screenshots/database-chart-line.png',
+    fullPage: true,
+    animations: 'disabled',
+  })
+  await page.getByLabel('Chart type', { exact: true }).selectOption('donut')
+  await page.getByLabel('Search this collection', { exact: true }).fill('Category 1')
+  await expect(page.getByRole('img', { name: 'Donut chart', exact: true })).toBeVisible()
+  await page.screenshot({
+    path: 'ui-screenshots/database-chart-donut.png',
+    fullPage: true,
+    animations: 'disabled',
+  })
+  for (const [title, value] of [
+    ['Zero card', 0],
+    ['Empty card', null],
+  ] as const)
+    expect(
+      (
+        await page.request.post(`/api/databases/${databaseId}/rows?workspaceId=${workspaceId}`, {
+          data: { title, values: { [metric]: value } },
+        })
+      ).ok(),
+    ).toBe(true)
+  await page.getByLabel('Search this collection', { exact: true }).fill('Zero card')
+  await expect(
+    page.getByText('All values are zero or empty. No proportions to draw.', { exact: true }),
+  ).toBeVisible()
+  await page.getByLabel('Chart type', { exact: true }).selectOption('number')
+  await expect(page.getByLabel('Aggregate value', { exact: true })).toHaveText('0')
+  await page.getByLabel('Search this collection', { exact: true }).fill('Empty card')
+  await expect(page.getByLabel('Aggregate value', { exact: true })).toHaveText('—')
+  await expect(
+    page.getByText('All numeric cells are empty. A dash is not zero.', { exact: true }),
+  ).toBeVisible()
 })
