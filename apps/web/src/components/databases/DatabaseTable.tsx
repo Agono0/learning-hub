@@ -2,10 +2,16 @@
 import React, { useEffect, useRef, useState } from 'react'
 import {
   type CellValue,
-  type DatabaseProperty,
+  defaultTablePresentation,
+  presentationWindow,
+  presentationColumns,
+  cellText,
   type DatabaseState,
   type QueryResult,
 } from '@learning-hub/core/databases/index'
+import { createTranslator } from '@learning-hub/core/i18n/index'
+import { useStoredSetting } from '@/lib/settings-store'
+import { DatabaseList } from './DatabaseList'
 import { DatabaseCellEditor } from './DatabaseCellEditor'
 
 const control =
@@ -38,12 +44,30 @@ export function DatabaseTable({
     if (viewport.current) viewport.current.scrollTop = 0
   }, [viewId, result])
   const view = database.views.find((v) => v.id === viewId)!
-  const properties = view.config.visiblePropertyIds
-    .map((id) => database.properties.find((p) => p.id === id && p.deletedAt === null))
-    .filter((p): p is DatabaseProperty => !!p)
-  const rowHeight = 128,
-    start = Math.max(0, Math.floor(top / rowHeight) - 2),
-    end = Math.min(result.rows.length, start + 10)
+  const locale = useStoredSetting<string>('language.locale'),
+    { t } = createTranslator(locale)
+  const settings = view.config.table ?? defaultTablePresentation(),
+    columns = presentationColumns(database, view.config),
+    {
+      height: rowHeight,
+      start,
+      end,
+      before,
+      after,
+    } = presentationWindow(result.rows.length, Math.max(0, top - 52), settings)
+  if (view.layout === 'list')
+    return (
+      <DatabaseList
+        database={database}
+        view={view}
+        result={result}
+        edit={edit}
+        trash={trash}
+        selected={selected}
+        toggleSelection={toggleSelection}
+        selectionLabel={selectionLabel}
+      />
+    )
   if (view.layout === 'board')
     return (
       <div className="flex max-w-full gap-3 overflow-x-auto pb-4" aria-label="Database board">
@@ -85,108 +109,145 @@ export function DatabaseTable({
         {!result.groups.length && <p className="p-4">No matching rows.</p>}
       </div>
     )
+  const columnStyle = (column: (typeof columns)[number]) => ({
+    width: column.width,
+    minWidth: column.width,
+    maxWidth: column.width,
+    ...(column.pinned ? { insetInlineStart: column.offset } : {}),
+  })
   return (
-    <div
-      ref={viewport}
-      className="max-h-[480px] max-w-full overflow-auto rounded-xl border border-neutral-300 dark:border-neutral-600"
-      onScroll={(e) => setTop(e.currentTarget.scrollTop)}
-    >
-      <table className="w-full border-collapse text-start text-sm">
-        <caption className="sr-only">{database.title} rows</caption>
-        <thead className="sticky top-0 z-10 bg-neutral-100 dark:bg-neutral-900">
-          <tr>
-            <th className="p-3 text-start">
-              {selectWindow && (
-                <input
-                  type="checkbox"
-                  aria-label={selectionLabel}
-                  checked={
-                    result.rows.length > 0 && result.rows.every((r) => selected.includes(r.id))
-                  }
-                  onChange={(e) => selectWindow(e.target.checked)}
-                  className="me-2 h-5 w-5"
-                />
-              )}
-              Row
-            </th>
-            {properties.map((p) => (
-              <th key={p.id} scope="col" className="p-3 text-start" dir="auto">
-                {p.name}
-              </th>
-            ))}
-            <th className="p-3">Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          {start > 0 && (
-            <tr aria-hidden="true">
-              <td colSpan={properties.length + 2} style={{ height: start * rowHeight }} />
-            </tr>
-          )}
-          {result.rows.slice(start, end).map((row) => (
-            <tr
-              key={row.id}
-              style={{ height: rowHeight }}
-              className="border-t border-neutral-200 dark:border-neutral-700"
-            >
-              <th scope="row" className="min-w-32 p-3 text-start">
-                {toggleSelection && (
-                  <input
-                    type="checkbox"
-                    aria-label={`${selectionLabel}: ${row.title || row.id}`}
-                    checked={selected.includes(row.id)}
-                    onChange={() => {}}
-                    onClick={(e) => toggleSelection(row.id, e.shiftKey)}
-                    className="me-2 h-5 w-5"
-                  />
-                )}
-                <a
-                  className="underline"
-                  href={`/p?pageId=${encodeURIComponent(row.pageId)}`}
-                  dir="auto"
-                >
-                  {row.title || 'Untitled'}
-                </a>
-              </th>
-              {properties.map((p) => (
-                <td key={p.id} className="p-3 align-top">
-                  <DatabaseCellEditor
-                    key={`${row.updatedAt}:${p.id}`}
-                    row={row}
-                    property={p}
-                    commit={(v) => edit(row.id, p.id, v)}
-                  />
-                </td>
-              ))}
-              <td className="p-3">
-                <button
-                  className={control}
-                  onClick={() => {
-                    if (window.confirm('Move this row page to trash?')) void trash(row.id)
-                  }}
-                >
-                  Trash row
-                </button>
-              </td>
-            </tr>
-          ))}
-          {end < result.rows.length && (
-            <tr aria-hidden="true">
-              <td
-                colSpan={properties.length + 2}
-                style={{ height: (result.rows.length - end) * rowHeight }}
-              />
-            </tr>
-          )}
-          {!result.rows.length && (
+    <section className="min-w-0">
+      <p className="mb-2 text-xs">
+        {t('database.presentation.fixed')} {t('database.presentation.mobilePins')}
+      </p>
+      <div
+        ref={viewport}
+        data-testid="database-table-viewport"
+        className="max-h-[480px] max-w-full overflow-auto rounded-xl border border-neutral-300 dark:border-neutral-600"
+        onScroll={(e) => setTop(e.currentTarget.scrollTop)}
+      >
+        <table
+          className="table-fixed border-separate border-spacing-0 text-start text-sm"
+          style={{ width: columns.reduce((n, c) => n + c.width, 0) + 160 }}
+        >
+          <caption className="sr-only">
+            {database.title} {t('database.presentation.rows')}
+          </caption>
+          <thead className="sticky top-0 z-30 bg-neutral-100 dark:bg-neutral-900">
             <tr>
-              <td colSpan={properties.length + 2} className="p-6">
-                No matching rows.
-              </td>
+              {columns.map((column) => (
+                <th
+                  key={column.property.id}
+                  scope="col"
+                  style={columnStyle(column)}
+                  className={`${column.pinned ? 'z-20 md:sticky ' : ''}h-[52px] overflow-hidden border-b bg-neutral-100 px-2 text-start dark:bg-neutral-900`}
+                >
+                  {column.property.type === 'title' && selectWindow && (
+                    <input
+                      type="checkbox"
+                      className="me-2 h-5 w-5"
+                      aria-label={selectionLabel}
+                      checked={
+                        result.rows.length > 0 && result.rows.every((r) => selected.includes(r.id))
+                      }
+                      onChange={(e) => selectWindow(e.target.checked)}
+                    />
+                  )}
+                  <bdi>{column.property.name}</bdi>
+                </th>
+              ))}
+              <th className="min-w-40 px-2">{t('database.presentation.actions')}</th>
             </tr>
-          )}
-        </tbody>
-      </table>
-    </div>
+          </thead>
+          <tbody>
+            {before > 0 && (
+              <tr aria-hidden="true">
+                <td
+                  colSpan={columns.length + 1}
+                  style={{ height: before, padding: 0, border: 0 }}
+                />
+              </tr>
+            )}
+            {result.rows.slice(start, end).map((row) => (
+              <tr key={row.id} data-row-id={row.id} style={{ height: rowHeight }}>
+                {columns.map((column) => {
+                  const p = column.property
+                  return (
+                    <td
+                      key={p.id}
+                      style={columnStyle(column)}
+                      className={`${column.pinned ? 'z-10 md:sticky ' : ''}border-b border-neutral-200 bg-white align-top dark:border-neutral-700 dark:bg-neutral-950`}
+                    >
+                      <div style={{ height: rowHeight - 1 }} className="overflow-auto p-2">
+                        {p.type === 'title' && (
+                          <div className="mb-1 flex min-w-0 gap-2">
+                            {toggleSelection && (
+                              <input
+                                type="checkbox"
+                                className="mt-2 h-5 w-5 shrink-0"
+                                aria-label={`${selectionLabel}: ${row.title || row.id}`}
+                                checked={selected.includes(row.id)}
+                                onChange={() => {}}
+                                onClick={(e) => toggleSelection(row.id, e.shiftKey)}
+                              />
+                            )}
+                            <a
+                              className="min-h-11 min-w-0 break-words py-2 underline"
+                              href={`/p?pageId=${encodeURIComponent(row.pageId)}`}
+                              dir="auto"
+                            >
+                              {row.title || t('database.presentation.untitled')}
+                            </a>
+                          </div>
+                        )}
+                        {settings.wrapCells && p.type !== 'title' && (
+                          <p className="mb-2 whitespace-pre-wrap break-words" dir="auto">
+                            {cellText(row, p, locale)}
+                          </p>
+                        )}
+                        <DatabaseCellEditor
+                          key={`${row.updatedAt}:${p.id}`}
+                          row={row}
+                          property={p}
+                          commit={(v) => edit(row.id, p.id, v)}
+                        />
+                      </div>
+                    </td>
+                  )
+                })}
+                <td className="min-w-40 border-b border-neutral-200 align-top dark:border-neutral-700">
+                  <div className="overflow-auto p-2" style={{ height: rowHeight - 1 }}>
+                    <details className="min-w-0">
+                      <summary className="min-h-11 cursor-pointer rounded border px-3 py-2 text-sm">
+                        {t('database.presentation.trash')}
+                      </summary>
+                      <p className="py-2 text-xs">{t('database.presentation.confirmTrash')}</p>
+                      <button
+                        className="min-h-11 rounded border px-3 py-2 text-sm"
+                        onClick={() => void trash(row.id)}
+                      >
+                        {t('database.presentation.trash')}
+                      </button>
+                    </details>
+                  </div>
+                </td>
+              </tr>
+            ))}
+            {after > 0 && (
+              <tr aria-hidden="true">
+                <td colSpan={columns.length + 1} style={{ height: after, padding: 0, border: 0 }} />
+              </tr>
+            )}
+            {!result.rows.length && (
+              <tr>
+                <td colSpan={columns.length + 1} className="p-6">
+                  {t('database.presentation.empty')}
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+    </section>
   )
 }

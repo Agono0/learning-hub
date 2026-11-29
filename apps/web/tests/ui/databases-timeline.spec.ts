@@ -81,8 +81,8 @@ test('timeline setup, scales, grouped bars/list, viewer zones and reviewed dates
     .getByLabel('Timeline row to edit', { exact: true })
     .selectOption({ label: 'Unscheduled' })
   await page.getByLabel('Timeline target day', { exact: true }).fill('2026-12-05')
-  page.once('dialog', (dialog) => dialog.accept())
   await page.getByRole('button', { name: 'Review timeline change', exact: true }).click()
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Confirm', exact: true }).click()
   await expect(page.getByText('Unscheduled rows: 0', { exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Undo last timeline change', exact: true }).click()
   await expect(page.getByText('Unscheduled rows: 1', { exact: true })).toBeVisible()
@@ -99,8 +99,8 @@ test('timeline setup, scales, grouped bars/list, viewer zones and reviewed dates
     .selectOption({ label: 'خطة / Range' })
   await page.getByLabel('Timeline date operation', { exact: true }).selectOption('move')
   await page.getByLabel('Timeline target day', { exact: true }).fill('2026-12-02')
-  page.once('dialog', (dialog) => dialog.accept())
   await page.getByRole('button', { name: 'Review timeline change', exact: true }).click()
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Confirm', exact: true }).click()
   const rowDate = async () => {
     const response = await page.request.get(
       `/api/databases/${databaseId}/rows?workspaceId=${workspaceId}`,
@@ -113,8 +113,8 @@ test('timeline setup, scales, grouped bars/list, viewer zones and reviewed dates
   await expect.poll(rowDate).toEqual({ start: '2026-11-28', end: '2026-12-10', hasTime: false })
   await page.getByLabel('Timeline date operation', { exact: true }).selectOption('end')
   await page.getByLabel('Timeline target day', { exact: true }).fill('2026-12-12')
-  page.once('dialog', (dialog) => dialog.accept())
   await page.getByRole('button', { name: 'Review timeline change', exact: true }).click()
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Confirm', exact: true }).click()
   await expect.poll(rowDate).toEqual({ start: '2026-11-28', end: '2026-12-12', hasTime: false })
   await page.getByRole('button', { name: 'Undo last timeline change', exact: true }).click()
   await expect.poll(rowDate).toEqual({ start: '2026-11-28', end: '2026-12-10', hasTime: false })

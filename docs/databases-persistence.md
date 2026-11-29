@@ -124,3 +124,29 @@ Approved zone contract: date buckets use the explicitly shown viewer-local IANA 
 Approved Other contract: count and numeric aggregates are recomputed from unique underlying rows, including average/min/max, never summed from group aggregates. Multi-select rows can appear in multiple ordinary groups; the UI discloses membership double counting. The overall total counts each row once. Expand Other to inspect its members.
 
 This does not claim background/incremental aggregation, 60fps, export drilldown, click-to-filter, stacking, logarithmic scales, previous-period comparisons, formulas, relations or multiple series, nor complete DBS354-359 coverage.
+
+## Bounded list and table presentation
+
+List views share the existing query/filter/sort/group engine and 100-row page.
+Title is always shown; choose zero to three inline properties and compact/default
+spacing. Group sections collapse locally. Multi-select rows repeat across their
+groups; bulk selection remains keyed by unique row ID. Inline editing reuses the
+cell PATCH path, validation and page locks, not a separate write engine.
+
+Optional `config.table` stores integer `columnWidths` from60 to600 pixels,
+`pinnedPropertyIds` (at most two visible non-title properties), `rowHeight`
+(compact/default/tall) and `wrapCells`. The title is always visible. At desktop
+width, title and chosen columns pin at logical inline-start in both directions;
+narrow screens scroll every column to avoid pins covering the viewport. Rows use
+fixed112/160/224pixel heights. Wrap requires tall. Each cell has a bounded,
+scrollable editor; full row content is also reachable through its page link.
+One pure helper computes10rendered rows, two-row leading overscan and spacer
+heights within the100-row query page. This is not SQL pagination, infinite
+scrolling, a spreadsheet keyboard model or a frame-rate guarantee.
+
+Optional `config.list` stores `showPropertyIds` (up to three distinct non-title
+active properties) and `density`. Legacy configs use defaults without a migration.
+Settings are local drafts until Save view; discard restores the saved config.
+Duplicates and layout conversions retain independent nested configs. Property
+trash removes widths, pins and inline list references. Existing board, calendar,
+timeline, chart and transfer paths remain separate. No new routes or dependencies.

@@ -19,6 +19,7 @@
  * linked back to the record (AMB-1601).
  */
 
+import { useConfirm } from '@/components/ui/use-confirm'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Coffee, Trash2 } from 'lucide-react'
 import {
@@ -105,6 +106,7 @@ export function FocusLifecycle({
   onPhaseChange,
 }: Props) {
   const { t } = createTranslator(locale)
+  const { ask, confirmDialog } = useConfirm()
   const controllerRef = useRef<FocusSessionController | null>(null)
   const [draft, setDraft] = useState<SessionDraft>(() => defaultSessionDraft())
   const draftRef = useRef(draft)
@@ -462,14 +464,19 @@ export function FocusLifecycle({
     setPhase('break')
   }, [])
 
-  const discard = useCallback(() => {
+  const discard = useCallback(async () => {
     const controller = controllerRef.current
     if (!controller) return
     // AMB-2706 rule 1: one action; the confirm only appears once the
     // session has 2+ focused minutes.
     if (
       controller.machine.focusedSeconds() >= 120 &&
-      !window.confirm(t('focus.session.discardConfirm'))
+      !(await ask({
+        title: t('focus.session.discardConfirm'),
+        confirmLabel: t('focus.session.discard'),
+        cancelLabel: t('focus.confirm.cancel'),
+        destructive: true,
+      }))
     ) {
       return
     }
@@ -477,7 +484,7 @@ export function FocusLifecycle({
     controllerRef.current = null
     setPhase('draft')
     onRequestLegacyEnd()
-  }, [onRequestLegacyEnd, t])
+  }, [onRequestLegacyEnd, t, ask])
 
   /** Back to the draft summary after the wrap-up or a rest. */
   const settle = useCallback(() => {
@@ -561,6 +568,7 @@ export function FocusLifecycle({
           {t('focus.notes.add')}
         </button>
       )}
+      {confirmDialog}
     </>
   )
 
@@ -708,7 +716,7 @@ export function FocusLifecycle({
         <button
           type="button"
           onClick={discard}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-red-300 px-3 py-1.5 text-xs text-red-600 dark:border-red-900 dark:text-red-400"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-rose-300 px-3 py-1.5 text-xs text-rose-600 dark:border-rose-900 dark:text-rose-400"
         >
           <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
           {t('focus.session.discard')}

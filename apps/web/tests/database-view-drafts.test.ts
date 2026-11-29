@@ -170,3 +170,38 @@ it('restores valid chart drafts and rejects nonnumeric metric pointers', () => {
     ),
   ).toBeNull()
 })
+
+it('restores table/list drafts and rejects invalid presentation while retaining base', () => {
+  for (const layout of ['table', 'list'] as const) {
+    const view = { ...state.views[0], layout },
+      config: ViewConfig = {
+        ...view.config,
+        table: {
+          columnWidths: { [id(4)]: 600 },
+          pinnedPropertyIds: [id(6)],
+          rowHeight: 'tall',
+          wrapCells: true,
+        },
+        list: { showPropertyIds: [id(6)], density: 'compact' },
+      }
+    const saved = readViewDraft(
+      JSON.stringify({ version: 1, base: view.config, config, savedAt: 100 }),
+      state,
+      view,
+    )
+    expect(saved?.config).toEqual(config)
+    expect(saved?.base.table).toBeUndefined()
+    expect(
+      readViewDraft(
+        JSON.stringify({
+          version: 1,
+          base: view.config,
+          config: { ...config, table: { ...config.table, columnWidths: { [id(4)]: 601 } } },
+          savedAt: 100,
+        }),
+        state,
+        view,
+      ),
+    ).toBeNull()
+  }
+})
