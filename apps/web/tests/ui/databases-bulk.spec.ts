@@ -72,4 +72,22 @@ test('snapshot row selection, typed bulk clear, undo, hidden selection and trash
   await expect(
     page.getByText('0 selected (0 outside current window)', { exact: true }),
   ).toBeVisible()
+  await page.getByLabel('Search this collection', { exact: true }).fill('')
+  await page.getByRole('checkbox', { name: 'Select rows: One', exact: true }).check()
+  await page.keyboard.press('Escape')
+  await expect(
+    page.getByText('0 selected (0 outside current window)', { exact: true }),
+  ).toBeVisible()
+  await page.getByLabel('View layout', { exact: true }).selectOption('board')
+  await expect(page.getByLabel('Database board', { exact: true })).toBeVisible()
+  await page.getByRole('checkbox', { name: 'Select rows: One', exact: true }).check()
+  await expect(
+    page.getByText('1 selected (0 outside current window)', { exact: true }),
+  ).toBeVisible()
+  page.once('dialog', (d) => d.accept('Other bulk view'))
+  await page.getByRole('button', { name: 'Add view', exact: true }).click()
+  await page.getByRole('tab', { name: 'Other bulk view', exact: true }).click()
+  await expect(
+    page.getByText('0 selected (0 outside current window)', { exact: true }),
+  ).toBeVisible()
 })
