@@ -4,6 +4,7 @@ import './globals.css'
 import { Providers } from '@/components/Providers'
 import { AppShell } from '@/components/AppShell'
 import { GlobalErrorBoundary } from '@/components/GlobalErrorBoundary'
+import { LocaleBootstrap } from '@/components/LocaleBootstrap'
 
 /**
  * Type pairing for the bento identity: Sora for headings (geometric, tight, confident at large
@@ -66,6 +67,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
       <body>
+        {/* Applies stored interface language/direction to <html> after mount (I18N-002). */}
+        <LocaleBootstrap />
         <GlobalErrorBoundary>
           <Providers>
             <AppShell>{children}</AppShell>
