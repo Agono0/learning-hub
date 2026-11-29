@@ -617,5 +617,14 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-3774..ARE-3779 exam answer currency writing rule depth (`602-exam-answer-currency-writing-rule-depth.md`)
 - ARE-3780..ARE-3785 exam answer ordinal writing rule depth (`603-exam-answer-ordinal-writing-rule-depth.md`)
 - ARE-3786..ARE-3791 exam answer abbreviation writing rule depth (`604-exam-answer-abbreviation-writing-rule-depth.md`)
+- ARE-3792..ARE-3797 exam blank line display rule depth (`605-exam-answer-blank-line-display-rule-depth.md`)
+- ARE-3798..ARE-3803 exam bullet writing rule depth (`606-exam-answer-bullet-writing-rule-depth.md`)
+- ARE-3804..ARE-3809 exam heading writing rule depth (`607-exam-answer-heading-writing-rule-depth.md`)
+- ARE-3810..ARE-3815 exam quotation mark rule depth (`608-exam-answer-quotation-mark-rule-depth.md`)
+- ARE-3816..ARE-3821 exam parenthesis direction rule depth (`609-exam-answer-parenthesis-direction-rule-depth.md`)
+- ARE-3822..ARE-3827 exam tatweel handling rule depth (`610-exam-answer-tatweel-handling-rule-depth.md`)
+- ARE-3828..ARE-3833 exam shadda handling rule depth (`611-exam-answer-shadda-handling-rule-depth.md`)
+- ARE-3834..ARE-3839 exam taa marbuta handling rule depth (`612-exam-answer-taa-marbuta-handling-rule-depth.md`)
+- ARE-3840..ARE-3845 exam yaa form handling rule depth (`613-exam-answer-yaa-form-handling-rule-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
