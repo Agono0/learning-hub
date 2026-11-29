@@ -392,6 +392,7 @@ function Rail({ pathname }: { pathname: string | null }) {
             <span className="absolute top-2 right-2 h-1.5 w-1.5 rounded-full bg-emerald-500" />
           )}
         </IconButton>
+        <NotificationBell align="start" />
       </div>
       <nav
         aria-label="Main"

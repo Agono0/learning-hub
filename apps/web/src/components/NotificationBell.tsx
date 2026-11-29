@@ -16,16 +16,22 @@ import { deliverLocalNotification, requestPermission } from '@/platform/permissi
 import { IconButton } from '@/ui'
 import type { DashboardData } from '@/server/handlers/dashboard/route'
 import { queryKeys } from '@/lib/query-keys'
+import { claimDailyReminder, releaseDailyReminder } from '@/lib/daily-reminder'
 
 const REMINDERS_KEY = 'lh-reminders-enabled'
-const LAST_FIRE_KEY = 'lh-reminders-last-fire'
 const TONE_STYLE: Record<string, string> = {
   info: 'text-secondary',
   warning: 'text-status-warning-text',
   danger: 'text-danger-text',
 }
 
-export function NotificationBell() {
+/**
+ * `align` picks the edge the panel hangs from: `end` (default) opens toward the
+ * left of the button, `start` toward the right (used by the tablet rail, which
+ * sits on the left edge of the screen). Both are physical edges today; the
+ * shell itself is not direction-aware yet.
+ */
+export function NotificationBell({ align = 'end' }: { align?: 'start' | 'end' } = {}) {
   const [open, setOpen] = useState(false)
   const [reminders, setReminders] = useState(false)
   const wrapRef = useRef<HTMLDivElement | null>(null)
@@ -47,20 +53,26 @@ export function NotificationBell() {
   useEffect(() => {
     if (!reminders || !data) return
     const today = new Date().toISOString().slice(0, 10)
-    if (localStorage.getItem(LAST_FIRE_KEY) === today) return
     const due = data.dueCount
     const exam = data.notifications.find((n) => n.id.startsWith('exam:'))
     if (due === 0 && !exam) return
-    // Mark the day as fired ONLY after a successful delivery — a revoked
-    // permission must not silently consume the daily reminder.
+    // Claim the day before the async delivery so a second bell instance (or
+    // a re-run of this effect) cannot send it twice; give it back on failure
+    // so a revoked permission does not silently consume the daily reminder.
+    if (!claimDailyReminder(localStorage, today)) return
     void (async () => {
-      const ok = await deliverLocalNotification(
-        'Learning HUB',
-        exam
-          ? `${exam.title} — ${exam.detail}`
-          : `${due} card${due === 1 ? '' : 's'} due for review`,
-      )
-      if (ok) localStorage.setItem(LAST_FIRE_KEY, today)
+      let ok = false
+      try {
+        ok = await deliverLocalNotification(
+          'Learning HUB',
+          exam
+            ? `${exam.title} — ${exam.detail}`
+            : `${due} card${due === 1 ? '' : 's'} due for review`,
+        )
+      } catch {
+        ok = false
+      }
+      if (!ok) releaseDailyReminder(localStorage, today)
     })()
   }, [reminders, data])
 
@@ -111,7 +123,7 @@ export function NotificationBell() {
       </IconButton>
 
       {open && (
-        <div className="absolute right-0 z-50 mt-2 w-80 max-w-[calc(100vw-2rem)] rounded-xl border border-neutral-200 bg-white p-2 shadow-xl dark:border-(--hub-border) dark:bg-(--hub-panel)">
+        <div className={`absolute ${align === 'start' ? 'left-0' : 'right-0'} z-50 mt-2 w-80 max-w-[calc(100vw-2rem)] rounded-xl border border-neutral-200 bg-white p-2 shadow-xl dark:border-(--hub-border) dark:bg-(--hub-panel)`}>
           <div className="flex items-center justify-between px-2 pb-2">
             <span className="text-xs font-semibold uppercase tracking-wide text-tertiary">
               Needs attention
