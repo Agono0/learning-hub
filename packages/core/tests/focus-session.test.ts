@@ -260,3 +260,46 @@ describe('presets and repeat (AMB-2705)', () => {
     expect(repeatDraft(null)).toEqual(defaultSessionDraft())
   })
 })
+
+describe('interruptions and snapshots (AMB-2900, 2901, 2903)', () => {
+  it('interrupt stops focus time; recover resumes without counting the gap', () => {
+    const c = clock()
+    const s = new FocusSession(draft({ breakIntervalMin: 0 }), c.now)
+    s.start()
+    c.advance(120)
+    s.interrupt()
+    expect(s.paused).toBe(true)
+    c.advance(600)
+    expect(s.focusedSeconds()).toBe(120)
+    s.recover(600)
+    c.advance(60)
+    expect(s.focusedSeconds()).toBe(180)
+    expect(s.paused).toBe(false)
+  })
+
+  it('an interruption during a break counts as away, not break time', () => {
+    const c = clock()
+    const s = new FocusSession(draft({ breakLengthMin: 5 }), c.now)
+    s.start()
+    c.advance(10)
+    s.startBreak()
+    c.advance(60)
+    // interrupted for 120 s: break clock is shifted so it never counts
+    c.advance(120)
+    s.recover(120)
+    expect(s.breakSeconds).toBe(60)
+  })
+
+  it('snapshot round-trips through JSON, including no-auto-break', () => {
+    const c = clock()
+    const s = new FocusSession(draft({ breakIntervalMin: 0 }), c.now)
+    s.start()
+    c.advance(90)
+    const snap = JSON.parse(JSON.stringify(s.snapshot()))
+    expect(snap.nextBreakAtFocused).toBeNull()
+    const r = FocusSession.restore(draft({ breakIntervalMin: 0 }), snap, c.now)
+    c.advance(30)
+    expect(r.focusedSeconds()).toBe(120)
+    expect(r.phase).toBe('running')
+  })
+})
