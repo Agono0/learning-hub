@@ -66,5 +66,5 @@ export function whenLabel(ms: number, locale: string): string {
 
 const FORMAT_LABELS = { csv: 'CSV', markdown: 'Markdown', json: 'JSON' } as const
 export const exportFormatLabel = (f: 'csv' | 'markdown' | 'json') => FORMAT_LABELS[f]
-const SOURCE_LABELS = { csv: 'CSV', json: 'JSON', trello: 'Trello' } as const
-export const importSourceLabel = (s: 'csv' | 'json' | 'trello') => SOURCE_LABELS[s]
+const SOURCE_LABELS = { csv: 'CSV', json: 'JSON', trello: 'Trello', markdown: 'Markdown' } as const
+export const importSourceLabel = (s: 'csv' | 'json' | 'trello' | 'markdown') => SOURCE_LABELS[s]

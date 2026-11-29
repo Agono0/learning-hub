@@ -22,6 +22,7 @@ const MAX_BYTES_EXCEPTIONS = [
   'f/[publicId]/upload/route.ts', // a form file as base64, capped at 15 MiB of payload (10 MiB file)
   'notes/import/route.ts', // a Markdown/Obsidian folder, CSV or archive as base64, capped at 32 MiB of payload
   'databases/import/route.ts', // a whole-database JSON file or Trello board export, capped at 4M characters
+  'databases/[id]/import/markdown/route.ts', // Markdown files for a database, capped at 4M characters of text
 ]
 
 function walk(dir: string, out: string[] = []): string[] {

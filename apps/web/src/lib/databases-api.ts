@@ -134,7 +134,7 @@ export function queryDatabaseChart(
 
 export interface ImportRunSummary {
   id: string
-  source: 'csv' | 'json' | 'trello'
+  source: 'csv' | 'json' | 'trello' | 'markdown'
   createdDatabase: boolean
   rows: number
   createdAt: number
@@ -204,3 +204,32 @@ export const writeGrid = (
 ) => databaseRequest<GridWriteResult>(`databases/${id}/cells`, scope, 'POST', body)
 export const undoGrid = (id: string, scope: string, undoToken: string) =>
   databaseRequest<{ committed: boolean }>(`databases/${id}/cells`, scope, 'POST', { undoToken })
+
+/** DBS-306: one Markdown file as picked in the browser. */
+export interface MarkdownFileInput {
+  name: string
+  text: string
+}
+export interface MarkdownImportPreview {
+  committed: boolean
+  runId?: string
+  plan: {
+    fingerprint: string
+    rows: { file: string; title: string }[]
+    issues: { file: string; reason: string; key?: string }[]
+    unmappedKeys: string[]
+    frontmatterPropertyId: string | null
+    needsFrontmatterProperty: boolean
+  }
+}
+/** Without `fingerprint` this previews; with the previewed one it commits. */
+export const importMarkdownFiles = (
+  id: string,
+  scope: string,
+  files: MarkdownFileInput[],
+  fingerprint?: string,
+) =>
+  databaseRequest<MarkdownImportPreview>(`databases/${id}/import/markdown`, scope, 'POST', {
+    files,
+    ...(fingerprint ? { fingerprint } : {}),
+  })

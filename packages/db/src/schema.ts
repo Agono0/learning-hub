@@ -3993,7 +3993,7 @@ export const databaseImportRuns = table('database_import_runs', {
   id: text('id').primaryKey(),
   databaseId: text('database_id').notNull(),
   workspaceId: text('workspace_id').notNull(),
-  source: text('source').$type<'csv' | 'json' | 'trello'>().notNull(),
+  source: text('source').$type<'csv' | 'json' | 'trello' | 'markdown'>().notNull(),
   createdDatabase: integer('created_database', { mode: 'boolean' }).notNull().default(false),
   rowIds: text('row_ids', { mode: 'json' }).$type<string[]>().notNull(),
   propertyIds: text('property_ids', { mode: 'json' }).$type<string[]>().notNull(),
