@@ -67,6 +67,11 @@ const SKIP_TABLES = new Set([
   'push_subscriptions',
   // Per-device presence prefs (active room code): a singleton, merging added a second row.
   'online_prefs',
+  // Notes import history (bundle 9): a job describes files on THIS device, and
+  // its ids and source paths mean nothing on another one. Notes themselves sync.
+  'import_jobs',
+  'import_mappings',
+  'imported_objects',
 ])
 
 function str(val: unknown): string {

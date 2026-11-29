@@ -1,0 +1,25 @@
+/**
+ * /api/notes/import/[id]/rollback — undo one import job.
+ *
+ * Removes exactly the notes that job created, and keeps (with a reason) any
+ * note the user edited after the import (IPT-004 rule 7). The response lists
+ * what was kept so the UI can say so instead of claiming a clean undo.
+ */
+import { rollbackImportJob } from '@learning-hub/db'
+import { ApiError, withRoute } from '@/lib/api'
+
+export const POST = withRoute(async (_req: Request, ctx: { params: Promise<{ id: string }> }) => {
+  const { id } = await ctx.params
+  const jobId = Number(id)
+  if (!Number.isInteger(jobId) || jobId <= 0) {
+    throw new ApiError(400, 'invalid import job id')
+  }
+  const result = rollbackImportJob(jobId)
+  return Response.json({
+    ok: true,
+    jobId: result.job.id,
+    status: result.job.status,
+    removed: result.removed,
+    kept: result.kept,
+  })
+})

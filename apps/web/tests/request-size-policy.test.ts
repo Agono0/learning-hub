@@ -19,6 +19,7 @@ const MAX_BYTES_EXCEPTIONS = [
   'share/import/route.ts', // a shared deck pasted as text
   'review/attempt-image/route.ts', // handwriting canvas as a base64 data URL, schema max 8M chars
   'ingest/multimodal/route.ts', // transcript or paper up to 500k characters, any script
+  'notes/import/route.ts', // a Markdown/Obsidian folder, CSV or archive as base64, capped at 32 MiB of payload
 ]
 
 function walk(dir: string, out: string[] = []): string[] {

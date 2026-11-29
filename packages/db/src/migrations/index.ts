@@ -49,6 +49,7 @@ import { arenaSessionModifier } from './036-arena-session-modifier'
 import { arenaSessionDrillOf } from './037-arena-session-drill-of'
 import { shareChannelInvitesMigration } from './038-share-channel-invites'
 import { shareChannelSubscriptionInviteToken } from './039-share-channel-subscription-invite-token'
+import { notesImportMigration } from './040-notes-import'
 import type { Migration } from './runner'
 
 export const MIGRATIONS: readonly Migration[] = [
@@ -91,6 +92,7 @@ export const MIGRATIONS: readonly Migration[] = [
   arenaSessionDrillOf,
   shareChannelInvitesMigration,
   shareChannelSubscriptionInviteToken,
+  notesImportMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
