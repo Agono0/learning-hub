@@ -14,7 +14,7 @@ Read in the tree before writing:
 - **Rules and edge cases:**
   - 1. The screen holds a title, a body, an optional image, and a button label, nothing more; it is not a page builder and blocks do not go there.
   - 2. A form with one question and no welcome content skips the screen by default, because a screen that says one question is one click of friction.
-  - 3. The screen shows the estimated time when the form has one (DUR-001), because a welcome screen that hides the commitment wastes the trust it was built to earn.
+  - 3. The screen shows the estimated time when the form has one (FTE-001), because a welcome screen that hides the commitment wastes the trust it was built to earn.
   - 4. The welcome screen is not a question: it has no response row, it cannot be required, and logic cannot jump to it.
   - 5. Resuming a saved response skips the welcome screen and lands on the unanswered question, because the respondent already agreed to start.
   - 6. The start button is the only action; there is no close or decline, because the decline is closing the tab and a button would pretend otherwise.
@@ -26,7 +26,7 @@ Read in the tree before writing:
 - **API and events:** none new; the settings are part of the form payload (FFM-001).
 - **UI:** a Welcome screen block at the top of the page list, marked so it cannot be confused with a question; on the respondent side, a centered screen with the start button.
 - **Repo placement:** renderer state in `apps/forms-renderer/` (`new` file); owner toggle in the editor.
-- **Dependencies:** FBR-001 for the theme; DUR-001 for the estimate; EMB-001 for the embed case.
+- **Dependencies:** FBR-001 for the theme; FTE-001 for the estimate; EMB-001 for the embed case.
 - **Acceptance:**
   - [ ] The welcome screen can hold title, body, image and button label only.
   - [ ] It is skipped for a resumed response and never blocks logic.
