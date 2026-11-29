@@ -4,25 +4,29 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 
 ### WKM-001 Readable article extraction
 - **Parent / sub-features:** WKM-000 article extraction. Children WKM-002 to WKM-008.
-- **What it does:** A saved page becomes a clean reader copy with title, author, date and body.
+- **What it does:** A saved web page becomes a clean reader copy by calling the existing `extractArticleFromHtml(html, fallbackUrl)`, which returns `{title, content}` as Markdown, and the capture keeps the original URL.
 - **Rules and edge cases:**
-  1. Uses local rules first.
-  2. Keeps headings, lists, tables and images.
-  3. Removes navigation and ads by structure.
-  4. Original link kept.
-  5. Failure falls back to a plain link capture.
-  6. No paid extraction service.
-- **Data:** none.
-- **API and events:** none.
-- **UI:** a screen or setting.
+  1. Title priority is fixed by the existing function: `og:title`, then the `<title>` tag, then the first `# ` heading of the extracted text, then the URL hostname, then the literal 'Web Article'.
+  2. Site chrome is removed before the main region is chosen: nav, footer, aside, form, menu and dialog elements, plus scripts and styles.
+  3. The main region is tried in order: `<article>`, `<main>`, `<body>`, then the whole document. The first region whose Markdown is at least 200 characters wins; if none reaches 200, the longest one is used.
+  4. HTML over the scanner limit is refused before parsing by `assertHtmlWithinLimit(html, 'article')`; the capture falls back to a plain link with the reason 'page too large'.
+  5. If the extracted content is empty the capture is saved as a link only and the item shows 'no readable text found'.
+  6. Nothing is fetched at view time; the reader copy is stored text.
+  7. No paid extraction service is called; the function is pure and runs on device.
+- **Data:** `captures.body_md` holds `content`, `captures.title` holds `title`, `captures.source_url` holds the original URL. No new table.
+- **API and events:** Client and server: `extractArticleFromHtml` (verified in `packages/core/src/ingest.ts`). Event `capture.extracted {chars, used_region}`.
+- **UI:** Reader copy view with the title, source link and a 'Show original' link. An empty result shows a link card with a short reason.
 - **Repo placement:** `packages/core/src/extract/article.ts` (new), tests `packages/core/tests/article.test.ts` (new)
 - **Dependencies:** TXD-001
 - **Acceptance:**
-  - [ ] Title, author, date found on ten fixture pages.
-  - [ ] Fallback works.
-- **Test plan:** Fixture tests with ten saved pages (proposal).
+  - [ ] A page with og:title 'A' and title tag 'B' gets title 'A'.
+  - [ ] A page with no meta title and no title tag, whose text starts with '# Intro', gets 'Intro'.
+  - [ ] A page with only a nav and a 100 character body is saved as a link with 'no readable text found'.
+  - [ ] A 9 MB page is refused with 'page too large' and is saved as a link.
+  - [ ] A page with `<article>` of 250 characters and `<main>` of 5000 uses the article.
+- **Test plan:** Existing test 'extracts clean Markdown from web HTML while stripping nav, scripts, and footers' (verified in `packages/core/tests/ingest.test.ts`). New named cases in the same file: `title_prefers_og_over_title_tag`, `title_falls_back_to_h1_then_hostname`, `article_region_wins_when_200_chars`, `short_article_falls_through_to_main`, `empty_body_returns_Web_Article_title`, `oversize_html_throws_before_parse`.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` extraction, title priority and size limit exist and are tested (`packages/core/src/ingest.ts`, `packages/core/tests/ingest.test.ts`, verified). Storing it as a capture, the link only fallback and the UI are `[ ]`.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### WKM-002 Metadata and canonical link
@@ -159,22 +163,27 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 
 ### WKM-008 Extraction limits and timeouts
 - **Parent / sub-features:** WKM-001.
-- **What it does:** Extraction has size and time limits with clear messages.
+- **What it does:** Extraction has hard size and time limits with named messages, so a huge or slow page never freezes capture, and the limit that stopped it is always shown.
 - **Rules and edge cases:**
-  1. Max 5 MB HTML (proposal).
-  2. Timeout 20 seconds (proposal).
-  3. Message names the limit.
-  4. Partial result saved with a flag.
-  5. Retry option.
-- **Data:** none.
-- **API and events:** none.
-- **UI:** a screen or setting.
+  1. Size: the scanner limit in `assertHtmlWithinLimit` applies first (verified call sites for 'article' and 'chapter' in `ingest.ts`). A page over the limit is not parsed.
+  2. Time: extraction on the server and on device is wrapped in a 20 second timeout (proposal). On timeout the capture is saved as a link with 'took too long'.
+  3. A partial result is never saved as complete: a timeout saves a link only, with `extract_status = 'timeout'`.
+  4. The message names the limit, for example 'page is larger than the 8 MB limit', using the constant's value, not a typed number.
+  5. A retry action reruns extraction once and replaces the status on success.
+  6. Limits are the same on web, extension and share intake.
+  7. The thrown error message is shown, but the page content is never written to logs.
+- **Data:** `captures.extract_status` text enum `ok|too_large|timeout|empty|failed` (migration `080` placeholder), `captures.extract_ms` integer.
+- **API and events:** Server `POST /api/capture/web` returns `{status, title?, chars?, limit?}`. Event `capture.extract_failed {status}`.
+- **UI:** A link card with the status text and a Retry button; the status text is announced politely.
 - **Repo placement:** `packages/core/src/extract/limits.ts` (new), tests `packages/core/tests/limits.test.ts` (new)
 - **Dependencies:** WKM-001
 - **Acceptance:**
-  - [ ] Limits enforced.
-  - [ ] Message names limit.
-- **Test plan:** Unit.
+  - [ ] A 9 MB page gives status `too_large` and a message that contains the limit value.
+  - [ ] A page that takes 25 seconds in a stubbed parser gives `timeout` and no body text saved.
+  - [ ] Retry on an `empty` item runs once and shows the new status.
+  - [ ] No log line contains page text.
+- **Test plan:** Unit: `too_large_status_and_message_has_limit`, `timeout_saves_link_only` (fake timers at 20000 ms), `retry_replaces_status`, `logs_have_no_body` using a log spy. Fixtures: 1 KB, 7.9 MB and 9 MB pages (generated, not committed).
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` the size check exists (`assertHtmlWithinLimit` called from `extractArticleFromHtml`, verified). Timeout, status column, message and retry are `[ ]`.
 - **Arabic and RTL:** no direction-specific behavior.
+

@@ -4,24 +4,29 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 
 ### RSM-001 Resume where you left off
 - **Parent / sub-features:** RSM-000 resume. Children RSM-002 to RSM-008.
-- **What it does:** Opening a document returns to the last position on any device.
+- **What it does:** Opening a document returns to the saved position, which today is a percentage, and the daily fragment logic already converts that percentage to a word range.
 - **Rules and edge cases:**
-  1. Position stored as an anchor.
-  2. Sync last write wins with timestamp.
-  3. Ask if another device is much further (proposal 20 percent).
-  4. Reflow safe.
-  5. Offline position kept.
-- **Data:** none.
-- **API and events:** none.
-- **UI:** a screen or setting.
+  1. Position is stored as a percentage 0 to 100, clamped by `clampPct` inside `nextFragment` (verified): below 0 becomes 0, above 100 becomes 100.
+  2. The start word is `floor(position / 100 * totalWords)`, limited to totalWords, so reopening at 50 percent of a 1000 word text starts at word 500.
+  3. `nextFragment(source, wordsPerDay = 800)` returns at least 1 word and sets `done` when the end is reached; an empty text returns `done: true` at position 100.
+  4. A percentage is unstable across edits, so v1 also stores a text anchor (quote, prefix, suffix) and falls back to the percentage only when the anchor cannot be found (see STB entries).
+  5. Another device that is more than 20 percent further ahead (proposal) triggers a choice prompt instead of an automatic jump.
+  6. Position saves after 2 seconds of no scroll and on leave, not on every scroll event.
+  7. An offline position is queued and merged by newest timestamp.
+- **Data:** `reading_positions(doc_id, device_id, percent real, anchor_json, updated_at)` in migration `081` (placeholder).
+- **API and events:** `PUT /api/reading/position {doc_id, percent, anchor}`; client uses `nextFragment`. Event `reading.position_saved`.
+- **UI:** Document opens at the position with a small 'Resumed at 50 percent' note and a 'Start over' action.
 - **Repo placement:** `packages/core/src/resume/basic.ts` (new), tests `packages/core/tests/basic.test.ts` (new)
 - **Dependencies:** BMK-004
 - **Acceptance:**
-  - [ ] Opens at anchor.
-  - [ ] Prompt on far jump.
-- **Test plan:** Unit.
+  - [ ] Source of 1000 words at position 50 starts at word 500 (`fromWord` 500).
+  - [ ] Position -10 acts as 0 and position 150 acts as 100.
+  - [ ] An empty source returns `done: true`.
+  - [ ] A second device 35 percent ahead shows the choice prompt.
+  - [ ] Saving fires once after 2 seconds of idle.
+- **Test plan:** Existing tests in `packages/core/tests/reading.test.ts`: 'returns an empty done fragment...', 'extracts wordsPerDay starting at position 0 and advances nextPosition', 'flags done=true when reading reaches or exceeds document length' (verified). New: `position_50_of_1000_starts_word_500`, `position_clamped_below_0_and_above_100`, `wordsPerDay_0_returns_one_word`, `anchor_lost_falls_back_to_percent`, `far_ahead_device_prompts`.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` `nextFragment` and clamping exist and are tested (`packages/core/src/reading.ts`, verified). Storage, anchor fallback and the cross device prompt are `[ ]`.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### RSM-002 Recently read list

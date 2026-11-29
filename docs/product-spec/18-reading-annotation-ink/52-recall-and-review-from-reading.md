@@ -151,21 +151,28 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 
 ### RCV-008 Recall tests
 - **Parent / sub-features:** RCV-001.
-- **What it does:** Tests for scheduling and card links.
+- **What it does:** Tests pin the highlight review rules that already exist in code: which highlights resurface, how strength changes and how decay works, so the spec rules cannot drift.
 - **Rules and edge cases:**
-  1. Schedule cases.
-  2. Anchor cases.
-  3. Import cases.
-  4. A11y.
-  5. CI.
-- **Data:** none.
-- **API and events:** none.
-- **UI:** a screen or setting.
+  1. Discarded highlights (`triaged === 2`) never resurface.
+  2. A never reviewed highlight gets decay factor 0.5 plus a flat 0.5 bonus, so it sorts to the top; weight is clamped to 0 to 1.
+  3. A reviewed highlight's weight is `strength * exp(-days * ln2 / 14) * triageFactor`, half life 14 days (`RESURFACE_HALF_LIFE_DAYS`).
+  4. A kept highlight has triage factor 1.25; a new one has 1.
+  5. Ties sort by lower id first.
+  6. `triageUpdate` keep: strength + 0.15 capped at 1, triaged 1. Discard: strength * 0.25, triaged 2. `resurfaceSeen`: strength + 0.05 capped at 1, triage unchanged.
+  7. The default limit is 10.
+- **Data:** `HighlightRow {id, sourceId, text, strength 0..1, lastReviewedAt, triaged 0|1|2}` (verified type).
+- **API and events:** `resurfaceHighlights(highlights, today, limit)`, `triageUpdate(h, action, today)`, `resurfaceSeen(h, today)` (verified).
+- **UI:** none, tests.
 - **Repo placement:** `packages/core/src/recall/tests.ts` (new), tests `packages/core/tests/tests.test.ts` (new)
 - **Dependencies:** RCV-001
 - **Acceptance:**
-  - [ ] Cases pass.
-- **Test plan:** CI.
+  - [ ] With strength 0.8 reviewed 14 days ago and triaged 0, weight is about 0.4.
+  - [ ] The same highlight kept (triaged 1) has weight about 0.5.
+  - [ ] Strength 0.9 kept again goes to 1.0, not 1.05.
+  - [ ] Strength 0.4 discarded becomes 0.1.
+  - [ ] Two equal weights return the lower id first.
+- **Test plan:** Existing tests: 'excludes discarded highlights', 'prioritizes unreviewed highlights', 'applies 1.25x triage boost to kept highlights', 'increases strength and marks triaged=1 on keep', 'collapses strength and marks triaged=2 on discard', 'applies passive bump on resurfaceSeen...' (verified in `packages/core/tests/reading.test.ts`). New: `half_life_14_days_halves_weight`, `strength_cap_at_1_on_keep`, `tie_breaks_by_id`, `limit_default_10`, `future_lastReviewedAt_treated_as_zero_days`.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[x]` the functions and six tests exist (`packages/core/src/reading.ts`, `packages/core/tests/reading.test.ts`, verified). The four new cases are `[ ]`.
 - **Arabic and RTL:** no direction-specific behavior.
+
