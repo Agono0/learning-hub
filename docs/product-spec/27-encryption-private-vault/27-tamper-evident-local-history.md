@@ -45,7 +45,7 @@ The service cannot read the vault, so it cannot prove the vault is unchanged. Th
 - **API and events:** none.
 - **UI:** none.
 - **Repo placement:** `packages/core/src/vault/chain.ts` (new).
-- **Dependencies:** ENC-260, ENC-261.
+- **Dependencies:** ENC-260.
 - **Acceptance:**
   - [ ] The payload is canonical JSON of four fields.
   - [ ] SHA-256 hex is the hash.
@@ -73,7 +73,7 @@ The service cannot read the vault, so it cannot prove the vault is unchanged. Th
 - **API and events:** none.
 - **UI:** The security page and the mismatch dialog use the same text.
 - **Repo placement:** `packages/core/src/vault/chain.ts` (new).
-- **Dependencies:** ENC-261, ENC-269..
+- **Dependencies:** ENC-261, ENC-269.
 - **Acceptance:**
   - [ ] What it shows is stated.
   - [ ] Truth is not claimed.

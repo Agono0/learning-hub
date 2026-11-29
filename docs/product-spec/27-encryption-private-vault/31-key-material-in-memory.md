@@ -129,7 +129,7 @@ Encryption at rest says nothing about an unlocked vault. These entries set what 
 - **API and events:** none.
 - **UI:** The browser build notice on first run and in security settings.
 - **Repo placement:** `apps/web/src/app/(vault)/` (verified area), `packages/core/src/vault/memory.ts` (new).
-- **Dependencies:** ENC-300, ENC-210..
+- **Dependencies:** ENC-300, ENC-210.
 - **Acceptance:**
   - [ ] The key clears on three events.
   - [ ] The browser limit is stated per build.
@@ -157,7 +157,7 @@ Encryption at rest says nothing about an unlocked vault. These entries set what 
 - **API and events:** none.
 - **UI:** The rooted-device warning and the security page section.
 - **Repo placement:** `apps/native/src-tauri/` (verified area), `packages/core/src/vault/memory.ts` (new).
-- **Dependencies:** ENC-090, ENC-040..
+- **Dependencies:** ENC-090, ENC-040.
 - **Acceptance:**
   - [ ] The key is outside the web view.
   - [ ] Screen capture blocking is per platform.
@@ -185,7 +185,7 @@ Encryption at rest says nothing about an unlocked vault. These entries set what 
 - **API and events:** none.
 - **UI:** The security page paragraph about search exposure.
 - **Repo placement:** `packages/core/src/vault/memory.ts` (new), `packages/core/src/vault/search-index.ts` (new).
-- **Dependencies:** ENC-241, ENC-266..
+- **Dependencies:** ENC-241, ENC-266.
 - **Acceptance:**
   - [ ] The index holds no key or ciphertext.
   - [ ] The chain holds no key or plaintext.
@@ -213,7 +213,7 @@ Encryption at rest says nothing about an unlocked vault. These entries set what 
 - **API and events:** none.
 - **UI:** The badge, the environment confirmation, and the build id.
 - **Repo placement:** `apps/web/src/components/dev-badge.tsx` (new).
-- **Dependencies:** ENC-302..
+- **Dependencies:** ENC-302.
 - **Acceptance:**
   - [ ] A persistent badge exists.
   - [ ] The memory claim is disabled.
@@ -241,7 +241,7 @@ Encryption at rest says nothing about an unlocked vault. These entries set what 
 - **API and events:** none.
 - **UI:** The copy notice and the security page list.
 - **Repo placement:** `packages/core/src/vault/memory.ts` (new).
-- **Dependencies:** ENC-090, PRM-368..
+- **Dependencies:** ENC-090, PRM-368.
 - **Acceptance:**
   - [ ] Five kinds of software are named.
   - [ ] Copying is stated as leaving the vault.

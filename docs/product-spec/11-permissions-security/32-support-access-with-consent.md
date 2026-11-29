@@ -101,7 +101,7 @@ Support cannot fix a screen it cannot see. These entries set how a support perso
 - **API and events:** notice rows per channel.
 - **UI:** The banner component on all signed-in screens.
 - **Repo placement:** `apps/web/src/components/support-banner.tsx` (new), `apps/mobile/` (verified area).
-- **Dependencies:** PRM-362, PRM-180..
+- **Dependencies:** PRM-362, PRM-180.
 - **Acceptance:**
   - [ ] The banner names team, time and an end button.
   - [ ] Two channels get notices.
@@ -241,7 +241,7 @@ Support cannot fix a screen it cannot see. These entries set how a support perso
 - **API and events:** audit `support.lockout_assisted` with the alternatives offered.
 - **UI:** The lockout script for support with the three alternatives.
 - **Repo placement:** `packages/core/src/support/session.ts` (new).
-- **Dependencies:** PRM-360, PRM-110..
+- **Dependencies:** PRM-360, PRM-110.
 - **Acceptance:**
   - [ ] Three alternatives are listed.
   - [ ] Screen share is person-initiated.

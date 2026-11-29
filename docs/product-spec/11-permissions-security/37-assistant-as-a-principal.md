@@ -45,7 +45,7 @@ An assistant that reads and writes content needs a permission story of its own. 
 - **API and events:** the response carries `used_items`.
 - **UI:** The used-items list under the answer.
 - **Repo placement:** `packages/core/src/assistant/principal.ts` (new).
-- **Dependencies:** PRM-411, PRM-380, PRM-320.
+- **Dependencies:** PRM-380, PRM-320.
 - **Acceptance:**
   - [ ] Named items are checked per item.
   - [ ] View context is bounded and counted.
@@ -73,7 +73,7 @@ An assistant that reads and writes content needs a permission story of its own. 
 - **API and events:** audit `assistant.consent_granted`, `assistant.consent_revoked`.
 - **UI:** The assistant settings with the consent text.
 - **Repo placement:** `packages/core/src/assistant/principal.ts` (new).
-- **Dependencies:** PRM-412, PRM-007, PRM-280.
+- **Dependencies:** PRM-007, PRM-280.
 - **Acceptance:**
   - [ ] Off is the default.
   - [ ] A workspace can forbid it.
@@ -101,7 +101,7 @@ An assistant that reads and writes content needs a permission story of its own. 
 - **API and events:** refusal code `not_available` with the item id.
 - **UI:** The refusal line under the answer.
 - **Repo placement:** `packages/core/src/assistant/principal.ts` (new).
-- **Dependencies:** PRM-413, PRM-380, PRM-385.
+- **Dependencies:** PRM-380, PRM-385.
 - **Acceptance:**
   - [ ] Denied items are refused by name.
   - [ ] Inferences cite their items.
@@ -129,7 +129,7 @@ An assistant that reads and writes content needs a permission story of its own. 
 - **API and events:** `POST /api/assistant/apply`; refusal code `assistant_forbidden_action`.
 - **UI:** The confirmation card with the diff.
 - **Repo placement:** `packages/core/src/assistant/principal.ts` (new).
-- **Dependencies:** PRM-414, PRM-313, PRM-322.
+- **Dependencies:** PRM-313, PRM-322.
 - **Acceptance:**
   - [ ] Drafts need no confirmation.
   - [ ] Writes show target and diff.
@@ -157,7 +157,7 @@ An assistant that reads and writes content needs a permission story of its own. 
 - **API and events:** audit `assistant.memory_written`.
 - **UI:** The memory collection view with edit and delete.
 - **Repo placement:** `packages/core/src/assistant/memory.ts` (new).
-- **Dependencies:** PRM-415, ENC-030, PRM-412.
+- **Dependencies:** ENC-030, PRM-412.
 - **Acceptance:**
   - [ ] No memory outside records.
   - [ ] Records are listable and deletable.
@@ -185,7 +185,7 @@ An assistant that reads and writes content needs a permission story of its own. 
 - **API and events:** none.
 - **UI:** The citation list with the unavailable state.
 - **Repo placement:** `packages/core/src/assistant/principal.ts` (new).
-- **Dependencies:** PRM-416, PRM-382, PRM-413.
+- **Dependencies:** PRM-382, PRM-413.
 - **Acceptance:**
   - [ ] Citations are checked at render.
   - [ ] Unavailable citations show no title.
@@ -213,7 +213,7 @@ An assistant that reads and writes content needs a permission story of its own. 
 - **API and events:** audit `assistant.request` without prompt text.
 - **UI:** The history toggle and the request list.
 - **Repo placement:** `packages/core/src/assistant/principal.ts` (new).
-- **Dependencies:** PRM-417, ENC-340, PRM-412.
+- **Dependencies:** ENC-340, PRM-412.
 - **Acceptance:**
   - [ ] Five fields are always kept.
   - [ ] Prompt and answer need history on.
@@ -241,7 +241,7 @@ An assistant that reads and writes content needs a permission story of its own. 
 - **API and events:** refusal code `assistant_unavailable_principal`.
 - **UI:** The presenting reminder.
 - **Repo placement:** `packages/core/src/assistant/principal.ts` (new).
-- **Dependencies:** PRM-418, PRM-007, PRM-321, PRM-360.
+- **Dependencies:** PRM-007, PRM-321, PRM-360.
 - **Acceptance:**
   - [ ] Guests are refused.
   - [ ] Anonymous visitors have no entry point.

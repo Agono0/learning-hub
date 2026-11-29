@@ -73,7 +73,7 @@ Roles and permissions outlive the release that introduced them. These entries se
 - **API and events:** audit `permission.retired`.
 - **UI:** The role editor shows retired permissions in a separate read-only list.
 - **Repo placement:** `packages/core/src/permissions/index.ts` (verified).
-- **Dependencies:** PRM-400, PRM-150..
+- **Dependencies:** PRM-400, PRM-150.
 - **Acceptance:**
   - [ ] Retired ids are never reused.
   - [ ] The resolver denies.
@@ -101,7 +101,7 @@ Roles and permissions outlive the release that introduced them. These entries se
 - **API and events:** `POST /api/workspaces/:id/share-migrations`; audit `share.migrated`.
 - **UI:** The migration panel with the dry run numbers and the confirm step.
 - **Repo placement:** `packages/core/src/permissions/migrate.ts` (new), `packages/db/src/migrations/` (verified, new migration number assigned at implementation).
-- **Dependencies:** PRM-322, PRM-318..
+- **Dependencies:** PRM-322, PRM-318.
 - **Acceptance:**
   - [ ] A dry run runs first.
   - [ ] Old rows are kept until confirmation.
@@ -129,7 +129,7 @@ Roles and permissions outlive the release that introduced them. These entries se
 - **API and events:** refusal code `unknown_permission`.
 - **UI:** The update prompt for an old client.
 - **Repo placement:** `packages/core/src/permissions/index.ts` (verified).
-- **Dependencies:** PRM-400, PRM-337..
+- **Dependencies:** PRM-400, PRM-337.
 - **Acceptance:**
   - [ ] The server uses the current model.
   - [ ] Unknown ids are refused by name.
@@ -185,7 +185,7 @@ Roles and permissions outlive the release that introduced them. These entries se
 - **API and events:** none public.
 - **UI:** The workspace inbox entry.
 - **Repo placement:** `packages/core/src/permissions/roles.ts` (new).
-- **Dependencies:** PRM-401, PRM-180..
+- **Dependencies:** PRM-401, PRM-180.
 - **Acceptance:**
   - [ ] The notice names change, release and affected workspaces.
   - [ ] Narrowing changes get 14 days by proposal.
@@ -241,7 +241,7 @@ Roles and permissions outlive the release that introduced them. These entries se
 - **API and events:** none.
 - **UI:** The limits text in the role editor.
 - **Repo placement:** `packages/core/src/permissions/roles.ts` (new).
-- **Dependencies:** PRM-402, PRM-030..
+- **Dependencies:** PRM-402, PRM-030.
 - **Acceptance:**
   - [ ] Prior shares are named.
   - [ ] Prior reads are named.
@@ -269,7 +269,7 @@ Roles and permissions outlive the release that introduced them. These entries se
 - **API and events:** existing audit endpoints from PRM-150.
 - **UI:** The audit row with the version and the reconstruction line.
 - **Repo placement:** `packages/core/src/permissions/roles.ts` (new), `packages/db/src/repos/audit.ts` (verified area).
-- **Dependencies:** PRM-401, PRM-317..
+- **Dependencies:** PRM-401, PRM-317.
 - **Acceptance:**
   - [ ] The version is recorded.
   - [ ] The mapping is retained as long as the rows.

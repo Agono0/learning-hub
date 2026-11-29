@@ -45,7 +45,7 @@ A denial is the most-read security copy in the product. These entries set its sh
 - **API and events:** none.
 - **UI:** The denial component.
 - **Repo placement:** `apps/web/src/components/denial.tsx` (new).
-- **Dependencies:** PRM-421, PRM-385, PRM-150.
+- **Dependencies:** PRM-385, PRM-150.
 - **Acceptance:**
   - [ ] Only the supplied id is echoed.
   - [ ] No names of others.
@@ -73,7 +73,7 @@ A denial is the most-read security copy in the product. These entries set its sh
 - **API and events:** error body `{code, message, request_id}`.
 - **UI:** All denial surfaces.
 - **Repo placement:** `packages/core/src/permissions/denial-copy.ts` (new).
-- **Dependencies:** PRM-422, PRM-420, PRM-404.
+- **Dependencies:** PRM-420, PRM-404.
 - **Acceptance:**
   - [ ] One table feeds four surfaces.
   - [ ] Context is a second sentence.
@@ -101,7 +101,7 @@ A denial is the most-read security copy in the product. These entries set its sh
 - **API and events:** the API returns the base message in the request's language.
 - **UI:** The denial component.
 - **Repo placement:** `packages/core/src/permissions/denial-copy.ts` (new).
-- **Dependencies:** PRM-423, PRM-422.
+- **Dependencies:** PRM-422.
 - **Acceptance:**
   - [ ] Arabic copy is written, not translated.
   - [ ] Three separate sentences.
@@ -129,7 +129,7 @@ A denial is the most-read security copy in the product. These entries set its sh
 - **API and events:** none.
 - **UI:** The denial component with its accessibility contract.
 - **Repo placement:** `apps/web/src/components/denial.tsx` (new).
-- **Dependencies:** PRM-424, PRM-420.
+- **Dependencies:** PRM-420.
 - **Acceptance:**
   - [ ] A live region announces it.
   - [ ] Three paragraphs in the tree.
@@ -157,7 +157,7 @@ A denial is the most-read security copy in the product. These entries set its sh
 - **API and events:** `POST /api/access-requests`; audit `access.requested`, `access.request_decided`.
 - **UI:** The denial action and the inbox row.
 - **Repo placement:** `packages/core/src/permissions/requests.ts` (new), `apps/web/src/server/handlers/access-requests/route.ts` (new).
-- **Dependencies:** PRM-425, PRM-420, PRM-030.
+- **Dependencies:** PRM-420, PRM-030.
 - **Acceptance:**
   - [ ] The request carries three facts plus a note.
   - [ ] Routing is owner or item owner.
@@ -185,7 +185,7 @@ A denial is the most-read security copy in the product. These entries set its sh
 - **API and events:** `permission_unavailable` (PRM-398).
 - **UI:** The error state beside the denial component.
 - **Repo placement:** `apps/web/src/components/denial.tsx` (new), `apps/web/src/components/error-state.tsx` (verified area).
-- **Dependencies:** PRM-426, PRM-398, PRM-420.
+- **Dependencies:** PRM-398, PRM-420.
 - **Acceptance:**
   - [ ] Layer failure is an error with retry.
   - [ ] Network and 5xx are errors.
@@ -213,7 +213,7 @@ A denial is the most-read security copy in the product. These entries set its sh
 - **API and events:** audit `permission.denied` with the sampling rule.
 - **UI:** The account activity list.
 - **Repo placement:** `packages/core/src/permissions/denials.ts` (new).
-- **Dependencies:** PRM-427, PRM-160, PRM-358.
+- **Dependencies:** PRM-160, PRM-358.
 - **Acceptance:**
   - [ ] First per minute is logged.
   - [ ] The rest are counted.
@@ -241,7 +241,7 @@ A denial is the most-read security copy in the product. These entries set its sh
 - **API and events:** none.
 - **UI:** none.
 - **Repo placement:** `packages/core/src/permissions/denial-copy.ts` (new).
-- **Dependencies:** PRM-428, PRM-420, PRM-423.
+- **Dependencies:** PRM-420, PRM-423.
 - **Acceptance:**
   - [ ] Three parts are checked.
   - [ ] Three claim kinds are forbidden.

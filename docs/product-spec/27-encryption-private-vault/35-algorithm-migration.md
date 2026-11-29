@@ -73,7 +73,7 @@ An algorithm that is safe today is not safe forever. These entries set how the e
 - **API and events:** refusal code `envelope_hybrid_unsupported`.
 - **UI:** The security page states when hybrid mode is active.
 - **Repo placement:** `packages/core/src/vault/algorithm.ts` (new).
-- **Dependencies:** ENC-342, ENC-341, ENC-340.
+- **Dependencies:** ENC-341, ENC-340.
 - **Acceptance:**
   - [ ] Both halves are required.
   - [ ] Either failure refuses.
@@ -101,7 +101,7 @@ An algorithm that is safe today is not safe forever. These entries set how the e
 - **API and events:** refusal code `envelope_version_mismatch`.
 - **UI:** The security page lists the current version and its parameters.
 - **Repo placement:** `packages/core/src/vault/algorithm.ts` (new), `packages/core/src/sync-crypto.ts` (verified).
-- **Dependencies:** ENC-343, ENC-340, ENC-003.
+- **Dependencies:** ENC-340, ENC-003.
 - **Acceptance:**
   - [ ] A version maps to one tuple.
   - [ ] Iteration changes are new versions.
@@ -129,7 +129,7 @@ An algorithm that is safe today is not safe forever. These entries set how the e
 - **API and events:** audit `vault.algorithm_reencrypted`.
 - **UI:** The progress panel with the three numbers.
 - **Repo placement:** `packages/core/src/vault/algorithm.ts` (new).
-- **Dependencies:** ENC-344, ENC-322, ENC-273.
+- **Dependencies:** ENC-322, ENC-273.
 - **Acceptance:**
   - [ ] Batches are 200.
   - [ ] Old envelopes stay until phase 4.
@@ -157,7 +157,7 @@ An algorithm that is safe today is not safe forever. These entries set how the e
 - **API and events:** `POST /api/vault/algorithm/verify`; audit `vault.algorithm_verified`.
 - **UI:** The verification panel with the sample result.
 - **Repo placement:** `packages/core/src/vault/algorithm.ts` (new).
-- **Dependencies:** ENC-345, ENC-344, ENC-341.
+- **Dependencies:** ENC-344, ENC-341.
 - **Acceptance:**
   - [ ] The sample is 1 percent or 200.
   - [ ] Version fields are checked.
@@ -185,7 +185,7 @@ An algorithm that is safe today is not safe forever. These entries set how the e
 - **API and events:** status 426 per ENC-337.
 - **UI:** The update screen and the unsynced-changes notice.
 - **Repo placement:** `packages/core/src/vault/algorithm.ts` (new), `packages/core/src/vault/clients.ts` (new).
-- **Dependencies:** ENC-346, ENC-337, PRM-406.
+- **Dependencies:** ENC-337, PRM-406.
 - **Acceptance:**
   - [ ] The minimum follows the new reader.
   - [ ] Old clients are refused at sign-in.
@@ -213,7 +213,7 @@ An algorithm that is safe today is not safe forever. These entries set how the e
 - **API and events:** none.
 - **UI:** The plan summary before phase 3.
 - **Repo placement:** `packages/core/src/vault/algorithm.ts` (new).
-- **Dependencies:** ENC-347, ENC-342, ENC-275.
+- **Dependencies:** ENC-342, ENC-275.
 - **Acceptance:**
   - [ ] The estimate uses record count and size difference.
   - [ ] Hybrid overhead is stated per record.
@@ -241,7 +241,7 @@ An algorithm that is safe today is not safe forever. These entries set how the e
 - **API and events:** `GET /api/vault/algorithm/migrations`.
 - **UI:** The migration history list.
 - **Repo placement:** `packages/core/src/vault/algorithm.ts` (new), `packages/db/src/repos/audit.ts` (verified area).
-- **Dependencies:** ENC-348, ENC-341, PRM-150.
+- **Dependencies:** ENC-341, PRM-150.
 - **Acceptance:**
   - [ ] Five field groups are recorded.
   - [ ] No key or content data.

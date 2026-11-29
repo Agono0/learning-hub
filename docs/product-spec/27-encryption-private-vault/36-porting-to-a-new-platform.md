@@ -45,7 +45,7 @@ A new platform is a new set of things the operating system may do to the vault. 
 - **API and events:** none.
 - **UI:** The platform security page sentence.
 - **Repo placement:** `packages/core/src/vault/clients.ts` (new), `apps/native/src-tauri/` (verified area).
-- **Dependencies:** ENC-351, ENC-350, ENC-230.
+- **Dependencies:** ENC-350, ENC-230.
 - **Acceptance:**
   - [ ] The device key location is stated.
   - [ ] The unlock record shares it.
@@ -73,7 +73,7 @@ A new platform is a new set of things the operating system may do to the vault. 
 - **API and events:** none.
 - **UI:** The warning and the neutral thumbnail.
 - **Repo placement:** `packages/core/src/vault/clients.ts` (new), `apps/native/src-tauri/` (verified area).
-- **Dependencies:** ENC-352, ENC-090, ENC-350.
+- **Dependencies:** ENC-090, ENC-350.
 - **Acceptance:**
   - [ ] Blocking is used where available.
   - [ ] Warning is used where only that exists.
@@ -101,7 +101,7 @@ A new platform is a new set of things the operating system may do to the vault. 
 - **API and events:** audit `vault.relocked` with the trigger.
 - **UI:** The lock screen.
 - **Repo placement:** `packages/core/src/vault/clients.ts` (new).
-- **Dependencies:** ENC-353, ENC-301, ENC-251.
+- **Dependencies:** ENC-301, ENC-251.
 - **Acceptance:**
   - [ ] Lock on background fires.
   - [ ] No terminate callback is relied on.
@@ -129,7 +129,7 @@ A new platform is a new set of things the operating system may do to the vault. 
 - **API and events:** none.
 - **UI:** The passphrase field and the copy notice.
 - **Repo placement:** `packages/core/src/vault/clients.ts` (new).
-- **Dependencies:** ENC-354, ENC-308, ENC-352.
+- **Dependencies:** ENC-308, ENC-352.
 - **Acceptance:**
   - [ ] Secure entry is requested.
   - [ ] Paste is allowed and not logged.
@@ -157,7 +157,7 @@ A new platform is a new set of things the operating system may do to the vault. 
 - **API and events:** none.
 - **UI:** The internal checklist page.
 - **Repo placement:** `packages/core/src/vault/clients.ts` (new).
-- **Dependencies:** ENC-355, ENC-350, ENC-307.
+- **Dependencies:** ENC-350, ENC-307.
 - **Acceptance:**
   - [ ] Rows cover five areas plus three extras.
   - [ ] Each row has a note.
@@ -185,7 +185,7 @@ A new platform is a new set of things the operating system may do to the vault. 
 - **API and events:** none.
 - **UI:** The security page and the marketing page.
 - **Repo placement:** `packages/core/src/vault/clients.ts` (new).
-- **Dependencies:** ENC-356, ENC-355, ENC-332.
+- **Dependencies:** ENC-355, ENC-332.
 - **Acceptance:**
   - [ ] A claim needs a table row and a note.
   - [ ] Best-effort platforms are worded as such.
@@ -213,7 +213,7 @@ A new platform is a new set of things the operating system may do to the vault. 
 - **API and events:** none.
 - **UI:** none.
 - **Repo placement:** `packages/core/tests/` (verified area), `apps/native/src-tauri/` (verified area).
-- **Dependencies:** ENC-357, ENC-355, ENC-005.
+- **Dependencies:** ENC-355, ENC-005.
 - **Acceptance:**
   - [ ] The shared crypto suite runs.
   - [ ] Five platform tests exist.
@@ -241,7 +241,7 @@ A new platform is a new set of things the operating system may do to the vault. 
 - **API and events:** none.
 - **UI:** The partial-client notice.
 - **Repo placement:** `packages/core/src/vault/clients.ts` (new).
-- **Dependencies:** ENC-358, ENC-333, ENC-337.
+- **Dependencies:** ENC-333, ENC-337.
 - **Acceptance:**
   - [ ] Read-only first release is allowed.
   - [ ] Flags are per platform.

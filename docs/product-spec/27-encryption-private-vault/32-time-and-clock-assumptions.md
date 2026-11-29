@@ -213,7 +213,7 @@ Every device has its own clock and some of them are wrong. These entries set whi
 - **API and events:** audit `device.clock_unreliable_marked`.
 - **UI:** The device row with the skew and the mark.
 - **Repo placement:** `packages/core/src/vault/time.ts` (new).
-- **Dependencies:** ENC-310, PRM-353..
+- **Dependencies:** ENC-310, PRM-353.
 - **Acceptance:**
   - [ ] Skew is stored per device.
   - [ ] Writes beyond 24 hours are refused.
@@ -241,7 +241,7 @@ Every device has its own clock and some of them are wrong. These entries set whi
 - **API and events:** none.
 - **UI:** Every timestamp surface.
 - **Repo placement:** `apps/web/src/components/timestamp.tsx` (verified area), `packages/core/src/vault/time.ts` (new).
-- **Dependencies:** ENC-310, ENC-311..
+- **Dependencies:** ENC-310, ENC-311.
 - **Acceptance:**
   - [ ] Rendering uses the configured timezone.
   - [ ] Relative times use service time.

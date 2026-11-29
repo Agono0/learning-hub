@@ -45,7 +45,7 @@ The vault runs in a browser, a native app, a CLI and an extension, and they are 
 - **API and events:** none.
 - **UI:** The published-page note.
 - **Repo placement:** `apps/web/src/app/(public)/` (verified area).
-- **Dependencies:** ENC-330, ENC-200..
+- **Dependencies:** ENC-330, ENC-200.
 - **Acceptance:**
   - [ ] Three surfaces are in this class.
   - [ ] Only published content is shown.
@@ -73,7 +73,7 @@ The vault runs in a browser, a native app, a CLI and an extension, and they are 
 - **API and events:** none.
 - **UI:** The expanded client table.
 - **Repo placement:** `packages/core/src/vault/clients.ts` (new).
-- **Dependencies:** ENC-330, ENC-090..
+- **Dependencies:** ENC-330, ENC-090.
 - **Acceptance:**
   - [ ] Five features are listed.
   - [ ] Each is present or absent with a reason.
@@ -101,7 +101,7 @@ The vault runs in a browser, a native app, a CLI and an extension, and they are 
 - **API and events:** none.
 - **UI:** The refusal line with the alternative.
 - **Repo placement:** `packages/core/src/vault/clients.ts` (new).
-- **Dependencies:** ENC-330, ENC-262..
+- **Dependencies:** ENC-330, ENC-262.
 - **Acceptance:**
   - [ ] Four refusal codes exist.
   - [ ] No weaker path exists.
@@ -129,7 +129,7 @@ The vault runs in a browser, a native app, a CLI and an extension, and they are 
 - **API and events:** refusal code `envelope_too_new` (ENC-009).
 - **UI:** The device list with versions and the update prompt.
 - **Repo placement:** `packages/core/src/vault/clients.ts` (new).
-- **Dependencies:** ENC-009, PRM-337..
+- **Dependencies:** ENC-009, PRM-337.
 - **Acceptance:**
   - [ ] Older clients refuse newer envelopes.
   - [ ] No downgrade write exists.
@@ -157,7 +157,7 @@ The vault runs in a browser, a native app, a CLI and an extension, and they are 
 - **API and events:** audit `cli.chain_override`.
 - **UI:** none.
 - **Repo placement:** `apps/cli/src/commands/` (verified area), `packages/core/src/vault/clients.ts` (new).
-- **Dependencies:** ENC-302, ENC-264..
+- **Dependencies:** ENC-302, ENC-264.
 - **Acceptance:**
   - [ ] The key lives for one command.
   - [ ] No key or passphrase is persisted.
@@ -185,7 +185,7 @@ The vault runs in a browser, a native app, a CLI and an extension, and they are 
 - **API and events:** none.
 - **UI:** The extension popup with the capture action.
 - **Repo placement:** `apps/extension/` (verified area), `packages/core/src/vault/clients.ts` (new).
-- **Dependencies:** ENC-330, ENC-190..
+- **Dependencies:** ENC-330, ENC-190.
 - **Acceptance:**
   - [ ] Permissions are minimal and stated.
   - [ ] The key lives only during an action.
@@ -213,7 +213,7 @@ The vault runs in a browser, a native app, a CLI and an extension, and they are 
 - **API and events:** status 426; audit `client.version_refused`.
 - **UI:** The blocking update screen.
 - **Repo placement:** `apps/web/src/middleware.ts` (verified area), `packages/core/src/vault/clients.ts` (new).
-- **Dependencies:** ENC-334, PRM-406..
+- **Dependencies:** ENC-334, PRM-406.
 - **Acceptance:**
   - [ ] Minimums are per client.
   - [ ] Sign-in is refused below the minimum.
@@ -241,7 +241,7 @@ The vault runs in a browser, a native app, a CLI and an extension, and they are 
 - **API and events:** none.
 - **UI:** The plaintext export warning.
 - **Repo placement:** `packages/core/src/vault/clients.ts` (new).
-- **Dependencies:** ENC-330, ENC-250..
+- **Dependencies:** ENC-330, ENC-250.
 - **Acceptance:**
   - [ ] Six allowed kinds are listed.
   - [ ] Four forbidden kinds are listed.

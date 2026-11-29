@@ -157,7 +157,7 @@ A hold is the one control that overrides a person's wish to delete. These entrie
 - **API and events:** `POST /api/workspaces/:id/holds/:id/release`; audit `hold.reviewed`, `hold.released`.
 - **UI:** The review queue with extend and release.
 - **Repo placement:** `packages/core/src/compliance/holds.ts` (new), `apps/worker/src/` (verified area).
-- **Dependencies:** PRM-371, PRM-230..
+- **Dependencies:** PRM-371, PRM-230.
 - **Acceptance:**
   - [ ] The queue exists at 90 days by proposal.
   - [ ] Extend needs a new reason.
@@ -185,7 +185,7 @@ A hold is the one control that overrides a person's wish to delete. These entrie
 - **API and events:** audit `hold.request_blocked`.
 - **UI:** The request status page with the held section.
 - **Repo placement:** `packages/core/src/compliance/holds.ts` (new), `packages/core/src/compliance/requests.ts` (new).
-- **Dependencies:** PRM-371, PRM-210..
+- **Dependencies:** PRM-371, PRM-210.
 - **Acceptance:**
   - [ ] The request is recorded.
   - [ ] The rest is deleted.
@@ -241,7 +241,7 @@ A hold is the one control that overrides a person's wish to delete. These entrie
 - **API and events:** `GET /api/workspaces/:id/holds`.
 - **UI:** The hold list with released entries and the audit filter.
 - **Repo placement:** `packages/core/src/compliance/holds.ts` (new), `packages/db/src/repos/audit.ts` (verified area).
-- **Dependencies:** PRM-150, PRM-110..
+- **Dependencies:** PRM-150, PRM-110.
 - **Acceptance:**
   - [ ] Six event kinds exist.
   - [ ] No content in events.

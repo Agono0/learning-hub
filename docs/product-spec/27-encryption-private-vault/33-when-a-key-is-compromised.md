@@ -73,7 +73,7 @@ A lost key is a recovery problem. A leaked key is a different problem, and the d
 - **API and events:** `POST /api/vault/rekey`; audit `vault.rekey_completed`.
 - **UI:** The progress panel with the three numbers.
 - **Repo placement:** `packages/core/src/vault/compromise.ts` (new).
-- **Dependencies:** ENC-281, ENC-273..
+- **Dependencies:** ENC-281, ENC-273.
 - **Acceptance:**
   - [ ] Batches are 200.
   - [ ] Undecryptable records are listed.
@@ -129,7 +129,7 @@ A lost key is a recovery problem. A leaked key is a different problem, and the d
 - **API and events:** audit `device.marked_under_assessment`.
 - **UI:** The device row with the mark and the removal action.
 - **Repo placement:** `packages/core/src/vault/compromise.ts` (new), `packages/core/src/vault/device.ts` (new).
-- **Dependencies:** ENC-230, ENC-100..
+- **Dependencies:** ENC-230, ENC-100.
 - **Acceptance:**
   - [ ] The mark blocks wrapping and approvals.
   - [ ] Read and write continue.
@@ -157,7 +157,7 @@ A lost key is a recovery problem. A leaked key is a different problem, and the d
 - **API and events:** notices per scope; audit `vault.key_assessment_notice`.
 - **UI:** The notice with the decision button.
 - **Repo placement:** `packages/core/src/vault/compromise.ts` (new).
-- **Dependencies:** ENC-290, PRM-351..
+- **Dependencies:** ENC-290, PRM-351.
 - **Acceptance:**
   - [ ] Personal assessments notify the owner only.
   - [ ] Workspace assessments notify custodians and owners.
@@ -213,7 +213,7 @@ A lost key is a recovery problem. A leaked key is a different problem, and the d
 - **API and events:** audit `workspace.recovery_key_replaced`, `workspace.escrow_disabled`.
 - **UI:** The escrow settings with the replacement flow.
 - **Repo placement:** `packages/core/src/vault/compromise.ts` (new).
-- **Dependencies:** ENC-296, ENC-322..
+- **Dependencies:** ENC-296, ENC-322.
 - **Acceptance:**
   - [ ] A new split replaces the old one.
   - [ ] Old shares are refused by name.
@@ -241,7 +241,7 @@ A lost key is a recovery problem. A leaked key is a different problem, and the d
 - **API and events:** `GET /api/vault/key/assessments`.
 - **UI:** The assessment history list.
 - **Repo placement:** `packages/core/src/vault/compromise.ts` (new), `packages/db/src/repos/audit.ts` (verified area).
-- **Dependencies:** ENC-320, PRM-150..
+- **Dependencies:** ENC-320, PRM-150.
 - **Acceptance:**
   - [ ] Six fields are recorded.
   - [ ] No key or content data.

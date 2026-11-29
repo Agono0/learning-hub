@@ -74,7 +74,7 @@ Permissions fail silently, so the tests are part of the design. These entries se
 - **API and events:** refusal code `group_cycle`.
 - **UI:** none.
 - **Repo placement:** `packages/core/tests/share-fuzz.test.ts` (new).
-- **Dependencies:** PRM-008, PRM-030..
+- **Dependencies:** PRM-008, PRM-030.
 - **Acceptance:**
   - [ ] Four mutation kinds are covered.
   - [ ] Malformed input refuses.
@@ -158,7 +158,7 @@ Permissions fail silently, so the tests are part of the design. These entries se
 - **API and events:** none.
 - **UI:** none.
 - **Repo placement:** `packages/core/tests/permission-matrix.test.ts` (new).
-- **Dependencies:** PRM-003, PRM-002..
+- **Dependencies:** PRM-003, PRM-002.
 - **Acceptance:**
   - [ ] The matrix derives from the id list.
   - [ ] Cells are allow, deny or conditional.
@@ -186,7 +186,7 @@ Permissions fail silently, so the tests are part of the design. These entries se
 - **API and events:** none.
 - **UI:** none.
 - **Repo placement:** `packages/core/tests/permissions-cache.test.ts` (new).
-- **Dependencies:** PRM-310, PRM-313..
+- **Dependencies:** PRM-310, PRM-313.
 - **Acceptance:**
   - [ ] Five trigger tests exist.
   - [ ] Unrelated workspaces are asserted clean.
@@ -214,7 +214,7 @@ Permissions fail silently, so the tests are part of the design. These entries se
 - **API and events:** none.
 - **UI:** none.
 - **Repo placement:** `apps/web/tests/search-permissions.test.ts` (new).
-- **Dependencies:** PRM-380, PRM-381..
+- **Dependencies:** PRM-380, PRM-381.
 - **Acceptance:**
   - [ ] Result ids are asserted per role.
   - [ ] Totals and facets are asserted.
@@ -242,7 +242,7 @@ Permissions fail silently, so the tests are part of the design. These entries se
 - **API and events:** refusal code `permission_unavailable`.
 - **UI:** The unavailable state with a retry, not an empty page.
 - **Repo placement:** `packages/core/src/permissions/index.ts` (verified), `apps/web/tests/permission-failure.test.ts` (new).
-- **Dependencies:** PRM-313, PRM-160..
+- **Dependencies:** PRM-313, PRM-160.
 - **Acceptance:**
   - [ ] Errors refuse with a named code.
   - [ ] No permissive fallback exists.

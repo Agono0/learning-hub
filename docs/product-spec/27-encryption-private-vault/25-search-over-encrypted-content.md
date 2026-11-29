@@ -73,7 +73,7 @@ The service stores ciphertext, so it cannot search. These entries cover how a pe
 - **API and events:** `POST /api/vault/tokens/lookup` with a token array, returns record ids only.
 - **UI:** none directly; it backs search results the device does not hold yet.
 - **Repo placement:** `packages/core/src/vault/search-tokens.ts` (new), `apps/web/src/server/handlers/vault/tokens/route.ts` (new).
-- **Dependencies:** ENC-242.1, ENC-243, ENC-240.
+- **Dependencies:** ENC-243, ENC-240.
 - **Acceptance:**
   - [ ] The token is HMAC over term and field.
   - [ ] Truncation is 16 bytes.

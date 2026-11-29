@@ -251,7 +251,7 @@ Every entry here assumes the principal model in `01-roles-sharing-privacy.md` (P
 - **API and events:** `GET /api/pages/:id/share-link/stats`. No event per view.
 - **UI:** Share dialog line under the link with the count and last date; a tooltip explains that visitor identity is not recorded.
 - **Repo placement:** core `packages/core/src/permissions/share-links.ts`, db repo `packages/db/src/repos/share-links.ts`, component `apps/web/src/components/ShareDialog.tsx`.
-- **Dependencies:** PRM-010, PRM-040..
+- **Dependencies:** PRM-010, PRM-040.
 - **Acceptance:**
   - [ ] Failed renders do not increment the count.
   - [ ] No visitor identity is stored.
