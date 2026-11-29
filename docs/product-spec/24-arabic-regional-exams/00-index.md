@@ -770,5 +770,14 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-4692..ARE-4697 exam typing find in answer rule depth (`755-exam-typing-find-in-answer-rule-depth.md`)
 - ARE-4698..ARE-4703 exam typing line numbers rule depth (`756-exam-typing-line-numbers-rule-depth.md`)
 - ARE-4704..ARE-4709 exam typing zoom answer field rule depth (`757-exam-typing-zoom-answer-field-rule-depth.md`)
+- ARE-4710..ARE-4715 exam low bandwidth sitting mode rule depth (`758-exam-low-bandwidth-sitting-mode-rule-depth.md`)
+- ARE-4716..ARE-4721 exam low bandwidth image load rule depth (`759-exam-low-bandwidth-image-load-rule-depth.md`)
+- ARE-4722..ARE-4727 exam low bandwidth audio load rule depth (`760-exam-low-bandwidth-audio-load-rule-depth.md`)
+- ARE-4728..ARE-4733 exam low bandwidth submit retry rule depth (`761-exam-low-bandwidth-submit-retry-rule-depth.md`)
+- ARE-4734..ARE-4739 exam low bandwidth autosave batch rule depth (`762-exam-low-bandwidth-autosave-batch-rule-depth.md`)
+- ARE-4740..ARE-4745 exam low bandwidth status text rule depth (`763-exam-low-bandwidth-status-text-rule-depth.md`)
+- ARE-4746..ARE-4751 exam low bandwidth resume rule depth (`764-exam-low-bandwidth-resume-rule-depth.md`)
+- ARE-4752..ARE-4757 exam low bandwidth pack download rule depth (`765-exam-low-bandwidth-pack-download-rule-depth.md`)
+- ARE-4758..ARE-4763 exam low bandwidth staff notice rule depth (`766-exam-low-bandwidth-staff-notice-rule-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
