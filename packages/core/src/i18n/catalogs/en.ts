@@ -536,6 +536,9 @@ export const en: Record<string, string> = {
   'database.mapping.mapped': '{count} columns mapped',
   'database.mapping.clear': 'Forget',
   'database.mapping.clearAll': 'Forget all',
+  'database.notion.zip': 'Notion export (.zip)',
+  'database.notion.skipped':
+    'Not imported: {csv} CSV files (use the CSV import) and {assets} images or other files.',
   'database.markdown.title': 'Import Markdown files as rows',
   'database.markdown.help':
     'Each file becomes a row: the file name is the title, the text is the page body, and frontmatter fills matching properties.',
