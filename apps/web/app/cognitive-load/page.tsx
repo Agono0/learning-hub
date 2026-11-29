@@ -57,7 +57,7 @@ export default function CognitiveLoadPage() {
       {/* Cognitive Science Foundations */}
       <Panel className="p-6 rounded-2xl border border-neutral-200 dark:border-(--hub-border) bg-neutral-50/50 dark:bg-(--hub-panel)/40 space-y-4">
         <div className="flex items-center gap-2.5">
-          <Sparkles className="h-5 w-5 text-indigo-500" />
+          <Sparkles className="h-5 w-5 text-ac-text" />
           <h3 className="text-sm font-bold text-strong">
             Cognitive Load Theory & Psychometric Foundations
           </h3>

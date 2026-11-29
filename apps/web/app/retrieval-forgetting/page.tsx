@@ -149,7 +149,7 @@ export default function RetrievalForgettingPage() {
               risk {Math.round(data.audit.meanRisk * 100)}%.
             </p>
             {data.audit.truncatedScope ? (
-              <p role="status" className="mt-2 text-sm text-amber-700">
+              <p role="status" className="mt-2 text-sm text-status-warning-text">
                 Only the first {data.audit.scanned} cards were checked. Pick a deck to check the
                 rest.
               </p>

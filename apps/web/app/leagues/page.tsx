@@ -1047,7 +1047,7 @@ function EloSparkline({ values, start }: { values: number[]; start: number }) {
   return (
     <svg
       viewBox={`0 0 ${w} ${h}`}
-      className="h-9 w-full text-indigo-500"
+      className="h-9 w-full text-ac-text"
       data-testid="profile-elo-sparkline"
       role="img"
       aria-label={`Elo trajectory ending at ${all[all.length - 1]}`}

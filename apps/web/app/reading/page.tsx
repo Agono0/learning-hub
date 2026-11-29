@@ -653,7 +653,7 @@ export default function ReadingPage() {
                 <span>Daily resurfacing</span>
                 {(resurfaceData?.resurface ?? []).length > 0 && (
                   <button
-                    className="text-xs normal-case text-ac-text hover:text-indigo-500 dark:text-indigo-400 dark:hover:text-indigo-300"
+                    className="text-xs normal-case text-ac-text hover:text-ac-text dark:text-indigo-400 dark:hover:text-indigo-300"
                     onClick={() =>
                       markSeen.mutate((resurfaceData?.resurface ?? []).slice(0, 5).map((h) => h.id))
                     }

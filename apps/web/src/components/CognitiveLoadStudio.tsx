@@ -524,7 +524,7 @@ export function CognitiveLoadStudio() {
             <Panel className="p-5 space-y-4">
               <div className="flex items-center justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-3">
                 <div className="flex items-center gap-2">
-                  <Activity className="w-4 h-4 text-indigo-500" />
+                  <Activity className="w-4 h-4 text-ac-text" />
                   <h3 className="text-sm font-bold text-strong">
                     Paas 2D Cognitive Efficiency Matrix
                   </h3>
@@ -614,7 +614,7 @@ export function CognitiveLoadStudio() {
                       : 'border-neutral-200 dark:border-(--hub-border) bg-neutral-50/20 dark:bg-(--hub-panel-2)/20'
                   }`}
                 >
-                  <span className="font-bold text-amber-700 dark:text-amber-400 block mb-1">
+                  <span className="font-bold text-status-warning-text dark:text-amber-400 block mb-1">
                     Quadrant 3: Low Efficiency
                   </span>
                   <p className="text-[11px] text-secondary">

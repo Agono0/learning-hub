@@ -928,7 +928,7 @@ export default function Arena3DPage() {
                   fill="none"
                   stroke="currentColor"
                   strokeWidth="2"
-                  className="text-indigo-500"
+                  className="text-ac-text"
                   points={record.trend
                     .map((t, i) => {
                       const x =
