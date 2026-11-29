@@ -13,8 +13,9 @@ export function exportDatabaseMarkdown(
   state: DatabaseState,
   view: DatabaseView,
   locale = 'en',
+  rowIds?: string[],
 ): string {
-  const { properties, rows } = databaseExportRows(state, view, locale)
+  const { properties, rows } = databaseExportRows(state, view, locale, rowIds)
   const header = `| ${properties.map((p) => escapeCell(p.name)).join(' | ')} |\n| ${properties.map(() => '---').join(' | ')} |`
   const groups = new Map<string | null, { label: string | null; lines: string[] }>()
   for (const { row, group, groupKey } of rows) {

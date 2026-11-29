@@ -102,7 +102,7 @@ export function importStoredDatabase(
 export function exportStoredDatabase(
   id: string,
   workspaceId: string,
-  options: { viewId?: string; format: 'csv' | 'markdown'; locale?: 'en' | 'ar' },
+  options: { viewId?: string; format: 'csv' | 'markdown'; locale?: 'en' | 'ar'; rowIds?: string[] },
   db: LearningHubDB = getDb(),
 ) {
   const state = getStoredDatabase(id, workspaceId, db)
@@ -110,6 +110,12 @@ export function exportStoredDatabase(
     DatabaseView | undefined
   dbAssert(view, 'view_not_found', 'View is unavailable')
   return options.format === 'csv'
-    ? exportDatabaseCsv(state, view, options.locale, options.locale === 'ar' ? 'المجموعة' : 'Group')
-    : exportDatabaseMarkdown(state, view, options.locale)
+    ? exportDatabaseCsv(
+        state,
+        view,
+        options.locale,
+        options.locale === 'ar' ? 'المجموعة' : 'Group',
+        options.rowIds,
+      )
+    : exportDatabaseMarkdown(state, view, options.locale, options.rowIds)
 }

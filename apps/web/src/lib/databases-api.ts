@@ -52,6 +52,7 @@ export async function downloadDatabase(
   viewId: string,
   format: 'csv' | 'markdown',
   locale: string,
+  rowIds?: string[],
 ) {
   const { apiDownload } = await import('./transport')
   const query = new URLSearchParams({
@@ -60,8 +61,26 @@ export async function downloadDatabase(
     format,
     locale: locale.startsWith('ar') ? 'ar' : 'en',
   })
+  for (const id of rowIds ?? []) query.append('rowId', id)
   return apiDownload(
     `/api/databases/${id}/export?${query}`,
     `database.${format === 'csv' ? 'csv' : 'md'}`,
   )
+}
+
+export interface BulkResponse {
+  committed: boolean
+  plan: import('@learning-hub/core/databases/bulk-rows').BulkRowsPlan
+  undoToken: string | null
+}
+export function bulkDatabase(
+  id: string,
+  scope: string,
+  input: import('@learning-hub/core/databases/bulk-rows').BulkRowsInput | { undoToken: string },
+  fingerprint?: string,
+) {
+  return databaseRequest<BulkResponse>(`databases/${id}/bulk`, scope, 'POST', {
+    ...input,
+    ...('undoToken' in input ? {} : { fingerprint }),
+  })
 }

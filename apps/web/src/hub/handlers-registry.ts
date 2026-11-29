@@ -16,6 +16,7 @@
 import * as databaseDraftQuery from '../server/handlers/databases/[id]/query/route'
 import * as databaseImportRoute from '../server/handlers/databases/[id]/import/route'
 import * as databaseExportRoute from '../server/handlers/databases/[id]/export/route'
+import * as databaseBulkRoute from '../server/handlers/databases/[id]/bulk/route'
 import * as databaseRoute0 from '../server/handlers/databases/route'
 import * as databaseRoute1 from '../server/handlers/databases/[id]/route'
 import * as databaseRoute2 from '../server/handlers/databases/[id]/properties/route'
@@ -760,3 +761,4 @@ export function registeredRoutes(): { method: HubMethod; path: string }[] {
 
 add('databases/[id]/import', databaseImportRoute)
 add('databases/[id]/export', databaseExportRoute)
+add('databases/[id]/bulk', databaseBulkRoute)
