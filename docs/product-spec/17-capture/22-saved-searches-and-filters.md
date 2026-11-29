@@ -29,28 +29,34 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 
 ### QRY-002 Filter syntax
 - **Parent / sub-features:** QRY-001.
-- **What it does:** A small filter syntax supports tag, source, date and has attachment, with a visual builder beside it.
+- **What it does:** Filter syntax on top of the real search. Today `/api/search` has no filter syntax: a query is split on spaces into at most 6 prefix terms joined by OR, so `tag:` style words are searched as text. The entry adds filters in front of that.
 - **Rules and edge cases:**
-  1. Syntax: tag:, source:, before:, after:, has:file (proposal).
-  2. Invalid syntax shows an inline hint.
-  3. The builder and the syntax stay in sync.
-  4. Unknown keys are treated as text.
-  5. Quotes group words.
-  6. A help line lists the keys.
-- **Data:** none.
-- **API and events:** none.
-- **UI:** a search bar with a builder.
+  1. Observed `ftsExpression` outputs: `tag:biology before:2026-01-01` gives `"tag:biology"* OR "before:2026-01-01"*`; `"spaced repetition"` (with quotes) gives `"spaced"* OR "repetition"*` (quotes are stripped, so a phrase search is impossible today); `neural -network` gives `"neural"* OR "-network"*` (a minus does not exclude); `NOT x` gives `"NOT"* OR "x"*` and `x AND y` gives `"x"* OR "AND"* OR "y"*` (operator words are plain terms); `a b c d e f g h` keeps only the first 6 letters; `(foo)*` gives `"foo"*`; `e-mail` stays one term; an Arabic pair `سلام عالم` gives two prefix terms.
+  2. Verified: the route cuts the query to 200 characters and `searchAll` replaces control characters with spaces and returns no hits for an empty query; the test file already checks that the expression builder removes FTS syntax characters.
+  3. Verified: results are grouped per kind in a fixed order, at most 8 per kind (`PER_KIND`), and the first 24 overall are returned (`limit` default 24); there are 17 database kinds plus `task` (18 labels in `search-kinds.ts`).
+  4. Rule: the parser reads `key:value` words before the free text. Keys: `tag:`, `kind:` (one of the 18 kinds), `source:` (a reading source title or id), `before:` and `after:` (dates as `YYYY-MM-DD`, in the user's time zone, end exclusive for before and start inclusive for after), `has:` (`file`, `highlight`, `link`; proposal, each needs a column check that was not verified).
+  5. Rule: values may be quoted (`tag:"deep work"`); a quoted free text part becomes a phrase (`"spaced repetition"` as one FTS phrase), and a leading minus on a word excludes it (`-network` becomes a NOT term); the 6 term cap applies to free text terms only.
+  6. Rule: an unknown key (`foo:bar`) is kept as text, as it is today, and the bar shows a hint 'foo is not a filter. Keys: tag, kind, source, before, after, has'.
+  7. Rule: an invalid value (`before:yesterday`, `kind:cats`) is not applied; the hint names the problem and the closest valid value; the search still runs on the other terms.
+  8. Rule: kinds without a tag, date or source column ignore that filter and are hidden from the result (not shown unfiltered), and the result header says 'Filters apply to Notes, Cards'.
+  9. Rule: the filter chips and the typed text are one state; editing either rewrites the other, and the typed form is the stored form of a saved search (QRY-001).
+  10. Rule: the filter parser lives in core as a pure function returning `{terms, phrases, excluded, filters, problems}` so web and native use one implementation.
+- **Data:** No new column for parsing. A saved search stores the typed string; filter columns per kind are to be checked in the schema before use (unverified).
+- **API and events:** `GET /api/search?q=` (exists; today only the free text path); proposed `filters` parsed server side from `q`.
+- **UI:** Search bar with filter chips, an inline hint line, and a help popover listing the six keys with one example each; unknown key hint; chips are buttons with an accessible name 'Remove filter tag biology'.
 - **Repo placement:** `packages/core/src/capture/filter-syntax.ts` (new), tests `packages/core/tests/filter-syntax.test.ts` (new)
 - **Dependencies:** QRY-001
 - **Acceptance:**
-  - [ ] Keys work.
-  - [ ] Invalid hint shown.
-  - [ ] Builder in sync.
-  - [ ] Help lists keys.
-- **Test plan:** parser unit test.
-- **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
-- **Arabic and RTL:** no direction-specific behavior.
+  - [ ] `tag:biology neural` gives the filter tag biology and the term neural.
+  - [ ] `"spaced repetition"` matches the phrase, not either word alone.
+  - [ ] `neural -network` excludes rows containing network.
+  - [ ] `before:yesterday` shows a hint and still searches the other terms.
+  - [ ] `foo:bar` shows the unknown key hint and searches `foo:bar` as text.
+  - [ ] Editing a chip rewrites the text and the reverse.
+- **Test plan:** Tests (core parser, new file; none of this exists today): `today_tag_colon_is_text` (documents `"tag:biology"*`), `today_quotes_stripped_no_phrase` (documents), `today_minus_is_term` (documents `"-network"*`), `today_AND_is_term` (documents), `today_cap_6_terms` (documents `a`..`f`), `parse_tag_filter`, `parse_quoted_value`, `parse_phrase`, `parse_exclusion`, `parse_before_after_dates`, `parse_invalid_date_problem`, `parse_unknown_key_text`, `parse_kind_not_in_list_problem`, `roundtrip_chips_to_text_and_back`, `arabic_terms_unchanged`; db: `filter_hides_kinds_without_column`.
+- **Sources:** `packages/db/src/repos/search.ts` (lines 1 to 70 and 226 to 301), `apps/web/src/server/handlers/search/route.ts` (48 lines, all), `apps/web/src/server/handlers/search/nl/route.ts` (lines 1 to 30), `apps/web/app/search/page.tsx` (lines 95 to 150 and greps), `apps/web/src/lib/search-kinds.ts` and the case names in `packages/db/tests/search.test.ts` and `apps/web/tests/search-palette.test.ts`; the quoted `ftsExpression` outputs come from running a copy of that function here (Node 22, not the repo test runner), so they are observed results on the stated inputs.
+- **Baseline:** `[x]` free text prefix search with OR terms, a 6 term cap, sanitising and a test exist (verified by reading and running the expression builder); the whole filter syntax, phrases, exclusion, chips and hints are `[ ]`; the proposal `has:` needs schema checks.
+- **Arabic and RTL:** Arabic terms pass through as prefix terms (observed); keys stay in Latin letters and the hint explains them in Arabic; the date value is typed in ASCII digits and Arabic digits are converted before parsing (proposal).
 
 ### QRY-003 Sort and group options
 - **Parent / sub-features:** QRY-001.
@@ -104,53 +110,65 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 
 ### QRY-005 Highlight matches and context
 - **Parent / sub-features:** QRY-001.
-- **What it does:** Results show matched words highlighted and a snippet of context.
+- **What it does:** Matched words and context in results. Today the database returns an FTS5 snippet of up to 12 tokens per hit (no markers), and the /search page marks query words in the snippet in the browser.
 - **Rules and edge cases:**
-  1. Snippet is 160 characters around the first match.
-  2. Highlight is by weight and underline, not color alone.
-  3. Multiple matches show a count.
-  4. Arabic matches show diacritics intact.
-  5. Snippets cut at word boundaries.
-  6. Opening a result scrolls to the match.
-- **Data:** none.
-- **API and events:** none.
-- **UI:** result rows.
+  1. Verified: the snippet comes from `snippet(table, 1, '', '', '…', 12)`: column 1, empty start and end markers, an ellipsis `…` and at most 12 tokens (not 160 characters), so the length depends on the words. In the LIKE fallback the snippet is just the title.
+  2. Verified: the page `Highlight` component splits the snippet on a case insensitive regex of the query words, skips words of 1 character, escapes regex characters, and wraps each match in `<mark class="search-mark">` (a comment says bold plus underline, so the mark never relies on color alone; the CSS was not read, unverified).
+  3. Verified by reading: highlighting matches anywhere inside a word (the query `cat` marks the `cat` inside `concatenate`), while the database matches only word prefixes, so the page can mark more than the engine matched.
+  4. Verified by reading: the terms list is `debounced.split(/\s+/)` with no cap, so a query with quotes keeps the quote characters in the term and a term `"spaced` would never match the text; only the database removes quotes.
+  5. Verified: the palette and page show the title and the snippet; there is no match count and no scroll to the match when a result is opened (the hit link is the section page such as `/notes`, with no offset; for cards, lessons and others the link is a list or page, not the item position).
+  6. Rule: the engine marks matches itself with private use markers in the snippet call, then the client turns markers into `<mark>`; the client no longer re-matches words, so it marks exactly what the engine matched.
+  7. Rule: a snippet is 160 characters at most, cut at word boundaries, with an ellipsis; the engine's 12 token window is raised to 24 tokens (the FTS limit is 64) and the final cut is made in code.
+  8. Rule: a result shows 'N matches' when the row holds more than one match (count the markers in a larger window).
+  9. Rule: opening a result passes `?q=` and the page scrolls to the first match and moves focus to it; where the item page cannot scroll the notice says 'Match not shown on this page'.
+  10. Rule: quotes are removed from the highlight terms as the engine removes them.
+  11. Rule: Arabic text keeps combining marks as they are stored; whether the index folds marks (a unicode61 default may remove diacritics, the tokenizer setting was not read, unverified) decides whether a match without marks finds marked text, and a test pins it.
+- **Data:** No stored data; the hit shape gains `matchCount` and `offset` (proposal).
+- **API and events:** `GET /api/search?q=` (exists; `snippet` field); proposed `matchCount`, `offset` on each hit.
+- **UI:** Result row with title, snippet with marks, match count, and the opened page scrolled to the first match with focus.
 - **Repo placement:** `packages/core/src/capture/snippets.ts` (new), tests `packages/core/tests/snippets.test.ts` (new)
 - **Dependencies:** CHR-005
 - **Acceptance:**
-  - [ ] Snippet size holds.
-  - [ ] Not color alone.
-  - [ ] Opens at match.
-  - [ ] Arabic intact.
-- **Test plan:** unit.
-- **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
-- **Arabic and RTL:** highlight spans respect bidi runs.
+  - [ ] The query `cat` does not mark the inside of `concatenate`.
+  - [ ] A snippet is at most 160 characters and ends on a word boundary.
+  - [ ] A row with 3 matches shows '3 matches'.
+  - [ ] Opening a note result scrolls to the first match.
+  - [ ] A query with a quote mark highlights the same words the engine matched.
+  - [ ] The mark is visible in forced colors (underline, not color only).
+- **Test plan:** Tests (db and web; existing cases check bm25 order, tie order, prefix and escaping, LIKE fallback and recent searches): `snippet_is_12_tokens_today` (documents), `snippet_160_chars_word_boundary` (fails today), `like_fallback_snippet_is_title_today` (documents), `highlight_marks_inside_word_today` (documents `concatenate`), `highlight_marks_prefix_only` (fails today), `highlight_term_with_quote_never_matches_today` (documents), `highlight_skips_one_char_terms`, `highlight_escapes_regex_chars`, `match_count_three`, `open_result_scrolls_and_focuses` (e2e), `arabic_marked_text_match_pinned`.
+- **Sources:** `packages/db/src/repos/search.ts` (lines 1 to 70 and 226 to 301), `apps/web/src/server/handlers/search/route.ts` (48 lines, all), `apps/web/src/server/handlers/search/nl/route.ts` (lines 1 to 30), `apps/web/app/search/page.tsx` (lines 95 to 150 and greps), `apps/web/src/lib/search-kinds.ts` and the case names in `packages/db/tests/search.test.ts` and `apps/web/tests/search-palette.test.ts`; the quoted `ftsExpression` outputs come from running a copy of that function here (Node 22, not the repo test runner), so they are observed results on the stated inputs.
+- **Baseline:** `[x]` an engine snippet and a client side mark with a shape cue exist (read); the 160 character window, engine side markers, count and scroll to the match are `[ ]`; the tokenizer setting and the mark CSS were not read.
+- **Arabic and RTL:** Marks must stay inside bidi runs: wrapping a match in an inline mark is safe for a single run, but a mark that crosses a Latin word inside Arabic text is checked by a visual test (unverified).
 
 ### QRY-006 Search across captures and reading
 - **Parent / sub-features:** QRY-001.
-- **What it does:** One search box can include captures, reading notes and documents, with a scope selector.
+- **What it does:** Scopes for the single search box. Today one search covers 18 kinds at once; there is no scope selector, but the /search page already filters the loaded hits by kind with chips.
 - **Rules and edge cases:**
-  1. Scopes: captures, notes, documents, all.
-  2. Results group by scope.
-  3. Default scope is the current area.
-  4. Scope persists per session.
-  5. Counts per scope show.
-  6. Results load in pages of 25.
-- **Data:** none.
-- **API and events:** none.
-- **UI:** a scope selector.
+  1. Verified: `searchAll` queries every kind in a fixed order (notes, cards, lessons, highlights, ideas, journal, quotes, sources, projects, mind maps, canvases, palaces, goals, habits, captures, SQ3R, chats), 8 per kind, and returns the first 24 overall; so when the first kinds have 8 hits each, hits from the fourth kind on are cut off and never shown (3 kinds x 8 = 24).
+  2. Verified: task hits are added by the route in front of the knowledge hits, at most 8, so tasks always come first.
+  3. Verified: the page builds its kind chips from the kinds present in the loaded hits, and the chip filter works on those hits only; it does not ask the server for more of one kind (it filters a list already cut at 24).
+  4. Verified: the natural language route (`POST /api/search/nl`) plans 1 to 4 keyword queries and a kind list, then runs the same search and merges hits without repeats; the question is limited to 800 characters; manual mode searches the question as typed.
+  5. Rule: the scope selector has `Captures` (capture, highlight, quote, idea), `Notes` (note, journal, sq3r, chat, goal, habit), `Reading` (source, lesson), `Cards` (card, task is not a card) and `All`; the mapping is a constant table in core so the page, palette and native use it (the grouping is a proposal).
+  6. Rule: choosing a scope sends `kinds=` to the server; the server returns 25 hits per page for that scope and a `nextOffset`; the 8 per kind cap applies only in `All`.
+  7. Rule: `All` shows groups with a count each, and a group that holds more than 8 hits shows 'See all N in Notes' which switches the scope.
+  8. Rule: the default scope is the area the user opened search from (the notes page opens `Notes`, the reading page `Reading`) and the palette opens `All`; the choice is kept for the session only.
+  9. Rule: the counts per scope come from one count query per kind capped at 100 ('100+').
+- **Data:** No stored data; the scope choice is session state. Proposed request fields `kinds`, `offset`.
+- **API and events:** `GET /api/search?q=&kinds=&offset=` (kinds and offset proposed; `q` exists).
+- **UI:** Scope selector (segmented, keyboard arrows), grouped results with counts, a 'See all' link, load more by pages of 25.
 - **Repo placement:** `packages/core/src/capture/global-search.ts` (new), tests `packages/core/tests/global-search.test.ts` (new)
 - **Dependencies:** ARV-001, QRY-001
 - **Acceptance:**
-  - [ ] Four scopes.
-  - [ ] Grouped results.
-  - [ ] Paging of 25.
-  - [ ] Counts per scope.
-- **Test plan:** UI test.
-- **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
-- **Arabic and RTL:** no direction-specific behavior.
+  - [ ] With 3 kinds holding 8 hits each, the fourth kind's hits are reachable by its scope.
+  - [ ] Scope Notes returns only its kinds, 25 per page, with a next page.
+  - [ ] Counts per scope show and cap at '100+'.
+  - [ ] Opening search from the reading page defaults to Reading.
+  - [ ] The scope resets in a new session.
+  - [ ] The natural language route respects the chosen scope.
+- **Test plan:** Tests (db and web; the existing cases check the 018 kinds and the LIKE fallback): `cut_at_24_hides_later_kinds_today` (documents: 3 kinds with 8 hits each leave the fourth kind unreachable), `task_hits_first_cap_8`, `chips_filter_loaded_hits_only_today` (documents), `scope_kinds_param_filters` (fails today), `scope_paging_25_next_offset` (fails today), `scope_counts_cap_100_plus`, `see_all_switches_scope`, `default_scope_from_area`, `nl_plan_merges_without_repeats`, `nl_question_over_800_chars_rejected`, `scope_mapping_covers_all_18_kinds` (checks no kind is missing from the table).
+- **Sources:** `packages/db/src/repos/search.ts` (lines 1 to 70 and 226 to 301), `apps/web/src/server/handlers/search/route.ts` (48 lines, all), `apps/web/src/server/handlers/search/nl/route.ts` (lines 1 to 30), `apps/web/app/search/page.tsx` (lines 95 to 150 and greps), `apps/web/src/lib/search-kinds.ts` and the case names in `packages/db/tests/search.test.ts` and `apps/web/tests/search-palette.test.ts`; the quoted `ftsExpression` outputs come from running a copy of that function here (Node 22, not the repo test runner), so they are observed results on the stated inputs.
+- **Baseline:** `[x]` an all kinds search with a per kind cap, task hits, kind chips and a natural language planner exist (read); a scope selector, server side scopes, paging, counts and defaults are `[ ]`; the cut at 24 is a verified limit that hides kinds.
+- **Arabic and RTL:** Scope names and counts need Arabic labels; the segmented control mirrors in right to left, and counts use the user's digit set.
 
 ### QRY-007 Search performance budget
 - **Parent / sub-features:** QRY-001.
