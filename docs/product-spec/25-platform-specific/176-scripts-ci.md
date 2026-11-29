@@ -66,4 +66,5 @@ Grounded in `scripts/{check-package-scripts.mjs,gen-curriculum-docs.ts,new-featu
   - [ ] A delta build writes patches and the size report.
 - **Baseline:** [x] Implemented: `scripts/generate-apk-delta.mjs` shipped.
 - **Dependencies:** PLAT-1259, PLAT-1221.
+- **Cross-references:** DISC-1294 is a duplicate entry for the same script (this entry is canonical, recorded in the duplicate-reconciliation pass). DISC-647 pins the test file.
 - **Notes:** A measurement script, not a shipping path: the spec records the current always-full-APK behavior.

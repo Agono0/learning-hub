@@ -14,6 +14,7 @@ Grounded in `packages/db/src/{mastery-service.ts,review-service.ts,share-channel
   - [ ] Exam submits never touch FSRS state.
 - **Baseline:** [x] Implemented: `packages/db/src/mastery-service.ts` shipped.
 - **Dependencies:** schema; core BKT/Elo.
+- **Cross-references:** Duplicate of PLAT-1282 (canonical) for the same module; PLAT-1334 covers the same module; DISC-497 covers the test file.
 - **Notes:** The one-grading-path rule made concrete.
 
 ### DISC-1092 Review service contract

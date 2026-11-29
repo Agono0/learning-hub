@@ -54,6 +54,7 @@ Grounded in `packages/db/tests/{repos-host-parity,migrations,mastery-service,lea
   - [ ] A mastery update leaves the card's FSRS fields untouched.
 - **Baseline:** [x] Implemented: `packages/db/tests/mastery-service.test.ts` shipped.
 - **Dependencies:** DISC-462, DISC-365, DISC-489.
+- **Cross-references:** Test-side pair of PLAT-1282 (canonical implementation entry); PLAT-1334 and DISC-1091 are duplicate implementation entries.
 - **Notes:** The no-FSRS-side-effects invariant keeps two algorithms from fighting over one card.
 
 ### DISC-498 Remote league link and queue contracts

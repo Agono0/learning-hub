@@ -72,6 +72,7 @@ Grounded in `packages/db/src/{sync,backup,cloud-sync,share-channel-sync}.ts` (he
   - [ ] The same engine runs in the worker and in Node against a stubbed fetch.
 - **Baseline:** [x] Implemented: `packages/db/src/cloud-sync.ts` shipped.
 - **Dependencies:** DISC-451, DISC-449, PLAT-938 (fetch policy on the web side).
+- **Cross-references:** PLAT-1281 and DISC-1082 are duplicate entries for the same module (this entry is canonical, recorded in the duplicate-reconciliation pass).
 - **Notes:** Free providers only is a product rule, not a limitation: sync must never add a paid dependency to a free app.
 
 ### DISC-453 Channel host-side sync helper

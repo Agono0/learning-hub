@@ -64,4 +64,5 @@ Grounded in `packages/db/src/{transaction.ts,schema.ts,schema-ddl.ts,seed.ts,lim
   - [ ] No query path accepts an unbounded limit.
 - **Baseline:** [x] Implemented: `packages/db/src/limits.ts` shipped.
 - **Dependencies:** None.
+- **Cross-references:** Duplicate of PLAT-1267 (canonical) for the same module; PLAT-1044 covers the test file.
 - **Notes:** Small guard, large blast radius.

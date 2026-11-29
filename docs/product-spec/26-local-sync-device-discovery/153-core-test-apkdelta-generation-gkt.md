@@ -16,6 +16,7 @@ Grounded in `packages/core/tests/{generate-apk-delta,generation,generation-ladde
   - [ ] Temp roots are removed after the suite.
 - **Baseline:** [x] Implemented: `packages/core/tests/generate-apk-delta.test.ts` shipped.
 - **Dependencies:** DISC-467.
+- **Cross-references:** Test-side pair of PLAT-1290 (canonical script entry); DISC-1294 is a duplicate script entry.
 - **Notes:** Delta updates keep mobile updates small; the stub pattern tests orchestration without depending on a native bsdiff install.
 
 ### DISC-648 Generation effect engine contract

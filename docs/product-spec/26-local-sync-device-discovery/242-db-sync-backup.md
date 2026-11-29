@@ -29,6 +29,7 @@ Grounded in `packages/db/src/{sync.ts,cloud-sync.ts,push.ts,backup.ts,paths.ts}`
   - [ ] Fetch is injected per runtime.
 - **Baseline:** [x] Implemented: `packages/db/src/cloud-sync.ts` shipped.
 - **Dependencies:** `networkFetch` injection; backupAll.
+- **Cross-references:** Duplicate of DISC-452 (canonical) for the same module; PLAT-1281 covers the same module.
 - **Notes:** Engine behind the sync route in DISC-991.
 
 ### DISC-1083 Schema push script contract

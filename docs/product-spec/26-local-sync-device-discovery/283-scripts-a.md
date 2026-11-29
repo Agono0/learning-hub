@@ -95,6 +95,8 @@ Baseline: Implemented. APK delta generator shipped.
 
 Dependencies: native workflow APK matrix (the per-ABI inputs); DISC-1303 nightly pipeline (the consumer).
 
+Cross-references: Duplicate of PLAT-1290 (canonical) for the same script; DISC-647 covers the test file.
+
 Notes: Classic measurement-first stretch goal: generate the numbers before building the apply path.
 
 ### DISC-1295 New feature scaffolder contract

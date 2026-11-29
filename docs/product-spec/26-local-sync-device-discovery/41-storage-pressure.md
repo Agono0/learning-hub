@@ -93,7 +93,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One
 - **Rules and edge cases:**
   1. Each device tracks its own storage use; no shared quota exists across peers (new rule).
   2. Web app storage follows the browser quota rules in folder 25, 36-web-storage-limits; local sync defers to them (new rule).
-  3. Quota warnings come from the platform layers (PLAT-136 family); sync reacts, it does not warn itself (new rule).
+  3. Quota warnings come from the platform layers (PLAT-165; storage locations family PLAT-160); sync reacts, it does not warn itself (new rule).
   4. Telemetry records storage-pressure events without file names or content (aligns with the LSYN-040 privacy rules) (new rule).
 - **Data:** Usage counters persisted.
 - **API and events:** Telemetry events.

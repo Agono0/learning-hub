@@ -35,6 +35,7 @@ Grounded in `apps/web/tests/{host-guard,db-row-limit,malformed-input-routes,erro
   - [ ] A value above `MAX_ROW_LIMIT` clamps to the cap.
 - **Baseline:** [x] Implemented: `apps/web/tests/db-row-limit.test.ts` shipped.
 - **Dependencies:** PLAT-1033 (route-level limit cap), PLAT-978.
+- **Cross-references:** Test-side pair of PLAT-1267 (canonical implementation entry); DISC-1090 is a duplicate implementation entry.
 - **Notes:** Two layers pin the same rule: the db helper and the route caps; the db helper is the last line.
 
 ### PLAT-1045 Malformed input sweep contract

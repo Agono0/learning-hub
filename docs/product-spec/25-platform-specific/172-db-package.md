@@ -43,6 +43,7 @@ Grounded in `packages/db/src/{backup.ts,sync.ts,limits.ts,transaction.ts,paths.t
   - [ ] -1, NaN, and undefined inputs produce the fallback, not an unbounded query.
 - **Baseline:** [x] Implemented: `packages/db/src/limits.ts` shipped.
 - **Dependencies:** DISC-742.
+- **Cross-references:** DISC-1090 is a duplicate entry for the same module (this entry is canonical, recorded in the duplicate-reconciliation pass). PLAT-1044 pins the test file.
 - **Notes:** Sixteen lines that close a whole injection class: every repo query goes through this guard.
 
 ### PLAT-1268 Transaction and path contract

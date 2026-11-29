@@ -35,6 +35,7 @@ Grounded in `packages/db/src/repos/{exposure,focus-extras,focus-lock,fsrs,gkt}.t
   - [ ] A deleted distraction or routine tombstones for sync.
 - **Baseline:** [x] Implemented: `packages/db/src/repos/focus-extras.ts` shipped.
 - **Dependencies:** DISC-461, PLAT-1031.
+- **Cross-references:** DISC-1165 is a duplicate entry for the same repository (this entry is canonical, recorded in the duplicate-reconciliation pass). DISC-510 pins the test file.
 - **Notes:** Unique-name-as-no-op keeps the blocklist UI idempotent under retries and double taps.
 
 ### PLAT-1303 Max Focus session repository contract

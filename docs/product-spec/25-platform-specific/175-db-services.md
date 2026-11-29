@@ -14,6 +14,7 @@ Grounded in `packages/db/src/{cloud-sync.ts,mastery-service.ts,review-service.ts
   - [ ] A backup payload contains no sync_configs rows.
 - **Baseline:** [x] Implemented: `packages/db/src/cloud-sync.ts` shipped.
 - **Dependencies:** PLAT-1265, LSYN-003.
+- **Cross-references:** Duplicate of DISC-452 (canonical) for the same module; DISC-1082 covers the same module.
 - **Notes:** Serverless means the user's own cloud account is the server; nothing paid, nothing central.
 
 ### PLAT-1282 Mastery service contract
@@ -29,6 +30,7 @@ Grounded in `packages/db/src/{cloud-sync.ts,mastery-service.ts,review-service.ts
   - [ ] All mastery writes trace to applySkillResponse.
 - **Baseline:** [x] Implemented: `packages/db/src/mastery-service.ts` shipped.
 - **Dependencies:** DISC-688, PLAT-1268.
+- **Cross-references:** PLAT-1334 and DISC-1091 are duplicate entries for the same module (this entry is canonical, recorded in the duplicate-reconciliation pass). DISC-497 pins the test file.
 - **Notes:** One grading path is what makes mastery auditable; the invariant list lives in the file for reviewers.
 
 ### PLAT-1283 Review service contract

@@ -126,6 +126,8 @@ Baseline: Implemented. Focus extras repository shipped in packages/db.
 
 Dependencies: focus family PLAT-1499; transaction helper in packages/db PLAT-1605-era.
 
+Cross-references: Duplicate of PLAT-1302 (canonical) for the same repository; DISC-510 covers the test file.
+
 Notes: Routines and blocklists are "extras" around the focus session itself; the session core lives elsewhere.
 
 ---

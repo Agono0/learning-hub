@@ -71,6 +71,7 @@ Grounded in `packages/db/src/{backup,cloud-sync,push,mastery-service,paths}.ts` 
   - [ ] The review path and exam path each reproduce their golden values.
 - **Baseline:** [x] Implemented: `packages/db/src/mastery-service.ts` shipped.
 - **Dependencies:** PLAT-1282, DISC-449, DISC-330.
+- **Cross-references:** Duplicate of PLAT-1282 (canonical) for the same module; DISC-1091 covers the same module; DISC-497 covers the test file.
 - **Notes:** Outcome is clamped to the 0 to 1 range inside eloUpdate; callers pass raw answer quality.
 
 ### PLAT-1335 Database path resolution contract

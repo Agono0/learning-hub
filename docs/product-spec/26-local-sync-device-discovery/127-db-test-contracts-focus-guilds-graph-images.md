@@ -17,6 +17,7 @@ Grounded in `packages/db/tests/{focus-extras-repo,focus-lock-repo,guilds-repo,gr
   - [ ] The distraction-app list round-trips create/list/delete.
 - **Baseline:** [x] Implemented: `packages/db/tests/focus-extras-repo.test.ts` shipped.
 - **Dependencies:** DISC-460, DISC-511.
+- **Cross-references:** Test-side pair of PLAT-1302 (canonical repository entry); DISC-1165 is a duplicate repository entry.
 - **Notes:** Routines and the distraction list are the user-configured half of lock mode; the OS half is in the Tauri focus surfaces.
 
 ### DISC-511 Focus lock repository contract
