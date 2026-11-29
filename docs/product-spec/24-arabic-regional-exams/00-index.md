@@ -851,5 +851,14 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-5178..ARE-5183 exam answer recheck summary rule depth (`836-exam-answer-recheck-summary-rule-depth.md`)
 - ARE-5184..ARE-5189 exam answer recheck submit rule depth (`837-exam-answer-recheck-submit-rule-depth.md`)
 - ARE-5190..ARE-5195 exam answer recheck log rule depth (`838-exam-answer-recheck-log-rule-depth.md`)
+- ARE-5196..ARE-5201 exam late arrival entry rule depth (`839-exam-late-arrival-entry-rule-depth.md`)
+- ARE-5202..ARE-5207 exam late arrival wording rule depth (`840-exam-late-arrival-wording-rule-depth.md`)
+- ARE-5208..ARE-5213 exam late arrival timer rule depth (`841-exam-late-arrival-timer-rule-depth.md`)
+- ARE-5214..ARE-5219 exam late arrival cutoff rule depth (`842-exam-late-arrival-cutoff-rule-depth.md`)
+- ARE-5220..ARE-5225 exam late arrival notice rule depth (`843-exam-late-arrival-notice-rule-depth.md`)
+- ARE-5226..ARE-5231 exam late arrival access rule depth (`844-exam-late-arrival-access-rule-depth.md`)
+- ARE-5232..ARE-5237 exam late arrival remote rule depth (`845-exam-late-arrival-remote-rule-depth.md`)
+- ARE-5238..ARE-5243 exam late arrival approval rule depth (`846-exam-late-arrival-approval-rule-depth.md`)
+- ARE-5244..ARE-5249 exam late arrival log rule depth (`847-exam-late-arrival-log-rule-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
