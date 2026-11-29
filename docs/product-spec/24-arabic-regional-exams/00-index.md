@@ -716,5 +716,14 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-4368..ARE-4373 exam sitting calendar export format note depth (`701-exam-sitting-calendar-export-format-note-depth.md`)
 - ARE-4374..ARE-4379 exam sitting calendar time zone label rule depth (`702-exam-sitting-calendar-time-zone-label-rule-depth.md`)
 - ARE-4380..ARE-4385 exam sitting calendar recurring exam rule depth (`703-exam-sitting-calendar-recurring-exam-rule-depth.md`)
+- ARE-4386..ARE-4391 exam help topics search rule depth (`704-exam-sitting-search-help-topics-rule-depth.md`)
+- ARE-4392..ARE-4397 exam glossary term display rule depth (`705-exam-sitting-glossary-term-display-rule-depth.md`)
+- ARE-4398..ARE-4403 exam glossary lookup rule depth (`706-exam-sitting-glossary-lookup-rule-depth.md`)
+- ARE-4404..ARE-4409 exam reference sheet display rule depth (`707-exam-sitting-reference-sheet-display-rule-depth.md`)
+- ARE-4410..ARE-4415 exam formula sheet rule depth (`708-exam-sitting-formula-sheet-rule-depth.md`)
+- ARE-4416..ARE-4421 exam periodic table rule depth (`709-exam-sitting-periodic-table-rule-depth.md`)
+- ARE-4422..ARE-4427 exam map reference rule depth (`710-exam-sitting-map-reference-rule-depth.md`)
+- ARE-4428..ARE-4433 exam text extract reference rule depth (`711-exam-sitting-text-extract-reference-rule-depth.md`)
+- ARE-4434..ARE-4439 exam reference material order rule depth (`712-exam-sitting-reference-material-order-rule-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
