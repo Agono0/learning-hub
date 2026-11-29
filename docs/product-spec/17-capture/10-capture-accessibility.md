@@ -3,57 +3,61 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover capturing without a mouse, without sight, and without motion, on the extension, the web inbox and the mobile sheet. Shared accessibility rules live in folder 16; this file covers only what is specific to capture. Research: `research/gap7-platform-accessibility-performance.md` (verified), `research/obsidian-inventory-14-web-clipper.md` (verified).
 
 ### CAX-001 Capture with the keyboard only
-
 - **Parent / sub-features:** CAX-000 capture a11y. Children CAX-002 announcement, CAX-003 focus return, CAX-004 preview editor, CAX-005 alt text, CAX-006 contrast and motion, CAX-007 mobile sheet, CAX-008 error wording.
-- **What it does:** A page, a selection, a template or a quick note can be captured with the keyboard alone, including the choice of destination.
+- **What it does:** Capture with the keyboard only. In the extension today the only capture entry is the browser context menu, and the popup holds only pairing settings.
 - **Rules and edge cases:**
-  1. The extension shortcut opens the clip panel with focus in the title field.
-  2. Tab order is title, destination, tags, template, save, cancel, and the order does not change when a template adds fields.
-  3. Enter saves and Shift Enter adds a line break in a multi line field.
-  4. Escape closes the panel and keeps the draft per CST-004.
-  5. The destination picker is a listbox with type-ahead, so a folder can be chosen without arrow crawling.
-  6. A selection clip uses the selection without asking, and the panel states which mode it is in.
-  7. Every action has a keyboard path; no action exists only on hover.
-- **Data:** none.
-- **API and events:** none new; the panel calls the existing capture route.
-- **UI:** clip panel and quick capture box with a visible focus ring and a stated mode line.
+  1. Verified: the extension has two capture actions, both context menu items ('lh-save-reader' and 'lh-create-card'); there is no capture button in the popup and no keyboard shortcut declared in the manifest (the manifest has no `commands` key), so a keyboard user can reach capture only through the context menu key or Shift plus F10 and arrow keys, in the browser's own menu.
+  2. Verified: 'Create flashcard from selection' needs a text selection; a keyboard user can select with Shift plus arrows, then open the context menu; this works but is not documented anywhere in the extension.
+  3. Verified in `popup.html`: the pairing form has two labeled fields (`label for` is set), a submit button, a visible focus style for inputs and buttons (`:focus-visible` rules exist) and a reduced motion media query; the tab order is the source order: token, port, save.
+  4. Verified: the popup width is fixed at 320 px with 13 px text; at 200 percent browser zoom the popup scales with the browser UI, which is outside the extension's control.
+  5. Rule: add manifest `commands` with 2 suggested shortcuts (save page to Reader, create card from selection), each user changeable on the browser's shortcuts page; the suggested keys are proposals and must avoid common browser keys.
+  6. Rule: the popup gets a 'Save this page to Reader' button as the first control, so the capture is reachable by Tab; it uses the same builder as the context menu.
+  7. Rule: the popup says in one line how to capture from the keyboard ('Select text, press the Menu key, choose Create flashcard').
+  8. Rule: after any capture the popup or the worker gives a visible result (see CAX-002), because a context menu action leaves no sign on the page.
+- **Data:** Manifest `commands` entries (proposal); no stored data.
+- **API and events:** `chrome.commands.onCommand` handler calling `buildReaderIngest` and `buildCardCreate` (exist as builders).
+- **UI:** Popup button, one hint line, two shortcuts.
 - **Repo placement:** `apps/extension/src/popup.ts` (extend), `apps/web/src/components/capture/` (extend), tests `apps/web/tests/capture-keyboard.test.ts` (new).
 - **Dependencies:** CLP-001, QCP-001, CST-004.
 - **Acceptance:**
-  - [ ] A clip is saved with no pointer use.
-  - [ ] Focus starts in the title field.
-  - [ ] The destination picker accepts type-ahead.
-  - [ ] Escape keeps the draft.
-- **Test plan:** manual keyboard script on extension and web, unit on the tab order list.
-- **Sources:** `apps/extension/src/popup.ts` (verified), `research/gap7-platform-accessibility-performance.md` (verified).
-- **Baseline:** `[~]` the panel exists; keyboard paths are not specified.
-- **Arabic and RTL:** the tab order follows the visual order in RTL, and type-ahead matches Arabic names without folding.
+  - [ ] Both capture actions can be done without a mouse using the context menu key.
+  - [ ] The manifest declares 2 commands and they can be rebound.
+  - [ ] The popup has a Save page button that is the first Tab stop.
+  - [ ] The hint line is in the popup.
+  - [ ] Every capture ends in a visible or announced result.
+- **Test plan:** Tests (new, `apps/extension/tests/capture-keyboard.test.ts`; `service-worker-wiring.test.ts` exists, not read): `manifest_declares_2_commands`, `command_save_page_builds_ingest_request`, `command_card_builds_card_request`, `command_card_blank_selection_gives_notice`, `popup_save_button_first_tab_stop`, `popup_save_uses_same_builder`, `popup_hint_line_present`, `no_command_uses_ctrl_w_t_n` (reserved keys), `result_shown_after_command`; manual: select with Shift plus arrows, open the menu with the Menu key, run both items on two browsers.
+- **Sources:** `apps/extension/src/popup.html` and `apps/extension/src/popup.ts` (all lines read), `apps/extension/src/state.ts` (`normalizePort`, lines 40 to 43), `apps/extension/src/capture.ts` and `apps/extension/src/service-worker.ts` (read).
+- **Baseline:** `[~]` two context menu actions and pure request builders exist; the popup has labeled fields and focus styles (verified by reading, not run); shortcuts, the popup capture button and the hint are `[ ]`.
+- **Arabic and RTL:** Shortcut names and hint need Arabic; in right to left the popup mirrors (set `dir` from the browser language).
 
 ### CAX-002 Announce the capture result to a screen reader
-
 - **Parent / sub-features:** CAX-001.
-- **What it does:** After a capture the screen reader says what happened and where the item went, once, without stealing focus.
+- **What it does:** Announcing the capture result. Today the extension has no result message for captures, and the popup's one message is a false claim and not a live region.
 - **Rules and edge cases:**
-  1. Success is announced as one line with the title and the destination.
-  2. Failure is announced with the reason and the retry hint, as an assertive message.
-  3. The announcement is a live region that already exists on the page; no new region is created per capture.
-  4. A queued offline capture is announced as saved for later, not as failed.
-  5. The announcement fires once even if the panel closes immediately.
-  6. Announcements are suppressed while the user is typing in the panel until the save completes.
-  7. The same wording is used on the web, the extension and the mobile sheet.
-- **Data:** none.
-- **API and events:** capture responses return the item title and destination for the announcement.
-- **UI:** a polite live region for success, an assertive one for failure.
+  1. Verified: capture failures in the service worker are silent and success shows nothing (see CLP-005), so a screen reader user gets no result at all.
+  2. Verified in `popup.html`: the message 'Saved & connected!' is a plain div (`.msg`) shown for 2000 ms after the pairing form saves; it is not `role=status` or `aria-live`, so it is not announced, and 2000 ms is short for a screen reader user.
+  3. Verified defect by reading, not run: the form only writes the token and port into extension storage (`chrome.storage.local.set`); it makes no request, so 'Saved & connected!' says 'connected' without any check. Fix: the text is 'Saved' until a real check (a GET to the backend with the token) succeeds, then 'Connected to port 47615' or 'Saved, but nothing answered on port 47615'.
+  4. Verified: the status badge text ('Active Lockdown' or 'Idle') carries the state in words and color, and the friction badge ('active' or 'off') too; both change on load only, so a state change while the popup is open is not shown (the popup reads storage once).
+  5. Rule: the popup has one polite live region (`role=status`) that exists in the HTML at load and receives every result text; failures use `role=alert`.
+  6. Rule: a capture result from a context menu is shown through a browser notification or the badge text on the extension icon ('OK' or '!') for 4 seconds, and the same text is written to the popup's live region when it is next opened ('Last capture: saved to Reader, 12:04').
+  7. Rule: success text is one line with the title and the place; failure text has the reason and one next step; an offline queue says 'Saved for later'.
+  8. Rule: the message stays visible at least 6 seconds and until the pointer or focus leaves (WCAG timing), and never takes focus.
+  9. Rule: the same wording builder is used by the popup, the badge and the web.
+- **Data:** Proposed `lastCapture {at, ok, text}` in extension storage (one entry, overwritten).
+- **API and events:** `buildCaptureMessage(result)` (new, pure); `chrome.action.setBadgeText` (browser).
+- **UI:** Live region in the popup, badge text on the icon, one last result line.
 - **Repo placement:** `apps/web/src/components/capture/CaptureStatus.tsx` (new), `packages/core/src/a11y/` live region helper (extend), tests `apps/web/tests/capture-announce.test.ts` (new).
 - **Dependencies:** CAX-001, CLP-001.
 - **Acceptance:**
-  - [ ] Success and failure announce once each.
-  - [ ] An offline queue says saved for later.
-  - [ ] Wording matches across the three surfaces.
-- **Test plan:** manual screen reader script on two readers, unit on the message builder.
-- **Sources:** `packages/core/src/a11y/wcag.ts` (verified live region helper), `research/gap7-platform-accessibility-performance.md` (verified).
-- **Baseline:** `[ ]` no announcement exists.
-- **Arabic and RTL:** the announcement text follows interface language and reads item titles as given.
+  - [ ] Pairing save shows 'Saved' at once and 'Connected' only after a successful check.
+  - [ ] The result region is announced by a screen reader (`role=status`).
+  - [ ] A failure uses `role=alert` with reason and next step.
+  - [ ] The last capture line shows after reopening the popup.
+  - [ ] The message stays at least 6 seconds.
+- **Test plan:** Tests (new): `pairing_save_text_is_saved_not_connected` (fails today), `pairing_connected_after_ok_check`, `pairing_failed_check_text`, `result_region_role_status`, `failure_role_alert`, `message_builder_success_has_title_and_place`, `message_builder_failure_has_next_step`, `offline_queue_text_saved_for_later`, `badge_text_ok_then_cleared_after_4s`, `last_capture_line_after_reopen`, `message_min_6s_visible`, `same_text_popup_and_badge`.
+- **Sources:** `apps/extension/src/popup.html` and `apps/extension/src/popup.ts` (all lines read), `apps/extension/src/state.ts` (`normalizePort`, lines 40 to 43), `apps/extension/src/capture.ts` and `apps/extension/src/service-worker.ts` (read).
+- **Baseline:** `[~]` the popup's save message and status badges exist (verified); live regions, the real connection check, last capture line and badge are `[ ]`; the connected claim is false today (by reading).
+- **Arabic and RTL:** Texts need Arabic; the time and port numbers use the chosen digits; titles are shown in their own direction.
 
 ### CAX-003 Focus returns where the user left it
 
@@ -188,27 +192,29 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** the sheet follows the device language and direction; Arabic folder names are read as given.
 
 ### CAX-008 Capture errors say what to do next
-
 - **Parent / sub-features:** CAX-001.
-- **What it does:** Every capture failure shows one plain sentence naming the cause and the next action, with the technical code behind a details toggle.
+- **What it does:** Capture error wording and the next step, using the real failure points in the extension.
 - **Rules and edge cases:**
-  1. The message names the cause in user words: the page is too large, the connection dropped, the folder was removed, the file type is not supported.
-  2. The message names one next action, and the action is a button, not only words.
-  3. The technical code and the time are behind a details toggle, never in the main line.
-  4. A failure keeps the draft, and the retry uses the same input id per CRL-001.
-  5. The same cause uses the same wording on every surface.
-  6. A failure that will not succeed on retry, such as an unsupported file type, has no retry button.
-  7. The message is announced assertively (CAX-002) and stays on screen until dismissed or fixed.
-- **Data:** none beyond the error code already stored.
-- **API and events:** capture errors return a code and a suggested action key.
-- **UI:** an inline error block above the save button with one line, one action and a details toggle.
+  1. Verified failure points: no http(s) URL (the builder returns null), blank selection (null), no deck found (`pickDeckId` returns null for no decks or an invalid list), no backend answering 2xx on `127.0.0.1:<port>` or `localhost:3000`, and a server rejection (4xx or 5xx); today all five end silently.
+  2. Verified: `normalizePort` replaces an invalid port (non integer, below 1 or above 65535) with the default silently, and the popup rewrites the field with the replaced value; so 'abc' becomes 47615 with no message. Rule: say 'Port must be a number from 1 to 65535, using 47615'.
+  3. Rule: one sentence per failure, each with a next step: 'This page type cannot be saved (chrome pages and files). Open a normal web page.', 'Select some text first.', 'Create a deck in Learning HUB first, then try again.', 'Learning HUB is not running. Open the app and try again.', 'The page was too large (over 5 MB).', 'The page could not be read. Saved as a bookmark.'.
+  4. Rule: the message names what was NOT saved ('Nothing was saved') so a user never assumes success.
+  5. Rule: an error never shows a stack trace, a status number alone or the pairing token.
+  6. Rule: errors use `role=alert` and a text icon pair, not color alone.
+  7. Rule: errors are logged locally (last 20, no page text, no token) so a user can show them to support.
+- **Data:** Proposed local `captureErrors` ring of 20 `{at, code}`; codes: bad_url, blank_selection, no_deck, no_backend, too_large, unreadable, rejected.
+- **API and events:** `buildCaptureMessage` (see CAX-002) with the 7 codes.
+- **UI:** Notification or popup alert with the sentence.
 - **Repo placement:** `packages/core/src/capture/errors.ts` (new), tests `packages/core/tests/capture-errors.test.ts` (new).
 - **Dependencies:** CAX-002, CRL-005, CRL-006.
 - **Acceptance:**
-  - [ ] Each failure cause maps to one sentence and one action.
-  - [ ] An unsupported type has no retry button.
-  - [ ] The draft survives every failure.
-- **Test plan:** unit on the error table, manual run of four failure cases, check of the details toggle.
-- **Sources:** `packages/core/src/errors.ts` (verified error helper), our design.
-- **Baseline:** `[ ]` capture errors are not mapped to user wording.
-- **Arabic and RTL:** messages follow interface language; codes stay Latin.
+  - [ ] Each of the 7 codes has one sentence with a next step.
+  - [ ] 'Nothing was saved' appears when nothing was saved.
+  - [ ] An invalid port shows the explanation.
+  - [ ] No message contains the token or a stack trace.
+  - [ ] The last 20 error codes are kept.
+- **Test plan:** Tests (new): `code_bad_url_for_chrome_page`, `code_blank_selection`, `code_no_deck_when_decks_empty`, `code_no_backend_when_both_bases_fail`, `code_too_large_from_413`, `code_unreadable_from_422`, `code_rejected_other_4xx`, `message_has_next_step_each_code`, `message_says_nothing_saved`, `port_abc_shows_explanation_and_default`, `port_70000_shows_explanation`, `no_token_in_any_message`, `ring_keeps_last_20`.
+- **Sources:** `apps/extension/src/popup.html` and `apps/extension/src/popup.ts` (all lines read), `apps/extension/src/state.ts` (`normalizePort`, lines 40 to 43), `apps/extension/src/capture.ts` and `apps/extension/src/service-worker.ts` (read).
+- **Baseline:** `[~]` the failure points exist as null returns and silent fallbacks (verified by reading, not run); messages, codes and the local log are `[ ]`.
+- **Arabic and RTL:** Each sentence needs Arabic text; ports and sizes use the chosen digits.
+
