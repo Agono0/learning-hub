@@ -79,7 +79,10 @@ export function WrapUpPanel({
   onStartAnother,
   onClose,
   locale,
+  notes = [],
 }: {
+  /** Plain-time notes about interruptions/restores (AMB-2905): time, never a score. */
+  notes?: string[]
   wrapUp: WrapUpSummary
   onSaveNote(text: string): void
   onStartBreak(): void
@@ -148,6 +151,11 @@ export function WrapUpPanel({
           </div>
         )}
       </dl>
+      {notes.map((n) => (
+        <p key={n} className="text-xs text-tertiary">
+          {n}
+        </p>
+      ))}
 
       <div>
         <label className="mb-1 block text-xs text-tertiary" htmlFor="wrapup-note">

@@ -170,6 +170,21 @@ export function SessionStartSummary({
             </select>
           </li>
 
+          {/* Automatic pause on interruptions (AMB-2906): per session, shown here,
+              never claimed to be more accurate either way. */}
+          <li>
+            <Toggle
+              label={t('focus.summary.autoPause')}
+              description={
+                draft.autoPause === false
+                  ? t('focus.summary.autoPauseOff')
+                  : t('focus.summary.autoPauseOn')
+              }
+              checked={draft.autoPause !== false}
+              onChange={(checked) => onChange({ ...draft, autoPause: checked })}
+            />
+          </li>
+
           {/* Records: plain words, never "tracking" (AMB-2700 rule 7) */}
           <li>
             <Toggle

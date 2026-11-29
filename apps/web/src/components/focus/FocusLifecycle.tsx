@@ -22,9 +22,16 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Coffee, Trash2 } from 'lucide-react'
 import {
+  FocusSession,
+  InterruptionTracker,
+  STATE_WRITE_INTERVAL_SECONDS,
   createTranslator,
   dayKey,
+  decideRestore,
   defaultSessionDraft,
+  formatNumber,
+  isBreakStale,
+  shouldAutoResume,
   type SessionDraft,
   type SessionOutcome,
   type WrapUpSummary,
@@ -34,6 +41,13 @@ import {
   createFocusSessionController,
   type FocusSessionController,
 } from '@/lib/focus-session-controller'
+import {
+  appendDiagnostic,
+  clearSessionState,
+  loadSessionState,
+  saveSessionState,
+  type PersistedSession,
+} from '@/lib/focus-session-store'
 import { SessionStartSummary } from './SessionStartSummary'
 import { CountdownOverlay } from './CountdownOverlay'
 import { BreakPanel, WrapUpPanel } from './SessionOverlays'
@@ -96,6 +110,14 @@ export function FocusLifecycle({
   const [resting, setResting] = useState(false)
   const [starting, setStarting] = useState(false)
   const breakStartedAtRef = useRef(0)
+  // Interruptions (AMB-2901/2903/2905): durations only, never a type.
+  const trackerRef = useRef(new InterruptionTracker(() => Date.now()))
+  const interruptKindRef = useRef('hidden')
+  const restoredRef = useRef(false)
+  const [resumePrompt, setResumePrompt] = useState<{ awaySeconds: number } | null>(null)
+  const [staleBreakNote, setStaleBreakNote] = useState(false)
+  const [restoreOffer, setRestoreOffer] = useState<PersistedSession | null>(null)
+  const restoreCheckedRef = useRef(false)
 
   // Keep the page informed so it can hide its legacy start panel.
   useEffect(() => onPhaseChange?.(phase), [phase, onPhaseChange])
@@ -130,6 +152,49 @@ export function FocusLifecycle({
     if (!was || legacyRunning) return
     const controller = controllerRef.current
     if (!controller) return
+    // Plain-time notes for the wrap-up (AMB-2905 rules 4-5, AMB-2906 rule 7):
+    // time away, a restore marker without a cause, a neutral untracked note.
+    const interruptions = trackerRef.current.summary()
+    const wrapNotes: string[] = []
+    if (interruptions.count > 0) {
+      wrapNotes.push(
+        t('focus.wrapup.away', {
+          count: formatNumber(interruptions.count, locale),
+          time: minutesLabel(interruptions.totalAwaySeconds),
+        }),
+      )
+    }
+    if (restoredRef.current) wrapNotes.push(t('focus.wrapup.restored'))
+    if (draft.autoPause === false) wrapNotes.push(t('focus.wrapup.untracked'))
+
+    if (restoreOffer && legacyRunning) {
+      // AMB-2900 rule 2/6: continue offer with the gap named; dismissible.
+      const away = Math.max(0, (Date.now() - restoreOffer.snapshot.savedAtMs) / 1000)
+      return (
+        <section className="panel space-y-3 p-4" aria-label={t('focus.restore.title')}>
+          <p className="text-sm" role="status">
+            {t('focus.restore.offer', { time: minutesLabel(away) })}
+          </p>
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={continueRestored}
+              className="rounded-lg bg-hub-accent px-4 py-1.5 text-sm font-medium text-white hover:opacity-90"
+            >
+              {t('focus.restore.continue')}
+            </button>
+            <button
+              type="button"
+              onClick={() => void dismissRestore()}
+              className="rounded-lg border border-neutral-300 px-4 py-1.5 text-sm dark:border-neutral-700"
+            >
+              {t('focus.restore.dismiss')}
+            </button>
+          </div>
+        </section>
+      )
+    }
+
     if (phase === 'countdown') {
       // The legacy start failed or was cancelled: no session exists.
       controller.machine.cancelCountdown()
@@ -164,28 +229,205 @@ export function FocusLifecycle({
     return () => clearInterval(id)
   }, [phase])
 
+  /** Rebuilds the machine from a saved snapshot with the open segment closed at the last save. */
+  const rebuild = useCallback((saved: PersistedSession, clock: () => number) => {
+    const snap = saved.snapshot
+    const closed =
+      snap.phase === 'running' && !snap.paused
+        ? {
+            ...snap,
+            segments: [
+              ...snap.segments,
+              {
+                startedAt: new Date(snap.runningSince).toISOString(),
+                endedAt: new Date(snap.savedAtMs).toISOString(),
+              },
+            ],
+            paused: true,
+          }
+        : snap
+    return FocusSession.restore(saved.draft, closed, clock)
+  }, [])
+
+  /** Over 12 h: the session closed at the last recorded moment, noted as restored. */
+  const closeRestored = useCallback(
+    async (saved: PersistedSession) => {
+      restoredRef.current = true
+      const machine = rebuild(saved, () => saved.snapshot.savedAtMs)
+      const controller = buildController(saved.draft, 0, machine)
+      controllerRef.current = controller
+      clearSessionState(window.localStorage)
+      onRequestLegacyEnd()
+      try {
+        const result = await controller.finish()
+        setWrapUp(result.wrapUp)
+        setRecordId(result.recordId)
+      } finally {
+        setPhase('ended')
+      }
+    },
+    [rebuild, buildController, onRequestLegacyEnd],
+  )
+
+  const continueRestored = useCallback(() => {
+    const saved = restoreOffer
+    if (!saved) return
+    const awaySeconds = Math.max(0, (Date.now() - saved.snapshot.savedAtMs) / 1000)
+    const machine = rebuild(saved, () => Date.now())
+    machine.recover(awaySeconds)
+    controllerRef.current = buildController(saved.draft, 0, machine)
+    restoredRef.current = true
+    setDraft(saved.draft)
+    // The gap is away time, never session time (AMB-2900 rule 4).
+    onExtendLegacyTimer(awaySeconds * 1000)
+    trackerRef.current.begin()
+    trackerRef.current.end()
+    setRestoreOffer(null)
+    setPhase(machine.phase)
+  }, [restoreOffer, rebuild, buildController, onExtendLegacyTimer])
+
+  const dismissRestore = useCallback(async () => {
+    const saved = restoreOffer
+    if (!saved) return
+    setRestoreOffer(null)
+    // AMB-2900 rule 6: dismissing ends the session; its record is kept.
+    await closeRestored(saved)
+  }, [restoreOffer, closeRestored])
+
+  const minutesLabel = useCallback(
+    (seconds: number) =>
+      t('focus.wrapup.minutesValue', {
+        n: formatNumber(Math.max(1, Math.ceil(seconds / 60)), locale),
+      }),
+    [t, locale],
+  )
+
+  const buildController = useCallback(
+    (d: SessionDraft, todayBefore: number, existing?: FocusSession) =>
+      createFocusSessionController(
+        d,
+        todayBefore,
+        {
+          saveRecord: (outcome) => postRecord(outcome),
+          saveNote: async (text) => {
+            const res = await apiSend<{ note: { id: number | string } }>('/api/notes', 'POST', {
+              title: text.slice(0, 80),
+              content: text,
+              status: 'inbox',
+            })
+            return String(res.note.id)
+          },
+          linkNote: async (recId, noteId) => {
+            await apiSend(`/api/sessions/${recId}`, 'PATCH', { noteId })
+          },
+          now: () => Date.now(),
+          localDateKey: () => dayKey(new Date(), new Date().getTimezoneOffset()),
+          newId: () => crypto.randomUUID(),
+        },
+        existing,
+      ),
+    [],
+  )
+
+  // ── Interruptions (AMB-2901, 2903, 2906) ──
+  // Hidden tab / screen lock / audio taken: pause. Coming back: resume
+  // quietly under 3 s, otherwise show a one-time prompt with the time
+  // away. Off per session (AMB-2906): the session keeps running and the
+  // wrap-up notes that interruptions were not tracked.
+  useEffect(() => {
+    if (phase !== 'running' && phase !== 'break') return
+    if (draftRef.current.autoPause === false) return
+    const onVisibility = () => {
+      const controller = controllerRef.current
+      if (!controller) return
+      const tracker = trackerRef.current
+      if (document.visibilityState === 'hidden') {
+        interruptKindRef.current = 'hidden'
+        tracker.begin()
+        controller.machine.interrupt()
+        return
+      }
+      if (!tracker.interrupted) return
+      const awaySeconds = tracker.end()
+      appendDiagnostic(
+        window.localStorage,
+        { atMs: Date.now(), type: interruptKindRef.current, seconds: Math.round(awaySeconds) },
+        Date.now(),
+      )
+      const machine = controller.machine
+      const wasBreak = machine.phase === 'break'
+      machine.recover(awaySeconds)
+      if (wasBreak) {
+        // Away time is not break time: shift the page's break clock too.
+        breakStartedAtRef.current += awaySeconds * 1000
+        if (isBreakStale(awaySeconds)) {
+          // AMB-2903 rules 3-5: a stale break ends; work resumes at its old position.
+          onExtendLegacyTimer(Date.now() - breakStartedAtRef.current)
+          machine.resumeFromBreak()
+          setPhase('running')
+          setStaleBreakNote(true)
+        }
+      } else {
+        onExtendLegacyTimer(awaySeconds * 1000)
+      }
+      if (!shouldAutoResume(awaySeconds)) setResumePrompt({ awaySeconds })
+    }
+    document.addEventListener('visibilitychange', onVisibility)
+    return () => document.removeEventListener('visibilitychange', onVisibility)
+  }, [phase, onExtendLegacyTimer])
+
+  // ── Persistence (AMB-2900 rule 1): every 15 s while a session is live. ──
+  useEffect(() => {
+    if (phase !== 'running' && phase !== 'break') return
+    const write = () => {
+      const controller = controllerRef.current
+      if (!controller) return
+      saveSessionState(window.localStorage, {
+        draft: draftRef.current,
+        snapshot: controller.machine.snapshot(),
+        interruptions: trackerRef.current.summary(),
+      })
+    }
+    write()
+    const id = setInterval(write, STATE_WRITE_INTERVAL_SECONDS * 1000)
+    return () => clearInterval(id)
+  }, [phase])
+
+  // Session over (finished or discarded): nothing left to restore.
+  useEffect(() => {
+    if (phase === 'ended' || phase === 'draft') {
+      if (phase === 'ended') clearSessionState(window.localStorage)
+    }
+  }, [phase])
+
+  // ── Restore (AMB-2900 rules 2-7): when the legacy session comes back
+  // after a reopen and a saved lifecycle exists, offer to continue it
+  // (within 12 h) or close it at the last recorded moment (after). ──
+  useEffect(() => {
+    if (!legacyRunning || controllerRef.current || restoreCheckedRef.current) return
+    restoreCheckedRef.current = true
+    const saved = loadSessionState(window.localStorage)
+    if (!saved) return
+    const decision = decideRestore(saved.snapshot.savedAtMs, Date.now())
+    if (decision.kind === 'continue') {
+      setRestoreOffer(saved)
+    } else {
+      void closeRestored(saved)
+    }
+  }, [legacyRunning, closeRestored])
+
   const begin = useCallback(() => {
     setStarting(true)
     const today = dayKey(new Date(), new Date().getTimezoneOffset())
     const start = (todayBefore: number) => {
       setStarting(false)
-      const controller = createFocusSessionController(draftRef.current, todayBefore, {
-        saveRecord: (outcome) => postRecord(outcome),
-        saveNote: async (text) => {
-          const res = await apiSend<{ note: { id: number | string } }>('/api/notes', 'POST', {
-            title: text.slice(0, 80),
-            content: text,
-            status: 'inbox',
-          })
-          return String(res.note.id)
-        },
-        linkNote: async (recId, noteId) => {
-          await apiSend(`/api/sessions/${recId}`, 'PATCH', { noteId })
-        },
-        now: () => Date.now(),
-        localDateKey: () => dayKey(new Date(), new Date().getTimezoneOffset()),
-        newId: () => crypto.randomUUID(),
-      })
+      // A fresh session: no stale saved state, no carried-over interruptions.
+      clearSessionState(window.localStorage)
+      trackerRef.current = new InterruptionTracker(() => Date.now())
+      restoredRef.current = false
+      setResumePrompt(null)
+      setStaleBreakNote(false)
+      const controller = buildController(draftRef.current, todayBefore)
       controllerRef.current = controller
       controller.machine.start()
       setCountdownLeft(controller.machine.countdownRemainingSeconds)
@@ -205,9 +447,7 @@ export function FocusLifecycle({
         ),
       )
       .catch(() => start(0))
-  }, [onRequestLegacyStart])
-
-  // start() always clears `starting` via the path above.
+  }, [onRequestLegacyStart, buildController])
 
   const resumeBreak = useCallback(() => {
     const controller = controllerRef.current
@@ -248,6 +488,8 @@ export function FocusLifecycle({
     setWrapUp(null)
     setRecordId(null)
     setResting(false)
+    setResumePrompt(null)
+    setStaleBreakNote(false)
     setPhase('draft')
   }, [])
 
@@ -295,6 +537,7 @@ export function FocusLifecycle({
         }}
         onStartAnother={settle}
         onClose={settle}
+        notes={wrapNotes}
       />
     )
   }
@@ -303,7 +546,24 @@ export function FocusLifecycle({
     // The legacy running panel owns the clock; this bar adds the
     // lifecycle actions (break, discard) next to it.
     return (
-      <div className="flex items-center justify-center gap-2">
+      <div className="flex flex-wrap items-center justify-center gap-2">
+        {resumePrompt && (
+          <p className="w-full text-center text-sm text-tertiary" role="status">
+            {t('focus.interrupt.back', { time: minutesLabel(resumePrompt.awaySeconds) })}{' '}
+            <button
+              type="button"
+              onClick={() => setResumePrompt(null)}
+              className="text-hub-accent underline-offset-2 hover:underline"
+            >
+              {t('focus.interrupt.ok')}
+            </button>
+          </p>
+        )}
+        {staleBreakNote && (
+          <p className="w-full text-center text-sm text-tertiary" role="status">
+            {t('focus.interrupt.staleBreak')}
+          </p>
+        )}
         <button
           type="button"
           onClick={startManualBreak}

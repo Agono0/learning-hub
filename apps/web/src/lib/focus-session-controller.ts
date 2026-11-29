@@ -47,8 +47,10 @@ export function createFocusSessionController(
   draft: SessionDraft,
   todayFocusedSecondsBefore: number,
   adapters: FocusSessionControllerAdapters,
+  /** A machine restored from a persisted snapshot (AMB-2900). */
+  existing?: FocusSession,
 ): FocusSessionController {
-  const machine = new FocusSession(draft, adapters.now)
+  const machine = existing ?? new FocusSession(draft, adapters.now)
   return {
     machine,
     tick: () => machine.tick(),

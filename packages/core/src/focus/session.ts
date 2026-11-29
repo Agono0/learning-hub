@@ -67,6 +67,11 @@ export interface SessionDraft {
   countdownSeconds: number
   /** Whether records (and notes) are kept (AMB-2700 rule 7). */
   keepRecords: boolean
+  /**
+   * Pause automatically on interruptions (AMB-2906). Undefined = on.
+   * Never sticky across sessions unless chosen as a mode default.
+   */
+  autoPause?: boolean
 }
 
 /** A saved preset: everything about the session except records (AMB-2705 rule 5). */
@@ -114,6 +119,20 @@ export function defaultSessionDraft(): SessionDraft {
   }
 }
 
+/** Persisted machine state (AMB-2900). Holds timing only, never an interruption type. */
+export interface FocusSessionSnapshot {
+  savedAtMs: number
+  phase: SessionPhase
+  paused: boolean
+  segments: TimerSegment[]
+  runningSince: number
+  breakStartedAt: number
+  breakSecondsTotal: number
+  breakCount: number
+  /** null = no auto break (Infinity does not survive JSON). */
+  nextBreakAtFocused: number | null
+}
+
 /** What a finished session produced, record included or discarded. */
 export interface SessionOutcome {
   /** The record to persist, or null when records are off or too short. */
@@ -143,6 +162,8 @@ export class FocusSession {
   private nextBreakAtFocused = 0
   private breakLengthAnnounced = false
   private plannedAnnounced = false
+  /** Interruption pause (AMB-2901): running time is stopped, phase stays running. */
+  private pausedValue = false
 
   constructor(
     readonly draft: SessionDraft,
@@ -154,6 +175,11 @@ export class FocusSession {
 
   get phase(): SessionPhase {
     return this.phaseValue
+  }
+
+  /** True while an interruption has the running timer paused (AMB-2901). */
+  get paused(): boolean {
+    return this.pausedValue
   }
 
   get breaks(): number {
@@ -185,7 +211,7 @@ export class FocusSession {
   focusedSeconds(): number {
     let ms = 0
     for (const seg of this.segments) ms += Date.parse(seg.endedAt) - Date.parse(seg.startedAt)
-    if (this.phaseValue === 'running') ms += this.now() - this.runningSince
+    if (this.phaseValue === 'running' && !this.pausedValue) ms += this.now() - this.runningSince
     return Math.round(ms / 1000)
   }
 
@@ -218,6 +244,33 @@ export class FocusSession {
     this.runningSince = this.now()
     this.nextBreakAtFocused =
       this.draft.breakIntervalMin > 0 ? this.draft.breakIntervalMin * 60 : Number.POSITIVE_INFINITY
+  }
+
+  /**
+   * Pauses the running timer for an interruption (AMB-2901 rule 2):
+   * the open segment closes so the away time is never focus time.
+   * During a break the break state is kept and nothing closes (the
+   * break clock is shifted on recover(), AMB-2903 rules 1-2).
+   */
+  interrupt(): void {
+    if (this.phaseValue !== 'running' || this.pausedValue) return
+    this.closeSegment()
+    this.pausedValue = true
+  }
+
+  /**
+   * Ends an interruption. Running: the timer resumes now. Break: the
+   * away time is removed from the break clock so it counts as away,
+   * never as break time, and the break can never exceed its length
+   * (AMB-2903 rules 2 and 7).
+   */
+  recover(awaySeconds: number): void {
+    if (this.phaseValue === 'running' && this.pausedValue) {
+      this.pausedValue = false
+      this.runningSince = this.now()
+    } else if (this.phaseValue === 'break') {
+      this.breakStartedAt += awaySeconds * 1000
+    }
   }
 
   /** Manual break (the session menu); auto-breaks come from tick(). */
@@ -261,6 +314,7 @@ export class FocusSession {
     }
     if (
       this.phaseValue === 'running' &&
+      !this.pausedValue &&
       this.focusedSeconds() >= this.nextBreakAtFocused &&
       this.draft.breakIntervalMin > 0
     ) {
@@ -291,7 +345,7 @@ export class FocusSession {
     noteId?: string
   }): SessionOutcome {
     if (this.phaseValue === 'ended') throw new Error('session already ended')
-    if (this.phaseValue === 'running') this.closeSegment()
+    if (this.phaseValue === 'running' && !this.pausedValue) this.closeSegment()
     if (this.phaseValue === 'break') {
       this.breakSecondsTotal += (this.now() - this.breakStartedAt) / 1000
     }
@@ -320,6 +374,35 @@ export class FocusSession {
       shortWrapUp: focusedSeconds < SHORT_WRAP_UP_SECONDS,
       discarded: record === null,
     }
+  }
+
+  /** Persistable state (AMB-2900 rule 1); the web layer writes it every 15 s. */
+  snapshot(): FocusSessionSnapshot {
+    return {
+      savedAtMs: this.now(),
+      phase: this.phaseValue,
+      paused: this.pausedValue,
+      segments: [...this.segments],
+      runningSince: this.runningSince,
+      breakStartedAt: this.breakStartedAt,
+      breakSecondsTotal: this.breakSecondsTotal,
+      breakCount: this.breakCount,
+      nextBreakAtFocused: Number.isFinite(this.nextBreakAtFocused) ? this.nextBreakAtFocused : null,
+    }
+  }
+
+  /** Rebuilds a machine from a snapshot (AMB-2900 rule 2); the gap is the caller's to record. */
+  static restore(draft: SessionDraft, snap: FocusSessionSnapshot, now: () => number): FocusSession {
+    const s = new FocusSession(draft, now)
+    s.phaseValue = snap.phase
+    s.pausedValue = snap.paused
+    s.segments = [...snap.segments]
+    s.runningSince = snap.runningSince
+    s.breakStartedAt = snap.breakStartedAt
+    s.breakSecondsTotal = snap.breakSecondsTotal
+    s.breakCount = snap.breakCount
+    s.nextBreakAtFocused = snap.nextBreakAtFocused ?? Number.POSITIVE_INFINITY
+    return s
   }
 
   /**
