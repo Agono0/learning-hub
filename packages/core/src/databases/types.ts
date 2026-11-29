@@ -1,0 +1,127 @@
+export const DATABASE_LIMITS = {
+  properties: 100,
+  rows: 200000,
+  views: 50,
+  options: 1000,
+  textBytes: 100000,
+  filterDepth: 8,
+  filterConditions: 100,
+  queryLimit: 1000,
+} as const
+export const PROPERTY_TYPES = [
+  'title',
+  'text',
+  'number',
+  'select',
+  'multi_select',
+  'date',
+  'checkbox',
+  'created_time',
+  'edited_time',
+] as const
+export type PropertyType = (typeof PROPERTY_TYPES)[number]
+export interface SelectOption {
+  id: string
+  label: string
+  color: string
+}
+export interface PropertyConfig {
+  options?: SelectOption[]
+  format?: 'plain' | 'percent' | 'currency'
+  decimals?: number
+  currency?: string
+}
+export interface DatabaseProperty {
+  id: string
+  name: string
+  type: PropertyType
+  config: PropertyConfig
+  position: string
+  deletedAt: number | null
+}
+export interface DateValue {
+  start: string
+  end?: string
+  hasTime: boolean
+  tz?: string
+}
+export type CellValue = string | number | boolean | string[] | DateValue | null
+export interface DatabaseRow {
+  id: string
+  pageId: string
+  title: string
+  values: Record<string, CellValue>
+  position: string
+  createdAt: number
+  updatedAt: number
+  deletedAt: number | null
+}
+export type FilterOperator =
+  | 'eq'
+  | 'neq'
+  | 'contains'
+  | 'not_contains'
+  | 'starts_with'
+  | 'ends_with'
+  | 'gt'
+  | 'gte'
+  | 'lt'
+  | 'lte'
+  | 'any'
+  | 'all'
+  | 'empty'
+  | 'not_empty'
+export interface FilterCondition {
+  propertyId: string
+  operator: FilterOperator
+  value?: CellValue
+}
+export interface FilterGroup {
+  op: 'and' | 'or'
+  items: Filter[]
+}
+export type Filter = FilterCondition | FilterGroup
+export interface Sort {
+  propertyId: string
+  direction: 'asc' | 'desc'
+}
+export interface ViewConfig {
+  version: 1
+  visiblePropertyIds: string[]
+  filter: FilterGroup
+  sorts: Sort[]
+  groupBy: string | null
+  showNewProperties: boolean
+}
+export interface DatabaseView {
+  id: string
+  name: string
+  layout: 'table' | 'board'
+  position: string
+  config: ViewConfig
+}
+export interface DatabaseState {
+  id: string
+  workspaceId: string
+  pageId: string
+  title: string
+  defaultViewId: string
+  properties: DatabaseProperty[]
+  rows: DatabaseRow[]
+  views: DatabaseView[]
+}
+export interface QueryResult {
+  rows: DatabaseRow[]
+  groups: { key: string | null; label: string; rowIds: string[] }[]
+  total: number
+  nextOffset: number | null
+}
+export class DatabaseError extends Error {
+  constructor(
+    readonly code: string,
+    message: string,
+  ) {
+    super(message)
+    this.name = 'DatabaseError'
+  }
+}
