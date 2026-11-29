@@ -71,11 +71,23 @@ function CaptureRow({
   const [error, setError] = useState<string | null>(null)
 
   const run = useMutation({
-    mutationFn: async (action: { kind: string; body: Record<string, unknown> }) =>
-      apiSend<{ item: Item }>(`/api/capture/items/${item.id}/${action.kind}`, 'POST', {
-        today: localDate(),
-        ...action.body,
-      }),
+    mutationFn: async (action: {
+      kind: 'accept' | 'defer' | 'discard' | 'restore'
+      body: Record<string, unknown>
+    }) => {
+      // One literal path per action: the route-safety scan resolves each call against the registered routes.
+      const body = { today: localDate(), ...action.body }
+      switch (action.kind) {
+        case 'accept':
+          return apiSend<{ item: Item }>(`/api/capture/items/${item.id}/accept`, 'POST', body)
+        case 'defer':
+          return apiSend<{ item: Item }>(`/api/capture/items/${item.id}/defer`, 'POST', body)
+        case 'discard':
+          return apiSend<{ item: Item }>(`/api/capture/items/${item.id}/discard`, 'POST', body)
+        case 'restore':
+          return apiSend<{ item: Item }>(`/api/capture/items/${item.id}/restore`, 'POST', body)
+      }
+    },
     onSuccess: (_r, action) => {
       setError(null)
       setMode('none')
