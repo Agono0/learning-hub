@@ -30,9 +30,9 @@ Covers how a quote is chosen to show: the daily quote, the dashboard quote, mile
 ### QTS-502 Dashboard quote
 
 - **Parent / sub-features:** QTS-501 sibling
-- **What it does:** The dashboard handler returns its own quote of the day inside the dashboard payload. It lists up to 500 quotes and picks index hash(today) modulo the list length. This is a second copy of the selection rule, written inline instead of calling `dailyQuote`, so the two surfaces agree only while the library has 500 or fewer rows.
+- **What it does:** The dashboard handler returns its own quote of the day inside the dashboard payload. It lists up to 500 quotes and picks index hash(today) modulo the list length. This is a second copy of the selection rule, written inline instead of calling `dailyQuote`, and it uses a different hash. The handler defines its own local `hashString` (multiply by 31, absolute value), not the FNV-1a `hashString` of `packages/core/src/math.ts` that `dailyQuote` uses. The dashboard quote and the `/quotes` hero quote therefore differ on most days.
 - **Rules and edge cases:**
-  1. Both paths use `hashString` of the day key over the newest-first list, so for 500 rows or fewer the dashboard and the library hero show the same quote. Above 500 rows the dashboard list is truncated and the picks can differ.
+  1. The two paths hash the same day key over the same newest-first list but with different hash functions (local multiply-by-31 in the handler, FNV-1a in core), so the picks differ almost always. The 500-row limit on the dashboard list is a second, smaller divergence.
   2. The dashboard has no tag or search filter, so it never uses the fallback rule of QTS-501 rule 3.
   3. An empty library gives `quote: null` in the payload. The consumer must handle null.
   4. The handler uses its own `today` key, so any difference in how `today` is computed from the library hero's `dayKey(new Date())` would split the two quotes. The key source was not traced here.
@@ -45,8 +45,8 @@ Covers how a quote is chosen to show: the daily quote, the dashboard quote, mile
 - **Acceptance:**
   - [ ] The dashboard quote equals the `/quotes` hero quote for the same day and library.
   - [ ] The dashboard payload keeps a null quote for an empty library.
-- **Test plan:** Handler test comparing the dashboard quote with `getDailyQuote` for the same date on a 10-row and a 600-row library.
-- **Sources:** `apps/web/src/server/handlers/dashboard/route.ts` (read, lines near the quote list and pick); `packages/db/src/repos/quotes.ts` (read).
+- **Test plan:** Handler test comparing the dashboard quote with `getDailyQuote` for the same date on a 10-row and a 600-row library. Both tests fail on current main because of the different hash.
+- **Sources:** `apps/web/src/server/handlers/dashboard/route.ts` (read, local `hashString` near the top and the pick in the GET handler); `packages/db/src/repos/quotes.ts` (read).
 - **Baseline:** [~] `apps/web/src/server/handlers/dashboard/route.ts` returns a quote by its own inline rule; sharing the function is not done.
 - **Arabic and RTL:** No direction-specific behavior in the selection. Quotes are stored and shown as written. Text direction is not set on the quote card, so an Arabic quote would inherit the page direction and render mixed with the Latin author line. No direction-specific behavior is built today.
 
@@ -125,7 +125,7 @@ Covers how a quote is chosen to show: the daily quote, the dashboard quote, mile
 ### QTS-506 Day key and time zone of the daily pick
 
 - **Parent / sub-features:** QTS-501 child
-- **What it does:** The day that picks the quote comes from a key in YYYY-MM-DD form. The web client does not send a date, so the server decides what "today" is. For a user whose phone or browser is in another time zone from the server, the quote can switch at the wrong hour. This is the same class of issue as AGD-107 (area 35), on a different path; the UTC day derivation itself is stated once there.
+- **What it does:** The day that picks the quote comes from a key in YYYY-MM-DD form. The web client does not send a date, so the server decides what "today" is. For a user whose phone or browser is in another time zone from the server, the quote can switch at the wrong hour.
 - **Rules and edge cases:**
   1. `dateKeyOf` slices the first ten characters of a string and calls `dayKey` for a Date. A UTC ISO string near midnight therefore gives the UTC date, not the user's local one.
   2. `getDailyQuote` takes an optional `date` string, but the route and the page never pass it, so the default `dayKey(new Date())` is used on the server.

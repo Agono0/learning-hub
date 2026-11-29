@@ -31,25 +31,26 @@ Covers the stored shape of a quote, how the curated library is seeded, and how t
 ### QTS-102 Curated library seed
 
 - **Parent / sub-features:** QTS-101 parent; sibling QTS-103
-- **What it does:** The seed script ships a curated library of about one hundred quotes as tuples of text, author, context and tags. Running `npm run db:seed` adds only the quotes whose exact text is missing, so running it again changes nothing and never overwrites a favourite or an edit. The CLI "starter install" path reports how many quotes it added, so a fresh install gets the library without a manual step.
+- **What it does:** The seed script ships a curated library of about one hundred quotes as tuples of text, author, context and tags. Running `npm run db:seed` adds only the quotes whose exact text is missing, so running it again changes nothing and never overwrites a favourite or an edit. The starter install path (`installStarterPack`, the CLI "starter install") runs a second seeding function, `seedCuratedData` in `packages/db/src/starter-catalog.ts`, which holds its own copy of the curated tuples and the same exact-text check, and reports how many quotes it added. So a fresh install gets the library without a manual step, and there are two copies of the quote list to keep in step.
 - **Rules and edge cases:**
   1. Matching is by exact text equality. If the user edited a seeded quote text, the next seed run inserts the original again as a new row, because the edited text no longer matches.
   2. Seeded rows are inserted with `isUserAdded` false and `favorite` false. A user quote with the same text as a curated one blocks the curated insert and keeps its own user flag.
   3. All curated tags must come from the six words discipline, learning, persistence, focus, mastery, curiosity, as stated in the seed file comment. Nothing enforces this at runtime, so a typo in a tuple silently creates an orphan tag that no chip shows.
   4. The seed policy says attributions that are only popular must be marked in the context field and never presented as documented. A new curated entry without such a note must be a documented source.
   5. An empty database shows an empty state telling the user to run the seed command or add a quote. The library never ships empty after seeding, and `dailyQuote` throws on an empty list, so callers must guard.
+  6. Two code paths seed quotes: the inline `main()` in `packages/db/src/seed.ts` and `seedCuratedData` in `packages/db/src/starter-catalog.ts`. Each has its own `CURATED_QUOTES` list and exact-text check, so a change to the rule must be made in both. Neither consults deletions, so a curated quote the user deletes comes back on the next run.
 - **Data:** Constant `CURATED_QUOTES: QuoteTuple[]` where `QuoteTuple = [string, string, string, string[]]`, inserted in one batch insert in `main()`. No new table.
 - **API and events:** CLI: `learning-hub starter install` prints "seeded +N quotes". `npm run db:seed` from root or `packages/db`. No HTTP route seeds quotes.
 - **UI:** Empty library message on `/quotes`: no quotes yet, run the seed command or add one.
-- **Repo placement:** `packages/db/src/seed.ts`; CLI output in `apps/cli/src/commands/system.ts`; starter data path through `packages/db/src/starter-catalog.ts` (referenced by the seed, not read in full).
+- **Repo placement:** `packages/db/src/seed.ts`; CLI output in `apps/cli/src/commands/system.ts`; second seeding path `seedCuratedData` in `packages/db/src/starter-catalog.ts`.
 - **Dependencies:** QTS-101, QTS-201, QTS-202.
 - **Acceptance:**
   - [ ] Running the seed twice leaves the row count unchanged.
   - [ ] Favouriting a seeded quote and re-running the seed keeps the favourite.
   - [ ] Every curated tuple has non-empty text, author and context and only the six allowed tags.
 - **Test plan:** Seed against a temporary database twice and compare counts; a unit check that iterates the tuples and asserts the tag vocabulary.
-- **Sources:** `packages/db/src/seed.ts` (read, header comment and `main()`); `apps/cli/src/commands/system.ts` (read, install message).
-- **Baseline:** [~] `packages/db/src/seed.ts` seeds and is idempotent by text, but the edited-text re-insert and tag vocabulary checks are not built.
+- **Sources:** `packages/db/src/seed.ts` (read, header comment and `main()`); `apps/cli/src/commands/system.ts` (read, install message); `packages/db/src/starter-catalog.ts` (read, `seedCuratedData`).
+- **Baseline:** [~] `packages/db/src/seed.ts` and `packages/db/src/starter-catalog.ts` `seedCuratedData` seed and are idempotent by text, but deleted curated quotes return, and the edited-text re-insert and tag vocabulary checks are not built.
 - **Arabic and RTL:** All curated quotes are English. Seed text for Arabic readers is a gap tracked in 06-quote-gaps.md. Quotes are stored and shown as written. Text direction is not set on the quote card, so an Arabic quote would inherit the page direction and render mixed with the Latin author line. No direction-specific behavior is built today.
 
 ### QTS-103 Listing, searching and the quotes API
