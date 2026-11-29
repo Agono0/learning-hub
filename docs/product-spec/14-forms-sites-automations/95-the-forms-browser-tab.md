@@ -1,6 +1,6 @@
 # 14.95 The form's browser tab
 
-Header: repo read at branch head `94339805` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns what a respondent's browser chrome shows for a live form: the tab title and the favicon. Link previews are `91-the-forms-link-preview.md` (OGP-001); branding is `89-the-forms-branding.md` (FBR-001); the platform mark rule is `04-public-sites-and-pages.md` (SIT-004).
+Header: repo read at branch head `94339805` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns what a respondent's browser chrome shows for a live form: the tab title and the favicon. Link previews are `91-the-forms-link-preview.md` (OGP-001); branding is `89-a-forms-own-branding.md` (FBR-001); the platform mark rule is `04-public-sites-and-wikis.md` (SIT-004).
 
 Read in the tree before writing:
 
