@@ -11,6 +11,7 @@
  * and the streak card with weekly goal progress (AMB-903 rules 1-3, 6).
  * Minutes render rounded (AMB-907 rule 5); seconds never leave the API.
  */
+import React, { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Flame, Timer } from 'lucide-react'
 import { apiGet } from '@/lib/transport'
@@ -58,14 +59,22 @@ function Stat({ label, value }: { label: string; value: string }) {
 }
 
 export function FocusMetricsSection() {
-  const tz = new Date().getTimezoneOffset()
+  // Hydration-safe: the timezone offset is a client-only value, so it is
+  // effect-set like the page's `today`/`rangeStart` and the queries stay
+  // pending until it lands (SSR renders the honest empty shell).
+  const [tz, setTz] = useState<number | null>(null)
+  useEffect(() => {
+    setTz(new Date().getTimezoneOffset())
+  }, [])
   const focus = useQuery({
     queryKey: ['metrics', 'focus', tz],
     queryFn: () => apiGet<FocusMetrics>(`/api/metrics/focus?range=7&tzOffset=${tz}`),
+    enabled: tz !== null,
   })
   const streak = useQuery({
     queryKey: ['metrics', 'streak', tz],
     queryFn: () => apiGet<StreakMetrics>(`/api/metrics/streak?tzOffset=${tz}`),
+    enabled: tz !== null,
   })
 
   const data = focus.data

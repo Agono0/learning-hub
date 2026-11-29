@@ -38,7 +38,7 @@ export const GET = withRoute(async (req: Request) => {
     range: days,
     todayKey,
     totals: periodTotals(records, { todayKey, firstDayOfWeek }),
-    series: perDaySeries(records, { todayKey, days }),
+    series: perDaySeries(records, { todayKey, firstDayOfWeek, days }),
     bestHours: bestHours(records, { todayKey, firstDayOfWeek }),
     comparison: compareWithPrevious(records, { todayKey, firstDayOfWeek, periodDays: days }),
   })
