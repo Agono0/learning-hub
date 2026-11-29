@@ -1,0 +1,147 @@
+# 09.120 Room delivery and reconnect
+
+Repo facts checked at commit 37105ab against apps/worker/src/study-room.ts and apps/worker/src/validation.ts. Marks: `[x]` exists, `[~]` partial, `[ ]` not built. Room state is memory only.
+
+### COL-1230 Room message order and duplicates
+
+- **Parent / sub-features:** parent COL-010, children COL-1230.1 to COL-1230.2
+- **What it does:** Keeps chat in order and free of repeats.
+- **Rules and edge cases:**
+  1. Each message has a client id and a server sequence number.
+  2. Order is by server sequence.
+  3. A repeated client id from the same member is dropped.
+  4. The client shows its own message at once as pending.
+  5. A pending message that the server never confirms in 10 seconds is marked failed (proposal).
+  6. A test asserts that a repeated client id is dropped.
+- **Data:** none; room state only.
+- **API and events:** room message field `cid` and `seq`.
+- **UI:** a pending mark.
+- **Repo placement:** `apps/worker/src/study-room.ts` (new)
+- **Dependencies:** COL-010
+- **Acceptance:**
+  - [ ] Order by seq.
+  - [ ] No repeats.
+- **Test plan:** unit tests per rule.
+- **Sources:** none external; limits marked proposal are ours.
+- **Baseline:** [ ] apps/worker/src/study-room.ts relays messages; no sequence or client id exists.
+- **Arabic and RTL:** Message direction does not affect order.
+
+### COL-1231 Reconnect backoff
+
+- **Parent / sub-features:** parent COL-1230, children COL-1231.1 to COL-1231.2
+- **What it does:** Spaces reconnect tries.
+- **Rules and edge cases:**
+  1. A dropped socket retries after 1 second, then doubles to at most 30 seconds (proposal).
+  2. Jitter of up to 25 percent is added (proposal).
+  3. A hidden tab retries at most every 60 seconds.
+  4. A close with a policy error code stops retries.
+  5. The member sees a reconnecting note after 3 seconds.
+  6. A test asserts that a policy close stops retries.
+- **Data:** none.
+- **API and events:** close codes `policy`, `room_full`, `token_used`.
+- **UI:** a reconnecting note.
+- **Repo placement:** `apps/web/src/study-room/reconnect.ts` (new)
+- **Dependencies:** COL-1230
+- **Acceptance:**
+  - [ ] Cap holds.
+  - [ ] Policy stops.
+- **Test plan:** unit tests per rule.
+- **Sources:** none external; limits marked proposal are ours.
+- **Baseline:** [ ] No client backoff exists.
+- **Arabic and RTL:** Note text is translated.
+
+### COL-1232 Catch up after reconnect
+
+- **Parent / sub-features:** parent COL-1230, children COL-1232.1 to COL-1232.2
+- **What it does:** Fills the gap after a drop.
+- **Rules and edge cases:**
+  1. The client sends its last seen sequence on reconnect.
+  2. The server replays up to 200 messages after it (proposal).
+  3. If the gap is larger, the client sees a gap marker and the newest 200.
+  4. The server keeps the last 200 messages per room in memory only.
+  5. A room that ended keeps nothing.
+  6. A test asserts the 200 message replay cap.
+- **Data:** none.
+- **API and events:** room message `resume`.
+- **UI:** a gap marker.
+- **Repo placement:** `apps/worker/src/study-room.ts` (new)
+- **Dependencies:** COL-1230
+- **Acceptance:**
+  - [ ] Replay works.
+  - [ ] Gap marked.
+- **Test plan:** unit tests per rule.
+- **Sources:** none external; limits marked proposal are ours.
+- **Baseline:** [ ] No resume exists.
+- **Arabic and RTL:** Marker text is translated.
+
+### COL-1233 Heartbeat and idle close
+
+- **Parent / sub-features:** parent COL-1230, children COL-1233.1 to COL-1233.2
+- **What it does:** Detects dead connections.
+- **Rules and edge cases:**
+  1. The client sends a ping every 25 seconds (proposal).
+  2. The server closes a socket silent for 75 seconds.
+  3. A pong is the server's reply.
+  4. Pings carry no data.
+  5. Pings stop when the tab is hidden for over 5 minutes.
+  6. A test asserts the 75 second close.
+- **Data:** none.
+- **API and events:** room messages `ping` and `pong`.
+- **UI:** none.
+- **Repo placement:** `apps/worker/src/study-room.ts` (new)
+- **Dependencies:** COL-1230
+- **Acceptance:**
+  - [ ] Dead closed.
+  - [ ] Pings small.
+- **Test plan:** unit tests per rule.
+- **Sources:** none external; limits marked proposal are ours.
+- **Baseline:** [ ] No heartbeat exists.
+- **Arabic and RTL:** None.
+
+### COL-1234 Room message size and rate
+
+- **Parent / sub-features:** parent COL-1230, children COL-1234.1 to COL-1234.2
+- **What it does:** Bounds chat.
+- **Rules and edge cases:**
+  1. A message holds at most 4,096 characters, WS_MAX_MESSAGE_CHARS in apps/worker/src/validation.ts.
+  2. A member sends at most 5 messages per 5 seconds (proposal).
+  3. Over the rate returns a retry time.
+  4. Control messages such as ping do not count.
+  5. Over size is refused before relay.
+  6. A test asserts that ping does not count.
+- **Data:** none.
+- **API and events:** error code `msg_rate_limited`.
+- **UI:** a retry note.
+- **Repo placement:** `apps/worker/src/validation.ts` (new)
+- **Dependencies:** COL-1230
+- **Acceptance:**
+  - [ ] Limits hold.
+  - [ ] Control exempt.
+- **Test plan:** unit tests per rule.
+- **Sources:** none external; limits marked proposal are ours.
+- **Baseline:** [~] The size constant exists; no rate rule.
+- **Arabic and RTL:** Characters are counted as code points.
+
+### COL-1235 Room state recovery
+
+- **Parent / sub-features:** parent COL-1230, children COL-1235.1 to COL-1235.2
+- **What it does:** Handles a worker restart.
+- **Rules and edge cases:**
+  1. Room state is memory only, so a restart empties rooms.
+  2. Clients see a room ended note and can rejoin with a new token.
+  3. Invite tokens issued before the restart stay valid until their end.
+  4. Used token memory is lost on restart.
+  5. A lost used token memory is an accepted risk bounded by token expiry.
+  6. A test asserts that clients get the ended note.
+- **Data:** none.
+- **API and events:** close code `room_ended`.
+- **UI:** an ended note.
+- **Repo placement:** `apps/worker/src/study-room.ts` (new)
+- **Dependencies:** COL-1230
+- **Acceptance:**
+  - [ ] Note shown.
+  - [ ] Rejoin works.
+- **Test plan:** unit tests per rule.
+- **Sources:** none external; limits marked proposal are ours.
+- **Baseline:** [~] MAX_REMEMBERED_JTIS is in memory in apps/worker/src/study-room.ts.
+- **Arabic and RTL:** Note text is translated.
