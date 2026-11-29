@@ -347,5 +347,14 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-2046..ARE-2051 exam shared lab sitting queue depth (`323-exam-shared-lab-sitting-queue-depth.md`)
 - ARE-2052..ARE-2057 exam irregularity summary for staff depth (`324-exam-irregularity-summary-for-staff-depth.md`)
 - ARE-2058..ARE-2063 exam result lookup by candidate number depth (`325-exam-result-lookup-by-candidate-number-depth.md`)
+- ARE-2064..ARE-2069 exam marker assignment by question depth (`326-exam-marker-assignment-by-question-depth.md`)
+- ARE-2070..ARE-2075 exam marker workload display depth (`327-exam-marker-workload-display-depth.md`)
+- ARE-2076..ARE-2081 exam marking turnaround target display depth (`328-exam-marking-turnaround-target-display-depth.md`)
+- ARE-2082..ARE-2087 exam blackout dates calendar depth (`329-exam-blackout-dates-calendar-depth.md`)
+- ARE-2088..ARE-2093 exam scanned answer sheet attach depth (`330-exam-scanned-answer-sheet-attach-depth.md`)
+- ARE-2094..ARE-2099 exam scan page order check depth (`331-exam-scan-page-order-check-depth.md`)
+- ARE-2100..ARE-2105 exam feedback release window depth (`332-exam-feedback-release-window-depth.md`)
+- ARE-2106..ARE-2111 exam sitting calendar export depth (`333-exam-sitting-calendar-export-depth.md`)
+- ARE-2112..ARE-2117 exam result notice wording for email depth (`334-exam-result-notice-wording-for-email-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
