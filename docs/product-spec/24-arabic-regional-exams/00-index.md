@@ -221,5 +221,14 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-1290..ARE-1295 exam waiting room before start depth (`197-exam-waiting-room-before-start-depth.md`)
 - ARE-1296..ARE-1301 exam learner clarification request depth (`198-exam-learner-clarification-request-depth.md`)
 - ARE-1302..ARE-1307 exam results tag mark breakdown depth (`199-exam-results-tag-mark-breakdown-depth.md`)
+- ARE-1308..ARE-1313 exam open book declaration depth (`200-exam-open-book-declaration-depth.md`)
+- ARE-1314..ARE-1319 exam sitting room seating plan depth (`201-exam-sitting-room-seating-plan-depth.md`)
+- ARE-1320..ARE-1325 exam paper collection log depth (`202-exam-paper-collection-log-depth.md`)
+- ARE-1326..ARE-1331 exam learner difficulty self rating depth (`203-exam-learner-difficulty-self-rating-depth.md`)
+- ARE-1332..ARE-1337 exam workspace term overview page depth (`204-exam-workspace-term-overview-page-depth.md`)
+- ARE-1338..ARE-1343 exam paper mark entry depth (`205-exam-paper-mark-entry-depth.md`)
+- ARE-1344..ARE-1349 exam low battery notice depth (`206-exam-low-battery-notice-depth.md`)
+- ARE-1350..ARE-1355 exam results learner mark slip depth (`207-exam-results-learner-mark-slip-depth.md`)
+- ARE-1356..ARE-1361 exam workspace exam list filters depth (`208-exam-workspace-exam-list-filters-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
