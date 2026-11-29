@@ -689,5 +689,14 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-4206..ARE-4211 exam symbol palette rule depth (`674-exam-answer-symbol-palette-rule-depth.md`)
 - ARE-4212..ARE-4217 exam table entry rule depth (`675-exam-answer-table-entry-rule-depth.md`)
 - ARE-4218..ARE-4223 exam code entry rule depth (`676-exam-answer-code-entry-rule-depth.md`)
+- ARE-4224..ARE-4229 exam peer study group size rule depth (`677-exam-peer-study-group-size-rule-depth.md`)
+- ARE-4230..ARE-4235 exam peer study invite rule depth (`678-exam-peer-study-invite-rule-depth.md`)
+- ARE-4236..ARE-4241 exam peer study mute rule depth (`679-exam-peer-study-mute-rule-depth.md`)
+- ARE-4242..ARE-4247 exam peer study leave rule depth (`680-exam-peer-study-leave-rule-depth.md`)
+- ARE-4248..ARE-4253 exam peer study content sharing rule depth (`681-exam-peer-study-content-sharing-rule-depth.md`)
+- ARE-4254..ARE-4259 exam peer study report message rule depth (`682-exam-peer-study-report-message-rule-depth.md`)
+- ARE-4260..ARE-4265 exam peer study moderation note depth (`683-exam-peer-study-moderation-note-depth.md`)
+- ARE-4266..ARE-4271 exam peer study notice quiet rule depth (`684-exam-peer-study-notice-quiet-rule-depth.md`)
+- ARE-4272..ARE-4277 exam peer study schedule display rule depth (`685-exam-peer-study-schedule-display-rule-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
