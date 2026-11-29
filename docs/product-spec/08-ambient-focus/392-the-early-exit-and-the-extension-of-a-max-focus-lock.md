@@ -2,32 +2,32 @@
 
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The functions are `requestMaxFocusEarlyExit`, `confirmMaxFocusEarlyExit`, `cancelMaxFocusEarlyExit` and `extendMaxFocusSession` in `packages/db/src/repos/focus-lock.ts`. A lock that ran out while the app was closed is AMB-39000, and the site allowlist is AMB-39100.
 
-### AMB-39200 A confirmed early exit with no words
+### AMB-39200 A reflection checked at the door and not in the repo
 
 - **Parent / sub-features:** child of AMB-39000, children AMB-39200.1 (the reflection), AMB-39200.2 (the log), AMB-39200.3 (limits)
-- **What it does:** Records that `confirmMaxFocusEarlyExit` accepts any reflection string, including an empty one, and sets what the app asks for before it ends a lock.
+- **What it does:** Records that the route schema requires a reflection of at least 20 characters while `confirmMaxFocusEarlyExit` accepts any string, and sets that the repo checks it too.
 - **Rules and edge cases:**
-  - 1. The exit asks for a written reflection of at least one word before the confirm button works.
-  - 2. The app never stores an empty reflection in the friction log for a confirmed exit.
-  - 3. A reflection with only spaces counts as empty.
+  - 1. The exit asks for a written reflection of at least 20 characters after trimming before the confirm button works, as the route schema says.
+  - 2. The repo refuses a reflection shorter than 20 characters too, so the command line and the server cannot store a short one.
+  - 3. A reflection with only spaces counts as empty, since the schema trims it first.
   - 4. The text a person types is kept as typed, with no rewriting.
   - 5. A confirmed exit adds one to the session's leaks and logs one `max_focus_exit` row with `proceeded` true.
   - 6. The app never shows the reflection to anyone but the person who wrote it.
   - 7. A reflection of any length up to the field limit is accepted.
 - **Data:** the friction row and the session's leak count.
-- **API and events:** the confirm call carries the reflection; one friction row is written.
+- **API and events:** the confirm call carries the reflection and the PIN on the web route; one friction row is written.
 - **UI:** the exit sheet; states: empty reflection, ready to confirm.
 - **Repo placement:** `packages/db/src/repos/focus-lock.ts` for `confirmMaxFocusEarlyExit`.
 - **Dependencies:** AMB-39000.
 - **Acceptance:**
-  - [ ] Words required.
-  - [ ] No empty row.
+  - [ ] 20 characters required.
+  - [ ] Repo checks too.
   - [ ] Spaces count as empty.
   - [ ] Kept as typed.
   - [ ] One leak, one row.
-- **Test plan:** unit (confirm with an empty string, then read the friction rows), manual script (finish an exit with spaces only).
+- **Test plan:** unit (call the repo with 5 characters, then read the friction rows), manual script (post a confirm with 19 characters).
 - **Sources:** `packages/db/src/repos/focus-lock.ts`.
-- **Baseline:** `[ ]` the function takes `reflection: string` and inserts it with no length check; `[x]` it adds one to `leaks` and writes one friction row with `proceeded: true` at commit 37105ab.
+- **Baseline:** `[x]` `focusExitActionSchema` in `packages/core/src/focus-lock/index.ts` sets `.trim().min(20, ...)` on `reflection`, and the function adds one to `leaks` and writes one friction row with `proceeded: true`; `[ ]` the repo function takes `reflection: string` and inserts it with no length check, so only the two routes protect it, at commit 37105ab.
 - **Arabic and RTL:** The reflection field follows the language the person types in.
 
 ### AMB-39201 The cooldown that cannot be skipped
@@ -123,7 +123,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The functio
   - 2. The app never lets a lock of the standard timer kind be ended through these calls.
   - 3. Each call runs in one transaction, so a failed friction write undoes the end of the session.
   - 4. The exit reason stored for a confirmed exit is `pin`, and a test pins that value.
-  - 5. Whether `pin` is the right word for a reflection exit is unverified and left to the lock owner.
+  - 5. The reason `pin` is true on the web route, which checks the PIN first, and not on the server route, on the rule in AMB-39500.
   - 6. The app never reads the open session outside the transaction that changes it.
   - 7. A person who reports a stuck lock finds the friction rows and the state column to read.
 - **Data:** the session row and friction rows.
