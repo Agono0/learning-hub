@@ -7,14 +7,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** SOC-2419 area 21.
 - **What it does:** A correct answer scores 100 plus a speed bonus up to 50, a wrong one scores 0.
 - **Rules and edge cases:**
-  - 1. 1. A wrong answer scores 0 at any speed.
-  - 2. 2. A correct answer scores 100 at the base.
-  - 3. 3. The speed bonus is round of (3000 minus time in ms) divided by 40, clamped to 0 to 50.
-  - 4. 4. At 1000 ms or less the bonus is 50, at 2000 ms it is 25, at 3000 ms or more it is 0.
-  - 5. 5. A finding: the doc comment says the bonus is up to 50 points for recall under 2000 ms, but the formula reaches the maximum at 1000 ms and has 25 points at 2000 ms, so the spec follows the formula and the comment needs a fix.
-  - 6. 6. A negative time is clamped by the maximum to 50, `[unverified]` whether callers can pass one.
-  - 7. 7. Time is measured by the authority's clock when known, and the device time otherwise.
-  - 8. 8. A test asserts scores for 500, 1000, 2000, 3000 and 5000 ms and for a wrong answer.
+  - 1. A wrong answer scores 0 at any speed.
+  - 2. A correct answer scores 100 at the base.
+  - 3. The speed bonus is round of (3000 minus time in ms) divided by 40, clamped to 0 to 50.
+  - 4. At 1000 ms or less the bonus is 50, at 2000 ms it is 25, at 3000 ms or more it is 0.
+  - 5. A finding: the doc comment says the bonus is up to 50 points for recall under 2000 ms, but the formula reaches the maximum at 1000 ms and has 25 points at 2000 ms, so the spec follows the formula and the comment needs a fix.
+  - 6. A negative time is clamped by the maximum to 50, `[unverified]` whether callers can pass one.
+  - 7. Time is measured by the authority's clock when known, and the device time otherwise.
+  - 8. A test asserts scores for 500, 1000, 2000, 3000 and 5000 ms and for a wrong answer.
 - **Data:** none stored.
 - **API and events:** none.
 - **UI:** a round score line.
@@ -33,14 +33,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** SOC-2431.
 - **What it does:** Speed is a small bonus and accuracy is the main part.
 - **Rules and edge cases:**
-  - 1. 1. Accuracy contributes 100 and speed at most 50, so a correct slow answer still scores 100.
-  - 2. 2. A learner who needs more time is not shown as slower than others.
-  - 3. 3. A duel can be set without a speed bonus by agreement of both sides, `proposal`.
-  - 4. 4. An accessibility setting that extends answer time applies to duels.
-  - 5. 5. A bonus never turns a lower accuracy into a win against higher accuracy with the same prompts, `proposal` check.
-  - 6. 6. The result screen shows accuracy first.
-  - 7. 7. Time is never shown as a comparison to other players beyond the one opponent.
-  - 8. 8. A test builds two sides, one fully correct slow and one half correct fast, and asserts the first wins.
+  - 1. Accuracy contributes 100 and speed at most 50, so a correct slow answer still scores 100.
+  - 2. A learner who needs more time is not shown as slower than others.
+  - 3. A duel can be set without a speed bonus by agreement of both sides, `proposal`.
+  - 4. An accessibility setting that extends answer time applies to duels.
+  - 5. A bonus never turns a lower accuracy into a win against higher accuracy with the same prompts, `proposal` check.
+  - 6. The result screen shows accuracy first.
+  - 7. Time is never shown as a comparison to other players beyond the one opponent.
+  - 8. A test builds two sides, one fully correct slow and one half correct fast, and asserts the first wins.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** a result screen.
@@ -59,14 +59,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** SOC-2431.
 - **What it does:** Elo pairs players of like level, and is never shown as a standing.
 - **Rules and edge cases:**
-  - 1. 1. `calculateElo` uses the standard expected score with a divisor of 400.
-  - 2. 2. The default K factor is 32.
-  - 3. 3. The result is rounded and floored at 100.
-  - 4. 4. A win, a draw and a loss use 1, 0.5 and 0.
-  - 5. 5. The number is used for pairing only, and no screen lists players by it.
-  - 6. 6. A learner can see their own rating with a plain explanation, or hide it.
-  - 7. 7. A new player starts at a stated value, `[unverified]`, found in the authority state.
-  - 8. 8. A test asserts equal ratings with a win give plus 16, and a floor case at 100.
+  - 1. `calculateElo` uses the standard expected score with a divisor of 400.
+  - 2. The default K factor is 32.
+  - 3. The result is rounded and floored at 100.
+  - 4. A win, a draw and a loss use 1, 0.5 and 0.
+  - 5. The number is used for pairing only, and no screen lists players by it.
+  - 6. A learner can see their own rating with a plain explanation, or hide it.
+  - 7. A new player starts at a stated value, `[unverified]`, found in the authority state.
+  - 8. A test asserts equal ratings with a win give plus 16, and a floor case at 100.
 - **Data:** a rating on the player `[unverified]`.
 - **API and events:** none.
 - **UI:** an optional rating line.
@@ -85,14 +85,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** SOC-2431.
 - **What it does:** A season pass has 30 tiers at 100 XP each with named rewards on six tiers.
 - **Rules and edge cases:**
-  - 1. 1. Tier t needs t times 100 XP.
-  - 2. 2. Tiers 5, 10, 15, 20, 25 and 30 have named rewards: a theme, a streak shield, a sound pack, a theme, a weekend XP boost and a badge.
-  - 3. 3. Other tiers give a plain badge.
-  - 4. 4. No reward has a money value or can be bought.
-  - 5. 5. A streak shield and an XP boost are comfort items, and they are never given in exchange for money.
-  - 6. 6. A learner can ignore the pass entirely.
-  - 7. 7. The pass is never shown as a ranking.
-  - 8. 8. A test builds 30 tiers and asserts thresholds, six named rewards and 24 plain badges.
+  - 1. Tier t needs t times 100 XP.
+  - 2. Tiers 5, 10, 15, 20, 25 and 30 have named rewards: a theme, a streak shield, a sound pack, a theme, a weekend XP boost and a badge.
+  - 3. Other tiers give a plain badge.
+  - 4. No reward has a money value or can be bought.
+  - 5. A streak shield and an XP boost are comfort items, and they are never given in exchange for money.
+  - 6. A learner can ignore the pass entirely.
+  - 7. The pass is never shown as a ranking.
+  - 8. A test builds 30 tiers and asserts thresholds, six named rewards and 24 plain badges.
 - **Data:** season XP.
 - **API and events:** none.
 - **UI:** a pass progress bar.
@@ -111,14 +111,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** SOC-2431.
 - **What it does:** Progress shows the current tier and the percent to the next.
 - **Rules and edge cases:**
-  - 1. 1. The tier is floor of season XP divided by 100, clamped from 0 to the total tiers.
-  - 2. 2. Next tier XP is (tier plus 1) times 100.
-  - 3. 3. Percent to next is round of the part into the tier, clamped 0 to 100.
-  - 4. 4. At the top tier the percent is 100.
-  - 5. 5. Negative XP gives tier 0 and 0 percent.
-  - 6. 6. The percent never exceeds 100.
-  - 7. 7. The bar has a text value.
-  - 8. 8. A test uses 0, 99, 100, 2999, 3000 and 9999 XP and asserts tiers 0, 0, 1, 29, 30, 30.
+  - 1. The tier is floor of season XP divided by 100, clamped from 0 to the total tiers.
+  - 2. Next tier XP is (tier plus 1) times 100.
+  - 3. Percent to next is round of the part into the tier, clamped 0 to 100.
+  - 4. At the top tier the percent is 100.
+  - 5. Negative XP gives tier 0 and 0 percent.
+  - 6. The percent never exceeds 100.
+  - 7. The bar has a text value.
+  - 8. A test uses 0, 99, 100, 2999, 3000 and 9999 XP and asserts tiers 0, 0, 1, 29, 30, 30.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** a progress bar with text.
@@ -137,14 +137,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** SOC-2431.
 - **What it does:** A season has an end and the rules for what carries over are stated.
 - **Rules and edge cases:**
-  - 1. 1. The code defines tiers and progress but no season dates, a finding.
-  - 2. 2. A season has a start and an end date set by the product, `proposal`.
-  - 3. 3. Earned cosmetic rewards stay after the end.
-  - 4. 4. Unspent comfort items expire only if stated up front, `proposal`.
-  - 5. 5. Season XP resets to 0 at the end.
-  - 6. 6. The learner is told one week before.
-  - 7. 7. Ending never removes a badge.
-  - 8. 8. A test ends a season and asserts badges kept and XP reset.
+  - 1. The code defines tiers and progress but no season dates, a finding.
+  - 2. A season has a start and an end date set by the product, `proposal`.
+  - 3. Earned cosmetic rewards stay after the end.
+  - 4. Unspent comfort items expire only if stated up front, `proposal`.
+  - 5. Season XP resets to 0 at the end.
+  - 6. The learner is told one week before.
+  - 7. Ending never removes a badge.
+  - 8. A test ends a season and asserts badges kept and XP reset.
 - **Data:** season row (`new`).
 - **API and events:** none. Events: `season.ended` (`new`).
 - **UI:** an end notice.

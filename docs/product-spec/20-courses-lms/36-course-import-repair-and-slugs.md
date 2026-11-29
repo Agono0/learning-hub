@@ -7,14 +7,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** LMS-265 area 20.
 - **What it does:** A slug is a stable key so importing twice updates and does not duplicate.
 - **Rules and edge cases:**
-  - 1. 1. A slug is lowercase, accents removed and non-letters turned into single dashes.
-  - 2. 2. It is cut at 60 characters and never ends with a dash.
-  - 3. 3. The same input always gives the same slug.
-  - 4. 4. A slug is stable across devices.
-  - 5. 5. Within one scope duplicates get a number suffix: basics, basics-2, basics-3.
-  - 6. 6. A numbered slug is stable for the same order of titles.
-  - 7. 7. A rename after import does not change the slug, per LMS-289.
-  - 8. 8. A test slugifies Intro to SQL: Joins! and asserts intro-to-sql-joins, and three equal titles give three slugs.
+  - 1. A slug is lowercase, accents removed and non-letters turned into single dashes.
+  - 2. It is cut at 60 characters and never ends with a dash.
+  - 3. The same input always gives the same slug.
+  - 4. A slug is stable across devices.
+  - 5. Within one scope duplicates get a number suffix: basics, basics-2, basics-3.
+  - 6. A numbered slug is stable for the same order of titles.
+  - 7. A rename after import does not change the slug, per LMS-289.
+  - 8. A test slugifies Intro to SQL: Joins! and asserts intro-to-sql-joins, and three equal titles give three slugs.
 - **Data:** the slug key.
 - **API and events:** none.
 - **UI:** a slug field in the editor.
@@ -33,14 +33,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** LMS-301.
 - **What it does:** A title with no Latin letters gets a stable hashed slug so it is never empty.
 - **Rules and edge cases:**
-  - 1. 1. LHCF slugs are ASCII kebab case.
-  - 2. 2. When a title leaves non-ASCII letters, the slug becomes s- plus a base-36 hash of the title.
-  - 3. 3. The hash is the same for the same text on every device.
-  - 4. 4. An Arabic title therefore has a slug that is not readable, a finding.
-  - 5. 5. The readable title stays in the title field.
-  - 6. 6. The editor shows the slug as an id and lets the author set a readable Latin slug by hand.
-  - 7. 7. Two different Arabic titles give different slugs, though a hash collision is possible and is caught by the unique step.
-  - 8. 8. A test slugifies an Arabic title and asserts the s- form and that the same title gives the same slug.
+  - 1. LHCF slugs are ASCII kebab case.
+  - 2. When a title leaves non-ASCII letters, the slug becomes s- plus a base-36 hash of the title.
+  - 3. The hash is the same for the same text on every device.
+  - 4. An Arabic title therefore has a slug that is not readable, a finding.
+  - 5. The readable title stays in the title field.
+  - 6. The editor shows the slug as an id and lets the author set a readable Latin slug by hand.
+  - 7. Two different Arabic titles give different slugs, though a hash collision is possible and is caught by the unique step.
+  - 8. A test slugifies an Arabic title and asserts the s- form and that the same title gives the same slug.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** a slug field with a hint.
@@ -59,14 +59,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** LMS-301.
 - **What it does:** Each automatic repair of a pasted course is listed with its path and message.
 - **Rules and edge cases:**
-  - 1. 1. The normaliser repairs only clear cases.
-  - 2. 2. Every repair is a fix with a path and a message, such as renamed a field.
-  - 3. 3. The author sees the list before the course is saved.
-  - 4. 4. An ambiguous case is not repaired and is left for the validator with a hint.
-  - 5. 5. A repair never deletes content.
-  - 6. 6. The original text can be viewed beside the repaired one.
-  - 7. 7. The author can cancel after seeing the fixes.
-  - 8. 8. A test repairs a course with three variants and asserts three fixes and no loss of content.
+  - 1. The normaliser repairs only clear cases.
+  - 2. Every repair is a fix with a path and a message, such as renamed a field.
+  - 3. The author sees the list before the course is saved.
+  - 4. An ambiguous case is not repaired and is left for the validator with a hint.
+  - 5. A repair never deletes content.
+  - 6. The original text can be viewed beside the repaired one.
+  - 7. The author can cancel after seeing the fixes.
+  - 8. A test repairs a course with three variants and asserts three fixes and no loss of content.
 - **Data:** none stored.
 - **API and events:** none.
 - **UI:** a fix list with a cancel button.
@@ -85,14 +85,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** LMS-301.
 - **What it does:** Common spellings of exercise types are mapped to the course types.
 - **Rules and edge cases:**
-  - 1. 1. multiple_choice, multiple-choice, multiplechoice, single_choice, choice and quiz map to mcq.
-  - 2. 2. multiple_select, select-all, checkbox and multiple_answer map to multi.
-  - 3. 3. true_false, true-false and boolean map to truefalse.
-  - 4. 4. Matching is case-insensitive, `[unverified]`.
-  - 5. 5. An unknown type is not guessed and is reported.
-  - 6. 6. Each mapping adds a fix.
-  - 7. 7. The table is data and can be extended by a spec change.
-  - 8. 8. A test asserts each alias in the table maps to a valid type.
+  - 1. multiple_choice, multiple-choice, multiplechoice, single_choice, choice and quiz map to mcq.
+  - 2. multiple_select, select-all, checkbox and multiple_answer map to multi.
+  - 3. true_false, true-false and boolean map to truefalse.
+  - 4. Matching is case-insensitive, `[unverified]`.
+  - 5. An unknown type is not guessed and is reported.
+  - 6. Each mapping adds a fix.
+  - 7. The table is data and can be extended by a spec change.
+  - 8. A test asserts each alias in the table maps to a valid type.
 - **Data:** the alias table.
 - **API and events:** none.
 - **UI:** none.
@@ -111,14 +111,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** LMS-301.
 - **What it does:** A time written as text is read into whole minutes when it is clear.
 - **Rules and edge cases:**
-  - 1. 1. A number is rounded to whole minutes.
-  - 2. 2. Text with a number and h, hr, hrs or hours is multiplied by 60.
-  - 3. 3. Text with m, min, mins or minutes keeps the number.
-  - 4. 4. A bare number in text is minutes.
-  - 5. 5. Anything else gives no value and the validator reports it.
-  - 6. 6. Decimals round, so 1.5 h is 90.
-  - 7. 7. Negative values are not matched and give no value.
-  - 8. 8. A test reads 15 min, 1.5 h, 20 and soon and asserts 15, 90, 20 and none.
+  - 1. A number is rounded to whole minutes.
+  - 2. Text with a number and h, hr, hrs or hours is multiplied by 60.
+  - 3. Text with m, min, mins or minutes keeps the number.
+  - 4. A bare number in text is minutes.
+  - 5. Anything else gives no value and the validator reports it.
+  - 6. Decimals round, so 1.5 h is 90.
+  - 7. Negative values are not matched and give no value.
+  - 8. A test reads 15 min, 1.5 h, 20 and soon and asserts 15, 90, 20 and none.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** none.
@@ -137,14 +137,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** LMS-301.
 - **What it does:** A course can be written as Markdown with fenced YAML blocks and is parsed safely.
 - **Rules and edge cases:**
-  - 1. 1. A front matter block holds course fields.
-  - 2. 2. A hash heading sets the course title, two hashes start a module and three hashes start a lesson.
-  - 3. 3. An Objective line sets the lesson objective, and four hashes split theory sections.
-  - 4. 4. A fenced exercise block holds one exercise as YAML and a lesson block merges lesson fields.
-  - 5. 5. Headings inside code fences are ignored.
-  - 6. 6. YAML parsing allows at most 100 aliases and gives plain data only.
-  - 7. 7. Windows line endings are read as newlines.
-  - 8. 8. A test parses a Markdown course with two modules and a heading inside a fence and asserts the counts.
+  - 1. A front matter block holds course fields.
+  - 2. A hash heading sets the course title, two hashes start a module and three hashes start a lesson.
+  - 3. An Objective line sets the lesson objective, and four hashes split theory sections.
+  - 4. A fenced exercise block holds one exercise as YAML and a lesson block merges lesson fields.
+  - 5. Headings inside code fences are ignored.
+  - 6. YAML parsing allows at most 100 aliases and gives plain data only.
+  - 7. Windows line endings are read as newlines.
+  - 8. A test parses a Markdown course with two modules and a heading inside a fence and asserts the counts.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** a Markdown import box.

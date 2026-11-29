@@ -7,14 +7,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** SOC-2401 area 21.
 - **What it does:** League commands are parsed once in core so every surface uses the same grammar.
 - **Rules and edge cases:**
-  - 1. 1. The CLI file only prints results.
-  - 2. 2. `parseMutationArgs` returns ok with a mutation or an error text.
-  - 3. 3. Every result is checked by `LeagueMutationSchema`.
-  - 4. 4. A typo can never queue a mutation the authority would refuse as malformed.
-  - 5. 5. A missing type gives the error mutation type required.
-  - 6. 6. Parsing sends nothing and changes nothing.
-  - 7. 7. The file is inactive groundwork, so the CLI path is `[unverified]` as a live feature.
-  - 8. 8. A test passes an empty list and asserts the error and no mutation.
+  - 1. The CLI file only prints results.
+  - 2. `parseMutationArgs` returns ok with a mutation or an error text.
+  - 3. Every result is checked by `LeagueMutationSchema`.
+  - 4. A typo can never queue a mutation the authority would refuse as malformed.
+  - 5. A missing type gives the error mutation type required.
+  - 6. Parsing sends nothing and changes nothing.
+  - 7. The file is inactive groundwork, so the CLI path is `[unverified]` as a live feature.
+  - 8. A test passes an empty list and asserts the error and no mutation.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** none.
@@ -33,14 +33,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** SOC-2473.
 - **What it does:** Join and rename take an alias and join may take one invite.
 - **Rules and edge cases:**
-  - 1. 1. `join <alias> [--invite code]` needs a non-empty alias.
-  - 2. 2. An alias may have spaces and is joined from the remaining words.
-  - 3. 3. More than one invite flag is refused.
-  - 4. 4. `rename <alias>` needs a non-empty alias.
-  - 5. 5. An empty alias gives a plain error naming the command.
-  - 6. 6. The alias is a display name, never a real name by default.
-  - 7. 7. The alias passes the schema limits.
-  - 8. 8. A test asserts join with two invites fails and join with Sam Lee gives alias Sam Lee.
+  - 1. `join <alias> [--invite code]` needs a non-empty alias.
+  - 2. An alias may have spaces and is joined from the remaining words.
+  - 3. More than one invite flag is refused.
+  - 4. `rename <alias>` needs a non-empty alias.
+  - 5. An empty alias gives a plain error naming the command.
+  - 6. The alias is a display name, never a real name by default.
+  - 7. The alias passes the schema limits.
+  - 8. A test asserts join with two invites fails and join with Sam Lee gives alias Sam Lee.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** none.
@@ -59,14 +59,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** SOC-2473.
 - **What it does:** Leave is a command with nothing after it.
 - **Rules and edge cases:**
-  - 1. 1. `leave` with any extra argument is refused.
-  - 2. 2. The error says leave takes no arguments.
-  - 3. 3. A leave is queued only after the learner confirms in the UI, `proposal`.
-  - 4. 4. Leaving never deletes the learner's own practice data.
-  - 5. 5. Leaving a league the learner is not in is refused by the authority.
-  - 6. 6. A leave is shown in the learner's own history.
-  - 7. 7. No one else is told why.
-  - 8. 8. A test asserts leave x fails and leave passes.
+  - 1. `leave` with any extra argument is refused.
+  - 2. The error says leave takes no arguments.
+  - 3. A leave is queued only after the learner confirms in the UI, `proposal`.
+  - 4. Leaving never deletes the learner's own practice data.
+  - 5. Leaving a league the learner is not in is refused by the authority.
+  - 6. A leave is shown in the learner's own history.
+  - 7. No one else is told why.
+  - 8. A test asserts leave x fails and leave passes.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** a leave button with a confirm step.
@@ -85,14 +85,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** SOC-2473.
 - **What it does:** An invite has one digest, a use count and a lifetime with safe defaults.
 - **Rules and edge cases:**
-  - 1. 1. `invite-create <digest>` needs exactly one digest.
-  - 2. 2. Uses default to 1.
-  - 3. 3. Hours default to 24.
-  - 4. 4. Hours convert to milliseconds and are rounded.
-  - 5. 5. A value that is not a number is refused.
-  - 6. 6. The schema sets the upper limits.
-  - 7. 7. `invite-revoke` needs exactly one digest.
-  - 8. 8. A test asserts defaults of 1 use and 86400000 ms, and --hours 0.5 gives 1800000.
+  - 1. `invite-create <digest>` needs exactly one digest.
+  - 2. Uses default to 1.
+  - 3. Hours default to 24.
+  - 4. Hours convert to milliseconds and are rounded.
+  - 5. A value that is not a number is refused.
+  - 6. The schema sets the upper limits.
+  - 7. `invite-revoke` needs exactly one digest.
+  - 8. A test asserts defaults of 1 use and 86400000 ms, and --hours 0.5 gives 1800000.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** an invite form.
@@ -111,14 +111,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** SOC-2473.
 - **What it does:** A duel prompt is written as id, question and accepted answers.
 - **Rules and edge cases:**
-  - 1. 1. The spec is three parts split by double colons.
-  - 2. 2. Answers are split by a pipe and trimmed.
-  - 3. 3. Empty answers are dropped.
-  - 4. 4. An empty id, question or answer list is refused.
-  - 5. 5. A spec with the wrong number of parts is refused.
-  - 6. 6. More than one prompt is allowed with repeated flags.
-  - 7. 7. Prompts are practice questions, with no money and no ranking.
-  - 8. 8. A test parses q1::2+2::4|four and asserts two answers, and a two-part spec fails.
+  - 1. The spec is three parts split by double colons.
+  - 2. Answers are split by a pipe and trimmed.
+  - 3. Empty answers are dropped.
+  - 4. An empty id, question or answer list is refused.
+  - 5. A spec with the wrong number of parts is refused.
+  - 6. More than one prompt is allowed with repeated flags.
+  - 7. Prompts are practice questions, with no money and no ranking.
+  - 8. A test parses q1::2+2::4|four and asserts two answers, and a two-part spec fails.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** a prompt editor.
@@ -137,14 +137,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** SOC-2473.
 - **What it does:** Remove, unblock and transfer take one member handle.
 - **Rules and edge cases:**
-  - 1. 1. Commands are remove-member, unblock-member and transfer-founder.
-  - 2. 2. Each needs exactly one handle.
-  - 3. 3. The schema decides who may run each, in the authority, per the authority lane.
-  - 4. 4. A parse never decides permission.
-  - 5. 5. Transfer of founder needs a confirm step in the UI, `proposal`.
-  - 6. 6. A removed member is told in a plain way.
-  - 7. 7. A remove is never public.
-  - 8. 8. A test asserts remove-member with no handle fails and with one handle parses.
+  - 1. Commands are remove-member, unblock-member and transfer-founder.
+  - 2. Each needs exactly one handle.
+  - 3. The schema decides who may run each, in the authority, per the authority lane.
+  - 4. A parse never decides permission.
+  - 5. Transfer of founder needs a confirm step in the UI, `proposal`.
+  - 6. A removed member is told in a plain way.
+  - 7. A remove is never public.
+  - 8. A test asserts remove-member with no handle fails and with one handle parses.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** a member menu.

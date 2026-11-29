@@ -7,14 +7,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** PLN-397.
 - **What it does:** The host reads blueprints from one folder chosen by a variable or a default.
 - **Rules and edge cases:**
-  - 1. 1. The variable is `LEARNING_HUB_BLUEPRINTS_DIR`.
-  - 2. 2. A relative value resolves against the current directory.
-  - 3. 3. Without it the folder is `blueprints` under the current directory.
-  - 4. 4. A blank value counts as not set.
-  - 5. 5. Hosts run from the repo root, an assumption the code states.
-  - 6. 6. A missing folder lists no files and is not an error.
-  - 7. 7. The folder path is shown as the source label.
-  - 8. 8. A test sets the variable to a relative path and asserts the resolved absolute path.
+  - 1. The variable is `LEARNING_HUB_BLUEPRINTS_DIR`.
+  - 2. A relative value resolves against the current directory.
+  - 3. Without it the folder is `blueprints` under the current directory.
+  - 4. A blank value counts as not set.
+  - 5. Hosts run from the repo root, an assumption the code states.
+  - 6. A missing folder lists no files and is not an error.
+  - 7. The folder path is shown as the source label.
+  - 8. A test sets the variable to a relative path and asserts the resolved absolute path.
 - **Data:** the folder path.
 - **API and events:** none.
 - **UI:** a folder line in settings.
@@ -33,14 +33,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** PLN-415.
 - **What it does:** The listing keeps to regular `.json` files directly in the folder.
 - **Rules and edge cases:**
-  - 1. 1. Only names ending in `.json`, in any case, are considered.
-  - 2. 2. Symbolic links are skipped with a reason.
-  - 3. 3. Anything that is not a regular file is skipped with a reason.
-  - 4. 4. A name with a slash, a backslash or a null byte is skipped as unsafe.
-  - 5. 5. Subfolders are not entered.
-  - 6. 6. The list is sorted by name.
-  - 7. 7. Skipped names are returned with reasons for display.
-  - 8. 8. A test makes a link, a folder and a good file and asserts one listed and two skipped.
+  - 1. Only names ending in `.json`, in any case, are considered.
+  - 2. Symbolic links are skipped with a reason.
+  - 3. Anything that is not a regular file is skipped with a reason.
+  - 4. A name with a slash, a backslash or a null byte is skipped as unsafe.
+  - 5. Subfolders are not entered.
+  - 6. The list is sorted by name.
+  - 7. Skipped names are returned with reasons for display.
+  - 8. A test makes a link, a folder and a good file and asserts one listed and two skipped.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** a skipped list.
@@ -59,14 +59,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** PLN-415.
 - **What it does:** A read refuses any path that leaves the folder.
 - **Rules and edge cases:**
-  - 1. 1. The name must equal its own base name.
-  - 2. 2. The real path of the file must be inside the real path of the folder.
-  - 3. 3. Its directory must equal the folder exactly.
-  - 4. 4. The check uses a relative path, so a folder named blueprints-evil is not inside blueprints.
-  - 5. 5. A refused read throws a plain error that the reader turns into a skipped record.
-  - 6. 6. A link that points outside the folder is refused.
-  - 7. 7. The check runs on every read.
-  - 8. 8. A test reads a file through a link to outside and asserts a refusal.
+  - 1. The name must equal its own base name.
+  - 2. The real path of the file must be inside the real path of the folder.
+  - 3. Its directory must equal the folder exactly.
+  - 4. The check uses a relative path, so a folder named blueprints-evil is not inside blueprints.
+  - 5. A refused read throws a plain error that the reader turns into a skipped record.
+  - 6. A link that points outside the folder is refused.
+  - 7. The check runs on every read.
+  - 8. A test reads a file through a link to outside and asserts a refusal.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** none.
@@ -85,14 +85,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** PLN-415.
 - **What it does:** The file is opened without following a link and checked after opening.
 - **Rules and edge cases:**
-  - 1. 1. Files are opened read only with `O_NOFOLLOW` where the platform has it.
-  - 2. 2. The opened handle is checked to be a regular file.
-  - 3. 3. A change between the check and the open is covered by checking the handle.
-  - 4. 4. The handle is always closed.
-  - 5. 5. On a platform without the flag the real path check still applies.
-  - 6. 6. A device or a socket is refused.
-  - 7. 7. Reads happen on the device and nothing is uploaded.
-  - 8. 8. A test reads a fifo or a device path stub and asserts a refusal.
+  - 1. Files are opened read only with `O_NOFOLLOW` where the platform has it.
+  - 2. The opened handle is checked to be a regular file.
+  - 3. A change between the check and the open is covered by checking the handle.
+  - 4. The handle is always closed.
+  - 5. On a platform without the flag the real path check still applies.
+  - 6. A device or a socket is refused.
+  - 7. Reads happen on the device and nothing is uploaded.
+  - 8. A test reads a fifo or a device path stub and asserts a refusal.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** none.
@@ -111,14 +111,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** PLN-415.
 - **What it does:** A file over the limit is refused whole and never cut.
 - **Rules and edge cases:**
-  - 1. 1. A file whose size is over the limit is refused with a message naming the limit.
-  - 2. 2. At most the limit plus 1 byte is read.
-  - 3. 3. If more than the limit was read the file is refused.
-  - 4. 4. A refused file is never partly parsed.
-  - 5. 5. The limit comes from the directory reader, 64 KiB per file by default.
-  - 6. 6. A file that grows during the read is still caught by the plus 1 byte rule.
-  - 7. 7. Text is decoded as UTF-8.
-  - 8. 8. A test reads a file of limit plus 1 bytes and asserts a refusal, and exactly the limit and asserts success.
+  - 1. A file whose size is over the limit is refused with a message naming the limit.
+  - 2. At most the limit plus 1 byte is read.
+  - 3. If more than the limit was read the file is refused.
+  - 4. A refused file is never partly parsed.
+  - 5. The limit comes from the directory reader, 64 KiB per file by default.
+  - 6. A file that grows during the read is still caught by the plus 1 byte rule.
+  - 7. Text is decoded as UTF-8.
+  - 8. A test reads a file of limit plus 1 bytes and asserts a refusal, and exactly the limit and asserts success.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** none.
@@ -137,14 +137,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** PLN-415.
 - **What it does:** The folder source runs only on the host and never in browser code.
 - **Rules and edge cases:**
-  - 1. 1. The header says never import it from browser code.
-  - 2. 2. The browser build must not include the file.
-  - 3. 3. A build check scans browser bundles for the file name.
-  - 4. 4. The browser reads blueprints by paste or file picker instead, per PLN-380.
-  - 5. 5. The same validation applies to both paths.
-  - 6. 6. A host without a file system lists no files.
-  - 7. 7. The folder is the user's own and is trusted no more than a paste.
-  - 8. 8. A test builds the web bundle and asserts the node source is absent.
+  - 1. The header says never import it from browser code.
+  - 2. The browser build must not include the file.
+  - 3. A build check scans browser bundles for the file name.
+  - 4. The browser reads blueprints by paste or file picker instead, per PLN-380.
+  - 5. The same validation applies to both paths.
+  - 6. A host without a file system lists no files.
+  - 7. The folder is the user's own and is trusted no more than a paste.
+  - 8. A test builds the web bundle and asserts the node source is absent.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** none.

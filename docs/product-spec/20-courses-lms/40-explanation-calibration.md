@@ -7,14 +7,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** LMS-235 area 20.
 - **What it does:** The learner predicts their score before seeing the rubric result.
 - **Rules and edge cases:**
-  - 1. 1. The prediction is a number from 0 to 100.
-  - 2. 2. It is entered before the grade is shown.
-  - 3. 3. After the grade the pair of predicted and actual is saved.
-  - 4. 4. A learner can skip the prediction, and a skipped one is not saved as a pair.
-  - 5. 5. The prediction is private.
-  - 6. 6. A prediction outside 0 to 100 is refused.
-  - 7. 7. The actual value comes from the rubric and is shown as such.
-  - 8. 8. A test saves a pair of 70 and 55 and asserts both are kept, and 101 is refused.
+  - 1. The prediction is a number from 0 to 100.
+  - 2. It is entered before the grade is shown.
+  - 3. After the grade the pair of predicted and actual is saved.
+  - 4. A learner can skip the prediction, and a skipped one is not saved as a pair.
+  - 5. The prediction is private.
+  - 6. A prediction outside 0 to 100 is refused.
+  - 7. The actual value comes from the rubric and is shown as such.
+  - 8. A test saves a pair of 70 and 55 and asserts both are kept, and 101 is refused.
 - **Data:** calibration points.
 - **API and events:** none.
 - **UI:** a slider before submit.
@@ -33,14 +33,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** LMS-325.
 - **What it does:** Bias is named only when it is clear of noise.
 - **Rules and edge cases:**
-  - 1. 1. Mean bias is the average of predicted minus actual.
-  - 2. 2. Over 8 points is overconfident.
-  - 3. 3. Under minus 8 points is underconfident.
-  - 4. 4. Between is well-calibrated, with the edges at exactly 8 and minus 8 well-calibrated.
-  - 5. 5. The label is for the learner only.
-  - 6. 6. The label never moves coins or ranks.
-  - 7. 7. The dead zone is a constant and tests import it, a proposal since it is inline.
-  - 8. 8. A test asserts labels for bias 9, 8, 0, minus 8 and minus 9.
+  - 1. Mean bias is the average of predicted minus actual.
+  - 2. Over 8 points is overconfident.
+  - 3. Under minus 8 points is underconfident.
+  - 4. Between is well-calibrated, with the edges at exactly 8 and minus 8 well-calibrated.
+  - 5. The label is for the learner only.
+  - 6. The label never moves coins or ranks.
+  - 7. The dead zone is a constant and tests import it, a proposal since it is inline.
+  - 8. A test asserts labels for bias 9, 8, 0, minus 8 and minus 9.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** a bias chip.
@@ -59,14 +59,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** LMS-325.
 - **What it does:** A report gives bias, error, a Brier score and a correlation with plain advice.
 - **Rules and edge cases:**
-  - 1. 1. n is the number of pairs.
-  - 2. 2. Mean bias and mean absolute error are in points, to one decimal.
-  - 3. 3. The Brier style score is the mean of squared differences on a 0 to 1 scale, to three decimals, and lower is better.
-  - 4. 4. Resolution is the Pearson correlation of predicted and actual, or none under 3 pairs or without spread.
-  - 5. 5. Advice is one sentence by class.
-  - 6. 6. With no pairs the advice says to predict before each check and n is 0.
-  - 7. 7. The report is computed on the device.
-  - 8. 8. A test with pairs 80 and 60, 70 and 50 asserts mean bias 20, mae 20 and brier 0.04.
+  - 1. n is the number of pairs.
+  - 2. Mean bias and mean absolute error are in points, to one decimal.
+  - 3. The Brier style score is the mean of squared differences on a 0 to 1 scale, to three decimals, and lower is better.
+  - 4. Resolution is the Pearson correlation of predicted and actual, or none under 3 pairs or without spread.
+  - 5. Advice is one sentence by class.
+  - 6. With no pairs the advice says to predict before each check and n is 0.
+  - 7. The report is computed on the device.
+  - 8. A test with pairs 80 and 60, 70 and 50 asserts mean bias 20, mae 20 and brier 0.04.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** a report card.
@@ -85,14 +85,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** LMS-325.
 - **What it does:** Resolution is shown only when the data can support it.
 - **Rules and edge cases:**
-  - 1. 1. Under 3 pairs the correlation is none.
-  - 2. 2. If every prediction is equal, or every actual is equal, it is none.
-  - 3. 3. Otherwise it is the Pearson value rounded to two decimals.
-  - 4. 4. The screen says none as not enough data and not as zero.
-  - 5. 5. A value near 1 means the learner ranks their own answers well.
-  - 6. 6. A correlation is not a grade.
-  - 7. 7. A bad value gets calm wording.
-  - 8. 8. A test with equal predictions asserts none, and with 3 perfect pairs asserts 1.
+  - 1. Under 3 pairs the correlation is none.
+  - 2. If every prediction is equal, or every actual is equal, it is none.
+  - 3. Otherwise it is the Pearson value rounded to two decimals.
+  - 4. The screen says none as not enough data and not as zero.
+  - 5. A value near 1 means the learner ranks their own answers well.
+  - 6. A correlation is not a grade.
+  - 7. A bad value gets calm wording.
+  - 8. A test with equal predictions asserts none, and with 3 perfect pairs asserts 1.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** a resolution line.
@@ -111,14 +111,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** LMS-325.
 - **What it does:** Each class gets one calm sentence that tells the learner what to try.
 - **Rules and edge cases:**
-  - 1. 1. Overconfident advice says to check for a reason and own words before submitting.
-  - 2. 2. Underconfident advice says the learner explains better than they think and may try harder prompt styles.
-  - 3. 3. Well-calibrated advice says to keep predicting.
-  - 4. 4. No advice shames.
-  - 5. 5. Advice is shown with the report only.
-  - 6. 6. Advice is for the learner, never for a tutor or group, unless the learner shares.
-  - 7. 7. Advice text is a string table with a bilingual version, a proposal.
-  - 8. 8. A test asserts a non-empty advice for each class and no word from a banned shaming list.
+  - 1. Overconfident advice says to check for a reason and own words before submitting.
+  - 2. Underconfident advice says the learner explains better than they think and may try harder prompt styles.
+  - 3. Well-calibrated advice says to keep predicting.
+  - 4. No advice shames.
+  - 5. Advice is shown with the report only.
+  - 6. Advice is for the learner, never for a tutor or group, unless the learner shares.
+  - 7. Advice text is a string table with a bilingual version, a proposal.
+  - 8. A test asserts a non-empty advice for each class and no word from a banned shaming list.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** an advice line.
@@ -137,14 +137,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** LMS-325.
 - **What it does:** After 5 pairs an overconfident learner stays one level lower and an underconfident one goes one up.
 - **Rules and edge cases:**
-  - 1. 1. Levels run from 1 to 4.
-  - 2. 2. Under 5 pairs the level does not change.
-  - 3. 3. Overconfident gives level minus 1, not below 1.
-  - 4. 4. Underconfident gives level plus 1, not above 4.
-  - 5. 5. Well-calibrated keeps the level.
-  - 6. 6. The learner is told when the level was adjusted and why.
-  - 7. 7. The learner can override the level.
-  - 8. 8. A test asserts level 3 with overconfident and 5 pairs gives 2, and with 4 pairs gives 3.
+  - 1. Levels run from 1 to 4.
+  - 2. Under 5 pairs the level does not change.
+  - 3. Overconfident gives level minus 1, not below 1.
+  - 4. Underconfident gives level plus 1, not above 4.
+  - 5. Well-calibrated keeps the level.
+  - 6. The learner is told when the level was adjusted and why.
+  - 7. The learner can override the level.
+  - 8. A test asserts level 3 with overconfident and 5 pairs gives 2, and with 4 pairs gives 3.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** an adjusted-level note.

@@ -7,14 +7,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** PLN-318 area 19.
 - **What it does:** A fact has an id, a statement, optional key terms and a prior knowledge rating.
 - **Rules and edge cases:**
-  - 1. 1. The id is 1 to 80 characters.
-  - 2. 2. The statement is 8 to 600 characters after trimming.
-  - 3. 3. Key terms number at most 12 and are each up to 60 characters.
-  - 4. 4. Prior knowledge is a number from 0 to 1 and defaults to 0.5.
-  - 5. 5. Every boundary validates the fact by its schema.
-  - 6. 6. A bad fact is refused with the field named.
-  - 7. 7. Facts are the learner's own text.
-  - 8. 8. A test asserts a 7 character statement and 13 key terms are refused.
+  - 1. The id is 1 to 80 characters.
+  - 2. The statement is 8 to 600 characters after trimming.
+  - 3. Key terms number at most 12 and are each up to 60 characters.
+  - 4. Prior knowledge is a number from 0 to 1 and defaults to 0.5.
+  - 5. Every boundary validates the fact by its schema.
+  - 6. A bad fact is refused with the field named.
+  - 7. Facts are the learner's own text.
+  - 8. A test asserts a 7 character statement and 13 key terms are refused.
 - **Data:** facts.
 - **API and events:** none.
 - **UI:** a fact form.
@@ -33,14 +33,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** PLN-433.
 - **What it does:** Prompts run from a plain why to teaching the idea back.
 - **Rules and edge cases:**
-  - 1. 1. The ladder is why-true, prerequisite, mechanism, why-not-otherwise, contrast-case, analogy, counterexample, predict-outcome, transfer and teach-back.
-  - 2. 2. Each style has a level from 1 to 4.
-  - 3. 3. Level 1 is why-true only.
-  - 4. 4. Level 2 is prerequisite and mechanism.
-  - 5. 5. Level 3 is why-not-otherwise, analogy and predict-outcome.
-  - 6. 6. Level 4 is contrast-case, transfer, counterexample and teach-back.
-  - 7. 7. The learner sees the style name and level on each prompt.
-  - 8. 8. A test asserts all ten styles are on the ladder and have a level.
+  - 1. The ladder is why-true, prerequisite, mechanism, why-not-otherwise, contrast-case, analogy, counterexample, predict-outcome, transfer and teach-back.
+  - 2. Each style has a level from 1 to 4.
+  - 3. Level 1 is why-true only.
+  - 4. Level 2 is prerequisite and mechanism.
+  - 5. Level 3 is why-not-otherwise, analogy and predict-outcome.
+  - 6. Level 4 is contrast-case, transfer, counterexample and teach-back.
+  - 7. The learner sees the style name and level on each prompt.
+  - 8. A test asserts all ten styles are on the ladder and have a level.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** a prompt with a style chip.
@@ -59,14 +59,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** PLN-433.
 - **What it does:** The prompt text fits the kind of relation a fact states.
 - **Rules and edge cases:**
-  - 1. 1. Fact kinds are causal, categorical, quantitative, contrast and general.
-  - 2. 2. A template exists for each kind and each style.
-  - 3. 3. The fact text is placed in the template with spaces collapsed.
-  - 4. 4. The prompt holds the fact id, style, text and level.
-  - 5. 5. The same fact and style always give the same prompt.
-  - 6. 6. The kind is a heuristic and can be wrong.
-  - 7. 7. A learner can skip a prompt that does not fit.
-  - 8. 8. A test builds a prompt for each kind and asserts the fact text is inside and the level matches the style.
+  - 1. Fact kinds are causal, categorical, quantitative, contrast and general.
+  - 2. A template exists for each kind and each style.
+  - 3. The fact text is placed in the template with spaces collapsed.
+  - 4. The prompt holds the fact id, style, text and level.
+  - 5. The same fact and style always give the same prompt.
+  - 6. The kind is a heuristic and can be wrong.
+  - 7. A learner can skip a prompt that does not fit.
+  - 8. A test builds a prompt for each kind and asserts the fact text is inside and the level matches the style.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** a prompt card and a skip button.
@@ -85,14 +85,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** PLN-433.
 - **What it does:** The starting level follows the learner's own prior knowledge rating.
 - **Rules and edge cases:**
-  - 1. 1. Under 0.25 the level is 1.
-  - 2. 2. From 0.25 to under 0.5 it is 2.
-  - 3. 3. From 0.5 to under 0.8 it is 3.
-  - 4. 4. From 0.8 up it is 4.
-  - 5. 5. The reason is that the method helps little without a knowledge base.
-  - 6. 6. The rating is the learner's own and can be changed.
-  - 7. 7. A new fact starts at its level and adapts from results.
-  - 8. 8. A test asserts levels for 0.1, 0.25, 0.5, 0.8 and 1.
+  - 1. Under 0.25 the level is 1.
+  - 2. From 0.25 to under 0.5 it is 2.
+  - 3. From 0.5 to under 0.8 it is 3.
+  - 4. From 0.8 up it is 4.
+  - 5. The reason is that the method helps little without a knowledge base.
+  - 6. The rating is the learner's own and can be changed.
+  - 7. A new fact starts at its level and adapts from results.
+  - 8. A test asserts levels for 0.1, 0.25, 0.5, 0.8 and 1.
 - **Data:** the prior knowledge rating.
 - **API and events:** none.
 - **UI:** a prior knowledge slider.
@@ -111,14 +111,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** PLN-433.
 - **What it does:** The help text states the evidence honestly.
 - **Rules and edge cases:**
-  - 1. 1. The header cites Pressley 1987, Woloshyn 1992 and Dunlosky 2013.
-  - 2. 2. The method is rated moderate utility by Dunlosky et al.
-  - 3. 3. Gains shrink for learners with little prior knowledge.
-  - 4. 4. The product does not claim a number such as doubled recall as its own result.
-  - 5. 5. The help links the method to the reasons in the header.
-  - 6. 6. No claim of proven results is made for this learner.
-  - 7. 7. The help is plain text.
-  - 8. 8. A test scans the help text for the words proven and guaranteed and asserts none.
+  - 1. The header cites Pressley 1987, Woloshyn 1992 and Dunlosky 2013.
+  - 2. The method is rated moderate utility by Dunlosky et al.
+  - 3. Gains shrink for learners with little prior knowledge.
+  - 4. The product does not claim a number such as doubled recall as its own result.
+  - 5. The help links the method to the reasons in the header.
+  - 6. No claim of proven results is made for this learner.
+  - 7. The help is plain text.
+  - 8. A test scans the help text for the words proven and guaranteed and asserts none.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** a help popover.
@@ -137,14 +137,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** PLN-433.
 - **What it does:** The same input always gives the same output, so a session can be replayed.
 - **Rules and edge cases:**
-  - 1. 1. No function reads a clock, a network or a random source.
-  - 2. 2. The same fact and answer give the same grade.
-  - 3. 3. The same fact and style give the same prompt.
-  - 4. 4. The code needs no database and sends nothing.
-  - 5. 5. Every boundary validates input with a schema.
-  - 6. 6. A session replays from stored attempts.
-  - 7. 7. The same code runs on every surface.
-  - 8. 8. A test grades one answer twice and asserts equal results.
+  - 1. No function reads a clock, a network or a random source.
+  - 2. The same fact and answer give the same grade.
+  - 3. The same fact and style give the same prompt.
+  - 4. The code needs no database and sends nothing.
+  - 5. Every boundary validates input with a schema.
+  - 6. A session replays from stored attempts.
+  - 7. The same code runs on every surface.
+  - 8. A test grades one answer twice and asserts equal results.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** none.

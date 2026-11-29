@@ -7,14 +7,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** LMS-253 area 20.
 - **What it does:** The editor lists every reference that points at a missing skill, in plain sentences.
 - **Rules and edge cases:**
-  - 1. 1. A skill that requires an unknown skill is listed as skill X requires Y.
-  - 2. 2. A lesson that uses an unknown skill is listed as lesson X uses Y.
-  - 3. 3. A project that uses an unknown skill is listed as project X uses Y.
-  - 4. 4. The known set is the slugs of the course's own skills.
-  - 5. 5. Non-string entries in the lists are ignored, not errors.
-  - 6. 6. A draft with no skills, modules or projects returns an empty list.
-  - 7. 7. The function reads a draft and never changes it.
-  - 8. 8. A test builds one dangling reference of each of the three kinds and asserts the three sentences.
+  - 1. A skill that requires an unknown skill is listed as skill X requires Y.
+  - 2. A lesson that uses an unknown skill is listed as lesson X uses Y.
+  - 3. A project that uses an unknown skill is listed as project X uses Y.
+  - 4. The known set is the slugs of the course's own skills.
+  - 5. Non-string entries in the lists are ignored, not errors.
+  - 6. A draft with no skills, modules or projects returns an empty list.
+  - 7. The function reads a draft and never changes it.
+  - 8. A test builds one dangling reference of each of the three kinds and asserts the three sentences.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** a list of problems with a jump to each.
@@ -33,14 +33,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** LMS-265.
 - **What it does:** After a refactor or merge a dangling reference blocks the result instead of being repaired.
 - **Rules and edge cases:**
-  - 1. 1. `validateLhcf` adds a placeholder skill for an unknown reference and drops an unknown prerequisite, per the header.
-  - 2. 2. That repair is allowed only for a rough import.
-  - 3. 3. After a refactor or merge the check runs on the draft before validation.
-  - 4. 4. A deleted skill must not come back as a placeholder.
-  - 5. 5. A prerequisite must not vanish silently.
-  - 6. 6. A blocked result shows the list and offers to fix, never to repair on its own.
-  - 7. 7. The rule is stated in the editor help.
-  - 8. 8. A test deletes a used skill, runs a refactor, and asserts the result is refused with the reference listed and no placeholder added.
+  - 1. `validateLhcf` adds a placeholder skill for an unknown reference and drops an unknown prerequisite, per the header.
+  - 2. That repair is allowed only for a rough import.
+  - 3. After a refactor or merge the check runs on the draft before validation.
+  - 4. A deleted skill must not come back as a placeholder.
+  - 5. A prerequisite must not vanish silently.
+  - 6. A blocked result shows the list and offers to fix, never to repair on its own.
+  - 7. The rule is stated in the editor help.
+  - 8. A test deletes a used skill, runs a refactor, and asserts the result is refused with the reference listed and no placeholder added.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** a blocked result panel.
@@ -59,14 +59,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** LMS-265.
 - **What it does:** A change is blamed only for the dangling references it created.
 - **Rules and edge cases:**
-  - 1. 1. `newDanglingRefs(before, after)` returns references in after and not in before.
-  - 2. 2. A reference that was already dangling in before is not repeated.
-  - 3. 3. Comparison is by the full sentence text.
-  - 4. 4. Renaming a skill slug makes its old references new problems, which is correct.
-  - 5. 5. The result is in the order of the after list.
-  - 6. 6. An empty result means the change added none.
-  - 7. 7. The old problems are still reported once, in a separate list.
-  - 8. 8. A test with one old and one new dangling reference asserts only the new one.
+  - 1. `newDanglingRefs(before, after)` returns references in after and not in before.
+  - 2. A reference that was already dangling in before is not repeated.
+  - 3. Comparison is by the full sentence text.
+  - 4. Renaming a skill slug makes its old references new problems, which is correct.
+  - 5. The result is in the order of the after list.
+  - 6. An empty result means the change added none.
+  - 7. The old problems are still reported once, in a separate list.
+  - 8. A test with one old and one new dangling reference asserts only the new one.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** a new problems list and an existing problems list.
@@ -85,14 +85,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** LMS-265.
 - **What it does:** A dangling reference never reaches a learner as a broken page.
 - **Rules and edge cases:**
-  - 1. 1. A published edition has no dangling reference, `proposal`, checked at publish.
-  - 2. 2. A draft with one can be saved.
-  - 3. 3. A learner on an old edition is not affected by a new draft.
-  - 4. 4. A lesson whose skill is missing still opens.
-  - 5. 5. The mastery bar treats a missing skill as not required, `[unverified]`.
-  - 6. 6. The author sees the problem count on the course card.
-  - 7. 7. The count is exact.
-  - 8. 8. A test publishes with one dangling reference and asserts refusal.
+  - 1. A published edition has no dangling reference, `proposal`, checked at publish.
+  - 2. A draft with one can be saved.
+  - 3. A learner on an old edition is not affected by a new draft.
+  - 4. A lesson whose skill is missing still opens.
+  - 5. The mastery bar treats a missing skill as not required, `[unverified]`.
+  - 6. The author sees the problem count on the course card.
+  - 7. The count is exact.
+  - 8. A test publishes with one dangling reference and asserts refusal.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** a count on the course card.
@@ -111,14 +111,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** LMS-265.
 - **What it does:** The helpers accept messy input without throwing.
 - **Rules and edge cases:**
-  - 1. 1. The input type is a loose record.
-  - 2. 2. A field that is not an array is treated as empty.
-  - 3. 3. A field that is not a string is skipped.
-  - 4. 4. Slugs are converted to text before comparing.
-  - 5. 5. A missing slug becomes the text undefined and is listed as such, `[unverified]` behaviour for a skill with no slug.
-  - 6. 6. The function never throws on any JSON value.
-  - 7. 7. Input text is data and never run.
-  - 8. 8. A test passes null, a number, a string and nested junk and asserts no throw.
+  - 1. The input type is a loose record.
+  - 2. A field that is not an array is treated as empty.
+  - 3. A field that is not a string is skipped.
+  - 4. Slugs are converted to text before comparing.
+  - 5. A missing slug becomes the text undefined and is listed as such, `[unverified]` behaviour for a skill with no slug.
+  - 6. The function never throws on any JSON value.
+  - 7. Input text is data and never run.
+  - 8. A test passes null, a number, a string and nested junk and asserts no throw.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** none.
@@ -137,14 +137,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** LMS-265.
 - **What it does:** Each dangling reference comes with two fixes the author can pick.
 - **Rules and edge cases:**
-  - 1. 1. Fix one adds the missing skill with that slug and an empty description, chosen by the author.
-  - 2. 2. Fix two removes the reference.
-  - 3. 3. Neither fix runs without a choice.
-  - 4. 4. A fix is shown as a preview of the change.
-  - 5. 5. Applying a fix re-runs the check.
-  - 6. 6. A fix is a normal edit and can be undone.
-  - 7. 7. A fix is logged per LMS-167.
-  - 8. 8. A test applies fix one and fix two and asserts an empty list after each.
+  - 1. Fix one adds the missing skill with that slug and an empty description, chosen by the author.
+  - 2. Fix two removes the reference.
+  - 3. Neither fix runs without a choice.
+  - 4. A fix is shown as a preview of the change.
+  - 5. Applying a fix re-runs the check.
+  - 6. A fix is a normal edit and can be undone.
+  - 7. A fix is logged per LMS-167.
+  - 8. A test applies fix one and fix two and asserts an empty list after each.
 - **Data:** none new.
 - **API and events:** none. Events: `course.reference.fixed` (`new`).
 - **UI:** two fix buttons.

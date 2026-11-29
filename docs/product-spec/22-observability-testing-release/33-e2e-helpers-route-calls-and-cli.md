@@ -7,14 +7,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** REL-2501 area 22.
 - **What it does:** A test calls a route handler directly like the framework would.
 - **Rules and edge cases:**
-  - 1. 1. The helper builds a `Request` to a local URL and calls the handler.
-  - 2. 2. The response is read into status, ok, headers and data.
-  - 3. 3. No network port is opened.
-  - 4. 4. Dynamic params are passed as a promise, matching async params.
-  - 5. 5. A handler that throws fails the test with its error.
-  - 6. 6. The base URL is a fixed local name and never a real host.
-  - 7. 7. Tests never call external services.
-  - 8. 8. A test calls a handler with params and asserts it receives them.
+  - 1. The helper builds a `Request` to a local URL and calls the handler.
+  - 2. The response is read into status, ok, headers and data.
+  - 3. No network port is opened.
+  - 4. Dynamic params are passed as a promise, matching async params.
+  - 5. A handler that throws fails the test with its error.
+  - 6. The base URL is a fixed local name and never a real host.
+  - 7. Tests never call external services.
+  - 8. A test calls a handler with params and asserts it receives them.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** none.
@@ -33,14 +33,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** REL-2655.
 - **What it does:** The helper sends bodies the way a browser would.
 - **Rules and edge cases:**
-  - 1. 1. A body is sent only when the method is not GET.
-  - 2. 2. A string body is sent as it is.
-  - 3. 3. A FormData body is sent as it is.
-  - 4. 4. Any other body is JSON text with a JSON content type unless one is set.
-  - 5. 5. A caller header always wins.
-  - 6. 6. A query value of undefined or null is left out.
-  - 7. 7. Numbers in a query become text.
-  - 8. 8. A test passes a number and an undefined in a query and asserts one parameter.
+  - 1. A body is sent only when the method is not GET.
+  - 2. A string body is sent as it is.
+  - 3. A FormData body is sent as it is.
+  - 4. Any other body is JSON text with a JSON content type unless one is set.
+  - 5. A caller header always wins.
+  - 6. A query value of undefined or null is left out.
+  - 7. Numbers in a query become text.
+  - 8. A test passes a number and an undefined in a query and asserts one parameter.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** none.
@@ -59,14 +59,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** REL-2655.
 - **What it does:** A JSON response is parsed and any other response is text.
 - **Rules and edge cases:**
-  - 1. 1. A content type with application/json is parsed as JSON.
-  - 2. 2. Anything else is read as text.
-  - 3. 3. The caller's type is a declaration and is not checked at run time.
-  - 4. 4. A bad JSON body under a JSON type fails the test.
-  - 5. 5. Status and ok are passed through.
-  - 6. 6. Headers are kept as a `Headers` object.
-  - 7. 7. A schema check in the test is the way to check the shape.
-  - 8. 8. A test reads a plain text response and asserts a string.
+  - 1. A content type with application/json is parsed as JSON.
+  - 2. Anything else is read as text.
+  - 3. The caller's type is a declaration and is not checked at run time.
+  - 4. A bad JSON body under a JSON type fails the test.
+  - 5. Status and ok are passed through.
+  - 6. Headers are kept as a `Headers` object.
+  - 7. A schema check in the test is the way to check the shape.
+  - 8. A test reads a plain text response and asserts a string.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** none.
@@ -85,14 +85,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** REL-2655.
 - **What it does:** A test runs the real CLI in a child process against a test database.
 - **Rules and edge cases:**
-  - 1. 1. The child runs the node binary with the repo copy of `tsx` and the CLI entry file.
-  - 2. 2. The working folder is the repo root.
-  - 3. 3. `LEARNING_HUB_DB` is set from the given path.
-  - 4. 4. Stdout and stderr are both collected as text.
-  - 5. 5. The result has stdout, stderr and the exit code.
-  - 6. 6. A non zero exit code is returned and is not thrown.
-  - 7. 7. Tests must pass a database path so the CLI never touches the real database, a rule this spec adds.
-  - 8. 8. A test runs the CLI without a path and asserts the helper warns, a proposal since it does not today.
+  - 1. The child runs the node binary with the repo copy of `tsx` and the CLI entry file.
+  - 2. The working folder is the repo root.
+  - 3. `LEARNING_HUB_DB` is set from the given path.
+  - 4. Stdout and stderr are both collected as text.
+  - 5. The result has stdout, stderr and the exit code.
+  - 6. A non zero exit code is returned and is not thrown.
+  - 7. Tests must pass a database path so the CLI never touches the real database, a rule this spec adds.
+  - 8. A test runs the CLI without a path and asserts the helper warns, a proposal since it does not today.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** none.
@@ -111,14 +111,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** REL-2655.
 - **What it does:** A CLI run that hangs is killed and reported with exit code -1.
 - **Rules and edge cases:**
-  - 1. 1. The default timeout is 30000 ms.
-  - 2. 2. At the timeout the child is killed with SIGKILL.
-  - 3. 3. The helper resolves with the output so far and exit code -1.
-  - 4. 4. A timeout is not an exception.
-  - 5. 5. The timer is cleared when the child closes.
-  - 6. 6. A start failure rejects with the error.
-  - 7. 7. A test asserts exit code -1 is treated as a failure by the caller.
-  - 8. 8. A test runs a sleeping stub with a 100 ms timeout and asserts -1 and a prompt return.
+  - 1. The default timeout is 30000 ms.
+  - 2. At the timeout the child is killed with SIGKILL.
+  - 3. The helper resolves with the output so far and exit code -1.
+  - 4. A timeout is not an exception.
+  - 5. The timer is cleared when the child closes.
+  - 6. A start failure rejects with the error.
+  - 7. A test asserts exit code -1 is treated as a failure by the caller.
+  - 8. A test runs a sleeping stub with a 100 ms timeout and asserts -1 and a prompt return.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** none.
@@ -137,14 +137,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** REL-2655.
 - **What it does:** The helpers support a few rules that keep tests safe and repeatable.
 - **Rules and edge cases:**
-  - 1. 1. Tests use a copied database and never the base file, per REL-2649.
-  - 2. 2. Tests never reach the network.
-  - 3. 3. Tests clean what they create.
-  - 4. 4. Tests do not depend on order.
-  - 5. 5. A test that needs time uses an injected clock where the module allows it.
-  - 6. 6. A failing test prints the route or command it ran.
-  - 7. 7. Helper changes are small and reviewed like code.
-  - 8. 8. A repo scan asserts that no e2e file imports a network client.
+  - 1. Tests use a copied database and never the base file, per REL-2649.
+  - 2. Tests never reach the network.
+  - 3. Tests clean what they create.
+  - 4. Tests do not depend on order.
+  - 5. A test that needs time uses an injected clock where the module allows it.
+  - 6. A failing test prints the route or command it ran.
+  - 7. Helper changes are small and reviewed like code.
+  - 8. A repo scan asserts that no e2e file imports a network client.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** none.

@@ -7,14 +7,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** REL-2501 area 22.
 - **What it does:** The worker answers health with a fixed small body.
 - **Rules and edge cases:**
-  - 1. 1. GET on /health or / returns 200 with ok true.
-  - 2. 2. The body has the worker name and a version string.
-  - 3. 3. The version is the literal 1.0.0 at line 117, a finding: it does not change with releases.
-  - 4. 4. The route needs no key and reads no data.
-  - 5. 5. The route responds even if the database is down, so it is liveness not readiness.
-  - 6. 6. It adds the CORS headers the other routes add, `[unverified]` since jsonResponse was not opened.
-  - 7. 7. A test calls both paths and asserts the same body.
-  - 8. 8. A test asserts the route does not call storage.
+  - 1. GET on /health or / returns 200 with ok true.
+  - 2. The body has the worker name and a version string.
+  - 3. The version is the literal 1.0.0 at line 117, a finding: it does not change with releases.
+  - 4. The route needs no key and reads no data.
+  - 5. The route responds even if the database is down, so it is liveness not readiness.
+  - 6. It adds the CORS headers the other routes add, `[unverified]` since jsonResponse was not opened.
+  - 7. A test calls both paths and asserts the same body.
+  - 8. A test asserts the route does not call storage.
 - **Data:** none.
 - **API and events:** `GET /health`, `GET /`.
 - **UI:** none.
@@ -33,14 +33,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** REL-2607.
 - **What it does:** The health version is the real build version.
 - **Rules and edge cases:**
-  - 1. 1. The version is injected at build time from the package version.
-  - 2. 2. A literal version in source is a defect once this is done.
-  - 3. 3. The value matches the release tag in a release check.
-  - 4. 4. A mismatch fails the release step.
-  - 5. 5. The body adds a build id with the short commit, `proposal`.
-  - 6. 6. The body never includes secrets or paths.
-  - 7. 7. A dev build says dev.
-  - 8. 8. A test builds twice with two versions and asserts each reports its own.
+  - 1. The version is injected at build time from the package version.
+  - 2. A literal version in source is a defect once this is done.
+  - 3. The value matches the release tag in a release check.
+  - 4. A mismatch fails the release step.
+  - 5. The body adds a build id with the short commit, `proposal`.
+  - 6. The body never includes secrets or paths.
+  - 7. A dev build says dev.
+  - 8. A test builds twice with two versions and asserts each reports its own.
 - **Data:** none.
 - **API and events:** the same route.
 - **UI:** none.
@@ -59,14 +59,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** REL-2607.
 - **What it does:** The local server reports liveness and the resolved database path.
 - **Rules and edge cases:**
-  - 1. 1. GET /health returns liveness and the resolved DB path, per the header.
-  - 2. 2. The server binds 127.0.0.1 by default and the header warns there is no auth.
-  - 3. 3. The DB path in the body is a path on the learner's own machine and the body never leaves it.
-  - 4. 4. A non-local host flag prints a warning at start, `proposal`.
-  - 5. 5. A learner-facing message says the server is for local use.
-  - 6. 6. The route is the first thing a launch script polls.
-  - 7. 7. A launch script waits up to 10 seconds, `proposal`.
-  - 8. 8. A test starts the server on a temp DB and asserts the path in the body.
+  - 1. GET /health returns liveness and the resolved DB path, per the header.
+  - 2. The server binds 127.0.0.1 by default and the header warns there is no auth.
+  - 3. The DB path in the body is a path on the learner's own machine and the body never leaves it.
+  - 4. A non-local host flag prints a warning at start, `proposal`.
+  - 5. A learner-facing message says the server is for local use.
+  - 6. The route is the first thing a launch script polls.
+  - 7. A launch script waits up to 10 seconds, `proposal`.
+  - 8. A test starts the server on a temp DB and asserts the path in the body.
 - **Data:** none.
 - **API and events:** `GET /health` on port 3300 by default.
 - **UI:** none.
@@ -85,14 +85,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** REL-2607.
 - **What it does:** The spec separates alive from ready and states what is missing.
 - **Rules and edge cases:**
-  - 1. 1. A finding: neither file has a readiness check, searched `apps/worker/src/index.ts` and `apps/server/src/index.ts`.
-  - 2. 2. Ready for the server means the DB opens and migrations are at head, `proposal`.
-  - 3. 3. Ready for the worker means its storage binding answers, `proposal`.
-  - 4. 4. A not-ready answer is a 503 with a reason in words.
-  - 5. 5. A load balancer is not part of this product, so readiness is for scripts and tests.
-  - 6. 6. Liveness stays cheap and never touches storage.
-  - 7. 7. Readiness is rate limited to one per second per caller, `proposal`.
-  - 8. 8. A test makes the DB unavailable and asserts 503 on readiness and 200 on liveness.
+  - 1. A finding: neither file has a readiness check, searched `apps/worker/src/index.ts` and `apps/server/src/index.ts`.
+  - 2. Ready for the server means the DB opens and migrations are at head, `proposal`.
+  - 3. Ready for the worker means its storage binding answers, `proposal`.
+  - 4. A not-ready answer is a 503 with a reason in words.
+  - 5. A load balancer is not part of this product, so readiness is for scripts and tests.
+  - 6. Liveness stays cheap and never touches storage.
+  - 7. Readiness is rate limited to one per second per caller, `proposal`.
+  - 8. A test makes the DB unavailable and asserts 503 on readiness and 200 on liveness.
 - **Data:** none.
 - **API and events:** `GET /ready` (`new`).
 - **UI:** none.
@@ -111,14 +111,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** REL-2607.
 - **What it does:** The release process calls health on a built artifact before it ships.
 - **Rules and edge cases:**
-  - 1. 1. The release step starts the built server and polls health.
-  - 2. 2. It fails if the version in the body differs from the tag.
-  - 3. 3. It fails if health takes longer than 10 seconds to answer, `proposal`.
-  - 4. 4. It stops the server after the check.
-  - 5. 5. It runs on one platform in CI only, to keep cost at zero.
-  - 6. 6. It logs the status and version only.
-  - 7. 7. It uses a temp DB, never a learner's.
-  - 8. 8. A test of the script fails on a wrong version.
+  - 1. The release step starts the built server and polls health.
+  - 2. It fails if the version in the body differs from the tag.
+  - 3. It fails if health takes longer than 10 seconds to answer, `proposal`.
+  - 4. It stops the server after the check.
+  - 5. It runs on one platform in CI only, to keep cost at zero.
+  - 6. It logs the status and version only.
+  - 7. It uses a temp DB, never a learner's.
+  - 8. A test of the script fails on a wrong version.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** none.
@@ -137,14 +137,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** REL-2607.
 - **What it does:** Health bodies are public by design and hold nothing private.
 - **Rules and edge cases:**
-  - 1. 1. No learner data, card counts or deck names appear.
-  - 2. 2. No secrets, keys or tokens appear.
-  - 3. 3. The server DB path is shown only on the local interface.
-  - 4. 4. The worker body is the same for every caller.
-  - 5. 5. Error bodies do not include stack traces.
-  - 6. 6. A header scan finds no server banner with a version beyond the body, `proposal`.
-  - 7. 7. These rules are checked by one test per route.
-  - 8. 8. A test lists the body keys and asserts they match an allowed list.
+  - 1. No learner data, card counts or deck names appear.
+  - 2. No secrets, keys or tokens appear.
+  - 3. The server DB path is shown only on the local interface.
+  - 4. The worker body is the same for every caller.
+  - 5. Error bodies do not include stack traces.
+  - 6. A header scan finds no server banner with a version beyond the body, `proposal`.
+  - 7. These rules are checked by one test per route.
+  - 8. A test lists the body keys and asserts they match an allowed list.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** none.

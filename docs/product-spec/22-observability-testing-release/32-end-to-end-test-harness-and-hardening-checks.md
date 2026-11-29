@@ -7,14 +7,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** REL-2501 area 22.
 - **What it does:** An end to end test file works on a private copy of the database and removes it after.
 - **Rules and edge cases:**
-  - 1. 1. The copy has a unique name from the suite, the time and a random part.
-  - 2. 2. The environment variable `LEARNING_HUB_DB` points at the copy.
-  - 3. 3. A test never opens the base database for writes.
-  - 4. 4. After the run the handle is closed and the copy and its wal and shm files are deleted.
-  - 5. 5. A locked file on Windows is ignored and left for the next run.
-  - 6. 6. Two files running together never share a copy.
-  - 7. 7. A missing base database gives an empty test database.
-  - 8. 8. A test lists the data folder after a run and asserts no leftover copy.
+  - 1. The copy has a unique name from the suite, the time and a random part.
+  - 2. The environment variable `LEARNING_HUB_DB` points at the copy.
+  - 3. A test never opens the base database for writes.
+  - 4. After the run the handle is closed and the copy and its wal and shm files are deleted.
+  - 5. A locked file on Windows is ignored and left for the next run.
+  - 6. Two files running together never share a copy.
+  - 7. A missing base database gives an empty test database.
+  - 8. A test lists the data folder after a run and asserts no leftover copy.
 - **Data:** the test database copy.
 - **API and events:** none.
 - **UI:** none.
@@ -33,14 +33,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** REL-2649.
 - **What it does:** The setup deletes E2E decks and cards from the developer's own database, which is recorded as a defect.
 - **Rules and edge cases:**
-  - 1. 1. `setup.ts` opens the base database and deletes decks whose name contains E2E and cards tagged e2e.
-  - 2. 2. It then checkpoints the write ahead log.
-  - 3. 3. This writes to the real local database before the copy is made.
-  - 4. 4. A learner deck named with E2E would be deleted, which is unlikely and still data loss.
-  - 5. 5. A safe rule is to copy first and clean only the copy, a proposal.
-  - 6. 6. The test database should never be the base file.
-  - 7. 7. This is a spec finding, not a verified bug report from a run.
-  - 8. 8. A test asserts the base file hash is unchanged after the setup, and it fails today if E2E rows exist.
+  - 1. `setup.ts` opens the base database and deletes decks whose name contains E2E and cards tagged e2e.
+  - 2. It then checkpoints the write ahead log.
+  - 3. This writes to the real local database before the copy is made.
+  - 4. A learner deck named with E2E would be deleted, which is unlikely and still data loss.
+  - 5. A safe rule is to copy first and clean only the copy, a proposal.
+  - 6. The test database should never be the base file.
+  - 7. This is a spec finding, not a verified bug report from a run.
+  - 8. A test asserts the base file hash is unchanged after the setup, and it fails today if E2E rows exist.
 - **Data:** the base database.
 - **API and events:** none.
 - **UI:** none.
@@ -59,14 +59,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** REL-2649.
 - **What it does:** A tool call with arguments over 1,000,000 bytes is refused without running.
 - **Rules and edge cases:**
-  - 1. 1. The cap is `MAX_TOOL_ARGS_BYTES`, 1,000,000.
-  - 2. 2. A normal call passes and runs the handler once.
-  - 3. 3. A larger call returns an error saying too large.
-  - 4. 4. The handler is not called for a refused call.
-  - 5. 5. Plugin tools get the same cap as built in tools.
-  - 6. 6. The check is on size and not on content.
-  - 7. 7. The error is JSON with an error field.
-  - 8. 8. A test sends a body of cap plus 1 and asserts a refusal and zero handler calls.
+  - 1. The cap is `MAX_TOOL_ARGS_BYTES`, 1,000,000.
+  - 2. A normal call passes and runs the handler once.
+  - 3. A larger call returns an error saying too large.
+  - 4. The handler is not called for a refused call.
+  - 5. Plugin tools get the same cap as built in tools.
+  - 6. The check is on size and not on content.
+  - 7. The error is JSON with an error field.
+  - 8. A test sends a body of cap plus 1 and asserts a refusal and zero handler calls.
 - **Data:** none.
 - **API and events:** the MCP tool wrapper.
 - **UI:** none.
@@ -85,14 +85,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** REL-2649.
 - **What it does:** Tests assert the Android shell keeps data private and installs only its own update.
 - **Rules and edge cases:**
-  - 1. 1. The manifest sets allow backup to false.
-  - 2. 2. The file provider paths expose no external storage kind.
-  - 3. 3. The main activity follows installer status intents only for its own sessions.
-  - 4. 4. The install step accepts only the downloaded update file in app data, checked by canonical path.
-  - 5. 5. The checks read source text and do not run the app.
-  - 6. 6. A passing text check is not proof of runtime behaviour.
-  - 7. 7. A device test of the install path is a proposal.
-  - 8. 8. A test mutates the manifest text to allow backup and asserts the check fails.
+  - 1. The manifest sets allow backup to false.
+  - 2. The file provider paths expose no external storage kind.
+  - 3. The main activity follows installer status intents only for its own sessions.
+  - 4. The install step accepts only the downloaded update file in app data, checked by canonical path.
+  - 5. The checks read source text and do not run the app.
+  - 6. A passing text check is not proof of runtime behaviour.
+  - 7. A device test of the install path is a proposal.
+  - 8. A test mutates the manifest text to allow backup and asserts the check fails.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** none.
@@ -111,14 +111,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** REL-2649.
 - **What it does:** Tests assert that updates are applied only from signed, listed and bounded sources.
 - **Rules and edge cases:**
-  - 1. 1. Delta apply and APK download trust only signature verified manifests.
-  - 2. 2. A verified registry remembers a manifest only after its signature passes.
-  - 3. 3. The generic downloader cannot mint installer trusted file names.
-  - 4. 4. A patch must be listed in the verified manifest by url, hash and size.
-  - 5. 5. Patch zip entries are read with a bound taken from the signed size.
-  - 6. 6. Paths are confined by a containment function and not a lexical prefix check.
-  - 7. 7. The web caller passes the manifest APK size as the total and not a transport length.
-  - 8. 8. A test removes the verified check from a copy of the source text and asserts the check fails.
+  - 1. Delta apply and APK download trust only signature verified manifests.
+  - 2. A verified registry remembers a manifest only after its signature passes.
+  - 3. The generic downloader cannot mint installer trusted file names.
+  - 4. A patch must be listed in the verified manifest by url, hash and size.
+  - 5. Patch zip entries are read with a bound taken from the signed size.
+  - 6. Paths are confined by a containment function and not a lexical prefix check.
+  - 7. The web caller passes the manifest APK size as the total and not a transport length.
+  - 8. A test removes the verified check from a copy of the source text and asserts the check fails.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** none.
@@ -137,14 +137,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** REL-2649.
 - **What it does:** Tests assert that workflows are pinned and read only and that no signing secret is in the repo.
 - **Rules and edge cases:**
-  - 1. 1. Every workflow except `ci.yml` pins each action to a 40 character commit SHA.
-  - 2. 2. Each such workflow has a top level permissions block with no write grant.
-  - 3. 3. A dependency update bot keeps pinned actions current.
-  - 4. 4. Release signing has no built in password and no generated key.
-  - 5. 5. A missing signing config stops the build with a clear message.
-  - 6. 6. The lock file carries `url` 2.5.9 or newer and `cookie` 0.18.3 or newer.
-  - 7. 7. `ci.yml` is excluded from these checks by a comment saying another change owns it, so it is unchecked here, a finding.
-  - 8. 8. A test adds an unpinned action to a copy and asserts the check fails.
+  - 1. Every workflow except `ci.yml` pins each action to a 40 character commit SHA.
+  - 2. Each such workflow has a top level permissions block with no write grant.
+  - 3. A dependency update bot keeps pinned actions current.
+  - 4. Release signing has no built in password and no generated key.
+  - 5. A missing signing config stops the build with a clear message.
+  - 6. The lock file carries `url` 2.5.9 or newer and `cookie` 0.18.3 or newer.
+  - 7. `ci.yml` is excluded from these checks by a comment saying another change owns it, so it is unchecked here, a finding.
+  - 8. A test adds an unpinned action to a copy and asserts the check fails.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** none.

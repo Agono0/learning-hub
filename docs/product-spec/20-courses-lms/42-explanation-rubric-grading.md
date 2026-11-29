@@ -7,14 +7,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** LMS-235 area 20.
 - **What it does:** A grade shows six items so the learner sees exactly why.
 - **Rules and edge cases:**
-  - 1. 1. The items are length, causal reasoning, key ideas, own words, links and specificity.
-  - 2. 2. Their maxima are 15, 25, 20, 20, 10 and 10, total 100.
-  - 3. 3. Each item has a label, a score, a maximum and a short note.
-  - 4. 4. The total is the sum, kept between 0 and 100.
-  - 5. 5. Feedback lines name what to improve.
-  - 6. 6. With no feedback the line says to try a harder prompt style.
-  - 7. 7. The grade is coaching and never a hard fail.
-  - 8. 8. A test grades one answer and asserts six items, maxima summing to 100 and a total equal to the item sum.
+  - 1. The items are length, causal reasoning, key ideas, own words, links and specificity.
+  - 2. Their maxima are 15, 25, 20, 20, 10 and 10, total 100.
+  - 3. Each item has a label, a score, a maximum and a short note.
+  - 4. The total is the sum, kept between 0 and 100.
+  - 5. Feedback lines name what to improve.
+  - 6. With no feedback the line says to try a harder prompt style.
+  - 7. The grade is coaching and never a hard fail.
+  - 8. A test grades one answer and asserts six items, maxima summing to 100 and a total equal to the item sum.
 - **Data:** none stored.
 - **API and events:** none.
 - **UI:** a rubric table with notes.
@@ -33,14 +33,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** LMS-337.
 - **What it does:** Length and reason words earn fixed points.
 - **Rules and edge cases:**
-  - 1. 1. 40 words or more give 15, 25 give 12, 15 give 8, 8 give 4, fewer give 0.
-  - 2. 2. Under 15 words the feedback asks for a couple of full sentences.
-  - 3. 3. Reason words count: because, therefore, since, leads to, causes and the rest of the list.
-  - 4. 4. At most one contrast word adds to the count.
-  - 5. 5. The count is capped at 4.
-  - 6. 6. Counts of 0 to 4 give 0, 10, 18, 24 and 25 points.
-  - 7. 7. With 0 links the feedback asks for a reason word.
-  - 8. 8. A test asserts scores for 7, 8, 15, 25 and 40 words and for 0 to 4 links.
+  - 1. 40 words or more give 15, 25 give 12, 15 give 8, 8 give 4, fewer give 0.
+  - 2. Under 15 words the feedback asks for a couple of full sentences.
+  - 3. Reason words count: because, therefore, since, leads to, causes and the rest of the list.
+  - 4. At most one contrast word adds to the count.
+  - 5. The count is capped at 4.
+  - 6. Counts of 0 to 4 give 0, 10, 18, 24 and 25 points.
+  - 7. With 0 links the feedback asks for a reason word.
+  - 8. A test asserts scores for 7, 8, 15, 25 and 40 words and for 0 to 4 links.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** none.
@@ -59,14 +59,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** LMS-337.
 - **What it does:** An answer that mostly repeats the fact gets no credit for own words.
 - **Rules and edge cases:**
-  - 1. 1. Overlap is the share of the fact's content words found in the answer.
-  - 2. 2. Novel share is the share of the answer's distinct content words that are not in the fact.
-  - 3. 3. Copied means overlap of 0.8 or more and novel share under 0.25.
-  - 4. 4. A copied answer scores 0 for own words and gets the band restating.
-  - 5. 5. Otherwise own words is 20 times novel share over 0.6, capped at 20.
-  - 6. 6. Feedback tells the learner to use their own words and add the reason.
-  - 7. 7. A copied answer maps to rating 1, per PLN-421.
-  - 8. 8. A test pastes the fact and asserts copied, 0 and restating, and a reworded answer asserts not copied.
+  - 1. Overlap is the share of the fact's content words found in the answer.
+  - 2. Novel share is the share of the answer's distinct content words that are not in the fact.
+  - 3. Copied means overlap of 0.8 or more and novel share under 0.25.
+  - 4. A copied answer scores 0 for own words and gets the band restating.
+  - 5. Otherwise own words is 20 times novel share over 0.6, capped at 20.
+  - 6. Feedback tells the learner to use their own words and add the reason.
+  - 7. A copied answer maps to rating 1, per PLN-421.
+  - 8. A test pastes the fact and asserts copied, 0 and restating, and a reworded answer asserts not copied.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** a copied note.
@@ -85,14 +85,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** LMS-337.
 - **What it does:** Coverage counts how many key terms the answer touches.
 - **Rules and edge cases:**
-  - 1. 1. Key terms are the author's, up to 12 per fact.
-  - 2. 2. Without key terms the first 6 content words of the fact are used.
-  - 3. 3. Coverage is the share of distinct terms found in the answer.
-  - 4. 4. The score is 20 times that share, rounded.
-  - 5. 5. Under half covered the feedback asks for more key ideas.
-  - 6. 6. No terms gives 0 and no feedback.
-  - 7. 7. The note shows covered over total.
-  - 8. 8. A test with 4 terms and 2 found asserts 10 and the feedback line.
+  - 1. Key terms are the author's, up to 12 per fact.
+  - 2. Without key terms the first 6 content words of the fact are used.
+  - 3. Coverage is the share of distinct terms found in the answer.
+  - 4. The score is 20 times that share, rounded.
+  - 5. Under half covered the feedback asks for more key ideas.
+  - 6. No terms gives 0 and no feedback.
+  - 7. The note shows covered over total.
+  - 8. A test with 4 terms and 2 found asserts 10 and the feedback line.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** a covered over total note.
@@ -111,14 +111,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** LMS-337.
 - **What it does:** Examples and analogies earn points, and hedges cost points.
 - **Rules and edge cases:**
-  - 1. 1. Each example or analogy marker adds 5, at most 2 markers.
-  - 2. 2. With no link the feedback asks for an example or analogy.
-  - 3. 3. Specificity is 2 per distinct long word of 7 letters or more, plus 2 for any digit, capped at 10.
-  - 4. 4. Each hedge word subtracts 3, and the result is not below 0.
-  - 5. 5. Hedges suggest a gap, so feedback asks the learner to note what they are unsure of.
-  - 6. 6. A hedge is never a penalty on the learner beyond points.
-  - 7. 7. The note says no hedging when there is none.
-  - 8. 8. A test with 3 long words, a number and 1 hedge asserts 6 plus 2 minus 3 equal 5.
+  - 1. Each example or analogy marker adds 5, at most 2 markers.
+  - 2. With no link the feedback asks for an example or analogy.
+  - 3. Specificity is 2 per distinct long word of 7 letters or more, plus 2 for any digit, capped at 10.
+  - 4. Each hedge word subtracts 3, and the result is not below 0.
+  - 5. Hedges suggest a gap, so feedback asks the learner to note what they are unsure of.
+  - 6. A hedge is never a penalty on the learner beyond points.
+  - 7. The note says no hedging when there is none.
+  - 8. A test with 3 long words, a number and 1 hedge asserts 6 plus 2 minus 3 equal 5.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** none.
@@ -137,14 +137,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** LMS-337.
 - **What it does:** Totals map to five bands, and the screen says the grade is a heuristic and not a judge of truth.
 - **Rules and edge cases:**
-  - 1. 1. Restating is any copied answer.
-  - 2. 2. Deep is 80 or more, solid is 62 to 79, developing is 42 to 61 and shallow is under 42.
-  - 3. 3. The grade rewards wording and reasoning and does not check whether the answer is true.
-  - 4. 4. A correct answer in unusual words can score low, and a fluent wrong answer can score high.
-  - 5. 5. The screen says so near the grade.
-  - 6. 6. The learner can disagree and re-rate themselves, `proposal`.
-  - 7. 7. No band is shared as proof or ranks anyone.
-  - 8. 8. A test asserts band edges at 41, 42, 61, 62, 79 and 80.
+  - 1. Restating is any copied answer.
+  - 2. Deep is 80 or more, solid is 62 to 79, developing is 42 to 61 and shallow is under 42.
+  - 3. The grade rewards wording and reasoning and does not check whether the answer is true.
+  - 4. A correct answer in unusual words can score low, and a fluent wrong answer can score high.
+  - 5. The screen says so near the grade.
+  - 6. The learner can disagree and re-rate themselves, `proposal`.
+  - 7. No band is shared as proof or ranks anyone.
+  - 8. A test asserts band edges at 41, 42, 61, 62, 79 and 80.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** a band with a limits note.

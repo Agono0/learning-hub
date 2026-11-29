@@ -7,14 +7,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** SOC-2401 area 21.
 - **What it does:** Each review rating maps to a fixed amount of damage to the boss.
 - **Rules and edge cases:**
-  - 1. 1. Grade 4 is a critical hit and deals 35.
-  - 2. 2. Grade 3 is a solid hit and deals 20.
-  - 3. 3. Grade 2 is a glancing hit and deals 10.
-  - 4. 4. Grade 1 is a miss and deals 0.
-  - 5. 5. A grade 3 or 4 answered in under 4000 ms adds 5.
-  - 6. 6. A grade 2 gets no speed bonus.
-  - 7. 7. A missing time adds nothing.
-  - 8. 8. A test passes one of each grade and asserts 35, 20, 10, 0, and with 3000 ms asserts 40 and 25.
+  - 1. Grade 4 is a critical hit and deals 35.
+  - 2. Grade 3 is a solid hit and deals 20.
+  - 3. Grade 2 is a glancing hit and deals 10.
+  - 4. Grade 1 is a miss and deals 0.
+  - 5. A grade 3 or 4 answered in under 4000 ms adds 5.
+  - 6. A grade 2 gets no speed bonus.
+  - 7. A missing time adds nothing.
+  - 8. A test passes one of each grade and asserts 35, 20, 10, 0, and with 3000 ms asserts 40 and 25.
 - **Data:** none stored.
 - **API and events:** none.
 - **UI:** a turn summary.
@@ -33,14 +33,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** SOC-2467.
 - **What it does:** A miss costs the learner a fixed amount of health and nothing else.
 - **Rules and edge cases:**
-  - 1. 1. Grade 1 adds the boss's attack power to the damage the player takes.
-  - 2. 2. Only grade 1 triggers it.
-  - 3. 3. Damage taken is a game number and never affects scheduling or marks.
-  - 4. 4. A boss attack power is fixed per boss in the roster.
-  - 5. 5. The turn result shows misses, hits and crits as counts.
-  - 6. 6. A defeat is stated gently with what was learned.
-  - 7. 7. A defeat never locks the next run.
-  - 8. 8. A test passes three grade 1 reviews against a boss of power 12 and asserts 36 damage taken and 3 misses.
+  - 1. Grade 1 adds the boss's attack power to the damage the player takes.
+  - 2. Only grade 1 triggers it.
+  - 3. Damage taken is a game number and never affects scheduling or marks.
+  - 4. A boss attack power is fixed per boss in the roster.
+  - 5. The turn result shows misses, hits and crits as counts.
+  - 6. A defeat is stated gently with what was learned.
+  - 7. A defeat never locks the next run.
+  - 8. A test passes three grade 1 reviews against a boss of power 12 and asserts 36 damage taken and 3 misses.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** a health bar with text.
@@ -59,14 +59,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** SOC-2467.
 - **What it does:** A boss is a named profile with fixed numbers.
 - **Rules and edge cases:**
-  - 1. 1. A profile holds key, name, title, max HP, attack power, description, avatar and reward XP.
-  - 2. 2. Keys are unique and stable.
-  - 3. 3. Max HP and attack power are positive integers.
-  - 4. 4. Reward XP is a game number with no money value.
-  - 5. 5. The roster is bundled data.
-  - 6. 6. A boss description is plain text.
-  - 7. 7. A boss is chosen by the learner or by a stated rule.
-  - 8. 8. A test asserts unique keys and positive numbers for every boss.
+  - 1. A profile holds key, name, title, max HP, attack power, description, avatar and reward XP.
+  - 2. Keys are unique and stable.
+  - 3. Max HP and attack power are positive integers.
+  - 4. Reward XP is a game number with no money value.
+  - 5. The roster is bundled data.
+  - 6. A boss description is plain text.
+  - 7. A boss is chosen by the learner or by a stated rule.
+  - 8. A test asserts unique keys and positive numbers for every boss.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** a boss picker.
@@ -85,14 +85,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** SOC-2467.
 - **What it does:** A battle can be saved and restored from a schema.
 - **Rules and edge cases:**
-  - 1. 1. `bossBattleStateSchema` defines the saved state.
-  - 2. 2. A state that fails the schema is dropped and a new battle offered.
-  - 3. 3. A restored battle shows the same health values.
-  - 4. 4. A battle left for more than 24 hours is closed as left, `proposal`.
-  - 5. 5. A closed battle is not a defeat.
-  - 6. 6. The state holds no card text.
-  - 7. 7. The saved state is local.
-  - 8. 8. A test serializes a state, restores it, and asserts equality.
+  - 1. `bossBattleStateSchema` defines the saved state.
+  - 2. A state that fails the schema is dropped and a new battle offered.
+  - 3. A restored battle shows the same health values.
+  - 4. A battle left for more than 24 hours is closed as left, `proposal`.
+  - 5. A closed battle is not a defeat.
+  - 6. The state holds no card text.
+  - 7. The saved state is local.
+  - 8. A test serializes a state, restores it, and asserts equality.
 - **Data:** the battle state.
 - **API and events:** none.
 - **UI:** a resume prompt.
@@ -111,14 +111,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** SOC-2467.
 - **What it does:** A boss battle reads review ratings and never writes them.
 - **Rules and edge cases:**
-  - 1. 1. The engine derives combat from review log events.
-  - 2. 2. It is pure and does not write a review.
-  - 3. 3. A rating given in a boss turn is the learner's real rating, as in a normal review, `[unverified]` flow.
-  - 4. 4. A boss turn never changes a rating by game state.
-  - 5. 5. XP is a game number and has no effect on intervals.
-  - 6. 6. A test runs a battle and asserts the scheduler's output equals that of the same ratings without a battle.
-  - 7. 7. A boss never asks for a rating higher than the learner chose.
-  - 8. 8. A test asserts no write call from the engine.
+  - 1. The engine derives combat from review log events.
+  - 2. It is pure and does not write a review.
+  - 3. A rating given in a boss turn is the learner's real rating, as in a normal review, `[unverified]` flow.
+  - 4. A boss turn never changes a rating by game state.
+  - 5. XP is a game number and has no effect on intervals.
+  - 6. A test runs a battle and asserts the scheduler's output equals that of the same ratings without a battle.
+  - 7. A boss never asks for a rating higher than the learner chose.
+  - 8. A test asserts no write call from the engine.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** none.
@@ -137,14 +137,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** SOC-2467.
 - **What it does:** Combat numbers are constants with tests so a change is a decision.
 - **Rules and edge cases:**
-  - 1. 1. 35, 20, 10, 5 and 4000 are the constants of a turn.
-  - 2. 2. A change to any of them updates this spec and the test together.
-  - 3. 3. Tests import named constants if they are exported later, `proposal`, since they are inline now, a finding.
-  - 4. 4. A table test covers every grade with and without speed.
-  - 5. 5. A boss with attack power 0 deals no counter damage.
-  - 6. 6. An empty review list gives all zero results.
-  - 7. 7. A grade outside 1 to 4 is treated as a miss, as the code does, `[unverified]` since the else branch covers it.
-  - 8. 8. A test passes grade 7 and asserts a miss.
+  - 1. 35, 20, 10, 5 and 4000 are the constants of a turn.
+  - 2. A change to any of them updates this spec and the test together.
+  - 3. Tests import named constants if they are exported later, `proposal`, since they are inline now, a finding.
+  - 4. A table test covers every grade with and without speed.
+  - 5. A boss with attack power 0 deals no counter damage.
+  - 6. An empty review list gives all zero results.
+  - 7. A grade outside 1 to 4 is treated as a miss, as the code does, `[unverified]` since the else branch covers it.
+  - 8. A test passes grade 7 and asserts a miss.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** none.

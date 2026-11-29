@@ -7,14 +7,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** LMS-247 area 20.
 - **What it does:** An author sees eight kinds of path problem, each with a hint.
 - **Rules and edge cases:**
-  - 1. 1. duplicate-lesson-slug: two lessons share a slug.
-  - 2. 2. unknown-skill-ref: a lesson names a skill that does not exist.
-  - 3. 3. lesson-without-skills: a lesson trains no skill.
-  - 4. 4. skill-never-trained: a skill is required but no lesson trains it.
-  - 5. 5. lesson-without-estimate: a lesson has no minutes, so 20 is assumed.
-  - 6. 6. lesson-too-long: a lesson is over the limit, 90 minutes by default.
-  - 7. 7. chain-too-deep and prerequisite-taught-later: a skill needs a chain longer than 5, or a prerequisite is taught after its user.
-  - 8. 8. A test builds one course with each fault and asserts the eight codes.
+  - 1. duplicate-lesson-slug: two lessons share a slug.
+  - 2. unknown-skill-ref: a lesson names a skill that does not exist.
+  - 3. lesson-without-skills: a lesson trains no skill.
+  - 4. skill-never-trained: a skill is required but no lesson trains it.
+  - 5. lesson-without-estimate: a lesson has no minutes, so 20 is assumed.
+  - 6. lesson-too-long: a lesson is over the limit, 90 minutes by default.
+  - 7. chain-too-deep and prerequisite-taught-later: a skill needs a chain longer than 5, or a prerequisite is taught after its user.
+  - 8. A test builds one course with each fault and asserts the eight codes.
 - **Data:** none stored.
 - **API and events:** none new.
 - **UI:** a findings list in the editor.
@@ -33,14 +33,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** LMS-253.
 - **What it does:** Severity says whether the author must act.
 - **Rules and edge cases:**
-  - 1. 1. Severity is warning or info.
-  - 2. 2. Which code has which severity is a table recorded after reading the file, `[unverified]` here.
-  - 3. 3. A warning is shown first.
-  - 4. 4. An info item can be hidden per course.
-  - 5. 5. A hidden item stays hidden until the subject changes.
-  - 6. 6. Findings never block saving.
-  - 7. 7. Findings never reach a learner.
-  - 8. 8. A test hides an info item and asserts it stays hidden on re-lint.
+  - 1. Severity is warning or info.
+  - 2. Which code has which severity is a table recorded after reading the file, `[unverified]` here.
+  - 3. A warning is shown first.
+  - 4. An info item can be hidden per course.
+  - 5. A hidden item stays hidden until the subject changes.
+  - 6. Findings never block saving.
+  - 7. Findings never reach a learner.
+  - 8. A test hides an info item and asserts it stays hidden on re-lint.
 - **Data:** a hidden findings list on the course `[unverified]`.
 - **API and events:** none.
 - **UI:** grouped findings.
@@ -59,14 +59,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** LMS-253.
 - **What it does:** An author can set the long lesson limit and the chain depth limit.
 - **Rules and edge cases:**
-  - 1. 1. `maxLessonMinutes` defaults to 90.
-  - 2. 2. `maxChainDepth` defaults to 5.
-  - 3. 3. A value below 1 is refused.
-  - 4. 4. A value above 600 minutes is refused, `proposal`.
-  - 5. 5. The limits are saved per course.
-  - 6. 6. Changing a limit re-runs the lint at once.
-  - 7. 7. A limit change is not a course content change.
-  - 8. 8. A test sets limits 30 and 2 and asserts new findings.
+  - 1. `maxLessonMinutes` defaults to 90.
+  - 2. `maxChainDepth` defaults to 5.
+  - 3. A value below 1 is refused.
+  - 4. A value above 600 minutes is refused, `proposal`.
+  - 5. The limits are saved per course.
+  - 6. Changing a limit re-runs the lint at once.
+  - 7. A limit change is not a course content change.
+  - 8. A test sets limits 30 and 2 and asserts new findings.
 - **Data:** limits on the course (`new`).
 - **API and events:** none.
 - **UI:** two number fields.
@@ -85,14 +85,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** LMS-253.
 - **What it does:** The linter runs when a course is imported or saved and reports a count.
 - **Rules and edge cases:**
-  - 1. 1. A lint runs after an import and shows the counts by severity.
-  - 2. 2. A lint runs on save in the editor.
-  - 3. 3. Lint time is bounded and a slow lint is cancelled with a message.
-  - 4. 4. A lint never changes the course.
-  - 5. 5. Counts are stored with the edition.
-  - 6. 6. A course with only info items is shown as clean in words with the info count.
-  - 7. 7. A lint of 500 lessons runs within 1 second, `proposal`.
-  - 8. 8. A test imports a course with two warnings and asserts the counts.
+  - 1. A lint runs after an import and shows the counts by severity.
+  - 2. A lint runs on save in the editor.
+  - 3. Lint time is bounded and a slow lint is cancelled with a message.
+  - 4. A lint never changes the course.
+  - 5. Counts are stored with the edition.
+  - 6. A course with only info items is shown as clean in words with the info count.
+  - 7. A lint of 500 lessons runs within 1 second, `proposal`.
+  - 8. A test imports a course with two warnings and asserts the counts.
 - **Data:** counts on the edition (`new`).
 - **API and events:** none. Events: `course.linted` (`new`).
 - **UI:** a count line.
@@ -111,14 +111,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** LMS-253.
 - **What it does:** The one finding that changes learner experience gets a clear rule.
 - **Rules and edge cases:**
-  - 1. 1. The finding fires when a lesson needs a skill that a later lesson trains.
-  - 2. 2. The subject names the lesson and the skill in the message.
-  - 3. 3. The hint says to move one lesson or drop the prerequisite.
-  - 4. 4. The learner path is not changed by the finding, so soft-lock rules in LMS-247 still apply.
-  - 5. 5. A cycle is reported by the graph analysis, not by this finding.
-  - 6. 6. Order is the course order.
-  - 7. 7. Reordering lessons re-runs the lint.
-  - 8. 8. A test places a lesson before its prerequisite and asserts the finding and the hint.
+  - 1. The finding fires when a lesson needs a skill that a later lesson trains.
+  - 2. The subject names the lesson and the skill in the message.
+  - 3. The hint says to move one lesson or drop the prerequisite.
+  - 4. The learner path is not changed by the finding, so soft-lock rules in LMS-247 still apply.
+  - 5. A cycle is reported by the graph analysis, not by this finding.
+  - 6. Order is the course order.
+  - 7. Reordering lessons re-runs the lint.
+  - 8. A test places a lesson before its prerequisite and asserts the finding and the hint.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** a clear message.
@@ -137,14 +137,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** LMS-253.
 - **What it does:** A learner never sees lint output.
 - **Rules and edge cases:**
-  - 1. 1. Findings are shown in the editor only.
-  - 2. 2. An export of the course does not include findings.
-  - 3. 3. A shared course does not carry them.
-  - 4. 4. Subjects are slugs of the author's own course.
-  - 5. 5. A learner view that counts findings is a defect.
-  - 6. 6. A route scan finds none that returns findings to a learner.
-  - 7. 7. Logs hold counts only.
-  - 8. 8. A test lists learner routes and asserts none returns findings.
+  - 1. Findings are shown in the editor only.
+  - 2. An export of the course does not include findings.
+  - 3. A shared course does not carry them.
+  - 4. Subjects are slugs of the author's own course.
+  - 5. A learner view that counts findings is a defect.
+  - 6. A route scan finds none that returns findings to a learner.
+  - 7. Logs hold counts only.
+  - 8. A test lists learner routes and asserts none returns findings.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** none.

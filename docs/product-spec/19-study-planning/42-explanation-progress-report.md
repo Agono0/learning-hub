@@ -7,14 +7,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** PLN-318 area 19.
 - **What it does:** The band count shows all five bands, even those with zero.
 - **Rules and edge cases:**
-  - 1. 1. Bands are restating, shallow, developing, solid and deep.
-  - 2. 2. Each band is listed with its count, zero included.
-  - 3. 3. The counts sum to the number of attempts.
-  - 4. 4. The order is fixed from restating to deep.
-  - 5. 5. The histogram is for the learner only.
-  - 6. 6. It has a text table as well as bars.
-  - 7. 7. A band is a rubric reading and not a verdict on the learner.
-  - 8. 8. A test with 3 attempts in 2 bands asserts five keys and a sum of 3.
+  - 1. Bands are restating, shallow, developing, solid and deep.
+  - 2. Each band is listed with its count, zero included.
+  - 3. The counts sum to the number of attempts.
+  - 4. The order is fixed from restating to deep.
+  - 5. The histogram is for the learner only.
+  - 6. It has a text table as well as bars.
+  - 7. A band is a rubric reading and not a verdict on the learner.
+  - 8. A test with 3 attempts in 2 bands asserts five keys and a sum of 3.
 - **Data:** none stored.
 - **API and events:** none.
 - **UI:** a histogram with a table.
@@ -33,14 +33,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** PLN-427.
 - **What it does:** A mean score per prompt style shows where practice is hardest.
 - **Rules and edge cases:**
-  - 1. 1. Each style has a mean score and a count.
-  - 2. 2. The mean is rounded to a whole number.
-  - 3. 3. Styles are listed from the lowest mean.
-  - 4. 4. Ties are sorted by style name.
-  - 5. 5. A style with one attempt is shown with its count so the learner sees how little data it has.
-  - 6. 6. The list is private.
-  - 7. 7. It is a pointer to practice and not a grade.
-  - 8. 8. A test with two styles at means 60 and 80 asserts the order, and a tie asserts name order.
+  - 1. Each style has a mean score and a count.
+  - 2. The mean is rounded to a whole number.
+  - 3. Styles are listed from the lowest mean.
+  - 4. Ties are sorted by style name.
+  - 5. A style with one attempt is shown with its count so the learner sees how little data it has.
+  - 6. The list is private.
+  - 7. It is a pointer to practice and not a grade.
+  - 8. A test with two styles at means 60 and 80 asserts the order, and a tie asserts name order.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** a style list with counts.
@@ -59,14 +59,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** PLN-427.
 - **What it does:** A trend compares the last attempts with the ones before and is shown only with enough data.
 - **Rules and edge cases:**
-  - 1. 1. The window is 5 by default.
-  - 2. 2. The trend is the mean of the last 5 minus the mean of the 5 before, rounded.
-  - 3. 3. With fewer than 10 attempts the trend is none.
-  - 4. 4. None is shown as not enough data and not as zero.
-  - 5. 5. A negative trend gets calm wording.
-  - 6. 6. The trend is private.
-  - 7. 7. The window can be changed.
-  - 8. 8. A test with 10 attempts of 40 then 60 asserts a trend of 20, and 9 attempts asserts none.
+  - 1. The window is 5 by default.
+  - 2. The trend is the mean of the last 5 minus the mean of the 5 before, rounded.
+  - 3. With fewer than 10 attempts the trend is none.
+  - 4. None is shown as not enough data and not as zero.
+  - 5. A negative trend gets calm wording.
+  - 6. The trend is private.
+  - 7. The window can be changed.
+  - 8. A test with 10 attempts of 40 then 60 asserts a trend of 20, and 9 attempts asserts none.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** a trend line.
@@ -85,14 +85,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** PLN-427.
 - **What it does:** The bank and its progress can be exported as a plain Markdown file.
 - **Rules and edge cases:**
-  - 1. 1. The file starts with the heading Elaborative Interrogation bank.
-  - 2. 2. Each fact is a bullet with its id and statement.
-  - 3. 3. A second line shows best score out of 100, level and attempts, or not attempted.
-  - 4. 4. Key terms are listed when present.
-  - 5. 5. The file ends with one newline.
-  - 6. 6. The export is built on the device.
-  - 7. 7. The export holds the learner's own facts only.
-  - 8. 8. A test exports two facts, one attempted, and asserts the two progress lines.
+  - 1. The file starts with the heading Elaborative Interrogation bank.
+  - 2. Each fact is a bullet with its id and statement.
+  - 3. A second line shows best score out of 100, level and attempts, or not attempted.
+  - 4. Key terms are listed when present.
+  - 5. The file ends with one newline.
+  - 6. The export is built on the device.
+  - 7. The export holds the learner's own facts only.
+  - 8. A test exports two facts, one attempted, and asserts the two progress lines.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** an export button.
@@ -111,14 +111,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** PLN-427.
 - **What it does:** A report is built from a plain list of attempts.
 - **Rules and edge cases:**
-  - 1. 1. An attempt holds the fact id, the style, the score, the band and the day.
-  - 2. 2. The score is 0 to 100 from the rubric.
-  - 3. 3. All report functions are pure.
-  - 4. 4. The same attempts give the same report.
-  - 5. 5. Attempts are stored locally.
-  - 6. 6. An attempt is never shared unless the learner shares it.
-  - 7. 7. A rubric score is a heuristic and is marked as such.
-  - 8. 8. A test builds the report twice from one list and asserts equal output.
+  - 1. An attempt holds the fact id, the style, the score, the band and the day.
+  - 2. The score is 0 to 100 from the rubric.
+  - 3. All report functions are pure.
+  - 4. The same attempts give the same report.
+  - 5. Attempts are stored locally.
+  - 6. An attempt is never shared unless the learner shares it.
+  - 7. A rubric score is a heuristic and is marked as such.
+  - 8. A test builds the report twice from one list and asserts equal output.
 - **Data:** attempts.
 - **API and events:** none.
 - **UI:** none.
@@ -137,14 +137,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** PLN-427.
 - **What it does:** The progress view is calm and gives the learner choices.
 - **Rules and edge cases:**
-  - 1. 1. It shows the histogram, the style list and the trend.
-  - 2. 2. It never shows a rank or a comparison with others.
-  - 3. 3. It never shows a streak that can break.
-  - 4. 4. It offers one next step, such as practising the hardest style.
-  - 5. 5. A low trend gets kind wording.
-  - 6. 6. The learner can hide any block.
-  - 7. 7. Nothing in it moves coins.
-  - 8. 8. A test lists the fields shown and asserts no rank or streak field.
+  - 1. It shows the histogram, the style list and the trend.
+  - 2. It never shows a rank or a comparison with others.
+  - 3. It never shows a streak that can break.
+  - 4. It offers one next step, such as practising the hardest style.
+  - 5. A low trend gets kind wording.
+  - 6. The learner can hide any block.
+  - 7. Nothing in it moves coins.
+  - 8. A test lists the fields shown and asserts no rank or streak field.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** a progress page.

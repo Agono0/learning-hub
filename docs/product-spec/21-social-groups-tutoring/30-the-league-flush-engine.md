@@ -7,14 +7,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** SOC-2407 area 21.
 - **What it does:** A flush sends the head of each lane whose time has come, and nothing else.
 - **Rules and edge cases:**
-  - 1. 1. Only a lane head whose next attempt time has passed is sent.
-  - 2. 2. A lane is sent strictly in order, so a later item waits for its head.
-  - 3. 3. Other lanes are sent in the same flush.
-  - 4. 4. A flush returns a new queue and a new tracker, and does not mutate the inputs.
-  - 5. 5. The caller saves both after the flush.
-  - 6. 6. A flush with nothing due returns the inputs and the next wake time.
-  - 7. 7. A flush has a cap on items per run, `proposal` 20.
-  - 8. 8. A test queues a due head, a not-due head and a waiting second item and asserts only the due head is sent.
+  - 1. Only a lane head whose next attempt time has passed is sent.
+  - 2. A lane is sent strictly in order, so a later item waits for its head.
+  - 3. Other lanes are sent in the same flush.
+  - 4. A flush returns a new queue and a new tracker, and does not mutate the inputs.
+  - 5. The caller saves both after the flush.
+  - 6. A flush with nothing due returns the inputs and the next wake time.
+  - 7. A flush has a cap on items per run, `proposal` 20.
+  - 8. A test queues a due head, a not-due head and a waiting second item and asserts only the due head is sent.
 - **Data:** the queue and the sequence tracker.
 - **API and events:** the league authority route `[unverified]`.
 - **UI:** none.
@@ -33,14 +33,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** SOC-2437.
 - **What it does:** Each league has its own rising sequence for this signer.
 - **Rules and edge cases:**
-  - 1. 1. `reserveSeq` takes the next number for one league id.
-  - 2. 2. `peekSeq` reads without reserving.
-  - 3. 3. Numbers rise by one per reservation.
-  - 4. 4. A failed send does not give a number back, so numbers are not reused for a different message, `[unverified]`.
-  - 5. 5. A tracker is keyed by league id.
-  - 6. 6. A fresh tracker starts at the first number.
-  - 7. 7. The tracker is saved with the queue.
-  - 8. 8. A test reserves three numbers for one league and one for another and asserts independence.
+  - 1. `reserveSeq` takes the next number for one league id.
+  - 2. `peekSeq` reads without reserving.
+  - 3. Numbers rise by one per reservation.
+  - 4. A failed send does not give a number back, so numbers are not reused for a different message, `[unverified]`.
+  - 5. A tracker is keyed by league id.
+  - 6. A fresh tracker starts at the first number.
+  - 7. The tracker is saved with the queue.
+  - 8. A test reserves three numbers for one league and one for another and asserts independence.
 - **Data:** the tracker.
 - **API and events:** none.
 - **UI:** none.
@@ -59,14 +59,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** SOC-2437.
 - **What it does:** Each retry is signed anew so a long wait cannot make it stale or a replay.
 - **Rules and edge cases:**
-  - 1. 1. Every send signs a new envelope with a new timestamp and nonce.
-  - 2. 2. The nonce comes from an injected source.
-  - 3. 3. The clock comes from an injected source.
-  - 4. 4. A retry after a long backoff is therefore not rejected as stale.
-  - 5. 5. A retry never reuses a nonce.
-  - 6. 6. Signing uses the device key and never leaves the device.
-  - 7. 7. The key is never logged.
-  - 8. 8. A test retries after ten minutes with a fake clock and asserts a new nonce and time.
+  - 1. Every send signs a new envelope with a new timestamp and nonce.
+  - 2. The nonce comes from an injected source.
+  - 3. The clock comes from an injected source.
+  - 4. A retry after a long backoff is therefore not rejected as stale.
+  - 5. A retry never reuses a nonce.
+  - 6. Signing uses the device key and never leaves the device.
+  - 7. The key is never logged.
+  - 8. A test retries after ten minutes with a fake clock and asserts a new nonce and time.
 - **Data:** the device key, held by the signer.
 - **API and events:** none.
 - **UI:** none.
@@ -85,14 +85,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** SOC-2437.
 - **What it does:** A bad_seq reply that carries the last accepted number lets the next try land.
 - **Rules and edge cases:**
-  - 1. 1. On bad_seq with a carried number the tracker adopts it for this signer.
-  - 2. 2. Without a carried number nothing is adopted.
-  - 3. 3. The adopted number is never lower than what the device had, `[unverified]` rule.
-  - 4. 4. The queued items are signed with the new numbers on the next flush.
-  - 5. 5. The learner is told once that a league was refreshed.
-  - 6. 6. Adoption is per league.
-  - 7. 7. Adoption is logged by count, not by value.
-  - 8. 8. A test returns bad_seq with a number and asserts the next send uses the following number.
+  - 1. On bad_seq with a carried number the tracker adopts it for this signer.
+  - 2. Without a carried number nothing is adopted.
+  - 3. The adopted number is never lower than what the device had, `[unverified]` rule.
+  - 4. The queued items are signed with the new numbers on the next flush.
+  - 5. The learner is told once that a league was refreshed.
+  - 6. Adoption is per league.
+  - 7. Adoption is logged by count, not by value.
+  - 8. A test returns bad_seq with a number and asserts the next send uses the following number.
 - **Data:** the tracker.
 - **API and events:** none.
 - **UI:** a refreshed message.
@@ -111,14 +111,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** SOC-2437.
 - **What it does:** Each transport reply becomes one of three outcomes for the queue.
 - **Rules and edge cases:**
-  - 1. 1. `outcomeFromReply` turns a reply into accepted, rejected with a code, or a transport error.
-  - 2. 2. A reply that is not understood is a transport error, so it retries.
-  - 3. 3. The classification in 21.25 then decides permanent, transient or resync.
-  - 4. 4. A reply body is read as untrusted data with a size cap.
-  - 5. 5. A reply never changes local state except through the queue and tracker.
-  - 6. 6. A code in a reply is shown in words, not as raw text.
-  - 7. 7. The function is pure.
-  - 8. 8. A test passes an accepted reply, a rejected reply, and junk, and asserts three outcomes.
+  - 1. `outcomeFromReply` turns a reply into accepted, rejected with a code, or a transport error.
+  - 2. A reply that is not understood is a transport error, so it retries.
+  - 3. The classification in 21.25 then decides permanent, transient or resync.
+  - 4. A reply body is read as untrusted data with a size cap.
+  - 5. A reply never changes local state except through the queue and tracker.
+  - 6. A code in a reply is shown in words, not as raw text.
+  - 7. The function is pure.
+  - 8. A test passes an accepted reply, a rejected reply, and junk, and asserts three outcomes.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** none.
@@ -137,14 +137,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** SOC-2437.
 - **What it does:** The product never claims a signed result was earned without help.
 - **Rules and edge cases:**
-  - 1. 1. A signature shows the holder of a device key wrote the message.
-  - 2. 2. It does not show the person answered alone.
-  - 3. 3. No screen calls a remote result verified.
-  - 4. 4. A remote league is labelled self-reported, like a recap.
-  - 5. 5. No reward of value depends on a remote result.
-  - 6. 6. The help says this in plain words.
-  - 7. 7. The threat model document is linked from the help, `[unverified]` path.
-  - 8. 8. A test scans league strings for the word verified and asserts none.
+  - 1. A signature shows the holder of a device key wrote the message.
+  - 2. It does not show the person answered alone.
+  - 3. No screen calls a remote result verified.
+  - 4. A remote league is labelled self-reported, like a recap.
+  - 5. No reward of value depends on a remote result.
+  - 6. The help says this in plain words.
+  - 7. The threat model document is linked from the help, `[unverified]` path.
+  - 8. A test scans league strings for the word verified and asserts none.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** a help line.

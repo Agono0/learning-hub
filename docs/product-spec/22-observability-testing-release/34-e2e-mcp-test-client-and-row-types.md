@@ -7,14 +7,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** REL-2501 area 22.
 - **What it does:** A test starts the real tool server and talks to it as a client would.
 - **Rules and edge cases:**
-  - 1. 1. The server is started through the repo copy of `tsx` from the repo root.
-  - 2. 2. The database is a test copy by `LEARNING_HUB_DB`, per REL-2649.
-  - 3. 3. The client sends an initialize request, then an initialized notification.
-  - 4. 4. The protocol version is 2024-11-05 and the client name is e2e-test-runner.
-  - 5. 5. Messages are JSON lines, one per line.
-  - 6. 6. Server stderr is shown in the test log.
-  - 7. 7. A test using the client never talks to a remote server.
-  - 8. 8. A test starts the client and asserts the tool list is not empty.
+  - 1. The server is started through the repo copy of `tsx` from the repo root.
+  - 2. The database is a test copy by `LEARNING_HUB_DB`, per REL-2649.
+  - 3. The client sends an initialize request, then an initialized notification.
+  - 4. The protocol version is 2024-11-05 and the client name is e2e-test-runner.
+  - 5. Messages are JSON lines, one per line.
+  - 6. Server stderr is shown in the test log.
+  - 7. A test using the client never talks to a remote server.
+  - 8. A test starts the client and asserts the tool list is not empty.
 - **Data:** none.
 - **API and events:** the MCP tool surface.
 - **UI:** none.
@@ -33,14 +33,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** REL-2661.
 - **What it does:** The client reads line framed JSON and ignores lines that are not messages.
 - **Rules and edge cases:**
-  - 1. 1. Output is buffered and split on newlines.
-  - 2. 2. The last partial line stays in the buffer.
-  - 3. 3. Blank lines are skipped.
-  - 4. 4. A line that is not JSON is ignored.
-  - 5. 5. A response matches a pending request by id.
-  - 6. 6. An error frame rejects that request with its message.
-  - 7. 7. A frame with an unknown id is dropped.
-  - 8. 8. A test feeds a partial line, a log line and a response and asserts one resolved request.
+  - 1. Output is buffered and split on newlines.
+  - 2. The last partial line stays in the buffer.
+  - 3. Blank lines are skipped.
+  - 4. A line that is not JSON is ignored.
+  - 5. A response matches a pending request by id.
+  - 6. An error frame rejects that request with its message.
+  - 7. A frame with an unknown id is dropped.
+  - 8. A test feeds a partial line, a log line and a response and asserts one resolved request.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** none.
@@ -59,14 +59,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** REL-2661.
 - **What it does:** A request has no timeout in the part read, and a dead server may leave it waiting forever.
 - **Rules and edge cases:**
-  - 1. 1. `request` stores a promise and writes the message.
-  - 2. 2. No timer rejects it in the part read.
-  - 3. 3. Only the spawn error event rejects pending requests.
-  - 4. 4. A server that exits or crashes without that event leaves them pending, `[unverified]` since the stop code was not read.
-  - 5. 5. The test runner's own timeout then ends the test, with a poor message.
-  - 6. 6. A per request timeout and a reject on child close are proposals.
-  - 7. 7. The finding is not a verified failure from a run.
-  - 8. 8. A proposal test kills the server mid request and asserts a prompt rejection.
+  - 1. `request` stores a promise and writes the message.
+  - 2. No timer rejects it in the part read.
+  - 3. Only the spawn error event rejects pending requests.
+  - 4. A server that exits or crashes without that event leaves them pending, `[unverified]` since the stop code was not read.
+  - 5. The test runner's own timeout then ends the test, with a poor message.
+  - 6. A per request timeout and a reject on child close are proposals.
+  - 7. The finding is not a verified failure from a run.
+  - 8. A proposal test kills the server mid request and asserts a prompt rejection.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** none.
@@ -85,14 +85,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** REL-2661.
 - **What it does:** A tool call returns its first text block as data.
 - **Rules and edge cases:**
-  - 1. 1. `callTool(name, args)` sends a tool call request.
-  - 2. 2. The first text block of the result is read.
-  - 3. 3. It is parsed as JSON when it is JSON, else returned as text.
-  - 4. 4. The caller's type is a declaration and is not checked at run time.
-  - 5. 5. A tool error result carries an error flag and a JSON error text.
-  - 6. 6. A refused oversized call is seen as an error, per REL-2649.
-  - 7. 7. Tools list returns names, descriptions and input schemas.
-  - 8. 8. A test calls an unknown tool and asserts an error and no crash.
+  - 1. `callTool(name, args)` sends a tool call request.
+  - 2. The first text block of the result is read.
+  - 3. It is parsed as JSON when it is JSON, else returned as text.
+  - 4. The caller's type is a declaration and is not checked at run time.
+  - 5. A tool error result carries an error flag and a JSON error text.
+  - 6. A refused oversized call is seen as an error, per REL-2649.
+  - 7. Tools list returns names, descriptions and input schemas.
+  - 8. A test calls an unknown tool and asserts an error and no crash.
 - **Data:** none.
 - **API and events:** the MCP tool call.
 - **UI:** none.
@@ -111,14 +111,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** REL-2661.
 - **What it does:** Test row types come from the database schema so they cannot drift.
 - **Rules and edge cases:**
-  - 1. 1. Types are inferred from the Drizzle tables.
-  - 2. 2. Rows cover decks, cards, goals, focus sessions, friction events, habits, notes, ideas, courses, lessons and sources.
-  - 3. 3. A schema change changes the types and breaks a stale test at build time.
-  - 4. 4. The types are used only in tests.
-  - 5. 5. A deck summary adds total, due, new cards and a custom weights flag.
-  - 6. 6. No hand written copy of a row shape exists.
-  - 7. 7. The check is the type checker.
-  - 8. 8. A type test asserts a removed column fails compilation, as a build check.
+  - 1. Types are inferred from the Drizzle tables.
+  - 2. Rows cover decks, cards, goals, focus sessions, friction events, habits, notes, ideas, courses, lessons and sources.
+  - 3. A schema change changes the types and breaks a stale test at build time.
+  - 4. The types are used only in tests.
+  - 5. A deck summary adds total, due, new cards and a custom weights flag.
+  - 6. No hand written copy of a row shape exists.
+  - 7. The check is the type checker.
+  - 8. A type test asserts a removed column fails compilation, as a build check.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** none.
@@ -137,14 +137,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** REL-2661.
 - **What it does:** A test stops its server and leaves no process behind.
 - **Rules and edge cases:**
-  - 1. 1. The client has a stop step that ends the child, `[unverified]` since it was not read.
-  - 2. 2. Every test file stops its client in an after hook.
-  - 3. 3. A leftover server would hold the test database open.
-  - 4. 4. Pending requests are rejected at stop, `proposal`.
-  - 5. 5. A leak check lists child processes after the run.
-  - 6. 6. A hung stop is killed after a short wait.
-  - 7. 7. The database copy is removed after the server stops, per REL-2649.
-  - 8. 8. A test starts and stops the client 3 times and asserts no child remains.
+  - 1. The client has a stop step that ends the child, `[unverified]` since it was not read.
+  - 2. Every test file stops its client in an after hook.
+  - 3. A leftover server would hold the test database open.
+  - 4. Pending requests are rejected at stop, `proposal`.
+  - 5. A leak check lists child processes after the run.
+  - 6. A hung stop is killed after a short wait.
+  - 7. The database copy is removed after the server stops, per REL-2649.
+  - 8. A test starts and stops the client 3 times and asserts no child remains.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** none.

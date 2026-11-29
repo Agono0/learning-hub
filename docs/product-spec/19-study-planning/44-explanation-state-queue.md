@@ -7,14 +7,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** PLN-433.
 - **What it does:** Each fact has a small state the client stores and sends back.
 - **Rules and edge cases:**
-  - 1. 1. Fields are level, attempts, best score, last score, streak, interval days, due day and styles seen.
-  - 2. 2. Level is 1 to 4, scores are 0 to 100, interval is up to 365 days.
-  - 3. 3. Styles seen keeps at most 12.
-  - 4. 4. A new fact starts at its prior knowledge level with all counters at 0.
-  - 5. 5. The server keeps no state.
-  - 6. 6. Every state is validated by its schema on entry.
-  - 7. 7. A bad state is refused with the field named.
-  - 8. 8. A test asserts an interval of 366 and a level of 5 are refused.
+  - 1. Fields are level, attempts, best score, last score, streak, interval days, due day and styles seen.
+  - 2. Level is 1 to 4, scores are 0 to 100, interval is up to 365 days.
+  - 3. Styles seen keeps at most 12.
+  - 4. A new fact starts at its prior knowledge level with all counters at 0.
+  - 5. The server keeps no state.
+  - 6. Every state is validated by its schema on entry.
+  - 7. A bad state is refused with the field named.
+  - 8. A test asserts an interval of 366 and a level of 5 are refused.
 - **Data:** the state per fact, on the client.
 - **API and events:** none.
 - **UI:** none.
@@ -33,14 +33,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** PLN-439.
 - **What it does:** Two good answers in a row raise the level, a weak answer lowers it.
 - **Rules and edge cases:**
-  - 1. 1. Good means solid or deep.
-  - 2. 2. The streak counts good answers and resets on any other band.
-  - 3. 3. At a streak of 2 the level rises by 1, up to 4, and the streak returns to 0.
-  - 4. 4. Restating or shallow lowers the level by 1, down to 1.
-  - 5. 5. Developing leaves the level as it is.
-  - 6. 6. Attempts rise by 1, best score keeps the maximum, last score is the new total.
-  - 7. 7. The learner sees the level change with its reason.
-  - 8. 8. A test runs two deep answers and asserts level plus 1, then a shallow one and asserts level minus 1.
+  - 1. Good means solid or deep.
+  - 2. The streak counts good answers and resets on any other band.
+  - 3. At a streak of 2 the level rises by 1, up to 4, and the streak returns to 0.
+  - 4. Restating or shallow lowers the level by 1, down to 1.
+  - 5. Developing leaves the level as it is.
+  - 6. Attempts rise by 1, best score keeps the maximum, last score is the new total.
+  - 7. The learner sees the level change with its reason.
+  - 8. A test runs two deep answers and asserts level plus 1, then a shallow one and asserts level minus 1.
 - **Data:** the state.
 - **API and events:** none.
 - **UI:** a level change note.
@@ -59,14 +59,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** PLN-439.
 - **What it does:** Good answers stretch the gap, weak ones bring the fact back tomorrow.
 - **Rules and edge cases:**
-  - 1. 1. After a good answer the interval is the old interval, or 1 when 0, times 2.2, rounded, at least 1, at most 365.
-  - 2. 2. After developing it is the old interval times 0.8, rounded, at least 1.
-  - 3. 3. After restating or shallow it is 1.
-  - 4. 4. The due day is today plus the interval.
-  - 5. 5. Today is an integer day number supplied by the caller.
-  - 6. 6. The fixed 2.2 and 0.8 are the engine's own values and are not a claim of optimal spacing.
-  - 7. 7. This gap is separate from the card scheduler and does not change card due dates.
-  - 8. 8. A test asserts 0 to 2, 2 to 4, and a weak answer to 1.
+  - 1. After a good answer the interval is the old interval, or 1 when 0, times 2.2, rounded, at least 1, at most 365.
+  - 2. After developing it is the old interval times 0.8, rounded, at least 1.
+  - 3. After restating or shallow it is 1.
+  - 4. The due day is today plus the interval.
+  - 5. Today is an integer day number supplied by the caller.
+  - 6. The fixed 2.2 and 0.8 are the engine's own values and are not a claim of optimal spacing.
+  - 7. This gap is separate from the card scheduler and does not change card due dates.
+  - 8. A test asserts 0 to 2, 2 to 4, and a weak answer to 1.
 - **Data:** interval and due day.
 - **API and events:** none.
 - **UI:** a next review date.
@@ -85,14 +85,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** PLN-439.
 - **What it does:** Styles rotate through unseen ones at the learner's level first.
 - **Rules and edge cases:**
-  - 1. 1. Allowed styles are those on the ladder with a level at or below the fact's level.
-  - 2. 2. Unseen allowed styles come first, and the last unseen one on the ladder is chosen.
-  - 3. 3. When all are seen the style is chosen by attempts modulo the allowed count.
-  - 4. 4. A level 1 fact only ever gets why-true.
-  - 5. 5. The chosen style is recorded in styles seen.
-  - 6. 6. The pick is repeatable for the same state.
-  - 7. 7. The learner can ask for another style, `proposal`.
-  - 8. 8. A test at level 2 with nothing seen asserts mechanism, then prerequisite, then cycling.
+  - 1. Allowed styles are those on the ladder with a level at or below the fact's level.
+  - 2. Unseen allowed styles come first, and the last unseen one on the ladder is chosen.
+  - 3. When all are seen the style is chosen by attempts modulo the allowed count.
+  - 4. A level 1 fact only ever gets why-true.
+  - 5. The chosen style is recorded in styles seen.
+  - 6. The pick is repeatable for the same state.
+  - 7. The learner can ask for another style, `proposal`.
+  - 8. A test at level 2 with nothing seen asserts mechanism, then prerequisite, then cycling.
 - **Data:** styles seen.
 - **API and events:** none.
 - **UI:** a change style button.
@@ -111,14 +111,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** PLN-439.
 - **What it does:** A session holds due facts first, then new ones, up to a limit.
 - **Rules and edge cases:**
-  - 1. 1. A fact with attempts above 0 and a due day after today is left out.
-  - 2. 2. Overdue facts come before new facts, most overdue first.
-  - 3. 3. New facts are ordered by lowest prior knowledge, then by id.
-  - 4. 4. The default limit is 10 and the limit is at least 1.
-  - 5. 5. Each item holds the fact, its state, the prompt, overdue days and a new flag.
-  - 6. 6. The prompt uses the style chosen for that state.
-  - 7. 7. An empty queue says nothing is due.
-  - 8. 8. A test with two overdue facts, one new and one not due asserts order and the omission.
+  - 1. A fact with attempts above 0 and a due day after today is left out.
+  - 2. Overdue facts come before new facts, most overdue first.
+  - 3. New facts are ordered by lowest prior knowledge, then by id.
+  - 4. The default limit is 10 and the limit is at least 1.
+  - 5. Each item holds the fact, its state, the prompt, overdue days and a new flag.
+  - 6. The prompt uses the style chosen for that state.
+  - 7. An empty queue says nothing is due.
+  - 8. A test with two overdue facts, one new and one not due asserts order and the omission.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** a session queue.
@@ -137,14 +137,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** PLN-439.
 - **What it does:** A summary shows facts, attempted, due, mean best, deep and the 3 weakest.
 - **Rules and edge cases:**
-  - 1. 1. Attempted counts facts with attempts above 0.
-  - 2. 2. Mean best is the rounded mean of best scores over attempted facts, 0 when none.
-  - 3. 3. Deep counts best scores of 80 or more.
-  - 4. 4. The weakest 3 are by last score, then id.
-  - 5. 5. Finding: a never attempted fact is counted as due, so due includes new facts.
-  - 6. 6. The screen labels due as due or new to avoid confusion.
-  - 7. 7. Weakest is a study aid and never a public rank.
-  - 8. 8. A test with one new and one attempted fact asserts due 1 for the new one and attempted 1.
+  - 1. Attempted counts facts with attempts above 0.
+  - 2. Mean best is the rounded mean of best scores over attempted facts, 0 when none.
+  - 3. Deep counts best scores of 80 or more.
+  - 4. The weakest 3 are by last score, then id.
+  - 5. Finding: a never attempted fact is counted as due, so due includes new facts.
+  - 6. The screen labels due as due or new to avoid confusion.
+  - 7. Weakest is a study aid and never a public rank.
+  - 8. A test with one new and one attempted fact asserts due 1 for the new one and attempted 1.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** summary tiles.

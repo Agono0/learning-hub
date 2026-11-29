@@ -7,14 +7,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** PLN-318 area 19.
 - **What it does:** Moving a card to a column sets the fields the column says, in one place.
 - **Rules and edge cases:**
-  - 1. 1. Each column owns a chip with a filter and an apply patch.
-  - 2. 2. A drop applies the patch through `applyChip`, so move and edit cannot drift apart.
-  - 3. 3. A drop on a Done column completes the task.
-  - 4. 4. A drop on a priority column sets the priority.
-  - 5. 5. A failed apply leaves the task where it was and tells the learner.
-  - 6. 6. A drop can be undone for 10 seconds, `proposal`.
-  - 7. 7. A keyboard move is available for every drop.
-  - 8. 8. A test drops a task on High and asserts priority high and the column contents.
+  - 1. Each column owns a chip with a filter and an apply patch.
+  - 2. A drop applies the patch through `applyChip`, so move and edit cannot drift apart.
+  - 3. A drop on a Done column completes the task.
+  - 4. A drop on a priority column sets the priority.
+  - 5. A failed apply leaves the task where it was and tells the learner.
+  - 6. A drop can be undone for 10 seconds, `proposal`.
+  - 7. A keyboard move is available for every drop.
+  - 8. A test drops a task on High and asserts priority high and the column contents.
 - **Data:** the task and `task_views`.
 - **API and events:** none new.
 - **UI:** a board with draggable cards and a move menu.
@@ -33,14 +33,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** PLN-374.
 - **What it does:** Urgent is a date rule, never a flag the learner sets.
 - **Rules and edge cases:**
-  - 1. 1. A task is urgent when overdue.
-  - 2. 2. A task is urgent when its due date or deadline is from today to 7 days ahead, inclusive.
-  - 3. 3. A task with no dates is not urgent.
-  - 4. 4. The window is `URGENT_WINDOW_DAYS`, 7.
-  - 5. 5. Overdue means the earliest of due and deadline is before today.
-  - 6. 6. A timestamp due is read as its date part.
-  - 7. 7. Today is a day key passed in, so time zone is the caller's choice.
-  - 8. 8. A test uses day 0, day 7, day 8, yesterday and none, and asserts true, true, false, true, false.
+  - 1. A task is urgent when overdue.
+  - 2. A task is urgent when its due date or deadline is from today to 7 days ahead, inclusive.
+  - 3. A task with no dates is not urgent.
+  - 4. The window is `URGENT_WINDOW_DAYS`, 7.
+  - 5. Overdue means the earliest of due and deadline is before today.
+  - 6. A timestamp due is read as its date part.
+  - 7. Today is a day key passed in, so time zone is the caller's choice.
+  - 8. A test uses day 0, day 7, day 8, yesterday and none, and asserts true, true, false, true, false.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** an urgent mark in words.
@@ -59,14 +59,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** PLN-374.
 - **What it does:** Important follows priority, high or medium.
 - **Rules and edge cases:**
-  - 1. 1. `isImportant` is true for high and medium priority.
-  - 2. 2. Low and backlog are not important.
-  - 3. 3. A task with no priority is not important.
-  - 4. 4. The learner changes importance by changing priority.
-  - 5. 5. No second flag exists.
-  - 6. 6. The meaning is stated on the Eisenhower view.
-  - 7. 7. A done task is not shown as important.
-  - 8. 8. A test lists the four priorities and asserts the result.
+  - 1. `isImportant` is true for high and medium priority.
+  - 2. Low and backlog are not important.
+  - 3. A task with no priority is not important.
+  - 4. The learner changes importance by changing priority.
+  - 5. No second flag exists.
+  - 6. The meaning is stated on the Eisenhower view.
+  - 7. A done task is not shown as important.
+  - 8. A test lists the four priorities and asserts the result.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** a legend.
@@ -85,14 +85,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** PLN-374.
 - **What it does:** An open task sits in one of four quadrants.
 - **Rules and edge cases:**
-  - 1. 1. q1 is urgent and important, do now.
-  - 2. 2. q2 is important only, schedule.
-  - 3. 3. q3 is urgent only, quick or hand over.
-  - 4. 4. q4 is neither, drop or someday.
-  - 5. 5. Done and won't-do tasks have no quadrant.
-  - 6. 6. Dropping into a quadrant aligns both axes through its chip patch.
-  - 7. 7. Aligning urgency changes a date, so the learner confirms with the new date shown.
-  - 8. 8. A test drops a q4 task into q1 and asserts a confirm with the proposed date.
+  - 1. q1 is urgent and important, do now.
+  - 2. q2 is important only, schedule.
+  - 3. q3 is urgent only, quick or hand over.
+  - 4. q4 is neither, drop or someday.
+  - 5. Done and won't-do tasks have no quadrant.
+  - 6. Dropping into a quadrant aligns both axes through its chip patch.
+  - 7. Aligning urgency changes a date, so the learner confirms with the new date shown.
+  - 8. A test drops a q4 task into q1 and asserts a confirm with the proposed date.
 - **Data:** none new.
 - **API and events:** none.
 - **UI:** a four-cell grid.
@@ -111,14 +111,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** PLN-374.
 - **What it does:** Board logic takes a day key and does no clock reads.
 - **Rules and edge cases:**
-  - 1. 1. `addDays` works on a normalised day key with UTC arithmetic.
-  - 2. 2. An invalid key is refused by the schema.
-  - 3. 3. The caller supplies today in the learner's zone.
-  - 4. 4. A DST change cannot shift a day, since the math is on dates.
-  - 5. 5. A leap day is handled.
-  - 6. 6. Month and year ends are handled.
-  - 7. 7. The function has no hidden time source.
-  - 8. 8. A test adds 7 days across Feb 28, Dec 31 and a DST date and asserts the keys.
+  - 1. `addDays` works on a normalised day key with UTC arithmetic.
+  - 2. An invalid key is refused by the schema.
+  - 3. The caller supplies today in the learner's zone.
+  - 4. A DST change cannot shift a day, since the math is on dates.
+  - 5. A leap day is handled.
+  - 6. Month and year ends are handled.
+  - 7. The function has no hidden time source.
+  - 8. A test adds 7 days across Feb 28, Dec 31 and a DST date and asserts the keys.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** none.
@@ -137,14 +137,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** PLN-374.
 - **What it does:** A learner can make a view with their own column rules.
 - **Rules and edge cases:**
-  - 1. 1. A custom view is a list of columns with chips.
-  - 2. 2. The chip filter and apply patch are validated by their schemas.
-  - 3. 3. An invalid chip is refused with the field named.
-  - 4. 4. A view is saved in `task_views`.
-  - 5. 5. A view cannot apply a patch that sets a forbidden field, `[unverified]` the list.
-  - 6. 6. The built-in views cannot be edited, only copied.
-  - 7. 7. A view is local.
-  - 8. 8. A test saves a chip with a bad field and asserts a named refusal.
+  - 1. A custom view is a list of columns with chips.
+  - 2. The chip filter and apply patch are validated by their schemas.
+  - 3. An invalid chip is refused with the field named.
+  - 4. A view is saved in `task_views`.
+  - 5. A view cannot apply a patch that sets a forbidden field, `[unverified]` the list.
+  - 6. The built-in views cannot be edited, only copied.
+  - 7. A view is local.
+  - 8. A test saves a chip with a bad field and asserts a named refusal.
 - **Data:** `task_views`, existing per the header.
 - **API and events:** the views handlers in S3-17 per the header.
 - **UI:** a view editor.

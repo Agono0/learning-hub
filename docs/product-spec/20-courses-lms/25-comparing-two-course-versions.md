@@ -7,14 +7,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** LMS-167 area 20.
 - **What it does:** `diffCourses` compares two documents and changes neither.
 - **Rules and edge cases:**
-  - 1. 1. The function takes an old and a new course and returns a `CourseDiff`.
-  - 2. 2. Neither input is changed, and the result holds no live reference to them, `[unverified]`.
-  - 3. 3. Equal documents return `identical` true and an empty list.
-  - 4. 4. The same inputs always give the same output.
-  - 5. 5. The function does no I/O.
-  - 6. 6. A very large course still returns, with a bound on time `proposal` 2 seconds.
-  - 7. 7. Changed keys of the course shape not listed in the skip set are compared by field.
-  - 8. 8. A test freezes both inputs and asserts no throw and identical true for equal documents.
+  - 1. The function takes an old and a new course and returns a `CourseDiff`.
+  - 2. Neither input is changed, and the result holds no live reference to them, `[unverified]`.
+  - 3. Equal documents return `identical` true and an empty list.
+  - 4. The same inputs always give the same output.
+  - 5. The function does no I/O.
+  - 6. A very large course still returns, with a bound on time `proposal` 2 seconds.
+  - 7. Changed keys of the course shape not listed in the skip set are compared by field.
+  - 8. A test freezes both inputs and asserts no throw and identical true for equal documents.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** a compare action in the editor.
@@ -33,14 +33,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** LMS-235.
 - **What it does:** Every change is one of added, removed, changed, moved or reordered.
 - **Rules and edge cases:**
-  - 1. 1. A new entity key in the new document is added.
-  - 2. 2. A key only in the old document is removed.
-  - 3. 3. A field value difference on one key is changed, with the dotted field path.
-  - 4. 4. A key that kept its identity but changed parent is moved, with detail naming from and to.
-  - 5. 5. A shared set of keys in a different order is reordered, via `sharedOrderDiffers`.
-  - 6. 6. Order is checked only among shared keys, so an addition alone is not a reorder.
-  - 7. 7. A change has a key, a path and a label for people.
-  - 8. 8. A test builds one of each kind and asserts the five kinds and the counts.
+  - 1. A new entity key in the new document is added.
+  - 2. A key only in the old document is removed.
+  - 3. A field value difference on one key is changed, with the dotted field path.
+  - 4. A key that kept its identity but changed parent is moved, with detail naming from and to.
+  - 5. A shared set of keys in a different order is reordered, via `sharedOrderDiffers`.
+  - 6. Order is checked only among shared keys, so an addition alone is not a reorder.
+  - 7. A change has a key, a path and a label for people.
+  - 8. A test builds one of each kind and asserts the five kinds and the counts.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** grouped change lists.
@@ -59,14 +59,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** LMS-235.
 - **What it does:** The course-level compare skips the collections that are compared on their own.
 - **Rules and edge cases:**
-  - 1. 1. The set `COURSE_SKIP` holds modules, skills, projects and finalExam, so they are not compared as fields of the course.
-  - 2. 2. Those collections are compared as entities of their own kind.
-  - 3. 3. A change in a skipped collection still shows up under its own entity.
-  - 4. 4. A field not in the skip set is compared by value.
-  - 5. 5. Unknown fields are compared like known ones, so new fields are not missed.
-  - 6. 6. A field present in only one document is changed with before or after unset.
-  - 7. 7. Whitespace-only text changes are shown, not hidden, `proposal`.
-  - 8. 8. A test changes a lesson title and asserts one changed under lesson and none under course.
+  - 1. The set `COURSE_SKIP` holds modules, skills, projects and finalExam, so they are not compared as fields of the course.
+  - 2. Those collections are compared as entities of their own kind.
+  - 3. A change in a skipped collection still shows up under its own entity.
+  - 4. A field not in the skip set is compared by value.
+  - 5. Unknown fields are compared like known ones, so new fields are not missed.
+  - 6. A field present in only one document is changed with before or after unset.
+  - 7. Whitespace-only text changes are shown, not hidden, `proposal`.
+  - 8. A test changes a lesson title and asserts one changed under lesson and none under course.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** none.
@@ -85,14 +85,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** LMS-235.
 - **What it does:** A summary shows counts per kind and per entity.
 - **Rules and edge cases:**
-  - 1. 1. `summarizeDiff` counts each kind and each entity.
-  - 2. 2. The kind counts add up to the number of changes.
-  - 3. 3. An empty list gives all zero counts and identical true.
-  - 4. 4. The entity map holds only entities with a change.
-  - 5. 5. The summary is shown before the list.
-  - 6. 6. A learner who is enrolled sees the summary of what changed in their edition, LMS-163 rules apply.
-  - 7. 7. A count is exact, not rounded.
-  - 8. 8. A test sums the counts and asserts equality with the list length.
+  - 1. `summarizeDiff` counts each kind and each entity.
+  - 2. The kind counts add up to the number of changes.
+  - 3. An empty list gives all zero counts and identical true.
+  - 4. The entity map holds only entities with a change.
+  - 5. The summary is shown before the list.
+  - 6. A learner who is enrolled sees the summary of what changed in their edition, LMS-163 rules apply.
+  - 7. A count is exact, not rounded.
+  - 8. A test sums the counts and asserts equality with the list length.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** a summary line.
@@ -111,14 +111,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** LMS-235.
 - **What it does:** A learner can see what changed between the edition they hold and the current one.
 - **Rules and edge cases:**
-  - 1. 1. The two documents are the held edition and the latest.
-  - 2. 2. The diff is computed on the device.
-  - 3. 3. No change means a plain message that the course is the same.
-  - 4. 4. A removed lesson the learner already finished is shown with a note that progress is kept, LMS-178 rules.
-  - 5. 5. The learner may stay on their edition, per LMS-163.
-  - 6. 6. The comparison never starts an update.
-  - 7. 7. A large diff is shown in pages of 50 changes, `proposal`.
-  - 8. 8. A test compares two editions with a removed finished lesson and asserts the note.
+  - 1. The two documents are the held edition and the latest.
+  - 2. The diff is computed on the device.
+  - 3. No change means a plain message that the course is the same.
+  - 4. A removed lesson the learner already finished is shown with a note that progress is kept, LMS-178 rules.
+  - 5. The learner may stay on their edition, per LMS-163.
+  - 6. The comparison never starts an update.
+  - 7. A large diff is shown in pages of 50 changes, `proposal`.
+  - 8. A test compares two editions with a removed finished lesson and asserts the note.
 - **Data:** none new.
 - **API and events:** none.
 - **UI:** a what changed page.
@@ -137,14 +137,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** LMS-235.
 - **What it does:** A hostile or huge document cannot hang the compare.
 - **Rules and edge cases:**
-  - 1. 1. Documents come through the import checks and are bounded before the diff.
-  - 2. 2. The diff does not run on unvalidated input.
-  - 3. 3. A value shown in a change is clipped to 60 characters, as the `show` helper does.
-  - 4. 4. Clipping never changes the stored data.
-  - 5. 5. Document text is data and is never run.
-  - 6. 6. A document with 10000 exercises is compared within the time bound.
-  - 7. 7. A failure returns a message, not a crash.
-  - 8. 8. A test feeds 10000 exercises and asserts completion and a bounded output.
+  - 1. Documents come through the import checks and are bounded before the diff.
+  - 2. The diff does not run on unvalidated input.
+  - 3. A value shown in a change is clipped to 60 characters, as the `show` helper does.
+  - 4. Clipping never changes the stored data.
+  - 5. Document text is data and is never run.
+  - 6. A document with 10000 exercises is compared within the time bound.
+  - 7. A failure returns a message, not a crash.
+  - 8. A test feeds 10000 exercises and asserts completion and a bounded output.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** none.

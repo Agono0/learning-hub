@@ -7,14 +7,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** REL-2501 area 22.
 - **What it does:** The score is one formula with five terms and a clamp, and tests pin it.
 - **Rules and edge cases:**
-  - 1. 1. The score starts at 100.
-  - 2. 2. Errors cost 5, warnings 2, infos 0.5 and leeches 4 each.
-  - 3. 3. The result is rounded and clamped to 0 to 100.
-  - 4. 4. An empty deck scores 100.
-  - 5. 5. Total cards of 0 returns 100 even if counts are given.
-  - 6. 6. The score is explained in words on the screen.
-  - 7. 7. The score is a deck property and is never a grade of the learner.
-  - 8. 8. A test with 1 error, 2 warnings, 2 infos and 1 leech asserts 100 minus 5 minus 4 minus 1 minus 4, which is 86.
+  - 1. The score starts at 100.
+  - 2. Errors cost 5, warnings 2, infos 0.5 and leeches 4 each.
+  - 3. The result is rounded and clamped to 0 to 100.
+  - 4. An empty deck scores 100.
+  - 5. Total cards of 0 returns 100 even if counts are given.
+  - 6. The score is explained in words on the screen.
+  - 7. The score is a deck property and is never a grade of the learner.
+  - 8. A test with 1 error, 2 warnings, 2 infos and 1 leech asserts 100 minus 5 minus 4 minus 1 minus 4, which is 86.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** a score line.
@@ -33,14 +33,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** REL-2631.
 - **What it does:** A card with 8 lapses is a leech and is treated as one finding.
 - **Rules and edge cases:**
-  - 1. 1. The threshold is `LEECH_LAPSE_THRESHOLD`, 8.
-  - 2. 2. A card at 8 lapses is a leech.
-  - 3. 3. A card at 7 is not.
-  - 4. 4. A leech costs 4 points.
-  - 5. 5. The fix is a suspend action or a manual rewrite hint.
-  - 6. 6. A leech is never deleted by the doctor on its own.
-  - 7. 7. The learner can ignore a leech and the choice is kept.
-  - 8. 8. A test uses lapses 7 and 8 and asserts the difference.
+  - 1. The threshold is `LEECH_LAPSE_THRESHOLD`, 8.
+  - 2. A card at 8 lapses is a leech.
+  - 3. A card at 7 is not.
+  - 4. A leech costs 4 points.
+  - 5. The fix is a suspend action or a manual rewrite hint.
+  - 6. A leech is never deleted by the doctor on its own.
+  - 7. The learner can ignore a leech and the choice is kept.
+  - 8. A test uses lapses 7 and 8 and asserts the difference.
 - **Data:** lapses on the card, existing.
 - **API and events:** none.
 - **UI:** a leech list.
@@ -59,14 +59,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** REL-2631.
 - **What it does:** Every fix is one of five kinds and each says why.
 - **Rules and edge cases:**
-  - 1. 1. delete-card carries a card id, a rule and a reason.
-  - 2. 2. suspend-card carries a card id and a rule.
-  - 3. 3. rename-deck carries a deck id and a new name.
-  - 4. 4. regenerate-cloze carries a card id.
-  - 5. 5. manual carries rule, card ids and a hint, and changes nothing.
-  - 6. 6. Nothing runs without the learner choosing it.
-  - 7. 7. A delete is shown with the card text before it is applied.
-  - 8. 8. A test builds one of each action and asserts the fields.
+  - 1. delete-card carries a card id, a rule and a reason.
+  - 2. suspend-card carries a card id and a rule.
+  - 3. rename-deck carries a deck id and a new name.
+  - 4. regenerate-cloze carries a card id.
+  - 5. manual carries rule, card ids and a hint, and changes nothing.
+  - 6. Nothing runs without the learner choosing it.
+  - 7. A delete is shown with the card text before it is applied.
+  - 8. A test builds one of each action and asserts the fields.
 - **Data:** none.
 - **API and events:** none. Events: `doctor.action.applied` (`new`).
 - **UI:** an action list with a preview.
@@ -85,14 +85,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** REL-2631.
 - **What it does:** Applying an action is one step that can be undone.
 - **Rules and edge cases:**
-  - 1. 1. `applyDoctorAction` returns the operation to perform and does no I/O itself.
-  - 2. 2. A delete is held for 30 seconds in a trash before it is final, `proposal`.
-  - 3. 3. A suspend is reversible.
-  - 4. 4. A rename keeps the old name in history.
-  - 5. 5. A batch of actions is one transaction.
-  - 6. 6. A failed action leaves the deck as it was.
-  - 7. 7. The result states how many cards changed.
-  - 8. 8. A test applies a batch with one failing action and asserts nothing changed.
+  - 1. `applyDoctorAction` returns the operation to perform and does no I/O itself.
+  - 2. A delete is held for 30 seconds in a trash before it is final, `proposal`.
+  - 3. A suspend is reversible.
+  - 4. A rename keeps the old name in history.
+  - 5. A batch of actions is one transaction.
+  - 6. A failed action leaves the deck as it was.
+  - 7. The result states how many cards changed.
+  - 8. A test applies a batch with one failing action and asserts nothing changed.
 - **Data:** none new.
 - **API and events:** none.
 - **UI:** an undo toast.
@@ -111,14 +111,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** REL-2631.
 - **What it does:** Eight rules have hints that name the idea and the fix.
 - **Rules and edge cases:**
-  - 1. 1. W1, W2, W3, W9, W10, W14, W18 and W19 each have a hint.
-  - 2. 2. A hint names the principle and the fix.
-  - 3. 3. A hint cites its source by name only, with no link.
-  - 4. 4. A rule with no hint is a build error, `proposal`.
-  - 5. 5. Hints are English in code, Arabic hints are a gap.
-  - 6. 6. A hint is advice, not a verdict.
-  - 7. 7. The doctor never changes a card because of a hint.
-  - 8. 8. A test asserts every rule id the linter can emit has a hint or an automatic fix.
+  - 1. W1, W2, W3, W9, W10, W14, W18 and W19 each have a hint.
+  - 2. A hint names the principle and the fix.
+  - 3. A hint cites its source by name only, with no link.
+  - 4. A rule with no hint is a build error, `proposal`.
+  - 5. Hints are English in code, Arabic hints are a gap.
+  - 6. A hint is advice, not a verdict.
+  - 7. The doctor never changes a card because of a hint.
+  - 8. A test asserts every rule id the linter can emit has a hint or an automatic fix.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** a hint line.
@@ -137,14 +137,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** REL-2631.
 - **What it does:** The same deck gives the same diagnosis in the same order.
 - **Rules and edge cases:**
-  - 1. 1. `diagnoseDeck` is pure.
-  - 2. 2. Findings are ordered by rule id and then card id.
-  - 3. 3. Actions are ordered the same way.
-  - 4. 4. The deck is not changed by diagnosis.
-  - 5. 5. A deck of 10000 cards is diagnosed within 2 seconds, `proposal`.
-  - 6. 6. Duplicate pairs are listed once, not twice.
-  - 7. 7. No randomness is used.
-  - 8. 8. A test diagnoses a deck twice and asserts equal output.
+  - 1. `diagnoseDeck` is pure.
+  - 2. Findings are ordered by rule id and then card id.
+  - 3. Actions are ordered the same way.
+  - 4. The deck is not changed by diagnosis.
+  - 5. A deck of 10000 cards is diagnosed within 2 seconds, `proposal`.
+  - 6. Duplicate pairs are listed once, not twice.
+  - 7. No randomness is used.
+  - 8. A test diagnoses a deck twice and asserts equal output.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** none.

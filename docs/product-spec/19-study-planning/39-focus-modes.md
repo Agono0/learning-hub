@@ -7,14 +7,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** PLN-318 area 19.
 - **What it does:** Pomodoro, flowtime and countdown share one pure state machine.
 - **Rules and edge cases:**
-  - 1. 1. Strategies are pomodoro, flowtime and countdown.
-  - 2. 2. The module owns the rules and the timer owns the ticks.
-  - 3. 3. Time is injected as `nowMs`, with no hidden clock.
-  - 4. 4. A phase ends at a wall-clock instant, so resume after a pause is drift free.
-  - 5. 5. The state is validated by a schema on every advance.
-  - 6. 6. The state is stored by the timer glue.
-  - 7. 7. The same state and time always give the same result.
-  - 8. 8. A test advances the same state at the same instant twice and asserts equal output.
+  - 1. Strategies are pomodoro, flowtime and countdown.
+  - 2. The module owns the rules and the timer owns the ticks.
+  - 3. Time is injected as `nowMs`, with no hidden clock.
+  - 4. A phase ends at a wall-clock instant, so resume after a pause is drift free.
+  - 5. The state is validated by a schema on every advance.
+  - 6. The state is stored by the timer glue.
+  - 7. The same state and time always give the same result.
+  - 8. A test advances the same state at the same instant twice and asserts equal output.
 - **Data:** the focus mode state.
 - **API and events:** none.
 - **UI:** a strategy picker.
@@ -33,14 +33,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** PLN-409.
 - **What it does:** Pomodoro has set defaults and safe ranges.
 - **Rules and edge cases:**
-  - 1. 1. Focus defaults to 25 minutes, in the range 5 to 120.
-  - 2. 2. Break defaults to 5, in the range 1 to 60.
-  - 3. 3. Long break defaults to 15, in the range 5 to 60.
-  - 4. 4. A long break comes every 4th focus run by default, in the range 2 to 10.
-  - 5. 5. All values are whole numbers.
-  - 6. 6. A value outside the range is refused with its range.
-  - 7. 7. The learner can change them and keep the choice.
-  - 8. 8. A test asserts the defaults and a refusal for focus 4 and for focus 121.
+  - 1. Focus defaults to 25 minutes, in the range 5 to 120.
+  - 2. Break defaults to 5, in the range 1 to 60.
+  - 3. Long break defaults to 15, in the range 5 to 60.
+  - 4. A long break comes every 4th focus run by default, in the range 2 to 10.
+  - 5. All values are whole numbers.
+  - 6. A value outside the range is refused with its range.
+  - 7. The learner can change them and keep the choice.
+  - 8. A test asserts the defaults and a refusal for focus 4 and for focus 121.
 - **Data:** the pomodoro config.
 - **API and events:** none.
 - **UI:** a settings form.
@@ -59,14 +59,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** PLN-409.
 - **What it does:** A flowtime break is a share of the time focused, with a floor.
 - **Rules and edge cases:**
-  - 1. 1. The run ends when the learner stops.
-  - 2. 2. The break is the elapsed time times the ratio, default 20 percent.
-  - 3. 3. The ratio is a whole percent from 10 to 50.
-  - 4. 4. The break is at least the minimum, default 5 and range 1 to 30.
-  - 5. 5. The open phase end is parked 24 hours out.
-  - 6. 6. A run left open past 24 hours ends on its own, `[unverified]`.
-  - 7. 7. The learner is shown the earned break before it starts.
-  - 8. 8. A test with a 50 minute run asserts a 10 minute break, and a 10 minute run asserts the 5 minute floor.
+  - 1. The run ends when the learner stops.
+  - 2. The break is the elapsed time times the ratio, default 20 percent.
+  - 3. The ratio is a whole percent from 10 to 50.
+  - 4. The break is at least the minimum, default 5 and range 1 to 30.
+  - 5. The open phase end is parked 24 hours out.
+  - 6. A run left open past 24 hours ends on its own, `[unverified]`.
+  - 7. The learner is shown the earned break before it starts.
+  - 8. A test with a 50 minute run asserts a 10 minute break, and a 10 minute run asserts the 5 minute floor.
 - **Data:** the flowtime config.
 - **API and events:** none.
 - **UI:** a stop button with an earned-break line.
@@ -85,14 +85,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** PLN-409.
 - **What it does:** A countdown is one fixed block that defaults to what is left of the task.
 - **Rules and edge cases:**
-  - 1. 1. Minutes default to 25, in the range 1 to 240.
-  - 2. 2. The default for a task is its remaining estimate.
-  - 3. 3. A remainder over 240 is cut to 240.
-  - 4. 4. A remainder under 1 gives 1.
-  - 5. 5. A task with no estimate uses 25.
-  - 6. 6. The learner can change the minutes before starting.
-  - 7. 7. A countdown ends with one event.
-  - 8. 8. A test with a remainder of 300 asserts 240 and a missing estimate asserts 25.
+  - 1. Minutes default to 25, in the range 1 to 240.
+  - 2. The default for a task is its remaining estimate.
+  - 3. A remainder over 240 is cut to 240.
+  - 4. A remainder under 1 gives 1.
+  - 5. A task with no estimate uses 25.
+  - 6. The learner can change the minutes before starting.
+  - 7. A countdown ends with one event.
+  - 8. A test with a remainder of 300 asserts 240 and a missing estimate asserts 25.
 - **Data:** the countdown config.
 - **API and events:** none.
 - **UI:** a minutes field.
@@ -111,14 +111,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** PLN-409.
 - **What it does:** A focus run can log its time against one task and nothing else.
 - **Rules and edge cases:**
-  - 1. 1. The state holds an optional task id.
-  - 2. 2. While a mode runs, ticks are logged against that task with source focus.
-  - 3. 3. Without a task id the mode is untracked.
-  - 4. 4. Binding a task does not change the task's due date or status.
-  - 5. 5. A task deleted mid-run turns the run into an untracked one.
-  - 6. 6. Time is logged on the device.
-  - 7. 7. The learner can unbind at any time.
-  - 8. 8. A test runs a bound mode for 25 minutes and asserts 25 minutes logged with source focus.
+  - 1. The state holds an optional task id.
+  - 2. While a mode runs, ticks are logged against that task with source focus.
+  - 3. Without a task id the mode is untracked.
+  - 4. Binding a task does not change the task's due date or status.
+  - 5. A task deleted mid-run turns the run into an untracked one.
+  - 6. Time is logged on the device.
+  - 7. The learner can unbind at any time.
+  - 8. A test runs a bound mode for 25 minutes and asserts 25 minutes logged with source focus.
 - **Data:** time entries.
 - **API and events:** none.
 - **UI:** a task chip on the timer.
@@ -137,14 +137,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** PLN-409.
 - **What it does:** Each phase change gives its events once, however often the timer ticks.
 - **Rules and edge cases:**
-  - 1. 1. Events are phase_complete and long_break_start.
-  - 2. 2. A phase that ends starts the next at once with a new end time.
-  - 3. 3. A long break gives long_break_start too.
-  - 4. 4. Advancing again at the same instant gives no new event.
-  - 5. 5. A long pause past several phases is reconciled in one call, `[unverified]` how many events.
-  - 6. 6. Events tell the glue to log and notify.
-  - 7. 7. A notification follows the learner's quiet hours.
-  - 8. 8. A test advances twice at one instant and asserts events only the first time.
+  - 1. Events are phase_complete and long_break_start.
+  - 2. A phase that ends starts the next at once with a new end time.
+  - 3. A long break gives long_break_start too.
+  - 4. Advancing again at the same instant gives no new event.
+  - 5. A long pause past several phases is reconciled in one call, `[unverified]` how many events.
+  - 6. Events tell the glue to log and notify.
+  - 7. A notification follows the learner's quiet hours.
+  - 8. A test advances twice at one instant and asserts events only the first time.
 - **Data:** none.
 - **API and events:** the events `focus.phase.completed` (`new`).
 - **UI:** a notice at a phase end.

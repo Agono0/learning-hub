@@ -7,14 +7,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** PLN-318 area 19.
 - **What it does:** A learner sees how many reviews are due on each coming day, to plan time.
 - **Rules and edge cases:**
-  - 1. 1. `forecastHistogram` groups cards into daily buckets.
-  - 2. 2. The window is a stated number of days, shown on the chart.
-  - 3. 3. A day count is exact and the chart also states the total.
-  - 4. 4. A card with no due date is not counted and the count of such cards is shown.
-  - 5. 5. The forecast is local and is recomputed on change.
-  - 6. 6. A day above the learner's daily limit is marked as heavy in words.
-  - 7. 7. The chart has a text table alternative.
-  - 8. 8. A test builds cards due on three days and asserts bucket counts, and a no-date card asserts the extra count.
+  - 1. `forecastHistogram` groups cards into daily buckets.
+  - 2. The window is a stated number of days, shown on the chart.
+  - 3. A day count is exact and the chart also states the total.
+  - 4. A card with no due date is not counted and the count of such cards is shown.
+  - 5. The forecast is local and is recomputed on change.
+  - 6. A day above the learner's daily limit is marked as heavy in words.
+  - 7. The chart has a text table alternative.
+  - 8. A test builds cards due on three days and asserts bucket counts, and a no-date card asserts the extra count.
 - **Data:** none stored.
 - **API and events:** none.
 - **UI:** a forecast chart and table.
@@ -33,14 +33,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** PLN-356.
 - **What it does:** Calibration is shown as how well the learner's predicted recall matched what happened.
 - **Rules and edge cases:**
-  - 1. 1. The score is the mean squared error between predicted recall and the outcome, per the doc comment.
-  - 2. 2. A predicted value outside 0 to 1 or not finite is skipped.
-  - 3. 3. A rating above 1 counts as recalled.
-  - 4. 4. No usable review returns null and the screen says not enough data.
-  - 5. 5. The value is rounded to 4 decimals.
-  - 6. 6. The screen explains 0 as perfect and 0.25 as a coin flip in words.
-  - 7. 7. The screen never grades the learner as good or bad.
-  - 8. 8. A test feeds four reviews and asserts the exact score, and an empty list asserts null.
+  - 1. The score is the mean squared error between predicted recall and the outcome, per the doc comment.
+  - 2. A predicted value outside 0 to 1 or not finite is skipped.
+  - 3. A rating above 1 counts as recalled.
+  - 4. No usable review returns null and the screen says not enough data.
+  - 5. The value is rounded to 4 decimals.
+  - 6. The screen explains 0 as perfect and 0.25 as a coin flip in words.
+  - 7. The screen never grades the learner as good or bad.
+  - 8. A test feeds four reviews and asserts the exact score, and an empty list asserts null.
 - **Data:** none stored.
 - **API and events:** none.
 - **UI:** a calibration card.
@@ -59,14 +59,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** PLN-356.
 - **What it does:** The status says which way predictions lean, with a floor of data.
 - **Rules and edge cases:**
-  - 1. 1. `CalibrationMetrics.status` has four values.
-  - 2. 2. A bias above zero means predicted above actual, so overconfident, `[unverified]` sign convention.
-  - 3. 3. Too few reviews gives insufficient-data and no bias claim.
-  - 4. 4. The minimum review count is a constant recorded when read at lines 154 to 210, `[unverified]` here.
-  - 5. 5. The interpretation text is advice about study, not a verdict.
-  - 6. 6. The status changes only when the data supports it, with no flicker from one review.
-  - 7. 7. The learner can see the number of reviews used.
-  - 8. 8. A test feeds 5 reviews and asserts insufficient-data.
+  - 1. `CalibrationMetrics.status` has four values.
+  - 2. A bias above zero means predicted above actual, so overconfident, `[unverified]` sign convention.
+  - 3. Too few reviews gives insufficient-data and no bias claim.
+  - 4. The minimum review count is a constant recorded when read at lines 154 to 210, `[unverified]` here.
+  - 5. The interpretation text is advice about study, not a verdict.
+  - 6. The status changes only when the data supports it, with no flicker from one review.
+  - 7. The learner can see the number of reviews used.
+  - 8. A test feeds 5 reviews and asserts insufficient-data.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** a status line.
@@ -85,14 +85,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** PLN-356.
 - **What it does:** A curve compares predicted recall bands to actual recall.
 - **Rules and edge cases:**
-  - 1. 1. `calibrationCurve` returns buckets of predicted value with the actual rate.
-  - 2. 2. A bucket with fewer than a stated number of reviews is drawn faint and labelled few.
-  - 3. 3. The chart has a text table alternative.
-  - 4. 4. The diagonal reference is labelled as perfect.
-  - 5. 5. Hovering or focusing a bucket shows its count.
-  - 6. 6. No bucket is hidden.
-  - 7. 7. The curve uses the learner's own reviews only.
-  - 8. 8. A test feeds reviews across three bands and asserts counts per bucket.
+  - 1. `calibrationCurve` returns buckets of predicted value with the actual rate.
+  - 2. A bucket with fewer than a stated number of reviews is drawn faint and labelled few.
+  - 3. The chart has a text table alternative.
+  - 4. The diagonal reference is labelled as perfect.
+  - 5. Hovering or focusing a bucket shows its count.
+  - 6. No bucket is hidden.
+  - 7. The curve uses the learner's own reviews only.
+  - 8. A test feeds reviews across three bands and asserts counts per bucket.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** a curve and a table.
@@ -111,14 +111,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** PLN-356.
 - **What it does:** A heatmap shows reviews per day without ranking or streak pressure.
 - **Rules and edge cases:**
-  - 1. 1. `heatmapData` takes day and review counts and returns points.
-  - 2. 2. A day with no reviews is shown as empty, not as a failure.
-  - 3. 3. No streak counter is shown on this view.
-  - 4. 4. Colour has a text alternative with the number.
-  - 5. 5. The window is stated.
-  - 6. 6. The view is for the learner only.
-  - 7. 7. Days follow the learner's time zone, via the zone rules.
-  - 8. 8. A test feeds three days and asserts points, with the empty day present.
+  - 1. `heatmapData` takes day and review counts and returns points.
+  - 2. A day with no reviews is shown as empty, not as a failure.
+  - 3. No streak counter is shown on this view.
+  - 4. Colour has a text alternative with the number.
+  - 5. The window is stated.
+  - 6. The view is for the learner only.
+  - 7. Days follow the learner's time zone, via the zone rules.
+  - 8. A test feeds three days and asserts points, with the empty day present.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** a heatmap and a table.
@@ -137,14 +137,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** PLN-356.
 - **What it does:** The learner sees which hours their recall is stronger, and the planner may suggest them.
 - **Rules and edge cases:**
-  - 1. 1. `timeOfDayPerformance` groups by hour with options.
-  - 2. 2. An hour with few reviews is marked low data.
-  - 3. 3. The suggestion uses hours with enough data only.
-  - 4. 4. The suggestion is a range and an override is always possible.
-  - 5. 5. The view is shown with the number of reviews per hour.
-  - 6. 6. A time zone change moves reviews to local hours by their stored time.
-  - 7. 7. No comparison with other learners exists.
-  - 8. 8. A test feeds two hours of unequal data and asserts the low-data mark.
+  - 1. `timeOfDayPerformance` groups by hour with options.
+  - 2. An hour with few reviews is marked low data.
+  - 3. The suggestion uses hours with enough data only.
+  - 4. The suggestion is a range and an override is always possible.
+  - 5. The view is shown with the number of reviews per hour.
+  - 6. A time zone change moves reviews to local hours by their stored time.
+  - 7. No comparison with other learners exists.
+  - 8. A test feeds two hours of unequal data and asserts the low-data mark.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** an hour chart and a suggestion.

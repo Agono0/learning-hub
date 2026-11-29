@@ -7,14 +7,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** REL-2501 area 22.
 - **What it does:** A manifest, patch or pointer with a plain http URL fails validation before download.
 - **Rules and edge cases:**
-  - 1. 1. `assertHttps` runs inside the zod schemas, as the header states.
-  - 2. 2. A manifest with one http URL among https ones is refused whole.
-  - 3. 3. A refusal names the field path.
-  - 4. 4. A refused document is never partly used.
-  - 5. 5. A relative URL is refused.
-  - 6. 6. A URL with credentials in it is refused, `proposal`.
-  - 7. 7. The rule applies to manifest, patch and pointer alike.
-  - 8. 8. A test feeds each of the three with one http URL and asserts a named refusal.
+  - 1. `assertHttps` runs inside the zod schemas, as the header states.
+  - 2. A manifest with one http URL among https ones is refused whole.
+  - 3. A refusal names the field path.
+  - 4. A refused document is never partly used.
+  - 5. A relative URL is refused.
+  - 6. A URL with credentials in it is refused, `proposal`.
+  - 7. The rule applies to manifest, patch and pointer alike.
+  - 8. A test feeds each of the three with one http URL and asserts a named refusal.
 - **Data:** none.
 - **API and events:** none. Events: `update.refused` (`new`).
 - **UI:** an update failed notice with a plain reason.
@@ -33,14 +33,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** REL-2601.
 - **What it does:** An update is never applied without the learner asking.
 - **Rules and edge cases:**
-  - 1. 1. `autoApply` is a literal false in `updateSettingsSchema`.
-  - 2. 2. A stored settings blob with autoApply true fails to parse and the defaults are used.
-  - 3. 3. The only widening of the literal is a reviewed spec change.
-  - 4. 4. A download may run without asking, only the apply step asks, `[unverified]` since the header says ask-first apply and does not state download.
-  - 5. 5. The ask names the version and the channel.
-  - 6. 6. A declined update asks again no sooner than the next check, and not more than once per day, `proposal`.
-  - 7. 7. An update never applies during a focus session.
-  - 8. 8. A test parses autoApply true and asserts failure.
+  - 1. `autoApply` is a literal false in `updateSettingsSchema`.
+  - 2. A stored settings blob with autoApply true fails to parse and the defaults are used.
+  - 3. The only widening of the literal is a reviewed spec change.
+  - 4. A download may run without asking, only the apply step asks, `[unverified]` since the header says ask-first apply and does not state download.
+  - 5. The ask names the version and the channel.
+  - 6. A declined update asks again no sooner than the next check, and not more than once per day, `proposal`.
+  - 7. An update never applies during a focus session.
+  - 8. A test parses autoApply true and asserts failure.
 - **Data:** the settings blob.
 - **API and events:** none. Events: `update.declined` (`new`).
 - **UI:** an update prompt.
@@ -59,14 +59,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** REL-2601.
 - **What it does:** Newer means newer by one defined rule, including nightly tags.
 - **Rules and edge cases:**
-  - 1. 1. `compareVersions` returns -1, 0 or 1.
-  - 2. 2. It reads semver-like versions and nightly tags of the form nightly-YYYYMMDD-sha, per the header.
-  - 3. 3. Two nightlies are ordered by date and the sha does not decide order.
-  - 4. 4. A malformed version is handled by a stated rule that the spec records after reading lines 300 to 360, `[unverified]` here.
-  - 5. 5. Equal versions are 0 and offer no update.
-  - 6. 6. A downgrade is never offered.
-  - 7. 7. The function is pure.
-  - 8. 8. A test orders ten mixed versions and asserts a total order, with symmetric results.
+  - 1. `compareVersions` returns -1, 0 or 1.
+  - 2. It reads semver-like versions and nightly tags of the form nightly-YYYYMMDD-sha, per the header.
+  - 3. Two nightlies are ordered by date and the sha does not decide order.
+  - 4. A malformed version is handled by a stated rule that the spec records after reading lines 300 to 360, `[unverified]` here.
+  - 5. Equal versions are 0 and offer no update.
+  - 6. A downgrade is never offered.
+  - 7. The function is pure.
+  - 8. A test orders ten mixed versions and asserts a total order, with symmetric results.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** none.
@@ -85,14 +85,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** REL-2601.
 - **What it does:** A client reads a small pointer first and the manifest only when the version is newer.
 - **Rules and edge cases:**
-  - 1. 1. A pointer names the current version and the manifest URL.
-  - 2. 2. If the pointer version is not newer, the client stops and fetches nothing else.
-  - 3. 3. If newer, the manifest is fetched and verified before use.
-  - 4. 4. A manifest that fails verification is treated as hostile and discarded, per the header.
-  - 5. 5. A pointer fetch failure is transient and retried on the next check.
-  - 6. 6. A check is no more often than once an hour by default, `proposal`.
-  - 7. 7. The client reports the check result in words and the time.
-  - 8. 8. A test serves a pointer with the same version and asserts no manifest fetch.
+  - 1. A pointer names the current version and the manifest URL.
+  - 2. If the pointer version is not newer, the client stops and fetches nothing else.
+  - 3. If newer, the manifest is fetched and verified before use.
+  - 4. A manifest that fails verification is treated as hostile and discarded, per the header.
+  - 5. A pointer fetch failure is transient and retried on the next check.
+  - 6. A check is no more often than once an hour by default, `proposal`.
+  - 7. The client reports the check result in words and the time.
+  - 8. A test serves a pointer with the same version and asserts no manifest fetch.
 - **Data:** the installed manifest record.
 - **API and events:** the pointer URL on GitHub Releases.
 - **UI:** a check result line.
@@ -111,14 +111,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** REL-2601.
 - **What it does:** A patch applies only from the exact version it was built for.
 - **Rules and edge cases:**
-  - 1. 1. A patch lists a `fromVersion` and the lookup at line 417 matches with `compareVersions` equality.
-  - 2. 2. No match means the full manifest route is used.
-  - 3. 3. A patch hash mismatch discards the patch and falls back to full files.
-  - 4. 4. A fallback is recorded.
-  - 5. 5. A patch is never chained across versions, `proposal`.
-  - 6. 6. Files whose hash is unchanged are not downloaded.
-  - 7. 7. The downloaded size is shown before the ask.
-  - 8. 8. A test asks for a patch from a version with none and asserts the full route.
+  - 1. A patch lists a `fromVersion` and the lookup at line 417 matches with `compareVersions` equality.
+  - 2. No match means the full manifest route is used.
+  - 3. A patch hash mismatch discards the patch and falls back to full files.
+  - 4. A fallback is recorded.
+  - 5. A patch is never chained across versions, `proposal`.
+  - 6. Files whose hash is unchanged are not downloaded.
+  - 7. The downloaded size is shown before the ask.
+  - 8. A test asks for a patch from a version with none and asserts the full route.
 - **Data:** none.
 - **API and events:** none. Events: `update.patch.fallback` (`new`).
 - **UI:** a size line in the prompt.
@@ -137,14 +137,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** REL-2601.
 - **What it does:** A store-distributed build never updates itself.
 - **Rules and edge cases:**
-  - 1. 1. The header says Play builds bake in the channel value play and must never self-update.
-  - 2. 2. The gate is in the client service layer, not in core.
-  - 3. 3. A build with the play channel does not check for updates.
-  - 4. 4. The settings page says updates come from the store on that build.
-  - 5. 5. No update UI offers an install on that build.
-  - 6. 6. A test builds the client with the play channel and asserts no check is made.
-  - 7. 7. The play value is not one of the three channel names, so it cannot be set from settings.
-  - 8. 8. A build with an unknown channel value is refused at start.
+  - 1. The header says Play builds bake in the channel value play and must never self-update.
+  - 2. The gate is in the client service layer, not in core.
+  - 3. A build with the play channel does not check for updates.
+  - 4. The settings page says updates come from the store on that build.
+  - 5. No update UI offers an install on that build.
+  - 6. A test builds the client with the play channel and asserts no check is made.
+  - 7. The play value is not one of the three channel names, so it cannot be set from settings.
+  - 8. A build with an unknown channel value is refused at start.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** a settings line.

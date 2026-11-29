@@ -7,14 +7,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** LMS-253 area 20.
 - **What it does:** The review report always carries its disclaimer.
 - **Rules and edge cases:**
-  - 1. 1. The disclaimer says findings are text heuristics.
-  - 2. 2. It says they point at places worth a second look.
-  - 3. 3. It says they do not measure how well the course teaches.
-  - 4. 4. It says every finding can be dismissed.
-  - 5. 5. The disclaimer is in the screen and in the Markdown export.
-  - 6. 6. No score or grade of the course is computed from findings.
-  - 7. 7. Findings are for the author only.
-  - 8. 8. A test asserts the disclaimer text in both outputs and no overall score field.
+  - 1. The disclaimer says findings are text heuristics.
+  - 2. It says they point at places worth a second look.
+  - 3. It says they do not measure how well the course teaches.
+  - 4. It says every finding can be dismissed.
+  - 5. The disclaimer is in the screen and in the Markdown export.
+  - 6. No score or grade of the course is computed from findings.
+  - 7. Findings are for the author only.
+  - 8. A test asserts the disclaimer text in both outputs and no overall score field.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** a report page with the disclaimer on top.
@@ -33,14 +33,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** LMS-307.
 - **What it does:** A rule gives its title, severity, what it measures and when a hit is fine.
 - **Rules and edge cases:**
-  - 1. 1. A rule has an id, a title, a severity, a measure and a note.
-  - 2. 2. The note says when a hit is not a problem.
-  - 3. 3. Severities are info, warn and error-like levels as defined in the shared type, `[unverified]`.
-  - 4. 4. Most exercise rules are info.
-  - 5. 5. A rule id is stable and prefixed by its area, such as ex.
-  - 6. 6. `ruleInfo(id)` returns the record for help text.
-  - 7. 7. Rules can be turned off by the author per course, `proposal`.
-  - 8. 8. A test asserts every rule has a non-empty note.
+  - 1. A rule has an id, a title, a severity, a measure and a note.
+  - 2. The note says when a hit is not a problem.
+  - 3. Severities are info, warn and error-like levels as defined in the shared type, `[unverified]`.
+  - 4. Most exercise rules are info.
+  - 5. A rule id is stable and prefixed by its area, such as ex.
+  - 6. `ruleInfo(id)` returns the record for help text.
+  - 7. Rules can be turned off by the author per course, `proposal`.
+  - 8. A test asserts every rule has a non-empty note.
 - **Data:** the rule list.
 - **API and events:** none.
 - **UI:** a rule help popover.
@@ -59,14 +59,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** LMS-307.
 - **What it does:** Very short and very long prompts are flagged gently.
 - **Rules and edge cases:**
-  - 1. 1. A prompt under 4 words is info, with the note that card style recall is fine.
-  - 2. 2. A prompt over 160 words is info, with the note that case studies need length.
-  - 3. 3. Words are counted by whitespace.
-  - 4. 4. Arabic prompts are counted the same way.
-  - 5. 5. A hit does not block saving.
-  - 6. 6. A hit can be dismissed.
-  - 7. 7. A dismissal is kept with the course.
-  - 8. 8. A test asserts a 3 word and a 161 word prompt each give a finding and a 4 and a 160 word prompt do not.
+  - 1. A prompt under 4 words is info, with the note that card style recall is fine.
+  - 2. A prompt over 160 words is info, with the note that case studies need length.
+  - 3. Words are counted by whitespace.
+  - 4. Arabic prompts are counted the same way.
+  - 5. A hit does not block saving.
+  - 6. A hit can be dismissed.
+  - 7. A dismissal is kept with the course.
+  - 8. A test asserts a 3 word and a 161 word prompt each give a finding and a 4 and a 160 word prompt do not.
 - **Data:** dismissals `[unverified]`.
 - **API and events:** none.
 - **UI:** a finding row with a dismiss button.
@@ -85,14 +85,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** LMS-307.
 - **What it does:** A lesson is checked for the balance of its exercise types and answer positions.
 - **Rules and edge cases:**
-  - 1. 1. `lintLessonMix` checks the kinds of exercises in one lesson.
-  - 2. 2. `mcqPositionStats` counts where the right answer sits in multiple choice items.
-  - 3. 3. A lesson whose right answers are mostly in one position gets an info finding.
-  - 4. 4. Small lessons are not flagged, since the numbers are too small.
-  - 5. 5. The check reads positions only and never the text.
-  - 6. 6. The finding says when it is fine.
-  - 7. 7. The position check follows shuffle settings, since a shuffled item has no fixed position, `[unverified]`.
-  - 8. 8. A test builds 10 items with answer 1 in each and asserts a finding, and 3 items give none.
+  - 1. `lintLessonMix` checks the kinds of exercises in one lesson.
+  - 2. `mcqPositionStats` counts where the right answer sits in multiple choice items.
+  - 3. A lesson whose right answers are mostly in one position gets an info finding.
+  - 4. Small lessons are not flagged, since the numbers are too small.
+  - 5. The check reads positions only and never the text.
+  - 6. The finding says when it is fine.
+  - 7. The position check follows shuffle settings, since a shuffled item has no fixed position, `[unverified]`.
+  - 8. A test builds 10 items with answer 1 in each and asserts a finding, and 3 items give none.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** a finding with a position histogram.
@@ -111,14 +111,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** LMS-307.
 - **What it does:** The report can be exported as Markdown for an author to share or keep.
 - **Rules and edge cases:**
-  - 1. 1. `reportToMarkdown` takes a report and a title, default Course review.
-  - 2. 2. The output starts with the title and the disclaimer.
-  - 3. 3. Findings are grouped by rule and listed with their path.
-  - 4. 4. The export holds no learner data.
-  - 5. 5. It holds no card text beyond the short clip in each finding.
-  - 6. 6. The file is built on the device.
-  - 7. 7. Findings that were dismissed are marked and not hidden, `proposal`.
-  - 8. 8. A test exports a report with 3 findings and asserts the title, the disclaimer and 3 paths.
+  - 1. `reportToMarkdown` takes a report and a title, default Course review.
+  - 2. The output starts with the title and the disclaimer.
+  - 3. Findings are grouped by rule and listed with their path.
+  - 4. The export holds no learner data.
+  - 5. It holds no card text beyond the short clip in each finding.
+  - 6. The file is built on the device.
+  - 7. Findings that were dismissed are marked and not hidden, `proposal`.
+  - 8. A test exports a report with 3 findings and asserts the title, the disclaimer and 3 paths.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** an export button.
@@ -137,14 +137,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** LMS-307.
 - **What it does:** The analysis is pure, bounded and runs on a validated course only.
 - **Rules and edge cases:**
-  - 1. 1. `analyzeCourse` takes a validated course and options.
-  - 2. 2. It runs the exercise, alignment and other rule groups.
-  - 3. 3. It never changes the course.
-  - 4. 4. It makes the same report for the same course.
-  - 5. 5. A very large course of 500 lessons completes within 5 seconds, `proposal`.
-  - 6. 6. An invalid course is refused with a pointer to validation.
-  - 7. 7. Findings carry a path to the item.
-  - 8. 8. A test analyses the same course twice and asserts equal reports and an unchanged input.
+  - 1. `analyzeCourse` takes a validated course and options.
+  - 2. It runs the exercise, alignment and other rule groups.
+  - 3. It never changes the course.
+  - 4. It makes the same report for the same course.
+  - 5. A very large course of 500 lessons completes within 5 seconds, `proposal`.
+  - 6. An invalid course is refused with a pointer to validation.
+  - 7. Findings carry a path to the item.
+  - 8. A test analyses the same course twice and asserts equal reports and an unchanged input.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** an analyse button with a count.

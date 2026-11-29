@@ -7,14 +7,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** LMS-223.
 - **What it does:** A certificate is issued when the course rules are met, once per course.
 - **Rules and edge cases:**
-  - 1. 1. The rule for issue is stated on the course page and is checked from stored records.
-  - 2. 2. One certificate per course exists, and a second issue returns the same row.
-  - 3. 3. The row keeps `code` on re-issue, as the schema comment says.
-  - 4. 4. `snapshot` records title, hours and exam score at the moment of issue.
-  - 5. 5. A later change to the course does not change the snapshot.
-  - 6. 6. A certificate is never issued for a retired course not completed before retirement.
-  - 7. 7. Issue is one transaction.
-  - 8. 8. A test issues twice and asserts one row and the same code.
+  - 1. The rule for issue is stated on the course page and is checked from stored records.
+  - 2. One certificate per course exists, and a second issue returns the same row.
+  - 3. The row keeps `code` on re-issue, as the schema comment says.
+  - 4. `snapshot` records title, hours and exam score at the moment of issue.
+  - 5. A later change to the course does not change the snapshot.
+  - 6. A certificate is never issued for a retired course not completed before retirement.
+  - 7. Issue is one transaction.
+  - 8. A test issues twice and asserts one row and the same code.
 - **Data:** `certificates`, existing.
 - **API and events:** `POST /api/courses/:id/certificate` (`new`). Events: `certificate.issued` (`new`).
 - **UI:** an Issue action.
@@ -33,14 +33,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** LMS-229.
 - **What it does:** The code is short, readable and checkable by a person.
 - **Rules and edge cases:**
-  - 1. 1. The code uses a letter set that avoids look-alike characters.
-  - 2. 2. The code has a check character so a typo is detected, `proposal`.
-  - 3. 3. The code is unique across certificates in the database.
-  - 4. 4. The code carries no personal data.
-  - 5. 5. Checking a code is done on the device by looking it up, and says found or not found only.
-  - 6. 6. A found code shows the course title and date, not the score, unless the learner shares it.
-  - 7. 7. Codes are not guessable by counting.
-  - 8. 8. A test generates 1000 codes and asserts uniqueness and no look-alike characters.
+  - 1. The code uses a letter set that avoids look-alike characters.
+  - 2. The code has a check character so a typo is detected, `proposal`.
+  - 3. The code is unique across certificates in the database.
+  - 4. The code carries no personal data.
+  - 5. Checking a code is done on the device by looking it up, and says found or not found only.
+  - 6. A found code shows the course title and date, not the score, unless the learner shares it.
+  - 7. Codes are not guessable by counting.
+  - 8. A test generates 1000 codes and asserts uniqueness and no look-alike characters.
 - **Data:** the existing `code` column.
 - **API and events:** none. Events: `certificate.checked` (`new`).
 - **UI:** a check field.
@@ -59,14 +59,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** LMS-229.
 - **What it does:** A certificate shows as a page the learner can print or save as a file.
 - **Rules and edge cases:**
-  - 1. 1. The page is made from `snapshot`, so it never reads current course data.
-  - 2. 2. It prints on A4 and Letter without clipping.
-  - 3. 3. It contains the title, the date, the hours and the code.
-  - 4. 4. It contains no score unless the learner chose to include it.
-  - 5. 5. A file is saved on the device and never uploaded.
-  - 6. 6. Arabic names and titles render right to left with joined letters.
-  - 7. 7. A certificate for a deleted course cannot be opened, because the cascade removed it.
-  - 8. 8. A test renders both languages and asserts the code and date are present.
+  - 1. The page is made from `snapshot`, so it never reads current course data.
+  - 2. It prints on A4 and Letter without clipping.
+  - 3. It contains the title, the date, the hours and the code.
+  - 4. It contains no score unless the learner chose to include it.
+  - 5. A file is saved on the device and never uploaded.
+  - 6. Arabic names and titles render right to left with joined letters.
+  - 7. A certificate for a deleted course cannot be opened, because the cascade removed it.
+  - 8. A test renders both languages and asserts the code and date are present.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** a certificate page and a print view.
@@ -85,14 +85,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** LMS-229.
 - **What it does:** Deleting a course deletes its certificate and the learner is warned first.
 - **Rules and edge cases:**
-  - 1. 1. The cascade at the `courseId` reference removes the certificate with the course.
-  - 2. 2. The delete confirm says a certificate exists and will be lost.
-  - 3. 3. A learner can save the certificate file before deleting.
-  - 4. 4. Retiring a course instead of deleting keeps the certificate.
-  - 5. 5. The warning appears only when a certificate exists.
-  - 6. 6. A delete without the warning is a defect.
-  - 7. 7. A restored backup brings the certificate back with the course.
-  - 8. 8. A test deletes a course with a certificate and asserts the warning was shown.
+  - 1. The cascade at the `courseId` reference removes the certificate with the course.
+  - 2. The delete confirm says a certificate exists and will be lost.
+  - 3. A learner can save the certificate file before deleting.
+  - 4. Retiring a course instead of deleting keeps the certificate.
+  - 5. The warning appears only when a certificate exists.
+  - 6. A delete without the warning is a defect.
+  - 7. A restored backup brings the certificate back with the course.
+  - 8. A test deletes a course with a certificate and asserts the warning was shown.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** a confirm dialog line.
@@ -111,14 +111,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** LMS-229.
 - **What it does:** A learner can share a certificate and chooses what it shows.
 - **Rules and edge cases:**
-  - 1. 1. Sharing is an explicit action.
-  - 2. 2. The shared content is title, date, hours and code, with score off by default.
-  - 3. 3. A shared file has no learner id or device id.
-  - 4. 4. A link to the certificate is not created, only a file.
-  - 5. 5. A share can be revoked only by deleting the file the learner sent, and the help says so.
-  - 6. 6. No ranking or public listing of certificates exists.
-  - 7. 7. The share action is counted and the target is not logged.
-  - 8. 8. A test shares with defaults and asserts no score field.
+  - 1. Sharing is an explicit action.
+  - 2. The shared content is title, date, hours and code, with score off by default.
+  - 3. A shared file has no learner id or device id.
+  - 4. A link to the certificate is not created, only a file.
+  - 5. A share can be revoked only by deleting the file the learner sent, and the help says so.
+  - 6. No ranking or public listing of certificates exists.
+  - 7. The share action is counted and the target is not logged.
+  - 8. A test shares with defaults and asserts no score field.
 - **Data:** none.
 - **API and events:** none. Events: `certificate.shared` (`new`).
 - **UI:** a share action.
@@ -137,14 +137,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** LMS-229.
 - **What it does:** The snapshot is a small fixed set of facts.
 - **Rules and edge cases:**
-  - 1. 1. The allowed keys are title, hours, exam score and issue date, `proposal` for the exact list.
-  - 2. 2. An unknown key is refused at write.
-  - 3. 3. The snapshot is at most 2 KB.
-  - 4. 4. Values are text or numbers only.
-  - 5. 5. The snapshot never holds a learner name unless the learner added one for display.
-  - 6. 6. A name, if added, is stored in the snapshot only and never elsewhere.
-  - 7. 7. A snapshot is read only after issue.
-  - 8. 8. A test writes an unknown key and an oversize snapshot and asserts both refused.
+  - 1. The allowed keys are title, hours, exam score and issue date, `proposal` for the exact list.
+  - 2. An unknown key is refused at write.
+  - 3. The snapshot is at most 2 KB.
+  - 4. Values are text or numbers only.
+  - 5. The snapshot never holds a learner name unless the learner added one for display.
+  - 6. A name, if added, is stored in the snapshot only and never elsewhere.
+  - 7. A snapshot is read only after issue.
+  - 8. A test writes an unknown key and an oversize snapshot and asserts both refused.
 - **Data:** the existing `snapshot` JSON.
 - **API and events:** none.
 - **UI:** an optional name field.

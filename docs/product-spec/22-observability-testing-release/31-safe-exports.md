@@ -7,14 +7,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** REL-2501 area 22.
 - **What it does:** A text cell that starts like a formula is neutralised so a spreadsheet will not run it.
 - **Rules and edge cases:**
-  - 1. 1. A cell starting with =, +, -, @, tab or CR gets an apostrophe in front.
-  - 2. 2. A real negative number is not changed.
-  - 3. 3. Quoting follows RFC 4180: a cell with a comma, a quote, CR or LF is wrapped in quotes and inner quotes are doubled.
-  - 4. 4. The check runs on every text cell of every export, not only on arena runs.
-  - 5. 5. A user-entered deck or card name is a text cell and is neutralised the same way.
-  - 6. 6. The file never contains a live formula from user data.
-  - 7. 7. A release check opens each export format in a test parser and asserts no cell starts with a formula character unless numeric.
-  - 8. 8. A test passes the cells =1+1, @SUM, -5, +cmd and a plain word and asserts the outputs.
+  - 1. A cell starting with =, +, -, @, tab or CR gets an apostrophe in front.
+  - 2. A real negative number is not changed.
+  - 3. Quoting follows RFC 4180: a cell with a comma, a quote, CR or LF is wrapped in quotes and inner quotes are doubled.
+  - 4. The check runs on every text cell of every export, not only on arena runs.
+  - 5. A user-entered deck or card name is a text cell and is neutralised the same way.
+  - 6. The file never contains a live formula from user data.
+  - 7. A release check opens each export format in a test parser and asserts no cell starts with a formula character unless numeric.
+  - 8. A test passes the cells =1+1, @SUM, -5, +cmd and a plain word and asserts the outputs.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** none.
@@ -33,14 +33,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** REL-2643.
 - **What it does:** The CSV is shaped so common tools open it.
 - **Rules and edge cases:**
-  - 1. 1. The first line is the 15 column names joined by commas.
-  - 2. 2. Rows end with CRLF and the file ends with CRLF.
-  - 3. 3. An empty run list gives the header row only.
-  - 4. 4. Accuracy is a percent with one decimal.
-  - 5. 5. Duration is whole seconds.
-  - 6. 6. Deck ids are joined by a space inside one cell.
-  - 7. 7. A boss flag is yes or no.
-  - 8. 8. A test exports two runs and asserts three lines, the CRLF endings and the percent format.
+  - 1. The first line is the 15 column names joined by commas.
+  - 2. Rows end with CRLF and the file ends with CRLF.
+  - 3. An empty run list gives the header row only.
+  - 4. Accuracy is a percent with one decimal.
+  - 5. Duration is whole seconds.
+  - 6. Deck ids are joined by a space inside one cell.
+  - 7. A boss flag is yes or no.
+  - 8. A test exports two runs and asserts three lines, the CRLF endings and the percent format.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** an export button.
@@ -59,14 +59,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** REL-2643.
 - **What it does:** A JSON export says what it is and which version it is.
 - **Rules and edge cases:**
-  - 1. 1. The document carries `ARENA_EXPORT_VERSION`, 1.
-  - 2. 2. It carries `selfReported` set to true.
-  - 3. 3. The marker says the file is a personal practice log, not a verified record.
-  - 4. 4. A change to the document shape raises the version.
-  - 5. 5. An importer checks the version and refuses a newer one with a plain message.
-  - 6. 6. The export holds no account id or device id.
-  - 7. 7. The version constant is imported by tests.
-  - 8. 8. A test builds an export and asserts version 1 and selfReported true.
+  - 1. The document carries `ARENA_EXPORT_VERSION`, 1.
+  - 2. It carries `selfReported` set to true.
+  - 3. The marker says the file is a personal practice log, not a verified record.
+  - 4. A change to the document shape raises the version.
+  - 5. An importer checks the version and refuses a newer one with a plain message.
+  - 6. The export holds no account id or device id.
+  - 7. The version constant is imported by tests.
+  - 8. A test builds an export and asserts version 1 and selfReported true.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** none.
@@ -85,14 +85,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** REL-2643.
 - **What it does:** An export is made on the device and covers what the learner chose.
 - **Rules and edge cases:**
-  - 1. 1. The file is built on the device and not uploaded.
-  - 2. 2. The learner picks the range of runs.
-  - 3. 3. The count of runs in the file is shown before saving.
-  - 4. 4. A failed save is reported with the reason.
-  - 5. 5. An export never includes other learners' data.
-  - 6. 6. A very large export of 100000 runs is built in chunks so memory stays flat, `proposal`.
-  - 7. 7. The file name has the date and no personal name.
-  - 8. 8. A test exports 100000 runs and asserts completion within 10 seconds.
+  - 1. The file is built on the device and not uploaded.
+  - 2. The learner picks the range of runs.
+  - 3. The count of runs in the file is shown before saving.
+  - 4. A failed save is reported with the reason.
+  - 5. An export never includes other learners' data.
+  - 6. A very large export of 100000 runs is built in chunks so memory stays flat, `proposal`.
+  - 7. The file name has the date and no personal name.
+  - 8. A test exports 100000 runs and asserts completion within 10 seconds.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** a range and a count line.
@@ -111,14 +111,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** REL-2643.
 - **What it does:** The export carries game coin counts and the spec states they have no money value.
 - **Rules and edge cases:**
-  - 1. 1. The columns include coins and xp.
-  - 2. 2. Coins and xp are game numbers.
-  - 3. 3. The help says so in one line.
-  - 4. 4. A spreadsheet total of coins means nothing outside the game.
-  - 5. 5. No export field is a price, a payout or a currency.
-  - 6. 6. A field called coins is not shown with a currency sign.
-  - 7. 7. A new column is a spec change.
-  - 8. 8. A test lists the 15 columns and asserts none is a price field.
+  - 1. The columns include coins and xp.
+  - 2. Coins and xp are game numbers.
+  - 3. The help says so in one line.
+  - 4. A spreadsheet total of coins means nothing outside the game.
+  - 5. No export field is a price, a payout or a currency.
+  - 6. A field called coins is not shown with a currency sign.
+  - 7. A new column is a spec change.
+  - 8. A test lists the 15 columns and asserts none is a price field.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** a help line.
@@ -137,14 +137,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** REL-2643.
 - **What it does:** What is exported can be read back and compared.
 - **Rules and edge cases:**
-  - 1. 1. A test exports runs to CSV and parses them back.
-  - 2. 2. Parsed values equal the originals, except accuracy rounding to one decimal.
-  - 3. 3. Neutralised cells parse back with an apostrophe, and the test documents that.
-  - 4. 4. Quoted cells with commas and quotes parse back equal.
-  - 5. 5. Line breaks inside a cell parse back equal.
-  - 6. 6. A CRLF inside a cell is kept.
-  - 7. 7. Unicode text is kept.
-  - 8. 8. A test uses a guardian name with a comma, a quote, a line break and Arabic letters and asserts equality.
+  - 1. A test exports runs to CSV and parses them back.
+  - 2. Parsed values equal the originals, except accuracy rounding to one decimal.
+  - 3. Neutralised cells parse back with an apostrophe, and the test documents that.
+  - 4. Quoted cells with commas and quotes parse back equal.
+  - 5. Line breaks inside a cell parse back equal.
+  - 6. A CRLF inside a cell is kept.
+  - 7. Unicode text is kept.
+  - 8. A test uses a guardian name with a comma, a quote, a line break and Arabic letters and asserts equality.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** none.

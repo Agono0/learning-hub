@@ -7,14 +7,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** PLN-318 area 19.
 - **What it does:** The planner names the next clean-slate day with one calm line.
 - **Rules and edge cases:**
-  - 1. 1. `nextFreshStart` considers the next Jan 1, the next 1st of a month and the next Monday.
-  - 2. 2. The earliest of the three wins, and today counts if it is one of them.
-  - 3. 3. The result is a day key and a label, shown with the prefix Fresh start.
-  - 4. 4. The label never contains guilt words, and a test scans for a stated word list.
-  - 5. 5. Only one nudge is shown at a time.
-  - 6. 6. The nudge is read only and starts nothing.
-  - 7. 7. A nudge is not repeated within the same day after the learner dismisses it.
-  - 8. 8. A test uses Dec 31, Jan 1, a Monday, a Sunday and the 1st of a month, and asserts the winner each time.
+  - 1. `nextFreshStart` considers the next Jan 1, the next 1st of a month and the next Monday.
+  - 2. The earliest of the three wins, and today counts if it is one of them.
+  - 3. The result is a day key and a label, shown with the prefix Fresh start.
+  - 4. The label never contains guilt words, and a test scans for a stated word list.
+  - 5. Only one nudge is shown at a time.
+  - 6. The nudge is read only and starts nothing.
+  - 7. A nudge is not repeated within the same day after the learner dismisses it.
+  - 8. A test uses Dec 31, Jan 1, a Monday, a Sunday and the 1st of a month, and asserts the winner each time.
 - **Data:** none stored, a dismissal day key (`new`).
 - **API and events:** none. Events: `freshstart.dismissed` (`new`).
 - **UI:** a one line card on the plan page.
@@ -33,14 +33,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** PLN-362.
 - **What it does:** The nudge is offered after a short break and never after a long one.
 - **Rules and edge cases:**
-  - 1. 1. A streak is alive while the last active day is today or yesterday.
-  - 2. 2. A break is recent when the gap is 2 to 7 days, counting today, with 7 as the default.
-  - 3. 3. A blank or missing last active date means no streak started and no nudge.
-  - 4. 4. A gap of 8 days or more gives no nudge, so an old break is not reopened.
-  - 5. 5. The function reads only its arguments.
-  - 6. 6. The nudge text never states how many days were missed.
-  - 7. 7. A learner can turn the nudge off.
-  - 8. 8. A test uses gaps 0, 1, 2, 7 and 8 and asserts false, false, true, true, false.
+  - 1. A streak is alive while the last active day is today or yesterday.
+  - 2. A break is recent when the gap is 2 to 7 days, counting today, with 7 as the default.
+  - 3. A blank or missing last active date means no streak started and no nudge.
+  - 4. A gap of 8 days or more gives no nudge, so an old break is not reopened.
+  - 5. The function reads only its arguments.
+  - 6. The nudge text never states how many days were missed.
+  - 7. A learner can turn the nudge off.
+  - 8. A test uses gaps 0, 1, 2, 7 and 8 and asserts false, false, true, true, false.
 - **Data:** the streak row read only.
 - **API and events:** none.
 - **UI:** a settings switch.
@@ -59,14 +59,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** PLN-362.
 - **What it does:** The spec states that landmarks are UTC days and what that means for local time.
 - **Rules and edge cases:**
-  - 1. 1. A finding: the module uses UTC getters, so a landmark day changes at 00:00 UTC.
-  - 2. 2. In Cairo that is 02:00 or 03:00 local, so between local midnight and then the landmark is still yesterday.
-  - 3. 3. The header says this matches `dayKey` so client and server agree.
-  - 4. 4. The planner either accepts the offset or converts with the learner's zone, a decision recorded as an open question for the owner.
-  - 5. 5. If converted, the conversion uses the zone rules in the time zone file.
-  - 6. 6. Whichever is chosen, tests cover 23:30 and 00:30 local on a landmark eve.
-  - 7. 7. A streak uses the same bucket rule so the two never disagree.
-  - 8. 8. A test sets the zone to Cairo and asserts the stated landmark at 00:30 local.
+  - 1. A finding: the module uses UTC getters, so a landmark day changes at 00:00 UTC.
+  - 2. In Cairo that is 02:00 or 03:00 local, so between local midnight and then the landmark is still yesterday.
+  - 3. The header says this matches `dayKey` so client and server agree.
+  - 4. The planner either accepts the offset or converts with the learner's zone, a decision recorded as an open question for the owner.
+  - 5. If converted, the conversion uses the zone rules in the time zone file.
+  - 6. Whichever is chosen, tests cover 23:30 and 00:30 local on a landmark eve.
+  - 7. A streak uses the same bucket rule so the two never disagree.
+  - 8. A test sets the zone to Cairo and asserts the stated landmark at 00:30 local.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** none.
@@ -85,14 +85,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** PLN-362.
 - **What it does:** A fresh start never sends a push notification.
 - **Rules and edge cases:**
-  - 1. 1. The header says no push notifications, and the spec keeps that rule.
-  - 2. 2. The nudge is shown only inside the app.
-  - 3. 3. It does not add to the reminder channels in PLN-326.
-  - 4. 4. It is never tied to a streak loss message.
-  - 5. 5. It never uses urgency words.
-  - 6. 6. It is shown at most once a day.
-  - 7. 7. It is hidden while a focus session runs.
-  - 8. 8. A test lists the reminder kinds and asserts none is a fresh start.
+  - 1. The header says no push notifications, and the spec keeps that rule.
+  - 2. The nudge is shown only inside the app.
+  - 3. It does not add to the reminder channels in PLN-326.
+  - 4. It is never tied to a streak loss message.
+  - 5. It never uses urgency words.
+  - 6. It is shown at most once a day.
+  - 7. It is hidden while a focus session runs.
+  - 8. A test lists the reminder kinds and asserts none is a fresh start.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** a dashboard card.
@@ -111,14 +111,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** PLN-362.
 - **What it does:** The nudge can open the plan creator with the landmark date as the start.
 - **Rules and edge cases:**
-  - 1. 1. The action opens the creator with the start date filled.
-  - 2. 2. The learner can change the date.
-  - 3. 3. Nothing is created until the learner saves.
-  - 4. 4. The plan uses the plan templates in PLN-344 as options.
-  - 5. 5. A start date in the past is refused.
-  - 6. 6. A start date today is allowed.
-  - 7. 7. The action is counted without content.
-  - 8. 8. A test opens the creator from a nudge and asserts the filled date and no created plan.
+  - 1. The action opens the creator with the start date filled.
+  - 2. The learner can change the date.
+  - 3. Nothing is created until the learner saves.
+  - 4. The plan uses the plan templates in PLN-344 as options.
+  - 5. A start date in the past is refused.
+  - 6. A start date today is allowed.
+  - 7. The action is counted without content.
+  - 8. A test opens the creator from a nudge and asserts the filled date and no created plan.
 - **Data:** none new.
 - **API and events:** none. Events: `freshstart.opened` (`new`).
 - **UI:** an action on the card.
@@ -137,14 +137,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** PLN-362.
 - **What it does:** The date logic is tested across year, month and week edges.
 - **Rules and edge cases:**
-  - 1. 1. Tests cover Dec 31 to Jan 1 across a year.
-  - 2. 2. Tests cover a leap day and Feb 28 in a non-leap year.
-  - 3. 3. Tests cover each weekday for the next Monday.
-  - 4. 4. Tests cover the 31st into a month with 30 days.
-  - 5. 5. All tests pass a fixed Date, never the clock.
-  - 6. 6. A test asserts the function does not change its input Date.
-  - 7. 7. A table of 50 dates is checked against a second independent calculation in the test.
-  - 8. 8. A test asserts the label is one of three known strings.
+  - 1. Tests cover Dec 31 to Jan 1 across a year.
+  - 2. Tests cover a leap day and Feb 28 in a non-leap year.
+  - 3. Tests cover each weekday for the next Monday.
+  - 4. Tests cover the 31st into a month with 30 days.
+  - 5. All tests pass a fixed Date, never the clock.
+  - 6. A test asserts the function does not change its input Date.
+  - 7. A table of 50 dates is checked against a second independent calculation in the test.
+  - 8. A test asserts the label is one of three known strings.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** none.

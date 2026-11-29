@@ -7,14 +7,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** LMS-023 area 20.
 - **What it does:** Each lesson is completed, in progress, ready or soft-locked.
 - **Rules and edge cases:**
-  - 1. 1. `computeFrontier` returns one `LessonFrontier` per lesson.
-  - 2. 2. Completed and in-progress come from stored progress through `statusOf`.
-  - 3. 3. Ready means the prerequisites are at or above the mastery bar.
-  - 4. 4. Soft-locked means one or more direct prerequisites are below the bar.
-  - 5. 5. A soft-locked lesson can still be opened, and the page says what is below the bar.
-  - 6. 6. The stage is computed from records and not stored.
-  - 7. 7. Counts of completed and total are returned.
-  - 8. 8. A test builds four lessons, one per stage, and asserts the stages and counts.
+  - 1. `computeFrontier` returns one `LessonFrontier` per lesson.
+  - 2. Completed and in-progress come from stored progress through `statusOf`.
+  - 3. Ready means the prerequisites are at or above the mastery bar.
+  - 4. Soft-locked means one or more direct prerequisites are below the bar.
+  - 5. A soft-locked lesson can still be opened, and the page says what is below the bar.
+  - 6. The stage is computed from records and not stored.
+  - 7. Counts of completed and total are returned.
+  - 8. A test builds four lessons, one per stage, and asserts the stages and counts.
 - **Data:** none stored.
 - **API and events:** none new.
 - **UI:** a stage chip in words.
@@ -33,14 +33,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** LMS-247.
 - **What it does:** A soft-locked lesson names the skills below the bar and the deepest ones to fix first.
 - **Rules and edge cases:**
-  - 1. 1. `blockedBy` lists direct prerequisite skills below the bar, as slugs.
-  - 2. 2. `fixFirst` lists the deepest unmastered prerequisites.
-  - 3. 3. A slug is shown with the skill's name.
-  - 4. 4. The list is ordered by depth then by slug.
-  - 5. 5. A lesson that is not soft-locked has empty lists.
-  - 6. 6. The page links each skill to a lesson that trains it.
-  - 7. 7. A skill never trained by any lesson is shown as a gap to the author, not the learner.
-  - 8. 8. A test builds a chain of three skills and asserts fixFirst names the deepest below the bar.
+  - 1. `blockedBy` lists direct prerequisite skills below the bar, as slugs.
+  - 2. `fixFirst` lists the deepest unmastered prerequisites.
+  - 3. A slug is shown with the skill's name.
+  - 4. The list is ordered by depth then by slug.
+  - 5. A lesson that is not soft-locked has empty lists.
+  - 6. The page links each skill to a lesson that trains it.
+  - 7. A skill never trained by any lesson is shown as a gap to the author, not the learner.
+  - 8. A test builds a chain of three skills and asserts fixFirst names the deepest below the bar.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** a blocked by list.
@@ -59,14 +59,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** LMS-247.
 - **What it does:** The course page continues with one lesson chosen by a stated rule.
 - **Rules and edge cases:**
-  - 1. 1. `next` is a lesson slug or null.
-  - 2. 2. It is the course page's continue target, per the type comment.
-  - 3. 3. Null shows a completed message, or a message that nothing is ready.
-  - 4. 4. A ready lesson is preferred over a soft-locked one `[unverified]` rule.
-  - 5. 5. The choice is the same every time for the same state.
-  - 6. 6. The learner can always pick another lesson.
-  - 7. 7. The choice never depends on other learners.
-  - 8. 8. A test with all lessons completed asserts null and the completed message.
+  - 1. `next` is a lesson slug or null.
+  - 2. It is the course page's continue target, per the type comment.
+  - 3. Null shows a completed message, or a message that nothing is ready.
+  - 4. A ready lesson is preferred over a soft-locked one `[unverified]` rule.
+  - 5. The choice is the same every time for the same state.
+  - 6. The learner can always pick another lesson.
+  - 7. The choice never depends on other learners.
+  - 8. A test with all lessons completed asserts null and the completed message.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** a continue button.
@@ -85,14 +85,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** LMS-247.
 - **What it does:** The learner sees which skills would open the most lessons and how long they take.
 - **Rules and edge cases:**
-  - 1. 1. Each unlocker has downstream lessons, minutes to train and locked lessons.
-  - 2. 2. The list is capped by `maxUnlockers`.
-  - 3. 3. The order is by locked lessons then by minutes, `[unverified]`.
-  - 4. 4. Minutes use each lesson's estimate, or 20 when none exists.
-  - 5. 5. A skill with nothing downstream is not listed.
-  - 6. 6. The list is a suggestion and never forces order.
-  - 7. 7. Minutes are shown as an estimate.
-  - 8. 8. A test builds two skills and asserts the order and the minute sums.
+  - 1. Each unlocker has downstream lessons, minutes to train and locked lessons.
+  - 2. The list is capped by `maxUnlockers`.
+  - 3. The order is by locked lessons then by minutes, `[unverified]`.
+  - 4. Minutes use each lesson's estimate, or 20 when none exists.
+  - 5. A skill with nothing downstream is not listed.
+  - 6. The list is a suggestion and never forces order.
+  - 7. Minutes are shown as an estimate.
+  - 8. A test builds two skills and asserts the order and the minute sums.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** a what to train list.
@@ -111,14 +111,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** LMS-247.
 - **What it does:** The bar for a prerequisite is one number, shown to the learner.
 - **Rules and edge cases:**
-  - 1. 1. The threshold defaults to `PREREQ_MASTERY_THRESHOLD`, imported from curriculum progress.
-  - 2. 2. An option can override it for a test or a course.
-  - 3. 3. The bar is shown as a percent.
-  - 4. 4. The bar applies to every lesson of the course alike.
-  - 5. 5. Mastery comes from `masteryById`, which reads the learner's state.
-  - 6. 6. A skill without state counts as not mastered.
-  - 7. 7. Changing the bar changes stages and is logged per LMS-167.
-  - 8. 8. A test sets the bar twice and asserts a lesson moves between ready and soft-locked.
+  - 1. The threshold defaults to `PREREQ_MASTERY_THRESHOLD`, imported from curriculum progress.
+  - 2. An option can override it for a test or a course.
+  - 3. The bar is shown as a percent.
+  - 4. The bar applies to every lesson of the course alike.
+  - 5. Mastery comes from `masteryById`, which reads the learner's state.
+  - 6. A skill without state counts as not mastered.
+  - 7. Changing the bar changes stages and is logged per LMS-167.
+  - 8. A test sets the bar twice and asserts a lesson moves between ready and soft-locked.
 - **Data:** an optional course bar `[unverified]`.
 - **API and events:** none.
 - **UI:** a bar line on the course page.
@@ -137,14 +137,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** LMS-247.
 - **What it does:** The frontier is computed on the device from local data.
 - **Rules and edge cases:**
-  - 1. 1. The function is pure and needs no network.
-  - 2. 2. It reads a model and a learner state only.
-  - 3. 3. A course of 500 lessons is computed within 200 ms, `proposal`.
-  - 4. 4. A stale model after a course update is rebuilt on open.
-  - 5. 5. A learner state missing a lesson treats it as not started.
-  - 6. 6. No data leaves the device.
-  - 7. 7. Errors give a plain message and an empty frontier.
-  - 8. 8. A test computes 500 lessons and asserts time and results.
+  - 1. The function is pure and needs no network.
+  - 2. It reads a model and a learner state only.
+  - 3. A course of 500 lessons is computed within 200 ms, `proposal`.
+  - 4. A stale model after a course update is rebuilt on open.
+  - 5. A learner state missing a lesson treats it as not started.
+  - 6. No data leaves the device.
+  - 7. Errors give a plain message and an empty frontier.
+  - 8. A test computes 500 lessons and asserts time and results.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** none.

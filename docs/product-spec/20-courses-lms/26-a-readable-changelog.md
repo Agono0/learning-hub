@@ -7,14 +7,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** LMS-235 area 20.
 - **What it does:** Each change reads as one plain line.
 - **Rules and edge cases:**
-  - 1. 1. An added entity reads Added followed by the entity and its quoted label.
-  - 2. 2. A removed entity reads Removed, the same way.
-  - 3. 3. A moved entity adds its detail in brackets.
-  - 4. 4. A reordered change names the plural entity and the parent label.
-  - 5. 5. A changed field shows the field, then the old and new value with an arrow.
-  - 6. 6. An unset value shows as unset.
-  - 7. 7. Values are clipped to 60 characters and never contain line breaks, `[unverified]`.
-  - 8. 8. A test describes one change of each kind and asserts the exact lines.
+  - 1. An added entity reads Added followed by the entity and its quoted label.
+  - 2. A removed entity reads Removed, the same way.
+  - 3. A moved entity adds its detail in brackets.
+  - 4. A reordered change names the plural entity and the parent label.
+  - 5. A changed field shows the field, then the old and new value with an arrow.
+  - 6. An unset value shows as unset.
+  - 7. Values are clipped to 60 characters and never contain line breaks, `[unverified]`.
+  - 8. A test describes one change of each kind and asserts the exact lines.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** a change list.
@@ -33,14 +33,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** LMS-241.
 - **What it does:** A diff becomes a markdown document the author can keep.
 - **Rules and edge cases:**
-  - 1. 1. The title defaults to Course changes and can be set.
-  - 2. 2. An identical diff gives the title and No changes.
-  - 3. 3. Otherwise a counts line follows: added, removed, changed, moved, reordered.
-  - 4. 4. Sections follow the fixed entity order and only entities with changes appear.
-  - 5. 5. Each change is a bullet.
-  - 6. 6. The document ends with a blank line.
-  - 7. 7. The output has no raw HTML.
-  - 8. 8. A test builds a diff with changes in three entities and asserts the section order.
+  - 1. The title defaults to Course changes and can be set.
+  - 2. An identical diff gives the title and No changes.
+  - 3. Otherwise a counts line follows: added, removed, changed, moved, reordered.
+  - 4. Sections follow the fixed entity order and only entities with changes appear.
+  - 5. Each change is a bullet.
+  - 6. The document ends with a blank line.
+  - 7. The output has no raw HTML.
+  - 8. A test builds a diff with changes in three entities and asserts the section order.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** a copy and a save action.
@@ -59,14 +59,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** LMS-241.
 - **What it does:** A label in a changelog is shown as text and never run.
 - **Rules and edge cases:**
-  - 1. 1. Labels are inserted as text.
-  - 2. 2. A label that contains markdown characters is escaped when shown as html.
-  - 3. 3. A label with a link is not turned into a live link inside the app view.
-  - 4. 4. A saved file keeps the label as written.
-  - 5. 5. A label over 200 characters is clipped in the view, `proposal`.
-  - 6. 6. A label that looks like an instruction is still only text.
-  - 7. 7. The view uses the same rules for imported courses.
-  - 8. 8. A test uses a label with a script tag and asserts it is inert.
+  - 1. Labels are inserted as text.
+  - 2. A label that contains markdown characters is escaped when shown as html.
+  - 3. A label with a link is not turned into a live link inside the app view.
+  - 4. A saved file keeps the label as written.
+  - 5. A label over 200 characters is clipped in the view, `proposal`.
+  - 6. A label that looks like an instruction is still only text.
+  - 7. The view uses the same rules for imported courses.
+  - 8. A test uses a label with a script tag and asserts it is inert.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** none.
@@ -85,14 +85,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** LMS-241.
 - **What it does:** A learner gets a short summary of a course update, once.
 - **Rules and edge cases:**
-  - 1. 1. The summary is the counts line and the top five changes.
-  - 2. 2. Changes are chosen by entity order and then document order.
-  - 3. 3. The learner sees it when the update lands and can open the full list.
-  - 4. 4. It is shown once per edition change.
-  - 5. 5. It names nothing about other learners.
-  - 6. 6. It can be switched off in the course channel.
-  - 7. 7. It is written plainly, without marketing.
-  - 8. 8. A test builds a 12 change diff and asserts five shown and a full list link.
+  - 1. The summary is the counts line and the top five changes.
+  - 2. Changes are chosen by entity order and then document order.
+  - 3. The learner sees it when the update lands and can open the full list.
+  - 4. It is shown once per edition change.
+  - 5. It names nothing about other learners.
+  - 6. It can be switched off in the course channel.
+  - 7. It is written plainly, without marketing.
+  - 8. A test builds a 12 change diff and asserts five shown and a full list link.
 - **Data:** a seen edition on the enrolment `[unverified]`.
 - **API and events:** none. Events: `course.update.shown` (`new`).
 - **UI:** an update card.
@@ -111,14 +111,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** LMS-241.
 - **What it does:** An author may add a note to a changelog and the note is kept with it.
 - **Rules and edge cases:**
-  - 1. 1. A note is plain text up to 500 characters, matching the share channel changelog bound `[unverified]`.
-  - 2. 2. The note is stored with the diff counts and the date.
-  - 3. 3. Learners see the note above the changes.
-  - 4. 4. A note can be edited for 10 minutes after release, `proposal`.
-  - 5. 5. Later edits keep the earlier text in history.
-  - 6. 6. A note never promises features.
-  - 7. 7. A note is shown in the author's language.
-  - 8. 8. A test saves a 501 character note and asserts refusal.
+  - 1. A note is plain text up to 500 characters, matching the share channel changelog bound `[unverified]`.
+  - 2. The note is stored with the diff counts and the date.
+  - 3. Learners see the note above the changes.
+  - 4. A note can be edited for 10 minutes after release, `proposal`.
+  - 5. Later edits keep the earlier text in history.
+  - 6. A note never promises features.
+  - 7. A note is shown in the author's language.
+  - 8. A test saves a 501 character note and asserts refusal.
 - **Data:** `release_note` (`new`).
 - **API and events:** `POST /api/courses/:id/release-note` (`new`).
 - **UI:** a note field.
@@ -137,14 +137,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** LMS-241.
 - **What it does:** The changelog file is written on the device and holds course text only.
 - **Rules and edge cases:**
-  - 1. 1. The file is made on the device.
-  - 2. 2. It holds no learner data.
-  - 3. 3. It holds no private notes of the author.
-  - 4. 4. The file name is the course slug and date.
-  - 5. 5. A failed save is reported with the reason.
-  - 6. 6. Nothing is uploaded.
-  - 7. 7. The file is UTF-8.
-  - 8. 8. A test exports and asserts only course text appears.
+  - 1. The file is made on the device.
+  - 2. It holds no learner data.
+  - 3. It holds no private notes of the author.
+  - 4. The file name is the course slug and date.
+  - 5. A failed save is reported with the reason.
+  - 6. Nothing is uploaded.
+  - 7. The file is UTF-8.
+  - 8. A test exports and asserts only course text appears.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** a save action.

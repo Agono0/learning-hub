@@ -7,14 +7,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** LMS-235 area 20.
 - **What it does:** Parts of a course are identified the same way in every version.
 - **Rules and edge cases:**
-  - 1. 1. Modules, lessons, skills, projects and stages are identified by slug.
-  - 2. 2. An exercise is identified by its id when it has one.
-  - 3. 3. Without an id the key is the type plus a hash of the lowercased, whitespace-collapsed question.
-  - 4. 4. Two exercises with the same key get the suffixes #2, #3 so keys are unique.
-  - 5. 5. Keys are the same on every device.
-  - 6. 6. Editing an exercise question without an id changes its key, which is why ids are stamped, per LMS-289.
-  - 7. 7. Diff, merge and refactor all use these keys.
-  - 8. 8. A test builds two equal questions and asserts keys k and k#2.
+  - 1. Modules, lessons, skills, projects and stages are identified by slug.
+  - 2. An exercise is identified by its id when it has one.
+  - 3. Without an id the key is the type plus a hash of the lowercased, whitespace-collapsed question.
+  - 4. Two exercises with the same key get the suffixes #2, #3 so keys are unique.
+  - 5. Keys are the same on every device.
+  - 6. Editing an exercise question without an id changes its key, which is why ids are stamped, per LMS-289.
+  - 7. Diff, merge and refactor all use these keys.
+  - 8. A test builds two equal questions and asserts keys k and k#2.
 - **Data:** none stored.
 - **API and events:** none.
 - **UI:** none.
@@ -33,14 +33,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** LMS-313.
 - **What it does:** The content hash detects accidental change and says so.
 - **Rules and edge cases:**
-  - 1. 1. `contentHash` joins four 32-bit hashes, 128 bits.
-  - 2. 2. Equal JSON gives an equal hash whatever the key order.
-  - 3. 3. Undefined values are ignored.
-  - 4. 4. The hash is used for tokens and keys only.
-  - 5. 5. It is never used as a signature, a password or proof of origin.
-  - 6. 6. A refactor token built from it is not a secret, per LMS-289.
-  - 7. 7. Docs say it does not defend against an attacker.
-  - 8. 8. A test hashes two objects with different key order and asserts equal output, and one changed value asserts a different one.
+  - 1. `contentHash` joins four 32-bit hashes, 128 bits.
+  - 2. Equal JSON gives an equal hash whatever the key order.
+  - 3. Undefined values are ignored.
+  - 4. The hash is used for tokens and keys only.
+  - 5. It is never used as a signature, a password or proof of origin.
+  - 6. A refactor token built from it is not a secret, per LMS-289.
+  - 7. Docs say it does not defend against an attacker.
+  - 8. A test hashes two objects with different key order and asserts equal output, and one changed value asserts a different one.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** none.
@@ -59,14 +59,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** LMS-313.
 - **What it does:** An edited exercise is paired by similarity, and the pairing is shown as changed.
 - **Rules and edge cases:**
-  - 1. 1. Same key matches first.
-  - 2. 2. Unmatched exercises pair with the closest unmatched one of the same type.
-  - 3. 3. The question must be at least 0.6 similar.
-  - 4. 4. The best score wins.
-  - 5. 5. If another candidate is within 0.1, the pairing is marked ambiguous.
-  - 6. 6. A similarity pair is always shown as changed with both texts.
-  - 7. 7. A pair is never accepted silently in a merge.
-  - 8. 8. A test with two near-equal candidates asserts the ambiguous flag.
+  - 1. Same key matches first.
+  - 2. Unmatched exercises pair with the closest unmatched one of the same type.
+  - 3. The question must be at least 0.6 similar.
+  - 4. The best score wins.
+  - 5. If another candidate is within 0.1, the pairing is marked ambiguous.
+  - 6. A similarity pair is always shown as changed with both texts.
+  - 7. A pair is never accepted silently in a merge.
+  - 8. A test with two near-equal candidates asserts the ambiguous flag.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** a before and after view with an ambiguous note.
@@ -85,14 +85,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** LMS-313.
 - **What it does:** A place in a course can be addressed by a path that uses keys and not positions.
 - **Rules and edge cases:**
-  - 1. 1. A path segment is a property, an index or a key match such as a slug.
-  - 2. 2. `parseKeyedPath` reads a path text into segments.
-  - 3. 3. `getAtPath` reads a value and returns nothing for a missing place.
-  - 4. 4. `setAtPath` writes a value and returns whether it worked.
-  - 5. 5. A keyed segment survives reordering of siblings.
-  - 6. 6. A slug with special characters is escaped, `[unverified]`.
-  - 7. 7. Paths are used in diff output, fixes and findings.
-  - 8. 8. A test sets a value under a lesson by slug, reorders lessons and asserts the path still finds it.
+  - 1. A path segment is a property, an index or a key match such as a slug.
+  - 2. `parseKeyedPath` reads a path text into segments.
+  - 3. `getAtPath` reads a value and returns nothing for a missing place.
+  - 4. `setAtPath` writes a value and returns whether it worked.
+  - 5. A keyed segment survives reordering of siblings.
+  - 6. A slug with special characters is escaped, `[unverified]`.
+  - 7. Paths are used in diff output, fixes and findings.
+  - 8. A test sets a value under a lesson by slug, reorders lessons and asserts the path still finds it.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** none.
@@ -111,14 +111,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** LMS-313.
 - **What it does:** Text similarity is a deterministic blend and its limits are stated.
 - **Rules and edge cases:**
-  - 1. 1. Equal normalised text scores 1.
-  - 2. 2. Otherwise the score is the larger of 3-word shingle Jaccard and 0.9 times bigram Dice.
-  - 3. 3. Text shorter than 3 words uses one shingle of all words.
-  - 4. 4. Empty text gives no shingles.
-  - 5. 5. The same inputs always give the same score.
-  - 6. 6. Scores run from 0 to 1.
-  - 7. 7. The score is a heuristic and not a judgment.
-  - 8. 8. A test asserts 1 for equal text, near 0 for unrelated text and the max rule for a mid case.
+  - 1. Equal normalised text scores 1.
+  - 2. Otherwise the score is the larger of 3-word shingle Jaccard and 0.9 times bigram Dice.
+  - 3. Text shorter than 3 words uses one shingle of all words.
+  - 4. Empty text gives no shingles.
+  - 5. The same inputs always give the same score.
+  - 6. Scores run from 0 to 1.
+  - 7. The score is a heuristic and not a judgment.
+  - 8. A test asserts 1 for equal text, near 0 for unrelated text and the max rule for a mid case.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** none.
@@ -137,14 +137,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** LMS-313.
 - **What it does:** Overlap rules say that the stop list and stemmer are English.
 - **Rules and edge cases:**
-  - 1. 1. Tokens are runs of Unicode letters and digits.
-  - 2. 2. The stop list and stemmer are English.
-  - 3. 3. In other languages common words are not removed, so overlap runs higher.
-  - 4. 4. Rules that use overlap say so in their false positive text.
-  - 5. 5. For Arabic courses alignment scores are read with that caution.
-  - 6. 6. An Arabic stop list and a light stemmer are a proposal.
-  - 7. 7. Adding them is a spec change with tests.
-  - 8. 8. A test tokenizes an Arabic sentence and asserts the tokens are kept with no removal.
+  - 1. Tokens are runs of Unicode letters and digits.
+  - 2. The stop list and stemmer are English.
+  - 3. In other languages common words are not removed, so overlap runs higher.
+  - 4. Rules that use overlap say so in their false positive text.
+  - 5. For Arabic courses alignment scores are read with that caution.
+  - 6. An Arabic stop list and a light stemmer are a proposal.
+  - 7. Adding them is a spec change with tests.
+  - 8. A test tokenizes an Arabic sentence and asserts the tokens are kept with no removal.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** a caution line.

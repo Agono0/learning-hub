@@ -7,14 +7,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** LMS-235 area 20.
 - **What it does:** A merge applies agreed changes and shows every disagreement.
 - **Rules and edge cases:**
-  - 1. 1. A change applies when both sides agree or only one side touched it.
-  - 2. 2. Five conflict kinds are surfaced: same field edits, a delete against an edit, two adds with one key, a lesson moved to two places, and two different reorders.
-  - 3. 3. Each conflict has an id, a path, a label and both values and the base.
-  - 4. 4. The merged document holds our value at a conflict.
-  - 5. 5. Status is clean or conflicts, and conflicts until every conflict has a choice.
-  - 6. 6. The count of changes that merged on their own is shown.
-  - 7. 7. A conflict view shows base, ours and theirs side by side.
-  - 8. 8. A test builds each of the five conflicts and asserts the kinds.
+  - 1. A change applies when both sides agree or only one side touched it.
+  - 2. Five conflict kinds are surfaced: same field edits, a delete against an edit, two adds with one key, a lesson moved to two places, and two different reorders.
+  - 3. Each conflict has an id, a path, a label and both values and the base.
+  - 4. The merged document holds our value at a conflict.
+  - 5. Status is clean or conflicts, and conflicts until every conflict has a choice.
+  - 6. The count of changes that merged on their own is shown.
+  - 7. A conflict view shows base, ours and theirs side by side.
+  - 8. A test builds each of the five conflicts and asserts the kinds.
 - **Data:** none stored.
 - **API and events:** none.
 - **UI:** a conflict list.
@@ -33,14 +33,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** LMS-277.
 - **What it does:** The author picks ours or theirs for each conflict and the choice is applied by patches.
 - **Rules and edge cases:**
-  - 1. 1. A choice is ours or theirs for one conflict id.
-  - 2. 2. Each side has patches of four kinds: set, remove, order and move-lesson.
-  - 3. 3. Order patches go first because they replace whole lists.
-  - 4. 4. A conflict with no choice stays unresolved and the result carries no validation.
-  - 5. 5. A patch whose target no longer exists is listed as failed.
-  - 6. 6. Only when no conflict is unresolved, none failed and none dangling is the merged course validated.
-  - 7. 7. A choice can be changed before saving.
-  - 8. 8. A test resolves two of three conflicts and asserts one unresolved id and no validation.
+  - 1. A choice is ours or theirs for one conflict id.
+  - 2. Each side has patches of four kinds: set, remove, order and move-lesson.
+  - 3. Order patches go first because they replace whole lists.
+  - 4. A conflict with no choice stays unresolved and the result carries no validation.
+  - 5. A patch whose target no longer exists is listed as failed.
+  - 6. Only when no conflict is unresolved, none failed and none dangling is the merged course validated.
+  - 7. A choice can be changed before saving.
+  - 8. A test resolves two of three conflicts and asserts one unresolved id and no validation.
 - **Data:** choices in memory.
 - **API and events:** none. Events: `course.merge.resolved` (`new`).
 - **UI:** an ours or theirs control per conflict.
@@ -59,14 +59,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** LMS-277.
 - **What it does:** The author sees what a merge does to learner progress before using it.
 - **Rules and edge cases:**
-  - 1. 1. Progress is stored by lesson slug.
-  - 2. 2. A removed lesson is listed with the note that its progress no longer maps to anything.
-  - 3. 3. A moved lesson is listed with the old and new module and the note that module completion counts change.
-  - 4. 4. The list is `progressImpact` and is recomputed after choices.
-  - 5. 5. The list is shown before the merge is used.
-  - 6. 6. The author must acknowledge it to continue.
-  - 7. 7. Learners are informed per LMS-241.
-  - 8. 8. A test removes one lesson and moves another and asserts the two lines.
+  - 1. Progress is stored by lesson slug.
+  - 2. A removed lesson is listed with the note that its progress no longer maps to anything.
+  - 3. A moved lesson is listed with the old and new module and the note that module completion counts change.
+  - 4. The list is `progressImpact` and is recomputed after choices.
+  - 5. The list is shown before the merge is used.
+  - 6. The author must acknowledge it to continue.
+  - 7. Learners are informed per LMS-241.
+  - 8. A test removes one lesson and moves another and asserts the two lines.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** an impact list with an acknowledge control.
@@ -85,14 +85,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** LMS-277.
 - **What it does:** A skill one side deleted and the other side used stays missing and is reported.
 - **Rules and edge cases:**
-  - 1. 1. The merge reports `dangling` references in the merged course.
-  - 2. 2. It never recreates the skill.
-  - 3. 3. It never drops the reference.
-  - 4. 4. Validation stays null while a dangling reference remains.
-  - 5. 5. After choices, only references that were dangling before count, so new ones elsewhere are still seen by the next check.
-  - 6. 6. The author fixes it using LMS-265.
-  - 7. 7. The list is exact text.
-  - 8. 8. A test deletes a skill on one side, uses it on the other, and asserts a dangling item and no revival.
+  - 1. The merge reports `dangling` references in the merged course.
+  - 2. It never recreates the skill.
+  - 3. It never drops the reference.
+  - 4. Validation stays null while a dangling reference remains.
+  - 5. After choices, only references that were dangling before count, so new ones elsewhere are still seen by the next check.
+  - 6. The author fixes it using LMS-265.
+  - 7. The list is exact text.
+  - 8. A test deletes a skill on one side, uses it on the other, and asserts a dangling item and no revival.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** a dangling list.
@@ -111,14 +111,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** LMS-277.
 - **What it does:** Matching unnamed exercises is guessed, and the tool says so and offers ids.
 - **Rules and edge cases:**
-  - 1. 1. Exercises without an id are matched by content, then by similarity.
-  - 2. 2. When both sides edit the same unnamed exercise, similarity may pair them wrongly.
-  - 3. 3. The merge result notes how many exercises were matched by similarity.
-  - 4. 4. The author is offered to stamp ids with `stampExerciseIds` before merging.
-  - 5. 5. Stamping is an edit and goes through the change log.
-  - 6. 6. With ids, matching is exact.
-  - 7. 7. A merge with similarity matches asks for a review of those pairs.
-  - 8. 8. A test edits one unnamed exercise on both sides and asserts the note and the review request.
+  - 1. Exercises without an id are matched by content, then by similarity.
+  - 2. When both sides edit the same unnamed exercise, similarity may pair them wrongly.
+  - 3. The merge result notes how many exercises were matched by similarity.
+  - 4. The author is offered to stamp ids with `stampExerciseIds` before merging.
+  - 5. Stamping is an edit and goes through the change log.
+  - 6. With ids, matching is exact.
+  - 7. A merge with similarity matches asks for a review of those pairs.
+  - 8. A test edits one unnamed exercise on both sides and asserts the note and the review request.
 - **Data:** an `id` per exercise.
 - **API and events:** none.
 - **UI:** a stamp ids action.
@@ -137,14 +137,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** LMS-277.
 - **What it does:** A merge runs locally on validated courses and returns a strict typed result.
 - **Rules and edge cases:**
-  - 1. 1. Inputs must be validated courses.
-  - 2. 2. `parseMerged` strictly parses a merged document to a typed course or null.
-  - 3. 3. The merge makes copies and does not change its inputs.
-  - 4. 4. No network is used.
-  - 5. 5. A merge of 500 lessons runs within 3 seconds, `proposal`.
-  - 6. 6. A failure returns a message and leaves all three courses unchanged.
-  - 7. 7. The merged result is not saved until the author saves.
-  - 8. 8. A test merges identical courses and asserts clean, zero conflicts and zero auto merged.
+  - 1. Inputs must be validated courses.
+  - 2. `parseMerged` strictly parses a merged document to a typed course or null.
+  - 3. The merge makes copies and does not change its inputs.
+  - 4. No network is used.
+  - 5. A merge of 500 lessons runs within 3 seconds, `proposal`.
+  - 6. A failure returns a message and leaves all three courses unchanged.
+  - 7. The merged result is not saved until the author saves.
+  - 8. A test merges identical courses and asserts clean, zero conflicts and zero auto merged.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** a merge page.

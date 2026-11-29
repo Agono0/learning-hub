@@ -7,14 +7,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** PLN-362 area 19.
 - **What it does:** A habit needs a cue and a response, and gaps are told without blocking.
 - **Rules and edge cases:**
-  - 1. 1. `validateHabit` returns ok, errors and warnings.
-  - 2. 2. A missing cue or response is an error, `[unverified]` which fields block.
-  - 3. 3. A missing craving or reward is a warning, `[unverified]`.
-  - 4. 4. Warnings do not block creation, per the type comment.
-  - 5. 5. Each message names the field and says how to fix it.
-  - 6. 6. Blank text counts as missing.
-  - 7. 7. Validation is pure.
-  - 8. 8. A test passes four combinations and asserts the ok flag and counts.
+  - 1. `validateHabit` returns ok, errors and warnings.
+  - 2. A missing cue or response is an error, `[unverified]` which fields block.
+  - 3. A missing craving or reward is a warning, `[unverified]`.
+  - 4. Warnings do not block creation, per the type comment.
+  - 5. Each message names the field and says how to fix it.
+  - 6. Blank text counts as missing.
+  - 7. Validation is pure.
+  - 8. A test passes four combinations and asserts the ok flag and counts.
 - **Data:** `habits` row, existing per the header.
 - **API and events:** none. Events: `habit.created` (`new`).
 - **UI:** a four-field form with inline notes.
@@ -33,14 +33,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** PLN-368.
 - **What it does:** A habit can be attached after another, and the chain order is computed.
 - **Rules and edge cases:**
-  - 1. 1. `stackChainOrder` returns the habits in chain order.
-  - 2. 2. A habit with no anchor starts a chain.
-  - 3. 3. A cycle in anchors is detected and refused, `[unverified]` how handled.
-  - 4. 4. A missing anchor is shown as a broken link, not dropped.
-  - 5. 5. Two habits on one anchor are listed in a stable order.
-  - 6. 6. The learner can reorder by changing the anchor.
-  - 7. 7. Deleting a habit re-links its followers to its anchor, `proposal`.
-  - 8. 8. A test builds a chain of four and a cycle of two and asserts order and refusal.
+  - 1. `stackChainOrder` returns the habits in chain order.
+  - 2. A habit with no anchor starts a chain.
+  - 3. A cycle in anchors is detected and refused, `[unverified]` how handled.
+  - 4. A missing anchor is shown as a broken link, not dropped.
+  - 5. Two habits on one anchor are listed in a stable order.
+  - 6. The learner can reorder by changing the anchor.
+  - 7. Deleting a habit re-links its followers to its anchor, `proposal`.
+  - 8. A test builds a chain of four and a cycle of two and asserts order and refusal.
 - **Data:** an anchor reference on the habit (`[unverified]` existing).
 - **API and events:** none.
 - **UI:** a chain view.
@@ -59,14 +59,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** PLN-368.
 - **What it does:** A habit's stage follows the number of different days it was logged.
 - **Rules and edge cases:**
-  - 1. 1. Days count distinct dates, trimmed to 10 characters, so two logs on one day count once.
-  - 2. 2. 0 to 20 days is forming, 21 to 59 is solidifying, 60 or more is automatic.
-  - 3. 3. The result gives days to the next stage, and 0 when automatic.
-  - 4. 4. The thresholds 21 and 60 are a rule of thumb and the screen says so, with the 18 to 254 day study range.
-  - 5. 5. A missed day never lowers the stage.
-  - 6. 6. A missed day never resets the count.
-  - 7. 7. The stage is computed, never stored.
-  - 8. 8. A test logs 20, 21, 59 and 60 distinct days and asserts the stage and days to next.
+  - 1. Days count distinct dates, trimmed to 10 characters, so two logs on one day count once.
+  - 2. 0 to 20 days is forming, 21 to 59 is solidifying, 60 or more is automatic.
+  - 3. The result gives days to the next stage, and 0 when automatic.
+  - 4. The thresholds 21 and 60 are a rule of thumb and the screen says so, with the 18 to 254 day study range.
+  - 5. A missed day never lowers the stage.
+  - 6. A missed day never resets the count.
+  - 7. The stage is computed, never stored.
+  - 8. A test logs 20, 21, 59 and 60 distinct days and asserts the stage and days to next.
 - **Data:** `habit_logs`, existing per the header.
 - **API and events:** none.
 - **UI:** a stage line.
@@ -85,14 +85,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** PLN-368.
 - **What it does:** A short menu of four kinds of mood repair is offered instead of grabbing the phone.
 - **Rules and edge cases:**
-  - 1. 1. Types are move, create, connect and soothe.
-  - 2. 2. `dopamineSuggestion(date, seedOffset)` picks one item by date, so the same day gives the same pick.
-  - 3. 3. A different seed offset gives another pick.
-  - 4. 4. The learner can ask for another.
-  - 5. 5. The menu is a suggestion list and never a requirement.
-  - 6. 6. No item involves money, a purchase or a screen.
-  - 7. 7. The learner can edit the menu in place, `proposal`.
-  - 8. 8. A test calls twice with the same date and asserts equality, and with offset 1 asserts a different item when the menu has more than one.
+  - 1. Types are move, create, connect and soothe.
+  - 2. `dopamineSuggestion(date, seedOffset)` picks one item by date, so the same day gives the same pick.
+  - 3. A different seed offset gives another pick.
+  - 4. The learner can ask for another.
+  - 5. The menu is a suggestion list and never a requirement.
+  - 6. No item involves money, a purchase or a screen.
+  - 7. The learner can edit the menu in place, `proposal`.
+  - 8. A test calls twice with the same date and asserts equality, and with offset 1 asserts a different item when the menu has more than one.
 - **Data:** the menu is bundled data.
 - **API and events:** none.
 - **UI:** a menu card.
@@ -111,14 +111,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** PLN-368.
 - **What it does:** A learner marks a habit done for a day, and the log is simple and editable.
 - **Rules and edge cases:**
-  - 1. 1. A log is one habit and one date.
-  - 2. 2. Two logs on one date count once, as the stage rule does.
-  - 3. 3. A log can be removed.
-  - 4. 4. Past days can be logged up to 30 days back, `proposal`.
-  - 5. 5. A future date is refused.
-  - 6. 6. Dates use the key helper `dateKeyOf`.
-  - 7. 7. Logs are local.
-  - 8. 8. A test logs the same day twice and asserts one counted day.
+  - 1. A log is one habit and one date.
+  - 2. Two logs on one date count once, as the stage rule does.
+  - 3. A log can be removed.
+  - 4. Past days can be logged up to 30 days back, `proposal`.
+  - 5. A future date is refused.
+  - 6. Dates use the key helper `dateKeyOf`.
+  - 7. Logs are local.
+  - 8. A test logs the same day twice and asserts one counted day.
 - **Data:** `habit_logs`.
 - **API and events:** none. Events: `habit.logged` (`new`).
 - **UI:** a done action on the Today list.
@@ -137,14 +137,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** PLN-368.
 - **What it does:** Habits due today show on the Today list with their cue.
 - **Rules and edge cases:**
-  - 1. 1. A habit shows with its cue text as the reason.
-  - 2. 2. A habit shows once a day.
-  - 3. 3. A habit done today is shown as done.
-  - 4. 4. A habit with a stage of automatic can be set to show less often, `proposal`.
-  - 5. 5. A habit never blocks other items.
-  - 6. 6. A habit has no points and no ranking.
-  - 7. 7. A habit can be paused with a stated end date.
-  - 8. 8. A test builds three habits and asserts the order and the done mark.
+  - 1. A habit shows with its cue text as the reason.
+  - 2. A habit shows once a day.
+  - 3. A habit done today is shown as done.
+  - 4. A habit with a stage of automatic can be set to show less often, `proposal`.
+  - 5. A habit never blocks other items.
+  - 6. A habit has no points and no ranking.
+  - 7. A habit can be paused with a stated end date.
+  - 8. A test builds three habits and asserts the order and the done mark.
 - **Data:** none new.
 - **API and events:** none.
 - **UI:** habit rows on the Today list.

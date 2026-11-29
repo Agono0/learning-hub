@@ -7,14 +7,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** LMS-253 area 20.
 - **What it does:** All authoring checks read one index and not their own loops.
 - **Rules and edge cases:**
-  - 1. 1. `indexCourse` builds the index from a validated course.
-  - 2. 2. Checks, diffs and refactors use it.
-  - 3. 3. Paths use the notation of course validation.
-  - 4. 4. The index is built once per analysis.
-  - 5. 5. It never changes the course.
-  - 6. 6. It lists lessons and exercises in course order.
-  - 7. 7. Final exam exercises are included with a null lesson and module.
-  - 8. 8. A test indexes a two-module course with a final exam and asserts counts and homes.
+  - 1. `indexCourse` builds the index from a validated course.
+  - 2. Checks, diffs and refactors use it.
+  - 3. Paths use the notation of course validation.
+  - 4. The index is built once per analysis.
+  - 5. It never changes the course.
+  - 6. It lists lessons and exercises in course order.
+  - 7. Final exam exercises are included with a null lesson and module.
+  - 8. A test indexes a two-module course with a final exam and asserts counts and homes.
 - **Data:** none stored.
 - **API and events:** none.
 - **UI:** none.
@@ -33,14 +33,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** LMS-319.
 - **What it does:** An exercise lives in a lesson or in the final exam and says which.
 - **Rules and edge cases:**
-  - 1. 1. A lesson home has module and lesson indexes.
-  - 2. 2. A final exam home has no indexes.
-  - 3. 3. Each exercise has its position inside its home.
-  - 4. 4. Each has a path in the shared notation.
-  - 5. 5. A final exam exercise has a null lesson slug and module slug.
-  - 6. 6. Findings use the home to word their location.
-  - 7. 7. Moving an exercise changes its home, per LMS-289.
-  - 8. 8. A test asserts final exam exercises have null slugs and lesson ones have both.
+  - 1. A lesson home has module and lesson indexes.
+  - 2. A final exam home has no indexes.
+  - 3. Each exercise has its position inside its home.
+  - 4. Each has a path in the shared notation.
+  - 5. A final exam exercise has a null lesson slug and module slug.
+  - 6. Findings use the home to word their location.
+  - 7. Moving an exercise changes its home, per LMS-289.
+  - 8. A test asserts final exam exercises have null slugs and lesson ones have both.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** a location label.
@@ -59,14 +59,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** LMS-319.
 - **What it does:** A refactor or analysis works on a clone and not on the learner's course.
 - **Rules and edge cases:**
-  - 1. 1. `cloneCourse` makes a deep copy of any value.
-  - 2. 2. A change to the clone does not change the original.
-  - 3. 3. Refactor previews use a clone.
-  - 4. 4. The clone has the same keys and values.
-  - 5. 5. Functions are not expected in a course.
-  - 6. 6. A very large course clones within 1 second, `proposal`.
-  - 7. 7. Cloning is local.
-  - 8. 8. A test clones, edits the clone and asserts the original is unchanged.
+  - 1. `cloneCourse` makes a deep copy of any value.
+  - 2. A change to the clone does not change the original.
+  - 3. Refactor previews use a clone.
+  - 4. The clone has the same keys and values.
+  - 5. Functions are not expected in a course.
+  - 6. A very large course clones within 1 second, `proposal`.
+  - 7. Cloning is local.
+  - 8. A test clones, edits the clone and asserts the original is unchanged.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** none.
@@ -85,14 +85,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** LMS-319.
 - **What it does:** Exercises of one lesson are read by its slug.
 - **Rules and edge cases:**
-  - 1. 1. `exercisesOfLesson(index, slug)` returns the lesson's exercises in order.
-  - 2. 2. An unknown slug gives an empty list.
-  - 3. 3. Slugs are unique, so one lesson matches.
-  - 4. 4. The result carries path and home.
-  - 5. 5. The final exam is not a lesson slug.
-  - 6. 6. The list is a read only view.
-  - 7. 7. It is used by alignment and lint.
-  - 8. 8. A test asks for a lesson with 3 exercises and an unknown slug and asserts 3 and 0.
+  - 1. `exercisesOfLesson(index, slug)` returns the lesson's exercises in order.
+  - 2. An unknown slug gives an empty list.
+  - 3. Slugs are unique, so one lesson matches.
+  - 4. The result carries path and home.
+  - 5. The final exam is not a lesson slug.
+  - 6. The list is a read only view.
+  - 7. It is used by alignment and lint.
+  - 8. A test asks for a lesson with 3 exercises and an unknown slug and asserts 3 and 0.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** none.
@@ -111,14 +111,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** LMS-319.
 - **What it does:** A path in a finding, a diff and a fix reads the same and points to the same place.
 - **Rules and edge cases:**
-  - 1. 1. Findings use index paths.
-  - 2. 2. Diffs use keyed paths, per LMS-313.
-  - 3. 3. Fixes from import repair use paths, per LMS-301.
-  - 4. 4. All three notations match the validator's.
-  - 5. 5. A path in the UI is a link that opens the place.
-  - 6. 6. A path to a removed place shows as gone.
-  - 7. 7. Paths are text and need no translation.
-  - 8. 8. A test takes a finding path, opens it in the editor model and asserts the same exercise.
+  - 1. Findings use index paths.
+  - 2. Diffs use keyed paths, per LMS-313.
+  - 3. Fixes from import repair use paths, per LMS-301.
+  - 4. All three notations match the validator's.
+  - 5. A path in the UI is a link that opens the place.
+  - 6. A path to a removed place shows as gone.
+  - 7. Paths are text and need no translation.
+  - 8. A test takes a finding path, opens it in the editor model and asserts the same exercise.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** a path link.
@@ -137,14 +137,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** LMS-319.
 - **What it does:** An indexed lesson carries its module, indexes and path.
 - **Rules and edge cases:**
-  - 1. 1. It holds the lesson and its module.
-  - 2. 2. It holds the module index and the lesson index.
-  - 3. 3. It holds the path.
-  - 4. 4. Lessons are listed in module order and then lesson order.
-  - 5. 5. A module with no lessons adds none.
-  - 6. 6. Lesson slugs are unique per course.
-  - 7. 7. The list is used for progress mapping.
-  - 8. 8. A test indexes three modules with 2, 0 and 3 lessons and asserts 5 lessons in order.
+  - 1. It holds the lesson and its module.
+  - 2. It holds the module index and the lesson index.
+  - 3. It holds the path.
+  - 4. Lessons are listed in module order and then lesson order.
+  - 5. A module with no lessons adds none.
+  - 6. Lesson slugs are unique per course.
+  - 7. The list is used for progress mapping.
+  - 8. A test indexes three modules with 2, 0 and 3 lessons and asserts 5 lessons in order.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** none.

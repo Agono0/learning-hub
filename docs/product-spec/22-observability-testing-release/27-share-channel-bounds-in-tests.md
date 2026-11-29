@@ -7,14 +7,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** REL-2501 area 22.
 - **What it does:** A bound test imports the constant it checks.
 - **Rules and edge cases:**
-  - 1. 1. A test never writes the number of a bound by hand.
-  - 2. 2. A test builds a value at the bound and one above it, using the imported constant.
-  - 3. 3. At the bound the manifest is accepted.
-  - 4. 4. One above the bound it is refused.
-  - 5. 5. The refusal text names the bound kind.
-  - 6. 6. The same pattern is used for items, versions, depth, nodes and bytes.
-  - 7. 7. A new bound without a test is listed by a coverage check.
-  - 8. 8. A test file lists every `MAX_` constant exported and asserts each is used in a test.
+  - 1. A test never writes the number of a bound by hand.
+  - 2. A test builds a value at the bound and one above it, using the imported constant.
+  - 3. At the bound the manifest is accepted.
+  - 4. One above the bound it is refused.
+  - 5. The refusal text names the bound kind.
+  - 6. The same pattern is used for items, versions, depth, nodes and bytes.
+  - 7. A new bound without a test is listed by a coverage check.
+  - 8. A test file lists every `MAX_` constant exported and asserts each is used in a test.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** none.
@@ -33,14 +33,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** REL-2619.
 - **What it does:** A deeply nested item is refused before it expands in memory.
 - **Rules and edge cases:**
-  - 1. 1. The depth bound is checked by `measureJson` before parsing finishes into a tree.
-  - 2. 2. A document nested far over the bound is refused fast.
-  - 3. 3. The refusal does not overflow the stack.
-  - 4. 4. The test measures that the refusal time is small, under 1 second.
-  - 5. 5. Memory use stays flat in the test, `[unverified]` how measured.
-  - 6. 6. A wide document with many nodes is refused by the node bound.
-  - 7. 7. A long string is refused by the byte bound.
-  - 8. 8. A test builds each of the three hostile documents and asserts the right reason each.
+  - 1. The depth bound is checked by `measureJson` before parsing finishes into a tree.
+  - 2. A document nested far over the bound is refused fast.
+  - 3. The refusal does not overflow the stack.
+  - 4. The test measures that the refusal time is small, under 1 second.
+  - 5. Memory use stays flat in the test, `[unverified]` how measured.
+  - 6. A wide document with many nodes is refused by the node bound.
+  - 7. A long string is refused by the byte bound.
+  - 8. A test builds each of the three hostile documents and asserts the right reason each.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** none.
@@ -59,14 +59,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** REL-2619.
 - **What it does:** Many small versions cannot add up past the cap.
 - **Rules and edge cases:**
-  - 1. 1. The cap is checked cumulatively across versions.
-  - 2. 2. The check stops at the first version that crosses the cap.
-  - 3. 3. The message is manifest content exceeds the total size cap.
-  - 4. 4. A manifest at exactly the cap is accepted.
-  - 5. 5. A manifest one byte over is refused, using the measured size, which is approximate, so the test uses a margin.
-  - 6. 6. Content sizes are measured once per item and cached.
-  - 7. 7. A test builds many just-under-cap items and asserts refusal on the sum.
-  - 8. 8. A test asserts the cache gives the same answer on a second parse.
+  - 1. The cap is checked cumulatively across versions.
+  - 2. The check stops at the first version that crosses the cap.
+  - 3. The message is manifest content exceeds the total size cap.
+  - 4. A manifest at exactly the cap is accepted.
+  - 5. A manifest one byte over is refused, using the measured size, which is approximate, so the test uses a margin.
+  - 6. Content sizes are measured once per item and cached.
+  - 7. A test builds many just-under-cap items and asserts refusal on the sum.
+  - 8. A test asserts the cache gives the same answer on a second parse.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** none.
@@ -85,14 +85,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** REL-2619.
 - **What it does:** A manifest of another schema version is refused.
 - **Rules and edge cases:**
-  - 1. 1. `v` must be the number 2 and `schema` must be lh-share/v2.
-  - 2. 2. A manifest with v 1 is refused.
-  - 3. 3. A manifest with an unknown schema tag is refused.
-  - 4. 4. The refusal says the version is not supported, not a parse error.
-  - 5. 5. The learner is told to update the app if the tag is newer.
-  - 6. 6. An older tag may be read by a migration, `proposal`, and is refused until one exists.
-  - 7. 7. The error does not echo the document.
-  - 8. 8. A test feeds v 3 and asserts the update the app message.
+  - 1. `v` must be the number 2 and `schema` must be lh-share/v2.
+  - 2. A manifest with v 1 is refused.
+  - 3. A manifest with an unknown schema tag is refused.
+  - 4. The refusal says the version is not supported, not a parse error.
+  - 5. The learner is told to update the app if the tag is newer.
+  - 6. An older tag may be read by a migration, `proposal`, and is refused until one exists.
+  - 7. The error does not echo the document.
+  - 8. A test feeds v 3 and asserts the update the app message.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** an update the app message.
@@ -111,14 +111,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** REL-2619.
 - **What it does:** Revision and checksum behaviours have tests.
 - **Rules and edge cases:**
-  - 1. 1. A revision is a non-negative integer.
-  - 2. 2. A version number is a positive integer.
-  - 3. 3. A negative revision is refused.
-  - 4. 4. A zero version is refused.
-  - 5. 5. A checksum shorter than 4 characters is refused.
-  - 6. 6. A changelog over 500 characters is refused.
-  - 7. 7. A title over 200 or a description over 1000 is refused.
-  - 8. 8. One test per rule asserts the refusal.
+  - 1. A revision is a non-negative integer.
+  - 2. A version number is a positive integer.
+  - 3. A negative revision is refused.
+  - 4. A zero version is refused.
+  - 5. A checksum shorter than 4 characters is refused.
+  - 6. A changelog over 500 characters is refused.
+  - 7. A title over 200 or a description over 1000 is refused.
+  - 8. One test per rule asserts the refusal.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** none.
@@ -137,14 +137,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** REL-2619.
 - **What it does:** A published manifest parses back to the same data.
 - **Rules and edge cases:**
-  - 1. 1. A built manifest serialises to text and parses to an equal manifest.
-  - 2. 2. Defaults are filled the same on both sides, for description and changelog.
-  - 3. 3. Unknown extra keys are stripped or refused by a stated rule, `[unverified]` which.
-  - 4. 4. The round trip keeps Arabic text intact.
-  - 5. 5. The round trip keeps item order.
-  - 6. 6. The round trip is deterministic for the same input.
-  - 7. 7. A failure names the first differing path.
-  - 8. 8. A test round trips one deck manifest and one course manifest.
+  - 1. A built manifest serialises to text and parses to an equal manifest.
+  - 2. Defaults are filled the same on both sides, for description and changelog.
+  - 3. Unknown extra keys are stripped or refused by a stated rule, `[unverified]` which.
+  - 4. The round trip keeps Arabic text intact.
+  - 5. The round trip keeps item order.
+  - 6. The round trip is deterministic for the same input.
+  - 7. A failure names the first differing path.
+  - 8. A test round trips one deck manifest and one course manifest.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** none.

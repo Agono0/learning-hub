@@ -7,14 +7,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** SOC-2419 area 21.
 - **What it does:** The set of league badges is fixed and listed.
 - **Rules and edge cases:**
-  - 1. 1. The catalog has 16 entries, each with an id, a title and a description.
-  - 2. 2. The ids are stable and never reused.
-  - 3. 3. A new badge is a spec change with a new id.
-  - 4. 4. `getLeagueAchievement(id)` returns the definition or null.
-  - 5. 5. A badge has no money value and cannot be bought.
-  - 6. 6. Titles and descriptions have Arabic text as a proposal.
-  - 7. 7. The catalog page lists every badge, earned or not.
-  - 8. 8. A test asserts 16 entries with unique ids and non-empty titles.
+  - 1. The catalog has 16 entries, each with an id, a title and a description.
+  - 2. The ids are stable and never reused.
+  - 3. A new badge is a spec change with a new id.
+  - 4. `getLeagueAchievement(id)` returns the definition or null.
+  - 5. A badge has no money value and cannot be bought.
+  - 6. Titles and descriptions have Arabic text as a proposal.
+  - 7. The catalog page lists every badge, earned or not.
+  - 8. A test asserts 16 entries with unique ids and non-empty titles.
 - **Data:** earned badges in the db layer.
 - **API and events:** none.
 - **UI:** a badge page.
@@ -33,14 +33,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** SOC-2449.
 - **What it does:** Each badge has one threshold that is shown to the learner.
 - **Rules and edge cases:**
-  - 1. 1. Duel wins: 1, 5 and 10 give first-blood, duel-veteran and duel-champion.
-  - 2. 2. Elo: 1200, 1500 and 2000 give elo-climber, elo-master and elo-grandmaster.
-  - 3. 3. Division: silver, gold, platinum and diamond give the climb badges.
-  - 4. 4. Rounds won: 1 and 3 give round-winner and season-contender.
-  - 5. 5. One championed season gives season-champion and one tournament win gives tournament-champion.
-  - 6. 6. Season points: 100 and 1000 give points-century and points-millennium.
-  - 7. 7. A threshold is greater than or equal, so the exact value earns it.
-  - 8. 8. A test sets each threshold exactly and one below and asserts earned and not earned.
+  - 1. Duel wins: 1, 5 and 10 give first-blood, duel-veteran and duel-champion.
+  - 2. Elo: 1200, 1500 and 2000 give elo-climber, elo-master and elo-grandmaster.
+  - 3. Division: silver, gold, platinum and diamond give the climb badges.
+  - 4. Rounds won: 1 and 3 give round-winner and season-contender.
+  - 5. One championed season gives season-champion and one tournament win gives tournament-champion.
+  - 6. Season points: 100 and 1000 give points-century and points-millennium.
+  - 7. A threshold is greater than or equal, so the exact value earns it.
+  - 8. A test sets each threshold exactly and one below and asserts earned and not earned.
 - **Data:** the evaluation context.
 - **API and events:** none.
 - **UI:** a threshold line per badge.
@@ -59,14 +59,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** SOC-2449.
 - **What it does:** A learner is told once about a newly earned badge.
 - **Rules and edge cases:**
-  - 1. 1. `newlyEarnedAchievements` returns ids earned now and not recorded before.
-  - 2. 2. The order is the catalog order.
-  - 3. 3. The caller records the new ids and then shows them.
-  - 4. 4. A badge shown once is not shown again.
-  - 5. 5. A badge never disappears if the context later drops below the threshold.
-  - 6. 6. Several new badges are shown as one message with a list.
-  - 7. 7. A badge message is calm and not a notification, `proposal`.
-  - 8. 8. A test earns two badges at once and asserts one message and recorded ids.
+  - 1. `newlyEarnedAchievements` returns ids earned now and not recorded before.
+  - 2. The order is the catalog order.
+  - 3. The caller records the new ids and then shows them.
+  - 4. A badge shown once is not shown again.
+  - 5. A badge never disappears if the context later drops below the threshold.
+  - 6. Several new badges are shown as one message with a list.
+  - 7. A badge message is calm and not a notification, `proposal`.
+  - 8. A test earns two badges at once and asserts one message and recorded ids.
 - **Data:** a recorded earned list in the db layer.
 - **API and events:** none. Events: `league.badge.earned` (`new`).
 - **UI:** a badge card in the result screen.
@@ -85,14 +85,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** SOC-2449.
 - **What it does:** Elo and division badges are shown without a number or a position.
 - **Rules and edge cases:**
-  - 1. 1. Elo and division are pairing aids, per SOC-2433.
-  - 2. 2. A badge for them shows the title only.
-  - 3. 3. The actual rating is not shown on a badge.
-  - 4. 4. A learner can hide Elo and division badges.
-  - 5. 5. A shared badge never includes a number.
-  - 6. 6. No screen sorts learners by badge count.
-  - 7. 7. Hidden badges still count for recording but are not shown.
-  - 8. 8. A test hides a badge and asserts it is absent from every view while recorded.
+  - 1. Elo and division are pairing aids, per SOC-2433.
+  - 2. A badge for them shows the title only.
+  - 3. The actual rating is not shown on a badge.
+  - 4. A learner can hide Elo and division badges.
+  - 5. A shared badge never includes a number.
+  - 6. No screen sorts learners by badge count.
+  - 7. Hidden badges still count for recording but are not shown.
+  - 8. A test hides a badge and asserts it is absent from every view while recorded.
 - **Data:** a hide flag per badge `[unverified]`.
 - **API and events:** none.
 - **UI:** a hide action.
@@ -111,14 +111,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** SOC-2449.
 - **What it does:** The evaluator is pure and a bad context cannot earn a badge.
 - **Rules and edge cases:**
-  - 1. 1. The evaluator reads a context and returns ids with no side effects.
-  - 2. 2. A missing tier ranks as 0 and earns no climb badge.
-  - 3. 3. Negative or NaN numbers earn nothing, `proposal` check.
-  - 4. 4. The context is gathered by the db layer from players, season archives and tournaments.
-  - 5. 5. A context from a remote league carries a self-reported mark, `proposal`.
-  - 6. 6. Persistence and notification are in the db layer.
-  - 7. 7. The evaluator never reads the clock.
-  - 8. 8. A test passes NaN and a missing tier and asserts no badge.
+  - 1. The evaluator reads a context and returns ids with no side effects.
+  - 2. A missing tier ranks as 0 and earns no climb badge.
+  - 3. Negative or NaN numbers earn nothing, `proposal` check.
+  - 4. The context is gathered by the db layer from players, season archives and tournaments.
+  - 5. A context from a remote league carries a self-reported mark, `proposal`.
+  - 6. Persistence and notification are in the db layer.
+  - 7. The evaluator never reads the clock.
+  - 8. A test passes NaN and a missing tier and asserts no badge.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** none.
@@ -137,14 +137,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** SOC-2449.
 - **What it does:** A badge earned in a remote league says where it was earned.
 - **Rules and edge cases:**
-  - 1. 1. A remote result comes from signed actions and is self-reported.
-  - 2. 2. A badge from it carries a remote mark.
-  - 3. 3. A remote badge is never described as verified.
-  - 4. 4. A learner can choose not to count remote results.
-  - 5. 5. A badge earned locally and one earned remotely are shown apart.
-  - 6. 6. A remote badge needs no reward.
-  - 7. 7. The mark is text, not colour alone.
-  - 8. 8. A test earns a badge from a remote context and asserts the mark.
+  - 1. A remote result comes from signed actions and is self-reported.
+  - 2. A badge from it carries a remote mark.
+  - 3. A remote badge is never described as verified.
+  - 4. A learner can choose not to count remote results.
+  - 5. A badge earned locally and one earned remotely are shown apart.
+  - 6. A remote badge needs no reward.
+  - 7. The mark is text, not colour alone.
+  - 8. A test earns a badge from a remote context and asserts the mark.
 - **Data:** a source mark on the earned record `[unverified]`.
 - **API and events:** none.
 - **UI:** a source mark.

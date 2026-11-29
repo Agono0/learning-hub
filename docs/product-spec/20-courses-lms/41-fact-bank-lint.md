@@ -7,14 +7,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** LMS-235 area 20.
 - **What it does:** A fact bank is checked and the author sees every issue before saving.
 - **Rules and edge cases:**
-  - 1. 1. `lintFacts` runs over the whole bank.
-  - 2. 2. Each issue has a fact id, a code and a message.
-  - 3. 3. Codes are too-short, too-long, no-relation, no-key-terms, duplicate and definition-only.
-  - 4. 4. Issues are shown, and saving is allowed with issues, since they are advice.
-  - 5. 5. A fact can have several issues.
-  - 6. 6. Messages say what to do, in plain words.
-  - 7. 7. The lint runs on the device.
-  - 8. 8. A test lints a bank with 3 bad facts and asserts issues with the right ids and codes.
+  - 1. `lintFacts` runs over the whole bank.
+  - 2. Each issue has a fact id, a code and a message.
+  - 3. Codes are too-short, too-long, no-relation, no-key-terms, duplicate and definition-only.
+  - 4. Issues are shown, and saving is allowed with issues, since they are advice.
+  - 5. A fact can have several issues.
+  - 6. Messages say what to do, in plain words.
+  - 7. The lint runs on the device.
+  - 8. A test lints a bank with 3 bad facts and asserts issues with the right ids and codes.
 - **Data:** none stored.
 - **API and events:** none.
 - **UI:** an issue list beside the facts.
@@ -33,14 +33,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** LMS-331.
 - **What it does:** Facts under 6 words or over 45 words get advice.
 - **Rules and edge cases:**
-  - 1. 1. Fewer than 6 words gives too-short with advice to add the relation or context.
-  - 2. 2. More than 45 words gives too-long with advice to split in two.
-  - 3. 3. Exactly 6 and exactly 45 words give no issue.
-  - 4. 4. Words are counted by the engine's tokenizer.
-  - 5. 5. The tokenizer is English oriented, so Arabic counts are an approximation, `[unverified]`.
-  - 6. 6. Advice never blocks.
-  - 7. 7. The bounds are inline numbers and a test pins them.
-  - 8. 8. A test asserts 5, 6, 45 and 46 word facts.
+  - 1. Fewer than 6 words gives too-short with advice to add the relation or context.
+  - 2. More than 45 words gives too-long with advice to split in two.
+  - 3. Exactly 6 and exactly 45 words give no issue.
+  - 4. Words are counted by the engine's tokenizer.
+  - 5. The tokenizer is English oriented, so Arabic counts are an approximation, `[unverified]`.
+  - 6. Advice never blocks.
+  - 7. The bounds are inline numbers and a test pins them.
+  - 8. A test asserts 5, 6, 45 and 46 word facts.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** an issue chip.
@@ -59,14 +59,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** LMS-331.
 - **What it does:** A fact must state a relation, or the why question has nothing to hold.
 - **Rules and edge cases:**
-  - 1. 1. A fact classed general has no cause, category, quantity or contrast.
-  - 2. 2. It gets no-relation with advice to state how things relate.
-  - 3. 3. A categorical fact under 9 words gets definition-only.
-  - 4. 4. A bare definition is easy to copy, so the advice asks for why it matters or how it differs.
-  - 5. 5. The class comes from the engine's classifier.
-  - 6. 6. The classifier is a heuristic and can be wrong, so the author can dismiss an issue.
-  - 7. 7. A dismissal is kept with the bank, `proposal`.
-  - 8. 8. A test asserts a general fact gets no-relation and a 6 word definition gets definition-only.
+  - 1. A fact classed general has no cause, category, quantity or contrast.
+  - 2. It gets no-relation with advice to state how things relate.
+  - 3. A categorical fact under 9 words gets definition-only.
+  - 4. A bare definition is easy to copy, so the advice asks for why it matters or how it differs.
+  - 5. The class comes from the engine's classifier.
+  - 6. The classifier is a heuristic and can be wrong, so the author can dismiss an issue.
+  - 7. A dismissal is kept with the bank, `proposal`.
+  - 8. A test asserts a general fact gets no-relation and a 6 word definition gets definition-only.
 - **Data:** dismissals `[unverified]`.
 - **API and events:** none.
 - **UI:** an issue chip with a dismiss button.
@@ -85,14 +85,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** LMS-331.
 - **What it does:** A fact needs key terms or enough content words so coverage can be graded.
 - **Rules and edge cases:**
-  - 1. 1. A fact with no key terms and fewer than 3 content words gets no-key-terms.
-  - 2. 2. A fact with key terms is not flagged.
-  - 3. 3. A fact with 3 or more content words is not flagged even without key terms.
-  - 4. 4. The advice says to add key terms so coverage can be graded.
-  - 5. 5. Key terms are chosen by the author.
-  - 6. 6. Content words come from the engine and drop common words.
-  - 7. 7. The rule does not change grading.
-  - 8. 8. A test asserts a 2 content word fact without terms is flagged and with one term is not.
+  - 1. A fact with no key terms and fewer than 3 content words gets no-key-terms.
+  - 2. A fact with key terms is not flagged.
+  - 3. A fact with 3 or more content words is not flagged even without key terms.
+  - 4. The advice says to add key terms so coverage can be graded.
+  - 5. Key terms are chosen by the author.
+  - 6. Content words come from the engine and drop common words.
+  - 7. The rule does not change grading.
+  - 8. A test asserts a 2 content word fact without terms is flagged and with one term is not.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** a key terms field.
@@ -111,14 +111,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** LMS-331.
 - **What it does:** Facts that say nearly the same thing are flagged, and can be removed.
 - **Rules and edge cases:**
-  - 1. 1. Similarity is the Jaccard overlap of content word sets.
-  - 2. 2. At 0.7 or more a fact is a duplicate and the issue names the earlier fact.
-  - 3. 3. Only the first matching earlier fact is named.
-  - 4. 4. An empty content set gives similarity 0.
-  - 5. 5. `dedupeFacts` keeps the first of each cluster at the same bar.
-  - 6. 6. Dedupe is a choice the author makes and shows what would be removed first.
-  - 7. 7. Dedupe never changes the kept facts.
-  - 8. 8. A test with two facts at similarity 0.75 asserts one duplicate issue and a deduped list of 1.
+  - 1. Similarity is the Jaccard overlap of content word sets.
+  - 2. At 0.7 or more a fact is a duplicate and the issue names the earlier fact.
+  - 3. Only the first matching earlier fact is named.
+  - 4. An empty content set gives similarity 0.
+  - 5. `dedupeFacts` keeps the first of each cluster at the same bar.
+  - 6. Dedupe is a choice the author makes and shows what would be removed first.
+  - 7. Dedupe never changes the kept facts.
+  - 8. A test with two facts at similarity 0.75 asserts one duplicate issue and a deduped list of 1.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** a dedupe preview.
@@ -137,14 +137,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Parent / sub-features:** LMS-331.
 - **What it does:** The lint is advice for the author and does not rate the author or the course.
 - **Rules and edge cases:**
-  - 1. 1. No score or grade is computed from issues.
-  - 2. 2. Issues are for the author only.
-  - 3. 3. A learner never sees issue codes.
-  - 4. 4. An issue can be dismissed.
-  - 5. 5. A bank with issues can still be practised.
-  - 6. 6. Lint never edits a fact.
-  - 7. 7. Issue text is calm and specific.
-  - 8. 8. A test asserts the lint does not change the input bank.
+  - 1. No score or grade is computed from issues.
+  - 2. Issues are for the author only.
+  - 3. A learner never sees issue codes.
+  - 4. An issue can be dismissed.
+  - 5. A bank with issues can still be practised.
+  - 6. Lint never edits a fact.
+  - 7. Issue text is calm and specific.
+  - 8. A test asserts the lint does not change the input bank.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** none.
