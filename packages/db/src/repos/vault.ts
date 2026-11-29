@@ -29,8 +29,20 @@ import {
 } from '@learning-hub/core/pages/index'
 import {
   MAX_ATTACHMENT_BYTES,
+  NameAllocator,
+  VAULT_ATTACHMENT_DIR,
   buildVaultArchive,
+  extensionOf,
+  fromJsonCanvas,
+  gridOfPages,
+  layoutPagePaths,
   mimeForName,
+  parseJsonCanvas,
+  safeSegment,
+  serializeJsonCanvas,
+  stemOf,
+  toJsonCanvas,
+  treeOfPages,
   summarizePlan,
   validateCanvasDoc,
   type CanvasDoc,
@@ -335,7 +347,7 @@ export function exportStoredVault(workspaceId: string, db: LearningHubDB = getDb
     properties: p.properties,
     aliases: aliasesByPage.get(p.id) ?? [],
   }))
-  const files = listWorkspaceFiles(workspaceId, db).flatMap((f) => {
+  const files = listWorkspaceFiles(workspaceId, db).reverse().flatMap((f) => {
     const full = readWorkspaceFile(f.id, workspaceId, db)
     return full ? [{ id: f.id, name: f.name, mime: f.mime, bytes: full.data }] : []
   })
@@ -626,4 +638,82 @@ export function undoStoredVaultImport(
     rebuildWorkspacePageLinks(handle, workspaceId)
     return { trashedPages: trashed, files: run.fileIds.length, canvases: run.canvasIds.length }
   }, db)
+}
+
+// ─── Canvas files (.canvas) against the live workspace ──────────────────────
+
+/**
+ * Archive-style paths for the live pages and files of a workspace, the same layout the
+ * vault export uses. A `.canvas` file written or read on its own (outside a zip) is
+ * resolved against these, so a canvas exported alone and imported again finds the same cards.
+ */
+export function workspacePathMaps(workspaceId: string, db: LearningHubDB = getDb()) {
+  const pages: Page[] = db
+    .select()
+    .from(workspacePages)
+    .where(and(eq(workspacePages.workspaceId, workspaceId), isNull(workspacePages.deletedAt)))
+    .all()
+  const pagePaths = layoutPagePaths(pages)
+  const names = new NameAllocator()
+  const filePaths = new Map<string, string>()
+  for (const f of listWorkspaceFiles(workspaceId, db).reverse()) {
+    const ext = extensionOf(f.name)
+    const claimed = names.claim(VAULT_ATTACHMENT_DIR, safeSegment(stemOf(f.name), 'file'), ext ? `.${ext}` : '')
+    filePaths.set(f.id, `${VAULT_ATTACHMENT_DIR}/${claimed}`)
+  }
+  const pageByPath = new Map([...pagePaths].map(([id, p]) => [p.toLowerCase(), id]))
+  const fileByPath = new Map([...filePaths].map(([id, p]) => [p.toLowerCase(), id]))
+  return { pagePaths, filePaths, pageByPath, fileByPath }
+}
+
+/** One canvas as JSON Canvas text, ready to download as `<title>.canvas`. */
+export function exportStoredCanvas(id: string, workspaceId: string, db: LearningHubDB = getDb()) {
+  const canvas = getWorkspaceCanvas(id, workspaceId, db)
+  if (!canvas) throw new PageError('not_found', 'Canvas not found')
+  const maps = workspacePathMaps(workspaceId, db)
+  const raw = toJsonCanvas(canvas.doc, {
+    pagePath: (pid) => maps.pagePaths.get(pid) ?? null,
+    filePath: (fid) => maps.filePaths.get(fid) ?? null,
+  })
+  return { title: canvas.title, text: serializeJsonCanvas(raw) }
+}
+
+/** Read a `.canvas` file into a new canvas. Returns the canvas and what the reader had to skip. */
+export function importStoredCanvas(
+  workspaceId: string,
+  input: { text: string; title?: string },
+  db: LearningHubDB = getDb(),
+) {
+  const parsed = parseJsonCanvas(input.text)
+  if (parsed.issues.some((i) => i.severity === 'error'))
+    throw new PageError('invalid_canvas', parsed.issues[0]?.message ?? 'Canvas could not be read')
+  const maps = workspacePathMaps(workspaceId, db)
+  const clean = (p: string) => p.replace(/^\/+/, '').toLowerCase()
+  const doc = fromJsonCanvas(parsed.canvas, {
+    pageIdForPath: (p) => maps.pageByPath.get(clean(p)) ?? null,
+    fileIdForPath: (p) => maps.fileByPath.get(clean(p)) ?? null,
+  })
+  const canvas = createWorkspaceCanvas(workspaceId, { title: input.title, doc }, db)
+  return { canvas, issues: parsed.issues }
+}
+
+/** A new canvas that shows the page tree: one card per live page, parents joined to children. */
+export function createPageTreeCanvas(
+  workspaceId: string,
+  layout: 'tree' | 'grid',
+  title: string,
+  db: LearningHubDB = getDb(),
+) {
+  const pages = db
+    .select()
+    .from(workspacePages)
+    .where(and(eq(workspacePages.workspaceId, workspaceId), isNull(workspacePages.deletedAt)))
+    .all()
+    .filter((p) => p.kind !== 'row')
+    .sort((a, b) => (a.position < b.position ? -1 : a.position > b.position ? 1 : 0))
+  const doc =
+    layout === 'grid'
+      ? gridOfPages(pages.slice(0, 200).map((p) => p.id))
+      : treeOfPages(pages.slice(0, 200).map((p) => ({ id: p.id, parentId: p.parentId })))
+  return createWorkspaceCanvas(workspaceId, { title, doc }, db)
 }

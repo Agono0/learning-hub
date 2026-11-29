@@ -211,6 +211,16 @@ import * as mindmaps from '../server/handlers/mindmaps/route'
 import * as notesId from '../server/handlers/notes/[id]/route'
 import * as notes from '../server/handlers/notes/route'
 import * as pages from '../server/handlers/pages/route'
+import * as vaultExport from '../server/handlers/vault/export/route'
+import * as vaultImport from '../server/handlers/vault/import/route'
+import * as vaultRuns from '../server/handlers/vault/runs/route'
+import * as vaultRunsId from '../server/handlers/vault/runs/[id]/route'
+import * as vaultFiles from '../server/handlers/vault/files/route'
+import * as vaultFilesId from '../server/handlers/vault/files/[id]/route'
+import * as vaultCanvases from '../server/handlers/vault/canvases/route'
+import * as vaultCanvasesImport from '../server/handlers/vault/canvases/import/route'
+import * as vaultCanvasesId from '../server/handlers/vault/canvases/[id]/route'
+import * as vaultCanvasesIdExport from '../server/handlers/vault/canvases/[id]/export/route'
 import * as pagesDaily from '../server/handlers/pages/daily/route'
 import * as pagesDailyTemplate from '../server/handlers/pages/daily/template/route'
 import * as pagesId from '../server/handlers/pages/[id]/route'
@@ -599,6 +609,16 @@ add('pages/[id]/history/diff', pagesHistoryDiff)
 add('pages/[id]/history/[version]', pagesHistoryVersion)
 add('pages/[id]/history/[version]/restore', pagesHistoryRestore)
 add('pages/[id]/history/[version]/pin', pagesHistoryPin)
+add('vault/export', vaultExport)
+add('vault/import', vaultImport)
+add('vault/runs', vaultRuns)
+add('vault/runs/[id]', vaultRunsId)
+add('vault/files', vaultFiles)
+add('vault/files/[id]', vaultFilesId)
+add('vault/canvases', vaultCanvases)
+add('vault/canvases/import', vaultCanvasesImport)
+add('vault/canvases/[id]', vaultCanvasesId)
+add('vault/canvases/[id]/export', vaultCanvasesIdExport)
 add('pages/daily', pagesDaily)
 add('pages/daily/template', pagesDailyTemplate)
 add('workspaces', pageWorkspaces)
