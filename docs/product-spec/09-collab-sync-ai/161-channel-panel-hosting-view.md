@@ -95,7 +95,7 @@ Repo facts checked at commit 37105ab by reading apps/web/src/components/ShareCha
   - [ ] Top list optional.
 - **Test plan:** unit tests per rule.
 - **Sources:** none external; limits marked proposal are ours.
-- **Baseline:** [~] the render is read; whether the handler returns an analytics field was not read.
+- **Baseline:** [x] the render is read; hostedChannelAnalytics returns an analytics field (checked in share-channel-analytics.ts).
 - **Arabic and RTL:** Numbers follow the locale digits.
 
 ### COL-1644 Proposal inbox rows

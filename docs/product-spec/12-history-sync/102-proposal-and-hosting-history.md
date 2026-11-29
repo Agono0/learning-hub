@@ -47,7 +47,7 @@ Repo facts checked at commit 37105ab by reading packages/db/src/repos/share-chan
   - [ ] Not mapped.
 - **Test plan:** unit tests per rule.
 - **Sources:** none external; limits marked proposal are ours.
-- **Baseline:** [~] rowToProposal omits it; the schema was not read.
+- **Baseline:** [x] rowToProposal omits it and ChannelProposalSchema has no decision time field.
 - **Arabic and RTL:** None.
 
 ### HIS-1082 Which version an accept made
