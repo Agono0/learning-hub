@@ -54,12 +54,18 @@ active workspace is device-local. There are no separate memberships or keys.
 `/p` provides workspace creation/selection, a nested page navigation list, new
 pages, title/Markdown editing, save, lock/unlock, move-to-parent, trash/restore
 and the explicit snapshot import action. Unsaved changes are guarded on internal
-page actions and browser unload. Browser history navigation does not yet provide
-an unsaved-changes confirmation. The page list intentionally uses ordinary
-navigation semantics, not an incomplete ARIA tree. It is not virtualized and
-has no drag/drop, keyboard tree mode, favorites, page properties editor, covers,
-alias editor, slug routes, live collaboration, command-palette integration or
-sidebar discovery link. Canonical `/p?pageId=<id>` links support reload and history selection on web and
+page actions and browser unload. Browser history navigation asks before discarding dirty edits. A refusal restores
+the accepted URL without replacing the editor contents. The page list uses a fixed 44px windowed tree with ARIA level, sibling position,
+set size and expansion state. Arrow keys, Home/End, Enter and Space support
+selection/open/expansion, with left/right mirrored in RTL. Only expanded
+subtrees enter the visible list; storage still loads all workspace metadata,
+so this is not lazy server child fetching. No drag/drop, F2/Delete/context-menu
+keyboard actions, synced favorites, page properties editor, cover assets,
+alias editor, slug routes, collaboration, command palette or global sidebar
+entry are claimed. Title filtering is workspace scoped; an explicit API query
+is capped at 200, while local tree search filters the loaded list. Local recents
+cap at 20 per workspace/device, exclude trash in display and never sync. The page
+header edits a short icon and copies the stable query URL. All are local-only. Canonical `/p?pageId=<id>` links support reload and history selection on web and
 native static export. Page IDs are resolved locally, never enumerated at build time. The app's
 existing global navigation is unchanged.
 

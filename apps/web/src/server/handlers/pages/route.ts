@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { createStoredPage, listStoredPages } from '@learning-hub/db'
+import { createStoredPage, listStoredPages, searchStoredPages } from '@learning-hub/db'
 import { PageError as CorePageError } from '@learning-hub/core/pages/index'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 
@@ -41,7 +41,9 @@ const schema = z
 export const GET = withRoute(async (req: Request) =>
   pageAction(() =>
     Response.json({
-      pages: listStoredPages(pageScope(req), new URL(req.url).searchParams.get('trash') === '1'),
+      pages: new URL(req.url).searchParams.has('q')
+        ? searchStoredPages(pageScope(req), new URL(req.url).searchParams.get('q') ?? '')
+        : listStoredPages(pageScope(req), new URL(req.url).searchParams.get('trash') === '1'),
     }),
   ),
 )

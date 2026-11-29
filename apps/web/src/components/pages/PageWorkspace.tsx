@@ -1,13 +1,24 @@
 'use client'
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import type { Page } from '@learning-hub/core/pages/index'
 import { PageTree } from './PageTree'
+import { pageLink, readRecentPages, recordRecentPage, type RecentPage } from '@/lib/page-navigation'
 import { pagesRequest, type StoredPageDetail, type WorkspaceSummary } from '@/lib/pages-api'
 
 export function PageWorkspace() {
+  const dirtyRef = useRef(false),
+    acceptedUrl = useRef('/p')
+  const [search, setSearch] = useState(''),
+    [icon, setIcon] = useState(''),
+    [recents, setRecents] = useState<RecentPage[]>([])
   const [routePageId, setRoutePageId] = useState<string | null>(null)
   useEffect(() => {
     const readRoute = () => {
+      if (dirtyRef.current && !window.confirm('Discard unsaved page changes?')) {
+        window.history.replaceState(null, '', acceptedUrl.current)
+        return
+      }
+      acceptedUrl.current = window.location.pathname + window.location.search
       setRoutePageId(new URLSearchParams(window.location.search).get('pageId'))
     }
     readRoute()
@@ -15,7 +26,9 @@ export function PageWorkspace() {
     return () => window.removeEventListener('popstate', readRoute)
   }, [])
   function navigatePage(id: string | null) {
-    window.history.pushState(null, '', id ? `/p?pageId=${encodeURIComponent(id)}` : '/p')
+    const target = id ? pageLink(id) : '/p'
+    acceptedUrl.current = target
+    window.history.pushState(null, '', target)
     setRoutePageId(id)
   }
   const [workspaces, setWorkspaces] = useState<WorkspaceSummary[]>([]),
@@ -30,6 +43,7 @@ export function PageWorkspace() {
     [notice, setNotice] = useState(''),
     [busy, setBusy] = useState(false),
     [dirty, setDirty] = useState(false)
+  dirtyRef.current = dirty
   const classes =
     'min-h-11 rounded-lg border border-neutral-300 bg-transparent px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 dark:border-neutral-600'
   async function refresh(scope: string) {
@@ -60,6 +74,8 @@ export function PageWorkspace() {
   useEffect(() => {
     if (!workspaceId) return
     localStorage.setItem('pages-active-workspace', workspaceId)
+    setRecents(readRecentPages(localStorage.getItem(`pages-recents:${workspaceId}`)))
+    setSearch('')
     let current = true
     setDirty(false)
     setError('')
@@ -90,10 +106,18 @@ export function PageWorkspace() {
       .then((r) => {
         if (current) {
           setDetail(r)
+          setIcon(r.page.icon ?? '')
           setTitle(r.page.title)
           setMarkdown(r.markdown)
           setParentId(r.page.parentId ?? '')
           setDirty(false)
+          const recent = recordRecentPage(
+            readRecentPages(localStorage.getItem(`pages-recents:${workspaceId}`)),
+            r.page.id,
+            Date.now(),
+          )
+          setRecents(recent)
+          localStorage.setItem(`pages-recents:${workspaceId}`, JSON.stringify(recent))
         }
       })
       .catch((e) => {
@@ -162,6 +186,7 @@ export function PageWorkspace() {
             disabled={busy}
             onChange={(e) => {
               if (mayLeave()) {
+                setDetail(null)
                 setWorkspaceId(e.target.value)
                 navigatePage(null)
               }
@@ -179,6 +204,7 @@ export function PageWorkspace() {
               className={classes}
               disabled={busy}
               onClick={() => {
+                if (!mayLeave()) return
                 const name = window.prompt('Workspace name')
                 if (name?.trim())
                   void action(async () => {
@@ -208,21 +234,26 @@ export function PageWorkspace() {
                     })
                     await refresh(workspaceId)
                     navigatePage(r.page.id)
-                    const opened = await pagesRequest<StoredPageDetail>(
-                      `pages/${r.page.id}`,
-                      workspaceId,
-                    )
-                    setDetail(opened)
-                    setTitle(opened.page.title)
-                    setMarkdown(opened.markdown)
-                    setParentId(opened.page.parentId ?? '')
                   })
               }}
             >
               New page
             </button>
           </div>
+          <label htmlFor="page-search" className="mt-4 block text-sm font-medium">
+            Find a page
+          </label>
+          <input
+            id="page-search"
+            type="search"
+            dir="auto"
+            className={`${classes} my-2 w-full`}
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search titles"
+          />
           <PageTree
+            search={search}
             pages={pages}
             workspaceId={workspaceId}
             selectedId={detail?.page.id}
@@ -230,6 +261,27 @@ export function PageWorkspace() {
               if (mayLeave()) openPage(id)
             }}
           />
+          {recents.some((r) => pages.some((p) => p.id === r.id)) && (
+            <details className="mt-4 border-t pt-3">
+              <summary className="min-h-11 cursor-pointer py-2 text-sm">Recent pages</summary>
+              {recents
+                .filter((r) => pages.some((p) => p.id === r.id))
+                .map((r) => {
+                  const p = pages.find((p) => p.id === r.id)!
+                  return (
+                    <button
+                      key={r.id}
+                      className={`${classes} mt-1 w-full truncate text-start`}
+                      onClick={() => {
+                        if (mayLeave()) openPage(r.id)
+                      }}
+                    >
+                      <span dir="auto">{p.title || 'Untitled page'}</span>
+                    </button>
+                  )
+                })}
+            </details>
+          )}
           <details className="mt-5 border-t pt-3">
             <summary className="min-h-11 cursor-pointer py-2 text-sm">
               Trash ({trash.length})
@@ -317,6 +369,39 @@ export function PageWorkspace() {
                   {detail.bodyError}. Metadata is still available.
                 </p>
               )}
+              <div className="mb-4 flex flex-wrap items-end gap-2">
+                <div className="min-w-0 flex-1">
+                  <label htmlFor="page-icon" className="block text-sm font-medium">
+                    Page icon
+                  </label>
+                  <input
+                    id="page-icon"
+                    className={`${classes} mt-2 w-full`}
+                    value={icon}
+                    maxLength={16}
+                    readOnly={readOnly}
+                    onChange={(e) => {
+                      setIcon(e.target.value)
+                      setDirty(true)
+                    }}
+                    placeholder="Emoji or short text"
+                  />
+                </div>
+                <button
+                  className={classes}
+                  disabled={busy}
+                  onClick={() =>
+                    void action(async () => {
+                      await navigator.clipboard.writeText(
+                        new URL(pageLink(detail.page.id), window.location.origin).href,
+                      )
+                      setNotice('Page link copied.')
+                    })
+                  }
+                >
+                  Copy page link
+                </button>
+              </div>
               <label htmlFor="page-title" className="block text-sm font-medium">
                 Title
               </label>
@@ -354,6 +439,7 @@ export function PageWorkspace() {
                       await pagesRequest(`pages/${detail.page.id}`, workspaceId, 'PATCH', {
                         title,
                         markdown,
+                        icon: icon || null,
                       })
                       setDirty(false)
                       await refresh(workspaceId)
@@ -392,6 +478,7 @@ export function PageWorkspace() {
                         await pagesRequest(`pages/${detail.page.id}`, workspaceId, 'DELETE')
                         setDetail(null)
                         setDirty(false)
+                        navigatePage(null)
                         await refresh(workspaceId)
                         navigatePage(null)
                       })

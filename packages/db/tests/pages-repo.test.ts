@@ -10,6 +10,7 @@ import {
   changeStoredPageTree,
   updateStoredPage,
   listStoredPages,
+  searchStoredPages,
 } from '../src/repos/pages'
 import { createPageWorkspace } from '../src/repos/workspaces'
 let db: LearningHubDB
@@ -63,4 +64,15 @@ it('rejects a locked body write even when paired with an unlock', () => {
   updateStoredPage(p.id, w.id, { locked: false }, db)
   updateStoredPage(p.id, w.id, { markdown: 'Allowed' }, db)
   expect(getStoredPage(p.id, w.id, db).markdown).toContain('Allowed')
+})
+
+it('title search is scoped, Unicode-aware, bounded and excludes trash', () => {
+  const w = createPageWorkspace('Search', db),
+    other = createPageWorkspace('Other search', db)
+  const p = createStoredPage({ workspaceId: w.id, title: 'دراسة أحمد' }, db)
+  createStoredPage({ workspaceId: other.id, title: 'دراسة أحمد' }, db)
+  expect(searchStoredPages(w.id, 'أحمد', db).map((p) => p.id)).toEqual([p.id])
+  changeStoredPageTree(p.id, w.id, { kind: 'trash' }, db)
+  expect(searchStoredPages(w.id, 'أحمد', db)).toEqual([])
+  expect(() => searchStoredPages(w.id, 'x'.repeat(4097), db)).toThrow('4096')
 })
