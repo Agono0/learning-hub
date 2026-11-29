@@ -7,7 +7,7 @@
  * 5. physio_log: sleep, exercise, caffeine, and Yerkes-Dodson arousal telemetry + evidence-based learning advice.
  */
 import { z } from 'zod'
-import { dayKey } from '@learning-hub/core'
+import { JOURNAL_FIELD_LIMITS, dayKey, validateJournalEntry } from '@learning-hub/core'
 import {
   checkinHabit,
   getPhysioInsights,
@@ -104,19 +104,28 @@ export const lifestyleTools: RegisteredTool[] = [
         .regex(/^\d{4}-\d{2}-\d{2}$/)
         .optional(),
       mood: z.number().int().min(1).max(5).optional(),
-      smallWins: z.string().max(2000).optional(),
-      gratitude: z.string().max(2000).optional(),
-      worryDump: z.string().max(4000).optional(),
+      smallWins: z.string().max(JOURNAL_FIELD_LIMITS.smallWins).optional(),
+      gratitude: z.string().max(JOURNAL_FIELD_LIMITS.gratitude).optional(),
+      worryDump: z.string().max(JOURNAL_FIELD_LIMITS.worryDump).optional(),
     },
     (args) => {
       const date = args.date ?? dayKey(new Date(), 0)
-      const result = upsertJournalEntry({
-        date,
+      // omitted fields stay as stored; a blank string clears the field
+      const trim = (v?: string): string | null | undefined =>
+        v === undefined ? undefined : v.trim() === '' ? null : v.trim()
+      const entry = {
         mood: args.mood,
-        smallWins: args.smallWins,
-        gratitude: args.gratitude,
-        worryDump: args.worryDump,
-      })
+        smallWins: trim(args.smallWins),
+        gratitude: trim(args.gratitude),
+        worryDump: trim(args.worryDump),
+      }
+      const validation = validateJournalEntry(entry)
+      if (!validation.ok)
+        return {
+          ...json({ ok: false, error: validation.errors.join(' '), errors: validation.errors }),
+          isError: true,
+        }
+      const result = upsertJournalEntry({ date, ...entry })
       return json({
         ok: true,
         created: result.created,

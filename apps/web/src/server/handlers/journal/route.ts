@@ -1,8 +1,8 @@
 import { calendarDay } from '@/lib/query-params'
 import { z } from 'zod'
-import { listJournalEntries, upsertJournalEntry } from '@learning-hub/db'
+import { deleteJournalEntry, listJournalEntries, upsertJournalEntry } from '@learning-hub/db'
 import { dayKey, validateJournalEntry } from '@learning-hub/core'
-import { readJson, tzOffsetFromQuery, tzOffsetSchema, withRoute } from '@/lib/api'
+import { jsonError, readJson, tzOffsetFromQuery, tzOffsetSchema, withRoute } from '@/lib/api'
 
 /** GET /api/journal?from=YYYY-MM-DD&to=YYYY-MM-DD&tzOffset=N — entries in range (default: today). */
 export async function GET(req: Request) {
@@ -56,4 +56,16 @@ export const POST = withRoute(async (req: Request) => {
     { entry: res.entry, created: res.created, xpAwarded: res.xpAwarded },
     { status: res.created ? 201 : 200 },
   )
+})
+
+/**
+ * DELETE /api/journal?date=YYYY-MM-DD — remove that day's entry (200 {deleted:true,date},
+ * 404 when there is none, 400 for a missing or invalid date). The day keeps its XP and a
+ * rewrite of the same day pays none.
+ */
+export const DELETE = withRoute(async (req: Request) => {
+  const date = calendarDay.safeParse(new URL(req.url).searchParams.get('date'))
+  if (!date.success) return jsonError(400, 'date must be a valid YYYY-MM-DD day.')
+  if (!deleteJournalEntry(date.data).deleted) return jsonError(404, 'No entry for that date.')
+  return Response.json({ deleted: true, date: date.data })
 })
