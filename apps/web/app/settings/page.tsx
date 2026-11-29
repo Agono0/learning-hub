@@ -117,6 +117,7 @@ import { KeyMetricRow } from '@/components/ui/key-metric-row'
 import { SectionHeader } from '@/components/ui/section-header'
 import { AmbientSection } from './sections/AmbientSection'
 import { LanguageSection } from './sections/LanguageSection'
+import { PlaybackSection } from './sections/PlaybackSection'
 import { DetoxWizard } from '@/components/DetoxWizard'
 import { queryKeys } from '@/lib/query-keys'
 
@@ -258,6 +259,7 @@ const SECTION_ANCHORS = [
   { id: 'settings-appearance', label: 'Appearance' },
   { id: 'settings-language', label: 'Language' },
   { id: 'settings-ambient', label: 'Ambient' },
+  { id: 'settings-audio', label: 'Audio' },
   { id: 'settings-fsrs', label: 'FSRS' },
   { id: 'settings-reminders', label: 'Reminders' },
   { id: 'settings-permissions', label: 'Permissions' },
@@ -760,6 +762,11 @@ export default function SettingsPage() {
       {/* Ambient mixer settings: registry-backed rows, live apply (SET-006). */}
       <Reveal>
         <AmbientSection />
+      </Reveal>
+
+      {/* Playback and per-surface volumes (spec 13.46, 13.81). */}
+      <Reveal>
+        <PlaybackSection />
       </Reveal>
 
       <Reveal>
