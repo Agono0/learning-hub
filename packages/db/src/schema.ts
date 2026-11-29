@@ -3361,6 +3361,8 @@ export const databaseViews = table(
     position: text('position').notNull(),
   },
   (t) => [index('db_views_collection_idx').on(t.databaseId, t.position)],
+)
+
 // ─── Workspace tenancy and admin (bundle 9 slice 9g, spec 15.4/15.12/15.14) ──
 //
 // The tenant registry and everything the admin surface needs. Every table is
