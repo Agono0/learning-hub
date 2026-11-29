@@ -31,6 +31,7 @@ Grounded in `packages/db/src/{limits,transaction,sync,index}.ts` (read this sess
   - [ ] A callback that throws leaves the database unchanged.
 - **Baseline:** [x] Implemented: `packages/db/src/transaction.ts` shipped.
 - **Dependencies:** DISC-449.
+- **Cross-references:** DISC-463 pins the test file.
 - **Notes:** DISC-449 records the merge guarantees; this module is the mechanism those guarantees lean on.
 
 ### DISC-835 Smart-merge sync contract

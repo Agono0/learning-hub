@@ -110,6 +110,8 @@ Baseline: Implemented. Productive failure engine shipped.
 
 Dependencies: productive-failure studio/route entries (display and HTTP side).
 
+Cross-references: DISC-735 pins the test file.
+
 Notes: Exploration before instruction is the ordering rule the whole engine enforces.
 
 ---

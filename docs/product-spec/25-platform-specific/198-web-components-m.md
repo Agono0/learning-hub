@@ -47,6 +47,7 @@ Grounded in `apps/web/src/components/{CommandPalette,PushSettingsPanel,SpatialCo
   - [ ] The studio can export a generated FSRS-6 spatial deck.
 - **Baseline:** [x] Implemented: `apps/web/src/components/SpatialCognitionStudio.tsx` shipped.
 - **Dependencies:** `@learning-hub/core/spatial`; `SpatialCognitionHUD` (PLAT-1375).
+- **Cross-references:** PLAT-1216 pins the test file.
 - **Notes:** Typed across `FSRSSpatialFlashcard`, `KinematicChainState`, `PolycubeShape`, `RotationEuler`, and `RotationPerformanceAttempt` from core.
 
 ### PLAT-1404 Model inquiry studio contract

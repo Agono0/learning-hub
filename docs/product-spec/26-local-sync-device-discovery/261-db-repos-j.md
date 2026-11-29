@@ -29,6 +29,8 @@ Baseline: Implemented. Quotes repository shipped in packages/db.
 
 Dependencies: quotes core PLAT-1652 (the deterministic pick this repo feeds).
 
+Cross-references: DISC-821 is a duplicate entry for the same subject (this entry is canonical, recorded in the duplicate-reconciliation pass).
+
 Notes: Because the pick is deterministic, the repo's job is storage; any host can recompute the day's quote from the same rows.
 
 ### DISC-1177 Readiness repository contract
@@ -51,6 +53,8 @@ Acceptance:
 Baseline: Implemented. Readiness repository shipped in packages/db.
 
 Dependencies: readiness core PLAT-1653.
+
+Cross-references: DISC-522 pins the test file.
 
 Notes: Another instance of the read-only projection pattern: repo gathers, core computes.
 

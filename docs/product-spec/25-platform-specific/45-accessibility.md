@@ -184,6 +184,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One
 - **UI:** All text surfaces.
 - **Repo placement:** Shared view layer (`unknown`).
 - **Dependencies:** None.
+- **Cross-references:** Overlapping but distinct: PLAT-291 is canonical for the general case; this entry records its own edge-file angle.
 - **Acceptance:**
   - [ ] Largest text scale keeps every flow usable.
 - **Test plan:** Max-scale sweep per platform.

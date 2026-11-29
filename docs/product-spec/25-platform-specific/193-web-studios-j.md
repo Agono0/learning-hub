@@ -82,4 +82,5 @@ Grounded in `apps/web/src/components/{DifficultyAuditStudio,CollaborativeScripts
   - [ ] Generated tickets carry their TDD commands.
 - **Baseline:** [x] Implemented: `apps/web/src/components/SkillsStudio.tsx` shipped.
 - **Dependencies:** DISC-732, PLAT-1377.
+- **Cross-references:** PLAT-1214 pins the test file.
 - **Notes:** This studio operationalizes the repo's own engineering conventions as a learnable, drillable skill surface.

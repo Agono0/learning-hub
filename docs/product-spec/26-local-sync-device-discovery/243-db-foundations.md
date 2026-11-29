@@ -39,6 +39,7 @@ Grounded in `packages/db/src/{transaction.ts,schema.ts,schema-ddl.ts,seed.ts,lim
   - [ ] Apply order is tables, migrations, indexes.
 - **Baseline:** [x] Implemented: `packages/db/src/schema-ddl.ts` shipped.
 - **Dependencies:** drizzle-orm getTableConfig.
+- **Cross-references:** Duplicate of PLAT-1269 (canonical) for the same subject.
 - **Notes:** Drift-proof by construction.
 
 ### DISC-1089 Seed data contract

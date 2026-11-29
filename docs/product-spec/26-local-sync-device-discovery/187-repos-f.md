@@ -49,6 +49,7 @@ Grounded in `packages/db/src/repos/{prototype-exemplar,quests,quotes,readiness,r
   - [ ] A limited listing still reports the full total.
 - **Baseline:** [x] Implemented: `packages/db/src/repos/quotes.ts` shipped.
 - **Dependencies:** DISC-461, DISC-798.
+- **Cross-references:** Duplicate of DISC-1176 (canonical) for the same subject.
 - **Notes:** The header cites Ryan and Deci's SDT autonomy as the repo's framework note, recorded descriptively.
 
 ### DISC-822 Exam readiness repository contract

@@ -42,6 +42,7 @@ Grounded in `packages/db/src/{sync.ts,cloud-sync.ts,push.ts,backup.ts,paths.ts}`
   - [ ] Push is idempotent over existing views and FTS tables.
 - **Baseline:** [x] Implemented: `packages/db/src/push.ts` shipped.
 - **Dependencies:** `./index`.
+- **Cross-references:** Duplicate of PLAT-1333 (canonical) for the same subject.
 - **Notes:** One code path for CLI push and runtime open.
 
 ### DISC-1084 Backup restore engine contract

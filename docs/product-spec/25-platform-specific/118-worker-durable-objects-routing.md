@@ -38,6 +38,7 @@ Grounded in `apps/worker/src/{league-room,study-room,boss-raid,telemetry,index}.
   - [ ] A reconnecting client is re-associated with its participant id from the attachment.
 - **Baseline:** [x] Implemented: `apps/worker/src/study-room.ts` shipped.
 - **Dependencies:** PLAT-1003, PLAT-1004; DISC-392.
+- **Cross-references:** DISC-1257 is a duplicate entry for the same subject (this entry is canonical, recorded in the duplicate-reconciliation pass).
 - **Notes:** The session attachment is the identity continuity mechanism; never re-derive participant identity from message content.
 
 ### PLAT-1008 BossRaid Durable Object contract

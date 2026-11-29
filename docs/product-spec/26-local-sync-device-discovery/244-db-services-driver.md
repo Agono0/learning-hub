@@ -28,6 +28,7 @@ Grounded in `packages/db/src/{mastery-service.ts,review-service.ts,share-channel
   - [ ] Failures roll back fully.
 - **Baseline:** [x] Implemented: `packages/db/src/review-service.ts` shipped.
 - **Dependencies:** ts-fsrs; `@learning-hub/core`.
+- **Cross-references:** Duplicate of PLAT-1283 (canonical) for the same subject.
 - **Notes:** The executeReview path every grading surface routes through.
 
 ### DISC-1093 Share channel sync helper contract

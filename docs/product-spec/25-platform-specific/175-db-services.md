@@ -45,6 +45,7 @@ Grounded in `packages/db/src/{cloud-sync.ts,mastery-service.ts,review-service.ts
   - [ ] A failed review rolls back completely.
 - **Baseline:** [x] Implemented: `packages/db/src/review-service.ts` shipped.
 - **Dependencies:** DISC-330, PLAT-1282.
+- **Cross-references:** DISC-1092 is a duplicate entry for the same subject (this entry is canonical, recorded in the duplicate-reconciliation pass).
 - **Notes:** Every host grades through this one service; DISC-753 pins its HTTP face.
 
 ### PLAT-1284 Seed and starter catalog contract

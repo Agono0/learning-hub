@@ -16,6 +16,7 @@ Grounded in `apps/web/tests/{equilibrium-studio-integration,conceptual-change-in
   - [ ] A submitted judgment affects the next evaluation.
 - **Baseline:** [x] Implemented: `apps/web/tests/equilibrium-studio-integration.test.ts` shipped.
 - **Dependencies:** PLAT-987, DISC-338.
+- **Cross-references:** Test-side pair of PLAT-1392 (canonical implementation entry).
 - **Notes:** Reflective equilibrium is iterative by design; persistence of judgments is what makes the iteration real.
 
 ### PLAT-1111 Conceptual change studio contract

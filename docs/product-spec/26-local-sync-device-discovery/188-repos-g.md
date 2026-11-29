@@ -16,6 +16,7 @@ Grounded in `packages/db/src/repos/{study-session,sync-meta,tasks,tasks-rollups,
   - [ ] startHref contains exactly the selected cards in selection order.
 - **Baseline:** [x] Implemented: `packages/db/src/repos/study-session.ts` shipped.
 - **Dependencies:** DISC-743, DISC-808, PLAT-1030.
+- **Cross-references:** PLAT-1698 is a duplicate entry for the same subject (this entry is canonical, recorded in the duplicate-reconciliation pass).
 - **Notes:** Refusing to sample is the contract: a wrong "weakest cards" answer is worse than no answer.
 
 ### DISC-825 Sync metadata repository contract
@@ -51,6 +52,7 @@ Grounded in `packages/db/src/repos/{study-session,sync-meta,tasks,tasks-rollups,
   - [ ] A hand-patch to timeSpentOnDay cannot survive the next re-derivation.
 - **Baseline:** [x] Implemented: `packages/db/src/repos/tasks.ts` shipped.
 - **Dependencies:** DISC-449, DISC-703, PLAT-1236.
+- **Cross-references:** PLAT-1701 is a duplicate entry for the same subject (this entry is canonical, recorded in the duplicate-reconciliation pass).
 - **Notes:** The header cites the repo's S3-10, S3-15, and S3-16..S3-19 ticket numbers as its own planning references, recorded descriptively.
 
 ### DISC-827 Task rollups repository contract

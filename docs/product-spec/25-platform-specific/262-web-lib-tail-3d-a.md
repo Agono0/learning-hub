@@ -28,6 +28,8 @@ Baseline: Implemented. useApiError hook shipped in apps/web.
 
 Dependencies: errors core PLAT-1591; transport seam DISC-1194 (error source).
 
+Cross-references: DISC-1287 is a duplicate entry for the same subject (this entry is canonical, recorded in the duplicate-reconciliation pass).
+
 Notes: Centralizing error voice means wording and severity are consistent everywhere a request can fail.
 
 ### PLAT-1721 ArenaSceneManager contract

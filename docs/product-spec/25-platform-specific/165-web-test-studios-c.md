@@ -28,6 +28,7 @@ Grounded in `apps/web/tests/{workload-api,workload-studio-integration,worked-exa
   - [ ] Forecasts and balances match pinned values on the fixture card sets.
 - **Baseline:** [x] Implemented: `apps/web/tests/workload-studio-integration.test.ts` shipped.
 - **Dependencies:** PLAT-1230, DISC-330.
+- **Cross-references:** Test-side pair of PLAT-1385 (canonical implementation entry).
 - **Notes:** Easy days are a first-class output: the balancer can schedule rest, not just work.
 
 ### PLAT-1232 Worked-example studio contract

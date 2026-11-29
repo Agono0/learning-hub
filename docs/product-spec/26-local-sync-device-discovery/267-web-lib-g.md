@@ -95,6 +95,8 @@ Baseline: Implemented. Shortcut overrides store shipped in apps/web.
 
 Dependencies: core shortcut schema/conflicts; settings surface.
 
+Cross-references: Duplicate of PLAT-973 (canonical) for the same subject.
+
 Notes: Per-device bindings are deliberate: a desktop and a tablet legitimately want different keys.
 
 ### DISC-1210 Speech text helpers contract

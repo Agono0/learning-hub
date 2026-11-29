@@ -45,6 +45,7 @@ Grounded in `apps/web/src/components/{DualCodingCanvasStudio,PrototypeExemplarSt
   - [ ] The audit report renders into the HUD.
 - **Baseline:** [x] Implemented: `apps/web/src/components/SuccessiveRelearningStudio.tsx` shipped.
 - **Dependencies:** `@learning-hub/core` successive relearning engine; SuccessiveRelearningHUD (PLAT-1375).
+- **Cross-references:** PLAT-1218 pins the test file.
 - **Notes:** Core computes, UI displays.
 
 ### PLAT-1439 Embodied learning studio contract

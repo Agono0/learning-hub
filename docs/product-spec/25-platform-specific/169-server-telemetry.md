@@ -41,6 +41,7 @@ Grounded in `apps/server/src/{index.ts,guard.ts,config.ts,digest.ts,push.ts,webh
   - [ ] Each source wins in its pinned priority order.
 - **Baseline:** [x] Implemented: `apps/server/src/config.ts` shipped.
 - **Dependencies:** PLAT-1250.
+- **Cross-references:** Duplicate of PLAT-1771 (canonical) for the same subject.
 - **Notes:** The default is safe (localhost) and the dangerous choice (0.0.0.0) requires the operator to say it out loud.
 
 ### PLAT-1252 Digest, push, and webhooks contract

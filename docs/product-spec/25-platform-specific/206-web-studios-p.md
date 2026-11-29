@@ -44,6 +44,7 @@ Grounded in `apps/web/src/components/{SelfRegulatedLearningStudio,ElementInterac
   - [ ] The learner model evaluates and the FSRS deck exports.
 - **Baseline:** [x] Implemented: `apps/web/src/components/SystemDynamicsStudio.tsx` shipped.
 - **Dependencies:** `@learning-hub/core/system-dynamics`; SystemDynamicsHUD (PLAT-1375).
+- **Cross-references:** PLAT-1219 pins the test file.
 - **Notes:** No simulation math in the component.
 
 ### PLAT-1444 Metacognitive journal studio contract

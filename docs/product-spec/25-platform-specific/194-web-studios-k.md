@@ -79,4 +79,5 @@ Grounded in `apps/web/src/components/{KnowledgeSpaceStudio,ArgumentationStudio,S
   - [ ] Catch-up quotas prioritize the lowest-retrievability cards first.
 - **Baseline:** [x] Implemented: `apps/web/src/components/WorkloadStudio.tsx` shipped.
 - **Dependencies:** DISC-830, DISC-721, PLAT-1230, PLAT-946.
+- **Cross-references:** PLAT-1231 pins the test file.
 - **Notes:** Fuzzing exists to kill spikes without harming retention: bounded randomness inside hard limits, applied transactionally.

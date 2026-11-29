@@ -49,6 +49,8 @@ Baseline: Implemented. useApiError hook shipped.
 
 Dependencies: errors core (classifyError, AppError); Toast kit.
 
+Cross-references: Duplicate of PLAT-1720 (canonical) for the same subject.
+
 Notes: Centralizing the failure voice is what keeps error copy consistent across pages.
 
 ### DISC-1288 useIdParam hook contract

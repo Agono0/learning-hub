@@ -15,6 +15,7 @@ Grounded in `packages/db/src/{backup.ts,sync.ts,limits.ts,transaction.ts,paths.t
   - [ ] A malformed envelope rejects at zod validation.
 - **Baseline:** [x] Implemented: `packages/db/src/backup.ts` shipped.
 - **Dependencies:** DISC-460, DISC-461.
+- **Cross-references:** Duplicate of PLAT-1331 (canonical) for the same subject.
 - **Notes:** Raw rows, not a friendly export: the format's job is exact restoration, not readability.
 
 ### PLAT-1266 Smart merge sync contract
@@ -74,4 +75,5 @@ Grounded in `packages/db/src/{backup.ts,sync.ts,limits.ts,transaction.ts,paths.t
   - [ ] Opening an up-to-date database changes nothing.
 - **Baseline:** [x] Implemented: `packages/db/src/schema-ddl.ts` shipped.
 - **Dependencies:** DISC-467, DISC-478.
+- **Cross-references:** DISC-1088 is a duplicate entry for the same subject (this entry is canonical, recorded in the duplicate-reconciliation pass).
 - **Notes:** The apply order (tables, then migration column adds, then indexes) exists because a new index may reference a migrated column.

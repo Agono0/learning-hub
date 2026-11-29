@@ -53,6 +53,8 @@ Baseline: Implemented. XP repository shipped in packages/db.
 
 Dependencies: XP core PLAT-1582; review-service for card-grade XP.
 
+Cross-references: Duplicate of DISC-832 (canonical) for the same subject.
+
 Notes: "No update/delete API" is the enforcement mechanism: the append-only property is structural, not conventional.
 
 ### DISC-1188 AI adapters entry contract

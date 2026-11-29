@@ -51,6 +51,8 @@ Baseline: Implemented. StudyRoom Durable Object shipped.
 
 Dependencies: validation and signed-request worker modules; online socket client DISC-1199 (the client side).
 
+Cross-references: Duplicate of PLAT-1007 (canonical) for the same subject.
+
 Notes: Bounded rooms and messages are the worker-side calm rules matching the client's expectations.
 
 ### DISC-1258 BossRaid Durable Object contract

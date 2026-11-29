@@ -124,6 +124,8 @@ Baseline: Implemented. PretestingLab shipped.
 
 Dependencies: pretesting core PLAT-1649; cognitive-trials repo PLAT-1674 (hypercorrection shapes).
 
+Cross-references: DISC-1359 is a duplicate entry for the same subject (this entry is canonical, recorded in the duplicate-reconciliation pass).
+
 Notes: Never-hide-wrong is the studio's pedagogical stance: the error is the mechanism.
 
 ---

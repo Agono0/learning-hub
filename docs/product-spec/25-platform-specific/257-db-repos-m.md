@@ -105,6 +105,8 @@ Baseline: Implemented. Study session repository shipped in packages/db.
 
 Dependencies: study-session core DISC-1148; study-session route DISC-822.
 
+Cross-references: Duplicate of DISC-824 (canonical) for the same subject.
+
 Notes: Refusing oversized scopes keeps "no card matched" a trustworthy answer instead of a sampling artifact.
 
 ### PLAT-1699 Sync meta repository contract

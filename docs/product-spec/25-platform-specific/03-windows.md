@@ -62,6 +62,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Win
 - **UI:** None direct.
 - **Repo placement:** `apps/native/src-tauri/capabilities/desktop.json`, `tauri.conf.json` (existing).
 - **Dependencies:** PLAT-040.
+- **Cross-references:** Overlapping but distinct: PLAT-240 cover the same scenario from their own edge-file angles; this entry is canonical for the general case (recorded in the duplicate-reconciliation pass).
 - **Acceptance:**
   - [ ] Resize, move, close, reopen restores geometry.
   - [ ] Disconnecting a monitor never strands the window off-screen.

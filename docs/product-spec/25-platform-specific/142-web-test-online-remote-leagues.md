@@ -16,6 +16,7 @@ Grounded in `apps/web/tests/{online-signing,online-rooms-reissue,online-socket-l
   - [ ] No real key material appears in the suite.
 - **Baseline:** [x] Implemented: `apps/web/tests/online-signing.test.ts` shipped.
 - **Dependencies:** DISC-545 (crypto primitives), PLAT-1067.
+- **Cross-references:** Test-side pair of DISC-1071 (canonical implementation entry).
 - **Notes:** Online identity is the same sign-and-verify doctrine as leagues remote, generalized to rooms.
 
 ### PLAT-1126 Online rooms join assertion contract

@@ -46,6 +46,8 @@ Baseline: Implemented. Reciprocal teaching engine shipped.
 
 Dependencies: reciprocal-teaching studio/route entries.
 
+Cross-references: DISC-695 pins the test file.
+
 Notes: One of the largest core engines; question stems trace to the King citations.
 
 ### DISC-1328 Retention planner recommend contract

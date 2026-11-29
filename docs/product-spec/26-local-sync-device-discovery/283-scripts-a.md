@@ -27,6 +27,8 @@ Baseline: Implemented. Pinned Node fetch shipped.
 
 Dependencies: bounded-fetch (isPrivateAddress); instrumentation entry.
 
+Cross-references: DISC-1073 is a duplicate entry for the same subject (this entry is canonical, recorded in the duplicate-reconciliation pass).
+
 Notes: DNS-rebinding defense: validation happens per resolved address at connect time, not per hostname at request time.
 
 ### DISC-1292 Check package scripts guard contract

@@ -32,6 +32,7 @@ Grounded in `packages/db/src/repos/{visual,workload,world,xp}.ts` (read this ses
   - [ ] Shifted due dates equal the core outputs exactly.
 - **Baseline:** [x] Implemented: `packages/db/src/repos/workload.ts` shipped.
 - **Dependencies:** PLAT-1230, DISC-449, DISC-721.
+- **Cross-references:** PLAT-1704 is a duplicate entry for the same subject (this entry is canonical, recorded in the duplicate-reconciliation pass).
 - **Notes:** The header also cites the repo's Hard Rule #6 on transactions, recorded descriptively; the atomicity requirement stands on its own here.
 
 ### DISC-831 World and study coin repository contract
@@ -65,4 +66,5 @@ Grounded in `packages/db/src/repos/{visual,workload,world,xp}.ts` (read this ses
   - [ ] An XP row inside a caller transaction rolls back with it.
 - **Baseline:** [x] Implemented: `packages/db/src/repos/xp.ts` shipped.
 - **Dependencies:** PLAT-1282, DISC-449, DISC-814.
+- **Cross-references:** DISC-1187 is a duplicate entry for the same subject (this entry is canonical, recorded in the duplicate-reconciliation pass).
 - **Notes:** The header cites the repo's AGENTS.md rules 6, 7, and 8 as its own authority claims, recorded here strictly as descriptive facts about the repo's conventions. The single-path design stands on the export surface alone.

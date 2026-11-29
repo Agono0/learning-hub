@@ -52,6 +52,8 @@ Baseline: Implemented. Project bookmarks store shipped in apps/web.
 
 Dependencies: board-views PLAT-1708 and calendar-feeds PLAT-1709 (same device-local pattern family).
 
+Cross-references: Duplicate of PLAT-972 (canonical) for the same subject.
+
 Notes: The corrupted-reads-as-empty rule is the standing device-local contract across this family.
 
 ### DISC-1203 Query keys factory contract
@@ -121,6 +123,8 @@ Acceptance:
 Baseline: Implemented. Recent searches store shipped in apps/web.
 
 Dependencies: command palette surface; global search DISC-1183.
+
+Cross-references: Duplicate of PLAT-969 (canonical) for the same subject.
 
 Notes: The 5-cap is a calm-design choice recorded in the header: recents are a convenience, not a history.
 

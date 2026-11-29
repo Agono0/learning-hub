@@ -37,6 +37,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One
 - **UI:** Education.
 - **Repo placement:** `apps/native/` iOS layer (`unknown`).
 - **Dependencies:** PLAT-451, PLAT-498, DISC-204.
+- **Cross-references:** Overlapping but distinct: PLAT-451 is canonical for the general case; this entry records its own edge-file angle.
 - **Acceptance:**
   - [ ] Permission shifts never silently break sync.
 - **Test plan:** Point-release matrix.
@@ -79,6 +80,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One
 - **UI:** Adaptive layouts.
 - **Repo placement:** `apps/native/` iOS layer (`unknown`).
 - **Dependencies:** PLAT-453, PLAT-777.
+- **Cross-references:** Overlapping but distinct: PLAT-453 is canonical for the general case; this entry records its own edge-file angle.
 - **Acceptance:**
   - [ ] iPad behavior is deliberate, not accidental.
 - **Test plan:** iPad matrix.

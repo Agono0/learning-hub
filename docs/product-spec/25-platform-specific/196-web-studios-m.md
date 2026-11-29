@@ -31,6 +31,7 @@ Grounded in `apps/web/src/components/{FeynmanSocraticStudio,ReflectiveEquilibriu
   - [ ] Exported cards equal the core export output.
 - **Baseline:** [x] Implemented: `apps/web/src/components/ReflectiveEquilibriumStudio.tsx` shipped.
 - **Dependencies:** PLAT-1378, PLAT-1355.
+- **Cross-references:** PLAT-1110 pins the test file.
 - **Notes:** Calibration scoring here shares the Brier machinery with the metacognition surface (PLAT-1355), one definition in core.
 
 ### PLAT-1393 Ontological shift studio contract

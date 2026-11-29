@@ -52,6 +52,7 @@ Grounded in `packages/db/tests/{reminders-repo,retrieval-forgetting-repo,retriev
   - [ ] The list respects its cap and recency order.
 - **Baseline:** [x] Implemented: `packages/db/tests/retrieval-repo.test.ts` shipped.
 - **Dependencies:** DISC-524, DISC-516.
+- **Cross-references:** Test-side pair of DISC-1182 (canonical implementation entry).
 - **Notes:** This panel is the loop-closer between reading and retrieval practice; missing a link path would hide real gaps.
 
 ### DISC-528 Visual repository contract
@@ -69,6 +70,7 @@ Grounded in `packages/db/tests/{reminders-repo,retrieval-forgetting-repo,retriev
   - [ ] Card deletion cascades attempt images.
 - **Baseline:** [x] Implemented: `packages/db/tests/visual-repo.test.ts` shipped.
 - **Dependencies:** DISC-460, DISC-461.
+- **Cross-references:** Test-side pair of PLAT-1703 (canonical implementation entry).
 - **Notes:** Typed import errors let the studio UI show what was wrong with a file instead of a generic failure.
 
 ### DISC-529 SP tasks core repository contract

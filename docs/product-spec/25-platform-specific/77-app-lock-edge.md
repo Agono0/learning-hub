@@ -80,6 +80,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One
 - **UI:** Unlock prompt.
 - **Repo placement:** `apps/native/` (`unknown`).
 - **Dependencies:** PLAT-520, PLAT-546, PLAT-551.
+- **Cross-references:** Overlapping but distinct: PLAT-551 cover the same scenario from their own edge-file angles; this entry is canonical for the general case (recorded in the duplicate-reconciliation pass).
 - **Acceptance:**
   - [ ] Locked shares never leak content.
 - **Test plan:** Locked share matrix.

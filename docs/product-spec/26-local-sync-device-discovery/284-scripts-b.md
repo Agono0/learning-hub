@@ -71,6 +71,8 @@ Baseline: Implemented. OTA manifest generator shipped.
 
 Dependencies: core update contract PLAT-1259 family; nightly pipeline DISC-1303.
 
+Cross-references: PLAT-1289 is a duplicate entry for the same subject (this entry is canonical, recorded in the duplicate-reconciliation pass).
+
 Notes: The 5-manifest bound caps both patch storage and the worst-case catch-up chain.
 
 ### DISC-1299 UX screenshot tool contract
@@ -93,6 +95,8 @@ Acceptance:
 Baseline: Implemented. UX screenshot tool shipped.
 
 Dependencies: Playwright; the dev server.
+
+Cross-references: PLAT-1295 is a duplicate entry for the same subject (this entry is canonical, recorded in the duplicate-reconciliation pass).
 
 Notes: Explicitly not a test: it exists so a human (or agent) can audit visuals without wiring assertions.
 

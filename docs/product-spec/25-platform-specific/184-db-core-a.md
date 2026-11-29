@@ -18,6 +18,7 @@ Grounded in `packages/db/src/{backup,cloud-sync,push,mastery-service,paths}.ts` 
   - [ ] A restore never changes the local identity key pair.
 - **Baseline:** [x] Implemented: `packages/db/src/backup.ts` shipped.
 - **Dependencies:** DISC-835, DISC-449, PLAT-1265.
+- **Cross-references:** PLAT-1265 is a duplicate entry for the same subject (this entry is canonical, recorded in the duplicate-reconciliation pass).
 - **Notes:** The same device-local rule appears in the merge contract (DISC-835): secrets stay on the device in both paths.
 
 ### PLAT-1332 Serverless cloud sync engine contract
@@ -52,6 +53,7 @@ Grounded in `packages/db/src/{backup,cloud-sync,push,mastery-service,paths}.ts` 
   - [ ] Output reports the resolved path, table count, and migration version.
 - **Baseline:** [x] Implemented: `packages/db/src/push.ts` shipped.
 - **Dependencies:** PLAT-1337, DISC-467.
+- **Cross-references:** DISC-1083 is a duplicate entry for the same subject (this entry is canonical, recorded in the duplicate-reconciliation pass).
 - **Notes:** The script is a thin report over the open path; there is no separate push-only schema logic to drift.
 
 ### PLAT-1334 Mastery service contract

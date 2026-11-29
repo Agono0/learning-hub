@@ -126,6 +126,8 @@ Baseline: Implemented. Share channels repository shipped in packages/db.
 
 Dependencies: share-channels core DISC-1145 (contract owner); share-channel-sync in packages/db (coordinator side).
 
+Cross-references: DISC-531 pins the test file.
+
 Notes: Raw SQL over the shared handle is what lets the same store run on the wasm driver and the Node driver unchanged.
 
 ---

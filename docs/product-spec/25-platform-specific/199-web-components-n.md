@@ -15,6 +15,7 @@ Grounded in `apps/web/src/components/{UniversalIngestStudio,ImplementationIntent
   - [ ] Saving writes the curated cards into the chosen deck.
 - **Baseline:** [x] Implemented: `apps/web/src/components/UniversalIngestStudio.tsx` shipped.
 - **Dependencies:** apiGet/apiSend transport seam (PLAT-1375); Badge, Button, Callout, IconButton from the ui kit.
+- **Cross-references:** PLAT-1229 pins the test file.
 - **Notes:** Card persistence flows through the cards repo (DISC-797).
 
 ### PLAT-1407 Implementation intentions studio contract

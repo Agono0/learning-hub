@@ -15,6 +15,7 @@ Grounded in `apps/web/src/server/{net,online-signing,storage,engine/index}.ts` (
   - [ ] Under the hub worker, remoteFetch routes through the native bridge.
 - **Baseline:** [x] Implemented: `apps/web/src/server/net.ts` shipped.
 - **Dependencies:** PLAT-946, PLAT-1249, DISC-809.
+- **Cross-references:** DISC-1069 is a duplicate entry for the same subject (this entry is canonical, recorded in the duplicate-reconciliation pass).
 - **Notes:** Twenty-seven lines that decide whether native builds can talk to league authorities at all.
 
 ### DISC-845 Online request signing contract

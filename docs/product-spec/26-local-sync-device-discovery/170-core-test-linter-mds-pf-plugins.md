@@ -56,6 +56,7 @@ Grounded in `packages/core/tests/{linter,metacognition-calibration-comprehensive
   - [ ] Catalog and metrics match pinned fixtures.
 - **Baseline:** [x] Implemented: `packages/core/tests/pf-engine.test.ts` shipped.
 - **Dependencies:** DISC-693, DISC-338.
+- **Cross-references:** Test-side pair of DISC-1325 (canonical implementation entry).
 - **Notes:** Productive failure scores the attempt before instruction, not just the final answer; the metrics separate the two phases.
 
 ### DISC-736 Plugin loader contract

@@ -17,6 +17,7 @@ Grounded in `packages/db/tests/{share-channels-repo,share-channel-import,share-c
   - [ ] The db store satisfies the same operations as the in-memory one.
 - **Baseline:** [x] Implemented: `packages/db/tests/share-channels-repo.test.ts` shipped.
 - **Dependencies:** DISC-457, DISC-460.
+- **Cross-references:** Test-side pair of PLAT-1694 (canonical implementation entry).
 - **Notes:** The db store passing the core coordinator contract is what makes channels work identically in tests and on devices.
 
 ### DISC-532 Share channel import contract

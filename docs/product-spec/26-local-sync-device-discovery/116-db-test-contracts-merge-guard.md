@@ -88,4 +88,5 @@ Grounded in `packages/db/tests/{sync-rename-stability,sync-no-natural-key-tables
   - [ ] The alias passes the same assertions as the canonical name.
 - **Baseline:** [x] Implemented: `packages/db/tests/transaction.test.ts` shipped.
 - **Dependencies:** DISC-374.
+- **Cross-references:** Test-side pair of DISC-834 (canonical implementation entry).
 - **Notes:** Testing through `initDb` rather than a hand-rolled handle keeps the transaction semantics honest against the real driver wiring.

@@ -38,6 +38,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One
 - **UI:** All surfaces.
 - **Repo placement:** Global styles and components (`unknown`).
 - **Dependencies:** PLAT-290; lane 11 owns the broader accessibility rules.
+- **Cross-references:** Overlapping but distinct: PLAT-492 cover the same scenario from their own edge-file angles; this entry is canonical for the general case (recorded in the duplicate-reconciliation pass).
 - **Acceptance:**
   - [ ] 200 percent scale keeps critical actions reachable.
 - **Test plan:** Scale walkthroughs per platform.

@@ -55,6 +55,7 @@ Grounded in `apps/web/tests/{a11y-compliance,token-contrast,ui-components,thresh
   - [ ] The GET response carries concepts and probes in the ok envelope.
 - **Baseline:** [x] Implemented: `apps/web/tests/threshold-studio-integration.test.ts` shipped.
 - **Dependencies:** PLAT-1159, PLAT-987.
+- **Cross-references:** Test-side pair of PLAT-1448 (canonical implementation entry).
 - **Notes:** Boundary probes are how the studio tells "not yet learned" from "stuck on the threshold concept itself."
 
 ### PLAT-1229 Universal ingest studio contract
@@ -69,4 +70,5 @@ Grounded in `apps/web/tests/{a11y-compliance,token-contrast,ui-components,thresh
   - [ ] The fixture note yields its pinned clozes and definitions.
 - **Baseline:** [x] Implemented: `apps/web/tests/universal-ingest-studio-integration.test.ts` shipped.
 - **Dependencies:** PLAT-1159, DISC-593.
+- **Cross-references:** Test-side pair of PLAT-1406 (canonical implementation entry).
 - **Notes:** Ingest is where external material enters the memory system; the parse contract is what keeps imported cards schedulable (DISC-330).

@@ -67,4 +67,5 @@ Grounded in `scripts/{serve-static.mjs,tauri-android.mjs,tauri-web.mjs,vendor-sq
   - [ ] Captures land in the external output directory.
 - **Baseline:** [x] Implemented: `scripts/ux-shots.mjs` shipped.
 - **Dependencies:** PLAT-1225.
+- **Cross-references:** Duplicate of DISC-1299 (canonical) for the same subject.
 - **Notes:** Visual audits complement the contrast gate (PLAT-1226): math for tokens, pixels for everything else.

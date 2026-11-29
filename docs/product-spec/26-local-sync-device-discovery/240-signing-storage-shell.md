@@ -12,6 +12,7 @@ Grounded in `apps/web/src/server/{online-signing.ts,storage.ts,pinned-fetch-node
   - [ ] No key material reaches the client.
 - **Baseline:** [x] Implemented: `apps/web/src/server/online-signing.ts` shipped.
 - **Dependencies:** Core signing payload builders.
+- **Cross-references:** PLAT-1125 pins the test file.
 - **Notes:** Serves the rooms and library proxies (PLAT-1570, PLAT-1572).
 
 ### DISC-1072 Image storage port contract
@@ -40,6 +41,7 @@ Grounded in `apps/web/src/server/{online-signing.ts,storage.ts,pinned-fetch-node
   - [ ] No silent fallback on refusal.
 - **Baseline:** [x] Implemented: `apps/web/src/server/pinned-fetch-node.ts` shipped.
 - **Dependencies:** node:http(s) only.
+- **Cross-references:** Duplicate of DISC-1291 (canonical) for the same subject.
 - **Notes:** DNS-rebinding defense complementing DISC-1070.
 
 ### DISC-1074 Native shell contract

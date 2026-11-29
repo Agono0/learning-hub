@@ -58,6 +58,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One
 - **UI:** None.
 - **Repo placement:** `apps/native/src-tauri` Windows layer (`unknown`).
 - **Dependencies:** DISC-100, PLAT-432.
+- **Cross-references:** Overlapping but distinct: DISC-100 is canonical for the general case; this entry records its own edge-file angle.
 - **Acceptance:**
   - [ ] Quotas never abort work mid-chunk.
 - **Test plan:** Quota tests.

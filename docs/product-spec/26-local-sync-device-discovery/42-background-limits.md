@@ -58,6 +58,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One
 - **UI:** None.
 - **Repo placement:** `apps/native/src-tauri` Windows layer (`unknown`).
 - **Dependencies:** DISC-015.
+- **Cross-references:** Overlapping but distinct: DISC-278 cover the same scenario from their own edge-file angles; this entry is canonical for the general case (recorded in the duplicate-reconciliation pass).
 - **Acceptance:**
   - [ ] Resume from standby revalidates discovery state.
 - **Test plan:** Modern standby cycle on reference hardware.

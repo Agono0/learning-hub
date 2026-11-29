@@ -44,6 +44,7 @@ Grounded in `packages/core/tests/{model-inquiry-engine,ontological-shift-engine,
   - [ ] ICAP classification matches pinned examples.
 - **Baseline:** [x] Implemented: `packages/core/tests/reciprocal-engine.test.ts` shipped.
 - **Dependencies:** DISC-693, DISC-330.
+- **Cross-references:** Test-side pair of DISC-1327 (canonical implementation entry).
 - **Notes:** ICAP ordering (passive, active, constructive, interactive) is what the dialogic turn generator pushes the learner up.
 
 ### DISC-696 Reflective equilibrium engine contract

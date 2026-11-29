@@ -16,6 +16,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One
 - **UI:** None.
 - **Repo placement:** `apps/native/src-tauri/src/` (`unknown`: confirm window-state module).
 - **Dependencies:** PLAT-040, PLAT-060.
+- **Cross-references:** Overlapping but distinct: PLAT-042 is canonical for the general case; this entry records its own edge-file angle.
 - **Acceptance:**
   - [ ] Off-screen saved positions fall back visibly.
 - **Test plan:** Display-disconnect walkthrough.

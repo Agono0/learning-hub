@@ -78,6 +78,7 @@ Grounded in `apps/web/src/lib/{speech-text,search-kinds,task-trash,recent-search
   - [ ] Corrupt localStorage yields an empty list and a working palette.
 - **Baseline:** [x] Implemented: `apps/web/src/lib/recent-searches.ts` shipped.
 - **Dependencies:** PLAT-967 (the search UI it feeds).
+- **Cross-references:** DISC-1205 is a duplicate entry for the same subject (this entry is canonical, recorded in the duplicate-reconciliation pass).
 - **Notes:** The 5-entry cap is a design choice for calm UI; raising it is a product decision.
 
 ### PLAT-970 Tolerant channel subscription parsing

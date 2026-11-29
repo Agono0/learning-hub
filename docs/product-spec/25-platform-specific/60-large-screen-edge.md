@@ -79,6 +79,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One
 - **UI:** Drawing and editing surfaces.
 - **Repo placement:** Shared input layer (`unknown`).
 - **Dependencies:** 34-gestures-and-input-modalities entries.
+- **Cross-references:** Overlapping but distinct: PLAT-381 is canonical for the general case; this entry records its own edge-file angle.
 - **Acceptance:**
   - [ ] Stylus never produces stray touches.
 - **Test plan:** Stylus matrix on reference devices.

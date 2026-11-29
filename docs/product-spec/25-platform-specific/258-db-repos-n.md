@@ -51,6 +51,8 @@ Baseline: Implemented. Tasks repository shipped in packages/db.
 
 Dependencies: tasks core DISC-1155; tasks route DISC-840; migrations 031/032.
 
+Cross-references: Duplicate of DISC-826 (canonical) for the same subject.
+
 Notes: Denormalized `tagIds` on read keeps the core model clean while the schema stays relational.
 
 ### PLAT-1702 Activity timeline repository contract
@@ -97,6 +99,8 @@ Baseline: Implemented. Visual repository shipped in packages/db.
 
 Dependencies: visual core PLAT-1663; mindmap route DISC-925.
 
+Cross-references: DISC-528 pins the test file.
+
 Notes: Handwritten attempt storage is what lets the stroke-grading surface review past attempts.
 
 ### PLAT-1704 Workload repository contract
@@ -120,6 +124,8 @@ Acceptance:
 Baseline: Implemented. Workload repository shipped in packages/db.
 
 Dependencies: workload core PLAT-1666; MCP workload_balance tool and CLI workload command as consumers.
+
+Cross-references: Duplicate of DISC-830 (canonical) for the same subject.
 
 Notes: Transactional shifts matter: a half-applied rebalance would corrupt due dates, so the shift is all-or-nothing.
 

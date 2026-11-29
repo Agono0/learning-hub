@@ -121,6 +121,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One
 - **UI:** Lock-routed share flow.
 - **Repo placement:** Platform share layers (`unknown`).
 - **Dependencies:** PLAT-540, PLAT-546.
+- **Cross-references:** Overlapping but distinct: PLAT-749 is canonical for the general case; this entry records its own edge-file angle.
 - **Acceptance:**
   - [ ] Locked shares queue without leaking.
 - **Test plan:** Share to locked app.

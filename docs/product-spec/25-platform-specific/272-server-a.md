@@ -51,6 +51,8 @@ Baseline: Implemented. Server config shipped.
 
 Dependencies: server guard PLAT-1773 (the browser-side complement).
 
+Cross-references: PLAT-1251 is a duplicate entry for the same subject (this entry is canonical, recorded in the duplicate-reconciliation pass).
+
 Notes: The no-auth stance makes the loopback default load-bearing; widening is an explicit act.
 
 ### PLAT-1772 Weekly digest job contract

@@ -44,6 +44,7 @@ Grounded in `apps/web/src/components/{ReciprocalTeachingStudio,ContrastingCasesS
   - [ ] The liminal trajectory evaluates and renders through the HUD.
 - **Baseline:** [x] Implemented: `apps/web/src/components/ThresholdStudio.tsx` shipped.
 - **Dependencies:** `@learning-hub/core` threshold engine; ThresholdLiminalHUD (PLAT-1375).
+- **Cross-references:** PLAT-1228 pins the test file.
 - **Notes:** Curriculum bridging goes through `bridgeThresholdToCurriculum` only.
 
 ### PLAT-1449 Audio commute studio contract

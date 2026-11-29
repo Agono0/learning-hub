@@ -70,4 +70,5 @@ Grounded in `apps/web/tests/{flexibility-studio-integration,model-inquiry-studio
   - [ ] The catalog endpoint returns every canonical skill.
 - **Baseline:** [x] Implemented: `apps/web/tests/skills-studio-integration.test.ts` shipped.
 - **Dependencies:** PLAT-1159, PLAT-987.
+- **Cross-references:** Test-side pair of PLAT-1380 (canonical implementation entry).
 - **Notes:** The simulation executes in-process against core; no external agents or network.

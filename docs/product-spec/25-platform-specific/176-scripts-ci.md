@@ -54,6 +54,7 @@ Grounded in `scripts/{check-package-scripts.mjs,gen-curriculum-docs.ts,new-featu
   - [ ] A generated manifest verifies under the native update module's rules.
 - **Baseline:** [x] Implemented: `scripts/update-manifest.mjs` shipped.
 - **Dependencies:** PLAT-1259.
+- **Cross-references:** Duplicate of DISC-1298 (canonical) for the same subject.
 - **Notes:** Generator and verifier share one format definition in core; this script is the producing half.
 
 ### PLAT-1290 APK delta generator contract

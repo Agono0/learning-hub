@@ -51,6 +51,7 @@ Grounded in `packages/db/tests/{prototype-exemplar-repo,quotes-ideas-repo,readin
   - [ ] Exam dates round-trip.
 - **Baseline:** [x] Implemented: `packages/db/tests/readiness-repo.test.ts` shipped.
 - **Dependencies:** DISC-460; study plans (DISC-523) consume the same exam dates.
+- **Cross-references:** Test-side pair of DISC-1177 (canonical implementation entry).
 - **Notes:** One input loader keeps every readiness surface reading the same snapshot definition.
 
 ### DISC-523 Study plan repository contract

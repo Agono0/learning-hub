@@ -39,6 +39,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One
 - **UI:** Hover affordances.
 - **Repo placement:** Platform UI layers (`unknown`).
 - **Dependencies:** PLAT-370, PLAT-371.
+- **Cross-references:** Overlapping but distinct: PLAT-613 cover the same scenario from their own edge-file angles; this entry is canonical for the general case (recorded in the duplicate-reconciliation pass).
 - **Acceptance:**
   - [ ] Handwriting works in every standard text field.
 - **Test plan:** Stylus walkthrough per platform.

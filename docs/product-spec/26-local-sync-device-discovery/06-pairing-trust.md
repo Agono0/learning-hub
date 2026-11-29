@@ -142,6 +142,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Pai
 - **UI:** One failure screen template with per-reason copy and action.
 - **Repo placement:** `packages/core/src/local-sync/pairing.ts` (`new`), UI copy with the i18n catalog (area 13).
 - **Dependencies:** DISC-031, DISC-032, DISC-012, DISC-041, LSYN-010.
+- **Cross-references:** DISC-042 is a superseded forwarding note pointing here (recorded in the duplicate-reconciliation pass); this entry carries the consolidated rules.
 - **Acceptance:**
   - [ ] Five wrong attempts lock entry for the window.
   - [ ] `peer_left` and `mismatch` copy read differently.

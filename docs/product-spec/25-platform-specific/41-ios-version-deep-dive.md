@@ -37,6 +37,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One
 - **UI:** Banner per PLAT-151.
 - **Repo placement:** `apps/ios` (`unknown`).
 - **Dependencies:** PLAT-151, PLAT-450, DISC-015.
+- **Cross-references:** Overlapping but distinct: PLAT-819 cover the same scenario from their own edge-file angles; this entry is canonical for the general case (recorded in the duplicate-reconciliation pass).
 - **Test plan:** Simulated toggling walkthrough on 17.4-plus builds.
 - **Acceptance:**
   - [ ] Lapse and restore both work without user action.
@@ -80,6 +81,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One
 - **UI:** None new.
 - **Repo placement:** `apps/ios` (`unknown`).
 - **Dependencies:** PLAT-370, PLAT-371, PLAT-383.
+- **Cross-references:** Overlapping but distinct: PLAT-821 cover the same scenario from their own edge-file angles; this entry is canonical for the general case (recorded in the duplicate-reconciliation pass).
 - **Test plan:** iPad matrix including Slide Over widths.
 - **Acceptance:**
   - [ ] No phone-width assumptions exist.

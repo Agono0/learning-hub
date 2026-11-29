@@ -85,6 +85,8 @@ Baseline: Implemented. PretestingLab shipped.
 
 Dependencies: pretesting API tests DISC-1339; hypercorrection entries (the retest target).
 
+Cross-references: Duplicate of DISC-1270 (canonical) for the same subject.
+
 Notes: Error visibility is the pedagogy: hiding wrong guesses would break the protocol.
 
 ### DISC-1360 DualCodingAnalyzer contract

@@ -54,6 +54,8 @@ Baseline: Implemented. Retrieval coverage repository shipped in packages/db.
 
 Dependencies: retrieval core PLAT-1592; notes PLAT-1687 and reading DISC-1178 as the covered surfaces.
 
+Cross-references: DISC-527 pins the test file.
+
 Notes: The fluency-illusion framing is the repo's own note, recorded descriptively.
 
 ### DISC-1183 Global search repository contract

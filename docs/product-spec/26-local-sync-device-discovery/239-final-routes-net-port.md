@@ -50,6 +50,7 @@ Grounded in `apps/web/src/server/handlers/{curriculum/stages/[id],social/leaderb
   - [ ] No handler imports global fetch for remote calls.
 - **Baseline:** [x] Implemented: `apps/web/src/server/net.ts` shipped.
 - **Dependencies:** Worker-installed native bridge.
+- **Cross-references:** Duplicate of DISC-844 (canonical) for the same subject.
 - **Notes:** Same port pattern as the image store in DISC-1072.
 
 ### DISC-1070 Bounded fetch contract

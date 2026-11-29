@@ -38,6 +38,7 @@ Grounded in `apps/web/src/lib/{import-summary,project-bookmarks,shortcut-overrid
   - [ ] Adding the same command twice to one project yields two rows.
 - **Baseline:** [x] Implemented: `apps/web/src/lib/project-bookmarks.ts` shipped, device-local.
 - **Dependencies:** DISC-388; PLAT-969 (the shared device-local storage pattern).
+- **Cross-references:** DISC-1202 is a duplicate entry for the same subject (this entry is canonical, recorded in the duplicate-reconciliation pass).
 - **Notes:** The 1:1 column mapping is deliberate so a future sync migration is a copy, not a reshape.
 
 ### PLAT-973 Shortcut overrides store contract
@@ -56,6 +57,7 @@ Grounded in `apps/web/src/lib/{import-summary,project-bookmarks,shortcut-overrid
   - [ ] Two actions bound to one key surface through core's conflict detection in the settings UI.
 - **Baseline:** [x] Implemented: `apps/web/src/lib/shortcut-overrides.ts` shipped.
 - **Dependencies:** DISC-370 (core schema); PLAT-969.
+- **Cross-references:** DISC-1209 is a duplicate entry for the same subject (this entry is canonical, recorded in the duplicate-reconciliation pass).
 - **Notes:** Device-local is the documented intent: keyboard layouts differ per machine, so syncing bindings would break the other device.
 
 ### PLAT-974 Task-view settings store contract

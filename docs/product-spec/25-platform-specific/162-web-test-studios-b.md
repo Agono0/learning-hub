@@ -29,6 +29,7 @@ Grounded in `apps/web/tests/{socratic-dialectic-studio-integration,spatial-cogni
   - [ ] Generated deck items reference the scenario set.
 - **Baseline:** [x] Implemented: `apps/web/tests/spatial-cognition-integration.test.ts` shipped.
 - **Dependencies:** DISC-330, PLAT-987.
+- **Cross-references:** Test-side pair of PLAT-1403 (canonical implementation entry).
 - **Notes:** Mental rotation practice is scheduled like any other memory: the FSRS deck path is the point of the studio.
 
 ### PLAT-1217 SRL studio contract
@@ -57,6 +58,7 @@ Grounded in `apps/web/tests/{socratic-dialectic-studio-integration,spatial-cogni
   - [ ] GET returns a plan validated by relearningPlanSchema.
 - **Baseline:** [x] Implemented: `apps/web/tests/successive-relearning-studio-integration.test.ts` shipped.
 - **Dependencies:** PLAT-1159, DISC-330.
+- **Cross-references:** Test-side pair of PLAT-1438 (canonical implementation entry).
 - **Notes:** Successive relearning repeats sessions across days; the plan schema is what keeps a resumed plan consistent with a fresh one.
 
 ### PLAT-1219 System dynamics studio contract
@@ -71,4 +73,5 @@ Grounded in `apps/web/tests/{socratic-dialectic-studio-integration,spatial-cogni
   - [ ] The 5-scenario catalog returns 200 with the pinned first id.
 - **Baseline:** [x] Implemented: `apps/web/tests/system-dynamics-studio-integration.test.ts` shipped.
 - **Dependencies:** PLAT-1159.
+- **Cross-references:** Test-side pair of PLAT-1443 (canonical implementation entry).
 - **Notes:** Scenario content is canonical and pinned, matching the model-inquiry pattern (PLAT-1211).
