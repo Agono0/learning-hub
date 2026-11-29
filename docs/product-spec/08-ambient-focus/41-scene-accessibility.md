@@ -88,7 +88,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
 - **Parent / sub-features:** child of AMB-3900, children AMB-3903.1 (keyboard), AMB-3903.2 (screen reader), AMB-3903.3 (limits)
 - **What it does:** Makes starting, pausing and ending a session possible with a keyboard and a screen reader, since a focus session is a thing people start many times a day.
 - **Rules and edge cases:**
-  - 1. Start, pause, resume and end each have a keyboard shortcut, listed in the shortcut help (DSG-3300).
+  - 1. Start, pause, resume and end each have a keyboard shortcut, listed in the shortcut help (AMB-701).
   - 2. Every control is reachable in a sensible tab order and has a label a screen reader reads as its action.
   - 3. The timer's remaining time is announced on request, not on every tick.
   - 4. Pausing and resuming announce the new state once, without interrupting the soundscape.
