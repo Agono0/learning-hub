@@ -197,25 +197,33 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 
 ### QRY-008 Export of search results
 - **Parent / sub-features:** QRY-001.
-- **What it does:** Results export as a list in Markdown or CSV with links.
+- **What it does:** Export of search results. Nothing exists. A search hit has only five fields today (kind, id, title, snippet, href), so the title, source, date and tags the entry promises are not in the result and need a join or new columns.
 - **Rules and edge cases:**
-  1. Export holds the current filtered results.
-  2. Fields: title, source, date, tags.
-  3. Links are app links and original URLs.
-  4. Large exports run in the background.
-  5. The file header states the query.
-  6. Private items are included only if visible to the user.
-- **Data:** none.
-- **API and events:** `POST /api/capture/search/export`.
-- **UI:** an export action.
+  1. Verified hit shape: `kind`, numeric `id`, `title`, `snippet` (an FTS snippet of up to 12 tokens, or the title in the fallback) and `href` (a section path such as `/notes`, not a link to the item); task hits add `done`. There is no date, tag, source or original address in a hit.
+  2. Verified: a search returns at most 24 hits (8 per kind), so an export of 'the current results' would hold at most 24 rows; a real export needs a server path that pages through all matches (the cut of 24 is documented in QRY-006).
+  3. Verified by reading the worklog export: the CSV is built by joining lines with commas, quoting a field only when it holds a comma, a quote or a line feed, doubling quotes, with `text/csv; charset=utf-8` and a dated file name; it does not quote a carriage return, and a title that starts with `=`, `+`, `-` or `@` is written as it is.
+  4. Rule: the CSV writer quotes a field that holds a comma, a quote, a line feed or a carriage return, and prefixes a single quote to any field that starts with `=`, `+`, `-`, `@` or a tab, so a spreadsheet does not run a title as a formula (general spreadsheet behavior, unverified here).
+  5. Rule: the export takes the same query and filters as the search (QRY-002) and runs them server side with a page size of 200 until done, to a cap of 5000 rows; the file says 'Truncated at 5000 rows' when the cap is hit.
+  6. Rule: columns for CSV: `kind,title,created_at,tags,source_title,source_url,app_link,snippet`; a column that does not exist for a kind is left empty, never filled with another field.
+  7. Rule: Markdown export is a list: one line per hit as `- [title](app_link) (kind, date)`, grouped by kind with the kind label from the shared label table; the first lines are `# Search export`, the query in a code span, the filters, the date and the row count.
+  8. Rule: the app link is a deep link to the item (needs a per kind item route; today `href` is a section path, so the first version uses the section path and says so in the header).
+  9. Rule: private or hidden items are never included beyond what the search shows the signed in user (the search already returns only the user's own rows; this rule stays as a test).
+  10. Rule: an export over 1000 rows runs as a background job and the user is told when the file is ready; below that it downloads at once.
+  11. Rule: the file is built from the data at request time; no search text is written to a log.
+- **Data:** No stored data for small exports; a background export keeps a job row (proposal): `id`, `query`, `row_count`, `status`, `file_path`, `created_at`, deleted after 7 days.
+- **API and events:** `POST /api/capture/search/export` (proposed); the search route and `searchAll` (exist, capped at 24).
+- **UI:** An export menu with CSV and Markdown, a row count preview, a truncated notice, a background progress line.
 - **Repo placement:** `packages/core/src/capture/search-export.ts` (new), tests `packages/core/tests/search-export.test.ts` (new)
 - **Dependencies:** QRY-001, FDV-008
 - **Acceptance:**
-  - [ ] Current results exported.
-  - [ ] Header states query.
-  - [ ] Background for large.
-  - [ ] Visibility respected.
-- **Test plan:** unit.
-- **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
-- **Arabic and RTL:** no direction-specific behavior.
+  - [ ] An export of a query with 60 matches holds 60 rows, not 24.
+  - [ ] A title that starts with `=` is written with a leading single quote in the CSV.
+  - [ ] A title with a carriage return is quoted.
+  - [ ] The Markdown header shows the query, filters, date and row count.
+  - [ ] A 6000 match query is cut at 5000 with the notice.
+  - [ ] An empty column stays empty for a kind without it.
+- **Test plan:** Tests (core writer and route; the worklog export has its own cases that serve as the model): `search_cap_24_today` (documents the cut), `export_pages_past_24`, `csv_quotes_comma_quote_lf`, `csv_quotes_cr` (fails with the current writer shape), `csv_formula_prefix_equals`, `csv_formula_prefix_plus_minus_at`, `csv_header_columns_exact`, `csv_missing_column_empty`, `md_header_has_query_filters_count`, `md_groups_by_kind_label`, `export_cap_5000_notice`, `export_over_1000_background_job`, `export_only_own_rows`, `export_arabic_title_utf8_roundtrip`.
+- **Sources:** `packages/db/src/repos/search.ts` (lines 52 to 66, the hit shape), `apps/web/src/server/handlers/search/route.ts` (all 48 lines), `apps/web/src/server/handlers/tasks-worklog/export/route.ts` (lines 1 to 50, the one CSV export read) and `apps/web/app/search/page.tsx` (greps); nothing about search export exists, so this entry is grounded in the hit shape and in how the existing CSV export is written.
+- **Baseline:** `[ ]` no export of search results exists; a CSV writer for another export exists and lacks carriage return quoting and formula protection (read); the search returns at most 24 hits with five fields.
+- **Arabic and RTL:** Arabic titles are written as UTF-8; a spreadsheet may need a byte order mark to open them correctly (a test opens the file in one tool, unverified); the Markdown file keeps `dir=auto` friendly plain lines.
+

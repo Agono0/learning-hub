@@ -29,28 +29,35 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 
 ### TXD-002 Tables and code in clippings
 - **Parent / sub-features:** TXD-001.
-- **What it does:** Tables become real tables and code blocks keep spacing.
+- **What it does:** Tables and code in clippings, by the two real paths. The extension sends only the selected plain text (no html), so tables and code lose structure at capture; the page ingest converts html to Markdown with a small converter that also loses them. Display styles for tables and code already exist.
 - **Rules and edge cases:**
-  1. Tables keep header rows.
-  2. Wide tables scroll inside their box.
-  3. Code keeps monospace and indentation.
-  4. Copy of code is exact.
-  5. Images of tables are kept as images.
-  6. Screen readers get table structure.
-- **Data:** none.
-- **API and events:** none.
-- **UI:** table view.
+  1. Verified: the context menu capture for a selection builds a card front from the selection text: all whitespace runs, including newlines and indentation, become one space, then the text is cut to 1000 characters (`MAX_CARD_FRONT`); so a copied code block or table row reaches the card as one line. The back holds the source address or the text `Captured from the web`.
+  2. Observed by the page ingest converter: a table with a header row and two rows gives `NameAge`, a blank line, `Ann31`, a blank line, `Bo4`; cells are fused and the header is not marked. A table with `th scope=col` gives `AB` and `12`. A table whose only cell is an image gives an empty string, so a table of images vanishes.
+  3. Observed: a code block `<pre><code>` with 4 lines indented by 0, 4, 8 and 4 spaces gives a fence whose first line starts with a stray backtick, the lines are left trimmed (`if x:`, `return 1` with no indent), and the closing line ends with a stray backtick, because the inner `code` becomes an inline backtick pair inside the fence. Syntax highlight spans (`<span class="k">`) are removed correctly (`def f():` and `pass`), indentation is still lost. Inline code is right: `Use <code>a &lt; b</code>` gives ``Use `a < b` here``.
+  4. Verified: the converter trims every line and collapses runs of spaces and tabs, which is the cause of the lost indentation; Python code cannot be restored from the result.
+  5. Verified: the display side is ready. The Markdown renderer supports tables; `.prose-hub table` is a block with `overflow-x: auto`, header cells have a border and a heavier weight, `pre` scrolls horizontally with 13 px text; `.scroll-x` and a phone rule keep wide tables and code inside their own box (the page never scrolls sideways).
+  6. Rule: the converter turns `table` into a Markdown table: the first row is the header when it holds `th` cells or sits in `thead`, otherwise a header row of empty cells is added; cells are separated by pipes, a pipe inside a cell is escaped, line breaks inside a cell become a space; `rowspan` and `colspan` cells are repeated into every covered cell (a flat grid, proposal).
+  7. Rule: a table with more than 50 rows or 12 columns is kept in full but marked 'large table' in the item notes; a table of one cell that holds only an image is kept as that image (TXD-003).
+  8. Rule: `pre` keeps its text exactly: no trimming, no space collapse, tabs kept as they are, no inner backticks added; the fence is three backticks, or four when the code contains three; the language comes from a `language-xxx` class when present (the library of class names is not assumed).
+  9. Rule: the extension sends the selected html as well as the text (the selection range, read in the page script), and the capture request keeps a flag `has_structure`; the card front for a table or code selection is built from the structure and may be longer than 1000 characters for code (up to 4000, proposal), while the plain text cap stays 1000.
+  10. Rule: copy on a code block copies the text exactly as stored; a screen reader reads a table with row and column headers (the rendered table has `th` cells, and a `scope` attribute is added for the header row, which the current converter would preserve only if it kept the attribute).
+  11. Rule: the cleanup view shows a table count and a code block count, so the user sees what was kept.
+- **Data:** Proposed capture field `has_structure` (boolean) and notes `tables`, `code_blocks` counts (migration 089 placeholder); no change to stored Markdown beyond the converter output.
+- **API and events:** `htmlFragmentToMarkdown` (exists, to be extended); `buildCardCreate` and the context menu capture (exist; to send html).
+- **UI:** Rendered table with header, scroll inside its box, code block with a copy button, large table note.
 - **Repo placement:** `packages/core/src/capture/tables.ts` (new), tests `packages/core/tests/tables.test.ts` (new)
 - **Dependencies:** TXD-001
 - **Acceptance:**
-  - [ ] Header rows kept.
-  - [ ] Code exact.
-  - [ ] Scroll in box.
-  - [ ] Table structure exposed.
-- **Test plan:** fixture.
-- **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
-- **Arabic and RTL:** no direction-specific behavior.
+  - [ ] The sample table gives a Markdown table with a header row and the cells Ann and 31 in separate columns.
+  - [ ] The code sample keeps indentation 0, 4, 8, 4 and has no stray backtick.
+  - [ ] A pipe inside a cell is escaped.
+  - [ ] A selection of 3 code lines keeps its 3 lines in the card.
+  - [ ] A 200 column wide table scrolls inside its box on a 360 px screen.
+  - [ ] The copy button on a code block copies the exact text.
+- **Test plan:** Tests (core converter, new cases; none of the existing extension cases cover structure; the capture test covers the whitespace cap): `table_fused_today` (documents `NameAge`), `table_becomes_markdown_table` (fails today), `table_th_scope_header`, `table_without_th_gets_empty_header`, `table_pipe_in_cell_escaped`, `table_rowspan_colspan_repeated`, `table_image_only_cell_kept_as_image` (fails today; today empty), `pre_indent_lost_today` (documents), `pre_keeps_indent_exact` (fails today), `pre_no_stray_backticks` (fails today), `pre_with_triple_backticks_uses_four`, `pre_language_class`, `inline_code_lt_ok` (passes today); extension: `card_front_collapses_newlines_today` (documents), `card_front_keeps_code_lines` (fails today), `selection_html_sent`; web: `table_scrolls_inside_box_360px`, `code_copy_exact`.
+- **Sources:** `packages/core/src/ingest.ts` (lines 88 to 125, `htmlFragmentToMarkdown`), `apps/extension/src/capture.ts` (lines 1 to 75) and its test names in `apps/extension/tests/capture.test.ts`, and `apps/web/app/globals.css` (lines 699 to 742 and 863 to 880); the quoted outputs come from running a copy of the converter here (Node 22, type stripping, not the repo test runner), so they are observed results on the stated inputs.
+- **Baseline:** `[x]` display of tables and code with scroll exists (read the styles); capture keeps plain text only and the converter loses table structure and code indentation (`[ ]`, observed); the structure aware converter, selection html, the large table note and the copy button are `[ ]`; the existence of a code copy button in the reader was not checked.
+- **Arabic and RTL:** Table cell text keeps its direction by cell (`dir=auto` per block, verified for blocks in the renderer, not checked for cells); code stays left to right inside a right to left page.
 
 ### TXD-003 Images in clippings
 - **Parent / sub-features:** TXD-001.
