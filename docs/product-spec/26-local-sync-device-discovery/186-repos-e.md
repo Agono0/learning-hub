@@ -17,6 +17,7 @@ Grounded in `packages/db/src/repos/{notification-center,online,palace3d,physio,p
   - [ ] A policy patch merges and revalidates; invalid shapes never reach the column.
 - **Baseline:** [x] Implemented: `packages/db/src/repos/notification-center.ts` shipped.
 - **Dependencies:** PLAT-1227, DISC-449.
+- **Cross-references:** PLAT-1688 is a duplicate entry for the same repository (this entry is canonical, recorded in the duplicate-reconciliation pass). DISC-517 pins the test file.
 - **Notes:** JSON-over-migration is a deliberate trade: new channels ship without touching the schema.
 
 ### DISC-815 Online engagement repository contract

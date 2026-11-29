@@ -20,6 +20,7 @@ Grounded in `packages/db/src/paths.ts`, `packages/db/src/schema-ddl.ts`, and `pa
   - [ ] An explicit argument is returned verbatim even when the env var is set.
 - **Baseline:** [x] Implemented: `packages/db/src/paths.ts` shipped with exactly this chain.
 - **Dependencies:** DISC-370 (the handle opened at this path).
+- **Cross-references:** PLAT-1335 and DISC-1085 are duplicate entries for the same module (this entry is canonical, recorded in the duplicate-reconciliation pass).
 - **Notes:** The 10-level bound keeps resolution cheap in deep directory trees; monorepo apps sit at most 2 levels down.
 
 ### DISC-372 Runtime DDL generation and parity rules

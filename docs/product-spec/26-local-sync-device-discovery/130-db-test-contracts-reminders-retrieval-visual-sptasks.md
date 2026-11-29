@@ -17,6 +17,7 @@ Grounded in `packages/db/tests/{reminders-repo,retrieval-forgetting-repo,retriev
   - [ ] Day boundaries match `dayKey` semantics.
 - **Baseline:** [x] Implemented: `packages/db/tests/reminders-repo.test.ts` shipped.
 - **Dependencies:** DISC-517 (notification pacing), DISC-460.
+- **Cross-references:** Test-side pair of PLAT-1316 (canonical repository entry); DISC-1179 is a duplicate repository entry.
 - **Notes:** Reminder effectiveness is measured from the append-only log; editable stats would measure nothing.
 
 ### DISC-526 Retrieval-induced forgetting repository contract

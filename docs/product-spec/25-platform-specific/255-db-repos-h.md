@@ -102,6 +102,8 @@ Baseline: Implemented. Notification center repository shipped in packages/db.
 
 Dependencies: notification-center core DISC-1136; notification-prefs route PLAT-1247.
 
+Cross-references: Duplicate of DISC-814 (canonical) for the same repository; DISC-517 covers the test file.
+
 Notes: The JSON-column stance trades strict schema for forward compatibility, with the core parser as the validator.
 
 ### PLAT-1689 Online repository contract

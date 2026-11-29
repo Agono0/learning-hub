@@ -74,6 +74,8 @@ Baseline: Implemented. Study plan repository shipped in packages/db.
 
 Dependencies: study-plan core DISC-1151.
 
+Cross-references: Duplicate of PLAT-1330 (canonical) for the same repository; DISC-523 covers the test file.
+
 Notes: Rest-day handling persists as part of the template, matching the core spacing rule.
 
 ### PLAT-1698 Study session repository contract

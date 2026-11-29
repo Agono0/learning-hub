@@ -67,4 +67,5 @@ Grounded in `packages/db/src/{sync.ts,cloud-sync.ts,push.ts,backup.ts,paths.ts}`
   - [ ] Explicit paths short-circuit all discovery.
 - **Baseline:** [x] Implemented: `packages/db/src/paths.ts` shipped.
 - **Dependencies:** node:fs, node:path.
+- **Cross-references:** Duplicate of DISC-371 (canonical) for the same module; PLAT-1335 covers the same module.
 - **Notes:** Node-side only; the wasm driver gets its path injected.

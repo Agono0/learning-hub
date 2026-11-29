@@ -80,4 +80,5 @@ Grounded in `packages/db/src/repos/{share-channel-publish,share-channels,social,
   - [ ] A course with no exam anchor plans with examDate null.
 - **Baseline:** [x] Implemented: `packages/db/src/repos/study-plan.ts` shipped.
 - **Dependencies:** DISC-811, DISC-822, PLAT-1230.
+- **Cross-references:** PLAT-1697 is a duplicate entry for the same repository (this entry is canonical, recorded in the duplicate-reconciliation pass). DISC-523 pins the test file.
 - **Notes:** One-plan-by-design keeps the workload surface unambiguous: there is never a question of which template is active.

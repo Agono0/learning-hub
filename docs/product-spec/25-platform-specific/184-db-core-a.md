@@ -88,4 +88,5 @@ Grounded in `packages/db/src/{backup,cloud-sync,push,mastery-service,paths}.ts` 
   - [ ] With neither set, a monorepo working directory resolves to the repo data folder.
 - **Baseline:** [x] Implemented: `packages/db/src/paths.ts` shipped.
 - **Dependencies:** DISC-836, PLAT-1254.
+- **Cross-references:** Duplicate of DISC-371 (canonical) for the same module; DISC-1085 covers the same module.
 - **Notes:** The explicit-argument rule is what lets native shells place the database in an app data directory without environment tricks.

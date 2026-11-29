@@ -17,6 +17,7 @@ Grounded in `packages/db/src/repos/{reminders,retention-planner,retrieval,retrie
   - [ ] A settings patch revalidates; invalid shapes never reach the column.
 - **Baseline:** [x] Implemented: `packages/db/src/repos/reminders.ts` shipped.
 - **Dependencies:** PLAT-1303, DISC-814, PLAT-1031.
+- **Cross-references:** DISC-1179 is a duplicate entry for the same repository (this entry is canonical, recorded in the duplicate-reconciliation pass). DISC-525 pins the test file.
 - **Notes:** Quiet hours, daily cap, and focus-session awareness are the three calm guarantees, and all three are enforced in one place.
 
 ### PLAT-1317 Retention planner read repository contract

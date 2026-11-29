@@ -52,6 +52,7 @@ Grounded in `packages/db/tests/{mnemonic-repo,notes-journal-repo,notification-ce
   - [ ] The daily count respects the user's day boundary.
 - **Baseline:** [x] Implemented: `packages/db/tests/notification-center-repo.test.ts` shipped.
 - **Dependencies:** DISC-460; PLAT-984 (tz threading).
+- **Cross-references:** Test-side pair of DISC-814 (canonical repository entry); PLAT-1688 is a duplicate repository entry.
 - **Notes:** The append-only ledger is the audit trail behind notification pacing; caps mean nothing without a trustworthy count.
 
 ### DISC-518 Physio canvas repository contract

@@ -112,6 +112,8 @@ Baseline: Implemented. Implementation intentions engine shipped.
 
 Dependencies: implementation-intentions studio and route entries (display and HTTP side).
 
+Cross-references: Duplicate of DISC-945 (canonical) for the same engine; DISC-658 covers the test file.
+
 Notes: The engine turns a goal into a trigger-response pair; reminders and nudges consume the pairs.
 
 ---

@@ -31,6 +31,7 @@ Grounded in `packages/core/tests/{identity-crypto,implementation-intentions,info
   - [ ] Automaticity projection follows the Lally constants.
 - **Baseline:** [x] Implemented: `packages/core/tests/implementation-intentions.test.ts` shipped.
 - **Dependencies:** DISC-652, DISC-330.
+- **Cross-references:** Test-side pair of DISC-945 (canonical engine entry); PLAT-1831 is a duplicate engine entry.
 - **Notes:** If-then plans are the strongest evidence-backed habit intervention in the app; the rubric keeps vague plans from passing as intentions.
 
 ### DISC-659 Information gap engine contract

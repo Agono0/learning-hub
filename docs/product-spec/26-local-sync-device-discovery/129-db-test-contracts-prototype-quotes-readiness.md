@@ -68,6 +68,7 @@ Grounded in `packages/db/tests/{prototype-exemplar-repo,quotes-ideas-repo,readin
   - [ ] Deleting a plan leaves courses intact.
 - **Baseline:** [x] Implemented: `packages/db/tests/study-plan-repo.test.ts` shipped.
 - **Dependencies:** DISC-522, DISC-502.
+- **Cross-references:** Test-side pair of PLAT-1330 (canonical repository entry); PLAT-1697 is a duplicate repository entry.
 - **Notes:** Replace-on-regenerate keeps one live plan per exam; stacked stale plans are how contradictory schedules happen.
 
 ### DISC-524 Reading repository contract

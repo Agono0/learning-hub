@@ -72,4 +72,5 @@ Grounded in `packages/core/src/{cognitive-load/intrinsic-load-engine.ts,curricul
   - [ ] Automaticity projection follows the asymptotic model.
 - **Baseline:** [x] Implemented: `packages/core/src/implementation-intentions/ii-engine.ts` shipped.
 - **Dependencies:** consumed by the implementation intentions studio (PLAT-1407).
+- **Cross-references:** PLAT-1831 is a duplicate entry for the same engine (this entry is canonical, recorded in the duplicate-reconciliation pass). DISC-658 pins the test file.
 - **Notes:** Numbers quoted from the engine's own header notes.

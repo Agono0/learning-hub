@@ -103,6 +103,8 @@ Baseline: Implemented. Reminders repository shipped in packages/db.
 
 Dependencies: reminders core PLAT-1656 (the calm planner consuming these facts).
 
+Cross-references: Duplicate of PLAT-1316 (canonical) for the same repository; DISC-525 covers the test file.
+
 Notes: The append-only audit is what makes the anti-nag dedupe auditable after the fact.
 
 ### DISC-1180 Retention planner repository contract
