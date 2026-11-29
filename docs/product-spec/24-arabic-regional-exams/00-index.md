@@ -824,5 +824,14 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-5016..ARE-5021 exam desk check result rule depth (`809-exam-desk-check-result-rule-depth.md`)
 - ARE-5022..ARE-5027 exam desk check privacy rule depth (`810-exam-desk-check-privacy-rule-depth.md`)
 - ARE-5028..ARE-5033 exam desk check log rule depth (`811-exam-desk-check-log-rule-depth.md`)
+- ARE-5034..ARE-5039 exam seat change request rule depth (`812-exam-seat-change-request-rule-depth.md`)
+- ARE-5040..ARE-5045 exam seat change wording rule depth (`813-exam-seat-change-wording-rule-depth.md`)
+- ARE-5046..ARE-5051 exam seat change reason rule depth (`814-exam-seat-change-reason-rule-depth.md`)
+- ARE-5052..ARE-5057 exam seat change timer rule depth (`815-exam-seat-change-timer-rule-depth.md`)
+- ARE-5058..ARE-5063 exam seat change approval rule depth (`816-exam-seat-change-approval-rule-depth.md`)
+- ARE-5064..ARE-5069 exam seat change remote rule depth (`817-exam-seat-change-remote-rule-depth.md`)
+- ARE-5070..ARE-5075 exam seat change access rule depth (`818-exam-seat-change-access-rule-depth.md`)
+- ARE-5076..ARE-5081 exam seat change keyboard rule depth (`819-exam-seat-change-keyboard-rule-depth.md`)
+- ARE-5082..ARE-5087 exam seat change log rule depth (`820-exam-seat-change-log-rule-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
