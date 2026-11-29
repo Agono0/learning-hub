@@ -26,6 +26,7 @@ import { Badge, EmptyState, PageHeader } from '@/ui'
 import { EvaluationSheet } from '@/components/tasks/EvaluationSheet'
 import { ImpactStars } from '@/components/tasks/ImpactStars'
 import { ClayIn } from '@/lib/motion'
+import { FocusMetricsSection } from '@/components/metrics/FocusMetricsSection'
 import {
   aggregateMetricDays,
   buildActivityHeatmap,
@@ -215,6 +216,11 @@ export default function MetricsPage() {
       </ClayIn>
 
       {loading ? <p className="text-sm text-tertiary">Loading your metrics…</p> : null}
+
+      {/* Focus session metrics (AMB-902/903) */}
+      <ClayIn>
+        <FocusMetricsSection />
+      </ClayIn>
 
       {/* Tracked time series (S3-18 time log) */}
       <ClayIn>
