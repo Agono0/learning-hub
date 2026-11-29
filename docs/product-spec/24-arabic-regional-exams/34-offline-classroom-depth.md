@@ -1,6 +1,6 @@
 # 24.34 Offline classroom depth (detailed entries)
 
-Header: repo checked at commit 49e9165. Template: `../00-entry-template.md`. Continues the id registry in `00-index.md` (block ARE-301+). Anchors: offline exam sessions ARE-276 block, crypto sync (verified `crypto-sync.ts`), backup module (verified `backup.ts`, DEVICE_LOCAL_TABLES).
+Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Continues the id registry in `00-index.md` (block ARE-301+). Anchors: offline exam sessions ARE-276 block, crypto sync (verified `crypto-sync.ts`), backup module (verified `backup.ts`, DEVICE_LOCAL_TABLES).
 
 ### ARE-301 Offline exam packet format
 

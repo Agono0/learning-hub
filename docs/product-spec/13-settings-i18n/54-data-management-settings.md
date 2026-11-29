@@ -1,6 +1,6 @@
 # 13.54 Data management settings (detailed entries)
 
-Header: repo checked at commit 49e9165. Template: `../00-entry-template.md`. Anchors: Anki import and export (verified `anki.ts`, `anki-export.ts`), archive limits (verified `archive-limits.ts`), backup module (verified `backup.ts`).
+Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Anchors: Anki import and export (verified `anki.ts`, `anki-export.ts`), archive limits (verified `archive-limits.ts`), backup module (verified `backup.ts`).
 
 ### DTA-001 Import history and undo
 

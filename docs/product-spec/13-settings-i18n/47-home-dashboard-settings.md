@@ -1,6 +1,6 @@
 # 13.47 Home and dashboard settings (detailed entries)
 
-Header: repo checked at commit 49e9165. Template: `../00-entry-template.md`. Anchors: weekly report (verified `weekly.ts`), insights module (verified `insights.ts`), streaks (verified `streaks.ts`).
+Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Anchors: weekly report (verified `weekly.ts`), insights module (verified `insights.ts`), streaks (verified `streaks.ts`).
 
 ### DSH-001 Home section order
 

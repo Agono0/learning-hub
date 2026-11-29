@@ -1,6 +1,6 @@
 # 13.49 Widget and quick-glance settings (detailed entries)
 
-Header: repo checked at commit 49e9165. Template: `../00-entry-template.md`. Anchors: notifications (verified gap research), weekly report (verified `weekly.ts`), streaks (verified `streaks.ts`).
+Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Anchors: notifications (verified gap research), weekly report (verified `weekly.ts`), streaks (verified `streaks.ts`).
 
 ### WID-001 Home screen widget content choice
 

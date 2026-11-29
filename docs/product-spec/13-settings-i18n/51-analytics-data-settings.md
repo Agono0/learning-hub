@@ -1,6 +1,6 @@
 # 13.51 Analytics and usage-data settings (detailed entries)
 
-Header: repo checked at commit 49e9165. Template: `../00-entry-template.md`. Anchors: metrics module (verified `metrics.ts`), insights module (verified `insights.ts`), privacy dashboard PER-006.
+Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Anchors: metrics module (verified `metrics.ts`), insights module (verified `insights.ts`), privacy dashboard PER-006.
 
 ### ANL-001 Local-only analytics guarantee
 

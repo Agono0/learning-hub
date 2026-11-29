@@ -1,6 +1,6 @@
 # 13.50 Offline mode settings (detailed entries)
 
-Header: repo checked at commit 49e9165. Template: `../00-entry-template.md`. Anchors: sync (verified `crypto-sync.ts`), backup module (verified `backup.ts`, DEVICE_LOCAL_TABLES), media module (verified `media.ts`).
+Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Anchors: sync (verified `crypto-sync.ts`), backup module (verified `backup.ts`, DEVICE_LOCAL_TABLES), media module (verified `media.ts`).
 
 ### OFF-001 Offline-first guarantee statement
 

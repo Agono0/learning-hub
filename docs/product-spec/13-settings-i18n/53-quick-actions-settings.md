@@ -1,6 +1,6 @@
 # 13.53 Quick actions and shortcuts settings (detailed entries)
 
-Header: repo checked at commit 49e9165. Template: `../00-entry-template.md`. Anchors: keyboard shortcuts KBD block, review flow (verified `review.ts`), tasks module (verified `tasks/`).
+Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Anchors: keyboard shortcuts KBD block, review flow (verified `review.ts`), tasks module (verified `tasks/`).
 
 ### QCK-001 Configurable quick actions
 

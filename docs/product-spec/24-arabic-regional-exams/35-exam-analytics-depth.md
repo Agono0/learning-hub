@@ -1,6 +1,6 @@
 # 24.35 Exam analytics depth (detailed entries)
 
-Header: repo checked at commit 49e9165. Template: `../00-entry-template.md`. Continues the id registry in `00-index.md` (block ARE-307+). Anchors: exam stats ARE-226 block, insights and metrics modules (verified `insights.ts`, `metrics.ts`), weakness radar (verified `weakness.ts`).
+Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Continues the id registry in `00-index.md` (block ARE-307+). Anchors: exam stats ARE-226 block, insights and metrics modules (verified `insights.ts`, `metrics.ts`), weakness radar (verified `weakness.ts`).
 
 ### ARE-307 Per-question difficulty index
 

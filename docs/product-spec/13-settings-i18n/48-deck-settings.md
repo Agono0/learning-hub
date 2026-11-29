@@ -1,6 +1,6 @@
 # 13.48 Deck settings (detailed entries)
 
-Header: repo checked at commit 49e9165. Template: `../00-entry-template.md`. Anchors: cards module (verified `cards.ts`, validateCardContent), FSRS (verified `fsrs.ts`), archive limits (verified `archive-limits.ts`).
+Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Anchors: cards module (verified `cards.ts`, validateCardContent), FSRS (verified `fsrs.ts`), archive limits (verified `archive-limits.ts`).
 
 ### DEK-001 Per-deck new-card daily limit
 
