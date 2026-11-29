@@ -148,3 +148,12 @@ describe('catalog locale parity and hotkey formatting', () => {
     }
   })
 })
+
+describe('Cmd+K stays owned by the palette', () => {
+  it('no catalog default or preset binds mod+k', async () => {
+    const { HOTKEY_PRESETS } = await import('../src/commands/presets')
+    for (const d of NOTES_COMMANDS) expect(d.hotkey).not.toBe('mod+k')
+    for (const p of HOTKEY_PRESETS)
+      for (const v of Object.values(p.build(NOTES_COMMANDS))) expect(v).not.toBe('mod+k')
+  })
+})

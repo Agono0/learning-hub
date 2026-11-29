@@ -15,7 +15,10 @@ import {
   createTranslator,
   effectiveKeymap,
   findKeymapConflicts,
+  HOTKEY_PRESETS,
   formatHotkey,
+  getPreset,
+  matchingPreset,
   fuzzyMatch,
   parseKeymapFile,
   pruneOverrides,
@@ -54,10 +57,7 @@ export function HotkeysSection() {
   const fileRef = useRef<HTMLInputElement | null>(null)
   const platform = detectPlatform()
 
-  const defs = useMemo(
-    () => commandBus.all(),
-    [version],
-  )
+  const defs = useMemo(() => commandBus.all(), [version])
   const keymap = useMemo(() => effectiveKeymap(defs, overrides), [defs, overrides])
   const conflicts = useMemo(() => findKeymapConflicts(defs, keymap), [defs, keymap])
   const conflictIds = useMemo(() => {
@@ -139,6 +139,26 @@ export function HotkeysSection() {
         {t('hotkeys.title')}
       </h2>
       <p className="text-xs text-tertiary">{t('hotkeys.description')}</p>
+      <label className="flex items-center gap-2 text-sm">
+        <span>{t('hotkeys.preset.label')}</span>
+        <select
+          value={matchingPreset(defs, overrides) ?? 'custom'}
+          onChange={(e) => {
+            const preset = getPreset(e.target.value)
+            if (preset) setOverrides(preset.build(defs))
+          }}
+          className="rounded-lg border border-neutral-200 bg-transparent px-2 py-1 dark:border-(--hub-border)"
+        >
+          {HOTKEY_PRESETS.map((p) => (
+            <option key={p.id} value={p.id} title={t(p.descriptionKey)}>
+              {t(p.nameKey)}
+            </option>
+          ))}
+          {matchingPreset(defs, overrides) === null && (
+            <option value="custom">{t('hotkeys.preset.custom')}</option>
+          )}
+        </select>
+      </label>
       <input
         type="search"
         value={filter}

@@ -29,10 +29,17 @@ import {
   Zap,
 } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
-import { createTranslator, effectiveKeymap } from '@learning-hub/core'
+import {
+  createTranslator,
+  effectiveKeymap,
+  frecencyBonus,
+  topCommands,
+  type UsageMap,
+} from '@learning-hub/core'
 import { NAV } from './nav'
 import { Highlight } from './notes/Highlight'
 import { commandBus } from '@/lib/command-bus'
+import { loadUsage, runCommand } from '@/lib/command-usage'
 import { buildCommandGroups, parsePaletteQuery } from '@/lib/palette-commands'
 import { useOverrides } from '@/lib/use-hotkeys'
 import { detectPlatform } from '@/lib/platform'
@@ -74,12 +81,18 @@ export function CommandPalette() {
   const locale = useStoredSetting<string>('language.locale')
   const { t } = useMemo(() => createTranslator(locale), [locale])
   const overrides = useOverrides()
+  const [usage, setUsage] = useState<UsageMap>({})
   const registryVersion = useSyncExternalStore(
     (l) => commandBus.subscribe(l),
     () => commandBus.snapshot(),
     () => 0,
   )
   const parsed = parsePaletteQuery(query)
+  const recentCommandIds = useMemo(
+    () => topCommands(usage, Date.now(), 3, new Set(commandBus.available().map((d) => d.id))),
+    // registryVersion: availability changes as lanes mount.
+    [usage, registryVersion],
+  )
   const commandGroups = useMemo(
     () =>
       buildCommandGroups(
@@ -88,9 +101,10 @@ export function CommandPalette() {
         parsed.query,
         (def) => t(def.titleKey),
         detectPlatform(),
+        (id) => frecencyBonus(usage, id, Date.now()),
       ),
     // registryVersion changes whenever a handler is (un)registered.
-    [registryVersion, overrides, parsed.query, t],
+    [registryVersion, overrides, parsed.query, t, usage],
   )
 
   // global shortcut + imperative button trigger
@@ -122,7 +136,10 @@ export function CommandPalette() {
   // Recent searches are device-local (localStorage): never read during render —
   // load after mount / each open so SSR and the first pass stay honest ([]).
   useEffect(() => {
-    if (open) setRecents(getRecentSearches())
+    if (open) {
+      setRecents(getRecentSearches())
+      setUsage(loadUsage())
+    }
   }, [open])
 
   const { data: contributions } = useQuery<{
@@ -171,6 +188,34 @@ export function CommandPalette() {
             {isFetching ? 'Searching…' : debounced ? 'No matches — try fewer words.' : null}
           </Command.Empty>
 
+          {parsed.query === '' && recentCommandIds.length > 0 && (
+            <Command.Group
+              heading={
+                <span className="px-2 text-[10px] uppercase tracking-widest text-faint">
+                  {t('palette.recentCommands')}
+                </span>
+              }
+            >
+              {recentCommandIds.map((id) => (
+                <Command.Item
+                  key={`recent-cmd-${id}`}
+                  value={`recent command ${id}`}
+                  onSelect={() => {
+                    setOpen(false)
+                    setQuery('')
+                    setDebounced('')
+                    void runCommand(id, { source: 'palette' })
+                  }}
+                  className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm data-[selected=true]:bg-indigo-600/10 data-[selected=true]:text-ac-text"
+                >
+                  <History className="h-4 w-4 shrink-0 text-faint" aria-hidden />
+                  <span className="min-w-0 flex-1 truncate">
+                    {t(commandBus.get(id)?.titleKey ?? id)}
+                  </span>
+                </Command.Item>
+              ))}
+            </Command.Group>
+          )}
           {commandGroups.map((g) => (
             <Command.Group
               key={`cmd-${g.group}`}
@@ -188,7 +233,7 @@ export function CommandPalette() {
                     setOpen(false)
                     setQuery('')
                     setDebounced('')
-                    void commandBus.run(row.def.id, { source: 'palette' })
+                    void runCommand(row.def.id, { source: 'palette' })
                   }}
                   className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm data-[selected=true]:bg-indigo-600/10 data-[selected=true]:text-ac-text"
                 >

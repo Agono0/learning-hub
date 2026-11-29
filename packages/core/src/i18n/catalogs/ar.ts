@@ -1027,4 +1027,13 @@ export const ar: Record<string, string> = {
   'hotkeys.noResults': 'لا توجد أوامر مطابقة لبحثك.',
   'switcher.filterHint': 'صفِّ بـ p: (صفحات) أو n: (ملاحظات) أو d: (يومية)',
   'command.notes.hotkeys.open': 'عرض الاختصارات وتعديلها',
+  'hotkeys.preset.label': 'المجموعة الجاهزة',
+  'hotkeys.preset.default': 'الافتراضي',
+  'hotkeys.preset.default.description': 'الاختصارات المدمجة.',
+  'hotkeys.preset.obsidian': 'نمط أوبسيديان',
+  'hotkeys.preset.obsidian.description': 'مفاتيح مألوفة لمن ينتقل من أوبسيديان.',
+  'hotkeys.preset.minimal': 'الحد الأدنى',
+  'hotkeys.preset.minimal.description': 'المبدّل السريع وحده له اختصار.',
+  'hotkeys.preset.custom': 'مخصص',
+  'palette.recentCommands': 'الأوامر الأخيرة',
 }

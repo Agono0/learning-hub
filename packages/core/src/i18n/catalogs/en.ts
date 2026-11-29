@@ -1051,4 +1051,13 @@ export const en: Record<string, string> = {
   'hotkeys.noResults': 'No commands match your search.',
   'switcher.filterHint': 'Filter with p: (pages), n: (notes) or d: (daily)',
   'command.notes.hotkeys.open': 'Show and edit hotkeys',
+  'hotkeys.preset.label': 'Preset',
+  'hotkeys.preset.default': 'Default',
+  'hotkeys.preset.default.description': 'The built-in hotkeys.',
+  'hotkeys.preset.obsidian': 'Obsidian-style',
+  'hotkeys.preset.obsidian.description': 'Familiar keys for people coming from Obsidian.',
+  'hotkeys.preset.minimal': 'Minimal',
+  'hotkeys.preset.minimal.description': 'Only the quick switcher has a hotkey.',
+  'hotkeys.preset.custom': 'Custom',
+  'palette.recentCommands': 'Recent commands',
 }

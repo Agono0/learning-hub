@@ -50,6 +50,7 @@ export function buildCommandGroups(
   query: string,
   title: (def: CommandDefinition) => string,
   platform: HotkeyPlatform,
+  bonus: (id: string) => number = () => 0,
 ): PaletteCommandGroup[] {
   const rows: PaletteCommandRow[] = []
   for (const def of available) {
@@ -65,7 +66,7 @@ export function buildCommandGroups(
         if (k && (!best || k.score - 6 > best.score)) best = { score: k.score - 6, indices: [] }
       }
       if (!best) continue
-      score = best.score
+      score = best.score + bonus(def.id)
       indices = best.indices
     }
     const key = keymap.get(def.id)

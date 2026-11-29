@@ -19,6 +19,7 @@ import {
   type KeymapOverrides,
 } from '@learning-hub/core'
 import { commandBus } from './command-bus'
+import { runCommand } from './command-usage'
 import {
   getOverridesSnapshot,
   getServerOverridesSnapshot,
@@ -73,7 +74,7 @@ export function useHotkeys(): void {
       })
       if (result.kind === 'none') return
       event.preventDefault()
-      if (result.kind === 'match') void commandBus.run(result.id, { source: 'hotkey' })
+      if (result.kind === 'match') void runCommand(result.id, { source: 'hotkey' })
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
