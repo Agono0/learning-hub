@@ -67,6 +67,12 @@ export default function NotesPage() {
     queryFn: () => apiGet<{ notes: Note[] }>('/api/notes'),
   })
   const [activeId, setActiveId] = useState<number | null>(null)
+  // /notes?noteId=N opens that note (quick switcher and page links land here).
+  useEffect(() => {
+    const raw = new URLSearchParams(window.location.search).get('noteId')
+    const id = raw && /^\d{1,12}$/.test(raw) ? Number(raw) : null
+    if (id) setActiveId(id)
+  }, [])
   const active = list?.notes.find((n) => n.id === activeId) ?? null
 
   const {
