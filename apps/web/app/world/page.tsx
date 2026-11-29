@@ -37,6 +37,8 @@ import {
 import { ChipPicker } from '@/components/ui/chip-picker'
 import { useGsapCountUp } from '@/lib/useGsapCountUp'
 import type { WorldCanvasHandle } from '@/ui/WorldCanvas'
+import { WorldExplorerPanel } from '@/components/world/WorldExplorerPanel'
+import type { LandmarkId } from '@/lib/three/WorldLandmarkModel'
 import { ItemPreviewModal } from '@/ui/ItemPreviewModal'
 
 // three.js is heavy — load the canvas chunk after first paint (same pattern as
@@ -124,6 +126,8 @@ const RARITY_THUMB: Record<MarketItem['rarity'], string> = {
 }
 
 export default function WorldPage() {
+  const [selectedLandmark, setSelectedLandmark] = useState<LandmarkId | null>(null)
+  const [sceneStatus, setSceneStatus] = useState<'loading' | 'ready' | 'unavailable'>('loading')
   const [activeTab, setActiveTab] = useState<'world' | 'market' | 'plots'>('world')
   const [worldState, setWorldState] = useState<WorldState | null>(null)
   const [catalog, setCatalog] = useState<MarketItem[]>([])
@@ -147,6 +151,13 @@ export default function WorldPage() {
   const canvasRef = useRef<WorldCanvasHandle | null>(null)
   // The app palette drives the world's sky/light mood (calm → morning, midnight → night…).
   const palette = usePalette()
+
+  useEffect(() => {
+    if (activeTab === 'world') {
+      setSelectedLandmark(null)
+      setSceneStatus('loading')
+    }
+  }, [activeTab])
 
   // Fetch world state & catalog
   useEffect(() => {
@@ -466,9 +477,12 @@ export default function WorldPage() {
       {activeTab === 'world' && (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Main 3D Canvas Viewport */}
-          <div className="lg:col-span-2 relative min-h-[480px] lg:min-h-[640px] bg-slate-900 rounded-3xl overflow-hidden border border-slate-800 shadow-2xl">
+          <div className="lg:col-span-2 relative h-[480px] lg:h-[640px] self-start bg-slate-900 rounded-3xl overflow-hidden border border-slate-800 shadow-2xl">
             <WorldCanvas
               ref={canvasRef}
+              enableLandmarks
+              onLandmarkSelect={setSelectedLandmark}
+              onSceneStatus={setSceneStatus}
               viewMode={viewMode}
               timerTheme={selectedTheme}
               characterId={worldState?.avatar.characterId}
@@ -496,7 +510,7 @@ export default function WorldPage() {
                   onClick={() =>
                     handleChangeViewMode(viewMode === 'diorama' ? 'third_person' : 'diorama')
                   }
-                  className="btn-ghost bg-slate-900/80 backdrop-blur-md border border-slate-700/50 text-xs px-2.5 py-1.5 flex items-center rounded-lg"
+                  className="btn-ghost !text-slate-100 bg-slate-900/80 backdrop-blur-md border border-slate-700/50 text-xs px-2.5 py-1.5 flex items-center rounded-lg"
                 >
                   {viewMode === 'diorama' ? (
                     <Maximize2 className="w-3.5 h-3.5 mr-1" />
@@ -556,6 +570,18 @@ export default function WorldPage() {
 
           {/* Sidebar Controls & Settings */}
           <div className="space-y-6">
+            <WorldExplorerPanel
+              selected={selectedLandmark}
+              status={sceneStatus}
+              onSelect={setSelectedLandmark}
+              onFocus={(id) => {
+                if (!canvasRef.current?.focusLandmark(id)) setSceneStatus('unavailable')
+              }}
+              onReset={() => {
+                canvasRef.current?.clearLandmarkFocus()
+                setSelectedLandmark(null)
+              }}
+            />
             <Panel
               title={
                 <div className="flex items-center gap-2">

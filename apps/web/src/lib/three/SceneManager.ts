@@ -5,6 +5,15 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js'
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js'
 import { getDecorPlacement } from '@learning-hub/core/world'
+import { createWorldLandmarks, type LandmarkLayer } from './WorldLandmarks'
+import {
+  allowsWorldMovement,
+  findLandmark,
+  isLandmarkClick,
+  landmarkCamera,
+  type LandmarkId,
+  type PointerSample,
+} from './WorldLandmarkModel'
 import { createLowPolyTerrain } from './LowPolyTerrain'
 import { createLowPolyTree, updateTreeWind } from './LowPolyTree'
 import { createLowPolyCharacter, type CharacterInstance } from './LowPolyCharacter'
@@ -24,6 +33,8 @@ import {
 export type WorldQuality = 'high' | 'medium' | 'low'
 
 export interface SceneConfig {
+  enableLandmarks?: boolean
+  onLandmarkSelect?: (id: LandmarkId | null) => void
   canvas: HTMLCanvasElement
   viewMode: 'diorama' | 'third_person' | 'hybrid'
   timerTheme: 'tree' | 'hourglass' | 'campfire' | 'clockwork' | 'crystal'
@@ -61,6 +72,9 @@ const QUALITY_PROFILES: Record<WorldQuality, QualityProfile> = {
 }
 
 export class WorldSceneManager {
+  private landmarks: LandmarkLayer | null = null
+  private focusedLandmark: LandmarkId | null = null
+  private raycaster = new THREE.Raycaster()
   private renderer: THREE.WebGLRenderer
   private scene: THREE.Scene
   private camera: THREE.PerspectiveCamera
@@ -177,6 +191,11 @@ export class WorldSceneManager {
     const terrain = createLowPolyTerrain({ quality: this.quality })
     this.scene.add(terrain.group)
     this.terrainUpdate = terrain.update
+
+    if (config.enableLandmarks) {
+      this.landmarks = createWorldLandmarks(this.quality)
+      this.scene.add(this.landmarks.group)
+    }
 
     // 7. Planted trees + decor groups
     this.scene.add(this.plantedTreesGroup, this.decorGroup)
@@ -345,8 +364,39 @@ export class WorldSceneManager {
     })
   }
 
+  /** Focus only changes the view. It never teleports the scholar or starts an activity. */
+  public focusLandmark(id: LandmarkId): boolean {
+    const frame = landmarkCamera(id)
+    if (!this.landmarks || !frame) return false
+    this.focusedLandmark = id
+    this.keysPressed = {}
+    this.landmarks.select(id)
+    this.controls.enabled = true
+    this.controls.target.set(...frame.target)
+    this.camera.position.set(...frame.position)
+    this.camera.lookAt(this.controls.target)
+    this.controls.update()
+    this.config.onLandmarkSelect?.(id)
+    return true
+  }
+
+  public clearLandmarkFocus() {
+    this.focusedLandmark = null
+    this.landmarks?.select(null)
+    this.keysPressed = {}
+    this.controls.enabled = this.viewMode !== 'third_person'
+    this.updateCameraTarget()
+    this.controls.target.copy(this.lookAtTarget)
+    this.camera.position.copy(this.targetCameraPos)
+    this.camera.lookAt(this.lookAtTarget)
+    this.controls.update()
+    this.config.onLandmarkSelect?.(null)
+  }
+
   public setViewMode(mode: 'diorama' | 'third_person' | 'hybrid') {
+    if (mode === this.viewMode) return
     this.viewMode = mode
+    this.clearLandmarkFocus()
     this.controls.enabled = mode !== 'third_person'
     if (mode !== 'third_person') {
       // Re-center the orbit on the pedestal when returning to diorama.
@@ -380,6 +430,7 @@ export class WorldSceneManager {
   public setQuality(quality: WorldQuality) {
     this.quality = quality
     const profile = QUALITY_PROFILES[quality]
+    this.landmarks?.setQuality(quality)
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, profile.pixelRatio))
     this.composer?.setPixelRatio(this.renderer.getPixelRatio())
     this.sunLight.castShadow = quality !== 'low'
@@ -409,19 +460,83 @@ export class WorldSceneManager {
   }
 
   private bindEvents() {
+    const canvas = this.config.canvas
+    let pointerStart: PointerSample | null = null
+    let pointerDragged = false
+    const sample = (e: PointerEvent): PointerSample => ({
+      x: e.clientX,
+      y: e.clientY,
+      id: e.pointerId,
+      time: e.timeStamp,
+    })
+    const resetKeys = () => {
+      this.keysPressed = {}
+      pointerStart = null
+    }
     const handleKeyDown = (e: KeyboardEvent) => {
-      this.keysPressed[e.key.toLowerCase()] = true
+      if (!allowsWorldMovement(e.target as HTMLElement) || e.metaKey || e.ctrlKey || e.altKey) {
+        this.keysPressed = {}
+        return
+      }
+      const key = e.key.toLowerCase()
+      if (
+        this.viewMode === 'third_person' &&
+        ['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(key)
+      ) {
+        if (this.focusedLandmark) this.clearLandmarkFocus()
+        e.preventDefault()
+        this.keysPressed[key] = true
+      }
     }
     const handleKeyUp = (e: KeyboardEvent) => {
       this.keysPressed[e.key.toLowerCase()] = false
     }
-
+    const handleFocus = (e: FocusEvent) => {
+      if (!allowsWorldMovement(e.target as HTMLElement)) this.keysPressed = {}
+    }
+    const down = (e: PointerEvent) => {
+      pointerStart = e.button === 0 && e.isPrimary ? sample(e) : null
+      pointerDragged = false
+    }
+    const move = (e: PointerEvent) => {
+      if (pointerStart && Math.hypot(e.clientX - pointerStart.x, e.clientY - pointerStart.y) > 6)
+        pointerDragged = true
+    }
+    const up = (e: PointerEvent) => {
+      const start = pointerStart
+      pointerStart = null
+      if (!this.landmarks || pointerDragged || !isLandmarkClick(start, sample(e))) return
+      const rect = canvas.getBoundingClientRect()
+      if (rect.width <= 0 || rect.height <= 0) return
+      const pointer = new THREE.Vector2(
+        ((e.clientX - rect.left) / rect.width) * 2 - 1,
+        (-(e.clientY - rect.top) / rect.height) * 2 + 1,
+      )
+      this.scene.updateMatrixWorld(true)
+      this.raycaster.setFromCamera(pointer, this.camera)
+      const hit = this.raycaster
+        .intersectObjects(this.landmarks.pickables, false)
+        .find((entry) => entry.object.visible)
+      const item = findLandmark(hit?.object.userData.landmarkId)
+      if (item) this.focusLandmark(item.id)
+    }
     window.addEventListener('keydown', handleKeyDown)
     window.addEventListener('keyup', handleKeyUp)
-
+    window.addEventListener('blur', resetKeys)
+    window.addEventListener('focusin', handleFocus)
+    canvas.addEventListener('pointerdown', down)
+    canvas.addEventListener('pointermove', move)
+    canvas.addEventListener('pointerup', up)
+    canvas.addEventListener('pointercancel', resetKeys)
     this.cleanupListeners = () => {
       window.removeEventListener('keydown', handleKeyDown)
       window.removeEventListener('keyup', handleKeyUp)
+      window.removeEventListener('blur', resetKeys)
+      window.removeEventListener('focusin', handleFocus)
+      canvas.removeEventListener('pointerdown', down)
+      canvas.removeEventListener('pointermove', move)
+      canvas.removeEventListener('pointerup', up)
+      canvas.removeEventListener('pointercancel', resetKeys)
     }
   }
 
@@ -551,7 +666,7 @@ export class WorldSceneManager {
 
     // Character WASD navigation in Third-Person mode
     let isMoving = false
-    if (this.viewMode === 'third_person' && this.character) {
+    if (this.viewMode === 'third_person' && this.character && !this.focusedLandmark) {
       const speed = 4 * delta
       const turnSpeed = 2.8 * delta
 
@@ -592,7 +707,7 @@ export class WorldSceneManager {
 
     // Camera: OrbitControls own the camera in diorama modes; the follow-cam
     // lerps in third-person.
-    if (this.viewMode === 'third_person') {
+    if (this.viewMode === 'third_person' && !this.focusedLandmark) {
       this.camera.position.lerp(this.targetCameraPos, 0.05)
       this.camera.lookAt(this.lookAtTarget)
     } else {
@@ -630,6 +745,8 @@ export class WorldSceneManager {
     }
 
     this.cleanupListeners()
+    this.landmarks?.dispose()
+    this.landmarks = null
     this.stopSoundscape()
     this.controls.dispose()
 

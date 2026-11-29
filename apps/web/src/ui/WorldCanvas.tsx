@@ -1,9 +1,12 @@
 'use client'
 
 import React, { useEffect, useImperativeHandle, useRef, useState } from 'react'
+import type { LandmarkId } from '@/lib/three/WorldLandmarkModel'
 import { WorldSceneManager, type WorldQuality } from '@/lib/three/SceneManager'
 
 export interface WorldCanvasHandle {
+  focusLandmark: (id: LandmarkId) => boolean
+  clearLandmarkFocus: () => void
   setProgress: (progress: number) => void
   setTimerTheme: (theme: string) => void
   setViewMode: (mode: 'diorama' | 'third_person' | 'hybrid') => void
@@ -23,6 +26,9 @@ export interface WorldCanvasHandle {
 }
 
 export interface WorldCanvasProps {
+  enableLandmarks?: boolean
+  onLandmarkSelect?: (id: LandmarkId | null) => void
+  onSceneStatus?: (status: 'ready' | 'unavailable') => void
   className?: string
   viewMode?: 'diorama' | 'third_person' | 'hybrid'
   timerTheme?: 'tree' | 'hourglass' | 'campfire' | 'clockwork' | 'crystal'
@@ -49,6 +55,14 @@ export interface WorldCanvasProps {
 export const WorldCanvas = React.forwardRef<WorldCanvasHandle, WorldCanvasProps>(
   function WorldCanvas(props, ref) {
     const canvasRef = useRef<HTMLCanvasElement | null>(null)
+    const callbacks = useRef({
+      onLandmarkSelect: props.onLandmarkSelect,
+      onSceneStatus: props.onSceneStatus,
+    })
+    callbacks.current = {
+      onLandmarkSelect: props.onLandmarkSelect,
+      onSceneStatus: props.onSceneStatus,
+    }
     const managerRef = useRef<WorldSceneManager | null>(null)
     const [webglSupported, setWebglSupported] = useState(true)
 
@@ -59,6 +73,8 @@ export const WorldCanvas = React.forwardRef<WorldCanvasHandle, WorldCanvasProps>
       try {
         const mgr = new WorldSceneManager({
           canvas,
+          enableLandmarks: props.enableLandmarks,
+          onLandmarkSelect: (id) => callbacks.current.onLandmarkSelect?.(id),
           viewMode: props.viewMode ?? 'hybrid',
           timerTheme: props.timerTheme ?? 'tree',
           characterId: props.characterId ?? 'char_apprentice',
@@ -73,6 +89,7 @@ export const WorldCanvas = React.forwardRef<WorldCanvasHandle, WorldCanvasProps>
           unlockedDecor: props.unlockedDecor,
         })
         managerRef.current = mgr
+        callbacks.current.onSceneStatus?.('ready')
 
         if (props.progress !== undefined) {
           mgr.setProgress(props.progress)
@@ -94,8 +111,13 @@ export const WorldCanvas = React.forwardRef<WorldCanvasHandle, WorldCanvasProps>
       } catch (err) {
         console.warn('[WorldCanvas] WebGL context initialization fallback:', err)
         setWebglSupported(false)
+        callbacks.current.onSceneStatus?.('unavailable')
       }
     }, [])
+
+    useEffect(() => {
+      if (props.lowPolyQuality) managerRef.current?.setQuality(props.lowPolyQuality)
+    }, [props.lowPolyQuality])
 
     // Synchronize props when changed externally
     useEffect(() => {
@@ -152,6 +174,8 @@ export const WorldCanvas = React.forwardRef<WorldCanvasHandle, WorldCanvasProps>
     }, [props.equippedCompanion])
 
     useImperativeHandle(ref, () => ({
+      focusLandmark: (id) => managerRef.current?.focusLandmark(id) ?? false,
+      clearLandmarkFocus: () => managerRef.current?.clearLandmarkFocus(),
       setProgress: (p: number) => managerRef.current?.setProgress(p),
       setTimerTheme: (t: string) => managerRef.current?.setTimerTheme(t),
       setViewMode: (m: 'diorama' | 'third_person' | 'hybrid') => managerRef.current?.setViewMode(m),
@@ -180,6 +204,8 @@ export const WorldCanvas = React.forwardRef<WorldCanvasHandle, WorldCanvasProps>
     return (
       <canvas
         ref={canvasRef}
+        aria-label="Interactive study island. Use the Discover the island panel for keyboard navigation."
+        data-testid="world-canvas"
         className={`w-full h-full block rounded-2xl outline-none select-none touch-none ${props.className ?? ''}`}
       />
     )
