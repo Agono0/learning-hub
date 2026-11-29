@@ -14,7 +14,7 @@ These entries expand DBS-073 (short entry: triggers row added / property changed
   3. A rule with `expiresAt` disables itself when reached (Coda research section 1, verified as a concept; date is inclusive of that day, proposal).
   4. Rules run as the rule owner, not as a bot with extra rights: an action the owner could not do fails with a permission error (proposal; explicit authority, inspired by Coda's run-as distinction without its bot concept).
   5. Rule storage is a new table `automation_rules` (new migration, number assigned at implementation); rules live per database and move with template duplication (DBS-078).
-  6. A rule never fires on rows the owner cannot see (row visibility per DBS-118/DBS-119 rules), and its actions never touch rows outside its database (no cross-database rules in v1, proposal).
+  6. A rule runs with the rule owner's read and write permissions (row visibility per the PRM lane's entries, `unknown` until that lane lands), and its actions never touch rows outside its database (no cross-database rules in v1, proposal).
 - **Data:** `automation_rules` table (fields above, config JSON); run history table per DBS-247.
 - **API and events:** CRUD `db.automations.*` (proposal); events `automation.triggered`, `automation.action_completed`, `automation.run_failed` on the plugin event bus (existing anchor per DBS-073).
 - **UI:** automation list per database (name, trigger summary, enabled toggle, last run status), editor panel.
