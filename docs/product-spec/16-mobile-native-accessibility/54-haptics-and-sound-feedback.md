@@ -4,25 +4,31 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 
 ### HGT-001 Haptic cue set
 - **Parent / sub-features:** HGT-000 haptics. Children HGT-002 to HGT-008.
-- **What it does:** A short list of haptic cues for success, error, selection and long press.
+- **What it does:** The haptic cue set that exists today, with its exact patterns, and the gaps in it.
 - **Rules and edge cases:**
-  1. Four cues.
-  2. Never the only signal.
-  3. Off setting.
-  4. Strength follows system.
-  5. Names in the spec table.
-- **Data:** none.
-- **API and events:** none.
-- **UI:** a screen or setting.
+  1. Verified in `haptics.ts` (6 cues): light 12 ms (correct answers, check ins), medium 25 ms (grade buttons, unlocks), heavy 50 ms (achievement, session complete), warning pattern 40, 60, 40 ms (streak lost, friction gate, incorrect answer), hypercorrection pattern 20, 40, 20 ms (high confidence error), breathe pattern 20, 100, 20, 100, 30 ms (friction gate breathing).
+  2. Verified: every helper does nothing while the master flag is off; the flag starts true and is set at boot from the saved setting; on a native shell the cue goes to the Tauri haptics plugin, and on any plugin error or on web it falls back to `navigator.vibrate`; vibration errors are swallowed.
+  3. Verified: 36 files under `apps/web` call one of the cue helpers (grep), so the set is wide in use.
+  4. Verified gap: iOS Safari has no Vibration API, so on iPhone web nothing happens (stated here as platform knowledge, not tested); the native iOS shell relies on the plugin.
+  5. Unverified: the pattern calls to the plugin pass a plain array to `plugin:haptics|vibrate`; whether the plugin accepts an array is not checked in the repo read; if it does not, the catch hides the failure and the cue is silent on native.
+  6. Rule: one cue per user action; cues closer than 80 ms apart are merged into the stronger one (proposal) so rapid grading does not buzz continuously.
+  7. Rule: the longest pattern is 280 ms in total (breathe); no cue passes 300 ms.
+  8. Rule: each cue has a text equivalent on screen (HGT-006) so no meaning is carried by vibration alone.
+- **Data:** No stored data; constants for the 6 cues; the only flag is `user_settings.haptics_enabled` (HGT-007).
+- **API and events:** Helpers `hapticLight`, `hapticMedium`, `hapticHeavy`, `hapticWarning`, `hapticHypercorrection`, `hapticBreathe`, `setHapticsEnabled`, `hapticsEnabled` (exist).
+- **UI:** No UI of its own; test buttons are in HGT-007.
 - **Repo placement:** `packages/core/src/haptics/cues.ts` (new), tests `packages/core/tests/cues.test.ts` (new)
 - **Dependencies:** SYS-001
 - **Acceptance:**
-  - [ ] Four cues defined.
-  - [ ] Off works.
-- **Test plan:** Manual on devices.
-- **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
-- **Arabic and RTL:** no direction-specific behavior.
+  - [ ] Light calls vibrate with 12 and heavy with 50.
+  - [ ] Warning calls vibrate with the array 40, 60, 40.
+  - [ ] With the flag off none of the 6 helpers vibrates.
+  - [ ] A plugin error falls back to the web vibrate call.
+  - [ ] Two cues 50 ms apart produce one vibrate call.
+- **Test plan:** Tests (new, `apps/web/tests/haptics.test.ts`; the existing file `settings-haptics.test.ts` covers only the saved setting): `light_12ms`, `medium_25ms`, `heavy_50ms`, `warning_pattern_40_60_40`, `hypercorrection_pattern_20_40_20`, `breathe_pattern_total_280`, `disabled_no_call_all_six` (spy on navigator.vibrate), `plugin_error_falls_back_to_web`, `vibrate_throw_swallowed`, `no_vibrate_api_no_throw`, `merge_cues_within_80ms` (after change), `plugin_array_shape_unverified_note`.
+- **Sources:** `apps/web/src/platform/haptics.ts`, `apps/web/app/settings/page.tsx` (lines 395 to 510 and 833 to 850), `apps/web/src/server/handlers/settings/route.ts` and `apps/web/tests/settings-haptics.test.ts` (read).
+- **Baseline:** `[x]` the 6 cues, the master flag and the native then web fallback exist (verified); cue merging and a cue test file are `[ ]`; the plugin array call is unverified.
+- **Arabic and RTL:** Cues do not depend on language.
 
 ### HGT-002 Sound cue set
 - **Parent / sub-features:** HGT-001.
@@ -137,24 +143,31 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 
 ### HGT-007 Settings page for feedback
 - **Parent / sub-features:** HGT-001.
-- **What it does:** One page sets haptics, sounds and alerts.
+- **What it does:** The feedback settings page. Today only one switch exists, for haptics; sounds and alerts have no switch here.
 - **Rules and edge cases:**
-  1. Grouped.
-  2. Test buttons.
-  3. Reset.
-  4. Searchable.
-  5. Keyboard reachable.
-- **Data:** none.
-- **API and events:** none.
-- **UI:** a screen or setting.
+  1. Verified in the settings page: a section with id `settings-haptics` holds one 44 px switch (the shared Toggle) labeled 'Haptics' with the text 'Vibration feedback on grading and session boundaries. Off = completely silent.'; the state loads from the saved settings and is written with the other settings on save as `hapticsEnabled`.
+  2. Verified: `PUT /api/settings` accepts `hapticsEnabled` as an optional boolean (zod rejects other types); `user_settings.haptics_enabled` is a boolean column, default true; `GET` round trips it; 4 tests in `settings-haptics.test.ts` cover default true, set false, set true and the type rejection.
+  3. Verified gap: the flag is applied to the page by `setHapticsEnabled` at boot; flipping the switch does not call it until the next load (not seen in the lines read); rule: apply the new value immediately when the switch changes.
+  4. Verified: the only other audio setting is the ambient soundscape (birds, rain, fire, wind, none; column `soundscape`, default none), which is in the world section, not here.
+  5. Rule: the page `Feedback` lists 3 groups: Haptics (switch and Test buttons for the 6 cues), Sounds (soundscape and a cue volume, new), Alerts (reminder sound and vibration, new); each group has a 'Reset to default' button.
+  6. Rule: each Test button plays one cue once and writes 'Played: warning' in a polite status line; a Test with the master switch off says 'Haptics are off' and plays nothing.
+  7. Rule: the settings search finds the page by 'haptics', 'vibration', 'sound' and 'alert'; every control is reachable by Tab in reading order.
+  8. Rule: saving is explicit with one Save for the whole settings page (current behavior), and the status says 'Saved'.
+- **Data:** Existing `user_settings.haptics_enabled` and `soundscape`; proposed `cue_volume` 0 to 100 default 60, `alert_sound` boolean default true (placeholder migration).
+- **API and events:** `GET` and `PUT /api/settings` with `hapticsEnabled` (exists); proposed `cueVolume`, `alertSound`.
+- **UI:** Feedback section with 3 groups, a 44 px switch, 6 Test buttons, a volume slider, Reset buttons and a status line.
 - **Repo placement:** `packages/core/src/haptics/settings.ts` (new), tests `packages/core/tests/settings.test.ts` (new)
 - **Dependencies:** HGT-001
 - **Acceptance:**
-  - [ ] Reset works.
-- **Test plan:** UI test.
-- **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
-- **Arabic and RTL:** no direction-specific behavior.
+  - [ ] The switch saves and reloads as set.
+  - [ ] Turning it off stops all 6 cues at once, without a reload.
+  - [ ] A Test button plays its cue once and names it in text.
+  - [ ] Reset restores haptics on, volume 60, alert sound on.
+  - [ ] The page is searchable by the 4 words and every control is reachable by Tab.
+- **Test plan:** Tests: existing in `settings-haptics.test.ts` (4): 'defaults to enabled (shipped behavior) until the user opts out', 'PUT persists hapticsEnabled: false; GET round-trips it', 'PUT persists hapticsEnabled: true again', 'zod rejects non-boolean values at the boundary'. New: `switch_applies_without_reload`, `test_button_plays_once_and_names_cue`, `test_button_when_off_says_off`, `reset_restores_defaults`, `volume_0_to_100_clamped`, `search_finds_by_vibration`, `tab_order_reading_order`, `status_text_saved`.
+- **Sources:** `apps/web/src/platform/haptics.ts`, `apps/web/app/settings/page.tsx` (lines 395 to 510 and 833 to 850), `apps/web/src/server/handlers/settings/route.ts` and `apps/web/tests/settings-haptics.test.ts` (read).
+- **Baseline:** `[~]` the haptics switch with saved state and 4 setting tests exist (verified); Test buttons, sounds and alerts groups, volume and Reset are `[ ]`; immediate apply is unverified in the lines read.
+- **Arabic and RTL:** Labels exist in Arabic; the switch mirrors in right to left with its description on the start side.
 
 ### HGT-008 Feedback tests
 - **Parent / sub-features:** HGT-001.
