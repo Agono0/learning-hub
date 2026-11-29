@@ -23,7 +23,7 @@ Repo facts checked at commit 37105ab against COL-010 (real-time co-editing). Mar
   - [ ] Hidden is away.
 - **Test plan:** unit tests per rule.
 - **Sources:** none external; limits marked proposal are ours.
-- **Baseline:** [ ] No status exists.
+- **Baseline:** [~] Participants carry a status of studying, break or idle set at join (COL-1333); no automatic idle or away detection exists.
 - **Arabic and RTL:** The dot sits at the logical start of the name.
 
 ### COL-1121 Status privacy
