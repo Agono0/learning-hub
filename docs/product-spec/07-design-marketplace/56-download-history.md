@@ -1,6 +1,6 @@
 # 07.56 Design marketplace: what the app remembers about what a reader downloaded
 
-Repo checked at commit ee1357e1. Template: `../00-entry-template.md`. Baseline read from `apps/web/src/lib/plugins.ts` and the installed items code. Everything below is our design unless a Sources line says otherwise. Installed items are MKT-3100s and receipts are MKT-4700s; this covers the record of downloads and removals.
+Repo checked at commit ee1357e1. Template: `../00-entry-template.md`. Baseline read from `apps/web/src/lib/plugins.ts` and the installed items code. Everything below is our design unless a Sources line says otherwise. Installed items are MKT-3100s; this covers the record of downloads and removals, and touches the purchase receipts kept separately.
 
 ### MKT-5600 The list of what a reader has installed and removed
 
@@ -36,7 +36,7 @@ Repo checked at commit ee1357e1. Template: `../00-entry-template.md`. Baseline r
 - **Rules and edge cases:**
   - 1. A removed item's entry can be deleted from the list, and an installed item's entry cannot.
   - 2. Deleting an entry removes the install and removal dates for that item and nothing else.
-  - 3. A receipt for a paid item is kept after the entry is deleted, since a receipt is a purchase record (MKT-4700).
+  - 3. A receipt for a paid item is kept after the entry is deleted, since a receipt is a purchase record kept separately.
   - 4. Deleting an entry never uninstalls anything, since the item is already removed.
   - 5. A deleted entry reappears if the item is installed again, with the new install date.
   - 6. A test asserts a receipt survives and that an installed item's entry cannot be deleted.
@@ -45,7 +45,7 @@ Repo checked at commit ee1357e1. Template: `../00-entry-template.md`. Baseline r
 - **API and events:** none.
 - **UI:** a delete action per removed entry.
 - **Repo placement:** marketplace pages, account.
-- **Dependencies:** MKT-5600, MKT-4700.
+- **Dependencies:** MKT-5600.
 - **Acceptance:**
   - [ ] Removed entries deletable.
   - [ ] Installed entries not.
