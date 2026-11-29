@@ -1,0 +1,92 @@
+/**
+ * Focus session records (bundle 5, AMB-900 + AMB-001.4).
+ *
+ * GET  /api/sessions?from=&to=&taskId=&task=&limit= — the study log,
+ *      newest first, filterable by stored local-date range or task
+ *      link/label. Dates compare on `local_date`, the frozen calendar
+ *      date (AMB-902 rule 6), never on the viewer's current zone.
+ * POST /api/sessions — record one finished session from its running
+ *      timer segments. The core builder sums unpaused time (rule 2) and
+ *      applies the 60-second discard (rule 3); a discarded session
+ *      answers 204 instead of creating a record.
+ *
+ * The payload carries the fixed field set only (rule 5): window titles,
+ * app names and keystrokes were never collected, so there is nothing
+ * private to leak.
+ */
+import { calendarDay } from '@/lib/query-params'
+import { z } from 'zod'
+import { insertSessionRecord, listSessionRecords } from '@learning-hub/db'
+import { dayKey } from '@learning-hub/core'
+import { readJson, tzOffsetFromQuery, withRoute } from '@/lib/api'
+
+export const GET = withRoute(async (req: Request) => {
+  const url = new URL(req.url)
+  const tz = tzOffsetFromQuery(req)
+  const today = dayKey(new Date(), tz)
+  const from = url.searchParams.get('from')
+  const to = url.searchParams.get('to')
+  const taskId = url.searchParams.get('taskId')
+  const task = url.searchParams.get('task')
+  const limitParam = Number(url.searchParams.get('limit') ?? 100)
+  const limit = Number.isFinite(limitParam) ? Math.min(500, Math.max(1, limitParam)) : 100
+
+  let rows = listSessionRecords()
+  if (from && calendarDay.safeParse(from).success) {
+    rows = rows.filter((r) => r.localDate >= from)
+  }
+  if (to && calendarDay.safeParse(to).success) {
+    rows = rows.filter((r) => r.localDate <= to)
+  }
+  if (taskId) rows = rows.filter((r) => r.taskId === taskId)
+  if (task) rows = rows.filter((r) => r.taskLabel?.toLowerCase() === task.toLowerCase())
+  rows.sort((a, b) => (a.startedAt < b.startedAt ? 1 : -1))
+  return Response.json({ sessions: rows.slice(0, limit), today })
+})
+
+const segmentSchema = z.object({
+  startedAt: z.string().min(10).max(40),
+  endedAt: z.string().min(10).max(40),
+})
+
+const postSessionSchema = z.object({
+  /** Running (unpaused) timer segments, oldest first (AMB-900 rule 2). */
+  segments: z.array(segmentSchema).min(1).max(500),
+  plannedMinutes: z
+    .number()
+    .int()
+    .min(1)
+    .max(24 * 60),
+  breaks: z.number().int().min(0).max(1000).optional(),
+  /** Local calendar date at the start; defaults from the first segment. */
+  localDate: calendarDay.optional(),
+  taskId: z.string().max(80).optional(),
+  taskLabel: z.string().max(200).optional(),
+  courseId: z.string().max(80).optional(),
+  rating: z.number().int().min(1).max(5).optional(),
+  roomId: z.string().max(80).optional(),
+  noteId: z.string().max(80).optional(),
+})
+
+export const POST = withRoute(async (req: Request) => {
+  const body = await readJson(req, postSessionSchema)
+  const tz = tzOffsetFromQuery(req)
+  const localDate = body.localDate ?? dayKey(new Date(body.segments[0].startedAt), tz)
+  const record = insertSessionRecord({
+    segments: body.segments,
+    plannedMinutes: body.plannedMinutes,
+    breaks: body.breaks ?? 0,
+    localDate,
+    taskId: body.taskId,
+    taskLabel: body.taskLabel,
+    courseId: body.courseId,
+    rating: body.rating,
+    roomId: body.roomId,
+    noteId: body.noteId,
+  })
+  if (!record) {
+    // Under 60 focused seconds: discarded by rule 3, nothing to store.
+    return new Response(null, { status: 204 })
+  }
+  return Response.json({ session: record }, { status: 201 })
+})
