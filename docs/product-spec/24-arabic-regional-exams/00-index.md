@@ -101,5 +101,8 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-570..ARE-575 exam answer-change audit depth (`77-exam-answer-change-audit-depth.md`)
 - ARE-576..ARE-581 exam makeup and absence depth (`78-exam-makeup-absence-depth.md`)
 - ARE-582..ARE-587 exam benchmark comparison depth (`79-exam-benchmark-comparison-depth.md`)
+- ARE-588..ARE-593 exam check-in depth (`80-exam-check-in-depth.md`)
+- ARE-594..ARE-599 exam section navigation rules depth (`81-exam-section-navigation-depth.md`)
+- ARE-600..ARE-605 exam instructions and honor text depth (`82-exam-instructions-honor-text.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
