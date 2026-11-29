@@ -959,5 +959,14 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-5826..ARE-5831 exam attendance sheet privacy rule depth (`944-exam-attendance-sheet-privacy-rule-depth.md`)
 - ARE-5832..ARE-5837 exam attendance sheet correction rule depth (`945-exam-attendance-sheet-correction-rule-depth.md`)
 - ARE-5838..ARE-5843 exam attendance sheet log rule depth (`946-exam-attendance-sheet-log-rule-depth.md`)
+- ARE-5844..ARE-5849 exam water bottle allowed rule depth (`947-exam-water-bottle-allowed-rule-depth.md`)
+- ARE-5850..ARE-5855 exam water bottle wording rule depth (`948-exam-water-bottle-wording-rule-depth.md`)
+- ARE-5856..ARE-5861 exam water bottle language rule depth (`949-exam-water-bottle-language-rule-depth.md`)
+- ARE-5862..ARE-5867 exam water bottle clear container rule depth (`950-exam-water-bottle-clear-container-rule-depth.md`)
+- ARE-5868..ARE-5873 exam water bottle access rule depth (`951-exam-water-bottle-access-rule-depth.md`)
+- ARE-5874..ARE-5879 exam water bottle remote rule depth (`952-exam-water-bottle-remote-rule-depth.md`)
+- ARE-5880..ARE-5885 exam water bottle notice rule depth (`953-exam-water-bottle-notice-rule-depth.md`)
+- ARE-5886..ARE-5891 exam water bottle privacy rule depth (`954-exam-water-bottle-privacy-rule-depth.md`)
+- ARE-5892..ARE-5897 exam water bottle log rule depth (`955-exam-water-bottle-log-rule-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
