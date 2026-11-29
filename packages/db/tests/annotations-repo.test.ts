@@ -6,7 +6,9 @@ import {
   MAX_BULK_IDS,
   bulkTriageAnnotations,
   createHighlightCandidates,
+  createCardsFromHighlights,
   createSource,
+  findOrCreateDeck,
   initDb,
   listAnnotations,
   setDb,
@@ -63,4 +65,32 @@ it('refuses a bulk request over the ceiling and ignores an empty one', () => {
   expect(bulkTriageAnnotations([], 'keep', { db })).toEqual({ changed: [], missing: [] })
   const many = Array.from({ length: MAX_BULK_IDS + 1 }, (_, i) => i + 1)
   expect(() => bulkTriageAnnotations(many, 'keep', { db })).toThrow(RangeError)
+})
+
+it('creates linked cards from highlight drafts once and skips the rest', () => {
+  const src = createSource({ title: 'Cards src', content: 'x' }, { db })
+  const hs = createHighlightCandidates(src.id, ['alpha fact', 'beta fact'], { db })
+  const deck = findOrCreateDeck('Highlights deck', { db })
+  expect(
+    createCardsFromHighlights(deck.id + 999, [{ highlightId: hs[0]!.id, front: 'Q' }], { db }),
+  ).toBeNull()
+  const r = createCardsFromHighlights(
+    deck.id,
+    [
+      { highlightId: hs[0]!.id, front: 'What is alpha?' },
+      { highlightId: hs[1]!.id, front: '   ' },
+      { highlightId: 999999, front: 'ghost' },
+    ],
+    { db },
+  )!
+  expect(r.created).toHaveLength(1)
+  expect(r.skippedInvalid.sort()).toEqual([hs[1]!.id, 999999].sort())
+  const row = listAnnotations({ db }).find((a) => a.id === hs[0]!.id)!
+  expect(row.cardId).toBe(r.created[0]!.cardId)
+  expect(row.triaged).toBe(1)
+  const again = createCardsFromHighlights(deck.id, [{ highlightId: hs[0]!.id, front: 'Q2' }], {
+    db,
+  })!
+  expect(again.created).toHaveLength(0)
+  expect(again.skippedLinked).toEqual([hs[0]!.id])
 })

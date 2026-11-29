@@ -229,6 +229,7 @@ import * as quests from '../server/handlers/quests/route'
 import * as quotes from '../server/handlers/quotes/route'
 import * as highlightsList from '../server/handlers/highlights/route'
 import * as highlightsBulk from '../server/handlers/highlights/bulk/route'
+import * as highlightsCards from '../server/handlers/highlights/cards/route'
 import * as highlightsExport from '../server/handlers/highlights/export/route'
 import * as highlightsSearch from '../server/handlers/highlights/search/route'
 import * as readingHighlights from '../server/handlers/reading/highlights/route'
@@ -602,6 +603,7 @@ add('reading/[id]', readingId)
 add('reading/highlights', readingHighlights)
 add('highlights', highlightsList)
 add('highlights/bulk', highlightsBulk)
+add('highlights/cards', highlightsCards)
 add('highlights/export', highlightsExport)
 add('highlights/search', highlightsSearch)
 add('reading/ingest', readingIngest)

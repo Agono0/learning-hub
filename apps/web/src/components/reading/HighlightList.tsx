@@ -67,6 +67,9 @@ export function HighlightList() {
     skippedLinked: number
     skippedOverCap: number
   } | null>(null)
+  const [decks, setDecks] = useState<Array<{ id: number; name: string }>>([])
+  const [deckId, setDeckId] = useState('')
+  const [fronts, setFronts] = useState<Record<number, string>>({})
   const [q, setQ] = useState('')
   const [hits, setHits] = useState<AnnotationHit[] | null>(null)
   const [scrollTop, setScrollTop] = useState(0)
@@ -155,6 +158,37 @@ export function HighlightList() {
       )
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not build the draft list')
+    }
+  }
+  async function openDrafts() {
+    await makeDrafts()
+    if (!decks.length) {
+      try {
+        setDecks((await apiGet<{ decks: Array<{ id: number; name: string }> }>('/api/decks')).decks)
+      } catch {
+        setError('Could not load decks')
+      }
+    }
+  }
+  async function createCards() {
+    if (!drafts || !deckId) return
+    const items = drafts.drafts
+      .filter((d) => (fronts[d.highlightId] ?? '').trim())
+      .map((d) => ({ highlightId: d.highlightId, front: fronts[d.highlightId]!.trim() }))
+    if (!items.length) return setError('Write a front for at least one draft.')
+    try {
+      const r = await apiSend<{ created: unknown[]; skippedLinked: number[] }>(
+        '/api/highlights/cards',
+        'POST',
+        { deckId: Number(deckId), items },
+      )
+      setNotice(`Created ${r.created.length} card${r.created.length === 1 ? '' : 's'}.`)
+      setDrafts(null)
+      setFronts({})
+      setSelected(new Set())
+      await load()
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not create cards')
     }
   }
   async function copySelected() {
@@ -281,7 +315,7 @@ export function HighlightList() {
             <button className={field} disabled={!selected.size} onClick={() => void run('discard')}>
               Discard
             </button>
-            <button className={field} disabled={!selected.size} onClick={() => void makeDrafts()}>
+            <button className={field} disabled={!selected.size} onClick={() => void openDrafts()}>
               To card drafts
             </button>
             <button className={field} disabled={!selected.size} onClick={() => void copySelected()}>
@@ -355,8 +389,20 @@ export function HighlightList() {
               <div className="label mb-1">Card drafts ({drafts.drafts.length})</div>
               <ul className="space-y-1">
                 {drafts.drafts.map((d) => (
-                  <li key={d.highlightId} dir="auto">
-                    {d.quote}
+                  <li key={d.highlightId} className="space-y-1">
+                    <p dir="auto" className="text-xs text-tertiary">
+                      {d.quote}
+                    </p>
+                    <input
+                      dir="auto"
+                      aria-label={`Front for highlight ${d.highlightId}`}
+                      className={`${field} w-full`}
+                      placeholder="Front (question)"
+                      value={fronts[d.highlightId] ?? ''}
+                      onChange={(e) =>
+                        setFronts((f) => ({ ...f, [d.highlightId]: e.target.value }))
+                      }
+                    />
                   </li>
                 ))}
               </ul>
@@ -365,8 +411,31 @@ export function HighlightList() {
                 {drafts.skippedOverCap
                   ? `${drafts.skippedOverCap} left out: at most 50 drafts per action. `
                   : ''}
-                Drafts are a list only; no card is created yet.
+                The quote becomes the back. Choose a deck and write a front for each card you want.
               </p>
+              <label className="mt-2 block">
+                Deck{' '}
+                <select
+                  className={field}
+                  aria-label="Deck for new cards"
+                  value={deckId}
+                  onChange={(e) => setDeckId(e.target.value)}
+                >
+                  <option value="">Choose a deck</option>
+                  {decks.map((d) => (
+                    <option key={d.id} value={d.id}>
+                      {d.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <button
+                className={`${field} mt-2 me-2`}
+                disabled={!deckId}
+                onClick={() => void createCards()}
+              >
+                Create cards
+              </button>
               <button className={`${field} mt-2`} onClick={() => setDrafts(null)}>
                 Close drafts
               </button>

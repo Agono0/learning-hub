@@ -78,3 +78,39 @@ it('lists with counts, filters, bulk discards and undoes, drafts cards, exports 
   expect((await (await search.GET(get('highlights/search?q=deep'))).json()).hits).toHaveLength(2)
   expect((await search.GET(get('highlights/search?q=x&limit=0'))).status).toBe(400)
 })
+
+it('creates cards from highlight drafts through the cards route', async () => {
+  const cardsRoute = await import('@/server/handlers/highlights/cards/route')
+  const db = await import('@learning-hub/db')
+  const src = db.createSource({ title: 'Cards', content: 'c' })
+  const [h] = db.createHighlightCandidates(src.id, ['A quote to learn'], {})
+  const deck = db.findOrCreateDeck('Route deck')
+  const bad = await cardsRoute.POST(post('highlights/cards', { deckId: deck.id, items: [] }))
+  expect(bad.status).toBe(400)
+  const noDeck = await cardsRoute.POST(
+    post('highlights/cards', {
+      deckId: deck.id + 999,
+      items: [{ highlightId: h!.id, front: 'Q' }],
+    }),
+  )
+  expect(noDeck.status).toBe(404)
+  const ok = await (
+    await cardsRoute.POST(
+      post('highlights/cards', {
+        deckId: deck.id,
+        items: [{ highlightId: h!.id, front: 'What?' }],
+      }),
+    )
+  ).json()
+  expect(ok.created).toHaveLength(1)
+  const again = await (
+    await cardsRoute.POST(
+      post('highlights/cards', {
+        deckId: deck.id,
+        items: [{ highlightId: h!.id, front: 'What?' }],
+      }),
+    )
+  ).json()
+  expect(again.created).toHaveLength(0)
+  expect(again.skippedLinked).toEqual([h!.id])
+})
