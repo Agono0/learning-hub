@@ -99,3 +99,29 @@ Boundary: spec 28 owns protege explanation (the learner explains to a simulated 
 - **Sources:** `packages/core/src/apprenticeship/cognitive-apprenticeship-engine.ts` (read, `submitArticulation`); `packages/core/src/apprenticeship/content.ts` (read, option scores and `principleId`); `apps/web/src/server/handlers/apprenticeship/route.ts` (read, GET).
 - **Baseline:** [x] scoring and unlock implemented; answer hiding and full unlock coverage are [ ].
 - **Arabic and RTL:** option text is English; lists must mirror in right-to-left locales and keep technical terms in Latin script.
+
+### APT-408 Reflection contrasts are self-attested and their question is never shown
+
+- **Parent / sub-features:** APT-401. Related: APT-403 (exploration gate), APT-505 (ungraded articulation box).
+- **What it does:** Each suite carries reflection contrasts with an aspect, a novice approach, an expert approach, a mental model shift, a `reflectionQuestion` and a golden insight (Raft 2, zk-SNARKs 1, aerospace GNC 1). The studio's third tab shows the aspect, the two approaches, the model shift and the golden insight, then a "Mark Reflected" button that toggles the contrast id in `completedReflectionIds`. The `reflectionQuestion` text is not rendered anywhere in the studio, and no field accepts the learner's answer. Completing every contrast is half of the exploration gate (APT-403).
+- **Rules and edge cases:**
+  - 1. A contrast counts as reflected on one click with no input, so the exploration gate can be met by clicking one button per contrast.
+  - 2. The click is a toggle: a second click removes the contrast, so the count can fall again.
+  - 3. Both the check and the uncheck play the success tone and a light haptic; an uncheck should not sound like progress.
+  - 4. The question must be shown before the button is enabled, and the answer must be kept as text on the contrast, with an optional self rating of 1 to 5 against the golden insight.
+  - 5. Grading of that answer is out of scope here; it belongs with the explanation features in spec 28 and tutoring in spec 21. Until then the entry is recorded as "answered", never as "correct".
+  - 6. The metrics call sends only `completedReflectionIds`, so the server cannot tell an answered contrast from a clicked one.
+- **Data:** Proposed `reflectionAnswers: Record<contrastId, { text: string, rating?: 1|2|3|4|5 }>` in studio state. Today only `completedReflectionIds: Set<string>` exists.
+- **API and events:** `POST /api/apprenticeship` with `action: 'metrics'` takes `completedReflectionIds`; keep it and derive it from contrasts with a non-empty answer.
+- **UI:** Reflection tab: question line above the two approach cards, a textarea, then "Mark Reflected" disabled until the textarea has text. Silent uncheck.
+- **Repo placement:** `apps/web/src/components/CognitiveApprenticeshipStudio.tsx` (`handleToggleReflection`, reflection tab); contrast data in `packages/core/src/apprenticeship/content.ts`.
+- **Dependencies:** APT-401, APT-403, APT-505, APT-801.
+- **Acceptance:**
+  - [ ] The `reflectionQuestion` of the open contrast is visible on the reflection tab.
+  - [ ] "Mark Reflected" does nothing while the answer is empty.
+  - [ ] Unchecking a contrast plays no success tone.
+  - [ ] The exploration gate counts only contrasts with an answer.
+- **Test plan:** extend `apps/web/tests/apprenticeship-studio-integration.test.ts` to assert the question text appears in the reflection tab markup; add an engine or handler test that metrics with zero ids keeps `reflection` false.
+- **Sources:** `apps/web/src/components/CognitiveApprenticeshipStudio.tsx` (read, `handleToggleReflection`, reflection tab, `localMetrics`); `packages/core/src/apprenticeship/content.ts` (read, `reflectionContrasts`, 4 `reflectionQuestion` fields)
+- **Baseline:** [~] contrast content and the toggle exist; question display and answers are [ ].
+- **Arabic and RTL:** the question and the answer box follow the document direction; golden insight formulas stay left to right inside the text.

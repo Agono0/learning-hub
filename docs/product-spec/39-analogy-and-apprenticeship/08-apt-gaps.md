@@ -171,3 +171,28 @@ Boundary: spec 28 owns protege explanation and spec 21 owns tutoring. Gaps that 
 - **Sources:** `apps/web/tests/analogy-studio-integration.test.ts` (read); `apps/web/tests/apprenticeship-studio-integration.test.ts` (read); `tests/e2e/tier1-features/server-cognitive-routes.test.ts` (read, analogy case); `packages/core/tests/structure-mapping-engine.test.ts` (read); `packages/core/tests/cognitive-apprenticeship-engine.test.ts` (read).
 - **Baseline:** [~] five test files exist as listed; handler, MCP and CLI tests are [ ].
 - **Arabic and RTL:** no direction-specific test exists; a right-to-left render check is [ ].
+
+### APT-809 Studio tones bypass the shared audio output ceiling
+
+- **Parent / sub-features:** APT. Related: APT-801.
+- **What it does:** `apps/web/src/lib/audio-graph.ts` builds one shared context with a master gain capped by `OUTPUT_CEILING.masterGain` (0.7), a soft limiter and a `stopAllAudio` hook for sources registered with `registerAudioSource`. Both studios call `getSharedAudioContext()` but then connect their oscillator and gain node straight to `ctx.destination`. The analogy studio uses a start gain of 0.08; the apprenticeship studio uses 0.12 for success and alert and 0.15 for unlock. The tones skip the master gain, the limiter and the ramp rules, and are not registered, so `stopAllAudio` cannot cut them on a route change.
+- **Rules and edge cases:**
+  - 1. A tone must connect to the master gain node from `getMasterGain()`, not to `destination`, so the output ceiling and limiter apply.
+  - 2. Each tone registers a stop function with `registerAudioSource` and removes it on end.
+  - 3. Tones are short (0.25 to 0.3 s) so the leak is small, but a tone still starting after navigation is audible on the next page.
+  - 4. Neither tone helper checks a sound or calm setting, while the haptic helpers respect `haptics_enabled`. The audible cue needs the same opt-out; the setting name is an open product ruling, since no sound setting was found in the files read.
+  - 5. Failure to get a context is swallowed with `.catch`, which is correct: no sound is better than an error.
+  - 6. Both studios define their own `playTone`; one shared helper avoids the two copies drifting.
+- **Data:** None.
+- **API and events:** None.
+- **UI:** No visible change; a muted state if a setting is added.
+- **Repo placement:** `apps/web/src/components/AnalogicalTransferStudio.tsx` and `CognitiveApprenticeshipStudio.tsx` (`playTone`); `apps/web/src/lib/audio-graph.ts`.
+- **Dependencies:** APT-408 (same success tone on uncheck).
+- **Acceptance:**
+  - [ ] No studio file references `ctx.destination`.
+  - [ ] A tone started, then `stopAllAudio()` called, is silent.
+  - [ ] Tones are silent when the sound opt-out is on.
+- **Test plan:** `apps/web/tests/calm-sensory.test.ts` already tests haptics opt-out; add a case with a mocked audio context asserting the tone node connects to the master gain.
+- **Sources:** `apps/web/src/components/AnalogicalTransferStudio.tsx` (read, `playTone`); `apps/web/src/components/CognitiveApprenticeshipStudio.tsx` (read, `playTone`); `apps/web/src/lib/audio-graph.ts` (read); `apps/web/src/platform/haptics.ts` (read)
+- **Baseline:** [~] shared graph and haptic opt-out exist; the studios use neither for tones.
+- **Arabic and RTL:** not applicable.
