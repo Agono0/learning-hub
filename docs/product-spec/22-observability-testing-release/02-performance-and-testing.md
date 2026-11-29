@@ -43,7 +43,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Pre
   - 6. The seed is reset per test file, not per test, and a test that writes cleans up in the same file.
   - 7. A fixture that needs Arabic text uses real Arabic words, not reversed Latin, so the test would catch a direction bug.
   - 8. The seed dataset is small enough to run in under 5 seconds (`proposal`), so the unit suite stays fast.
-- **Data:** the seed script (`unknown`: confirm the exact path; the e2e job runs a db seed step per the job map in `.github/workflows/ci.yml`).
+- **Data:** the seed script `packages/db/src/seed.ts` (exists, run by `npm run db:seed`; the e2e job runs a db seed step per the job map in `.github/workflows/ci.yml`).
 - **API and events:** none.
 - **UI:** none.
 - **Repo placement:** the seed and fixture helpers beside `packages/db/src`, imported by tests.
