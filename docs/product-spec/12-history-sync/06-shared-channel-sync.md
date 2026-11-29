@@ -149,7 +149,7 @@ The engine's merge rules already exist and are correct as far as they go: learne
   - [ ] A 404 marks the channel gone and keeps content.
 - **Test plan:** transport tests with a fake host serving each failure; a body bound test at the boundary and one byte over.
 - **Sources:** none external. Bounds are the repo's constants.
-- **Baseline:** [~] `verifyManifest` and the body bounds exist. [ ] No host binding rule, no gone state, no redirect refusal, no TLS distinction.
+- **Baseline:** [~] `verifyManifest`, the body bounds and the redirect refusal exist (`guardedFetch` in transport.ts refuses cross-origin redirects with the transport code `host-refused`; the names `host-mismatch`, `host-gone` and `tls-error` above are proposals). [ ] No host binding rule, no gone state, no TLS distinction.
 - **Arabic and RTL:** The unavailable notice is localized; a channel title stays `dir="auto"` and the reason line sits under it at the inline-start.
 
 ### HIS-125 Sync records and failure codes
