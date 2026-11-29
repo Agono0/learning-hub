@@ -54,6 +54,7 @@ import { designsMigration } from './041-designs'
 import { scenesMigration } from './045-scenes'
 import { focusSessionsMigration } from './046-focus-sessions'
 import { formsMigration } from './049-forms'
+import { formsOwnerToolsMigration } from './050-forms-owner-tools'
 import type { Migration } from './runner'
 import { plansUsageMigration } from './042-plans-usage'
 import { planLifecycleMigration } from './043-plan-lifecycle'
@@ -112,6 +113,7 @@ export const MIGRATIONS: readonly Migration[] = [
   databasesMigration,
   workspaceAdminMigration,
   formsMigration,
+  formsOwnerToolsMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

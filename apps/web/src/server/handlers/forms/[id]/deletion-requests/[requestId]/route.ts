@@ -1,0 +1,22 @@
+/**
+ * PATCH /api/forms/:id/deletion-requests/:requestId — the owner decides:
+ * `delete` removes the response, `decline` keeps it. Both are logged.
+ */
+import { z } from 'zod'
+import { getForm, resolveDeletionRequest } from '@learning-hub/db'
+import { readJson, withRoute } from '@/lib/api'
+import { formParams, notFound, segmentAfter } from '../../../guard'
+
+const bodySchema = z.object({
+  actorId: z.string().trim().min(1).max(200),
+  decision: z.enum(['delete', 'decline']),
+})
+
+export const PATCH = withRoute(async (req: Request) => {
+  const { id } = formParams(req)
+  if (!getForm(id)) return notFound()
+  const { actorId, decision } = await readJson(req, bodySchema)
+  const done = resolveDeletionRequest(id, segmentAfter(req, 'deletion-requests'), decision, actorId)
+  if (!done) return notFound()
+  return Response.json({ requestId: done.id, status: done.status })
+})
