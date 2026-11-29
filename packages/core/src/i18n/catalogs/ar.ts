@@ -504,6 +504,23 @@ export const ar: Record<string, string> = {
   'database.grid.confirmBody': 'سيغيّر هذا {cells} خلية في خطوة واحدة. يمكنك التراجع مباشرة بعدها.',
   'database.grid.confirmGo': 'كتابة الخلايا',
   'database.grid.cancel': 'إلغاء',
+  'database.markdown.title': 'استيراد ملفات Markdown كصفوف',
+  'database.markdown.help':
+    'يصبح كل ملف صفًا: اسم الملف هو العنوان، والنص هو محتوى الصفحة، وتملأ بيانات الواجهة الأمامية الخصائص المطابقة.',
+  'database.markdown.files': 'ملفات Markdown',
+  'database.markdown.folder': 'أو مجلد كامل',
+  'database.markdown.preview': 'سيتم إنشاء {rows} صفًا.',
+  'database.markdown.frontmatter': 'ستُضاف خاصية Frontmatter للمفاتيح التي لا تطابق أي خاصية.',
+  'database.markdown.commit': 'استيراد {rows} صفًا',
+  'database.markdown.done': 'تم استيراد {rows} صفًا.',
+  'database.markdown.undo': 'تراجع عن هذا الاستيراد',
+  'database.markdown.undone': 'تم التراجع عن الاستيراد.',
+  'database.markdown.issue.not_markdown': 'تم التخطي، الملف ليس Markdown.',
+  'database.markdown.issue.too_large': 'تم التخطي، الملف كبير جدًا.',
+  'database.markdown.issue.frontmatter_unclosed':
+    'كتلة البيانات الأمامية غير مغلقة، لذا استُورد الملف كله كنص.',
+  'database.markdown.issue.bad_value': 'قيمة لا تناسب خاصيتها وحُفظت في Frontmatter ({key}).',
+  'database.markdown.issue.unmapped_key': 'لا توجد خاصية باسم {key}، وحُفظت في Frontmatter.',
   'database.importNew.title': 'استيراد كقاعدة بيانات جديدة',
   'database.importNew.help':
     'تنشئ قاعدة بيانات جديدة من ملف JSON الخاص بالتطبيق أو من تصدير لوحة Trello. لا تتغير قاعدة البيانات الحالية.',

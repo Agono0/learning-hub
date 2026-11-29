@@ -20,7 +20,7 @@ export function recordImportRun(
   run: {
     databaseId: string
     workspaceId: string
-    source: 'csv' | 'json' | 'trello'
+    source: 'csv' | 'json' | 'trello' | 'markdown'
     createdDatabase: boolean
     rowIds: string[]
     propertyIds: string[]

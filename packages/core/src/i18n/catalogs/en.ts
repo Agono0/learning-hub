@@ -516,6 +516,25 @@ export const en: Record<string, string> = {
     'This changes {cells} cells in one step. You can undo it right after.',
   'database.grid.confirmGo': 'Write cells',
   'database.grid.cancel': 'Cancel',
+  'database.markdown.title': 'Import Markdown files as rows',
+  'database.markdown.help':
+    'Each file becomes a row: the file name is the title, the text is the page body, and frontmatter fills matching properties.',
+  'database.markdown.files': 'Markdown files',
+  'database.markdown.folder': 'Or a whole folder',
+  'database.markdown.preview': '{rows} rows will be created.',
+  'database.markdown.frontmatter':
+    'A Frontmatter property will be added for keys that match no property.',
+  'database.markdown.commit': 'Import {rows} rows',
+  'database.markdown.done': 'Imported {rows} rows.',
+  'database.markdown.undo': 'Undo this import',
+  'database.markdown.undone': 'Import undone.',
+  'database.markdown.issue.not_markdown': 'Skipped, not a Markdown file.',
+  'database.markdown.issue.too_large': 'Skipped, the file is too large.',
+  'database.markdown.issue.frontmatter_unclosed':
+    'The frontmatter block is not closed, so the whole file was imported as text.',
+  'database.markdown.issue.bad_value':
+    'A value did not fit its property and was kept in Frontmatter ({key}).',
+  'database.markdown.issue.unmapped_key': 'No property named {key}; it was kept in Frontmatter.',
   'database.importNew.title': 'Import as a new database',
   'database.importNew.help':
     'Creates a new database from a Learning Hub JSON file or a Trello board export. The current database is not changed.',
