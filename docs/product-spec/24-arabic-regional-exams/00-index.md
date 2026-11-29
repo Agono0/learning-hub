@@ -518,5 +518,14 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-3180..ARE-3185 exam note visibility rule by role depth (`503-exam-note-visibility-rule-by-role-depth.md`)
 - ARE-3186..ARE-3191 exam note export rule depth (`504-exam-note-export-rule-depth.md`)
 - ARE-3192..ARE-3197 exam note retention wording depth (`505-exam-note-retention-wording-depth.md`)
+- ARE-3198..ARE-3203 exam video prompt playback rule depth (`506-exam-video-prompt-playback-rule-depth.md`)
+- ARE-3204..ARE-3209 exam audio volume check step depth (`507-exam-audio-volume-check-step-depth.md`)
+- ARE-3210..ARE-3215 exam media download before start rule depth (`508-exam-media-download-before-start-rule-depth.md`)
+- ARE-3216..ARE-3221 exam offline pack size note depth (`509-exam-offline-pack-size-note-depth.md`)
+- ARE-3222..ARE-3227 exam slow connection guidance depth (`510-exam-slow-connection-guidance-depth.md`)
+- ARE-3228..ARE-3233 exam connection quality indicator depth (`511-exam-connection-quality-indicator-depth.md`)
+- ARE-3234..ARE-3239 exam reconnect wait wording depth (`512-exam-reconnect-wait-wording-depth.md`)
+- ARE-3240..ARE-3245 exam cache clear after sitting rule depth (`513-exam-cache-clear-after-sitting-rule-depth.md`)
+- ARE-3246..ARE-3251 exam storage space check before pack depth (`514-exam-storage-space-check-before-pack-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
