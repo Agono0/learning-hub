@@ -151,21 +151,30 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 
 ### DLK-008 Link tests
 - **Parent / sub-features:** DLK-001.
-- **What it does:** Tests for routes, safety and fallbacks.
+- **What it does:** Named tests for the capture deep link scheme: route table, malformed input, fallbacks and authentication.
 - **Rules and edge cases:**
-  1. Route table tests.
-  2. Fuzz of inputs.
-  3. Fallback tests.
-  4. Auth tests.
-  5. CI.
-- **Data:** none.
-- **API and events:** none.
-- **UI:** a screen or setting.
+  1. Routes (names are proposals): `lh://v1/capture/new`, `lh://v1/capture/item/<id>`, `lh://v1/capture/inbox`; each maps to one screen.
+  2. Case: `lh://v1/capture/item/42` opens item 42; `lh://v1/capture/item/abc` (non numeric) opens the inbox with the message 'That link is not valid'.
+  3. Case: an unknown path `lh://v1/zzz` opens home and shows no error dialog; an unknown version `lh://v9/capture/new` opens home and says 'Update the app to open this link'.
+  4. Fuzz: 1000 random strings up to 2048 characters (including `%00`, `../`, very long query strings, unicode) never throw and always resolve to a screen; any input longer than 2048 characters is rejected at once.
+  5. No secrets: a link containing a `token=` or `password=` query is rejected with 'Links must not carry secrets' and the value is never logged.
+  6. Auth: when signed out, a valid item link opens sign in first and then the item; the item id is held in memory only, not written to disk.
+  7. A link to an item that was deleted opens 'This item was deleted' with a Home link.
+  8. Prefill: `lh://v1/capture/new?text=hi` fills the composer with 'hi' but never submits.
+- **Data:** Fixtures: 8 listed links, a seeded random generator with seed 7 for 1000 strings.
+- **API and events:** Function under test: `resolveDeepLink(url, session)` returning `{screen, params, notice?}`.
+- **UI:** Notice text shown in a polite live region; no modal for invalid links.
 - **Repo placement:** `packages/core/src/links/tests.ts` (new), tests `packages/core/tests/tests.test.ts` (new)
 - **Dependencies:** DLK-001
 - **Acceptance:**
-  - [ ] Fuzz finds no crash.
-- **Test plan:** CI.
+  - [ ] The 3 routes resolve to their screens.
+  - [ ] Non numeric id opens the inbox with the notice.
+  - [ ] 1000 fuzz inputs give 1000 results with 0 exceptions.
+  - [ ] Token links are rejected and not logged.
+  - [ ] Signed out opens sign in then the item.
+  - [ ] Prefill never submits.
+- **Test plan:** Vitest `packages/core/tests/deeplink.test.ts`: `route_item_42`, `route_item_abc_inbox_notice`, `unknown_path_home`, `unknown_version_update_notice`, `fuzz_1000_no_throw_seed_7`, `over_2048_rejected`, `token_query_rejected_not_logged`, `signed_out_sign_in_then_item`, `deleted_item_notice`, `prefill_does_not_submit`.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[ ]` link handling does not exist; the web push click already opens an `actionUrl` in `apps/web/public/sw.js` (read), which must use the same resolver.
 - **Arabic and RTL:** no direction-specific behavior.
+

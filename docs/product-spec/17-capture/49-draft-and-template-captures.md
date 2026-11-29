@@ -151,21 +151,30 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 
 ### DRF-008 Template tests
 - **Parent / sub-features:** DRF-001.
-- **What it does:** Tests for placeholders and sync.
+- **What it does:** Named tests for capture templates: placeholder filling, locale dates, sync and Arabic text.
 - **Rules and edge cases:**
-  1. Placeholder cases.
-  2. Locale dates.
-  3. Sync cases.
-  4. Arabic text.
-  5. CI.
-- **Data:** none.
-- **API and events:** none.
-- **UI:** a screen or setting.
+  1. Placeholders `{date}`, `{course}`, `{time}`: the template 'Lecture {course} {date}' with course 'Physics' on 2026-11-29 gives 'Lecture Physics 2026-11-29' in ISO form; an unknown placeholder `{foo}` stays as the literal text and is listed in a warning.
+  2. Locale dates: the same date shows '29/11/2026' for en-GB, '11/29/2026' for en-US and '٢٩‏/١١‏/٢٠٢٦' for ar-EG when the user picked the locale format; time uses the device 24 hour setting.
+  3. A missing course leaves `{course}` replaced by an empty string and the double space is collapsed, giving 'Lecture 2026-11-29'.
+  4. Limit: the 51st template is refused with 'Up to 50 templates' (proposal limit); editing an existing one at 50 is allowed.
+  5. Versioning: saving a template creates version n+1 and a capture made from version 2 keeps `templateVersion: 2` even after version 3 is saved.
+  6. Sync: two devices edit the same template at 10:00:00 and 10:00:05; the later edit wins and the earlier is kept in version history.
+  7. Arabic: a body 'محاضرة {course}' with course 'فيزياء' gives 'محاضرة فيزياء' with the placeholder replaced and the text order unchanged.
+  8. Markdown: a body with `**bold**` is stored as the plain text with the markers and not executed as HTML.
+- **Data:** Fixtures: 4 templates, 3 locales, 51 template stubs, 2 sync edits.
+- **API and events:** Functions under test: `fillTemplate(tpl, ctx)`, `formatDate(d, locale)`, `saveTemplate`, `mergeTemplates`.
+- **UI:** Render test: the template picker lists names and announces 'N templates'.
 - **Repo placement:** `packages/core/src/templates/tests.ts` (new), tests `packages/core/tests/tests.test.ts` (new)
 - **Dependencies:** DRF-001
 - **Acceptance:**
-  - [ ] Cases pass.
-- **Test plan:** CI.
+  - [ ] The three locale dates are as listed.
+  - [ ] An unknown placeholder stays and warns.
+  - [ ] Missing course collapses the double space.
+  - [ ] The 51st template is refused.
+  - [ ] Captures keep their template version.
+  - [ ] The later edit wins in sync.
+- **Test plan:** Vitest `packages/core/tests/templates.test.ts`: `fill_iso_date`, `unknown_placeholder_kept_with_warning`, `date_en_GB_en_US_ar_EG`, `missing_course_collapses_space`, `template_51_refused`, `capture_keeps_template_version_2`, `later_edit_wins`, `arabic_body_filled`, `markdown_not_executed`.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[ ]` template code does not exist; the date and locale formatting must use the platform `Intl` support (unverified in this repo).
 - **Arabic and RTL:** no direction-specific behavior.
+

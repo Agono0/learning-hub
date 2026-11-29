@@ -151,21 +151,30 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 
 ### CMP-008 Composer tests
 - **Parent / sub-features:** CMP-001.
-- **What it does:** Tests for drafts, parts and shortcuts.
+- **What it does:** Named tests for the capture composer: draft autosave, parts, shortcuts and accessibility, with fixed inputs and expected outcomes.
 - **Rules and edge cases:**
-  1. Draft cases.
-  2. Part cases.
-  3. Shortcut cases.
-  4. A11y checks.
-  5. CI.
-- **Data:** none.
-- **API and events:** none.
-- **UI:** a screen or setting.
+  1. Draft: typing 'hello' then waiting 1000 ms (proposal debounce) writes one draft with body 'hello'; typing again within 1000 ms resets the wait; closing the composer flushes the draft at once.
+  2. Draft: reopening after a crash restores the body and the cursor position within 1 character.
+  3. Empty submit: body '' or '   ' (spaces only) is blocked with the message 'Write something first' and focus stays in the field; body 'a' submits.
+  4. Parts: adding 3 attachments, 2 tags and 1 course gives a capture with `attachments.length` 3, `tags.length` 2 and one `courseId`; removing the second attachment leaves 2 in the original order.
+  5. Part limit: the 21st attachment is refused with 'Up to 20 attachments' (proposal limit) and nothing is lost.
+  6. Shortcut: Ctrl+Enter (Cmd+Enter on Apple) submits; plain Enter inserts a new line; a submit while a submit is running does nothing (single flight).
+  7. Direction: a body that starts with Arabic letters gets `dir="rtl"` and one starting with Latin gets `dir="ltr"`, and a body starting with a digit uses the previous direction.
+  8. After submit the composer clears, focus returns to the field and the announcement 'Captured' is made once.
+- **Data:** Fixtures: three bodies (hello, spaces, Arabic), 21 attachment stubs, a fake clock and a fake draft store.
+- **API and events:** Functions under test: `createComposer(store, clock)`, `submit`, `addAttachment`, `detectDir(text)`.
+- **UI:** Render tests: error message is linked with `aria-describedby`; the submit button shows its shortcut in its accessible description.
 - **Repo placement:** `packages/core/src/composer/tests.ts` (new), tests `packages/core/tests/tests.test.ts` (new)
 - **Dependencies:** CMP-001
 - **Acceptance:**
-  - [ ] Cases pass.
-- **Test plan:** CI.
+  - [ ] One draft is written 1000 ms after the last key, and a close flushes immediately.
+  - [ ] Spaces only is blocked and focus stays.
+  - [ ] The 21st attachment is refused with the named message.
+  - [ ] Ctrl+Enter submits and plain Enter does not.
+  - [ ] Direction follows the first strong letter.
+  - [ ] A double submit sends once.
+- **Test plan:** Vitest `packages/core/tests/composer.test.ts`: `draft_written_after_1000ms`, `typing_resets_debounce`, `close_flushes_draft`, `crash_restore_body_and_cursor`, `spaces_only_blocked_focus_stays`, `three_attachments_two_tags_one_course`, `remove_second_attachment_keeps_order`, `attachment_21_refused`, `ctrl_enter_submits_enter_newline`, `double_submit_sends_once`, `dir_arabic_rtl_latin_ltr_digit_keeps`, `announces_captured_once`.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[ ]` composer code does not exist in the repo; the capture payload shape it targets is in `apps/extension/src/capture.ts` (`buildReaderIngest`, `buildCardCreate`, read).
 - **Arabic and RTL:** no direction-specific behavior.
+
