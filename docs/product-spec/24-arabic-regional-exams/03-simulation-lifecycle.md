@@ -14,9 +14,9 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Anc
   5. Assembly is idempotent on a client retry: the same request id returns the same assembly instead of a second paper.
 - **Data:** Assembly request gains requestId and smallPool option.
 - **API and events:** Assembly route returns 422 with {code, sectionId?, detail} for each named failure.
-- **UI:** Pre-start screen states: empty pool, partial pool (with scale offer), ready. Loading state is a skeleton; offline start is refused with the cached-paper offer (ARE-100).
+- **UI:** Pre-start screen states: empty pool, partial pool (with scale offer), ready. Loading state is a skeleton; offline start is refused with the cached-paper offer (ARE-086).
 - **Repo placement:** Assembly module `packages/core/src/exam-sim/assemble.ts` (new); pre-start UI in exam-sim page.
-- **Dependencies:** ARE-002, ARE-010, ARE-100.
+- **Dependencies:** ARE-002, ARE-010, ARE-086.
 - **Acceptance:**
   - [ ] Each failure code above has a handler test.
   - [ ] A double-clicked start creates one attempt row.
@@ -183,18 +183,18 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Anc
 
 ### ARE-028 Offline exam start and mid-exam outage
 
-- **Parent / sub-features:** ARE-022. Children: ARE-100 packs.
+- **Parent / sub-features:** ARE-022. Children: ARE-086 packs.
 - **What it does:** an exam keeps running through a connection loss; starting offline needs a pre-fetched pack.
 - **Rules and edge cases:**
   1. Mid-exam outage: questions already loaded stay answerable; autosave queues and the indicator says 'waiting for connection'.
   2. Submit during outage queues and confirms when sent; the attempt stays locally sealed (read-only) meanwhile.
-  3. Starting offline is possible only from a downloaded exam pack (ARE-100); otherwise the start screen explains the blockage.
+  3. Starting offline is possible only from a downloaded exam pack (ARE-086); otherwise the start screen explains the blockage.
   4. Time keeps running on the device clock during an outage and reconciles with the server on reconnect (ARE-024 skew rule).
 - **Data:** Outbox rows for answers and submit (existing sync outbox, `unknown`: verify).
 - **API and events:** Standard outbox replay; no new routes.
 - **UI:** Connection banner; sealed state after queued submit.
 - **Repo placement:** Exam-sim page; sync layer `packages/db/src/sync.ts` (existing).
-- **Dependencies:** ARE-023, ARE-024, ARE-100.
+- **Dependencies:** ARE-023, ARE-024, ARE-086.
 - **Acceptance:**
   - [ ] Airplane mode mid-exam: answer, reconnect, answers land once.
   - [ ] Offline start without a pack shows the explanatory state.
