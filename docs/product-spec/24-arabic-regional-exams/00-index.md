@@ -545,5 +545,14 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-3342..ARE-3347 exam attachment size notice depth (`530-exam-exam-attachment-size-notice-depth.md`)
 - ARE-3348..ARE-3353 exam question bookmark list depth (`531-exam-question-bookmark-list-depth.md`)
 - ARE-3354..ARE-3359 exam final check prompt depth (`532-exam-exam-final-check-prompt-depth.md`)
+- ARE-3360..ARE-3365 exam answer revision count note depth (`533-exam-answer-revision-count-note-depth.md`)
+- ARE-3366..ARE-3371 exam keyboard focus order note depth (`534-exam-exam-keyboard-focus-order-note-depth.md`)
+- ARE-3372..ARE-3377 exam question text copy rule depth (`535-exam-exam-question-text-copy-rule-depth.md`)
+- ARE-3378..ARE-3383 exam input device check depth (`536-exam-exam-input-device-check-depth.md`)
+- ARE-3384..ARE-3389 exam answer field placeholder text depth (`537-exam-exam-answer-field-placeholder-text-depth.md`)
+- ARE-3390..ARE-3395 exam score release timing note depth (`538-exam-exam-score-release-timing-note-depth.md`)
+- ARE-3396..ARE-3401 exam missed section notice depth (`539-exam-exam-missed-section-notice-depth.md`)
+- ARE-3402..ARE-3407 exam question translation toggle depth (`540-exam-exam-question-translation-toggle-depth.md`)
+- ARE-3408..ARE-3413 exam sitting language notice depth (`541-exam-exam-sitting-language-notice-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
