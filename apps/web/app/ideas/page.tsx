@@ -10,7 +10,13 @@ import { useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { GitMerge, Gavel, ListPlus, RefreshCcw, Rocket, Users } from 'lucide-react'
 // subpath import (NOT the barrel) — keeps the client bundle free of the AI/db graph
-import { brainwritingMerge, scamperLenses, scamperPrompt } from '@learning-hub/core/ideas'
+import {
+  brainwritingMerge,
+  ideasToResurface,
+  incubatorScore,
+  scamperLenses,
+  scamperPrompt,
+} from '@learning-hub/core/ideas'
 import type { IdeaStage } from '@learning-hub/core/types'
 import { TransportPanel, useAiStatus } from '@/components/TransportPanel'
 import { apiGet, apiSend } from '@/lib/transport'
@@ -30,6 +36,7 @@ interface Idea {
   lastResurfacedAt: string | null
   decayScore: number
   projectId: number | null
+  createdAt: string
 }
 interface IdeaLink {
   id: number
@@ -162,21 +169,16 @@ export default function IdeasPage() {
     onError: (e) => setError(e.message),
   })
 
+  // Core owns the decay math (incubatorScore) and the stale pick
+  // (ideasToResurface): never-resurfaced ideas decay from createdAt, and only
+  // ideas below the 0.5 threshold are listed. One `now` per render keeps the
+  // two calls consistent.
   const incubator = useMemo(() => {
-    const now = Date.now()
-    return ideas
-      .filter((i) => i.stage !== 'project')
-      .map((i) => {
-        const since = i.lastResurfacedAt ? now - Date.parse(i.lastResurfacedAt) : Infinity
-        const days = since === Infinity ? 14 : since / 86_400_000
-        const score = Math.min(
-          1,
-          (i.decayScore ?? 1) * Math.exp(-days / Math.max(1, i.resurfaceEveryDays)),
-        )
-        return { idea: i, score }
-      })
-      .sort((a, b) => a.score - b.score)
-      .slice(0, 5)
+    const now = new Date()
+    return ideasToResurface(ideas, now, 5).map((idea) => ({
+      idea,
+      score: incubatorScore(idea, now),
+    }))
   }, [ideas])
 
   const toggleSelect = (id: number) => {

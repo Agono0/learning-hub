@@ -164,7 +164,8 @@ const SPECS: KindSpec[] = [
     like: (like) =>
       sql`SELECT id, title FROM projects WHERE title LIKE ${like} OR coalesce(description, '') LIKE ${like}`,
     title: sql`SELECT id, title FROM projects`,
-    href: () => '/courses',
+    // Promoted ideas live on /ideas; nothing else writes the projects table.
+    href: () => '/ideas',
   },
   {
     kind: 'mindmap',
