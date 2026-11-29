@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { fileURLToPath } from 'node:url'
+import { join } from 'node:path'
 /** DBS-309: an .xlsx file (1904 date system, two sheets) goes through the normal import steps. */
 test('imports an Excel sheet with typed dates and a sheet picker', async ({ page }) => {
   test.setTimeout(120000)
@@ -26,7 +26,7 @@ test('imports an Excel sheet with typed dates and a sheet picker', async ({ page
     .click()
   await page
     .getByLabel('Excel file (.xlsx)', { exact: true })
-    .setInputFiles(fileURLToPath(new URL('./fixtures/books.xlsx', import.meta.url)))
+    .setInputFiles(join(__dirname, 'fixtures', 'books.xlsx'))
   await expect(page.getByLabel('Map source columns 2', { exact: true })).not.toHaveValue('')
   await page.getByRole('button', { name: 'Preview import', exact: true }).click()
   await expect(
