@@ -76,7 +76,10 @@ export function HighlightList() {
   const load = useCallback(async () => {
     const mine = ++seq.current
     try {
-      const r = await apiGet<ListResponse>(`/api/highlights${query ? `?${query}` : ''}`)
+      const r = await apiGet<ListResponse>(
+        '/api/highlights',
+        Object.fromEntries(new URLSearchParams(query)),
+      )
       if (mine !== seq.current) return
       setData(r)
       // Selection never keeps ids that fell out of the filtered list.
@@ -95,7 +98,7 @@ export function HighlightList() {
   useEffect(() => {
     if (!q.trim()) return setHits(null)
     const t = setTimeout(() => {
-      apiGet<{ hits: AnnotationHit[] }>(`/api/highlights/search?q=${encodeURIComponent(q)}`)
+      apiGet<{ hits: AnnotationHit[] }>('/api/highlights/search', { q })
         .then((r) => setHits(r.hits))
         .catch((e) => setError(e instanceof Error ? e.message : 'Search failed'))
     }, 250)
