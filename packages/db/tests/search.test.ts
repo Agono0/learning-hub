@@ -174,6 +174,10 @@ describe('fts search', () => {
         `expected ${kind} hit for "${query}" (got: ${r.hits.map((h) => h.kind).join(',')})`,
       ).toBe(true)
     }
+
+    // Promoted-idea projects deep-link to the ideas page, not /courses.
+    const projectHit = searchAll(db, 'consolidation').hits.find((h) => h.kind === 'project')
+    expect(projectHit?.href).toBe('/ideas')
   })
 })
 

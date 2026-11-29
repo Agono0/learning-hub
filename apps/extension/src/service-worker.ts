@@ -166,7 +166,7 @@ chrome.webNavigation?.onBeforeNavigate?.addListener((details) => {
   void (async () => {
     try {
       const state = await getState()
-      const decision = decideFriction(state.lastKnownLock, details.url, Date.now())
+      const decision = decideFriction(state.lastKnownLock, details.url, Date.now(), details.frameId)
       if (!decision.record || !decision.payload) return
       const req = buildFrictionReport({ ...decision, record: true, payload: decision.payload })
       await sendToFirst(fetch, captureEndpoints(state.loopbackPort || DEFAULT_PORT), req)

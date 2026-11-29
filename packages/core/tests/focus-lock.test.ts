@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import {
   DEFAULT_ALLOWED_DOMAINS,
+  ANDROID_SYSTEM_APPS,
   SYSTEM_ALLOWED_APPS,
+  WINDOWS_SYSTEM_APPS,
   buildDnrRules,
   exitGate,
   isAppAllowed,
@@ -29,6 +31,31 @@ describe('focus-lock domain logic', () => {
     expect(isDomainAllowed('localhost', allowed)).toBe(true)
     expect(isDomainAllowed('127.0.0.1', allowed)).toBe(true)
     expect(isDomainAllowed('app.localhost', allowed)).toBe(true)
+  })
+
+  it('normalizes IPv6 literals and credentials', () => {
+    expect(normalizeDomain('::1')).toBe('::1')
+    expect(normalizeDomain('[::1]:3000')).toBe('::1')
+    expect(normalizeDomain('http://[::1]:3000/x')).toBe('::1')
+    expect(normalizeDomain('user:pw@site.com')).toBe('site.com')
+    expect(normalizeDomain('user@site.com')).toBe('site.com')
+    expect(normalizeDomain('https://user:pw@www.Site.com:8443/a')).toBe('site.com')
+    expect(normalizeDomain('[')).toBe('')
+    expect(normalizeDomain('HTTP://sub.example.org:8080/path')).toBe('sub.example.org')
+  })
+
+  it('treats the IPv6 loopback as always allowed', () => {
+    expect(isDomainAllowed('::1', [])).toBe(true)
+    expect(isDomainAllowed('[::1]:3000', [])).toBe(true)
+    expect(isDomainAllowed('http://[::1]:3000/', [])).toBe(true)
+    expect(isDomainAllowed('[::2]', [])).toBe(false)
+  })
+
+  it('exports distinct Windows and Android system app lists', () => {
+    expect(ANDROID_SYSTEM_APPS).toContain('com.android.dialer')
+    expect(WINDOWS_SYSTEM_APPS).toContain('taskmgr.exe')
+    expect(WINDOWS_SYSTEM_APPS).not.toContain('com.android.dialer')
+    expect(SYSTEM_ALLOWED_APPS).toBe(WINDOWS_SYSTEM_APPS)
   })
 
   it('normalizes executable names and checks application allowlist', () => {

@@ -21,7 +21,7 @@ import { z } from 'zod'
  * every known OEM dialer package, the contacts providers the dialer opens,
  * and the telecom router. Exact package names (normalized compare).
  */
-export const SYSTEM_ALLOWED_APPS: readonly string[] = [
+export const ANDROID_SYSTEM_APPS: readonly string[] = [
   // AOSP
   'com.android.dialer',
   'com.android.contacts',
@@ -53,13 +53,13 @@ export function normalizeAppName(app: string): string {
 }
 
 /**
- * The session's EFFECTIVE app allowlist: user's apps ∪ {@link SYSTEM_ALLOWED_APPS}.
+ * The session's EFFECTIVE app allowlist: user's apps ∪ {@link ANDROID_SYSTEM_APPS}.
  * Deduplicated + normalized; the system set can never be filtered out —
  * even an allowlist of `[]` yields the system apps (that is the point).
  */
 export function mergeAllowlists(userApps: readonly string[]): string[] {
   const merged = new Set<string>()
-  for (const app of SYSTEM_ALLOWED_APPS) merged.add(normalizeAppName(app))
+  for (const app of ANDROID_SYSTEM_APPS) merged.add(normalizeAppName(app))
   for (const app of userApps) {
     const normalized = normalizeAppName(app)
     if (normalized.length > 0) merged.add(normalized)
@@ -88,5 +88,5 @@ export type SessionAllowlist = z.infer<typeof sessionAllowlistSchema>
 /** True when `app` survives enforcement (system apps always do). */
 export function isAppAlwaysAllowed(app: string): boolean {
   const normalized = normalizeAppName(app)
-  return SYSTEM_ALLOWED_APPS.some((allowed) => normalizeAppName(allowed) === normalized)
+  return ANDROID_SYSTEM_APPS.some((allowed) => normalizeAppName(allowed) === normalized)
 }
