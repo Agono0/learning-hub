@@ -92,6 +92,7 @@ export interface ViewConfig {
   sorts: Sort[]
   groupBy: string | null
   showNewProperties: boolean
+  chart?: import('./chart').ChartSettings
   timeline?: {
     datePropertyId: string | null
     zoom: 'day' | 'week' | 'month' | 'quarter'
@@ -102,7 +103,7 @@ export interface ViewConfig {
 export interface DatabaseView {
   id: string
   name: string
-  layout: 'table' | 'board' | 'calendar' | 'timeline'
+  layout: 'table' | 'board' | 'calendar' | 'timeline' | 'chart'
   position: string
   config: ViewConfig
 }

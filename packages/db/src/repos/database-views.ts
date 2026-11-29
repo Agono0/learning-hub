@@ -44,6 +44,17 @@ export function changeStoredView(
               ...(input.layout === 'timeline'
                 ? { timeline: { datePropertyId: null, zoom: 'week' as const, showToday: true } }
                 : {}),
+              ...(input.layout === 'chart'
+                ? {
+                    chart: {
+                      chartType: 'bar' as const,
+                      groupPropertyId: null,
+                      metricPropertyId: null,
+                      aggregation: 'count' as const,
+                      dateGranularity: 'month' as const,
+                    },
+                  }
+                : {}),
               ...(input.layout === 'calendar'
                 ? { calendar: { datePropertyId: null, mode: 'month' as const } }
                 : {}),

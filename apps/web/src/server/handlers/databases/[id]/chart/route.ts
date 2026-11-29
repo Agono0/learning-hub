@@ -1,0 +1,35 @@
+import { z } from 'zod'
+import { queryStoredChart } from '@learning-hub/db'
+import type { ViewConfig } from '@learning-hub/core/databases/index'
+import { readJson, withRoute } from '@/lib/api'
+import {
+  databaseAction,
+  databaseScope,
+  entityId,
+  viewConfigInput,
+  type DatabaseContext,
+} from '../../route'
+const schema = z
+  .object({
+    viewId: entityId,
+    config: viewConfigInput.optional(),
+    timeZone: z.string().min(1).max(100),
+    locale: z.enum(['en', 'ar']).default('en'),
+    search: z.string().max(4096).optional(),
+  })
+  .strict()
+export const POST = withRoute(async (req: Request, ctx: DatabaseContext) => {
+  const { id } = await ctx.params,
+    input = await readJson(req, schema)
+  return databaseAction(() =>
+    Response.json(
+      queryStoredChart(
+        id,
+        databaseScope(req),
+        input.viewId,
+        input.config as ViewConfig | undefined,
+        input,
+      ),
+    ),
+  )
+})

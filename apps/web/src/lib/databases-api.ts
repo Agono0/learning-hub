@@ -114,3 +114,18 @@ export function queryDatabaseTimeline(
     { viewId, config, ...window },
   )
 }
+
+export function queryDatabaseChart(
+  id: string,
+  workspaceId: string,
+  viewId: string,
+  config: import('@learning-hub/core/databases/index').ViewConfig,
+  window: import('@learning-hub/core/databases/chart').ChartWindow,
+) {
+  return databaseRequest<import('@learning-hub/core/databases/chart').ChartResult>(
+    `databases/${id}/chart`,
+    workspaceId,
+    'POST',
+    { viewId, config, ...window },
+  )
+}

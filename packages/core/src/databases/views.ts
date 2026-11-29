@@ -17,7 +17,7 @@ export function validateView(state: DatabaseState, view: DatabaseView): void {
   databaseId(view.id)
   databaseName(view.name)
   dbAssert(
-    ['table', 'board', 'calendar', 'timeline'].includes(view.layout),
+    ['table', 'board', 'calendar', 'timeline', 'chart'].includes(view.layout),
     'invalid_layout',
     'Unsupported database layout',
   )
@@ -71,6 +71,41 @@ export function validateView(state: DatabaseState, view: DatabaseView): void {
         activeProperty(state, settings.datePropertyId).type === 'date',
         'invalid_timeline',
         'Timeline requires a date property',
+      )
+  }
+  if (c.chart !== undefined) {
+    const chart = c.chart
+    dbAssert(
+      chart &&
+        typeof chart === 'object' &&
+        ['bar', 'line', 'donut', 'number'].includes(chart.chartType) &&
+        ['count', 'sum', 'average', 'min', 'max'].includes(chart.aggregation) &&
+        ['day', 'week', 'month', 'year'].includes(chart.dateGranularity) &&
+        Object.keys(chart).every((key) =>
+          [
+            'chartType',
+            'groupPropertyId',
+            'metricPropertyId',
+            'aggregation',
+            'dateGranularity',
+          ].includes(key),
+        ),
+      'invalid_chart',
+      'Invalid chart settings',
+    )
+    if (chart.groupPropertyId !== null)
+      dbAssert(
+        ['title', 'text', 'number', 'checkbox', 'select', 'multi_select', 'date'].includes(
+          activeProperty(state, chart.groupPropertyId).type,
+        ),
+        'invalid_chart',
+        'Choose a groupable property',
+      )
+    if (chart.metricPropertyId !== null)
+      dbAssert(
+        activeProperty(state, chart.metricPropertyId).type === 'number',
+        'invalid_chart',
+        'Chart metrics require a number property',
       )
   }
   validateFilter(state, c.filter)
@@ -169,6 +204,17 @@ export function convertView(
               datePropertyId: null,
               zoom: 'week' as const,
               showToday: true,
+            },
+          }
+        : {}),
+      ...(layout === 'chart'
+        ? {
+            chart: source.config.chart ?? {
+              chartType: 'bar' as const,
+              groupPropertyId: null,
+              metricPropertyId: null,
+              aggregation: 'count' as const,
+              dateGranularity: 'month' as const,
             },
           }
         : {}),

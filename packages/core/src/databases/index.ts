@@ -19,3 +19,5 @@ export * from './timeline'
 export * from './json-transfer'
 export * from './import-rollback'
 export * from './paste'
+
+export * from './chart'

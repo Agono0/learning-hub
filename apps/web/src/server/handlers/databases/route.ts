@@ -97,6 +97,16 @@ export const viewConfigInput = z
       })
       .strict()
       .optional(),
+    chart: z
+      .object({
+        chartType: z.enum(['bar', 'line', 'donut', 'number']),
+        groupPropertyId: entityId.nullable(),
+        metricPropertyId: entityId.nullable(),
+        aggregation: z.enum(['count', 'sum', 'average', 'min', 'max']),
+        dateGranularity: z.enum(['day', 'week', 'month', 'year']),
+      })
+      .strict()
+      .optional(),
     calendar: z
       .object({ datePropertyId: entityId.nullable(), mode: z.enum(['month', 'agenda']) })
       .strict()

@@ -159,6 +159,17 @@ export function trashProperty(state: DatabaseState, id: string, now: number): Da
         ...(v.config.timeline?.datePropertyId === id
           ? { timeline: { ...v.config.timeline, datePropertyId: null } }
           : {}),
+        ...(v.config.chart
+          ? {
+              chart: {
+                ...v.config.chart,
+                groupPropertyId:
+                  v.config.chart.groupPropertyId === id ? null : v.config.chart.groupPropertyId,
+                metricPropertyId:
+                  v.config.chart.metricPropertyId === id ? null : v.config.chart.metricPropertyId,
+              },
+            }
+          : {}),
         ...(v.config.calendar?.datePropertyId === id
           ? { calendar: { ...v.config.calendar, datePropertyId: null } }
           : {}),
