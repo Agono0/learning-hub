@@ -527,5 +527,14 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-3234..ARE-3239 exam reconnect wait wording depth (`512-exam-reconnect-wait-wording-depth.md`)
 - ARE-3240..ARE-3245 exam cache clear after sitting rule depth (`513-exam-cache-clear-after-sitting-rule-depth.md`)
 - ARE-3246..ARE-3251 exam storage space check before pack depth (`514-exam-storage-space-check-before-pack-depth.md`)
+- ARE-3252..ARE-3257 exam clock display format depth (`515-exam-clock-display-format-depth.md`)
+- ARE-3258..ARE-3263 exam question number label style depth (`516-exam-question-number-label-style-depth.md`)
+- ARE-3264..ARE-3269 exam answer saved indicator depth (`517-exam-answer-saved-indicator-depth.md`)
+- ARE-3270..ARE-3275 exam instruction reread access depth (`518-exam-instruction-reread-access-depth.md`)
+- ARE-3276..ARE-3281 exam in-sitting font size control depth (`519-exam-in-sitting-font-size-control-depth.md`)
+- ARE-3282..ARE-3287 exam in-sitting contrast mode depth (`520-exam-in-sitting-contrast-mode-depth.md`)
+- ARE-3288..ARE-3293 exam sitting help request button depth (`521-exam-sitting-help-request-button-depth.md`)
+- ARE-3294..ARE-3299 exam end time reminder wording depth (`522-exam-end-time-reminder-wording-depth.md`)
+- ARE-3300..ARE-3305 exam answer review order depth (`523-exam-exam-answer-review-order-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
