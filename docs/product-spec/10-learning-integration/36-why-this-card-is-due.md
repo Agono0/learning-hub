@@ -16,7 +16,7 @@ Read in the tree before writing:
   - 1. The explanation is a short chain of stated steps: the last grade and its date from `revlog`, the interval that grade produced under the stamped scheduler version (SCH-013), the day-boundary rule that placed the due day (TZP-001), and the conclusion.
   - 2. Every number in the chain names its source field, so the surface teaches the model rather than asserting a verdict.
   - 3. A card in a learning step (SCH-005) explains its step state instead: which step it is on, when the step ends, and what graduating will do.
-  - 4. A suspended, buried or paused card (CRD-007, SES-005, CFD-001) explains why it is not due, with the state named and the way back linked.
+  - 4. A suspended, buried or paused card (SES-005, CFD-001) explains why it is not due, with the state named and the way back linked.
   - 5. A new card explains that it has no history and why it entered the queue when it did (the deck's new-card limit, SCH-006).
   - 6. A test opens the explanation for a reviewed card and asserts the chain's numbers equal the real `revlog` and `cards` fields.
   - 7. A test opens it for a learning-step card, a suspended card and a new card, and asserts each shape.

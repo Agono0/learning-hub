@@ -1,11 +1,11 @@
 # 10.38 Snoozing a card until a date
 
-Header: repo read at branch head `d3508459` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns the per-card "not now": pushing one card out of the queue until a chosen date, with the schedule's honesty kept intact. Suspending indefinitely is CRD-007; burying within a session is SES-005; pausing a whole deck is `35-pausing-a-deck-until-a-date.md` (CFD-001); the day boundary is `27-timezones-and-the-day-boundary.md` (TZP-001).
+Header: repo read at branch head `d3508459` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns the per-card "not now": pushing one card out of the queue until a chosen date, with the schedule's honesty kept intact. Suspending indefinitely is SES-005; burying within a session is SES-005; pausing a whole deck is `35-pausing-a-deck-until-a-date.md` (CFD-001); the day boundary is `27-timezones-and-the-day-boundary.md` (TZP-001).
 
 Read in the tree before writing:
 
 - `packages/db/src/schema.ts` `cards` holds `suspended` and `buryUntil`; `buryUntil` is the session mechanism, and there is no per-card date-bounded snooze state distinct from it, so that row here is `[ ]` new with a migration placeholder.
-- CRD-007 owns suspension, the open-ended state; a snooze has a stated end, and this file states where the two differ and why both exist.
+- SES-005 owns suspension, the open-ended state; a snooze has a stated end, and this file states where the two differ and why both exist.
 - SCH-010 owns excluding not-due cards from forecasts with the count shown; a snoozed card joins that exclusion, and the forecast says why.
 
 ### SZN-001 A snooze pushes one card to a stated date, and the card's history keeps the truth
@@ -16,7 +16,7 @@ Read in the tree before writing:
   - 1. The snooze sets a wake date picked from the owner's calendar (TZP-001), stored on the card, and the card shows its snoozed state with the date wherever it appears.
   - 2. The snooze writes nothing to `revlog` and changes no scheduling field besides the wake date: the last grade, the interval and the retrievability stay as recorded, because a snooze is "I will deal with this later", not "I knew this".
   - 3. The action is available in review, where it never counts as a grade, and in the browser (CBR-001) as a bulk action with the stated count and one date for the whole selection.
-  - 4. Snoozing an already-suspended card (CRD-007) is refused with the reason named, because the open-ended state already covers it; the screen links the suspension instead.
+  - 4. Snoozing an already-suspended card (SES-005) is refused with the reason named, because the open-ended state already covers it; the screen links the suspension instead.
   - 5. A snooze can be changed or cancelled before the date from the card, and cancelling returns the card to the queue under the normal rules with no catch-up grade.
   - 6. A test snoozes a card and asserts the `revlog` and the scheduling fields besides the wake date are byte-identical.
   - 7. A test snoozes from review and asserts no grade and no `revlog` row.
@@ -26,7 +26,7 @@ Read in the tree before writing:
 - **API and events:** `POST /api/cards/:id/snooze`, `DELETE /api/cards/:id/snooze` (`new`). Events `card.snoozed`, `card.unsnoozed`.
 - **UI:** the snooze action with its date picker.
 - **Repo placement:** core `packages/core/src/cards/snooze.ts` (`new`), tests (`new`).
-- **Dependencies:** CRD-001, CRD-007, SES-001, CBR-001, TZP-001.
+- **Dependencies:** CRD-001, SES-005, SES-001, CBR-001, TZP-001.
 - **Acceptance:**
   - [ ] A stated wake date, visible wherever the card appears.
   - [ ] No `revlog` write and no scheduling change besides the date.
