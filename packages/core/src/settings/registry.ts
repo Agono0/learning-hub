@@ -327,6 +327,38 @@ export const SETTINGS_REGISTRY = defineRegistry([
     scope: 'device',
     apply: 'live',
   },
+  // Shared screens (spec 08 file 22, AMB-2200 to AMB-2204). Device scope: the
+  // screen in front of you is a property of the device, so it never syncs.
+  {
+    id: 'focus.shared.enabled',
+    section: 'study',
+    labelKey: 'settings.focus.shared.enabled.label',
+    descriptionKey: 'settings.focus.shared.enabled.description',
+    type: 'boolean',
+    default: false,
+    scope: 'device',
+    apply: 'live',
+  },
+  {
+    id: 'focus.shared.hide-title',
+    section: 'study',
+    labelKey: 'settings.focus.shared.hideTitle.label',
+    descriptionKey: 'settings.focus.shared.hideTitle.description',
+    type: 'boolean',
+    default: false,
+    scope: 'device',
+    apply: 'live',
+  },
+  {
+    id: 'focus.shared.lock-screen-title',
+    section: 'study',
+    labelKey: 'settings.focus.shared.lockScreenTitle.label',
+    descriptionKey: 'settings.focus.shared.lockScreenTitle.description',
+    type: 'boolean',
+    default: false,
+    scope: 'device',
+    apply: 'live',
+  },
   // Practice aware profile (spec 08 file 04, AMB-306). Everything is off or
   // empty until the user turns it on; nothing is inferred from location.
   {

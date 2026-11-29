@@ -912,4 +912,29 @@ export const en: Record<string, string> = {
   'focus.notice.sessionEndedShared': 'Your session ended.',
   'focus.notice.startAnother': 'Start another',
   'focus.notice.dismiss': 'Dismiss',
+  'settings.focus.shared.enabled.label': 'Shared space mode',
+  'settings.focus.shared.enabled.description':
+    'Hide the task, plan, note, streak and account name on this device. Only the timer and the soundscape stay.',
+  'settings.focus.shared.hideTitle.label': 'Hide task title',
+  'settings.focus.shared.hideTitle.description':
+    'Show a neutral label instead of the task title on this device.',
+  'settings.focus.shared.lockScreenTitle.label': 'Title on lock screen',
+  'settings.focus.shared.lockScreenTitle.description':
+    'Show the task title on the lock screen. Off by default. Shared space mode overrides it.',
+  'focus.shared.titleHidden': 'Focus session',
+  'focus.shared.confirm':
+    'Shared space mode is on. The task, plan, note, streak and account name are hidden on this screen.',
+  'focus.shared.quickExit': 'Quick exit',
+  'focus.shared.quickExitRunning': 'Session running',
+  'focus.shared.quickExitBack': 'Show the session again',
+  'focus.shared.checklist.shown': 'Shown',
+  'focus.shared.checklist.hidden': 'Hidden',
+  'focus.shared.checklist.warning': 'You marked this as sensitive, and it is shown.',
+  'focus.shared.item.task-title': 'Task title',
+  'focus.shared.item.plan-block': 'Plan block',
+  'focus.shared.item.note': 'Note',
+  'focus.shared.item.streak': 'Streak',
+  'focus.shared.item.journal': 'Journal',
+  'focus.shared.item.participant-names': 'Participant names',
+  'focus.shared.item.account-name': 'Account name',
 }
