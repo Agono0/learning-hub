@@ -25,7 +25,13 @@ export interface FrictionDecision {
     /** The blocked domain, for the honesty log's human reader. */
     domain: string
   }
-  reason?: 'not-in-session' | 'session-expired' | 'domain-not-blocked' | 'loopback-page'
+  reason?:
+    | 'not-in-session'
+    | 'session-expired'
+    | 'domain-not-blocked'
+    | 'loopback-page'
+    | 'subframe'
+    | 'invalid-url'
 }
 
 export type RecordedFrictionDecision = FrictionDecision & {
@@ -43,16 +49,20 @@ export function decideFriction(
   lock: StoredLock | null,
   pageUrl: string,
   now: number,
+  frameId?: number,
 ): FrictionDecision {
   if (!lock || !lock.active) return { record: false, reason: 'not-in-session' }
   const endsAtMs = lock.endsAt ? new Date(lock.endsAt).getTime() : 0
   if (!endsAtMs || endsAtMs <= now) return { record: false, reason: 'session-expired' }
 
+  // The DNR rules redirect main_frame loads only, so a sub-frame load is not a blocked attempt.
+  if (frameId !== undefined && frameId !== 0) return { record: false, reason: 'subframe' }
+
   let hostname = ''
   try {
     hostname = new URL(pageUrl).hostname
   } catch {
-    return { record: false, reason: 'loopback-page' }
+    return { record: false, reason: 'invalid-url' }
   }
   // Extension-internal pages (blocked.html etc.) are chrome-extension:// —
   // isDomainAllowed treats non-http hosts honestly; skip them explicitly.
