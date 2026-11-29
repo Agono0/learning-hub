@@ -7,7 +7,8 @@
  * validation rules themselves live in `@learning-hub/core/forms`; this repo
  * stores outcomes and never re-implements a rule.
  */
-import { and, asc, desc, eq, sql } from 'drizzle-orm'
+import { and, asc, desc, eq, gte, lte, sql } from 'drizzle-orm'
+import { planRestore, selectBurst, type VersionDefinition } from '@learning-hub/core/forms'
 import { randomBytes, createHash } from 'node:crypto'
 import type { CellValue } from '@learning-hub/core/databases/index'
 import { getDb, type LearningHubDB } from '../index'
@@ -15,6 +16,8 @@ import { createStoredDatabaseRow } from './database-rows'
 import {
   databases,
   formAbuseEvents,
+  formAuditLog,
+  formDeletionRequests,
   formDrafts,
   formFields,
   formSubmissionKeys,
@@ -22,6 +25,7 @@ import {
   formSubmissionTokens,
   formVersions,
   forms,
+  type FormDeletionRequestRow,
   type FormFieldRow,
   type FormRow,
   type FormSubmissionRow,
@@ -583,4 +587,204 @@ export function mirrorSubmissionToDatabase(
   } catch {
     return null
   }
+}
+
+// ─── Audit log, version restore, burst purge, deletion requests ─────────────
+
+/** Append one owner action to the forms log (FRS-005 rule 8). `detail`
+ * carries counts and ids only, never response bodies. */
+export function logFormAction(
+  formId: string,
+  actor: string,
+  action: string,
+  detail: Record<string, unknown>,
+  db: LearningHubDB = getDb(),
+): void {
+  db.insert(formAuditLog)
+    .values({ id: newId('fl'), formId, actor, action, detail, createdAt: nowIso() })
+    .run()
+}
+
+export function listFormLog(formId: string, db: LearningHubDB = getDb()) {
+  return db
+    .select()
+    .from(formAuditLog)
+    .where(eq(formAuditLog.formId, formId))
+    .orderBy(desc(formAuditLog.createdAt))
+    .all()
+}
+
+/** The newest version id, which new submissions are recorded against
+ * (FFM-008 rule 3); null before the first publish. */
+export function latestFormVersionId(formId: string, db: LearningHubDB = getDb()): string | null {
+  return listFormVersions(formId, db)[0]?.id ?? null
+}
+
+/**
+ * Restore a version (FFM-008 rules 4 and 10): the version's fields replace
+ * the working set with their original ids, and a NEW version is written, so
+ * the versions in between stay. Fields whose property is gone or retyped are
+ * restored but reported as broken, and the form moves to `broken` so it
+ * cannot accept submissions until the author fixes them. Runs in one
+ * transaction-like sequence; the caller must own the form.
+ */
+export function restoreFormVersion(
+  formId: string,
+  versionId: string,
+  actor: string,
+  db: LearningHubDB = getDb(),
+): { version: FormVersionRow; brokenFieldIds: string[] } | null {
+  const form = getForm(formId, db)
+  const old = getFormVersion(versionId, db)
+  if (!form || !old || old.formId !== formId) return null
+  const definition = old.definition as unknown as VersionDefinition
+  const currentProps =
+    (form.settings as { properties?: { id: string; type: string; deletedAt: number | null }[] })
+      .properties ?? []
+  const plan = planRestore(definition, currentProps)
+  db.delete(formFields).where(eq(formFields.formId, formId)).run()
+  for (const f of plan.fields)
+    db.insert(formFields)
+      .values({ ...f, formId, createdAt: nowIso() } as never)
+      .run()
+  // Settings come back from the version, but the property snapshot stays the
+  // CURRENT one: it describes the database now, not then.
+  const oldSettings = (definition as { settings?: Record<string, unknown> }).settings ?? {}
+  updateForm(
+    formId,
+    {
+      settings: { ...oldSettings, properties: currentProps },
+      ...(plan.brokenFieldIds.length ? { state: 'broken' as const } : {}),
+    },
+    db,
+  )
+  const version = publishFormVersion(formId, actor, db)
+  logFormAction(
+    formId,
+    actor,
+    'form.version.restored',
+    { fromVersionId: versionId, newVersionId: version.id, brokenFieldIds: plan.brokenFieldIds },
+    db,
+  )
+  return { version, brokenFieldIds: plan.brokenFieldIds }
+}
+
+/** Candidate ids for a burst purge: the sample's identical-body responses in
+ * the window, not yet archived (FRS-005 rules 3 and 8). */
+export function previewBurst(
+  formId: string,
+  sampleId: string,
+  window: { since: string; until: string },
+  db: LearningHubDB = getDb(),
+): string[] {
+  const rows = db
+    .select()
+    .from(formSubmissions)
+    .where(
+      and(
+        eq(formSubmissions.formId, formId),
+        gte(formSubmissions.createdAt, window.since),
+        lte(formSubmissions.createdAt, window.until),
+      ),
+    )
+    .all()
+  // The sample may sit outside the window; it still defines the body.
+  const sample = db.select().from(formSubmissions).where(eq(formSubmissions.id, sampleId)).get()
+  if (!sample || sample.formId !== formId) return []
+  const pool = rows.some((r) => r.id === sampleId) ? rows : [...rows, sample]
+  const ids = selectBurst(
+    pool.map((r) => ({ id: r.id, values: r.values, createdAt: r.createdAt })),
+    sampleId,
+    window,
+  )
+  const archived = new Set(rows.filter((r) => r.status === 'archived').map((r) => r.id))
+  return ids.filter((id) => !archived.has(id))
+}
+
+/** Archive a previewed burst in one action and log it (rule 8). Returns the
+ * archived count. Nothing is deleted. */
+export function purgeBurst(
+  formId: string,
+  sampleId: string,
+  window: { since: string; until: string },
+  actor: string,
+  db: LearningHubDB = getDb(),
+): number {
+  const ids = previewBurst(formId, sampleId, window, db)
+  setSubmissionStatus(ids, 'archived', db)
+  logFormAction(formId, actor, 'form.burst.purged', { count: ids.length, sampleId, ...window }, db)
+  return ids.length
+}
+
+/** A submitter asks the owner to delete their response (FRS-006 rule 10).
+ * The token is the one from the confirmation; a repeat while one is open
+ * returns the same request. */
+export function requestDeletion(
+  token: string,
+  db: LearningHubDB = getDb(),
+): FormDeletionRequestRow | null {
+  const submission = getSubmissionByToken(token, nowIso(), db)
+  if (!submission) return null
+  const open = db
+    .select()
+    .from(formDeletionRequests)
+    .where(
+      and(
+        eq(formDeletionRequests.submissionId, submission.id),
+        eq(formDeletionRequests.status, 'open'),
+      ),
+    )
+    .get()
+  if (open) return open
+  const row: FormDeletionRequestRow = {
+    id: newId('fd'),
+    formId: submission.formId,
+    submissionId: submission.id,
+    status: 'open',
+    createdAt: nowIso(),
+    resolvedAt: null,
+    resolvedBy: null,
+  }
+  db.insert(formDeletionRequests).values(row).run()
+  return row
+}
+
+export function listDeletionRequests(
+  formId: string,
+  status: 'open' | 'deleted' | 'declined' | undefined,
+  db: LearningHubDB = getDb(),
+): FormDeletionRequestRow[] {
+  const cond = [eq(formDeletionRequests.formId, formId)]
+  if (status) cond.push(eq(formDeletionRequests.status, status))
+  return db
+    .select()
+    .from(formDeletionRequests)
+    .where(and(...cond))
+    .orderBy(desc(formDeletionRequests.createdAt))
+    .all()
+}
+
+/** The owner decides: delete the response or decline. Both are logged. */
+export function resolveDeletionRequest(
+  formId: string,
+  requestId: string,
+  decision: 'delete' | 'decline',
+  actor: string,
+  db: LearningHubDB = getDb(),
+): FormDeletionRequestRow | null {
+  const req = db
+    .select()
+    .from(formDeletionRequests)
+    .where(eq(formDeletionRequests.id, requestId))
+    .get()
+  if (!req || req.formId !== formId || req.status !== 'open') return null
+  if (decision === 'delete') deleteSubmission(req.submissionId, db)
+  const patch = {
+    status: decision === 'delete' ? ('deleted' as const) : ('declined' as const),
+    resolvedAt: nowIso(),
+    resolvedBy: actor,
+  }
+  db.update(formDeletionRequests).set(patch).where(eq(formDeletionRequests.id, requestId)).run()
+  logFormAction(formId, actor, 'form.deletion.resolved', { requestId, decision }, db)
+  return { ...req, ...patch }
 }

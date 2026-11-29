@@ -3800,3 +3800,43 @@ export const formSubmissions = table(
   ],
 )
 export type FormSubmissionRow = typeof formSubmissions.$inferSelect
+
+/**
+ * Deletion requests (FRS-006 rule 10): a submitter cannot delete their own
+ * response in the first release; they ask the owner, and the request lands
+ * here as a task. No FK to forms or submissions: a request must outlive a
+ * deleted form so the owner can still see it was made.
+ */
+export const formDeletionRequests = table(
+  'form_deletion_requests',
+  {
+    id: text('id').primaryKey(),
+    formId: text('form_id').notNull(),
+    submissionId: text('submission_id').notNull(),
+    status: text('status').$type<'open' | 'deleted' | 'declined'>().notNull().default('open'),
+    createdAt: text('created_at').notNull(),
+    resolvedAt: text('resolved_at'),
+    resolvedBy: text('resolved_by'),
+  },
+  (t) => [index('form_deletion_requests_form_idx').on(t.formId, t.status)],
+)
+export type FormDeletionRequestRow = typeof formDeletionRequests.$inferSelect
+
+/**
+ * Owner-action log for forms (FRS-005 rule 8 "the action is logged", FFM-008
+ * restore): who did what, with a small JSON detail (counts and ids, never
+ * response bodies).
+ */
+export const formAuditLog = table(
+  'form_audit_log',
+  {
+    id: text('id').primaryKey(),
+    formId: text('form_id').notNull(),
+    actor: text('actor').notNull(),
+    action: text('action').notNull(),
+    detail: text('detail', { mode: 'json' }).$type<Record<string, unknown>>().notNull(),
+    createdAt: text('created_at').notNull(),
+  },
+  (t) => [index('form_audit_log_form_idx').on(t.formId, t.createdAt)],
+)
+export type FormAuditLogRow = typeof formAuditLog.$inferSelect

@@ -15,6 +15,7 @@ import {
   countSubmissions,
   deleteFormDraft,
   getFormByPublicId,
+  latestFormVersionId,
   listFormFields,
   mirrorSubmissionToDatabase,
   recordSubmission,
@@ -76,7 +77,8 @@ export const POST = withRoute(async (req: Request) => {
 
   const outcome = recordSubmission({
     formId: form.id,
-    formVersionId: null,
+    // FFM-008 rule 3: the submission records the version it was made against.
+    formVersionId: latestFormVersionId(form.id),
     databaseId: form.databaseId,
     values: result.values,
     idempotencyKey: body.idempotencyKey,

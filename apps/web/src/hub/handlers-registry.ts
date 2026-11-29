@@ -27,6 +27,12 @@ import * as formsIdPublish from '../server/handlers/forms/[id]/publish/route'
 import * as formsIdCopy from '../server/handlers/forms/[id]/copy/route'
 import * as formsIdRotateLink from '../server/handlers/forms/[id]/rotate-link/route'
 import * as formsIdExportCsv from '../server/handlers/forms/[id]/export.csv/route'
+import * as formsIdRestore from '../server/handlers/forms/[id]/versions/[versionId]/restore/route'
+import * as formsIdPurgeBurst from '../server/handlers/forms/[id]/purge-burst/route'
+import * as formsIdAbuse from '../server/handlers/forms/[id]/abuse/route'
+import * as formsSubmissionDeletion from '../server/handlers/forms/submission/[token]/deletion-request/route'
+import * as formsIdDeletionRequests from '../server/handlers/forms/[id]/deletion-requests/route'
+import * as formsIdDeletionRequest from '../server/handlers/forms/[id]/deletion-requests/[requestId]/route'
 import * as formsIdVersions from '../server/handlers/forms/[id]/versions/route'
 import * as formsIdResponses from '../server/handlers/forms/[id]/responses/route'
 import * as formsIdResponseRow from '../server/handlers/forms/[id]/responses/[rowId]/route'
@@ -367,6 +373,7 @@ function add(path: string, mod: Record<string, unknown>): void {
 // ─── The route table (mirrors app/api/**) ───────────────────────────────────
 
 add('forms', forms)
+add('forms/submission/[token]/deletion-request', formsSubmissionDeletion)
 add('forms/[id]', formsId)
 add('forms/[id]/fields', formsIdFields)
 add('forms/[id]/publish', formsIdPublish)
@@ -374,6 +381,11 @@ add('forms/[id]/copy', formsIdCopy)
 add('forms/[id]/rotate-link', formsIdRotateLink)
 add('forms/[id]/export.csv', formsIdExportCsv)
 add('forms/[id]/versions', formsIdVersions)
+add('forms/[id]/versions/[versionId]/restore', formsIdRestore)
+add('forms/[id]/purge-burst', formsIdPurgeBurst)
+add('forms/[id]/abuse', formsIdAbuse)
+add('forms/[id]/deletion-requests', formsIdDeletionRequests)
+add('forms/[id]/deletion-requests/[requestId]', formsIdDeletionRequest)
 add('forms/[id]/responses', formsIdResponses)
 add('forms/[id]/responses/[rowId]', formsIdResponseRow)
 add('forms/[id]/draft', formsIdDraft)

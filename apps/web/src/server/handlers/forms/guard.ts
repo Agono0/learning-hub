@@ -42,3 +42,9 @@ export function guardFormError(run: () => Response): Response {
     throw error
   }
 }
+
+/** The path segment right after a literal one, e.g. the id after "versions". */
+export function segmentAfter(req: Request, literal: string): string {
+  const segments = new URL(req.url).pathname.split('/').filter(Boolean)
+  return decodeURIComponent(segments[segments.lastIndexOf(literal) + 1] ?? '')
+}

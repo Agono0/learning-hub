@@ -123,6 +123,8 @@ const SKIP_TABLES = new Set([
   'form_abuse_events',
   'form_uploads',
   'form_submissions',
+  'form_deletion_requests',
+  'form_audit_log',
 ])
 
 function str(val: unknown): string {
