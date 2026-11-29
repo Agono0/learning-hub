@@ -9,10 +9,10 @@ import {
   databaseTime,
   dbAssert,
   monotonic,
-  validateDatabase,
   validateProperty,
   validateRow,
 } from './validation'
+import { validateDatabase } from './integrity'
 import {
   DATABASE_LIMITS,
   type CellValue,
