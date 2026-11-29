@@ -680,5 +680,14 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-4152..ARE-4157 exam paper batch count check rule depth (`665-exam-paper-batch-count-check-rule-depth.md`)
 - ARE-4158..ARE-4163 exam paper script return note depth (`666-exam-paper-script-return-note-depth.md`)
 - ARE-4164..ARE-4169 exam paper exam seat label note depth (`667-exam-paper-exam-seat-label-note-depth.md`)
+- ARE-4170..ARE-4175 exam language tag per question rule depth (`668-exam-answer-language-tag-per-question-rule-depth.md`)
+- ARE-4176..ARE-4181 exam keyboard suggestion block rule depth (`669-exam-answer-keyboard-suggestion-block-rule-depth.md`)
+- ARE-4182..ARE-4187 exam spellcheck policy rule depth (`670-exam-answer-spellcheck-policy-rule-depth.md`)
+- ARE-4188..ARE-4193 exam autocomplete block rule depth (`671-exam-answer-autocomplete-block-rule-depth.md`)
+- ARE-4194..ARE-4199 exam text direction mixed sample depth (`672-exam-answer-text-direction-mixed-sample-depth.md`)
+- ARE-4200..ARE-4205 exam math input help note depth (`673-exam-answer-math-input-help-note-depth.md`)
+- ARE-4206..ARE-4211 exam symbol palette rule depth (`674-exam-answer-symbol-palette-rule-depth.md`)
+- ARE-4212..ARE-4217 exam table entry rule depth (`675-exam-answer-table-entry-rule-depth.md`)
+- ARE-4218..ARE-4223 exam code entry rule depth (`676-exam-answer-code-entry-rule-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
