@@ -29,6 +29,8 @@ import {
   type PlannerCourse,
   type WeeklyPlanShape,
 } from '@/components/StudyPlannerMatrix'
+import type { DailyTarget } from '@learning-hub/core'
+import { DailyTargetCard } from '@/components/planner/DailyTargetCard'
 import { ExamPaceLines, type CoursePaceView } from '@/components/planner/ExamPaceLines'
 import { CalendarSubscriptions } from '@/components/CalendarSubscriptions'
 import { TaskPlannerBoard } from '@/components/tasks/TaskPlannerBoard'
@@ -37,6 +39,7 @@ interface PlannerData {
   savedPlan: WeeklyPlanShape | null
   courses: PlannerCourse[]
   paces?: CoursePaceView[]
+  todayTarget?: DailyTarget
   savedWeeklyMinutes: number
   savedRestDay: number | null
   exams?: { id: number; title: string; date: string }[]
@@ -128,6 +131,8 @@ export default function PlannerPage() {
           </p>
         </ClayIn>
       )}
+
+      <DailyTargetCard target={data?.todayTarget} />
 
       <ExamPaceLines paces={data?.paces ?? []} />
 
