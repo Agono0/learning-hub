@@ -186,7 +186,7 @@ One writer owns each group. No cross-edits. Folders 21 and 22 are created by the
 ### 22-observability-testing-release: Observability, performance, testing, release (folder not created yet)
 
 - **Owns:** `22-observability-testing-release/` (0 files, 0 lines today)
-- **Repo anchors (verify first):** packages/core/src/doctor.ts, apps/web/src/lib/telemetry.ts, .github/workflows (actions pinned to 40-char SHAs)
+- **Repo anchors (verify first):** packages/core/src/doctor.ts, apps/web/src/lib/telemetry.ts, .github/workflows (ci.yml uses version tags such as checkout@v7, verified at main 688a9a6; check each other workflow before claiming SHA pinning)
 - **Research:** none yet
 - **Brief:** upgrade any short entries in your folder to the full template, then add new distinct features for the area, covering every feature type (settings, states, errors, limits, permissions, offline, import and export, accessibility, Arabic and RTL).
 
