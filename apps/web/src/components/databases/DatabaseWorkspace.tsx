@@ -20,7 +20,7 @@ import {
   type ViewDraft,
 } from '@/lib/database-view-drafts'
 import { DatabaseViewSettings } from './DatabaseViewSettings'
-import { databaseRequest, queryDatabaseDraft } from '@/lib/databases-api'
+import { databaseRequest, queryDatabaseDraft, databaseViewPayload } from '@/lib/databases-api'
 import { DatabaseTable } from './DatabaseTable'
 const control =
   'min-h-11 min-w-0 rounded-lg border border-neutral-300 bg-transparent px-3 py-2 text-sm dark:border-neutral-600'
@@ -149,7 +149,15 @@ export function DatabaseWorkspace() {
     setCollections(r.databases)
   }
   async function viewAction(body: unknown) {
-    await databaseRequest(`databases/${id}/views`, scope, 'POST', body)
+    const action = body as {
+      action: string
+      view?: import('@learning-hub/core/databases/index').DatabaseView
+    }
+    const payload =
+      action.action === 'update' && action.view
+        ? { action: 'update', view: databaseViewPayload(action.view) }
+        : body
+    await databaseRequest(`databases/${id}/views`, scope, 'POST', payload)
   }
   const view = database?.views.find((v) => v.id === viewId)
   const effectiveConfig = draft?.config ?? view?.config

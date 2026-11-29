@@ -213,3 +213,27 @@ it('queries temporary configs without persisting filters, and rejects invalid dr
     ).status,
   ).toBe(400)
 })
+
+it('saves a stored view through the strict API without leaking storage metadata', async () => {
+  const { databaseViewPayload } = await import('@/lib/databases-api')
+  const { workspace: w } = await (
+    await H.workspaces.POST(req('workspaces', 'POST', { action: 'create', name: 'Saved views' }))
+  ).json()
+  const scope = `workspaceId=${w.id}`
+  const { database: d } = await (
+    await H.root.POST(req(`databases?${scope}`, 'POST', { title: 'Save contract' }))
+  ).json()
+  const stored = d.views[0]
+  expect(stored.databaseId).toBe(d.id)
+  const config = { ...stored.config, sorts: [{ propertyId: d.properties[0].id, direction: 'asc' }] }
+  const response = await H.views.POST(
+    req(`databases/${d.id}/views?${scope}`, 'POST', {
+      action: 'update',
+      view: databaseViewPayload({ ...stored, config }),
+    }),
+    ctx(d.id),
+  )
+  expect(response.status).toBe(200)
+  const after = await (await H.detail.GET(req(`databases/${d.id}?${scope}`), ctx(d.id))).json()
+  expect(after.database.views[0].config.sorts).toEqual(config.sorts)
+})

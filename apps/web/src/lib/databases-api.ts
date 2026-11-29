@@ -26,3 +26,11 @@ export async function queryDatabaseDraft(
     { viewId, config, ...options },
   )
 }
+
+/** Omit storage metadata when sending a view through the strict update contract. */
+export function databaseViewPayload(
+  view: import('@learning-hub/core/databases/index').DatabaseView,
+) {
+  const { id, name, layout, position, config } = view
+  return { id, name, layout, position, config }
+}

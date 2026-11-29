@@ -36,7 +36,11 @@ test('typed collection rows, views and row pages persist across reload', async (
   await page.getByRole('button', { name: 'Reset', exact: true }).click()
   await expect(page.getByRole('link', { name: 'Book one', exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Add sort', exact: true }).click()
+  const savedView = page.waitForResponse(
+    (r) => r.url().includes('/views?') && r.request().method() === 'POST',
+  )
   await page.getByRole('button', { name: 'Save view', exact: true }).click()
+  expect((await savedView).status()).toBe(200)
   await expect(page.getByText('Unsaved view changes', { exact: true })).not.toBeVisible()
   await page.getByRole('button', { name: 'Duplicate view', exact: true }).click()
   await expect(page.getByRole('tab', { name: 'Table copy', exact: true })).toBeVisible()
