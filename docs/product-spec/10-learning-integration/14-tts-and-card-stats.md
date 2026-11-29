@@ -1,14 +1,14 @@
 # 10.14 Text to speech and per-card statistics
 
-Header: repo read at branch head `8f1ee6a9` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file is the full-template form of the TTS and card-stat bullets that were in `03-import-tts-card-stats.md` (TTS-001 to TTS-007, CST-001 to CST-008); the ids are unchanged and the brief is now an index. Anki import is `13-anki-import.md`.
+Header: repo read at branch head `8f1ee6a9` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file is the full-template form of the TTS and card-stat bullets that were in `03-import-tts-card-stats.md` (TTS-001 to TTS-007, STC-001 to STC-008); the ids are unchanged and the brief is now an index. Anki import is `13-anki-import.md`.
 
 Read in the tree before writing:
 
 - `packages/core/src/audio/` and `packages/core/src/audio.ts` exist; `sentence-mining.ts` and `media.ts` exist next to them.
-- `packages/core/src/fsrs.ts` holds the scheduler and already has `leechCandidates` and `forecastNext30Days`, which CST-004 and CST-005 build on.
+- `packages/core/src/fsrs.ts` holds the scheduler and already has `leechCandidates` and `forecastNext30Days`, which STC-004 and STC-005 build on.
 - `revlog` in `packages/db/src/schema.ts` is the review log: `id` is epoch milliseconds, the rating is 1 to 4, and there is a confidence value. `revlog_undos` holds undo records.
 - `packages/core/src/media.ts` is the media path and `packages/core/src/html-scan.ts` scans card HTML.
-- `../research/gap8-learning-mechanics-detail.md` is docs only and its revlog numeric mappings are unconfirmed, which CST-007 keeps as a rule.
+- `../research/gap8-learning-mechanics-detail.md` is docs only and its revlog numeric mappings are unconfirmed, which STC-007 keeps as a rule.
 
 ### TTS-001 Speech is configured per deck and per side
 
@@ -229,9 +229,9 @@ Read in the tree before writing:
 - **Baseline:** `[ ]` no recording flow exists.
 - **Arabic and RTL:** The explanation is translated and mirrors; the counter uses the reader's digits.
 
-### CST-001 One review log is the only source of card statistics
+### STC-001 One review log is the only source of card statistics
 
-- **Parent / sub-features:** root of 10.14 stats. Children CST-002 (card info), CST-005 (heatmap).
+- **Parent / sub-features:** root of 10.14 stats. Children STC-002 (card info), STC-005 (heatmap).
 - **What it does:** Every statistic is computed from `revlog` events, never stored as a separate counter, so a total cannot drift from the events it claims to summarise.
 - **Rules and edge cases:**
   - 1. Each review is one event with card id, time, grade, duration, the scheduler state before and after, and a `source` value (review, preview, import).
@@ -260,15 +260,15 @@ Read in the tree before writing:
 - **Baseline:** `[~]` `revlog` and `revlog_undos` exist; the source field and the stats functions do not.
 - **Arabic and RTL:** No direction-specific behavior beyond number formatting.
 
-### CST-002 The card info view shows the state a scheduler decision needs
+### STC-002 The card info view shows the state a scheduler decision needs
 
-- **Parent / sub-features:** CST-001. Children CST-003 (history).
+- **Parent / sub-features:** STC-001. Children STC-003 (history).
 - **What it does:** The card info view shows first review, last review, due date, interval, stability, difficulty, review count, lapse count, average time and total time, all from the events and the card row.
 - **Rules and edge cases:**
   - 1. Every value is labeled with its unit, so "interval 12" is not ambiguous between days and hours.
   - 2. Stability and difficulty are shown with a short plain-language gloss, because the names are not self-explanatory.
   - 3. The due date is shown in the reader's timezone with the day boundary stated (STA-002).
-  - 4. Average time excludes reviews with no recorded duration and says how many were excluded (CST-006).
+  - 4. Average time excludes reviews with no recorded duration and says how many were excluded (STC-006).
   - 5. A card with no reviews shows its created date and "not reviewed yet" rather than zeros that look like data.
   - 6. A card that has been suspended or buried shows that state, because it explains why it is not in the queue.
   - 7. The view is read-only; there is no edit here that would change scheduling.
@@ -279,7 +279,7 @@ Read in the tree before writing:
 - **API and events:** part of the card stats route. Events none.
 - **UI:** the card info panel.
 - **Repo placement:** core `packages/core/src/stats/card.ts` (`new`), UI (`new`), tests (`new`).
-- **Dependencies:** CST-001, DKC-001, STA-002.
+- **Dependencies:** STC-001, DKC-001, STA-002.
 - **Acceptance:**
   - [ ] Every value carries its unit.
   - [ ] Stability and difficulty have a gloss.
@@ -291,9 +291,9 @@ Read in the tree before writing:
 - **Baseline:** `[ ]` no card info view exists.
 - **Arabic and RTL:** The panel mirrors; dates and numbers use the reader's locale.
 
-### CST-003 A card history list of the last N reviews
+### STC-003 A card history list of the last N reviews
 
-- **Parent / sub-features:** CST-002. Children CST-003.1 (list), CST-003.2 (undo).
+- **Parent / sub-features:** STC-002. Children STC-003.1 (list), STC-003.2 (undo).
 - **What it does:** The card shows its last N reviews with the grade and the interval change each one caused, newest first.
 - **Rules and edge cases:**
   - 1. The default N is small and the list can be extended, with the limit stated.
@@ -310,7 +310,7 @@ Read in the tree before writing:
 - **API and events:** part of the card stats route. Events none.
 - **UI:** the history list in the card info panel.
 - **Repo placement:** core `packages/core/src/stats/history.ts` (`new`), tests (`new`).
-- **Dependencies:** CST-001, SES-003, IMP-007.
+- **Dependencies:** STC-001, SES-003, IMP-007.
 - **Acceptance:**
   - [ ] An undone review is shown as undone.
   - [ ] An imported event is marked.
@@ -322,9 +322,9 @@ Read in the tree before writing:
 - **Baseline:** `[ ]` no history list exists.
 - **Arabic and RTL:** Grade words are translated; the list mirrors and dates use the reader's locale.
 
-### CST-004 Leeches come from the lapse count with a per-deck threshold
+### STC-004 Leeches come from the lapse count with a per-deck threshold
 
-- **Parent / sub-features:** CST-001. Children CST-004.1 (threshold), CST-004.2 (action).
+- **Parent / sub-features:** STC-001. Children STC-004.1 (threshold), STC-004.2 (action).
 - **What it does:** A card with more lapses than its deck's threshold is flagged as a leech using the existing `leechCandidates`, and the deck chooses what happens: suspend, tag, or notify.
 - **Rules and edge cases:**
   - 1. `leechCandidates` in `fsrs.ts` is the detector and is reused rather than reimplemented.
@@ -335,13 +335,13 @@ Read in the tree before writing:
   - 6. The flag is a computed value, not a stored column that can drift, except for the "was flagged" history entry.
   - 7. A notify action goes through the existing notification path and is not repeated for the same card until the lapse count changes.
   - 8. A test builds a card past the threshold and asserts the flag and each of the three actions.
-  - 9. The leech list is filterable and exportable with the card stats (CST-008).
+  - 9. The leech list is filterable and exportable with the card stats (STC-008).
   - 10. A threshold of zero is refused, because it would flag every card.
 - **Data:** deck settings for threshold and action (`[~]` deck settings), a flag history row (`new`).
 - **API and events:** `GET /api/decks/:id/leeches` (`new`). Events `card.leech.flagged`.
 - **UI:** the deck leech settings and the leech list.
 - **Repo placement:** `packages/core/src/fsrs.ts` (`[~]`, `leechCandidates`), `packages/core/src/stats/leech.ts` (`new`), tests (`new`).
-- **Dependencies:** CST-001, IMP-004, DKC-001, NTF-001.
+- **Dependencies:** STC-001, IMP-004, DKC-001, NTF-001.
 - **Acceptance:**
   - [ ] `leechCandidates` is reused, not reimplemented.
   - [ ] The threshold is per deck with a default shown.
@@ -354,9 +354,9 @@ Read in the tree before writing:
 - **Baseline:** `[~]` `leechCandidates` exists; the threshold setting and the actions do not.
 - **Arabic and RTL:** The leech list mirrors; the flag label is translated.
 
-### CST-005 Heatmap and forecast come from the same events
+### STC-005 Heatmap and forecast come from the same events
 
-- **Parent / sub-features:** CST-001. Children CST-005.1 (heatmap), CST-005.2 (forecast).
+- **Parent / sub-features:** STC-001. Children STC-005.1 (heatmap), STC-005.2 (forecast).
 - **What it does:** The review heatmap and the 30-day forecast are computed from the same `revlog` events as the card stats, so the three views cannot disagree.
 - **Rules and edge cases:**
   - 1. The heatmap counts reviews per day using the day boundary rule (STA-002), in the reader's timezone.
@@ -372,7 +372,7 @@ Read in the tree before writing:
 - **Data:** reads `revlog`, `cards`.
 - **API and events:** `GET /api/stats/heatmap`, `GET /api/stats/forecast` (`new`). Events none.
 - **Repo placement:** `packages/core/src/fsrs.ts` (`[~]`, `forecastNext30Days`), core `packages/core/src/stats/heatmap.ts` (`new`), tests (`new`).
-- **Dependencies:** CST-001, STA-002, RDY-002.
+- **Dependencies:** STC-001, STA-002, RDY-002.
 - **Acceptance:**
   - [ ] The heatmap uses the stated day boundary.
   - [ ] `forecastNext30Days` is reused.
@@ -384,26 +384,26 @@ Read in the tree before writing:
 - **Baseline:** `[~]` `forecastNext30Days` exists; no heatmap exists.
 - **Arabic and RTL:** The heatmap mirrors and its weekday labels are translated; the forecast labels likewise.
 
-### CST-006 Time per review is capped before it is averaged
+### STC-006 Time per review is capped before it is averaged
 
-- **Parent / sub-features:** CST-001. Children CST-006.1 (cap), CST-006.2 (report).
+- **Parent / sub-features:** STC-001. Children STC-006.1 (cap), STC-006.2 (report).
 - **What it does:** A review's recorded duration is capped at a stated limit before any average is computed, so a card left open overnight does not distort the numbers.
 - **Rules and edge cases:**
   - 1. The cap applies at computation time and the stored duration is not rewritten, so the raw value stays available.
-  - 2. A review over the cap is counted in the number of capped reviews and shown in the card info panel (CST-002).
+  - 2. A review over the cap is counted in the number of capped reviews and shown in the card info panel (STC-002).
   - 3. The cap is `[unverified]` in the brief and stays `proposal` here until measured against real sessions.
   - 4. A review with no duration is excluded from the average and counted separately, which is a different case from a capped one.
   - 5. Total time uses the capped values too, so the average and the total are consistent.
   - 6. The cap is stated in the session settings screen, because it changes what a user sees.
   - 7. A test computes an average with one very long review and asserts the capped result.
   - 8. Changing the cap does not rewrite history; it changes what the next computation shows, and the screen says so.
-  - 9. The capped count is part of the exported stats (CST-008).
+  - 9. The capped count is part of the exported stats (STC-008).
   - 10. A cap of zero is refused.
 - **Data:** reads `revlog` durations.
 - **API and events:** part of the stats routes. Events none.
 - **UI:** the card info panel's capped count and the session setting.
 - **Repo placement:** core `packages/core/src/stats/duration.ts` (`new`), tests (`new`).
-- **Dependencies:** CST-001, CST-002.
+- **Dependencies:** STC-001, STC-002.
 - **Acceptance:**
   - [ ] The cap applies at computation, not at write.
   - [ ] A capped review is counted and shown.
@@ -415,9 +415,9 @@ Read in the tree before writing:
 - **Baseline:** `[ ]` no cap exists.
 - **Arabic and RTL:** Durations use the reader's locale.
 
-### CST-007 We define our own event source, and copy no numeric code
+### STC-007 We define our own event source, and copy no numeric code
 
-- **Parent / sub-features:** CST-001. Children CST-007.1 (source enum), CST-007.2 (mapping).
+- **Parent / sub-features:** STC-001. Children STC-007.1 (source enum), STC-007.2 (mapping).
 - **What it does:** The `source` value on a review event is our own enum with stated meanings, and no numeric type code from another product is copied into our schema.
 - **Rules and edge cases:**
   - 1. The enum values are `review`, `preview`, `import`, `relearn` and `manual`, each with a stated meaning.
@@ -434,7 +434,7 @@ Read in the tree before writing:
 - **API and events:** none public.
 - **UI:** the card history shows the source word for a non-review event.
 - **Repo placement:** `packages/db/src/schema.ts` `revlog` (exists), core enum (`new`), tests (`new`).
-- **Dependencies:** CST-001, IMP-007.
+- **Dependencies:** STC-001, IMP-007.
 - **Acceptance:**
   - [ ] Every enum value has a stated meaning.
   - [ ] No foreign numeric type code is stored.
@@ -446,13 +446,13 @@ Read in the tree before writing:
 - **Baseline:** `[ ]` no source field exists.
 - **Arabic and RTL:** Source words are translated for display; the stored value stays the English key.
 
-### CST-008 Card statistics export with the data export
+### STC-008 Card statistics export with the data export
 
-- **Parent / sub-features:** CST-001. Children CST-008.1 (format), CST-008.2 (scope).
+- **Parent / sub-features:** STC-001. Children STC-008.1 (format), STC-008.2 (scope).
 - **What it does:** Per-card statistics export as CSV alongside the rest of the data export, with one row per card and the same numbers the card info panel shows.
 - **Rules and edge cases:**
   - 1. The CSV uses the export encoding and naming rules (XAR-002, XAR-004): UTF-8 with a byte-order mark and a name that keeps the deck's script.
-  - 2. Columns are the card info fields (CST-002) plus the capped count and the leech flag, with the cap stated in the export's README (CST-006).
+  - 2. Columns are the card info fields (STC-002) plus the capped count and the leech flag, with the cap stated in the export's README (STC-006).
   - 3. One row per card, and a deck scope writes one file per deck or one file with a deck column, chosen once and documented.
   - 4. The exported numbers are computed by the same functions the panel uses, so a difference is a defect.
   - 5. Imported events are included only when the source is included, and the export states which sources it counted.
@@ -465,7 +465,7 @@ Read in the tree before writing:
 - **API and events:** `GET /api/export/card-stats` (`new`). Events `export.completed`.
 - **UI:** the export option with the scope choice.
 - **Repo placement:** core `packages/core/src/stats/export.ts` (`new`), tests (`new`).
-- **Dependencies:** CST-001, CST-002, CST-006, XAR-001, XAR-002.
+- **Dependencies:** STC-001, STC-002, STC-006, XAR-001, XAR-002.
 - **Acceptance:**
   - [ ] The CSV carries a BOM and keeps the deck's script in its name.
   - [ ] Columns match the panel plus the capped count and the leech flag.

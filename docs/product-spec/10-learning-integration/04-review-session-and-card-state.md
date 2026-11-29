@@ -236,7 +236,7 @@ Existing pieces this file builds on, all read in the tree:
 - **API and events:** `apps/web/src/server/handlers/review/stats` (exists) and the CLI `today-stats` command (exists).
 - **UI:** end-of-session card with the four counts, total time, average per card and a link to the day's stats; the numbers animate only when reduced motion is off.
 - **Repo placement:** core `packages/core/src/analytics.ts` (exists) for the aggregation, handler `apps/web/src/server/handlers/review/stats` (exists), page `apps/web/app/review/page.tsx`, CLI `apps/cli/src/commands/today-stats.ts` (exists).
-- **Dependencies:** SES-003, CST-002 per-card stats, area 12 for the sync of `timeMs`.
+- **Dependencies:** SES-003, STC-002 per-card stats, area 12 for the sync of `timeMs`.
 - **Acceptance:**
   - [ ] Total time equals the sum of `timeMs` over the session's rows.
   - [ ] An idle review above the cutoff changes the average and not the total.
@@ -299,7 +299,7 @@ Existing pieces this file builds on, all read in the tree:
 - **API and events:** `ReviewInput` in `packages/core/src/types.ts` carries `confidence` and is shared by web, MCP and CLI; the review route and `apps/mcp/src/tools/review.ts` and `apps/cli/src/commands/review.ts` already accept it. The report is served by the stats handler (`new` route for the report itself).
 - **UI:** two buttons before the reveal, labelled sure and unsure; a badge on cards that arrive from the hypercorrection group; a calibration card on the deck analytics screen with the four numbers and the review count.
 - **Repo placement:** `packages/core/src/review.ts` (`buildSession`, `isConfidentWrong`, exists), `packages/core/src/metacognition/hypercorrection-engine.ts` and `correction-crucible.ts` (exist), `packages/core/src/analytics.ts` (confident-wrong set, exists), handler `apps/web/src/server/handlers/review/stats` (exists), page `apps/web/app/decks` (exists).
-- **Dependencies:** SES-003, SES-009, CST-002, SCH-001.
+- **Dependencies:** SES-003, SES-009, STC-002, SCH-001.
 - **Acceptance:**
   - [ ] With capture off, no prompt appears and the stored value is the default.
   - [ ] The same review script gives identical intervals with confidence 0 and 1.

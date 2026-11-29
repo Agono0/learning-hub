@@ -185,13 +185,13 @@ Written at branch head `1233fd7a` in the full template (`../00-entry-template.md
   - 6. Unsuspending a card restores its due date rather than rescheduling it to today, unless the due date has passed, in which case it joins today's queue and the UI says so.
   - 7. A leech suspended by the leech action (SCH-007.3) is counted in the suspended total and is listed in the leech list too, without double counting in the queue.
   - 8. A test suspends, buries and unsuspends cards and asserts the queue, the forecast and the readiness numbers at each step.
-  - 9. The exclusion counts are part of the exported stats (CST-008) so the numbers travel with their caveat.
+  - 9. The exclusion counts are part of the exported stats (STC-008) so the numbers travel with their caveat.
   - 10. A card suspended by a bulk action records the action, so a support question about a mass suspension has an answer.
 - **Data:** existing `cards.suspended` and `cards.buryUntil`.
 - **API and events:** part of the deck and forecast routes. Events `card.suspended`, `card.buried`.
 - **UI:** the deck header counts and the forecast's exclusion line.
 - **Repo placement:** `packages/core/src/review.ts`, `packages/core/src/fsrs.ts` (`[~]` exist), core `packages/core/src/scheduler/exclusions.ts` (`new`), tests (`new`).
-- **Dependencies:** SCH-006, SCH-007, RDY-001, CST-008.
+- **Dependencies:** SCH-006, SCH-007, RDY-001, STC-008.
 - **Acceptance:**
   - [ ] Suspended cards are absent from the queue and the forecast.
   - [ ] Buried cards are excluded only before their bury time.
@@ -275,7 +275,7 @@ Written at branch head `1233fd7a` in the full template (`../00-entry-template.md
   - 3. A replay with a different stamp does not pretend to reproduce; it reports the stamp difference, so a support question gets a real answer.
   - 4. The stamp does not include a timestamp or a random value, so two devices on the same version produce the same stamp.
   - 5. A weight change produces a new stamp (SCH-009), which is why the change record and the stamp agree.
-  - 6. The stamp is exported with the card and its history (CST-008), so an imported history carries its provenance.
+  - 6. The stamp is exported with the card and its history (STC-008), so an imported history carries its provenance.
   - 7. An imported Anki history has no stamp of ours and is recorded as such, not given a fabricated one (IMP-007).
   - 8. A test replays a fixed script under two stamps and asserts the same intervals for the same stamp and a reported difference across stamps.
   - 9. The stamp is short enough to read in a card's history row and long enough to be unique per weight set.
@@ -284,7 +284,7 @@ Written at branch head `1233fd7a` in the full template (`../00-entry-template.md
 - **API and events:** part of the review path. Events none.
 - **UI:** the stamp in the card history detail.
 - **Repo placement:** `packages/core/src/fsrs.ts` (`[~]`), core `packages/core/src/scheduler/stamp.ts` (`new`), tests (`new`).
-- **Dependencies:** SCH-001, SCH-009, CST-001, IMP-007.
+- **Dependencies:** SCH-001, SCH-009, STC-001, IMP-007.
 - **Acceptance:**
   - [ ] Every decision carries a stamp.
   - [ ] The same stamp and inputs replay to the same interval.

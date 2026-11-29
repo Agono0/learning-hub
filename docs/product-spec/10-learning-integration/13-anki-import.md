@@ -8,7 +8,7 @@ Read in the tree before writing:
 - `packages/db/src/backup.ts` provides `backupAll`, which IMP-001 uses before a write.
 - `packages/core/src/media.ts` and `html-scan.ts` are the existing media and HTML handling; a card field is HTML and is scanned before it is stored.
 - Review history lives in `revlog`, and its `id` is an epoch-millisecond value, which matters for IMP-007.
-- `../research/gap8-learning-mechanics-detail.md` is docs only; its revlog numeric mappings are unconfirmed and are not adopted (CST-007 keeps that rule).
+- `../research/gap8-learning-mechanics-detail.md` is docs only; its revlog numeric mappings are unconfirmed and are not adopted (STC-007 keeps that rule).
 
 ### IMP-001 An import takes a backup first and refuses to start if it fails
 
@@ -114,16 +114,16 @@ Read in the tree before writing:
   - 3. The conversion from an SM-2 style state to FSRS state is documented, labeled an approximation, and kept in one function.
   - 4. A card with no review history preserves nothing and enrolls, whatever the option says, and the report counts those.
   - 5. A preserved due date in the past is scheduled at the next session rather than flooding the queue, and the report says how many were moved.
-  - 6. Lapse counts carry over as counts, and they feed the leech rule (CST-004), so a leech stays a leech.
+  - 6. Lapse counts carry over as counts, and they feed the leech rule (STC-004), so a leech stays a leech.
   - 7. The two options are independent of merge or replace (IMP-003), so all four combinations are valid and tested.
   - 8. A test imports a fixture with known due state and asserts each field after import.
   - 9. The report states the option chosen and how many cards were approximated.
-  - 10. Preserving never writes a review into `revlog`; only the card state changes, because a fabricated review would corrupt stats (CST-001).
+  - 10. Preserving never writes a review into `revlog`; only the card state changes, because a fabricated review would corrupt stats (STC-001).
 - **Data:** card scheduling fields; no new table.
 - **API and events:** the import route. Events `import.state.preserved`.
 - **UI:** the two toggles with the approximation note.
 - **Repo placement:** `packages/core/src/anki-import/` (exists), `packages/core/src/fsrs.ts` (exists), tests (`new`).
-- **Dependencies:** IMP-003, IMP-007, CST-001.
+- **Dependencies:** IMP-003, IMP-007, STC-001.
 - **Acceptance:**
   - [ ] Enroll and preserve are separate and both work with merge and replace.
   - [ ] The approximation is shown before the import.
@@ -203,7 +203,7 @@ Read in the tree before writing:
 - **Parent / sub-features:** IMP-004. Children IMP-007.1 (events), IMP-007.2 (merge).
 - **What it does:** A package's review history can be imported as events, and it is never merged into live scheduler state unless the preserve option is on.
 - **Rules and edge cases:**
-  - 1. Imported history lands in `revlog` as events with a stated `source` value, so a stats query can separate it from real reviews (CST-001).
+  - 1. Imported history lands in `revlog` as events with a stated `source` value, so a stats query can separate it from real reviews (STC-001).
   - 2. The event time comes from the package, not from the import time, so a heatmap shows the real history.
   - 3. The `revlog` id is an epoch-millisecond value; imported events take an id derived from their own timestamp plus a suffix, and a collision is resolved rather than overwriting a real review.
   - 4. Imported events never change a card's scheduling state on their own; only the preserve option does that (IMP-004 rule 10).
@@ -217,7 +217,7 @@ Read in the tree before writing:
 - **API and events:** the import route. Events `import.history.imported`.
 - **UI:** the history option with its warning.
 - **Repo placement:** `packages/core/src/anki-import/` (exists), `packages/db/src/schema.ts` `revlog` (exists), tests (`new`).
-- **Dependencies:** IMP-004, CST-001, STA-001.
+- **Dependencies:** IMP-004, STC-001, STA-001.
 - **Acceptance:**
   - [ ] Imported events carry a distinct source value.
   - [ ] Event times come from the package.
