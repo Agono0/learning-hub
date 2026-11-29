@@ -26,7 +26,7 @@ Header: read on branch `docs/product-spec-1`, code read at `main`. Template: `..
 - **Test plan:** repo test with seeded revlog, undo and card rows; mapping unit tests on confidence 0, 0.5, 1.
 - **Sources:** `packages/db/src/repos/cognitive-trials.ts`, `packages/core/src/metacognition/correction-crucible.ts`, `packages/core/tests/metacognition.test.ts`; read.
 - **Baseline:** [x] `packages/db/src/repos/cognitive-trials.ts` and `packages/core/src/metacognition/correction-crucible.ts` implement the mapping.
-- **Arabic and RTL:** no direction-specific behavior in the maths. Percentages and statuses are English labels.
+- **Arabic and RTL:** The trial mapping reads revlog rows and card numbers only, never display text.
 
 ### MTC-202 Calibration profile: gamma, Brier decomposition and the calibration index
 
@@ -52,7 +52,7 @@ Header: read on branch `docs/product-spec-1`, code read at `main`. Template: `..
 - **Test plan:** unit tests per status branch and a gamma test with ties and with fewer than two trials.
 - **Sources:** `packages/core/src/metacognition/hypercorrection-engine.ts`, `packages/core/tests/hypercorrection-engine.test.ts`, `packages/core/tests/metacognition-calibration-comprehensive.test.ts`; read.
 - **Baseline:** [x] `packages/core/src/metacognition/hypercorrection-engine.ts` implements the profile.
-- **Arabic and RTL:** no direction-specific behavior in the maths. Percentages and statuses are English labels.
+- **Arabic and RTL:** Gamma, the Brier decomposition and the calibration index are numeric; the profile statuses are English labels.
 
 ### MTC-203 AS-BUILT: empty history reports expertly calibrated with MCI 100
 
@@ -75,7 +75,7 @@ Header: read on branch `docs/product-spec-1`, code read at `main`. Template: `..
 - **Test plan:** unit test on the empty and on the one-trial input.
 - **Sources:** `packages/core/src/metacognition/hypercorrection-engine.ts`, `apps/web/src/server/handlers/cognitive/metacognition/route.ts`; read.
 - **Baseline:** [ ] the empty state is not honest today.
-- **Arabic and RTL:** no direction-specific behavior in the maths. Percentages and statuses are English labels.
+- **Arabic and RTL:** The empty-history status 'expertly_calibrated' and its recommendation are English strings; the MCI value is numeric.
 
 ### MTC-204 Correction trials, the crucible and the relearning queue
 
@@ -100,7 +100,7 @@ Header: read on branch `docs/product-spec-1`, code read at `main`. Template: `..
 - **Test plan:** unit tests on the band edges 0.4, 0.7, 0.9 and on the blend at 2 and 3 trials per band.
 - **Sources:** `packages/core/src/metacognition/correction-crucible.ts`, `packages/core/src/metacognition/hypercorrection-engine.ts`, `packages/core/tests/hypercorrection-engine.test.ts`; read.
 - **Baseline:** [x] `packages/core/src/metacognition/correction-crucible.ts` and `packages/core/src/metacognition/hypercorrection-engine.ts` implement the logic.
-- **Arabic and RTL:** no direction-specific behavior in the maths. Percentages and statuses are English labels.
+- **Arabic and RTL:** The correction walk reads grades and timestamps only; crucible prompts are built from the card's text in its own script.
 
 ### MTC-205 GET and POST /api/cognitive/metacognition
 
@@ -125,7 +125,7 @@ Header: read on branch `docs/product-spec-1`, code read at `main`. Template: `..
 - **Test plan:** handler tests with seeded revlog; a parity test comparing the web handler and the server route outputs.
 - **Sources:** `apps/web/src/server/handlers/cognitive/metacognition/route.ts`, `apps/server/src/routes/cognitive.ts`; read.
 - **Baseline:** [x] `apps/web/src/server/handlers/cognitive/metacognition/route.ts`.
-- **Arabic and RTL:** no direction-specific behavior in the maths. Percentages and statuses are English labels.
+- **Arabic and RTL:** The route speaks JSON only; the statuses and recommendations in the report are English strings.
 
 ### MTC-206 AS-BUILT: the studio uses fixed problems and never calls the review log route
 

@@ -26,7 +26,7 @@ Header: read on branch `docs/product-spec-1`, code read at `main`. Template: `..
 - **Test plan:** unit tests per rung, the guard and the hint words.
 - **Sources:** `packages/core/src/socratic-ladder.ts`, `packages/core/tests/socratic-ladder.test.ts`; read.
 - **Baseline:** [x] `packages/core/src/socratic-ladder.ts`.
-- **Arabic and RTL:** no direction-specific behavior in the route. Speech recognition in `listenForSpeech` is fixed to en-US, so spoken Arabic input is not recognised; typed Arabic is sent as text.
+- **Arabic and RTL:** the hint matcher is English only (`HINT_REGEX` in `socratic-ladder.ts` lists English words with `\b` boundaries), so an Arabic request for a hint never counts and the rung stays put. Rung 2 states the first character and `target.length`, which counts UTF-16 units, so Arabic diacritics add to the count. The rung 3 cloze slices by code unit and could separate a letter from its mark. The reply templates are English sentences around the Arabic target.
 
 ### MTC-502 POST and GET /api/tutor/voice-session
 
@@ -53,7 +53,7 @@ Header: read on branch `docs/product-spec-1`, code read at `main`. Template: `..
 - **Test plan:** route tests with a stubbed provider that throws and one that returns text.
 - **Sources:** `apps/web/src/server/handlers/tutor/voice-session/route.ts`; read.
 - **Baseline:** [x] `apps/web/src/server/handlers/tutor/voice-session/route.ts`.
-- **Arabic and RTL:** no direction-specific behavior in the route. Speech recognition in `listenForSpeech` is fixed to en-US, so spoken Arabic input is not recognised; typed Arabic is sent as text.
+- **Arabic and RTL:** the AI prompt and system text are English and carry no language instruction, so the provider decides the reply language. The offline fallback is an English template with the Arabic target inside quotes. The route returns plain strings with no direction data, so direction is the page's job.
 
 ### MTC-503 Voice loop on /voice-tutor
 
@@ -80,7 +80,7 @@ Header: read on branch `docs/product-spec-1`, code read at `main`. Template: `..
 - **Test plan:** component test with mocked route and speech engine.
 - **Sources:** `apps/web/app/voice-tutor/page.tsx`, `apps/web/src/lib/audio-engine.ts`; read.
 - **Baseline:** [x] `apps/web/app/voice-tutor/page.tsx`.
-- **Arabic and RTL:** no direction-specific behavior in the route. Speech recognition in `listenForSpeech` is fixed to en-US, so spoken Arabic input is not recognised; typed Arabic is sent as text.
+- **Arabic and RTL:** `speakText` picks the voice language with `detectSpeechLang` (counts Arabic, Hebrew, Japanese, Chinese, Korean, Russian, Hindi and Latin characters; fallback en-US), so an Arabic reply is spoken in Arabic. `listenForSpeech` sets `recognition.lang` to 'en-US', so spoken Arabic is not recognised; an empty result skips the turn and the toast tells the learner to speak closer or use the text box. Transcript bubbles have no `dir` attribute: the user turn is a plain `<p>` and the tutor turn goes through `Markdown`, so alignment follows the page direction.
 
 ### MTC-504 AS-BUILT: the tutor never grades or schedules
 
@@ -104,4 +104,4 @@ Header: read on branch `docs/product-spec-1`, code read at `main`. Template: `..
 - **Test plan:** route tests for the record; a leak test comparing the reply with the target below rung 4.
 - **Sources:** `apps/web/src/server/handlers/tutor/voice-session/route.ts`, `apps/web/app/voice-tutor/page.tsx`; read.
 - **Baseline:** [ ] none of the targets built.
-- **Arabic and RTL:** no direction-specific behavior in the route. Speech recognition in `listenForSpeech` is fixed to en-US, so spoken Arabic input is not recognised; typed Arabic is sent as text.
+- **Arabic and RTL:** nothing is graded, stored or scheduled here, so no Arabic normalisation (diacritics, tatweel, letter variants) can cause a wrong mark. The typed answer is only passed to the ladder and the AI as text.

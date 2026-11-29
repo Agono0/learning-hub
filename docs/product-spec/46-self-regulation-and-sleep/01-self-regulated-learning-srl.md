@@ -25,7 +25,7 @@ Header: read on branch `docs/product-spec-1`, code read at `main`. Template: `..
 - **Test plan:** unit tests on the boundary values 0.45, 0.65 and 0.85 and on out-of-range inputs.
 - **Sources:** `packages/core/src/srl/self-regulated-learning-engine.ts`, `apps/web/src/components/SelfRegulatedLearningStudio.tsx`, `packages/core/tests/self-regulated-learning-engine.test.ts`; read.
 - **Baseline:** [x] `packages/core/src/srl/self-regulated-learning-engine.ts` implements the index and tiers.
-- **Arabic and RTL:** no direction-specific behavior in the maths. Labels in the studio are English strings.
+- **Arabic and RTL:** The maturity index is numeric; the tier names and the index readout in the studio are English labels with no mirrored layout rule.
 
 ### MTC-102 Session inputs: forethought, volitional and attribution scores
 
@@ -51,7 +51,7 @@ Header: read on branch `docs/product-spec-1`, code read at `main`. Template: `..
 - **Test plan:** component test that sets each input and reads the displayed scores; a core test that expects the thrown error on an unknown id.
 - **Sources:** `apps/web/src/components/SelfRegulatedLearningStudio.tsx`, `packages/core/src/srl/self-regulated-learning-engine.ts`, `apps/web/tests/srl-studio-integration.test.ts`; read.
 - **Baseline:** [x] `apps/web/src/components/SelfRegulatedLearningStudio.tsx` computes the inputs; the class in `packages/core/src/srl/self-regulated-learning-engine.ts` mirrors them.
-- **Arabic and RTL:** no direction-specific behavior in the maths. Labels in the studio are English strings.
+- **Arabic and RTL:** The forethought score only measures goal-text length, so a goal in any script is accepted; the orientation and attribution choices are English labels.
 
 ### MTC-103 Goal attainment scale from -2 to +2
 
@@ -75,9 +75,9 @@ Header: read on branch `docs/product-spec-1`, code read at `main`. Template: `..
   - [ ] (0.95, true, 0.95) returns +2.
   - [ ] (0.8, true, 0.6) returns +1.
 - **Test plan:** table-driven unit test over the four branches and the order of evaluation.
-- **Sources:** `packages/core/src/srl/self-regulated-learning-engine.ts`, `apps/web/src/components/SelfRegulatedLearningStudio.tsx`; read.
+- **Sources:** `packages/core/src/srl/self-regulated-learning-engine.ts` (`calculateGoalAttainmentScale`, read), `apps/web/src/components/SelfRegulatedLearningStudio.tsx` (reflection tab, read).
 - **Baseline:** [x] `packages/core/src/srl/self-regulated-learning-engine.ts` implements the scale.
-- **Arabic and RTL:** no direction-specific behavior in the maths. Labels in the studio are English strings.
+- **Arabic and RTL:** The attainment scale is a signed integer from -2 to +2; its studio labels are English strings.
 
 ### MTC-104 Causal attribution taxonomy
 
@@ -99,9 +99,9 @@ Header: read on branch `docs/product-spec-1`, code read at `main`. Template: `..
   - [ ] Selecting `strategic_effort` raises the attribution score to 1.0 and phase 3 to complete.
   - [ ] Reset returns the selection to null.
 - **Test plan:** unit test of the constant and a component test of the toast text for one controllable and one uncontrollable pick.
-- **Sources:** `packages/core/src/srl/self-regulated-learning-engine.ts`, `apps/web/src/components/SelfRegulatedLearningStudio.tsx`; read.
+- **Sources:** `packages/core/src/srl/self-regulated-learning-engine.ts` (causal attribution taxonomy, read), `apps/web/src/components/SelfRegulatedLearningStudio.tsx` (attribution choices, read).
 - **Baseline:** [x] `packages/core/src/srl/self-regulated-learning-engine.ts` holds the taxonomy.
-- **Arabic and RTL:** no direction-specific behavior in the maths. Labels in the studio are English strings.
+- **Arabic and RTL:** The five canonical attributions are English ids and labels; the locus, controllability and stability tags are enum strings.
 
 ### MTC-105 Calibrated challenges, COPES defaults and volitional checkpoints
 
@@ -124,7 +124,7 @@ Header: read on branch `docs/product-spec-1`, code read at `main`. Template: `..
   - [ ] Every challenge has at least two checkpoints whose ids start with `vol_`.
   - [ ] Ticking a checkpoint twice leaves it unticked.
 - **Test plan:** unit test over the constant; component test that ticks and unticks a checkpoint.
-- **Sources:** `packages/core/src/srl/self-regulated-learning-engine.ts`, `apps/web/src/components/SelfRegulatedLearningStudio.tsx`; read.
+- **Sources:** `packages/core/src/srl/self-regulated-learning-engine.ts` (challenge scenarios and COPES defaults, read), `apps/web/src/components/SelfRegulatedLearningStudio.tsx` (challenge tab, read).
 - **Baseline:** [x] `packages/core/src/srl/self-regulated-learning-engine.ts` holds the challenges.
 - **Arabic and RTL:** challenge text is English only; no RTL layout is specified for the COPES panel.
 

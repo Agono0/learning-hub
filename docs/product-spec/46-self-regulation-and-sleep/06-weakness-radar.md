@@ -26,7 +26,7 @@ Header: read on branch `docs/product-spec-1`, code read at `main`. Template: `..
 - **Test plan:** unit tests on the window, the four-review limit and the merge.
 - **Sources:** `packages/core/src/weakness.ts`, `apps/web/src/server/handlers/curriculum/skills/weakness-v2/route.ts`, `packages/core/tests/weakness-v2.test.ts`; read.
 - **Baseline:** [x] `packages/core/src/weakness.ts`.
-- **Arabic and RTL:** no direction-specific behavior in the logic. Contrast prompts and rationales are English strings built from the card text.
+- **Arabic and RTL:** detection uses grades, card ids and timestamps only, so it is script independent. The contrast prompt is an English sentence with the two previews in quotes, and `truncate` cuts previews at 40 UTF-16 units and adds three dots, which can split an Arabic letter from its diacritic or a surrogate pair. Previews come from the caller's map, with `Card #id` as fallback.
 
 ### MTC-602 Topic retention decay forecast
 
@@ -51,7 +51,7 @@ Header: read on branch `docs/product-spec-1`, code read at `main`. Template: `..
 - **Test plan:** unit test with a fixed `nowMs` and cards with and without `lastReview`.
 - **Sources:** `packages/core/src/weakness.ts`, `apps/web/app/weakness/page.tsx`; read.
 - **Baseline:** [x] `packages/core/src/weakness.ts`.
-- **Arabic and RTL:** no direction-specific behavior in the logic. Contrast prompts and rationales are English strings built from the card text.
+- **Arabic and RTL:** the forecast is numeric. The page prints retention and day 7, 14 and 30 values as ASCII digits followed by `%` (`{cur}%`, `{d7}%`) with no locale formatting, so Arabic-Indic digits are never used and the sign sits after the number in an RTL page only through bidi rules.
 
 ### MTC-603 Leech decomposition and apply
 
@@ -78,7 +78,7 @@ Header: read on branch `docs/product-spec-1`, code read at `main`. Template: `..
 - **Test plan:** route test of the transaction and the deck fallbacks; unit test of the split rule.
 - **Sources:** `packages/core/src/weakness.ts`, `apps/web/src/server/handlers/curriculum/skills/weakness-v2/route.ts`, `apps/web/app/weakness/page.tsx`; read.
 - **Baseline:** [x] `apps/web/src/server/handlers/curriculum/skills/weakness-v2/route.ts`; [~] no duplicate guard.
-- **Arabic and RTL:** no direction-specific behavior in the logic. Contrast prompts and rationales are English strings built from the card text.
+- **Arabic and RTL:** `decomposeLeechCard` splits the back on `.`, newline and `;` only. The Arabic semicolon (U+061B), comma (U+060C) and question mark (U+061F) are not separators, so an Arabic list written with them stays one part and falls to the cloze and why-question candidates. Parts of 5 units or fewer are dropped. The `(Part n/m)` suffix and rationales are English.
 
 ### MTC-604 Skill-level weakness radar inside /api/curriculum/skills
 
@@ -103,7 +103,7 @@ Header: read on branch `docs/product-spec-1`, code read at `main`. Template: `..
 - **Test plan:** unit tests on `weaknessRadar`; route test on thresholds.
 - **Sources:** `packages/core/src/weakness.ts`, `apps/web/src/server/handlers/curriculum/skills/route.ts`, `packages/core/tests/weakness.test.ts`; read.
 - **Baseline:** [x] `packages/core/src/weakness.ts`; [~] threshold differs from v2.
-- **Arabic and RTL:** no direction-specific behavior in the logic. Contrast prompts and rationales are English strings built from the card text.
+- **Arabic and RTL:** skill names come from `skills.name` as stored and are passed through unchanged. Ranking sorts by mastery numbers and lapse counts, never by name, so there is no collation to get wrong. The radar summary is an English template with the skill name inserted.
 
 ### MTC-605 AS-BUILT: two leech thresholds and no weakness history
 
@@ -126,4 +126,4 @@ Header: read on branch `docs/product-spec-1`, code read at `main`. Template: `..
 - **Test plan:** unit test that both routes use the same threshold.
 - **Sources:** `apps/web/src/server/handlers/curriculum/skills/weakness-v2/route.ts`, `apps/web/src/server/handlers/curriculum/skills/route.ts`; read.
 - **Baseline:** [ ] targets not built.
-- **Arabic and RTL:** no direction-specific behavior in the logic. Contrast prompts and rationales are English strings built from the card text.
+- **Arabic and RTL:** both thresholds compare lapse counts, so script does not matter. No weakness history is stored, so there is no per-language record to keep. The summary strings are English templates around the leech preview or `card #id`.

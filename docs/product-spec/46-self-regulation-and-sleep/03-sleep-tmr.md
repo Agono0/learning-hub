@@ -26,7 +26,7 @@ Header: read on branch `docs/product-spec-1`, code read at `main`. Template: `..
 - **Test plan:** repo tests with an in-memory database, covering conflict, dedup, clamp and playback counting.
 - **Sources:** `packages/db/src/repos/circadian.ts`, `packages/db/tests/cognitive-expansion-repos.test.ts`; read.
 - **Baseline:** [x] `packages/db/src/repos/circadian.ts` implements the queue.
-- **Arabic and RTL:** no direction-specific behavior in cue logic. The night screen is OLED black with a played counter; no RTL rule is specified.
+- **Arabic and RTL:** Cue minting joins the review log to cards and earcon ids; no display text is involved.
 
 ### MTC-302 GET and POST /api/audio/tmr/cues
 
@@ -51,7 +51,7 @@ Header: read on branch `docs/product-spec-1`, code read at `main`. Template: `..
 - **Test plan:** route tests per action and per bound.
 - **Sources:** `apps/web/src/server/handlers/audio/tmr/cues/route.ts`, `apps/web/app/sleep-tmr/page.tsx`; read.
 - **Baseline:** [x] `apps/web/src/server/handlers/audio/tmr/cues/route.ts`.
-- **Arabic and RTL:** no direction-specific behavior in cue logic. The night screen is OLED black with a played counter; no RTL rule is specified.
+- **Arabic and RTL:** The route speaks JSON only; cue fields are ids, timestamps and counts.
 
 ### MTC-303 Night mode playback on /sleep-tmr
 
@@ -76,7 +76,7 @@ Header: read on branch `docs/product-spec-1`, code read at `main`. Template: `..
 - **Test plan:** component test with fake timers and a mocked route, covering the flush counts and the gap bounds.
 - **Sources:** `apps/web/app/sleep-tmr/page.tsx`; read.
 - **Baseline:** [x] `apps/web/app/sleep-tmr/page.tsx` implements the player.
-- **Arabic and RTL:** no direction-specific behavior in cue logic. The night screen is OLED black with a played counter; no RTL rule is specified.
+- **Arabic and RTL:** The night screen is OLED black with a played counter; no RTL rule is specified for it.
 
 ### MTC-304 Earcon generation
 
@@ -100,7 +100,7 @@ Header: read on branch `docs/product-spec-1`, code read at `main`. Template: `..
 - **Test plan:** unit test over ids 0..100 counting distinct signatures (32 expected).
 - **Sources:** `packages/core/src/circadian/index.ts`, `packages/core/tests/tmr.test.ts`; read.
 - **Baseline:** [x] `packages/core/src/circadian/index.ts` generates earcons.
-- **Arabic and RTL:** no direction-specific behavior in cue logic. The night screen is OLED black with a played counter; no RTL rule is specified.
+- **Arabic and RTL:** Earcons are synthesized chords derived from numeric card ids; no text or layout is involved.
 
 ### MTC-305 Tonight plan: sleep profile, SWS blocks and cue placement
 
@@ -126,7 +126,7 @@ Header: read on branch `docs/product-spec-1`, code read at `main`. Template: `..
 - **Test plan:** unit tests on fragility, spacing and caps; handler test for GET with an empty and a seeded deck.
 - **Sources:** `packages/core/src/tmr/sleep-architecture.ts`, `apps/web/src/server/handlers/cognitive/tmr/route.ts`, `packages/core/tests/sleep-architecture.test.ts`, `packages/core/tests/neuro-acoustic-tmr-comprehensive.test.ts`; read.
 - **Baseline:** [x] `packages/core/src/tmr/sleep-architecture.ts` and `apps/web/src/server/handlers/cognitive/tmr/route.ts`.
-- **Arabic and RTL:** no direction-specific behavior in cue logic. The night screen is OLED black with a played counter; no RTL rule is specified.
+- **Arabic and RTL:** The plan is computed from HH:MM times and numeric profile inputs; the plan labels are English strings.
 
 ### MTC-306 AS-BUILT: two harmonic vocabularies, no sleep session record, unenforced level
 
@@ -150,4 +150,4 @@ Header: read on branch `docs/product-spec-1`, code read at `main`. Template: `..
 - **Test plan:** unit test on the enum mapping; component test that ending night mode records a session.
 - **Sources:** `packages/core/src/circadian/index.ts`, `packages/core/src/tmr/sleep-architecture.ts`, `apps/web/app/sleep-tmr/page.tsx`; read. Not verified: that no session row is written by the night player, and that it never reads `maxAcousticDba`; the two vocabularies and the fixed 0.04 gain were checked.
 - **Baseline:** [ ] not built.
-- **Arabic and RTL:** no direction-specific behavior in cue logic. The night screen is OLED black with a played counter; no RTL rule is specified.
+- **Arabic and RTL:** Both harmonic vocabularies are English id strings; no rendered text is involved.

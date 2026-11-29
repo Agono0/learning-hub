@@ -26,7 +26,7 @@ Header: read on branch `docs/product-spec-1`, code read at `main`. Template: `..
 - **Test plan:** route tests with seeded cards including a suspended and an empty-front card.
 - **Sources:** `apps/web/src/server/handlers/audio/circadian/commute/route.ts`, `packages/db/src/repos/audio.ts`, `apps/web/app/audio-commute/page.tsx`; read.
 - **Baseline:** [x] `apps/web/src/server/handlers/audio/circadian/commute/route.ts`.
-- **Arabic and RTL:** no direction-specific behavior in the routes. Speech recognition is fixed to en-US in both screens and speech output language is detected from the text, so Arabic cards are spoken but not recognised.
+- **Arabic and RTL:** The feed route speaks JSON only; spoken prompts are synthesized in the language detected from the card text (`detectSpeechLang`), so Arabic cards are spoken and keep their own script.
 
 ### MTC-402 Commute grading: POST /api/audio/circadian/commute
 
@@ -53,7 +53,7 @@ Header: read on branch `docs/product-spec-1`, code read at `main`. Template: `..
 - **Test plan:** route test with a deleted card and with a stubbed failure in session logging.
 - **Sources:** `apps/web/src/server/handlers/audio/circadian/commute/route.ts`, `packages/core/src/circadian/index.ts`; read.
 - **Baseline:** [x] `apps/web/src/server/handlers/audio/circadian/commute/route.ts`.
-- **Arabic and RTL:** no direction-specific behavior in the routes. Speech recognition is fixed to en-US in both screens and speech output language is detected from the text, so Arabic cards are spoken but not recognised.
+- **Arabic and RTL:** The grading route speaks JSON only; hands-free grades change scheduling through the shared review path with no rendered text.
 
 ### MTC-403 Recall pause scaling and binaural presets
 
@@ -79,7 +79,7 @@ Header: read on branch `docs/product-spec-1`, code read at `main`. Template: `..
 - **Test plan:** unit tests on the formula, the clamps and the blend window.
 - **Sources:** `packages/core/src/circadian/index.ts`; read.
 - **Baseline:** [x] `packages/core/src/circadian/index.ts`.
-- **Arabic and RTL:** no direction-specific behavior in the routes. Speech recognition is fixed to en-US in both screens and speech output language is detected from the text, so Arabic cards are spoken but not recognised.
+- **Arabic and RTL:** Pause scaling is pure maths over stability and latency; the binaural presets are audio, so no display text is involved.
 
 ### MTC-404 Classic mode: speak, pause, answer, grade
 
@@ -105,7 +105,7 @@ Header: read on branch `docs/product-spec-1`, code read at `main`. Template: `..
 - **Test plan:** component test with mocked speech and a stubbed Media Session.
 - **Sources:** `apps/web/app/audio-commute/page.tsx`; read.
 - **Baseline:** [x] `apps/web/app/audio-commute/page.tsx`; [~] no partial save.
-- **Arabic and RTL:** no direction-specific behavior in the routes. Speech recognition is fixed to en-US in both screens and speech output language is detected from the text, so Arabic cards are spoken but not recognised.
+- **Arabic and RTL:** Speech output uses the language detected from the card text, so Arabic cards are spoken; the countdown and the four grade buttons are English labels with no mirrored layout rule.
 
 ### MTC-405 Voice studio: spoken commands and answer match
 
@@ -156,4 +156,4 @@ Header: read on branch `docs/product-spec-1`, code read at `main`. Template: `..
 - **Test plan:** route test for bounds and absence of writes.
 - **Sources:** `apps/web/src/server/handlers/audio/digest/route.ts`, `packages/db/src/repos/audio.ts`; read.
 - **Baseline:** [x] route exists; [ ] gaps open.
-- **Arabic and RTL:** no direction-specific behavior in the routes. Speech recognition is fixed to en-US in both screens and speech output language is detected from the text, so Arabic cards are spoken but not recognised.
+- **Arabic and RTL:** The digest route speaks JSON only; the narration script is built from card text in its own script.

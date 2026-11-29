@@ -22,9 +22,9 @@ Header: repo checked at commit 3f69644 of `main`. Template: `../00-entry-templat
   - [ ] A verdict saved in the studio lands in the classic text area unchanged (as built this holds for the text area only; see rule 3 for the submitted value).
   - [ ] With a debate open, a studio save triggers the same submit_verdict call as the classic button, and the request body carries the text just saved, not the previous state (fails as built).
 - **Test plan:** component test: toggle views, save a studio verdict with and without an open debate, assert the mutation calls.
-- **Sources:** repo verified at 3f69644: `apps/web/app/debate/page.tsx`.
+- **Sources:** repo verified at 3f69644: `apps/web/app/debate/page.tsx` (viewMode state line 104, mode toggle line 233, studio verdict save lines 241 to 244).
 - **Baseline:** [x] implemented: the two modes and bridge ship in `apps/web/app/debate/page.tsx`.
-- **Arabic and RTL:** no direction-specific behavior.
+- **Arabic and RTL:** Mode toggle labels ('Classic Courtroom', 'Socratic Studio') are English literals; argument text keeps the direction of its own script.
 
 ### DBA-102 Classic mode data wiring: list, detail, resume and per-debate reset
 
@@ -47,9 +47,9 @@ Header: repo checked at commit 3f69644 of `main`. Template: `../00-entry-templat
   - [ ] Switching debates clears the flag result and both drafts.
   - [ ] The detail query never fires without a debate id.
 - **Test plan:** component test with mocked transport: first load resumes debates[0]; switching ids clears `flagResult` and drafts.
-- **Sources:** repo verified at 3f69644: `apps/web/app/debate/page.tsx`.
+- **Sources:** repo verified at 3f69644: `apps/web/app/debate/page.tsx` (debate list and detail queries, flag mutation line 144, reset effect lines 186 to 194).
 - **Baseline:** [x] implemented: the wiring ships in `apps/web/app/debate/page.tsx`.
-- **Arabic and RTL:** no direction-specific behavior.
+- **Arabic and RTL:** The wiring moves ids and flags only; the resume and reset controls are English-labeled buttons with no mirrored variant.
 
 ### DBA-103 Case picker and opening a case
 
@@ -70,9 +70,9 @@ Header: repo checked at commit 3f69644 of `main`. Template: `../00-entry-templat
   - [ ] The button wording and variant switch on whether a debate is open.
   - [ ] A failed start keeps the current debate and shows the callout.
 - **Test plan:** component test: start a case, assert the POST body and the list invalidation; fail once and assert the callout.
-- **Sources:** repo verified at 3f69644: `apps/web/app/debate/page.tsx`.
+- **Sources:** repo verified at 3f69644: `apps/web/app/debate/page.tsx` (caseSlug state lines 107 and 123, case meta line 132, start_case call line 137).
 - **Baseline:** [x] implemented: the picker ships in `apps/web/app/debate/page.tsx`.
-- **Arabic and RTL:** no direction-specific behavior.
+- **Arabic and RTL:** Case topics and domains render in their own script; the picker layout has no mirrored variant.
 
 ### DBA-104 Courtroom transcript and the six-chip fallacy flag flow
 
@@ -95,7 +95,7 @@ Header: repo checked at commit 3f69644 of `main`. Template: `../00-entry-templat
   - [ ] Changing the turn clears the previous result.
   - [ ] The result panel tone matches `correct` and shows the explanation.
 - **Test plan:** component test: flag a turn, assert the POST body, the status panel and the reset on turn change.
-- **Sources:** repo verified at 3f69644: `apps/web/app/debate/page.tsx`.
+- **Sources:** repo verified at 3f69644: `apps/web/app/debate/page.tsx` (flag button and flag result lines 335 to 357).
 - **Baseline:** [x] implemented: the courtroom and flag flow ship in `apps/web/app/debate/page.tsx`.
 - **Arabic and RTL:** turn blocks inherit page direction. No direction-specific behavior.
 
@@ -120,7 +120,7 @@ Header: repo checked at commit 3f69644 of `main`. Template: `../00-entry-templat
   - [ ] A stored ruling renders the on-record callout until a new result replaces it.
   - [ ] The XP suffix appears only when XP was actually awarded.
 - **Test plan:** component test: submit a ruling, assert the cache update and the tone switch at the 40 boundary.
-- **Sources:** repo verified at 3f69644: `apps/web/app/debate/page.tsx`.
+- **Sources:** repo verified at 3f69644: `apps/web/app/debate/page.tsx` (verdict state line 112, submitVerdict mutation lines 155 to 160).
 - **Baseline:** [x] implemented: the composer ships in `apps/web/app/debate/page.tsx`.
 - **Arabic and RTL:** the quoted verdict inherits page direction. No direction-specific behavior.
 
@@ -145,6 +145,6 @@ Header: repo checked at commit 3f69644 of `main`. Template: `../00-entry-templat
   - [ ] The reply always carries the rule-based note.
   - [ ] The tone switches on `understood`.
 - **Test plan:** component test: render both tab states, submit an explanation, assert the POST body and the reply rendering.
-- **Sources:** repo verified at 3f69644: `apps/web/app/debate/page.tsx`.
+- **Sources:** repo verified at 3f69644: `apps/web/app/debate/page.tsx` (Teach Alex tab label line 283, protege reset line 194).
 - **Baseline:** [x] implemented: the tab ships in `apps/web/app/debate/page.tsx`.
-- **Arabic and RTL:** no direction-specific behavior.
+- **Arabic and RTL:** Alex's replies and the teaching prompts are English strings; the learner's typed explanation keeps the direction of its own script.

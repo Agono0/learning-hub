@@ -22,9 +22,9 @@ Header: repo checked at commit 3f69644 of `main`. Template: `../00-entry-templat
   - [ ] The length picker offers exactly the four options with 10 preselected.
   - [ ] A failed decks fetch shows the Skeleton-free empty state, not an error.
 - **Test plan:** component test of the setup phase: toggle chips, change length, assert the start request query string in DBA-110.
-- **Sources:** repo verified at 3f69644: `apps/web/app/arena-3d/page.tsx`.
+- **Sources:** repo verified at 3f69644: `apps/web/app/arena-3d/page.tsx` (setup gate lines 693 to 833: deck chips, length ChipPicker, start button line 821).
 - **Baseline:** [x] implemented: the gate ships in `apps/web/app/arena-3d/page.tsx`.
-- **Arabic and RTL:** no direction-specific behavior.
+- **Arabic and RTL:** The gate copy ('Choose your ground', 'Enter the arena') and the length options are English literals; deck names keep their own script.
 
 ### DBA-108 Gate previews: guardian, daily modifier and the weekly trial
 
@@ -46,7 +46,7 @@ Header: repo checked at commit 3f69644 of `main`. Template: `../00-entry-templat
   - [ ] The trial panel hides when the payload has no trial.
   - [ ] A 15-challenge selection marks the preview as a boss.
 - **Test plan:** component test with canned history payloads: assert preview name, boss flag and trial rendering.
-- **Sources:** repo verified at 3f69644: `apps/web/app/arena-3d/page.tsx`.
+- **Sources:** repo verified at 3f69644: `apps/web/app/arena-3d/page.tsx` (guardian preview line 765, trial panel lines 787 to 796); core `guardianForRun` and `arenaModifierForDate` (read).
 - **Baseline:** [x] implemented: the previews ship in `apps/web/app/arena-3d/page.tsx`.
 - **Arabic and RTL:** the sparkle glyph is direction-neutral. No other direction-specific behavior.
 
@@ -71,7 +71,7 @@ Header: repo checked at commit 3f69644 of `main`. Template: `../00-entry-templat
   - [ ] Expanding a run shows its round log with the removed-card fallback.
   - [ ] Trend dots color by result.
 - **Test plan:** component test with canned history and run detail payloads: assert the six tiles, the expand cycle and the bestiary fallback text.
-- **Sources:** repo verified at 3f69644: `apps/web/app/arena-3d/page.tsx`.
+- **Sources:** repo verified at 3f69644: `apps/web/app/arena-3d/page.tsx` (record Panel lines 876 to 1056: stats 879, trend 919, per-deck 968, run detail 1016, bestiary 837; history fetches lines 397 and 659).
 - **Baseline:** [x] implemented: the record book ships in `apps/web/app/arena-3d/page.tsx`.
 - **Arabic and RTL:** the SVG is direction-neutral. No other direction-specific behavior.
 
@@ -96,10 +96,10 @@ Header: repo checked at commit 3f69644 of `main`. Template: `../00-entry-templat
   - [ ] An empty queue returns to setup with the warning and no state change.
   - [ ] Digit keys grade only while revealed and never from inside a text field.
 - **Test plan:** component test: start a run over a canned payload, assert the mirror state and phase; keyboard test for reveal and grade guards.
-- **Sources:** repo verified at 3f69644: `apps/web/app/arena-3d/page.tsx`.
+- **Sources:** repo verified at 3f69644: `apps/web/app/arena-3d/page.tsx` (startSession lines 430 to 466, ghost fetch line 466, keyboard listener lines 389 to 390, canvas placeholder line 66).
 - **Baseline:** [x] implemented: run start and gating ship in `apps/web/app/arena-3d/page.tsx`.
 - **Baseline note:** the canvas is decorative by design (page header comment); the DOM HUD is the playable surface.
-- **Arabic and RTL:** no direction-specific behavior.
+- **Arabic and RTL:** The 'Summoning the arena...' placeholder and the empty-queue warning are English literals; the keyboard controls and the canvas are direction-neutral.
 
 ### DBA-111 Fighting HUD: vitals, ghost pace, guardian panel and floaters
 
@@ -122,9 +122,9 @@ Header: repo checked at commit 3f69644 of `main`. Template: `../00-entry-templat
   - [ ] A floater disappears within about 1.2 seconds.
   - [ ] Badges appear only when their condition holds in the mirrored state.
 - **Test plan:** component test over scripted states: assert tile values, ghost text at round 0 versus later rounds, and floater timeout with fake timers.
-- **Sources:** repo verified at 3f69644: `apps/web/app/arena-3d/page.tsx`.
+- **Sources:** repo verified at 3f69644: `apps/web/app/arena-3d/page.tsx` (HUD grid line 1058, guardian panel line 1127, floater line 1175 and its timeout lines 366 to 369).
 - **Baseline:** [x] implemented: the HUD ships in `apps/web/app/arena-3d/page.tsx`.
-- **Arabic and RTL:** no direction-specific behavior.
+- **Arabic and RTL:** HUD tiles are numerals with English labels; floater texts are English literals read by an aria-live region.
 
 ### DBA-112 Card, reveal, confidence and grade controls with exchange feedback
 
@@ -146,9 +146,9 @@ Header: repo checked at commit 3f69644 of `main`. Template: `../00-entry-templat
   - [ ] Grade buttons show previews only when present for that grade.
   - [ ] The flavor note appears only for the three named formats.
 - **Test plan:** component test: reveal, pick confidence, grade; assert the recorded timeMs is nonnegative and the feedback block switches per exchange outcome.
-- **Sources:** repo verified at 3f69644: `apps/web/app/arena-3d/page.tsx`.
+- **Sources:** repo verified at 3f69644: `apps/web/app/arena-3d/page.tsx` (card panel lines 1206 to 1270, grade buttons line 1242, reveal line 1259).
 - **Baseline:** [x] implemented: the controls ship in `apps/web/app/arena-3d/page.tsx`.
-- **Arabic and RTL:** no direction-specific behavior.
+- **Arabic and RTL:** Card prompt and answer keep the direction of their own script; the confidence and grade buttons are English labels.
 
 ### DBA-113 Grading, scene driving and the settle flow with its honest failures
 
@@ -171,9 +171,9 @@ Header: repo checked at commit 3f69644 of `main`. Template: `../00-entry-templat
   - [ ] A failed POST leaves `settlement` null and still reaches the results phase.
   - [ ] The settle body carries every exchange with its confidence and time.
 - **Test plan:** component test: grade to victory over a scripted mirror; assert the settle body, the achievement toast and both failure paths.
-- **Sources:** repo verified at 3f69644: `apps/web/app/arena-3d/page.tsx`.
+- **Sources:** repo verified at 3f69644: `apps/web/app/arena-3d/page.tsx` (grade application and driveScene lines 480 to 549, settle function lines 553 to 597).
 - **Baseline:** [x] implemented: the flow ships in `apps/web/app/arena-3d/page.tsx`.
-- **Arabic and RTL:** no direction-specific behavior.
+- **Arabic and RTL:** The settlement toasts are English literals; the settle payload carries ids and numbers, no display text.
 
 ### DBA-114 Results: summary, drill check, round recap with schedule labels
 
@@ -196,7 +196,7 @@ Header: repo checked at commit 3f69644 of `main`. Template: `../00-entry-templat
   - [ ] Schedule suffixes render only for cards present in the settlement schedule.
   - [ ] The no-settlement EmptyState renders instead of the summary when settlement is null.
 - **Test plan:** component test with a canned settlement: assert the tiles, one recap row with its schedule label, and the drill Callout tone switch.
-- **Sources:** repo verified at 3f69644: `apps/web/app/arena-3d/page.tsx`.
+- **Sources:** repo verified at 3f69644: `apps/web/app/arena-3d/page.tsx` (results Panel lines 1273 to 1460, round recap line 1376).
 - **Baseline:** [x] implemented: the results phase ships in `apps/web/app/arena-3d/page.tsx`.
 - **Arabic and RTL:** the compact due labels are English; numerals are direction-stable. No other direction-specific behavior.
 
@@ -220,6 +220,6 @@ Header: repo checked at commit 3f69644 of `main`. Template: `../00-entry-templat
   - [ ] Each empty-drill path shows its own warning wording.
   - [ ] A drill run settles like any run and can chain a further rematch.
 - **Test plan:** component test: settle with two weak cards, start the drill, assert the request URL and the rebuilt session; cover both empty paths.
-- **Sources:** repo verified at 3f69644: `apps/web/app/arena-3d/page.tsx`.
+- **Sources:** repo verified at 3f69644: `apps/web/app/arena-3d/page.tsx` (drill guard and request lines 605 to 610, drill-weak button line 1461).
 - **Baseline:** [x] implemented: both drill entries ship in `apps/web/app/arena-3d/page.tsx`.
-- **Arabic and RTL:** no direction-specific behavior.
+- **Arabic and RTL:** The drill button and the three drill warnings are English literals.
