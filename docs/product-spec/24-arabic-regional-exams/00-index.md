@@ -887,5 +887,14 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-5394..ARE-5399 exam sitting handover access rule depth (`872-exam-sitting-handover-access-rule-depth.md`)
 - ARE-5400..ARE-5405 exam sitting handover remote rule depth (`873-exam-sitting-handover-remote-rule-depth.md`)
 - ARE-5406..ARE-5411 exam sitting handover log rule depth (`874-exam-sitting-handover-log-rule-depth.md`)
+- ARE-5412..ARE-5417 exam candidate declaration text rule depth (`875-exam-candidate-declaration-text-rule-depth.md`)
+- ARE-5418..ARE-5423 exam candidate declaration wording rule depth (`876-exam-candidate-declaration-wording-rule-depth.md`)
+- ARE-5424..ARE-5429 exam candidate declaration language rule depth (`877-exam-candidate-declaration-language-rule-depth.md`)
+- ARE-5430..ARE-5435 exam candidate declaration consent rule depth (`878-exam-candidate-declaration-consent-rule-depth.md`)
+- ARE-5436..ARE-5441 exam candidate declaration access rule depth (`879-exam-candidate-declaration-access-rule-depth.md`)
+- ARE-5442..ARE-5447 exam candidate declaration keyboard rule depth (`880-exam-candidate-declaration-keyboard-rule-depth.md`)
+- ARE-5448..ARE-5453 exam candidate declaration timer rule depth (`881-exam-candidate-declaration-timer-rule-depth.md`)
+- ARE-5454..ARE-5459 exam candidate declaration record rule depth (`882-exam-candidate-declaration-record-rule-depth.md`)
+- ARE-5460..ARE-5465 exam candidate declaration log rule depth (`883-exam-candidate-declaration-log-rule-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
