@@ -318,6 +318,9 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Thi
   4. Change application: applies live.
   5. Uses the high-contrast token variants that the contrast test suite already locks; no ad hoc color overrides in components.
   6. Chart and heatmap encodings gain patterns or outlines so they stay color-independent (ACC-003).
+  7. Text gains weight, not only darker color: body text moves one weight step up where the font has the cut, and a visual test compares a fixture paragraph in both modes.
+  8. Focus rings grow from 2 to 3 pixels and keep their contrast pair, so keyboard users gain the most (ACC-001).
+  9. The setting combines with SET-025 without conflict: the matrix of both flags renders in a visual test because high-contrast tokens assume solid surfaces.
 - **Data:** One key in the settings store, declared in the registry with the type, default and scope above (`unknown`: confirm the exact storage column before writing).
 - **API and events:** Settings read and write routes (SET-003).
 - **UI:** Three-option control in Appearance. States follow the section page (SET-001).
@@ -493,6 +496,9 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Thi
   4. Change application: applies live.
   5. Off keeps only navigation essentials (tab order, focus) so the app stays operable (ACC-001).
   6. The shortcut help sheet stays reachable when shortcuts are off, and says they are off.
+  7. The switch exists for kiosk-style shared devices and for users whose screen-reader or IME keymaps collide with app shortcuts; the help sheet names this reason.
+  8. Single-key shortcuts (like 'e' to edit) are the first class disabled; modifier chords (Ctrl or Cmd based) can be kept via a second sub-toggle, because single keys collide with typing in fields that failed to grab focus.
+  9. A per-shortcut conflict log lists which shortcuts were suppressed by an active IME during a session, visible in Advanced, so collisions are diagnosable.
 - **Data:** One key in the settings store, declared in the registry with the type, default and scope above (`unknown`: confirm the exact storage column before writing).
 - **API and events:** Settings read and write routes (SET-003).
 - **UI:** Toggle in Advanced. States follow the section page (SET-001).
@@ -518,6 +524,9 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Thi
   4. Change application: applies live.
   5. The haptic helpers (`hapticLight`, `hapticHeavy`, verified in exam-sim imports) no-op when the setting is off or the platform lacks haptics.
   6. No haptic fires on every keystroke or answer; only the cataloged events.
+  7. The event catalog is fixed in code: exam submit, exam time warning, streak milestone, review session complete, destructive-action confirm. A new event needs a registry entry, not an ad hoc call.
+  8. Each cataloged event maps to exactly one intensity (light or heavy) in the registry, and a test asserts no event fires both.
+  9. Haptics never fire while the device reports silent mode where the platform exposes it; the helpers check both gates in one place so callers cannot forget.
 - **Data:** One key in the settings store, declared in the registry with the type, default and scope above (`unknown`: confirm the exact storage column before writing).
 - **API and events:** Settings read and write routes (SET-003).
 - **UI:** Toggle in Advanced. States follow the section page (SET-001).

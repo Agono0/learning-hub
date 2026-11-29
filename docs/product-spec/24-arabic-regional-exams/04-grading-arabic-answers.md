@@ -120,6 +120,8 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
   1. Grades by exact boolean match.
   2. The statement renders with its own direction; the true and false buttons keep fixed positions that mirror in RTL (LAN-004).
   3. A blank answer (never selected) counts as unanswered, not wrong, under every scoring rule.
+  4. The key is a single boolean with no accepted-answer list, so the regrade flow (ARE-053) for this type flips every affected attempt or none; the regrade report names the direction of the flip.
+  5. Statements that contain a negation in Arabic are flagged at authoring time with a readability hint, because negated true-or-false items are the top authoring error; the hint never blocks saving (`proposal`).
 - **Data:** Answer value JSON per type on the answer row (ARE-023); per-question earned fraction on the result.
 - **API and events:** Grading route (ARE-040).
 - **UI:** Question renderer per type in the exam-sim page; review rows on results.
@@ -161,6 +163,9 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
   1. Each pair grades against its recorded pair id, not position, so shuffled columns grade correctly.
   2. Per-part credit follows ARE-043.
   3. A pair whose target was deleted after assembly counts as wrong with the snapshot shown, not as an error.
+  4. A target used in two pairs is an authoring error caught by the health check (ARE-017), not something grading must arbitrate.
+  5. An unmatched learner pairing (a source left unpaired) counts that pair as wrong in all-or-nothing mode and simply earns no credit in per-part mode; unpaired is never unanswered because the question as a whole was attempted.
+  6. Column shuffle order is recorded at assembly (ARE-012 seed) so the review screen shows the pairing the learner actually saw.
 - **Data:** Answer value JSON per type on the answer row (ARE-023); per-question earned fraction on the result.
 - **API and events:** Grading route (ARE-040).
 - **UI:** Question renderer per type in the exam-sim page; review rows on results.
