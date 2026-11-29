@@ -9,13 +9,13 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One
 - **Rules and edge cases:**
   1. Widgets show the data timestamp when data is older than a threshold (proposal: 1 hour) (new rule).
   2. Widget refresh failures retry per platform budgets, never aggressively (aligns with DISC-015 power rules) (new rule).
-  3. Tapping a stale widget opens the app at the right destination (aligns with PLAT-212) (new rule).
+  3. Tapping a stale widget opens the app at the right destination (aligns with PLAT-597) (new rule).
   4. Widget refresh policy documents per platform with budget constraints (unverified per version) (new rule).
 - **Data:** Refresh stats.
 - **API and events:** None.
 - **UI:** Widget timestamp.
 - **Repo placement:** `apps/native/` widget layers (`unknown`).
-- **Dependencies:** PLAT-212.
+- **Dependencies:** PLAT-594, PLAT-596, PLAT-597.
 - **Acceptance:**
   - [ ] Staleness is visible, never misleading.
 - **Test plan:** Refresh budget tests.
@@ -25,18 +25,18 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One
 
 ### PLAT-707 Mobile deep link abuse surface
 
-- **Parent / sub-features:** PLAT-211, PLAT-212.
+- **Parent / sub-features:** PLAT-200.
 - **What it does:** Malicious universal links and intents.
 - **Rules and edge cases:**
   1. Deep link parameters sanitize per the PLAT-699 rules (same contract) (new rule).
-  2. Destructive actions via deep link confirm in-app (aligns with PLAT-313) (new rule).
+  2. Destructive actions via deep link confirm in-app (aligns with PLAT-543) (new rule).
   3. Referrer information, where available, logs for security review (new rule).
-  4. Unknown deep link targets fall back to the home screen (aligns with PLAT-212) (new rule).
+  4. Unknown deep link targets fall back to the home screen (aligns with PLAT-542) (new rule).
 - **Data:** None.
 - **API and events:** Deep link events.
 - **UI:** Confirmation dialogs.
 - **Repo placement:** `apps/native/` (`unknown`).
-- **Dependencies:** PLAT-211, PLAT-212, PLAT-313, PLAT-699.
+- **Dependencies:** PLAT-200, PLAT-542, PLAT-543, PLAT-699.
 - **Acceptance:**
   - [ ] Crafted links cannot trigger unintended actions.
 - **Test plan:** Deep link fuzzing.
@@ -57,7 +57,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One
 - **API and events:** None.
 - **UI:** None.
 - **Repo placement:** `apps/native/` (`unknown`).
-- **Dependencies:** PLAT-498.
+- **Dependencies:** PLAT-009, PLAT-202, PLAT-498.
 - **Acceptance:**
   - [ ] Share behavior degrades without breakage per OEM.
 - **Test plan:** OEM share matrix.
@@ -73,12 +73,12 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One
   1. Intent filter conflicts resolve by the OS chooser; the app never forces defaults (new rule).
   2. The app detects when it is no longer the default and notes it in settings (new rule).
   3. Malicious intent senders are filtered by permission checks on exported components (aligns with PLAT-707 sanitization) (new rule).
-  4. Exported surface is minimal and reviewed per release (aligns with PLAT-559) (new rule).
+  4. Exported surface is minimal and reviewed per release (new rule).
 - **Data:** Default-app state.
 - **API and events:** None.
 - **UI:** Settings note.
 - **Repo placement:** `apps/native/` Android layer (`unknown`).
-- **Dependencies:** PLAT-559, PLAT-707.
+- **Dependencies:** PLAT-009, PLAT-707.
 - **Acceptance:**
   - [ ] Collisions never hijack flows.
 - **Test plan:** Malicious intent tests.
@@ -99,7 +99,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One
 - **API and events:** Intent events.
 - **UI:** None.
 - **Repo placement:** `apps/native/` iOS layer (`unknown`).
-- **Dependencies:** PLAT-698.
+- **Dependencies:** PLAT-420, PLAT-698.
 - **Acceptance:**
   - [ ] Intent limits degrade with typed errors.
 - **Test plan:** Limit boundary tests.
@@ -112,15 +112,15 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One
 - **Parent / sub-features:** 21-android-quick-capture, 24-ios-quick-capture.
 - **What it does:** Capturing when the app process is dead.
 - **Rules and edge cases:**
-  1. Quick capture launches cold within budget (proposal: <3s) (aligns with PLAT-125) (new rule).
-  2. Capture completes even if the app is killed immediately after (aligns with PLAT-180) (new rule).
-  3. Cold capture queues sync per offline rules (PLAT-399) (new rule).
-  4. Cold-start capture tests run per platform in CI (aligns with PLAT-627) (new rule).
+  1. Quick capture launches cold within budget (proposal: <3s) (new rule).
+  2. Capture completes even if the app is killed immediately after (new rule).
+  3. Cold capture queues sync per offline rules (PLAT-351) (new rule).
+  4. Cold-start capture tests run per platform in CI (new rule).
 - **Data:** None.
 - **API and events:** None.
 - **UI:** Capture UI.
 - **Repo placement:** `apps/native/` (`unknown`).
-- **Dependencies:** PLAT-125, PLAT-180, PLAT-399, PLAT-627.
+- **Dependencies:** PLAT-351.
 - **Acceptance:**
   - [ ] Cold capture never loses input.
 - **Test plan:** Cold-start capture tests.
@@ -134,14 +134,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One
 - **What it does:** Widgets and shortcuts draining battery.
 - **Rules and edge cases:**
   1. Automation features respect the battery budget rules of DISC-015 (new rule).
-  2. Widget refresh frequency adapts to battery state per DISC-090 (new rule).
+  2. Widget refresh frequency adapts to battery state per DISC-015 (new rule).
   3. Battery attribution for automation features is measured and recorded per platform (new rule).
   4. Heavy automation settings warn about battery impact (new rule).
 - **Data:** Attribution records.
 - **API and events:** None.
 - **UI:** Warning copy.
 - **Repo placement:** `apps/native/` (`unknown`).
-- **Dependencies:** DISC-015, DISC-090.
+- **Dependencies:** DISC-015.
 - **Acceptance:**
   - [ ] Automation stays within battery budgets.
 - **Test plan:** Battery profiling runs.
@@ -151,18 +151,18 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One
 
 ### PLAT-713 Mobile automation across locales
 
-- **Parent / sub-features:** PLAT-274.
+- **Parent / sub-features:** PLAT-281.
 - **What it does:** Automation text in Arabic and RTL contexts.
 - **Rules and edge cases:**
-  1. Shortcut and widget text localize per PLAT-274 (new rule).
+  1. Shortcut and widget text localize per PLAT-281 (new rule).
   2. Intent parameter templates handle RTL strings correctly (new rule).
-  3. Date and number formatting in automation output follows locale (aligns with PLAT-268) (new rule).
-  4. Automation tests include RTL string cases (aligns with PLAT-278) (new rule).
+  3. Date and number formatting in automation output follows locale (aligns with PLAT-523) (new rule).
+  4. Automation tests include RTL string cases (aligns with PLAT-522) (new rule).
 - **Data:** None.
 - **API and events:** None.
 - **UI:** Automation text.
 - **Repo placement:** `apps/native/` (`unknown`).
-- **Dependencies:** PLAT-268, PLAT-274, PLAT-278.
+- **Dependencies:** PLAT-281, PLAT-522, PLAT-523.
 - **Acceptance:**
   - [ ] Automation works in Arabic and RTL.
 - **Test plan:** RTL automation tests.

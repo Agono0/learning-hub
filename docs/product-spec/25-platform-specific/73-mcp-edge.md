@@ -9,13 +9,13 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One
 - **Rules and edge cases:**
   1. Supported clients list with tested versions in 44-platform-version-records (new rule).
   2. Client capability negotiation happens per protocol; unknown capabilities degrade safely (new rule).
-  3. Client-specific quirks document per client with workarounds (aligns with PLAT-452 records) (new rule).
-  4. CI smoke tests run against at least one reference client (aligns with PLAT-627) (new rule).
+  3. Client-specific quirks document per client with workarounds (new rule).
+  4. CI smoke tests run against at least one reference client (new rule).
 - **Data:** Client records.
 - **API and events:** Protocol handshake.
 - **UI:** None.
 - **Repo placement:** `apps/mcp-server/` (`unknown`).
-- **Dependencies:** PLAT-452, PLAT-627.
+- **Dependencies:** PLAT-155.
 - **Acceptance:**
   - [ ] Supported clients work; unknown ones degrade safely.
 - **Test plan:** Client matrix tests.
@@ -88,18 +88,18 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One
 
 ### PLAT-718 MCP server security review
 
-- **Parent / sub-features:** PLAT-552.
+- **Parent / sub-features:** PLAT-047.
 - **What it does:** Threat model for exposing local data to AI clients.
 - **Rules and edge cases:**
-  1. The MCP server binds to local transports only (stdio or localhost socket) (aligns with LSYN-136) (new rule).
-  2. Tool capabilities are least-privilege per PLAT-552 (new rule).
-  3. Destructive tools require explicit enablement in configuration (aligns with PLAT-313) (new rule).
-  4. Security review is part of every MCP release checklist (aligns with PLAT-687) (new rule).
+  1. The MCP server binds to local transports only (stdio or localhost socket) (aligns with PLAT-047) (new rule).
+  2. Tool capabilities are least-privilege (new rule).
+  3. Destructive tools require explicit enablement in configuration (new rule).
+  4. Security review is part of every MCP release checklist (new rule).
 - **Data:** Configuration.
 - **API and events:** None.
 - **UI:** None.
 - **Repo placement:** `apps/mcp-server/` (`unknown`).
-- **Dependencies:** LSYN-136, PLAT-313, PLAT-552.
+- **Dependencies:** PLAT-047.
 - **Acceptance:**
   - [ ] The server never exposes data beyond its configuration.
 - **Test plan:** Security review checklist.
@@ -154,15 +154,15 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One
 - **Parent / sub-features:** 50-diagnostics.
 - **What it does:** Logging tool calls without leaking user data.
 - **Rules and edge cases:**
-  1. Tool call logs record names, durations and outcomes, never arguments with user content (aligns with PLAT-546) (new rule).
-  2. Metrics aggregate per tool for performance review (aligns with PLAT-595) (new rule).
-  3. Error logs include typed error codes, not stack traces with user paths (aligns with PLAT-544) (new rule).
-  4. Log retention follows the diagnostics policy (aligns with PLAT-547) (new rule).
+  1. Tool call logs record names, durations and outcomes, never arguments with user content (aligns with PLAT-533) (new rule).
+  2. Metrics aggregate per tool for performance review (new rule).
+  3. Error logs include typed error codes, not stack traces with user paths (aligns with PLAT-533) (new rule).
+  4. Log retention follows the diagnostics policy (aligns with PLAT-300) (new rule).
 - **Data:** Logs and metrics.
 - **API and events:** None.
 - **UI:** None.
 - **Repo placement:** `apps/mcp-server/` (`unknown`).
-- **Dependencies:** PLAT-544, PLAT-546, PLAT-547, PLAT-595.
+- **Dependencies:** PLAT-300, PLAT-411, PLAT-533.
 - **Acceptance:**
   - [ ] Logs never contain user content.
 - **Test plan:** Log audit.

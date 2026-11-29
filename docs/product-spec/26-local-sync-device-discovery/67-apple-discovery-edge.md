@@ -8,7 +8,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One
 - **What it does:** The iOS local network permission in detail.
 - **Rules and edge cases:**
   1. Denial disables mDNS entirely; the app detects denial by API state, not by timeout guesses (unverified per iOS version) (new rule).
-  2. Denial shows the PLAT-451 banner with a settings deep link (aligns with DISC-110) (new rule).
+  2. Denial shows a banner with a settings deep link (aligns with DISC-110 and PLAT-451) (new rule).
   3. Permission resets after OS upgrades follow PLAT-498 (new rule).
   4. The permission prompt is only requested when the user enables local sync (aligns with education rules in 58-first-run-education-edge) (new rule).
 - **Data:** Permission state.
