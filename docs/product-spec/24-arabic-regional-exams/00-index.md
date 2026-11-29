@@ -599,5 +599,14 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-3666..ARE-3671 exam answer line count hint display depth (`584-exam-answer-line-count-hint-display-depth.md`)
 - ARE-3672..ARE-3677 exam answer whitespace notice depth (`585-exam-answer-whitespace-trim-notice-depth.md`)
 - ARE-3678..ARE-3683 exam answer reading direction default rule depth (`586-exam-answer-reading-direction-default-rule-depth.md`)
+- ARE-3684..ARE-3689 exam reminder channel note depth (`587-exam-reminder-channel-choice-note-depth.md`)
+- ARE-3690..ARE-3695 exam reminder quiet hours rule depth (`588-exam-reminder-quiet-hours-rule-depth.md`)
+- ARE-3696..ARE-3701 exam lock screen notice wording depth (`589-exam-lock-screen-notice-wording-depth.md`)
+- ARE-3702..ARE-3707 exam notice sound rule depth (`590-exam-notice-sound-rule-depth.md`)
+- ARE-3708..ARE-3713 exam staff message priority label depth (`591-exam-staff-message-priority-label-depth.md`)
+- ARE-3714..ARE-3719 exam notice read state display depth (`592-exam-notice-read-state-display-depth.md`)
+- ARE-3720..ARE-3725 exam notice archive rule depth (`593-exam-notice-archive-rule-depth.md`)
+- ARE-3726..ARE-3731 exam contact staff form wording depth (`594-exam-contact-staff-form-wording-depth.md`)
+- ARE-3732..ARE-3737 exam notice language fallback rule depth (`595-exam-notice-language-fallback-rule-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
