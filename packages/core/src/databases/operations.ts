@@ -156,6 +156,9 @@ export function trashProperty(state: DatabaseState, id: string, now: number): Da
       config: {
         ...v.config,
         visiblePropertyIds: v.config.visiblePropertyIds.filter((x) => x !== id),
+        ...(v.config.calendar?.datePropertyId === id
+          ? { calendar: { ...v.config.calendar, datePropertyId: null } }
+          : {}),
       },
     })),
   }

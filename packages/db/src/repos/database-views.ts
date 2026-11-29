@@ -41,6 +41,9 @@ export function changeStoredView(
                 state.properties.filter((p) => p.deletedAt === null).map((p) => p.id),
               ),
               groupBy: input.groupBy ?? null,
+              ...(input.layout === 'calendar'
+                ? { calendar: { datePropertyId: null, mode: 'month' as const } }
+                : {}),
             },
           }
           return putView(state, view)

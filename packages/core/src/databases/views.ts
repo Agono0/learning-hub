@@ -17,9 +17,9 @@ export function validateView(state: DatabaseState, view: DatabaseView): void {
   databaseId(view.id)
   databaseName(view.name)
   dbAssert(
-    view.layout === 'table' || view.layout === 'board',
+    ['table', 'board', 'calendar'].includes(view.layout),
     'invalid_layout',
-    'Only table and board layouts are supported',
+    'Unsupported database layout',
   )
   dbAssert(isPosition(view.position), 'invalid_position', 'Invalid view position')
   const c = view.config
@@ -39,6 +39,22 @@ export function validateView(state: DatabaseState, view: DatabaseView): void {
     'Visible properties must be unique',
   )
   c.visiblePropertyIds.forEach((id) => activeProperty(state, id))
+  if (c.calendar !== undefined) {
+    dbAssert(
+      c.calendar &&
+        typeof c.calendar === 'object' &&
+        ['month', 'agenda'].includes(c.calendar.mode) &&
+        Object.keys(c.calendar).every((k) => ['datePropertyId', 'mode'].includes(k)),
+      'invalid_calendar',
+      'Invalid calendar settings',
+    )
+    if (c.calendar.datePropertyId !== null)
+      dbAssert(
+        activeProperty(state, c.calendar.datePropertyId).type === 'date',
+        'invalid_calendar',
+        'Calendar requires a date property',
+      )
+  }
   validateFilter(state, c.filter)
   dbAssert(
     c.sorts.length <= DATABASE_LIMITS.properties &&
@@ -126,6 +142,12 @@ export function convertView(
   return putView(state, {
     ...source,
     layout,
-    config: { ...structuredClone(source.config), groupBy: groupBy ?? source.config.groupBy },
+    config: {
+      ...structuredClone(source.config),
+      groupBy: groupBy ?? source.config.groupBy,
+      ...(layout === 'calendar'
+        ? { calendar: source.config.calendar ?? { datePropertyId: null, mode: 'month' as const } }
+        : {}),
+    },
   })
 }

@@ -85,6 +85,9 @@ export function DatabaseViewSettings({
           t={t}
           onChange={onChange}
         />
+        {view.layout === 'calendar' && (
+          <p className="text-xs">{t('database.calendar.draftNote')}</p>
+        )}
         <label className="grid gap-1">
           {t('database.views.group')}
           <select

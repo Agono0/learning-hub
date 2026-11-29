@@ -5,6 +5,53 @@
  * (see tests/i18n-catalog.test.ts).
  */
 export const en: Record<string, string> = {
+  'database.calendar.draftNote':
+    'Calendar property and mode are part of this draft. Save view to keep them; focus day, viewer timezone and week start stay local to the current display.',
+  'database.calendar.title': 'Calendar',
+  'database.calendar.untitled': 'Untitled',
+  'database.calendar.property': 'Calendar date property',
+  'database.calendar.choose': 'Choose',
+  'database.calendar.setup': 'Choose an existing date property, or add one in Properties.',
+  'database.calendar.mode': 'Calendar mode',
+  'database.calendar.month': 'Month',
+  'database.calendar.agenda': '30-day agenda',
+  'database.calendar.weekStart': 'Local week start',
+  'database.calendar.zone': 'Viewer timezone',
+  'database.calendar.localWeek':
+    'Week start is a local display control, not a shared workspace preference.',
+  'database.calendar.navigation': 'Calendar navigation',
+  'database.calendar.previous': 'Previous period',
+  'database.calendar.today': 'Today',
+  'database.calendar.next': 'Next period',
+  'database.calendar.focus': 'Focused calendar day',
+  'database.calendar.truncated':
+    'Showing the first 1000 of {count} matching events. Narrow the date window or filters.',
+  'database.calendar.loading': 'Loading calendar',
+  'database.calendar.empty': 'No dated rows in this window.',
+  'database.calendar.grid': 'Month calendar grid',
+  'database.calendar.day': 'Calendar day',
+  'database.calendar.more': '+{count} more',
+  'database.calendar.close': 'Close day details',
+  'database.calendar.undated': 'Undated rows: {count}',
+  'database.calendar.undatedLimit': 'First 100 undated rows in the filtered collection.',
+  'database.calendar.edit': 'Create or reschedule',
+  'database.calendar.confirmNote':
+    'Changes require review and use one-row bulk locking and session-only conflict-aware undo.',
+  'database.calendar.target': 'Target day',
+  'database.calendar.newTitle': 'New calendar row title',
+  'database.calendar.create': 'Create on chosen day',
+  'database.calendar.event': 'Row to reschedule',
+  'database.calendar.operation': 'Date change operation',
+  'database.calendar.move': 'Move, keep wall clock and civil span',
+  'database.calendar.start': 'Resize start',
+  'database.calendar.end': 'Resize end',
+  'database.calendar.preview': 'Review date change',
+  'database.calendar.rowUnavailable':
+    'The selected row is no longer in this calendar window. Choose it again.',
+  'database.calendar.confirmWrite': 'Apply this reviewed date change to one row?',
+  'database.calendar.undo': 'Undo last calendar change',
+  'database.calendar.limits':
+    'Foreground limits: 50000 source rows, 1000 events, 62 days. Viewer-zone timed dates, DST gaps and repeated times refused. No pointer drag, time-slot grids, overlays or background jobs. Undo needs the bulk module and ends after restart/expiry.',
   // Sound names
   'audio.sound.white_noise.name': 'White noise',
   'audio.sound.white_noise.description': 'Sharp, even masking for sudden noises.',

@@ -21,6 +21,7 @@ import {
 } from '@/lib/database-view-drafts'
 import { DatabaseViewSettings } from './DatabaseViewSettings'
 import { databaseRequest, queryDatabaseDraft, databaseViewPayload } from '@/lib/databases-api'
+import { DatabaseCalendar } from './DatabaseCalendar'
 import { DatabaseTable } from './DatabaseTable'
 import { DatabaseTransfer } from './DatabaseTransfer'
 import { DatabaseBulkActions } from './DatabaseBulkActions'
@@ -431,6 +432,7 @@ export function DatabaseWorkspace() {
               >
                 <option value="table">Table</option>
                 <option value="board">Board</option>
+                <option value="calendar">{t('database.calendar.title')}</option>
               </select>
             </label>
           </fieldset>
@@ -496,81 +498,141 @@ export function DatabaseWorkspace() {
             viewId={viewId}
             changed={() => setRevision((r) => r + 1)}
           />
-          <p role="status" className="text-sm">
-            {t('database.bulk.counts', {
-              count: new Intl.NumberFormat(locale).format(selection.ids.length),
-              hidden: new Intl.NumberFormat(locale).format(
-                hiddenSelectedCount(
-                  selection.ids,
-                  result.rows.map((r) => r.id),
-                ),
-              ),
-            })}
-          </p>
-          {selection.ids.length > 0 && (
-            <button className={control} onClick={() => setSelection({ ids: [], anchor: null })}>
-              {t('database.bulk.clearSelection')}
-            </button>
+          {view.layout === 'calendar' && (
+            <DatabaseCalendar
+              key={`${scope}:${id}:${viewId}:calendar`}
+              database={database}
+              view={{ ...view, config: effectiveConfig! }}
+              search={search}
+              revision={revision}
+              configure={(calendar) => updateDraft({ ...effectiveConfig!, calendar })}
+              create={async (title, propertyId, value) => {
+                await databaseRequest(`databases/${id}/rows`, scope, 'POST', {
+                  title,
+                  values: { [propertyId]: value },
+                })
+                setRevision((r) => r + 1)
+              }}
+              edit={async (rowId, propertyId, value) => {
+                const input = {
+                  rowIds: [rowId],
+                  change: { kind: 'cell', propertyId, mode: 'set', value },
+                }
+                const preview = await databaseRequest<{
+                  plan: { fingerprint: string; succeeded: string[]; refused: { message: string }[] }
+                }>(`databases/${id}/bulk`, scope, 'POST', input)
+                if (!preview.plan.succeeded.length)
+                  throw new Error(preview.plan.refused.map((r) => r.message).join('; '))
+                if (
+                  !window.confirm(
+                    `${t('database.calendar.confirmWrite')}\n${value.start}${value.end ? ` / ${value.end}` : ''}`,
+                  )
+                )
+                  return null
+                const result = await databaseRequest<{
+                  undoToken: string | null
+                  plan: { refused: { message: string }[] }
+                }>(`databases/${id}/bulk`, scope, 'POST', {
+                  ...input,
+                  fingerprint: preview.plan.fingerprint,
+                })
+                setRevision((r) => r + 1)
+                if (result.plan.refused.length)
+                  throw new Error(result.plan.refused.map((r) => r.message).join('; '))
+                return result.undoToken
+              }}
+              undo={async (undoToken) => {
+                const result = await databaseRequest<{ plan: { refused: { message: string }[] } }>(
+                  `databases/${id}/bulk`,
+                  scope,
+                  'POST',
+                  { undoToken },
+                )
+                setRevision((r) => r + 1)
+                if (result.plan.refused.length)
+                  throw new Error(result.plan.refused.map((r) => r.message).join('; '))
+              }}
+            />
           )}
-          <DatabaseBulkActions
-            key={`${scope}:${id}:bulk`}
-            database={database}
-            selected={selection.ids}
-            changed={() => setRevision((r) => r + 1)}
-          />
-          <DatabaseTrash
-            key={`${scope}:${id}:trash`}
-            database={database}
-            revision={revision}
-            changed={() => setRevision((r) => r + 1)}
-          />
-          <DatabaseTable
-            selected={selection.ids}
-            selectionLabel={t('database.bulk.selection')}
-            selectWindow={(checked) => {
-              try {
-                setSelection(
-                  selectVisibleRows(
-                    selection,
-                    result.rows.map((r) => r.id),
-                    checked,
+          {view.layout !== 'calendar' && (
+            <>
+              <p role="status" className="text-sm">
+                {t('database.bulk.counts', {
+                  count: new Intl.NumberFormat(locale).format(selection.ids.length),
+                  hidden: new Intl.NumberFormat(locale).format(
+                    hiddenSelectedCount(
+                      selection.ids,
+                      result.rows.map((r) => r.id),
+                    ),
                   ),
-                )
-              } catch {
-                setError(t('database.bulk.limit'))
-              }
-            }}
-            toggleSelection={(rowId, range) => {
-              try {
-                setSelection(
-                  toggleRowSelection(
-                    selection,
-                    rowId,
-                    result.rows.map((r) => r.id),
-                    range,
-                  ),
-                )
-              } catch {
-                setError(t('database.bulk.limit'))
-              }
-            }}
-            database={effectiveDatabase!}
-            result={result}
-            viewId={viewId}
-            edit={async (rowId, propertyId, value: CellValue) => {
-              await databaseRequest(`databases/${id}/rows/${rowId}`, scope, 'PATCH', {
-                action: 'cell',
-                propertyId,
-                value,
-              })
-              setRevision((r) => r + 1)
-            }}
-            trash={async (rowId) =>
-              action(async () => {
-                await databaseRequest(`databases/${id}/rows/${rowId}`, scope, 'DELETE')
-              })
-            }
-          />
+                })}
+              </p>
+              {selection.ids.length > 0 && (
+                <button className={control} onClick={() => setSelection({ ids: [], anchor: null })}>
+                  {t('database.bulk.clearSelection')}
+                </button>
+              )}
+              <DatabaseBulkActions
+                key={`${scope}:${id}:bulk`}
+                database={database}
+                selected={selection.ids}
+                changed={() => setRevision((r) => r + 1)}
+              />
+              <DatabaseTrash
+                key={`${scope}:${id}:trash`}
+                database={database}
+                revision={revision}
+                changed={() => setRevision((r) => r + 1)}
+              />
+              <DatabaseTable
+                selected={selection.ids}
+                selectionLabel={t('database.bulk.selection')}
+                selectWindow={(checked) => {
+                  try {
+                    setSelection(
+                      selectVisibleRows(
+                        selection,
+                        result.rows.map((r) => r.id),
+                        checked,
+                      ),
+                    )
+                  } catch {
+                    setError(t('database.bulk.limit'))
+                  }
+                }}
+                toggleSelection={(rowId, range) => {
+                  try {
+                    setSelection(
+                      toggleRowSelection(
+                        selection,
+                        rowId,
+                        result.rows.map((r) => r.id),
+                        range,
+                      ),
+                    )
+                  } catch {
+                    setError(t('database.bulk.limit'))
+                  }
+                }}
+                database={effectiveDatabase!}
+                result={result}
+                viewId={viewId}
+                edit={async (rowId, propertyId, value: CellValue) => {
+                  await databaseRequest(`databases/${id}/rows/${rowId}`, scope, 'PATCH', {
+                    action: 'cell',
+                    propertyId,
+                    value,
+                  })
+                  setRevision((r) => r + 1)
+                }}
+                trash={async (rowId) =>
+                  action(async () => {
+                    await databaseRequest(`databases/${id}/rows/${rowId}`, scope, 'DELETE')
+                  })
+                }
+              />
+            </>
+          )}
           <nav aria-label="Row windows" className="my-4 flex flex-wrap items-center gap-3">
             <button
               className={control}

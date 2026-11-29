@@ -13,3 +13,5 @@ export * from './import-duplicates'
 export * from './csv-export'
 export * from './markdown-export'
 export * from './bulk-rows'
+
+export * from './calendar'
