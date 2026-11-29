@@ -734,5 +734,14 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-4476..ARE-4481 exam profile photo in exam rule depth (`719-exam-learner-profile-photo-in-exam-rule-depth.md`)
 - ARE-4482..ARE-4487 exam profile data export rule depth (`720-exam-learner-profile-data-export-rule-depth.md`)
 - ARE-4488..ARE-4493 exam profile deletion request note depth (`721-exam-learner-profile-deletion-request-note-depth.md`)
+- ARE-4494..ARE-4499 exam sample exam start screen rule depth (`722-exam-sample-exam-start-screen-rule-depth.md`)
+- ARE-4500..ARE-4505 exam sample exam timer rule depth (`723-exam-sample-exam-timer-rule-depth.md`)
+- ARE-4506..ARE-4511 exam sample exam result display rule depth (`724-exam-sample-exam-result-display-rule-depth.md`)
+- ARE-4512..ARE-4517 exam sample exam device check rule depth (`725-exam-sample-exam-device-check-rule-depth.md`)
+- ARE-4518..ARE-4523 exam sample exam accessibility tryout rule depth (`726-exam-sample-exam-accessibility-tryout-rule-depth.md`)
+- ARE-4524..ARE-4529 exam sample exam language tryout rule depth (`727-exam-sample-exam-language-tryout-rule-depth.md`)
+- ARE-4530..ARE-4535 exam sample exam keyboard tryout rule depth (`728-exam-sample-exam-keyboard-tryout-rule-depth.md`)
+- ARE-4536..ARE-4541 exam sample exam feedback note rule depth (`729-exam-sample-exam-feedback-note-rule-depth.md`)
+- ARE-4542..ARE-4547 exam sample exam exit rule depth (`730-exam-sample-exam-exit-rule-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
