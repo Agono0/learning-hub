@@ -761,5 +761,14 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-4638..ARE-4643 exam audio answer record notice rule depth (`746-exam-audio-answer-record-notice-rule-depth.md`)
 - ARE-4644..ARE-4649 exam audio answer playback check rule depth (`747-exam-audio-answer-playback-check-rule-depth.md`)
 - ARE-4650..ARE-4655 exam audio device fallback note depth (`748-exam-audio-device-fallback-note-depth.md`)
+- ARE-4656..ARE-4661 exam typing test sample text rule depth (`749-exam-typing-test-sample-text-rule-depth.md`)
+- ARE-4662..ARE-4667 exam typing speed note rule depth (`750-exam-typing-speed-note-rule-depth.md`)
+- ARE-4668..ARE-4673 exam typing layout help note rule depth (`751-exam-typing-layout-help-note-rule-depth.md`)
+- ARE-4674..ARE-4679 exam typing correction allowed rule depth (`752-exam-typing-correction-allowed-rule-depth.md`)
+- ARE-4680..ARE-4685 exam typing paste from device rule depth (`753-exam-typing-paste-from-device-rule-depth.md`)
+- ARE-4686..ARE-4691 exam typing drag text rule depth (`754-exam-typing-drag-text-rule-depth.md`)
+- ARE-4692..ARE-4697 exam typing find in answer rule depth (`755-exam-typing-find-in-answer-rule-depth.md`)
+- ARE-4698..ARE-4703 exam typing line numbers rule depth (`756-exam-typing-line-numbers-rule-depth.md`)
+- ARE-4704..ARE-4709 exam typing zoom answer field rule depth (`757-exam-typing-zoom-answer-field-rule-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
