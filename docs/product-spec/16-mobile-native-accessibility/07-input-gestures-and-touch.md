@@ -131,13 +131,13 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. `ap
   1. Tab navigation reaches every control; the shortcut sheet lists tablet specific keys.
   2. The software keyboard does not appear when a hardware keyboard is attached, except when the user forces it.
   3. `Cmd` or `Ctrl` shortcuts follow the platform convention, not the web convention.
-  4. A hardware keyboard with an Arabic layout works per ARB-010.
+  4. A hardware keyboard with an Arabic layout works per ARS-010.
   5. Focus rings are visible when navigating by keyboard, not after touch.
 - **Data:** none.
 - **API and events:** platform keyboard events.
 - **UI:** no new screen; the shortcut sheet gains a tablet section.
 - **Repo placement:** `apps/web/src/lib/keyboard-mode.ts` (new), tests `apps/web/tests/hardware-keyboard.test.ts` (new).
-- **Dependencies:** A11-029, ARB-010.
+- **Dependencies:** A11-029, ARS-010.
 - **Acceptance:**
   - [ ] Tab reaches every control on a tablet.
   - [ ] The software keyboard stays hidden with a hardware keyboard.

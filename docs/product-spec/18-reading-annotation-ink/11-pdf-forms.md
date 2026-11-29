@@ -50,7 +50,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. No 
 - **Test plan:** e2e fill and reopen, unit on validation, manual.
 - **Sources:** our design.
 - **Baseline:** `[ ]` no filling exists.
-- **Arabic and RTL:** a text field follows content direction and a date field uses the calendar choice from ARB-008.
+- **Arabic and RTL:** a text field follows content direction and a date field uses the calendar choice from ARS-008.
 
 ### PFR-003 Export a filled copy and flatten
 

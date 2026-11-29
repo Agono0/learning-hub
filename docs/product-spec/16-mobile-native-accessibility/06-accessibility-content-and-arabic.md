@@ -1,10 +1,10 @@
 # 16.6 Accessible content, Arabic and RTL behavior in the shell
 
-Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Research: `../research/gap3-rtl-arabic-locale.md` and `../research/cldr-arabic-numbers-dates-bidi-04.md` are the lane 13 sources; this file covers only the shell and accessibility side and defers locale policy to area 13. `apps/web/app/layout.tsx` hardcodes `lang="en"` today, which is the starting point for ARB-001.
+Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Research: `../research/gap3-rtl-arabic-locale.md` and `../research/cldr-arabic-numbers-dates-bidi-04.md` are the lane 13 sources; this file covers only the shell and accessibility side and defers locale policy to area 13. `apps/web/app/layout.tsx` hardcodes `lang="en"` today, which is the starting point for ARS-001.
 
-### ARB-001 Document language and direction from the locale
+### ARS-001 Document language and direction from the locale
 
-- **Parent / sub-features:** ARB-000 shell locale. Children ARB-002 mixed direction, ARB-003 numerals.
+- **Parent / sub-features:** ARS-000 shell locale. Children ARS-002 mixed direction, ARS-003 numerals.
 - **What it does:** The document element carries the real language and direction of the interface, and each region declares its own language when it differs, so a screen reader uses the right voice.
 - **Rules and edge cases:**
   1. `<html lang>` and `dir` come from the active locale, not from a constant.
@@ -27,9 +27,9 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Res
 - **Baseline:** `[~]` layout hardcodes `lang="en"`; nothing reads the locale.
 - **Arabic and RTL:** this entry is the base for all Arabic behavior in the shell.
 
-### ARB-002 Mixed direction text inside a field
+### ARS-002 Mixed direction text inside a field
 
-- **Parent / sub-features:** ARB-001.
+- **Parent / sub-features:** ARS-001.
 - **What it does:** A field or block holding Arabic and Latin text keeps each run in its own direction, and the caret moves in logical order so editing does not jump.
 - **Rules and edge cases:**
   1. Direction of a paragraph comes from its first strong character, with a manual override per block.
@@ -41,7 +41,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Res
 - **API and events:** none.
 - **UI:** block menu with a direction submenu and a keyboard shortcut.
 - **Repo placement:** `apps/web/src/components/Editor.tsx` (existing, verify), `packages/core/src/text/bidi.ts` (new), tests `packages/core/tests/bidi.test.ts` (new).
-- **Dependencies:** ARB-001, area 02.
+- **Dependencies:** ARS-001, area 02.
 - **Acceptance:**
   - [ ] A URL inside Arabic text is isolated.
   - [ ] A block override survives markdown export and import.
@@ -52,9 +52,9 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Res
 - **Baseline:** `[ ]` no bidi helper or block override exists.
 - **Arabic and RTL:** this entry is the mixed direction rule for the editor and every field.
 
-### ARB-003 Arabic numerals and digit shaping
+### ARS-003 Arabic numerals and digit shaping
 
-- **Parent / sub-features:** ARB-001.
+- **Parent / sub-features:** ARS-001.
 - **What it does:** Numbers render in the numeral system the locale expects, with a per-user choice between Arabic-Indic and Western digits, and identifiers never change shape.
 - **Rules and edge cases:**
   1. Default for `ar-EG` is Arabic-Indic digits; default for `ar` with a Latin-content preference is Western digits, chosen in settings.
@@ -66,7 +66,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Res
 - **API and events:** rides the locale change event.
 - **UI:** a numerals choice under language settings with a live sample.
 - **Repo placement:** `apps/web/src/lib/numbers.ts` (new), tests `apps/web/tests/numerals.test.ts` (new).
-- **Dependencies:** ARB-001, area 13.
+- **Dependencies:** ARS-001, area 13.
 - **Acceptance:**
   - [ ] Arabic-Indic digits appear in an `ar-EG` interface.
   - [ ] Identifiers stay Western.
@@ -77,9 +77,9 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Res
 - **Baseline:** `[ ]` no number formatting layer exists.
 - **Arabic and RTL:** the choice applies to counts, badges, timers and progress labels in the shell.
 
-### ARB-004 Mirroring rules for the shell
+### ARS-004 Mirroring rules for the shell
 
-- **Parent / sub-features:** ARB-001.
+- **Parent / sub-features:** ARS-001.
 - **What it does:** Layout mirrors in RTL except for content that must not mirror: media controls, charts with a time axis, the ink canvas, code blocks, and progress direction that encodes time.
 - **Rules and edge cases:**
   1. Navigation, lists, tables, dialogs and drawers mirror.
@@ -92,7 +92,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Res
 - **API and events:** none.
 - **UI:** a mirroring matrix page in the component gallery listing each component and its rule.
 - **Repo placement:** `apps/web/app/globals.css` (existing), `apps/web/src/ui/Mirror.tsx` (new), tests `apps/web/tests/mirroring.test.ts` (new).
-- **Dependencies:** ARB-001, area 06.
+- **Dependencies:** ARS-001, area 06.
 - **Acceptance:**
   - [ ] Every component in the gallery has a mirroring row.
   - [ ] The player controls keep conventional order.
@@ -103,9 +103,9 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Res
 - **Baseline:** `[ ]` no mirroring matrix exists.
 - **Arabic and RTL:** this entry is the shell mirroring rule set.
 
-### ARB-005 Arabic font stack and fallback order
+### ARS-005 Arabic font stack and fallback order
 
-- **Parent / sub-features:** ARB-001, PRF-008.
+- **Parent / sub-features:** ARS-001, PRF-008.
 - **What it does:** Arabic text uses a font stack with a bundled primary, a system fallback and a last resort, so a missing glyph never renders as a box.
 - **Rules and edge cases:**
   1. The primary Arabic font covers Arabic, Arabic supplement and Arabic presentation forms used by shaping.
@@ -128,9 +128,9 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Res
 - **Baseline:** `[ ]` no Arabic font stack exists.
 - **Arabic and RTL:** this entry is the font policy for Arabic, Persian and Urdu content.
 
-### ARB-006 Screen reader behavior with Arabic content
+### ARS-006 Screen reader behavior with Arabic content
 
-- **Parent / sub-features:** A11-005, ARB-001.
+- **Parent / sub-features:** A11-005, ARS-001.
 - **What it does:** A screen reader reads Arabic interface text with an Arabic voice and switches voice for Latin inserts, and it reads numbers and dates in the chosen system.
 - **Rules and edge cases:**
   1. Every Arabic region carries `lang="ar"` or the specific locale, so the reader switches voice.
@@ -142,7 +142,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Res
 - **API and events:** none.
 - **UI:** no new screen; the result is in the reading.
 - **Repo placement:** `apps/web/src/lib/locale.ts` (new), tests `apps/web/tests/arabic-lang-tags.test.ts` (new).
-- **Dependencies:** ARB-001, A11-005.
+- **Dependencies:** ARS-001, A11-005.
 - **Acceptance:**
   - [ ] Every Arabic region carries a language tag.
   - [ ] Latin inserts are tagged.
@@ -153,9 +153,9 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Res
 - **Baseline:** `[ ]` no Arabic reading script exists.
 - **Arabic and RTL:** this entry is the Arabic screen reader rule.
 
-### ARB-007 Arabic input methods and the capture box
+### ARS-007 Arabic input methods and the capture box
 
-- **Parent / sub-features:** ARB-002, area 17.
+- **Parent / sub-features:** ARS-002, area 17.
 - **What it does:** The capture box and the editor accept Arabic from a keyboard, a handwriting panel and a dictation engine, and they keep diacritics and the tatweel a user typed.
 - **Rules and edge cases:**
   1. Composition events are handled so text is not committed twice when an input method composes.
@@ -167,7 +167,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Res
 - **API and events:** none.
 - **UI:** capture box and editor with a composition-safe input path.
 - **Repo placement:** `apps/web/src/components/Editor.tsx` (existing, verify), `apps/web/src/ui/CaptureBox.tsx` (new), tests `apps/web/tests/arabic-input.test.ts` (new).
-- **Dependencies:** ARB-002, area 17 QCP.
+- **Dependencies:** ARS-002, area 17 QCP.
 - **Acceptance:**
   - [ ] Composed text is committed once.
   - [ ] Diacritics survive save and sync.
@@ -178,9 +178,9 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Res
 - **Baseline:** `[ ]` no composition handling exists.
 - **Arabic and RTL:** this entry is the Arabic input rule for capture and editing.
 
-### ARB-008 Hijri and Gregorian dates in the shell
+### ARS-008 Hijri and Gregorian dates in the shell
 
-- **Parent / sub-features:** ARB-001, area 13.
+- **Parent / sub-features:** ARS-001, area 13.
 - **What it does:** Dates in the shell can show Gregorian, Hijri or both, and the choice is per user, never inferred from language or location.
 - **Rules and edge cases:**
   1. The default is Gregorian; a user opts into Hijri or both.
@@ -193,7 +193,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Res
 - **API and events:** rides the locale change event.
 - **UI:** date picker with a calendar switch, and a settings row.
 - **Repo placement:** `apps/web/src/lib/dates.ts` (new), tests `apps/web/tests/hijri-dates.test.ts` (new).
-- **Dependencies:** ARB-001, area 13.
+- **Dependencies:** ARS-001, area 13.
 - **Acceptance:**
   - [ ] The default stays Gregorian regardless of locale.
   - [ ] Both mode shows both dates without a tooltip.
@@ -204,9 +204,9 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Res
 - **Baseline:** `[ ]` no calendar choice exists.
 - **Arabic and RTL:** the rule against inferring religious practice from language or location is applied here: the calendar choice is explicit only.
 
-### ARB-009 Long Arabic strings in constrained controls
+### ARS-009 Long Arabic strings in constrained controls
 
-- **Parent / sub-features:** ARB-001.
+- **Parent / sub-features:** ARS-001.
 - **What it does:** Arabic labels that are longer than their Latin counterparts do not break layouts: buttons grow, tabs shorten by rule, and no label is truncated mid-word without a way to read it.
 - **Rules and edge cases:**
   1. A button grows to fit up to 2 lines, then the label is shortened by an approved short form from the catalog.
@@ -229,9 +229,9 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Res
 - **Baseline:** `[ ]` no Arabic catalog exists.
 - **Arabic and RTL:** this entry is the Arabic label length rule.
 
-### ARB-010 Keyboard and input on Arabic layouts
+### ARS-010 Keyboard and input on Arabic layouts
 
-- **Parent / sub-features:** ARB-002, A11-029.
+- **Parent / sub-features:** ARS-002, A11-029.
 - **What it does:** Shortcuts work on an Arabic keyboard layout, where the letter keys produce Arabic characters, and no shortcut depends on a Latin-only key position.
 - **Rules and edge cases:**
   1. Shortcuts are matched on the physical key where the platform reports a code, not on the produced character.

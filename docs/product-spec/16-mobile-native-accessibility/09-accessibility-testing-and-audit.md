@@ -154,7 +154,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Exi
 
 ### A11-036 Arabic accessibility test data set
 
-- **Parent / sub-features:** A11-030, ARB-001.
+- **Parent / sub-features:** A11-030, ARS-001.
 - **What it does:** A fixed data set of Arabic content (short and long titles, diacritics, mixed direction, numerals in both systems) is used by every accessibility test.
 - **Rules and edge cases:**
   1. The set is stored as fixtures and used by the route check, the tree snapshots and the keyboard flows.
@@ -166,7 +166,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Exi
 - **API and events:** none.
 - **UI:** gallery section for the Arabic set.
 - **Repo placement:** `apps/web/tests/fixtures/arabic-a11y/` (new).
-- **Dependencies:** ARB-001, A11-031.
+- **Dependencies:** ARS-001, A11-031.
 - **Acceptance:**
   - [ ] Four surface types are covered.
   - [ ] Each fixture states direction and numerals.

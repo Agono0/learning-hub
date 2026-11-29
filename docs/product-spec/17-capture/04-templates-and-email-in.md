@@ -35,13 +35,13 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Res
   1. The list is fixed and documented in the template editor with one example per variable.
   2. An unknown variable is never silently blanked; it renders literally and the editor shows a warning with its position.
   3. A variable that has no value at capture time renders as an empty string and the item is marked with a missing-field note.
-  4. Date variables follow the user's calendar choice from ARB-008 and the locale format.
+  4. Date variables follow the user's calendar choice from ARS-008 and the locale format.
   5. Variable names are case sensitive and use a single syntax, `{{name}}`.
 - **Data:** none beyond the template body.
 - **API and events:** validation in `POST /api/capture/templates` with a list of unknown variables.
 - **UI:** template editor with a variable picker and inline warnings.
 - **Repo placement:** `packages/core/src/capture/template-vars.ts` (new), page `apps/web/app/settings/templates/page.tsx` (new), tests `packages/core/tests/template-vars.test.ts` (new).
-- **Dependencies:** TPL-001, ARB-008.
+- **Dependencies:** TPL-001, ARS-008.
 - **Acceptance:**
   - [ ] An unknown variable renders literally and is flagged.
   - [ ] A missing value marks the item.

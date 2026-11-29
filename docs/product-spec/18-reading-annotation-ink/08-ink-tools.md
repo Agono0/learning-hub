@@ -75,7 +75,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Test plan:** fixture equations, manual on a tablet, review of the copy.
 - **Sources:** our design; math conversion surfaces are described in `../research/notability-inventory-01-ink-audio-math.md` (docs only) as an idea.
 - **Baseline:** `[ ]` no conversion exists.
-- **Arabic and RTL:** Arabic numerals in a handwritten equation convert with the numeral system chosen in ARB-003.
+- **Arabic and RTL:** Arabic numerals in a handwritten equation convert with the numeral system chosen in ARS-003.
 
 ### IKT-004 Tape, laser pointer and presentation mode
 

@@ -133,7 +133,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Res
 
 ### QCP-006 Mixed direction input in the capture box
 
-- **Parent / sub-features:** QCP-001, ARB-002.
+- **Parent / sub-features:** QCP-001, ARS-002.
 - **What it does:** The capture box handles Arabic and Latin text in one field, with correct caret behavior and no direction switch when the keyboard changes.
 - **Rules and edge cases:**
   1. The field direction comes from the first strong character, not from the keyboard or the interface language.
@@ -145,7 +145,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Res
 - **API and events:** none.
 - **UI:** the capture box with a direction indicator that can be overridden per note.
 - **Repo placement:** `apps/web/src/ui/CaptureBox.tsx` (new), `packages/core/src/text/bidi.ts` (new), tests `packages/core/tests/capture-bidi.test.ts` (new).
-- **Dependencies:** QCP-001, ARB-002.
+- **Dependencies:** QCP-001, ARS-002.
 - **Acceptance:**
   - [ ] Five mixed fixtures store byte for byte.
   - [ ] The keyboard does not change field direction.

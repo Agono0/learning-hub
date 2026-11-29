@@ -70,7 +70,7 @@ Baseline checked at commit 37105ab. `[x]` exists, `[~]` partial, `[ ]` not built
   1. The URL property is chosen by name match first, then by type; the choice is remembered per database.
   2. Clipping the same URL into the same database twice asks: open the row, add another row, or update the existing row.
   3. A required property with no default blocks the clip and the popup says which property is missing.
-  4. The clip date is stored as a date property in the user's calendar setting (see ARB-008).
+  4. The clip date is stored as a date property in the user's calendar setting (see ARS-008).
   5. A clip from a local file has no URL and leaves the URL property empty rather than writing a file path.
   6. A database with a read-only view still accepts a row; a database the user cannot write shows the reason.
 - **Data:** row write through the existing database tables; `clip_database_map(database_id, url_property_id)` in migration `040` (placeholder).

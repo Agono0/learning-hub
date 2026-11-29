@@ -130,7 +130,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 
 ### SHR-006 Shared text with mixed Arabic and Latin content
 
-- **Parent / sub-features:** SHR-001, ARB-002.
+- **Parent / sub-features:** SHR-001, ARS-002.
 - **What it does:** Text shared from another app keeps its exact characters, direction runs and diacritics, and is stored as received.
 - **Rules and edge cases:**
   1. The payload is stored as a UTF-8 string with no normalization beyond line ending conversion.
@@ -142,7 +142,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** none.
 - **UI:** preview line showing the first 80 characters with correct direction.
 - **Repo placement:** native share path (new), `packages/core/src/text/bidi.ts` (new), tests `packages/core/tests/share-text.test.ts` (new).
-- **Dependencies:** SHR-001, ARB-002.
+- **Dependencies:** SHR-001, ARS-002.
 - **Acceptance:**
   - [ ] Five fixtures store byte for byte.
   - [ ] Diacritics survive.
