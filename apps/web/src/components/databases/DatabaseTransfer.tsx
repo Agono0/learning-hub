@@ -14,6 +14,7 @@ import { transferDatabase, downloadDatabase, undoImportRun } from '@/lib/databas
 import { pasteToImport, PASTE_ROW_LIMIT } from '@/lib/database-transfer-ui'
 import { DatabaseTransferHistory } from './DatabaseTransferHistory'
 import { DatabaseImportMapping } from './DatabaseImportMapping'
+import { DatabaseMarkdownImport } from './DatabaseMarkdownImport'
 import { DatabaseImportResult } from './DatabaseImportResult'
 const control =
   'min-h-11 min-w-0 rounded-lg border border-neutral-300 bg-transparent px-3 py-2 text-sm dark:border-neutral-600'
@@ -466,6 +467,15 @@ export function DatabaseTransfer({
           )}
         </div>
         <p className="text-xs opacity-80">{t('database.transfer.jsonNote')}</p>
+        <DatabaseMarkdownImport
+          databaseId={database.id}
+          scope={database.workspaceId}
+          t={t}
+          changed={() => {
+            setVersion((v) => v + 1)
+            changed()
+          }}
+        />
         <DatabaseTransferHistory
           databaseId={database.id}
           scope={database.workspaceId}
