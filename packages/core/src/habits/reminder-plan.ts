@@ -20,7 +20,7 @@ import type { HabitEntry, HabitContext } from './streak'
 /** How long after the cue time a reminder is still worth showing. */
 export const REMINDER_WINDOW_MINUTES = 30
 
-export interface ReminderCandidate {
+export interface HabitReminderCandidate {
   id: string
   name: string
   ctx: HabitContext
@@ -46,7 +46,7 @@ export interface ReminderPlan {
 }
 
 export function planDueReminders(input: {
-  candidates: ReminderCandidate[]
+  candidates: HabitReminderCandidate[]
   /** Local date, YYYY-MM-DD. */
   today: string
   nowMinutes: number
