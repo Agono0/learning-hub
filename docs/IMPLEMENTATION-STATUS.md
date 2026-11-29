@@ -104,7 +104,7 @@ Fill one line per item in the PR that adds it, or ask the integrator to add it w
 | Migration `054-habit-plans`                                                                              | schema, migration                                           | #263 | Merged; see the PR description for the invariant and sync decision.                                                                                                                     |
 | Migration `055-database-import-audit`                                                                    | schema, migration                                           | #267 | Merged; see the PR description for the invariant and sync decision.                                                                                                                     |
 
-Next free migration number on main: 056. Numbers follow merge order; check main before merging.
+Next free migration number on main: 058 (056 blocks, 057 capture triage). Numbers follow merge order; check main before merging.
 
 ## Merged since the last tracker update
 
@@ -116,6 +116,8 @@ Squash merges on main, oldest first, all with green CI on the exact head.
 - Databases: see bundle 3 above. Core import cycles fixed in #276; empty typed cells (#258).
 - Fixes from the bro lane: ideas incubator (#273), insights (#278), focus lock (#279), agenda ranking (#281), journal writes (#283), notifications (#284), quotes (#286), physio logs (#287).
 - Guards: `architecture.test.ts` now always runs when core changes (#277); `design-laws.test.ts` passes again (#282). Native `window.confirm` is replaced by `useConfirm()` in `apps/web/src/components/ui/use-confirm.tsx`; new code must use it.
+- Learning integration and editor: daily notes, template and highlight link (#289, 8a), blocks (#290, 1b, migration 056), i18n and numerals (#291, 5d1), capture inbox (#292, 8b, migration 057). Also removed accidental `node_modules` entries from git and ignored them.
+- Annotation review (8c, no migration): highlights list with filters and counts, bulk keep/discard with undo, card draft list, Markdown/CSV/citation export and Arabic-normalized search, at `/reading/highlights` (ANN-005, ANN-009, ANN-011). Gaps: no card is created from drafts (CLP-012), author/page/color are not stored, "delete" is a reversible discard.
 - Test hygiene: journal history fixtures isolated from reminders (#260).
 
 ## Spec progress

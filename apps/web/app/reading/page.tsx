@@ -12,6 +12,7 @@ import React from 'react'
  *
  * CLIENT component — uses `@/lib/transport` and `<Markdown>` exclusively (Hard Rules #1, #11).
  */
+import Link from 'next/link'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
@@ -1304,6 +1305,9 @@ export default function ReadingPage() {
 
                 <div className="panel">
                   <div className="label mb-2">Highlights of this source</div>
+                  <Link href="/reading/highlights" className="mb-2 inline-block text-xs underline">
+                    All highlights
+                  </Link>
                   {(detail?.highlights ?? []).map((h) => (
                     <div key={h.id}>
                       <div className="mb-2 flex items-center gap-2 text-sm">
