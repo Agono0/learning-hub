@@ -230,5 +230,14 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-1344..ARE-1349 exam low battery notice depth (`206-exam-low-battery-notice-depth.md`)
 - ARE-1350..ARE-1355 exam results learner mark slip depth (`207-exam-results-learner-mark-slip-depth.md`)
 - ARE-1356..ARE-1361 exam workspace exam list filters depth (`208-exam-workspace-exam-list-filters-depth.md`)
+- ARE-1362..ARE-1367 exam option label style depth (`209-exam-option-label-style-depth.md`)
+- ARE-1368..ARE-1373 exam option elimination marks depth (`210-exam-option-elimination-marks-depth.md`)
+- ARE-1374..ARE-1379 exam marking progress tracker depth (`211-exam-marking-progress-tracker-depth.md`)
+- ARE-1380..ARE-1385 exam unanswered summary depth (`212-exam-unanswered-summary-depth.md`)
+- ARE-1386..ARE-1391 exam learner pre start checklist depth (`213-exam-learner-pre-start-checklist-depth.md`)
+- ARE-1392..ARE-1397 exam marker question allocation depth (`214-exam-marker-question-allocation-depth.md`)
+- ARE-1398..ARE-1403 exam marker model answer sheet depth (`215-exam-marker-model-answer-sheet-depth.md`)
+- ARE-1404..ARE-1409 exam question numbering style depth (`216-exam-question-numbering-style-depth.md`)
+- ARE-1410..ARE-1415 exam completion screen content depth (`217-exam-completion-screen-content-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
