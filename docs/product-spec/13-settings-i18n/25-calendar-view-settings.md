@@ -107,7 +107,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
 - **Baseline:** [ ] not built.
 - **Arabic and RTL:** Gap strings use plural forms.
 
-### CAL-030 External calendar subscription management
+### CAL-032 External calendar subscription management
 
 - **Parent / sub-features:** ARE-164.
 - **What it does:** the user manages outbound ICS feeds (one per exam set or whole calendar) and inbound subscriptions, each with its own refresh state.

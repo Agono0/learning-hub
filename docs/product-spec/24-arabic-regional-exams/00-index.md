@@ -51,5 +51,7 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-255..ARE-261 peer practice around exams (`27-peer-practice.md`)
 - ARE-262..ARE-268 question types depth (`28-question-types-depth.md`)
 - ARE-269..ARE-275 feedback depth (`29-feedback-depth.md`)
+- ARE-276..ARE-281 offline classroom workflows (`30-offline-classroom.md`)
+- ARE-282..ARE-287 exam history and reflection (`31-exam-history.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
