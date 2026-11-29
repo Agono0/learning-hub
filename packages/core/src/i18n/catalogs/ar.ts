@@ -1036,4 +1036,7 @@ export const ar: Record<string, string> = {
   'hotkeys.preset.minimal.description': 'المبدّل السريع وحده له اختصار.',
   'hotkeys.preset.custom': 'مخصص',
   'palette.recentCommands': 'الأوامر الأخيرة',
+  'hotkeys.copyMarkdown': 'نسخ بصيغة ماركداون',
+  'hotkeys.copied': 'تم النسخ.',
+  'hotkeys.sheetTitle': 'اختصارات Learning Hub',
 }

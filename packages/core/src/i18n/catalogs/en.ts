@@ -1060,4 +1060,7 @@ export const en: Record<string, string> = {
   'hotkeys.preset.minimal.description': 'Only the quick switcher has a hotkey.',
   'hotkeys.preset.custom': 'Custom',
   'palette.recentCommands': 'Recent commands',
+  'hotkeys.copyMarkdown': 'Copy as Markdown',
+  'hotkeys.copied': 'Copied.',
+  'hotkeys.sheetTitle': 'Learning Hub hotkeys',
 }

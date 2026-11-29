@@ -16,6 +16,7 @@ import {
   effectiveKeymap,
   findKeymapConflicts,
   HOTKEY_PRESETS,
+  cheatSheetMarkdown,
   formatHotkey,
   getPreset,
   matchingPreset,
@@ -129,6 +130,23 @@ export function HotkeysSection() {
     }
     setOverrides(pruneOverrides(defs, parsed))
     setNotice(t('hotkeys.importDone'))
+  }
+
+  const copyMarkdown = async () => {
+    const md = cheatSheetMarkdown(
+      defs,
+      keymap,
+      (d) => t(d.titleKey),
+      (k) => t(k),
+      platform,
+      t('hotkeys.sheetTitle'),
+    )
+    try {
+      await navigator.clipboard.writeText(md)
+      setNotice(t('hotkeys.copied'))
+    } catch {
+      setNotice(null)
+    }
   }
 
   const customized = Object.keys(pruneOverrides(defs, overrides)).length
@@ -279,6 +297,9 @@ export function HotkeysSection() {
         </Button>
         <Button variant="secondary" onClick={exportFile}>
           {t('hotkeys.export')}
+        </Button>
+        <Button variant="secondary" onClick={() => void copyMarkdown()}>
+          {t('hotkeys.copyMarkdown')}
         </Button>
         <Button variant="secondary" onClick={() => fileRef.current?.click()}>
           {t('hotkeys.import')}
