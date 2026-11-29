@@ -92,7 +92,7 @@ Read in the tree before writing:
 - **API and events:** internal. Events `tts.cache.hit`, `tts.cache.miss`.
 - **UI:** the cache size and the clear action.
 - **Repo placement:** `packages/core/src/audio/` (exists), `packages/core/src/media.ts` (exists), tests (`new`).
-- **Dependencies:** TTS-002, MED-001, USE-001.
+- **Dependencies:** TTS-002, the media path, USE-001.
 - **Acceptance:**
   - [ ] The key covers text, voice and engine only.
   - [ ] A text edit invalidates and never serves old audio.
@@ -216,7 +216,7 @@ Read in the tree before writing:
 - **API and events:** none public. Events `audio.recorded`.
 - **UI:** the record control with the counter and the explanation.
 - **Repo placement:** `packages/core/src/audio/` (exists), `packages/core/src/media.ts` (exists), tests (`new`).
-- **Dependencies:** PRM-061, MED-001, TTS-002, USE-001.
+- **Dependencies:** PRM-061, the media path, TTS-002, USE-001.
 - **Acceptance:**
   - [ ] The explanation precedes the platform prompt.
   - [ ] A denial leaves the card usable and offers the settings path.

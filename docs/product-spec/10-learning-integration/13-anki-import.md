@@ -155,7 +155,7 @@ Read in the tree before writing:
 - **API and events:** the import route. Events `import.media.imported`, `import.media.skipped`.
 - **UI:** the report's media section.
 - **Repo placement:** `packages/core/src/anki-import/` (exists), `packages/core/src/media.ts`, `html-scan.ts` (exist), tests (`new`).
-- **Dependencies:** IMP-002, IMP-008, MED-001.
+- **Dependencies:** IMP-002, IMP-008, the media path in `packages/core/src/media.ts`.
 - **Acceptance:**
   - [ ] The type allow-list is shared with the upload route.
   - [ ] A collision renames and rewrites every reference.

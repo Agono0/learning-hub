@@ -92,7 +92,7 @@ Read in the tree before writing:
 - **API and events:** `GET /api/readiness/budget` (`new`). Events `readiness.budget.planned`.
 - **UI:** the budget screen with the daily count and the reachability answer.
 - **Repo placement:** `packages/core/src/readiness/gap.ts` (exists), tests (`new`).
-- **Dependencies:** RDY-001, RDY-002, PLT-001 (scheduling).
+- **Dependencies:** RDY-001, RDY-002, SCH-001 (the scheduler).
 - **Acceptance:**
   - [ ] The plan is ordered by gain.
   - [ ] An unreachable target is stated as unreachable with the two options.

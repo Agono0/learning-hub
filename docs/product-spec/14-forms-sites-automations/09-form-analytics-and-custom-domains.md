@@ -187,7 +187,7 @@ Read in the tree before writing:
 - **API and events:** internal; used by SDO-001 and SDO-002.
 - **UI:** the owner-facing message for a refused host.
 - **Repo placement:** `packages/core/src/share-channels/host-policy.ts`, `bounded-body.ts` (exist), `apps/web/src/server/pinned-fetch-node.ts`, `bounded-fetch.ts` (exist), tests (`new` for the four cases).
-- **Dependencies:** SDO-001, SDO-002, API-019.
+- **Dependencies:** SDO-001, SDO-002, SDO-003.
 - **Acceptance:**
   - [ ] A private or loopback address is refused before connection.
   - [ ] A chain over three hops is refused with the last host named.

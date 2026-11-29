@@ -135,7 +135,7 @@ Read in the tree before writing:
 
 ### SUP-001 Support sees state, never content, and every look is recorded
 
-- **Parent / sub-features:** root of 15.7 support. Children SUP-002 (grants).
+- **Parent / sub-features:** root of 15.7 support. No children; grants are in ENT-002.
 - **What it does:** A support view shows a workspace's plan, limits, usage, error codes and audit trail, and never page or card content; every look at a workspace is recorded and visible to its owner.
 - **Rules and edge cases:**
   - 1. The view shows identifiers, plan state, meters, recent error codes with request ids, and the audit trail. It does not show page text, card text, attachments or answers.

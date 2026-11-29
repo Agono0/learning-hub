@@ -13,7 +13,7 @@ Read in the tree before writing:
 
 ### CLX-001 One command set, one help page, no hidden commands
 
-- **Parent / sub-features:** root of 14.8. Children CLX-002 (input), CLX-003 (output), CLX-004 (offline). Related PAPI-001.
+- **Parent / sub-features:** root of 14.8. Child CLX-002 (input, exit codes and output). Related PAPI-001.
 - **What it does:** Every command the product can do is listed in `help`, and the list is generated from the registry, so a command cannot exist without appearing.
 - **Rules and edge cases:**
   - 1. The registry in `apps/cli/src/commands/registry.ts` is the only source of the help list; a command not in the registry cannot dispatch.
@@ -75,7 +75,7 @@ Read in the tree before writing:
 
 ### MCP-001 Tools are narrow, capped and refuse rather than truncate
 
-- **Parent / sub-features:** root of 14.8 MCP. Children MCP-002 (argument cap), MCP-003 (result shape), MCP-004 (safety).
+- **Parent / sub-features:** root of 14.8 MCP. Child MCP-002 (authority). Argument cap and result shape are rules 1 to 4 here.
 - **What it does:** Each MCP tool does one thing, declares its arguments with a schema, and refuses a call that is too large or outside its scope instead of silently trimming it.
 - **Rules and edge cases:**
   - 1. `apps/mcp/src/tool-kit.ts` defines the contract: `json(value)` for the result, `MAX_TOOL_ARGS_BYTES = 1_000_000` and `checkArgsSize(args)` returning an error result before the call runs.
