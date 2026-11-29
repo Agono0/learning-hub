@@ -128,7 +128,7 @@ export class AmbientEngine {
    * safety caps (AMB-105) are applied before anything reaches the graph, and
    * the tonal/master rule can lower the effective master for this apply.
    */
-  async applyMixer(next: MixerState): Promise<void> {
+  async applyMixer(next: MixerState, opts?: { fadeMs?: number }): Promise<void> {
     const ctx = await this.ensureGraph()
     const safe = applySafetyCapsToMixer(next)
     const adjustment = enforceTonalMasterRule(safe)
@@ -137,11 +137,14 @@ export class AmbientEngine {
     const now = ctx.currentTime
 
     // Bus carries master curve x headroom; per-channel gains stay relative.
+    // The bus ramp uses the caller's fade when given (audio sessions ramp
+    // resumes from zero over 300 ms, AMB-104 rule 4) and the minimum
+    // anti-pop ramp otherwise.
     rampTo(
       this.busGain!.gain,
       ctx,
       volumeToGain(state.masterVolume) * scale * MIXER_LIMITS.masterGainCap,
-      MIXER_LIMITS.minToggleRampMs,
+      opts?.fadeMs ?? MIXER_LIMITS.minToggleRampMs,
     )
 
     const wanted = new Map(state.channels.map((c) => [c.sound, c]))
