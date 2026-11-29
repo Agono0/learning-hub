@@ -83,8 +83,8 @@ export function createBackupPost(maxBytes: number) {
     const result = restoreAll(payload)
     return Response.json({ ok: true, mode: 'replace', ...result })
   })
-  return async (req: Request) => {
-    const response = await handler(req)
+  return async (req: Request, context?: unknown) => {
+    const response = await handler(req, context)
     if (new URL(req.url).searchParams.get('action') === 'inspect') {
       response.headers.set('cache-control', 'no-store')
     }

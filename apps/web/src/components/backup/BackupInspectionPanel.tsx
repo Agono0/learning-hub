@@ -100,7 +100,7 @@ export function BackupInspectionPanel({ state, busy, onInspect, onRestore }: Pro
         </button>
       </div>
       {replaceOpen && allowed && (
-        <div className="space-y-2 rounded-lg border border-red-500 p-3">
+        <div className="space-y-2 rounded-lg border border-rose-500 p-3">
           <p>
             Full Replace is destructive. It clears non-device-local tables before loading this file.
           </p>
