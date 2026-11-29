@@ -104,53 +104,62 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 
 ### SNB-005 Share out from the app
 - **Parent / sub-features:** SNB-001.
-- **What it does:** Sharing a note, quote or citation uses the system sheet with plain text and a file option.
+- **What it does:** Share out of the app: the only share-out today is the Arena run summary copied to the clipboard as plain text. A note, quote or citation share follows the same pattern first (copy text), then the system sheet where the browser supports it.
 - **Rules and edge cases:**
-  1. Plain text first.
-  2. File export optional.
-  3. Citation formatting from CIT-001.
-  4. No private tags included.
-  5. Preview before sharing.
-  6. Cancel safe.
-- **Data:** none.
-- **API and events:** none.
-- **UI:** a screen or setting.
+  1. Verified pattern: `formatRunShareText(run)` is pure and local, builds text from the player's numbers only, and says 'Self-reported practice log.' It includes no id, deck name or card text. Share-out of notes uses the same rule: a pure formatter in core, no network.
+  2. Verified: `CopyRunSummary` copies with `navigator.clipboard.writeText`, shows 'Copied' or 'Copy failed' and resets the label after 2500 ms. No code in `apps/web` calls `navigator.share`, so the system sheet is new (a grep of `apps/web/src` and `apps/web/app` found none).
+  3. Rule: share text order is quote, then note, then citation line (CIT-001 format); plain text first, file export (Markdown) only as a second button.
+  4. Rule: private tags (any tag the user marked private) and the source local file path are never in the text; a note with only private tags shows 'Nothing to share' and disables the button.
+  5. Rule: a preview of the exact text shows before the action; the text can be edited in the preview and the edit is not saved back.
+  6. Rule: use the system sheet only when `navigator.share` exists and `navigator.canShare` is not false; otherwise copy. A user cancel (AbortError) is silent and is not an error.
+  7. Rule: maximum shared text is 5000 characters; a longer note is cut at a sentence end with 'Cut for sharing' shown in the preview (proposal).
+  8. Rule: the state is text ('Copied', 'Copy failed', 'Shared'), reset after 2500 ms as in the verified button.
+- **Data:** Share payload `{title, text, kind: 'note'|'quote'|'citation', truncated: boolean}`; nothing stored.
+- **API and events:** Pure `formatShareText(input): ShareText` (new); events `share.out {kind, method: 'copy'|'system'|'file', ok}` with no text.
+- **UI:** Share button on note, quote and citation rows; preview sheet with editable text, Copy, Share (when supported), Save as file; one live status line.
 - **Repo placement:** `packages/core/src/intake/share-out.ts` (new), tests `packages/core/tests/share-out.test.ts` (new)
 - **Dependencies:** CIT-001
 - **Acceptance:**
-  - [ ] Behavior matches the rules.
-  - [ ] State is shown in text.
-  - [ ] Works with keyboard.
-  - [ ] Both languages.
-- **Test plan:** unit and UI test.
-- **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
-- **Arabic and RTL:** no direction-specific behavior.
+  - [ ] Copy shows 'Copied' then resets after 2500 ms.
+  - [ ] Text over 5000 characters is cut at a sentence end and the preview says so.
+  - [ ] A note with only private tags cannot be shared.
+  - [ ] Cancelling the system sheet shows no error.
+  - [ ] The output never contains a private tag or file path.
+  - [ ] Copy, preview and send work by keyboard.
+- **Test plan:** Tests (new, `packages/core/tests/share-out.test.ts` and a component test): `quote_note_citation_order`, `private_tag_excluded`, `only_private_tags_disabled`, `file_path_never_included`, `5001_chars_cut_at_sentence`, `abort_error_silent`, `no_navigator_share_falls_back_to_copy`, `clipboard_reject_shows_copy_failed`, `status_resets_2500ms` (fake timers), `event_has_no_text`. Existing model: the 6 formatter cases in `arena-share.test.ts` (recap, boss and defeat, one crit, optional lines, accuracy clamp, no ids).
+- **Sources:** `apps/web/public/manifest.webmanifest`, `apps/web/src/components/arena/CopyRunSummary.tsx`, `packages/core/src/arena/share.ts` and `packages/core/tests/arena-share.test.ts` (read).
+- **Baseline:** `[~]` the pure formatter pattern and a clipboard button exist for Arena runs (verified); `navigator.share` is not used anywhere in `apps/web` (grep); note, quote and citation share-out is `[ ]`.
+- **Arabic and RTL:** Shared text keeps its own direction; join with a newline, not a middle dot, in Arabic output (the verified Arena text uses a middle dot).
 
 ### SNB-006 Shared item errors and recovery
 - **Parent / sub-features:** SNB-001.
-- **What it does:** Failed shares stay in a retry list.
+- **What it does:** Shared items that fail to land must stay visible and recoverable. The share target itself does not exist yet, so this entry sets the failure list the target needs.
 - **Rules and edge cases:**
-  1. Reason in text.
-  2. Retry and delete.
-  3. Persist across restarts.
-  4. Size and type reasons.
-  5. No silent loss.
-  6. Count in badge.
-- **Data:** none.
-- **API and events:** none.
-- **UI:** a screen or setting.
+  1. Verified: `manifest.webmanifest` has `start_url` '/', `scope` '/', `display` standalone and 3 icons, and no `share_target` member, so the installed app cannot receive a share today.
+  2. Verified in `apps/web/public/sw.js` (read earlier): non GET calls are not cached and there is no outbox, so a share posted while offline is lost unless the app stores it first.
+  3. Rule: the receiving page stores the shared payload locally before any network call (OFL rows), so a crash or offline state keeps it.
+  4. Rule: each failed item keeps `{reason, at, tries}`; reasons are fixed codes: `too_large`, `unsupported_type`, `offline`, `server_error`, `blocked_url`, each with one plain sentence.
+  5. Rule: limits come from the real routes: article text 5242880 bytes, import file 10 MB for txt and json, 50 MB for apkg (verified in the ingest and import routes); a share over the limit gets `too_large` and is not retried automatically.
+  6. Rule: `offline` and `server_error` retry with the verified `RETRY_BASE_MS` 800 doubling up to `RETRY_CAP_MS` 15000, at most 2 automatic retries (`RETRY_MAX_ATTEMPTS`), then wait for the user.
+  7. Rule: Retry and Delete are per item; Delete asks nothing but offers Undo for 8 seconds (proposal).
+  8. Rule: the badge on the inbox shows the failed count, capped at '9+', and the list is in text, never color alone.
+  9. Rule: failed items persist across restart and are never deleted by the app itself.
+- **Data:** Failed item `{id, kind, payloadRef, reason, tries, firstFailedAt, lastTriedAt}` in local storage; reasons enumerated above.
+- **API and events:** Pure `classifyShareFailure(err|status): reason` (new, reuses the 8 core error codes); events `share.failed {reason}`, `share.retry`, `share.deleted`.
+- **UI:** Inbox section 'Could not save (3)' with the reason sentence, Retry, Delete, and an Undo toast.
 - **Repo placement:** `packages/core/src/intake/errors.ts` (new), tests `packages/core/tests/errors.test.ts` (new)
 - **Dependencies:** FDV-006
 - **Acceptance:**
-  - [ ] Behavior matches the rules.
-  - [ ] State is shown in text.
-  - [ ] Works with keyboard.
-  - [ ] Both languages.
-- **Test plan:** unit and UI test.
-- **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
-- **Arabic and RTL:** no direction-specific behavior.
+  - [ ] A 5242881 byte article is `too_large` with no auto retry.
+  - [ ] An offline share is kept and retried after reconnect.
+  - [ ] After 2 failed automatic retries the item waits for the user.
+  - [ ] The badge shows '9+' for 12 failures.
+  - [ ] A restart keeps every failed item.
+  - [ ] Delete can be undone for 8 seconds.
+- **Test plan:** Tests (new): `size_5242881_too_large`, `offline_kept_and_retried`, `two_auto_retries_then_wait` (fake timers, delays 800 and 1600), `badge_caps_9_plus`, `restart_keeps_items`, `delete_undo_8s`, `blocked_url_code`, `reason_has_text_not_color`, `status_413_maps_too_large`, `status_502_maps_server_error`.
+- **Sources:** `apps/web/public/manifest.webmanifest`, `apps/web/public/sw.js`, `packages/core/src/errors/index.ts` and the ingest and import routes (read).
+- **Baseline:** `[ ]` no share target, failure list or outbox exists (manifest and `sw.js` read); the error codes, retry constants and size limits it reuses exist.
+- **Arabic and RTL:** Reason sentences exist in Arabic; the badge uses Arabic-Indic digits when that setting is on.
 
 ### SNB-007 Desktop drag and drop and protocol links
 - **Parent / sub-features:** SNB-001.
