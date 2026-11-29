@@ -106,7 +106,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Res
   3. Shared iPad: all users share one privilege state; the app never implies per-user privacy there.
   4. An alert can trigger even with Wi-Fi off, for example a Bonjour operation with peer-to-peer Wi-Fi enabled; the UI explains this when it happens.
   5. App extensions share the container app's privilege state; extension types that run in the background are denied while undetermined, so extensions never initiate discovery.
-  6. On macOS, privilege state is per user account; launchd daemons, root processes and Terminal or SSH command-line tools are allowed automatically, while launchd agents are not; the CLI (PLAT-070) documents this difference.
+  6. On macOS, privilege state is per user account; launchd daemons, root processes and Terminal or SSH command-line tools are allowed automatically, while launchd agents are not; the CLI (PLAT-104) documents this difference.
   7. On macOS the spawning app is treated as responsible for helper processes, so the alert names the app; helpers never prompt separately.
   8. Documented macOS quirks (short-lived processes may never see the alert; multiple installed versions can confuse System Settings) are linked in the support doc (`new`).
 - **Data:** None.
