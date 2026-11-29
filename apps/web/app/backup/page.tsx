@@ -38,14 +38,20 @@ import { StatusLineView, type StatusLine } from '@/components/StatusLineView'
 import { SectionHeader } from '@/components/ui/section-header'
 import {
   AlertDialog,
-  AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
-  AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
+import { BackupInspectionPanel } from '@/components/backup/BackupInspectionPanel'
+import {
+  canRestoreBackup,
+  finishInspection,
+  startInspection,
+  type BackupInspection,
+  type InspectionState,
+} from '@/lib/backup-inspection-state'
 import { useGsapCountUp } from '@/lib/useGsapCountUp'
 
 type SyncProviderKind = 'none' | 'dropbox' | 'github' | 'gdrive' | 'webdav'
@@ -162,6 +168,35 @@ export default function BackupPage() {
     encrypted: boolean
     data: unknown
   } | null>(null)
+
+  const inspectionSequence = useRef(0)
+  const [inspection, setInspection] = useState<InspectionState>({ id: 0, status: 'idle' })
+  const invalidateInspection = () => {
+    const id = ++inspectionSequence.current
+    setInspection({ id, status: 'idle' })
+  }
+  const inspectPendingBackup = async () => {
+    if (!pendingBackup || restoreMutation.isPending) return
+    const id = ++inspectionSequence.current
+    setInspection(startInspection(id))
+    try {
+      const body = restorePassphrase
+        ? { envelope: pendingBackup.data, passphrase: restorePassphrase }
+        : pendingBackup.data
+      const result = await apiSend<{ ok: boolean; inspection: BackupInspection }>(
+        '/api/backup?action=inspect',
+        'POST',
+        body,
+      )
+      setInspection((state) => finishInspection(state, id, { inspection: result.inspection }))
+    } catch (error) {
+      setInspection((state) =>
+        finishInspection(state, id, {
+          error: error instanceof Error ? error.message : 'Could not inspect backup',
+        }),
+      )
+    }
+  }
 
   // Cloud sync form state
   const [provider, setProvider] = useState<SyncProviderKind>('none')
@@ -339,6 +374,11 @@ export default function BackupPage() {
 
   /** Route one dropped/picked file by extension (json is sniffed: backup vs encrypted vs deck). */
   const handleFile = async (file: File) => {
+    if (restoreMutation.isPending) return
+    invalidateInspection()
+    const selection = inspectionSequence.current
+    setPendingBackup(null)
+    setRestorePassphrase('')
     if (file.name.endsWith('.apkg')) {
       if (file.size > APKG_MAX_BYTES) {
         log({ kind: 'error', text: `${file.name} exceeds the 50MB .apkg limit` })
@@ -349,6 +389,10 @@ export default function BackupPage() {
       return
     }
 
+    if (file.size > 64 * 1024 * 1024) {
+      log({ kind: 'error', text: 'File exceeds the 64MB backup limit' })
+      return
+    }
     const text = await file.text()
     if (file.name.endsWith('.txt')) {
       importMutation.mutate({ kind: 'txt', payload: text, deckName: deckName || undefined })
@@ -363,6 +407,7 @@ export default function BackupPage() {
       return
     }
     if (isEncryptedEnvelope(parsed)) {
+      if (selection !== inspectionSequence.current) return
       setPendingBackup({
         name: file.name,
         tables: 0,
@@ -373,6 +418,7 @@ export default function BackupPage() {
       return
     }
     if (isBackupEnvelope(parsed)) {
+      if (selection !== inspectionSequence.current) return
       const tables = Object.keys(parsed.tables)
       const rows = tables.reduce(
         (n, t) => n + (Array.isArray(parsed.tables[t]) ? parsed.tables[t]!.length : 0),
@@ -957,10 +1003,14 @@ export default function BackupPage() {
       <AlertDialog
         open={pendingBackup !== null}
         onOpenChange={(open) => {
-          if (!open) setPendingBackup(null)
+          if (!open && !restoreMutation.isPending) {
+            setPendingBackup(null)
+            setRestorePassphrase('')
+            invalidateInspection()
+          }
         }}
       >
-        <AlertDialogContent>
+        <AlertDialogContent className="max-h-[90dvh] overflow-y-auto">
           <AlertDialogHeader>
             <AlertDialogTitle className="flex items-center gap-2 text-lg font-bold">
               <GitMerge className="h-5 w-5 text-indigo-400" /> Import backup snapshot
@@ -974,8 +1024,8 @@ export default function BackupPage() {
             ) : (
               <AlertDialogDescription>
                 <span className="font-medium text-strong">{pendingBackup?.name}</span> contains{' '}
-                {pendingBackup?.rows ?? 0} rows across {pendingBackup?.tables ?? 0} tables. Choose
-                how to apply it.
+                {pendingBackup?.rows ?? 0} rows across {pendingBackup?.tables ?? 0} tables
+                (unverified). Inspect it before choosing how to apply it.
               </AlertDialogDescription>
             )}
           </AlertDialogHeader>
@@ -987,58 +1037,31 @@ export default function BackupPage() {
                 className="input w-full"
                 placeholder="Enter encryption passphrase to unlock"
                 value={restorePassphrase}
-                onChange={(e) => setRestorePassphrase(e.target.value)}
+                aria-label="Backup encryption passphrase"
+                disabled={restoreMutation.isPending}
+                onChange={(e) => {
+                  setRestorePassphrase(e.target.value)
+                  invalidateInspection()
+                }}
               />
             </div>
           )}
 
-          <div className="rounded-xl border border-indigo-500/30 bg-indigo-500/5 p-3 text-xs text-secondary">
-            <div className="font-semibold text-hub-accent">
-              Smart Merge (Recommended — Non-Destructive)
-            </div>
-            <div className="mt-1 text-faint">
-              Unions append-only review logs &amp; XP, replays FSRS-6 intervals on cards reviewed on
-              both devices, and remaps colliding offline IDs without deleting local work.
-            </div>
-          </div>
-
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            {/* preventDefault keeps the dialog open while the restore runs —
-                in-flight feedback stays visible (as the previous modal did). */}
-            <AlertDialogAction
-              variant="destructive"
-              disabled={restoreMutation.isPending}
-              onClick={(e) => {
-                e.preventDefault()
-                if (pendingBackup) {
-                  restoreMutation.mutate({
-                    mode: 'replace',
-                    data: pendingBackup.data,
-                    passphrase: restorePassphrase || undefined,
-                  })
-                }
-              }}
-            >
-              <AlertTriangle className="h-3.5 w-3.5" /> Replace All (Destructive)
-            </AlertDialogAction>
-            <AlertDialogAction
-              disabled={restoreMutation.isPending}
-              onClick={(e) => {
-                e.preventDefault()
-                if (pendingBackup) {
-                  restoreMutation.mutate({
-                    mode: 'merge',
-                    data: pendingBackup.data,
-                    passphrase: restorePassphrase || undefined,
-                  })
-                }
-              }}
-            >
-              <GitMerge className="h-4 w-4" />{' '}
-              {restoreMutation.isPending ? 'Merging…' : 'Smart Merge'}
-            </AlertDialogAction>
-          </AlertDialogFooter>
+          <BackupInspectionPanel
+            key={inspection.id}
+            state={inspection}
+            busy={restoreMutation.isPending}
+            onInspect={() => void inspectPendingBackup()}
+            onRestore={(mode) => {
+              if (!pendingBackup || !canRestoreBackup(inspection, restoreMutation.isPending)) return
+              restoreMutation.mutate({
+                mode,
+                data: pendingBackup.data,
+                passphrase: restorePassphrase || undefined,
+              })
+            }}
+          />
+          <AlertDialogCancel disabled={restoreMutation.isPending}>Cancel</AlertDialogCancel>
         </AlertDialogContent>
       </AlertDialog>
     </ClayIn>
