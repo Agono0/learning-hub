@@ -101,3 +101,4 @@ export * from './database-calendar'
 export * from './database-timeline'
 
 export * from './database-chart'
+export * from './daily-notes'

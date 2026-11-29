@@ -359,6 +359,66 @@ export function triageHighlight(
 }
 
 /**
+ * Add one highlight by hand (the user typed or pasted it) with an optional
+ * note and an optional link to an existing card. A manual highlight starts
+ * kept (triaged = 1) because the user chose it. Returns null when the source
+ * or the card does not exist. No migration: highlights.note and
+ * highlights.card_id are existing columns.
+ */
+export function createManualHighlight(
+  input: { sourceId: number; text: string; note?: string | null; cardId?: number | null },
+  opts: { db?: LearningHubDB } = {},
+): HighlightRow | null {
+  const db = opts.db ?? getDb()
+  const text = input.text.trim()
+  if (!text) return null
+  const [source] = db.select().from(sources).where(eq(sources.id, input.sourceId)).limit(1).all()
+  if (!source) return null
+  if (input.cardId != null && !cardExists(db, input.cardId)) return null
+  const [row] = db
+    .insert(highlights)
+    .values({
+      sourceId: input.sourceId,
+      text,
+      note: input.note?.trim() || null,
+      cardId: input.cardId ?? null,
+      strength: 0.5,
+      triaged: 1 as HighlightTriage,
+    })
+    .returning()
+    .all()
+  return row ?? null
+}
+
+function cardExists(db: LearningHubDB, id: number): boolean {
+  return db.select({ id: cards.id }).from(cards).where(eq(cards.id, id)).limit(1).all().length > 0
+}
+
+/**
+ * Link a highlight to a card (or clear the link with cardId = null) and/or set
+ * its note (null clears it). Fields left undefined are untouched.
+ * Returns 'not-found' for an unknown highlight and 'no-card' for an unknown card.
+ */
+export function updateHighlightLink(
+  id: number,
+  patch: { cardId?: number | null; note?: string | null },
+  opts: { db?: LearningHubDB } = {},
+): HighlightRow | 'not-found' | 'no-card' {
+  const db = opts.db ?? getDb()
+  const [row] = db.select().from(highlights).where(eq(highlights.id, id)).limit(1).all()
+  if (!row) return 'not-found'
+  const set: { cardId?: number | null; note?: string | null } = {}
+  if (patch.cardId !== undefined) {
+    if (patch.cardId !== null && !cardExists(db, patch.cardId)) return 'no-card'
+    set.cardId = patch.cardId
+  }
+  if (patch.note !== undefined) set.note = patch.note?.trim() || null
+  if (Object.keys(set).length === 0) return row
+  const [next] = db.update(highlights).set(set).where(eq(highlights.id, id)).returning().all()
+  return next ?? row
+}
+
+/**
  * Get or create an SQ3R guided study session for a source.
  * Automatically generates survey headings from Markdown/content if session is newly created.
  */
