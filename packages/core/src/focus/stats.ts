@@ -5,8 +5,8 @@
  */
 
 import {
-  addDays,
-  daysBetween,
+  addDaysToKey,
+  daysBetweenKeys,
   monthKeyFor,
   secondsToDisplayMinutes,
   sessionDayKey,
@@ -96,11 +96,11 @@ export function perDaySeries(
   records: readonly FocusSessionLike[],
   input: FocusStatsInput & { days: number },
 ): DayPoint[] {
-  const start = addDays(input.todayKey, -(input.days - 1))
+  const start = addDaysToKey(input.todayKey, -(input.days - 1))
   const byDay = new Map<DateKey, { seconds: number; crossed: boolean }>()
   for (const r of records) {
     const key = sessionDayKey(r)
-    if (daysBetween(start, key) < 0 || daysBetween(key, input.todayKey) < 0) continue
+    if (daysBetweenKeys(start, key) < 0 || daysBetweenKeys(key, input.todayKey) < 0) continue
     const entry = byDay.get(key) ?? { seconds: 0, crossed: false }
     entry.seconds += r.focusedSeconds
     const hours = (Date.parse(r.endedAt) - Date.parse(r.startedAt)) / 3_600_000
@@ -109,7 +109,7 @@ export function perDaySeries(
   }
   const out: DayPoint[] = []
   for (let d = 0; d < input.days; d++) {
-    const key = addDays(start, d)
+    const key = addDaysToKey(start, d)
     const entry = byDay.get(key)
     out.push({
       date: key,
@@ -130,11 +130,11 @@ export function bestHours(
   input: FocusStatsInput,
 ): HourBand[] {
   const days = input.bestHoursDays ?? 90
-  const start = addDays(input.todayKey, -(days - 1))
+  const start = addDaysToKey(input.todayKey, -(days - 1))
   const bands = new Map<number, { seconds: number; sessions: number }>()
   for (const r of records) {
     const key = sessionDayKey(r)
-    if (daysBetween(start, key) < 0 || daysBetween(key, input.todayKey) < 0) continue
+    if (daysBetweenKeys(start, key) < 0 || daysBetweenKeys(key, input.todayKey) < 0) continue
     const hour = new Date(r.startedAt).getHours()
     const band = bands.get(hour) ?? { seconds: 0, sessions: 0 }
     band.seconds += r.focusedSeconds
@@ -159,13 +159,13 @@ export function compareWithPrevious(
   input: FocusStatsInput & { periodDays: number },
 ): PeriodComparison {
   const { periodDays, todayKey } = input
-  const currentStart = addDays(todayKey, -(periodDays - 1))
-  const previousStart = addDays(currentStart, -periodDays)
+  const currentStart = addDaysToKey(todayKey, -(periodDays - 1))
+  const previousStart = addDaysToKey(currentStart, -periodDays)
   const inRange = (r: FocusSessionLike, from: DateKey, to: DateKey) => {
     const key = sessionDayKey(r)
-    return daysBetween(from, key) >= 0 && daysBetween(key, to) >= 0
+    return daysBetweenKeys(from, key) >= 0 && daysBetweenKeys(key, to) >= 0
   }
-  const previousEnd = addDays(currentStart, -1)
+  const previousEnd = addDaysToKey(currentStart, -1)
   const current = records.filter((r) => inRange(r, currentStart, todayKey))
   const previous = records.filter((r) => inRange(r, previousStart, previousEnd))
   const currentSeconds = sumSeconds(current)

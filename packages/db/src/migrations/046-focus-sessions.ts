@@ -21,7 +21,7 @@ export const focusSessionsMigration: Migration = {
   id: 46,
   name: 'focus-sessions',
   up(ctx) {
-    ctx.raw.exec(`CREATE TABLE IF NOT EXISTS "focus_sessions" (
+    ctx.raw.exec(`CREATE TABLE IF NOT EXISTS "focus_session_records" (
       "id" TEXT PRIMARY KEY,
       "started_at" TEXT NOT NULL,
       "ended_at" TEXT NOT NULL,
@@ -39,7 +39,7 @@ export const focusSessionsMigration: Migration = {
       "deleted_at" TEXT,
       "created_at" TEXT NOT NULL
     );`)
-    ctx.createIndex('focus_sessions_local_date_idx', 'focus_sessions', ['local_date'])
-    ctx.createIndex('focus_sessions_task_idx', 'focus_sessions', ['task_id'])
+    ctx.createIndex('focus_session_records_local_date_idx', 'focus_session_records', ['local_date'])
+    ctx.createIndex('focus_session_records_task_idx', 'focus_session_records', ['task_id'])
   },
 }

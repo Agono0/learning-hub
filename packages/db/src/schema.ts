@@ -3247,3 +3247,42 @@ export const workspacePageLinks = table(
     index('workspace_page_links_target_idx').on(t.targetPageId),
   ],
 )
+// ─── Ambient focus (bundle 5) ───────────────────────────────────────────────
+
+/**
+ * Focus session records (AMB-900): the complete, privacy-safe field set
+ * (rule 5: no window titles, app names, paths or keystrokes columns).
+ * Named `focus_session_records` because the older `focus_sessions` table
+ * belongs to the addiction-helper focus lock, a different concept.
+ * `localDate` freezes the local calendar date (AMB-902 rule 6); seconds
+ * throughout, rounding is display-only (AMB-907 rule 5); `taskLabel`
+ * keeps the task title at record time so deleting the task keeps history
+ * (rule 7); `correctedAt` marks edits outside the 7-day window (rule 4).
+ * Deletes are soft tombstones so the next sync propagates them.
+ */
+export const focusSessionRecords = table(
+  'focus_session_records',
+  {
+    id: text('id').primaryKey(),
+    startedAt: text('started_at').notNull(),
+    endedAt: text('ended_at').notNull(),
+    localDate: text('local_date').notNull(),
+    plannedMinutes: integer('planned_minutes').notNull(),
+    focusedSeconds: integer('focused_seconds').notNull(),
+    breaks: integer('breaks').notNull().default(0),
+    taskId: text('task_id'),
+    taskLabel: text('task_label'),
+    courseId: text('course_id'),
+    rating: integer('rating'),
+    roomId: text('room_id'),
+    noteId: text('note_id'),
+    correctedAt: text('corrected_at'),
+    deletedAt: text('deleted_at'),
+    createdAt: text('created_at').notNull(),
+  },
+  (t) => [
+    index('focus_session_records_local_date_idx').on(t.localDate),
+    index('focus_session_records_task_idx').on(t.taskId),
+  ],
+)
+export type FocusSessionRecordRow = typeof focusSessionRecords.$inferSelect

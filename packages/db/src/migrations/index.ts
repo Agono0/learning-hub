@@ -52,12 +52,13 @@ import { shareChannelSubscriptionInviteToken } from './039-share-channel-subscri
 import { notesImportMigration } from './040-notes-import'
 import { designsMigration } from './041-designs'
 import { scenesMigration } from './045-scenes'
-import { focusSessionsMigration } from './045-focus-sessions'
 import { focusSessionsMigration } from './046-focus-sessions'
 import type { Migration } from './runner'
 import { plansUsageMigration } from './042-plans-usage'
 import { planLifecycleMigration } from './043-plan-lifecycle'
 import { pagesWorkspacesMigration } from './044-pages-workspaces'
+import { focusSessionsMigration } from './046-focus-sessions'
+import type { Migration } from './runner'
 
 export const MIGRATIONS: readonly Migration[] = [
   baseline,

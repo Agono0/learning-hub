@@ -38,14 +38,14 @@ export function crossesMidnight(record: {
 }
 
 /** Adds days to a date key, returning a new key. */
-export function addDays(key: DateKey, days: number): DateKey {
+export function addDaysToKey(key: DateKey, days: number): DateKey {
   const d = new Date(`${key}T00:00:00Z`)
   d.setUTCDate(d.getUTCDate() + days)
   return d.toISOString().slice(0, 10)
 }
 
 /** Days from a to b (b - a), whole days. */
-export function daysBetween(a: DateKey, b: DateKey): number {
+export function daysBetweenKeys(a: DateKey, b: DateKey): number {
   return Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86_400_000)
 }
 
@@ -62,7 +62,7 @@ export function isoWeekday(key: DateKey): number {
  */
 export function weekStartFor(key: DateKey, firstDayOfWeek: number): DateKey {
   const shift = (isoWeekday(key) - firstDayOfWeek + 7) % 7
-  return addDays(key, -shift)
+  return addDaysToKey(key, -shift)
 }
 
 /** Month bucket 'YYYY-MM' of a date key (rule 4). */

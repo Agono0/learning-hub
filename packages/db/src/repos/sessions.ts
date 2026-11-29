@@ -15,10 +15,10 @@ import {
   type FocusSessionRecord,
   type SessionEdit,
 } from '@learning-hub/core'
-import { focusSessions } from '../schema'
+import { focusSessionRecords } from '../schema'
 import { getDb, type LearningHubDB } from '../index'
 
-export type SessionRecordRow = typeof focusSessions.$inferSelect
+export type SessionRecordRow = typeof focusSessionRecords.$inferSelect
 
 function rowToRecord(row: SessionRecordRow): FocusSessionRecord {
   return {
@@ -44,9 +44,9 @@ export function listSessionRecords(database?: LearningHubDB): SessionRecordRow[]
   const conn = database ?? getDb()
   return conn
     .select()
-    .from(focusSessions)
-    .where(isNull(focusSessions.deletedAt))
-    .orderBy(asc(focusSessions.startedAt))
+    .from(focusSessionRecords)
+    .where(isNull(focusSessionRecords.deletedAt))
+    .orderBy(asc(focusSessionRecords.startedAt))
     .all()
 }
 
@@ -55,9 +55,9 @@ export function listSessionsForDay(dayKey: string, database?: LearningHubDB): Se
   const conn = database ?? getDb()
   return conn
     .select()
-    .from(focusSessions)
-    .where(and(eq(focusSessions.localDate, dayKey), isNull(focusSessions.deletedAt)))
-    .orderBy(asc(focusSessions.startedAt))
+    .from(focusSessionRecords)
+    .where(and(eq(focusSessionRecords.localDate, dayKey), isNull(focusSessionRecords.deletedAt)))
+    .orderBy(asc(focusSessionRecords.startedAt))
     .all()
 }
 
@@ -68,8 +68,8 @@ export function getSessionRecord(
   const conn = database ?? getDb()
   return conn
     .select()
-    .from(focusSessions)
-    .where(and(eq(focusSessions.id, id), isNull(focusSessions.deletedAt)))
+    .from(focusSessionRecords)
+    .where(and(eq(focusSessionRecords.id, id), isNull(focusSessionRecords.deletedAt)))
     .get()
 }
 
@@ -86,7 +86,7 @@ export function insertSessionRecord(
   if (!record) return null
   const conn = database ?? getDb()
   conn
-    .insert(focusSessions)
+    .insert(focusSessionRecords)
     .values({
       id: record.id,
       startedAt: record.startedAt,
@@ -125,14 +125,14 @@ export function editSessionRecord(
   if (!row) return undefined
   const { record, correction } = applySessionEdit(rowToRecord(row), edit, new Date())
   conn
-    .update(focusSessions)
+    .update(focusSessionRecords)
     .set({
       endedAt: record.endedAt,
       focusedSeconds: record.focusedSeconds,
       rating: record.rating ?? null,
       correctedAt: record.correctedAt ?? null,
     })
-    .where(eq(focusSessions.id, id))
+    .where(eq(focusSessionRecords.id, id))
     .run()
   return { record, correction }
 }
@@ -144,9 +144,9 @@ export function editSessionRecord(
 export function deleteSessionRecord(id: string, database?: LearningHubDB): void {
   const conn = database ?? getDb()
   conn
-    .update(focusSessions)
+    .update(focusSessionRecords)
     .set({ deletedAt: new Date().toISOString() })
-    .where(eq(focusSessions.id, id))
+    .where(eq(focusSessionRecords.id, id))
     .run()
 }
 
@@ -154,10 +154,10 @@ export function deleteSessionRecord(id: string, database?: LearningHubDB): void 
 export function listSessionTaskLabels(database?: LearningHubDB): string[] {
   const conn = database ?? getDb()
   const rows = conn
-    .select({ taskLabel: focusSessions.taskLabel })
-    .from(focusSessions)
-    .where(isNull(focusSessions.deletedAt))
-    .orderBy(desc(focusSessions.startedAt))
+    .select({ taskLabel: focusSessionRecords.taskLabel })
+    .from(focusSessionRecords)
+    .where(isNull(focusSessionRecords.deletedAt))
+    .orderBy(desc(focusSessionRecords.startedAt))
     .all()
   const seen = new Set<string>()
   for (const r of rows) {

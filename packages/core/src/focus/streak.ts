@@ -7,8 +7,8 @@
  */
 
 import {
-  addDays,
-  daysBetween,
+  addDaysToKey,
+  daysBetweenKeys,
   isoWeekday,
   sessionDayKey,
   weekStartFor,
@@ -80,9 +80,9 @@ export function computeStreak(
   let runFrom: DateKey | null = null
   let runCounted = 0
 
-  const days = daysBetween(firstKey, input.todayKey)
+  const days = daysBetweenKeys(firstKey, input.todayKey)
   for (let i = 0; i <= days; i++) {
-    const key = addDays(firstKey, i)
+    const key = addDaysToKey(firstKey, i)
     if (dayCounts(key)) {
       if (runFrom === null) runFrom = key
       runCounted += 1
