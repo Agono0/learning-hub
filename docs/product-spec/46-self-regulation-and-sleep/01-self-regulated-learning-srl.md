@@ -173,6 +173,6 @@ Header: read on branch `docs/product-spec-1`, code read at `main`. Template: `..
   - [ ] If persistence is added, a reload restores the last session and the index history shows more than one point.
   - [ ] The scale of any new input schema matches the engine (0..1) or documents a conversion.
 - **Test plan:** a grep-based guard test for unused exports; a route test once a route exists.
-- **Sources:** `packages/core/src/srl/self-regulated-learning-engine.ts`, `apps/web/src/components/SelfRegulatedLearningStudio.tsx`, `packages/core/tests/td02-contract-schemas.test.ts`; read.
+- **Sources:** `packages/core/src/srl/self-regulated-learning-engine.ts`, `apps/web/src/components/SelfRegulatedLearningStudio.tsx`, `packages/core/tests/td02-contract-schemas.test.ts`; read. Not verified: the 0..10 versus 0..1 scale difference (rule 3) and the clipboard behavior (rule 4); the missing route and the schema references were checked.
 - **Baseline:** [ ] no persisted SRL session exists.
 - **Arabic and RTL:** not applicable.

@@ -148,6 +148,6 @@ Header: read on branch `docs/product-spec-1`, code read at `main`. Template: `..
   - [ ] One card has one harmonic type across both surfaces.
   - [ ] Ending night mode writes a session row with the played count.
 - **Test plan:** unit test on the enum mapping; component test that ending night mode records a session.
-- **Sources:** `packages/core/src/circadian/index.ts`, `packages/core/src/tmr/sleep-architecture.ts`, `apps/web/app/sleep-tmr/page.tsx`; read.
+- **Sources:** `packages/core/src/circadian/index.ts`, `packages/core/src/tmr/sleep-architecture.ts`, `apps/web/app/sleep-tmr/page.tsx`; read. Not verified: that no session row is written by the night player, and that it never reads `maxAcousticDba`; the two vocabularies and the fixed 0.04 gain were checked.
 - **Baseline:** [ ] not built.
 - **Arabic and RTL:** no direction-specific behavior in cue logic. The night screen is OLED black with a played counter; no RTL rule is specified.

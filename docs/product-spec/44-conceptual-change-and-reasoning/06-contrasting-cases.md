@@ -11,7 +11,7 @@ Header: read at origin/main `3f6964447995e8a7b70dfbe5e2dd07ff91421b29`. Template
   2. An unknown `setId` silently falls back to the first set. The response echoes the set that was used in `setId`, but a caller that mistyped an id gets no error.
   3. When `submission` is absent, the handler builds one: the deep dimensions of the set, the variants in their declared order, `impasseEncountered` true, a stock formula sentence and a stock reflection sentence about heavy and light objects.
   4. When `submission` is present, its own `setId` is ignored. It is scored against the set chosen by the body `setId`, so a mismatched pair gives meaningless dimension results without an error.
-  5. Measured on the density set: the all-defaults request scores FDRS 100, IMI 22, PFRI 100, CDTS 73 and band `differentiating_theorist`. The declared variant order is not the canonical ranking, so ranking accuracy is 0 and the high result comes from the stock text.
+  5. Measured on the density set: the all-defaults request scores FDRS 100, IMI 22, PFRI 100, CDTS 73 and band `differentiating_theorist`. The declared variant order is not the canonical ranking, so ranking accuracy is 0 and the high result comes from the stock text. Provenance: measured in the original authoring run; not independently re-verified in the later audit.
   6. `generate_deck` returns the deck object directly, without the `success` and `action` wrapper that `evaluate_invention` uses.
 - **Data:** none stored; sets live in `content.ts` (5 sets).
 - **API and events:** `GET /api/contrasting` returns `{ success, sets }`; `POST` as above.

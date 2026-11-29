@@ -73,6 +73,6 @@ Header: read at origin/main `3f6964447995e8a7b70dfbe5e2dd07ff91421b29`. Template
   - [ ] A triad without resolutions returns a clear error.
   - [ ] The best resolution is the one with the highest coherence gain, or the order is documented.
 - **Test plan:** contract tests per entry point with a mismatched key and id; engine test with an empty resolution list.
-- **Sources:** the four files above (read).
+- **Sources:** `packages/core/src/equilibrium/reflective-equilibrium-engine.ts`, the Node route `apps/server/src/routes/cognitive.ts` (the 404 `Unknown suite` check), the MCP tool `apps/mcp/src/tools/cognitive.ts` and the CLI `apps/cli/src/commands/cognitive.ts` (read).
 - **Baseline:** [~] shipped; inconsistent selector and error shape.
 - **Arabic and RTL:** card prompts are English markdown.

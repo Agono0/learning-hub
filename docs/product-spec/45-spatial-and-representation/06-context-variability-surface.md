@@ -10,7 +10,7 @@ Repo read on branch `docs/product-spec-1`, code read at `main` 3f6964447995e8a7b
   1. `POST` takes an `action`: `start`, `end`, `log`, `goal-add`, `goal-archive`. Goal actions are SPR-602.
   2. A place is 2 to 60 characters as typed, then normalized by `normalizePlace`: lowercase, only Unicode letters, digits, spaces and dashes, at most 40 characters, and at least 2 characters after cleaning. Noise is `quiet`, `moderate` or `loud`. Tags are at most 8, each at most 30 characters, with duplicates removed.
   3. `start` when the same place is already open returns that session with `created: false` and status 200. Otherwise it returns 201.
-  4. `start` first closes any other open session, at its own cap `startedAt + openSessionHours` (3 hours), never at the current time, so a forgotten session does not count a night of reviews. The store holds at most 5000 sessions; beyond that the reply is 409.
+  4. `start` first closes any other open session, at `min(now, startedAt + 3 hours)` (`cappedEnd`, never before its start), so a forgotten session does not count a night of reviews. The store holds at most 5000 sessions; beyond that the reply is 409.
   5. `end` closes the open session. With none open the reply is 404 "No open session to end".
   6. `log` records a past session by `startedAt` and `endedAt`. End must be after start, the span at most 12 hours, and the end not more than 5 minutes in the future. A session with the same start and place is not added twice.
   7. A session open for more than 3 hours is ignored by `getOpenContextSession`, so the page shows nothing open.
@@ -22,7 +22,7 @@ Repo read on branch `docs/product-spec-1`, code read at `main` 3f6964447995e8a7b
 - **Dependencies:** the review history for attribution (SPR-603).
 - **Acceptance:**
   - [ ] Starting "Library" then starting "library" returns the same session with `created: false`.
-  - [ ] Starting "cafe" while "library" is open closes "library" at its start plus 3 hours or sooner, not at now.
+  - [ ] Starting "cafe" while "library" is open closes "library" at `min(now, startedAt + 3 hours)`.
   - [ ] `end` with nothing open returns 404.
   - [ ] `log` with a 13 hour span returns 400.
   - [ ] A place of one character returns 400.

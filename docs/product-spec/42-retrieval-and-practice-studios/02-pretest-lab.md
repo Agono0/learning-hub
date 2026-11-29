@@ -56,7 +56,7 @@ Header: repo checked at commit 3f69644 of `main`. Template: `../00-entry-templat
 - **Parent / sub-features:** RPR-106.
 - **What it does:** A wrong guess made with high confidence is treated as a hypercorrection opportunity (Butterfield and Metcalfe 2001): the study phase flags it inline, and the session report lists every confident miss under "Retest these confident misses first".
 - **Rules and edge cases:**
-  1. The inline flag appears in the study feedback panel only when `lastShockConfidence` is at least 0.7, reading "Confident miss, this is a hypercorrection target now. Retest it first."
+  1. The inline flag appears in the study feedback panel only when `lastShockConfidence` is at least 0.7, that says it is a confident miss, names it a hypercorrection target now with a citation to Butterfield and Metcalfe 2001, and tells the learner to retest it first (paraphrase of the on-screen text)
   2. The report list renders each target as `card #id`, the confidence as a whole percent, and the guess truncated to 60 characters in monospace.
   3. The targets block renders only when `report.hypercorrectionTargets` is non-empty.
   4. The report itself comes from `evaluatePretestingSession` over the machine's per-card states, recomputed on every state change with `useMemo`; the component adds no scoring of its own.

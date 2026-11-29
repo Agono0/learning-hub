@@ -36,7 +36,7 @@ Header: code read at `docs/product-spec-1` head `22dcf9ba780b4ae7d0fa0e9ffe48427
   1. The fix belongs to one side only: either the route adds `interventionSuggestion` (the `reason` text is the likely source) or the page reads `intervention` and `reason`. Both must not change at once.
   2. The zone union on the page (`boredom`, `flow`) is wrong for the route; only `overload` matches, so a type from core should replace the inline union.
   3. The call is fire and forget, and its `catch` swallows errors, so a failed post must still never interrupt grading.
-  4. The page sends only latency and recent errors, no baseline, keystrokes or backspaces. Three of the four load components are therefore always 0 from this caller, and overload needs `cli > 0.75` or 3 errors in the last 5.
+  4. The page sends only latency and recent errors, no baseline, keystrokes or backspaces. Two of the four load components (jitter and churn) are therefore always 0 from this caller, while latency and recent errors are live, and overload needs `cli > 0.75` or 3 errors in the last 5.
   5. With only latency and errors, the maximum index is 0.40 + 0.15 = 0.55, so the `cli > 0.75` branch is unreachable here and only the error burst (3 or more of the last 5 cards) can trigger overload.
   6. An error burst returns `worked_example`; the banner text shown must say so in plain words, not the engine string unchanged.
 - **Data:** None added.

@@ -39,7 +39,7 @@ Existing coverage: DISC-609, DISC-949 and PLAT-1077 state the engine, route and 
   3. Fuel is satisfied at 5.0 gal remaining or more; daylight at a return clock of 18.75 or earlier. Margins are rounded to one and two decimals. The total fuel in the case data (`data-total-fuel`) is not read, so changing it has no effect.
   4. `originalValue` is the case data value of the parameter, or 0 for an unknown id, which gives `originalValue: 0` with no error.
   5. The route's defaults (`data-headwind`, 30) apply on a bare call; the route does not check that the parameter exists in the case.
-  6. The route-level input schema `anchoredSensitivityInputSchema` requires `caseId`, `parameterId` and `variedValue`; the web route uses its own looser schema with defaults.
+  6. The route-level input schema `anchoredSensitivityInputSchema` requires `caseId`, `parameterId` and `variedValue`; the web route uses its own looser schema with defaults. Not verified: the first half of this rule was not checked against the core schema.
 - **Data:** None stored.
 - **API and events:** `simulate_sensitivity` in `POST /api/anchored`.
 - **UI:** No page call to this action was confirmed.

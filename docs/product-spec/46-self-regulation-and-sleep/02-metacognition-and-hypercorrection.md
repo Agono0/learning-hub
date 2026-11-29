@@ -140,7 +140,7 @@ Header: read on branch `docs/product-spec-1`, code read at `main`. Template: `..
 - **Data:** none today; the studio holds in-memory state.
 - **API and events:** proposal: the studio calls `GET /api/cognitive/metacognition` and shows `profile` plus the drill list.
 - **UI:** add a real-data tab; keep the demo session as a tutorial.
-- **Repo placement:** `apps/web/src/components/MetacognitionStudio.tsx`, `apps/web/app/metacognition/page.tsx`, `apps/web/src/components/ui/MetacognitionRadar.tsx`.
+- **Repo placement:** `apps/web/src/components/MetacognitionStudio.tsx`, `apps/web/app/metacognition/page.tsx`, `apps/web/src/ui/MetacognitionRadar.tsx`.
 - **Dependencies:** MTC-203 first, so an empty profile is not shown as perfect.
 - **Acceptance:**
   - [ ] The page shows the learner's MCI and status from the route.
