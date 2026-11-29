@@ -11,12 +11,12 @@
  * `ambientEngine` singleton, which owns the Web Audio graph.
  *
  * Persistence: mixer state is stored in localStorage under
- * `ambient.mixer.v1` until slice 5c lands per-scene persistence (scenes
- * table). Locale: read from the browser until slice 5d wires the app-level
- * locale setting through.
+ * `ambient.mixer.v1`; named scenes persist via the scenes table (slice 5c).
+ * Locale comes from the app-level language.locale setting (slice 5d).
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useStoredSetting } from '@/lib/settings-store'
 import { Plus, RotateCcw, Save, Volume2, VolumeX, Waves, X } from 'lucide-react'
 import {
   MIXER_LIMITS,
@@ -65,12 +65,12 @@ function loadMixer(): MixerState {
 }
 
 export function MixerPanel({ className = '' }: { className?: string }) {
-  // Interim locale source: browser language. Slice 5d replaces this with the
-  // app-level language.locale setting.
-  const locale =
-    typeof navigator !== 'undefined' && navigator.language?.toLowerCase().startsWith('ar')
-      ? 'ar'
-      : 'en'
+  // App-level interface language (language.locale setting; live, SET-006).
+  const locale = useStoredSetting<string>('language.locale')
+  // User volume limit (ambient.volume-cap): the master slider never exceeds
+  // it, so the engine's 0.8 hard cap stays the outer bound and this the
+  // user's own ceiling (AMB-020 master rule + settings registry).
+  const volumeCap = useStoredSetting<number>('ambient.volume-cap')
   const { t } = useMemo(() => createTranslator(locale), [locale])
 
   const [mixer, setMixer] = useState<MixerState>(createMixerState)
@@ -185,7 +185,11 @@ export function MixerPanel({ className = '' }: { className?: string }) {
           <div className="flex items-center gap-1.5 text-xs text-tertiary">
             <button
               type="button"
-              onClick={() => update(setMasterVolume(mixer, mixer.masterVolume > 0 ? 0 : 0.5))}
+              onClick={() =>
+                update(
+                  setMasterVolume(mixer, mixer.masterVolume > 0 ? 0 : Math.min(0.5, volumeCap)),
+                )
+              }
               aria-label={t('audio.mixer.master')}
               className="rounded p-0.5 hover:bg-neutral-200 dark:hover:bg-neutral-700"
             >
@@ -198,10 +202,12 @@ export function MixerPanel({ className = '' }: { className?: string }) {
             <input
               type="range"
               min={0}
-              max={1}
+              max={volumeCap}
               step={0.01}
-              value={mixer.masterVolume}
-              onChange={(e) => update(setMasterVolume(mixer, Number(e.target.value)))}
+              value={Math.min(mixer.masterVolume, volumeCap)}
+              onChange={(e) =>
+                update(setMasterVolume(mixer, Math.min(Number(e.target.value), volumeCap)))
+              }
               className="h-1.5 w-16 cursor-pointer accent-(--ac-strong)"
               aria-label={t('audio.mixer.master')}
             />
