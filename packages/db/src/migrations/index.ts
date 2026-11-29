@@ -58,6 +58,7 @@ import { formsOwnerToolsMigration } from './050-forms-owner-tools'
 import { formsUploadBlobsMigration } from './051-forms-upload-blobs'
 import { sessionNotesMigration } from './052-session-notes'
 import { sessionHistoryMigration } from './053-session-history'
+import { habitPlansMigration } from './054-habit-plans'
 import type { Migration } from './runner'
 import { plansUsageMigration } from './042-plans-usage'
 import { planLifecycleMigration } from './043-plan-lifecycle'
@@ -120,6 +121,7 @@ export const MIGRATIONS: readonly Migration[] = [
   formsUploadBlobsMigration,
   sessionNotesMigration,
   sessionHistoryMigration,
+  habitPlansMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
