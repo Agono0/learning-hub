@@ -679,7 +679,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <LiveAnnouncerProvider>
-      <div className="flex min-h-dvh flex-col md:flex-row">
+      <div className="flex min-h-dvh flex-col overflow-x-clip md:flex-row">
         {/* First focusable element: keyboard users jump straight past the
             navigation chrome to the page content (docs/accessibility.md). */}
         <a
