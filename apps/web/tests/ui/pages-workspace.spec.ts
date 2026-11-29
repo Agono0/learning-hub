@@ -45,8 +45,9 @@ test('page workspace create, edit, lock, trash and restore stay scoped', async (
   await expect(page.getByText('No matching pages.', { exact: true })).toBeVisible()
   await page.getByLabel('Find a page', { exact: true }).fill('')
   await page.getByLabel('Title', { exact: true }).fill('Unsaved')
+  // Leaving to the earlier document entry raises the browser's beforeunload prompt.
+  page.once('dialog', (d) => d.dismiss())
   await page.evaluate(() => window.history.back())
-  await page.getByRole('alertdialog').getByRole('button', { name: 'Cancel', exact: true }).click()
   await expect(page.getByLabel('Title', { exact: true })).toHaveValue('Unsaved')
   await page.getByRole('button', { name: 'Save page', exact: true }).click()
   await expect(page.locator('p[role=status]')).toHaveText('Page saved.')
