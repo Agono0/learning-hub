@@ -10,7 +10,7 @@ Migration note: any new table below says "new migration, number assigned at impl
 
 - KNW-020, 072, 084 and 110 state the main rules; failure and state detail is not written out.
 
-### KNW-760 [ ] Canvas import refusals
+### KNW-770 [ ] Canvas import refusals
 
 - **Parent / sub-features:** deepens KNW-020. Children .1 rules, .2 states, .3 errors.
 - **What it does:** A file with an unknown major version is refused with the version stated, per KNW-020 rule 3.
@@ -37,7 +37,7 @@ Migration note: any new table below says "new migration, number assigned at impl
 - **Baseline:** [ ] nothing exists for this yet.
 - **Arabic and RTL:** Messages are translated and layout mirrors.
 
-### KNW-761 [ ] Canvas id and unit mapping
+### KNW-771 [ ] Canvas id and unit mapping
 
 - **Parent / sub-features:** deepens KNW-020. Children .1 rules, .2 states, .3 errors.
 - **What it does:** Node ids from the file are kept when they do not collide, per KNW-020 rule 4.
@@ -64,7 +64,7 @@ Migration note: any new table below says "new migration, number assigned at impl
 - **Baseline:** [ ] nothing exists for this yet.
 - **Arabic and RTL:** Messages are translated and layout mirrors.
 
-### KNW-762 [ ] Round trip and unknown fields
+### KNW-772 [ ] Round trip and unknown fields
 
 - **Parent / sub-features:** deepens KNW-020. Children .1 rules, .2 states, .3 errors.
 - **What it does:** Export then import is lossless for supported fields, per KNW-020 rule 2.
@@ -91,7 +91,7 @@ Migration note: any new table below says "new migration, number assigned at impl
 - **Baseline:** [ ] nothing exists for this yet.
 - **Arabic and RTL:** Messages are translated and layout mirrors.
 
-### KNW-763 [ ] Outline structure
+### KNW-773 [ ] Outline structure
 
 - **Parent / sub-features:** deepens KNW-072. Children .1 rules, .2 states, .3 errors.
 - **What it does:** The outline groups by top level frame then reading order, with ungrouped last, per KNW-072 rule 1.
@@ -118,7 +118,7 @@ Migration note: any new table below says "new migration, number assigned at impl
 - **Baseline:** [ ] nothing exists for this yet.
 - **Arabic and RTL:** Messages are translated and layout mirrors.
 
-### KNW-764 [ ] Board search states
+### KNW-774 [ ] Board search states
 
 - **Parent / sub-features:** deepens KNW-072. Children .1 rules, .2 states, .3 errors.
 - **What it does:** Search matches node text, page titles, edge labels and group labels, per KNW-072 rule 3.
@@ -145,7 +145,7 @@ Migration note: any new table below says "new migration, number assigned at impl
 - **Baseline:** [ ] nothing exists for this yet.
 - **Arabic and RTL:** Messages are translated and layout mirrors.
 
-### KNW-765 [ ] Simulation lifecycle
+### KNW-775 [ ] Simulation lifecycle
 
 - **Parent / sub-features:** deepens KNW-084. Children .1 rules, .2 states, .3 errors.
 - **What it does:** The simulation stops after it settles, per KNW-084 rule 1.
@@ -172,7 +172,7 @@ Migration note: any new table below says "new migration, number assigned at impl
 - **Baseline:** [ ] nothing exists for this yet.
 - **Arabic and RTL:** Messages are translated and layout mirrors.
 
-### KNW-766 [ ] Pinned nodes and layout storage
+### KNW-776 [ ] Pinned nodes and layout storage
 
 - **Parent / sub-features:** deepens KNW-084. Children .1 rules, .2 states, .3 errors.
 - **What it does:** A pinned node keeps its coordinates across reheat, per KNW-084 rule 3.
@@ -199,7 +199,7 @@ Migration note: any new table below says "new migration, number assigned at impl
 - **Baseline:** [ ] nothing exists for this yet.
 - **Arabic and RTL:** Messages are translated and layout mirrors.
 
-### KNW-767 [ ] Curriculum mapping states
+### KNW-777 [ ] Curriculum mapping states
 
 - **Parent / sub-features:** deepens KNW-110. Children .1 rules, .2 states, .3 errors.
 - **What it does:** Mapping is explicit per item with a suggested mapping the user confirms, per KNW-110 rule 1.
@@ -226,7 +226,7 @@ Migration note: any new table below says "new migration, number assigned at impl
 - **Baseline:** [ ] nothing exists for this yet.
 - **Arabic and RTL:** Messages are translated and layout mirrors.
 
-### KNW-768 [ ] Prerequisite disagreement
+### KNW-778 [ ] Prerequisite disagreement
 
 - **Parent / sub-features:** deepens KNW-110. Children .1 rules, .2 states, .3 errors.
 - **What it does:** A course prerequisite that contradicts the surmise relation is reported with both directions shown, per KNW-110 rule 4.
