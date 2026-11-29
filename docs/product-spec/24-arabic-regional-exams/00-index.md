@@ -896,5 +896,14 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-5448..ARE-5453 exam candidate declaration timer rule depth (`881-exam-candidate-declaration-timer-rule-depth.md`)
 - ARE-5454..ARE-5459 exam candidate declaration record rule depth (`882-exam-candidate-declaration-record-rule-depth.md`)
 - ARE-5460..ARE-5465 exam candidate declaration log rule depth (`883-exam-candidate-declaration-log-rule-depth.md`)
+- ARE-5466..ARE-5471 exam room announcement text rule depth (`884-exam-room-announcement-text-rule-depth.md`)
+- ARE-5472..ARE-5477 exam room announcement wording rule depth (`885-exam-room-announcement-wording-rule-depth.md`)
+- ARE-5478..ARE-5483 exam room announcement timing rule depth (`886-exam-room-announcement-timing-rule-depth.md`)
+- ARE-5484..ARE-5489 exam room announcement timer rule depth (`887-exam-room-announcement-timer-rule-depth.md`)
+- ARE-5490..ARE-5495 exam room announcement audio rule depth (`888-exam-room-announcement-audio-rule-depth.md`)
+- ARE-5496..ARE-5501 exam room announcement access rule depth (`889-exam-room-announcement-access-rule-depth.md`)
+- ARE-5502..ARE-5507 exam room announcement language rule depth (`890-exam-room-announcement-language-rule-depth.md`)
+- ARE-5508..ARE-5513 exam room announcement history rule depth (`891-exam-room-announcement-history-rule-depth.md`)
+- ARE-5514..ARE-5519 exam room announcement log rule depth (`892-exam-room-announcement-log-rule-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
