@@ -35,5 +35,6 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-142..ARE-149 exam statistics depth (`11-exam-statistics.md`)
 - ARE-150..ARE-157 regional depth (`12-regional-depth.md`)
 - ARE-158..ARE-165 exam notifications and reminders (`13-exam-notifications.md`)
+- ARE-166..ARE-173 grading review and disputes (`14-grading-disputes.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
