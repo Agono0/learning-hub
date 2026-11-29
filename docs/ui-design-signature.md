@@ -88,7 +88,20 @@ utilities plus 112 unconditioned `text-indigo-300/400`.
 - Hardcoded dark hexes (`dark:bg-[#141418]`-family: AppShell ×11, Toast ×3, Skeleton,
   `inputs.tsx`, 7 pages) are banned — use `dark:bg-(--hub-panel)` and friends.
 - Surface variants collapse to two: `.panel` (default) and `.panel-elevated` (raised,
-  interactive). `.panel-glass` / `.panel-interactive` are deprecated.
+  interactive). `.panel-interactive` is deprecated. `.panel-glass` stays deprecated as a
+  _separate_ class because glass is now the default: see below.
+- **Glass is the surface** (Ag, Nov 2026): `.panel` and `.panel-elevated` are translucent
+  panes — `--glass-bg` over a blurred backdrop, a tinted hairline (`--glass-border`), a lit top
+  edge and a drop shadow. Colours behind the glass come from `--aura-1..3`, which are derived
+  from the active palette's `--ac-mid` and status hues, so a palette switch re-tints both the
+  panes and the shapes. `.panel-solid` is the opaque escape hatch (nested cards, print, dense
+  data). Fallbacks: no `backdrop-filter` → `--glass-bg-strong`; `prefers-reduced-transparency`
+  → strong pane, no blur, no shapes; `forced-colors` → `Canvas`/`CanvasText`; e-ink and print →
+  opaque, no shapes.
+- Decorative 3D shapes behind panes come from `components/ui/card-aura.tsx` (`CardAura`,
+  `AuraSvg`, `AmbientAura`; glossy abstract 3D forms: ribbon, swirl, wave, twist, loop, liquid, blob, drop, crescent, capsule, cone, heart, cloud). They are `aria-hidden`,
+  `pointer-events: none`, never animated, and clipped so they never cross a neighbour's text.
+  Every glass pairing is contrast-locked by `apps/web/tests/glass-contrast.test.ts`.
 - `bg-indigo-600` = `--ac-strong` (the palette-switching alias) stays the way to render
   accent fills.
 
@@ -231,6 +244,8 @@ conflicts with a rule here, this section wins for the surfaces named here.
 
 - Surfaces: 20px radius tiles with a 1px hairline, a lit top edge and one long soft shadow
   (`--clay-radius`, `--clay-shadow`, `--bento-*` tokens). Dark calm palette is deeper ink.
+  Since Nov 2026 the tiles are glass: `--glass-*` tokens over a page-level ambient wash
+  (`.ambient-aura`) with palette-coloured 3D shapes behind the panes (`.card-aura`).
 - Type: Sora for h1/h2, Inter for body and h3 and below. Neither face covers Arabic, so RTL is not
   claimed; Arabic text falls back to the system face.
 - Composition: `BentoGrid` / `BentoTile` (12 columns, container-query reflow). A page has at most one
