@@ -30,6 +30,6 @@ export const POST = withRoute(async (req: Request) => {
   const { kind, source } = await readJson(req, schema, { maxBytes: MAX_TRANSFER_BODY_BYTES })
   return databaseAction(() => {
     const doc = kind === 'json' ? parseDatabaseJson(source) : parseTrelloBoard(source, newBlockId)
-    return Response.json(importTransferDocument(workspaceId, doc), { status: 201 })
+    return Response.json(importTransferDocument(workspaceId, doc, kind), { status: 201 })
   })
 })

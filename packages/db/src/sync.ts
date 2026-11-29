@@ -83,6 +83,10 @@ const SKIP_TABLES = new Set([
   'import_jobs',
   'import_mappings',
   'imported_objects',
+  // Database import runs and export audit (bundle 10): describe imports and
+  // exports that happened on THIS device; a run id means nothing on another.
+  'database_import_runs',
+  'database_export_audit',
   // Plans and usage (bundle 9 slice 9e): hosted state mirrored locally; merging
   // from another device would double-count usage or resurrect an expired grant.
   // Workspace tenancy and admin (bundle 9 slice 9g): membership and invite

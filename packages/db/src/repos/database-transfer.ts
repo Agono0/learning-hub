@@ -29,6 +29,7 @@ import {
   databaseViews,
 } from '../schema'
 import { getStoredDatabase, assertDatabaseEditable, createStoredDatabase } from './databases'
+import { recordExportAudit, recordImportRun } from './database-import-runs'
 
 /** One transaction protects both new row pages and their typed values/options. No existing row is updated. */
 export function importStoredDatabase(
@@ -72,6 +73,7 @@ export function importStoredDatabase(
     let position =
       [...state.rows].sort((a, b) => (a.position < b.position ? -1 : 1)).at(-1)?.position ?? null
     const now = Math.max(Date.now(), ...[...pages.values()].map((p) => p.updatedAt))
+    const createdRowIds: string[] = []
     for (const incoming of plan.rows) {
       const change = createPage(
         pages,
@@ -92,6 +94,7 @@ export function importStoredDatabase(
         deletedAt: null,
       }
       validateRow(row, state.properties)
+      createdRowIds.push(row.id)
       handle.insert(workspacePages).values(page).run()
       handle
         .insert(workspacePageBodies)
@@ -106,7 +109,17 @@ export function importStoredDatabase(
         if (value !== null)
           handle.insert(databaseValues).values({ rowId: row.id, propertyId, value }).run()
     }
-    return { committed: true, plan }
+    const runId = recordImportRun(handle, {
+      databaseId: id,
+      workspaceId,
+      source: 'csv',
+      createdDatabase: false,
+      rowIds: createdRowIds,
+      propertyIds: [],
+      options: plan.options.map((o) => ({ propertyId: o.propertyId, optionId: o.id })),
+      stamp: now,
+    })
+    return { committed: true, plan, runId }
   }, db)
 }
 export function exportStoredDatabase(
@@ -122,10 +135,18 @@ export function exportStoredDatabase(
 ) {
   const state = getStoredDatabase(id, workspaceId, db)
   // JSON is the whole database (every property, view and row), so it ignores the view and row filters.
-  if (options.format === 'json') return exportDatabaseJson(state)
+  const live = state.rows.filter((r) => r.deletedAt === null).length
+  const audit = (rowCount: number) =>
+    recordExportAudit({ databaseId: id, workspaceId, format: options.format, rowCount }, db)
+  if (options.format === 'json') {
+    audit(live)
+    return exportDatabaseJson(state)
+  }
   const view = state.views.find((v) => v.id === (options.viewId ?? state.defaultViewId)) as
     DatabaseView | undefined
   dbAssert(view, 'view_not_found', 'View is unavailable')
+  // Audit counts the rows asked for; a view filter can export fewer than the database holds.
+  audit(options.rowIds?.length ?? live)
   return options.format === 'csv'
     ? exportDatabaseCsv(
         state,
@@ -146,6 +167,7 @@ export function exportStoredDatabase(
 export function importTransferDocument(
   workspaceId: string,
   doc: TransferDoc,
+  source: 'json' | 'trello' = 'json',
   db: LearningHubDB = getDb(),
 ) {
   return withTransaction((tx) => {
@@ -203,6 +225,7 @@ export function importTransferDocument(
         .map((p) => [p.id, p]),
     )
     let position: string | null = null
+    const createdRowIds: string[] = []
     const now = Math.max(Date.now(), ...[...pages.values()].map((p) => p.updatedAt))
     for (const incoming of plan.rows) {
       const change = createPage(
@@ -224,6 +247,7 @@ export function importTransferDocument(
         deletedAt: null,
       }
       validateRow(row, properties)
+      createdRowIds.push(row.id)
       handle.insert(workspacePages).values(page).run()
       handle
         .insert(workspacePageBodies)
@@ -237,7 +261,18 @@ export function importTransferDocument(
         if (value !== null)
           handle.insert(databaseValues).values({ rowId: row.id, propertyId, value }).run()
     }
+    const runId = recordImportRun(handle, {
+      databaseId: created.id,
+      workspaceId,
+      source,
+      createdDatabase: true,
+      rowIds: createdRowIds,
+      propertyIds: properties.filter((p) => p.id !== titleStored.id).map((p) => p.id),
+      options: [],
+      stamp: now,
+    })
     return {
+      runId,
       databaseId: created.id,
       pageId: created.pageId,
       rows: plan.rows.length,
