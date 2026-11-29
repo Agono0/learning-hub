@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises'
 import { expect, test } from '@playwright/test'
 test('snapshot row selection, typed bulk clear, undo, hidden selection and trash restore', async ({
   page,
@@ -44,6 +45,20 @@ test('snapshot row selection, typed bulk clear, undo, hidden selection and trash
   await expect(
     page.getByText('2 selected (1 outside current window)', { exact: true }),
   ).toBeVisible()
+  await page
+    .locator('summary')
+    .filter({ hasText: /^Import and export$/ })
+    .click()
+  for (const format of ['CSV', 'Markdown']) {
+    const download = page.waitForEvent('download')
+    await page
+      .getByRole('button', { name: `Export selected rows as ${format}`, exact: true })
+      .click()
+    const content = await readFile((await (await download).path())!, 'utf8')
+    expect(content).toContain('One')
+    expect(content).toContain('Two')
+    expect(content).toContain('Score')
+  }
   for (const dark of [false, true]) {
     await page.setViewportSize({ width: 390, height: 844 })
     await page.evaluate((d) => {

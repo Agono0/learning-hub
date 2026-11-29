@@ -406,6 +406,8 @@ export const en: Record<string, string> = {
   'database.bulk.limit':
     'At most 100 rows per action. Selection is an explicit snapshot, never all matching rows.',
   'database.bulk.clearSelection': 'Clear selection',
+  'database.bulk.exportCsv': 'Export selected rows as CSV',
+  'database.bulk.exportMd': 'Export selected rows as Markdown',
   'database.bulk.title': 'Selected row actions',
   'database.bulk.property': 'Property',
   'database.bulk.mode': 'Edit mode',
@@ -429,8 +431,6 @@ export const en: Record<string, string> = {
   'database.bulk.trashTitle': 'Collection trash (first 100 rows)',
   'database.bulk.noTrash': 'No trashed rows.',
   'database.bulk.refresh': 'Refresh trash',
-  'database.bulk.exportCsv': 'Export selected as CSV',
-  'database.bulk.exportMd': 'Export selected as Markdown',
   'database.bulk.exportNote':
     'Selected exports include exactly the chosen live row ids, even when hidden by the current filter. Columns follow the saved view.',
   'database.bulk.conflict': 'A row changed after this action. Its later edit was kept.',

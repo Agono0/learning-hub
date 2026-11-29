@@ -19,10 +19,12 @@ export function DatabaseTransfer({
   database,
   viewId,
   changed,
+  selected = [],
 }: {
   database: DatabaseState
   viewId: string
   changed: () => void
+  selected?: string[]
 }) {
   const locale = useStoredSetting<string>('language.locale')
   const { t } = createTranslator(locale)
@@ -119,11 +121,18 @@ export function DatabaseTransfer({
       setBusy(false)
     }
   }
-  async function download(format: 'csv' | 'markdown') {
+  async function download(format: 'csv' | 'markdown', selection = false) {
     setBusy(true)
     setError('')
     try {
-      await downloadDatabase(database.id, database.workspaceId, viewId, format, locale)
+      await downloadDatabase(
+        database.id,
+        database.workspaceId,
+        viewId,
+        format,
+        locale,
+        selection ? [...selected] : undefined,
+      )
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e))
     } finally {
@@ -272,6 +281,9 @@ export function DatabaseTransfer({
         )}
         <hr />
         <p className="text-xs opacity-80">{t('database.transfer.exportNote')}</p>
+        {selected.length > 0 && (
+          <p className="text-xs opacity-80">{t('database.bulk.exportNote')}</p>
+        )}
         {(database.views.find((v) => v.id === viewId)?.config.visiblePropertyIds.length ?? 0) >
           12 && (
           <label className="flex min-h-11 items-center gap-2 text-sm">
@@ -301,6 +313,31 @@ export function DatabaseTransfer({
           >
             {t('database.transfer.exportMd')}
           </button>
+          {selected.length > 0 && (
+            <>
+              <button
+                type="button"
+                className={control}
+                disabled={busy}
+                onClick={() => void download('csv', true)}
+              >
+                {t('database.bulk.exportCsv')}
+              </button>
+              <button
+                type="button"
+                className={control}
+                disabled={
+                  busy ||
+                  ((database.views.find((v) => v.id === viewId)?.config.visiblePropertyIds.length ??
+                    0) > 12 &&
+                    !wide)
+                }
+                onClick={() => void download('markdown', true)}
+              >
+                {t('database.bulk.exportMd')}
+              </button>
+            </>
+          )}
         </div>
       </div>
     </details>

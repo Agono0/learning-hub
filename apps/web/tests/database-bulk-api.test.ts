@@ -9,6 +9,8 @@ import {
 } from '@/lib/database-selection'
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'bulk-api-')), 'db.sqlite')
 let H: {
+  export: typeof import('@/server/handlers/databases/[id]/export/route')
+  views: typeof import('@/server/handlers/databases/[id]/views/route')
   root: typeof import('@/server/handlers/databases/route')
   bulk: typeof import('@/server/handlers/databases/[id]/bulk/route')
   rows: typeof import('@/server/handlers/databases/[id]/rows/route')
@@ -23,6 +25,8 @@ const req = (path: string, method = 'GET', body?: unknown) =>
 const ctx = (id: string) => ({ params: Promise.resolve({ id }) })
 beforeAll(async () => {
   H = {
+    export: await import('@/server/handlers/databases/[id]/export/route'),
+    views: await import('@/server/handlers/databases/[id]/views/route'),
     root: await import('@/server/handlers/databases/route'),
     bulk: await import('@/server/handlers/databases/[id]/bulk/route'),
     rows: await import('@/server/handlers/databases/[id]/rows/route'),
@@ -117,4 +121,57 @@ it('uses shared native/browser transport for mutation and undo', async () => {
   expect(transport.send).toHaveBeenCalledWith('/api/databases/d/bulk?workspaceId=w', 'POST', {
     undoToken: 'receipt',
   })
+})
+it('selected export includes an explicit hidden row and rejects a foreign snapshot', async () => {
+  const { workspace: w } = await (
+    await H.workspaces.POST(
+      req('workspaces', 'POST', { action: 'create', name: 'Selected export' }),
+    )
+  ).json()
+  const scope = `workspaceId=${w.id}`
+  const { database: d } = await (
+    await H.root.POST(req(`databases?${scope}`, 'POST', { title: 'Export' }))
+  ).json()
+  const rows = []
+  for (const title of ['Selected', 'Not selected'])
+    rows.push(
+      (
+        await (
+          await H.rows.POST(req(`databases/${d.id}/rows?${scope}`, 'POST', { title }), ctx(d.id))
+        ).json()
+      ).row,
+    )
+  const view = d.views[0]
+  view.config.filter = {
+    op: 'and',
+    items: [{ propertyId: d.properties[0].id, operator: 'contains', value: 'Missing' }],
+  }
+  await H.views.POST(
+    req(`databases/${d.id}/views?${scope}`, 'POST', {
+      action: 'update',
+      view: {
+        id: view.id,
+        name: view.name,
+        layout: view.layout,
+        position: view.position,
+        config: view.config,
+      },
+    }),
+    ctx(d.id),
+  )
+  for (const format of ['csv', 'markdown']) {
+    const response = await H.export.GET(
+      req(`databases/${d.id}/export?${scope}&format=${format}&rowId=${rows[0].id}`),
+      ctx(d.id),
+    )
+    expect(response.status).toBe(200)
+    const text = await response.text()
+    expect(text).toContain('Selected')
+    expect(text).not.toContain('Not selected')
+  }
+  const refused = await H.export.GET(
+    req(`databases/${d.id}/export?${scope}&format=csv&rowId=${rows[0].id}&rowId=${rows[0].id}`),
+    ctx(d.id),
+  )
+  expect(refused.status).toBe(400)
 })

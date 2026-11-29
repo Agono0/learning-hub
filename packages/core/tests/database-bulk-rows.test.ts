@@ -1,3 +1,5 @@
+import { exportDatabaseCsv } from '../src/databases/csv-export'
+import { exportDatabaseMarkdown } from '../src/databases/markdown-export'
 import { expect, it } from 'vitest'
 import { newBlockId } from '../src/blocks/ids'
 import { createDatabase, addRow, addProperty } from '../src/databases/operations'
@@ -176,4 +178,20 @@ it('undo of a restore refuses to trash a newly created live descendant', () => {
   expect(undo.succeeded).toEqual([])
   expect(undo.refused[0].code).toBe('undo_conflict')
   expect(child.pages.get(child.changed[0].id)?.deletedAt).toBeNull()
+})
+it('exports exactly the selected snapshot even when saved filters hide it', () => {
+  const { state } = fixture()
+  const view = structuredClone(state.views[0])
+  view.config.visiblePropertyIds = [state.properties[0].id, state.properties[1].id]
+  view.config.filter = {
+    op: 'and',
+    items: [{ propertyId: state.properties[0].id, operator: 'contains', value: 'Missing' }],
+  }
+  const ids = [state.rows[0].id]
+  const csv = exportDatabaseCsv(state, view, 'en', 'Group', ids)
+  expect(csv).toContain('One,1')
+  expect(csv).not.toContain('Two')
+  expect(exportDatabaseMarkdown(state, view, 'en', ids)).toContain('| One | 1 |')
+  expect(() => exportDatabaseCsv(state, view, 'en', 'Group', [newBlockId()])).toThrow('unavailable')
+  expect(() => exportDatabaseCsv(state, view, 'en', 'Group', [...ids, ...ids])).toThrow('unique')
 })

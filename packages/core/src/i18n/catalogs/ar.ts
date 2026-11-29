@@ -400,6 +400,8 @@ export const ar: Record<string, string> = {
   'database.bulk.counts': '{count} محدد ({hidden} خارج النافذة الحالية)',
   'database.bulk.limit': 'حتى ١٠٠ صف لكل إجراء. التحديد لقائمة صريحة لا لجميع الصفوف المطابقة.',
   'database.bulk.clearSelection': 'مسح التحديد',
+  'database.bulk.exportCsv': 'تصدير الصفوف المحددة بصيغة CSV',
+  'database.bulk.exportMd': 'تصدير الصفوف المحددة بصيغة Markdown',
   'database.bulk.title': 'إجراءات الصفوف المحددة',
   'database.bulk.property': 'الخاصية',
   'database.bulk.mode': 'وضع التعديل',
@@ -423,8 +425,6 @@ export const ar: Record<string, string> = {
   'database.bulk.trashTitle': 'مهملات المجموعة (أول ١٠٠ صف)',
   'database.bulk.noTrash': 'لا صفوف في المهملات.',
   'database.bulk.refresh': 'تحديث المهملات',
-  'database.bulk.exportCsv': 'تصدير المحدد CSV',
-  'database.bulk.exportMd': 'تصدير المحدد Markdown',
   'database.bulk.exportNote':
     'يشمل التصدير معرفات الصفوف الحية المحددة فقط حتى لو أخفاها المرشح. الأعمدة حسب العرض المحفوظ.',
   'database.bulk.conflict': 'تغير صف بعد هذا الإجراء. تم حفظ تعديله اللاحق.',

@@ -1,3 +1,4 @@
+import { checkBulkIds } from './bulk-rows'
 import { queryDatabase } from './query'
 import { cellText, cellValue } from './properties'
 import { validateView } from './views'
@@ -10,8 +11,26 @@ export interface ExportRow {
   groupKey: string | null
   row: DatabaseRow
 }
-export function databaseExportRows(state: DatabaseState, view: DatabaseView, locale = 'en') {
+export function databaseExportRows(
+  state: DatabaseState,
+  view: DatabaseView,
+  locale = 'en',
+  rowIds?: string[],
+) {
   validateView(state, view)
+  if (rowIds !== undefined) {
+    checkBulkIds(rowIds)
+    const selected = new Set(rowIds)
+    dbAssert(
+      rowIds.every((id) => state.rows.some((r) => r.id === id && r.deletedAt === null)),
+      'row_not_found',
+      'A selected row is unavailable',
+    )
+    state = { ...state, rows: state.rows.filter((r) => selected.has(r.id)) }
+    // Selection is explicit, including rows now hidden by filters or search.
+    // Preserve saved visible properties, sort and groups, but do not filter it again.
+    view = { ...view, config: { ...view.config, filter: { op: 'and', items: [] } } }
+  }
   dbAssert(
     state.rows.filter((r) => r.deletedAt === null).length <= 50000,
     'export_limit',
@@ -65,8 +84,9 @@ export function exportDatabaseCsv(
   view: DatabaseView,
   locale = 'en',
   groupLabel = 'Group',
+  rowIds?: string[],
 ): string {
-  const { properties, rows } = databaseExportRows(state, view, locale)
+  const { properties, rows } = databaseExportRows(state, view, locale, rowIds)
   const grouped = view.config.groupBy !== null
   const output = [
     [...(grouped ? [groupLabel] : []), ...properties.map((p) => p.name)]
