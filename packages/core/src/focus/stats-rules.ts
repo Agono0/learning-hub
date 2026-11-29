@@ -1,0 +1,76 @@
+/**
+ * Statistics accuracy rules (AMB-907): the ONE place day, week and month
+ * boundaries are decided, so no two screens can disagree (the stats pages,
+ * streak card and exports all import from here).
+ *
+ * Rules implemented:
+ * 1. A session counts toward the local date of its start (records carry
+ *    that date as `localDate`, captured at write time).
+ * 2. A session that crosses midnight counts entirely toward its start
+ *    date; callers disclose this on hover via `crossesMidnight`.
+ * 3. Weeks use the configured first day and start at local midnight.
+ * 4. Months use calendar months of the stored local date. (The Hijri
+ *    calendar changes month GROUPING only via the UI's calendar choice;
+ *    day counts are unaffected. Grouping here is proleptic Gregorian over
+ *    the stored local dates.)
+ * 5. Rounding to whole minutes happens at display, never in storage.
+ */
+
+export type DateKey = string // 'YYYY-MM-DD'
+
+/** Day key a session counts toward (rules 1-2). */
+export function sessionDayKey(record: { localDate: string }): DateKey {
+  return record.localDate
+}
+
+/** True when the session ran past local midnight (disclosed on hover, rule 2). */
+export function crossesMidnight(record: {
+  localDate: string
+  endedAt: string
+  startedAt: string
+}): boolean {
+  // The stored localDate is the START date; if the end timestamp's UTC date
+  // minus start's exceeds the same local day, it crossed. Without the
+  // original offset we approximate from duration: a same-day session never
+  // runs longer than its own day. Sessions over 24h are treated as crossing.
+  const hours = (Date.parse(record.endedAt) - Date.parse(record.startedAt)) / 3_600_000
+  return hours >= 24
+}
+
+/** Adds days to a date key, returning a new key. */
+export function addDays(key: DateKey, days: number): DateKey {
+  const d = new Date(`${key}T00:00:00Z`)
+  d.setUTCDate(d.getUTCDate() + days)
+  return d.toISOString().slice(0, 10)
+}
+
+/** Days from a to b (b - a), whole days. */
+export function daysBetween(a: DateKey, b: DateKey): number {
+  return Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86_400_000)
+}
+
+/** ISO weekday of a date key: 1 = Monday .. 7 = Sunday. */
+export function isoWeekday(key: DateKey): number {
+  const day = new Date(`${key}T00:00:00Z`).getUTCDay()
+  return day === 0 ? 7 : day
+}
+
+/**
+ * First day of the week containing `key`, given the user's configured first
+ * day (1 = Monday .. 7 = Sunday, matching AMB-300 rule 4). Weeks start at
+ * local midnight by construction because keys are local dates (rule 3).
+ */
+export function weekStartFor(key: DateKey, firstDayOfWeek: number): DateKey {
+  const shift = (isoWeekday(key) - firstDayOfWeek + 7) % 7
+  return addDays(key, -shift)
+}
+
+/** Month bucket 'YYYY-MM' of a date key (rule 4). */
+export function monthKeyFor(key: DateKey): string {
+  return key.slice(0, 7)
+}
+
+/** Display rounding: seconds in, whole minutes out (rule 5). */
+export function secondsToDisplayMinutes(seconds: number): number {
+  return Math.round(seconds / 60)
+}

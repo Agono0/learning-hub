@@ -52,6 +52,7 @@ import { shareChannelSubscriptionInviteToken } from './039-share-channel-subscri
 import { notesImportMigration } from './040-notes-import'
 import { designsMigration } from './041-designs'
 import { scenesMigration } from './045-scenes'
+import { focusSessionsMigration } from './045-focus-sessions'
 import type { Migration } from './runner'
 import { plansUsageMigration } from './042-plans-usage'
 import { planLifecycleMigration } from './043-plan-lifecycle'
@@ -103,6 +104,7 @@ export const MIGRATIONS: readonly Migration[] = [
   planLifecycleMigration,
   pagesWorkspacesMigration,
   scenesMigration,
+  focusSessionsMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
