@@ -302,5 +302,14 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-1776..ARE-1781 exam text answer spellcheck policy depth (`278-exam-text-answer-spellcheck-policy-depth.md`)
 - ARE-1782..ARE-1787 exam multi part question layout depth (`279-exam-multi-part-question-layout-depth.md`)
 - ARE-1788..ARE-1793 exam non calculator section marker depth (`280-exam-non-calculator-section-marker-depth.md`)
+- ARE-1794..ARE-1799 exam early finish rule depth (`281-exam-early-finish-rule-depth.md`)
+- ARE-1800..ARE-1805 exam room exit break rule depth (`282-exam-room-exit-break-rule-depth.md`)
+- ARE-1806..ARE-1811 exam full screen mode depth (`283-exam-full-screen-mode-depth.md`)
+- ARE-1812..ARE-1817 exam tab switch notice depth (`284-exam-tab-switch-notice-depth.md`)
+- ARE-1818..ARE-1823 exam low bandwidth mode depth (`285-exam-low-bandwidth-mode-depth.md`)
+- ARE-1824..ARE-1829 exam device restart recovery depth (`286-exam-device-restart-recovery-depth.md`)
+- ARE-1830..ARE-1835 exam question text size control depth (`287-exam-question-text-size-control-depth.md`)
+- ARE-1836..ARE-1841 exam dark display option depth (`288-exam-dark-display-option-depth.md`)
+- ARE-1842..ARE-1847 exam keyboard shortcut list depth (`289-exam-keyboard-shortcut-list-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
