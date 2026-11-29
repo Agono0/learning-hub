@@ -95,3 +95,25 @@ it('rejects a stale fingerprint and undoes the import through rollback', async (
   expect(res.status).toBe(200)
   expect(state().rows.filter((r) => r.deletedAt === null)).toHaveLength(0)
 })
+
+it('imports converted Notion pages: ids stripped, a Notion link resolved to the other page', async () => {
+  const { convertNotionFiles } = await import('@learning-hub/core/databases/import-notion')
+  const A = 'a1b2c3d4e5f60718293a4b5c6d7e8f90'
+  const B = '0123456789abcdef0123456789abcdef'
+  const { post, state, w } = await setup()
+  const files = convertNotionFiles(
+    [
+      { name: `Export/Plan ${B}.md`, text: `# Plan\n\nSee [x](Other%20${A}.md).\n` },
+      { name: `Export/Other ${A}.md`, text: '# Other\n\nbody' },
+    ],
+    state(),
+  )
+  const preview = await post({ files })
+  expect(preview.plan.rows.map((r: { title: string }) => r.title).sort()).toEqual(['Other', 'Plan'])
+  await post({ files, fingerprint: preview.plan.fingerprint })
+  const { getDb, workspacePageLinks, workspacePages } = dbm as any
+  const pages = getDb().select().from(workspacePages).all()
+  const other = pages.find((p: any) => p.title === 'Other' && p.workspaceId === w.id)
+  const links = getDb().select().from(workspacePageLinks).all()
+  expect(links.some((l: any) => l.rawTarget === 'Other' && l.targetPageId === other.id)).toBe(true)
+})

@@ -529,6 +529,7 @@ export function DatabaseTransfer({
           }}
         />
         <DatabaseMarkdownImport
+          database={database}
           databaseId={database.id}
           scope={database.workspaceId}
           t={t}
