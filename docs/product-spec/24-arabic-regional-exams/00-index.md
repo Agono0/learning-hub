@@ -671,5 +671,14 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-4098..ARE-4103 exam marker workload display rule depth (`656-exam-marker-workload-display-rule-depth.md`)
 - ARE-4104..ARE-4109 exam marker break timer option depth (`657-exam-marker-break-timer-option-depth.md`)
 - ARE-4110..ARE-4115 exam marker script view layout choice depth (`658-exam-marker-script-view-layout-choice-depth.md`)
+- ARE-4116..ARE-4121 exam scanned script legibility note depth (`659-exam-scanned-script-legibility-note-depth.md`)
+- ARE-4122..ARE-4127 exam scanned script rotate control depth (`660-exam-scanned-script-rotate-control-depth.md`)
+- ARE-4128..ARE-4133 exam scanned script zoom memory rule depth (`661-exam-scanned-script-zoom-memory-rule-depth.md`)
+- ARE-4134..ARE-4139 exam scanned page missing notice depth (`662-exam-scanned-page-missing-notice-depth.md`)
+- ARE-4140..ARE-4145 exam paper answer entry double check rule depth (`663-exam-paper-answer-entry-double-check-rule-depth.md`)
+- ARE-4146..ARE-4151 exam paper script barcode label rule depth (`664-exam-paper-script-barcode-label-rule-depth.md`)
+- ARE-4152..ARE-4157 exam paper batch count check rule depth (`665-exam-paper-batch-count-check-rule-depth.md`)
+- ARE-4158..ARE-4163 exam paper script return note depth (`666-exam-paper-script-return-note-depth.md`)
+- ARE-4164..ARE-4169 exam paper exam seat label note depth (`667-exam-paper-exam-seat-label-note-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
