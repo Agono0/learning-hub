@@ -499,6 +499,33 @@ export const en: Record<string, string> = {
   'database.transfer.preview': 'Preview import',
   'database.transfer.commit': 'Import reviewed rows',
   'database.transfer.reset': 'Choose another file',
+  'database.transfer.json': 'Export whole database as JSON',
+  'database.transfer.jsonNote':
+    'JSON holds every property, view, row and row page. It ignores the saved view and any row selection.',
+  'database.transfer.undo': 'Undo this import',
+  'database.transfer.undone': 'Import undone. {rows} rows removed.',
+  'database.transfer.undoEdited':
+    '{count} imported rows were edited after the import, so nothing was removed.',
+  'database.transfer.undoSkip': 'Undo the rest and keep the edited rows',
+  'database.transfer.undoExpired': 'Undo is only offered for 7 days after an import.',
+  'database.transfer.paste': 'Paste from a spreadsheet',
+  'database.transfer.pasteHelp':
+    'Copy cells in a spreadsheet, then paste them here. The first row is read as the header.',
+  'database.transfer.pasteUse': 'Use pasted cells',
+  'database.transfer.pasteLarge':
+    'This paste has {rows} rows. Over {limit} rows, import it as a file instead.',
+  'database.transfer.pasteCsv': 'Download pasted cells as CSV',
+  'database.transfer.pasteNotTable': 'That does not look like a table. Copy more than one cell.',
+  'database.transfer.history': 'Import and export history',
+  'database.transfer.runs': 'Imports',
+  'database.transfer.noRuns': 'No imports yet.',
+  'database.transfer.runLine': '{source}, {rows} rows, {date}',
+  'database.transfer.runAvailable': 'Can be undone',
+  'database.transfer.runRolledBack': 'Undone',
+  'database.transfer.runExpired': 'Undo expired',
+  'database.transfer.audit': 'Exports',
+  'database.transfer.noAudit': 'No exports yet.',
+  'database.transfer.auditLine': '{format}, {rows} rows, {date}',
   'database.transfer.ready': 'Review before importing',
   'database.transfer.done': 'Import complete',
   'database.transfer.counts':
