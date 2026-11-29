@@ -10,7 +10,9 @@ import {
 import { decodeUtf8 } from '@learning-hub/core/import/encoding'
 import { createTranslator } from '@learning-hub/core/i18n/index'
 import { useStoredSetting } from '@/lib/settings-store'
-import { transferDatabase, downloadDatabase } from '@/lib/databases-api'
+import { transferDatabase, downloadDatabase, undoImportRun } from '@/lib/databases-api'
+import { pasteToImport, PASTE_ROW_LIMIT } from '@/lib/database-transfer-ui'
+import { DatabaseTransferHistory } from './DatabaseTransferHistory'
 import { DatabaseImportMapping } from './DatabaseImportMapping'
 import { DatabaseImportResult } from './DatabaseImportResult'
 const control =
@@ -34,6 +36,14 @@ export function DatabaseTransfer({
     [busy, setBusy] = useState(false),
     [error, setError] = useState(''),
     [wide, setWide] = useState(false)
+  // DBS-314: the run created by the last commit, so Undo can name it; and the
+  // history list is reloaded whenever `version` moves (commit, undo, export).
+  const [runId, setRunId] = useState<string | null>(null),
+    [version, setVersion] = useState(0),
+    [notice, setNotice] = useState(''),
+    [editedCount, setEditedCount] = useState(0),
+    [pasteText, setPasteText] = useState(''),
+    [pasteCsv, setPasteCsv] = useState<{ rows: number; csv: string } | null>(null)
   const generation = useRef(0)
   const fileRef = useRef<HTMLInputElement>(null)
   let parsed: ReturnType<typeof parseDatabaseDelimited> | null = null,
@@ -51,6 +61,9 @@ export function DatabaseTransfer({
     setPlan(null)
     setCommitted(false)
     setError('')
+    setRunId(null)
+    setNotice('')
+    setEditedCount(0)
   }
   async function fileChanged(file: File | undefined) {
     if (!file) return
@@ -111,7 +124,11 @@ export function DatabaseTransfer({
       if (n !== generation.current) return
       setPlan(result.plan)
       setCommitted(result.committed)
-      if (result.committed) changed()
+      if (result.committed) {
+        setRunId(result.runId ?? null)
+        setVersion((v) => v + 1)
+        changed()
+      }
     } catch (e) {
       if (n === generation.current) {
         setError(e instanceof Error ? e.message : String(e))
@@ -121,7 +138,51 @@ export function DatabaseTransfer({
       setBusy(false)
     }
   }
-  async function download(format: 'csv' | 'markdown', selection = false) {
+  /** DBS-305: pasted cells go through the same mapping, preview and commit flow as a file. */
+  function usePaste() {
+    setPasteCsv(null)
+    const out = pasteToImport(database, pasteText)
+    if (out.kind === 'not-table') {
+      setError(t('database.transfer.pasteNotTable'))
+      return
+    }
+    if (out.kind === 'large') {
+      setPasteCsv({ rows: out.rows, csv: out.csv })
+      return
+    }
+    change(out.input)
+  }
+  function downloadPasteCsv() {
+    if (!pasteCsv) return
+    const url = URL.createObjectURL(new Blob([pasteCsv.csv], { type: 'text/csv;charset=utf-8' }))
+    const a = document.createElement('a')
+    a.href = url
+    a.download = 'pasted.csv'
+    a.click()
+    URL.revokeObjectURL(url)
+  }
+  async function undoLast(skipEdited: boolean) {
+    if (!runId) return
+    setBusy(true)
+    setError('')
+    try {
+      const r = await undoImportRun(database.id, database.workspaceId, runId, skipEdited)
+      if ('editedRowIds' in r) {
+        setEditedCount(r.editedRowIds.length)
+        return
+      }
+      setEditedCount(0)
+      setRunId(null)
+      setNotice(t('database.transfer.undone', { rows: r.removedRows }))
+      setVersion((v) => v + 1)
+      changed()
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e))
+    } finally {
+      setBusy(false)
+    }
+  }
+  async function download(format: 'csv' | 'markdown' | 'json', selection = false) {
     setBusy(true)
     setError('')
     try {
@@ -133,6 +194,7 @@ export function DatabaseTransfer({
         locale,
         selection ? [...selected] : undefined,
       )
+      setVersion((v) => v + 1)
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e))
     } finally {
@@ -157,6 +219,40 @@ export function DatabaseTransfer({
               onChange={(e) => void fileChanged(e.target.files?.[0])}
             />
           </label>
+          <div className="grid min-w-0 gap-2 text-sm">
+            <label htmlFor={`paste-${database.id}`}>{t('database.transfer.paste')}</label>
+            <p className="text-xs opacity-80">{t('database.transfer.pasteHelp')}</p>
+            <textarea
+              id={`paste-${database.id}`}
+              className={`${control} min-h-24 w-full font-mono`}
+              value={pasteText}
+              onChange={(e) => {
+                setPasteText(e.target.value)
+                setPasteCsv(null)
+              }}
+            />
+            <button
+              type="button"
+              className={control}
+              disabled={!pasteText.trim()}
+              onClick={usePaste}
+            >
+              {t('database.transfer.pasteUse')}
+            </button>
+            {pasteCsv && (
+              <>
+                <p role="alert">
+                  {t('database.transfer.pasteLarge', {
+                    rows: pasteCsv.rows,
+                    limit: PASTE_ROW_LIMIT,
+                  })}
+                </p>
+                <button type="button" className={control} onClick={downloadPasteCsv}>
+                  {t('database.transfer.pasteCsv')}
+                </button>
+              </>
+            )}
+          </div>
           {input && (
             <>
               <label className="grid gap-1 text-sm">
@@ -263,6 +359,28 @@ export function DatabaseTransfer({
             )}
           </>
         )}
+        {notice && (
+          <p role="status" className="text-sm">
+            {notice}
+          </p>
+        )}
+        {committed && runId && (
+          <div className="space-y-2">
+            {editedCount > 0 && (
+              <p role="alert" className="text-sm">
+                {t('database.transfer.undoEdited', { count: editedCount })}
+              </p>
+            )}
+            <button
+              type="button"
+              className={control}
+              disabled={busy}
+              onClick={() => void undoLast(editedCount > 0)}
+            >
+              {editedCount > 0 ? t('database.transfer.undoSkip') : t('database.transfer.undo')}
+            </button>
+          </div>
+        )}
         {committed && (
           <button
             type="button"
@@ -313,6 +431,14 @@ export function DatabaseTransfer({
           >
             {t('database.transfer.exportMd')}
           </button>
+          <button
+            type="button"
+            className={control}
+            disabled={busy}
+            onClick={() => void download('json')}
+          >
+            {t('database.transfer.json')}
+          </button>
           {selected.length > 0 && (
             <>
               <button
@@ -339,6 +465,15 @@ export function DatabaseTransfer({
             </>
           )}
         </div>
+        <p className="text-xs opacity-80">{t('database.transfer.jsonNote')}</p>
+        <DatabaseTransferHistory
+          databaseId={database.id}
+          scope={database.workspaceId}
+          version={version}
+          locale={locale}
+          t={t}
+          changed={changed}
+        />
       </div>
     </details>
   )
