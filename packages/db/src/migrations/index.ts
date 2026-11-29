@@ -54,6 +54,7 @@ import { designsMigration } from './041-designs'
 import type { Migration } from './runner'
 import { plansUsageMigration } from './042-plans-usage'
 import { planLifecycleMigration } from './043-plan-lifecycle'
+import { pagesWorkspacesMigration } from './044-pages-workspaces'
 
 export const MIGRATIONS: readonly Migration[] = [
   baseline,
@@ -99,6 +100,7 @@ export const MIGRATIONS: readonly Migration[] = [
   designsMigration,
   plansUsageMigration,
   planLifecycleMigration,
+  pagesWorkspacesMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

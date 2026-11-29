@@ -3142,3 +3142,78 @@ export const overLimitEvents = table(
   },
   (t) => [index('over_limit_events_workspace_idx').on(t.workspaceId, t.at)],
 )
+
+// Bundle 2b: additive local pages. Legacy notes remain authoritative and unchanged.
+export const pageWorkspaces = table('page_workspaces', {
+  id: text('id').primaryKey(),
+  name: text('name').notNull(),
+  icon: text('icon'),
+  createdAt: integer('created_at').notNull(),
+  deletedAt: integer('deleted_at'),
+})
+export const workspacePages = table(
+  'workspace_pages',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id')
+      .notNull()
+      .references(() => pageWorkspaces.id),
+    parentId: text('parent_id'),
+    kind: text('kind').$type<'doc' | 'database' | 'row' | 'layout' | 'template'>().notNull(),
+    title: text('title').notNull(),
+    icon: text('icon'),
+    cover: text('cover', { mode: 'json' }).$type<Record<string, unknown> | null>(),
+    properties: text('properties', { mode: 'json' }).$type<Record<string, unknown>>().notNull(),
+    position: text('position').notNull(),
+    locked: integer('locked', { mode: 'boolean' }).notNull().default(false),
+    createdAt: integer('created_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+    deletedAt: integer('deleted_at'),
+    deletedRootId: text('deleted_root_id'),
+  },
+  (t) => [index('workspace_pages_tree_idx').on(t.workspaceId, t.parentId, t.position)],
+)
+export const workspacePageBodies = table('workspace_page_bodies', {
+  pageId: text('page_id')
+    .primaryKey()
+    .references(() => workspacePages.id),
+  blocks: text('blocks', { mode: 'json' }).$type<unknown[]>().notNull(),
+  /** Immutable imported content, retained even if block conversion is imperfect. */
+  legacyContent: text('legacy_content'),
+  updatedAt: integer('updated_at').notNull(),
+})
+export const workspacePageAliases = table(
+  'workspace_page_aliases',
+  {
+    workspaceId: text('workspace_id')
+      .notNull()
+      .references(() => pageWorkspaces.id),
+    alias: text('alias').notNull(),
+    pageId: text('page_id')
+      .notNull()
+      .references(() => workspacePages.id),
+    legacyNoteId: integer('legacy_note_id'),
+  },
+  (t) => [
+    primaryKey({ columns: [t.workspaceId, t.alias] }),
+    uniqueIndex('workspace_page_legacy_note_idx').on(t.legacyNoteId),
+  ],
+)
+export const workspacePageLinks = table(
+  'workspace_page_links',
+  {
+    sourcePageId: text('source_page_id')
+      .notNull()
+      .references(() => workspacePages.id),
+    sourceBlockId: text('source_block_id').notNull(),
+    occurrence: integer('occurrence').notNull(),
+    targetPageId: text('target_page_id'),
+    targetBlockId: text('target_block_id'),
+    kind: text('kind').$type<'page' | 'block'>().notNull(),
+    rawTarget: text('raw_target').notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.sourceBlockId, t.occurrence] }),
+    index('workspace_page_links_target_idx').on(t.targetPageId),
+  ],
+)

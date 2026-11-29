@@ -1,0 +1,203 @@
+import { and, eq } from 'drizzle-orm'
+import {
+  defaultRegistry,
+  newBlockId,
+  toBlockMap,
+  exportMarkdown,
+  importMarkdown,
+  parseBlock,
+  serializeBlock,
+} from '@learning-hub/core/blocks/index'
+import {
+  createPage,
+  PageError,
+  movePage,
+  patchPage,
+  restorePage,
+  trashPage,
+  pageInWorkspace,
+  type Page,
+  type PageChange,
+  type PagePatch,
+} from '@learning-hub/core/pages/index'
+import { getDb, type LearningHubDB } from '../index'
+import { workspacePages, workspacePageBodies, workspacePageAliases } from '../schema'
+import { withTransaction } from '../transaction'
+import { assertStoredWorkspace } from './workspaces'
+import { rebuildWorkspacePageLinks, storedPageBacklinks } from './page-links'
+
+function pageMap(db: LearningHubDB, workspaceId: string) {
+  assertStoredWorkspace(workspaceId, db)
+  return new Map<string, Page>(
+    db
+      .select()
+      .from(workspacePages)
+      .where(eq(workspacePages.workspaceId, workspaceId))
+      .all()
+      .map((p) => [p.id, p]),
+  )
+}
+function save(db: LearningHubDB, change: PageChange) {
+  for (const page of change.changed)
+    db.insert(workspacePages)
+      .values(page)
+      .onConflictDoUpdate({ target: workspacePages.id, set: page })
+      .run()
+}
+export function listStoredPages(
+  workspaceId: string,
+  includeDeleted = false,
+  db: LearningHubDB = getDb(),
+) {
+  return [...pageMap(db, workspaceId).values()].filter(
+    (p) => includeDeleted || p.deletedAt === null,
+  )
+}
+export function getStoredPage(id: string, workspaceId: string, db: LearningHubDB = getDb()) {
+  const pages = pageMap(db, workspaceId)
+  let resolved = id
+  if (!pages.has(resolved)) {
+    const alias = db
+      .select()
+      .from(workspacePageAliases)
+      .where(
+        and(eq(workspacePageAliases.workspaceId, workspaceId), eq(workspacePageAliases.alias, id)),
+      )
+      .get()
+    if (alias) resolved = alias.pageId
+  }
+  const page = pageInWorkspace(pages, resolved, workspaceId, true)
+  const row = db
+    .select()
+    .from(workspacePageBodies)
+    .where(eq(workspacePageBodies.pageId, page.id))
+    .get()
+  let markdown = '',
+    bodyError: string | null = null
+  try {
+    if (!row || !Array.isArray(row.blocks)) bodyError = 'Page body is unavailable'
+    else
+      markdown = exportMarkdown(
+        defaultRegistry,
+        toBlockMap(row.blocks.map((raw) => parseBlock(defaultRegistry, raw, page.id))),
+      )
+  } catch {
+    bodyError = 'Page body could not be read'
+  }
+  const alias = db
+    .select()
+    .from(workspacePageAliases)
+    .where(
+      and(
+        eq(workspacePageAliases.workspaceId, workspaceId),
+        eq(workspacePageAliases.pageId, page.id),
+      ),
+    )
+    .all()
+    .find((a) => a.legacyNoteId !== null)
+  return {
+    page,
+    markdown,
+    bodyError,
+    legacyContent: row?.legacyContent ?? null,
+    legacyNoteId: alias?.legacyNoteId ?? null,
+    backlinks: storedPageBacklinks(page.id, workspaceId, db),
+  }
+}
+export function createStoredPage(
+  input: {
+    workspaceId: string
+    id?: string
+    parentId?: string | null
+    title?: string
+    markdown?: string
+  },
+  db: LearningHubDB = getDb(),
+) {
+  return withTransaction((tx) => {
+    const handle = tx as unknown as LearningHubDB
+    const change = createPage(pageMap(handle, input.workspaceId), input)
+    save(handle, change)
+    const page = change.changed[0]
+    const blocks = importMarkdown(defaultRegistry, input.markdown ?? '', {
+      pageId: page.id,
+      newId: newBlockId,
+    }).blocks
+    tx.insert(workspacePageBodies)
+      .values({ pageId: page.id, blocks: blocks.map(serializeBlock), updatedAt: page.updatedAt })
+      .run()
+    rebuildWorkspacePageLinks(handle, input.workspaceId)
+    return page
+  }, db)
+}
+export function updateStoredPage(
+  id: string,
+  workspaceId: string,
+  input: PagePatch & { markdown?: string },
+  db: LearningHubDB = getDb(),
+) {
+  return withTransaction((tx) => {
+    const handle = tx as unknown as LearningHubDB
+    const { markdown, ...metadata } = input
+    // Imported snapshots stay read-only. The legacy note remains authoritative.
+    const imported = tx
+      .select()
+      .from(workspacePageAliases)
+      .where(
+        and(eq(workspacePageAliases.workspaceId, workspaceId), eq(workspacePageAliases.pageId, id)),
+      )
+      .all()
+      .some((a) => a.legacyNoteId !== null)
+    if (imported)
+      throw new PageError(
+        'read_only_snapshot',
+        'Imported note snapshots are read-only; edit the original note',
+      )
+    const pages = pageMap(handle, workspaceId)
+    // Body edits must pass the lock check before an accompanying unlock is applied.
+    if (markdown !== undefined) patchPage(pages, id, workspaceId, {})
+    const change = patchPage(pages, id, workspaceId, metadata)
+    save(handle, change)
+    if (markdown !== undefined) {
+      const blocks = importMarkdown(defaultRegistry, markdown, {
+        pageId: id,
+        newId: newBlockId,
+      }).blocks.map(serializeBlock)
+      tx.insert(workspacePageBodies)
+        .values({ pageId: id, blocks, updatedAt: Date.now() })
+        .onConflictDoUpdate({
+          target: workspacePageBodies.pageId,
+          set: { blocks, updatedAt: Date.now() },
+        })
+        .run()
+    }
+    rebuildWorkspacePageLinks(handle, workspaceId)
+    return change.changed[0]
+  }, db)
+}
+export function changeStoredPageTree(
+  id: string,
+  workspaceId: string,
+  action:
+    | { kind: 'move'; parentId: string | null; index?: number }
+    | { kind: 'trash' }
+    | { kind: 'restore' },
+  db: LearningHubDB = getDb(),
+) {
+  return withTransaction((tx) => {
+    const handle = tx as unknown as LearningHubDB,
+      pages = pageMap(handle, workspaceId)
+    const change =
+      action.kind === 'move'
+        ? movePage(pages, id, workspaceId, action.parentId, action.index)
+        : action.kind === 'trash'
+          ? trashPage(pages, id, workspaceId)
+          : restorePage(pages, id, workspaceId)
+    save(handle, change)
+    rebuildWorkspacePageLinks(handle, workspaceId)
+    return {
+      page: change.pages.get(id)!,
+      missingParentId: 'missingParentId' in change ? change.missingParentId : null,
+    }
+  }, db)
+}

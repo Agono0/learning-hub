@@ -685,6 +685,17 @@ export async function executeCloudSync(opts: {
 
   if (opts.action === 'push' || opts.action === 'sync') {
     const snapshot = backupAll(database)
+    // Pages are a local-only projection until a page-aware sync protocol exists.
+    // Keep ordinary local backups intact; filter only this outbound snapshot.
+    for (const table of [
+      'page_workspaces',
+      'workspace_pages',
+      'workspace_page_bodies',
+      'workspace_page_aliases',
+      'workspace_page_links',
+    ]) {
+      delete snapshot.tables[table]
+    }
     const plainJson = JSON.stringify(snapshot)
     const wirePayload = encryptionEnabled
       ? JSON.stringify(

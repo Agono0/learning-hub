@@ -1,0 +1,66 @@
+import { mkdtempSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { beforeAll, expect, it } from 'vitest'
+import { eq } from 'drizzle-orm'
+import { initDb, type LearningHubDB, workspacePages, workspacePageBodies } from '../src/index'
+import {
+  createStoredPage,
+  getStoredPage,
+  changeStoredPageTree,
+  updateStoredPage,
+  listStoredPages,
+} from '../src/repos/pages'
+import { createPageWorkspace } from '../src/repos/workspaces'
+let db: LearningHubDB
+beforeAll(async () => {
+  db = await initDb({ path: join(mkdtempSync(join(tmpdir(), 'pages-')), 'db.sqlite') })
+})
+it('persists metadata and block Markdown without changing other workspace lists', () => {
+  const w = createPageWorkspace('One', db),
+    other = createPageWorkspace('Two', db)
+  const page = createStoredPage(
+    { workspaceId: w.id, title: 'العنوان', markdown: '# Heading\n\nBody' },
+    db,
+  )
+  expect(getStoredPage(page.id, w.id, db).markdown).toContain('Heading')
+  expect(getStoredPage(page.id, w.id, db).page.title).toBe('العنوان')
+  expect(listStoredPages(other.id, false, db)).toEqual([])
+  expect(() => getStoredPage(page.id, other.id, db)).toThrow('unavailable')
+  updateStoredPage(page.id, w.id, { markdown: 'Changed', title: 'New' }, db)
+  expect(getStoredPage(page.id, w.id, db).markdown).toContain('Changed')
+})
+it('moves, rejects cycles and restores operation-scoped subtrees transactionally', () => {
+  const w = createPageWorkspace('Tree', db)
+  const root = createStoredPage({ workspaceId: w.id, title: 'Root' }, db)
+  const child = createStoredPage({ workspaceId: w.id, parentId: root.id, title: 'Child' }, db)
+  expect(() =>
+    changeStoredPageTree(root.id, w.id, { kind: 'move', parentId: child.id }, db),
+  ).toThrow('subtree')
+  changeStoredPageTree(child.id, w.id, { kind: 'trash' }, db)
+  changeStoredPageTree(root.id, w.id, { kind: 'trash' }, db)
+  changeStoredPageTree(root.id, w.id, { kind: 'restore' }, db)
+  expect(getStoredPage(root.id, w.id, db).page.deletedAt).toBeNull()
+  expect(getStoredPage(child.id, w.id, db).page.deletedAt).not.toBeNull()
+})
+it('keeps metadata available when body storage is missing', () => {
+  const w = createPageWorkspace('Metadata', db),
+    p = createStoredPage({ workspaceId: w.id, title: 'Still here' }, db)
+  db.delete(workspacePageBodies).where(eq(workspacePageBodies.pageId, p.id)).run()
+  const detail = getStoredPage(p.id, w.id, db)
+  expect(detail.page.title).toBe('Still here')
+  expect(detail.bodyError).toBeTruthy()
+  expect(db.select().from(workspacePages).where(eq(workspacePages.id, p.id)).get()).toBeDefined()
+})
+
+it('rejects a locked body write even when paired with an unlock', () => {
+  const w = createPageWorkspace('Locked body', db)
+  const p = createStoredPage({ workspaceId: w.id, markdown: 'Original' }, db)
+  updateStoredPage(p.id, w.id, { locked: true }, db)
+  expect(() => updateStoredPage(p.id, w.id, { locked: false, markdown: 'Bypass' }, db)).toThrow()
+  expect(getStoredPage(p.id, w.id, db).page.locked).toBe(true)
+  expect(getStoredPage(p.id, w.id, db).markdown).toContain('Original')
+  updateStoredPage(p.id, w.id, { locked: false }, db)
+  updateStoredPage(p.id, w.id, { markdown: 'Allowed' }, db)
+  expect(getStoredPage(p.id, w.id, db).markdown).toContain('Allowed')
+})

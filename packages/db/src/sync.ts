@@ -58,6 +58,12 @@ const APPEND_ONLY_TABLES = new Set([
 ])
 
 const SKIP_TABLES = new Set([
+  // Local page projection is not enrolled in synchronization (bundle 2b).
+  'page_workspaces',
+  'workspace_pages',
+  'workspace_page_bodies',
+  'workspace_page_aliases',
+  'workspace_page_links',
   'schema_migrations',
   'sync_configs',
   'focus_bridge',
