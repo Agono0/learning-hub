@@ -89,7 +89,7 @@ The engine's merge rules already exist and are correct as far as they go: learne
   - [ ] A crash mid-chain leaves the previous version, proven by a forced failure test.
 - **Test plan:** unit tests per error with fixture manifests; a forced-failure test around the transaction.
 - **Sources:** none external.
-- **Baseline:** [~] `pendingVersions`, `applyAllPendingVersions` and `verifyManifest` exist. [ ] No `version-gap` refusal, no per-version applied list, no transaction boundary stated, no progress surface.
+- **Baseline:** [~] `pendingVersions`, `applyAllPendingVersions` and `verifyManifest` exist. The per-version applied list also exists (`appliedVersions` returned by `applyAllPendingVersions`, stored on the sync record). [ ] No `version-gap` refusal, no transaction boundary stated, no progress surface.
 - **Arabic and RTL:** The progress line uses locale digits and a localized "of" construction; version numbers stay Western because they are identifiers.
 
 ### HIS-123 Divergence and the conflict record
