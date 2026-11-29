@@ -156,6 +156,25 @@ export function trashProperty(state: DatabaseState, id: string, now: number): Da
       config: {
         ...v.config,
         visiblePropertyIds: v.config.visiblePropertyIds.filter((x) => x !== id),
+        ...(v.config.list
+          ? {
+              list: {
+                ...v.config.list,
+                showPropertyIds: v.config.list.showPropertyIds.filter((x) => x !== id),
+              },
+            }
+          : {}),
+        ...(v.config.table
+          ? {
+              table: {
+                ...v.config.table,
+                pinnedPropertyIds: v.config.table.pinnedPropertyIds.filter((x) => x !== id),
+                columnWidths: Object.fromEntries(
+                  Object.entries(v.config.table.columnWidths).filter(([key]) => key !== id),
+                ),
+              },
+            }
+          : {}),
         ...(v.config.timeline?.datePropertyId === id
           ? { timeline: { ...v.config.timeline, datePropertyId: null } }
           : {}),

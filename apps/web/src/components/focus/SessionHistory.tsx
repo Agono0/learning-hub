@@ -14,6 +14,7 @@
  * (AMB-900); this view is the read-only record.
  */
 
+import { useConfirm } from '@/components/ui/use-confirm'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import {
   createTranslator,
@@ -37,6 +38,7 @@ function minutesOf(seconds: number): number {
 
 export function SessionHistory({ locale }: { locale: string }) {
   const { t } = createTranslator(locale)
+  const { ask, confirmDialog } = useConfirm()
   const [rows, setRows] = useState<Row[]>([])
   const [today, setToday] = useState<string | null>(null)
   const [page, setPage] = useState(1)
@@ -66,7 +68,15 @@ export function SessionHistory({ locale }: { locale: string }) {
 
   const removeOne = async (id: string) => {
     // One confirmation, and it says deletion is permanent (AMB-4002 rules 1-2).
-    if (!window.confirm(t('focus.history.confirmOne'))) return
+    if (
+      !(await ask({
+        title: t('focus.history.confirmOne'),
+        confirmLabel: t('focus.history.delete'),
+        cancelLabel: t('focus.confirm.cancel'),
+        destructive: true,
+      }))
+    )
+      return
     await apiSend(`/api/sessions/${id}`, 'DELETE')
     await load()
   }
@@ -84,7 +94,15 @@ export function SessionHistory({ locale }: { locale: string }) {
       setMessage(t('focus.history.rangeNone'))
       return
     }
-    if (!window.confirm(t('focus.history.confirmRange', { count: n(count) }))) return
+    if (
+      !(await ask({
+        title: t('focus.history.confirmRange', { count: n(count) }),
+        confirmLabel: t('focus.history.deleteRange'),
+        cancelLabel: t('focus.confirm.cancel'),
+        destructive: true,
+      }))
+    )
+      return
     try {
       await apiSend(`/api/sessions?from=${from}&to=${to}&count=${count}`, 'DELETE')
     } catch (err) {
@@ -218,6 +236,7 @@ export function SessionHistory({ locale }: { locale: string }) {
         </p>
       )}
       <p className="mt-2 text-xs text-tertiary">{t('focus.history.retention')}</p>
+      {confirmDialog}
     </section>
   )
 }

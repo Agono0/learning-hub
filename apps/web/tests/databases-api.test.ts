@@ -237,3 +237,28 @@ it('saves a stored view through the strict API without leaking storage metadata'
   const after = await (await H.detail.GET(req(`databases/${d.id}?${scope}`), ctx(d.id))).json()
   expect(after.database.views[0].config.sorts).toEqual(config.sorts)
 })
+
+it('shared config schema accepts bounded list/table but refuses extra settings', async () => {
+  const { viewConfigInput } = await import('@/server/handlers/databases/route')
+  const base = {
+    version: 1,
+    visiblePropertyIds: ['00000000000000000000000001'],
+    filter: { op: 'and', items: [] },
+    sorts: [],
+    groupBy: null,
+    showNewProperties: true,
+  }
+  expect(
+    viewConfigInput.safeParse({
+      ...base,
+      list: { showPropertyIds: [], density: 'compact' },
+      table: { columnWidths: {}, pinnedPropertyIds: [], rowHeight: 'default', wrapCells: false },
+    }).success,
+  ).toBe(true)
+  expect(
+    viewConfigInput.safeParse({
+      ...base,
+      list: { showPropertyIds: [], density: 'compact', extra: true },
+    }).success,
+  ).toBe(false)
+})

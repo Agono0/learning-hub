@@ -54,7 +54,7 @@ export function DatabaseCellEditor({
           onChange={(e) => void save(e.target.checked)}
         />
         {error && (
-          <p role="alert" className="text-xs text-red-700 dark:text-red-300">
+          <p role="alert" className="text-xs text-rose-700 dark:text-rose-300">
             {error}
           </p>
         )}
@@ -147,7 +147,7 @@ export function DatabaseCellEditor({
         Save cell
       </button>
       {error && (
-        <p role="alert" className="text-xs text-red-700 dark:text-red-300">
+        <p role="alert" className="text-xs text-rose-700 dark:text-rose-300">
           {error}
         </p>
       )}

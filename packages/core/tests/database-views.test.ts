@@ -141,3 +141,11 @@ it('initializes chart setup, preserves filters and isolates duplicated chart set
     }),
   ).toThrow()
 })
+
+it('converts table/list without resetting independent presentation or filters', () => {
+  let s = convertView(seed(), id(5), 'list')
+  expect(s.views[0].config.list?.density).toBe('default')
+  s = convertView(s, id(5), 'table')
+  expect(s.views[0].config.table?.rowHeight).toBe('default')
+  expect(s.views[0].config.list?.showPropertyIds).toEqual([id(6)])
+})

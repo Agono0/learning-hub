@@ -85,7 +85,7 @@ export interface Sort {
   propertyId: string
   direction: 'asc' | 'desc'
 }
-/** Chart settings live here, not in chart.ts, so types.ts never imports chart.ts (runtime import cycle guard). */
+/** Chart settings are leaf definitions shared by layouts. */
 export type ChartType = 'bar' | 'line' | 'donut' | 'number'
 export type ChartAggregation = 'count' | 'sum' | 'average' | 'min' | 'max'
 export interface ChartSettings {
@@ -95,6 +95,16 @@ export interface ChartSettings {
   aggregation: ChartAggregation
   dateGranularity: 'day' | 'week' | 'month' | 'year'
 }
+export interface TablePresentation {
+  columnWidths: Record<string, number>
+  pinnedPropertyIds: string[]
+  rowHeight: 'compact' | 'default' | 'tall'
+  wrapCells: boolean
+}
+export interface ListPresentation {
+  showPropertyIds: string[]
+  density: 'compact' | 'default'
+}
 export interface ViewConfig {
   version: 1
   visiblePropertyIds: string[]
@@ -102,6 +112,8 @@ export interface ViewConfig {
   sorts: Sort[]
   groupBy: string | null
   showNewProperties: boolean
+  table?: TablePresentation
+  list?: ListPresentation
   chart?: ChartSettings
   timeline?: {
     datePropertyId: string | null
@@ -113,7 +125,7 @@ export interface ViewConfig {
 export interface DatabaseView {
   id: string
   name: string
-  layout: 'table' | 'board' | 'calendar' | 'timeline' | 'chart'
+  layout: 'table' | 'board' | 'calendar' | 'timeline' | 'chart' | 'list'
   position: string
   config: ViewConfig
 }

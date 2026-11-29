@@ -1,3 +1,8 @@
+import {
+  validatePresentation,
+  defaultListPresentation,
+  defaultTablePresentation,
+} from './presentation'
 import { between, isPosition } from '../blocks/order'
 import { validateFilter } from './filters'
 import { activeProperty, databaseId, databaseName, dbAssert } from './validation'
@@ -17,7 +22,7 @@ export function validateView(state: DatabaseState, view: DatabaseView): void {
   databaseId(view.id)
   databaseName(view.name)
   dbAssert(
-    ['table', 'board', 'calendar', 'timeline', 'chart'].includes(view.layout),
+    ['table', 'board', 'calendar', 'timeline', 'chart', 'list'].includes(view.layout),
     'invalid_layout',
     'Unsupported database layout',
   )
@@ -108,6 +113,7 @@ export function validateView(state: DatabaseState, view: DatabaseView): void {
         'Chart metrics require a number property',
       )
   }
+  validatePresentation(state, view)
   validateFilter(state, c.filter)
   dbAssert(
     c.sorts.length <= DATABASE_LIMITS.properties &&
@@ -198,6 +204,18 @@ export function convertView(
     config: {
       ...structuredClone(source.config),
       groupBy: groupBy ?? source.config.groupBy,
+      ...(['table', 'list'].includes(layout)
+        ? {
+            visiblePropertyIds: [
+              ...new Set([
+                state.properties.find((p) => p.type === 'title' && p.deletedAt === null)!.id,
+                ...source.config.visiblePropertyIds,
+              ]),
+            ],
+          }
+        : {}),
+      ...(layout === 'list' ? { list: source.config.list ?? defaultListPresentation(state) } : {}),
+      ...(layout === 'table' ? { table: source.config.table ?? defaultTablePresentation() } : {}),
       ...(layout === 'timeline'
         ? {
             timeline: source.config.timeline ?? {

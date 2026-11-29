@@ -220,7 +220,7 @@ export default function StorageSettingsPage() {
           className={`panel space-y-1 p-4 text-sm ${
             report.ok
               ? 'border-green-300 dark:border-green-800'
-              : 'border-red-300 dark:border-red-800'
+              : 'border-rose-300 dark:border-rose-800'
           }`}
           role="status"
           aria-live="polite"
@@ -238,7 +238,7 @@ export default function StorageSettingsPage() {
             </>
           ) : (
             <>
-              <p className="font-medium text-red-600 dark:text-red-400">
+              <p className="font-medium text-rose-600 dark:text-rose-400">
                 {t('settings.packs.importFailed')}
               </p>
               <ul className="list-disc ps-5 text-xs text-tertiary">
@@ -289,7 +289,7 @@ export default function StorageSettingsPage() {
               <button
                 type="button"
                 onClick={() => setConfirmRemove(pack.id)}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-red-300 px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50 dark:border-red-800 dark:hover:bg-red-950/40"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-rose-300 px-3 py-1.5 text-xs font-medium text-rose-600 hover:bg-rose-50 dark:border-rose-800 dark:hover:bg-rose-950/40"
               >
                 <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                 {t('settings.packs.remove')}
@@ -301,7 +301,7 @@ export default function StorageSettingsPage() {
 
       {confirmRemove && (
         <div
-          className="panel space-y-3 border-red-300 p-4 dark:border-red-800"
+          className="panel space-y-3 border-rose-300 p-4 dark:border-rose-800"
           role="alertdialog"
           aria-label={t('settings.packs.remove')}
         >
@@ -318,7 +318,7 @@ export default function StorageSettingsPage() {
               type="button"
               onClick={() => remove.mutate(confirmRemove)}
               disabled={remove.isPending}
-              className="rounded-lg bg-red-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-red-700 disabled:opacity-50"
+              className="rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-rose-700 disabled:opacity-50"
             >
               {t('settings.packs.remove')}
             </button>

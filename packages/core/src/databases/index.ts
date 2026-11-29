@@ -22,3 +22,4 @@ export * from './import-rollback'
 export * from './paste'
 
 export * from './chart'
+export * from './presentation'

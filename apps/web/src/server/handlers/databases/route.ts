@@ -89,6 +89,22 @@ export const viewConfigInput = z
       .max(100),
     groupBy: entityId.nullable(),
     showNewProperties: z.boolean(),
+    table: z
+      .object({
+        columnWidths: z.record(entityId, z.number().int().min(60).max(600)),
+        pinnedPropertyIds: z.array(entityId).max(2),
+        rowHeight: z.enum(['compact', 'default', 'tall']),
+        wrapCells: z.boolean(),
+      })
+      .strict()
+      .optional(),
+    list: z
+      .object({
+        showPropertyIds: z.array(entityId).max(3),
+        density: z.enum(['compact', 'default']),
+      })
+      .strict()
+      .optional(),
     timeline: z
       .object({
         datePropertyId: entityId.nullable(),
