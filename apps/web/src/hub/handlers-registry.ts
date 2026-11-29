@@ -20,6 +20,7 @@ import * as databaseDraftQuery from '../server/handlers/databases/[id]/query/rou
 import * as databaseImportRoute from '../server/handlers/databases/[id]/import/route'
 import * as databaseExportRoute from '../server/handlers/databases/[id]/export/route'
 import * as databaseBulkRoute from '../server/handlers/databases/[id]/bulk/route'
+import * as databaseCellsRoute from '../server/handlers/databases/[id]/cells/route'
 import * as databaseTransferImportRoute from '../server/handlers/databases/import/route'
 import * as databaseRollbackRoute from '../server/handlers/databases/[id]/import/rollback/route'
 import * as databaseExportAuditRoute from '../server/handlers/databases/[id]/export-audit/route'
@@ -815,5 +816,6 @@ add('databases/[id]/import/rollback', databaseRollbackRoute)
 add('databases/[id]/export-audit', databaseExportAuditRoute)
 add('databases/[id]/export', databaseExportRoute)
 add('databases/[id]/bulk', databaseBulkRoute)
+add('databases/[id]/cells', databaseCellsRoute)
 
 add('databases/[id]/chart', databaseChartRoute)

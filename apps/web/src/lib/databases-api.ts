@@ -181,3 +181,26 @@ export const importWholeDatabase = (scope: string, kind: 'json' | 'trello', sour
     'POST',
     { kind, source },
   )
+
+export type GridWriteBody =
+  | { op: 'paste'; text: string; rowIds: string[]; propertyIds: string[] }
+  | {
+      op: 'fill'
+      direction: 'down' | 'right'
+      rowIds: string[]
+      propertyIds: string[]
+      series?: boolean
+    }
+export interface GridWriteResult {
+  committed: boolean
+  undoToken: string | null
+  plan: import('@learning-hub/core/databases/index').GridPlan
+}
+/** DBS-228: without `fingerprint` this is a dry run; with it, the plan commits. */
+export const writeGrid = (
+  id: string,
+  scope: string,
+  body: GridWriteBody & { fingerprint?: string; confirmCells?: number },
+) => databaseRequest<GridWriteResult>(`databases/${id}/cells`, scope, 'POST', body)
+export const undoGrid = (id: string, scope: string, undoToken: string) =>
+  databaseRequest<{ committed: boolean }>(`databases/${id}/cells`, scope, 'POST', { undoToken })

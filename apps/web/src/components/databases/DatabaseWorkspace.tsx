@@ -27,6 +27,7 @@ import { DatabaseChart } from './DatabaseChart'
 import { DatabaseCalendar } from './DatabaseCalendar'
 import { DatabaseTable } from './DatabaseTable'
 import { DatabaseTransfer } from './DatabaseTransfer'
+import { DatabaseImportNew } from './DatabaseImportNew'
 import { DatabaseBulkActions } from './DatabaseBulkActions'
 import { DatabaseTrash } from './DatabaseTrash'
 import {
@@ -326,6 +327,20 @@ export function DatabaseWorkspace() {
           New collection
         </button>
       </fieldset>
+      {scope && (
+        <DatabaseImportNew
+          scope={scope}
+          t={t}
+          created={async (newId) => {
+            // The new database joins the list and becomes the selected one.
+            await refreshList()
+            setDatabase(null)
+            setViewId('')
+            setOffset(0)
+            setId(newId)
+          }}
+        />
+      )}
       {database && view ? (
         <section className="min-w-0 rounded-2xl border border-neutral-200 p-3 sm:p-5 dark:border-neutral-700">
           <div className="mb-4 flex flex-wrap items-center gap-2">
@@ -661,6 +676,7 @@ export function DatabaseWorkspace() {
                 changed={() => setRevision((r) => r + 1)}
               />
               <DatabaseTable
+                changed={() => setRevision((r) => r + 1)}
                 selected={selection.ids}
                 selectionLabel={t('database.bulk.selection')}
                 selectWindow={(checked) => {
