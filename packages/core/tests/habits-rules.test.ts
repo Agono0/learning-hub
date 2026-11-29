@@ -21,6 +21,7 @@ import {
   isScheduledOn,
   mayAskPermissionAgain,
   missedDates,
+  planDueReminders,
   planRepair,
   reminderText,
   reparentOnDelete,
@@ -312,5 +313,61 @@ describe('reminders (AMB-302)', () => {
   it('reminder text is the short habit name', () => {
     expect(reminderText('  Read   20 pages ')).toBe('Read 20 pages')
     expect(reminderText('x'.repeat(200)).length).toBe(80)
+  })
+})
+
+describe('due reminder planner (AMB-302)', () => {
+  const ctx: HabitContext = { schedule: { type: 'daily' }, createdOn: START }
+  const base = {
+    today: '2026-09-10',
+    quiet: null,
+    sentToday: new Set<string>(),
+    permission: 'granted' as const,
+  }
+  const cand = (id: string, cue: number | null, entries: HabitEntry[] = []) => ({
+    id,
+    name: `Habit ${id}`,
+    ctx,
+    entries,
+    cueMinutes: cue,
+  })
+  it('lists a habit inside its window and drops the rest with a reason', () => {
+    const plan = planDueReminders({
+      ...base,
+      nowMinutes: 8 * 60 + 10,
+      candidates: [
+        cand('a', 8 * 60),
+        cand('b', 9 * 60),
+        cand('c', 7 * 60),
+        cand('d', null),
+        cand('e', 8 * 60, [{ localDate: '2026-09-10', state: 'skipped' }]),
+      ],
+    })
+    expect(plan.due).toEqual([{ id: 'a', text: 'Habit a' }])
+    expect(plan.dropped).toEqual([
+      { id: 'b', reason: 'too-early' },
+      { id: 'c', reason: 'window-passed' },
+      { id: 'd', reason: 'no-cue' },
+      { id: 'e', reason: 'complete' },
+    ])
+  })
+  it('respects quiet hours, sent state and permission', () => {
+    const run = (over: object) =>
+      planDueReminders({ ...base, nowMinutes: 8 * 60, candidates: [cand('a', 8 * 60)], ...over })
+    expect(run({ quiet: { fromMinutes: 22 * 60, toMinutes: 9 * 60 } }).dropped[0]?.reason).toBe(
+      'quiet-hours',
+    )
+    expect(run({ sentToday: new Set(['a']) }).dropped[0]?.reason).toBe('already-sent')
+    expect(run({ permission: 'denied' }).dropped[0]?.reason).toBe('permission-denied')
+  })
+  it('skips a habit that is not scheduled today', () => {
+    const tueThu: HabitContext = { schedule: { type: 'weekdays', days: [2, 4] }, createdOn: START }
+    const plan = planDueReminders({
+      ...base,
+      today: '2026-09-09', // Wednesday
+      nowMinutes: 8 * 60,
+      candidates: [{ ...cand('a', 8 * 60), ctx: tueThu }],
+    })
+    expect(plan.dropped[0]?.reason).toBe('not-scheduled')
   })
 })

@@ -22,6 +22,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
 import { HabitInsights } from '@/components/habits/HabitInsights'
+import { HabitPlanEditor } from '@/components/habits/HabitPlanEditor'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useGsapCountUp } from '@/lib/useGsapCountUp'
 import { SimpleCounters } from '@/components/tasks/SimpleCounters'
@@ -79,6 +80,7 @@ export default function HabitsPage() {
   const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null)
   const [insightId, setInsightId] = useState<number | null>(null)
   const locale = useStoredSetting<string>('language.locale')
+  const practiceEnabled = useStoredSetting<boolean>('practice.enabled')
 
   const habitsQ = useQuery({
     queryKey: ['habits'],
@@ -273,6 +275,12 @@ export default function HabitsPage() {
             ))}
           </div>
           <HabitInsights habitId={insightId ?? habits[0]!.id} locale={locale} />
+          <HabitPlanEditor
+            habitId={insightId ?? habits[0]!.id}
+            others={habits.map((h) => ({ id: h.id, name: h.name }))}
+            locale={locale}
+            practiceEnabled={practiceEnabled}
+          />
         </div>
       )}
 

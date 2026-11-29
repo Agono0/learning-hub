@@ -117,6 +117,7 @@ import { KeyMetricRow } from '@/components/ui/key-metric-row'
 import { SectionHeader } from '@/components/ui/section-header'
 import { AmbientSection } from './sections/AmbientSection'
 import { LanguageSection } from './sections/LanguageSection'
+import { PracticeSection } from './sections/PracticeSection'
 import { PlaybackSection } from './sections/PlaybackSection'
 import { DetoxWizard } from '@/components/DetoxWizard'
 import { queryKeys } from '@/lib/query-keys'
@@ -762,6 +763,7 @@ export default function SettingsPage() {
       {/* Ambient mixer settings: registry-backed rows, live apply (SET-006). */}
       <Reveal>
         <AmbientSection />
+        <PracticeSection />
       </Reveal>
 
       {/* Playback and per-surface volumes (spec 13.46, 13.81). */}
