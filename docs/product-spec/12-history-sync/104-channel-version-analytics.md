@@ -105,8 +105,8 @@ Repo facts checked at commit 37105ab by reading packages/core/src/share-channels
 - **Rules and edge cases:**
   1. The analytics result has the per version list with changelogs.
   2. The panel line shows the version, items, lifetime and churn only.
-  3. The member cannot see which version changed what.
-  4. A version list view is proposed.
+  3. The detail page shows counts per version but not item ids (HIS-1120).
+  4. A per version id list is proposed.
   5. The diff action exists for two chosen versions (COL-1571).
   6. A test documents the unused field.
 - **Data:** analytics.
