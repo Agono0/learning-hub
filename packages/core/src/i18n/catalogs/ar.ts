@@ -522,6 +522,9 @@ export const ar: Record<string, string> = {
   'database.mapping.mapped': '{count} أعمدة مربوطة',
   'database.mapping.clear': 'نسيان',
   'database.mapping.clearAll': 'نسيان الكل',
+  'database.notion.zip': 'تصدير Notion (‎.zip)',
+  'database.notion.skipped':
+    'لم يُستورد: {csv} ملفات CSV (استخدم استيراد CSV) و{assets} صورًا أو ملفات أخرى.',
   'database.markdown.title': 'استيراد ملفات Markdown كصفوف',
   'database.markdown.help':
     'يصبح كل ملف صفًا: اسم الملف هو العنوان، والنص هو محتوى الصفحة، وتملأ بيانات الواجهة الأمامية الخصائص المطابقة.',

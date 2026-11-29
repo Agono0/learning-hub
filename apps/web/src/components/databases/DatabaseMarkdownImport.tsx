@@ -1,6 +1,8 @@
 'use client'
 import React, { useRef, useState } from 'react'
 import { decodeUtf8 } from '@learning-hub/core/import/encoding'
+import type { DatabaseState } from '@learning-hub/core/databases/types'
+import { convertNotionFiles, readNotionZip } from '@learning-hub/core/databases/import-notion'
 import {
   importMarkdownFiles,
   undoImportRun,
@@ -27,11 +29,14 @@ const ISSUE_KEYS: Record<string, string> = {
  * through the same import history as CSV (DBS-314).
  */
 export function DatabaseMarkdownImport({
+  database,
   databaseId,
   scope,
   t,
   changed,
 }: {
+  /** Current state, so Notion multi-select columns are recognised by property name. */
+  database: DatabaseState
   databaseId: string
   scope: string
   t: T
@@ -44,6 +49,7 @@ export function DatabaseMarkdownImport({
   const [message, setMessage] = useState<{ text: string; error?: boolean } | null>(null)
   const multi = useRef<HTMLInputElement>(null)
   const folder = useRef<HTMLInputElement>(null)
+  const notion = useRef<HTMLInputElement>(null)
 
   async function pick(list: FileList | null) {
     if (!list || list.length === 0) return
@@ -67,6 +73,29 @@ export function DatabaseMarkdownImport({
       setBusy(false)
       if (multi.current) multi.current.value = ''
       if (folder.current) folder.current.value = ''
+    }
+  }
+  /** DBS-307: a Notion export zip is read here, converted, then previewed like any Markdown files. */
+  async function pickNotion(f: File | undefined) {
+    if (!f) return
+    setBusy(true)
+    setMessage(null)
+    setPreview(null)
+    setRunId(null)
+    try {
+      const exported = readNotionZip(new Uint8Array(await f.arrayBuffer()))
+      const converted = convertNotionFiles(exported.files, database)
+      setFiles(converted)
+      setPreview(await importMarkdownFiles(databaseId, scope, converted))
+      if (exported.csvFiles + exported.assets > 0)
+        setMessage({
+          text: t('database.notion.skipped', { csv: exported.csvFiles, assets: exported.assets }),
+        })
+    } catch (e) {
+      setMessage({ text: e instanceof Error ? e.message : String(e), error: true })
+    } finally {
+      setBusy(false)
+      if (notion.current) notion.current.value = ''
     }
   }
   async function commit() {
@@ -132,6 +161,17 @@ export function DatabaseMarkdownImport({
             disabled={busy}
             className={input}
             onChange={(e) => void pick(e.target.files)}
+          />
+        </label>
+        <label className="grid gap-1">
+          {t('database.notion.zip')}
+          <input
+            ref={notion}
+            type="file"
+            accept=".zip,application/zip"
+            disabled={busy}
+            className={input}
+            onChange={(e) => void pickNotion(e.target.files?.[0])}
           />
         </label>
         {preview && (
