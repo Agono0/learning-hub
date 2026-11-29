@@ -102,3 +102,12 @@ it('rolls back page, values and option writes on any storage failure', () => {
     db.select().from(workspacePages).where(eq(workspacePages.parentId, d.pageId)).all(),
   ).toHaveLength(0)
 })
+
+it('imports blank typed cells as absent values rather than SQL NULL', () => {
+  const { workspace: w, database: d, input } = setup()
+  const blank = { ...input, source: 'Title,Score\nBlank,' }
+  const preview = importStoredDatabase(d.id, w.id, blank, undefined, db)
+  expect(preview.plan.issues).toEqual([])
+  expect(importStoredDatabase(d.id, w.id, blank, preview.plan.fingerprint, db).committed).toBe(true)
+  expect(getStoredDatabase(d.id, w.id, db).rows[0].values[d.properties[1].id]).toBeUndefined()
+})

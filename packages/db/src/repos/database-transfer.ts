@@ -91,8 +91,10 @@ export function importStoredDatabase(
         .insert(databaseRows)
         .values({ id: row.id, databaseId: id, pageId: page.id, position })
         .run()
+      // Empty cells are represented by absence, not SQL NULL in the NOT NULL JSON column.
       for (const [propertyId, value] of Object.entries(row.values))
-        handle.insert(databaseValues).values({ rowId: row.id, propertyId, value }).run()
+        if (value !== null)
+          handle.insert(databaseValues).values({ rowId: row.id, propertyId, value }).run()
     }
     return { committed: true, plan }
   }, db)
