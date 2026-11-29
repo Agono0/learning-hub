@@ -53,3 +53,26 @@ Read in the tree before writing:
 - **Sources:** our design.
 - **Baseline:** [ ] none.
 - **Arabic and RTL:** the notice localizes with its numbers in locale digits.
+
+### DRL-003 New cards at a full review cap: held by default, allowed by choice, and never silently
+
+- **Parent / sub-features:** DRL-001. Children: none.
+- **What it does:** When a deck's review cap is spent, new-card introductions for that deck stop too, unless the learner sets the deck's stated exception, because a day that is already a debt choice should not quietly add new material.
+- **Rules and edge cases:**
+  - 1. The default holds new cards at a spent cap: the review cap is a statement that today is full, and new cards are the most optional work the deck has (Anki's default, adopted: the review limit binds introductions too).
+  - 2. The exception is a per-deck toggle - "introduce new cards even when the review cap is spent" - sitting beside the cap, never a global switch, because a forgotten global switch is a silent wrong (TWN-001's discipline) and one deck's exam crunch is not another's.
+  - 3. With the exception on, new cards still respect their own introduction cap (DKC-004's family), because the exception releases one gate, not both.
+  - 4. The "done (capped)" state says which rule ended the day: "review cap reached; new cards held" or "review cap reached; new cards continue," so the learner reads their own setting back at the moment it bites.
+  - 5. Learning steps and same-day re-shows are untouched either way (DRL-001 rule 5), because a card mid-step is work in progress, not a new serving.
+  - 6. A test covers the default hold, the exception's pass-through and the two state lines.
+- **Data:** a `new_cards_ignore_review_cap` boolean on deck settings, default false (`new` column, migration 116).
+- **API and events:** none new; the queue selector applies the rule where it already applies the cap.
+- **UI:** the toggle beside the cap; the two state lines in the done state.
+- **Repo placement:** the queue selector (`packages/core` study lane, `edit` beside DRL-001's clause); the setting and state lines in `apps/web` (`edit`).
+- **Dependencies:** DRL-001; DKC-004's family; SCH-006's family.
+- **Acceptance:**
+  - [ ] Default holds new cards at a spent cap; the exception passes them within their own cap; the state line names the rule.
+- **Test plan:** the three cases.
+- **Sources:** `../research/anki-inventory-02-scheduling.md` section 2.2 (the "new cards ignore review limit" option and its default) and our design.
+- **Baseline:** [ ] the interaction is unstated today; the selector has no such rule.
+- **Arabic and RTL:** the toggle and state lines localize; the done state mirrors.
