@@ -23,6 +23,8 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Maximize, Minimize, Pause, Play, Volume2, VolumeX, X } from 'lucide-react'
 import { formatNumber, type Scene } from '@learning-hub/core'
 import { ambientEngine } from '@/lib/ambient-engine'
+import { SceneAudioControl } from '@/components/ambient/SceneAudioControl'
+import { useStoredSetting } from '@/lib/settings-store'
 import { SceneBackgroundView } from './SceneBackground'
 import { SceneOverlays } from './SceneOverlays'
 
@@ -59,14 +61,11 @@ export function SceneScreen({
   const [elapsed, setElapsed] = useState(0)
   const [announcement, setAnnouncement] = useState('')
   const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const locale =
-    typeof navigator !== 'undefined' && navigator.language?.startsWith('ar') ? 'ar' : 'en'
+  const locale = useStoredSetting<string>('language.locale')
 
-  // Drive the mixer from the scene document (AMB-001: scene = background +
-  // overlays + mixer + timer).
-  useEffect(() => {
-    void ambientEngine.applyMixer(scene.mixer)
-  }, [scene])
+  // Audio starts only from the play control (AMB-104 rule 1: no autoplay,
+  // a deep-linked scene shows a play button instead). SceneAudioControl owns
+  // the AudioSession that drives the engine.
 
   // Auto-hide controls after 5 s of stillness; any pointer or key shows them.
   useEffect(() => {
@@ -180,6 +179,7 @@ export function SceneScreen({
           controlsVisible ? 'opacity-100' : 'pointer-events-none opacity-0'
         }`}
       >
+        <SceneAudioControl mixer={scene.mixer} />
         {(
           [
             {

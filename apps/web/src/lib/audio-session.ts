@@ -52,6 +52,8 @@ export interface AudioSessionAdapters {
   isBackgroundAudioEnabled(): boolean
   /** Client event sink: audio.started / paused / resumed / failed. */
   emit?(event: AudioSessionEvent): void
+  /** Status change hook so UI controls can render the current state. */
+  onStatusChange?(status: AudioSessionStatus): void
 }
 
 export class AudioSession {
@@ -71,6 +73,12 @@ export class AudioSession {
 
   get status(): AudioSessionStatus {
     return this.statusValue
+  }
+
+  private setStatus(next: AudioSessionStatus): void {
+    if (this.statusValue === next) return
+    this.statusValue = next
+    this.adapters.onStatusChange?.(next)
   }
 
   /** The mixer state the session will restore on resume, if any. */
@@ -94,11 +102,11 @@ export class AudioSession {
       // impossible because the engine re-applies its safety caps.
       await this.adapters.applyMixer({ ...mixer, masterVolume: 0 }, 0)
       await this.adapters.applyMixer(mixer, RESUME_RAMP_MS)
-      this.statusValue = 'playing'
+      this.setStatus('playing')
       this.failedResumes = 0
       this.adapters.emit?.('audio.started')
     } catch {
-      this.statusValue = 'blocked'
+      this.setStatus('blocked')
       this.adapters.emit?.('audio.failed')
     }
   }
@@ -108,7 +116,7 @@ export class AudioSession {
     if (this.statusValue !== 'playing') return
     this.suspendedByUs = true
     await this.adapters.suspendContext()
-    this.statusValue = 'paused'
+    this.setStatus('paused')
     this.adapters.emit?.('audio.paused')
   }
 
@@ -133,7 +141,7 @@ export class AudioSession {
         // lives outside the audio session and keeps running).
         this.suspendedByUs = true
         await this.adapters.suspendContext()
-        this.statusValue = 'paused'
+        this.setStatus('paused')
         this.adapters.emit?.('audio.paused')
       }
       return
@@ -149,7 +157,7 @@ export class AudioSession {
   private async handleInterruption(): Promise<void> {
     if (this.statusValue !== 'playing') return
     // Another app took audio focus: pause and wait for the user (rule 3).
-    this.statusValue = 'paused'
+    this.setStatus('paused')
     this.adapters.emit?.('audio.paused')
     // A warm resume is attempted when the user returns (visibility) or
     // taps resume; never in a tight loop here (rule 7).
@@ -163,7 +171,7 @@ export class AudioSession {
       this.suspendedByUs = false
       await this.adapters.applyMixer({ ...mixer, masterVolume: 0 }, 0)
       await this.adapters.applyMixer(mixer, RESUME_RAMP_MS)
-      this.statusValue = 'playing'
+      this.setStatus('playing')
       this.failedResumes = 0
       this.adapters.emit?.('audio.resumed')
     } catch {
@@ -171,7 +179,7 @@ export class AudioSession {
       this.adapters.emit?.('audio.failed')
       if (this.failedResumes >= MAX_AUTO_RESUMES) {
         // Rule 7: stop trying; the UI shows a resume button in 'blocked'.
-        this.statusValue = 'blocked'
+        this.setStatus('blocked')
       }
     }
   }
