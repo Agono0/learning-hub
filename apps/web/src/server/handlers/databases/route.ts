@@ -89,5 +89,9 @@ export const viewConfigInput = z
       .max(100),
     groupBy: entityId.nullable(),
     showNewProperties: z.boolean(),
+    calendar: z
+      .object({ datePropertyId: entityId.nullable(), mode: z.enum(['month', 'agenda']) })
+      .strict()
+      .optional(),
   })
   .strict()

@@ -84,3 +84,18 @@ export function bulkDatabase(
     ...('undoToken' in input ? {} : { fingerprint }),
   })
 }
+
+export function queryDatabaseCalendar(
+  id: string,
+  workspaceId: string,
+  viewId: string,
+  config: import('@learning-hub/core/databases/index').ViewConfig,
+  window: import('@learning-hub/core/databases/calendar').CalendarWindow,
+) {
+  return databaseRequest<import('@learning-hub/core/databases/calendar').CalendarResult>(
+    `databases/${id}/calendar`,
+    workspaceId,
+    'POST',
+    { viewId, config, ...window },
+  )
+}

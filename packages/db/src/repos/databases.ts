@@ -114,6 +114,7 @@ export function getStoredDatabase(
   return state
 }
 
+/** Calendar and other layouts share page-tree locks; no layout grants write permission. */
 export function assertDatabaseEditable(state: DatabaseState, db: LearningHubDB) {
   patchPage(
     new Map(listStoredPages(state.workspaceId, true, db).map((p) => [p.id, p])),

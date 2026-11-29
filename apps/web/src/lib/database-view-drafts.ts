@@ -7,6 +7,7 @@ import {
   type FilterGroup,
   type FilterCondition,
 } from '@learning-hub/core/databases/index'
+/** Calendar date-property and mode share the same validated explicit-save draft as filters. */
 export interface ViewDraft {
   version: 1
   base: ViewConfig

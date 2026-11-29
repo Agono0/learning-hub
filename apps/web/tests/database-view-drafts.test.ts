@@ -90,3 +90,24 @@ it('edits nested clauses immutably and removes empty groups', () => {
   expect(moveId(['a', 'b', 'c'], 'b', -1)).toEqual(['b', 'a', 'c'])
   expect(moveId(['a'], 'a', -1)).toEqual(['a'])
 })
+
+it('validates calendar setup/mode in local drafts and retains the saved base separately', () => {
+  const calendarState = addProperty(state, { id: id(7), name: 'When', type: 'date' })
+  const view = { ...calendarState.views[0], layout: 'calendar' as const }
+  const config: ViewConfig = { ...view.config, calendar: { datePropertyId: id(7), mode: 'agenda' } }
+  const raw = JSON.stringify({ version: 1, base: view.config, config, savedAt: 100 })
+  expect(readViewDraft(raw, calendarState, view)?.config.calendar?.mode).toBe('agenda')
+  expect(readViewDraft(raw, calendarState, view)?.base.calendar).toBeUndefined()
+  expect(
+    readViewDraft(
+      JSON.stringify({
+        version: 1,
+        base: view.config,
+        config: { ...config, calendar: { datePropertyId: id(6), mode: 'month' } },
+        savedAt: 100,
+      }),
+      calendarState,
+      view,
+    ),
+  ).toBeNull()
+})

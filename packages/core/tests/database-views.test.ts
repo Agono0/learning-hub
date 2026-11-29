@@ -77,3 +77,27 @@ describe('isolated database views', () => {
     expect(trashProperty(s, id(6), 1).views[0].config.visiblePropertyIds).toEqual([id(4)])
   })
 })
+
+it('calendar conversion permits setup, validates dates and retains config on round trips', () => {
+  let state = addProperty(seed(), { id: id(8), name: 'Date', type: 'date' })
+  state = convertView(state, id(5), 'calendar')
+  expect(state.views[0].config.calendar?.datePropertyId).toBeNull()
+  const view = {
+    ...state.views[0],
+    config: {
+      ...state.views[0].config,
+      calendar: { datePropertyId: id(8), mode: 'agenda' as const },
+    },
+  }
+  state = putView(state, view)
+  state = convertView(convertView(state, id(5), 'table'), id(5), 'calendar')
+  expect(state.views[0].config.calendar).toEqual(view.config.calendar)
+  expect(() =>
+    validateView(state, {
+      ...view,
+      config: { ...view.config, calendar: { datePropertyId: id(6), mode: 'month' } },
+    }),
+  ).toThrow('date')
+  state = trashProperty(state, id(8), 1)
+  expect(state.views[0].config.calendar?.datePropertyId).toBeNull()
+})

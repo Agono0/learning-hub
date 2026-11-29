@@ -114,3 +114,19 @@ it('creates fresh views without inheriting filters while duplicate keeps saved c
   d = changeStoredView(d.id, w.id, { action: 'duplicate', id: source.id }, db)
   expect(d.views.find((v) => v.name === 'Table copy')!.config.filter.items).toHaveLength(1)
 })
+
+it('creates a calendar view with explicit unset date setup without a schema migration', () => {
+  const w = createPageWorkspace('Calendar setup', db)
+  const d = createStoredDatabase({ workspaceId: w.id, title: 'Calendar' }, db)
+  const next = changeStoredView(
+    d.id,
+    w.id,
+    { action: 'add', name: 'Calendar', layout: 'calendar' },
+    db,
+  )
+  const view = next.views.find((v) => v.name === 'Calendar')!
+  expect(view.config.calendar).toEqual({ datePropertyId: null, mode: 'month' })
+  expect(getStoredDatabase(d.id, w.id, db).views.find((v) => v.id === view.id)?.layout).toBe(
+    'calendar',
+  )
+})

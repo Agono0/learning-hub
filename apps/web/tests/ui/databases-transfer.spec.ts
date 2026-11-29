@@ -16,6 +16,7 @@ test('typed CSV preview, skipped report, commit, saved-view exports and reload',
   await page.getByLabel('Property name', { exact: true }).fill('Score')
   await page.getByLabel('Property type', { exact: true }).selectOption('number')
   await page.getByRole('button', { name: 'Add property', exact: true }).click()
+  await expect(page.getByText('Score (number)', { exact: true })).toBeVisible()
   await page
     .locator('summary')
     .filter({ hasText: /^Import and export$/ })

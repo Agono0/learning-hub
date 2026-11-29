@@ -13,6 +13,7 @@
  * asserts every exported method exists here — a new API route added without
  * registry coverage fails tests, not production.
  */
+import * as databaseCalendarRoute from '../server/handlers/databases/[id]/calendar/route'
 import * as databaseDraftQuery from '../server/handlers/databases/[id]/query/route'
 import * as databaseImportRoute from '../server/handlers/databases/[id]/import/route'
 import * as databaseExportRoute from '../server/handlers/databases/[id]/export/route'
@@ -538,6 +539,7 @@ add('mindmaps/[id]', mindmapsId)
 add('mindmaps/[id]/cards', mindmapsIdCards)
 add('notes', notes)
 add('databases/[id]/query', databaseDraftQuery)
+add('databases/[id]/calendar', databaseCalendarRoute)
 add('databases', databaseRoute0)
 add('databases/[id]', databaseRoute1)
 add('databases/[id]/properties', databaseRoute2)

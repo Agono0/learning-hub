@@ -3,7 +3,7 @@ import { changeStoredView } from '@learning-hub/db'
 import type { DatabaseView } from '@learning-hub/core/databases/index'
 import { readJson, withRoute } from '@/lib/api'
 import { databaseAction, databaseScope, entityId, name, type DatabaseContext } from '../../route'
-const layout = z.enum(['table', 'board'])
+const layout = z.enum(['table', 'board', 'calendar'])
 const view = z
   .object({
     id: entityId,
@@ -20,6 +20,10 @@ const view = z
           .max(100),
         groupBy: entityId.nullable(),
         showNewProperties: z.boolean(),
+        calendar: z
+          .object({ datePropertyId: entityId.nullable(), mode: z.enum(['month', 'agenda']) })
+          .strict()
+          .optional(),
       })
       .strict(),
   })
