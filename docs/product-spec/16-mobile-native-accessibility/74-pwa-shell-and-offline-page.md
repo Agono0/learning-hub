@@ -105,5 +105,6 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] A capture write offline lands in the retry queue.
 - **Test plan:** Unit: `offline_503_json_detected`, `thrown_fetch_error_detected`, `twenty_failures_one_notice`, `cached_get_marked_stale`, `non_get_failure_not_reported_as_saved`. Manual: DevTools offline on a list screen and on a capture.
 - **Sources:** `apps/web/public/sw.js` (API fallback response, verified); `apps/web/src/platform/pwa.ts`.
-- **Baseline:** `[~]` the 503 offline response and cache fallback exist (`apps/web/public/sw.js`, verified). The shared detector, single notice and stale marking are `[ ]`.
+- **Baseline:** `[~]` the 503 offline response and cache fallback exist (`apps/web/public/sw.js`, verified), and `apps/web/src/ui/OfflineBanner.tsx` already shows an English only offline banner from `navigator.onLine` (verified, see UIC-003). The shared detector for failed requests, stale marking and translation are `[ ]`.
 - **Arabic and RTL:** Notice text exists in both languages.
+
