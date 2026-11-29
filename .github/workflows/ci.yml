@@ -205,6 +205,13 @@ jobs:
             npm test --workspace "$w" -- --changed "$CI_BASE" --passWithNoTests
             echo "::endgroup::"
           done
+          # architecture.test.ts scans the source tree instead of importing it, so
+          # --changed never selects it. Run it whenever core was only partly tested.
+          if echo "$CHANGED_SET" | jq -e 'index("@learning-hub/core")' >/dev/null; then
+            echo "::group::@learning-hub/core (architecture guard, always run)"
+            npm test --workspace @learning-hub/core -- tests/architecture.test.ts
+            echo "::endgroup::"
+          fi
 
   e2e:
     name: E2E tests
