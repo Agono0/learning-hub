@@ -147,3 +147,14 @@ it('adds a timeline view with explicit null setup in existing layout/config colu
   })
   expect(getStoredDatabase(database.id, workspace.id, db).views).toHaveLength(2)
 })
+
+it('persists explicit chart setup with the existing text layout column', () => {
+  const w = createPageWorkspace('Chart setup', db),
+    d = createStoredDatabase({ workspaceId: w.id, title: 'Chart' }, db),
+    next = changeStoredView(d.id, w.id, { action: 'add', name: 'Chart', layout: 'chart' }, db),
+    view = next.views.find((v) => v.name === 'Chart')!
+  expect(view.config.chart?.groupPropertyId).toBeNull()
+  expect(getStoredDatabase(d.id, w.id, db).views.find((v) => v.id === view.id)?.layout).toBe(
+    'chart',
+  )
+})

@@ -135,3 +135,38 @@ it('retains timeline settings only in a validated device-local draft', () => {
     ),
   ).toBeNull()
 })
+
+it('restores valid chart drafts and rejects nonnumeric metric pointers', () => {
+  const chart = {
+      chartType: 'number' as const,
+      aggregation: 'sum' as const,
+      groupPropertyId: null,
+      metricPropertyId: id(6),
+      dateGranularity: 'month' as const,
+    },
+    view = {
+      ...state.views[0],
+      layout: 'chart' as const,
+      config: { ...state.views[0].config, chart },
+    },
+    config = { ...view.config, chart: { ...chart, aggregation: 'average' as const } }
+  expect(
+    readViewDraft(
+      JSON.stringify({ version: 1, base: view.config, config, savedAt: 1 }),
+      state,
+      view,
+    )?.config.chart?.aggregation,
+  ).toBe('average')
+  expect(
+    readViewDraft(
+      JSON.stringify({
+        version: 1,
+        base: view.config,
+        config: { ...config, chart: { ...chart, metricPropertyId: id(4) } },
+        savedAt: 1,
+      }),
+      state,
+      view,
+    ),
+  ).toBeNull()
+})

@@ -22,6 +22,7 @@ import {
 import { DatabaseViewSettings } from './DatabaseViewSettings'
 import { databaseRequest, queryDatabaseDraft, databaseViewPayload } from '@/lib/databases-api'
 import { DatabaseTimeline } from './DatabaseTimeline'
+import { DatabaseChart } from './DatabaseChart'
 import { DatabaseCalendar } from './DatabaseCalendar'
 import { DatabaseTable } from './DatabaseTable'
 import { DatabaseTransfer } from './DatabaseTransfer'
@@ -436,6 +437,7 @@ export function DatabaseWorkspace() {
                 <option value="table">Table</option>
                 <option value="board">Board</option>
                 <option value="timeline">{t('database.timeline.title')}</option>
+                <option value="chart">{t('database.chart.title')}</option>
                 <option value="calendar">{t('database.calendar.title')}</option>
               </select>
             </label>
@@ -551,6 +553,15 @@ export function DatabaseWorkspace() {
               }}
             />
           )}
+          {view.layout === 'chart' && (
+            <DatabaseChart
+              database={database}
+              view={{ ...view, config: effectiveConfig! }}
+              search={search}
+              revision={revision}
+              configure={(chart) => updateDraft({ ...effectiveConfig!, chart })}
+            />
+          )}
           {view.layout === 'calendar' && (
             <DatabaseCalendar
               key={`${scope}:${id}:${viewId}:calendar`}
@@ -607,7 +618,7 @@ export function DatabaseWorkspace() {
               }}
             />
           )}
-          {!['calendar', 'timeline'].includes(view.layout) && (
+          {!['calendar', 'timeline', 'chart'].includes(view.layout) && (
             <>
               <p role="status" className="text-sm">
                 {t('database.bulk.counts', {

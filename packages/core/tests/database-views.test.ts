@@ -118,3 +118,26 @@ it('timeline setup persists on duplicate and selected date-property trash return
   expect(copied.views[1].config.timeline?.zoom).toBe('quarter')
   expect(trashProperty(copied, id(9), 3).views[1].config.timeline?.datePropertyId).toBeNull()
 })
+
+it('initializes chart setup, preserves filters and isolates duplicated chart settings', () => {
+  const state = convertView(seed(), id(5), 'chart')
+  expect(state.views[0].config.chart).toEqual({
+    chartType: 'bar',
+    groupPropertyId: null,
+    metricPropertyId: null,
+    aggregation: 'count',
+    dateGranularity: 'month',
+  })
+  const next = duplicateView(state, id(5), id(7))
+  next.views[1].config.chart!.chartType = 'number'
+  expect(next.views[0].config.chart!.chartType).toBe('bar')
+  expect(() =>
+    validateView(state, {
+      ...state.views[0],
+      config: {
+        ...state.views[0].config,
+        chart: { ...state.views[0].config.chart!, metricPropertyId: id(6) },
+      },
+    }),
+  ).toThrow()
+})

@@ -1,3 +1,4 @@
+import * as databaseChartRoute from '../server/handlers/databases/[id]/chart/route'
 /**
  * Static handler registry for the hub worker — every runtime-neutral handler
  * under `src/server/handlers/**`, imported EAGERLY so the worker bundle is
@@ -784,3 +785,5 @@ add('databases/[id]/import/rollback', databaseRollbackRoute)
 add('databases/[id]/export-audit', databaseExportAuditRoute)
 add('databases/[id]/export', databaseExportRoute)
 add('databases/[id]/bulk', databaseBulkRoute)
+
+add('databases/[id]/chart', databaseChartRoute)

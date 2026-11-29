@@ -98,3 +98,5 @@ export * from './habit-plans'
 
 export * from './database-calendar'
 export * from './database-timeline'
+
+export * from './database-chart'

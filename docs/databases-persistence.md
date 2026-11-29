@@ -110,3 +110,17 @@ Pre-integration verification uses a temporary, unstaged copy of only #265 date h
 3g pre-integration executed evidence: 74 core database tests before the additional period-clamp test (the seven-test timeline file also passed after that addition), 21 DB database tests, 22 web/API/registry tests, full core and DB types, scoped web types, full repository format and lint (0 errors/33 base warnings). The isolated browser flow covers explicit setup, local draft Save/reload, all four scales, zone-boundary inclusion, milestone no-resize refusal, undated scheduling/undo, range move/undo, resize/undo/refusal, group lanes and narrow fixed-LTR chart captures. Final merged-tree counts and CI must be refreshed after #265 integrates.
 
 Final post-integration local evidence: 83 core database tests, 23 DB database tests, 24 web database/API/registry tests; full core and DB types and scoped web types pass. The actual merged calendar helpers are now used, with no temporary dependency files. Both the timeline and preserved calendar isolated real-handler browser flows pass. Full-repository format/lint and exact-head CI are separate final gates.
+
+### Foreground chart subset (3h)
+
+Chart views persist their layout and `chart` config in existing view JSON/text columns. No migration. Bar, ordered line, donut and number use one read-only series with count, sum, average, min or max. Choose properties explicitly. Draft settings stay local until Save view; filters and collection search are reused. Rows are never written by this query.
+
+Approved bounded contract: at most 50,000 source rows and 1,000 distinct groups, refusing excess rather than silently sampling. The plot shows the top 12 groups plus Other. The accessible HTML data table lists every bounded group, including empty numeric cells as a dash distinct from zero. Overflow outside safe finite range refuses the query. Numeric property currency/percent/decimal formatting applies.
+
+Approved rendering contract: native SVG/CSS uses existing theme tokens and stable group-key colors, with labels and the table carrying meaning independently of color. Axes remain left-to-right while labels and controls follow locale. Line accepts date, number and select-option order only, leaves null gaps disconnected and does not connect across groups omitted from the top 12. It has no interpolation or multi-series. Donut refuses negative values and shows an empty ring for all-zero values.
+
+Approved zone contract: date buckets use the explicitly shown viewer-local IANA zone, never a claimed shared reporting zone. Date-only values keep their civil day; weeks begin Monday. Day/week/month/year grouping is supported.
+
+Approved Other contract: count and numeric aggregates are recomputed from unique underlying rows, including average/min/max, never summed from group aggregates. Multi-select rows can appear in multiple ordinary groups; the UI discloses membership double counting. The overall total counts each row once. Expand Other to inspect its members.
+
+This does not claim background/incremental aggregation, 60fps, export drilldown, click-to-filter, stacking, logarithmic scales, previous-period comparisons, formulas, relations or multiple series, nor complete DBS354-359 coverage.
