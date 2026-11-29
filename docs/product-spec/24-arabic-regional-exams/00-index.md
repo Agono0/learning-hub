@@ -95,5 +95,8 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-534..ARE-539 exam mobile-taking UX depth (`71-exam-mobile-taking-ux-depth.md`)
 - ARE-540..ARE-545 proctoring consent flow depth (`72-proctoring-consent-flow-depth.md`)
 - ARE-546..ARE-551 guest and demo attempt depth (`73-guest-demo-attempt-depth.md`)
+- ARE-552..ARE-557 exam appeal escalation depth (`74-exam-appeal-escalation-depth.md`)
+- ARE-558..ARE-563 exam content localization workflow (`75-exam-content-localization-workflow.md`)
+- ARE-564..ARE-569 exam report cards depth (`76-exam-report-cards-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
