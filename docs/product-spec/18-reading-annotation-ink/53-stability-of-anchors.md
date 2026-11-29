@@ -151,21 +151,29 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 
 ### STB-008 Anchor tests
 - **Parent / sub-features:** STB-001.
-- **What it does:** Tests with generated edits and shifts.
+- **What it does:** Tests for anchors, written against what exists: a highlight row has no anchor at all today, so the first tests pin that fact and the rest use generated edits for the proposed anchor of STB-001.
 - **Rules and edge cases:**
-  1. Random edit tests.
-  2. Shift tests.
-  3. Known tricky texts.
-  4. Arabic diacritics.
-  5. CI.
-- **Data:** none.
-- **API and events:** none.
-- **UI:** a screen or setting.
+  1. Verified in `packages/db/src/schema.ts`: the `highlights` table holds `id`, `source_id`, `text`, `note`, `triaged`, `card_id`, `strength` (default 0.5), `last_reviewed_at`, `created_at`; it has no prefix, suffix, offset, page or path column, so a highlight cannot be shown in place in the source today.
+  2. Verified in `packages/db/src/sync.ts`: the merge natural key is `src:<source_id>:txt:<text>`, so two highlights with the same text in one source merge into one, and editing the text creates a new key; the anchor design must not rely on text alone as identity.
+  3. Generated edit tests: for a fixed 2000 character fixture and a quote of 40 characters, apply insert before, insert after, delete before, replace inside the quote, and reflow (whitespace change); the resolver returns the new offset or `orphan`.
+  4. Resolution order (proposal): exact quote with matching prefix and suffix; exact quote alone when it is unique; fuzzy match with at least 0.85 similarity using 32 character prefix and suffix; else `orphan`.
+  5. A quote that occurs 3 times resolves by prefix and suffix to the right one; if prefix and suffix tie, it returns `ambiguous` and does not guess.
+  6. Performance gate (STB-007): 1000 anchors on a 500000 character document resolve in under 200 ms on the reference laptop (proposal, measured in CI as a relative budget).
+  7. Property test: a random sequence of 50 edits never moves an anchor onto text that differs from the quote by more than the fuzzy limit.
+- **Data:** Fixture `anchor-cases.json`: `{doc, quote, prefix, suffix, edit, expected: {offset|orphan|ambiguous}}`; seed 20 hand written cases plus a seeded generator (seed 42).
+- **API and events:** `resolveAnchor(doc, anchor)` returns `{status, start?, end?, score}` (new).
+- **UI:** Test only; orphans feed the STB-004 list.
 - **Repo placement:** `packages/core/src/anchors/tests.ts` (new), tests `packages/core/tests/tests.test.ts` (new)
 - **Dependencies:** STB-001
 - **Acceptance:**
-  - [ ] Diacritic case passes.
-- **Test plan:** CI.
-- **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+  - [ ] The highlights schema test fails the day an anchor column is added without a test update.
+  - [ ] Insert before shifts the offset by the inserted length.
+  - [ ] Replace inside the quote under 15 percent changed still resolves with score at least 0.85; at 30 percent it orphans.
+  - [ ] Three equal quotes resolve by prefix and suffix; a tie returns ambiguous.
+  - [ ] 1000 anchors resolve within the budget.
+  - [ ] 50 random edits keep the property.
+- **Test plan:** Named cases: `highlight_row_has_no_anchor_columns` (existing fact), `natural_key_same_text_same_source_merges`, `insert_before_shifts_offset`, `delete_before_shifts_offset`, `reflow_whitespace_resolves`, `replace_15pct_resolves`, `replace_30pct_orphans`, `three_equal_quotes_by_context`, `tie_returns_ambiguous`, `1000_anchors_under_budget`, `random_50_edits_property`.
+- **Sources:** `packages/db/src/schema.ts` (highlights table, sync_tombstones), `packages/db/src/sync.ts` (natural key) and `packages/db/tests/sync-delete-tombstones.test.ts` (read) and our design.
+- **Baseline:** `[ ]` no anchor resolver exists; the highlight table has no anchor columns and its sync key is source id plus text (verified).
 - **Arabic and RTL:** no direction-specific behavior.
+

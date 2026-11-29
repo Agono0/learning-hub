@@ -157,21 +157,28 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 
 ### VRS-008 History tests
 - **Parent / sub-features:** VRS-001.
-- **What it does:** Tests for logs, restore and caps.
+- **What it does:** Tests for change logs, restore and caps, starting from the real deletion model, which is a permanent sync tombstone and not a 30 day trash.
 - **Rules and edge cases:**
-  1. Log cases.
-  2. Restore cases.
-  3. Cap cases.
-  4. Sync cases.
-  5. CI.
-- **Data:** none.
-- **API and events:** none.
-- **UI:** a screen or setting.
+  1. Verified in `packages/db/src/schema.ts`: `sync_tombstones` stores `{table_name, record_key, deleted_at}` with a unique index on table and key; nothing in the table expires, and the highlights table has no `deleted_at`, so a deleted highlight is gone from its table and only the tombstone remains.
+  2. Verified in `packages/db/src/sync.ts` (comment near line 549): a tombstoned local row is pruned even when the incoming set is empty; so restore after a sync must remove the tombstone first or the merge deletes the restored row again.
+  3. Rule for VRS-002 (30 day trash): the trash stores the full row in a separate table with `expires_at = deleted_at + 30 days`; restore re-inserts the row, deletes the tombstone for key `src:<id>:txt:<text>` and writes a log line; the purge job deletes only trash rows, never tombstones.
+  4. Change log (VRS-001): one line per edit `{annotationId, at, field, before, after}`, at most 50 lines per annotation, oldest dropped first; a note edit stores the before text up to 2000 characters.
+  5. Caps (VRS-007): history per document is capped at 5 MB (proposal); at the cap the oldest lines go first and one notice says how many were removed.
+  6. Conflict history (VRS-005): both sides are kept 14 days.
+  7. Rule: history never syncs the previous text of a deleted note to a device that has opted out of notes (proposal, privacy).
+- **Data:** Tables (proposal): `annotation_log {id, annotation_id, at, field, before, after}`, `highlight_trash {id, row_json, deleted_at, expires_at}`.
+- **API and events:** `restoreHighlight(trashId)`; event `history.restored {annotationId}`.
+- **UI:** Test only; the history view of VRS-003 and the trash list render these rows.
 - **Repo placement:** `packages/core/src/history/tests.ts` (new), tests `packages/core/tests/tests.test.ts` (new)
 - **Dependencies:** VRS-001
 - **Acceptance:**
-  - [ ] Cases pass.
-- **Test plan:** CI.
-- **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+  - [ ] Deleting a highlight creates a tombstone and a trash row.
+  - [ ] Restore inserts the row and removes the tombstone; a following merge keeps it.
+  - [ ] Day 29 restore works; day 31 the row is purged but the tombstone stays.
+  - [ ] The 51st edit drops the oldest log line.
+  - [ ] At the 5 MB cap one notice states the removed count.
+- **Test plan:** Named cases: `delete_writes_tombstone_and_trash`, `restore_removes_tombstone`, `restore_survives_next_merge`, `restore_day_29_ok`, `purge_day_31_keeps_tombstone`, `log_cap_50_drops_oldest`, `log_note_before_2000_chars`, `history_cap_5mb_notice`, `conflict_sides_kept_14_days`. Inputs: fixed dates with a fake clock; outputs: table rows.
+- **Sources:** `packages/db/src/schema.ts` (highlights table, sync_tombstones), `packages/db/src/sync.ts` (natural key) and `packages/db/tests/sync-delete-tombstones.test.ts` (read) and our design.
+- **Baseline:** `[~]` permanent deletion tombstones and a prune on merge exist (`packages/db/src/schema.ts`, `packages/db/src/sync.ts`, verified); trash table, logs, caps and restore are `[ ]`.
 - **Arabic and RTL:** no direction-specific behavior.
+
