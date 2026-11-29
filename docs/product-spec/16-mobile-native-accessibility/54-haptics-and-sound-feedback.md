@@ -89,24 +89,29 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 
 ### HGT-005 Timer and reminder alerts
 - **Parent / sub-features:** HGT-001.
-- **What it does:** Alerts offer vibration, sound or banner choices with quiet hours.
+- **What it does:** Alerts for timers and reminders let the user pick vibration, sound or banner, and always obey the same gate that decides quiet hours, do not disturb and the daily cap.
 - **Rules and edge cases:**
-  1. Choice per type.
-  2. Quiet hours.
-  3. Escalation off by default.
-  4. Test button.
-  5. Persisted.
-- **Data:** none.
-- **API and events:** none.
-- **UI:** a screen or setting.
+  1. Each alert type maps to a notification channel and uses `evaluateDelivery` before anything is shown or sounded (verified in `packages/core/src/notification-center/index.ts`).
+  2. A suppressed alert is never sounded or vibrated; the in app history shows the reason.
+  3. Per type choice: banner only, banner plus vibration, banner plus sound. Banner is always on, so no alert is sound only.
+  4. Quiet hours default 22:00 to 08:00; the test button in settings is allowed during quiet hours but marked 'test'.
+  5. Do not disturb presets 1h, 3h and until tomorrow morning are one tap and show the remaining time (`dndRemainingMs`).
+  6. Escalating or repeating alerts are off and cannot be turned on in v1.
+  7. Vibration strength and sound volume follow the system, with no in app override above the system level.
+- **Data:** Existing `notificationPrefs`; new per channel `feedback: 'banner'|'vibrate'|'sound'` (proposal).
+- **API and events:** `evaluateDelivery`, `deliverViaOs` (verified). Event `alert.suppressed {decision}`.
+- **UI:** Settings page with a row per alert type, a three choice control, a Test button and the DND buttons with a countdown.
 - **Repo placement:** `packages/core/src/haptics/alerts.ts` (new), tests `packages/core/tests/alerts.test.ts` (new)
 - **Dependencies:** RPI-001
 - **Acceptance:**
-  - [ ] Quiet hours respected.
-  - [ ] Test button works.
-- **Test plan:** Manual.
+  - [ ] At 23:00 a timer alert is suppressed and the feed says 'Quiet hours (sleep protected)'.
+  - [ ] Choosing sound still shows a banner.
+  - [ ] The Test button works at 23:00 and is labelled test.
+  - [ ] DND 1h shows about 60 minutes remaining and counts down.
+  - [ ] No setting enables repeating alerts.
+- **Test plan:** Unit with the gate: `alert_suppressed_in_quiet_hours`, `banner_always_present`, `test_button_bypasses_quiet_but_marked`, `dnd_remaining_ms_counts_down`. Manual: iOS and Android with system silent mode.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` the gate and DND helpers exist (`packages/core/src/notification-center/index.ts`, verified). Per alert feedback choice and the test button are `[ ]`.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### HGT-006 Deaf and hard of hearing equivalents

@@ -67,23 +67,30 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 
 ### PSH-004 Notification grouping and limits
 - **Parent / sub-features:** PSH-001.
-- **What it does:** Capture related notifications group by type with a daily cap.
+- **What it does:** Capture notifications go through the existing delivery gate, which already applies master switch, do not disturb, channel choice, quiet hours and a daily cap in a fixed order and gives a reason for every suppression.
 - **Rules and edge cases:**
-  1. Cap 5 per day (proposal).
-  2. Group summary.
-  3. Per type switch.
-  4. Quiet hours.
-  5. Test.
-- **Data:** none.
-- **API and events:** none.
-- **UI:** a screen or setting.
+  1. Order is fixed in `evaluateDelivery(channelId, prefs, ctx)` (verified): master off, then do not disturb, then channel off, then quiet hours, then daily cap, then deliver.
+  2. The daily cap is `dailyCap`, an integer from 1 to 30 with default 8, across all channels. This replaces the earlier proposal of 5 in this entry.
+  3. Quiet hours default to 22:00 to 08:00 and are enabled by default; an overnight window is handled (`isQuietHours` with start later than end); equal start and end means never quiet.
+  4. Do not disturb presets are 1h, 3h and until tomorrow morning; the last lands on the next occurrence of the quiet hours end, so never the same morning (`nextDndUntil`).
+  5. A suppressed notification is not shown but is recorded with its reason text, for example 'Quiet hours (sleep protected)' or 'Daily notification cap reached', in the history feed.
+  6. Capture reminders use a channel in `NOTIFICATION_CHANNELS`; a new channel id is added to the catalog, and old stored prefs without it fall back to the catalog default (`parseNotificationPrefs`).
+  7. Capture follow ups group into one summary notification when more than 3 are due in the same 10 minutes (proposal).
+- **Data:** Existing `notificationPrefs {masterEnabled, channels, quietHours{enabled,start,end}, dailyCap, doNotDisturbUntil}` (verified schema). New channel entry `capture` and a history row `{channel, decision, at}`.
+- **API and events:** Client: `evaluateDelivery`, `deliverViaOs`, `nextDndUntil`, `dndRemainingMs` (verified). Event `notification.suppressed {decision}`.
+- **UI:** Notification center with the history feed showing the reason, a DND quick action with the three presets and a countdown, and a daily cap slider from 1 to 30.
 - **Repo placement:** `packages/core/src/notify/group.ts` (new), tests `packages/core/tests/group.test.ts` (new)
 - **Dependencies:** PSH-001
 - **Acceptance:**
-  - [ ] Cap enforced.
-- **Test plan:** Unit.
+  - [ ] With master off every channel returns `suppress_master`.
+  - [ ] At 23:30 with default prefs a capture reminder returns `suppress_quiet_hours`.
+  - [ ] With `dailyCap` 8 and 8 delivered today the ninth returns `suppress_cap`.
+  - [ ] `nextDndUntil('until_tomorrow_morning', 2026-11-29T23:00)` returns 2026-11-30 at 08:00 local.
+  - [ ] A channel unknown to stored prefs gets the catalog default on load.
+  - [ ] The history feed shows the reason text for each suppression.
+- **Test plan:** Existing tests in `packages/core/tests/notification-center.test.ts` (verified file). Named cases to add or confirm: `order_master_before_dnd`, `dnd_active_until_boundary_exclusive`, `quiet_overnight_23_30_suppressed_07_59_suppressed_08_00_delivered`, `cap_8_delivered_blocks_9th`, `equal_quiet_start_end_never_quiet`, `dnd_tomorrow_morning_after_midnight_is_next_day`, `unknown_channel_dropped_missing_channel_defaulted`.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[x]` the gate, prefs schema, DND presets and reason texts exist (`packages/core/src/notification-center/index.ts`, `packages/core/src/reminders/index.ts`, verified). The `capture` channel, summary grouping and the feed UI for capture are `[ ]`.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### PSH-005 Local notifications only
@@ -151,21 +158,26 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 
 ### PSH-008 Notification tests
 - **Parent / sub-features:** PSH-001.
-- **What it does:** Tests for schedule, quiet hours and actions.
+- **What it does:** Tests pin the delivery gate order, quiet hour edges and DND math for capture notifications, with fixed clocks.
 - **Rules and edge cases:**
-  1. Schedule cases.
-  2. Quiet hour cases.
-  3. Action cases.
-  4. Zone cases.
-  5. CI.
-- **Data:** none.
-- **API and events:** none.
-- **UI:** a screen or setting.
+  1. Every case passes `now` explicitly; no test reads the real clock.
+  2. Quiet hours boundary: 22:00 is quiet, 21:59 is not, 07:59 is quiet, 08:00 is not (the end is exclusive).
+  3. The cap boundary: `deliveredToday` 7 delivers with cap 8; 8 suppresses.
+  4. DND: `now` equal to `doNotDisturbUntil` is not suppressed (strictly `now < until`).
+  5. Preset math: 1h adds exactly 3,600,000 ms; 3h adds 10,800,000 ms.
+  6. Timezone: tests run in two process timezones (Africa/Cairo and America/Los_Angeles) because `extractHHMM` uses local time.
+  7. A malformed `doNotDisturbUntil` is rejected by the schema.
+- **Data:** none, tests.
+- **API and events:** `evaluateDelivery`, `nextDndUntil`, `dndRemainingMs`, `isQuietHours`.
+- **UI:** none, tests.
 - **Repo placement:** `packages/core/src/notify/tests.ts` (new), tests `packages/core/tests/tests.test.ts` (new)
 - **Dependencies:** PSH-001
 - **Acceptance:**
-  - [ ] Cases pass.
-- **Test plan:** CI.
+  - [ ] All boundary cases listed above pass in both timezones.
+  - [ ] Changing the decision order makes at least one test fail.
+  - [ ] No test depends on the wall clock.
+- **Test plan:** Cases: `quiet_2200_true_2159_false`, `quiet_0759_true_0800_false`, `cap_7_deliver_8_suppress`, `dnd_now_equals_until_delivers`, `dnd_1h_plus_3600000`, `dnd_3h_plus_10800000`, `tz_cairo_vs_la_same_decision_for_same_local_time`, `bad_dnd_iso_rejected`. File: `packages/core/tests/notification-center.test.ts`.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` the test file exists (verified); the boundary and timezone cases are `[ ]` unless already present.
 - **Arabic and RTL:** no direction-specific behavior.
+
