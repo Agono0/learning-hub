@@ -11,6 +11,8 @@
  */
 
 /** Seconds under which a session is discarded and never written (rule 3). */
+import { endedEarly } from './session-history'
+
 export const MIN_SESSION_SECONDS = 60
 
 /** Direct-edit window; older edits are marked as corrections (rule 4). */
@@ -50,6 +52,10 @@ export interface FocusSessionRecord {
   interruptions?: SessionInterruptionStats
   /** True when the session was restored after a close or crash (AMB-2900 rule 7). */
   restored?: boolean
+  /** Scene used, by name, copied so a later pack update never rewrites history (AMB-4000 rule 5). */
+  sceneName?: string
+  /** Stopped before the planned length (AMB-4000 rule 1), computed from focused time. */
+  endedEarly?: boolean
   /** True when automatic pausing was off, so interruptions were not tracked (AMB-2906). */
   interruptionsUntracked?: boolean
 }
@@ -153,6 +159,7 @@ export function buildSessionRecord(input: {
   interruptions?: SessionInterruptionStats
   restored?: boolean
   interruptionsUntracked?: boolean
+  sceneName?: string
 }): FocusSessionRecord | null {
   const focusedSeconds = focusedSecondsFromSegments(input.segments)
   if (shouldDiscardSession(focusedSeconds)) return null
@@ -179,6 +186,8 @@ export function buildSessionRecord(input: {
     ...(input.interruptions && input.interruptions.count > 0
       ? { interruptions: input.interruptions }
       : {}),
+    ...(input.sceneName ? { sceneName: input.sceneName } : {}),
+    ...(endedEarly(focusedSeconds, input.plannedMinutes) ? { endedEarly: true } : {}),
     ...(input.restored ? { restored: true } : {}),
     ...(input.interruptionsUntracked ? { interruptionsUntracked: true } : {}),
   }

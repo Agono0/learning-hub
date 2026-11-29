@@ -44,6 +44,7 @@ import {
 } from '@/lib/focus-session-controller'
 import { isNoteShortcut } from '@/lib/session-notes-client'
 import { ReflectionPrompt, SessionNotePanel, SessionNotesList } from './SessionNotes'
+import { SessionHistory } from './SessionHistory'
 import {
   appendDiagnostic,
   clearSessionState,
@@ -84,6 +85,7 @@ async function postRecord(outcome: SessionOutcome, extra?: FinishExtra) {
     breaks: outcome.breaks,
     localDate: record.localDate,
     taskLabel: record.taskLabel,
+    sceneName: record.sceneName,
     // Interruption facts and the session's notes ride along (slice 5k).
     interruptions: record.interruptions,
     restored: record.restored,
@@ -728,6 +730,10 @@ export function FocusLifecycle({
       <details className="mt-3 text-sm">
         <summary className="cursor-pointer text-tertiary">{t('focus.notesList.title')}</summary>
         <SessionNotesList locale={locale} />
+      </details>
+      <details className="mt-3 text-sm">
+        <summary className="cursor-pointer text-tertiary">{t('focus.history.title')}</summary>
+        <SessionHistory locale={locale} />
       </details>
     </>
   )

@@ -12,6 +12,8 @@ import {
   attachNotesToSession,
   createSessionNote,
   deleteSessionNote,
+  deleteSessionRecordsInRange,
+  listSessionRecordsInRange,
   editSessionNote,
   focusSessionNotes,
   getSessionRecord,
@@ -106,5 +108,44 @@ describe('interruption stats on records', () => {
     expect(row.longestAwaySeconds).toBe(120)
     expect(row.restored).toBe(true)
     expect(row.interruptionsUntracked).toBe(false)
+  })
+})
+
+describe('history facts and range delete (slice 5l)', () => {
+  const seg = (day: string, minutes: number) => ({
+    segments: [
+      {
+        startedAt: `${day}T08:00:00.000Z`,
+        endedAt: new Date(Date.parse(`${day}T08:00:00.000Z`) + minutes * 60_000).toISOString(),
+      },
+    ],
+    plannedMinutes: 25,
+    breaks: 0,
+    localDate: day,
+  })
+
+  it('stores scene name and the ended-early flag', () => {
+    const rec = insertSessionRecord({ ...seg('2026-09-01', 10), sceneName: 'Rain' }, db)!
+    const row = getSessionRecord(rec.id, db)!
+    expect(row.sceneName).toBe('Rain')
+    expect(row.endedEarly).toBe(true)
+  })
+
+  it('range delete needs the matching count, tombstones only the range and leaves other rows', () => {
+    insertSessionRecord(seg('2026-09-10', 20), db)
+    insertSessionRecord(seg('2026-09-11', 20), db)
+    const keep = insertSessionRecord(seg('2026-09-20', 20), db)!
+    expect(listSessionRecordsInRange('2026-09-10', '2026-09-12', db)).toHaveLength(2)
+    expect(() => deleteSessionRecordsInRange('2026-09-10', '2026-09-12', 5, db)).toThrow(/changed/)
+    expect(deleteSessionRecordsInRange('2026-09-10', '2026-09-12', 2, db)).toBe(2)
+    expect(listSessionRecordsInRange('2026-09-10', '2026-09-12', db)).toHaveLength(0)
+    expect(getSessionRecord(keep.id, db)).toBeDefined()
+  })
+
+  it('a range over the cap is refused', () => {
+    for (let i = 0; i < 501; i++) insertSessionRecord(seg('2026-08-15', 20), db)
+    expect(() => deleteSessionRecordsInRange('2026-08-15', '2026-08-15', 501, db)).toThrow(
+      /at most/,
+    )
   })
 })

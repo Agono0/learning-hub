@@ -3287,11 +3287,15 @@ export const focusSessionRecords = table(
     interruptionsUntracked: integer('interruptions_untracked', { mode: 'boolean' })
       .notNull()
       .default(false),
+    /** Scene by name (AMB-4000 rule 5) and the ended-early flag (rule 1). */
+    sceneName: text('scene_name'),
+    endedEarly: integer('ended_early', { mode: 'boolean' }).notNull().default(false),
     deletedAt: text('deleted_at'),
     createdAt: text('created_at').notNull(),
   },
   (t) => [
     index('focus_session_records_local_date_idx').on(t.localDate),
+    index('focus_session_records_scene_idx').on(t.sceneName),
     index('focus_session_records_task_idx').on(t.taskId),
   ],
 )

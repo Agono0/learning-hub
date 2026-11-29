@@ -16,7 +16,13 @@
  */
 import { calendarDay } from '@/lib/query-params'
 import { z } from 'zod'
-import { attachNotesToSession, insertSessionRecord, listSessionRecords } from '@learning-hub/db'
+import {
+  attachNotesToSession,
+  deleteSessionRecordsInRange,
+  insertSessionRecord,
+  listSessionRecords,
+  listSessionRecordsInRange,
+} from '@learning-hub/db'
 import { dayKey } from '@learning-hub/core'
 import { readJson, tzOffsetFromQuery, withRoute } from '@/lib/api'
 
@@ -66,6 +72,8 @@ const postSessionSchema = z.object({
   rating: z.number().int().min(1).max(5).optional(),
   roomId: z.string().max(80).optional(),
   noteId: z.string().max(80).optional(),
+  /** Scene by name (AMB-4000 rule 5). */
+  sceneName: z.string().max(200).optional(),
   /** Interruption facts from the tracker: time only, no types (AMB-2905). */
   interruptions: z
     .object({
@@ -104,6 +112,7 @@ export const POST = withRoute(async (req: Request) => {
     noteId: body.noteId,
     interruptions: body.interruptions,
     restored: body.restored,
+    sceneName: body.sceneName,
   })
   if (record && body.sessionNoteIds?.length) {
     attachNotesToSession(body.sessionNoteIds, record.id)
@@ -113,4 +122,31 @@ export const POST = withRoute(async (req: Request) => {
     return new Response(null, { status: 204 })
   }
   return Response.json({ session: record }, { status: 201 })
+})
+
+/**
+ * DELETE /api/sessions?from=YYYY-MM-DD&to=YYYY-MM-DD[&count=N] — range
+ * delete (AMB-4002). Without `count` it only reports how many records
+ * the range holds (the number the confirmation names). With `count` it
+ * deletes, but only when that number still matches and is at most 500.
+ * Permanent from the user's side; scenes, packs and habits are not
+ * touched.
+ */
+export const DELETE = withRoute(async (req: Request) => {
+  const url = new URL(req.url)
+  const from = url.searchParams.get('from') ?? ''
+  const to = url.searchParams.get('to') ?? ''
+  if (!calendarDay.safeParse(from).success || !calendarDay.safeParse(to).success || from > to) {
+    return Response.json({ error: 'A valid date range is required.' }, { status: 400 })
+  }
+  const countParam = url.searchParams.get('count')
+  if (countParam === null) {
+    return Response.json({ count: listSessionRecordsInRange(from, to).length })
+  }
+  try {
+    const deleted = deleteSessionRecordsInRange(from, to, Number(countParam))
+    return Response.json({ deleted })
+  } catch (err) {
+    return Response.json({ error: (err as Error).message }, { status: 400 })
+  }
 })
