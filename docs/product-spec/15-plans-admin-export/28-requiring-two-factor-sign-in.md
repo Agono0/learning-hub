@@ -1,6 +1,6 @@
 # 15.28 Requiring two-factor sign-in
 
-Header: repo read at branch head `dd8654fe` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns the workspace rule that every member must use a second factor: turning it on, the grace period for members without one, and the break-glass case when someone loses their factor. Roles are `04-admin-and-workspace-controls.md` (ADX-002); invitations are `14-invitations-and-joining.md` (INV-001); break-glass access is `18-break-glass-access.md` (BGL-001 to BGL-003); audit is `19-audit-log.md` (AUD-001).
+Header: repo read at branch head `dd8654fe` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns the workspace rule that every member must use a second factor: turning it on, the grace period for members without one, and the break-glass case when someone loses their factor. Roles are `04-admin-and-workspace-controls.md` (ADX-002); invitations are `14-invitations-and-joining.md` (INV-001); break-glass access is `18-break-glass-access.md` (BGL-001 to BGL-003); audit is `19-audit-log.md` (PRM-040).
 
 Read in the tree before writing:
 
@@ -25,7 +25,7 @@ Read in the tree before writing:
 - **API and events:** `POST /api/workspaces/:id/require-2fa` (`new`). Events `workspace.2fa.required`, `workspace.2fa.unrequired`.
 - **UI:** the switch with its stated consequences and the grace row.
 - **Repo placement:** core `packages/core/src/admin/two-factor.ts` (`new`), tests (`new`).
-- **Dependencies:** ADX-002, ADX-005, INV-001, AUD-001.
+- **Dependencies:** ADX-002, ADX-005, INV-001, PRM-040.
 - **Acceptance:**
   - [ ] Owner-only, with consequences stated before the flip.
   - [ ] The owner needs a factor to turn it on.
@@ -76,7 +76,7 @@ Read in the tree before writing:
   - 2. Without codes, the member asks the owner for a reset; the owner's action starts a stated waiting period, and the reset completes only when the period ends, with the member notified at the start and at the end, so a rushed takeover rings a bell twice.
   - 3. The waiting period can be cancelled by the member signing in with the lost factor during it, which voids the reset and tells the owner, because a cancelled reset is the signal worth acting on.
   - 4. The reset removes the member's factor so they can set a new one; it never reads, bypasses or reveals anything, and the member sets the new factor themselves at next sign-in.
-  - 5. Every step writes an audit row: request, waiting start, cancellation and completion (AUD-001), and the reset is separate from break-glass (BGL-001), which stays the exceptional, workspace-level procedure it is.
+  - 5. Every step writes an audit row: request, waiting start, cancellation and completion (PRM-040), and the reset is separate from break-glass (BGL-001), which stays the exceptional, workspace-level procedure it is.
   - 6. A test requests a reset and asserts the waiting period, the two notifications and the audit rows.
   - 7. A test signs in with the factor mid-wait and asserts the reset is voided and the owner told.
   - 8. A test completes a reset and asserts the member must set a new factor before reaching the workspace.
@@ -84,7 +84,7 @@ Read in the tree before writing:
 - **API and events:** `POST /api/workspaces/:id/members/:id/factor-reset`, `POST .../cancel` (`new`). Events `member.factor_reset.requested`, `member.factor_reset.voided`, `member.factor_reset.completed`.
 - **UI:** the request action, the waiting row and the member's notices.
 - **Repo placement:** core `packages/core/src/admin/two-factor.ts` (`new`), worker job (`new`), tests (`new`).
-- **Dependencies:** TWN-001, TWN-002, BGL-001, AUD-001.
+- **Dependencies:** TWN-001, TWN-002, BGL-001, PRM-040.
 - **Acceptance:**
   - [ ] Recovery codes are the first, named path.
   - [ ] The owner reset has a stated wait with notifications at both ends.

@@ -70,7 +70,7 @@ Read in the tree before writing:
 - **What it does:** Changing the password invalidates every existing pass cookie; removing the gate opens the form, and both actions state their blast radius at confirmation.
 - **Rules and edge cases:**
   - 1. Changing the password stores the new hash, and every pass cookie issued under the old one stops working at once, stated on the confirm, because rotating a leaked password that lets the leaker keep their cookie is no rotation.
-  - 2. The change is audited with the actor and time (AUD-001), and the owner sees when the password was last changed (PWD-001's `password_set_at`), never the password itself.
+  - 2. The change is audited with the actor and time (PRM-040), and the owner sees when the password was last changed (PWD-001's `password_set_at`), never the password itself.
   - 3. Removing the gate is a stated opening: the confirm says the form becomes reachable by anyone with the link, and the removal is audited like the change.
   - 4. Respondents mid-form when the password changes finish their submission: the gate guards opening, and an in-flight submit is not failed for the change, stated plainly, because punishing the respondent for the owner's rotation is the wrong lesson.
   - 5. A test changes the password and asserts every old cookie fails and the audit row exists.
@@ -80,7 +80,7 @@ Read in the tree before writing:
 - **API and events:** part of the settings route. Events `form.password.changed`, `form.password.removed`.
 - **UI:** the change and remove actions with their confirms.
 - **Repo placement:** core `packages/core/src/forms/password-gate.ts` (`new`), tests (`new`).
-- **Dependencies:** PWD-001, PWD-002, AUD-001, FRS-004.
+- **Dependencies:** PWD-001, PWD-002, PRM-040, FRS-004.
 - **Acceptance:**
   - [ ] A change invalidates every old cookie at once, stated.
   - [ ] Changes and removals are audited; the date shows, never the password.

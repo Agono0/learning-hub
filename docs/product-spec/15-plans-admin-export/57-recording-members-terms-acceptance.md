@@ -6,7 +6,7 @@ Read in the tree before writing:
 
 - DPA-001's family owns our agreement with the owner; this file's terms are the owner's own document for their members, and the app is the record-keeper, never the author and never the enforcer of the text's content.
 - INV-001's invitation flow is where acceptance happens; this file adds the gate and the record to that flow without changing what an invitation is.
-- AUD-001's audit view carries the administrative side: who set the terms, who changed them, never the members' individual acceptances, which live in their own record.
+- PRM-040's audit view carries the administrative side: who set the terms, who changed them, never the members' individual acceptances, which live in their own record.
 
 ### TOU-001 An owner can require members to accept the workspace's own terms at joining, and the acceptance is recorded with the text's version
 
@@ -25,7 +25,7 @@ Read in the tree before writing:
 - **API and events:** the invitation accept path. Events `member.terms_accepted`, `member.terms_declined`.
 - **UI:** the terms editor in workspace settings and the acceptance step in the join flow.
 - **Repo placement:** core `packages/core/src/workspaces/terms.ts` (`new`), tests (`new`).
-- **Dependencies:** INV-001, DPA-001, AUD-001.
+- **Dependencies:** INV-001, DPA-001, PRM-040.
 - **Acceptance:**
   - [ ] Owner-authored text with an app version stamp.
   - [ ] Full text before an explicit accept.
@@ -53,7 +53,7 @@ Read in the tree before writing:
 - **API and events:** the terms write path. Events `terms.version_created`.
 - **UI:** the version choice at save and the member's re-acceptance screen.
 - **Repo placement:** core `packages/core/src/workspaces/terms.ts` (`new`), tests (`new`).
-- **Dependencies:** TOU-001, INR-002, AUD-001.
+- **Dependencies:** TOU-001, INR-002, PRM-040.
 - **Acceptance:**
   - [ ] Edits are new versions, never replacements.
   - [ ] The re-acceptance choice is stated and recorded.

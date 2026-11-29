@@ -1,6 +1,6 @@
 # 15.30 An IP allow-list for a workspace
 
-Header: repo read at branch head `f133ee64` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns restricting a workspace to stated networks: the list, the block page, and the emergency path when a member is locked out by their own travel. Security surfaces are `04-admin-and-workspace-controls.md`; audit is `19-audit-log.md` (AUD-001); support access is `13-support-actions-catalogue.md` (SUP-001).
+Header: repo read at branch head `f133ee64` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns restricting a workspace to stated networks: the list, the block page, and the emergency path when a member is locked out by their own travel. Security surfaces are `04-admin-and-workspace-controls.md`; audit is `19-audit-log.md` (PRM-040); support access is `13-support-actions-catalogue.md` (SUP-001).
 
 Read in the tree before writing:
 
@@ -17,7 +17,7 @@ Read in the tree before writing:
   - 2. The check runs before any workspace handler reads or writes data, and a refused request gets the same shape of refusal everywhere (ERR-001), not a data-shaped hint.
   - 3. The list gates workspace data only: signing in, the account's own settings and other workspaces stay reachable, and the setting screen states this in one line, so nobody fears losing their account over a network rule.
   - 4. The owner adding the first entry sees the address they are currently on and a confirm that includes it, because locking yourself out mid-setup is the classic failure of every allow-list.
-  - 5. Every change to the list is audited with the actor, the old and new value, and the time (AUD-001).
+  - 5. Every change to the list is audited with the actor, the old and new value, and the time (PRM-040).
   - 6. The client address is taken from the trusted proxy's verified chain, never from a client-supplied header, and the rule is stated in the entry because the whole feature is theatre otherwise.
   - 7. A test adds an entry and asserts the current address is shown and must be confirmed in.
   - 8. A test requests from outside the list and asserts the refusal shape and that no handler ran.
@@ -26,7 +26,7 @@ Read in the tree before writing:
 - **API and events:** `GET/POST/DELETE /api/workspaces/:id/ip-allowlist` (`new`). Events `workspace.allowlist.changed`.
 - **UI:** the list screen with the current-address confirm.
 - **Repo placement:** core `packages/core/src/admin/ip-allowlist.ts` (`new`), tests (`new`).
-- **Dependencies:** ADX-005, ERR-001, AUD-001.
+- **Dependencies:** ADX-005, ERR-001, PRM-040.
 - **Acceptance:**
   - [ ] Entries are CIDR plus label.
   - [ ] The check runs before any handler, with one refusal shape.
@@ -84,7 +84,7 @@ Read in the tree before writing:
 - **API and events:** `POST /api/workspaces/:id/members/:id/ip-exception` (`new`). Events `workspace.allowlist.exception_granted`, `workspace.allowlist.exception_expired`.
 - **UI:** the exception action and the active-exceptions row.
 - **Repo placement:** core `packages/core/src/admin/ip-allowlist.ts` (`new`), worker job (`new`), tests (`new`).
-- **Dependencies:** IPW-001, IPW-002, ADX-001, SUP-001, AUD-001.
+- **Dependencies:** IPW-001, IPW-002, ADX-001, SUP-001, PRM-040.
 - **Acceptance:**
   - [ ] Exceptions name member, scope, reason and end date.
   - [ ] Every exception expires and is shown while active.

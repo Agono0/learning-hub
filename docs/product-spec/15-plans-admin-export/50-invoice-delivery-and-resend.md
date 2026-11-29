@@ -45,7 +45,7 @@ Read in the tree before writing:
   - 1. A resend sends the same issued document, byte for byte: a resend never edits, re-numbers or re-dates, because an invoice that changes between sends is two invoices wearing one number.
   - 2. Resending to a different address means changing the billing contact first (BCT-003's flow), stated on the resend action, because the address of record is the only address invoices go to.
   - 3. Resend is rate-limited per invoice with a stated bound, and the row shows when another is possible, per MLG-003's rule.
-  - 4. Every send attempt writes the invoice's history with actor and time, and the audit view (AUD-001) shows the full mail story of the invoice.
+  - 4. Every send attempt writes the invoice's history with actor and time, and the audit view (PRM-040) shows the full mail story of the invoice.
   - 5. A corrected invoice (20's file) is its own document with its own send; a resend of the original never stands in for the correction, and the invoice list keeps them apart.
   - 6. A test resends and asserts byte-identical content, the rate limit and the history entries.
   - 7. A test attempts a resend to another address and asserts the contact-change path.
@@ -54,7 +54,7 @@ Read in the tree before writing:
 - **API and events:** `POST /api/invoices/:id/resend` (`new`). Events `invoice.resent`.
 - **UI:** the resend action with its next-allowed note.
 - **Repo placement:** core `packages/core/src/billing/invoice-mail.ts` (`new`), tests (`new`).
-- **Dependencies:** INR-001, BCT-003, MLG-003, AUD-001.
+- **Dependencies:** INR-001, BCT-003, MLG-003, PRM-040.
 - **Acceptance:**
   - [ ] Resends are byte-identical.
   - [ ] Other addresses go through the contact change.

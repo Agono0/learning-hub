@@ -73,7 +73,7 @@ Read in the tree before writing:
 - **Rules and edge cases:**
   - 1. Imported invites appear in the invitation list (INV-001) marked as from an import, with the run named, so an owner can answer "where did these come from" in one look.
   - 2. Every normal invitation action works on them identically: resend, revoke, change role, and no imported invite is stickier than a hand-sent one.
-  - 3. The run writes one audit row (AUD-001) with the counts per class and a fingerprint of the file, never the file's contents, so the record proves what happened without keeping a copy of everyone's addresses.
+  - 3. The run writes one audit row (PRM-040) with the counts per class and a fingerprint of the file, never the file's contents, so the record proves what happened without keeping a copy of everyone's addresses.
   - 4. Revoking a whole run's invites is one stated action on the run's report, for the day the wrong file went out; the confirm names the count, and already-accepted invites are listed as unaffected, because a joined member is removed by ADX-003, not by revoking.
   - 5. A test imports and asserts the origin mark and the ordinary actions.
   - 6. A test asserts the audit row holds counts and fingerprint, not contents.
@@ -82,7 +82,7 @@ Read in the tree before writing:
 - **API and events:** `POST /api/workspaces/:id/members/import/:id/revoke` (`new`). Events `member.import.revoked`.
 - **UI:** the origin mark and the revoke action.
 - **Repo placement:** core `packages/core/src/admin/member-import.ts` (`new`), tests (`new`).
-- **Dependencies:** CSV-002, INV-001, ADX-003, AUD-001.
+- **Dependencies:** CSV-002, INV-001, ADX-003, PRM-040.
 - **Acceptance:**
   - [ ] Imported invites are ordinary invites with an origin mark.
   - [ ] Resend, revoke and role change work identically.

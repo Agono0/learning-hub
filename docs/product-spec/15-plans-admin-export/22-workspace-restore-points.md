@@ -1,6 +1,6 @@
 # 15.22 Workspace restore points
 
-Header: repo read at branch head `1dcc051d` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns the point-in-time restore of a workspace: an automatic snapshot the workspace can roll back to, and the explicit restore action with its stated blast radius. Workspace export is `05-export-and-archive.md` (XAR-001); backup and restore of a whole database is `12-history-sync/04-backup-and-restore.md` (HIS-050, HIS-052); the archive's audit entry is `19-audit-log.md` (AUD-001).
+Header: repo read at branch head `1dcc051d` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns the point-in-time restore of a workspace: an automatic snapshot the workspace can roll back to, and the explicit restore action with its stated blast radius. Workspace export is `05-export-and-archive.md` (XAR-001); backup and restore of a whole database is `12-history-sync/04-backup-and-restore.md` (HIS-050, HIS-052); the archive's audit entry is `19-audit-log.md` (PRM-040).
 
 Read in the tree before writing:
 
@@ -51,11 +51,11 @@ Read in the tree before writing:
   - 7. A test restores to a snapshot and asserts the workspace content matches it exactly.
   - 8. A test fails a restore mid-way and asserts the workspace is unchanged.
   - 9. A test asserts the audit row and the member banner exist after a restore.
-- **Data:** the snapshot row and the audit row (AUD-001).
+- **Data:** the snapshot row and the audit row (PRM-040).
 - **API and events:** `POST /api/workspaces/:id/snapshots/:id/restore` (`new`). Events `workspace.restored`.
 - **UI:** the restore screen with counts, the typed confirmation, the read-only banner and the member banner.
 - **Repo placement:** core `packages/core/src/admin/restore.ts` (`new`), tests (`new`).
-- **Dependencies:** WRS-001, HIS-050, HIS-052, AUD-001, MDR-001.
+- **Dependencies:** WRS-001, HIS-050, HIS-052, PRM-040, MDR-001.
 - **Acceptance:**
   - [ ] The blast radius is shown in counts before any confirmation.
   - [ ] The workspace name must be typed.

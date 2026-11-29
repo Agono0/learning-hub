@@ -46,14 +46,14 @@ Read in the tree before writing:
   - 2. A rejection carries the stated reason class (evidence insufficient, identifier invalid, not applicable) in plain words, and a new claim can be filed, because "no" without a why is a dead end.
   - 3. A verified claim that carries an expiry (some authorities issue them with one) shows its expiry date from the start, and a stated reminder fires before it, because an exemption that lapses silently becomes a tax bill with no warning.
   - 4. An expired claim stops applying from the invoice after its expiry, and the screen says so with the date, because the boundary is the authority's, not ours.
-  - 5. Every state change writes an audit row (AUD-001), because tax status is exactly the kind of fact an auditor asks about later.
+  - 5. Every state change writes an audit row (PRM-040), because tax status is exactly the kind of fact an auditor asks about later.
   - 6. A test walks all four states and asserts the screen and the audit rows.
   - 7. A test expires a claim and asserts the reminder and the post-expiry invoices.
 - **Data:** the claim rows (TXE-001).
 - **API and events:** part of TXE-001's routes. Events `tax_exemption.expired`.
 - **UI:** the state display and the expiry reminder.
 - **Repo placement:** core `packages/core/src/billing/tax-exemption.ts` (`new`), tests (`new`).
-- **Dependencies:** TXE-001, AUD-001.
+- **Dependencies:** TXE-001, PRM-040.
 - **Acceptance:**
   - [ ] Four states with dates, visible.
   - [ ] Rejections carry a plain reason class.
@@ -81,7 +81,7 @@ Read in the tree before writing:
 - **API and events:** part of TXE-001's routes. Events `tax_exemption.revoked`.
 - **UI:** the claim screen's corrections list.
 - **Repo placement:** core `packages/core/src/billing/tax-exemption.ts` (`new`), tests (`new`).
-- **Dependencies:** TXE-001, TXE-002, AUD-001, RET-001.
+- **Dependencies:** TXE-001, TXE-002, PRM-040, RET-001.
 - **Acceptance:**
   - [ ] Corrections run through 20's file only.
   - [ ] Claim and correction cross-reference.

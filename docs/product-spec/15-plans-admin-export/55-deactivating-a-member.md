@@ -5,7 +5,7 @@ Header: repo read at branch head `d24e5a05` (`docs/product-spec-1`). Template: `
 Read in the tree before writing:
 
 - ADM-002's family owns removal, which is permanent-shaped: content transfers or archives by explicit choice. Deactivation is the choice for "on leave," "contract paused," "let them back later," and this file keeps the two one menu apart with their consequences named.
-- The audit view (AUD-001) records both directions with actor and time, per every admin action's discipline.
+- The audit view (PRM-040) records both directions with actor and time, per every admin action's discipline.
 - A deactivated member is not a seat freed silently: the plan counts members (02's file), and this file states what deactivation does to the count.
 
 ### DAC-001 An owner can deactivate a member: sign-in stops, data stays, and the state is named everywhere
@@ -25,7 +25,7 @@ Read in the tree before writing:
 - **API and events:** the member write path. Events `member.deactivated`.
 - **UI:** the member list's state column and the deactivation confirm.
 - **Repo placement:** core `packages/core/src/admin/members.ts` (`existing`), tests (`new`).
-- **Dependencies:** ADM-002, DVC-003, AUD-001.
+- **Dependencies:** ADM-002, DVC-003, PRM-040.
 - **Acceptance:**
   - [ ] Access ends; content and history stay.
   - [ ] Bylines stay readable with the mark.
@@ -79,7 +79,7 @@ Read in the tree before writing:
 - **API and events:** the member write path. Events `member.reactivated`.
 - **UI:** the reactivate action, the count rule note, the long-deactivated marker.
 - **Repo placement:** core `packages/core/src/admin/members.ts` (`existing`), tests (`new`).
-- **Dependencies:** DAC-001, ADM-002, AUD-001.
+- **Dependencies:** DAC-001, ADM-002, PRM-040.
 - **Acceptance:**
   - [ ] Reactivation restores exactly.
   - [ ] Both directions are audited and messaged.

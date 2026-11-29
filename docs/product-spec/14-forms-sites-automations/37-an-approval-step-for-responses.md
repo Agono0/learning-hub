@@ -74,7 +74,7 @@ Read in the tree before writing:
   - 2. A decline asks for an optional one-line note, kept on the row, because a decision the owner cannot explain to themselves is a decision they will relitigate.
   - 3. Telling the respondent is a stated choice per decision and only possible where the response carries a receipt address (RCP-002's family); the message is the outcome plus the decline note when one exists, and nothing else, per RCP's own data-use rule.
   - 4. A decided row never returns to pending; a wrong decision is fixed by the respondent resubmitting or by the owner deleting and saying so, because an undecide button makes the queue meaningless.
-  - 5. The decision is on the row with its actor and time, and the audit view (AUD-001) shows the queue's history.
+  - 5. The decision is on the row with its actor and time, and the audit view (PRM-040) shows the queue's history.
   - 6. A test approves and declines, singly and in bulk, asserting counts, notes and row records.
   - 7. A test sends the outcome and asserts the message's content limits.
   - 8. A test attempts to re-pend a decided row and asserts refusal.
@@ -82,7 +82,7 @@ Read in the tree before writing:
 - **API and events:** `POST /api/forms/:id/submissions/decide` (`new`). Events per APR-002.
 - **UI:** the queue's decision actions and the outcome message.
 - **Repo placement:** core `packages/core/src/forms/approval.ts` (`new`), tests (`new`).
-- **Dependencies:** APR-001, APR-002, RCP-002, AUD-001.
+- **Dependencies:** APR-001, APR-002, RCP-002, PRM-040.
 - **Acceptance:**
   - [ ] Separate confirms; bulk names its count.
   - [ ] Decline note, optional and kept.

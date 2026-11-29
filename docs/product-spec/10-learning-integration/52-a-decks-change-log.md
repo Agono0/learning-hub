@@ -1,6 +1,6 @@
 # 10.52 A deck's change log
 
-Header: repo read at branch head `4802f0b1` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns the answer to "what happened to this deck": a per-deck, learner-facing history of imports, source updates, moves, resets and bulk edits. The workspace audit log is `19-audit-log.md` in area 15 (AUD-001); this file is not that: AUD answers who did what across the workspace, CHS answers what changed in one deck, in the deck's own words, for the person who studies it.
+Header: repo read at branch head `4802f0b1` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns the answer to "what happened to this deck": a per-deck, learner-facing history of imports, source updates, moves, resets and bulk edits. The workspace audit log is `19-audit-log.md` in area 15 (PRM-040); this file is not that: AUD answers who did what across the workspace, CHS answers what changed in one deck, in the deck's own words, for the person who studies it.
 
 Read in the tree before writing:
 
@@ -25,7 +25,7 @@ Read in the tree before writing:
 - **API and events:** `GET /api/decks/:id/history` (`new`). No new event kinds; the projection consumes existing ones.
 - **UI:** the history view on the deck screen.
 - **Repo placement:** core `packages/core/src/decks/change-log.ts` (`new`), handler (`new`), tests (`new`).
-- **Dependencies:** DKC-001, IMP-001, MVC-001, RST-001, AUD-001.
+- **Dependencies:** DKC-001, IMP-001, MVC-001, RST-001, PRM-040.
 - **Acceptance:**
   - [ ] One plain-words line per change kind, dated and counted.
   - [ ] Actor shown only with real members.
@@ -45,14 +45,14 @@ Read in the tree before writing:
   - 2. The log answers what changed in the deck, never who studied what; that question belongs to nobody, per rule 8, and the log refuses to be a path to it.
   - 3. Read access follows the deck: whoever can open the deck can read its history, and there is no separate permission to manage.
   - 4. The log feeds no analytics surface, no digest and no report (RPT-002's family), stated where the projection is built.
-  - 5. The audit log (AUD-001) remains the compliance surface; the deck log links to it for members with audit rights and says so, so the two are never confused.
+  - 5. The audit log (PRM-040) remains the compliance surface; the deck log links to it for members with audit rights and says so, so the two are never confused.
   - 6. A test asserts the exclusion list holds over fixture events.
   - 7. A test asserts read access matches deck access and no analytic consumes the table.
 - **Data:** the projection table (CHS-001).
 - **API and events:** part of CHS-001's route. No new events.
 - **UI:** the audit-log link for entitled members.
 - **Repo placement:** core `packages/core/src/decks/change-log.ts` (`new`), tests (`new`).
-- **Dependencies:** CHS-001, AUD-001, RPT-002.
+- **Dependencies:** CHS-001, PRM-040, RPT-002.
 - **Acceptance:**
   - [ ] The exclusion list is stated and enforced.
   - [ ] Access follows the deck.

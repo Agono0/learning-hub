@@ -6,7 +6,7 @@ Read in the tree before writing:
 
 - Cancellation stops renewal; it is not workspace deletion (08's file) and not offboarding (33's file), and the screen keeps the three apart with their consequences named.
 - BIL-004's rule is the floor: cancelling locks nothing, deletes nothing, and the data stays reachable on the free terms, stated exactly.
-- The audit view (AUD-001) records the act; the confirmation mail (MLG-001's discipline) states what happens and when.
+- The audit view (PRM-040) records the act; the confirmation mail (MLG-001's discipline) states what happens and when.
 
 ### CNL-001 The owner can cancel renewal at any time, effective at the period's end, with the consequences on the confirm
 
@@ -25,7 +25,7 @@ Read in the tree before writing:
 - **API and events:** the billing write path. Events `subscription.cancelled`.
 - **UI:** the cancel action on the billing screen with its consequence confirm.
 - **Repo placement:** core `packages/core/src/billing/cancel.ts` (`new`), tests (`new`).
-- **Dependencies:** BIL-002, BIL-004, AUD-001.
+- **Dependencies:** BIL-002, BIL-004, PRM-040.
 - **Acceptance:**
   - [ ] End-of-period effect, stated.
   - [ ] The confirm names date, free terms and the three nevers.
@@ -79,7 +79,7 @@ Read in the tree before writing:
 - **API and events:** the billing write path. Events `subscription.uncancelled`, `subscription.resumed`.
 - **UI:** the uncancel action and the resubscribe screen.
 - **Repo placement:** core `packages/core/src/billing/cancel.ts` (`new`), tests (`new`).
-- **Dependencies:** CNL-001, PMT-001, PLN-005, AUD-001.
+- **Dependencies:** CNL-001, PMT-001, PLN-005, PRM-040.
 - **Acceptance:**
   - [ ] One-action uncancel, audited.
   - [ ] No method re-entry when it stands.

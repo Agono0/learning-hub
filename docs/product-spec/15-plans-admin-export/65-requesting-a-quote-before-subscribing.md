@@ -78,7 +78,7 @@ Read in the tree before writing:
 - **API and events:** the billing write path. Events `quote.accepted`, `quote.expired`.
 - **UI:** the accept action on the quote row with its state.
 - **Repo placement:** core `packages/core/src/billing/quotes.ts` (`new`), tests (`new`).
-- **Dependencies:** QTE-001, CNL-001, PMT-001, AUD-001.
+- **Dependencies:** QTE-001, CNL-001, PMT-001, PRM-040.
 - **Acceptance:**
   - [ ] Quoted terms hold inside the expiry.
   - [ ] Expired quotes refuse with the renewal path.

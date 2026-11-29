@@ -44,7 +44,7 @@ Read in the tree before writing:
   - 1. The early notice goes at a stated point after the mark and the final notice a stated number of days before the consequence; both intervals live in the limit table next to the threshold.
   - 2. Each notice names the workspace, the last-activity date, the exact consequence and its date, and the action that stops it, which is any sign-in activity by any member, said in those words.
   - 3. Notices go to owners, and to the billing contact where one is set (BIL-001), because the person paying for a forgotten workspace deserves to know.
-  - 4. A notice is recorded with its send state, so "we warned you" is a fact with a date, and the audit view (AUD-001) shows the sequence.
+  - 4. A notice is recorded with its send state, so "we warned you" is a fact with a date, and the audit view (PRM-040) shows the sequence.
   - 5. If activity clears the mark between notices, the pending final notice is cancelled and the record shows the cancellation, because warning about a danger that has passed is how warning fatigue starts.
   - 6. A test asserts both notices with their content and recipients.
   - 7. A test clears the mark between notices and asserts the final notice is cancelled and recorded.
@@ -52,7 +52,7 @@ Read in the tree before writing:
 - **API and events:** part of the dormancy routes. Events `workspace.dormancy.warned` with the notice kind.
 - **UI:** the notices; no new screens.
 - **Repo placement:** core `packages/core/src/admin/dormancy.ts` (`new`), tests (`new`).
-- **Dependencies:** DOR-001, BIL-001, AUD-001.
+- **Dependencies:** DOR-001, BIL-001, PRM-040.
 - **Acceptance:**
   - [ ] Two notices at stated intervals.
   - [ ] Each names workspace, dates, consequence and the stopping action.

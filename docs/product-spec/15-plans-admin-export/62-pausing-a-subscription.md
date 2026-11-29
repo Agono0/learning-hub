@@ -25,7 +25,7 @@ Read in the tree before writing:
 - **API and events:** the billing write path. Events `subscription.paused`, `subscription.resumed`.
 - **UI:** the pause action with its length choice and the paused banner.
 - **Repo placement:** core `packages/core/src/billing/pause.ts` (`new`), tests (`new`).
-- **Dependencies:** CNL-001, BIL-002, TWN-001, AUD-001.
+- **Dependencies:** CNL-001, BIL-002, TWN-001, PRM-040.
 - **Acceptance:**
   - [ ] A stated length with the exact resume date.
   - [ ] The mechanism is stated, provider support `[unverified]`.

@@ -73,7 +73,7 @@ Read in the tree before writing:
   - 2. During the window the workspace is read-only with a stated banner, the same shape a restore uses (WRS-002), so no write is lost mid-move.
   - 3. After the copy, the workspace is verified in the new region against row counts and checksums before traffic switches, and a failed verification aborts the move with the workspace live in the old region and a stated reason.
   - 4. When the move completes, the old region's copy is deleted on a stated schedule with a provable deletion (RET-004), and the residency row updates with the new region and the move date.
-  - 5. The whole operation writes audit rows at request, window start, verification, switch and deletion (AUD-001), so the chain is reconstructable for any later question.
+  - 5. The whole operation writes audit rows at request, window start, verification, switch and deletion (PRM-040), so the chain is reconstructable for any later question.
   - 6. A test runs a move and asserts the verification gate runs before the switch.
   - 7. A test fails verification and asserts the workspace stays live in the old region with a stated reason.
   - 8. A test asserts the deletion of the old copy is provable and the audit chain is complete.
@@ -81,7 +81,7 @@ Read in the tree before writing:
 - **API and events:** `POST /api/workspaces/:id/region-move` (`new`). Events `workspace.region_move.requested`, `workspace.region_move.completed`, `workspace.region_move.aborted`.
 - **UI:** the request screen, the banner and the move status.
 - **Repo placement:** core `packages/core/src/admin/residency.ts` (`new`), worker job (`new`), tests (`new`).
-- **Dependencies:** DRS-001, DRS-002, WRS-002, RET-004, AUD-001.
+- **Dependencies:** DRS-001, DRS-002, WRS-002, RET-004, PRM-040.
 - **Acceptance:**
   - [ ] The request states target, window and that exceptions stay.
   - [ ] The workspace is read-only with a banner during the window.

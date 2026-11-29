@@ -70,14 +70,14 @@ Read in the tree before writing:
   - 1. Only documents issued under BIL-001's family enter the archive; anything else the billing system holds is excluded by kind, and the manifest states the exclusions, because an archive that sweeps in drafts turns working papers into records.
   - 2. A period with no invoices produces an archive with an empty manifest that says so, never a failed job, because "nothing was billed that year" is a true and useful answer.
   - 3. The archive is never a substitute for the workspace's retention duties: the screen states that deleting the workspace (08's file) deletes the billing history with it, and the archive is the owner's copy to keep, because a billing history that exists only inside a deletable app is not a record, it is a cache.
-  - 4. The archive request, its period and its download are on the audit view (AUD-001), because the whole history leaving is exactly the event an auditor asks about first.
+  - 4. The archive request, its period and its download are on the audit view (PRM-040), because the whole history leaving is exactly the event an auditor asks about first.
   - 5. A test requests an empty period and asserts the honest empty manifest.
   - 6. A test asserts the audit entries for request and download.
 - **Data:** none.
 - **API and events:** the archive job and the audit view. No new events.
 - **UI:** the exclusion note and the retention note on the archive screen.
 - **Repo placement:** core `packages/core/src/billing/invoice-archive.ts` (`new`), tests (`new`).
-- **Dependencies:** BIX-001, BIL-001, AUD-001.
+- **Dependencies:** BIX-001, BIL-001, PRM-040.
 - **Acceptance:**
   - [ ] Issued invoices only, exclusions stated.
   - [ ] Empty periods produce honest archives.

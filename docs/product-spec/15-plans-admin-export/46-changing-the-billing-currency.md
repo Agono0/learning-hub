@@ -71,7 +71,7 @@ Read in the tree before writing:
 - **Parent / sub-features:** CUC-001. Children CUC-003.1 (the audit), CUC-003.2 (the display of mixed currencies).
 - **What it does:** The billing history records the currency change with the price shown at decision time; the invoice list displays each invoice in its issued currency, so a workspace's history reads straight across the change.
 - **Rules and edge cases:**
-  - 1. The audit row (AUD-001) records the actor, the old and new currencies, the price shown, the effect date and the outcome, because a currency question a year later deserves the decision's own numbers.
+  - 1. The audit row (PRM-040) records the actor, the old and new currencies, the price shown, the effect date and the outcome, because a currency question a year later deserves the decision's own numbers.
   - 2. The invoice list shows each invoice in its issued currency with no conversion, and any total across invoices is computed only for display with its basis stated, never silently mixed (BIL-003's display rules).
   - 3. The billing screen names the current currency and, during a pending change, the future one with its effect date, so the state is never a memory test.
   - 4. The record feeds no analytics and no digest (RPT-002), like every billing event.
@@ -81,7 +81,7 @@ Read in the tree before writing:
 - **API and events:** part of CUC-001's route. No new events.
 - **UI:** the history entries and the pending-change note.
 - **Repo placement:** core `packages/core/src/billing/currency.ts` (`new`), tests (`new`).
-- **Dependencies:** CUC-001, CUC-002, AUD-001, RPT-002, BIL-003.
+- **Dependencies:** CUC-001, CUC-002, PRM-040, RPT-002, BIL-003.
 - **Acceptance:**
   - [ ] Audit rows freeze the shown figures.
   - [ ] Invoices display in issued currencies.

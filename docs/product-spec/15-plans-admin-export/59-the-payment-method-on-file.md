@@ -6,7 +6,7 @@ Read in the tree before writing:
 
 - The card lives at the provider; the app holds a reference and the provider's description (brand, last digits, expiry). Nothing in this file ever touches a full number, and the data rules say so.
 - BIL-004 bounds everything here: a failed or expiring method is a banner and a mail, never a lock.
-- The audit view (AUD-001) records changes to the billing profile; a method change is a billing-profile change with actor and time.
+- The audit view (PRM-040) records changes to the billing profile; a method change is a billing-profile change with actor and time.
 
 ### PMT-001 The billing screen shows the method's provider description, never a number, and changing it happens at the provider
 
@@ -25,7 +25,7 @@ Read in the tree before writing:
 - **API and events:** the provider's webhook updates the record. Events `billing.payment_method.changed`.
 - **UI:** the method row on the billing screen with the change action.
 - **Repo placement:** core `packages/core/src/billing/payment-method.ts` (`new`), tests (`new`).
-- **Dependencies:** BIL-001, AUD-001, MLG-001, SUP-001.
+- **Dependencies:** BIL-001, PRM-040, MLG-001, SUP-001.
 - **Acceptance:**
   - [ ] Provider's description only, never a number.
   - [ ] Changes run at the provider.

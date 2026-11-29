@@ -16,7 +16,7 @@ Read in the tree before writing:
   - 1. The reference is one short free-text field with a stated length bound, entered by the billing contact or an owner, because bookkeeping references are the buyer's private vocabulary and a structured picker would only pretend to know it.
   - 2. The reference prints in a stated, stable position on the invoice (BIL-001's document), and the setting screen shows a preview of that position, because a field whose landing spot is a surprise gets typed twice.
   - 3. The reference is validated only for length and characters, never for content, because it is the buyer's code, not ours, and a rejected hyphen is a support ticket, not a safeguard.
-  - 4. Setting and changing the reference writes the audit view (AUD-001) with actor and time, following BCT-002's discipline for billing facts.
+  - 4. Setting and changing the reference writes the audit view (PRM-040) with actor and time, following BCT-002's discipline for billing facts.
   - 5. The reference rides the invoice mail (INR-001's family) and the download (INR-003's family) identically, because a reference that exists only on one copy of the document exists nowhere.
   - 6. A test sets a reference and asserts it prints on the next issued invoice in the stated position.
   - 7. A test asserts the mail and the download carry the same reference.
@@ -25,7 +25,7 @@ Read in the tree before writing:
 - **API and events:** part of the billing-profile write path (BCT-003's family). Events `billing.buyer_reference.changed`.
 - **UI:** the billing profile's reference field with its invoice preview.
 - **Repo placement:** core `packages/core/src/billing/buyer-reference.ts` (`new`), tests (`new`).
-- **Dependencies:** BIL-001, BCT-002, BCT-003, AUD-001.
+- **Dependencies:** BIL-001, BCT-002, BCT-003, PRM-040.
 - **Acceptance:**
   - [ ] One short free-text field.
   - [ ] A stated print position with a preview.

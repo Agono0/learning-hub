@@ -1,6 +1,6 @@
 # 15.29 Single sign-on for a workspace
 
-Header: repo read at branch head `f133ee64` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns workspace single sign-on: connecting the workspace to the members' own identity provider, what joining looks like under it, and how the workspace behaves when the provider has a bad day. Note: folder 15/01 (ADM-004) lists domain-restricted sign-up and SSO as a later item with unverified demand; this file specs the surface and marks every demand claim accordingly. Members and roles are `04-admin-and-workspace-controls.md` (ADX-001, ADX-002); invitations are `14-invitations-and-joining.md` (INV-001); sessions are `26-member-sessions-and-devices.md` (DVC-001); audit is `19-audit-log.md` (AUD-001).
+Header: repo read at branch head `f133ee64` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns workspace single sign-on: connecting the workspace to the members' own identity provider, what joining looks like under it, and how the workspace behaves when the provider has a bad day. Note: folder 15/01 (ADM-004) lists domain-restricted sign-up and SSO as a later item with unverified demand; this file specs the surface and marks every demand claim accordingly. Members and roles are `04-admin-and-workspace-controls.md` (ADX-001, ADX-002); invitations are `14-invitations-and-joining.md` (INV-001); sessions are `26-member-sessions-and-devices.md` (DVC-001); audit is `19-audit-log.md` (PRM-040).
 
 Read in the tree before writing:
 
@@ -25,7 +25,7 @@ Read in the tree before writing:
 - **API and events:** `POST /api/workspaces/:id/sso`, `POST /api/workspaces/:id/sso/test` (`new`). Events `workspace.sso.activated`, `workspace.sso.deactivated`.
 - **UI:** the setup screen with the test and the attribute view.
 - **Repo placement:** core `packages/core/src/admin/sso.ts` (`new`), tests (`new`).
-- **Dependencies:** ADX-005, AUD-001.
+- **Dependencies:** ADX-005, PRM-040.
 - **Acceptance:**
   - [ ] Both protocols have a field-by-field setup.
   - [ ] A live test sign-in gates activation, with sent attributes shown.
@@ -83,7 +83,7 @@ Read in the tree before writing:
 - **API and events:** part of the sign-in flow. Events `workspace.sso.provider_failed`.
 - **UI:** the outage page and the dashboard signal.
 - **Repo placement:** core `packages/core/src/admin/sso.ts` (`new`), tests (`new`).
-- **Dependencies:** SSO-001, SSO-002, DVC-001, OPS-001, AUD-001.
+- **Dependencies:** SSO-001, SSO-002, DVC-001, OPS-001, PRM-040.
 - **Acceptance:**
   - [ ] The outage page names the provider and the time.
   - [ ] Existing sessions ride out the outage, and the page says so.

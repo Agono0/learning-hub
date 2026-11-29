@@ -17,7 +17,7 @@ Read in the tree before writing:
   - 2. The display name is never the slug: the slug keeps WCR-002's rules (unique, changeable once), the name carries no uniqueness promise, and the settings screen shows the two as separate fields with a one-line note, because two workspaces may share a name and every confusion between name and address ends in the wrong room.
   - 3. Every place the workspace is named shows the display name: the picker, invitations (INV-001's family), workspace mails (MLG-001's family's templates), the admin console and the member list, because a workspace with two faces is a workspace people misname in support tickets.
   - 4. The icon is optional; without one, the workspace shows a stated generated mark from its name's first letters, per locale rules, because an empty square reads as broken, not minimal.
-  - 5. Changing name or icon writes the audit view (AUD-001) with actor and time, because workspace identity is admin action like any other.
+  - 5. Changing name or icon writes the audit view (PRM-040) with actor and time, because workspace identity is admin action like any other.
   - 6. A test sets name and icon and asserts every listed surface shows them.
   - 7. A test without an icon asserts the generated mark.
   - 8. A test asserts the slug is untouched by a name change.
@@ -25,7 +25,7 @@ Read in the tree before writing:
 - **API and events:** the workspace-settings write path. Events `workspace.identity.changed`.
 - **UI:** the workspace settings' identity section with the name and slug shown separately.
 - **Repo placement:** core `packages/core/src/workspaces/identity.ts` (`new`), tests (`new`).
-- **Dependencies:** WCR-001, WCR-002, INV-001, AUD-001.
+- **Dependencies:** WCR-001, WCR-002, INV-001, PRM-040.
 - **Acceptance:**
   - [ ] A bounded free-text name, any script.
   - [ ] Name and slug are separate fields with a note.

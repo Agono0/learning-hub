@@ -72,7 +72,7 @@ Read in the tree before writing:
   - 1. The notice names the failed run's time and the last good run's time, because the distance between those two times is the whole story.
   - 2. The cause is given as a stated class (storage, load, platform fault) in plain words, never a raw error, because owners act on classes, not stack traces.
   - 3. The notice states the next step: whether a retry is automatic and when, and where to ask for help, because an alert without a next step is just dread.
-  - 4. Repeated failures escalate the notice per the admin-alert rules (OPS-003's family), and the audit log (AUD-001) records the run outcomes, because backup health is part of the workspace's record.
+  - 4. Repeated failures escalate the notice per the admin-alert rules (OPS-003's family), and the audit log (PRM-040) records the run outcomes, because backup health is part of the workspace's record.
   - 5. When a restore is genuinely needed, the path is the platform's documented restore with an owner-facing request flow, stated on the screen, because a disaster is the wrong time to invent a process.
   - 6. A test fails a backup and asserts the notice's two times, the cause class and the next step.
   - 7. A test asserts repeated failures escalate and the audit rows exist.
@@ -80,7 +80,7 @@ Read in the tree before writing:
 - **API and events:** part of the admin routes. No new events beyond BKP-001's.
 - **UI:** the failure notice and the restore-request path.
 - **Repo placement:** core `packages/core/src/admin/backups.ts` (`new`), tests (`new`).
-- **Dependencies:** BKP-001, BKP-002, OPS-003, AUD-001.
+- **Dependencies:** BKP-001, BKP-002, OPS-003, PRM-040.
 - **Acceptance:**
   - [ ] The notice names both times.
   - [ ] Causes are plain classes.

@@ -15,7 +15,7 @@ Read in the tree before writing:
 - **Rules and edge cases:**
   - 1. The receiver must be a member with a role that can own forms (PRM-005's family), and the confirm names them, because a form handed to the wrong colleague is a data event, not a typo.
   - 2. The cargo is stated: all responses with their history, the form's settings and languages, its automations, its published links and any in-flight drafts by respondents (21's file).
-  - 3. The transfer is one transaction with an audit row (AUD-001) naming both members, because a half-moved form is a support ticket with teeth.
+  - 3. The transfer is one transaction with an audit row (PRM-040) naming both members, because a half-moved form is a support ticket with teeth.
   - 4. The original owner keeps editor access unless they say otherwise on the confirm, because transferring ownership and leaving the room are two decisions.
   - 5. Published links are unchanged by the transfer, because a respondent's link must never notice an internal handover.
   - 6. A test transfers and asserts the cargo list, the audit row and the unchanged links.
@@ -25,7 +25,7 @@ Read in the tree before writing:
 - **API and events:** `POST /api/forms/:id/transfer` (`new`). Events `form.transferred` with both member ids.
 - **UI:** the transfer action with its cargo confirm.
 - **Repo placement:** core `packages/core/src/forms/ownership.ts` (`new`), tests (`new`).
-- **Dependencies:** FFM-001, ADX-001, PRM-005, AUD-001.
+- **Dependencies:** FFM-001, ADX-001, PRM-005, PRM-040.
 - **Acceptance:**
   - [ ] Eligible receivers only, named.
   - [ ] The cargo is listed before the act.
@@ -55,7 +55,7 @@ Read in the tree before writing:
 - **API and events:** `POST /api/forms/:id/move` (`new`). Events `form.moved` with both workspace ids.
 - **UI:** the move confirm with its response tick and consequence list.
 - **Repo placement:** core `packages/core/src/forms/ownership.ts` (`new`), tests (`new`).
-- **Dependencies:** FOW-001, FFM-008, ENT-001, AUD-001.
+- **Dependencies:** FOW-001, FFM-008, ENT-001, PRM-040.
 - **Acceptance:**
   - [ ] Both-side administration required.
   - [ ] Responses travel only by explicit tick, default off.

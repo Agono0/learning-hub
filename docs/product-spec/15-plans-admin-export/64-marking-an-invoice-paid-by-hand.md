@@ -1,6 +1,6 @@
 # 15.64 Marking an invoice paid by hand
 
-Header: repo read at branch head `49ec9bc5` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns the invoice that was settled outside the provider: a bank transfer, cash, a barter the accountants blessed. The payment state's derivation rule is `58-an-invoices-due-date-and-overdue-state.md` (IDO-001's family); invoice content is BIL-001's family; corrections are 20's file; the audit view is AUD-001.
+Header: repo read at branch head `49ec9bc5` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns the invoice that was settled outside the provider: a bank transfer, cash, a barter the accountants blessed. The payment state's derivation rule is `58-an-invoices-due-date-and-overdue-state.md` (IDO-001's family); invoice content is BIL-001's family; corrections are 20's file; the audit view is PRM-040.
 
 Read in the tree before writing:
 
@@ -25,7 +25,7 @@ Read in the tree before writing:
 - **API and events:** the billing write path. Events `invoice.settled_by_hand`, `invoice.settlement_reconciled`.
 - **UI:** the settle-by-hand action on the open invoice with its form.
 - **Repo placement:** core `packages/core/src/billing/manual-settlement.ts` (`new`), tests (`new`).
-- **Dependencies:** IDO-001, BIL-001, BIL-002, INR-002, AUD-001.
+- **Dependencies:** IDO-001, BIL-001, BIL-002, INR-002, PRM-040.
 - **Acceptance:**
   - [ ] Method, date and reference are required-shaped.
   - [ ] Owner-only, re-authenticated, audited.
@@ -79,7 +79,7 @@ Read in the tree before writing:
 - **API and events:** the billing write path. Events `invoice.settlement_removed`.
 - **UI:** the unmark action with its reason field on the settled invoice.
 - **Repo placement:** core `packages/core/src/billing/manual-settlement.ts` (`new`), tests (`new`).
-- **Dependencies:** MKP-001, MKP-002, IDO-001, CEX-002, AUD-001.
+- **Dependencies:** MKP-001, MKP-002, IDO-001, CEX-002, PRM-040.
 - **Acceptance:**
   - [ ] Same act class as marking.
   - [ ] The state re-derives from facts.

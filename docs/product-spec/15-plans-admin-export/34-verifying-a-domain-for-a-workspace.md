@@ -26,7 +26,7 @@ Read in the tree before writing:
 - **API and events:** `POST /api/workspaces/:id/domains`, `POST /api/workspaces/:id/domains/:id/check` (`new`). Events `workspace.domain.verified`, `workspace.domain.check_failed`.
 - **UI:** the setup and status screens.
 - **Repo placement:** core `packages/core/src/admin/domains.ts` (`new`), worker checker (`new`), tests (`new`).
-- **Dependencies:** ADX-005, AUD-001.
+- **Dependencies:** ADX-005, PRM-040.
 - **Acceptance:**
   - [ ] One stated record, unique per workspace.
   - [ ] On-demand and scheduled checks with visible results.
@@ -85,7 +85,7 @@ Read in the tree before writing:
 - **API and events:** the checker job. Events `workspace.domain.grace_started`, `workspace.domain.lapsed`, `workspace.domain.recovered`, `workspace.domain.removed`.
 - **UI:** the banner and the domain row.
 - **Repo placement:** core `packages/core/src/admin/domains.ts` (`new`), worker checker (`new`), tests (`new`).
-- **Dependencies:** VRY-001, VRY-002, AUD-001.
+- **Dependencies:** VRY-001, VRY-002, PRM-040.
 - **Acceptance:**
   - [ ] Re-checks on a stated cadence with a stated grace.
   - [ ] Grace mails and banners name the fix and the date.

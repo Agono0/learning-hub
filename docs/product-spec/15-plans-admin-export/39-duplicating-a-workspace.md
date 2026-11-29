@@ -71,7 +71,7 @@ Read in the tree before writing:
 - **What it does:** After the run the two workspaces share nothing; the source's record shows the copy was made, and the copy's record shows where it came from, once, as history.
 - **Rules and edge cases:**
   - 1. No ongoing link exists: edits in either workspace never propagate, and no UI hints at a relationship after the day of the copy, because a silent coupling between workspaces is a data-leak in waiting.
-  - 2. The audit log (AUD-001) in the source records the duplication with actor, time and choices; the copy's fresh audit log opens with its creation and its origin, and both entries are ordinary audit rows.
+  - 2. The audit log (PRM-040) in the source records the duplication with actor, time and choices; the copy's fresh audit log opens with its creation and its origin, and both entries are ordinary audit rows.
   - 3. The copy gets no access to the source's credentials, webhooks or automation secrets: automation definitions can carry over per the dialog, but their secrets are blank and the settings screen says so on first visit.
   - 4. Deleting either workspace is ordinary deletion (ADX-006) with no mention of the other.
   - 5. A workspace can be duplicated repeatedly and a copy can be duplicated; each run is independent with its own manifest.
@@ -82,7 +82,7 @@ Read in the tree before writing:
 - **API and events:** part of DWS-001's route. No new events.
 - **UI:** the first-visit note about blanked secrets.
 - **Repo placement:** core `packages/core/src/admin/duplicate-workspace.ts` (`new`), tests (`new`).
-- **Dependencies:** DWS-001, DWS-002, AUD-001, ADX-006.
+- **Dependencies:** DWS-001, DWS-002, PRM-040, ADX-006.
 - **Acceptance:**
   - [ ] No link after the run.
   - [ ] Both audit logs record the copy.

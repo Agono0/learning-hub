@@ -1,12 +1,12 @@
 # 15.43 An announcement to all members
 
-Header: repo read at branch head `4802f0b1` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns the owner saying one thing to everyone in the workspace at once: a banner, an email, and a record. Members are ADX-001; notifications pass NTF-001's gate; the audit log is AUD-001. Platform-level announcements (like the DPA-003 version notice) are their own flows; this file is the workspace owner's voice, not ours.
+Header: repo read at branch head `4802f0b1` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns the owner saying one thing to everyone in the workspace at once: a banner, an email, and a record. Members are ADX-001; notifications pass NTF-001's gate; the audit log is PRM-040. Platform-level announcements (like the DPA-003 version notice) are their own flows; this file is the workspace owner's voice, not ours.
 
 Read in the tree before writing:
 
 - NTF-001's delivery gate owns channels and precedence; an announcement rides it rather than inventing a parallel mail path.
 - No announcement table exists at this reading; the row is `[ ]` new, migration number placeholder.
-- The audit log (AUD-001) records who announced what, because a message to everyone is an act with an author.
+- The audit log (PRM-040) records who announced what, because a message to everyone is an act with an author.
 
 ### ANC-001 The owner writes an announcement; every member sees it as a banner until they dismiss it
 
@@ -72,7 +72,7 @@ Read in the tree before writing:
 - **Parent / sub-features:** ANC-001. Children ANC-003.1 (the record), ANC-003.2 (the limits).
 - **What it does:** The workspace keeps its announcement history with author, dates and delivery states; a stated cadence limit keeps the feature a notice board, not a broadcast channel.
 - **Rules and edge cases:**
-  - 1. Every announcement writes an audit row (AUD-001) with author, time, the email tick and the recipient count, because a message to everyone is an act with an author and a size.
+  - 1. Every announcement writes an audit row (PRM-040) with author, time, the email tick and the recipient count, because a message to everyone is an act with an author and a size.
   - 2. The notice list keeps expired and replaced announcements with their dates, readable by members, because members deserve the workspace's paper trail too.
   - 3. A stated number of emailed announcements per rolling window is the limit, shown in the editor, because a workspace owner emailing daily is a spammer with a admin panel.
   - 4. Announcements never leave the workspace: no cross-workspace send, no automation trigger, no API broadcast, stated in the editor's footer.
@@ -84,7 +84,7 @@ Read in the tree before writing:
 - **API and events:** part of ANC-001's routes. No new events.
 - **UI:** the notice list and the editor footer.
 - **Repo placement:** core `packages/core/src/admin/announcements.ts` (`new`), tests (`new`).
-- **Dependencies:** ANC-001, ANC-002, AUD-001.
+- **Dependencies:** ANC-001, ANC-002, PRM-040.
 - **Acceptance:**
   - [ ] An audit row per announcement.
   - [ ] Members can read the history.

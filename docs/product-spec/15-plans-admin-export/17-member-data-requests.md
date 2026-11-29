@@ -29,7 +29,7 @@ Read in the tree before writing:
 - **API and events:** `POST /api/me/data-requests` (`new`). Events `data_request.created`, `data_request.completed`.
 - **UI:** a request action in the member's own account settings, and the request's state.
 - **Repo placement:** core `packages/core/src/privacy/member-request.ts` (`new`), tests (`new`).
-- **Dependencies:** ADX-003, XAR-002, RET-001, AUD-001.
+- **Dependencies:** ADX-003, XAR-002, RET-001, PRM-040.
 - **Acceptance:**
   - [ ] A request can only be made for the requester's own identity.
   - [ ] The answer is scoped to one workspace and one person.
@@ -61,7 +61,7 @@ Read in the tree before writing:
 - **API and events:** `POST /api/me/data-requests` with kind `erasure` (`new`). Events `member.erased`.
 - **UI:** the erasure request screen with its scope statement and confirmation.
 - **Repo placement:** core `packages/core/src/privacy/erasure.ts` (`new`), tests (`new`).
-- **Dependencies:** MDR-001, ADX-003, ADX-004, AUD-001, RET-001.
+- **Dependencies:** MDR-001, ADX-003, ADX-004, PRM-040, RET-001.
 - **Acceptance:**
   - [ ] Erasure removes identity and attribution and keeps content.
   - [ ] The scope is stated before the request.

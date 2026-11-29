@@ -1,6 +1,6 @@
 # 15.49 A session timeout policy
 
-Header: repo read at branch head `4802f0b1` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns the workspace rule that sessions must not live forever: an owner-set timeout, how it applies, and the honest moment it bites. Sessions are `26-member-sessions-and-devices.md` (that file owns listing and revoking); two-factor enforcement is `28-requiring-two-factor-sign-in.md` (TWN-001, the sibling enforcement pattern); audit is AUD-001.
+Header: repo read at branch head `4802f0b1` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns the workspace rule that sessions must not live forever: an owner-set timeout, how it applies, and the honest moment it bites. Sessions are `26-member-sessions-and-devices.md` (that file owns listing and revoking); two-factor enforcement is `28-requiring-two-factor-sign-in.md` (TWN-001, the sibling enforcement pattern); audit is PRM-040.
 
 Read in the tree before writing:
 
@@ -25,7 +25,7 @@ Read in the tree before writing:
 - **API and events:** `PUT /api/workspaces/:id/session-policy` (`new`). Events `session_policy.changed`.
 - **UI:** the setting with its pre-change statement.
 - **Repo placement:** core `packages/core/src/admin/session-policy.ts` (`new`), tests (`new`).
-- **Dependencies:** TWN-001, AUD-001.
+- **Dependencies:** TWN-001, PRM-040.
 - **Acceptance:**
   - [ ] Off by default, per workspace, from a stated set.
   - [ ] Pre-change count of affected sessions.
@@ -83,7 +83,7 @@ Read in the tree before writing:
 - **API and events:** part of STO-001's routes. No new events.
 - **UI:** the security page's policy line.
 - **Repo placement:** core `packages/core/src/admin/session-policy.ts` (`new`), tests (`new`).
-- **Dependencies:** STO-001, TWN-001, AUD-001, RPT-002.
+- **Dependencies:** STO-001, TWN-001, PRM-040, RPT-002.
 - **Acceptance:**
   - [ ] Audited changes with affected counts.
   - [ ] No exceptions, stated with the reason.

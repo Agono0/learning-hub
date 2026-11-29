@@ -1,6 +1,6 @@
 # 15.31 Password policy per workspace
 
-Header: repo read at branch head `f133ee64` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns the password rules a workspace can require of its members: the policy, when it bites, and the honest limits of what a password rule can buy. Two-factor is `28-requiring-two-factor-sign-in.md` (TWN-001); sessions are `26-member-sessions-and-devices.md` (DVC-001); audit is `19-audit-log.md` (AUD-001).
+Header: repo read at branch head `f133ee64` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns the password rules a workspace can require of its members: the policy, when it bites, and the honest limits of what a password rule can buy. Two-factor is `28-requiring-two-factor-sign-in.md` (TWN-001); sessions are `26-member-sessions-and-devices.md` (DVC-001); audit is `19-audit-log.md` (PRM-040).
 
 Read in the tree before writing:
 
@@ -16,7 +16,7 @@ Read in the tree before writing:
   - 1. The rules offered are a stated, closed set: minimum length, a check against known breached passwords, and a count of previous passwords a new one must differ from; no arbitrary composition rules are offered, and the screen says why, because forced symbol soup buys length-theatre, not strength.
   - 2. Each rule shows its reason in one line next to it, so an owner configures understanding, not superstition.
   - 3. The policy applies to password sign-in for the workspace's members; SSO members (SSO-001) are governed by their provider and are excluded, with the exclusion stated on the screen.
-  - 4. The policy is one set per workspace, owner-managed, and every change is audited with the old and new values (AUD-001).
+  - 4. The policy is one set per workspace, owner-managed, and every change is audited with the old and new values (PRM-040).
   - 5. The policy never requires periodic rotation: the screen states that scheduled expiry is not offered and why, because forced rotation is the rule with the best-documented backfire.
   - 6. A test sets each rule and asserts the reason line and the audit entry.
   - 7. A test asserts SSO members are excluded and the screen says so.
@@ -25,7 +25,7 @@ Read in the tree before writing:
 - **API and events:** part of the workspace settings route. Events `workspace.password_policy.changed`.
 - **UI:** the policy screen with its reason lines.
 - **Repo placement:** core `packages/core/src/admin/password-policy.ts` (`new`), tests (`new`).
-- **Dependencies:** ADX-005, SSO-001, AUD-001.
+- **Dependencies:** ADX-005, SSO-001, PRM-040.
 - **Acceptance:**
   - [ ] A closed rule set: length, breach check, reuse horizon.
   - [ ] Every rule carries its reason.

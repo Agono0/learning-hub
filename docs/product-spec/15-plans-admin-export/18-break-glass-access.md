@@ -59,7 +59,7 @@ Read in the tree before writing:
 - **API and events:** internal only. Events `operator.grant.approved`, `operator.access.read`.
 - **UI:** the internal approval queue and the access log.
 - **Repo placement:** core `packages/core/src/operator/grants.ts` (`new`), tests (`new`).
-- **Dependencies:** BGL-001, AUD-001.
+- **Dependencies:** BGL-001, PRM-040.
 - **Acceptance:**
   - [ ] Approval comes from a different person.
   - [ ] The approval must match workspace, reason and window.

@@ -65,7 +65,7 @@ Read in the tree before writing:
 ### MEX-003 Every export writes an audit row, and the file says who made it
 
 - **Parent / sub-features:** MEX-001. Children MEX-003.1 (the audit), MEX-003.2 (the file's own honesty).
-- **What it does:** Each roster export is recorded with actor and time (AUD-001), and the file itself names its generator, so a leaked roster is traceable to its making, not to a mystery.
+- **What it does:** Each roster export is recorded with actor and time (PRM-040), and the file itself names its generator, so a leaked roster is traceable to its making, not to a mystery.
 - **Rules and edge cases:**
   - 1. The audit row records the actor, the time and the row count, following USG-003's read-audit rule for per-member data.
   - 2. The file's header lines carry the exporting member's name, per MEX-001 rule 3, because a roster that cannot name its origin is a roster that can circulate consequence-free.
@@ -77,7 +77,7 @@ Read in the tree before writing:
 - **API and events:** part of MEX-001's route. No new events.
 - **UI:** the logged notice on the member screen.
 - **Repo placement:** core `packages/core/src/admin/member-export.ts` (`new`), tests (`new`).
-- **Dependencies:** MEX-001, USG-003, AUD-001.
+- **Dependencies:** MEX-001, USG-003, PRM-040.
 - **Acceptance:**
   - [ ] An audit row per export.
   - [ ] The file names its maker.

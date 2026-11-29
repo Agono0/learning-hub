@@ -73,7 +73,7 @@ Read in the tree before writing:
 - **Rules and edge cases:**
   - 1. The export is CSV, workspace and period named on its first lines, columns matching the view, so the file stands alone in a folder of exports.
   - 2. The export respects the same roles as the view, and a member's export contains their own row only, never the whole list.
-  - 3. Each read of the per-member view by an owner or admin writes an audit row (AUD-001) with actor and time, and the note on the view says reads are logged, because quiet looking at per-member data is the kind of thing a workspace deserves to see in its own record.
+  - 3. Each read of the per-member view by an owner or admin writes an audit row (PRM-040) with actor and time, and the note on the view says reads are logged, because quiet looking at per-member data is the kind of thing a workspace deserves to see in its own record.
   - 4. Historical periods are readable for a stated retention, so last quarter's limit conversation still has its facts after the period rolls.
   - 5. A test exports and asserts the file's header lines, columns and role scoping.
   - 6. A test reads the view and asserts the audit row with actor and time.
@@ -82,7 +82,7 @@ Read in the tree before writing:
 - **API and events:** part of USG-001's route with `format=csv`. No new events.
 - **UI:** the export action and the logged-reads note.
 - **Repo placement:** core `packages/core/src/admin/member-usage.ts` (`new`), tests (`new`).
-- **Dependencies:** USG-001, USG-002, AUD-001, CSV-002.
+- **Dependencies:** USG-001, USG-002, PRM-040, CSV-002.
 - **Acceptance:**
   - [ ] CSV export names workspace and period.
   - [ ] Export respects roles.

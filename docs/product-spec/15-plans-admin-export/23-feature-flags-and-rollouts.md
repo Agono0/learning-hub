@@ -1,6 +1,6 @@
 # 15.23 Feature flags and rollouts
 
-Header: repo read at branch head `1dcc051d` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns the feature-flag surface: how a new capability is gated, rolled out to a share of workspaces, and turned off safely, plus what the operator sees while a rollout runs. Operator surfaces are `18-operator-dashboard.md` (OPS-001 to OPS-003); the kill switch for a misbehaving integration is OPS-003; audit is `19-audit-log.md` (AUD-001).
+Header: repo read at branch head `1dcc051d` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns the feature-flag surface: how a new capability is gated, rolled out to a share of workspaces, and turned off safely, plus what the operator sees while a rollout runs. Operator surfaces are `18-operator-dashboard.md` (OPS-001 to OPS-003); the kill switch for a misbehaving integration is OPS-003; audit is `19-audit-log.md` (PRM-040).
 
 Read in the tree before writing:
 
@@ -46,7 +46,7 @@ Read in the tree before writing:
   - 1. A percentage rollout assigns each workspace deterministically from the workspace id, so the same workspace keeps the same answer as the percentage rises, and rising from 10 to 25 percent never takes the flag away from a workspace that had it.
   - 2. The rollout screen shows the count of workspaces that would gain the flag at the next step before the step is taken, so a jump from 10 to 100 percent is a visible, chosen leap.
   - 3. A named list can include or exclude specific workspaces, and an explicit inclusion or exclusion wins over the percentage, so a beta customer or a known-bad case is handled by name.
-  - 4. Every change to the share or the list writes an audit row with the operator, the before and after values and the reason (AUD-001).
+  - 4. Every change to the share or the list writes an audit row with the operator, the before and after values and the reason (PRM-040).
   - 5. A rollout step that coincides with an incident is visible: the flag list shows the change history next to the current share, so an operator correlating a regression sees what changed when.
   - 6. A test assigns workspaces at 10 percent, raises to 25, and asserts no workspace lost the flag.
   - 7. A test asserts the screen's predicted count matches the actual assignment.
@@ -55,7 +55,7 @@ Read in the tree before writing:
 - **API and events:** `POST /api/flags/:id/rollout` (`new`). Events `flag.rollout.changed`.
 - **UI:** the rollout screen with its predicted count and change history.
 - **Repo placement:** core `packages/core/src/flags/rollout.ts` (`new`), tests (`new`).
-- **Dependencies:** FFL-001, AUD-001, OPS-001.
+- **Dependencies:** FFL-001, PRM-040, OPS-001.
 - **Acceptance:**
   - [ ] Assignment is deterministic and monotone in the percentage.
   - [ ] The predicted count is shown before each step.
@@ -84,7 +84,7 @@ Read in the tree before writing:
 - **API and events:** `POST /api/flags/:id/kill` (`new`). Events `flag.killed`, `flag.unkilled`.
 - **UI:** the kill action and the cleanup list.
 - **Repo placement:** core `packages/core/src/flags/rollout.ts` (`new`), tests (`new`).
-- **Dependencies:** FFL-001, FFL-002, AUD-001.
+- **Dependencies:** FFL-001, FFL-002, PRM-040.
 - **Acceptance:**
   - [ ] Kill is one step, immediate within the staleness bound, and audited.
   - [ ] Re-enabling restores the prior share and list.

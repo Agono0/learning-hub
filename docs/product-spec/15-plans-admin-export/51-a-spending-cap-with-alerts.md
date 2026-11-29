@@ -16,7 +16,7 @@ Read in the tree before writing:
   - 1. The cap covers variable charges only: the plan's own renewal is never capped, because a ceiling that could block the base plan would be a cancellation wearing a safety net; the screen states this boundary in plain words.
   - 2. The cap is set and shown in the workspace's billing currency (CUC-001's family), and changing the currency asks what happens to the cap, because a number that survives a currency change unchanged is a different number.
   - 3. Current spend against the cap reads from the same metering the invoice will use (USG's family's sibling for money, BIL-001's totals), so the number the owner watches is the number they will be charged.
-  - 4. The cap can be raised, lowered or removed at any time, and every change writes the audit view (AUD-001) with actor and time, because a spending control without a history is a rumor.
+  - 4. The cap can be raised, lowered or removed at any time, and every change writes the audit view (PRM-040) with actor and time, because a spending control without a history is a rumor.
   - 5. Setting, changing or removing the cap is owner-only, and the action re-asks for the owner's sign-in like other billing changes (BIL-002's family discipline).
   - 6. A test sets a cap and asserts spend reads from the invoice's own basis.
   - 7. A test changes the currency and asserts the cap question is asked.
@@ -25,7 +25,7 @@ Read in the tree before writing:
 - **API and events:** part of the billing-settings routes. Events `billing.spend_cap.changed`.
 - **UI:** the cap field and the spend-against-cap bar on the billing screen.
 - **Repo placement:** core `packages/core/src/billing/spend-cap.ts` (`new`), tests (`new`).
-- **Dependencies:** BIL-001, BIL-002, CUC-001, AUD-001.
+- **Dependencies:** BIL-001, BIL-002, CUC-001, PRM-040.
 - **Acceptance:**
   - [ ] The cap covers variable charges only, and says so.
   - [ ] Currency changes re-ask about the cap.
@@ -79,7 +79,7 @@ Read in the tree before writing:
 - **API and events:** the metering hook sets and clears the pause. Events `billing.spend_cap.reached`, `billing.spend_cap.lifted`.
 - **UI:** the pause banner on the billing screen and the affected features' own notices.
 - **Repo placement:** core `packages/core/src/billing/spend-cap.ts` (`new`), tests (`new`).
-- **Dependencies:** SCP-001, SCP-002, BIL-001, AUD-001.
+- **Dependencies:** SCP-001, SCP-002, BIL-001, PRM-040.
 - **Acceptance:**
   - [ ] Only variable-charge features pause, and each says so.
   - [ ] Paid entitlements are untouched.

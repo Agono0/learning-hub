@@ -70,7 +70,7 @@ Read in the tree before writing:
 - **Parent / sub-features:** BPR-001. Children BPR-003.1 (the audit), BPR-003.2 (the history).
 - **What it does:** Each requested and applied switch writes an audit row carrying the figures the owner saw; the billing history lists period changes beside plan changes, marked as their own kind.
 - **Rules and edge cases:**
-  - 1. The audit row (AUD-001) records the actor, the from and to periods, the price and proration figures shown, and the stated effective moment, so a dispute reads what was agreed, not what the price book later became.
+  - 1. The audit row (PRM-040) records the actor, the from and to periods, the price and proration figures shown, and the stated effective moment, so a dispute reads what was agreed, not what the price book later became.
   - 2. The billing history marks period changes distinctly from plan changes, because an auditor reading "changed, changed, changed" learns nothing.
   - 3. A refused or blocked switch (dunning, stacking) is recorded with its reason, because an unexplained nothing is the hardest billing bug to report.
   - 4. The record carries no payment instrument details, per the billing file's own hygiene; references to the provider's objects only.
@@ -81,7 +81,7 @@ Read in the tree before writing:
 - **API and events:** part of BPR-001's route. No new events.
 - **UI:** the billing history's period entries.
 - **Repo placement:** core `packages/core/src/billing/period.ts` (`new`), tests (`new`).
-- **Dependencies:** BPR-001, BPR-002, AUD-001, RPT-002.
+- **Dependencies:** BPR-001, BPR-002, PRM-040, RPT-002.
 - **Acceptance:**
   - [ ] Audit rows freeze the shown figures.
   - [ ] Period and plan changes are marked apart.

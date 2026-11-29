@@ -1,11 +1,11 @@
 # 15.48 Sign-in history
 
-Header: repo read at branch head `4802f0b1` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns the past tense of access: a member's own sign-in history, and what an owner can see for their workspace's members. Active sessions and remote sign-out are `26-member-sessions-and-devices.md` (that file owns the present tense); audit is AUD-001; suspension is `19-suspension-and-legal-hold.md` (SUS entries).
+Header: repo read at branch head `4802f0b1` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns the past tense of access: a member's own sign-in history, and what an owner can see for their workspace's members. Active sessions and remote sign-out are `26-member-sessions-and-devices.md` (that file owns the present tense); audit is PRM-040; suspension is `19-suspension-and-legal-hold.md` (SUS entries).
 
 Read in the tree before writing:
 
 - 26's file owns the list of live sessions; this file owns the finished record: sign-ins, sign-outs and failures, and the boundary between the two is stated in SGH-001.
-- The audit log (AUD-001) is the compliance surface; the sign-in history is the member-facing reading of their own access events, and SGH-002 keeps the two from drifting.
+- The audit log (PRM-040) is the compliance surface; the sign-in history is the member-facing reading of their own access events, and SGH-002 keeps the two from drifting.
 - The history table is `[ ]` new, migration number placeholder, derived from the sign-in events the platform already records.
 
 ### SGH-001 Every member can read their own sign-in history: when, where from, and how it ended
@@ -25,7 +25,7 @@ Read in the tree before writing:
 - **API and events:** `GET /api/account/signins` (`new`). No events; reads only.
 - **UI:** the history section on the security page.
 - **Repo placement:** core `packages/core/src/account/signin-history.ts` (`new`), tests (`new`).
-- **Dependencies:** AUD-001, PAPI-006.
+- **Dependencies:** PRM-040, PAPI-006.
 - **Acceptance:**
   - [ ] Rows carry time, device, approximate place and ending.
   - [ ] Failures appear, marked.

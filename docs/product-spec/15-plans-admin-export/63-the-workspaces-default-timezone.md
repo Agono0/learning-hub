@@ -69,7 +69,7 @@ Read in the tree before writing:
 - **Rules and edge cases:**
   - 1. The change screen lists, live, what reads the default and will shift: the digest hour, each scheduled automation without its own zone, because a zone change is a schedule change for everything that reads it, and the owner should meet that list before saving it.
   - 2. Schedules with their own zone are listed as unaffected, and the billing timezone is named as unaffected (BIL-003's separate clock), because the two lists together are the whole truth of the change.
-  - 3. The change writes the audit view (AUD-001) with actor, time, the old zone and the new zone, because a clock change that moves a hundred schedules is an admin event with a blast radius.
+  - 3. The change writes the audit view (PRM-040) with actor, time, the old zone and the new zone, because a clock change that moves a hundred schedules is an admin event with a blast radius.
   - 4. Schedules that shift do so from the next fire: nothing retro-fires for times that passed in the old zone's reading, stated on the screen, because catching up missed fires after a zone change is how a digest sends six times in a morning.
   - 5. A test changes the zone and asserts the two lists, the audit entry and the no-catch-up rule.
   - 6. A test asserts the billing clock is untouched.
@@ -77,7 +77,7 @@ Read in the tree before writing:
 - **API and events:** the workspace settings write path. Events covered by `workspace.timezone_changed`.
 - **UI:** the change screen with its two lists.
 - **Repo placement:** core `packages/core/src/workspaces/timezone.ts` (`new`), tests (`new`).
-- **Dependencies:** WTZ-001, WTZ-002, AUD-001, BIL-003.
+- **Dependencies:** WTZ-001, WTZ-002, PRM-040, BIL-003.
 - **Acceptance:**
   - [ ] A live list of what shifts.
   - [ ] The unaffected are listed too.

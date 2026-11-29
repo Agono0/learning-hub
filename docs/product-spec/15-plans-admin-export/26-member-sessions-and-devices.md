@@ -1,6 +1,6 @@
 # 15.26 Member sessions and devices
 
-Header: repo read at branch head `dd8654fe` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns the sign-in surfaces a member can see and act on: their own active sessions, signing out remotely, and what an admin can do about a member's sessions. Members and roles are `04-admin-and-workspace-controls.md` (ADX-001, ADX-002); suspension is `19-suspension-and-legal-hold.md` (SUS entries); audit is `19-audit-log.md` (AUD-001).
+Header: repo read at branch head `dd8654fe` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns the sign-in surfaces a member can see and act on: their own active sessions, signing out remotely, and what an admin can do about a member's sessions. Members and roles are `04-admin-and-workspace-controls.md` (ADX-001, ADX-002); suspension is `19-suspension-and-legal-hold.md` (SUS entries); audit is `19-audit-log.md` (PRM-040).
 
 Read in the tree before writing:
 
@@ -46,7 +46,7 @@ Read in the tree before writing:
   - 1. Ending one session takes effect at once: that session's next request is refused, and the confirmation says the device is signed out.
   - 2. Ending all sessions asks whether to keep the current one, and states the consequence of each choice in one line, because the right answer differs between "tidy up" and "someone else is in my account".
   - 3. Ending all sessions does not change the password, and the confirmation for the worried case says signing out is not enough and links the password change, because a stolen password outlives any session purge.
-  - 4. Every end action writes an audit row with whose session, which one, and who ended it (AUD-001).
+  - 4. Every end action writes an audit row with whose session, which one, and who ended it (PRM-040).
   - 5. An ended session's refresh is refused the same way, so a session cannot resurrect itself from a stored token.
   - 6. A test ends a session and asserts its next request and its refresh are both refused.
   - 7. A test ends all sessions keeping the current and asserts only the others die.
@@ -55,7 +55,7 @@ Read in the tree before writing:
 - **API and events:** `POST /api/me/sessions/:id/end`, `POST /api/me/sessions/end-all` (`new`). Events `session.ended`.
 - **UI:** the end actions and confirmations.
 - **Repo placement:** core `packages/core/src/auth/sessions.ts` (`new`), tests (`new`).
-- **Dependencies:** DVC-001, AUD-001.
+- **Dependencies:** DVC-001, PRM-040.
 - **Acceptance:**
   - [ ] Ending is immediate for requests and refresh.
   - [ ] End-all asks about the current session with both consequences stated.
@@ -79,11 +79,11 @@ Read in the tree before writing:
   - 6. A test ends a member's sessions and asserts the count, the audit row and the member's email.
   - 7. A test asserts the admin never sees places or devices.
   - 8. A test tries to end the last owner's sessions and asserts the refusal names the transfer path.
-- **Data:** the session rows (DVC-001) and the audit row (AUD-001).
+- **Data:** the session rows (DVC-001) and the audit row (PRM-040).
 - **API and events:** `POST /api/workspaces/:id/members/:id/sessions/end-all` (`new`). Events `member.sessions.ended_by_admin`.
 - **UI:** the admin action on the member row.
 - **Repo placement:** core `packages/core/src/auth/sessions.ts` (`new`), tests (`new`).
-- **Dependencies:** DVC-001, DVC-002, ADX-001, ADX-004, SUS-001, AUD-001.
+- **Dependencies:** DVC-001, DVC-002, ADX-001, ADX-004, SUS-001, PRM-040.
 - **Acceptance:**
   - [ ] End-all only, with a typed reason.
   - [ ] The admin sees counts and times, never places or devices.

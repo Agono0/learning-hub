@@ -78,7 +78,7 @@ Read in the tree before writing:
 - **Rules and edge cases:**
   - 1. Delete is distinct from withdraw, and the inbox offers them as two actions with different words, because a submitter withdrawing is not the same as an owner erasing.
   - 2. The confirmation names every part that goes: the values, the edit record, uploaded files, and the response's contribution to the form's statistics.
-  - 3. Delete is available only to the owner, and the deletion is recorded in the audit log (the audit path `AUD-001`).
+  - 3. Delete is available only to the owner, and the deletion is recorded in the audit log (the audit path `PRM-040`).
   - 4. A deleted response's uploads are deleted with it, and a file shared with another response by hash (FFM-006 rule 4) survives while any other response still references it.
   - 5. Deleting a response does not delete an automation run it triggered; the run history keeps its own record (`05-automation-engine.md`, AUE-008).
   - 6. Retention's own deletion (RET-001) is unaffected by this action and the confirmation says the two are separate.
@@ -89,7 +89,7 @@ Read in the tree before writing:
 - **API and events:** `DELETE /api/responses/:id` (`new`). Events `response.deleted`.
 - **UI:** the delete confirmation listing every part.
 - **Repo placement:** core `packages/core/src/forms/response-delete.ts` (`new`), tests (`new`).
-- **Dependencies:** RSP-001, RSP-002, FFM-006, AUE-008, RET-001, AUD-001.
+- **Dependencies:** RSP-001, RSP-002, FFM-006, AUE-008, RET-001, PRM-040.
 - **Acceptance:**
   - [ ] Withdraw and delete are separate actions with different words.
   - [ ] The confirmation names values, edit record, uploads and statistics.

@@ -72,7 +72,7 @@ Read in the tree before writing:
 - **Parent / sub-features:** PLC-001. Children PLC-003.1 (the audit), PLC-003.2 (the report).
 - **What it does:** Every ask and every decision writes an audit row, and the workspace can list its plan-change history with who asked, who decided and what it cost.
 - **Rules and edge cases:**
-  - 1. Each state change writes an audit row (AUD-001): asked, approved with the plan and price at decision time, declined with the note, expired, moot.
+  - 1. Each state change writes an audit row (PRM-040): asked, approved with the plan and price at decision time, declined with the note, expired, moot.
   - 2. The approval row records the price facts as shown at decision time, so a later question about a charge reads what the owner read, not what the price later became.
   - 3. The workspace's plan history lists asks and decisions with member, owner, plan and dates, so "who approved this plan" is a lookup, not an excavation.
   - 4. The member's own ask history is visible to them, including declined notes, so the asking side of the record is not one-sided.
@@ -84,7 +84,7 @@ Read in the tree before writing:
 - **API and events:** part of the request routes. No new events.
 - **UI:** the plan history.
 - **Repo placement:** core `packages/core/src/billing/plan-requests.ts` (`new`), tests (`new`).
-- **Dependencies:** PLC-001, PLC-002, AUD-001, RPT-002.
+- **Dependencies:** PLC-001, PLC-002, PRM-040, RPT-002.
 - **Acceptance:**
   - [ ] An audit row per state change.
   - [ ] Decision-time price facts are frozen in the row.

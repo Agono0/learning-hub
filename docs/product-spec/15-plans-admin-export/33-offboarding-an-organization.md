@@ -25,7 +25,7 @@ Read in the tree before writing:
 - **API and events:** `POST /api/org/close`, `GET /api/org/close` (`new`). Events `org.close.started`, `org.close.step_done`, `org.close.failed`, `org.close.finished`.
 - **UI:** the run screen.
 - **Repo placement:** core `packages/core/src/admin/offboarding.ts` (`new`), worker runner (`new`), tests (`new`).
-- **Dependencies:** ADX-006, XAR-001, BIL-001, AUD-001.
+- **Dependencies:** ADX-006, XAR-001, BIL-001, PRM-040.
 - **Acceptance:**
   - [ ] An ordered list with visible per-step states.
   - [ ] Pauses and resumes between steps.
@@ -83,7 +83,7 @@ Read in the tree before writing:
 - **API and events:** part of the runner. Events `org.close.record_issued`.
 - **UI:** the record view and the finish mail.
 - **Repo placement:** core `packages/core/src/admin/offboarding.ts` (`new`), tests (`new`).
-- **Dependencies:** OFC-001, OFC-002, RET-001, DGL-001, AUD-001.
+- **Dependencies:** OFC-001, OFC-002, RET-001, DGL-001, PRM-040.
 - **Acceptance:**
   - [ ] One record per close with every step's outcome and time.
   - [ ] Delivered at finish; kept for a stated period with a stated copy path.

@@ -73,7 +73,7 @@ Read in the tree before writing:
 - **Rules and edge cases:**
   - 1. The row's actions are stated: resend, fix the address and invite again, and revoke, each available exactly when the state makes it sensible, per MLG-002's rules.
   - 2. Resend is rate-limited per invitation with a stated bound, and the row shows when another resend is possible, because a hammered resend button is an abuse vector wearing a help costume.
-  - 3. Every send attempt and every action writes the invitation's history with actor and time, and the audit view (AUD-001) shows the invitation's full mail story.
+  - 3. Every send attempt and every action writes the invitation's history with actor and time, and the audit view (PRM-040) shows the invitation's full mail story.
   - 4. Where the same address keeps failing across workspaces the owner runs, the row notes the pattern in one line, because three dead invites to one address is a typo, not a mystery.
   - 5. A test resends and asserts the rate limit, the next-allowed time and the history entries.
   - 6. A test revokes and asserts the history and the audit view's story.
@@ -82,7 +82,7 @@ Read in the tree before writing:
 - **API and events:** part of the invitation routes. Events `invitation.resent`, `invitation.reinvited`, `invitation.revoked` per the invitation file's own vocabulary.
 - **UI:** the row actions and the history.
 - **Repo placement:** core `packages/core/src/admin/invite-mail.ts` (`new`), tests (`new`).
-- **Dependencies:** MLG-001, MLG-002, INV-002, AUD-001.
+- **Dependencies:** MLG-001, MLG-002, INV-002, PRM-040.
 - **Acceptance:**
   - [ ] Actions appear exactly when sensible.
   - [ ] Resend is rate-limited with the next-allowed time shown.
