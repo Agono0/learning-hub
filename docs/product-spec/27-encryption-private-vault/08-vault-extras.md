@@ -25,6 +25,7 @@ These entries extend the vault from 27.4 with the item types a learner actually 
   - [ ] The code never reaches a log.
 - **Test plan:** unit (known vectors for SHA-1 and SHA-256, boundary timing), UI (masked and open states), manual script (compare a code with the issuer's own app).
 - **Sources:** our design; `hmacSha256` exists in `packages/core/src/crypto-sync.ts` and the HMAC-SHA1 variant is added beside it in the same module.
+- **Baseline:** `[ ]` no TOTP module exists in `packages/core/src/` (verified).
 - **Arabic and RTL:** The six digits are LTR and grouped as three and three; the countdown ring is direction neutral and the label is translated.
 
 ### ENC-071 Encrypted file attachments in the vault
@@ -50,6 +51,7 @@ These entries extend the vault from 27.4 with the item types a learner actually 
   - [ ] The attachment never enters the media cache.
 - **Test plan:** unit (encrypt and decrypt, wrong item id fails), UI (open and close), manual script (kill the app with an open attachment and restart).
 - **Sources:** our design; the upload allowlist and sniffing rules come from PRM-073.
+- **Baseline:** `[ ]` no vault attachment module exists in `packages/core/src/` (verified).
 - **Arabic and RTL:** File names may be Arabic and render in their own direction; the size uses locale digits and a translated unit.
 
 ### ENC-072 Encrypted title index for the vault

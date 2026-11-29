@@ -27,6 +27,7 @@ Every encrypted structure has a size at which it stops being practical. These en
   - [ ] The boundary tests exist.
 - **Test plan:** unit tests at the boundary, a manual paste of a 5 MiB file.
 - **Sources:** our design; `packages/core/src/bounded-body.ts` caps a sync item at 1 MiB (verified).
+- **Baseline:** `[~]` `packages/core/src/bounded-body.ts` caps a sync item at 1 MiB (verified); no body or ciphertext cap exists.
 - **Arabic and RTL:** The counter is Arabic with Western digits, and the byte note names the two-byte cost of Arabic letters.
 
 ### ENC-271 Attachments and chunking

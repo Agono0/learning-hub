@@ -279,4 +279,5 @@ Someone has to look at who has access, on a schedule, and write down what they d
   - [ ] The line does not deny the record's value.
 - **Test plan:** catalog grep for the forbidden words, manual script (read the page and the export).
 - **Sources:** our design.
+- **Baseline:** `[ ]` no access review module exists; `packages/core/src/review.ts` is the study-session module and unrelated (verified).
 - **Arabic and RTL:** The line is one Arabic sentence kept under 120 characters.

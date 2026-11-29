@@ -279,4 +279,5 @@ A device ends in one of several ways, and the vault behaves differently in each.
   - [ ] The row-match test exists.
 - **Test plan:** the table test in CI, manual script (read the note).
 - **Sources:** our design.
+- **Baseline:** `[ ]` no such table exists; the security note is not written (verified).
 - **Arabic and RTL:** The table is Arabic with four rows, each one short line.

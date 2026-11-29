@@ -212,7 +212,8 @@ A hold is the one control that overrides a person's wish to delete. These entrie
 - **Data:** none new.
 - **API and events:** none.
 - **Repo placement:** `packages/core/src/compliance/holds.ts` (new).
-- **Dependencies:** PRM-373, PRM-240..
+- **Dependencies:** PRM-373, PRM-240.
+- **UI:** None directly; the hold appears in each account's own hold list.
 - **Acceptance:**
   - [ ] Holds are per workspace.
   - [ ] Account holds need the person's confirmation or an outside process.

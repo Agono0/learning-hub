@@ -279,4 +279,5 @@ A template carries structure and settings into a new workspace. These entries co
   - [ ] The statement matches the implementation.
 - **Test plan:** catalog grep for the forbidden words, manual script (read the preview).
 - **Sources:** our design.
+- **Baseline:** `[ ]` no template module exists in `packages/core/src/` (verified).
 - **Arabic and RTL:** The line is one Arabic sentence kept under 110 characters.

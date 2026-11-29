@@ -251,6 +251,7 @@ A team is a named group of members used to grant access in one step. These entri
   - [ ] The statement is true of the resolver.
 - **Test plan:** catalog grep for the forbidden words, manual script (read the teams page).
 - **Sources:** our design.
+- **Baseline:** `[ ]` no teams module exists in `packages/core/src/` (verified).
 - **Arabic and RTL:** The line is one Arabic sentence kept under 110 characters.
 
 ### PRM-249 Removing a team member and their content

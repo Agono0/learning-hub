@@ -311,4 +311,5 @@ Machine access is the easiest place to lose control: a token that outlives its p
   - [ ] The counts are shown before the change.
 - **Test plan:** unit (revocation plan), handler (change then use a token), UI (confirmation), manual script (change the password and watch a script fail).
 - **Sources:** our design.
+- **Baseline:** `[ ]` no session sweep exists; `packages/core/src/permissions/` holds only `index.ts` (verified).
 - **Arabic and RTL:** The count sentence uses Arabic plural forms for both nouns and the result list keeps token labels in their own direction.

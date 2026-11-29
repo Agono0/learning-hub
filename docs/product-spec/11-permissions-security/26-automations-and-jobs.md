@@ -279,4 +279,5 @@ An automation acts without a person watching. These entries set who it acts as, 
   - [ ] The statement matches the resolver.
 - **Test plan:** catalog grep for the three phrases, manual script (read the create dialog).
 - **Sources:** our design.
+- **Baseline:** `[ ]` no automation module exists in `packages/core/src/` (verified).
 - **Arabic and RTL:** The line is one Arabic sentence kept under 110 characters.

@@ -101,6 +101,7 @@ Encryption at rest says nothing about an unlocked vault. These entries set what 
 - **API and events:** crash report submission only when opted in.
 - **UI:** The crash reporting setting with the explanation.
 - **Repo placement:** `packages/core/src/vault/memory.ts` (new), `apps/native/src-tauri/` (verified area).
+- **Dependencies:** ENC-302, ENC-300, ENC-301.
 - **Acceptance:**
   - [ ] Reporting is opt in and structured.
   - [ ] Page exclusion is requested where possible.
