@@ -1,15 +1,15 @@
 import { describe, expect, it } from 'vitest'
 import {
-  foldForSearch,
+  foldCommandText,
   fuzzyMatch,
   fuzzyRank,
   highlightSegments,
   isWordStart,
 } from '../src/commands/fuzzy'
 
-describe('foldForSearch', () => {
+describe('foldCommandText', () => {
   it('lowercases and strips diacritics', () => {
-    expect(foldForSearch('Café Ünï')).toBe('cafe uni')
+    expect(foldCommandText('Café Ünï')).toBe('cafe uni')
   })
 })
 

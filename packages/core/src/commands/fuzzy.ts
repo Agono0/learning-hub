@@ -24,7 +24,7 @@ export interface FuzzyMatch {
 const SEPARATORS = new Set([' ', '-', '_', '/', '\\', '.', ':', '>', '(', ')', '[', ']', '#'])
 
 /** Fold case and strip combining marks, keeping string length stable per code unit. */
-export function foldForSearch(input: string): string {
+export function foldCommandText(input: string): string {
   let out = ''
   for (const ch of input) {
     const base = ch.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
@@ -63,9 +63,9 @@ const BONUS_PREFIX = 40
  * over the first scattered "n" and "t".
  */
 export function fuzzyMatch(query: string, target: string): FuzzyMatch | null {
-  const q = foldForSearch(query.trim())
+  const q = foldCommandText(query.trim())
   if (q.length === 0) return { score: 0, indices: [] }
-  const t = foldForSearch(target)
+  const t = foldCommandText(target)
   if (q.length > t.length) return null
 
   // Quick reject: subsequence test.
