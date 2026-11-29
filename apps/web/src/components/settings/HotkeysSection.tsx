@@ -20,7 +20,6 @@ import {
   parseKeymapFile,
   pruneOverrides,
   serializeKeymapFile,
-  type KeymapOverrides,
   type KeyEventLike,
 } from '@learning-hub/core'
 import { commandBus } from '@/lib/command-bus'
@@ -57,7 +56,6 @@ export function HotkeysSection() {
 
   const defs = useMemo(
     () => commandBus.all(),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [version],
   )
   const keymap = useMemo(() => effectiveKeymap(defs, overrides), [defs, overrides])

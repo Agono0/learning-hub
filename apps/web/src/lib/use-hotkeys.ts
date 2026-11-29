@@ -57,7 +57,6 @@ export function useHotkeys(): void {
   const keymap = useMemo(
     () => effectiveKeymap(commandBus.all(), overrides),
     // `version` changes when definitions are added at runtime.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [overrides, version],
   )
 

@@ -90,7 +90,6 @@ export function CommandPalette() {
         detectPlatform(),
       ),
     // registryVersion changes whenever a handler is (un)registered.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [registryVersion, overrides, parsed.query, t],
   )
 
