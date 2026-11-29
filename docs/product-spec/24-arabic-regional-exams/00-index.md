@@ -743,5 +743,14 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-4530..ARE-4535 exam sample exam keyboard tryout rule depth (`728-exam-sample-exam-keyboard-tryout-rule-depth.md`)
 - ARE-4536..ARE-4541 exam sample exam feedback note rule depth (`729-exam-sample-exam-feedback-note-rule-depth.md`)
 - ARE-4542..ARE-4547 exam sample exam exit rule depth (`730-exam-sample-exam-exit-rule-depth.md`)
+- ARE-4548..ARE-4553 exam fee statement display rule depth (`731-exam-learner-fee-statement-display-rule-depth.md`)
+- ARE-4554..ARE-4559 exam fee waiver note rule depth (`732-exam-learner-fee-waiver-note-rule-depth.md`)
+- ARE-4560..ARE-4565 exam fee due date display rule depth (`733-exam-learner-fee-due-date-display-rule-depth.md`)
+- ARE-4566..ARE-4571 exam fee payment receipt rule depth (`734-exam-learner-fee-payment-receipt-rule-depth.md`)
+- ARE-4572..ARE-4577 exam fee refund note rule depth (`735-exam-learner-fee-refund-note-rule-depth.md`)
+- ARE-4578..ARE-4583 exam fee late payment wording rule depth (`736-exam-learner-fee-late-payment-wording-rule-depth.md`)
+- ARE-4584..ARE-4589 exam fee installment display rule depth (`737-exam-learner-fee-installment-display-rule-depth.md`)
+- ARE-4590..ARE-4595 exam fee sponsor note rule depth (`738-exam-learner-fee-sponsor-note-rule-depth.md`)
+- ARE-4596..ARE-4601 exam fee dispute contact rule depth (`739-exam-learner-fee-dispute-contact-rule-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
