@@ -725,5 +725,14 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-4422..ARE-4427 exam map reference rule depth (`710-exam-sitting-map-reference-rule-depth.md`)
 - ARE-4428..ARE-4433 exam text extract reference rule depth (`711-exam-sitting-text-extract-reference-rule-depth.md`)
 - ARE-4434..ARE-4439 exam reference material order rule depth (`712-exam-sitting-reference-material-order-rule-depth.md`)
+- ARE-4440..ARE-4445 exam exam number display rule depth (`713-exam-learner-profile-exam-number-display-rule-depth.md`)
+- ARE-4446..ARE-4451 exam class label display rule depth (`714-exam-learner-profile-class-label-rule-depth.md`)
+- ARE-4452..ARE-4457 exam school name display rule depth (`715-exam-learner-profile-school-name-rule-depth.md`)
+- ARE-4458..ARE-4463 exam exam language preference note depth (`716-exam-learner-profile-language-preference-note-depth.md`)
+- ARE-4464..ARE-4469 exam accessibility needs note rule depth (`717-exam-learner-profile-accessibility-needs-note-depth.md`)
+- ARE-4470..ARE-4475 exam guardian contact display rule depth (`718-exam-learner-profile-guardian-contact-rule-depth.md`)
+- ARE-4476..ARE-4481 exam profile photo in exam rule depth (`719-exam-learner-profile-photo-in-exam-rule-depth.md`)
+- ARE-4482..ARE-4487 exam profile data export rule depth (`720-exam-learner-profile-data-export-rule-depth.md`)
+- ARE-4488..ARE-4493 exam profile deletion request note depth (`721-exam-learner-profile-deletion-request-note-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
