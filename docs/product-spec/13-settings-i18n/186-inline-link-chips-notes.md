@@ -87,7 +87,7 @@ This file details the KLN block: how links inside note text render as inline chi
 - **API and events:** Export routes.
 - **UI:** Export previews.
 - **Repo placement:** Export flows; print.
-- **Dependencies:** KLN-001, PRN-001, SHS-001.
+- **Dependencies:** KLN-001, SHS-001, and the print surface rules.
 - **Acceptance:**
   - [ ] Per-format rendering (unit tests).
   - [ ] Print marker (manual print pass).

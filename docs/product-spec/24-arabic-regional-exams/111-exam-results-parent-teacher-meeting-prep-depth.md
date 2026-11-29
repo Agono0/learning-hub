@@ -85,7 +85,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
 - **API and events:** None.
 - **UI:** Print stylesheet.
 - **Repo placement:** Teacher board.
-- **Dependencies:** ARE-774, ARE-775, PRN-001.
+- **Dependencies:** ARE-774, ARE-775, and the print surface rules.
 - **Acceptance:**
   - [ ] One-page summary (manual print pass).
   - [ ] RTL print layout (manual print pass).
