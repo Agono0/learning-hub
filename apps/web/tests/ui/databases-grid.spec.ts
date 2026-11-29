@@ -65,7 +65,11 @@ test('range paste, fill handle, undo, and import as a new database', async ({ pa
       r.url().includes(`/api/databases/${did}/rows/`) && r.request().method() === 'PATCH' && r.ok(),
   )
   await qtyCell(0).fill('7')
-  await qtyCell(0).blur()
+  await rows
+    .nth(0)
+    .locator(`td[data-property-id="${qty}"]`)
+    .getByRole('button', { name: 'Save cell', exact: true })
+    .click()
   await saved
   await expect(qtyCell(0)).toHaveValue('7')
   await qtyCell(0).focus()
