@@ -6,7 +6,7 @@ Read in the tree before writing:
 
 - 15/09's family for membership and the admin role (PRM-003)
 
-### ANN-001 A workspace admin can post a notice every member sees on next sign-in
+### WAN-001 A workspace admin can post a notice every member sees on next sign-in
 
 - **Parent / sub-features:** 15/09's family.
 - **What it does:** An admin writes a short notice with a title and a body; it appears once to each member of that workspace, inside the app, until dismissed.
@@ -30,9 +30,9 @@ Read in the tree before writing:
 - **Baseline:** [ ] no announcement model exists.
 - **Arabic and RTL:** the bar mirrors; the body renders the author's direction.
 
-### ANN-002 The notice is never urgent-looking chrome it has not earned
+### WAN-002 The notice is never urgent-looking chrome it has not earned
 
-- **Parent / sub-features:** ANN-001.
+- **Parent / sub-features:** WAN-001.
 - **What it does:** The notice renders in one quiet style, with no red banners, modals or read-receipts, because an admin's notice is information, not an alarm.
 - **Rules and edge cases:**
   - 1. The style never varies by content; a workspace that wants alarm uses its members' email through NTF-001's channels, stated here so the in-app bar keeps its meaning as "worth one read."
@@ -41,8 +41,8 @@ Read in the tree before writing:
 - **Data:** none.
 - **API and events:** none.
 - **UI:** the quiet style.
-- **Repo placement:** with ANN-001.
-- **Dependencies:** ANN-001; PRM-101; NTF-001's family.
+- **Repo placement:** with WAN-001.
+- **Dependencies:** WAN-001; PRM-101; NTF-001's family.
 - **Acceptance:**
   - [ ] No read tracking exists; the style is uniform.
 - **Test plan:** the record test.
