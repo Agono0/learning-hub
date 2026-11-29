@@ -72,6 +72,7 @@ jobs:
       e2e_mode: ${{ steps.plan.outputs.e2e_mode }}
       check_api: ${{ steps.plan.outputs.check_api }}
       build: ${{ steps.plan.outputs.build }}
+      a11y_dev: ${{ steps.plan.outputs.a11y_dev }}
       ui_mode: ${{ steps.plan.outputs.ui_mode }}
       ui_specs: ${{ steps.plan.outputs.ui_specs }}
       ui_total: ${{ steps.plan.outputs.ui_total }}
@@ -366,7 +367,7 @@ jobs:
       - name: Playwright UI smoke tests
         # Serve the downloaded production bundle (`next start`).
         # with-test-server.mjs requires .next/BUILD_ID here.
-        run: npm run test:ui -- $UI_SPECS --shard=${{ matrix.shard }}/${{ needs.changes.outputs.ui_total }}
+        run: npm run test:ui --workspace @learning-hub/web -- $UI_SPECS --shard=${{ matrix.shard }}/${{ needs.changes.outputs.ui_total }}
         env:
           LH_PROD: '1'
 
@@ -442,7 +443,7 @@ jobs:
         run: npx playwright install --with-deps chromium
 
       - name: Share wizard publish and join (dev mode)
-        run: npm run test:ui -- tests/ui/share-wizard-publish-join.spec.ts
+        run: npm run test:ui --workspace @learning-hub/web -- tests/ui/share-wizard-publish-join.spec.ts
 
       - name: Upload light/dark screenshots
         if: always()
@@ -461,6 +462,42 @@ jobs:
           path: |
             apps/web/playwright-report/
             apps/web/test-results/
+          retention-days: 7
+
+  ui-dev-a11y:
+    name: Accessibility fixtures (dev mode)
+    needs: changes
+    if: needs.changes.outputs.a11y_dev == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      UI_SMOKE_PORT: 3112
+      LH_PROD: '0'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Setup Node 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install dependencies
+        run: npm ci --prefer-offline --no-audit --no-fund
+      - name: Create database schema + seed
+        run: npm run db:push && npm run db:seed
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+      - name: Run every available accessibility fixture spec in development
+        run: npm run test:ui --workspace @learning-hub/web -- --config playwright.a11y-dev.config.ts
+      - name: Upload accessibility evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: accessibility-dev-evidence
+          path: |
+            apps/web/ui-screenshots/
+            apps/web/test-results/
+          if-no-files-found: warn
           retention-days: 7
 
   prod-checks:
@@ -574,7 +611,8 @@ jobs:
   gate:
     name: Typecheck, lint, test, e2e, build
     if: always()
-    needs: [changes, static, unit, e2e, build, ui, ui-dev-share, prod-checks, native-bundle]
+    needs:
+      [changes, static, unit, e2e, build, ui, ui-dev-share, ui-dev-a11y, prod-checks, native-bundle]
     runs-on: ubuntu-latest
     steps:
       - name: Require every job that ran to succeed

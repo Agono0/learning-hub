@@ -30,6 +30,10 @@ export const UI_SHARDS = 4
 const UI_BASE_PORT = 3100
 
 const DOC_RE = /^docs\/|\.md$/i
+export const A11Y_DEV_SPECS = [
+  'tests/ui/accessibility-controls.spec.ts',
+  'tests/ui/accessibility-overlays.spec.ts',
+]
 const SAFE_SPEC_RE = /^tests\/ui\/[A-Za-z0-9._-]+\.spec\.ts$/
 
 /** Workspaces whose changes cannot affect the web app or the API e2e suite. */
@@ -168,6 +172,15 @@ export function plan(files, opts = {}) {
       uiMode = 'full'
     }
   }
+  const a11yTouched = nonDocs.some(
+    (f) =>
+      A11Y_DEV_SPECS.includes(f.slice('apps/web/'.length)) ||
+      /^apps\/web\/(src\/(ui|components|lib)\/|app\/dev\/accessibility-)/.test(f) ||
+      f.startsWith('apps/web/playwright'),
+  )
+  const a11yDev = (full || a11yTouched) && A11Y_DEV_SPECS.some((s) => exists(`apps/web/${s}`))
+  uiSpecs = uiSpecs.filter((s) => !A11Y_DEV_SPECS.includes(s))
+  if (uiMode === 'specs' && uiSpecs.length === 0) uiMode = 'none'
   const shards = uiMode === 'full' ? UI_SHARDS : uiMode === 'specs' ? 1 : 0
   const matrix = {
     include: Array.from({ length: shards }, (_, i) => ({ shard: i + 1, port: UI_BASE_PORT + i })),
@@ -179,6 +192,7 @@ export function plan(files, opts = {}) {
     full || webSrcChanged || depChanged || [...direct].includes('@learning-hub/native')
 
   return {
+    a11y_dev: String(a11yDev),
     docs_only: String(!code),
     code: String(code),
     full: String(full),

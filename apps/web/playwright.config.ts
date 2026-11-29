@@ -12,6 +12,12 @@ import { defineConfig } from '@playwright/test'
  */
 export default defineConfig({
   testDir: './tests/ui',
+  // These fixtures intentionally return 404 in production. A dedicated dev lane
+  // executes their behavior tests; production has explicit unavailability checks.
+  testIgnore:
+    process.env.LH_PROD === '1'
+      ? ['**/accessibility-controls.spec.ts', '**/accessibility-overlays.spec.ts']
+      : ['**/accessibility-fixture-production.spec.ts'],
   // One worker: the suite shares one server + DB clone, so tests must run in order.
   workers: 1,
   fullyParallel: false,
