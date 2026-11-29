@@ -185,5 +185,8 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-1074..ARE-1079 exam audio prompt authoring depth (`161-exam-audio-prompt-authoring-depth.md`)
 - ARE-1080..ARE-1085 exam workspace learner preview depth (`162-exam-workspace-learner-preview-depth.md`)
 - ARE-1086..ARE-1091 exam results completion certificate depth (`163-exam-results-completion-certificate-depth.md`)
+- ARE-1092..ARE-1097 exam graph plotting authoring depth (`164-exam-graph-plot-authoring-depth.md`)
+- ARE-1098..ARE-1103 exam workspace difficulty rating depth (`165-exam-workspace-difficulty-rating-depth.md`)
+- ARE-1104..ARE-1109 exam results study plan depth (`166-exam-results-study-plan-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
