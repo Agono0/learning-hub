@@ -3426,6 +3426,8 @@ export const workspacePageLinks = table(
     targetBlockId: text('target_block_id'),
     kind: text('kind').$type<'page' | 'block'>().notNull(),
     rawTarget: text('raw_target').notNull(),
+    targetHeading: text('target_heading'),
+    isEmbed: integer('is_embed', { mode: 'boolean' }).notNull().default(false),
   },
   (t) => [
     primaryKey({ columns: [t.sourceBlockId, t.occurrence] }),

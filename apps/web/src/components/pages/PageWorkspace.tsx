@@ -9,6 +9,7 @@ import { NoteSearch } from './NoteSearch'
 import { PeriodicNotes } from './PeriodicNotes'
 import { PropertiesPanel } from './PropertiesPanel'
 import { TemplatePicker } from './TemplatePicker'
+import { LinksPanel } from './LinksPanel'
 import { VersionList } from '@/components/history/VersionList'
 import { pageLink, readRecentPages, recordRecentPage, type RecentPage } from '@/lib/page-navigation'
 import { pagesRequest, type StoredPageDetail, type WorkspaceSummary } from '@/lib/pages-api'
@@ -705,6 +706,13 @@ export function PageWorkspace() {
                   <p className="mt-2 text-sm opacity-60">No incoming page references.</p>
                 )}
               </div>
+              <LinksPanel
+                workspaceId={workspaceId}
+                pageId={detail.page.id}
+                onOpen={async (id) => {
+                  if (await mayLeave()) void openPage(id)
+                }}
+              />
             </>
           )}
         </section>
