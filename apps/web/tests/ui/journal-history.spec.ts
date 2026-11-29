@@ -15,6 +15,11 @@ async function setup(page: Page) {
     delayed: string | null = null
   await page.clock.setFixedTime(new Date('2026-11-15T12:00:00Z'))
   await page.addInitScript(() => localStorage.setItem('lh-onboarding-dismissed', '1'))
+  // This read-only journal fixture must not dispatch reminders from the seeded
+  // shared database when the app-wide scheduler runs during retry coverage.
+  await page.route('**/api/reminders/plan', (route) =>
+    route.fulfill({ json: { ok: true, candidates: [] } }),
+  )
   await page.route('**/api/ai/transport', (route) => route.fulfill({ json: { configured: false } }))
   await page.route('**/api/journal/weekly?**', (route) =>
     route.fulfill({
