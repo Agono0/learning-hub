@@ -182,7 +182,7 @@ export function DesirableDifficultyHUD({
           {/* Row of Primary Gauges */}
           <div className="grid grid-cols-2 gap-3">
             {/* Storage Strength (SS) */}
-            <div className="rounded-lg border border-neutral-200/50 dark:border-(--hub-border)/50 bg-white dark:bg-(--hub-panel) p-3">
+            <div className="panel-inset p-3">
               <div className="flex items-center justify-between text-xs text-tertiary mb-1">
                 <span className="flex items-center gap-1 font-medium">
                   <Award className="h-3.5 w-3.5 text-ac-text" /> Storage Strength
@@ -199,7 +199,7 @@ export function DesirableDifficultyHUD({
             </div>
 
             {/* Retrieval Strength (RS) */}
-            <div className="rounded-lg border border-neutral-200/50 dark:border-(--hub-border)/50 bg-white dark:bg-(--hub-panel) p-3">
+            <div className="panel-inset p-3">
               <div className="flex items-center justify-between text-xs text-tertiary mb-1">
                 <span className="flex items-center gap-1 font-medium">
                   <Activity className="h-3.5 w-3.5 text-status-info-text" /> Retrieval Strength
@@ -219,7 +219,7 @@ export function DesirableDifficultyHUD({
           {/* Secondary Row: Cognitive Effort Index & Projected ΔSS */}
           <div className="grid grid-cols-2 gap-3">
             {/* Cognitive Effort Index (CEI) */}
-            <div className="rounded-lg border border-neutral-200/50 dark:border-(--hub-border)/50 bg-white dark:bg-(--hub-panel) p-3">
+            <div className="panel-inset p-3">
               <div className="flex items-center justify-between text-xs text-tertiary mb-1">
                 <span className="flex items-center gap-1 font-medium">
                   <Flame className="h-3.5 w-3.5 text-status-warning-text" /> Cognitive Effort Index
@@ -234,7 +234,7 @@ export function DesirableDifficultyHUD({
             </div>
 
             {/* Projected Storage Delta */}
-            <div className="rounded-lg border border-neutral-200/50 dark:border-(--hub-border)/50 bg-white dark:bg-(--hub-panel) p-3">
+            <div className="panel-inset p-3">
               <div className="flex items-center justify-between text-xs text-tertiary mb-1">
                 <span className="flex items-center gap-1 font-medium">
                   <Zap className="h-3.5 w-3.5 text-status-success-text" /> Storage Gain (ΔSS)

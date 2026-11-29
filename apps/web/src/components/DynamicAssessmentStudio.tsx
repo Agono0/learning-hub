@@ -235,7 +235,7 @@ export function DynamicAssessmentStudio() {
       {activeTab === 'sandwich_workbench' && (
         <div className="space-y-6">
           {/* Step Progress Pill Indicator */}
-          <div className="flex items-center justify-between p-3 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel)">
+          <div className="panel-inset flex items-center justify-between p-3">
             <div className="flex items-center gap-2 sm:gap-4 overflow-x-auto">
               <button
                 type="button"

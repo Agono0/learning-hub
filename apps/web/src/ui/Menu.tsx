@@ -105,7 +105,7 @@ export function Menu({
           id={id}
           role="menu"
           aria-label={label}
-          className="absolute end-0 z-50 mt-1.5 w-56 max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl border border-neutral-200 bg-white p-1 shadow-xl dark:border-(--hub-border) dark:bg-(--hub-panel)"
+          className="panel-inset absolute end-0 z-50 mt-1.5 w-56 max-w-[calc(100vw-2rem)] overflow-hidden p-1 shadow-xl"
           onKeyDown={(event) => {
             if (event.key === 'Escape') {
               event.preventDefault()

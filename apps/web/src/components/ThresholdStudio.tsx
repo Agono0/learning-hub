@@ -127,7 +127,7 @@ export function ThresholdStudio() {
               <select
                 value={selectedConceptId}
                 onChange={(e) => handleConceptChange(e.target.value)}
-                className="text-xs p-2 rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel)"
+                className="panel-inset text-xs p-2"
               >
                 {concepts.map((c) => (
                   <option key={c.id} value={c.id}>
@@ -155,7 +155,7 @@ export function ThresholdStudio() {
                   {currentConcept.portalDescription}
                 </p>
 
-                <div className="rounded-lg p-3 bg-white dark:bg-(--hub-panel) border border-neutral-200 dark:border-(--hub-border) space-y-2">
+                <div className="panel-inset p-3 space-y-2">
                   <div className="text-xs font-semibold text-strong flex items-center gap-1.5">
                     <AlertTriangle className="h-3.5 w-3.5 text-status-warning-text" />
                     Troublesome Nature: {currentConcept.troublesomeType}
@@ -241,7 +241,7 @@ export function ThresholdStudio() {
                   {currentConcept.unlockedDownstreamConcepts.map((item, idx) => (
                     <div
                       key={idx}
-                      className="flex items-center justify-between p-3 rounded-lg bg-white dark:bg-(--hub-panel) border border-neutral-200 dark:border-(--hub-border) text-xs"
+                      className="panel-inset flex items-center justify-between p-3 text-xs"
                     >
                       <div className="flex items-center gap-2">
                         <Unlock className="h-4 w-4 text-status-success-text shrink-0" />
@@ -293,7 +293,7 @@ export function ThresholdStudio() {
                     >
                       {/* Comparison: Standard vs Perturbed */}
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div className="p-3 rounded-lg bg-white dark:bg-(--hub-panel) border border-neutral-200 dark:border-(--hub-border) space-y-1.5">
+                        <div className="panel-inset p-3 space-y-1.5">
                           <div className="text-[11px] font-bold uppercase tracking-wider text-secondary">
                             Standard Textbook Framing (Mimicry Safe):
                           </div>

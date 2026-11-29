@@ -376,7 +376,7 @@ export function SuccessiveRelearningStudio() {
               )}
             </div>
           ) : (
-            <div className="rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) p-8 text-center space-y-4 shadow-sm">
+            <div className="panel-inset p-8 text-center space-y-4">
               <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-100 dark:bg-emerald-950/40 text-status-success-text dark:text-status-success-text">
                 <CheckCircle2 className="h-6 w-6" />
               </div>
@@ -547,7 +547,7 @@ export function SuccessiveRelearningStudio() {
             {synthesizedCards.map((card) => (
               <div
                 key={card.id}
-                className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) p-4 space-y-3 text-xs flex flex-col justify-between"
+                className="panel-inset p-4 space-y-3 text-xs flex flex-col justify-between"
               >
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">

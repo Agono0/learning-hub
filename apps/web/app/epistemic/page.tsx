@@ -64,7 +64,7 @@ export default function EpistemicNetworkPage() {
           cognitive structures.
         </p>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-          <div className="rounded-lg bg-white dark:bg-(--hub-panel) p-3 border border-neutral-200 dark:border-(--hub-border)">
+          <div className="panel-inset p-3">
             <div className="font-semibold text-strong mb-1 flex items-center gap-1.5">
               <GitGraph className="h-4 w-4 text-status-info-text" />
               Moving Stanzas
@@ -76,7 +76,7 @@ export default function EpistemicNetworkPage() {
             </p>
           </div>
 
-          <div className="rounded-lg bg-white dark:bg-(--hub-panel) p-3 border border-neutral-200 dark:border-(--hub-border)">
+          <div className="panel-inset p-3">
             <div className="font-semibold text-strong mb-1 flex items-center gap-1.5">
               <Network className="h-4 w-4 text-status-success-text" />
               Sphere Normalization
@@ -88,7 +88,7 @@ export default function EpistemicNetworkPage() {
             </p>
           </div>
 
-          <div className="rounded-lg bg-white dark:bg-(--hub-panel) p-3 border border-neutral-200 dark:border-(--hub-border)">
+          <div className="panel-inset p-3">
             <div className="font-semibold text-strong mb-1 flex items-center gap-1.5">
               <Compass className="h-4 w-4 text-ac-text" />
               SVD Dimensional Reduction

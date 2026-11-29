@@ -30,19 +30,19 @@ export default function EpistemicCuriosityPage() {
         subtitle="Harness George Loewenstein's (1994) Information Gap Theory, Daniel Berlyne's (1960) Collative Arousal Dynamics, and Min Jeong Kang et al.'s (2009 Neuron) neuroimaging insights: confront genuine counter-intuitive paradoxes, stimulate anticipatory striatal dopamine release through progressive clues, resolve cognitive incongruity, and consolidate high-retention long-term schemas."
         actions={
           <div className="flex flex-wrap items-center gap-2">
-            <div className="flex items-center gap-1.5 rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) px-2.5 py-1 text-xs text-tertiary shadow-sm">
+            <div className="panel-inset flex items-center gap-1.5 px-2.5 py-1 text-xs text-tertiary">
               <Sparkles className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
               <span>Loewenstein (1994)</span>
             </div>
-            <div className="flex items-center gap-1.5 rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) px-2.5 py-1 text-xs text-tertiary shadow-sm">
+            <div className="panel-inset flex items-center gap-1.5 px-2.5 py-1 text-xs text-tertiary">
               <Compass className="h-3.5 w-3.5 text-status-info-text" />
               <span>Berlyne Collatives</span>
             </div>
-            <div className="flex items-center gap-1.5 rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) px-2.5 py-1 text-xs text-tertiary shadow-sm">
+            <div className="panel-inset flex items-center gap-1.5 px-2.5 py-1 text-xs text-tertiary">
               <Zap className="h-3.5 w-3.5 text-status-warning-text" />
               <span>Kang Dopamine Boost (1.85x)</span>
             </div>
-            <div className="flex items-center gap-1.5 rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) px-2.5 py-1 text-xs text-tertiary shadow-sm">
+            <div className="panel-inset flex items-center gap-1.5 px-2.5 py-1 text-xs text-tertiary">
               <Brain className="h-3.5 w-3.5 text-ac-text" />
               <span>FSRS Epistemic Deck</span>
             </div>

@@ -440,7 +440,7 @@ export function PeerInstructionStudio() {
                       </Badge>
                     </div>
 
-                    <div className="p-3 rounded-lg bg-white dark:bg-(--hub-panel) border border-neutral-200 dark:border-(--hub-border) space-y-2">
+                    <div className="panel-inset p-3 space-y-2">
                       <span className="text-xs font-semibold text-strong flex items-center gap-1.5">
                         <MessageSquare className="w-3.5 h-3.5 text-status-info-text" />
                         Peer Argument:

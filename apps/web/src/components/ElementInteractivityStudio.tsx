@@ -365,7 +365,7 @@ export function ElementInteractivityStudio() {
       {activeTab === 'topology' && (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Left 2 Cols: Interactive Graph Canvas */}
-          <div className="lg:col-span-2 rounded-xl border border-neutral-200/80 dark:border-(--hub-border)/80 bg-white dark:bg-(--hub-panel) p-5 space-y-4">
+          <div className="panel-inset lg:col-span-2 p-5 space-y-4">
             <div className="flex items-center justify-between">
               <div>
                 <h3 className="text-base font-semibold text-strong">
@@ -517,7 +517,7 @@ export function ElementInteractivityStudio() {
           </div>
 
           {/* Right Col: Element / Edge Inspector */}
-          <div className="rounded-xl border border-neutral-200/80 dark:border-(--hub-border)/80 bg-white dark:bg-(--hub-panel) p-5 space-y-4">
+          <div className="panel-inset p-5 space-y-4">
             <h3 className="text-base font-semibold text-strong flex items-center gap-2">
               <HelpCircle className="h-4 w-4 text-ac-text" />
               Inspector & Cognitive Breakdown
@@ -649,10 +649,7 @@ export function ElementInteractivityStudio() {
                     const options = [el.correctSolution, ...el.distractorSolutions].sort()
 
                     return (
-                      <div
-                        key={el.id}
-                        className="rounded-lg border border-neutral-200/80 dark:border-(--hub-border)/80 bg-white dark:bg-(--hub-panel) p-4 space-y-3 text-xs"
-                      >
+                      <div key={el.id} className="panel-inset p-4 space-y-3 text-xs">
                         <div className="flex items-center justify-between">
                           <span className="font-semibold text-strong">{el.label}</span>
                           {isAnswered && (
@@ -705,10 +702,7 @@ export function ElementInteractivityStudio() {
                     const options = [edge.correctCouplingAnswer, ...edge.distractorAnswers].sort()
 
                     return (
-                      <div
-                        key={key}
-                        className="rounded-lg border border-neutral-200/80 dark:border-(--hub-border)/80 bg-white dark:bg-(--hub-panel) p-4 space-y-3 text-xs"
-                      >
+                      <div key={key} className="panel-inset p-4 space-y-3 text-xs">
                         <div className="flex items-center justify-between">
                           <span className="font-semibold text-strong">
                             {edge.sourceElementId} ↔ {edge.targetElementId}
@@ -761,10 +755,7 @@ export function ElementInteractivityStudio() {
                     const isCorrect = systemicAnswers[scen.id] ?? false
 
                     return (
-                      <div
-                        key={scen.id}
-                        className="rounded-lg border border-neutral-200/80 dark:border-(--hub-border)/80 bg-white dark:bg-(--hub-panel) p-5 space-y-4 text-xs"
-                      >
+                      <div key={scen.id} className="panel-inset p-5 space-y-4 text-xs">
                         <div className="flex items-center justify-between">
                           <span className="font-semibold text-strong text-sm">
                             Perturbation Challenge:{' '}
@@ -903,7 +894,7 @@ export function ElementInteractivityStudio() {
               Cognitive Science Diagnostic Feedback
             </h3>
 
-            <div className="rounded-lg bg-white dark:bg-(--hub-panel) border border-neutral-200/80 dark:border-(--hub-border)/80 p-4 space-y-3 text-xs">
+            <div className="panel-inset p-4 space-y-3 text-xs">
               <div className="flex items-center gap-2">
                 <span className="text-tertiary">State:</span>
                 <Badge
@@ -991,7 +982,7 @@ export function ElementInteractivityStudio() {
             {exportedCards.map((card) => (
               <div
                 key={card.id}
-                className="rounded-lg border border-neutral-200/80 dark:border-(--hub-border)/80 bg-white dark:bg-(--hub-panel) p-4 space-y-3 text-xs flex flex-col justify-between"
+                className="panel-inset p-4 space-y-3 text-xs flex flex-col justify-between"
               >
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">

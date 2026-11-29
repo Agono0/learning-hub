@@ -408,7 +408,7 @@ export function SelfExplanationStudio({
                   <span className="text-[10px] font-bold uppercase text-tertiary tracking-wider">
                     Canonical Expert Principle Grounding:
                   </span>
-                  <div className="rounded-lg bg-white dark:bg-(--hub-panel) p-3 text-xs text-body border border-neutral-200/50 dark:border-(--hub-border)/50 leading-relaxed">
+                  <div className="panel-inset p-3 text-xs text-body leading-relaxed">
                     <Markdown>{currentStep.canonicalPrincipleJustification}</Markdown>
                   </div>
                 </div>
@@ -651,7 +651,7 @@ export function SelfExplanationStudio({
 
                     <p className="text-xs text-body leading-relaxed mb-2">{st.claimOrStatement}</p>
 
-                    <div className="rounded-lg bg-white dark:bg-(--hub-panel) p-2 font-mono text-[11px] text-body border border-neutral-200/40 dark:border-(--hub-border)/40">
+                    <div className="panel-inset p-2 font-mono text-[11px] text-body">
                       {st.mathematicalNotation}
                     </div>
                   </div>

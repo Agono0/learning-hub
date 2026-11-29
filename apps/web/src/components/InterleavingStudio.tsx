@@ -567,7 +567,7 @@ export function InterleavingStudio({
                     value={effectiveDeckId}
                     onChange={(e) => setSelectedDeckId(Number(e.target.value))}
                     aria-label="Target deck for saved cards"
-                    className="rounded-lg border border-neutral-200/60 dark:border-(--hub-border)/60 bg-white dark:bg-(--hub-panel) px-2 py-1.5 text-xs font-medium text-strong"
+                    className="panel-inset px-2 py-1.5 text-xs font-medium text-strong"
                   >
                     {decks.map((d) => (
                       <option key={d.id} value={d.id}>

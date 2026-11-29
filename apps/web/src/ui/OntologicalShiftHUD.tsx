@@ -194,25 +194,25 @@ export function OntologicalShiftHUD({
             <span className="text-[10px] text-tertiary">D · I · P · F</span>
           </div>
           <div className="grid grid-cols-4 gap-2 text-center">
-            <div className="p-1.5 rounded-lg bg-white dark:bg-(--hub-panel) border border-neutral-200 dark:border-(--hub-border)">
+            <div className="panel-inset p-1.5">
               <span className="block text-[10px] text-tertiary">Dissatisfaction</span>
               <span className="text-xs font-bold text-strong">
                 {(posnerConditions.dissatisfaction * 100).toFixed(0)}%
               </span>
             </div>
-            <div className="p-1.5 rounded-lg bg-white dark:bg-(--hub-panel) border border-neutral-200 dark:border-(--hub-border)">
+            <div className="panel-inset p-1.5">
               <span className="block text-[10px] text-tertiary">Intelligibility</span>
               <span className="text-xs font-bold text-strong">
                 {(posnerConditions.intelligibility * 100).toFixed(0)}%
               </span>
             </div>
-            <div className="p-1.5 rounded-lg bg-white dark:bg-(--hub-panel) border border-neutral-200 dark:border-(--hub-border)">
+            <div className="panel-inset p-1.5">
               <span className="block text-[10px] text-tertiary">Plausibility</span>
               <span className="text-xs font-bold text-strong">
                 {(posnerConditions.plausibility * 100).toFixed(0)}%
               </span>
             </div>
-            <div className="p-1.5 rounded-lg bg-white dark:bg-(--hub-panel) border border-neutral-200 dark:border-(--hub-border)">
+            <div className="panel-inset p-1.5">
               <span className="block text-[10px] text-tertiary">Fruitfulness</span>
               <span className="text-xs font-bold text-strong">
                 {(posnerConditions.fruitfulness * 100).toFixed(0)}%
