@@ -9,9 +9,9 @@ Read in the tree before writing:
 - `07-public-api-and-keys.md` PAPI-002 gives a key an owner and a last-used time, which is the evidence a handover check needs to say whether a key is still in use.
 - Nothing in the tree computes a handover state; the app has no notion of a workspace being unprepared for a change of hands.
 
-### HND-001 The handover check names every orphaned thing before anyone leaves
+### HVR-001 The handover check names every orphaned thing before anyone leaves
 
-- **Parent / sub-features:** root of 15.21. Children HND-002 (the checklist), HND-003 (after the transfer).
+- **Parent / sub-features:** root of 15.21. Children HVR-002 (the checklist), HVR-003 (after the transfer).
 - **What it does:** Before an owner or only admin is removed or transferred out, the app lists everything that would be left without a person: automations, API keys, webhooks, the billing contact, pending invites, verified domains and published sites.
 - **Rules and edge cases:**
   - 1. The check runs against the person leaving and names each item with its name and its last-used time where one exists.
@@ -40,9 +40,9 @@ Read in the tree before writing:
 - **Baseline:** `[ ]` no handover check exists.
 - **Arabic and RTL:** The checklist is translated and mirrors; item names keep their own script.
 
-### HND-002 The checklist is one screen, and it can be finished in any order
+### HVR-002 The checklist is one screen, and it can be finished in any order
 
-- **Parent / sub-features:** HND-001. Children HND-002.1 (order), HND-002.2 (partial states).
+- **Parent / sub-features:** HVR-001. Children HVR-002.1 (order), HVR-002.2 (partial states).
 - **What it does:** The handover screen lets each item be resolved in place and in any order, keeps what is done, and states what still blocks the transfer.
 - **Rules and edge cases:**
   - 1. Each item has its own action on the same screen, and resolving one does not lose the state of the others.
@@ -57,7 +57,7 @@ Read in the tree before writing:
 - **API and events:** `PATCH /api/workspaces/:id/handover/:transferId` (`new`). Events `handover.item_resolved`.
 - **UI:** the single handover screen.
 - **Repo placement:** core `packages/core/src/workspace/handover.ts` (`new`), the transfer screen (`new`), tests (`new`).
-- **Dependencies:** HND-001, ADX-004, INV-001.
+- **Dependencies:** HVR-001, ADX-004, INV-001.
 - **Acceptance:**
   - [ ] Items resolve in place and in any order.
   - [ ] Blocking and advisory items are distinguished.
@@ -69,9 +69,9 @@ Read in the tree before writing:
 - **Baseline:** `[ ]` no handover screen exists.
 - **Arabic and RTL:** The screen is translated and mirrors; statuses are translated words, not colour alone.
 
-### HND-003 After the transfer, the workspace states who owns what
+### HVR-003 After the transfer, the workspace states who owns what
 
-- **Parent / sub-features:** HND-001. Children HND-003.1 (the summary), HND-003.2 (the leftover list).
+- **Parent / sub-features:** HVR-001. Children HVR-003.1 (the summary), HVR-003.2 (the leftover list).
 - **What it does:** When the transfer completes, the workspace shows one summary of who now owns each thing, and anything still unowned is listed on the workspace's health screen until someone takes it.
 - **Rules and edge cases:**
   - 1. The summary names the owner, the billing contact, and the owner of each automation and key that was transferred.
@@ -86,7 +86,7 @@ Read in the tree before writing:
 - **API and events:** `GET /api/workspaces/:id/handover/:transferId/summary` (`new`). Events `handover.completed`.
 - **UI:** the summary and the health screen.
 - **Repo placement:** core `packages/core/src/workspace/handover.ts` (`new`), the health screen (`new`), tests (`new`).
-- **Dependencies:** HND-001, HND-002, ADX-004, `09-admin-reporting-and-health.md` (RPT-001).
+- **Dependencies:** HVR-001, HVR-002, ADX-004, `09-admin-reporting-and-health.md` (RPT-001).
 - **Acceptance:**
   - [ ] The summary names the owner and each transferred item's owner.
   - [ ] Leftover items appear on the health screen with their age.
