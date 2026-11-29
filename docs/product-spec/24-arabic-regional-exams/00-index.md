@@ -932,5 +932,14 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-5664..ARE-5669 exam transcript request delivery rule depth (`917-exam-transcript-request-delivery-rule-depth.md`)
 - ARE-5670..ARE-5675 exam transcript request privacy rule depth (`918-exam-transcript-request-privacy-rule-depth.md`)
 - ARE-5676..ARE-5681 exam transcript request log rule depth (`919-exam-transcript-request-log-rule-depth.md`)
+- ARE-5682..ARE-5687 exam seat card content rule depth (`920-exam-seat-card-content-rule-depth.md`)
+- ARE-5688..ARE-5693 exam seat card wording rule depth (`921-exam-seat-card-wording-rule-depth.md`)
+- ARE-5694..ARE-5699 exam seat card language rule depth (`922-exam-seat-card-language-rule-depth.md`)
+- ARE-5700..ARE-5705 exam seat card digit rule depth (`923-exam-seat-card-digit-rule-depth.md`)
+- ARE-5706..ARE-5711 exam seat card access rule depth (`924-exam-seat-card-access-rule-depth.md`)
+- ARE-5712..ARE-5717 exam seat card print rule depth (`925-exam-seat-card-print-rule-depth.md`)
+- ARE-5718..ARE-5723 exam seat card privacy rule depth (`926-exam-seat-card-privacy-rule-depth.md`)
+- ARE-5724..ARE-5729 exam seat card remote rule depth (`927-exam-seat-card-remote-rule-depth.md`)
+- ARE-5730..ARE-5735 exam seat card log rule depth (`928-exam-seat-card-log-rule-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
