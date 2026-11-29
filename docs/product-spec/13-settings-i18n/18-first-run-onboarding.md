@@ -1,8 +1,8 @@
 # 13.18 First-run and onboarding settings (detailed entries)
 
-Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Continues the id registry from earlier folder 13 files (ONB block). Anchors: `packages/db/src/starter-catalog.ts` (verified: `getStarterCourses`, `seedCuratedData` with `SeedCuratedReport`, `getStarterCatalogStatus` with `StarterCatalogStatus`, `installStarterPack` with `InstallStarterPackResult`, CURATED_QUOTES, DEFAULT_DISTRACTIONS, DEFAULT_MNEMONICS), `packages/db/src/seed.ts`.
+Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Continues the id registry from earlier folder 13 files (FRO block). Anchors: `packages/db/src/starter-catalog.ts` (verified: `getStarterCourses`, `seedCuratedData` with `SeedCuratedReport`, `getStarterCatalogStatus` with `StarterCatalogStatus`, `installStarterPack` with `InstallStarterPackResult`, CURATED_QUOTES, DEFAULT_DISTRACTIONS, DEFAULT_MNEMONICS), `packages/db/src/seed.ts`.
 
-### ONB-001 First-run language and direction choice
+### FRO-001 First-run language and direction choice
 
 - **Parent / sub-features:** LAN-001.
 - **What it does:** the very first screen asks for UI language before anything else, so every later step renders correctly.
@@ -23,9 +23,9 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
 - **Baseline:** [ ] not built.
 - **Arabic and RTL:** This screen must be correct before any translation ships; strings are catalog entries from day one.
 
-### ONB-002 Starter content offer
+### FRO-002 Starter content offer
 
-- **Parent / sub-features:** ONB-001.
+- **Parent / sub-features:** FRO-001.
 - **What it does:** after setup, the app offers the verified starter catalog (courses, quotes, distractions, mnemonics) as an opt-in install.
 - **Rules and edge cases:**
   1. The offer lists what will be installed with counts from `getStarterCatalogStatus` (verified).
@@ -36,7 +36,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
 - **API and events:** Catalog status and install (existing).
 - **UI:** Offer sheet; settings catalog page.
 - **Repo placement:** `packages/db/src/starter-catalog.ts` (existing).
-- **Dependencies:** ONB-001.
+- **Dependencies:** FRO-001.
 - **Acceptance:**
   - [ ] Declining leaves the catalog empty and the settings entry reachable (UI test).
 - **Test plan:** UI; unit (status functions verified).
@@ -44,7 +44,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
 - **Baseline:** [x] catalog exists; [ ] first-run offer.
 - **Arabic and RTL:** Catalog item names render per their own locale; offer strings are catalog entries.
 
-### ONB-003 Restore from backup on first run
+### FRO-003 Restore from backup on first run
 
 - **Parent / sub-features:** BAK-001.
 - **What it does:** first run offers restore-from-file alongside starting fresh, so a returning user never has to start empty.
@@ -52,12 +52,12 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
   1. Restore accepts the Hub JSON format (BAK-001) and validates before touching the database.
   2. A failed validation shows the reason in plain words and leaves the fresh-start path open.
   3. Device-local settings never restore (SYN-005 verified rule).
-  4. After restore, the app shows a summary (decks, cards, settings restored) and skips the starter offer (ONB-002).
+  4. After restore, the app shows a summary (decks, cards, settings restored) and skips the starter offer (FRO-002).
 - **Data:** Backup file (existing format).
 - **API and events:** Import handler (existing parsers).
 - **UI:** First-run restore path; summary.
 - **Repo placement:** `packages/db/src/backup.ts` (existing); first-run flow.
-- **Dependencies:** BAK-001, ONB-002, SYN-005.
+- **Dependencies:** BAK-001, FRO-002, SYN-005.
 - **Acceptance:**
   - [ ] A corrupted file leaves the database untouched (unit test).
 - **Test plan:** Unit; handler.
@@ -65,9 +65,9 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
 - **Baseline:** [ ] not built.
 - **Arabic and RTL:** Summary strings are catalog entries.
 
-### ONB-004 Tutorial replay control
+### FRO-004 Tutorial replay control
 
-- **Parent / sub-features:** ONB-001.
+- **Parent / sub-features:** FRO-001.
 - **What it does:** every first-run explainer can be replayed from settings, and none of them block core use when skipped.
 - **Rules and edge cases:**
   1. Settings lists each explainer with a replay action and a seen state.
@@ -78,7 +78,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
 - **API and events:** Local settings store.
 - **UI:** Explainers list; replay.
 - **Repo placement:** App shell; settings.
-- **Dependencies:** ONB-001.
+- **Dependencies:** FRO-001.
 - **Acceptance:**
   - [ ] Replay from settings renders the explainer over live data (UI test).
 - **Test plan:** UI.
@@ -86,9 +86,9 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
 - **Baseline:** [ ] not built.
 - **Arabic and RTL:** Explainer strings are catalog entries.
 
-### ONB-005 Feature discovery cadence
+### FRO-005 Feature discovery cadence
 
-- **Parent / sub-features:** ONB-004.
+- **Parent / sub-features:** FRO-004.
 - **What it does:** post-onboarding tips appear at a user-controlled cadence: each new session, weekly, or off.
 - **Rules and edge cases:**
   1. Default is weekly; off silences tips permanently until re-enabled.
@@ -99,7 +99,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
 - **API and events:** Local settings store.
 - **UI:** Cadence picker; tip cards.
 - **Repo placement:** App shell; settings.
-- **Dependencies:** ARE-160, NTF-001, ONB-004.
+- **Dependencies:** ARE-160, NTF-001, FRO-004.
 - **Acceptance:**
   - [ ] Weekly cadence shows at most one tip per 7 days (unit test).
 - **Test plan:** Unit; UI.
@@ -107,9 +107,9 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
 - **Baseline:** [ ] not built.
 - **Arabic and RTL:** Tip strings are catalog entries.
 
-### ONB-006 Sample data cleanup
+### FRO-006 Sample data cleanup
 
-- **Parent / sub-features:** ONB-002.
+- **Parent / sub-features:** FRO-002.
 - **What it does:** if the user explored with sample or starter content, settings offer one action to remove exactly that content.
 - **Rules and edge cases:**
   1. The action lists what will be removed (names and counts) before running.
@@ -120,7 +120,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
 - **API and events:** Cleanup endpoint.
 - **UI:** Cleanup action with preview.
 - **Repo placement:** `starter-catalog.ts` (existing); settings.
-- **Dependencies:** ONB-002.
+- **Dependencies:** FRO-002.
 - **Acceptance:**
   - [ ] Edited sample cards survive cleanup (unit test).
 - **Test plan:** Unit; handler.
@@ -128,7 +128,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
 - **Baseline:** [ ] not built.
 - **Arabic and RTL:** Strings are catalog entries.
 
-### ONB-007 First-run exam setup shortcut
+### FRO-007 First-run exam setup shortcut
 
 - **Parent / sub-features:** ARE-001.
 - **What it does:** during first run, a learner headed for an exam can jump straight to creating an exam profile; skipping leaves a persistent entry point.
@@ -141,7 +141,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
 - **API and events:** Profile routes.
 - **UI:** First-run shortcut; exams home entry.
 - **Repo placement:** Exams area; first-run flow.
-- **Dependencies:** ARE-001, ARE-037, ARE-150, ONB-003.
+- **Dependencies:** ARE-001, ARE-037, ARE-150, FRO-003.
 - **Acceptance:**
   - [ ] Skipping everything still creates a valid draft profile (handler test).
 - **Test plan:** Handler; UI.
