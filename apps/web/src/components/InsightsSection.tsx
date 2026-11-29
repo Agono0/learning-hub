@@ -18,6 +18,7 @@ interface Insight {
   direction: 'positive' | 'negative' | 'none'
   statement: string
   caveat: string
+  reliable: boolean
 }
 
 interface InsightsResponse {
@@ -32,16 +33,32 @@ const TONE = {
   none: 'text-tertiary bg-neutral-200/60 dark:bg-(--hub-border)',
 } as const
 
+/** Request URL carrying the browser's Date#getTimezoneOffset() so days are local. */
+export function insightsUrl(tzOffset: number): string {
+  return `/api/insights?tzOffset=${tzOffset}`
+}
+
+/**
+ * Promote an insight to a card only when it is reliable (enough paired days)
+ * and at least notable (|r| >= 0.3). Everything else goes to the folded list.
+ * Order is preserved.
+ */
+export function splitInsights(insights: Insight[]): { cards: Insight[]; rest: Insight[] } {
+  const isCard = (i: Insight) => i.reliable && i.r != null && Math.abs(i.r) >= 0.3
+  return { cards: insights.filter(isCard), rest: insights.filter((i) => !isCard(i)) }
+}
+
 export function InsightsSection() {
+  const tzOffset = new Date().getTimezoneOffset()
   const q = useQuery<InsightsResponse>({
-    queryKey: ['insights'],
-    queryFn: () => apiGet('/api/insights'),
+    queryKey: ['insights', tzOffset],
+    queryFn: () => apiGet(insightsUrl(tzOffset)),
     staleTime: 5 * 60 * 1000,
   })
 
   const insights = q.data?.insights ?? []
-  const meaningful = insights.filter((i) => i.r != null && Math.abs(i.r) >= 0.3)
-  const rest = insights.filter((i) => !(i.r != null && Math.abs(i.r) >= 0.3))
+  const { cards: meaningful, rest } = splitInsights(insights)
+  const allEmpty = insights.length > 0 && insights.every((i) => i.r == null)
 
   return (
     <section className="panel space-y-3">
@@ -58,6 +75,17 @@ export function InsightsSection() {
       </div>
 
       {q.isLoading && <p className="text-sm text-faint">Crunching your logs…</p>}
+
+      {q.isError && (
+        <div className="flex items-center gap-2 text-sm text-tertiary">
+          <span>Could not load insights.</span>
+          <button type="button" className="btn-ghost text-xs" onClick={() => void q.refetch()}>
+            Retry
+          </button>
+        </div>
+      )}
+
+      {allEmpty && <p className="text-sm text-faint">Log sleep, exercise or mood to see links.</p>}
 
       {meaningful.length > 0 && (
         <div className="grid gap-2 sm:grid-cols-2">
