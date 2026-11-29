@@ -116,5 +116,8 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-660..ARE-665 exam feedback annotation layer depth (`92-exam-feedback-annotation-depth.md`)
 - ARE-666..ARE-671 multi-examiner calibration workflow depth (`93-multi-examiner-calibration-depth.md`)
 - ARE-672..ARE-677 exam result appeal evidence packs depth (`94-appeal-evidence-packs-depth.md`)
+- ARE-678..ARE-683 exam question media handling depth (`95-exam-question-media-depth.md`)
+- ARE-684..ARE-689 offline paper hybrid workflow depth (`96-offline-paper-hybrid-depth.md`)
+- ARE-690..ARE-695 exam results family-sharing controls depth (`97-exam-results-family-sharing-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
