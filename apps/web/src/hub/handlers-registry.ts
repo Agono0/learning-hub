@@ -140,6 +140,10 @@ import * as importRoute from '../server/handlers/import/route'
 import * as journalAi from '../server/handlers/journal/ai/route'
 import * as journalWeekly from '../server/handlers/journal/weekly/route'
 import * as scenes from '../server/handlers/scenes/route'
+import * as sessionsId from '../server/handlers/sessions/[id]/route'
+import * as sessions from '../server/handlers/sessions/route'
+import * as metricsFocus from '../server/handlers/metrics/focus/route'
+import * as metricsStreak from '../server/handlers/metrics/streak/route'
 import * as journal from '../server/handlers/journal/route'
 import * as leagues from '../server/handlers/leagues/route'
 import * as leaguesRemote from '../server/handlers/leagues/remote/route'
@@ -434,6 +438,10 @@ add('images', images)
 add('images/[id]', imagesId)
 add('import', importRoute)
 add('scenes', scenes)
+add('sessions', sessions)
+add('sessions/[id]', sessionsId)
+add('metrics/focus', metricsFocus)
+add('metrics/streak', metricsStreak)
 add('journal', journal)
 add('journal/ai', journalAi)
 add('journal/weekly', journalWeekly)

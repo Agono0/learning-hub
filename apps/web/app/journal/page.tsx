@@ -11,6 +11,7 @@ import { ClayIn } from '@/lib/motion'
 import { MetacognitiveJournalStudio } from '@/components/MetacognitiveJournalStudio'
 import { KeyMetricRow } from '@/components/ui/key-metric-row'
 import { JournalHistoryPanel } from '@/components/journal/JournalHistoryPanel'
+import { StudyLogPanel } from '@/components/journal/StudyLogPanel'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 
 interface JournalEntry {
@@ -62,9 +63,9 @@ export default function JournalPage() {
   const [worryDump, setWorryDump] = useState('')
   const [savedMsg, setSavedMsg] = useState<string | null>(null)
   const [aiResult, setAiResult] = useState<{ ok: boolean; text: string } | null>(null)
-  const [viewMode, setViewMode] = useState<'metacognitive' | 'daily' | 'weekly' | 'history'>(
-    'metacognitive',
-  )
+  const [viewMode, setViewMode] = useState<
+    'metacognitive' | 'daily' | 'weekly' | 'history' | 'log'
+  >('metacognitive')
 
   const entryQ = useQuery({
     queryKey: ['journal', 'range', weekStart, today],
@@ -198,9 +199,18 @@ export default function JournalPage() {
         >
           History
         </button>
+        <button
+          type="button"
+          className={`rounded-xl px-4 py-2 text-xs font-semibold [@media(pointer:coarse)]:min-h-11 ${viewMode === 'log' ? 'bg-hub-accent/10 text-hub-accent ring-2 ring-(--ac-strong)' : 'text-tertiary hover:bg-hub-accent/5'}`}
+          onClick={() => setViewMode('log')}
+        >
+          Study log
+        </button>
       </div>
 
-      {viewMode === 'history' ? (
+      {viewMode === 'log' ? (
+        <StudyLogPanel />
+      ) : viewMode === 'history' ? (
         <JournalHistoryPanel />
       ) : viewMode === 'metacognitive' ? (
         <MetacognitiveJournalStudio
