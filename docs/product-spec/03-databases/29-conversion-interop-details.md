@@ -4,78 +4,77 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Res
 
 These entries expand DBS-090 (convert in-page table to database, short entry) into the full conversion family. Every conversion is one undoable step, keeps the original in trash per DBS-226, and reports what mapped and what was lost (DBS-383).
 
-### DBS-374 Convert simple table to database
+### DBS-374 Convert simple table to database: triggers and guardrails
 
-- **Parent / sub-features:** DBS-090. Children: DBS-375, DBS-376, BLK-048.
-- **What it does:** an in-page simple table becomes a real database inline in the same spot.
+- **Parent / sub-features:** DBS-338 (owns the conversion mechanics, pinned). Children: DBS-375, BLK-048.
+- **What it does:** where the action lives and when it refuses; the conversion itself follows DBS-338.
 - **Rules and edge cases:**
-  1. Trigger: the table block's menu offers "Turn into database" (proposal; one click, no wizard).
-  2. The header row becomes properties; the first column becomes the title property; remaining rows become rows (proposal; pinned mapping).
-  3. Property types come from DBS-375's guessing; the guess report shows immediately after conversion with one-click fixes (proposal).
-  4. The original table block moves to trash (30 days per DBS-090, pinned) so conversion is recoverable beyond undo.
-  5. The new database lives at the table's position as an inline database view block (BLK-074 family, pinned) pointing at a new source database (proposal).
-  6. Conversion inside a synced block, a template or a locked page is refused with the matching hint (proposal; BLK-061 and DBS-191 family rules).
-- **Data:** new migration, number assigned at implementation: none beyond the standard database and row tables (the conversion creates ordinary rows).
-- **API and events:** `convertTableToDatabase(blockId)` (proposal, core); standard creation events.
-- **UI:** menu item, guess report, result view.
-- **Repo placement:** core `packages/core/src/databases/convert.ts` (new), web menu (new), tests (new).
-- **Dependencies:** BLK-048, BLK-061, BLK-074, DBS-001, DBS-090, DBS-191, DBS-226, DBS-375, DBS-383.
+  1. Trigger: the table block's menu offers "Turn into database" (proposal; one click, no wizard, per DBS-338's one-action rule).
+  2. The result replaces the table block with a linked view to the new database (DBS-338 rule 3, pinned; the page keeps showing a grid in place).
+  3. One undo step; the original table rests in trash 30 days (DBS-338 rule 4, pinned; DBS-382 owns the shared contract).
+  4. Conversion inside a synced block, a template or a locked page is refused with the matching hint (proposal; BLK-061 and DBS-191 family rules; DBS-338 does not cover these contexts).
+  5. After conversion the guess report (DBS-383) opens automatically, including the Conversion-notes listing when DBS-338 rule 5 fired (proposal).
+- **Data:** none beyond DBS-338's.
+- **API and events:** per DBS-338.
+- **UI:** menu item, refusal hints, the auto-opened report.
+- **Repo placement:** web menu (new), tests (new); mechanics per DBS-338.
+- **Dependencies:** BLK-048, BLK-061, DBS-090, DBS-191, DBS-338, DBS-375, DBS-382, DBS-383.
 - **Acceptance:**
-  - [ ] Header-to-properties mapping test.
-  - [ ] Trash retention and restore test.
-  - [ ] Refusal contexts test.
-- **Test plan:** unit; UI.
+  - [ ] Refusal contexts tested (synced block, template, locked page).
+  - [ ] Auto-opened report test.
+- **Test plan:** UI tests; mechanics tested in DBS-338.
 - **Sources:** conversion concept per `appflowy-inventory-02-databases-views.md` (verified as concept); rules proposal.
 - **Baseline:** [ ] new.
 - **Arabic and RTL:** Arabic headers become property names unchanged; the report localizes.
 
-### DBS-375 Type guessing on conversion and import
+### DBS-375 Type guessing detail for conversion
 
-- **Parent / sub-features:** DBS-374. Children: DBS-180 (import cousin).
-- **What it does:** each column's cell values vote on the property type.
+- **Parent / sub-features:** DBS-374. Children: DBS-170 (owns the inference engine, pinned), DBS-180.
+- **What it does:** the pinned thresholds and fixtures behind column type inference when there is no interactive mapping screen.
 - **Rules and edge cases:**
-  1. Detection order: checkbox (exact "true/false/checked" set), number (all parseable, one decimal style), date (the DBS-117 family formats), select (20 or fewer distinct values and all under 30 characters, proposal thresholds), URL (all valid URLs), else text (proposal; first match wins, thresholds pinned as fixtures).
-  2. A column with mixed types (over 20 percent non-matching cells, proposal) falls back to text with the non-matching cells listed in the report (proposal; guessing never drops data).
-  3. Guessing never invents relations or formulas (proposal; those are human decisions).
-  4. Empty columns become text properties named by their header (proposal).
-  5. Arabic content: Arabic numerals (Eastern Arabic digits) parse as numbers; Arabic dates in supported formats parse as dates (proposal fixtures; the digit normalization is shared with the DBS-117 family parsing).
+  1. The inference engine is DBS-170's (pinned; one implementation). This entry pins the parts DBS-170 leaves open, because one-click conversion (DBS-338) has no mapping screen for the user to confirm in.
+  2. Detection order per column: checkbox, number, date, select, url, email, phone, else text (proposal; first match wins).
+  3. Thresholds: select requires 20 or fewer distinct values each under 30 characters; number requires all cells parseable with one decimal style; dates per the DBS-117 family formats (proposal; pinned as fixtures).
+  4. Unconvertible cells in a guessed-typed column move to the Conversion notes text property with their original text (DBS-338 rule 5, pinned); the DBS-383 report lists them individually.
+  5. Guessing never invents relations or formulas (proposal; those are human decisions).
+  6. Arabic content: Eastern Arabic digits parse as numbers; Arabic dates in supported formats parse as dates (proposal fixtures; digit normalization shared with the DBS-117 family parsing).
 - **Data:** none.
 - **API and events:** guess results ride the conversion response.
-- **UI:** the guess report with per-column type pickers.
-- **Repo placement:** core `packages/core/src/databases/typeGuess.ts` (new), fixtures (new).
-- **Dependencies:** DBS-020, DBS-117, DBS-180, DBS-374.
+- **UI:** none itself (the report is DBS-383).
+- **Repo placement:** core `packages/core/src/databases/typeGuess.ts` (new, shared with DBS-170), fixtures (new).
+- **Dependencies:** DBS-020, DBS-117, DBS-170, DBS-180, DBS-338, DBS-374, DBS-383.
 - **Acceptance:**
-  - [ ] Detection order fixtures pass.
-  - [ ] Mixed-type fallback test with the report listing.
+  - [ ] Detection order and threshold fixtures pass.
+  - [ ] Conversion-notes listing test.
   - [ ] Eastern Arabic digit fixture.
 - **Test plan:** fixture-based unit tests.
 - **Sources:** type guessing concept per `notion-inventory-01-databases.md` (ideas); thresholds proposal.
 - **Baseline:** [ ] new.
-- **Arabic and RTL:** rule 5 is the Arabic fixture.
+- **Arabic and RTL:** rule 6 is the Arabic fixture.
 
-### DBS-376 Reverse: database view to simple table snapshot
+### DBS-376 Reverse conversion: snapshot flattening detail
 
-- **Parent / sub-features:** DBS-090. Children: DBS-374, BLK-048.
-- **What it does:** freeze a database view's current contents as a plain in-page table.
+- **Parent / sub-features:** DBS-339 (owns the snapshot mechanics, pinned). Children: BLK-048.
+- **What it does:** the per-property flattening rules and dialog behavior behind DBS-339's snapshot.
 - **Rules and edge cases:**
-  1. The snapshot copies visible rows and visible properties in the current sort and filter state (proposal; what you see is what freezes).
-  2. Values flatten to text per the property display pipeline (DBS-357 rule 1 pattern); relations render as comma-separated titles; rollups as their current values (proposal; pinned flattening rules).
-  3. The snapshot is dead: no live link back to the database remains (proposal; the name "snapshot" is deliberate and the confirm dialog says so).
-  4. The database itself is untouched (proposal; this is export-to-page, not deletion).
-  5. Row cap: over 200 rows the dialog warns and offers CSV export instead (proposal; BLK-048's simple-table size posture).
+  1. The snapshot copies the current view's visible columns and filtered, sorted rows (DBS-339 rule 1, pinned).
+  2. Flattening per property type: text and title as-is; numbers with their property format; dates per the locale format; select as the option name; multi-select comma-separated; relations as comma-separated titles; rollups as their current values; formulas as their current displayed values (proposal; aligned with the DBS-176 export serialization, one shared serializer).
+  3. The caption line "snapshot of <view> on <date>" with the live-view link is required (DBS-339 rule 3, pinned).
+  4. Over 200 rows the action refuses with the export suggestion (DBS-339 rule 4, pinned; not a warning, a refusal).
+  5. The snapshot is dead by construction: no live link back (DBS-339 title rule, pinned); later database edits never touch the table, and this is a tested invariant.
 - **Data:** none.
-- **API and events:** `snapshotViewToTable(viewId)` (proposal, core).
-- **UI:** view menu item, confirm dialog.
-- **Repo placement:** core (new), web (new), tests (new).
-- **Dependencies:** BLK-048, DBS-090, DBS-357.
+- **API and events:** per DBS-339.
+- **UI:** the confirm dialog names the frozen state.
+- **Repo placement:** core serializer shared with DBS-176 (new), tests (new).
+- **Dependencies:** BLK-048, DBS-090, DBS-176, DBS-339.
 - **Acceptance:**
-  - [ ] Flattening rules per property type tested.
-  - [ ] Dead-link test (later database edits do not touch the table).
-  - [ ] 200-row warning test.
+  - [ ] Per-type flattening fixtures.
+  - [ ] Dead-link invariant test.
+  - [ ] 200-row refusal test.
 - **Test plan:** unit; UI.
 - **Sources:** proposal.
 - **Baseline:** [ ] new.
-- **Arabic and RTL:** the snapshot table carries the page's direction.
+- **Arabic and RTL:** the snapshot table carries the page's direction; the caption localizes.
 
 ### DBS-377 Convert database row to page
 
