@@ -914,5 +914,14 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-5556..ARE-5561 exam result slip print rule depth (`899-exam-result-slip-print-rule-depth.md`)
 - ARE-5562..ARE-5567 exam result slip privacy rule depth (`900-exam-result-slip-privacy-rule-depth.md`)
 - ARE-5568..ARE-5573 exam result slip log rule depth (`901-exam-result-slip-log-rule-depth.md`)
+- ARE-5574..ARE-5579 exam certificate copy request rule depth (`902-exam-certificate-copy-request-rule-depth.md`)
+- ARE-5580..ARE-5585 exam certificate copy wording rule depth (`903-exam-certificate-copy-wording-rule-depth.md`)
+- ARE-5586..ARE-5591 exam certificate copy language rule depth (`904-exam-certificate-copy-language-rule-depth.md`)
+- ARE-5592..ARE-5597 exam certificate copy digit rule depth (`905-exam-certificate-copy-digit-rule-depth.md`)
+- ARE-5598..ARE-5603 exam certificate copy calendar rule depth (`906-exam-certificate-copy-calendar-rule-depth.md`)
+- ARE-5604..ARE-5609 exam certificate copy access rule depth (`907-exam-certificate-copy-access-rule-depth.md`)
+- ARE-5610..ARE-5615 exam certificate copy print rule depth (`908-exam-certificate-copy-print-rule-depth.md`)
+- ARE-5616..ARE-5621 exam certificate copy privacy rule depth (`909-exam-certificate-copy-privacy-rule-depth.md`)
+- ARE-5622..ARE-5627 exam certificate copy log rule depth (`910-exam-certificate-copy-log-rule-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
