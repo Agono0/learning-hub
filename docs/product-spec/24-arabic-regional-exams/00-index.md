@@ -113,5 +113,8 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-642..ARE-647 exam item banking governance depth (`89-exam-item-banking-governance-depth.md`)
 - ARE-648..ARE-653 oral exam scheduling slots depth (`90-oral-exam-scheduling-slots-depth.md`)
 - ARE-654..ARE-659 exam accommodations evidence handling depth (`91-exam-accommodations-evidence-depth.md`)
+- ARE-660..ARE-665 exam feedback annotation layer depth (`92-exam-feedback-annotation-depth.md`)
+- ARE-666..ARE-671 multi-examiner calibration workflow depth (`93-multi-examiner-calibration-depth.md`)
+- ARE-672..ARE-677 exam result appeal evidence packs depth (`94-appeal-evidence-packs-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
