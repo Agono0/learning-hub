@@ -68,7 +68,9 @@ export function LanguageSection() {
   const { t } = createTranslator(locale)
   const fmt = useAppFormatters()
 
-  const now = new Date()
+  // Fixed reference instant: rendering new Date() here would differ between
+  // the server render and the client's hydration pass (React #418).
+  const now = new Date(2026, 0, 15, 9, 30)
 
   return (
     <section id="settings-language" className="panel scroll-mt-32 space-y-4 md:scroll-mt-24">
