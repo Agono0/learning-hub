@@ -156,7 +156,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   1. The action table lists each destructive action with `id`, `class` (reversible, recoverable, permanent) and `pattern` (undo toast, trash, confirm); a test loops the table.
   2. Case: an action registered without a class fails with `unmapped_destructive:<id>`; a scan of route handlers named `delete*` or `remove*` must each appear in the table.
   3. Reversible case: Delete shows an undo toast for 10 seconds (proposal) and Undo restores the item; the toast is announced politely and stays while focus is in it.
-  4. Recoverable case: the item goes to trash and shows in trash for 30 days (proposal); restore returns it to the same place.
+  4. Recoverable case: the item goes to trash and shows in trash for 30 days (the real `TRASH_TTL_DAYS` in `packages/core/src/tasks/trash.ts`); restore returns it to the same place.
   5. Permanent case: needs a typed confirmation or two steps; Enter on the first step does not confirm; the confirm button is disabled until the typed word matches exactly (case sensitive, 'DELETE').
   6. Shortcut case: the keyboard shortcut for delete follows the same pattern and never skips it.
   7. Screen reader case: the dialog has `role=alertdialog`, focus starts on Cancel, and the item name is read in the dialog text.
