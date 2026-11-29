@@ -4,7 +4,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
 
 ### DSG-3800 A page can read from one source
 
-- **Parent / sub-features:** child of DSG-1000, children DSG-3800.1 (source kinds), DSG-3800.2 (limits), DSG-3800.3 (state)
+- **Parent / sub-features:** child of DSG-501, children DSG-3800.1 (source kinds), DSG-3800.2 (limits), DSG-3800.3 (state)
 - **What it does:** Lets a designer point a page at a single source of data so blocks on it can show the same numbers without repeating the setup.
 - **Rules and edge cases:**
   - 1. A page has at most one source, chosen from the four the app already owns: habits, focus sessions, study room sessions and journal entries.
@@ -18,7 +18,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
 - **API and events:** none.
 - **UI:** a source picker in page settings.
 - **Repo placement:** page settings, block binding.
-- **Dependencies:** DSG-1000.
+- **Dependencies:** DSG-501, DSG-1200.
 - **Acceptance:**
   - [ ] One source per page, four kinds.
   - [ ] Block override wins over the page source.

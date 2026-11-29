@@ -4,7 +4,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
 
 ### DSG-4100 How many blocks a page can hold
 
-- **Parent / sub-features:** child of DSG-1000, children DSG-4100.1 (limit), DSG-4100.2 (message), DSG-4100.3 (limits)
+- **Parent / sub-features:** child of DSG-1400, children DSG-4100.1 (limit), DSG-4100.2 (message), DSG-4100.3 (limits)
 - **What it does:** Sets a hard block limit per page, so one page cannot be built that the app cannot draw.
 - **Rules and edge cases:**
   - 1. A page holds at most 200 blocks, and the limit is stated in page settings.
@@ -18,7 +18,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
 - **API and events:** none.
 - **UI:** a count line in page settings.
 - **Repo placement:** board, page settings.
-- **Dependencies:** DSG-1000.
+- **Dependencies:** DSG-1400, DSG-1401.
 - **Acceptance:**
   - [ ] 200 block limit, stated.
   - [ ] Refusal names limit and count.
