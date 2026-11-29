@@ -83,3 +83,34 @@ it('persists independent views and refuses deleting the last view', () => {
   d = changeStoredView(d.id, w.id, { action: 'delete', id: copy.id }, db)
   expect(d.defaultViewId).toBe(original.id)
 })
+
+it('creates fresh views without inheriting filters while duplicate keeps saved config', () => {
+  const w = createPageWorkspace('Fresh view', db)
+  let d = createStoredDatabase({ workspaceId: w.id, title: 'Fresh' }, db)
+  const source = d.views[0]
+  d = changeStoredView(
+    d.id,
+    w.id,
+    {
+      action: 'update',
+      view: {
+        ...source,
+        config: {
+          ...source.config,
+          filter: {
+            op: 'and',
+            items: [{ propertyId: d.properties[0].id, operator: 'contains', value: 'Saved' }],
+          },
+          sorts: [{ propertyId: d.properties[0].id, direction: 'desc' }],
+        },
+      },
+    },
+    db,
+  )
+  d = changeStoredView(d.id, w.id, { action: 'add', name: 'New table', layout: 'table' }, db)
+  const fresh = d.views.find((v) => v.name === 'New table')!
+  expect(fresh.config.filter.items).toEqual([])
+  expect(fresh.config.sorts).toEqual([])
+  d = changeStoredView(d.id, w.id, { action: 'duplicate', id: source.id }, db)
+  expect(d.views.find((v) => v.name === 'Table copy')!.config.filter.items).toHaveLength(1)
+})

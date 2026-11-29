@@ -4,6 +4,7 @@ import {
   setCell,
   setRowDeleted,
   queryDatabase,
+  type ViewConfig,
   dbAssert,
   type CellValue,
 } from '@learning-hub/core/databases/index'
@@ -118,4 +119,19 @@ export function deleteStoredDatabaseRow(
     changeStoredPageTree(row.pageId, workspaceId, { kind: deleted ? 'trash' : 'restore' }, handle)
     return getStoredDatabase(id, workspaceId, handle).rows.find((r) => r.id === rowId)!
   }, db)
+}
+
+/** A temporary view query is read-only and never writes the stored view configuration. */
+export function queryStoredDatabaseDraft(
+  id: string,
+  workspaceId: string,
+  viewId: string,
+  config: ViewConfig,
+  options: { locale?: string; offset?: number; limit?: number; search?: string } = {},
+  db: LearningHubDB = getDb(),
+) {
+  const state = getStoredDatabase(id, workspaceId, db)
+  const view = state.views.find((v) => v.id === viewId)
+  dbAssert(view, 'view_not_found', 'View is unavailable')
+  return queryDatabase(state, { ...view, config }, options)
 }

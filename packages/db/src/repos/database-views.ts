@@ -2,6 +2,7 @@ import { newBlockId } from '@learning-hub/core/blocks/index'
 import { between } from '@learning-hub/core/blocks/order'
 import {
   putView,
+  defaultViewConfig,
   deleteView,
   duplicateView,
   convertView,
@@ -27,9 +28,7 @@ export function changeStoredView(
     (state) => {
       switch (input.action) {
         case 'add': {
-          const base = structuredClone(state.views.find((v) => v.id === state.defaultViewId)!)
           const view: DatabaseView = {
-            ...base,
             id: newBlockId(),
             name: input.name,
             layout: input.layout,
@@ -37,7 +36,12 @@ export function changeStoredView(
               [...state.views].sort((a, b) => (a.position < b.position ? -1 : 1)).at(-1)!.position,
               null,
             ),
-            config: { ...base.config, groupBy: input.groupBy ?? base.config.groupBy },
+            config: {
+              ...defaultViewConfig(
+                state.properties.filter((p) => p.deletedAt === null).map((p) => p.id),
+              ),
+              groupBy: input.groupBy ?? null,
+            },
           }
           return putView(state, view)
         }

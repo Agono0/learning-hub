@@ -11,3 +11,18 @@ export async function databaseRequest<T>(
     ? apiGet<T>(url.pathname + url.search)
     : apiSend<T>(url.pathname + url.search, method, body)
 }
+
+export async function queryDatabaseDraft(
+  databaseId: string,
+  workspaceId: string,
+  viewId: string,
+  config: import('@learning-hub/core/databases/index').ViewConfig,
+  options: { offset?: number; limit?: number; search?: string; locale?: 'en' | 'ar' } = {},
+) {
+  return databaseRequest<import('@learning-hub/core/databases/index').QueryResult>(
+    `databases/${databaseId}/query`,
+    workspaceId,
+    'POST',
+    { viewId, config, ...options },
+  )
+}
