@@ -158,5 +158,8 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-912..ARE-917 exam true-or-false authoring depth (`134-exam-true-false-authoring-depth.md`)
 - ARE-918..ARE-923 exam workspace teacher reminders depth (`135-exam-workspace-teacher-reminders-depth.md`)
 - ARE-924..ARE-929 exam results learner reflection depth (`136-exam-results-learner-reflection-depth.md`)
+- ARE-930..ARE-935 exam short-answer authoring depth (`137-exam-short-answer-authoring-depth.md`)
+- ARE-936..ARE-941 exam workspace co-teacher comments depth (`138-exam-workspace-coteacher-comments-depth.md`)
+- ARE-942..ARE-947 exam results term progress depth (`139-exam-results-term-progress-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
