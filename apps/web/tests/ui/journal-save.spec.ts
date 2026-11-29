@@ -50,7 +50,9 @@ test('a network failure shows a generic save error', async ({ page }) => {
   await page.goto('/journal?tab=daily')
   await page.getByPlaceholder(winsPlaceholder).fill('A small win')
   await page.getByRole('button', { name: 'Save entry' }).click()
-  await expect(page.getByRole('alert')).toBeVisible()
+  await expect(
+    page.getByRole('alert').filter({ hasText: /Failed to fetch|Could not save/ }),
+  ).toBeVisible()
 })
 
 test('?tab=daily opens the Daily form and an unknown tab opens the default view', async ({
