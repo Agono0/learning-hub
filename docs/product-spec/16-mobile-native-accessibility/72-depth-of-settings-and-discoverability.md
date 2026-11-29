@@ -151,21 +151,27 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 
 ### DPT-008 Discoverability tests
 - **Parent / sub-features:** DPT-001.
-- **What it does:** Tests that every setting is reachable by search and keyboard.
+- **What it does:** Registry based tests that fail the build when a setting cannot be found by search or reached by keyboard.
 - **Rules and edge cases:**
-  1. Registry based.
-  2. Missing synonyms fail.
-  3. Keyboard path.
-  4. Names.
-  5. CI.
-- **Data:** none.
-- **API and events:** none.
-- **UI:** a screen or setting.
+  1. The settings registry lists each setting with `id`, `label`, `page`, `synonyms[]`; a test loops over all of it.
+  2. Case: every setting has at least 2 synonyms, in English and Arabic; a setting with fewer fails with `missing_synonyms:<id>`.
+  3. Case: searching the label of every setting returns that setting in the first 3 results.
+  4. Case: searching each Arabic synonym returns the setting (after letter variant folding).
+  5. Case: from the settings page start, every setting is reached with at most 40 Tab presses and the order matches the registry order within a page.
+  6. Case: every setting row has an accessible name equal to its label plus its state word.
+  7. Case: no two settings share the same label on one page; a duplicate fails with `duplicate_label:<id>`.
+- **Data:** Registry fixture from the real registry plus a bad fixture with 1 missing synonym and 1 duplicate label.
+- **API and events:** Functions under test: `searchSettings(query)`, `listSettings()`, `tabOrder(page)`.
+- **UI:** One render test per page: Tab order matches registry order; focus ring visible on each row.
 - **Repo placement:** `packages/core/src/discover/tests.ts` (new), tests `packages/core/tests/tests.test.ts` (new)
 - **Dependencies:** DPT-001
 - **Acceptance:**
-  - [ ] Every setting reachable.
-- **Test plan:** CI.
+  - [ ] A fixture with one missing synonym fails with the named code.
+  - [ ] Every label query returns its setting in the top 3.
+  - [ ] Every setting is within 40 Tab presses.
+  - [ ] The duplicate label fixture fails with the named code.
+- **Test plan:** Vitest `packages/core/tests/settings-discoverability.test.ts`: `every_setting_has_2_synonyms`, `bad_fixture_missing_synonym_fails`, `label_search_top3`, `arabic_synonym_search_hits`, `tab_reach_within_40`, `accessible_name_label_plus_state`, `duplicate_label_fails`.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[ ]` the settings registry and these tests do not exist yet.
 - **Arabic and RTL:** no direction-specific behavior.
+

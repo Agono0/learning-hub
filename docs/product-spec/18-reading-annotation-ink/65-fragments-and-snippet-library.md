@@ -151,21 +151,28 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 
 ### FRG-008 Fragment tests
 - **Parent / sub-features:** FRG-001.
-- **What it does:** Tests for save, insert and delete warnings.
+- **What it does:** Named tests for saving a fragment, inserting it, deleting it with a warning, and syncing it.
 - **Rules and edge cases:**
-  1. Save.
-  2. Insert.
-  3. Delete.
-  4. Sync.
-  5. CI.
-- **Data:** none.
-- **API and events:** none.
-- **UI:** a screen or setting.
+  1. Save: selecting 'ab cd' in a document at offset 10 to 15 saves a fragment with text 'ab cd', `docId`, `start: 10`, `end: 15`; an empty selection is rejected with `empty_selection`.
+  2. Limit: a fragment of 5001 characters is rejected, 5000 is accepted (proposal limit).
+  3. Insert: inserting a fragment into a note at caret 4 of 'abcdefgh' gives 'abcdXXXXefgh' for fragment text 'XXXX' and records `insertedFrom: fragmentId`.
+  4. Delete warning: a fragment used in 3 notes shows 'Used in 3 notes' and requires confirm; a fragment used in 0 notes deletes at once with undo for 10 seconds.
+  5. Deleting a fragment never changes the text already inserted in the notes.
+  6. Sync: two devices delete and edit the same fragment; the delete wins as a tombstone, matching the tombstone rule in `packages/db/src/sync.ts` (read).
+  7. Arabic: a fragment of 'مرحبا بالعالم' keeps its text and byte order unchanged after save, insert and sync.
+- **Data:** Fixtures: 1 document of 100 characters, 3 notes using one fragment, 1 unused fragment.
+- **API and events:** Functions under test: `saveFragment`, `insertFragment`, `deleteFragment`, `fragmentUsage`.
+- **UI:** Render test: the delete dialog shows the usage count and focuses Cancel first.
 - **Repo placement:** `packages/core/src/fragments/tests.ts` (new), tests `packages/core/tests/tests.test.ts` (new)
 - **Dependencies:** FRG-001
 - **Acceptance:**
-  - [ ] Cases pass.
-- **Test plan:** CI.
+  - [ ] Saving offsets 10 to 15 stores start 10 and end 15.
+  - [ ] An empty selection is rejected.
+  - [ ] Insert at caret 4 yields the exact expected string.
+  - [ ] A fragment used in 3 notes asks for confirmation; an unused one does not.
+  - [ ] Inserted text survives fragment deletion.
+- **Test plan:** Vitest `packages/core/tests/fragments.test.ts`: `save_offsets_10_15`, `empty_selection_rejected`, `limit_5000_ok_5001_rejected`, `insert_at_caret_4`, `delete_used_in_3_confirms`, `delete_unused_undo_10s`, `delete_keeps_inserted_text`, `delete_wins_over_edit_on_sync`, `arabic_text_roundtrip`.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[ ]` fragment functions do not exist; the tombstone behavior they rely on is in `packages/db/src/sync.ts` (read).
 - **Arabic and RTL:** no direction-specific behavior.
+

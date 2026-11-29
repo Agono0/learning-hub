@@ -151,21 +151,28 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 
 ### GTE-008 Permission tests
 - **Parent / sub-features:** GTE-001.
-- **What it does:** Tests with mocked permission states.
+- **What it does:** Named permission tests that extend the nine existing permission center tests with the capture gate cases, using mocked states.
 - **Rules and edge cases:**
-  1. Granted, denied, limited.
-  2. Revoked.
-  3. Prompt order.
-  4. A11y.
-  5. CI.
-- **Data:** none.
-- **API and events:** none.
-- **UI:** a screen or setting.
+  1. Existing coverage (read in `apps/web/tests/permission-center.test.ts`): platform detection, undetermined or unsupported without a DOM, corrupt prefs, safe no op notification delivery, manual capabilities return unsupported, decision round trip, five status presentation, readiness header, one ask rule shared by nudge and center.
+  2. New cases use the four catalog ids `notifications`, `push`, `exact_alarms`, `battery_optimization` and the statuses granted, denied, undetermined, manual, unsupported.
+  3. Case: capture gate asks for `notifications` only when a follow up reminder is turned on, never on first capture; expected asks: 0 on first capture, 1 when the toggle is turned on.
+  4. Case: status denied returns `shouldAsk: false` for the same session even after 3 gate triggers; expected asks: 0.
+  5. Case: decision 'never' persists across reload through prefs key `lh-permission-prefs`; expected `shouldAsk: false`.
+  6. Case: status flips from granted to denied between two `detectPermissions()` calls; expected the capture follow up toggle switches off and one polite announcement 'Notifications turned off in system settings'.
+  7. Case: `exact_alarms` on web resolves to unsupported and never shows a button.
+- **Data:** Fixtures: 5 status values by 4 ids, a prefs object with `{notifications:'never'}`.
+- **API and events:** Functions under test: `detectPermissions`, `requestPermission`, `recordPermissionDecision`, plus the gate decision function from GTE-001 (new).
+- **UI:** Render tests: the denied row shows words and an Open settings action; the follow up toggle is disabled with a reason when status is denied.
 - **Repo placement:** `packages/core/src/perm/tests.ts` (new), tests `packages/core/tests/tests.test.ts` (new)
 - **Dependencies:** GTE-001
 - **Acceptance:**
-  - [ ] States covered.
-- **Test plan:** CI.
+  - [ ] First capture produces 0 permission asks.
+  - [ ] Turning on the follow up toggle produces exactly 1 ask when undetermined.
+  - [ ] Three triggers after a denial produce 0 asks.
+  - [ ] A stored 'never' survives reload.
+  - [ ] A granted to denied flip switches the toggle off with one announcement.
+- **Test plan:** Extend `apps/web/tests/permission-center.test.ts`: `first_capture_zero_asks`, `toggle_on_one_ask_when_undetermined`, `denied_three_triggers_zero_asks`, `never_persists_across_reload`, `granted_to_denied_turns_toggle_off_and_announces`, `exact_alarms_web_unsupported_no_button`.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` nine permission tests exist (`apps/web/tests/permission-center.test.ts`, read) and the adapter is in `apps/web/src/platform/permissions.ts`. The capture gate cases are `[ ]`.
 - **Arabic and RTL:** no direction-specific behavior.
+
