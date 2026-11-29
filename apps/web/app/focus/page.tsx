@@ -46,6 +46,7 @@ import { useGsapReveal } from '@/lib/useGsapReveal'
 import { useGsapCountUp } from '@/lib/useGsapCountUp'
 import { MixerPanel } from '@/components/ambient/MixerPanel'
 import { BreathingBreak } from '@/components/focus/BreathingBreak'
+import { FocusLifecycle, type LifecyclePhase } from '@/components/focus/FocusLifecycle'
 import { useStoredSetting } from '@/lib/settings-store'
 import { FlowStatePanel } from '@/components/FlowStatePanel'
 import Link from 'next/link'
@@ -339,6 +340,9 @@ export default function FocusPage() {
   const [xpToast, setXpToast] = useState<string | null>(null)
   const [show3DMode, setShow3DMode] = useState(false)
   const [showBreathing, setShowBreathing] = useState(false)
+  // Session lifecycle (AMB-2700/2701/2500/1600): summary, countdown,
+  // breaks, wrap-up. The legacy panel hides while it is active.
+  const [lifecyclePhase, setLifecyclePhase] = useState<LifecyclePhase>('draft')
   const locale = useStoredSetting<string>('language.locale')
   const running = session !== null
 
@@ -762,7 +766,25 @@ export default function FocusPage() {
             Immersive scene
           </Link>
 
-          {!running && (
+          {/* Session lifecycle (AMB-2700/2701/2500/1600/1601/2706):
+              start summary -> countdown -> running (breaks) -> wrap-up.
+              It layers around the legacy session: starting fires the
+              legacy /api/focus start too, and the legacy timer ending
+              finishes the lifecycle (record + wrap-up). */}
+          <FocusLifecycle
+            minutes={minutes}
+            task={task}
+            locale={locale}
+            legacyRunning={running}
+            onRequestLegacyStart={() => startSession.mutate()}
+            onRequestLegacyEnd={() => void endSession(false, leaksRef.current)}
+            onExtendLegacyTimer={(ms) => {
+              if (endTimeRef.current !== null) endTimeRef.current += ms
+            }}
+            onPhaseChange={setLifecyclePhase}
+          />
+
+          {!running && lifecyclePhase === 'draft' && (
             <Reveal>
               <div className="panel space-y-4">
                 {/* S3-32: focus strategies over the standard timer — the

@@ -113,6 +113,15 @@ describe('edit window (AMB-900 rule 4)', () => {
     expect(res.record.correctedAt).toBe(now.toISOString())
   })
 
+  it('links and unlinks a wrap-up note (AMB-1601)', () => {
+    const now = new Date('2026-11-25T12:00:00Z')
+    const linked = applySessionEdit(rec, { noteId: 'note-1' }, now)
+    expect(linked.record.noteId).toBe('note-1')
+    expect(linked.correction).toBe(false)
+    const unlinked = applySessionEdit(linked.record, { noteId: null }, now)
+    expect(unlinked.record.noteId).toBeUndefined()
+  })
+
   it('rejects bad edits', () => {
     expect(() => applySessionEdit(rec, { focusedSeconds: -5 }, new Date())).toThrow()
     expect(() => applySessionEdit(rec, { rating: 0 }, new Date())).toThrow()

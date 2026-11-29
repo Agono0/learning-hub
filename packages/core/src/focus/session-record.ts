@@ -75,6 +75,8 @@ export interface SessionEdit {
   endedAt?: string
   focusedSeconds?: number
   rating?: number | null
+  /** Links a wrap-up note to the session (AMB-1601); null unlinks. */
+  noteId?: string | null
 }
 
 export interface SessionEditResult {
@@ -108,6 +110,10 @@ export function applySessionEdit(
     if (edit.rating === null) delete next.rating
     else if (validateRating(edit.rating)) next.rating = edit.rating
     else throw new Error('rating must be an integer 1..5')
+  }
+  if (edit.noteId !== undefined) {
+    if (edit.noteId === null) delete next.noteId
+    else next.noteId = edit.noteId
   }
   const ageMs = now.getTime() - Date.parse(record.startedAt)
   const correction = ageMs > SESSION_EDIT_WINDOW_DAYS * 24 * 60 * 60 * 1000
