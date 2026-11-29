@@ -626,5 +626,14 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-3828..ARE-3833 exam shadda handling rule depth (`611-exam-answer-shadda-handling-rule-depth.md`)
 - ARE-3834..ARE-3839 exam taa marbuta handling rule depth (`612-exam-answer-taa-marbuta-handling-rule-depth.md`)
 - ARE-3840..ARE-3845 exam yaa form handling rule depth (`613-exam-answer-yaa-form-handling-rule-depth.md`)
+- ARE-3846..ARE-3851 exam hamza on alef rule depth (`614-exam-answer-hamza-on-alef-rule-depth.md`)
+- ARE-3852..ARE-3857 exam alef maqsura rule depth (`615-exam-answer-alef-maqsura-rule-depth.md`)
+- ARE-3858..ARE-3863 exam waw hamza rule depth (`616-exam-answer-waw-hamza-rule-depth.md`)
+- ARE-3864..ARE-3869 exam definite article writing note depth (`617-exam-answer-sun-moon-letter-writing-note-depth.md`)
+- ARE-3870..ARE-3875 exam word separator rule depth (`618-exam-answer-word-separator-rule-depth.md`)
+- ARE-3876..ARE-3881 exam number word rule depth (`619-exam-answer-number-word-rule-depth.md`)
+- ARE-3882..ARE-3887 exam copy from question rule depth (`620-exam-answer-copy-from-question-rule-depth.md`)
+- ARE-3888..ARE-3893 exam dialect word rule depth (`621-exam-answer-dialect-word-rule-depth.md`)
+- ARE-3894..ARE-3899 exam loanword spelling rule depth (`622-exam-answer-loanword-spelling-rule-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
