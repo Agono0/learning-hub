@@ -122,25 +122,31 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 
 ### ZMX-006 Zoom state in split view and windows
 - **Parent / sub-features:** ZMX-001.
-- **What it does:** Each pane or window keeps its own zoom.
+- **What it does:** Zoom in split view and several windows. The app has no split view and no in app zoom today; this defines the state so both get it right.
 - **Rules and edge cases:**
-  1. Per pane level.
-  2. Linked zoom option.
-  3. Restore on resize.
-  4. Persist per document.
-  5. Shown in text on request.
-- **Data:** none.
-- **API and events:** none.
-- **UI:** a screen or setting.
+  1. Verified: no per pane or per document zoom exists (no zoom state found in `apps/web/src` or the db schema); the only zoom is the browser's own, which is per site and per window, not per pane.
+  2. Rule: zoom is stored per (document id, pane slot) with slots 'main' and 'side'; opening a document in the side pane starts at that document's saved main level.
+  3. Rule: panes are independent by default; the option 'Link zoom' (off by default) makes a change in one pane set the same level in the other within one frame.
+  4. Rule: when linked, the level is clamped to the range of both panes (50 to 400), so a pane that is at its limit does not block the other; the other pane still moves.
+  5. Rule: a window resize does not change the level; it only changes the fit width value if the pane is in fit mode.
+  6. Rule: closing a pane saves its level for the document; reopening it restores it.
+  7. Rule: the zoom level text for each pane is readable by a screen reader as 'Left pane 150 percent'; the focus order moves between panes with a named shortcut.
+  8. Rule: on a phone width (under 640 px, proposal) split view is off and only the main slot exists.
+- **Data:** Local `paneZoom: {[docId]: {main?: {level, fit}, side?: {level, fit}}}`, `linkZoom: boolean`; no server data.
+- **API and events:** Pure `applyZoom(state, pane, level, linked)` returning the new state (new); event `zoom.link_changed {on}`.
+- **UI:** Each pane header shows its level and a menu; a Link zoom toggle in the split toolbar.
 - **Repo placement:** `packages/core/src/zoom/split.ts` (new), tests `packages/core/tests/split.test.ts` (new)
 - **Dependencies:** DSK-003
 - **Acceptance:**
-  - [ ] Panes independent by default.
-  - [ ] Linked option syncs.
-- **Test plan:** Desktop UI test.
-- **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
-- **Arabic and RTL:** no direction-specific behavior.
+  - [ ] Two panes of the same document can hold 100 and 200 percent at once.
+  - [ ] With link on, a change to 150 in the left pane makes the right pane 150.
+  - [ ] A resize from 1200 px to 900 px keeps both levels.
+  - [ ] Closing and reopening a pane restores its level.
+  - [ ] Under 640 px width only one pane exists.
+- **Test plan:** Tests (new): `panes_independent_default` (left 200 leaves right 100), `link_syncs_150`, `link_clamps_400_each_side`, `resize_keeps_level`, `fit_mode_recomputes_on_resize`, `side_starts_at_main_level`, `close_saves_level`, `phone_width_no_split`, `announce_left_pane_150`, `link_toggle_not_persisted_per_doc` (it is a global setting).
+- **Sources:** `apps/web/app/layout.tsx`, `apps/web/app/globals.css`, `apps/web/src/ui/InkPad.tsx`, `apps/web/src/lib/motion.tsx` (read).
+- **Baseline:** `[ ]` no split view or app zoom exists (verified by search); the viewport allows browser zoom (verified).
+- **Arabic and RTL:** Pane order follows the reading direction: the main pane is on the right in right to left; level text uses the chosen digits.
 
 ### ZMX-007 Reduced motion for zoom animations
 - **Parent / sub-features:** ZMX-001.
@@ -173,22 +179,28 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 
 ### ZMX-008 Zoom and magnification test plan
 - **Parent / sub-features:** ZMX-001.
-- **What it does:** A short plan lists devices, settings and pass marks.
+- **What it does:** The test plan for the whole zoom family, with named cases and the real facts the tests start from.
 - **Rules and edge cases:**
-  1. Six cases per document type.
-  2. Pass marks written.
-  3. Run each release.
-  4. Defects filed with case id.
-  5. Results table in docs.
-- **Data:** none.
-- **API and events:** none.
-- **UI:** a screen or setting.
+  1. Group A, existing behavior (can be written now): `viewport_export_has_no_maximum_scale`, `viewport_fit_cover_present`, `html_text_size_adjust_100`, `input_font_16px_on_coarse_pointer` (computed style of `.input` is 16 px and 44 px high), `btn_min_height_44_on_coarse_pointer`, `reduced_motion_block_sets_001ms`, `ink_canvas_touch_action_none`.
+  2. Group B, zoom state (new code): the cases named in ZMX-001 and ZMX-006: clamp 20 to 50 and 500 to 400, steps of 25, per document restore, 200 document cap, independent and linked panes.
+  3. Group C, reflow and large text (ZMX-002, ZMX-005): at 200 percent browser zoom on a 1280 px window the layout has no horizontal scroll at 640 px effective width; the main reading column keeps its 15 px text (verified `.prose-hub`) and scales with the browser.
+  4. Group D, gestures (ZMX-004): a two finger pinch over the ink canvas does not draw a stroke and does not zoom the page; a one finger drag draws; a palm touch is ignored (cases need a real device; mark them manual).
+  5. Group E, motion (ZMX-007): the four flag combinations, each checking that the zoom change has no transition.
+  6. Rule: every case that needs a real device or a screen magnifier is listed as manual with the device and the steps; the automated ones run in the existing web test runner without a browser where a computed style is not needed.
+  7. Rule: a failure in Group A blocks release because it would stop people from zooming at all.
+  8. Unverified: no web test in the repo checks the viewport or touch target sizes today (search by file name found none).
+- **Data:** Test fixtures: viewport export object, a 3 page sample document, the CSS file text.
+- **API and events:** No new API; helper `readViewport()` in tests.
+- **UI:** No screen; a manual checklist table with device, steps and expected result.
 - **Repo placement:** `packages/core/src/zoom/plan.ts` (new), tests `packages/core/tests/plan.test.ts` (new)
 - **Dependencies:** ZMX-001
 - **Acceptance:**
-  - [ ] Plan has six cases per type.
-  - [ ] Results recorded.
-- **Test plan:** Process review.
-- **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
-- **Arabic and RTL:** no direction-specific behavior.
+  - [ ] Group A has 7 cases and all pass on the current code.
+  - [ ] Groups B and E have at least 10 named cases each.
+  - [ ] Manual cases list device, OS version, steps and expected result.
+  - [ ] A release is blocked if any Group A case fails.
+- **Test plan:** This entry is the plan itself; the names above are the cases. Inputs and expected values: clamp(20)=50, clamp(500)=400, step(100,+1)=125, panes left 200 and right 100 stay as set, link 150 gives both 150, reduced motion gives duration 0.01 ms.
+- **Sources:** `apps/web/app/layout.tsx`, `apps/web/app/globals.css`, `apps/web/src/ui/InkPad.tsx`, `apps/web/src/lib/motion.tsx` (read).
+- **Baseline:** `[~]` Group A facts were read in the sources (verified, not run); the tests themselves and Groups B to E are `[ ]`.
+- **Arabic and RTL:** Add Arabic cases: right to left page at 200 percent with no horizontal scroll, level text with Arabic digits, main pane on the right.
+
