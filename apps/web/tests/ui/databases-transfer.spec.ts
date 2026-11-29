@@ -58,4 +58,11 @@ test('typed CSV preview, skipped report, commit, saved-view exports and reload',
   expect(content).not.toContain('wrong')
   await page.reload({ waitUntil: 'domcontentloaded' })
   await expect(page.getByRole('link', { name: 'أمل', exact: true })).toBeVisible()
+  // Simulate a prior Pages visit in another workspace. The database link must
+  // carry the row's actual scope, not depend on Pages' previous selection.
+  await page.evaluate(() => localStorage.setItem('pages-active-workspace', 'other-workspace'))
+  const workspace = await page.getByLabel('Database workspace', { exact: true }).inputValue()
+  await page.getByRole('link', { name: 'أمل', exact: true }).click()
+  await expect(page.getByLabel('Workspace', { exact: true })).toHaveValue(workspace)
+  await expect(page.getByLabel('Title', { exact: true })).toHaveValue('أمل')
 })

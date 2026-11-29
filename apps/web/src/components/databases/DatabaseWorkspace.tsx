@@ -196,8 +196,20 @@ export function DatabaseWorkspace() {
     }
   }
 
+  // Pages uses its own saved workspace. Carry this collection's scope only when
+  // following a page link, rather than changing it while browsing collections.
+  function carryPageScope(event: React.MouseEvent<HTMLElement>) {
+    const target = event.target instanceof Element ? event.target.closest('a[href]') : null
+    if (scope && target?.getAttribute('href')?.startsWith('/p?pageId='))
+      localStorage.setItem('pages-active-workspace', scope)
+  }
+
   return (
-    <main className="mx-auto max-w-7xl px-4 pt-8 pb-28 text-neutral-900 sm:px-6 dark:text-neutral-100">
+    <main
+      className="mx-auto max-w-7xl px-4 pt-8 pb-28 text-neutral-900 sm:px-6 dark:text-neutral-100"
+      onClickCapture={carryPageScope}
+      onAuxClickCapture={carryPageScope}
+    >
       <header className="mb-6">
         <p className="text-xs uppercase tracking-widest opacity-60">Local workspace</p>
         <h1 className="mt-2 text-3xl font-semibold">Databases</h1>
