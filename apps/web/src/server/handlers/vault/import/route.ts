@@ -9,12 +9,7 @@
  * since the preview) is refused with 409 so a stale preview never writes.
  */
 import { z } from 'zod'
-import {
-  blockedPageIds,
-  importStoredVault,
-  livePageIds,
-  listStoredPages,
-} from '@learning-hub/db'
+import { blockedPageIds, importStoredVault, livePageIds, listStoredPages } from '@learning-hub/db'
 import {
   VaultReadError,
   planVaultImport,
@@ -37,7 +32,10 @@ const schema = z
       .regex(/^[0-9A-HJKMNP-TV-Z]{26}$/)
       .nullable()
       .default(null),
-    fingerprint: z.string().regex(/^[0-9a-f]{16}$/).optional(),
+    fingerprint: z
+      .string()
+      .regex(/^[0-9a-f]{16}$/)
+      .optional(),
   })
   .strict()
 
@@ -57,8 +55,19 @@ function previewOf(plan: ReturnType<typeof planVaultImport>) {
       action: p.action,
       placeholder: p.placeholder,
     })),
-    files: plan.files.slice(0, 200).map((f) => ({ name: f.name, path: f.path, bytes: f.bytes.length, referenced: f.referenced })),
-    canvases: plan.canvases.map((c) => ({ path: c.path, title: c.title, cards: c.doc.nodes.length })),
+    files: plan.files
+      .slice(0, 200)
+      .map((f) => ({
+        name: f.name,
+        path: f.path,
+        bytes: f.bytes.length,
+        referenced: f.referenced,
+      })),
+    canvases: plan.canvases.map((c) => ({
+      path: c.path,
+      title: c.title,
+      cards: c.doc.nodes.length,
+    })),
     issues: plan.issues.slice(0, 200),
     skipped: plan.skipped.slice(0, 100),
   }
@@ -85,11 +94,16 @@ export const POST = withRoute(async (req: Request) => {
       if (e instanceof VaultReadError) throw new ApiError(400, e.message)
       throw e
     }
-    if (body.fingerprint === undefined) return Response.json({ committed: false, preview: previewOf(plan) })
+    if (body.fingerprint === undefined)
+      return Response.json({ committed: false, preview: previewOf(plan) })
     if (body.fingerprint !== plan.fingerprint)
-      throw new ApiError(409, 'The archive or the workspace changed. Preview again before importing.', {
-        code: 'stale_import',
-      })
+      throw new ApiError(
+        409,
+        'The archive or the workspace changed. Preview again before importing.',
+        {
+          code: 'stale_import',
+        },
+      )
     const result = importStoredVault(workspaceId, plan)
     return Response.json({ committed: true, result }, { status: 201 })
   })

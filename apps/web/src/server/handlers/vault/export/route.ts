@@ -13,6 +13,14 @@ import { pageAction, pageScope } from '../../pages/route'
 export const GET = withRoute(async (req: Request) =>
   pageAction(() => {
     const out = exportStoredVault(pageScope(req))
+    // `encoding=base64` is for hosts whose request tunnel carries JSON only (worker and native).
+    if (new URL(req.url).searchParams.get('encoding') === 'base64')
+      return Response.json({
+        fileName: out.fileName,
+        counts: out.manifest.counts,
+        issues: out.issues,
+        dataBase64: Buffer.from(out.bytes).toString('base64'),
+      })
     return new Response(out.bytes as BodyInit, {
       headers: {
         'content-type': 'application/zip',

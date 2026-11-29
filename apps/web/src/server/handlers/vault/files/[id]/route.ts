@@ -17,6 +17,16 @@ export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: s
     const file = readWorkspaceFile(id, pageScope(req))
     if (!file) throw new ApiError(404, 'File not found')
     const inline = isInlineSafe(file.mime)
+    // JSON form for hosts whose request tunnel carries JSON only (worker and native). The type is
+    // the same safe one the raw route would send, so the page decides how to show it.
+    if (new URL(req.url).searchParams.get('encoding') === 'base64')
+      return Response.json({
+        id: file.id,
+        name: file.name,
+        mime: inline ? file.mime : 'application/octet-stream',
+        inline,
+        dataBase64: Buffer.from(file.data).toString('base64'),
+      })
     return new Response(file.data as BodyInit, {
       headers: {
         'content-type': inline ? file.mime : 'application/octet-stream',

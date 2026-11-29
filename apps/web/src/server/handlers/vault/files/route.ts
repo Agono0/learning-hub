@@ -26,8 +26,12 @@ export const POST = withRoute(async (req: Request) => {
   const body = await readJson(req, schema, { maxBytes: MAX_FILE_BODY_BYTES })
   const bytes = decodeBase64(body.dataBase64)
   if (!bytes) throw new ApiError(400, 'The file is not valid base64')
-  if (bytes.length > MAX_ATTACHMENT_BYTES) throw new ApiError(413, 'Attachments can be at most 12 MiB')
+  if (bytes.length > MAX_ATTACHMENT_BYTES)
+    throw new ApiError(413, 'Attachments can be at most 12 MiB')
   return pageAction(() =>
-    Response.json({ file: storeWorkspaceFile(pageScope(req), { name: body.name, bytes }) }, { status: 201 }),
+    Response.json(
+      { file: storeWorkspaceFile(pageScope(req), { name: body.name, bytes }) },
+      { status: 201 },
+    ),
   )
 })

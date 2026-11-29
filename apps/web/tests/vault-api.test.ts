@@ -32,7 +32,9 @@ beforeAll(async () => {
   }
 })
 async function workspace(name = 'V') {
-  const { workspace: w } = await (await H.workspaces.POST(req('workspaces', 'POST', { action: 'create', name }))).json()
+  const { workspace: w } = await (
+    await H.workspaces.POST(req('workspaces', 'POST', { action: 'create', name }))
+  ).json()
   return { id: w.id as string, scope: `workspaceId=${w.id}` }
 }
 async function page(scope: string, body: Record<string, unknown>) {
@@ -41,7 +43,9 @@ async function page(scope: string, body: Record<string, unknown>) {
   return (await res.json()).page as { id: string; title: string }
 }
 async function upload(scope: string, name: string, bytes: Uint8Array) {
-  const res = await H.files.POST(req(`vault/files?${scope}`, 'POST', { name, dataBase64: b64(bytes) }))
+  const res = await H.files.POST(
+    req(`vault/files?${scope}`, 'POST', { name, dataBase64: b64(bytes) }),
+  )
   expect(res.status).toBe(201)
   return (await res.json()).file as { id: string; name: string; mime: string }
 }
@@ -57,8 +61,12 @@ it('uploads, lists, serves and deletes an attachment with safe headers', async (
   expect(res.headers.get('x-content-type-options')).toBe('nosniff')
   expect(res.headers.get('content-security-policy')).toContain('sandbox')
   expect(Array.from(new Uint8Array(await res.arrayBuffer()))).toEqual(Array.from(PNG))
-  expect((await H.fileId.DELETE(req(`vault/files/${file.id}?${scope}`, 'DELETE'), ctx(file.id))).status).toBe(200)
-  expect((await H.fileId.GET(req(`vault/files/${file.id}?${scope}`), ctx(file.id))).status).toBe(404)
+  expect(
+    (await H.fileId.DELETE(req(`vault/files/${file.id}?${scope}`, 'DELETE'), ctx(file.id))).status,
+  ).toBe(200)
+  expect((await H.fileId.GET(req(`vault/files/${file.id}?${scope}`), ctx(file.id))).status).toBe(
+    404,
+  )
 })
 
 it('forces svg and unknown types to download instead of rendering', async () => {
@@ -82,9 +90,17 @@ it('keeps files inside their workspace', async () => {
 
 it('rejects bad uploads', async () => {
   const { scope } = await workspace()
-  expect((await H.files.POST(req(`vault/files?${scope}`, 'POST', { name: 'a', dataBase64: '***' }))).status).toBe(400)
-  expect((await H.files.POST(req(`vault/files?${scope}`, 'POST', { name: '', dataBase64: 'AA==' }))).status).toBe(400)
-  expect((await H.files.POST(req('vault/files', 'POST', { name: 'a', dataBase64: 'AA==' }))).status).toBe(400)
+  expect(
+    (await H.files.POST(req(`vault/files?${scope}`, 'POST', { name: 'a', dataBase64: '***' })))
+      .status,
+  ).toBe(400)
+  expect(
+    (await H.files.POST(req(`vault/files?${scope}`, 'POST', { name: '', dataBase64: 'AA==' })))
+      .status,
+  ).toBe(400)
+  expect(
+    (await H.files.POST(req('vault/files', 'POST', { name: 'a', dataBase64: 'AA==' }))).status,
+  ).toBe(400)
 })
 
 it('exports a zip that imports into another workspace through preview then commit', async () => {
@@ -103,10 +119,12 @@ it('exports a zip that imports into another workspace through preview then commi
 
   const dst = await workspace('Dst')
   const send = (extra: Record<string, unknown> = {}, status = 200) =>
-    H.imp.POST(req(`vault/import?${dst.scope}`, 'POST', { archiveBase64: b64(zipBytes), ...extra })).then(async (r: Response) => {
-      expect(r.status).toBe(status)
-      return r.json()
-    })
+    H.imp
+      .POST(req(`vault/import?${dst.scope}`, 'POST', { archiveBase64: b64(zipBytes), ...extra }))
+      .then(async (r: Response) => {
+        expect(r.status).toBe(status)
+        return r.json()
+      })
   const preview = await send()
   expect(preview.committed).toBe(false)
   expect(preview.preview.summary).toMatchObject({ pages: 3, create: 3, files: 1 })
@@ -115,27 +133,47 @@ it('exports a zip that imports into another workspace through preview then commi
   const done = await send({ fingerprint: preview.preview.fingerprint }, 201)
   expect(done.result).toMatchObject({ created: 3, files: 1 })
   const pages = (await (await H.pages.GET(req(`pages?${dst.scope}`))).json()).pages
-  expect(pages.map((p: { title: string }) => p.title).sort()).toEqual(['Course', 'Figures', 'Week 1'])
+  expect(pages.map((p: { title: string }) => p.title).sort()).toEqual([
+    'Course',
+    'Figures',
+    'Week 1',
+  ])
   const runs = await (await H.runs.GET(req(`vault/runs?${dst.scope}`))).json()
   expect(runs.runs).toHaveLength(1)
   // A second import of the same zip skips pages whose ids already exist here.
   const again = await send()
   expect(again.preview.summary.skip).toBe(0)
   // Undo.
-  const undo = await H.runId.DELETE(req(`vault/runs/${done.result.runId}?${dst.scope}`, 'DELETE'), ctx(done.result.runId))
+  const undo = await H.runId.DELETE(
+    req(`vault/runs/${done.result.runId}?${dst.scope}`, 'DELETE'),
+    ctx(done.result.runId),
+  )
   expect(undo.status).toBe(200)
   expect((await (await H.pages.GET(req(`pages?${dst.scope}`))).json()).pages).toHaveLength(0)
-  expect((await H.runId.DELETE(req(`vault/runs/${done.result.runId}?${dst.scope}`, 'DELETE'), ctx(done.result.runId))).status).toBe(400)
+  expect(
+    (
+      await H.runId.DELETE(
+        req(`vault/runs/${done.result.runId}?${dst.scope}`, 'DELETE'),
+        ctx(done.result.runId),
+      )
+    ).status,
+  ).toBe(400)
 })
 
 it('refuses a stale fingerprint, bad archives, bad parents and unknown policies', async () => {
   const { scope } = await workspace()
   const zip = zipSync({ 'a.md': strToU8('hello') })
   const post = (body: unknown) => H.imp.POST(req(`vault/import?${scope}`, 'POST', body))
-  expect((await post({ archiveBase64: b64(zip), fingerprint: '0000000000000000' })).status).toBe(409)
-  expect((await post({ archiveBase64: b64(strToU8('not a zip at all, not even close')) })).status).toBe(400)
+  expect((await post({ archiveBase64: b64(zip), fingerprint: '0000000000000000' })).status).toBe(
+    409,
+  )
+  expect(
+    (await post({ archiveBase64: b64(strToU8('not a zip at all, not even close')) })).status,
+  ).toBe(400)
   expect((await post({ archiveBase64: '***' })).status).toBe(400)
-  expect((await post({ archiveBase64: b64(zip), parentId: '01ARZ3NDEKTSV4RRFFQ69G5FAV' })).status).toBe(404)
+  expect(
+    (await post({ archiveBase64: b64(zip), parentId: '01ARZ3NDEKTSV4RRFFQ69G5FAV' })).status,
+  ).toBe(404)
   expect((await post({ archiveBase64: b64(zip), onExisting: 'delete' })).status).toBe(400)
   expect((await post({ archiveBase64: b64(zip), extra: 1 })).status).toBe(400)
 })
@@ -152,14 +190,26 @@ it('imports a foreign Obsidian vault under a chosen parent', async () => {
   const { preview } = await res.json()
   expect(preview.summary).toMatchObject({ pages: 2, files: 1 })
   const done = await H.imp.POST(
-    req(`vault/import?${scope}`, 'POST', { archiveBase64: b64(zip), parentId: parent.id, fingerprint: undefined }),
+    req(`vault/import?${scope}`, 'POST', {
+      archiveBase64: b64(zip),
+      parentId: parent.id,
+      fingerprint: undefined,
+    }),
   )
   const again = (await done.json()).preview
   const commit = await H.imp.POST(
-    req(`vault/import?${scope}`, 'POST', { archiveBase64: b64(zip), parentId: parent.id, fingerprint: again.fingerprint }),
+    req(`vault/import?${scope}`, 'POST', {
+      archiveBase64: b64(zip),
+      parentId: parent.id,
+      fingerprint: again.fingerprint,
+    }),
   )
   expect(commit.status).toBe(201)
-  const pages = (await (await H.pages.GET(req(`pages?${scope}`))).json()).pages as { id: string; title: string; parentId: string | null }[]
+  const pages = (await (await H.pages.GET(req(`pages?${scope}`))).json()).pages as {
+    id: string
+    title: string
+    parentId: string | null
+  }[]
   const home = pages.find((p) => p.title === 'Home')!
   expect(home.parentId).toBe(parent.id)
   const leaf = pages.find((p) => p.title === 'Leaf')!
@@ -185,13 +235,18 @@ it('creates, saves, exports and re-imports a canvas with page cards', async () =
   )
   expect(create.status).toBe(201)
   const { canvas } = await create.json()
-  const exp = await H.canvasExport.GET(req(`vault/canvases/${canvas.id}/export?${scope}`), ctx(canvas.id))
+  const exp = await H.canvasExport.GET(
+    req(`vault/canvases/${canvas.id}/export?${scope}`),
+    ctx(canvas.id),
+  )
   expect(exp.headers.get('content-disposition')).toContain('Board.canvas')
   const text = await exp.text()
   const json = JSON.parse(text)
   expect(json.nodes[0]).toMatchObject({ type: 'file', file: 'Alpha.md' })
   expect(json.nodes[1]).toMatchObject({ type: 'file', file: 'attachments/pic.png' })
-  const imported = await H.canvasImport.POST(req(`vault/canvases/import?${scope}`, 'POST', { text, title: 'Copy' }))
+  const imported = await H.canvasImport.POST(
+    req(`vault/canvases/import?${scope}`, 'POST', { text, title: 'Copy' }),
+  )
   expect(imported.status).toBe(201)
   const copy = (await imported.json()).canvas
   expect(copy.doc.nodes.map((n: { type: string }) => n.type)).toEqual(['page', 'file', 'text'])
@@ -202,18 +257,36 @@ it('creates, saves, exports and re-imports a canvas with page cards', async () =
     ctx(canvas.id),
   )
   expect((await patched.json()).canvas.doc.nodes).toHaveLength(0)
-  const renamed = await H.canvasId.PATCH(req(`vault/canvases/${canvas.id}?${scope}`, 'PATCH', { title: 'Renamed' }), ctx(canvas.id))
+  const renamed = await H.canvasId.PATCH(
+    req(`vault/canvases/${canvas.id}?${scope}`, 'PATCH', { title: 'Renamed' }),
+    ctx(canvas.id),
+  )
   expect((await renamed.json()).canvas.title).toBe('Renamed')
   expect((await H.canvases.GET(req(`vault/canvases?${scope}`))).status).toBe(200)
-  expect((await H.canvasId.DELETE(req(`vault/canvases/${canvas.id}?${scope}`, 'DELETE'), ctx(canvas.id))).status).toBe(200)
-  expect((await H.canvasId.GET(req(`vault/canvases/${canvas.id}?${scope}`), ctx(canvas.id))).status).toBe(404)
+  expect(
+    (await H.canvasId.DELETE(req(`vault/canvases/${canvas.id}?${scope}`, 'DELETE'), ctx(canvas.id)))
+      .status,
+  ).toBe(200)
+  expect(
+    (await H.canvasId.GET(req(`vault/canvases/${canvas.id}?${scope}`), ctx(canvas.id))).status,
+  ).toBe(404)
 })
 
 it('rejects invalid canvas documents and unreadable canvas files', async () => {
   const { scope } = await workspace()
-  const bad = { nodes: [{ id: 'a', type: 'link', url: 'javascript:alert(1)', x: 0, y: 0, width: 100, height: 100 }], edges: [] }
-  expect((await H.canvases.POST(req(`vault/canvases?${scope}`, 'POST', { doc: bad }))).status).toBe(400)
-  expect((await H.canvasImport.POST(req(`vault/canvases/import?${scope}`, 'POST', { text: 'not json' }))).status).toBe(400)
+  const bad = {
+    nodes: [
+      { id: 'a', type: 'link', url: 'javascript:alert(1)', x: 0, y: 0, width: 100, height: 100 },
+    ],
+    edges: [],
+  }
+  expect((await H.canvases.POST(req(`vault/canvases?${scope}`, 'POST', { doc: bad }))).status).toBe(
+    400,
+  )
+  expect(
+    (await H.canvasImport.POST(req(`vault/canvases/import?${scope}`, 'POST', { text: 'not json' })))
+      .status,
+  ).toBe(400)
 })
 
 it('lays the page tree out as a canvas', async () => {
@@ -221,11 +294,36 @@ it('lays the page tree out as a canvas', async () => {
   const root = await page(scope, { title: 'Root' })
   await page(scope, { title: 'A', parentId: root.id })
   await page(scope, { title: 'B', parentId: root.id })
-  const res = await H.canvases.POST(req(`vault/canvases?${scope}`, 'POST', { layout: 'tree', title: 'Map' }))
+  const res = await H.canvases.POST(
+    req(`vault/canvases?${scope}`, 'POST', { layout: 'tree', title: 'Map' }),
+  )
   const { canvas } = await res.json()
   expect(canvas.doc.nodes).toHaveLength(3)
   expect(canvas.doc.edges).toHaveLength(2)
-  const grid = await (await H.canvases.POST(req(`vault/canvases?${scope}`, 'POST', { layout: 'grid' }))).json()
+  const grid = await (
+    await H.canvases.POST(req(`vault/canvases?${scope}`, 'POST', { layout: 'grid' }))
+  ).json()
   expect(grid.canvas.title).toBe('Page map')
   expect(strFromU8(strToU8('ok'))).toBe('ok')
+})
+
+it('serves the export and an attachment as JSON for hosts without binary tunnels', async () => {
+  const { scope } = await workspace()
+  await page(scope, { title: 'One', markdown: 'x' })
+  const f = await upload(scope, 'pic.png', PNG)
+  const exp = await (await H.exp.GET(req(`vault/export?${scope}&encoding=base64`))).json()
+  expect(exp.fileName).toMatch(/vault\.zip$/)
+  expect(Object.keys(unzipSync(new Uint8Array(Buffer.from(exp.dataBase64, 'base64'))))).toContain(
+    'One.md',
+  )
+  const file = await (
+    await H.fileId.GET(req(`vault/files/${f.id}?${scope}&encoding=base64`), ctx(f.id))
+  ).json()
+  expect(file).toMatchObject({ mime: 'image/png', inline: true })
+  expect(Array.from(Buffer.from(file.dataBase64, 'base64'))).toEqual(Array.from(PNG))
+  const svg = await upload(scope, 'x.svg', strToU8('<svg/>'))
+  const sv = await (
+    await H.fileId.GET(req(`vault/files/${svg.id}?${scope}&encoding=base64`), ctx(svg.id))
+  ).json()
+  expect(sv).toMatchObject({ mime: 'application/octet-stream', inline: false })
 })

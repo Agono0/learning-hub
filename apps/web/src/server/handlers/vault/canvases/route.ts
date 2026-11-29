@@ -5,7 +5,11 @@
  * from the page tree (`layout: "tree"` or `"grid"`, one page card per live page).
  */
 import { z } from 'zod'
-import { createPageTreeCanvas, createWorkspaceCanvas, listWorkspaceCanvases } from '@learning-hub/db'
+import {
+  createPageTreeCanvas,
+  createWorkspaceCanvas,
+  listWorkspaceCanvases,
+} from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
 import { pageAction, pageScope } from '../../pages/route'
 

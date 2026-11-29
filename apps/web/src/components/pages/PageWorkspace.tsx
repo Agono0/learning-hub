@@ -4,6 +4,8 @@ import React, { useEffect, useRef, useState } from 'react'
 import type { Page } from '@learning-hub/core/pages/index'
 import { PageTree } from './PageTree'
 import { DailyNotes } from './DailyNotes'
+import { VaultPanel } from './VaultPanel'
+import { AttachmentStrip } from './AttachmentStrip'
 import { VersionList } from '@/components/history/VersionList'
 import { pageLink, readRecentPages, recordRecentPage, type RecentPage } from '@/lib/page-navigation'
 import { pagesRequest, type StoredPageDetail, type WorkspaceSummary } from '@/lib/pages-api'
@@ -277,6 +279,19 @@ export function PageWorkspace() {
               New page
             </button>
           </div>
+          <VaultPanel
+            workspaceId={workspaceId}
+            pages={pages}
+            onImported={() => void refresh(workspaceId)}
+            onInsertEmbed={
+              detail && !readOnly
+                ? (md) => {
+                    setMarkdown((m) => `${m}${m.endsWith('\n') || m === '' ? '' : '\n\n'}${md}\n`)
+                    setDirty(true)
+                  }
+                : undefined
+            }
+          />
           <DailyNotes
             workspaceId={workspaceId}
             disabled={busy}
@@ -487,6 +502,7 @@ export function PageWorkspace() {
                   setDirty(true)
                 }}
               />
+              <AttachmentStrip workspaceId={workspaceId} markdown={markdown} />
               <div className="mt-4 flex flex-wrap gap-2">
                 <button
                   className={`${classes} bg-neutral-800! text-white! dark:bg-neutral-100! dark:text-neutral-900! disabled:opacity-50`}
