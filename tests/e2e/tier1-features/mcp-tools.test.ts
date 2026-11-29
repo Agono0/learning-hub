@@ -211,6 +211,19 @@ describe('Tier 1: MCP Server Tools Execution', () => {
     expect(writeRes.entry.date).toBe('2026-11-09')
     expect(writeRes.entry.mood).toBe(5)
 
+    // an empty or over-length write is refused and creates nothing
+    const emptyRes = await client.callTool<{ ok: boolean; error: string }>('journal_write', {
+      date: '2026-11-13',
+    })
+    expect(emptyRes.ok).toBe(false)
+    expect(emptyRes.error).toContain('Write something')
+    const blankRes = await client.callTool<{ ok: boolean; error: string }>('journal_write', {
+      date: '2026-11-13',
+      smallWins: '   ',
+    })
+    expect(blankRes.ok).toBe(false)
+    expect(blankRes.error).toContain('Write something')
+
     // 4. journal_search
     const searchRes = await client.callTool<{
       ok: boolean

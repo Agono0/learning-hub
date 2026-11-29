@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { eloUpdate, outcomeFrom, streakBonus } from '../src/elo'
 import { levelFromXp, levelProgress, xpForLevel } from '../src/xp'
-import { moodEmoji, moodLabel, weeklyPrompts } from '../src/journal'
+import { moodEmoji, moodLabel, validateJournalEntry, weeklyPrompts } from '../src/journal'
 
 describe('elo', () => {
   it('maps grade + confidence to an outcome in [0,1]', () => {
@@ -90,5 +90,25 @@ describe('journal helpers', () => {
     expect(moodEmoji(Number.NaN)).toBe('😐')
     expect(moodLabel(3)).toBe('okay')
     expect(moodLabel(4.4)).toBe('good')
+  })
+})
+
+describe('validateJournalEntry limits', () => {
+  it('rejects over-length fields and accepts the limits', () => {
+    const long = validateJournalEntry({ smallWins: 'a'.repeat(2001) })
+    expect(long.ok).toBe(false)
+    expect(long.errors).toContain('Small wins must be at most 2000 characters.')
+    expect(validateJournalEntry({ smallWins: 'a'.repeat(2000) }).ok).toBe(true)
+    expect(validateJournalEntry({ gratitude: 'a'.repeat(2001) }).errors).toContain(
+      'Gratitude must be at most 2000 characters.',
+    )
+    expect(validateJournalEntry({ worryDump: 'a'.repeat(4001) }).errors).toContain(
+      'Worry dump must be at most 4000 characters.',
+    )
+    expect(validateJournalEntry({ worryDump: 'a'.repeat(4000) }).ok).toBe(true)
+  })
+
+  it('still counts whitespace-only text as empty', () => {
+    expect(validateJournalEntry({ smallWins: '   ' }).ok).toBe(false)
   })
 })

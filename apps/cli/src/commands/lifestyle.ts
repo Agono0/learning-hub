@@ -1,9 +1,9 @@
 /**
  * Habits, Journal, and Physio CLI commands.
  */
-import { numFlag, optNumFlag } from '../flags'
+import { FlagError, numFlag, optNumFlag } from '../flags'
 import { type RegisteredCommand } from './registry'
-import { dayKey } from '@learning-hub/core'
+import { dayKey, validateJournalEntry } from '@learning-hub/core'
 import {
   checkinHabit,
   getJournalEntry,
@@ -110,9 +110,15 @@ export function journalCommand(args: string[]): void {
     const date = parseFlag(args, '--date') ?? dayKey(new Date(), 0)
     const moodStr = parseFlag(args, '--mood')
     const mood = optNumFlag(moodStr, '--mood', { int: true, min: 1, max: 5 })
-    const smallWins = parseFlag(args, '--wins')
-    const gratitude = parseFlag(args, '--gratitude')
-    const worryDump = parseFlag(args, '--worry')
+    // omitted flags leave the stored field alone; a blank value clears it
+    const trim = (v?: string): string | null | undefined =>
+      v === undefined ? undefined : v.trim() === '' ? null : v.trim()
+    const smallWins = trim(parseFlag(args, '--wins'))
+    const gratitude = trim(parseFlag(args, '--gratitude'))
+    const worryDump = trim(parseFlag(args, '--worry'))
+
+    const validation = validateJournalEntry({ mood, smallWins, gratitude, worryDump })
+    if (!validation.ok) throw new FlagError(validation.errors.join(' '))
 
     const res = upsertJournalEntry({
       date,
