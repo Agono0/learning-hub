@@ -66,7 +66,7 @@ All entries: **original idea**. Template: `../00-entry-template.md`. Repo checke
 - **Data:** `paper_questions` and `paper_topic_map` tables (`new`).
 - **UI:** a blueprint table with a coverage bar; link to existing `apps/web/src/components/blueprints/BlueprintStudio.tsx`, which exists, `unknown` how it relates.
 - **Repo placement:** `packages/core/src/exam-prep/` (extend), handlers under `exam-prep`.
-- **Dependencies:** course and exam entries in area 10, PLN-100.
+- **Dependencies:** course and exam entries in area 10, the recurrence and dates entries in area 19 (PLN-101).
 - **Acceptance:**
   - [ ] Counts by topic and year match the tagged rows.
   - [ ] Gap list excludes topics with enough due-and-learned cards (threshold is a setting).
