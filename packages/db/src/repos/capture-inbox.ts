@@ -76,7 +76,7 @@ function addDays(date: string, days: number): string {
 
 /** The state a row presents today: legacy `processed` and a due deferral are folded in on read, never written. */
 function effectiveState(row: CaptureRow, today: string): number {
-  const s = row.triageState
+  const s = row.triageState ?? 0
   if (s === 0 && row.processed) return 1
   if (s === 2 && row.deferredUntil !== null && row.deferredUntil <= today) return 0
   return s

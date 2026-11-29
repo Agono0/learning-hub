@@ -58,6 +58,26 @@ describe('057 capture-triage', () => {
     ])
   })
 
+  it('keeps every new column nullable so an older device row can be merged', () => {
+    const raw = open()
+    runMigrations(raw, [captureTriageMigration])
+    const info = raw.pragma('table_info("quick_captures")') as {
+      name: string
+      notnull: number
+      dflt_value: string | null
+    }[]
+    for (const name of [
+      'triage_state',
+      'deferred_until',
+      'accepted_at',
+      'accepted_ref',
+      'discarded_at',
+    ]) {
+      expect(info.find((c) => c.name === name)?.notnull).toBe(0)
+    }
+    expect(info.find((c) => c.name === 'triage_state')?.dflt_value).toBe('0')
+  })
+
   it('is idempotent: a second run changes nothing, even after rows were triaged', () => {
     const raw = open()
     runMigrations(raw, [captureTriageMigration])

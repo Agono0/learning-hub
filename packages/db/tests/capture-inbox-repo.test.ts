@@ -11,6 +11,7 @@ import {
   deferCapture,
   discardCapture,
   initDb,
+  mergeBackup,
   listInbox,
   listQuickCaptures,
   markQuickCaptureProcessed,
@@ -229,5 +230,29 @@ describe('compatibility with the legacy quick capture functions', () => {
     markQuickCaptureProcessed(c.id, false)
     expect(row(c.id)).toMatchObject({ triageState: 1, processed: false })
     expect(listInbox({ state: 'accepted' }).map((i) => i.id)).toEqual([c.id])
+  })
+})
+
+describe('sync compatibility with older devices', () => {
+  it('a NULL triage_state reads as new', () => {
+    const c = createQuickCapture({ text: 'null state' })
+    db.$client.exec(`UPDATE quick_captures SET triage_state = NULL WHERE id = ${c.id}`)
+    expect(listInbox({ state: 'new', today: TODAY }).map((i) => i.id)).toEqual([c.id])
+  })
+
+  it('merging OLD-shaped rows (no triage columns) into this db passes as a whole', async () => {
+    const old = (text: string, at: string) => ({ id: 0, text, processed: 0, created_at: at })
+    const rows = [
+      { ...old('from old device 1', '2026-01-01T00:00:00.001Z'), id: 501 },
+      { ...old('from old device 2', '2026-01-01T00:00:00.002Z'), id: 502 },
+    ]
+    const result = await mergeBackup({
+      version: 1,
+      exportedAt: '2026-01-02T00:00:00.000Z',
+      tables: { quick_captures: rows },
+    })
+    expect(result.inserted).toBe(2)
+    const items = listInbox({ state: 'new', today: TODAY })
+    expect(items.map((i) => i.text).sort()).toEqual(['from old device 1', 'from old device 2'])
   })
 })

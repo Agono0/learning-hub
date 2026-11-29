@@ -1679,7 +1679,7 @@ export const quickCaptures = table(
       .notNull()
       .$defaultFn(() => new Date().toISOString()),
     /** Inbox triage (migration 057): 0 new, 1 accepted, 2 deferred, 3 discarded. `processed` mirrors it (true unless 0). */
-    triageState: integer('triage_state').notNull().default(0),
+    triageState: integer('triage_state').default(0),
     /** YYYY-MM-DD, only while triageState is 2. */
     deferredUntil: text('deferred_until'),
     acceptedAt: text('accepted_at'),
