@@ -905,5 +905,14 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-5502..ARE-5507 exam room announcement language rule depth (`890-exam-room-announcement-language-rule-depth.md`)
 - ARE-5508..ARE-5513 exam room announcement history rule depth (`891-exam-room-announcement-history-rule-depth.md`)
 - ARE-5514..ARE-5519 exam room announcement log rule depth (`892-exam-room-announcement-log-rule-depth.md`)
+- ARE-5520..ARE-5525 exam result slip content rule depth (`893-exam-result-slip-content-rule-depth.md`)
+- ARE-5526..ARE-5531 exam result slip wording rule depth (`894-exam-result-slip-wording-rule-depth.md`)
+- ARE-5532..ARE-5537 exam result slip language rule depth (`895-exam-result-slip-language-rule-depth.md`)
+- ARE-5538..ARE-5543 exam result slip digit rule depth (`896-exam-result-slip-digit-rule-depth.md`)
+- ARE-5544..ARE-5549 exam result slip calendar rule depth (`897-exam-result-slip-calendar-rule-depth.md`)
+- ARE-5550..ARE-5555 exam result slip access rule depth (`898-exam-result-slip-access-rule-depth.md`)
+- ARE-5556..ARE-5561 exam result slip print rule depth (`899-exam-result-slip-print-rule-depth.md`)
+- ARE-5562..ARE-5567 exam result slip privacy rule depth (`900-exam-result-slip-privacy-rule-depth.md`)
+- ARE-5568..ARE-5573 exam result slip log rule depth (`901-exam-result-slip-log-rule-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
