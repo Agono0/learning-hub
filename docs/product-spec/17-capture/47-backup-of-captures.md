@@ -152,21 +152,29 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 
 ### BCK-008 Backup tests
 - **Parent / sub-features:** BCK-001.
-- **What it does:** Round trip tests with large and odd data.
+- **What it does:** Round trip tests for the capture export and import with odd names, empty media and large counts, with exact expected checks.
 - **Rules and edge cases:**
-  1. Unicode names.
-  2. Long paths.
-  3. Empty media.
-  4. Large counts.
-  5. CI.
-- **Data:** none.
-- **API and events:** none.
-- **UI:** a screen or setting.
+  1. Round trip rule: export then import into an empty store must give the same set of ids, bodies and media hashes; the manifest checksum list must match the zip entries.
+  2. Unicode: capture titles 'مذكرة 1', 'ノート', 'e\u0301' (decomposed e acute) produce file names that survive the zip, and import restores the titles byte for byte; the file name uses the id and not the title, so characters never break paths.
+  3. Long paths: a title of 300 characters yields a file name of at most 100 characters made of the id; the full title stays in the manifest.
+  4. Empty media: a capture whose media file has 0 bytes is exported with `size: 0`, flagged in the manifest and imported as 'media missing' without failing the import.
+  5. Large counts: 10000 captures with 2000 media files export with progress events at least every 500 items and use no more than 200 MB of memory (streaming, proposal limit).
+  6. Cancel at item 4000 leaves no partial zip and no change to the store.
+  7. Corrupt zip entry: one entry with a wrong checksum is reported by name, and the other entries import.
+- **Data:** Fixtures: 3 unicode titles, 1 title of 300 characters, 1 zero byte media file, a generated set of 10000 captures.
+- **API and events:** Functions under test: `exportCaptures(store, sink)`, `importCaptures(source, store)`, `verifyManifest(zip)`.
+- **UI:** Progress text 'Exported 4000 of 10000' and a Cancel button that is focusable and named.
 - **Repo placement:** `packages/core/src/backup/tests.ts` (new), tests `packages/core/tests/tests.test.ts` (new)
 - **Dependencies:** BCK-001
 - **Acceptance:**
-  - [ ] Round trip passes.
-- **Test plan:** CI.
+  - [ ] Ids, bodies and media hashes are equal after the round trip.
+  - [ ] The three unicode titles are restored byte for byte.
+  - [ ] The 300 character title appears whole in the manifest and as at most 100 characters in the file name.
+  - [ ] A zero byte media file imports as 'media missing' without failure.
+  - [ ] Cancel at 4000 leaves no zip and no store change.
+  - [ ] A corrupt entry is named and others import.
+- **Test plan:** Vitest `packages/core/tests/backup-roundtrip.test.ts`: `roundtrip_equal_ids_bodies_hashes`, `unicode_titles_byte_equal`, `long_title_file_name_100`, `zero_byte_media_flagged`, `ten_thousand_progress_every_500`, `memory_under_200mb_streaming`, `cancel_at_4000_no_partial`, `corrupt_entry_named`.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[ ]` the export code does not exist; import side effects follow the sync merge rules in `packages/db/src/sync.ts` (read).
 - **Arabic and RTL:** no direction-specific behavior.
+

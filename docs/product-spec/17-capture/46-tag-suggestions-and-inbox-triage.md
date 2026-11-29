@@ -152,21 +152,28 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 
 ### TGS-008 Triage tests
 - **Parent / sub-features:** TGS-001.
-- **What it does:** Tests for keys, suggestions and undo.
+- **What it does:** Named tests for triage keys, suggestion ranking and undo, with fixed inbox contents and exact expected results.
 - **Rules and edge cases:**
-  1. Key map tests.
-  2. Suggestion ranking tests.
-  3. Undo cases.
-  4. A11y checks.
-  5. CI.
-- **Data:** none.
-- **API and events:** none.
-- **UI:** a screen or setting.
+  1. Key map: `c` opens course choice, `t` tag, `k` task, `e` archive, `s` skip, `z` undo (key letters are a proposal); an unmapped key does nothing and does not move focus.
+  2. Single key rule: keys fire only when focus is not in a text field; typing 'c' in the tag input must not open the course chooser.
+  3. Progress: an inbox of 5 captures shows '1 of 5' and after 2 filed and 1 skipped shows '4 of 5' with 2 left to decide (skipped items return at the end).
+  4. Suggestion ranking with fixed data: capture text 'refraction of light' and courses Physics (keywords: light, optics), Biology (keywords: cell) ranks Physics first; a tie breaks by most recently used course.
+  5. Undo: filing capture 3 into Physics then pressing undo restores it to the inbox at position 3; undo twice in a row undoes two steps up to 10 steps (proposal); after 10 steps the oldest undo is dropped.
+  6. A skipped capture is never lost: closing triage and reopening shows it again.
+  7. Screen reader mode offers 4 buttons per capture instead of key shortcuts, and each button has the same effect as its key (checked by calling both and comparing results).
+- **Data:** Fixtures: inbox of 5 captures, 2 courses with keywords, an undo stack of 12 operations.
+- **API and events:** Functions under test: `mapKey(event, focusTarget)`, `rankCourses(text, courses, recents)`, `fileCapture`, `undoLast`.
+- **UI:** Render test: progress text, focus moves to the next capture after filing, polite announcement 'Filed to Physics. 4 left'.
 - **Repo placement:** `packages/core/src/triage/tests.ts` (new), tests `packages/core/tests/tests.test.ts` (new)
 - **Dependencies:** TGS-001
 - **Acceptance:**
-  - [ ] Key map covered.
-- **Test plan:** CI.
+  - [ ] Typing in a text field fires no triage key.
+  - [ ] Physics ranks above Biology for the fixture.
+  - [ ] '4 of 5' appears after 2 filed and 1 skipped.
+  - [ ] Undo restores position 3.
+  - [ ] The 11th undo step is not available.
+- **Test plan:** Vitest `packages/core/tests/triage.test.ts`: `unmapped_key_noop`, `key_ignored_in_text_field`, `progress_after_2_filed_1_skipped`, `rank_physics_over_biology`, `tie_breaks_by_recent_course`, `undo_restores_position_3`, `undo_stack_capped_10`, `skipped_returns_at_end`, `button_and_key_same_result`.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[ ]` triage functions do not exist.
 - **Arabic and RTL:** no direction-specific behavior.
+

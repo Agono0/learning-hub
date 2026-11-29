@@ -151,21 +151,28 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 
 ### ZNE-008 Region tests
 - **Parent / sub-features:** ZNE-001.
-- **What it does:** Tests for store, search and export.
+- **What it does:** Named tests for region marks on ink pages: storage, search, export and undo, with exact coordinates and expected outputs.
 - **Rules and edge cases:**
-  1. Store cases.
-  2. Search cases.
-  3. Export cases.
-  4. Undo cases.
-  5. CI.
-- **Data:** none.
-- **API and events:** none.
-- **UI:** a screen or setting.
+  1. Store: a region `{x:0.1,y:0.2,w:0.3,h:0.1}` in page fractions is saved with label 'Diagram'; a region with an empty label is rejected with `label_required`; a region with `w` 0 is rejected with `empty_region`.
+  2. Page size independence: the same region on a 1000 by 1400 page is 100,280 to 400,420 pixels and on a 500 by 700 page is 50,140 to 200,210; both must round trip to the same fractions within 0.001.
+  3. Clamp: dragging a region so that `x + w` exceeds 1 clamps `x` to `1 - w`.
+  4. Keyboard alternative: arrow keys move by 0.01 and Shift plus arrow resizes by 0.01; Escape cancels and restores the old rectangle.
+  5. Search: searching 'diag' finds the region labeled 'Diagram' and shows page number; searching Arabic labels uses the shelf fold from SHL-007.
+  6. Export: regions are exported as a list with label, page, and fractions in JSON and as a text list 'Page 3: Diagram'; the order is page then y then x.
+  7. Undo: delete then undo restores the same id and label.
+- **Data:** Fixtures: 2 page sizes, 6 regions across 3 pages, 1 Arabic label.
+- **API and events:** Functions under test: `saveRegion`, `toPixels(region, size)`, `fromPixels`, `moveRegion`, `searchRegions`, `exportRegions`.
+- **UI:** Render test: a region has a label, a pattern plus color, and focus ring; arrow keys change it by the stated step.
 - **Repo placement:** `packages/core/src/zones/tests.ts` (new), tests `packages/core/tests/tests.test.ts` (new)
 - **Dependencies:** ZNE-001
 - **Acceptance:**
-  - [ ] Cases pass.
-- **Test plan:** CI.
+  - [ ] Empty label and zero width are rejected with the named codes.
+  - [ ] The two page sizes give the stated pixels and the same fractions within 0.001.
+  - [ ] A drag past the edge clamps x to 1 minus w.
+  - [ ] Export order is page, y, x.
+  - [ ] Undo restores id and label.
+- **Test plan:** Vitest `packages/core/tests/regions.test.ts`: `empty_label_rejected`, `zero_width_rejected`, `pixels_1000x1400`, `pixels_500x700`, `roundtrip_fraction_0_001`, `drag_clamps_to_edge`, `arrow_moves_0_01`, `escape_restores`, `search_diag_finds_diagram`, `export_sorted_page_y_x`, `delete_undo_same_id`.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[ ]` region functions do not exist; the ink canvas is `apps/web/src/ui/InkPad.tsx` (read) which has no region support.
 - **Arabic and RTL:** no direction-specific behavior.
+
