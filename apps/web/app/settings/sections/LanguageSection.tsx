@@ -64,6 +64,7 @@ function EnumRow({
 export function LanguageSection() {
   const locale = useStoredSetting<string>('language.locale')
   const calendar = useStoredSetting<string>('language.calendar')
+  const numerals = useStoredSetting<string>('language.numerals')
   const direction = useStoredSetting<string>('language.direction-override')
   const { t } = createTranslator(locale)
   const fmt = useAppFormatters()
@@ -94,6 +95,16 @@ export function LanguageSection() {
         optionLabel={(opt) => t(`settings.language.calendar.${opt}`)}
         value={calendar}
         onChange={(next) => writeStoredSetting('language.calendar', next)}
+        t={t}
+      />
+      <EnumRow
+        id="language-numerals"
+        labelKey="settings.language.numerals.label"
+        descriptionKey="settings.language.numerals.description"
+        options={['auto', 'latn', 'arab']}
+        optionLabel={(opt) => t(`settings.language.numerals.${opt}`)}
+        value={numerals}
+        onChange={(next) => writeStoredSetting('language.numerals', next)}
         t={t}
       />
       <EnumRow

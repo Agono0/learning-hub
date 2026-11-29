@@ -14,6 +14,17 @@
  */
 import { ar } from './catalogs/ar'
 import { en } from './catalogs/en'
+import { withNumberingSystem, type NumeralPreference } from './format-options'
+import { formatMessage, hasPlural } from './plural'
+import { localeChain } from './fallback'
+
+export * from './format-options'
+export * from './plural'
+export * from './compact'
+export * from './fallback'
+export * from './collation'
+export * from './isolate'
+export * from './pseudo'
 
 /** Locales with shipped catalogs. */
 export const SUPPORTED_LOCALES = ['en', 'ar'] as const
@@ -63,14 +74,14 @@ export function createTranslator(
   locale: string,
   catalogs: Record<string, Record<string, string>> = CATALOGS,
 ): Translator {
-  const resolved: SupportedLocale = isSupportedLocale(locale) ? locale : DEFAULT_LOCALE
+  const chain = localeChain(locale)
+  const resolved: SupportedLocale = chain.find(isSupportedLocale) ?? DEFAULT_LOCALE
   const lookup = (key: string): string | undefined => {
-    const direct = catalogs[resolved]?.[key]
-    if (direct !== undefined) return direct
-    const base = baseLanguage(resolved)
-    const baseHit = catalogs[base]?.[key]
-    if (baseHit !== undefined) return baseHit
-    return catalogs[DEFAULT_LOCALE]?.[key]
+    for (const tag of chain) {
+      const hit = catalogs[tag]?.[key]
+      if (hit !== undefined) return hit
+    }
+    return undefined
   }
   return {
     locale: resolved,
@@ -78,6 +89,7 @@ export function createTranslator(
     t(key, params) {
       const template = lookup(key) ?? key
       if (!params) return template
+      if (hasPlural(template)) return formatMessage(template, params, resolved)
       return template.replace(/\{(\w+)\}/g, (m, name: string) =>
         params[name] === undefined ? m : String(params[name]),
       )
@@ -96,17 +108,22 @@ export function formatNumber(
   value: number,
   locale: string,
   options?: Intl.NumberFormatOptions,
+  numerals?: NumeralPreference | string | null,
 ): string {
-  return new Intl.NumberFormat(withLatinDigits(locale), options).format(value)
+  return new Intl.NumberFormat(withNumberingSystem(locale, numerals), options).format(value)
 }
 
 /** Formats a duration in minutes as "h:mm" using locale digits rules. */
-export function formatMinutes(totalMinutes: number, locale: string): string {
+export function formatMinutes(
+  totalMinutes: number,
+  locale: string,
+  numerals?: NumeralPreference | string | null,
+): string {
   const minutes = Math.max(0, Math.round(totalMinutes))
   const h = Math.floor(minutes / 60)
   const m = minutes % 60
-  const mm = formatNumber(m, locale).padStart(2, '0')
-  return `${formatNumber(h, locale)}:${mm}`
+  const mm = formatNumber(m, locale, undefined, numerals).padStart(2, '0')
+  return `${formatNumber(h, locale, undefined, numerals)}:${mm}`
 }
 
 /** Formats a date for headers, Gregorian, locale month names. */
@@ -114,8 +131,9 @@ export function formatDate(
   date: Date,
   locale: string,
   options?: Intl.DateTimeFormatOptions,
+  numerals?: NumeralPreference | string | null,
 ): string {
-  return new Intl.DateTimeFormat(withLatinDigits(locale), {
+  return new Intl.DateTimeFormat(withNumberingSystem(locale, numerals), {
     year: 'numeric',
     month: 'long',
     day: 'numeric',
@@ -128,14 +146,11 @@ export function formatTime(
   date: Date,
   locale: string,
   options?: Intl.DateTimeFormatOptions,
+  numerals?: NumeralPreference | string | null,
 ): string {
-  return new Intl.DateTimeFormat(withLatinDigits(locale), {
+  return new Intl.DateTimeFormat(withNumberingSystem(locale, numerals), {
     hour: '2-digit',
     minute: '2-digit',
     ...options,
   }).format(date)
-}
-
-function withLatinDigits(locale: string): string {
-  return `${locale}-u-nu-latn`
 }

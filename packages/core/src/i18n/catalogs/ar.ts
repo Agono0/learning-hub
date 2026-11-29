@@ -678,4 +678,12 @@ export const ar: Record<string, string> = {
   'database.presentation.trash': 'حذف الصف',
   'database.presentation.rows': 'صفوف',
   'database.presentation.actions': 'إجراءات',
+  // 5d-1: language numerals
+  'settings.language.numerals.label': 'الأرقام',
+  'settings.language.numerals.description': 'نمط الأرقام للأعداد والتواريخ على هذا الجهاز.',
+  'settings.language.numerals.auto': 'تلقائي',
+  'settings.language.numerals.latn': 'أرقام غربية (0123)',
+  'settings.language.numerals.arab': 'أرقام هندية عربية (٠١٢٣)',
+  'settings.language.numerals.audienceNote':
+    'يغيّر شكل الأرقام على هذا الجهاز فقط. تبقى الأرقام الغربية في الملفات المصدّرة.',
 }

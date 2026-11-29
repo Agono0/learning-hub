@@ -1,0 +1,84 @@
+/**
+ * Catalog parity guard (I18N-009, FMT-007), run via `npm run check:i18n`.
+ *
+ * Fails (exit 1) when:
+ *  1. the en and ar catalogs do not have the same keys;
+ *  2. a value is empty;
+ *  3. a template has unbalanced braces or an invalid plural block
+ *     (`other` required; Arabic needs all six categories);
+ *  4. the `{name}` placeholders of a key differ between en and ar.
+ * Warns (non-fatal) for keys that no source file mentions.
+ *
+ * Needs a TypeScript-aware runner because the catalogs are .ts files: the
+ * npm script runs it through tsx.
+ */
+import { readdirSync, readFileSync, statSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { CATALOGS } from '../packages/core/src/i18n/index.ts'
+import { validateMessage } from '../packages/core/src/i18n/plural.ts'
+
+const root = dirname(dirname(fileURLToPath(import.meta.url)))
+const errors = []
+const warnings = []
+
+const en = CATALOGS.en
+const ar = CATALOGS.ar
+
+for (const key of Object.keys(en)) if (!(key in ar)) errors.push(`missing in ar: ${key}`)
+for (const key of Object.keys(ar)) if (!(key in en)) errors.push(`missing in en: ${key}`)
+
+const placeholders = (value) =>
+  [...value.matchAll(/\{(\w+)(?:,[^{}]*)?/g)]
+    .map((m) => m[1])
+    .sort()
+    .join(',')
+
+for (const [locale, catalog] of [
+  ['en', en],
+  ['ar', ar],
+]) {
+  for (const [key, value] of Object.entries(catalog)) {
+    if (value.trim() === '') errors.push(`${locale}:${key} is empty`)
+    for (const problem of validateMessage(locale, value)) errors.push(`${locale}:${key} ${problem}`)
+  }
+}
+for (const [key, value] of Object.entries(en)) {
+  if (key in ar && placeholders(value) !== placeholders(ar[key])) {
+    errors.push(`placeholders differ between en and ar: ${key}`)
+  }
+}
+
+// Unused keys (warning only): a key is "used" when its text appears in any
+// source file outside the catalogs. Keys built from a prefix at run time
+// (for example settings.language.option.${x}) are matched by prefix.
+function walk(dir, out) {
+  for (const name of readdirSync(dir)) {
+    if (name === 'node_modules' || name === '.next' || name === 'dist' || name.startsWith('.'))
+      continue
+    const full = join(dir, name)
+    const st = statSync(full)
+    if (st.isDirectory()) walk(full, out)
+    else if (/\.(ts|tsx|mjs)$/.test(name) && !full.includes(join('i18n', 'catalogs')))
+      out.push(full)
+  }
+  return out
+}
+const source = [...walk(join(root, 'apps/web'), []), ...walk(join(root, 'packages'), [])]
+  .map((f) => readFileSync(f, 'utf8'))
+  .join('\n')
+for (const key of Object.keys(en)) {
+  const prefix = key.split('.').slice(0, -1).join('.')
+  if (!source.includes(key) && !source.includes(`${prefix}.\${`))
+    warnings.push(`unused key: ${key}`)
+}
+
+for (const w of warnings.slice(0, 5)) console.warn(`warn: ${w}`)
+if (warnings.length > 5) console.warn(`warn: ${warnings.length - 5} more unused keys not shown`)
+if (errors.length > 0) {
+  for (const e of errors) console.error(`error: ${e}`)
+  process.exit(1)
+}
+console.log(
+  `i18n parity ok: ${Object.keys(en).length} keys in en and ar, ${warnings.length} unused-key warnings`,
+)
