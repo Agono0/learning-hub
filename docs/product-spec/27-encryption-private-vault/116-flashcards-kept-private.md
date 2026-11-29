@@ -1,0 +1,231 @@
+# 27.116 Flashcards kept private
+
+A learner may keep a deck private. These entries say how a private deck is stored and shared.
+
+### ENC-1124 A private deck is encrypted per deck
+
+- **Parent / sub-features:** children ENC-1125, ENC-1126, ENC-1127, ENC-1131
+- **What it does:** A deck marked private is encrypted under its own key and holds cards and review history.
+- **Rules and edge cases:**
+  - 1. Each deck has one key and each card has its own nonce.
+  - 2. The review history is part of the deck's ciphertext.
+  - 3. A test asserts that no card text reaches the server in plain form.
+  - 4. The scheduler runs on the device with the deck open.
+  - 5. A deck title is encrypted too.
+  - 6. A server sync holds only ciphertext and a size.
+  - 7. The limits say that a deck size can be seen by the server.
+- **Data:** an encrypted deck blob.
+- **API and events:** deck opened event with no content.
+- **UI:** The deck list.
+- **Repo placement:** `packages/core/src/vault/cards.ts` (new).
+- **Dependencies:** ENC-560, ENC-1125, ENC-1126, ENC-1127, ENC-1131
+- **Acceptance:**
+  - [ ] Decks have keys.
+  - [ ] History is encrypted.
+  - [ ] The plain text test exists.
+  - [ ] The scheduler is local.
+  - [ ] Titles are encrypted.
+  - [ ] The server holds ciphertext.
+  - [ ] The size limit is stated.
+- **Test plan:** a plain test, a sync test, a copy review.
+- **Sources:** our design.
+- **Baseline:** `[~]` `packages/core/src/sync-crypto.ts` has DEFAULT_PBKDF2_ITERATIONS at 210,000 and AES-256-GCM, and nothing else here exists.
+- **Arabic and RTL:** The screen text is Arabic.
+
+### ENC-1125 Review scheduling without the server
+
+- **Parent / sub-features:** parent ENC-1124
+- **What it does:** The device computes due cards from encrypted history and sends nothing about performance.
+- **Rules and edge cases:**
+  - 1. The next due date is computed after unlock.
+  - 2. A locked vault shows no due count.
+  - 3. A test asserts that no due count appears while locked.
+  - 4. A reminder uses a fixed text such as cards due.
+  - 5. A reminder time is a setting and carries no deck name.
+  - 6. The limits say that a reminder shows that the person studies.
+- **Data:** none new.
+- **API and events:** review done event with no card.
+- **UI:** The due count.
+- **Repo placement:** `packages/core/src/vault/cards.ts` (new).
+- **Dependencies:** ENC-1124
+- **Acceptance:**
+  - [ ] Dates are computed after unlock.
+  - [ ] Locked shows no count.
+  - [ ] The test exists.
+  - [ ] Reminders use fixed text.
+  - [ ] Times carry no name.
+  - [ ] The study limit is stated.
+- **Test plan:** a lock test, a reminder test, a copy review.
+- **Sources:** our design.
+- **Baseline:** `[ ]` nothing exists.
+- **Arabic and RTL:** The screen text is Arabic.
+
+### ENC-1126 Sharing a deck
+
+- **Parent / sub-features:** parent ENC-1124
+- **What it does:** A deck can be shared as a copy or as a live deck, and the learner picks.
+- **Rules and edge cases:**
+  - 1. A copy sends cards and not the history.
+  - 2. A live deck wraps the key to the recipient and syncs edits.
+  - 3. A test asserts that a copy carries no review history.
+  - 4. The recipient's own history is stored in their own key.
+  - 5. Ending a live share stops sync and keeps the recipient's copy of the cards.
+  - 6. The limits say that a recipient keeps what they saw.
+- **Data:** a wrap per recipient.
+- **API and events:** deck shared event.
+- **UI:** The share dialog.
+- **Repo placement:** `packages/core/src/vault/cards.ts` (new).
+- **Dependencies:** ENC-1124, PRM-1030
+- **Acceptance:**
+  - [ ] Copies hold cards only.
+  - [ ] Live decks wrap the key.
+  - [ ] The test exists.
+  - [ ] Histories are separate.
+  - [ ] Ending keeps a copy.
+  - [ ] The keep limit is stated.
+- **Test plan:** a copy test, a history test, a copy review.
+- **Sources:** our design.
+- **Baseline:** `[ ]` nothing exists.
+- **Arabic and RTL:** The screen text is Arabic.
+
+### ENC-1127 Images and audio on cards
+
+- **Parent / sub-features:** parent ENC-1124
+- **What it does:** Media on a card is encrypted with the deck key and stored as separate blobs.
+- **Rules and edge cases:**
+  - 1. Each media blob has its own nonce.
+  - 2. A card with media shows a fixed placeholder while locked.
+  - 3. A test asserts that media is not cached in plain form.
+  - 4. A card media limit is 10 MB, our number.
+  - 5. A removed card removes its media blobs.
+  - 6. The limits say that media in memory is plain while shown.
+- **Data:** media blobs.
+- **API and events:** media added event.
+- **UI:** The card editor.
+- **Repo placement:** `packages/core/src/vault/cards.ts` (new).
+- **Dependencies:** ENC-1124
+- **Acceptance:**
+  - [ ] Media is encrypted.
+  - [ ] Locked cards show a placeholder.
+  - [ ] The cache test exists.
+  - [ ] The limit is 10 MB.
+  - [ ] Removal deletes blobs.
+  - [ ] The memory limit is stated.
+- **Test plan:** a cache test, a size test, a copy review.
+- **Sources:** our design.
+- **Baseline:** `[ ]` nothing exists.
+- **Arabic and RTL:** The screen text is Arabic.
+
+### ENC-1128 Importing a deck
+
+- **Parent / sub-features:** parent ENC-1124
+- **What it does:** Importing a plain file creates a private deck and clears the plain file from the app's temporary space.
+- **Rules and edge cases:**
+  - 1. The import reads the file into memory and writes ciphertext.
+  - 2. The temporary copy is removed at once.
+  - 3. A test asserts that no plain copy remains after the import.
+  - 4. A file over 50 MB, our number, is refused with a reason.
+  - 5. Imported media follows the media rule.
+  - 6. The limits say that the source file stays where the person kept it.
+- **Data:** none.
+- **API and events:** deck imported event.
+- **UI:** The import screen.
+- **Repo placement:** `packages/core/src/vault/cards.ts` (new).
+- **Dependencies:** ENC-1124
+- **Acceptance:**
+  - [ ] Ciphertext is written.
+  - [ ] Temporary copies are removed.
+  - [ ] The test exists.
+  - [ ] The cap is 50 MB.
+  - [ ] Media follows the rule.
+  - [ ] The source limit is stated.
+- **Test plan:** an import test, a size test, a copy review.
+- **Sources:** our design.
+- **Baseline:** `[ ]` nothing exists.
+- **Arabic and RTL:** The import supports Arabic text and tags.
+
+### ENC-1129 A public deck made from a private one
+
+- **Parent / sub-features:** parent ENC-1124
+- **What it does:** Publishing a private deck is a copy to a new public deck and never changes the private one.
+- **Rules and edge cases:**
+  - 1. The publish step shows the cards that will be copied.
+  - 2. A card with media shows a warning.
+  - 3. A test asserts that the private deck is unchanged after publish.
+  - 4. The public deck has its own id and no link to the private key.
+  - 5. A public deck can be removed, and removal does not reach copies.
+  - 6. The limits say that a public deck is open to anyone with the link.
+- **Data:** none.
+- **API and events:** deck published event.
+- **UI:** The publish preview.
+- **Repo placement:** `packages/core/src/vault/cards.ts` (new).
+- **Dependencies:** ENC-1124, PRM-1030
+- **Acceptance:**
+  - [ ] A preview lists cards.
+  - [ ] Media warns.
+  - [ ] The test exists.
+  - [ ] Ids are separate.
+  - [ ] Removal is possible.
+  - [ ] The link limit is stated.
+- **Test plan:** a publish test, a key test, a copy review.
+- **Sources:** our design.
+- **Baseline:** `[ ]` nothing exists.
+- **Arabic and RTL:** The screen text is Arabic.
+
+### ENC-1130 Statistics
+
+- **Parent / sub-features:** parent ENC-1124
+- **What it does:** Study statistics are computed on the device and shown only to the learner unless the learner shares a summary.
+- **Rules and edge cases:**
+  - 1. A summary holds counts and not card text.
+  - 2. A summary shared with a tutor follows the progress rules (PRM-1226).
+  - 3. A test asserts that a summary has no card text.
+  - 4. The learner can preview the summary.
+  - 5. A summary is a copy and cannot be recalled.
+  - 6. The limits say that counts can tell a tutor how much the learner studies.
+- **Data:** a summary row.
+- **API and events:** summary shared event.
+- **UI:** The share summary.
+- **Repo placement:** `packages/core/src/vault/cards.ts` (new).
+- **Dependencies:** ENC-1124, PRM-1226
+- **Acceptance:**
+  - [ ] Summaries hold counts.
+  - [ ] Tutor shares follow progress rules.
+  - [ ] The test exists.
+  - [ ] Preview exists.
+  - [ ] Summaries are copies.
+  - [ ] The study limit is stated.
+- **Test plan:** a summary test, a preview test, a copy review.
+- **Sources:** our design.
+- **Baseline:** `[ ]` nothing exists.
+- **Arabic and RTL:** The screen text is Arabic.
+
+### ENC-1131 What this cannot promise
+
+- **Parent / sub-features:** parent ENC-1124
+- **What it does:** The entries above state their limits plainly in one place.
+- **Rules and edge cases:**
+  - 1. A private deck cannot hide its size from the server.
+  - 2. A private deck cannot recall a shared copy.
+  - 3. A private deck cannot hide that a person studies.
+  - 4. A private deck cannot protect media in memory.
+  - 5. A private deck cannot stop a screenshot.
+  - 6. A private deck cannot hold if the device is open.
+  - 7. The screen shows this list.
+- **Data:** none.
+- **API and events:** none.
+- **UI:** The settings screen.
+- **Repo placement:** `packages/core/src/vault/cards.ts` (new).
+- **Dependencies:** ENC-1124
+- **Acceptance:**
+  - [ ] The limits are stated.
+  - [ ] The screen shows them.
+  - [ ] The wording is plain.
+  - [ ] No promise exceeds the design.
+  - [ ] The list is reviewed with each change.
+  - [ ] The copy is tested.
+  - [ ] Arabic is reviewed.
+- **Test plan:** a copy review.
+- **Sources:** our design.
+- **Baseline:** `[ ]` nothing exists.
+- **Arabic and RTL:** The limits text is Arabic.
