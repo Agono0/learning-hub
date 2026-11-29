@@ -183,25 +183,31 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 
 ### OFL-008 Offline capture status screen
 - **Parent / sub-features:** OFL-001.
-- **What it does:** One screen lists local items and states.
+- **What it does:** One screen lists every capture still on this device with its state, why it is waiting and what the user can do, built on the outbox of SWK-002 and the error taxonomy of RTY-001.
 - **Rules and edge cases:**
-  1. Filter by state.
-  2. Retry all.
-  3. Delete local with confirm.
-  4. Count in badge.
-  5. Reasons in text.
-  6. Keyboard reachable.
-- **Data:** none.
-- **API and events:** none.
-- **UI:** a screen or setting.
+  1. Verified in `apps/web/public/sw.js`: non GET calls are never cached and fail to the UI; an offline API GET returns a cached copy or `503 {ok:false, error:'offline'}`; so today nothing is queued and this screen would be empty, which is the baseline.
+  2. States (proposal): `queued` (waiting for network), `retrying` (attempt n of 5, next at time), `failed` (final, with reason), `uploaded` (kept 24 hours then removed from the list), `needs_edit` (validation or too large).
+  3. Reason text comes from `classifyError` copy: for offline 'You're offline' and 'Showing what was already loaded. Reconnect and retry, nothing was lost.' (verified copy in `packages/core/src/errors/index.ts`); the state is shown in words, never color alone.
+  4. Rows sort oldest first, matching the upload order of OFL-003; the filter chips are All, Waiting, Failed, Uploaded with counts.
+  5. Retry all retries `queued` and retryable `failed` items; `needs_edit` items are skipped and counted in the result line ('Retried 5, skipped 2 that need changes').
+  6. Delete local requires a confirm dialog that names the item and says whether a cloud copy exists; deleting a `queued` item (never uploaded) says 'This will be lost' and focuses Cancel.
+  7. The badge on the nav item shows the count of `queued` plus `failed`, capped at '99+'; zero hides the badge; the count is also in the accessible name ('Capture status, 3 waiting').
+  8. Keyboard: the list is a native list of buttons, each row has Retry and Delete as buttons in tab order, the filter chips are a toggle group, no hover only controls.
+  9. Changes of state are announced politely once per batch ('2 uploaded, 1 failed'), not per item.
+- **Data:** Row view `{clientId, title, state, attempts, nextAt?, reasonCode?, sizeBytes, queuedAt, hasCloudCopy}` read from `capture_outbox` (SWK-002, proposal).
+- **API and events:** `listOutbox(filter)`, `retryAll()`, `deleteLocal(clientId)`; events `capture.status_opened`, `capture.retry_all {retried, skipped}`.
+- **UI:** Header with count and Retry all; filter chips with counts; rows with title, state word, reason, time, Retry, Delete; empty state 'Nothing waiting. Everything is saved.'; confirm dialog for delete.
 - **Repo placement:** `packages/core/src/offline/status.ts` (new), tests `packages/core/tests/status.test.ts` (new)
 - **Dependencies:** OFL-001
 - **Acceptance:**
-  - [ ] Behavior matches the rules.
-  - [ ] State is shown in text.
-  - [ ] Works with keyboard.
-  - [ ] Both languages.
-- **Test plan:** unit and UI test.
-- **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+  - [ ] With 3 queued and 2 failed items the badge says 5 and the accessible name says '5 waiting'.
+  - [ ] Filter Failed shows 2 rows and announces the count.
+  - [ ] Retry all with 1 needs_edit item shows 'Retried 4, skipped 1 that need changes'.
+  - [ ] Deleting a queued item asks for confirmation and focuses Cancel.
+  - [ ] The screen has no empty state bug: zero items shows the empty text and no badge.
+  - [ ] Every row's state is a word.
+- **Test plan:** Named cases (unit in `packages/core/tests/status.test.ts`, UI in `apps/web`): `badge_counts_queued_plus_failed`, `badge_caps_99_plus`, `badge_hidden_at_zero`, `filter_failed_two_rows`, `sort_oldest_first`, `retry_all_skips_needs_edit`, `retry_all_result_line`, `delete_queued_warns_lost_focus_cancel`, `uploaded_removed_after_24h` (fake clock), `state_announced_once_per_batch`, `rows_keyboard_reachable`, `empty_state_text`.
+- **Sources:** `apps/web/public/sw.js` and `packages/core/src/errors/index.ts` (read); our design for the outbox.
+- **Baseline:** `[ ]` no outbox or status screen exists (`apps/web/public/sw.js` queues nothing, verified); the error copy it shows exists (verified).
 - **Arabic and RTL:** no direction-specific behavior.
+
