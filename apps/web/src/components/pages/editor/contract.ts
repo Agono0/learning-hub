@@ -98,6 +98,8 @@ export interface LivePreviewEditorProps extends TriggerHandlers {
   dir?: 'auto' | 'ltr' | 'rtl'
   renderers?: BlockRenderers
   id?: string
+  /** DOM id of the highlighted menu option, set as aria-activedescendant on the editing surface. */
+  activeDescendant?: string | null
   /** Called with the caret offset whenever it changes (for the outline's active heading). */
   onCaretChange?: (caret: number) => void
   /** Receives the imperative handle. */

@@ -6,6 +6,8 @@ import { PageTree } from './PageTree'
 import { DailyNotes } from './DailyNotes'
 import { LivePreviewEditor } from './editor/LivePreviewEditor'
 import type { LivePreviewEditorHandle } from './editor/contract'
+import { editorRenderers } from './editor/renderers'
+import { useEditorMenus } from './editor/menus/useEditorMenus'
 import { PageOutline } from './outline/PageOutline'
 import { PageTabs } from './PageTabs'
 import { SplitPane } from './SplitPane'
@@ -85,7 +87,13 @@ export function PageWorkspace() {
   const [tabsFor, setTabsFor] = useState('')
   const [pagesReady, setPagesReady] = useState(false)
   const uiLocale = useStoredSetting<string>('language.locale')
-  const tr = createTranslator(uiLocale).t
+  const translator = createTranslator(uiLocale)
+  const tr = translator.t
+  const menus = useEditorMenus({
+    workspaceId,
+    translator,
+    readOnly: Boolean(detail?.legacyNoteId || detail?.page.locked || detail?.page.deletedAt),
+  })
   dirtyRef.current = dirty
   const classes =
     'min-h-11 rounded-lg border border-neutral-300 bg-transparent px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 dark:border-neutral-600'
@@ -571,6 +579,9 @@ export function PageWorkspace() {
                 id="page-body"
                 editorRef={editorRef}
                 onCaretChange={setCaret}
+                renderers={editorRenderers}
+                activeDescendant={menus.activeDescendant}
+                {...menus.handlers}
                 label="Markdown body"
                 dir="auto"
                 value={detail.legacyNoteId ? (detail.legacyContent ?? markdown) : markdown}
@@ -580,6 +591,7 @@ export function PageWorkspace() {
                   setDirty(true)
                 }}
               />
+              {menus.menu}
               <div className="mt-4 flex flex-wrap gap-2">
                 <button
                   className={`${classes} bg-neutral-800! text-white! dark:bg-neutral-100! dark:text-neutral-900! disabled:opacity-50`}
