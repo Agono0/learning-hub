@@ -869,5 +869,14 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-5286..ARE-5291 exam sitting reschedule keyboard rule depth (`854-exam-sitting-reschedule-keyboard-rule-depth.md`)
 - ARE-5292..ARE-5297 exam sitting reschedule calendar rule depth (`855-exam-sitting-reschedule-calendar-rule-depth.md`)
 - ARE-5298..ARE-5303 exam sitting reschedule log rule depth (`856-exam-sitting-reschedule-log-rule-depth.md`)
+- ARE-5304..ARE-5309 exam quiet period start rule depth (`857-exam-quiet-period-start-rule-depth.md`)
+- ARE-5310..ARE-5315 exam quiet period wording rule depth (`858-exam-quiet-period-wording-rule-depth.md`)
+- ARE-5316..ARE-5321 exam quiet period notice rule depth (`859-exam-quiet-period-notice-rule-depth.md`)
+- ARE-5322..ARE-5327 exam quiet period chat rule depth (`860-exam-quiet-period-chat-rule-depth.md`)
+- ARE-5328..ARE-5333 exam quiet period notification rule depth (`861-exam-quiet-period-notification-rule-depth.md`)
+- ARE-5334..ARE-5339 exam quiet period timer rule depth (`862-exam-quiet-period-timer-rule-depth.md`)
+- ARE-5340..ARE-5345 exam quiet period access rule depth (`863-exam-quiet-period-access-rule-depth.md`)
+- ARE-5346..ARE-5351 exam quiet period end rule depth (`864-exam-quiet-period-end-rule-depth.md`)
+- ARE-5352..ARE-5357 exam quiet period log rule depth (`865-exam-quiet-period-log-rule-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
