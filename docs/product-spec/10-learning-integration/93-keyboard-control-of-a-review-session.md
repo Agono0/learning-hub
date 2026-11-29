@@ -7,9 +7,9 @@ Read in the tree before writing:
 - `apps/web/app/review/page.tsx` (exists) for the session surface
 - `04-review-session-and-card-state.md` (SES-003) for the four grades
 
-### KBD-001 A fixed key set reveals and grades, matches the on-screen buttons one to one, and is shown on the session screen
+### RVK-001 A fixed key set reveals and grades, matches the on-screen buttons one to one, and is shown on the session screen
 
-- **Parent / sub-features:** SES-001. Children KBD-001.1 (the keys), KBD-001.2 (the reference).
+- **Parent / sub-features:** SES-001. Children RVK-001.1 (the keys), RVK-001.2 (the reference).
 - **What it does:** Space or Enter reveals the back; the keys 1 through 4 grade again, hard, good and easy; Z undoes the last grade (SES-004); E opens the card editor. The same keys appear as hints on the buttons.
 - **Rules and edge cases:**
   - 1. The set is fixed and small on purpose: reveal, four grades, undo, edit. No remapping and no chord layer, because a remappable study tool grows a settings page nobody maintains and a help desk question per mapping (the same restraint as CCS-001's themes).
@@ -34,9 +34,9 @@ Read in the tree before writing:
 - **Baseline:** [x] the review page and grade buttons exist; [ ] the keymap is new.
 - **Arabic and RTL:** the overlay localizes its labels; the keys themselves are position keys, stated in the overlay, so direction changes nothing.
 
-### KBD-002 The key set never grows per surface; other surfaces get keys only by their own entry
+### RVK-002 The key set never grows per surface; other surfaces get keys only by their own entry
 
-- **Parent / sub-features:** KBD-001.
+- **Parent / sub-features:** RVK-001.
 - **What it does:** The browser, the deck list and the planner keep their pointer-first design until each gains its own spec entry with its own small set; this file's set never leaks into them by accretion.
 - **Rules and edge cases:**
   - 1. A surface without a key set has no hidden bindings at all, because an undocumented binding is a support ticket wearing a trench coat.
@@ -44,8 +44,8 @@ Read in the tree before writing:
 - **Data:** none.
 - **API and events:** none.
 - **UI:** none new.
-- **Repo placement:** with KBD-001.
-- **Dependencies:** KBD-001.
+- **Repo placement:** with RVK-001.
+- **Dependencies:** RVK-001.
 - **Acceptance:**
   - [ ] No hidden bindings anywhere; the overlay is complete and current.
 - **Test plan:** a binding-inventory test against the keymap module.
