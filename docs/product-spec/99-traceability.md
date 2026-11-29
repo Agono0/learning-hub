@@ -1,6 +1,6 @@
 # Traceability and counts
 
-Pinned to head b426183 of docs/product-spec-1 (the commit before this file's own commit). Only own-spec raw lines count toward the 1M target. Thin flagged files, research, ideas, decomposition, ledgers and quarantined files are listed separately and get no goal credit. Entry headings are `### ID-nnn`; heading count is not a distinctness check.
+Pinned to head 301be2f of docs/product-spec-1 (the commit before this file's own commit). Only own-spec raw lines count toward the 1M target. Thin flagged files, research, ideas, decomposition, ledgers and quarantined files are listed separately and get no goal credit. Entry headings are `### ID-nnn`; heading count is not a distinctness check.
 
 ## Own spec (counts toward goal)
 
@@ -10,9 +10,9 @@ Pinned to head b426183 of docs/product-spec-1 (the commit before this file's own
 | 03-databases                     | 40    | 10140     | 506            |
 | 04-pages-workspace               | 14    | 4437      | 154            |
 | 05-linking-knowledge             | 13    | 4429      | 154            |
-| 06-page-designer                 | 87    | 14512     | 535            |
-| 07-design-marketplace            | 84    | 14017     | 514            |
-| 08-ambient-focus                 | 87    | 14185     | 523            |
+| 06-page-designer                 | 89    | 14798     | 545            |
+| 07-design-marketplace            | 85    | 14160     | 519            |
+| 08-ambient-focus                 | 89    | 14471     | 533            |
 | 09-collab-sync-ai                | 27    | 6311      | 214            |
 | 10-learning-integration          | 29    | 5657      | 181            |
 | 11-permissions-security          | 104   | 31330     | 1072           |
@@ -31,17 +31,17 @@ Pinned to head b426183 of docs/product-spec-1 (the commit before this file's own
 | 25-platform-specific             | 63    | 8196      | 371            |
 | 26-local-sync-device-discovery   | 59    | 7378      | 331            |
 | 27-encryption-private-vault      | 103   | 29832     | 1014           |
-| Total own spec                   |       | 217584    | 8132           |
+| Total own spec                   |       | 218299    | 8157           |
 
 ## Excluded from goal progress
 
-| Bucket                                                                                                                                          | Raw lines         |
-| ----------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- |
-| Thin, flagged (14 files: 06/88-91, 07/85-88, 08/88-93; script-made, entries restate rules as tests, 5 entries each, header cites a docs commit) | 1932 (70 entries) |
-| Idea proposals (23)                                                                                                                             | 4618              |
-| Research (credited as data only)                                                                                                                | 29347             |
-| Decomposition                                                                                                                                   | 1755              |
-| Quarantined                                                                                                                                     | 2163              |
-| Access ledgers                                                                                                                                  | 2813              |
+| Bucket                                                                                                                                        | Raw lines         |
+| --------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- |
+| Thin, flagged (14 files: 06/88-91, 07/85-88, 08/88-93; script-made, entries restate rules as tests, 5 entries each; headers now cite 37105ab) | 1932 (70 entries) |
+| Idea proposals (23)                                                                                                                           | 4618              |
+| Research (credited as data only)                                                                                                              | 29347             |
+| Decomposition                                                                                                                                 | 1755              |
+| Quarantined                                                                                                                                   | 2163              |
+| Access ledgers                                                                                                                                | 2813              |
 
 See `QUARANTINE.md`.
