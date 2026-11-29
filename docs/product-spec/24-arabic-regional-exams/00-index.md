@@ -29,5 +29,6 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-060..ARE-079 Arabic input and display inside exams (`05-arabic-input-display.md`)
 - ARE-080..ARE-099 regional calendars and exam dates (`06-regional-calendars.md`)
 - ARE-086..ARE-099 offline exam packs and integrity (`07-offline-exam-packs.md`)
+- ARE-120..ARE-126 exam accessibility in detail (`08-exam-accessibility.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
