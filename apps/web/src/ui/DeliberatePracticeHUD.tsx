@@ -105,7 +105,7 @@ export function DeliberatePracticeHUD({
       {/* Grid: 3 Interactive Metrics Panels */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {/* Panel 1: Zone of Proximal Development (ZPD) Gauge */}
-        <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-neutral-50 dark:bg-(--hub-sunken) p-4 space-y-3">
+        <div className="panel-inset p-4 space-y-3">
           <div className="flex items-center justify-between text-xs">
             <span className="font-semibold text-strong">Zone of Proximal Development</span>
             <span className="font-bold text-strong">
@@ -153,7 +153,7 @@ export function DeliberatePracticeHUD({
         </div>
 
         {/* Panel 2: VanLehn Impasse Error Taxonomy */}
-        <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-neutral-50 dark:bg-(--hub-sunken) p-4 space-y-3">
+        <div className="panel-inset p-4 space-y-3">
           <div className="flex items-center justify-between text-xs">
             <span className="font-semibold text-strong">VanLehn Error Taxonomy</span>
             <span className="text-secondary">{errorTaxonomy.totalErrors} caught errors</span>
@@ -221,7 +221,7 @@ export function DeliberatePracticeHUD({
         </div>
 
         {/* Panel 3: Ericsson Deliberate Effort Metric */}
-        <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-neutral-50 dark:bg-(--hub-sunken) p-4 space-y-3">
+        <div className="panel-inset p-4 space-y-3">
           <div className="flex items-center justify-between text-xs">
             <span className="font-semibold text-strong">Ericsson Deliberate Effort (D)</span>
             <span className="text-indigo-600 dark:text-indigo-400 font-bold text-sm">

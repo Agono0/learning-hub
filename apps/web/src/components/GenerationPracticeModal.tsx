@@ -412,7 +412,7 @@ export function GenerationPracticeModal({
         {/* Modal Body */}
         <div className="flex-1 overflow-y-auto p-5 space-y-5">
           {/* Concept Header Card */}
-          <div className="rounded-xl p-4 bg-neutral-50 dark:bg-neutral-800/50 border border-neutral-200/80 dark:border-neutral-700/60">
+          <div className="panel-inset p-4">
             <div className="flex items-baseline justify-between gap-2 mb-1">
               <span className="text-xs uppercase tracking-wider font-semibold text-tertiary dark:text-faint">
                 Target Concept

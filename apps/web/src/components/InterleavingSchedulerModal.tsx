@@ -280,7 +280,7 @@ export function InterleavingSchedulerModal({
           </div>
 
           {/* Strategy Controls & Sliders */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 p-4 rounded-xl bg-neutral-50 dark:bg-neutral-800/40 border border-neutral-200/70 dark:border-neutral-700/50">
+          <div className="panel-inset grid grid-cols-1 md:grid-cols-3 gap-4 p-4">
             {/* Strategy Toggle */}
             <div className="space-y-1.5">
               <label className="block text-[11px] font-semibold uppercase tracking-wider text-tertiary">
@@ -397,10 +397,7 @@ export function InterleavingSchedulerModal({
               </span>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
                 {interleavingResult.discriminationPrompts.slice(0, 4).map((prompt, idx) => (
-                  <div
-                    key={`disc-${idx}`}
-                    className="p-3 rounded-xl bg-neutral-50 dark:bg-neutral-800/40 border border-neutral-200 dark:border-neutral-700/60 text-xs space-y-1"
-                  >
+                  <div key={`disc-${idx}`} className="panel-inset p-3 text-xs space-y-1">
                     <div className="font-semibold text-neutral-800 dark:text-neutral-200">
                       {prompt.reflectionPrompt}
                     </div>

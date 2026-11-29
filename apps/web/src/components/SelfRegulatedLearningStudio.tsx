@@ -393,7 +393,7 @@ export function SelfRegulatedLearningStudio() {
             </div>
 
             {/* Task Description */}
-            <div className="rounded-xl border border-neutral-200/80 dark:border-(--hub-border)/80 bg-neutral-50 dark:bg-(--hub-panel-2) p-4 space-y-1.5 text-xs">
+            <div className="panel-inset p-4 space-y-1.5 text-xs">
               <span className="font-semibold text-strong flex items-center gap-1.5">
                 <Sparkles className="h-4 w-4 text-status-warning-text" />
                 Target Task Scope:
@@ -476,28 +476,28 @@ export function SelfRegulatedLearningStudio() {
               </span>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-[11px]">
-                <div className="rounded-lg bg-neutral-50 dark:bg-(--hub-panel-2) p-3 border border-neutral-200/60 dark:border-(--hub-border)/60 space-y-1">
+                <div className="panel-inset p-3 space-y-1">
                   <strong className="text-strong block">C — Task Conditions:</strong>
                   <p className="text-secondary leading-relaxed">
                     {challenge.defaultCopes.conditions}
                   </p>
                 </div>
 
-                <div className="rounded-lg bg-neutral-50 dark:bg-(--hub-panel-2) p-3 border border-neutral-200/60 dark:border-(--hub-border)/60 space-y-1">
+                <div className="panel-inset p-3 space-y-1">
                   <strong className="text-strong block">O — Cognitive Operations:</strong>
                   <p className="text-secondary leading-relaxed">
                     {challenge.defaultCopes.operations}
                   </p>
                 </div>
 
-                <div className="rounded-lg bg-neutral-50 dark:bg-(--hub-panel-2) p-3 border border-neutral-200/60 dark:border-(--hub-border)/60 space-y-1">
+                <div className="panel-inset p-3 space-y-1">
                   <strong className="text-strong block">P — Observable Products:</strong>
                   <p className="text-secondary leading-relaxed">
                     {challenge.defaultCopes.products}
                   </p>
                 </div>
 
-                <div className="rounded-lg bg-neutral-50 dark:bg-(--hub-panel-2) p-3 border border-neutral-200/60 dark:border-(--hub-border)/60 space-y-1">
+                <div className="panel-inset p-3 space-y-1">
                   <strong className="text-strong block">S — Evaluation Standards:</strong>
                   <p className="text-secondary leading-relaxed">
                     {challenge.defaultCopes.standards}
@@ -596,7 +596,7 @@ export function SelfRegulatedLearningStudio() {
                     </div>
 
                     {/* Targeted Friction Description */}
-                    <div className="rounded-lg bg-neutral-50 dark:bg-(--hub-panel-2) p-3 text-secondary leading-relaxed border border-neutral-200/60 dark:border-(--hub-border)/60">
+                    <div className="panel-inset p-3 text-secondary leading-relaxed">
                       <strong className="text-strong block pb-0.5">
                         Targeted Friction Obstacle:
                       </strong>
@@ -670,7 +670,7 @@ export function SelfRegulatedLearningStudio() {
             </div>
 
             {/* Self-Evaluation against Standards */}
-            <div className="rounded-xl border border-neutral-200/80 dark:border-(--hub-border)/80 bg-neutral-50 dark:bg-(--hub-panel-2) p-4 space-y-3 text-xs">
+            <div className="panel-inset p-4 space-y-3 text-xs">
               <div className="flex items-center justify-between">
                 <span className="font-bold text-strong flex items-center gap-1.5">
                   <CheckCircle2 className="h-4 w-4 text-status-success-text" />
@@ -811,7 +811,7 @@ export function SelfRegulatedLearningStudio() {
 
                 <div className="space-y-1">
                   <span className="font-semibold text-strong">Regulatory Cycle Prompt:</span>
-                  <p className="text-secondary bg-neutral-50 dark:bg-(--hub-panel-2) p-2.5 rounded border border-neutral-200/60 dark:border-(--hub-border)/60 whitespace-pre-line font-mono text-[11px]">
+                  <p className="panel-inset text-secondary p-2.5 whitespace-pre-line font-mono text-[11px]">
                     {card.forethoughtPrompt}
                   </p>
                 </div>

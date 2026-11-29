@@ -396,7 +396,7 @@ export function UniversalIngestStudio() {
           }
         >
           <div className="space-y-4">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-end rounded-xl bg-neutral-50 dark:bg-neutral-800/50 p-4 border border-neutral-200 dark:border-neutral-700">
+            <div className="panel-inset flex flex-col gap-3 sm:flex-row sm:items-end p-4">
               <SelectField
                 label="Target Deck"
                 className="flex-1"

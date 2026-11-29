@@ -628,7 +628,7 @@ export function DeliberatePracticeStudio() {
                       </Badge>
                     </div>
 
-                    <div className="rounded-lg bg-neutral-50 dark:bg-(--hub-sunken) p-3.5 space-y-2 border border-neutral-200 dark:border-(--hub-border)">
+                    <div className="panel-inset p-3.5 space-y-2">
                       <span className="font-semibold text-strong block">Context Scenario:</span>
                       <p className="text-secondary leading-relaxed">{checkpoint.contextScenario}</p>
 
@@ -764,7 +764,7 @@ export function DeliberatePracticeStudio() {
               transfer.
             </p>
 
-            <div className="rounded-lg bg-neutral-50 dark:bg-(--hub-sunken) p-4 space-y-3 text-xs border border-neutral-200 dark:border-(--hub-border)">
+            <div className="panel-inset p-4 space-y-3 text-xs">
               <div className="space-y-1">
                 <span className="font-semibold text-strong block">1. Cognitive Decoupling:</span>
                 <p className="text-secondary">

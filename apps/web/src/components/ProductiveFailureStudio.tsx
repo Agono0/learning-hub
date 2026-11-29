@@ -318,7 +318,7 @@ export function ProductiveFailureStudio() {
               </Badge>
             </div>
 
-            <div className="p-3.5 rounded-lg bg-neutral-50 dark:bg-(--hub-panel-2)/60 border border-neutral-200 dark:border-(--hub-border) space-y-2">
+            <div className="panel-inset p-3.5 space-y-2">
               <span className="text-xs font-semibold text-strong flex items-center gap-1.5">
                 <HelpCircle className="w-3.5 h-3.5 text-status-warning-text" />
                 The First-Principles Challenge
@@ -650,7 +650,7 @@ export function ProductiveFailureStudio() {
             </div>
 
             {/* Affective Impasse Slider (Sinha & Kapur 2021) */}
-            <div className="p-3.5 rounded-lg bg-neutral-50 dark:bg-(--hub-panel-2)/60 border border-neutral-200 dark:border-(--hub-border) space-y-2">
+            <div className="panel-inset p-3.5 space-y-2">
               <div className="flex items-center justify-between text-xs">
                 <span className="font-semibold text-strong flex items-center gap-1.5">
                   <Flame className="w-3.5 h-3.5 text-danger-text" />
@@ -744,10 +744,7 @@ export function ProductiveFailureStudio() {
               </span>
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
                 {scenario.canonicalConsolidation.formalParameters.map((param, idx) => (
-                  <div
-                    key={idx}
-                    className="p-3 rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-neutral-50/50 dark:bg-(--hub-panel-2)/40 space-y-1"
-                  >
+                  <div key={idx} className="panel-inset p-3 space-y-1">
                     <div className="flex items-center justify-between">
                       <span className="font-mono font-bold text-xs px-1.5 py-0.5 rounded bg-neutral-200 dark:bg-(--hub-panel-2) text-strong">
                         {param.symbol}
@@ -787,10 +784,7 @@ export function ProductiveFailureStudio() {
                   divergent: 'warning',
                 }
                 return (
-                  <div
-                    key={idx}
-                    className="p-3.5 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel-2)/40 space-y-2.5"
-                  >
+                  <div key={idx} className="panel-inset p-3.5 space-y-2.5">
                     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-100 dark:border-(--hub-border)/60 pb-2">
                       <div className="flex items-center gap-2">
                         <span className="text-xs font-bold text-strong">
@@ -1052,7 +1046,7 @@ export function ProductiveFailureStudio() {
                     )}
 
                     {isSubmitted && (
-                      <div className="p-3 rounded-lg bg-neutral-50 dark:bg-(--hub-panel-2) border border-neutral-200 dark:border-(--hub-border) text-[11px] space-y-1">
+                      <div className="panel-inset p-3 text-[11px] space-y-1">
                         <div>
                           <strong className="text-strong">Deep Structural Invariant: </strong>
                           <span className="text-secondary">{probe.deepStructuralInvariant}</span>

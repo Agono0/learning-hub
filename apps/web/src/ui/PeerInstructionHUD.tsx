@@ -127,7 +127,7 @@ export function PeerInstructionHUD({
       {/* 4-Metric Grid */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {/* Hake Normalized Learning Gain <g> */}
-        <div className="p-3 rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-neutral-50/50 dark:bg-(--hub-panel-2)/40 space-y-1">
+        <div className="panel-inset p-3 space-y-1">
           <div className="flex items-center justify-between text-xs text-secondary">
             <span>Hake Gain ⟨g⟩</span>
             <TrendingUp className="w-3.5 h-3.5 text-status-success-text" />
@@ -142,7 +142,7 @@ export function PeerInstructionHUD({
         </div>
 
         {/* Mazur Polarization Index (PI) */}
-        <div className="p-3 rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-neutral-50/50 dark:bg-(--hub-panel-2)/40 space-y-1">
+        <div className="panel-inset p-3 space-y-1">
           <div className="flex items-center justify-between text-xs text-secondary">
             <span>Vote Polarization (PI)</span>
             <HelpCircle className="w-3.5 h-3.5 text-ac-text" />
@@ -157,7 +157,7 @@ export function PeerInstructionHUD({
         </div>
 
         {/* Peer Discussion Convergence (DCR) */}
-        <div className="p-3 rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-neutral-50/50 dark:bg-(--hub-panel-2)/40 space-y-1">
+        <div className="panel-inset p-3 space-y-1">
           <div className="flex items-center justify-between text-xs text-secondary">
             <span>Convergence Ratio</span>
             <Users className="w-3.5 h-3.5 text-status-warning-text" />
@@ -172,7 +172,7 @@ export function PeerInstructionHUD({
         </div>
 
         {/* Isomorphic Transfer Score (Q2) */}
-        <div className="p-3 rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-neutral-50/50 dark:bg-(--hub-panel-2)/40 space-y-1">
+        <div className="panel-inset p-3 space-y-1">
           <div className="flex items-center justify-between text-xs text-secondary">
             <span>Smith Q2 Transfer</span>
             <Target className="w-3.5 h-3.5 text-status-info-text" />
@@ -209,7 +209,7 @@ export function PeerInstructionHUD({
       </div>
 
       {/* Diagnostic & Pedagogical Advice banner */}
-      <div className="p-3 rounded-lg bg-neutral-50 dark:bg-(--hub-panel-2)/50 border border-neutral-200 dark:border-(--hub-border) text-xs space-y-1">
+      <div className="panel-inset p-3 text-xs space-y-1">
         <div className="flex items-center gap-1.5 font-semibold text-strong">
           <GraduationCap className="w-3.5 h-3.5 text-status-info-text" />
           <span>Peer Instruction Diagnostic</span>

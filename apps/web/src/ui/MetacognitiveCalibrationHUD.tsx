@@ -142,7 +142,7 @@ export function MetacognitiveCalibrationHUD({
       {/* Metric Tiles Grid */}
       <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
         {/* Metric 1: MCI Composite Score */}
-        <div className="rounded-lg border border-neutral-200/50 dark:border-(--hub-border)/50 bg-white/50 dark:bg-(--hub-panel)/50 p-2.5">
+        <div className="panel-inset p-2.5">
           <div className="flex items-center justify-between text-xs text-tertiary">
             <span>Calibration (MCI)</span>
             <Sparkles className="h-3.5 w-3.5 text-ac-text" />
@@ -155,7 +155,7 @@ export function MetacognitiveCalibrationHUD({
         </div>
 
         {/* Metric 2: Goodman-Kruskal Gamma */}
-        <div className="rounded-lg border border-neutral-200/50 dark:border-(--hub-border)/50 bg-white/50 dark:bg-(--hub-panel)/50 p-2.5">
+        <div className="panel-inset p-2.5">
           <div className="flex items-center justify-between text-xs text-tertiary">
             <span>Resolution (γ)</span>
             <TrendingUp className="h-3.5 w-3.5 text-status-info-text" />
@@ -173,7 +173,7 @@ export function MetacognitiveCalibrationHUD({
         </div>
 
         {/* Metric 3: Confidence Bias */}
-        <div className="rounded-lg border border-neutral-200/50 dark:border-(--hub-border)/50 bg-white/50 dark:bg-(--hub-panel)/50 p-2.5">
+        <div className="panel-inset p-2.5">
           <div className="flex items-center justify-between text-xs text-tertiary">
             <span>Confidence Bias</span>
             <Brain className="h-3.5 w-3.5 text-ac-text" />
@@ -185,7 +185,7 @@ export function MetacognitiveCalibrationHUD({
         </div>
 
         {/* Metric 4: Glenn Brier Quadratic Score */}
-        <div className="rounded-lg border border-neutral-200/50 dark:border-(--hub-border)/50 bg-white/50 dark:bg-(--hub-panel)/50 p-2.5">
+        <div className="panel-inset p-2.5">
           <div className="flex items-center justify-between text-xs text-tertiary">
             <span>Brier Quadratic</span>
             <Zap className="h-3.5 w-3.5 text-status-warning-text" />

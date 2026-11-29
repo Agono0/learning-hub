@@ -254,7 +254,7 @@ export function CognitiveLoadStudio() {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {/* Slider 1: Response Latency */}
-                  <div className="space-y-1.5 p-3 rounded-lg bg-neutral-50/50 dark:bg-(--hub-panel-2)/40 border border-neutral-200 dark:border-(--hub-border)">
+                  <div className="panel-inset space-y-1.5 p-3">
                     <div className="flex justify-between text-xs">
                       <span className="text-secondary">Response Latency:</span>
                       <span className="font-mono font-bold text-strong">
@@ -278,7 +278,7 @@ export function CognitiveLoadStudio() {
                   </div>
 
                   {/* Slider 2: Keystroke Hesitation Jitter */}
-                  <div className="space-y-1.5 p-3 rounded-lg bg-neutral-50/50 dark:bg-(--hub-panel-2)/40 border border-neutral-200 dark:border-(--hub-border)">
+                  <div className="panel-inset space-y-1.5 p-3">
                     <div className="flex justify-between text-xs">
                       <span className="text-secondary">Hesitation Jitter (SD):</span>
                       <span className="font-mono font-bold text-strong">{jitterMs} ms</span>
@@ -299,7 +299,7 @@ export function CognitiveLoadStudio() {
                   </div>
 
                   {/* Slider 3: Backspaces / Edit Churn */}
-                  <div className="space-y-1.5 p-3 rounded-lg bg-neutral-50/50 dark:bg-(--hub-panel-2)/40 border border-neutral-200 dark:border-(--hub-border)">
+                  <div className="panel-inset space-y-1.5 p-3">
                     <div className="flex justify-between text-xs">
                       <span className="text-secondary">Edit Churn (Backspaces):</span>
                       <span className="font-mono font-bold text-strong">{backspaces} deletes</span>
@@ -320,7 +320,7 @@ export function CognitiveLoadStudio() {
                   </div>
 
                   {/* Slider 4: Recent Error Burst */}
-                  <div className="space-y-1.5 p-3 rounded-lg bg-neutral-50/50 dark:bg-(--hub-panel-2)/40 border border-neutral-200 dark:border-(--hub-border)">
+                  <div className="panel-inset space-y-1.5 p-3">
                     <div className="flex justify-between text-xs">
                       <span className="text-secondary">Recent Error Burst:</span>
                       <span className="font-mono font-bold text-strong">
@@ -343,7 +343,7 @@ export function CognitiveLoadStudio() {
                   </div>
 
                   {/* Slider 5: Learner Mastery */}
-                  <div className="space-y-1.5 p-3 rounded-lg bg-neutral-50/50 dark:bg-(--hub-panel-2)/40 border border-neutral-200 dark:border-(--hub-border)">
+                  <div className="panel-inset space-y-1.5 p-3">
                     <div className="flex justify-between text-xs">
                       <span className="text-secondary">Learner Prior Mastery:</span>
                       <span className="font-mono font-bold text-strong">
@@ -366,7 +366,7 @@ export function CognitiveLoadStudio() {
                   </div>
 
                   {/* Slider 6: Task Difficulty */}
-                  <div className="space-y-1.5 p-3 rounded-lg bg-neutral-50/50 dark:bg-(--hub-panel-2)/40 border border-neutral-200 dark:border-(--hub-border)">
+                  <div className="panel-inset space-y-1.5 p-3">
                     <div className="flex justify-between text-xs">
                       <span className="text-secondary">Target Task Challenge:</span>
                       <span className="font-mono font-bold text-strong">
@@ -402,10 +402,7 @@ export function CognitiveLoadStudio() {
                 <div className="space-y-2">
                   {evaluation.narrativeDiagnostics.length > 0 ? (
                     evaluation.narrativeDiagnostics.map((diag, i) => (
-                      <div
-                        key={i}
-                        className="p-2.5 rounded-lg bg-neutral-50 dark:bg-(--hub-panel-2) border border-neutral-200 dark:border-(--hub-border) text-xs text-strong"
-                      >
+                      <div key={i} className="panel-inset p-2.5 text-xs text-strong">
                         {diag}
                       </div>
                     ))
@@ -433,7 +430,7 @@ export function CognitiveLoadStudio() {
                     a ratio near 1.0 (±15%).
                   </p>
 
-                  <div className="p-3 rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-neutral-50/50 dark:bg-(--hub-panel-2)/40 space-y-2">
+                  <div className="panel-inset p-3 space-y-2">
                     <div className="flex justify-between items-center">
                       <span className="font-semibold text-strong">Current Zone:</span>
                       <Badge
@@ -485,7 +482,7 @@ export function CognitiveLoadStudio() {
                   </h4>
                 </div>
 
-                <div className="p-3 rounded-lg bg-neutral-50 dark:bg-(--hub-panel-2) border border-neutral-200 dark:border-(--hub-border) space-y-1.5">
+                <div className="panel-inset p-3 space-y-1.5">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-strong">
                       {evaluation.recommendedIntervention === 'none'
@@ -549,7 +546,7 @@ export function CognitiveLoadStudio() {
               </p>
 
               {/* Subjective Mental Effort Rating Selector (1 to 9 Paas scale) */}
-              <div className="space-y-2 p-3 rounded-lg bg-neutral-50/60 dark:bg-(--hub-panel-2)/40 border border-neutral-200 dark:border-(--hub-border)">
+              <div className="panel-inset space-y-2 p-3">
                 <div className="flex justify-between items-center text-xs">
                   <span className="font-semibold text-strong">
                     Paas Subjective Mental Effort (1-9):
@@ -641,7 +638,7 @@ export function CognitiveLoadStudio() {
                 </div>
               </div>
 
-              <div className="p-3 rounded-lg bg-neutral-50 dark:bg-(--hub-panel-2) border border-neutral-200 dark:border-(--hub-border) text-xs">
+              <div className="panel-inset p-3 text-xs">
                 <span className="font-bold text-strong block mb-1">Clinical Interpretation:</span>
                 <p className="text-secondary">{evaluation.paasEfficiency.interpretation}</p>
               </div>
@@ -669,7 +666,7 @@ export function CognitiveLoadStudio() {
                 tasks require lower arousal targets than simple tasks.
               </p>
 
-              <div className="p-4 rounded-lg bg-neutral-50/50 dark:bg-(--hub-panel-2)/40 border border-neutral-200 dark:border-(--hub-border) space-y-3">
+              <div className="panel-inset p-4 space-y-3">
                 <div className="flex justify-between items-center text-xs">
                   <span className="text-secondary">Current Cognitive Arousal:</span>
                   <span className="font-mono font-bold text-strong">
@@ -755,7 +752,7 @@ export function CognitiveLoadStudio() {
             </div>
 
             {/* Active Stage Card */}
-            <div className="p-4 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-neutral-50/50 dark:bg-(--hub-panel-2)/30 space-y-4">
+            <div className="panel-inset p-4 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <Badge tone="accent" className="text-xs font-mono">
@@ -888,7 +885,7 @@ export function CognitiveLoadStudio() {
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {/* Stability Multiplier Card */}
-              <div className="p-4 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-neutral-50/50 dark:bg-(--hub-panel-2)/40 space-y-2">
+              <div className="panel-inset p-4 space-y-2">
                 <span className="text-xs font-semibold text-secondary">
                   Stability Multiplier (S)
                 </span>
@@ -907,7 +904,7 @@ export function CognitiveLoadStudio() {
               </div>
 
               {/* Difficulty Delta Card */}
-              <div className="p-4 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-neutral-50/50 dark:bg-(--hub-panel-2)/40 space-y-2">
+              <div className="panel-inset p-4 space-y-2">
                 <span className="text-xs font-semibold text-secondary">Difficulty Delta (ΔD)</span>
                 <div className="flex items-baseline gap-1">
                   <span className="text-2xl font-bold font-mono text-strong">
@@ -922,7 +919,7 @@ export function CognitiveLoadStudio() {
               </div>
 
               {/* Next Interval Preview Card */}
-              <div className="p-4 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-neutral-50/50 dark:bg-(--hub-panel-2)/40 space-y-2">
+              <div className="panel-inset p-4 space-y-2">
                 <span className="text-xs font-semibold text-secondary">
                   Recommended Next Interval
                 </span>
@@ -939,7 +936,7 @@ export function CognitiveLoadStudio() {
             </div>
 
             {/* Interactive Flashcard Simulator */}
-            <div className="p-4 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-neutral-50/30 dark:bg-(--hub-panel-2)/20 space-y-3">
+            <div className="panel-inset p-4 space-y-3">
               <span className="text-xs font-bold text-strong uppercase tracking-wider block">
                 Simulated FSRS Flashcard Review with Cognitive Modulation
               </span>
@@ -954,7 +951,7 @@ export function CognitiveLoadStudio() {
                 <h4 className="text-sm font-semibold text-strong">
                   {scenario.defaultScaffoldStages[0]!.samplePrompt}
                 </h4>
-                <div className="p-3 rounded bg-neutral-50 dark:bg-(--hub-panel-2) border border-neutral-200 dark:border-(--hub-border) text-xs font-mono text-secondary">
+                <div className="panel-inset p-3 text-xs font-mono text-secondary">
                   Target Answer: {scenario.defaultScaffoldStages[0]!.solutionKey}
                 </div>
 

@@ -71,7 +71,7 @@ export function SuccessiveRelearningHUD({
       {/* Telemetry Metric Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Metric 1: Session Criterion Completion */}
-        <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-neutral-50 dark:bg-(--hub-sunken) p-4 space-y-2.5">
+        <div className="panel-inset p-4 space-y-2.5">
           <div className="flex items-center justify-between text-xs">
             <span className="font-semibold text-strong">Dropout Criterion</span>
             <span className="font-bold text-strong">{sessionCriterionPercent}%</span>
@@ -86,7 +86,7 @@ export function SuccessiveRelearningHUD({
         </div>
 
         {/* Metric 2: Ebbinghaus Savings Metric */}
-        <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-neutral-50 dark:bg-(--hub-sunken) p-4 space-y-2.5">
+        <div className="panel-inset p-4 space-y-2.5">
           <div className="flex items-center justify-between text-xs">
             <span className="font-semibold text-strong">Ebbinghaus Savings</span>
             <span className="font-bold text-indigo-600 dark:text-indigo-400 text-sm">
@@ -103,7 +103,7 @@ export function SuccessiveRelearningHUD({
         </div>
 
         {/* Metric 3: Forgetting Decay Deceleration */}
-        <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-neutral-50 dark:bg-(--hub-sunken) p-4 space-y-2.5">
+        <div className="panel-inset p-4 space-y-2.5">
           <div className="flex items-center justify-between text-xs">
             <span className="font-semibold text-strong">Decay Constant (λ)</span>
             <span className="font-bold text-status-warning-text dark:text-status-warning-text">
@@ -120,7 +120,7 @@ export function SuccessiveRelearningHUD({
         </div>
 
         {/* Metric 4: Cohort Retention Confidence */}
-        <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-neutral-50 dark:bg-(--hub-sunken) p-4 space-y-2.5">
+        <div className="panel-inset p-4 space-y-2.5">
           <div className="flex items-center justify-between text-xs">
             <span className="font-semibold text-strong">Retention Probability</span>
             <span className="font-bold text-status-success-text dark:text-status-success-text text-sm">

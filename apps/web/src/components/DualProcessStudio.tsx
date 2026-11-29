@@ -586,7 +586,7 @@ export function DualProcessStudio() {
               {scenario.initialSalientData.map((cue, idx) => (
                 <div
                   key={idx}
-                  className="p-3 rounded-xl bg-neutral-50 dark:bg-(--hub-panel-2) border border-neutral-200 dark:border-(--hub-border) text-xs text-strong font-medium flex items-center gap-2"
+                  className="panel-inset p-3 text-xs text-strong font-medium flex items-center gap-2"
                 >
                   <span className="w-5 h-5 rounded-md bg-amber-100 dark:bg-amber-950/40 text-status-warning-text dark:text-status-warning-text font-bold flex items-center justify-center shrink-0">
                     {idx + 1}
@@ -1040,10 +1040,7 @@ export function DualProcessStudio() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {debiasingCards.map((card, idx) => (
-              <div
-                key={card.id}
-                className="p-4 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-neutral-50 dark:bg-(--hub-panel-2) space-y-3"
-              >
+              <div key={card.id} className="panel-inset p-4 space-y-3">
                 <div className="flex items-center justify-between">
                   <Badge tone="violet">{card.biasType.replace(/_/g, ' ')}</Badge>
                   <span className="text-[11px] text-tertiary">Card #{idx + 1}</span>

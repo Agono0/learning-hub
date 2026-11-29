@@ -797,7 +797,7 @@ export function CognitiveApprenticeshipStudio() {
       {/* TAB 3: COMPARATIVE REFLECTION */}
       {activeTab === 'reflection' && (
         <div className="space-y-6 animate-fade-in">
-          <div className="rounded-xl border border-neutral-200/80 dark:border-(--hub-border)/80 bg-neutral-50 dark:bg-(--hub-panel-2) p-4 text-xs space-y-1">
+          <div className="panel-inset p-4 text-xs space-y-1">
             <span className="font-semibold text-strong flex items-center gap-1.5">
               <Compass className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
               Collins-Brown Method 5: Reflection
@@ -848,7 +848,7 @@ export function CognitiveApprenticeshipStudio() {
                   </div>
 
                   {/* Underlying Mental Model Shift */}
-                  <div className="rounded-lg border border-neutral-200/80 dark:border-(--hub-border)/80 bg-neutral-50/60 dark:bg-(--hub-panel-2)/60 p-3 text-xs space-y-1">
+                  <div className="panel-inset p-3 text-xs space-y-1">
                     <span className="font-semibold text-strong">
                       Underlying Mental Model Shift:
                     </span>
@@ -952,7 +952,7 @@ export function CognitiveApprenticeshipStudio() {
 
                 <div className="space-y-1">
                   <span className="font-semibold text-strong">Front Prompt:</span>
-                  <p className="text-secondary bg-neutral-50 dark:bg-(--hub-panel-2) p-2 rounded border border-neutral-200/60 dark:border-(--hub-border)/60 whitespace-pre-line font-mono text-[11px]">
+                  <p className="panel-inset text-secondary p-2 whitespace-pre-line font-mono text-[11px]">
                     {card.prompt}
                   </p>
                 </div>

@@ -348,7 +348,7 @@ export function RepresentationalFluencyStudio() {
           </div>
 
           {/* Primary & Secondary Modality Switchers */}
-          <div className="flex flex-wrap items-center justify-between gap-4 p-3 rounded-xl bg-neutral-50 dark:bg-(--hub-panel-2) border border-neutral-200 dark:border-(--hub-border)">
+          <div className="panel-inset flex flex-wrap items-center justify-between gap-4 p-3">
             <div className="flex flex-wrap items-center gap-2 max-w-full">
               <span className="text-xs font-semibold text-secondary">Primary Modality:</span>
               <div className="flex flex-wrap items-center gap-1 max-w-full">
@@ -685,10 +685,7 @@ export function RepresentationalFluencyStudio() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {translationDeck.map((card, idx) => (
-              <div
-                key={card.id}
-                className="p-4 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-neutral-50 dark:bg-(--hub-panel-2) space-y-3"
-              >
+              <div key={card.id} className="panel-inset p-4 space-y-3">
                 <div className="flex items-center justify-between">
                   <Badge tone="accent">
                     {card.sourceModality.replace(/_/g, ' ')} ➔{' '}

@@ -459,7 +459,7 @@ export function EpistemicNetworkStudio() {
           <Panel title="Cognitive Discourse Transcripts & Moving Stanza Window">
             <div className="space-y-4">
               {/* Window configuration */}
-              <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg bg-neutral-50 dark:bg-(--hub-sunken) p-3 border border-neutral-200 dark:border-(--hub-border)">
+              <div className="panel-inset flex flex-wrap items-center justify-between gap-4 p-3">
                 <div>
                   <div className="text-xs font-semibold text-strong">
                     Moving Stanza Window Size (Siebert-Evenstone 2017)
@@ -488,10 +488,7 @@ export function EpistemicNetworkStudio() {
               {/* Utterance Stream */}
               <div className="space-y-3">
                 {model.utterances.map((utt, idx) => (
-                  <div
-                    key={utt.id}
-                    className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-neutral-50 dark:bg-(--hub-sunken) p-3 text-xs"
-                  >
+                  <div key={utt.id} className="panel-inset p-3 text-xs">
                     <div className="flex items-center justify-between gap-2 mb-1.5">
                       <div className="flex items-center gap-2">
                         <span className="panel-inset font-bold text-strong px-2 py-0.5">
@@ -668,10 +665,7 @@ export function EpistemicNetworkStudio() {
                   {Object.entries(model.network.centrality).map(([cId, metric]) => {
                     const code = model.codes.find((c) => c.id === cId)
                     return (
-                      <div
-                        key={cId}
-                        className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-neutral-50 dark:bg-(--hub-sunken) p-3 text-xs"
-                      >
+                      <div key={cId} className="panel-inset p-3 text-xs">
                         <div className="flex items-center justify-between mb-1">
                           <span className="font-semibold text-strong">{code?.label || cId}</span>
                           <span
@@ -823,10 +817,7 @@ export function EpistemicNetworkStudio() {
               ) : (
                 <div className="space-y-3">
                   {model.subtractiveGaps.map((gap, idx) => (
-                    <div
-                      key={idx}
-                      className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-neutral-50 dark:bg-(--hub-sunken) p-3.5 text-xs space-y-2"
-                    >
+                    <div key={idx} className="panel-inset p-3.5 text-xs space-y-2">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex items-center gap-2">
                           <AlertTriangle className="h-4 w-4 text-status-warning-text shrink-0" />

@@ -447,7 +447,7 @@ export function InformationGapStudio() {
             </div>
 
             {/* Paradox statement */}
-            <div className="rounded-xl border border-neutral-200/80 dark:border-(--hub-border)/80 bg-neutral-50 dark:bg-(--hub-panel-2) p-4 space-y-2 text-xs">
+            <div className="panel-inset p-4 space-y-2 text-xs">
               <span className="font-semibold text-strong flex items-center gap-1.5">
                 <Sparkles className="h-4 w-4 text-status-warning-text" />
                 The Paradox Hook:
@@ -538,7 +538,7 @@ export function InformationGapStudio() {
 
                     {isRevealed ? (
                       <div className="space-y-2.5 animate-fade-in">
-                        <div className="rounded-lg bg-neutral-50 dark:bg-(--hub-panel-2) p-3 text-secondary leading-relaxed border border-neutral-200/60 dark:border-(--hub-border)/60">
+                        <div className="panel-inset p-3 text-secondary leading-relaxed">
                           <strong className="text-strong block pb-1">
                             Revealed Scientific Fact:
                           </strong>
@@ -671,7 +671,7 @@ export function InformationGapStudio() {
 
                 {/* Deep Scientific Explanation */}
                 {resolutionResult.isAccurate && (
-                  <div className="rounded-xl border border-indigo-500/30 bg-neutral-50 dark:bg-(--hub-panel-2) p-4 space-y-2">
+                  <div className="panel-inset border-indigo-500/30 p-4 space-y-2">
                     <span className="font-bold text-indigo-600 dark:text-indigo-400 flex items-center gap-1.5">
                       <Sparkles className="h-4 w-4" />
                       Comprehensive Scientific Closure:
@@ -805,7 +805,7 @@ export function InformationGapStudio() {
               as "the wick in the candle of learning."
             </p>
 
-            <div className="rounded-xl border border-neutral-200/80 dark:border-(--hub-border)/80 bg-neutral-50 dark:bg-(--hub-panel-2) p-4 space-y-3">
+            <div className="panel-inset p-4 space-y-3">
               <div className="space-y-1">
                 <span className="font-bold text-strong block">
                   1. Anticipatory Deprivation Phase:
@@ -884,7 +884,7 @@ export function InformationGapStudio() {
 
                 <div className="space-y-1">
                   <span className="font-semibold text-strong">Information Gap Front Prompt:</span>
-                  <p className="text-secondary bg-neutral-50 dark:bg-(--hub-panel-2) p-2.5 rounded border border-neutral-200/60 dark:border-(--hub-border)/60 whitespace-pre-line font-mono text-[11px]">
+                  <p className="panel-inset text-secondary p-2.5 whitespace-pre-line font-mono text-[11px]">
                     {card.informationGapPrompt}
                   </p>
                 </div>
