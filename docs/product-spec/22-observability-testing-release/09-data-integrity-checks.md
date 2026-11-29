@@ -214,7 +214,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Data:** the seed file in the repository.
 - **API and events:** none.
 - **UI:** none.
-- **Repo placement:** `packages/db/src/seed.ts` (existing if present, else `new`) plus `packages/db/tests/seed.test.ts` (`new`).
+- **Repo placement:** `packages/db/src/seed.ts` (exists) plus `packages/db/tests/seed.test.ts` (`new`).
 - **Dependencies:** REL-708, REL-202, REL-608.
 - **Acceptance:**
   - [ ] The seed validates through the app's write path.
@@ -222,6 +222,6 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] Running the seed twice does not duplicate rows.
   - [ ] The runner refuses a production environment.
 - **Test plan:** a seed run with a bad row asserting the message; a double run test comparing counts; a test that the runner refuses a production name.
-- **Sources:** our design; the Arabic fixtures restate REL-708. The seed path is marked unverified because no seed file was found in the repo.
-- **Baseline:** `[ ]` no seed verification exists; the seed path itself is unverified.
+- **Sources:** our design; the Arabic fixtures restate REL-708. The seed path is `packages/db/src/seed.ts`, which exists and is run by `npm run db:seed`; an earlier note here said no seed file was found, and that was wrong.
+- **Baseline:** `[~]` the seed exists and is idempotent; no verification of its rows against the schema exists.
 - **Arabic and RTL:** The seed carries Arabic fixture content so the first run of an environment shows the RTL layout.

@@ -1,6 +1,6 @@
 # 22.16 Test data, fixtures and what the suite actually runs
 
-Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Builds on REL-201..208 and REL-1401..1408. Grounded in the test suite as it stands at that commit: 276 test files under `packages/core/tests`, 236 under `apps/web/tests` and 11 under `apps/worker/tests`, the `unit`, `e2e` and `ui` jobs in `.github/workflows/ci.yml`, and the nightly cron `30 2 * * *`. REL-1008 in this folder already records that no seed file was found in the repo, and this file builds on that finding rather than assuming one. Every fixture and environment claim below is marked new work.
+Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Builds on REL-201..208 and REL-1401..1408. Grounded in the test suite as it stands at that commit: 276 test files under `packages/core/tests`, 236 under `apps/web/tests` and 11 under `apps/worker/tests`, the `unit`, `e2e` and `ui` jobs in `.github/workflows/ci.yml`, and the nightly cron `30 2 * * *`. A correction to what this header said earlier: `packages/db/src/seed.ts` does exist, is idempotent, and is run by `npm run db:seed`, so this file builds on the seed as it is rather than on its absence. Every fixture and environment claim below is marked new work.
 
 ### REL-1801 Test data is built by each test, not shared between them
 
@@ -30,32 +30,32 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Baseline:** `[x]` the test suites exist. `[ ]` no shared fixture module and no teardown check.
 - **Arabic and RTL:** Not applicable to the learner app; test names and fixtures are English.
 
-### REL-1802 A seed, and the honest statement that there is not one
+### REL-1802 The seed that exists, and what a seed may insert
 
 - **Parent / sub-features:** REL-1801, REL-1008.
-- **What it does:** The spec states that no seed file exists in the repo today, and any seed added later must be honest about what it inserts and safe to run twice.
+- **What it does:** A seed exists in the repo, and this entry states what it inserts, why it is safe to run twice, and what it must never contain.
 - **Rules and edge cases:**
-  - 1. This entry records the finding from REL-1008: no seed file was found in the repo at the checked commit, and no entry may assume one.
-  - 2. A local environment today is built by running the migrations and then importing a course document, and the steps are stated rather than implied.
-  - 3. Any seed added later inserts only fictional content and states the count of rows it will create before it runs.
+  - 1. This entry records the corrected finding: `packages/db/src/seed.ts` exists at the checked commit and is run by `npm run db:seed`; an earlier version of this entry and of REL-1008 said no seed file was found, and that was wrong.
+  - 2. The seed inserts curated quotes, achievements, distraction apps, mnemonic tables and the default settings row, and it prints a count per table when it finishes, so a local environment is built by running the migrations, then the seed, then importing a course document.
+  - 3. The seed's content is fictional or public-domain quotation, never a real person's name, address or phone number, and the quote file states where an attribution is loose.
   - 4. A seed is idempotent: running it twice leaves the same row counts, keyed by slug or a stated natural key.
   - 5. A seed never writes a real person's name, email address or phone number, per REL-1804.
   - 6. A seed that targets a production database is refused by a guard that reads an environment variable, and the refusal names the guard.
-  - 7. The seed's content is checked into the repo as a document, so the data a developer sees is reviewable in a diff.
-  - 8. A test asserts the guard refuses when the environment is production.
-- **Data:** a seed document (`new`), not a table.
+  - 7. The seed's content is checked into the repo as source, so the rows a developer sees are reviewable in a diff.
+  - 8. A test asserts the seed refuses to run when the database path is the production one, because no such guard exists today and this entry adds it.
+- **Data:** the seed source at `packages/db/src/seed.ts` (exists), not a table.
 - **API and events:** none.
 - **UI:** none.
-- **Repo placement:** `packages/db/seed/` (`new`).
+- **Repo placement:** `packages/db/src/seed.ts` (exists) and `packages/db/tests/seed.test.ts` (`new`).
 - **Dependencies:** REL-1008, REL-1804.
 - **Acceptance:**
-  - [ ] The absence of a seed is stated, not assumed away.
-  - [ ] A seed states its row counts before running.
+  - [ ] The seed that exists is named with its path and script.
+  - [ ] The seed prints a row count per table.
   - [ ] Running it twice gives the same counts.
   - [ ] The production guard is tested.
-- **Test plan:** a double-run count test; a production-guard test; a review of the seed document for real personal data.
-- **Sources:** the finding is REL-1008 in this folder, verified against the tree at the checked commit.
-- **Baseline:** `[ ]` no seed file exists, which is the finding this entry records.
+- **Test plan:** a double-run count test; a production-guard test; a review of the seed source for real personal data.
+- **Sources:** `packages/db/src/seed.ts` (idempotent inserts with `onConflictDoNothing`, the count line at the end), `packages/db/package.json` (`db:seed` script), verified at the checked commit.
+- **Baseline:** `[~]` the seed exists and is idempotent; it has no production guard and no test.
 - **Arabic and RTL:** Not applicable; seed content is English with a small Arabic sample for RTL checks.
 
 ### REL-1803 Time in tests is an argument, never the clock
