@@ -63,11 +63,13 @@ const FILLED: Partial<Record<AuraShape, string>> = {
   heart: HEART,
   cloud: CLOUD,
   cone: CONE,
-  drop: 'M100 20c40 60 68 88 68 120a68 68 0 0 1-136 0c0-32 28-60 68-120Z',
+  // Leaning, wrung-out drop with a curled tail instead of a symmetric teardrop.
+  drop: 'M138 18c26 46 50 70 40 108-8 32-44 52-80 44-32-8-54-34-42-62 12-26 40-14 54-40 10-18 8-34 28-50Z',
   crescent: 'M130 24a80 80 0 1 0 46 106A62 62 0 0 1 130 24Z',
+  // Pinched, S-twisted silhouettes: long axis, a waist and an off-centre bulge, so none reads as an egg or a circle.
   liquid:
-    'M42 118C20 84 44 34 92 30c36-3 40 22 70 30 30 8 30 54 4 82-24 26-62 38-92 26-14-6-26-26-32-50Z',
-  blob: 'M52 40C92 12 160 28 176 80s-18 84-70 98S26 150 24 104 22 60 52 40Z',
+    'M30 70C22 40 70 18 104 40c26 17 14 38 40 46 34 10 48 40 22 64-18 16-34 6-52 14-26 12-44 34-66 20C26 168 56 120 44 102 36 90 34 82 30 70Z',
+  blob: 'M26 118C10 78 52 66 74 48 96 30 122 20 150 36c26 16 4 40-12 54-18 16 6 28 30 36 20 8 12 36-14 40-30 4-46-14-70-6-24 8-40 4-32-30Z',
 }
 /** Thick round-capped strokes: the ribbon-like twisted forms. [path, stroke width] */
 const STROKED: Partial<Record<AuraShape, [string, number]>> = {

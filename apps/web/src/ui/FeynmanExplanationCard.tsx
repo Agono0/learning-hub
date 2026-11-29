@@ -55,12 +55,7 @@ export function FeynmanExplanationCard({
   }[report.summaryVerdict]
 
   return (
-    <div
-      className={cx(
-        'panel-elevated relative overflow-hidden rounded-2xl border border-neutral-200/80 bg-white/80 p-5 backdrop-blur-md transition-all dark:border-(--hub-border) dark:bg-(--hub-panel)/90',
-        className,
-      )}
-    >
+    <div className={cx('panel relative overflow-hidden p-5 transition-all', className)}>
       {/* Header bar */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-100 pb-4 dark:border-(--hub-border)">
         <div className="space-y-1">

@@ -53,7 +53,7 @@ const ACCENT_STYLES = {
 
 const VARIANT_STYLES = {
   glass: 'panel bento-tile p-4',
-  elevated: 'panel-elevated p-4',
+  elevated: 'panel p-4',
   standard: 'panel p-4',
 } as const
 

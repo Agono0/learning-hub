@@ -28,9 +28,6 @@ const REVIEW_TARGET = 20
 /** Due-queue size the "due now" ring saturates at — any real queue reads as "ready". */
 const DUE_SATURATION = 20
 
-/** Pastel clay rotation for the tiles (peach / baby blue / mint / lilac). */
-const PASTELS = ['clay-peach', 'clay-blue', 'clay-mint', 'clay-lilac'] as const
-
 /**
  * Spring tuning for the ring fills — the same physics as the shared `claySpring`
  * transition (stiffness 400, damping 28), expressed as `useSpring` options.
@@ -157,11 +154,7 @@ export function DailyLoopWidget({ data: d }: WidgetProps) {
       />
       <Stagger className="mt-3 grid grid-cols-2 gap-3">
         {tiles.map((t, i) => (
-          <StaggerItem
-            key={t.key}
-            index={i}
-            className={`panel-elevated p-3 ${PASTELS[i % PASTELS.length]}`}
-          >
+          <StaggerItem key={t.key} index={i} className="panel-inset p-3">
             <LoopTileView tile={t} />
           </StaggerItem>
         ))}
