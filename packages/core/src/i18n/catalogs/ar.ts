@@ -160,6 +160,13 @@ export const ar: Record<string, string> = {
   'settings.packs.cancel': 'إلغاء',
   'settings.packs.backToSettings': 'عودة إلى الإعدادات',
   'settings.packs.manageLink': 'إدارة حزم الأصوات والتخزين',
+  'settings.packs.importZip': 'استيراد حزمة (.zip)',
+  'settings.packs.importUnpacked': 'استيراد ملف التعريف والملفات',
+  'settings.packs.importing': '…جارٍ الاستيراد',
+  'settings.packs.importOk': 'تم تثبيت الحزمة.',
+  'settings.packs.importFailed': 'تم رفض الاستيراد',
+  'settings.packs.replacedVersion': 'تم استبدال الإصدار {version}',
+  'settings.packs.author': 'المؤلف',
   'audio.sound.singing_bowl.name': 'وعاء الغناء',
   'audio.sound.singing_bowl.description': 'نغمة بطيئة بترددات متموجة.',
 }

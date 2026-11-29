@@ -163,6 +163,13 @@ export const en: Record<string, string> = {
   'settings.packs.cancel': 'Cancel',
   'settings.packs.backToSettings': 'Back to settings',
   'settings.packs.manageLink': 'Manage sound packs and storage',
+  'settings.packs.importZip': 'Import pack (.zip)',
+  'settings.packs.importUnpacked': 'Import manifest + files',
+  'settings.packs.importing': 'Importing…',
+  'settings.packs.importOk': 'Pack installed.',
+  'settings.packs.importFailed': 'Import refused',
+  'settings.packs.replacedVersion': 'Replaced version {version}',
+  'settings.packs.author': 'Author',
   'audio.sound.singing_bowl.name': 'Singing bowl',
   'audio.sound.singing_bowl.description': 'A slow struck tone with beating partials.',
 }
