@@ -101,21 +101,25 @@ for (const [name, path] of [
 }
 
 // Motion: pages fade in, and the OS reduced-motion setting turns the fade (and every other
-// animation) into a no-op.
+// animation) into a no-op. The rule is read from a probe element so the check does not depend on
+// the page staying mounted while the app redirects or hydrates.
+async function pageEnterDuration(page: import('@playwright/test').Page): Promise<number> {
+  await page.goto('/')
+  await page.waitForLoadState('networkidle')
+  return page.evaluate(() => {
+    const probe = document.createElement('div')
+    probe.className = 'page-enter'
+    document.body.appendChild(probe)
+    const raw = getComputedStyle(probe).animationDuration
+    probe.remove()
+    return parseFloat(raw)
+  })
+}
+
 test('page transition fades in and reduced motion collapses it', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
-  await page.goto('/')
-  const duration = await page
-    .locator('.page-enter')
-    .first()
-    .evaluate((el) => getComputedStyle(el).animationDuration)
-  expect(parseFloat(duration)).toBeGreaterThan(0.05)
+  expect(await pageEnterDuration(page)).toBeGreaterThan(0.05)
 
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto('/')
-  const reduced = await page
-    .locator('.page-enter')
-    .first()
-    .evaluate((el) => getComputedStyle(el).animationDuration)
-  expect(parseFloat(reduced)).toBeLessThan(0.01)
+  expect(await pageEnterDuration(page)).toBeLessThan(0.01)
 })
