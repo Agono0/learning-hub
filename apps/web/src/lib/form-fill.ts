@@ -4,7 +4,7 @@
  * read, which required fields are empty, what the submit body carries, how a
  * server refusal becomes a sentence, and the per-file upload list.
  */
-import { solveChallenge, type Challenge } from '@learning-hub/core/forms'
+import { solveChallenge, type Challenge, type VisibilityCondition } from '@learning-hub/core/forms'
 
 export interface PublicField {
   id: string
@@ -13,7 +13,14 @@ export interface PublicField {
   help: string
   required: boolean
   readOnly: boolean
-  rules: { maxChars?: number; min?: number; max?: number; maxOptions?: number }
+  rules: {
+    maxChars?: number
+    min?: number
+    max?: number
+    maxOptions?: number
+    /** FFM-005: shown only while this condition holds on the answers so far. */
+    visibleWhen?: VisibilityCondition
+  }
   options: { id: string; label: string }[]
 }
 
