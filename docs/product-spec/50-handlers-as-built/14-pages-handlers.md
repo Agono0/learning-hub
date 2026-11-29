@@ -205,3 +205,42 @@ Header: read at origin/main `ada9df660bd5523b1b1ab20bf23e788acc38651b`. Template
 - **Sources:** the header files (read).
 - **Baseline:** [x] works as described.
 - **Arabic and RTL:** diff granularity for Arabic text is repo-defined (not read here) and marked unknown.
+
+### PGW-110 Pinning and unpinning a version
+
+- **Parent / sub-features:** PGW (pages handlers). Sibling of the history entries above.
+- **What it does:** `POST /api/pages/[id]/history/[version]/pin` pins a version with an optional name; `DELETE` unpins it.
+- **Rules and edge cases:**
+  1. The pin name is at most 60 chars, nullable; omitted means null.
+  2. The version parses through the history family's `parseVersion`; errors map through `historyAction` like the rest of the history routes.
+  3. The workspace scope comes from the shared `pageScope` helper.
+- **Data:** writes page version rows.
+- **API and events:** `POST` and `DELETE /api/pages/[id]/history/[version]/pin`. No events.
+- **UI:** the page history panel.
+- **Repo placement:** `apps/web/src/server/handlers/pages/[id]/history/[version]/pin/route.ts`; `pinStoredPageVersion`, `unpinStoredPageVersion` in `packages/db`.
+- **Dependencies:** PGW-111.
+- **Acceptance:**
+  - [ ] A pinned version survives cleanup that prunes unpinned history (repo behavior, named here for the test).
+- **Test plan:** handler tests for pin with and without a name, and unpin.
+- **Sources:** the route file (read).
+- **Baseline:** [x] works as described.
+- **Arabic and RTL:** pin names pass through unchanged, Arabic included.
+
+### PGW-111 Restoring a version
+
+- **Parent / sub-features:** PGW. Sibling PGW-110.
+- **What it does:** `POST /api/pages/[id]/history/[version]/restore` makes a past version the page's current content.
+- **Rules and edge cases:**
+  1. Same parsing and error mapping as the other history routes (`parseVersion`, `historyAction`, `pageScope`).
+  2. The restore goes through `restoreStoredPageVersion`; whether it records a new version for the pre-restore state is repo behavior, marked unknown here (flagged).
+- **Data:** writes page and version rows.
+- **API and events:** `POST /api/pages/[id]/history/[version]/restore`. No events.
+- **UI:** the page history panel.
+- **Repo placement:** `apps/web/src/server/handlers/pages/[id]/history/[version]/restore/route.ts`; `restoreStoredPageVersion` in `packages/db`.
+- **Dependencies:** PGW-110.
+- **Acceptance:**
+  - [ ] After restore, the page body equals the restored version's body.
+- **Test plan:** handler test for the round trip.
+- **Sources:** the route file (read).
+- **Baseline:** [x] works as described; the pre-restore snapshot question is flagged.
+- **Arabic and RTL:** no direction-specific behavior.
