@@ -491,5 +491,14 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-3018..ARE-3023 exam ordering keyboard move rule depth (`476-exam-ordering-keyboard-move-rule-depth.md`)
 - ARE-3024..ARE-3029 exam true false unsure option rule depth (`477-exam-true-false-unsure-option-rule-depth.md`)
 - ARE-3030..ARE-3035 exam answer lock after section rule depth (`478-exam-answer-lock-after-section-rule-depth.md`)
+- ARE-3036..ARE-3041 exam result sms wording depth (`479-exam-result-sms-wording-depth.md`)
+- ARE-3042..ARE-3047 exam result sharing default rule depth (`480-exam-result-sharing-default-rule-depth.md`)
+- ARE-3048..ARE-3053 exam result publish time rule depth (`481-exam-result-publish-time-rule-depth.md`)
+- ARE-3054..ARE-3059 exam rank display rule depth (`482-exam-rank-display-rule-depth.md`)
+- ARE-3060..ARE-3065 exam result first view note depth (`483-exam-result-first-view-note-depth.md`)
+- ARE-3066..ARE-3071 exam result withdraw after publish rule depth (`484-exam-result-withdraw-after-publish-rule-depth.md`)
+- ARE-3072..ARE-3077 exam result pending label wording depth (`485-exam-result-pending-label-wording-depth.md`)
+- ARE-3078..ARE-3083 exam result absent label wording depth (`486-exam-result-absent-label-wording-depth.md`)
+- ARE-3084..ARE-3089 exam result exempt label wording depth (`487-exam-result-exempt-label-wording-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
