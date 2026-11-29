@@ -4,24 +4,29 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 
 ### LNS-001 Live region policy
 - **Parent / sub-features:** LNS-000 announcements. Children LNS-002 to LNS-008.
-- **What it does:** One policy says which messages are polite and which are assertive.
+- **What it does:** One policy decides which messages are polite and which are assertive, and the app routes every announcement through the existing announcer queue in `packages/core/src/a11y/wcag.ts` so repeats and floods are controlled.
 - **Rules and edge cases:**
-  1. Polite for saves and sync.
-  2. Assertive only for errors that block work.
-  3. One live region per screen root.
-  4. No duplicate announcements.
-  5. Messages under 120 characters (proposal).
-- **Data:** none.
-- **API and events:** none.
-- **UI:** a screen or setting.
+  1. Polite is the default. Assertive is allowed only for an error that blocks the current task (save failed, session expired) and for nothing else.
+  2. Every message goes through `enqueueAnnouncement(state, message, priority, now)`. The queue trims the text, drops empty messages and drops the same text seen in the queue or the last history within `dedupeWindowMs` (default 1500 ms).
+  3. An assertive message is placed at the front of the queue. A polite one goes to the back. The queue holds at most `maxQueueSize` (default 20) and the overflow is cut from the end, so a polite flood never pushes out an assertive message.
+  4. History keeps the last 50 spoken items (`dequeueAnnouncement`), and the history is the dedupe source for 'saved' style repeats.
+  5. One live region pair (polite and assertive) per app root, not per component, so two components never speak the same event twice.
+  6. Message text is at most 120 characters (proposal) and starts with the item name, then the result.
+  7. A message is never used for hover or focus changes: focus already speaks.
+- **Data:** No new table. The queue state is an in memory `AnnouncerQueueState {queue, currentAnnouncement, history, dedupeWindowMs, maxQueueSize}` and a UI setting `announce.dedupe_ms` (default 1500, range 500 to 5000, proposal).
+- **API and events:** Client only: `enqueueAnnouncement`, `dequeueAnnouncement` (both verified). New wrapper `announce(message, priority)` that every feature calls. Event `a11y.announced {priority, length}` for local debug only, no message text.
+- **UI:** Two visually hidden live regions mounted once (`aria-live=polite` and `aria-live=assertive`, `aria-atomic=true`). A debug panel in dev builds lists the queue and history.
 - **Repo placement:** `packages/core/src/announce/policy.ts` (new), tests `packages/core/tests/policy.test.ts` (new)
 - **Dependencies:** SDB-001
 - **Acceptance:**
-  - [ ] Policy table exists.
-  - [ ] No double announce in tests.
-- **Test plan:** Screen reader script.
+  - [ ] A polite message sent twice within 1500 ms is spoken once; sent again at 1600 ms it is spoken again.
+  - [ ] An assertive message enqueued behind 5 polite ones is dequeued first.
+  - [ ] With 25 polite messages enqueued before any dequeue, 20 remain and the first 20 sent are the ones kept.
+  - [ ] A message of only spaces is ignored.
+  - [ ] Grep shows no feature writes to a live region directly, only through `announce`.
+- **Test plan:** Extend `packages/core/tests/a11y-wcag.test.ts` (verified, has 'enqueues messages with deduplication', 'promotes assertive announcements', 'trims queue when exceeding maxQueueSize'). New named cases: `dedupe_at_1499_and_1500_ms`, `assertive_jumps_ahead_of_5_polite`, `overflow_25_keeps_first_20`, `whitespace_only_ignored`, `history_capped_at_50` (dequeue 60 items, expect 50). Screen reader pass: VoiceOver and TalkBack read a save once.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` the queue, dedupe, assertive priority, size cap and history exist and are tested (`packages/core/src/a11y/wcag.ts`, `packages/core/tests/a11y-wcag.test.ts`, verified). The single `announce` wrapper and the live region mounting are `[ ]`.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### LNS-002 Save and sync status messages
@@ -156,21 +161,26 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 
 ### LNS-008 Announcement test kit
 - **Parent / sub-features:** LNS-001.
-- **What it does:** A helper records live region output so tests can assert messages.
+- **What it does:** A small test helper wraps the announcer queue so any UI test can assert what was announced, in what order and with what priority, without a real screen reader.
 - **Rules and edge cases:**
-  1. Spy for live regions.
-  2. Asserts message and priority.
-  3. Used in all UI tests.
-  4. Snapshot of messages per flow.
-  5. Docs for writers.
-- **Data:** none.
-- **API and events:** none.
-- **UI:** a screen or setting.
+  1. The helper `createAnnouncerSpy()` returns the queue state plus `messages()` (spoken texts in order) and `lastPriority()`.
+  2. It uses a fake clock so dedupe cases are exact: tests pass `now` explicitly to `enqueueAnnouncement`.
+  3. Every UI flow test for save, delete, sync, error and page turn must assert both the message and that it appears exactly once.
+  4. A flow that produces more than 6 messages fails the test with the list printed (the progress budget from LNS-004).
+  5. The spy never stores message text in logs outside the test run.
+  6. The helper lives in test utilities and is not shipped in the app bundle.
+- **Data:** Test only: `{state: AnnouncerQueueState, spoken: AnnouncementItem[]}`.
+- **API and events:** Test only: `createAnnouncerSpy(opts)`, `spy.enqueue(msg, priority, now)`, `spy.drain()` (calls `dequeueAnnouncement` until empty), `spy.messages()`.
+- **UI:** none, test utility.
 - **Repo placement:** `packages/core/src/announce/testkit.ts` (new), tests `packages/core/tests/testkit.test.ts` (new)
 - **Dependencies:** LNS-001
 - **Acceptance:**
-  - [ ] Kit used in 10 flows.
-- **Test plan:** Unit.
+  - [ ] Ten named flows use the spy and assert exact message lists.
+  - [ ] A flow that double announces fails with both entries printed.
+  - [ ] A flow over 6 messages fails the budget test.
+  - [ ] The helper is absent from a production build analysis.
+- **Test plan:** Cases: `save_note_announces_once` (expects ['Saved: Note 3']), `delete_then_undo_two_messages_in_order`, `sync_error_is_assertive_and_first`, `page_turn_label_only_when_setting_on`, `progress_task_at_most_6`, `same_message_after_1600ms_repeats`. Run in `apps/web` unit tests and `packages/core/tests`.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` queue functions to build on exist (`packages/core/src/a11y/wcag.ts`, verified). The spy helper and the ten flow tests are `[ ]`.
 - **Arabic and RTL:** no direction-specific behavior.
+

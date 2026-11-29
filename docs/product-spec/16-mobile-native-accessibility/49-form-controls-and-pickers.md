@@ -129,27 +129,29 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 
 ### DTP-006 Toggles, sliders and steppers
 - **Parent / sub-features:** DTP-001.
-- **What it does:** Switches and sliders show state in text and support keyboard fine control.
+- **What it does:** Switches, sliders and steppers expose state as text and ARIA, with keyboard fine control, and the app checks their ARIA with the existing validator before a control ships.
 - **Rules and edge cases:**
-  1. Switch states are words.
-  2. Slider shows value and range.
-  3. Arrow keys step, Page keys jump.
-  4. A text field twin for sliders over 20 steps.
-  5. Touch targets meet SWC-004.
-  6. Sliders mirror in RTL.
-- **Data:** none.
-- **API and events:** none.
-- **UI:** controls.
+  1. A switch has `role=switch` and boolean `aria-checked`. The visible state word (On, Off) sits beside it; `validateAriaAttributes('switch', ...)` must return valid.
+  2. A slider has numeric `aria-valuenow`, `aria-valuemin` and `aria-valuemax`, validated by the same function. A missing or string value is a build time test failure.
+  3. Arrow keys move one step, Page Up and Page Down move 10 steps, Home and End go to min and max.
+  4. A slider with more than 20 steps gets a numeric text field twin with the same value, linked by `aria-controls`.
+  5. Touch targets are at least 44 by 44 CSS pixels (`isTargetSizeCompliant(w, h, 'learning-hub')`, verified), and never below the 24 pixel WCAG AA floor.
+  6. In RTL the slider minimum is at the right and Left Arrow increases the value, matching the visual direction.
+  7. Value text updates once per drag end for screen readers, not per pixel (uses the announcer from LNS-001).
+- **Data:** Control definition `{id, kind: 'switch'|'slider'|'stepper', min, max, step, value, unit_label}` stored in settings keys; no new table.
+- **API and events:** Client: `validateAriaAttributes(role, attrs)` and `isTargetSizeCompliant` (verified). Event `setting.changed {key}` on commit.
+- **UI:** Switch with a word beside it. Slider with min and max labels and a current value label. Optional number field twin above 20 steps.
 - **Repo placement:** `packages/core/src/controls/toggles.ts` (new), tests `packages/core/tests/toggles.test.ts` (new)
 - **Dependencies:** SWC-004
 - **Acceptance:**
-  - [ ] Words for states.
-  - [ ] Value shown.
-  - [ ] Keyboard.
-  - [ ] Mirrors.
-- **Test plan:** UI test.
+  - [ ] `validateAriaAttributes('slider', {aria-valuenow: '5', aria-valuemin: 0, aria-valuemax: 10})` fails because the value is a string, and the control is fixed before merge.
+  - [ ] A switch rendered with `aria-checked` undefined fails the validator.
+  - [ ] Pressing Page Down on a 0 to 100 slider at 50 gives 40.
+  - [ ] A 24 pixel switch fails the 44 pixel check in touch layouts.
+  - [ ] In an RTL page, Left Arrow raises a slider from 3 to 4.
+- **Test plan:** Unit on `validateAriaAttributes` for switch and slider (existing tests 'validates slider numeric range properties' and 'validates switch boolean aria-checked property', verified). New cases: `slider_page_down_from_50_is_40`, `slider_home_end`, `slider_rtl_left_increases`, `switch_state_word_matches_aria`, `target_43px_fails_44_law` in `apps/web/tests/controls.test.ts`.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` the ARIA validator for slider and switch and the target size check exist (`packages/core/src/a11y/wcag.ts`, verified). Slider key handling, the number twin and the RTL rule are `[ ]`.
 - **Arabic and RTL:** sliders mirror so minimum is at the right.
 
 ### DTP-007 File pickers and drop areas

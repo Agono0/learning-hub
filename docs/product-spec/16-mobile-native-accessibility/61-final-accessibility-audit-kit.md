@@ -25,23 +25,29 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 
 ### FNL-002 Automated audit in CI
 - **Parent / sub-features:** FNL-001.
-- **What it does:** Automated rules check names, contrast and roles on key screens.
+- **What it does:** Automated accessibility checks run in CI on the key screens and fail the build on any new violation, using the contrast and ARIA engine already in the repo plus an open source rule set.
 - **Rules and edge cases:**
-  1. Tool choice free and open, unverified.
-  2. Fails on new violations.
-  3. Baseline file for old ones.
-  4. Report artifact.
-  5. Runs on web build.
-- **Data:** none.
-- **API and events:** none.
-- **UI:** a screen or setting.
+  1. Contrast checks use `checkWcagContrast(ratio, level, options)` with thresholds from `CONTRAST_THRESHOLDS` (AA normal 4.5, AA large 3.0, UI component 3.0, AAA normal 7.0, AAA large 4.5, verified).
+  2. The design token pairs (text on surface per theme) are enumerated and each pair is tested at AA; AAA pairs are reported, not blocking.
+  3. Composite widgets are checked with `validateAriaAttributes` for dialog, tablist, tab, slider and switch.
+  4. An open source rule engine is run on rendered pages of 8 key screens (tool choice not verified, no paid service).
+  5. A baseline file `a11y-baseline.json` lists known old violations by rule and selector; a new one fails, a removed one must be deleted from the baseline.
+  6. Report artifact is attached to the CI run as JSON and a short text summary.
+  7. The check runs in under 3 minutes (proposal) on the web build only; native has a manual script (FNL-003).
+- **Data:** `a11y-baseline.json` `[{screen, rule, selector, since_commit}]` in the repo, and a CI artifact `a11y-report.json`.
+- **API and events:** none. CI script `scripts/a11y-check.ts` (new).
+- **UI:** none; CI output only.
 - **Repo placement:** `packages/core/src/audit/ci.ts` (new), tests `packages/core/tests/ci.test.ts` (new)
 - **Dependencies:** FNL-001
 - **Acceptance:**
-  - [ ] New violations fail.
-- **Test plan:** CI.
+  - [ ] A new text pair of 4.4:1 at normal size fails CI naming the pair.
+  - [ ] A pair of 4.5:1 passes at AA and is listed as failing AAA.
+  - [ ] A dialog without `aria-modal` fails with the validator's message.
+  - [ ] Adding a violation not in the baseline fails; removing one forces a baseline edit.
+  - [ ] The report artifact exists on every run.
+- **Test plan:** Unit cases for `checkWcagContrast`: 4.49 fails and 4.5 passes (normal AA), 2.99 fails and 3.0 passes (large AA and UI), 6.99 fails and 7.0 passes (AAA normal), ratio 0 or negative returns false (existing 'handles negative or zero contrast ratios gracefully', verified). New: `token_pairs_all_themes_meet_AA`, `baseline_new_violation_fails`, `baseline_stale_entry_fails`.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` contrast, target size and ARIA validators exist with tests (`packages/core/src/a11y/wcag.ts`, `packages/core/tests/a11y-wcag.test.ts`, verified). The token pair list, rule engine run, baseline and CI job are `[ ]`.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### FNL-003 Manual audit scripts

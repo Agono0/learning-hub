@@ -70,24 +70,30 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 
 ### TRF-004 Tab order rules
 - **Parent / sub-features:** TRF-001.
-- **What it does:** Tab order follows reading order and never uses positive tabindex.
+- **What it does:** Composite widgets use one tab stop with arrow key movement (roving tabindex), no positive tabindex anywhere, and focus never gets trapped except in a modal.
 - **Rules and edge cases:**
-  1. No positive tabindex.
-  2. Hidden items removed from order.
-  3. Modals trap focus.
-  4. Off screen items not focusable.
-  5. RTL order mirrors.
-- **Data:** none.
-- **API and events:** none.
-- **UI:** a screen or setting.
+  1. Toolbars, tab lists, menus and radio groups use `createRovingTabindexState(items, {orientation, loop})` and `handleRovingKey` from `packages/core/src/a11y/wcag.ts` (verified).
+  2. Disabled items are skipped by next and previous, and Home and End go to the first and last enabled item.
+  3. `loop` is true for toolbars and menus, false for tab lists with a visible end.
+  4. Horizontal widgets answer Left and Right; vertical ones Up and Down; `both` answers all four. In RTL the horizontal pair swaps.
+  5. No element has `tabindex` greater than 0. A lint rule fails the build on it.
+  6. Offscreen and hidden items are removed from the tab order (`display:none` or `inert`).
+  7. A modal traps Tab inside and returns focus to the trigger on close; this is the only trap allowed (WCAG 2.1.2).
+- **Data:** No table. Widget state `{items, focusedIndex, orientation, loop}` in memory.
+- **API and events:** Client: `createRovingTabindexState`, `moveRovingIndex`, `handleRovingKey` (verified).
+- **UI:** Focus ring on the active item (see TRF-005). The first tab into the widget lands on the last focused item.
 - **Repo placement:** `packages/core/src/focus/tab.ts` (new), tests `packages/core/tests/tab.test.ts` (new)
 - **Dependencies:** TRF-001
 - **Acceptance:**
-  - [ ] No positive tabindex in code.
-  - [ ] Trap works.
-- **Test plan:** Lint and test.
+  - [ ] With items [A, B(disabled), C] focus on A and Next goes to C.
+  - [ ] With loop on, Next at C goes to A; with loop off it stays on C.
+  - [ ] Home goes to the first enabled item and End to the last enabled item.
+  - [ ] In an RTL toolbar Right Arrow moves to the previous item in DOM order.
+  - [ ] Lint fails on `tabindex="1"`.
+  - [ ] Tab from inside a modal never leaves it; Escape closes it and returns focus to the trigger.
+- **Test plan:** Existing tests cover 'skips disabled items', 'loops around boundary', 'clamps at boundary', 'navigates to first and last enabled items on Home/End' (verified in `packages/core/tests/a11y-wcag.test.ts`). New cases: `rtl_horizontal_swaps_arrows`, `hidden_item_not_in_order`, `lint_rejects_positive_tabindex`, `modal_trap_and_return_focus` in `apps/web/tests/focus.test.ts`.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` the roving tabindex state machine exists and is tested (`packages/core/src/a11y/wcag.ts`, verified). RTL swap, the lint rule and the modal trap are `[ ]`.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TRF-005 Focus visibility
