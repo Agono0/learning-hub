@@ -7,7 +7,7 @@
  * validation rules themselves live in `@learning-hub/core/forms`; this repo
  * stores outcomes and never re-implements a rule.
  */
-import { and, asc, desc, eq, gte, lte, sql } from 'drizzle-orm'
+import { and, asc, desc, eq, gte, inArray, isNull, lte, lt, notInArray, sql } from 'drizzle-orm'
 import { planRestore, selectBurst, type VersionDefinition } from '@learning-hub/core/forms'
 import { randomBytes, createHash } from 'node:crypto'
 import type { CellValue } from '@learning-hub/core/databases/index'
@@ -17,6 +17,8 @@ import {
   databases,
   formAbuseEvents,
   formAuditLog,
+  formUploadBlobs,
+  formUploads,
   formDeletionRequests,
   formDrafts,
   formFields,
@@ -787,4 +789,114 @@ export function resolveDeletionRequest(
   db.update(formDeletionRequests).set(patch).where(eq(formDeletionRequests.id, requestId)).run()
   logFormAction(formId, actor, 'form.deletion.resolved', { requestId, decision }, db)
   return { ...req, ...patch }
+}
+
+// ─── Uploads (FFM-006) ──────────────────────────────────────────────────────
+
+/** Store one checked upload. Bytes go in by hash, once (rule 4); the row
+ * stays unclaimed until a submission claims it. */
+export function storeUpload(
+  formId: string,
+  filename: string,
+  checked: { mime: string; hash: string; bytes: number },
+  base64: string,
+  db: LearningHubDB = getDb(),
+): { uploadId: string; deduped: boolean } {
+  const existing = db
+    .select()
+    .from(formUploadBlobs)
+    .where(eq(formUploadBlobs.hash, checked.hash))
+    .get()
+  if (!existing)
+    db.insert(formUploadBlobs)
+      .values({
+        hash: checked.hash,
+        mime: checked.mime,
+        bytes: checked.bytes,
+        dataBase64: base64,
+        createdAt: nowIso(),
+      })
+      .run()
+  const uploadId = newId('fu')
+  db.insert(formUploads)
+    .values({
+      id: uploadId,
+      formId,
+      submissionId: null,
+      hash: checked.hash,
+      filename,
+      mime: checked.mime,
+      bytes: checked.bytes,
+      createdAt: nowIso(),
+    })
+    .run()
+  return { uploadId, deduped: Boolean(existing) }
+}
+
+/** The staged, unclaimed uploads of this form among `ids`. A submission
+ * with an id outside this set is refused as a whole (rule 7). */
+export function findStagedUploads(formId: string, ids: string[], db: LearningHubDB = getDb()) {
+  if (ids.length === 0) return []
+  return db
+    .select()
+    .from(formUploads)
+    .where(
+      and(
+        eq(formUploads.formId, formId),
+        inArray(formUploads.id, ids),
+        isNull(formUploads.submissionId),
+      ),
+    )
+    .all()
+}
+
+/** Attach staged uploads to the accepted submission. */
+export function claimUploads(
+  submissionId: string,
+  ids: string[],
+  db: LearningHubDB = getDb(),
+): void {
+  for (const id of ids)
+    db.update(formUploads).set({ submissionId }).where(eq(formUploads.id, id)).run()
+}
+
+export function listSubmissionUploads(submissionId: string, db: LearningHubDB = getDb()) {
+  return db.select().from(formUploads).where(eq(formUploads.submissionId, submissionId)).all()
+}
+
+/** Stored bytes for serving (rule 5); null when unknown. */
+export function getUploadBlob(
+  hash: string,
+  db: LearningHubDB = getDb(),
+): { mime: string; bytes: Uint8Array } | null {
+  const row = db.select().from(formUploadBlobs).where(eq(formUploadBlobs.hash, hash)).get()
+  if (!row) return null
+  return { mime: row.mime, bytes: new Uint8Array(Buffer.from(row.dataBase64, 'base64')) }
+}
+
+/** The cleanup for orphans (rule 8): unclaimed upload rows older than the
+ * grace period, then blobs nothing references. Returns counts. */
+export function purgeOrphanUploads(
+  olderThanIso: string,
+  db: LearningHubDB = getDb(),
+): { uploads: number; blobs: number } {
+  const stale = db
+    .select({ id: formUploads.id })
+    .from(formUploads)
+    .where(and(isNull(formUploads.submissionId), lt(formUploads.createdAt, olderThanIso)))
+    .all()
+  for (const { id } of stale) db.delete(formUploads).where(eq(formUploads.id, id)).run()
+  const referenced = db
+    .select({ hash: formUploads.hash })
+    .from(formUploads)
+    .all()
+    .map((r) => r.hash)
+  const orphans = db
+    .select({ hash: formUploadBlobs.hash })
+    .from(formUploadBlobs)
+    .where(referenced.length ? notInArray(formUploadBlobs.hash, referenced) : sql`1 = 1`)
+    .all()
+  for (const { hash } of orphans)
+    db.delete(formUploadBlobs).where(eq(formUploadBlobs.hash, hash)).run()
+  return { uploads: stale.length, blobs: orphans.length }
 }

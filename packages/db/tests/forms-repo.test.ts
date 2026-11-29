@@ -38,6 +38,10 @@ import {
   getSubmissionByToken,
   hashSecret,
   initDb,
+  claimUploads,
+  getUploadBlob,
+  purgeOrphanUploads,
+  storeUpload,
   createPageWorkspace,
   createStoredDatabase,
   getStoredDatabase,
@@ -327,5 +331,23 @@ describe('mirroring a submission into a real database row (#248 row store)', () 
     expect(after.rows.length).toBe(1)
     expect(after.rows[0].title).toBe('Mona')
     expect(mirrorSubmissionToDatabase(form.id, 'missing-db', { [field.id]: 'x' }, db)).toBeNull()
+  })
+})
+
+describe('uploads storage (FFM-006 rules 4 and 8)', () => {
+  const checked = { mime: 'image/png', hash: 'h'.repeat(64), bytes: 3 }
+  it('stores bytes once per hash and cleans only unclaimed, old uploads', () => {
+    const form = makeForm()
+    const a = storeUpload(form.id, 'a.png', checked, Buffer.from([1, 2, 3]).toString('base64'), db)
+    const b = storeUpload(form.id, 'b.png', checked, Buffer.from([1, 2, 3]).toString('base64'), db)
+    expect(a.deduped).toBe(false)
+    expect(b.deduped).toBe(true)
+    expect([...getUploadBlob(checked.hash, db)!.bytes]).toEqual([1, 2, 3])
+    claimUploads('sub-1', [a.uploadId], db)
+    // Grace period not over: nothing is purged.
+    expect(purgeOrphanUploads('2000-01-01T00:00:00Z', db)).toEqual({ uploads: 0, blobs: 0 })
+    // Old and unclaimed: b goes, but the blob stays because a still uses it.
+    expect(purgeOrphanUploads('2100-01-01T00:00:00Z', db)).toEqual({ uploads: 1, blobs: 0 })
+    expect(getUploadBlob(checked.hash, db)).not.toBeNull()
   })
 })

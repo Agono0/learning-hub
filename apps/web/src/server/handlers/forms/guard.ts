@@ -3,7 +3,7 @@
  * the 404 response every unknown id gets, and FormError → 400 mapping so a
  * core rule refusal reaches the client as a field-level error, never a 500.
  */
-import { FormError } from '@learning-hub/core/forms'
+import { createRateTracker, FormError, hashClient } from '@learning-hub/core/forms'
 
 export function formParams(req: Request): { id: string } {
   const url = new URL(req.url)
@@ -47,4 +47,24 @@ export function guardFormError(run: () => Response): Response {
 export function segmentAfter(req: Request, literal: string): string {
   const segments = new URL(req.url).pathname.split('/').filter(Boolean)
   return decodeURIComponent(segments[segments.lastIndexOf(literal) + 1] ?? '')
+}
+
+// ─── Abuse control state (FRS-005), per server process ──────────────────────
+
+/** One tracker and one signing secret per process. Counters are timestamps
+ * only; the secret signs challenges and salts address hashes. A restart
+ * resets both, which is acceptable: limits are a speed bump, not a ledger. */
+export const rateTracker = createRateTracker()
+export const rateSecret = Array.from(globalThis.crypto.getRandomValues(new Uint8Array(32)), (b) =>
+  b.toString(16).padStart(2, '0'),
+).join('')
+
+/** A salted hash of the caller's address, or null when none is usable (then
+ * only the per-link limit applies, so nobody is blocked on a guess). The
+ * salt rotates daily; no raw address is kept anywhere. */
+export function clientHashOf(req: Request): string | null {
+  const forwarded = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim()
+  const address = forwarded || req.headers.get('x-real-ip')?.trim()
+  if (!address) return null
+  return hashClient(`${rateSecret}|${new Date().toISOString().slice(0, 10)}`, address)
 }

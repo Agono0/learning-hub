@@ -3840,3 +3840,18 @@ export const formAuditLog = table(
   (t) => [index('form_audit_log_form_idx').on(t.formId, t.createdAt)],
 )
 export type FormAuditLogRow = typeof formAuditLog.$inferSelect
+
+/**
+ * Upload bytes by content hash (FFM-006 rule 4): the same file uploaded twice
+ * is stored once and every `form_uploads` row references it. Bytes are kept
+ * as base64 text because the schema has no blob column type anywhere yet;
+ * this table is the single place to swap for file storage later.
+ */
+export const formUploadBlobs = table('form_upload_blobs', {
+  hash: text('hash').primaryKey(),
+  mime: text('mime').notNull(),
+  bytes: integer('bytes').notNull(),
+  dataBase64: text('data_base64').notNull(),
+  createdAt: text('created_at').notNull(),
+})
+export type FormUploadBlobRow = typeof formUploadBlobs.$inferSelect
