@@ -428,5 +428,14 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-2586..ARE-2591 exam sitting start countdown display depth (`413-exam-sitting-start-countdown-display-depth.md`)
 - ARE-2592..ARE-2597 exam paper collection order note depth (`414-exam-paper-collection-order-note-depth.md`)
 - ARE-2598..ARE-2603 exam sitting phone policy note depth (`415-exam-sitting-phone-policy-note-depth.md`)
+- ARE-2604..ARE-2609 exam admit card text depth (`416-exam-admit-card-text-depth.md`)
+- ARE-2610..ARE-2615 exam sitting schedule confirmation notice depth (`417-exam-sitting-schedule-confirmation-notice-depth.md`)
+- ARE-2616..ARE-2621 exam reschedule request form depth (`418-exam-reschedule-request-form-depth.md`)
+- ARE-2622..ARE-2627 exam venue change notice depth (`419-exam-venue-change-notice-depth.md`)
+- ARE-2628..ARE-2633 exam cancellation notice wording depth (`420-exam-cancellation-notice-wording-depth.md`)
+- ARE-2634..ARE-2639 exam name spelling correction request depth (`421-exam-name-spelling-correction-request-depth.md`)
+- ARE-2640..ARE-2645 exam contact detail confirmation depth (`422-exam-contact-detail-confirmation-depth.md`)
+- ARE-2646..ARE-2651 exam guardian sitting notice depth (`423-exam-guardian-sitting-notice-depth.md`)
+- ARE-2652..ARE-2657 exam special consideration request note depth (`424-exam-special-consideration-request-note-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
