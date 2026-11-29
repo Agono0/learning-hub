@@ -276,6 +276,26 @@ import * as conceptualChange from '../server/handlers/conceptual-change/route'
 import * as deliberate from '../server/handlers/deliberate/route'
 import * as scaffolding from '../server/handlers/scaffolding/route'
 import * as updateNotes from '../server/handlers/update/notes/route'
+import * as workspacesSlugAvailableRoute from '../server/handlers/workspaces/slug-available/route'
+import * as workspacesSlugRoute from '../server/handlers/workspaces/slug/route'
+import * as workspacesDeleteEmptyRoute from '../server/handlers/workspaces/delete-empty/route'
+import * as workspacesInvitesRoute from '../server/handlers/workspaces/invites/route'
+import * as workspacesInvitesResendRoute from '../server/handlers/workspaces/invites/resend/route'
+import * as workspacesInvitesRevokeRoute from '../server/handlers/workspaces/invites/revoke/route'
+import * as workspacesDomainsRoute from '../server/handlers/workspaces/domains/route'
+import * as workspacesDomainsVerifyRoute from '../server/handlers/workspaces/domains/verify/route'
+import * as workspacesDomainsJoinSwitchRoute from '../server/handlers/workspaces/domains/join-switch/route'
+import * as workspacesDomainsJoinRoute from '../server/handlers/workspaces/domains/join/route'
+import * as invitesAcceptRoute from '../server/handlers/invites/accept/route'
+import * as adminMembersRoute from '../server/handlers/admin/members/route'
+import * as adminMembersRoleRoute from '../server/handlers/admin/members/role/route'
+import * as adminMembersRemoveRoute from '../server/handlers/admin/members/remove/route'
+import * as adminRolesRoute from '../server/handlers/admin/roles/route'
+import * as adminOwnershipTransferRoute from '../server/handlers/admin/ownership/transfer/route'
+import * as adminSettingsRoute from '../server/handlers/admin/settings/route'
+import * as adminWorkspaceDeleteRoute from '../server/handlers/admin/workspace/delete/route'
+import * as adminWorkspaceDeleteCancelRoute from '../server/handlers/admin/workspace/delete/cancel/route'
+import * as adminWorkspaceDeleteConfirmRoute from '../server/handlers/admin/workspace/delete/confirm/route'
 import * as plansLimitsRoute from '../server/handlers/plans/limits/route'
 import * as plansCurrentRoute from '../server/handlers/plans/current/route'
 import * as plansTrialRoute from '../server/handlers/plans/trial/route'
@@ -594,6 +614,26 @@ add('deliberate', deliberate)
 add('scaffolding', scaffolding)
 add('share-channels', shareChannels)
 add('update/notes', updateNotes)
+add('workspaces/slug-available', workspacesSlugAvailableRoute)
+add('workspaces/slug', workspacesSlugRoute)
+add('workspaces/delete-empty', workspacesDeleteEmptyRoute)
+add('workspaces/invites', workspacesInvitesRoute)
+add('workspaces/invites/resend', workspacesInvitesResendRoute)
+add('workspaces/invites/revoke', workspacesInvitesRevokeRoute)
+add('workspaces/domains', workspacesDomainsRoute)
+add('workspaces/domains/verify', workspacesDomainsVerifyRoute)
+add('workspaces/domains/join-switch', workspacesDomainsJoinSwitchRoute)
+add('workspaces/domains/join', workspacesDomainsJoinRoute)
+add('invites/accept', invitesAcceptRoute)
+add('admin/members', adminMembersRoute)
+add('admin/members/role', adminMembersRoleRoute)
+add('admin/members/remove', adminMembersRemoveRoute)
+add('admin/roles', adminRolesRoute)
+add('admin/ownership/transfer', adminOwnershipTransferRoute)
+add('admin/settings', adminSettingsRoute)
+add('admin/workspace/delete', adminWorkspaceDeleteRoute)
+add('admin/workspace/delete/cancel', adminWorkspaceDeleteCancelRoute)
+add('admin/workspace/delete/confirm', adminWorkspaceDeleteConfirmRoute)
 add('plans/limits', plansLimitsRoute)
 add('plans/current', plansCurrentRoute)
 add('plans/trial', plansTrialRoute)

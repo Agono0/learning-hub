@@ -1,0 +1,19 @@
+/**
+ * POST /api/workspaces/slug — change a workspace slug (WCR-002 rules 5, 6
+ * and 8): one free change inside the window, then a redirect from the old
+ * slug, which is never reused while the redirect lives.
+ */
+import { z } from 'zod'
+import { changeWorkspaceSlug } from '@learning-hub/db'
+import { readJson, withRoute } from '@/lib/api'
+
+const bodySchema = z.object({
+  workspaceId: z.string().trim().min(1).max(200),
+  actorId: z.string().trim().min(1).max(200),
+  newSlug: z.string().trim().min(3).max(40),
+})
+
+export const POST = withRoute(async (req: Request) => {
+  const body = await readJson(req, bodySchema)
+  return Response.json(changeWorkspaceSlug(body))
+})

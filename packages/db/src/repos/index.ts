@@ -77,6 +77,7 @@ export * from './context-variability'
 export * from './designs'
 export * from './plans-usage'
 export * from './plan-lifecycle'
+export * from './workspace-admin'
 
 export * from './pages'
 export * from './workspaces'
