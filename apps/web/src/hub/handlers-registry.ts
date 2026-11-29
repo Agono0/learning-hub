@@ -33,6 +33,8 @@ import * as formsIdAbuse from '../server/handlers/forms/[id]/abuse/route'
 import * as formsSubmissionDeletion from '../server/handlers/forms/submission/[token]/deletion-request/route'
 import * as formsIdDeletionRequests from '../server/handlers/forms/[id]/deletion-requests/route'
 import * as formsIdDeletionRequest from '../server/handlers/forms/[id]/deletion-requests/[requestId]/route'
+import * as formsUploadsHash from '../server/handlers/forms/uploads/[hash]/route'
+import * as fPublicUpload from '../server/handlers/f/[publicId]/upload/route'
 import * as formsIdVersions from '../server/handlers/forms/[id]/versions/route'
 import * as formsIdResponses from '../server/handlers/forms/[id]/responses/route'
 import * as formsIdResponseRow from '../server/handlers/forms/[id]/responses/[rowId]/route'
@@ -373,6 +375,7 @@ function add(path: string, mod: Record<string, unknown>): void {
 // ─── The route table (mirrors app/api/**) ───────────────────────────────────
 
 add('forms', forms)
+add('forms/uploads/[hash]', formsUploadsHash)
 add('forms/submission/[token]/deletion-request', formsSubmissionDeletion)
 add('forms/[id]', formsId)
 add('forms/[id]/fields', formsIdFields)
@@ -393,6 +396,7 @@ add('forms/draft/[token]', formsDraftToken)
 add('forms/submission/[token]', formsSubmissionToken)
 add('f/[publicId]', fPublic)
 add('f/[publicId]/submit', fPublicSubmit)
+add('f/[publicId]/upload', fPublicUpload)
 add('achievements', achievements)
 add('ai/chat', aiChat)
 add('ai/chat/sessions', aiChatSessions)

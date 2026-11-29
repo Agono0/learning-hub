@@ -12,7 +12,9 @@
 import { z } from 'zod'
 import {
   countAbuseEvent,
+  claimUploads,
   countSubmissions,
+  findStagedUploads,
   deleteFormDraft,
   getFormByPublicId,
   latestFormVersionId,
@@ -21,11 +23,23 @@ import {
   recordSubmission,
   updateForm,
 } from '@learning-hub/db'
-import { closureStatus, validateSubmission } from '@learning-hub/core/forms'
+import {
+  bodyKey,
+  closureStatus,
+  issueChallenge,
+  validateSubmission,
+  verifyChallenge,
+} from '@learning-hub/core/forms'
 import type { FormField } from '@learning-hub/core/forms'
 import type { DatabaseProperty } from '@learning-hub/core/databases/types'
 import { readJson, withRoute } from '@/lib/api'
-import { notFound, publicIdParam } from '../../../forms/guard'
+import {
+  clientHashOf,
+  notFound,
+  publicIdParam,
+  rateSecret,
+  rateTracker,
+} from '../../../forms/guard'
 
 const bodySchema = z.object({
   answers: z.record(z.string(), z.unknown()),
@@ -36,6 +50,18 @@ const bodySchema = z.object({
   submitterAccountId: z.string().max(200).nullable().optional(),
   /** The honeypot (FRS-005 rule 1): invisible to people, filled by bots. */
   _hp: z.string().max(200).optional(),
+  /** A solved challenge (FRS-005 rule 4): the issued challenge and its answer. */
+  challenge: z
+    .object({
+      nonce: z.string().max(100),
+      expires: z.number(),
+      bits: z.number(),
+      mac: z.string().max(100),
+    })
+    .optional(),
+  solution: z.string().max(100).optional(),
+  /** Staged uploads to attach (FFM-006); any bad id refuses the whole submission. */
+  uploadIds: z.array(z.string().max(100)).max(25).optional(),
 })
 
 const today = () => new Date().toISOString().slice(0, 10)
@@ -63,6 +89,41 @@ export const POST = withRoute(async (req: Request) => {
       { status: 410 },
     )
   }
+
+  // FRS-005 rules 2 to 6 and 10: per-link and per-client limits, a duplicate
+  // burst rule, and a local challenge offered BEFORE the hard limit. Generic
+  // refusals never name the check. An idempotent retry (FRS-004) carries its
+  // own dedupe, so it gets a unique body hash and is never a "duplicate".
+  const now = Date.now()
+  const solved =
+    body.challenge && body.solution
+      ? verifyChallenge(rateSecret, form.id, body.challenge, body.solution, now)
+      : false
+  const decision = rateTracker.check(
+    form.id,
+    clientHashOf(req),
+    body.idempotencyKey ? globalThis.crypto.randomUUID() : bodyKey(body.answers),
+    now,
+    { challengeSolved: solved },
+  )
+  if (decision === 'challenge')
+    return Response.json(
+      {
+        error: 'Please complete the quick check and send again',
+        challenge: issueChallenge(rateSecret, form.id, now, globalThis.crypto.randomUUID()),
+      },
+      { status: 429 },
+    )
+  if (decision !== 'allow') {
+    countAbuseEvent(form.id, decision === 'refuse_duplicate' ? 'duplicate' : 'rate', today())
+    return Response.json({ error: 'The submission could not be accepted' }, { status: 429 })
+  }
+
+  // FFM-006 rule 7: any file that is not a staged upload of this form refuses
+  // the whole submission, so no partial row is written.
+  const uploadIds = body.uploadIds ?? []
+  if (uploadIds.length > 0 && findStagedUploads(form.id, uploadIds).length !== uploadIds.length)
+    return Response.json({ error: 'A file could not be accepted' }, { status: 400 })
 
   const settings = form.settings as { properties?: DatabaseProperty[]; identity?: string }
   const fields = listFormFields(form.id) as unknown as FormField[]
@@ -92,6 +153,8 @@ export const POST = withRoute(async (req: Request) => {
       { status: 409 },
     )
   if (body.draftToken) deleteFormDraft(body.draftToken)
+  if (outcome.kind === 'created' && uploadIds.length > 0)
+    claimUploads(outcome.submission.id, uploadIds)
   // Second write: a real database row via the row store (best effort, the
   // response record above is already safe).
   if (outcome.kind === 'created')
