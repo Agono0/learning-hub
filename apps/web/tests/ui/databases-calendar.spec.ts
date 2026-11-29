@@ -109,8 +109,8 @@ test('calendar setup drafts, range rendering, overflow, zone navigation and day 
     .getByLabel('Row to reschedule', { exact: true })
     .selectOption({ label: 'Undated calendar row' })
   await page.getByLabel('Target day', { exact: true }).fill('2026-12-04')
-  page.once('dialog', (dialog) => dialog.accept())
   await page.getByRole('button', { name: 'Review date change', exact: true }).click()
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Confirm', exact: true }).click()
   await expect(
     page.getByRole('button', { name: 'Undo last calendar change', exact: true }),
   ).toBeVisible()
@@ -126,15 +126,15 @@ test('calendar setup drafts, range rendering, overflow, zone navigation and day 
   }
   await page.getByLabel('Row to reschedule', { exact: true }).selectOption({ label: 'Week span' })
   await page.getByLabel('Target day', { exact: true }).fill('2026-11-29')
-  page.once('dialog', (dialog) => dialog.accept())
   await page.getByRole('button', { name: 'Review date change', exact: true }).click()
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Confirm', exact: true }).click()
   await expect
     .poll(() => readDate('Week span'))
     .toEqual({ start: '2026-11-29', end: '2026-12-10', hasTime: false })
   await page.getByLabel('Date change operation', { exact: true }).selectOption('end')
   await page.getByLabel('Target day', { exact: true }).fill('2026-12-12')
-  page.once('dialog', (dialog) => dialog.accept())
   await page.getByRole('button', { name: 'Review date change', exact: true }).click()
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Confirm', exact: true }).click()
   await expect
     .poll(() => readDate('Week span'))
     .toEqual({ start: '2026-11-29', end: '2026-12-12', hasTime: false })
@@ -150,8 +150,8 @@ test('calendar setup drafts, range rendering, overflow, zone navigation and day 
   // A new selection clears the error when the next valid reviewed edit begins.
   await page.getByLabel('Date change operation', { exact: true }).selectOption('move')
   await page.getByLabel('Target day', { exact: true }).fill('2026-11-27')
-  page.once('dialog', (dialog) => dialog.accept())
   await page.getByRole('button', { name: 'Review date change', exact: true }).click()
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Confirm', exact: true }).click()
   await expect
     .poll(() => readDate('Week span'))
     .toEqual({ start: '2026-11-27', end: '2026-12-08', hasTime: false })
