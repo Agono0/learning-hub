@@ -19,7 +19,7 @@ Header: read at origin/main `3f6964447995e8a7b70dfbe5e2dd07ff91421b29`. Template
 - **Repo placement:** handler above; re-export `apps/web/app/api/causal/route.ts`.
 - **Dependencies:** PLAT-1080, DISC-958 (contracts only; not re-specified here).
 - **Acceptance:**
-  - [ ] An unknown variable id in `check_dsep` returns 400.
+  - [ ] An unknown variable id in `check_dsep` returns 200 with an empty path list and `isSeparated` true (as built; rejecting it would be a new rule).
   - [ ] Each action has a handler test with and without a body.
   - [ ] The response documents which defaults were applied.
 - **Test plan:** handler tests per action; `packages/core/tests/counterfactual-engine.test.ts` covers the engine; `apps/web/tests/causal-studio-integration.test.ts` already calls the handler for GET and for `simulate_intervention`, `evaluate_counterfactual` and `check_dsep`, so the missing handler cases are `grade_diagnostics`, `bridge_curriculum`, the empty-body defaults and the unknown-action rejection.
