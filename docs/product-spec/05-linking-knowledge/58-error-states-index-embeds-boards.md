@@ -286,8 +286,8 @@ Migration note: any new table below says "new migration, number assigned at impl
 - **What it does:** An embed of the page it sits in is refused with a message, per KNW-120 rule 5.
 - **Rules and edge cases:**
   1. An embed of the page it sits in is refused with a message, per KNW-120 rule 5.
-  2. Embed cycles through two pages are refused at insertion with the chain shown.
-  3. Maximum embed nesting depth is 3 levels.
+  2. Embed cycles are handled at render by KNW-122 (notice at the closing embed); insertion only warns with the chain shown and does not refuse.
+  3. Maximum embed nesting depth is 3 levels, per KNW-122 rule 3.
   4. Beyond depth 3 an embed renders as a link card.
   5. Insertion checks read access of the inserter.
   6. A target change keeps the anchor when it still applies, per rule 6.
@@ -299,7 +299,7 @@ Migration note: any new table below says "new migration, number assigned at impl
 - **Repo placement:** `packages/core/src/knowledge/embed-rules.ts` (new).
 - **Dependencies:** KNW-120
 - **Acceptance:**
-  - [ ] Cycle is refused.
+  - [ ] Cycle warns at insertion and shows a notice at render.
   - [ ] Depth 4 becomes a link card.
   - [ ] Anchor clears with notice.
 - **Test plan:** embed rule tests.
