@@ -1,45 +1,45 @@
 # Device sync: API handlers C (canvas, cards, causal, cognitive difficulty audit, cognitive load)
 
-Grounded in `apps/web/src/server/handlers/{canvas/canvas/route.ts,cards/cards/route.ts,causal/causal/route.ts,cognitive/difficulty-audit/route.ts,cognitive-load/route.ts}` (read this session).
+Grounded in `apps/web/src/server/handlers/{canvas/route.ts,cards/route.ts,causal/route.ts,cognitive/difficulty-audit/route.ts,cognitive-load/route.ts}` (read this session).
 
 ### DISC-956 Canvas route contract
 
 - **What it does:** canvas/route.ts (27 lines) is `/api/canvas`: freeform JSON canvases (items plus edges) with full CRUD.
-- **Repo placement:** `apps/web/src/server/handlers/canvas/canvas/route.ts`.
+- **Repo placement:** `apps/web/src/server/handlers/canvas/route.ts`.
 - **Rules:**
   - GET lists up to 50 canvases through `listCanvases`; POST validates a create schema (optional title, scope, positive-integer scopeId) and creates through `@learning-hub/db`.
 - **Acceptance:**
   - [ ] Create validates scopeId as a positive integer.
   - [ ] List returns at most 50 rows.
-- **Baseline:** [x] Implemented: `apps/web/src/server/handlers/canvas/canvas/route.ts` shipped.
+- **Baseline:** [x] Implemented: `apps/web/src/server/handlers/canvas/route.ts` shipped.
 - **Dependencies:** `@learning-hub/db` canvas repo; `@/lib/api` readJson and withRoute.
 - **Notes:** Canvas content is freeform JSON by design.
 
 ### DISC-957 Cards route contract
 
 - **What it does:** cards/route.ts (185 lines) is `/api/cards`: browse cards with filters (deck, tags, FSRS state) and create cards with a Wozniak linter pass whose results return for the editor panel.
-- **Repo placement:** `apps/web/src/server/handlers/cards/cards/route.ts`.
+- **Repo placement:** `apps/web/src/server/handlers/cards/route.ts`.
 - **Rules:**
   - Card formats are the fixed union: basic, cloze, mcq, typein, occlusion, proof_step, grammar, matching, and the remaining listed formats.
   - Creation runs `lintCard` and `validateCardContent` from core, returns lint results alongside the card, wraps writes in `withTransaction`, and emits on the core eventBus.
 - **Acceptance:**
   - [ ] An invalid format is rejected by validation.
   - [ ] A created card returns its lint results.
-- **Baseline:** [x] Implemented: `apps/web/src/server/handlers/cards/cards/route.ts` shipped.
+- **Baseline:** [x] Implemented: `apps/web/src/server/handlers/cards/route.ts` shipped.
 - **Dependencies:** `@learning-hub/db`; core lint and validation; `@/lib/api`.
 - **Notes:** Card storage internals are covered in the DISC-797 series.
 
 ### DISC-958 Causal route contract
 
 - **What it does:** causal/route.ts (127 lines) is the runtime-neutral handler for the structural causal modeling and counterfactual simulator.
-- **Repo placement:** `apps/web/src/server/handlers/causal/causal/route.ts`.
+- **Repo placement:** `apps/web/src/server/handlers/causal/route.ts`.
 - **Rules:**
   - GET retrieves the standard educational SCM, diagnostic questions, and default states; POST executes Level 2 intervention simulation, Level 3 counterfactual evaluation, d-separation analysis, or curriculum bridge.
   - Compute delegates to core: `createStandardEducationSCM`, `simulateIntervention`, `evaluateCounterfactual`, `checkDSeparation`, `evaluateBackdoorAdmissibility`, with zod at the boundary.
   - The header cites the repo's Rule 2 and Rule 5, recorded descriptively.
 - **Acceptance:**
   - [ ] Each POST action validates and returns its core-computed result.
-- **Baseline:** [x] Implemented: `apps/web/src/server/handlers/causal/causal/route.ts` shipped.
+- **Baseline:** [x] Implemented: `apps/web/src/server/handlers/causal/route.ts` shipped.
 - **Dependencies:** `@learning-hub/core` causal engine.
 - **Notes:** Pairs with the counterfactual studio (PLAT-1395).
 
