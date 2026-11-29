@@ -941,5 +941,14 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-5718..ARE-5723 exam seat card privacy rule depth (`926-exam-seat-card-privacy-rule-depth.md`)
 - ARE-5724..ARE-5729 exam seat card remote rule depth (`927-exam-seat-card-remote-rule-depth.md`)
 - ARE-5730..ARE-5735 exam seat card log rule depth (`928-exam-seat-card-log-rule-depth.md`)
+- ARE-5736..ARE-5741 exam score scale display rule depth (`929-exam-score-scale-display-rule-depth.md`)
+- ARE-5742..ARE-5747 exam score scale wording rule depth (`930-exam-score-scale-wording-rule-depth.md`)
+- ARE-5748..ARE-5753 exam score scale digit rule depth (`931-exam-score-scale-digit-rule-depth.md`)
+- ARE-5754..ARE-5759 exam score scale direction rule depth (`932-exam-score-scale-direction-rule-depth.md`)
+- ARE-5760..ARE-5765 exam score scale access rule depth (`933-exam-score-scale-access-rule-depth.md`)
+- ARE-5766..ARE-5771 exam score scale rounding rule depth (`934-exam-score-scale-rounding-rule-depth.md`)
+- ARE-5772..ARE-5777 exam score scale comparison rule depth (`935-exam-score-scale-comparison-rule-depth.md`)
+- ARE-5778..ARE-5783 exam score scale print rule depth (`936-exam-score-scale-print-rule-depth.md`)
+- ARE-5784..ARE-5789 exam score scale log rule depth (`937-exam-score-scale-log-rule-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
