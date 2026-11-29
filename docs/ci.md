@@ -19,6 +19,8 @@ job runs that test first).
 | New or changed Playwright spec only                        | Production build and only those specs, in one shard                     |
 | Lockfile, root config, `ci.yml`, the planner, no base      | Everything                                                              |
 
+`packages/core/tests/architecture.test.ts` scans the source tree (it does not import it), so `vitest --changed` never selects it. The unit job therefore runs it explicitly whenever `@learning-hub/core` is in the changed set, so a runtime import cycle cannot slip past an affected-only run.
+
 Accessibility fixture specs (`accessibility-controls`, `accessibility-overlays`) run in
 their own development-mode job, `Accessibility fixtures (dev mode)`, because their
 `/dev/accessibility-*` routes return 404 in the production bundle the shards serve.

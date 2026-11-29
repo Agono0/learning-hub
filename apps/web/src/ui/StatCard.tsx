@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { ArrowDown, ArrowUp, Minus } from 'lucide-react'
 import { cx } from './cx'
+import { AuraSvg, type AuraShape } from '@/components/ui/card-aura'
 
 export interface StatCardProps {
   /** Metric label (e.g. "Due now", "Daily Streak") */
@@ -31,6 +32,11 @@ export interface StatCardProps {
   accent?: 'indigo' | 'emerald' | 'amber' | 'rose' | 'neutral'
   /** Additional container classes */
   className?: string
+  /**
+   * Decorative shape behind the pane. `'none'` opts out; every other value draws one of the
+   * glassmorphism shapes from components/ui/card-aura.tsx (aria-hidden, palette-coloured).
+   */
+  aura?: AuraShape | 'none'
   /** Click action */
   onClick?: () => void
 }
@@ -66,6 +72,7 @@ export function StatCard({
   variant = 'glass',
   accent = 'indigo',
   className,
+  aura = 'liquid',
   onClick,
 }: StatCardProps) {
   const isInteractive = Boolean(onClick)
@@ -83,10 +90,15 @@ export function StatCard({
       className={cx(
         VARIANT_STYLES[variant],
         'block w-full text-left',
-        isInteractive && 'cursor-pointer hover:-translate-y-0.5 transition-transform duration-200',
+        isInteractive && 'cursor-pointer',
         className,
       )}
     >
+      {aura !== 'none' && (
+        <span className="card-aura card-aura--corner" aria-hidden="true">
+          <AuraSvg shape={aura} />
+        </span>
+      )}
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           {icon && (

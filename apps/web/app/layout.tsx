@@ -5,6 +5,7 @@ import { Providers } from '@/components/Providers'
 import { AppShell } from '@/components/AppShell'
 import { GlobalErrorBoundary } from '@/components/GlobalErrorBoundary'
 import { LocaleBootstrap } from '@/components/LocaleBootstrap'
+import { AmbientAura } from '@/components/ui/card-aura'
 
 /**
  * Type pairing for the bento identity: Sora for headings (geometric, tight, confident at large
@@ -69,6 +70,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         {/* Applies stored interface language/direction to <html> after mount (I18N-002). */}
         <LocaleBootstrap />
+        {/* Decorative palette wash the glass cards sample (globals.css .ambient-aura). */}
+        <AmbientAura />
         <GlobalErrorBoundary>
           <Providers>
             <AppShell>{children}</AppShell>

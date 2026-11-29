@@ -1,6 +1,7 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
+import { useSearchParams } from 'next/navigation'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Bot, Calendar, PenLine, Sparkles } from 'lucide-react'
 import { dayKey } from '@learning-hub/core/src/streaks'
@@ -48,7 +49,24 @@ function mondayOf(d: Date, tzOffsetMinutes = 0): string {
   return dayKey(new Date(dt.getTime() - ((dt.getUTCDay() + 6) % 7) * 86_400_000), tzOffsetMinutes)
 }
 
+const VIEW_MODES = ['metacognitive', 'daily', 'weekly', 'history', 'log'] as const
+type ViewMode = (typeof VIEW_MODES)[number]
+
+/** ?tab=daily|weekly|history|log|metacognitive picks the opening view; anything else is the default. */
+function viewFromTab(tab: string | null): ViewMode {
+  return VIEW_MODES.find((m) => m === tab) ?? 'metacognitive'
+}
+
+/** useSearchParams needs a Suspense boundary in the static (Tauri) export. */
 export default function JournalPage() {
+  return (
+    <Suspense fallback={null}>
+      <JournalPageInner />
+    </Suspense>
+  )
+}
+
+function JournalPageInner() {
   const qc = useQueryClient()
   const { data: aiStatus } = useAiStatus()
   const manual = aiStatus?.configured === false
@@ -62,10 +80,10 @@ export default function JournalPage() {
   const [gratitude, setGratitude] = useState('')
   const [worryDump, setWorryDump] = useState('')
   const [savedMsg, setSavedMsg] = useState<string | null>(null)
+  const [saveFailed, setSaveFailed] = useState(false)
   const [aiResult, setAiResult] = useState<{ ok: boolean; text: string } | null>(null)
-  const [viewMode, setViewMode] = useState<
-    'metacognitive' | 'daily' | 'weekly' | 'history' | 'log'
-  >('metacognitive')
+  const searchParams = useSearchParams()
+  const [viewMode, setViewMode] = useState<ViewMode>(() => viewFromTab(searchParams.get('tab')))
 
   const entryQ = useQuery({
     queryKey: ['journal', 'range', weekStart, today],
@@ -103,9 +121,15 @@ export default function JournalPage() {
         tzOffset: tz,
       }),
     onSuccess: (res) => {
+      setSaveFailed(false)
       setSavedMsg(res.created ? `Saved · +${res.xpAwarded} XP` : 'Updated')
       setTimeout(() => setSavedMsg(null), 3000)
       void qc.invalidateQueries({ queryKey: ['journal'] })
+    },
+    onError: (err) => {
+      setSaveFailed(true)
+      setSavedMsg(err instanceof Error && err.message ? err.message : 'Could not save. Try again.')
+      setTimeout(() => setSavedMsg(null), 3000)
     },
   })
 
@@ -250,7 +274,12 @@ export default function JournalPage() {
           <div className="flex items-center justify-between">
             <p className="label">{today}</p>
             {savedMsg && (
-              <span className="celebrate text-xs text-status-success-text">{savedMsg}</span>
+              <span
+                role={saveFailed ? 'alert' : 'status'}
+                className={`text-xs ${saveFailed ? 'text-status-warning-text' : 'celebrate text-status-success-text'}`}
+              >
+                {savedMsg}
+              </span>
             )}
           </div>
 

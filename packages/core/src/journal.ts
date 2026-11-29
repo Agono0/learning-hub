@@ -167,6 +167,13 @@ export interface JournalEntryInput {
   worryDump?: string | null
 }
 
+/** Longest accepted text per journal field; every write surface validates against these. */
+export const JOURNAL_FIELD_LIMITS = {
+  smallWins: 2000,
+  gratitude: 2000,
+  worryDump: 4000,
+} as const
+
 /** Result of journal-entry validation (ok + human-readable errors). */
 export interface JournalValidation {
   ok: boolean
@@ -207,6 +214,15 @@ export function validateJournalEntry(entry: JournalEntryInput): JournalValidatio
     (entry.worryDump ?? '').trim().length > 0
   if (!hasText && entry.mood == null)
     errors.push('Write something — a small win, a gratitude, or a worry dump.')
+  const fields = [
+    ['smallWins', 'Small wins'],
+    ['gratitude', 'Gratitude'],
+    ['worryDump', 'Worry dump'],
+  ] as const
+  for (const [key, label] of fields) {
+    if ((entry[key] ?? '').trim().length > JOURNAL_FIELD_LIMITS[key])
+      errors.push(`${label} must be at most ${JOURNAL_FIELD_LIMITS[key]} characters.`)
+  }
   return { ok: errors.length === 0, errors }
 }
 

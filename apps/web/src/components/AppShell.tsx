@@ -185,7 +185,7 @@ function Sidebar({ pathname }: { pathname: string | null }) {
         <Brand />
         <span className="flex items-center gap-1">
           <TimerChip />
-          <NotificationBell />
+          <NotificationBell align="start" />
         </span>
       </div>
 
@@ -392,6 +392,7 @@ function Rail({ pathname }: { pathname: string | null }) {
             <span className="absolute top-2 right-2 h-1.5 w-1.5 rounded-full bg-emerald-500" />
           )}
         </IconButton>
+        <NotificationBell align="start" />
       </div>
       <nav
         aria-label="Main"
@@ -679,7 +680,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <LiveAnnouncerProvider>
-      <div className="flex min-h-dvh flex-col md:flex-row">
+      <div className="flex min-h-dvh flex-col overflow-x-clip md:flex-row">
         {/* First focusable element: keyboard users jump straight past the
             navigation chrome to the page content (docs/accessibility.md). */}
         <a

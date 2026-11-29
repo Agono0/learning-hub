@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useCallback, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react'
+import { AuraSvg, type AuraShape } from '@/components/ui/card-aura'
 import { cx } from './cx'
 
 /**
@@ -26,6 +27,12 @@ export interface BentoTileProps extends Omit<HTMLAttributes<HTMLElement>, 'title
   tall?: boolean
   /** The one tile the eye should land on (a quiet permanent accent wash). */
   hero?: boolean
+  /**
+   * A decorative 3D shape behind the pane (glassmorphism). It renders inside the tile at
+   * z-index -1, so it shows through the frosted background and never enters the tab order or
+   * the accessibility tree.
+   */
+  aura?: AuraShape
   /** Optional small label above the content. */
   eyebrow?: ReactNode
   /** Render tag. */
@@ -40,6 +47,7 @@ export function BentoTile({
   size = 'sm',
   tall,
   hero,
+  aura,
   eyebrow,
   as = 'section',
   className,
@@ -72,6 +80,11 @@ export function BentoTile({
       onPointerMove={handleMove}
       {...rest}
     >
+      {aura && (
+        <span className="card-aura card-aura--corner" aria-hidden="true">
+          <AuraSvg shape={aura} />
+        </span>
+      )}
       {eyebrow && (
         <p className="mb-2 text-xs font-medium uppercase tracking-wider text-tertiary">{eyebrow}</p>
       )}

@@ -279,6 +279,29 @@
   --bento-glow: color-mix(in oklab, var(--ac-mid) 22%, transparent);
   --bento-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0) 55%);
 
+  /* ── Glass layer ──
+     Cards are translucent panes over an ambient coloured backdrop (Ag's request, Nov 2026).
+     Every value is derived from palette tokens — --ac-mid, the --hub-* surfaces and the
+     status hues — so switching palette or mode re-tints the glass and the shapes behind it
+     with no hardcoded hex. The pane must stay opaque enough for the text ramp to keep AA on
+     it: apps/web/tests/glass-contrast.test.ts composites these values over the shape colours
+     and fails the build if a palette drops below 4.5:1. */
+  --glass-bg: color-mix(in oklab, #ffffff 62%, transparent);
+  --glass-bg-strong: color-mix(in oklab, #ffffff 86%, transparent);
+  --glass-border: color-mix(in oklab, var(--ac-mid) 16%, #ffffff 58%);
+  --glass-highlight: rgba(255, 255, 255, 0.8);
+  --glass-blur: 16px;
+  --glass-saturate: 140%;
+  --glass-radius: 18px;
+  --glass-shadow:
+    0 1px 2px rgb(var(--shadow-rgb) / 0.05), 0 14px 34px -24px rgb(var(--shadow-rgb) / 0.3);
+  /* Shape colours behind the panes: the palette accent plus the two hues it already carries. */
+  --aura-1: color-mix(in oklab, var(--ac-mid) 82%, transparent);
+  --aura-2: color-mix(in oklab, var(--status-info-strong) 66%, transparent);
+  --aura-3: color-mix(in oklab, var(--status-warning-strong) 60%, transparent);
+  --aura-1-lit: color-mix(in oklab, var(--aura-1) 78%, #ffffff);
+  --aura-1-shade: color-mix(in oklab, var(--aura-1) 76%, #1a1a2e);
+
   /* Motion tokens (values on :root below). Use the arbitrary-var syntax —
      `duration-(--duration-base)` / `ease-(--ease-enter)` — or the named
      `duration-fast|base|slow` utilities; easings go through
@@ -487,6 +510,17 @@
   --clay-pressed: inset 0 2px 5px rgba(0, 0, 0, 0.55);
   --bento-glow: color-mix(in oklab, var(--ac-mid) 30%, transparent);
   --bento-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0) 45%);
+  /* Dark glass: the same recipe over the ink panels. Slightly more opaque than light mode
+     because a bright shape behind a dark pane is the harder legibility case. */
+  --glass-bg: color-mix(in oklab, var(--hub-panel) 58%, transparent);
+  --glass-bg-strong: color-mix(in oklab, var(--hub-panel) 84%, transparent);
+  --glass-border: color-mix(in oklab, var(--hub-border-strong) 72%, transparent);
+  --glass-highlight: rgba(255, 255, 255, 0.1);
+  --glass-radius: 18px;
+  --glass-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 18px 40px -24px rgba(0, 0, 0, 0.8);
+  --aura-1: color-mix(in oklab, var(--ac-mid) 72%, transparent);
+  --aura-2: color-mix(in oklab, var(--status-info-strong) 58%, transparent);
+  --aura-3: color-mix(in oklab, var(--status-warning-strong) 52%, transparent);
   --text-strong: var(--n-100);
   --text-body: var(--n-200);
   --text-secondary: var(--n-300);
@@ -541,12 +575,34 @@ h6 {
 
 /* Card surfaces used across all pages — bento tiles: generous radius, 1px hairline, a lit top
    edge and a long soft shadow. `.bento-tile` adds the pointer spotlight (see below). */
+/* Glass pane (docs/ui-design-signature.md §3.3). The old opaque white/--hub-panel fill is
+   gone: every card is now a translucent pane that blurs whatever ambient colour sits behind
+   it, with a lit top edge and a tinted hairline. `.panel-solid` is the escape hatch for a
+   surface that must stay opaque (a data table that scrolls under a sticky header, a print
+   view, a nested card on top of another pane). */
 .panel {
-  @apply p-4 bg-white border-neutral-200 dark:border-(--hub-border) dark:bg-(--hub-panel);
-  border-radius: var(--clay-radius);
-  border-width: var(--clay-border);
+  @apply p-4;
+  position: relative;
+  border-radius: var(--glass-radius);
+  border-width: 1px;
+  border-style: solid;
+  border-color: var(--glass-border);
+  background-color: var(--glass-bg);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  box-shadow: var(--glass-shadow);
+}
+
+/* Opaque variant: same shape and shadow, no translucency. */
+.panel-solid {
+  background-color: color-mix(in oklab, #ffffff 100%, transparent);
   background-image: var(--bento-sheen);
-  box-shadow: var(--clay-shadow);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.dark .panel-solid,
+html.theme-e-ink .panel-solid {
+  background-color: var(--hub-panel);
 }
 
 .btn {
@@ -970,15 +1026,346 @@ html.theme-e-ink .panel {
 /* .panel is the default card; .panel-elevated is the raised/interactive tile.
    (.panel-glass / .panel-interactive were retired — folded into this one.) */
 .panel-elevated {
-  @apply bg-white border-neutral-200/80 hover:border-neutral-300
-    dark:border-(--hub-border) dark:bg-(--hub-panel) dark:hover:border-(--hub-border-strong);
-  border-radius: var(--clay-radius);
-  border-width: var(--clay-border);
-  background-image: var(--bento-sheen);
-  box-shadow: var(--clay-shadow);
+  @apply p-4;
+  position: relative;
+  border-radius: var(--glass-radius);
+  border-width: 1px;
+  border-style: solid;
+  border-color: var(--glass-border);
+  background-color: var(--glass-bg);
+  -webkit-backdrop-filter: blur(calc(var(--glass-blur) + 4px)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(calc(var(--glass-blur) + 4px)) saturate(var(--glass-saturate));
+  box-shadow: var(--glass-shadow);
   transition-property: transform, border-color, box-shadow;
   transition-duration: var(--duration-fast);
   transition-timing-function: var(--ease-clay);
+}
+.panel-elevated:hover {
+  border-color: color-mix(in oklab, var(--ac-mid) 34%, var(--glass-border));
+  box-shadow:
+    inset 0 1px 0 var(--glass-highlight),
+    0 24px 54px -28px rgb(var(--shadow-rgb) / 0.42);
+}
+
+/* ── Ambient colour + 3D shapes behind the glass ───────────────────────────
+   Two layers, both purely decorative (aria-hidden, pointer-events: none, no animation, so
+   they are reduced-motion safe by construction):
+
+   1. `.ambient-aura` — one fixed, heavily blurred wash of the palette's accent and status
+      hues behind the whole app. This is what the glass panes sample, so the glass reads as
+      glass on every page without touching a page component.
+   2. `.card-aura` — per-card shapes (clay sphere, torus, capsule, cube, cone, star, heart, cloud) that peek out from
+      behind a pane. `<CardAura>` in components/ui/card-aura.tsx renders them; the pane is
+      stacked above so the shape is seen through the glass, tinted by it.
+
+   Both vanish in e-ink, forced-colors and reduce-transparency modes, where a solid pane is
+   the accessible answer. */
+.ambient-aura {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.ambient-aura span {
+  position: absolute;
+  display: block;
+  border-radius: 50%;
+  filter: blur(88px);
+  opacity: 0.62;
+}
+.ambient-aura span:nth-child(1) {
+  width: 46vmax;
+  height: 46vmax;
+  top: -14vmax;
+  inset-inline-start: -12vmax;
+  background: radial-gradient(circle at 42% 42%, var(--aura-1), transparent 70%);
+}
+.ambient-aura span:nth-child(2) {
+  width: 40vmax;
+  height: 40vmax;
+  bottom: -16vmax;
+  inset-inline-end: -10vmax;
+  background: radial-gradient(circle at 58% 58%, var(--aura-2), transparent 72%);
+  opacity: 0.52;
+}
+.ambient-aura span:nth-child(3) {
+  width: 30vmax;
+  height: 30vmax;
+  top: 38%;
+  inset-inline-end: 18%;
+  background: radial-gradient(circle at 50% 50%, var(--aura-3), transparent 74%);
+  opacity: 0.42;
+}
+
+/* Wrapper form (<CardAura>): the host owns the stacking context, the shape sits at z-index 0
+   and the pane above it at z-index 1, so the pane's own backdrop-filter blurs the part of the
+   shape it covers. The shape is placed by the same `.card-aura--*` rules as the in-pane form. */
+.card-aura-host {
+  position: relative;
+  isolation: isolate;
+}
+.card-aura-host > .card-aura {
+  z-index: 0;
+}
+.card-aura-host > :not(.card-aura) {
+  position: relative;
+  z-index: 1;
+}
+.card-aura svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  /* Clay reads as a physical object because of its contact shadow: soft, wide, low opacity. */
+  filter: drop-shadow(0 12px 18px rgb(var(--shadow-rgb) / 0.2))
+    drop-shadow(0 24px 34px rgb(var(--shadow-rgb) / 0.14));
+}
+/* Shape colours come from the palette, never a literal. */
+.aura-fill-1 {
+  fill: var(--aura-1);
+}
+/* Clay gradient stops: the shape's three tones come from the palette, never a literal. */
+.aura-clay-lit {
+  stop-color: var(--aura-1-lit);
+}
+.aura-clay-base {
+  stop-color: var(--aura-1);
+}
+.aura-clay-shade {
+  stop-color: var(--aura-1-shade);
+}
+.aura-fill-2 {
+  fill: var(--aura-2);
+}
+.aura-fill-3 {
+  fill: var(--aura-3);
+}
+.aura-stroke-1 {
+  stroke: var(--aura-1);
+}
+/* A soft white highlight along the top of a shape is what reads as "3D" rather than "flat
+   blob"; in dark mode the same gradient is a low-alpha white, which still reads as light. */
+.aura-sheen {
+  fill: url(#aura-sheen-gradient);
+}
+
+/* Placement: the shape is a LAYER UNDER the card and pokes out past its edge, about half
+   hidden, like an object behind frosted glass.
+
+   In-pane form (Bento tiles, StatCard): the shape is a child of the pane, but the pane must
+   NOT form a stacking context, otherwise the child would paint on top of the pane's own
+   background. So a pane that hosts a shape gives up its own backdrop-filter, its overflow clip
+   and its isolation, and the glass blur moves to `::after`:
+
+     page / ancestor context
+       z -1  .card-aura          (the shape, sharp, painted first)
+       z -1  pane::after         (backdrop-filter: blurs only what is inside the pane box,
+                                  i.e. the part of the shape that overlaps the card)
+       pane background           (translucent tint, above the blur)
+       pane content              (text, above everything)
+
+   Outside the pane the shape stays sharp; inside it is blurred through the glass. The shape is
+   sized from the card (--aura-size) and each card takes a different corner by position. */
+.panel:has(> .card-aura),
+.panel-elevated:has(> .card-aura) {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  overflow: visible;
+  isolation: auto;
+}
+.panel:has(> .card-aura)::after,
+.panel-elevated:has(> .card-aura)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+}
+.bento-tile:has(> .card-aura)::before {
+  border-radius: inherit;
+}
+.card-aura {
+  --aura-size: clamp(110px, 52%, 190px);
+  position: absolute;
+  z-index: -1;
+  width: var(--aura-size);
+  height: var(--aura-size);
+  pointer-events: none;
+  /* Soft contact shadow lives on the svg; no blur filter here, the glass does the blurring. */
+}
+/* Page-level scatter (ShapeField): one fixed layer under every pane. Where a shape lies under a
+   card the card's backdrop-filter blurs it; elsewhere it stays sharp and free. */
+.shape-field {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.shape-field__item {
+  position: absolute;
+  display: block;
+  opacity: 0.9;
+}
+.shape-field__item svg,
+.card-aura svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+/* Glossy tones per palette hue; every stop derives from palette tokens. */
+.aura-lit-1 {
+  stop-color: var(--aura-1-lit);
+}
+.aura-base-1 {
+  stop-color: var(--aura-1);
+}
+.aura-shade-1 {
+  stop-color: var(--aura-1-shade);
+}
+.aura-lit-2 {
+  stop-color: color-mix(in oklab, var(--aura-2) 78%, #ffffff);
+}
+.aura-base-2 {
+  stop-color: var(--aura-2);
+}
+.aura-shade-2 {
+  stop-color: color-mix(in oklab, var(--aura-2) 76%, #1a1a2e);
+}
+.aura-lit-3 {
+  stop-color: color-mix(in oklab, var(--aura-3) 78%, #ffffff);
+}
+.aura-base-3 {
+  stop-color: var(--aura-3);
+}
+.aura-shade-3 {
+  stop-color: color-mix(in oklab, var(--aura-3) 76%, #1a1a2e);
+}
+.aura-gloss-hi {
+  stop-color: #ffffff;
+  stop-opacity: 0.75;
+}
+.aura-gloss-lo {
+  stop-color: #ffffff;
+  stop-opacity: 0;
+}
+
+/* Small screens: fewer, quieter shapes so they never compete with text in a narrow column. */
+@media (max-width: 640px) {
+  .shape-field__item {
+    opacity: 0.6;
+  }
+  .shape-field__item:nth-child(n + 4) {
+    display: none;
+  }
+  .card-aura {
+    --aura-size: clamp(64px, 30%, 96px);
+    opacity: 0.85;
+  }
+}
+
+/* Four corners, each hanging ~40% of its size outside the card. */
+.card-aura--tr,
+.card-aura--corner {
+  top: calc(var(--aura-size) * -0.4);
+  inset-inline-end: calc(var(--aura-size) * -0.32);
+}
+.card-aura--br {
+  bottom: calc(var(--aura-size) * -0.4);
+  inset-inline-end: calc(var(--aura-size) * -0.32);
+}
+.card-aura--bl {
+  bottom: calc(var(--aura-size) * -0.4);
+  inset-inline-start: calc(var(--aura-size) * -0.32);
+}
+.card-aura--tl,
+.card-aura--edge {
+  top: calc(var(--aura-size) * -0.4);
+  inset-inline-start: calc(var(--aura-size) * -0.32);
+}
+.card-aura--wide {
+  --aura-size: clamp(130px, 60%, 240px);
+  bottom: calc(var(--aura-size) * -0.4);
+  inset-inline-start: 12%;
+}
+/* Default `corner` rotates through the four corners by position so neighbours never match. */
+.bento > :nth-child(4n + 2) > .card-aura--corner {
+  top: auto;
+  bottom: calc(var(--aura-size) * -0.4);
+}
+.bento > :nth-child(4n + 3) > .card-aura--corner {
+  inset-inline-end: auto;
+  inset-inline-start: calc(var(--aura-size) * -0.32);
+}
+.bento > :nth-child(4n) > .card-aura--corner {
+  top: auto;
+  bottom: calc(var(--aura-size) * -0.4);
+  inset-inline-end: auto;
+  inset-inline-start: calc(var(--aura-size) * -0.32);
+}
+
+/* ── Glass fallbacks ──────────────────────────────────────────────────────
+   A frosted pane is only safe when the browser can actually blur. Each of these paths keeps
+   text on a surface it can be measured against (apps/web/tests/glass-contrast.test.ts uses
+   --glass-bg-strong as the worst case). */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .panel,
+  .panel-elevated {
+    background-color: var(--glass-bg-strong);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .panel,
+  .panel-elevated {
+    background-color: var(--glass-bg-strong);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .ambient-aura,
+  .shape-field,
+  .card-aura {
+    display: none;
+  }
+}
+@media (forced-colors: active) {
+  .panel,
+  .panel-elevated {
+    background-color: Canvas;
+    border-color: CanvasText;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .ambient-aura,
+  .shape-field,
+  .card-aura {
+    display: none;
+  }
+}
+html.theme-e-ink .ambient-aura,
+html.theme-e-ink .shape-field,
+html.theme-e-ink .card-aura {
+  display: none;
+}
+html.theme-e-ink .panel,
+html.theme-e-ink .panel-elevated {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+@media print {
+  .ambient-aura,
+  .shape-field,
+  .card-aura {
+    display: none;
+  }
+  .panel,
+  .panel-elevated {
+    background-color: #fff;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }
 .panel-elevated:hover {
   transform: translateY(-2px);
