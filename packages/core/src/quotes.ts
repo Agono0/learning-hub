@@ -1,5 +1,5 @@
 /**
- * Quotes — deterministic daily pick (stable within one day) and milestone
+ * Quotes — deterministic daily pick (stable within one day and under library edits) and milestone
  * quotes for level-ups / streak records. Seeded hash of YYYY-MM-DD, so the
  * server and any cached client agree without sharing state.
  */
@@ -15,12 +15,27 @@ export interface QuoteLike {
   context?: string | null
 }
 
-/** A quote for the day — FNV-1a of the day key indexes the (sorted) list. */
+/**
+ * A quote for the day. Each quote gets a weight from FNV-1a of `day|text|author` and the
+ * highest weight wins (ties go to the earlier list position). The pick does not depend on
+ * list order or length: adding a quote changes today's pick only when the new quote has the
+ * highest weight, and removing one changes it only when it was the pick. Text plus author is
+ * the same natural key the sync layer uses, so every device agrees without shared state.
+ */
 export function dailyQuote<T extends QuoteLike>(quotes: T[], date: Date | string): T {
   if (quotes.length === 0) throw new Error('dailyQuote: no quotes available')
   const key = dateKeyOf(date)
-  const idx = hashString(key) % quotes.length
-  return quotes[idx]
+  let best = 0
+  let bestWeight = -1
+  for (let i = 0; i < quotes.length; i++) {
+    const q = quotes[i]!
+    const weight = hashString(`${key}|${q.text}|${q.author}`)
+    if (weight > bestWeight) {
+      best = i
+      bestWeight = weight
+    }
+  }
+  return quotes[best]!
 }
 
 /**

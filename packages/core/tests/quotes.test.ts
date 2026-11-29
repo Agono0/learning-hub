@@ -48,6 +48,41 @@ describe('Quotes Selection Logic', () => {
       expect(() => dailyQuote([], '2026-11-09')).toThrow('no quotes available')
     })
 
+    it('ignores list order', () => {
+      const reversed = [...sampleQuotes].reverse()
+      expect(dailyQuote(sampleQuotes, '2026-11-09').id).toBe(3)
+      expect(dailyQuote(reversed, '2026-11-09').id).toBe(3)
+    })
+
+    it('keeps the same pick across date forms', () => {
+      expect(dailyQuote(sampleQuotes, '2026-11-09T14:30:00Z').id).toBe(3)
+      expect(dailyQuote(sampleQuotes, new Date('2026-11-09T14:30:00Z')).id).toBe(3)
+    })
+
+    it('picks fixed ids for fixed days', () => {
+      expect(dailyQuote(sampleQuotes, '2026-11-10').id).toBe(1)
+      expect(dailyQuote(sampleQuotes, '2026-11-11').id).toBe(4)
+    })
+
+    it('changes only to the new quote when a quote is added', () => {
+      const added: QuoteLike = {
+        id: 5,
+        text: 'Great things are not done by impulse.',
+        author: 'Vincent van Gogh',
+        tags: ['persistence'],
+      }
+      const grown = [added, ...sampleQuotes]
+      // 2026-11-10 and 2026-11-11 keep their pick; 2026-11-09 moves to the new quote.
+      expect(dailyQuote(grown, '2026-11-10').id).toBe(1)
+      expect(dailyQuote(grown, '2026-11-11').id).toBe(4)
+      expect(dailyQuote(grown, '2026-11-09').id).toBe(5)
+    })
+
+    it('does not change when a quote that was not the pick is removed', () => {
+      const without = sampleQuotes.filter((q) => q.id !== 2)
+      expect(dailyQuote(without, '2026-11-09').id).toBe(3)
+    })
+
     it('rotates quotes predictably across different dates', () => {
       const picks = new Set<number>()
       for (let day = 1; day <= 20; day++) {
