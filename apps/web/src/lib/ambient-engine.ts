@@ -13,7 +13,7 @@
  *     -> mixer bus GainNode (master curve x headroom scale)
  *     -> duck GainNode (owned by audio-duck.ts, AMB-106)
  *     -> DynamicsCompressorNode (final limiter, anti-clip safety net)
- *     -> shared master gain from audio-graph.ts (app-wide 0.8 cap)
+ *     -> shared master gain from audio-graph.ts (app-wide 0.7 ceiling and soft limiter)
  *
  * Buffers are rendered once per (sound id, seed) pair by the deterministic
  * generators in core and then looped, so playback costs no per-sample CPU.

@@ -818,4 +818,12 @@ export const ar: Record<string, string> = {
   'habits.routine.end': 'أنهِ الروتين',
   'habits.routine.running': 'هناك خطوة قيد التشغيل.',
   'habits.routine.stepDone': 'تمت الخطوة',
+  'audio.volume.loud': 'مرتفع',
+  'audio.volume.loudValue': '{percent}، في الجزء الأعلى من هذا الشريط',
+  'audio.volume.quietValue': '{percent}',
+  'audio.volume.profileHeadphones': 'مستوى سماعات الرأس',
+  'audio.volume.profileSpeakers': 'مستوى مكبرات الصوت',
+  'audio.volume.profileUnknown': 'لم يُعرف مخرج الصوت، فيُستخدم المستوى الأقل',
+  'audio.volume.limitNote':
+    'هذا يحدّ من صوت التطبيق وحده. مستوى صوت جهازك وسماعاتك هما اللذان يحددان مدى ارتفاعه عندك.',
 }

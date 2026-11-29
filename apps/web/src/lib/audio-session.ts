@@ -15,7 +15,7 @@
  *   without us asking (call, other app, lock screen), the session marks
  *   itself paused and resumes only on the user's return or tap (rule 3).
  * - Resume never blasts: every (re)start ramps the bus from zero over
- *   RESUME_RAMP_MS = 300 ms (rule 4).
+ *   RESUME_RAMP_MS = 400 ms (rule 4).
  * - No focus fights: after MAX_AUTO_RESUMES = 2 failed resume attempts the
  *   session goes to 'blocked' and shows a resume button instead of
  *   retrying in a loop (rule 7).
@@ -27,7 +27,7 @@
 
 import type { MixerState } from '@learning-hub/core'
 
-export const RESUME_RAMP_MS = 300
+export const RESUME_RAMP_MS = 400
 export const MAX_AUTO_RESUMES = 2
 
 export type AudioSessionEvent = 'audio.started' | 'audio.paused' | 'audio.resumed' | 'audio.failed'
@@ -122,7 +122,7 @@ export class AudioSession {
 
   /**
    * Resume from a gesture (button tap or app return). Ramps from zero over
-   * 300 ms (rule 4) and resets the failure counter on success.
+   * 400 ms (rule 4) and resets the failure counter on success.
    */
   async resumeFromGesture(): Promise<void> {
     if (!this.lastMixer) return
