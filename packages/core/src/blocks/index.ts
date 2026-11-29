@@ -22,6 +22,7 @@ export {
   textToMarkdownLines,
 } from './markdown-inline'
 export * from './markdown'
+export * from './live-preview'
 
 function buildDefaultRegistry(): BlockRegistry {
   const registry = createRegistry()
