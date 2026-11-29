@@ -5,6 +5,7 @@
  * rule 7) is met structurally: both sides import this one module.
  */
 import { describe, expect, it } from 'vitest'
+import { CSV_BOM, responsesToCsv } from '../src/forms/export'
 import {
   FORM_LIMITS,
   FormError,
@@ -276,5 +277,22 @@ describe('the form state model (FFM-009, FRS-001/008)', () => {
     )
     expect(result).toMatchObject({ maxResponses: null, staleDate: true })
     expect(result.closesAt).toBe('2020-01-01T00:00:00Z')
+  })
+})
+
+describe('response CSV export (FRS-007)', () => {
+  it('quotes a comma, a quote and a newline, adds a BOM and joins multi values', () => {
+    const csv = responsesToCsv(
+      [
+        { id: 'f1', label: 'Name' },
+        { id: 'f2', label: 'Tags' },
+      ],
+      [{ values: { f1: 'a,"b"\nc', f2: ['x', 'y'] }, createdAt: '2026-01-01', status: 'new' }],
+      { filterNote: 'status=new' },
+    )
+    expect(csv.startsWith(CSV_BOM)).toBe(true)
+    expect(csv).toContain('filter: status=new')
+    expect(csv).toContain('"a,""b""\nc",x | y,2026-01-01,new')
+    expect(csv).toContain('Name,Tags,submitted_at,status')
   })
 })

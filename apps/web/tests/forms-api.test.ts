@@ -33,6 +33,7 @@ type Handlers = {
   publish: typeof import('@/server/handlers/forms/[id]/publish/route')
   copy: typeof import('@/server/handlers/forms/[id]/copy/route')
   rotate: typeof import('@/server/handlers/forms/[id]/rotate-link/route')
+  exportCsv: typeof import('@/server/handlers/forms/[id]/export.csv/route')
   responses: typeof import('@/server/handlers/forms/[id]/responses/route')
   responseRow: typeof import('@/server/handlers/forms/[id]/responses/[rowId]/route')
   publicForm: typeof import('@/server/handlers/f/[publicId]/route')
@@ -52,6 +53,7 @@ beforeAll(async () => {
     publish: await import('@/server/handlers/forms/[id]/publish/route'),
     copy: await import('@/server/handlers/forms/[id]/copy/route'),
     rotate: await import('@/server/handlers/forms/[id]/rotate-link/route'),
+    exportCsv: await import('@/server/handlers/forms/[id]/export.csv/route'),
     responses: await import('@/server/handlers/forms/[id]/responses/route'),
     responseRow: await import('@/server/handlers/forms/[id]/responses/[rowId]/route'),
     publicForm: await import('@/server/handlers/f/[publicId]/route'),
@@ -278,6 +280,26 @@ describe('drafts and the submitter token (FFM-004, FRS-009)', () => {
       ),
     )
     expect(edit.status).toBe(403)
+  })
+})
+
+describe('the export (FRS-007)', () => {
+  it('exports quoted CSV with a BOM and honors the status filter', async () => {
+    const { formId, publicId, nameFieldId } = await makePublishedForm()
+    await H.submit.POST(
+      new Request(url(`/api/f/${publicId}/submit`), post({ answers: { [nameFieldId]: 'a, "b"' } })),
+    )
+    const res = await H.exportCsv.GET(new Request(url(`/api/forms/${formId}/export.csv`)))
+    expect(res.status).toBe(200)
+    expect(res.headers.get('content-type')).toContain('text/csv')
+    const text = await res.text()
+    expect(text.startsWith('\uFEFF')).toBe(true)
+    expect(text).toContain('"a, ""b"""')
+    const none = await H.exportCsv.GET(
+      new Request(url(`/api/forms/${formId}/export.csv?status=archived`)),
+    )
+    expect(none.headers.get('content-disposition')).toContain('-archived.csv')
+    expect(await none.text()).not.toContain('"b"')
   })
 })
 
