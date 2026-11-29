@@ -56,3 +56,28 @@ Read in the tree before writing:
 - **Sources:** our design.
 - **Baseline:** [ ] none.
 - **Arabic and RTL:** the kept-set list is a fully localized statement.
+
+### ACD-003 The grace window announces its end once, in time to change a mind
+
+- **Parent / sub-features:** ACD-001.
+- **What it does:** Near the end of the grace window, the account's email address gets one last-call message: the deletion completes on a stated date, and signing in cancels it. One message, never a countdown series.
+- **Rules and edge cases:**
+  - 1. The message goes out a stated span before the window closes (`proposal`: one day before, or at half the window when the window is shorter), because a reminder that lands after the point of no return is a taunt, and three reminders are a nag.
+  - 2. The letter names the date and the cancellation path (sign in) and nothing else about the account: no workspace names, no content, because the mailbox may not be private and the letter must be safe on any screen.
+  - 3. The address is emailed even though the account is pending deletion, and the entry states this is the one message a pending-deletion address may receive, because silence is the point of deletion and the last call is the stated exception.
+  - 4. If the address already bounced or was detached during the window, the message is simply not sent and the deletion proceeds, because a deletion held hostage to a dead mailbox traps people.
+  - 5. The send is recorded in the audit log (PRM-040) as its own event, so a later "you never warned me" has a record to read.
+  - 6. The message never includes a one-click cancel link: cancellation is signing in, which re-authenticates, because an emailed cancel link is a forwarded-accident away from undoing a deliberate act.
+  - 7. A test asserts exactly one last-call send per deletion request, and none after a cancellation.
+- **Data:** the last-call stamp on the account's deletion state (`new` column, migration 101).
+- **API and events:** the scheduled send in the notification lane (`new` job); the audit event per send.
+- **UI:** the letter itself; no in-app surface, since the person is signed out.
+- **Repo placement:** the send job beside the deletion sweep (`new`); the letter template in the notification lane (`new`).
+- **Dependencies:** ACD-001; the notification lane; PRM-040.
+- **Acceptance:**
+  - [ ] One message, once, safe on any screen, cancel by sign-in only.
+  - [ ] A dead mailbox never holds the deletion; every send audits.
+- **Test plan:** the single-send test; a bounced-address test; a cancel-then-no-send test.
+- **Sources:** our design; the single last-call shape follows ordinary account-deletion practice.
+- **Baseline:** [ ] verify the deletion sweep's schedule so the send lands inside the window.
+- **Arabic and RTL:** the letter localizes fully; the date renders in the account's locale with the zone named.
