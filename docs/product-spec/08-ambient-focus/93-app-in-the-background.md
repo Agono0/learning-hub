@@ -1,6 +1,6 @@
 # 08.93 Ambient focus: the app in the background
 
-Repo checked at commit 32dacb64. Template: `../00-entry-template.md`. Baseline read from the session record code and the audio engine. Everything below is our design unless a Sources line says otherwise. Session length is AMB-1900s and the record is AMB-2000s; this covers a user who leaves the app while a session runs.
+Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from the session record code and the audio engine. Everything below is our design unless a Sources line says otherwise. Session length is AMB-1900s and the record is AMB-2000s; this covers a user who leaves the app while a session runs.
 
 ### AMB-9100 A session that keeps running in the background
 

@@ -1,6 +1,6 @@
 # 07.88 Design marketplace: an item with a very long name
 
-Repo checked at commit 32dacb64. Template: `../00-entry-template.md`. Baseline read from `apps/web/src/lib/plugins.ts` and the marketplace list. Everything below is our design unless a Sources line says otherwise. The marketplace list is MKT-3500 and search is MKT-5400s; this covers names that do not fit a row.
+Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `apps/web/src/lib/plugins.ts` and the marketplace list. Everything below is our design unless a Sources line says otherwise. The marketplace list is MKT-3500 and search is MKT-5400s; this covers names that do not fit a row.
 
 ### MKT-8800 A long name in a list row
 

@@ -1,6 +1,6 @@
 # 08.91 Ambient focus: the record view with nothing in it
 
-Repo checked at commit 32dacb64. Template: `../00-entry-template.md`. Baseline read from the record view and the local store. Everything below is our design unless a Sources line says otherwise. The record view is AMB-900s and notes are AMB-7600s; this covers a user who has not finished a session yet.
+Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from the record view and the local store. Everything below is our design unless a Sources line says otherwise. The record view is AMB-900s and notes are AMB-7600s; this covers a user who has not finished a session yet.
 
 ### AMB-8900 The record view with no records
 

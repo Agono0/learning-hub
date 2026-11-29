@@ -1,6 +1,6 @@
 # 08.89 Ambient focus: changing the scene during a session
 
-Repo checked at commit a3ac3012. Template: `../00-entry-template.md`. Baseline read from `apps/web/src/lib/audio-engine.ts` and `SoundscapeBar.tsx`. Everything below is our design unless a Sources line says otherwise. Scene level is AMB-7800s and scenes are AMB-5000s; this covers a switch while the timer runs.
+Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `apps/web/src/lib/audio-engine.ts` and `SoundscapeBar.tsx`. Everything below is our design unless a Sources line says otherwise. Scene level is AMB-7800s and scenes are AMB-5000s; this covers a switch while the timer runs.
 
 ### AMB-8700 Switching the scene mid session
 

@@ -1,6 +1,6 @@
 # 06.91 Page designer: a block with nothing in it
 
-Repo checked at commit 32dacb64. Template: `../00-entry-template.md`. Baseline read from the text block code and the designer shell. Everything below is our design unless a Sources line says otherwise. Text blocks are DSG-1100s and formatting is DSG-8700; this covers a block a user has added and not filled.
+Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from the text block code and the designer shell. Everything below is our design unless a Sources line says otherwise. Text blocks are DSG-1100s and formatting is DSG-8700; this covers a block a user has added and not filled.
 
 ### DSG-9100 A block with no content
 

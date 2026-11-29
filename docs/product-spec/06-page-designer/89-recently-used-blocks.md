@@ -1,6 +1,6 @@
 # 06.89 Page designer: the blocks a user used recently
 
-Repo checked at commit 32dacb64. Template: `../00-entry-template.md`. Baseline read from the designer shell and the block registry. Everything below is our design unless a Sources line says otherwise. The block picker is DSG-8800 and block settings are DSG-1100s; this covers a shortcut to recent kinds.
+Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from the designer shell and the block registry. Everything below is our design unless a Sources line says otherwise. The block picker is DSG-8800 and block settings are DSG-1100s; this covers a shortcut to recent kinds.
 
 ### DSG-8900 The recently used list
 

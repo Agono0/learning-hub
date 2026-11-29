@@ -1,6 +1,6 @@
 # 07.86 Design marketplace: sharing an item page
 
-Repo checked at commit 32dacb64. Template: `../00-entry-template.md`. Baseline read from `apps/web/src/lib/plugins.ts` and the item route. Everything below is our design unless a Sources line says otherwise. The item page is MKT-3500 and links to an item are MKT-7100s; this covers sending one to someone.
+Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `apps/web/src/lib/plugins.ts` and the item route. Everything below is our design unless a Sources line says otherwise. The item page is MKT-3500 and links to an item are MKT-7100s; this covers sending one to someone.
 
 ### MKT-8600 Sharing a link to an item
 

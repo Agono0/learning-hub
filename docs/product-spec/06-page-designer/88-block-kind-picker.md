@@ -1,6 +1,6 @@
 # 06.88 Page designer: choosing a block kind
 
-Repo checked at commit 32dacb64. Template: `../00-entry-template.md`. Baseline read from the designer shell and the block registry. Everything below is our design unless a Sources line says otherwise. The block registry is DSG-200 and block settings are DSG-1100s; this covers the list a user picks from.
+Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from the designer shell and the block registry. Everything below is our design unless a Sources line says otherwise. The block registry is DSG-200 and block settings are DSG-1100s; this covers the list a user picks from.
 
 ### DSG-8800 The list of block kinds
 

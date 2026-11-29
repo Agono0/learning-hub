@@ -1,6 +1,6 @@
 # 08.88 Ambient focus: the break between sessions
 
-Repo checked at commit a3ac3012. Template: `../00-entry-template.md`. Baseline read from the session record code and the timer. Everything below is our design unless a Sources line says otherwise. Session length is AMB-8500s and pausing is AMB-2000s; this covers the break.
+Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from the session record code and the timer. Everything below is our design unless a Sources line says otherwise. Session length is AMB-8500s and pausing is AMB-2000s; this covers the break.
 
 ### AMB-8600 Setting a break
 

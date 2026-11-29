@@ -1,6 +1,6 @@
 # 06.90 Page designer: the actions on a whole page
 
-Repo checked at commit 32dacb64. Template: `../00-entry-template.md`. Baseline read from the designer shell and the page route. Everything below is our design unless a Sources line says otherwise. The page list is DSG-200 and deleting a page is DSG-5700s; this covers the page level menu.
+Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from the designer shell and the page route. Everything below is our design unless a Sources line says otherwise. The page list is DSG-200 and deleting a page is DSG-5700s; this covers the page level menu.
 
 ### DSG-9000 Opening the page menu
 

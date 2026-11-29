@@ -1,6 +1,6 @@
 # 07.85 Design marketplace: an item that needs an account
 
-Repo checked at commit 32dacb64. Template: `../00-entry-template.md`. Baseline read from `apps/web/src/lib/plugins.ts` and the item page. Everything below is our design unless a Sources line says otherwise. Paid items are MKT-3600s and install is MKT-5500s; this covers an item that cannot work signed out.
+Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `apps/web/src/lib/plugins.ts` and the item page. Everything below is our design unless a Sources line says otherwise. Paid items are MKT-3600s and install is MKT-5500s; this covers an item that cannot work signed out.
 
 ### MKT-8500 An item that needs an account
 

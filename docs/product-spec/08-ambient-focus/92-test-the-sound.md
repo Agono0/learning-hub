@@ -1,6 +1,6 @@
 # 08.92 Ambient focus: checking a scene will play
 
-Repo checked at commit 32dacb64. Template: `../00-entry-template.md`. Baseline read from `apps/web/src/lib/audio-engine.ts` and the scene list. Everything below is our design unless a Sources line says otherwise. The audio engine is AMB-4700 and scenes are AMB-5000s; this covers hearing a scene before a session.
+Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `apps/web/src/lib/audio-engine.ts` and the scene list. Everything below is our design unless a Sources line says otherwise. The audio engine is AMB-4700 and scenes are AMB-5000s; this covers hearing a scene before a session.
 
 ### AMB-9000 Playing a scene to check it
 

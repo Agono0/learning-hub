@@ -1,6 +1,6 @@
 # 08.90 Ambient focus: the order of the scene list
 
-Repo checked at commit 32dacb64. Template: `../00-entry-template.md`. Baseline read from the scene list and the local store. Everything below is our design unless a Sources line says otherwise. Scenes are AMB-5000s and the scene level is AMB-7800s; this covers how the list is ordered.
+Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from the scene list and the local store. Everything below is our design unless a Sources line says otherwise. Scenes are AMB-5000s and the scene level is AMB-7800s; this covers how the list is ordered.
 
 ### AMB-8800 The order of the scene list
 

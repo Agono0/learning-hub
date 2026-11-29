@@ -1,6 +1,6 @@
 # 07.87 Design marketplace: a publisher removes a screenshot
 
-Repo checked at commit 32dacb64. Template: `../00-entry-template.md`. Baseline read from `apps/web/src/lib/plugins.ts` and the publish form. Everything below is our design unless a Sources line says otherwise. Screenshots are MKT-7200s and the viewer is MKT-8400; this covers one being taken away.
+Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `apps/web/src/lib/plugins.ts` and the publish form. Everything below is our design unless a Sources line says otherwise. Screenshots are MKT-7200s and the viewer is MKT-8400; this covers one being taken away.
 
 ### MKT-8700 Removing a screenshot
 
