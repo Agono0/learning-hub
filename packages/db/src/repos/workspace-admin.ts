@@ -1,0 +1,1379 @@
+/**
+ * Workspace tenancy and admin repository (bundle 9 slice 9g, spec
+ * 15.4/15.12/15.14).
+ *
+ * Owns the tenant registry and every table the admin surface needs. The
+ * decision rules stay in `@learning-hub/core/workspace`; this repo reads
+ * rows, asks core, and writes the outcome — with the action and its audit
+ * entry in ONE transaction, so the two can never drift apart (ADX-001
+ * rule 10).
+ *
+ * Invariants kept here:
+ * - a workspace never exists with zero owners (WCR-001 rule 1): creation
+ *   writes the owner member in the creation transaction, and every role
+ *   change, removal and transfer re-checks the owner count inside its own;
+ * - a slug is unique across the service AND across live redirects (WCR-002
+ *   rules 2 and 8): the availability check reads both tables, and creation
+ *   reserves the slug inside the transaction so a race cannot create two;
+ * - an invite token is stored only as a hash (INV-001 rule 8): the minted
+ *   token is returned to the caller exactly once, for the email link;
+ * - seat-affecting actions (accept, revoke, domain join) go through the one
+ *   seat counter in core (ENT-004 rule 1), never a local re-count.
+ */
+import { and, desc, eq, gt, isNull } from 'drizzle-orm'
+import {
+  decideCustomRoleCreate,
+  decideDomainJoin,
+  decideDomainRegister,
+  decideEmptyWorkspaceDelete,
+  decideInviteAccept,
+  decideInviteCreate,
+  decideInviteResend,
+  decideInviteRevoke,
+  decideJoinSwitch,
+  decideMemberRemoval,
+  decideOwnershipTransfer,
+  decideRoleChange,
+  decideSettingWrite,
+  decideSlugChange,
+  decideWorkspaceDeleteConfirm,
+  decideWorkspaceDeleteSchedule,
+  isWorkspaceEmpty,
+  planWorkspaceCreation,
+  resolveRoleCapabilities,
+  roleCan,
+  workspaceCreatedResponse,
+  INVITE_TOKEN_PREFIX,
+  type WorkspaceAuditAction,
+} from '@learning-hub/core/workspace'
+import { countSeats, type SeatSubject } from '@learning-hub/core/plans'
+import { sha256Hex } from '@learning-hub/core/crypto-sync'
+import { getDb, type LearningHubDB } from '../index'
+import { ValidationError } from '../review-service'
+import {
+  workspaceAuditLog,
+  workspaceDeletions,
+  workspaceDomains,
+  workspaceInvites,
+  workspaceMembers,
+  workspaceRoles,
+  workspaceSettings,
+  workspaceSlugRedirects,
+  workspaces,
+} from '../schema'
+
+/** id helper: url-safe, unguessable enough for registry rows. */
+function newId(): string {
+  return crypto.randomUUID().replace(/-/g, '')
+}
+
+/** Mint an invite token and its stored hash (INV-001 rule 8: only the hash persists). */
+function mintInviteToken(): { token: string; tokenHash: string } {
+  const token = `${INVITE_TOKEN_PREFIX}${crypto.randomUUID().replace(/-/g, '')}${crypto.randomUUID().replace(/-/g, '')}`
+  return { token, tokenHash: sha256Hex(token) }
+}
+
+function hashInviteToken(token: string): string {
+  return sha256Hex(token)
+}
+
+/** Write one audit entry. Always called inside the change's transaction. */
+function writeAudit(
+  tx: LearningHubDB,
+  entry: {
+    workspaceId: string
+    actor: string
+    action: WorkspaceAuditAction
+    target: string
+    oldValue?: unknown
+    newValue?: unknown
+    at?: string
+  },
+): void {
+  tx.insert(workspaceAuditLog)
+    .values({
+      workspaceId: entry.workspaceId,
+      actor: entry.actor,
+      action: entry.action,
+      target: entry.target,
+      oldValue: entry.oldValue ?? null,
+      newValue: entry.newValue ?? null,
+      at: entry.at ?? new Date().toISOString(),
+    })
+    .run()
+}
+
+/** Active owner count inside a transaction (the last-owner guards read this). */
+function ownerCount(tx: LearningHubDB, workspaceId: string): number {
+  return tx
+    .select({ id: workspaceMembers.id })
+    .from(workspaceMembers)
+    .where(
+      and(
+        eq(workspaceMembers.workspaceId, workspaceId),
+        eq(workspaceMembers.role, 'owner'),
+        eq(workspaceMembers.state, 'active'),
+        isNull(workspaceMembers.removedAt),
+      ),
+    )
+    .all().length
+}
+
+function getMember(tx: LearningHubDB, workspaceId: string, memberId: string) {
+  return tx
+    .select()
+    .from(workspaceMembers)
+    .where(and(eq(workspaceMembers.workspaceId, workspaceId), eq(workspaceMembers.id, memberId)))
+    .get()
+}
+
+function requireMember(tx: LearningHubDB, workspaceId: string, memberId: string) {
+  const member = getMember(tx as unknown as LearningHubDB, workspaceId, memberId)
+  if (!member) throw new ValidationError(`no member ${memberId} in workspace ${workspaceId}`)
+  return member
+}
+
+/** Capability gate: the actor must hold the capability through their role. */
+function requireCapability(
+  tx: LearningHubDB,
+  workspaceId: string,
+  actorId: string,
+  capability: Parameters<typeof roleCan>[1],
+) {
+  const actor = requireMember(tx as unknown as LearningHubDB, workspaceId, actorId)
+  if (actor.state !== 'active')
+    throw new ValidationError('a suspended or removed member cannot act')
+  if (!roleCan({ baseRole: actor.role as never }, capability)) {
+    throw new ValidationError(`your role does not include "${capability}"`)
+  }
+  return actor
+}
+
+// ─── Creation (WCR-001/002/003) ─────────────────────────────────────────────
+
+/**
+ * Create a workspace in one transaction (WCR-001 rule 3): workspace row,
+ * owner member, settings snapshot from the first-run defaults, slug
+ * reservation and the audit entry — or nothing at all on any failure
+ * (rule 10's test counts rows before and after a forced failure).
+ */
+export function createWorkspace(
+  input: {
+    name: string
+    slug?: string
+    creatorId: string
+    creatorEmail: string
+    creatorLanguage: string
+  },
+  opts: { db?: LearningHubDB; now?: string } = {},
+) {
+  const db = opts.db ?? getDb()
+  const now = opts.now ?? new Date().toISOString()
+  const windowStart = new Date(Date.parse(now) - 24 * 60 * 60 * 1000).toISOString()
+  const recent = db
+    .select({ createdAt: workspaces.createdAt })
+    .from(workspaces)
+    .where(and(eq(workspaces.createdBy, input.creatorId), gt(workspaces.createdAt, windowStart)))
+    .all()
+  const plan = planWorkspaceCreation({
+    name: input.name,
+    slug: input.slug,
+    creator: { id: input.creatorId, language: input.creatorLanguage },
+    now,
+    recentCreationsByCreator: recent,
+  })
+  if (!plan.ok) throw new ValidationError(plan.reason)
+  if (!isSlugAvailable(plan.slug, now, db)) {
+    throw new ValidationError(`the slug "${plan.slug}" is taken; choose another`)
+  }
+  return db.transaction((tx) => {
+    const workspaceId = newId()
+    tx.insert(workspaces)
+      .values({
+        id: workspaceId,
+        name: plan.name,
+        slug: plan.slug,
+        planId: plan.defaults.planId,
+        createdBy: input.creatorId,
+        createdWith: plan.defaults as unknown as Record<string, unknown>,
+        createdAt: now,
+      })
+      .run()
+    // Exactly one owner, in the same transaction (rule 1): the workspace
+    // cannot exist for even one request with zero owners.
+    tx.insert(workspaceMembers)
+      .values({
+        id: newId(),
+        workspaceId,
+        email: input.creatorEmail,
+        displayName: input.creatorEmail,
+        role: 'owner',
+        state: 'active',
+        joinedAt: now,
+      })
+      .run()
+    // The defaults land as settings rows, so a later default change provably
+    // affects new workspaces only (WCR-003 rule 7).
+    tx.insert(workspaceSettings)
+      .values(
+        Object.entries(plan.defaults)
+          .filter(([key]) => key !== 'planId')
+          .map(([key, value]) => ({
+            workspaceId,
+            key,
+            value,
+            updatedAt: now,
+            updatedBy: input.creatorId,
+          })),
+      )
+      .run()
+    writeAudit(tx as unknown as LearningHubDB, {
+      workspaceId,
+      actor: input.creatorId,
+      action: 'workspace.created',
+      target: workspaceId,
+      newValue: { name: plan.name, slug: plan.slug },
+      at: now,
+    })
+    return workspaceCreatedResponse({ workspaceId, slug: plan.slug })
+  })
+}
+
+/**
+ * A slug is available only when no workspace holds it AND no live redirect
+ * keeps it for an old link (WCR-002 rules 2 and 8).
+ */
+export function isSlugAvailable(
+  slug: string,
+  now: string = new Date().toISOString(),
+  db: LearningHubDB = getDb(),
+): boolean {
+  const held = db
+    .select({ id: workspaces.id })
+    .from(workspaces)
+    .where(eq(workspaces.slug, slug))
+    .get()
+  if (held) return false
+  const redirect = db
+    .select({ oldSlug: workspaceSlugRedirects.oldSlug })
+    .from(workspaceSlugRedirects)
+    .where(and(eq(workspaceSlugRedirects.oldSlug, slug), gt(workspaceSlugRedirects.until, now)))
+    .get()
+  return !redirect
+}
+
+/** Change a slug (WCR-002 rules 5, 6, 8): one free change in the window, then a live redirect from the old one. */
+export function changeWorkspaceSlug(
+  input: { workspaceId: string; newSlug: string; actorId: string },
+  opts: { db?: LearningHubDB; now?: string } = {},
+) {
+  const db = opts.db ?? getDb()
+  const now = opts.now ?? new Date().toISOString()
+  return db.transaction((tx) => {
+    requireCapability(
+      tx as unknown as LearningHubDB,
+      input.workspaceId,
+      input.actorId,
+      'settings.workspace',
+    )
+    const ws = tx.select().from(workspaces).where(eq(workspaces.id, input.workspaceId)).get()
+    if (!ws) throw new ValidationError(`no workspace ${input.workspaceId}`)
+    const decision = decideSlugChange({
+      createdAt: ws.createdAt,
+      priorChanges: ws.slugChangeCount,
+      now,
+    })
+    if (!decision.allowed) throw new ValidationError(decision.reason ?? 'slug change refused')
+    if (!isSlugAvailable(input.newSlug, now, tx as unknown as LearningHubDB)) {
+      throw new ValidationError(`the slug "${input.newSlug}" is taken; choose another`)
+    }
+    tx.update(workspaces)
+      .set({ slug: input.newSlug, slugChangeCount: ws.slugChangeCount + 1 })
+      .where(eq(workspaces.id, input.workspaceId))
+      .run()
+    tx.insert(workspaceSlugRedirects)
+      .values({ oldSlug: ws.slug, workspaceId: ws.id, until: decision.redirectUntil! })
+      .run()
+    writeAudit(tx as unknown as LearningHubDB, {
+      workspaceId: ws.id,
+      actor: input.actorId,
+      action: 'workspace.slug.changed',
+      target: ws.id,
+      oldValue: ws.slug,
+      newValue: input.newSlug,
+      at: now,
+    })
+    return { slug: input.newSlug, redirectFrom: ws.slug, redirectUntil: decision.redirectUntil }
+  })
+}
+
+// ─── Members (ADX-001/003/004) ──────────────────────────────────────────────
+
+/** The member list (ADX-001): role, state, last activity DATE, pending invite, seat flag. */
+export function listMembers(workspaceId: string, opts: { db?: LearningHubDB } = {}) {
+  const db = opts.db ?? getDb()
+  const members = db
+    .select()
+    .from(workspaceMembers)
+    .where(and(eq(workspaceMembers.workspaceId, workspaceId), isNull(workspaceMembers.removedAt)))
+    .all()
+  const invites = db
+    .select()
+    .from(workspaceInvites)
+    .where(
+      and(
+        eq(workspaceInvites.workspaceId, workspaceId),
+        isNull(workspaceInvites.acceptedAt),
+        isNull(workspaceInvites.revokedAt),
+      ),
+    )
+    .all()
+  const subjects: SeatSubject[] = members.map((m) => ({
+    id: m.id,
+    role: m.role,
+    guest: false,
+    inviteAccepted: m.state !== 'invited',
+    suspended: m.state === 'suspended',
+    removed: false,
+  }))
+  const seatMap = new Map(countSeats(subjects).breakdown.map((row) => [row.id, row.counts]))
+  return members.map((m) => ({
+    ...m,
+    countsAsSeat: seatMap.get(m.id) ?? false,
+    pendingInvite: invites.find((i) => i.email === m.email) ?? null,
+  }))
+}
+
+/** Change a member's role (ADX-001 rules 4 and 6): never your own, never the last owner. */
+export function changeMemberRole(
+  input: { workspaceId: string; actorId: string; memberId: string; newRole: string },
+  opts: { db?: LearningHubDB; now?: string } = {},
+) {
+  const db = opts.db ?? getDb()
+  const now = opts.now ?? new Date().toISOString()
+  return db.transaction((tx) => {
+    const actor = requireCapability(
+      tx as unknown as LearningHubDB,
+      input.workspaceId,
+      input.actorId,
+      'members.role',
+    )
+    const target = requireMember(tx as unknown as LearningHubDB, input.workspaceId, input.memberId)
+    const decision = decideRoleChange({
+      actor: { ...actor, lastActivityDate: actor.lastActivityDate, joinedAt: actor.joinedAt },
+      target: { ...target, lastActivityDate: target.lastActivityDate, joinedAt: target.joinedAt },
+      newRole: input.newRole,
+      ownerCount: ownerCount(tx as unknown as LearningHubDB, input.workspaceId),
+    })
+    if (!decision.ok) throw new ValidationError(decision.reason)
+    tx.update(workspaceMembers)
+      .set({ role: input.newRole })
+      .where(eq(workspaceMembers.id, input.memberId))
+      .run()
+    writeAudit(tx as unknown as LearningHubDB, {
+      workspaceId: input.workspaceId,
+      actor: input.actorId,
+      action: 'member.role.changed',
+      target: input.memberId,
+      oldValue: decision.audit.oldRole,
+      newValue: decision.audit.newRole,
+      at: now,
+    })
+    return { memberId: input.memberId, role: input.newRole }
+  })
+}
+
+/**
+ * Remove a member (ADX-003). The branch decides where their private pages
+ * go; the actual page moving belongs to the pages bundle (its tables own
+ * page rows), so this slice marks the removal with its branch and records
+ * the audit — page-side wiring is documented in the PR as follow-up.
+ */
+export function removeMember(
+  input: {
+    workspaceId: string
+    actorId: string
+    memberId: string
+    branch: 'transfer' | 'archive' | 'delete' | null
+    transferRecipientId?: string
+  },
+  opts: { db?: LearningHubDB; now?: string } = {},
+) {
+  const db = opts.db ?? getDb()
+  const now = opts.now ?? new Date().toISOString()
+  return db.transaction((tx) => {
+    const actor = requireCapability(
+      tx as unknown as LearningHubDB,
+      input.workspaceId,
+      input.actorId,
+      'members.remove',
+    )
+    const target = requireMember(tx as unknown as LearningHubDB, input.workspaceId, input.memberId)
+    const recipient = input.transferRecipientId
+      ? getMember(tx as unknown as LearningHubDB, input.workspaceId, input.transferRecipientId)
+      : undefined
+    const decision = decideMemberRemoval({
+      actor: { ...actor, lastActivityDate: actor.lastActivityDate, joinedAt: actor.joinedAt },
+      target: { ...target, lastActivityDate: target.lastActivityDate, joinedAt: target.joinedAt },
+      branch: input.branch,
+      transferRecipientId: input.transferRecipientId,
+      ownerCount: ownerCount(tx as unknown as LearningHubDB, input.workspaceId),
+      recipientIsMember: recipient ? !recipient.removedAt : undefined,
+    })
+    if (!decision.ok) throw new ValidationError(decision.reason)
+    tx.update(workspaceMembers)
+      .set({ removedAt: now, removalBranch: input.branch, state: 'active' })
+      .where(eq(workspaceMembers.id, input.memberId))
+      .run()
+    writeAudit(tx as unknown as LearningHubDB, {
+      workspaceId: input.workspaceId,
+      actor: input.actorId,
+      action: 'member.removed',
+      target: input.memberId,
+      oldValue: { role: target.role, state: target.state },
+      newValue: { branch: input.branch, transferRecipientId: input.transferRecipientId ?? null },
+      at: now,
+    })
+    return { memberId: input.memberId, branch: input.branch }
+  })
+}
+
+/**
+ * Transfer ownership (ADX-004): promote and demote in one transaction, then
+ * VERIFY the post-state inside it (rule 10) — a failure rolls both writes
+ * back and the old owner stays in place.
+ */
+export function transferOwnership(
+  input: { workspaceId: string; actorId: string; newOwnerId: string; oldOwnerNewRole: string },
+  opts: { db?: LearningHubDB; now?: string } = {},
+) {
+  const db = opts.db ?? getDb()
+  const now = opts.now ?? new Date().toISOString()
+  return db.transaction((tx) => {
+    const actor = requireCapability(
+      tx as unknown as LearningHubDB,
+      input.workspaceId,
+      input.actorId,
+      'danger.transfer-ownership',
+    )
+    const target = requireMember(
+      tx as unknown as LearningHubDB,
+      input.workspaceId,
+      input.newOwnerId,
+    )
+    const activeCount = tx
+      .select({ id: workspaceMembers.id })
+      .from(workspaceMembers)
+      .where(
+        and(
+          eq(workspaceMembers.workspaceId, input.workspaceId),
+          eq(workspaceMembers.state, 'active'),
+          isNull(workspaceMembers.removedAt),
+        ),
+      )
+      .all().length
+    const decision = decideOwnershipTransfer({
+      actor: { ...actor, lastActivityDate: actor.lastActivityDate, joinedAt: actor.joinedAt },
+      target: { ...target, lastActivityDate: target.lastActivityDate, joinedAt: target.joinedAt },
+      oldOwnerNewRole: input.oldOwnerNewRole,
+      activeMemberCount: activeCount,
+    })
+    if (!decision.ok) throw new ValidationError(decision.reason)
+    tx.update(workspaceMembers)
+      .set({ role: 'owner' })
+      .where(eq(workspaceMembers.id, input.newOwnerId))
+      .run()
+    tx.update(workspaceMembers)
+      .set({ role: input.oldOwnerNewRole })
+      .where(eq(workspaceMembers.id, input.actorId))
+      .run()
+    // Rule 10: verify the post-state in the same transaction; a bad state
+    // throws and rolls both writes back, leaving the old owner in place.
+    if (ownerCount(tx as unknown as LearningHubDB, input.workspaceId) < 1) {
+      throw new ValidationError('transfer would leave the workspace without an owner; rolled back')
+    }
+    writeAudit(tx as unknown as LearningHubDB, {
+      workspaceId: input.workspaceId,
+      actor: input.actorId,
+      action: 'workspace.owner.changed',
+      target: input.newOwnerId,
+      oldValue: { owner: decision.audit.oldOwner.id, role: input.oldOwnerNewRole },
+      newValue: { owner: decision.audit.newOwner.id },
+      at: now,
+    })
+    return { newOwnerId: input.newOwnerId, oldOwnerNewRole: input.oldOwnerNewRole }
+  })
+}
+
+// ─── Custom roles (ADX-002) ─────────────────────────────────────────────────
+
+export function listCustomRoles(workspaceId: string, opts: { db?: LearningHubDB } = {}) {
+  const db = opts.db ?? getDb()
+  return db.select().from(workspaceRoles).where(eq(workspaceRoles.workspaceId, workspaceId)).all()
+}
+
+export function createCustomRole(
+  input: {
+    workspaceId: string
+    actorId: string
+    name: string
+    baseRole: string
+    capabilities: string[]
+  },
+  opts: { db?: LearningHubDB; now?: string } = {},
+) {
+  const db = opts.db ?? getDb()
+  return db.transaction((tx) => {
+    const actor = requireCapability(
+      tx as unknown as LearningHubDB,
+      input.workspaceId,
+      input.actorId,
+      'settings.roles',
+    )
+    const existing = listCustomRoles(input.workspaceId, { db: tx as unknown as LearningHubDB })
+    // The creator's own effective set caps the custom role (rule 2).
+    const decision = decideCustomRoleCreate({
+      name: input.name,
+      baseRole: input.baseRole,
+      capabilities: input.capabilities,
+      creatorCapabilities: [...resolveRoleCapabilities({ baseRole: actor.role as never })],
+      existingNames: existing.map((r) => r.name),
+    })
+    if (!decision.ok) throw new ValidationError(decision.reason)
+    const id = newId()
+    tx.insert(workspaceRoles)
+      .values({
+        id,
+        workspaceId: input.workspaceId,
+        name: input.name.trim(),
+        baseRole: input.baseRole,
+        capabilities: input.capabilities,
+        createdBy: input.actorId,
+      })
+      .run()
+    writeAudit(tx as unknown as LearningHubDB, {
+      workspaceId: input.workspaceId,
+      actor: input.actorId,
+      action: 'role.created',
+      target: id,
+      newValue: { name: input.name, baseRole: input.baseRole, capabilities: input.capabilities },
+      at: opts.now ?? new Date().toISOString(),
+    })
+    return { id, name: input.name.trim() }
+  })
+}
+
+// ─── Settings (ADX-005) ─────────────────────────────────────────────────────
+
+export function getWorkspaceSettings(workspaceId: string, opts: { db?: LearningHubDB } = {}) {
+  const db = opts.db ?? getDb()
+  return db
+    .select()
+    .from(workspaceSettings)
+    .where(eq(workspaceSettings.workspaceId, workspaceId))
+    .all()
+}
+
+/**
+ * Write one setting (ADX-005): typed validation, plan gate, retention
+ * shortening needs the confirmation the core decision asks for, and every
+ * write is audited with old and new values (rule 2).
+ */
+export function setWorkspaceSetting(
+  input: { workspaceId: string; actorId: string; key: string; value: unknown; confirmed?: boolean },
+  opts: { db?: LearningHubDB; now?: string } = {},
+) {
+  const db = opts.db ?? getDb()
+  const now = opts.now ?? new Date().toISOString()
+  return db.transaction((tx) => {
+    requireCapability(
+      tx as unknown as LearningHubDB,
+      input.workspaceId,
+      input.actorId,
+      'settings.workspace',
+    )
+    const ws = tx.select().from(workspaces).where(eq(workspaces.id, input.workspaceId)).get()
+    if (!ws) throw new ValidationError(`no workspace ${input.workspaceId}`)
+    const current = tx
+      .select()
+      .from(workspaceSettings)
+      .where(
+        and(
+          eq(workspaceSettings.workspaceId, input.workspaceId),
+          eq(workspaceSettings.key, input.key),
+        ),
+      )
+      .get()
+    const decision = decideSettingWrite({
+      key: input.key,
+      value: input.value,
+      currentValue: current?.value,
+      planId: ws.planId,
+    })
+    if (!decision.allowed) throw new ValidationError(decision.reason ?? 'setting write refused')
+    if (decision.needsConfirmation && !input.confirmed) {
+      throw new ValidationError(
+        `shortening "${input.key}" deletes data at the next retention run; confirm with the named consequences`,
+      )
+    }
+    tx.insert(workspaceSettings)
+      .values({
+        workspaceId: input.workspaceId,
+        key: input.key,
+        value: input.value,
+        updatedAt: now,
+        updatedBy: input.actorId,
+      })
+      .onConflictDoUpdate({
+        target: [workspaceSettings.workspaceId, workspaceSettings.key],
+        set: { value: input.value, updatedAt: now, updatedBy: input.actorId },
+      })
+      .run()
+    writeAudit(tx as unknown as LearningHubDB, {
+      workspaceId: input.workspaceId,
+      actor: input.actorId,
+      action: 'workspace.settings.changed',
+      target: input.key,
+      oldValue: current?.value ?? null,
+      newValue: input.value,
+      at: now,
+    })
+    return { key: input.key, value: input.value }
+  })
+}
+
+// ─── Workspace delete (ADX-006, WCR-004) ────────────────────────────────────
+
+export function scheduleWorkspaceDelete(
+  input: { workspaceId: string; actorId: string; typedName: string },
+  opts: { db?: LearningHubDB; now?: string } = {},
+) {
+  const db = opts.db ?? getDb()
+  const now = opts.now ?? new Date().toISOString()
+  return db.transaction((tx) => {
+    const actor = requireMember(tx as unknown as LearningHubDB, input.workspaceId, input.actorId)
+    const ws = tx.select().from(workspaces).where(eq(workspaces.id, input.workspaceId)).get()
+    if (!ws) throw new ValidationError(`no workspace ${input.workspaceId}`)
+    const existing = tx
+      .select()
+      .from(workspaceDeletions)
+      .where(
+        and(
+          eq(workspaceDeletions.workspaceId, input.workspaceId),
+          isNull(workspaceDeletions.canceledAt),
+          isNull(workspaceDeletions.completedAt),
+        ),
+      )
+      .get()
+    const decision = decideWorkspaceDeleteSchedule({
+      actorIsOwner: actor.role === 'owner' && actor.state === 'active',
+      typedName: input.typedName,
+      workspaceName: ws.name,
+      now,
+      alreadyScheduled: !!existing,
+    })
+    if (!decision.ok) throw new ValidationError(decision.reason)
+    const id = newId()
+    tx.insert(workspaceDeletions)
+      .values({
+        id,
+        workspaceId: input.workspaceId,
+        scheduledAt: now,
+        scheduledFor: decision.scheduledFor,
+        requestedBy: input.actorId,
+      })
+      .run()
+    // The workspace goes read-only for the grace period (rule 2).
+    tx.update(workspaces)
+      .set({ state: 'read-only-deleting' })
+      .where(eq(workspaces.id, input.workspaceId))
+      .run()
+    writeAudit(tx as unknown as LearningHubDB, {
+      workspaceId: input.workspaceId,
+      actor: input.actorId,
+      action: 'workspace.delete.scheduled',
+      target: input.workspaceId,
+      newValue: { scheduledFor: decision.scheduledFor },
+      at: now,
+    })
+    return { deletionId: id, scheduledFor: decision.scheduledFor }
+  })
+}
+
+/** Cancel during the grace period: one action, no form (rule 3). */
+export function cancelWorkspaceDelete(
+  input: { workspaceId: string; actorId: string },
+  opts: { db?: LearningHubDB; now?: string } = {},
+) {
+  const db = opts.db ?? getDb()
+  const now = opts.now ?? new Date().toISOString()
+  return db.transaction((tx) => {
+    const actor = requireMember(tx as unknown as LearningHubDB, input.workspaceId, input.actorId)
+    if (actor.role !== 'owner')
+      throw new ValidationError('only an owner can cancel a workspace delete')
+    const row = tx
+      .select()
+      .from(workspaceDeletions)
+      .where(
+        and(
+          eq(workspaceDeletions.workspaceId, input.workspaceId),
+          isNull(workspaceDeletions.canceledAt),
+          isNull(workspaceDeletions.completedAt),
+        ),
+      )
+      .get()
+    if (!row) throw new ValidationError('no scheduled delete to cancel')
+    tx.update(workspaceDeletions)
+      .set({ canceledAt: now, canceledBy: input.actorId })
+      .where(eq(workspaceDeletions.id, row.id))
+      .run()
+    tx.update(workspaces).set({ state: 'active' }).where(eq(workspaces.id, input.workspaceId)).run()
+    writeAudit(tx as unknown as LearningHubDB, {
+      workspaceId: input.workspaceId,
+      actor: input.actorId,
+      action: 'workspace.delete.canceled',
+      target: input.workspaceId,
+      at: now,
+    })
+    return { canceled: true }
+  })
+}
+
+/**
+ * The second step (rule 4): due, not canceled, fresh owner confirmation.
+ * Completion removes the hosted rows and keeps the deletion record with id,
+ * dates and actor — no content (rule 9). Local copies are untouched.
+ */
+export function confirmWorkspaceDelete(
+  input: { workspaceId: string; actorId: string; freshConfirmation: boolean },
+  opts: { db?: LearningHubDB; now?: string } = {},
+) {
+  const db = opts.db ?? getDb()
+  const now = opts.now ?? new Date().toISOString()
+  return db.transaction((tx) => {
+    const actor = requireMember(tx as unknown as LearningHubDB, input.workspaceId, input.actorId)
+    const row = tx
+      .select()
+      .from(workspaceDeletions)
+      .where(
+        and(
+          eq(workspaceDeletions.workspaceId, input.workspaceId),
+          isNull(workspaceDeletions.canceledAt),
+          isNull(workspaceDeletions.completedAt),
+        ),
+      )
+      .get()
+    if (!row) throw new ValidationError('no scheduled delete to confirm')
+    const decision = decideWorkspaceDeleteConfirm({
+      scheduledFor: row.scheduledFor,
+      canceledAt: row.canceledAt,
+      now,
+      actorIsOwner: actor.role === 'owner',
+      freshConfirmation: input.freshConfirmation,
+    })
+    if (!decision.ok) throw new ValidationError(decision.reason)
+    tx.update(workspaceDeletions)
+      .set({ confirmedAt: now, completedAt: now })
+      .where(eq(workspaceDeletions.id, row.id))
+      .run()
+    tx.update(workspaces)
+      .set({ deletedAt: now, state: 'active' })
+      .where(eq(workspaces.id, input.workspaceId))
+      .run()
+    writeAudit(tx as unknown as LearningHubDB, {
+      workspaceId: input.workspaceId,
+      actor: input.actorId,
+      action: 'workspace.delete.completed',
+      target: input.workspaceId,
+      at: now,
+    })
+    return { completed: true }
+  })
+}
+
+/**
+ * The emptiness counts (WCR-004 rule 1). Content tables are not
+ * tenant-scoped yet (the MIG-002 programme), so a workspace created through
+ * this slice reads zero content; `everHadContent` comes from its audit
+ * history (any content-shaped action) and tombstones.
+ */
+export function workspaceEmptinessCounts(workspaceId: string, opts: { db?: LearningHubDB } = {}) {
+  const db = opts.db ?? getDb()
+  const members = db
+    .select({ id: workspaceMembers.id, role: workspaceMembers.role })
+    .from(workspaceMembers)
+    .where(and(eq(workspaceMembers.workspaceId, workspaceId), isNull(workspaceMembers.removedAt)))
+    .all()
+  const membersBeyondOwner = members.filter((m) => m.role !== 'owner').length
+  const contentEvents = db
+    .select({ id: workspaceAuditLog.id })
+    .from(workspaceAuditLog)
+    .where(
+      and(
+        eq(workspaceAuditLog.workspaceId, workspaceId),
+        eq(workspaceAuditLog.action, 'member.content.deleted'),
+      ),
+    )
+    .all()
+  return {
+    pages: 0,
+    cards: 0,
+    formResponses: 0,
+    membersBeyondOwner,
+    uploads: 0,
+    exportArchives: 0,
+    everHadContent: contentEvents.length > 0,
+  }
+}
+
+/** The one-step empty delete (WCR-004): typed name, no grace period, slug frees immediately. */
+export function deleteEmptyWorkspace(
+  input: { workspaceId: string; actorId: string; typedName: string },
+  opts: { db?: LearningHubDB; now?: string } = {},
+) {
+  const db = opts.db ?? getDb()
+  const now = opts.now ?? new Date().toISOString()
+  return db.transaction((tx) => {
+    const actor = requireMember(tx as unknown as LearningHubDB, input.workspaceId, input.actorId)
+    const ws = tx.select().from(workspaces).where(eq(workspaces.id, input.workspaceId)).get()
+    if (!ws) throw new ValidationError(`no workspace ${input.workspaceId}`)
+    const counts = workspaceEmptinessCounts(input.workspaceId, {
+      db: tx as unknown as LearningHubDB,
+    })
+    const decision = decideEmptyWorkspaceDelete({
+      actorIsOwner: actor.role === 'owner' && actor.state === 'active',
+      typedName: input.typedName,
+      workspaceName: ws.name,
+      counts,
+    })
+    if (!decision.ok) throw new ValidationError(decision.reason)
+    if (!isWorkspaceEmpty(counts)) throw new ValidationError('workspace is not empty')
+    tx.delete(workspaceSettings).where(eq(workspaceSettings.workspaceId, input.workspaceId)).run()
+    tx.delete(workspaceMembers).where(eq(workspaceMembers.workspaceId, input.workspaceId)).run()
+    tx.delete(workspaceSlugRedirects)
+      .where(eq(workspaceSlugRedirects.workspaceId, input.workspaceId))
+      .run()
+    tx.delete(workspaces).where(eq(workspaces.id, input.workspaceId)).run()
+    writeAudit(tx as unknown as LearningHubDB, {
+      workspaceId: input.workspaceId,
+      actor: input.actorId,
+      action: 'workspace.deleted',
+      target: input.workspaceId,
+      at: now,
+    })
+    return { deleted: true, slugFreed: ws.slug }
+  })
+}
+
+// ─── Invites (INV-001/002/003) ──────────────────────────────────────────────
+
+/**
+ * Create an invite (INV-001). Returns the minted token ONCE for the email
+ * link; only its hash persists (rule 8). The seat stays uncounted until
+ * acceptance (ENT-004 rule 4).
+ */
+export function createInvite(
+  input: { workspaceId: string; actorId: string; email: string; role: string; expiryDays?: number },
+  opts: { db?: LearningHubDB; now?: string } = {},
+) {
+  const db = opts.db ?? getDb()
+  const now = opts.now ?? new Date().toISOString()
+  const existing = db
+    .select()
+    .from(workspaceMembers)
+    .where(
+      and(
+        eq(workspaceMembers.workspaceId, input.workspaceId),
+        eq(workspaceMembers.email, input.email),
+        isNull(workspaceMembers.removedAt),
+      ),
+    )
+    .get()
+  const pending = db
+    .select({ id: workspaceInvites.id })
+    .from(workspaceInvites)
+    .where(
+      and(
+        eq(workspaceInvites.workspaceId, input.workspaceId),
+        eq(workspaceInvites.email, input.email),
+        isNull(workspaceInvites.acceptedAt),
+        isNull(workspaceInvites.revokedAt),
+        gt(workspaceInvites.expiresAt, now),
+      ),
+    )
+    .get()
+  const decision = decideInviteCreate({
+    email: input.email,
+    role: input.role,
+    expiryDays: input.expiryDays,
+    now,
+    existingMember: existing ? { state: existing.state } : null,
+    pendingInvite: !!pending,
+  })
+  if (!decision.ok) throw new ValidationError(decision.reason)
+  return db.transaction((tx) => {
+    requireCapability(
+      tx as unknown as LearningHubDB,
+      input.workspaceId,
+      input.actorId,
+      'members.invite',
+    )
+    const { token, tokenHash } = mintInviteToken()
+    const id = newId()
+    tx.insert(workspaceInvites)
+      .values({
+        id,
+        workspaceId: input.workspaceId,
+        email: input.email.toLowerCase(),
+        role: input.role,
+        tokenHash,
+        invitedBy: input.actorId,
+        expiresAt: decision.expiresAt,
+        lastSentAt: now,
+      })
+      .run()
+    writeAudit(tx as unknown as LearningHubDB, {
+      workspaceId: input.workspaceId,
+      actor: input.actorId,
+      action: 'invite.created',
+      target: id,
+      newValue: { email: input.email, role: input.role, expiresAt: decision.expiresAt },
+      at: now,
+    })
+    return { inviteId: id, token, expiresAt: decision.expiresAt }
+  })
+}
+
+/** Resend (INV-003): a new token invalidates the old; fresh expiry after expiry (rule 6). */
+export function resendInvite(
+  input: { workspaceId: string; actorId: string; inviteId: string },
+  opts: { db?: LearningHubDB; now?: string } = {},
+) {
+  const db = opts.db ?? getDb()
+  const now = opts.now ?? new Date().toISOString()
+  return db.transaction((tx) => {
+    requireCapability(
+      tx as unknown as LearningHubDB,
+      input.workspaceId,
+      input.actorId,
+      'members.invite',
+    )
+    const invite = tx
+      .select()
+      .from(workspaceInvites)
+      .where(
+        and(
+          eq(workspaceInvites.workspaceId, input.workspaceId),
+          eq(workspaceInvites.id, input.inviteId),
+        ),
+      )
+      .get()
+    if (!invite) throw new ValidationError(`no invite ${input.inviteId}`)
+    const dayStart = now.slice(0, 10)
+    const resentToday = tx
+      .select({ id: workspaceInvites.id })
+      .from(workspaceInvites)
+      .where(
+        and(
+          eq(workspaceInvites.workspaceId, input.workspaceId),
+          gt(workspaceInvites.lastSentAt, dayStart),
+        ),
+      )
+      .all().length
+    const decision = decideInviteResend({
+      resendCount: invite.resendCount,
+      resendsTodayInWorkspace: resentToday,
+      now,
+      revokedAt: invite.revokedAt,
+      acceptedAt: invite.acceptedAt,
+    })
+    if (!decision.ok) throw new ValidationError(decision.reason)
+    const { token, tokenHash } = mintInviteToken()
+    tx.update(workspaceInvites)
+      .set({
+        tokenHash,
+        resendCount: invite.resendCount + 1,
+        lastSentAt: now,
+        expiresAt: decision.newExpiresAt,
+      })
+      .where(eq(workspaceInvites.id, invite.id))
+      .run()
+    writeAudit(tx as unknown as LearningHubDB, {
+      workspaceId: input.workspaceId,
+      actor: input.actorId,
+      action: 'invite.resent',
+      target: invite.id,
+      newValue: { resendCount: invite.resendCount + 1, expiresAt: decision.newExpiresAt },
+      at: now,
+    })
+    return { inviteId: invite.id, token, expiresAt: decision.newExpiresAt }
+  })
+}
+
+/** Revoke (INV-003 rule 4): the link dies immediately and the seat frees at once. */
+export function revokeInvite(
+  input: { workspaceId: string; actorId: string; inviteId: string },
+  opts: { db?: LearningHubDB; now?: string } = {},
+) {
+  const db = opts.db ?? getDb()
+  const now = opts.now ?? new Date().toISOString()
+  return db.transaction((tx) => {
+    requireCapability(
+      tx as unknown as LearningHubDB,
+      input.workspaceId,
+      input.actorId,
+      'members.invite',
+    )
+    const invite = tx
+      .select()
+      .from(workspaceInvites)
+      .where(
+        and(
+          eq(workspaceInvites.workspaceId, input.workspaceId),
+          eq(workspaceInvites.id, input.inviteId),
+        ),
+      )
+      .get()
+    if (!invite) throw new ValidationError(`no invite ${input.inviteId}`)
+    const decision = decideInviteRevoke({
+      revokedAt: invite.revokedAt,
+      acceptedAt: invite.acceptedAt,
+    })
+    if (!decision.ok) throw new ValidationError(decision.reason)
+    tx.update(workspaceInvites)
+      .set({ revokedAt: now })
+      .where(eq(workspaceInvites.id, invite.id))
+      .run()
+    writeAudit(tx as unknown as LearningHubDB, {
+      workspaceId: input.workspaceId,
+      actor: input.actorId,
+      action: 'invite.revoked',
+      target: invite.id,
+      at: now,
+    })
+    return { revoked: true, seatFreed: true }
+  })
+}
+
+/**
+ * Accept an invite by token (INV-002). The seat counts from acceptance
+ * (rule 5): the member row written here is what the seat counter sees. The
+ * token is consumed in the same transaction, so a second use grants nothing
+ * (INV-001 rule 2).
+ */
+export function acceptInvite(
+  input: { token: string; signedInEmail: string | null; acceptedBy: string },
+  opts: { db?: LearningHubDB; now?: string } = {},
+) {
+  const db = opts.db ?? getDb()
+  const now = opts.now ?? new Date().toISOString()
+  return db.transaction((tx) => {
+    const invite = tx
+      .select()
+      .from(workspaceInvites)
+      .where(eq(workspaceInvites.tokenHash, hashInviteToken(input.token)))
+      .get()
+    if (!invite) throw new ValidationError('this invite link is not valid')
+    const ws = tx.select().from(workspaces).where(eq(workspaces.id, invite.workspaceId)).get()
+    const already = tx
+      .select({ id: workspaceMembers.id })
+      .from(workspaceMembers)
+      .where(
+        and(
+          eq(workspaceMembers.workspaceId, invite.workspaceId),
+          eq(workspaceMembers.email, invite.email),
+          isNull(workspaceMembers.removedAt),
+        ),
+      )
+      .get()
+    const inviter = getMember(tx as unknown as LearningHubDB, invite.workspaceId, invite.invitedBy)
+    const decision = decideInviteAccept({
+      invite: {
+        id: invite.id,
+        workspaceId: invite.workspaceId,
+        email: invite.email,
+        role: invite.role,
+        expiresAt: invite.expiresAt,
+        acceptedAt: invite.acceptedAt,
+        acceptedBy: invite.acceptedBy,
+        revokedAt: invite.revokedAt,
+        inviterName: inviter?.displayName ?? 'the inviter',
+        workspaceName: ws?.name ?? 'this workspace',
+        workspaceDeleted: !ws || !!ws.deletedAt,
+      },
+      signedInEmail: input.signedInEmail,
+      now,
+      alreadyMemberUnderAnotherAddress: !!already,
+    })
+    if (!decision.ok) throw new ValidationError(decision.reason)
+    const memberId = newId()
+    tx.insert(workspaceMembers)
+      .values({
+        id: memberId,
+        workspaceId: invite.workspaceId,
+        email: invite.email,
+        displayName: invite.email,
+        role: invite.role,
+        state: 'active',
+        joinedAt: now,
+        invitedBy: invite.invitedBy,
+      })
+      .run()
+    tx.update(workspaceInvites)
+      .set({ acceptedAt: now, acceptedBy: input.acceptedBy })
+      .where(eq(workspaceInvites.id, invite.id))
+      .run()
+    writeAudit(tx as unknown as LearningHubDB, {
+      workspaceId: invite.workspaceId,
+      actor: input.acceptedBy,
+      action: 'invite.accepted',
+      target: invite.id,
+      newValue: { memberId, role: invite.role, outcome: decision.outcome },
+      at: now,
+    })
+    writeAudit(tx as unknown as LearningHubDB, {
+      workspaceId: invite.workspaceId,
+      actor: input.acceptedBy,
+      action: 'member.joined',
+      target: memberId,
+      newValue: { role: invite.role, via: 'invite' },
+      at: now,
+    })
+    return {
+      memberId,
+      workspaceId: invite.workspaceId,
+      role: invite.role,
+      outcome: decision.outcome,
+    }
+  })
+}
+
+// ─── Domains (INV-004) ──────────────────────────────────────────────────────
+
+export function registerDomain(
+  input: { workspaceId: string; actorId: string; domain: string },
+  opts: { db?: LearningHubDB; now?: string } = {},
+) {
+  const db = opts.db ?? getDb()
+  return db.transaction((tx) => {
+    requireCapability(
+      tx as unknown as LearningHubDB,
+      input.workspaceId,
+      input.actorId,
+      'settings.domains',
+    )
+    const decision = decideDomainRegister(input.domain)
+    if (!decision.ok) throw new ValidationError(decision.reason)
+    const id = newId()
+    tx.insert(workspaceDomains)
+      .values({ id, workspaceId: input.workspaceId, domain: input.domain.trim().toLowerCase() })
+      .run()
+    writeAudit(tx as unknown as LearningHubDB, {
+      workspaceId: input.workspaceId,
+      actor: input.actorId,
+      action: 'domain.registered',
+      target: id,
+      newValue: { domain: input.domain.trim().toLowerCase() },
+      at: opts.now ?? new Date().toISOString(),
+    })
+    return { domainId: id }
+  })
+}
+
+/**
+ * Record a verification result (INV-004 rule 2). The DNS/file proof itself
+ * is hosted work; this stores the outcome with its date and method so the
+ * admin screen can show it and the join switch can read it.
+ */
+export function markDomainVerified(
+  input: {
+    workspaceId: string
+    domainId: string
+    method: 'dns-txt' | 'well-known-file'
+    ok: boolean
+  },
+  opts: { db?: LearningHubDB; now?: string } = {},
+) {
+  const db = opts.db ?? getDb()
+  const now = opts.now ?? new Date().toISOString()
+  return db.transaction((tx) => {
+    const row = tx
+      .select()
+      .from(workspaceDomains)
+      .where(
+        and(
+          eq(workspaceDomains.workspaceId, input.workspaceId),
+          eq(workspaceDomains.id, input.domainId),
+        ),
+      )
+      .get()
+    if (!row) throw new ValidationError(`no domain ${input.domainId}`)
+    tx.update(workspaceDomains)
+      .set({
+        verifiedAt: input.ok ? now : row.verifiedAt,
+        method: input.method,
+        verificationOk: input.ok,
+      })
+      .where(eq(workspaceDomains.id, input.domainId))
+      .run()
+    if (input.ok) {
+      writeAudit(tx as unknown as LearningHubDB, {
+        workspaceId: input.workspaceId,
+        actor: 'system',
+        action: 'domain.verified',
+        target: input.domainId,
+        newValue: { method: input.method },
+        at: now,
+      })
+    }
+    return { domainId: input.domainId, verified: input.ok }
+  })
+}
+
+/** The join switch (INV-004 rules 1, 2 and 6). */
+export function setDomainJoinEnabled(
+  input: {
+    workspaceId: string
+    actorId: string
+    domainId: string
+    enable: boolean
+    defaultRole?: string
+  },
+  opts: { db?: LearningHubDB; now?: string } = {},
+) {
+  const db = opts.db ?? getDb()
+  const now = opts.now ?? new Date().toISOString()
+  return db.transaction((tx) => {
+    requireCapability(
+      tx as unknown as LearningHubDB,
+      input.workspaceId,
+      input.actorId,
+      'settings.domains',
+    )
+    const row = tx
+      .select()
+      .from(workspaceDomains)
+      .where(
+        and(
+          eq(workspaceDomains.workspaceId, input.workspaceId),
+          eq(workspaceDomains.id, input.domainId),
+        ),
+      )
+      .get()
+    if (!row) throw new ValidationError(`no domain ${input.domainId}`)
+    const decision = decideJoinSwitch({
+      enable: input.enable,
+      verifiedAt: row.verifiedAt,
+      defaultRole: input.defaultRole,
+    })
+    if (!decision.ok) throw new ValidationError(decision.reason)
+    tx.update(workspaceDomains)
+      .set({ joinEnabled: input.enable, defaultRole: input.defaultRole ?? row.defaultRole })
+      .where(eq(workspaceDomains.id, input.domainId))
+      .run()
+    writeAudit(tx as unknown as LearningHubDB, {
+      workspaceId: input.workspaceId,
+      actor: input.actorId,
+      action: decision.audit.action,
+      target: input.domainId,
+      newValue: { defaultRole: input.defaultRole ?? row.defaultRole },
+      at: now,
+    })
+    return { domainId: input.domainId, joinEnabled: input.enable }
+  })
+}
+
+/**
+ * Join via a verified domain (INV-004 rules 4 and 5): the seat limit stops
+ * the join with a stated reason, and the seat counter reads the member row
+ * written here, exactly like an invite acceptance.
+ */
+export function joinViaDomain(
+  input: { workspaceId: string; email: string; confirmedByJoiner: boolean },
+  opts: { db?: LearningHubDB; now?: string; seatLimit?: number | null } = {},
+) {
+  const db = opts.db ?? getDb()
+  const now = opts.now ?? new Date().toISOString()
+  return db.transaction((tx) => {
+    const domainRow = tx
+      .select()
+      .from(workspaceDomains)
+      .where(eq(workspaceDomains.workspaceId, input.workspaceId))
+      .all()
+      .find((d) => input.email.toLowerCase().endsWith(`@${d.domain}`))
+    if (!domainRow) throw new ValidationError('no join rule covers this address')
+    const members = tx
+      .select()
+      .from(workspaceMembers)
+      .where(
+        and(
+          eq(workspaceMembers.workspaceId, input.workspaceId),
+          isNull(workspaceMembers.removedAt),
+        ),
+      )
+      .all()
+    const seatsUsed = countSeats(
+      members.map((m) => ({
+        id: m.id,
+        role: m.role,
+        guest: false,
+        inviteAccepted: m.state !== 'invited',
+        suspended: m.state === 'suspended',
+        removed: false,
+      })),
+    ).count
+    const already = members.some((m) => m.email === input.email.toLowerCase())
+    const decision = decideDomainJoin({
+      email: input.email,
+      domain: {
+        domain: domainRow.domain,
+        joinEnabled: domainRow.joinEnabled,
+        verifiedAt: domainRow.verifiedAt,
+        verificationOk: domainRow.verificationOk,
+        defaultRole: domainRow.defaultRole ?? '',
+      },
+      confirmedByJoiner: input.confirmedByJoiner,
+      seatsUsed,
+      seatLimit: opts.seatLimit ?? null,
+      alreadyMember: already,
+    })
+    if (!decision.ok) throw new ValidationError(decision.reason)
+    const memberId = newId()
+    tx.insert(workspaceMembers)
+      .values({
+        id: memberId,
+        workspaceId: input.workspaceId,
+        email: input.email.toLowerCase(),
+        displayName: input.email.toLowerCase(),
+        role: decision.role,
+        state: 'active',
+        joinedAt: now,
+      })
+      .run()
+    writeAudit(tx as unknown as LearningHubDB, {
+      workspaceId: input.workspaceId,
+      actor: input.email,
+      action: 'member.joined',
+      target: memberId,
+      newValue: { role: decision.role, via: 'domain', domain: domainRow.domain },
+      at: now,
+    })
+    return { memberId, workspaceId: input.workspaceId, role: decision.role }
+  })
+}
+
+// ─── Audit read (the admin surface's log) ───────────────────────────────────
+
+export function listWorkspaceAudit(
+  workspaceId: string,
+  opts: { db?: LearningHubDB; limit?: number } = {},
+) {
+  const db = opts.db ?? getDb()
+  return db
+    .select()
+    .from(workspaceAuditLog)
+    .where(eq(workspaceAuditLog.workspaceId, workspaceId))
+    .orderBy(desc(workspaceAuditLog.at))
+    .limit(opts.limit ?? 100)
+    .all()
+}

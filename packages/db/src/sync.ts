@@ -85,6 +85,18 @@ const SKIP_TABLES = new Set([
   'imported_objects',
   // Plans and usage (bundle 9 slice 9e): hosted state mirrored locally; merging
   // from another device would double-count usage or resurrect an expired grant.
+  // Workspace tenancy and admin (bundle 9 slice 9g): membership and invite
+  // state mirrored from another device would double-seat a person or
+  // resurrect a revoked invite. Device-local until hosted semantics exist.
+  'workspaces',
+  'workspace_slug_redirects',
+  'workspace_members',
+  'workspace_roles',
+  'workspace_invites',
+  'workspace_settings',
+  'workspace_domains',
+  'workspace_deletions',
+  'workspace_audit_log',
   'workspace_entitlements',
   'usage_meters',
   'usage_corrections',

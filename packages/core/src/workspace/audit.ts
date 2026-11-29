@@ -1,0 +1,83 @@
+/**
+ * The workspace audit record (ADX-001 rule 10, ADX-005 rule 2, INV-003
+ * rule 7, spec 15.4).
+ *
+ * The spec sent this slice to an existing audit table (PRM-040). None exists
+ * for admin actions — `rif_audits` is a study-algorithm log and
+ * `limit_changes` is the plans surface — so this slice adds a
+ * workspace-scoped audit log of its own (`workspace_audit_log`), shaped so
+ * the permissions bundle's global audit can absorb it later.
+ *
+ * Every admin action writes one entry with the ACTOR, the TARGET, the
+ * ACTION, and the OLD and NEW values (ADX-001 rule 10). An entry is
+ * append-only: corrections are new entries, never edits, so the log a
+ * dispute reads is the log that was written.
+ *
+ * Rule for writers: the DECISION modules in this package return the audit
+ * payload beside their verdict, and the repo writes it in the same
+ * transaction as the change — an action and its audit row can never drift
+ * apart.
+ */
+
+/** Actions this slice records. Stable strings, never reused (same rule as capability names). */
+export const WORKSPACE_AUDIT_ACTIONS = [
+  'workspace.created',
+  'workspace.slug.changed',
+  'workspace.settings.changed',
+  'workspace.delete.scheduled',
+  'workspace.delete.canceled',
+  'workspace.delete.completed',
+  'workspace.deleted',
+  'member.role.changed',
+  'member.removed',
+  'member.joined',
+  'member.content.transferred',
+  'member.content.archived',
+  'member.content.deleted',
+  'workspace.owner.changed',
+  'role.created',
+  'role.changed',
+  'invite.created',
+  'invite.resent',
+  'invite.revoked',
+  'invite.accepted',
+  'domain.registered',
+  'domain.verified',
+  'domain.join_enabled',
+  'domain.join_disabled',
+] as const
+
+export type WorkspaceAuditAction = (typeof WORKSPACE_AUDIT_ACTIONS)[number]
+
+export interface WorkspaceAuditEntry {
+  workspaceId: string
+  /** Who did it: a member id, or 'system' for jobs (e.g. empty-workspace cleanup). */
+  actor: string
+  action: WorkspaceAuditAction
+  /** What it happened to: a member id, invite id, setting key, or the workspace id. */
+  target: string
+  /** Value before, JSON-encoded; null when the action has no before. */
+  oldValue: unknown
+  /** Value after, JSON-encoded; null for deletions. */
+  newValue: unknown
+  at: string
+}
+
+/**
+ * Build one entry. Kept trivial on purpose: the value of the audit log is in
+ * WHO writes it (every admin path, in the same transaction), not in clever
+ * formatting.
+ */
+export function auditEntry(
+  input: Omit<WorkspaceAuditEntry, 'at'> & { at?: string },
+): WorkspaceAuditEntry {
+  return {
+    workspaceId: input.workspaceId,
+    actor: input.actor,
+    action: input.action,
+    target: input.target,
+    oldValue: input.oldValue ?? null,
+    newValue: input.newValue ?? null,
+    at: input.at ?? new Date().toISOString(),
+  }
+}

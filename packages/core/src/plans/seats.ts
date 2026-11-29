@@ -18,6 +18,11 @@ export const BILLABLE_ROLES = [
   { role: 'admin', billable: true },
   { role: 'member', billable: true },
   { role: 'viewer', billable: false },
+  // ADX-002's built-in set (bundle 9 slice 9g): an editor is a full member
+  // and bills like one; a commenter uses shared content and bills like a
+  // member. Guests and viewers stay free (rules 2 and 3).
+  { role: 'editor', billable: true },
+  { role: 'commenter', billable: true },
 ] as const
 
 export type KnownRole = (typeof BILLABLE_ROLES)[number]['role']

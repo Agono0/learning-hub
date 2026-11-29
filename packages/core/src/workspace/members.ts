@@ -1,0 +1,137 @@
+/**
+ * The member list and role changes (ADX-001, spec 15.4).
+ *
+ * An admin sees every member with role, state, last activity DATE (never
+ * live presence, rule 2) and pending invite, and can change a role or remove
+ * a member — while private page content stays unreadable through this
+ * surface (rule 3: no links to private pages exist here at all, and a direct
+ * request is refused by the normal page read path).
+ *
+ * The guards that keep a workspace governable:
+ *
+ * - an admin cannot change their OWN role (rule 4), so one click can never
+ *   strip the last owner's powers;
+ * - a change that would leave the workspace with NO owner is refused with a
+ *   message naming the fix (rule 6);
+ * - a role change is one confirmed action that names the member and the new
+ *   role, and it is audited with actor, target, old and new value (rules 5
+ *   and 10) — the audit write is the repo's job, this module decides;
+ * - the list paginates with the shared cursor contract and sorts by role
+ *   then name by default (rule 8).
+ */
+
+import { BUILTIN_ROLES, ROLE_LADDER, type BuiltinRole } from './capabilities'
+
+export type MemberState = 'active' | 'invited' | 'suspended'
+
+export interface MemberRow {
+  id: string
+  workspaceId: string
+  /** The member's address; shown as authored, never used for presence. */
+  email: string
+  displayName: string
+  role: string
+  state: MemberState
+  /** Date-only string (rule 2): never a timestamp, never "online now". */
+  lastActivityDate: string | null
+  joinedAt: string | null
+}
+
+export interface PendingInviteRow {
+  id: string
+  email: string
+  role: string
+  invitedAt: string
+}
+
+export interface MemberListEntry extends MemberRow {
+  /** Whether the member counts as a billable seat today (ENT-004). */
+  countsAsSeat: boolean
+  pendingInvite: PendingInviteRow | null
+}
+
+/** Sort order for the list (rule 8): widest role first, then name. */
+export function compareMembers(a: MemberListEntry, b: MemberListEntry): number {
+  const ra = ROLE_LADDER.indexOf(a.role as BuiltinRole)
+  const rb = ROLE_LADDER.indexOf(b.role as BuiltinRole)
+  const byRole = (ra === -1 ? ROLE_LADDER.length : ra) - (rb === -1 ? ROLE_LADDER.length : rb)
+  if (byRole !== 0) return byRole
+  return a.displayName.localeCompare(b.displayName)
+}
+
+export type RoleChangeDecision =
+  | { ok: true; audit: { action: 'member.role.changed'; oldRole: string; newRole: string } }
+  | { ok: false; reason: string }
+
+/**
+ * Decide a role change. `ownerCount` is the workspace's CURRENT number of
+ * active owners, so the last-owner guard (rule 6) is decided here while the
+ * repo holds the transaction open.
+ */
+export function decideRoleChange(input: {
+  actor: MemberRow
+  target: MemberRow
+  newRole: string
+  ownerCount: number
+}): RoleChangeDecision {
+  if (input.actor.id === input.target.id) {
+    return {
+      ok: false,
+      reason: 'you cannot change your own role; another owner or admin must do that',
+    }
+  }
+  if (!BUILTIN_ROLES.includes(input.newRole as BuiltinRole)) {
+    return { ok: false, reason: `unknown role "${input.newRole}"` }
+  }
+  if (input.target.state !== 'active') {
+    return {
+      ok: false,
+      reason: `only an active member's role can change; this member is ${input.target.state}`,
+    }
+  }
+  if (input.target.role === 'owner' && input.newRole !== 'owner' && input.ownerCount <= 1) {
+    return {
+      ok: false,
+      reason:
+        'this is the last owner; transfer ownership to another member first (ownership panel), then change the role',
+    }
+  }
+  if (input.newRole === input.target.role) {
+    return { ok: false, reason: `the member already has the role ${input.newRole}` }
+  }
+  return {
+    ok: true,
+    audit: { action: 'member.role.changed', oldRole: input.target.role, newRole: input.newRole },
+  }
+}
+
+export interface CursorPage<T> {
+  rows: T[]
+  nextCursor: string | null
+}
+
+/**
+ * Paginate a sorted list with the shared cursor contract (rule 8, PAPI-006):
+ * the cursor is the zero-based offset, encoded so clients treat it as opaque.
+ */
+export function paginateMembers<T>(
+  rows: readonly T[],
+  opts: { cursor?: string | null; limit: number },
+): CursorPage<T> {
+  const limit = Math.max(1, Math.min(opts.limit, 200))
+  let start = 0
+  if (opts.cursor) {
+    try {
+      start = Number.parseInt(atob(opts.cursor), 10)
+    } catch {
+      start = 0
+    }
+  }
+  const safeStart = Number.isFinite(start) && start >= 0 ? start : 0
+  const page = rows.slice(safeStart, safeStart + limit)
+  const next = safeStart + limit
+  return {
+    rows: page,
+    nextCursor: next < rows.length ? btoa(String(next)) : null,
+  }
+}

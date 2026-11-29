@@ -3361,4 +3361,210 @@ export const databaseViews = table(
     position: text('position').notNull(),
   },
   (t) => [index('db_views_collection_idx').on(t.databaseId, t.position)],
+// ─── Workspace tenancy and admin (bundle 9 slice 9g, spec 15.4/15.12/15.14) ──
+//
+// The tenant registry and everything the admin surface needs. Every table is
+// workspace-keyed from birth; adding a workspace id to the pre-existing
+// content tables is the MIG-002 expand/backfill/contract programme and a
+// slice of its own. Device-local until hosted semantics exist (sync.ts
+// SKIP_TABLES): membership mirrored from another device would double-seat a
+// person or resurrect a revoked invite.
+
+/**
+ * The tenant registry (WCR-001). `page_workspaces` (bundle 2b) stays the
+ * pages bundle's tree-scoping table; this is the tenant of record the admin
+ * surface, plans and invites key on. Reconciling the two is follow-up work
+ * owned by the pages bundle.
+ */
+export const workspaces = table(
+  'workspaces',
+  {
+    id: text('id').primaryKey(),
+    name: text('name').notNull(),
+    /** Public URL-facing name; unique across the service (WCR-002 rule 2). */
+    slug: text('slug').notNull(),
+    /** Plan at creation is always free (WCR-001 rule 2); upgrades go through billing. */
+    planId: text('plan_id').notNull().default('free'),
+    createdBy: text('created_by').notNull(),
+    /** The defaults snapshot the workspace was created with (WCR-003 rule 8). */
+    createdWith: text('created_with', { mode: 'json' }).$type<Record<string, unknown>>().notNull(),
+    slugChangeCount: integer('slug_change_count').notNull().default(0),
+    /** 'active' | 'held-for-support' (ADX-004 rule 5) | 'read-only-deleting' (ADX-006 rule 2). */
+    state: text('state')
+      .$type<'active' | 'held-for-support' | 'read-only-deleting'>()
+      .notNull()
+      .default('active'),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    deletedAt: text('deleted_at'),
+  },
+  (t) => [uniqueIndex('workspaces_slug_idx').on(t.slug)],
+)
+
+/** Old slugs that still redirect (WCR-002 rule 6); a slug is not reused while its redirect lives (rule 8). */
+export const workspaceSlugRedirects = table(
+  'workspace_slug_redirects',
+  {
+    oldSlug: text('old_slug').primaryKey(),
+    workspaceId: text('workspace_id')
+      .notNull()
+      .references(() => workspaces.id),
+    until: text('until').notNull(),
+  },
+  (t) => [index('workspace_slug_redirects_ws_idx').on(t.workspaceId)],
+)
+
+/** Members (ADX-001). `email` is the member's address; no presence, only a last-activity DATE (rule 2). */
+export const workspaceMembers = table(
+  'workspace_members',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id')
+      .notNull()
+      .references(() => workspaces.id),
+    email: text('email').notNull(),
+    displayName: text('display_name').notNull(),
+    /** Built-in role name or the id of a row in workspace_roles (ADX-002). */
+    role: text('role').notNull(),
+    /** 'active' | 'invited' | 'suspended' (ADX-001 rule 1). */
+    state: text('state').$type<'active' | 'invited' | 'suspended'>().notNull().default('active'),
+    lastActivityDate: text('last_activity_date'),
+    joinedAt: text('joined_at'),
+    invitedBy: text('invited_by'),
+    removedAt: text('removed_at'),
+    /** 'transfer' | 'archive' | 'delete' once removed (ADX-003). */
+    removalBranch: text('removal_branch'),
+  },
+  (t) => [
+    uniqueIndex('workspace_members_ws_email_idx').on(t.workspaceId, t.email),
+    index('workspace_members_ws_idx').on(t.workspaceId),
+  ],
+)
+
+/** Custom roles: a copy of a built-in with capabilities removed, never added (ADX-002 rule 2). */
+export const workspaceRoles = table(
+  'workspace_roles',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id')
+      .notNull()
+      .references(() => workspaces.id),
+    name: text('name').notNull(),
+    baseRole: text('base_role').notNull(),
+    capabilities: text('capabilities', { mode: 'json' }).$type<string[]>().notNull(),
+    createdBy: text('created_by').notNull(),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [uniqueIndex('workspace_roles_ws_name_idx').on(t.workspaceId, t.name)],
+)
+
+/**
+ * Invites (INV-001). Only the token HASH is stored: the token appears in no
+ * log, referrer or analytics event (rule 8) and the email link is the only
+ * copy.
+ */
+export const workspaceInvites = table(
+  'workspace_invites',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id')
+      .notNull()
+      .references(() => workspaces.id),
+    email: text('email').notNull(),
+    role: text('role').notNull(),
+    tokenHash: text('token_hash').notNull(),
+    invitedBy: text('invited_by').notNull(),
+    expiresAt: text('expires_at').notNull(),
+    acceptedAt: text('accepted_at'),
+    acceptedBy: text('accepted_by'),
+    revokedAt: text('revoked_at'),
+    resendCount: integer('resend_count').notNull().default(0),
+    lastSentAt: text('last_sent_at'),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [
+    uniqueIndex('workspace_invites_token_idx').on(t.tokenHash),
+    index('workspace_invites_ws_email_idx').on(t.workspaceId, t.email),
+  ],
+)
+
+/** Typed workspace settings (ADX-005); one row per changed key, defaults live in the core registry. */
+export const workspaceSettings = table(
+  'workspace_settings',
+  {
+    workspaceId: text('workspace_id')
+      .notNull()
+      .references(() => workspaces.id),
+    key: text('key').notNull(),
+    value: text('value', { mode: 'json' }).$type<unknown>().notNull(),
+    updatedAt: text('updated_at').notNull(),
+    updatedBy: text('updated_by').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.workspaceId, t.key] })],
+)
+
+/** Join domains (INV-004); the switch is off until the domain verifies (rule 2). */
+export const workspaceDomains = table(
+  'workspace_domains',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id')
+      .notNull()
+      .references(() => workspaces.id),
+    domain: text('domain').notNull(),
+    verifiedAt: text('verified_at'),
+    method: text('method'),
+    verificationOk: integer('verification_ok', { mode: 'boolean' }).notNull().default(false),
+    defaultRole: text('default_role'),
+    joinEnabled: integer('join_enabled', { mode: 'boolean' }).notNull().default(false),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [uniqueIndex('workspace_domains_ws_domain_idx').on(t.workspaceId, t.domain)],
+)
+
+/** Scheduled workspace deletes (ADX-006); the record keeps ids and dates, no content (rule 9). */
+export const workspaceDeletions = table(
+  'workspace_deletions',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id')
+      .notNull()
+      .references(() => workspaces.id),
+    scheduledAt: text('scheduled_at').notNull(),
+    scheduledFor: text('scheduled_for').notNull(),
+    requestedBy: text('requested_by').notNull(),
+    canceledAt: text('canceled_at'),
+    canceledBy: text('canceled_by'),
+    confirmedAt: text('confirmed_at'),
+    completedAt: text('completed_at'),
+  },
+  (t) => [index('workspace_deletions_ws_idx').on(t.workspaceId)],
+)
+
+/**
+ * The workspace audit record (ADX-001 rule 10). Append-only: corrections are
+ * new entries, never edits. The spec pointed at PRM-040's audit table; none
+ * exists for admin actions, so this slice adds a workspace-scoped one the
+ * permissions bundle's global audit can absorb later.
+ */
+export const workspaceAuditLog = table(
+  'workspace_audit_log',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    workspaceId: text('workspace_id').notNull(),
+    actor: text('actor').notNull(),
+    action: text('action').notNull(),
+    target: text('target').notNull(),
+    oldValue: text('old_value', { mode: 'json' }).$type<unknown>(),
+    newValue: text('new_value', { mode: 'json' }).$type<unknown>(),
+    at: text('at').notNull(),
+  },
+  (t) => [index('workspace_audit_log_ws_at_idx').on(t.workspaceId, t.at)],
 )
