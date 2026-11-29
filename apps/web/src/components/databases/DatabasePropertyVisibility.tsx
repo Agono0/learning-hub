@@ -1,16 +1,18 @@
 'use client'
 import React from 'react'
-import type { DatabaseProperty, ViewConfig } from '@learning-hub/core/databases/index'
+import type { DatabaseProperty, ViewConfig, DatabaseView } from '@learning-hub/core/databases/index'
 import { moveId } from '@/lib/database-view-drafts'
 type Translate = (key: string, vars?: Record<string, string | number>) => string
 const button =
   'min-h-11 rounded border border-neutral-300 px-3 py-2 text-sm dark:border-neutral-600'
 export function DatabasePropertyVisibility({
   properties,
+  layout,
   config,
   onChange,
   t,
 }: {
+  layout?: DatabaseView['layout']
   properties: DatabaseProperty[]
   config: ViewConfig
   onChange: (config: ViewConfig) => void
@@ -35,9 +37,20 @@ export function DatabasePropertyVisibility({
                 type="checkbox"
                 className="h-5 w-5"
                 checked={index >= 0}
+                disabled={(layout === 'table' || layout === 'list') && p.type === 'title'}
                 onChange={(e) =>
                   onChange({
                     ...config,
+                    ...(config.table && !e.target.checked
+                      ? {
+                          table: {
+                            ...config.table,
+                            pinnedPropertyIds: config.table.pinnedPropertyIds.filter(
+                              (x) => x !== id,
+                            ),
+                          },
+                        }
+                      : {}),
                     visiblePropertyIds: e.target.checked
                       ? [...config.visiblePropertyIds, id]
                       : config.visiblePropertyIds.filter((x) => x !== id),

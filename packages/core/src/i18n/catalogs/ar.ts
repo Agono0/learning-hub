@@ -648,4 +648,33 @@ export const ar: Record<string, string> = {
     'نطاق محدود: حتى ٥٠٬٠٠٠ صف مصدر و١٬٠٠٠ مجموعة. أعلى ١٢ مجموعة وأخرى. الجدول يعرض كل المجموعات ضمن الحد. تعيد أخرى الحساب من الصفوف الفريدة. قراءة فقط، سلسلة واحدة.',
   'database.chart.draftNote':
     'إعدادات الرسم مسودات محلية. احفظ العرض للاحتفاظ بها أو تجاهل لاستعادة المحفوظ.',
+  'database.presentation.list': 'قائمة',
+  'database.presentation.listSettings': 'عرض القائمة',
+  'database.presentation.tableSettings': 'عرض الجدول',
+  'database.presentation.density': 'الكثافة',
+  'database.presentation.compact': 'مضغوط',
+  'database.presentation.default': 'افتراضي',
+  'database.presentation.tall': 'طويل',
+  'database.presentation.three': 'العنوان ظاهر دائما. اختر حتى ثلاث خصائص في السطر.',
+  'database.presentation.showInline': 'عرض {name} في السطر',
+  'database.presentation.rowHeight': 'ارتفاع الصف',
+  'database.presentation.wrap': 'التفاف النص (صفوف طويلة)',
+  'database.presentation.fixed':
+    'ارتفاع الصفوف ثابت. مرر داخل الخلية للوصول إلى المحرر بالكامل أو افتح صفحة الصف.',
+  'database.presentation.mobilePins':
+    'تبقى الأعمدة المثبتة عند بداية الجدول على سطح المكتب. مرر كل الأعمدة على الشاشات الضيقة.',
+  'database.presentation.width': 'عرض {name}',
+  'database.presentation.titlePinned': 'العنوان ظاهر دائما ومثبت على سطح المكتب.',
+  'database.presentation.pin': 'تثبيت {name}',
+  'database.presentation.all': 'كل الصفوف',
+  'database.presentation.membership':
+    'الصفوف متعددة المجموعات تظهر في كل مجموعة. الإجراءات الجماعية تحسب الصفوف الفريدة فقط.',
+  'database.presentation.empty': 'لا توجد صفوف مطابقة.',
+  'database.presentation.untitled': 'بدون عنوان',
+  'database.presentation.noValue': 'بلا قيمة',
+  'database.presentation.editRow': 'تعديل الصف',
+  'database.presentation.confirmTrash': 'نقل صفحة هذا الصف إلى المهملات؟',
+  'database.presentation.trash': 'حذف الصف',
+  'database.presentation.rows': 'صفوف',
+  'database.presentation.actions': 'إجراءات',
 }

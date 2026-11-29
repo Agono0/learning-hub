@@ -158,3 +158,44 @@ it('persists explicit chart setup with the existing text layout column', () => {
     'chart',
   )
 })
+
+it('persists list/table settings, duplicates independently and cleans trashed property presentation', () => {
+  const w = createPageWorkspace('Presentation', db)
+  let d = createStoredDatabase({ workspaceId: w.id, title: 'Saved presentation' }, db)
+  d = changeStoredProperty(d.id, w.id, { action: 'add', name: 'Label', type: 'text' }, db)
+  const p = d.properties[1].id,
+    viewId = d.views[0].id
+  d = changeStoredView(d.id, w.id, { action: 'convert', id: viewId, layout: 'list' }, db)
+  expect(d.views[0].config.list?.showPropertyIds).toEqual([p])
+  d = changeStoredView(
+    d.id,
+    w.id,
+    {
+      action: 'update',
+      view: {
+        ...d.views[0],
+        config: {
+          ...d.views[0].config,
+          table: {
+            columnWidths: { [p]: 60 },
+            pinnedPropertyIds: [p],
+            rowHeight: 'tall',
+            wrapCells: true,
+          },
+          list: { showPropertyIds: [p], density: 'compact' },
+        },
+      },
+    },
+    db,
+  )
+  d = changeStoredView(d.id, w.id, { action: 'duplicate', id: viewId }, db)
+  expect(getStoredDatabase(d.id, w.id, db).views[1].config).toEqual(d.views[0].config)
+  d = changeStoredView(d.id, w.id, { action: 'convert', id: viewId, layout: 'table' }, db)
+  expect(d.views[0].config.table?.columnWidths[p]).toBe(60)
+  d = changeStoredProperty(d.id, w.id, { action: 'trash', id: p }, db)
+  for (const v of d.views) {
+    expect(v.config.table?.pinnedPropertyIds).toEqual([])
+    expect(v.config.table?.columnWidths).toEqual({})
+    expect(v.config.list?.showPropertyIds).toEqual([])
+  }
+})
