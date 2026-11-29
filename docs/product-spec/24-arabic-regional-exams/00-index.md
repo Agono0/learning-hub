@@ -31,5 +31,6 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-086..ARE-099 offline exam packs and integrity (`07-offline-exam-packs.md`)
 - ARE-120..ARE-126 exam accessibility in detail (`08-exam-accessibility.md`)
 - ARE-127..ARE-133 exam content authoring (`09-exam-content-authoring.md`)
+- ARE-134..ARE-141 exam prep planner integration (`10-exam-prep-integration.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
