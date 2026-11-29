@@ -437,5 +437,14 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-2640..ARE-2645 exam contact detail confirmation depth (`422-exam-contact-detail-confirmation-depth.md`)
 - ARE-2646..ARE-2651 exam guardian sitting notice depth (`423-exam-guardian-sitting-notice-depth.md`)
 - ARE-2652..ARE-2657 exam special consideration request note depth (`424-exam-special-consideration-request-note-depth.md`)
+- ARE-2658..ARE-2663 exam pass mark display note depth (`425-exam-pass-mark-display-note-depth.md`)
+- ARE-2664..ARE-2669 exam resit eligibility note depth (`426-exam-resit-eligibility-note-depth.md`)
+- ARE-2670..ARE-2675 exam marker second opinion request depth (`427-exam-marker-second-opinion-request-depth.md`)
+- ARE-2676..ARE-2681 exam percentile display rule depth (`428-exam-percentile-display-rule-depth.md`)
+- ARE-2682..ARE-2687 exam failed section note depth (`429-exam-failed-section-note-depth.md`)
+- ARE-2688..ARE-2693 exam marker comment bank depth (`430-exam-marker-comment-bank-depth.md`)
+- ARE-2694..ARE-2699 exam marker end of session summary depth (`431-exam-marker-end-of-session-summary-depth.md`)
+- ARE-2700..ARE-2705 exam marker shortcut sheet depth (`432-exam-marker-shortcut-sheet-depth.md`)
+- ARE-2706..ARE-2711 exam marker double entry check depth (`433-exam-marker-double-entry-check-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
