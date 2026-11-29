@@ -72,7 +72,7 @@ Every encrypted structure has a size at which it stops being practical. These en
 - **API and events:** refusal code `manifest_too_large`.
 - **UI:** The sync status shows the manifest count when it is above one.
 - **Repo placement:** `packages/core/src/vault/sync-manifest.ts` (new), `packages/core/src/bounded-body.ts` (verified).
-- **Dependencies:** ENC-272, ENC-200, ENC-001.
+- **Dependencies:** ENC-200, ENC-001..
 - **Acceptance:**
   - [ ] The caps are 16 MiB and 10,000 items.
   - [ ] Splitting is by collection.
@@ -100,7 +100,7 @@ Every encrypted structure has a size at which it stops being practical. These en
 - **API and events:** audit `vault.version_pruned` with record id and count.
 - **UI:** The history list with the pin control and the notice.
 - **Repo placement:** `packages/core/src/vault/versions.ts` (new).
-- **Dependencies:** ENC-273, ENC-200, ENC-270.
+- **Dependencies:** ENC-200, ENC-270..
 - **Acceptance:**
   - [ ] The count cap is 200.
   - [ ] The oldest is dropped and stated.
@@ -128,7 +128,7 @@ Every encrypted structure has a size at which it stops being practical. These en
 - **API and events:** refusal codes `depth_exceeded`, `nodes_exceeded`.
 - **UI:** The move dialog shows the resulting depth before confirming.
 - **Repo placement:** `packages/core/src/vault/tree.ts` (new), `packages/core/src/bounded-body.ts` (verified).
-- **Dependencies:** ENC-274, ENC-250.
+- **Dependencies:** ENC-250..
 - **Acceptance:**
   - [ ] Depth is 32 and nodes 100,000.
   - [ ] The deepest node is named.
@@ -156,7 +156,7 @@ Every encrypted structure has a size at which it stops being practical. These en
 - **API and events:** none.
 - **UI:** The settings page shows the current mode and why.
 - **Repo placement:** `packages/core/src/vault/scale.ts` (new).
-- **Dependencies:** ENC-275, ENC-241, ENC-278.
+- **Dependencies:** ENC-241, ENC-278..
 - **Acceptance:**
   - [ ] Three thresholds are proposals.
   - [ ] On-demand search states its coverage.

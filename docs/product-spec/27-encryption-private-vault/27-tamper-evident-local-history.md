@@ -73,7 +73,7 @@ The service cannot read the vault, so it cannot prove the vault is unchanged. Th
 - **API and events:** none.
 - **UI:** The security page and the mismatch dialog use the same text.
 - **Repo placement:** `packages/core/src/vault/chain.ts` (new).
-- **Dependencies:** ENC-261, ENC-262, ENC-269.
+- **Dependencies:** ENC-261, ENC-269..
 - **Acceptance:**
   - [ ] What it shows is stated.
   - [ ] Truth is not claimed.

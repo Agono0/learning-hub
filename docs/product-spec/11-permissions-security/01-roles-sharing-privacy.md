@@ -237,7 +237,7 @@ Status legend: `[x]` exists in the repo today, `[~]` partly exists, `[ ]` not bu
 - **API and events:** `POST /api/workspace/tokens`, `DELETE /api/workspace/tokens/:id`, `GET /api/workspace/tokens` (metadata only). Events `token.created`, `token.revoked`.
 - **UI:** Settings, Developer: table of tokens with label, capabilities, last used time and a revoke button. The creation dialog shows the secret once with a copy button and a warning that it cannot be shown again.
 - **Repo placement:** core `packages/core/src/permissions/tokens.ts` (new), db repo `packages/db/src/repos/api-tokens.ts` (new), handler `apps/web/src/server/handlers/workspace/tokens/route.ts` (new), CLI `apps/cli/src/commands/token.ts` (new).
-- **Dependencies:** PRM-003, PRM-009, PRM-040.
+- **Dependencies:** PRM-003, PRM-040..
 - **Acceptance:**
   - [ ] The secret is returned once and stored hashed.
   - [ ] Capability list is enforced on every request.
