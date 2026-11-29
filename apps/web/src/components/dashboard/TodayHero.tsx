@@ -12,8 +12,8 @@ import type { DashboardData } from '@/server/handlers/dashboard/route'
 
 /**
  * What the learner should do right now, chosen from data the dashboard already has, in this
- * order: due cards, then the most pressing agenda item, then an open loop, then a calm default.
- * One answer, one action: the rest of the page recedes.
+ * order: the most pressing agenda item (an exam inside its window outranks due cards), then an
+ * open loop, then a calm default. One answer, one action: the rest of the page recedes.
  */
 export function nextAction(d: DashboardData): {
   kind: 'review' | 'agenda' | 'loop' | 'start'
@@ -22,7 +22,8 @@ export function nextAction(d: DashboardData): {
   href: string
   cta: string
 } {
-  if (d.dueCount > 0) {
+  const item = [...(d.agenda ?? [])].sort((a, b) => a.priority - b.priority)[0]
+  if (item?.kind === 'review') {
     return {
       kind: 'review',
       title: `${d.dueCount} ${d.dueCount === 1 ? 'card is' : 'cards are'} ready to review`,
@@ -31,7 +32,6 @@ export function nextAction(d: DashboardData): {
       cta: d.dueCount === 1 ? 'Review 1 card' : `Review ${d.dueCount} cards`,
     }
   }
-  const item = [...(d.agenda ?? [])].sort((a, b) => a.priority - b.priority)[0]
   if (item) {
     return {
       kind: 'agenda',
