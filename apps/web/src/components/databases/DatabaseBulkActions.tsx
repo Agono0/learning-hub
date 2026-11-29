@@ -1,5 +1,5 @@
 'use client'
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import type { DatabaseState, CellValue, DatabaseRow } from '@learning-hub/core/databases/index'
 import type { BulkRowChange, BulkRowsInput } from '@learning-hub/core/databases/bulk-rows'
 import { propertySpec } from '@learning-hub/core/databases/properties'
@@ -33,11 +33,14 @@ export function DatabaseBulkActions({
     [undos, setUndos] = useState<string[]>([]),
     [busy, setBusy] = useState(false),
     [error, setError] = useState('')
+  const generation = useRef(0)
   const property = properties.find((p) => p.id === propertyId) ?? properties[0]
   useEffect(() => {
+    generation.current++
     setPending(null)
   }, [selected.join(','), database])
   function reset() {
+    generation.current++
     setPending(null)
     setLast(null)
     setError('')
@@ -45,9 +48,11 @@ export function DatabaseBulkActions({
   async function preview(change: BulkRowChange) {
     setBusy(true)
     reset()
+    const current = generation.current
     try {
       const input = { rowIds: [...selected], change }
-      setPending({ input, result: await bulkDatabase(database.id, database.workspaceId, input) })
+      const result = await bulkDatabase(database.id, database.workspaceId, input)
+      if (current === generation.current) setPending({ input, result })
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e))
     } finally {
