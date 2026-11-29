@@ -923,5 +923,14 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-5610..ARE-5615 exam certificate copy print rule depth (`908-exam-certificate-copy-print-rule-depth.md`)
 - ARE-5616..ARE-5621 exam certificate copy privacy rule depth (`909-exam-certificate-copy-privacy-rule-depth.md`)
 - ARE-5622..ARE-5627 exam certificate copy log rule depth (`910-exam-certificate-copy-log-rule-depth.md`)
+- ARE-5628..ARE-5633 exam transcript request offer rule depth (`911-exam-transcript-request-offer-rule-depth.md`)
+- ARE-5634..ARE-5639 exam transcript request wording rule depth (`912-exam-transcript-request-wording-rule-depth.md`)
+- ARE-5640..ARE-5645 exam transcript request language rule depth (`913-exam-transcript-request-language-rule-depth.md`)
+- ARE-5646..ARE-5651 exam transcript request digit rule depth (`914-exam-transcript-request-digit-rule-depth.md`)
+- ARE-5652..ARE-5657 exam transcript request calendar rule depth (`915-exam-transcript-request-calendar-rule-depth.md`)
+- ARE-5658..ARE-5663 exam transcript request access rule depth (`916-exam-transcript-request-access-rule-depth.md`)
+- ARE-5664..ARE-5669 exam transcript request delivery rule depth (`917-exam-transcript-request-delivery-rule-depth.md`)
+- ARE-5670..ARE-5675 exam transcript request privacy rule depth (`918-exam-transcript-request-privacy-rule-depth.md`)
+- ARE-5676..ARE-5681 exam transcript request log rule depth (`919-exam-transcript-request-log-rule-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
