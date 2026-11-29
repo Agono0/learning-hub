@@ -1196,6 +1196,63 @@ html.theme-e-ink .panel {
   pointer-events: none;
   /* Soft contact shadow lives on the svg; no blur filter here, the glass does the blurring. */
 }
+/* Page-level scatter (ShapeField): one fixed layer under every pane. Where a shape lies under a
+   card the card's backdrop-filter blurs it; elsewhere it stays sharp and free. */
+.shape-field {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.shape-field__item {
+  position: absolute;
+  display: block;
+  opacity: 0.9;
+}
+.shape-field__item svg,
+.card-aura svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+/* Glossy tones per palette hue; every stop derives from palette tokens. */
+.aura-lit-1 {
+  stop-color: var(--aura-1-lit);
+}
+.aura-base-1 {
+  stop-color: var(--aura-1);
+}
+.aura-shade-1 {
+  stop-color: var(--aura-1-shade);
+}
+.aura-lit-2 {
+  stop-color: color-mix(in oklab, var(--aura-2) 78%, #ffffff);
+}
+.aura-base-2 {
+  stop-color: var(--aura-2);
+}
+.aura-shade-2 {
+  stop-color: color-mix(in oklab, var(--aura-2) 76%, #1a1a2e);
+}
+.aura-lit-3 {
+  stop-color: color-mix(in oklab, var(--aura-3) 78%, #ffffff);
+}
+.aura-base-3 {
+  stop-color: var(--aura-3);
+}
+.aura-shade-3 {
+  stop-color: color-mix(in oklab, var(--aura-3) 76%, #1a1a2e);
+}
+.aura-gloss-hi {
+  stop-color: #ffffff;
+  stop-opacity: 0.75;
+}
+.aura-gloss-lo {
+  stop-color: #ffffff;
+  stop-opacity: 0;
+}
+
 /* Four corners, each hanging ~40% of its size outside the card. */
 .card-aura--tr,
 .card-aura--corner {
@@ -1254,6 +1311,7 @@ html.theme-e-ink .panel {
     backdrop-filter: none;
   }
   .ambient-aura,
+  .shape-field,
   .card-aura {
     display: none;
   }
@@ -1267,11 +1325,13 @@ html.theme-e-ink .panel {
     backdrop-filter: none;
   }
   .ambient-aura,
+  .shape-field,
   .card-aura {
     display: none;
   }
 }
 html.theme-e-ink .ambient-aura,
+html.theme-e-ink .shape-field,
 html.theme-e-ink .card-aura {
   display: none;
 }
@@ -1282,6 +1342,7 @@ html.theme-e-ink .panel-elevated {
 }
 @media print {
   .ambient-aura,
+  .shape-field,
   .card-aura {
     display: none;
   }
