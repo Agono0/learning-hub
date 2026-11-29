@@ -41,5 +41,6 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-189..ARE-195 exam exchange between learners (`17-exam-exchange.md`)
 - ARE-196..ARE-202 exam integrity (`18-exam-integrity.md`)
 - ARE-203..ARE-209 exam home and navigation (`19-exam-home-navigation.md`)
+- ARE-210..ARE-215 exam data model and versioning (`20-exam-data-model.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
