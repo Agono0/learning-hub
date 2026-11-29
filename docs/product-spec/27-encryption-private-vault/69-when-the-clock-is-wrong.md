@@ -78,7 +78,7 @@ Keys have lifetimes, and lifetimes need a clock. These entries say what the vaul
 - **API and events:** none.
 - **UI:** The behind message.
 - **Repo placement:** `packages/core/src/identity-crypto.ts` (extend).
-- **Dependencies:** ENC-680, ENC-360, ENC-682.
+- **Dependencies:** ENC-680, ENC-360, ENC-681
 - **Acceptance:**
   - [ ] The behind message names the offset.
   - [ ] Offset is applied before an expiry report.
