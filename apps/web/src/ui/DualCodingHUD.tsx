@@ -125,7 +125,7 @@ export function DualCodingHUD({
       {/* Main Grid: Dual Channels & Mayer Compliance */}
       <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-12">
         {/* Left Column: Paivio Dual-Channel Architecture (6 cols) */}
-        <div className="lg:col-span-6 flex flex-col justify-between rounded-lg border border-neutral-200/50 dark:border-(--hub-border)/50 bg-neutral-100/20 dark:bg-(--hub-panel-2)/20 p-3.5 space-y-3">
+        <div className="panel-inset lg:col-span-6 flex flex-col justify-between p-3.5 space-y-3">
           <div className="flex items-center justify-between text-xs font-semibold text-strong">
             <span className="flex items-center gap-1.5">
               <Brain className="h-4 w-4 text-ac-text" /> Paivio Dual-Channel Subsystems

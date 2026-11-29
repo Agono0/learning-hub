@@ -545,7 +545,7 @@ export function CircadianAlertnessStudio({
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
             {/* Left 2 Cols: Decay status and log */}
             <div className="lg:col-span-2 space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2 p-3 bg-white/5 rounded-xl border border-white/10">
+              <div className="panel-inset flex flex-wrap items-center justify-between gap-2 p-3">
                 <div>
                   <span className="text-xs text-faint">Bedtime Remaining Caffeine:</span>
                   <div className="flex items-center gap-2 mt-0.5">
@@ -601,7 +601,7 @@ export function CircadianAlertnessStudio({
                   {doses.map((dose, idx) => (
                     <div
                       key={idx}
-                      className="flex items-center gap-2 rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 text-xs"
+                      className="panel-inset flex items-center gap-2 px-2.5 py-1 text-xs"
                     >
                       <Coffee className="h-3 w-3 text-status-warning-text" />
                       <span className="font-mono font-semibold">{dose.mg}mg</span>
@@ -773,7 +773,7 @@ export function CircadianAlertnessStudio({
           </div>
 
           {isPlayingAudio && (
-            <div className="flex items-center justify-between p-3 bg-white/5 rounded-xl border border-white/10">
+            <div className="panel-inset flex items-center justify-between p-3">
               <div className="flex items-center gap-3">
                 <Button variant="danger" onClick={stopAudio}>
                   <VolumeX className="h-4 w-4 mr-1.5" />

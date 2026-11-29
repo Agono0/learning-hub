@@ -642,7 +642,7 @@ export function DualCodingCanvasStudio({
         {/* Right Column: Drawing Vector Canvas (7 cols) */}
         <div className="lg:col-span-7 space-y-2">
           {/* Canvas Toolbar */}
-          <div className="flex flex-wrap items-center justify-between gap-2 p-2 rounded-xl bg-neutral-100 dark:bg-neutral-800/80 border border-neutral-200 dark:border-neutral-700">
+          <div className="panel-inset flex flex-wrap items-center justify-between gap-2 p-2">
             {/* Tools */}
             <div className="flex items-center gap-1">
               <IconButton

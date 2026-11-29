@@ -158,7 +158,7 @@ export function ConceptInspectorHUD({
 
       {/* Mastery & Retention Dual Gauges */}
       <div className="my-4 grid grid-cols-2 gap-3">
-        <div className="rounded-xl border border-white/5 bg-white/5 p-3">
+        <div className="panel-inset p-3">
           <div className="flex items-center justify-between text-xs text-faint mb-1.5">
             <span className="flex items-center gap-1">
               <Sparkles className="h-3.5 w-3.5 text-status-warning-text" /> BKT Mastery
@@ -173,7 +173,7 @@ export function ConceptInspectorHUD({
           </div>
         </div>
 
-        <div className="rounded-xl border border-white/5 bg-white/5 p-3">
+        <div className="panel-inset p-3">
           <div className="flex items-center justify-between text-xs text-faint mb-1.5">
             <span className="flex items-center gap-1">
               <Activity className="h-3.5 w-3.5 text-status-info-text" /> FSRS Retention

@@ -536,7 +536,7 @@ export function ElementInteractivityStudio() {
                       </Badge>
                     </div>
                     <p className="text-tertiary">{el.description}</p>
-                    <div className="rounded-lg bg-neutral-100/30 dark:bg-(--hub-panel-2)/30 p-3 space-y-1">
+                    <div className="panel-inset p-3 space-y-1">
                       <span className="font-medium text-strong block">
                         Isolated Atomic Definition:
                       </span>
@@ -863,7 +863,7 @@ export function ElementInteractivityStudio() {
             </div>
 
             {/* Calculated Values */}
-            <div className="rounded-lg bg-neutral-100/40 dark:bg-(--hub-panel-2)/40 p-4 space-y-2 text-xs border border-neutral-200/60 dark:border-(--hub-border)/60">
+            <div className="panel-inset p-4 space-y-2 text-xs">
               <div className="flex justify-between">
                 <span className="text-tertiary">Z-Standardized Effort (Z_R):</span>
                 <span className="font-semibold text-strong">{efficiency.zEffort}</span>

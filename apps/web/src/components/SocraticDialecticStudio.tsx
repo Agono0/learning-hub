@@ -661,7 +661,7 @@ export function SocraticDialecticStudio({
                   </div>
                 </div>
 
-                <div className="rounded-xl border border-white/5 bg-white/5 p-3 text-[11px] text-faint space-y-1">
+                <div className="panel-inset p-3 text-[11px] text-faint space-y-1">
                   <span className="font-bold text-secondary">Implicit Target Lemmas:</span>
                   <ul className="list-disc list-inside space-y-0.5 text-faint">
                     {activeCase.lakatosChallenge.targetLemmas.map((l, idx) => (

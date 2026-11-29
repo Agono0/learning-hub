@@ -614,7 +614,7 @@ export function ConstellationStudio({
 
         <div className="flex items-center gap-2">
           {/* 2D / 3D Mode Switcher */}
-          <div className="flex items-center rounded-xl border border-white/10 bg-white/5 p-1 text-xs">
+          <div className="panel-inset flex items-center p-1 text-xs">
             <button
               type="button"
               onClick={() => {
@@ -849,7 +849,7 @@ export function ConstellationStudio({
               {activeLearningPath.path.map((step) => (
                 <div
                   key={step.conceptId}
-                  className="flex shrink-0 items-center gap-2 rounded-xl border border-white/5 bg-white/5 px-3 py-2 text-xs"
+                  className="panel-inset flex shrink-0 items-center gap-2 px-3 py-2 text-xs"
                 >
                   <span className="flex h-5 w-5 items-center justify-center rounded-full bg-indigo-600/30 font-mono text-[10px] font-bold text-indigo-300">
                     {step.stepIndex}

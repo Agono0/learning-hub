@@ -1022,7 +1022,7 @@ export function DynamicAssessmentStudio() {
                         Verify Transfer Solution
                       </Button>
                     ) : (
-                      <div className="p-3 rounded-lg bg-neutral-100 dark:bg-(--hub-panel-2) text-xs text-secondary leading-relaxed border border-neutral-200 dark:border-(--hub-border)">
+                      <div className="panel-inset p-3 text-xs text-secondary leading-relaxed">
                         <strong className="text-strong block mb-0.5">Transfer Resolution:</strong>
                         {probe.explanation}
                       </div>

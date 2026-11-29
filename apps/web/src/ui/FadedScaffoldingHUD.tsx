@@ -98,7 +98,7 @@ export function FadedScaffoldingHUD({
             </span>
           )}
 
-          <div className="flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 py-1 text-xs font-mono font-bold text-slate-200">
+          <div className="panel-inset flex items-center gap-1.5 px-3 py-1 text-xs font-mono font-bold text-slate-200">
             <Layers className="h-3.5 w-3.5 text-indigo-400" />
             <span>
               Step {activeStepIndex} of {totalSteps}

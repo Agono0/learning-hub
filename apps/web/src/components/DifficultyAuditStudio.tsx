@@ -302,7 +302,7 @@ export function DifficultyAuditStudio({
                 </li>
               ))}
             </ul>
-            <p className="mt-3 rounded-lg border border-white/10 bg-white/5 p-2.5 text-[11px] leading-relaxed text-secondary">
+            <p className="panel-inset mt-3 p-2.5 text-[11px] leading-relaxed text-secondary">
               <strong className="text-white">
                 Difficulty Dividend {report.mix.difficultyDividend}:
               </strong>{' '}

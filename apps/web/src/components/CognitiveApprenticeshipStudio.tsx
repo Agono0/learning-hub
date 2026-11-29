@@ -443,7 +443,7 @@ export function CognitiveApprenticeshipStudio() {
       />
 
       {/* Domain Context Banner */}
-      <div className="rounded-xl border border-neutral-200/60 dark:border-(--hub-border)/60 bg-neutral-100/30 dark:bg-(--hub-panel-2)/30 p-3.5 sm:p-4 text-xs space-y-1.5">
+      <div className="panel-inset p-3.5 sm:p-4 text-xs space-y-1.5">
         <div className="flex items-center justify-between">
           <span className="font-semibold text-strong flex items-center gap-1.5">
             <Users className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
@@ -612,7 +612,7 @@ export function CognitiveApprenticeshipStudio() {
                   <Brain className="h-4 w-4" />
                   Invisible Expert Tacit Heuristic (Think-Aloud)
                 </div>
-                <p className="text-xs text-strong leading-relaxed font-mono bg-neutral-100/50 dark:bg-(--hub-panel-2)/50 p-2.5 rounded-lg border border-indigo-500/20">
+                <p className="panel-inset text-xs text-strong leading-relaxed font-mono p-2.5 border-indigo-500/20">
                   {currentTrace.tacitHeuristic}
                 </p>
               </div>
@@ -626,10 +626,7 @@ export function CognitiveApprenticeshipStudio() {
               </span>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                 {currentTrace.tradeoffsConsidered.map((t, i) => (
-                  <div
-                    key={i}
-                    className="rounded-lg border border-neutral-200/60 dark:border-(--hub-border)/60 bg-neutral-100/20 dark:bg-(--hub-panel-2)/20 p-2.5 text-tertiary flex items-start gap-2"
-                  >
+                  <div key={i} className="panel-inset p-2.5 text-tertiary flex items-start gap-2">
                     <ArrowRight className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400 shrink-0 mt-0.5" />
                     <span>{t}</span>
                   </div>
@@ -681,7 +678,7 @@ export function CognitiveApprenticeshipStudio() {
       {/* TAB 2: ARTICULATION CRUCIBLE */}
       {activeTab === 'articulation' && (
         <div className="space-y-6 animate-fade-in">
-          <div className="rounded-xl border border-neutral-200/60 dark:border-(--hub-border)/60 bg-neutral-100/30 dark:bg-(--hub-panel-2)/30 p-4 text-xs space-y-1">
+          <div className="panel p-4 text-xs space-y-1">
             <span className="font-semibold text-strong flex items-center gap-1.5">
               <Brain className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
               Collins-Brown Method 4: Articulation
