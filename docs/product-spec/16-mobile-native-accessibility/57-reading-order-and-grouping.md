@@ -151,21 +151,29 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 
 ### GRP-008 Grouping tests
 - **Parent / sub-features:** GRP-001.
-- **What it does:** Automated checks for roles, names and order.
+- **What it does:** Automated checks for roles, accessible names, ids and reading order of grouped widgets, reusing the existing ARIA validator and naming its limits.
 - **Rules and edge cases:**
-  1. Accessibility tree snapshots.
-  2. Name not empty.
-  3. No duplicate ids.
-  4. Order checks.
-  5. CI.
-- **Data:** none.
-- **API and events:** none.
-- **UI:** a screen or setting.
+  1. Verified: `validateAriaAttributes(role, attrs)` in `packages/core/src/a11y/wcag.ts` checks dialog and alertdialog (name and `aria-modal`), tablist (name), tab (boolean `aria-selected`, `aria-controls`), slider (three numeric value attributes) and switch (boolean `aria-checked`); it has no rules for `region`, `toolbar`, `button`, `status`, `alert`, `tabpanel` or `tooltip`.
+  2. New rules to add: `toolbar` and `region` require a name; `button` requires a non empty name; `tabpanel` requires `aria-labelledby`.
+  3. Case: dialog with no label and no `aria-modal` returns 2 errors; with both set returns valid true.
+  4. Case: a tab with `aria-selected: 'true'` (a string) fails with 'tab requires boolean aria-selected'.
+  5. Case: a card with an empty accessible name fails with `empty_name:<id>`; a card whose name is title then meta then status ('Physics notes, 3 pages, edited today') passes and the order is asserted.
+  6. Case: duplicate ids in a rendered list of 20 cards fail with `duplicate_id:<id>`.
+  7. Case: a link nested inside a card label fails with `nested_link_in_label:<id>`.
+  8. Case: the tab order of a card with 2 inner buttons is card, button 1, button 2 and no other stops.
+- **Data:** Fixtures: 6 attribute sets for the existing roles, 3 new role sets, a rendered list of 20 cards with one duplicate.
+- **API and events:** Functions under test: `validateAriaAttributes` (exists), `checkCardName`, `findDuplicateIds`.
+- **UI:** Accessibility tree snapshot of a card list and of a dialog, compared to stored snapshots.
 - **Repo placement:** `packages/core/src/grouping/tests.ts` (new), tests `packages/core/tests/tests.test.ts` (new)
 - **Dependencies:** GRP-001
 - **Acceptance:**
-  - [ ] Snapshots stable.
-- **Test plan:** CI.
+  - [ ] The unlabeled dialog gives 2 errors.
+  - [ ] A string `aria-selected` is rejected.
+  - [ ] An empty card name is rejected.
+  - [ ] The duplicate id is named.
+  - [ ] The tab order has exactly 3 stops for a card with 2 buttons.
+- **Test plan:** Vitest `packages/core/tests/a11y-grouping.test.ts`: `dialog_no_label_no_modal_two_errors`, `dialog_ok_valid`, `tab_string_selected_rejected`, `toolbar_unnamed_fails_after_rule`, `card_empty_name_fails`, `card_name_order_title_meta_status`, `duplicate_id_named`, `nested_link_in_label_fails`, `card_tab_order_three_stops`. Existing tests in `packages/core/tests/a11y-wcag.test.ts` keep passing.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` the validator for 6 roles exists (`packages/core/src/a11y/wcag.ts`, verified, tests in `packages/core/tests/a11y-wcag.test.ts`). New role rules, name and id checks are `[ ]`.
 - **Arabic and RTL:** no direction-specific behavior.
+

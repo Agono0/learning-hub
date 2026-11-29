@@ -152,21 +152,29 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 
 ### ALT-008 Alt text tests
 - **Parent / sub-features:** ALT-001.
-- **What it does:** Tests for storage, export and missing list.
+- **What it does:** Named tests for alt text storage, export, the missing list and accessibility tree output.
 - **Rules and edge cases:**
-  1. Storage tests.
-  2. Export tests.
-  3. Filter tests.
-  4. A11y tree checks.
-  5. CI.
-- **Data:** none.
-- **API and events:** none.
-- **UI:** a screen or setting.
+  1. Storage: adding an image with alt 'Diagram of a lens' stores `alt` on the item; skipping stores `alt: null` and counts as missing; an alt of only spaces is stored as null.
+  2. Limit: alt of 250 characters is accepted and 251 is refused with 'Keep it under 250 characters' (proposal limit); the text is stored as typed with no change.
+  3. Missing list: a library of 10 images with 4 missing shows 'Missing alt text: 4' and the list has those 4 ids in newest first order.
+  4. Fixing one removes it from the list and the count becomes 3 without a reload.
+  5. Export: an HTML export gives `<img alt="...">` with the text escaped (an alt containing `"` and `<` is escaped); an image with null alt exports `alt=""` only when the user marked it decorative, otherwise the export lists it in a warning.
+  6. Decorative flag: marking decorative sets `alt: ''` and `decorative: true` and removes it from the missing list.
+  7. Accessibility tree: the rendered image has the accessible name equal to alt, and a decorative image has no name and is hidden from the tree.
+  8. Arabic alt: 'رسم توضيحي' is stored and exported unchanged with `lang="ar"` on the element.
+- **Data:** Fixtures: 10 images (4 null, 1 decorative, 1 with quotes), alt strings of 250 and 251 characters.
+- **API and events:** Functions under test: `setAlt(item, text)`, `missingAlt(items)`, `exportHtml(items)`.
+- **UI:** Render tests: the missing count is text, the list rows focus the alt field, the decorative checkbox has a label.
 - **Repo placement:** `packages/core/src/alt/tests.ts` (new), tests `packages/core/tests/tests.test.ts` (new)
 - **Dependencies:** ALT-001
 - **Acceptance:**
-  - [ ] Cases pass.
-- **Test plan:** CI.
+  - [ ] Skip stores null and counts missing.
+  - [ ] 251 characters are refused.
+  - [ ] The missing count goes 4 to 3 after one fix.
+  - [ ] Quotes and angle brackets are escaped in the export.
+  - [ ] A decorative image has no accessible name.
+- **Test plan:** Vitest `packages/core/tests/alt-text.test.ts`: `skip_stores_null_counts_missing`, `spaces_only_stored_null`, `alt_250_ok_251_refused`, `missing_list_4_newest_first`, `fix_one_count_3`, `export_escapes_quotes_and_brackets`, `decorative_empty_alt_not_missing`, `null_alt_export_warns`, `arabic_alt_roundtrip_lang_ar`.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[ ]` alt text fields and functions do not exist; the web attachment flow where it would attach is not yet read.
 - **Arabic and RTL:** no direction-specific behavior.
+

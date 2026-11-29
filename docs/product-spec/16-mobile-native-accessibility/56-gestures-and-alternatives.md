@@ -151,21 +151,28 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 
 ### GSM-008 Gesture tests
 - **Parent / sub-features:** GSM-001.
-- **What it does:** Tests assert a non gesture path exists for each gesture row.
+- **What it does:** Table driven tests that fail when a gesture has no alternative, no keyboard path or no screen reader path.
 - **Rules and edge cases:**
-  1. Table driven.
-  2. Fails on missing alternative.
-  3. Keyboard path.
-  4. Screen reader path.
-  5. CI.
-- **Data:** none.
-- **API and events:** none.
-- **UI:** a screen or setting.
+  1. The gesture table (GSM-001) is data: rows `{id, gesture, screen, alternativeId, keyboardKey, srAction}`; the test loops every row.
+  2. Case: a row with an empty `alternativeId` fails with `no_alternative:<id>`; a row whose `alternativeId` is not an existing control id fails with `dangling_alternative:<id>`.
+  3. Case: each gesture row has a `keyboardKey` such as Delete for swipe to delete or Alt+ArrowUp for drag reorder; two rows may not share the same key on the same screen (`key_conflict:<screen>:<key>`).
+  4. Case: the screen reader action is a named custom action (Android) or an accessibility action (iOS) or a button in the web page; its name must be non empty and unique on the screen.
+  5. Case: the alternative needs a single pointer: a path that requires two fingers fails with `multi_pointer:<id>`.
+  6. Case: pinch zoom has a Zoom in and Zoom out button pair and a 25 percent step (proposal); the test activates each and asserts the scale goes 100, 125, 150 and back.
+  7. Case: long press has a Menu button that opens the same menu; the test compares the two item lists and expects equal lists.
+  8. Count check: the number of rows in the table equals the number of gesture handlers found by a source scan (`onSwipe`, `onPinch`, `onLongPress`, `onDrag` names); a mismatch fails with `unlisted_gesture`.
+- **Data:** Fixtures: the real table plus a bad fixture with 1 missing alternative, 1 dangling id, 1 key conflict.
+- **API and events:** Functions under test: `checkGestureTable(rows, controls)`, `scanGestureHandlers(files)`.
+- **UI:** Render tests: the zoom buttons, the Menu button and the reorder keys each give the same result as their gesture.
 - **Repo placement:** `packages/core/src/gestures/tests.ts` (new), tests `packages/core/tests/tests.test.ts` (new)
 - **Dependencies:** GSM-001
 - **Acceptance:**
-  - [ ] Missing alternative fails.
-- **Test plan:** CI.
+  - [ ] The bad fixture reports all three named errors.
+  - [ ] Zoom buttons give scales 100, 125, 150 and back to 125, 100.
+  - [ ] The long press menu and the Menu button list equal items.
+  - [ ] Handler count equals table row count.
+- **Test plan:** Vitest `packages/core/tests/gesture-table.test.ts`: `missing_alternative_fails`, `dangling_alternative_fails`, `key_conflict_fails`, `multi_pointer_fails`, `zoom_steps_100_125_150`, `menu_items_equal_to_long_press`, `handler_scan_matches_table`. Manual TalkBack and VoiceOver check of the named actions.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[ ]` the table and checker do not exist; target size and roving helpers that other tests reuse exist in `packages/core/src/a11y/wcag.ts` (read).
 - **Arabic and RTL:** no direction-specific behavior.
+
