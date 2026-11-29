@@ -6,7 +6,7 @@ Read in the tree before writing:
 
 - `06-decks-hierarchy-and-settings.md` (DKC-002) for presets and detachment
 
-### RDS-001 A deck can re-point at the default preset in one act, with every differing value named first
+### RSD-001 A deck can re-point at the default preset in one act, with every differing value named first
 
 - **Parent / sub-features:** DKC-002.
 - **What it does:** Deck settings offer "reset to defaults": the deck attaches to the workspace's default preset, and the confirm lists every current value that differs from the preset, with its current and its default side by side.
@@ -32,9 +32,9 @@ Read in the tree before writing:
 - **Baseline:** [ ] verify the default preset's identity rule (DKC-002 rule 7's default) before pointing at it.
 - **Arabic and RTL:** the side-by-side list mirrors; value names localize.
 
-### RDS-002 A deck in a shared context resets only the learner's own copy
+### RSD-002 A deck in a shared context resets only the learner's own copy
 
-- **Parent / sub-features:** RDS-001.
+- **Parent / sub-features:** RSD-001.
 - **What it does:** On a subscribed deck (DPL-001), the reset applies to the subscriber's copy of the settings, never to the shared original, and the confirm names that scope.
 - **Rules and edge cases:**
   - 1. The subscriber's reset follows their own workspace's default preset, because defaults are where the studying happens, not where the deck was born.
@@ -42,8 +42,8 @@ Read in the tree before writing:
 - **Data:** none.
 - **API and events:** none.
 - **UI:** the scope line in the confirm.
-- **Repo placement:** with RDS-001.
-- **Dependencies:** RDS-001; DPL-001.
+- **Repo placement:** with RSD-001.
+- **Dependencies:** RSD-001; DPL-001.
 - **Acceptance:**
   - [ ] The scope is the subscriber's copy and the confirm says so.
 - **Test plan:** a shared-deck scope test.
