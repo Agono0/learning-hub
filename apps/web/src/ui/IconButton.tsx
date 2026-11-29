@@ -69,8 +69,9 @@ export function IconButton({
               ? 'border border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-100 dark:border-(--hub-border) dark:bg-(--hub-panel-2) dark:text-secondary dark:hover:bg-(--hub-border)'
               : '',
         SIZE[size],
-        size !== 'lg' &&
-          '[@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:min-w-11 [@media(pointer:coarse)]:w-11 [@media(pointer:coarse)]:shrink-0',
+        size !== 'lg' && '[@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:w-11',
+        // A flex parent must not squeeze the hit area below 44px.
+        '[@media(pointer:coarse)]:min-w-11 [@media(pointer:coarse)]:shrink-0',
         className,
       )}
       {...rest}
