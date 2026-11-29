@@ -644,5 +644,14 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-3936..ARE-3941 exam sentence end mark rule depth (`629-exam-answer-sentence-end-mark-rule-depth.md`)
 - ARE-3942..ARE-3947 exam comma form rule depth (`630-exam-answer-comma-form-rule-depth.md`)
 - ARE-3948..ARE-3953 exam question mark form rule depth (`631-exam-answer-question-mark-form-rule-depth.md`)
+- ARE-3954..ARE-3959 exam keyboard only mode note depth (`632-exam-sitting-keyboard-only-mode-note-depth.md`)
+- ARE-3960..ARE-3965 exam screen reader start note depth (`633-exam-sitting-screen-reader-start-note-depth.md`)
+- ARE-3966..ARE-3971 exam focus return rule depth (`634-exam-sitting-focus-return-rule-depth.md`)
+- ARE-3972..ARE-3977 exam live update rule depth (`635-exam-sitting-live-update-rule-depth.md`)
+- ARE-3978..ARE-3983 exam reduced motion rule depth (`636-exam-sitting-reduced-motion-rule-depth.md`)
+- ARE-3984..ARE-3989 exam text resize rule depth (`637-exam-sitting-text-resize-rule-depth.md`)
+- ARE-3990..ARE-3995 exam color independence rule depth (`638-exam-sitting-color-independence-rule-depth.md`)
+- ARE-3996..ARE-4001 exam target size rule depth (`639-exam-sitting-target-size-rule-depth.md`)
+- ARE-4002..ARE-4007 exam help text reading level rule depth (`640-exam-sitting-help-text-reading-level-rule-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
