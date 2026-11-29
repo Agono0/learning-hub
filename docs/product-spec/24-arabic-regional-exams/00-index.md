@@ -806,5 +806,14 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-4908..ARE-4913 exam break request offline rule depth (`791-exam-break-request-offline-rule-depth.md`)
 - ARE-4914..ARE-4919 exam break request return rule depth (`792-exam-break-request-return-rule-depth.md`)
 - ARE-4920..ARE-4925 exam break request log rule depth (`793-exam-break-request-log-rule-depth.md`)
+- ARE-4926..ARE-4931 exam scratch paper allowed rule depth (`794-exam-scratch-paper-allowed-rule-depth.md`)
+- ARE-4932..ARE-4937 exam scratch paper wording rule depth (`795-exam-scratch-paper-wording-rule-depth.md`)
+- ARE-4938..ARE-4943 exam scratch paper handout rule depth (`796-exam-scratch-paper-handout-rule-depth.md`)
+- ARE-4944..ARE-4949 exam scratch paper return rule depth (`797-exam-scratch-paper-return-rule-depth.md`)
+- ARE-4950..ARE-4955 exam scratch paper marking rule depth (`798-exam-scratch-paper-marking-rule-depth.md`)
+- ARE-4956..ARE-4961 exam scratch paper remote rule depth (`799-exam-scratch-paper-remote-rule-depth.md`)
+- ARE-4962..ARE-4967 exam scratch paper access rule depth (`800-exam-scratch-paper-access-rule-depth.md`)
+- ARE-4968..ARE-4973 exam scratch paper count rule depth (`801-exam-scratch-paper-count-rule-depth.md`)
+- ARE-4974..ARE-4979 exam scratch paper log rule depth (`802-exam-scratch-paper-log-rule-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
