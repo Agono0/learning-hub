@@ -20,7 +20,18 @@ import { buildSessionRecord } from '../src/focus/session-record'
 import { en } from '../src/i18n/catalogs/en'
 import { ar } from '../src/i18n/catalogs/ar'
 
-const rec = (i: number, over: Record<string, unknown> = {}) => ({
+interface TestRec {
+  id: string
+  startedAt: string
+  endedAt: string
+  localDate: string
+  plannedMinutes: number
+  focusedSeconds: number
+  breaks: number
+  sceneName?: string
+}
+
+const rec = (i: number, over: Partial<TestRec> = {}): TestRec => ({
   id: `r${i}`,
   startedAt: `2026-11-${String(10 + (i % 18)).padStart(2, '0')}T08:00:00.000Z`,
   endedAt: '2026-11-10T08:25:00.000Z',
