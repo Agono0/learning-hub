@@ -235,3 +235,5 @@ One writer owns each group. No cross-edits. Folders 21 and 22 are created by the
 
 - Folder 11 (PRM): notification digests versus access changes. TAKEN, done (PRM-290..299).
 - Folder 27 (ENC): encrypted vault sync conflicts. TAKEN, done (ENC-220..229). The 11/27 writer continues.
+- Folder 25 (PLAT): print and PDF per platform, platform hardening, enterprise policy. Open for a replacement writer.
+- Folder 26 (DISC, LSYN): near saturation, only dedupe and gaps found in review.
