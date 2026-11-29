@@ -32,12 +32,12 @@ How each row is built from the facts the dashboard handler gathers. The builder 
 - **Parent / sub-features:** Parent: AGD-103. Children: none.
 - **What it does:** AS-BUILT: the quest row title is `Daily quest: ${input.quest.title}`. The handler builds the quest input as `{ title: 'daily quest', completed: todayQuest.completed }`, so the learner reads "Daily quest: daily quest" instead of the real quest text. The divergence is against the code's own sibling surface: the unit fixture in `agenda.test.ts` and the builder expect a real quest title, and no owned entry is involved. It stays open for reconciliation. The target behavior is that the row names the real quest, for example "Daily quest: Answer 20 cards" as the unit test fixture shows.
 - **Rules and edge cases:**
-  1. The row must use the stored quest's own description. If the stored quest has no usable text field, the row falls back to "Daily quest" with no repeated words.
+  1. The row must use the label of the first quest item that is not done. If `items` is empty or labels are blank, the row falls back to "Daily quest" with no repeated words. The quest-level `completed` flag stays the gate for showing any row.
   2. A completed quest produces no row. A quest that is null produces no row.
   3. Quest text can be long. The Next up card truncates the title with CSS, but the row still carries the full string for assistive tech.
   4. Quest text can contain user or generated text and is rendered as plain text only, never as markup.
   5. If the day rolls over between the quest lookup and the agenda build, the row can show the previous day's quest for one refresh. Both use the same `today` key within one request, so this only occurs across requests.
-- **Data:** Reads the daily quest row returned by `getDailyQuest(today)` in `@learning-hub/db`. The column holding quest text was not read for this entry and is marked `unknown`.
+- **Data:** Reads the row from `getDailyQuest(today)` in `packages/db/src/repos/quests.ts`. The `quests` table (`packages/db/src/schema.ts`) has `date`, `items` (JSON array of `QuestItem`), `completed` and `xpReward`, and no title column. So the real text must come from `items`, each with `type`, `label`, `target`, `progress` and `done` (`packages/core/src/types.ts`). The proposed row text uses the label of the first item not done, for example "Daily quest: Answer 20 cards".
 - **API and events:** `GET /api/dashboard`, field `agenda[]` and the existing `quest` field in the same payload.
 - **UI:** Quest row in the agenda; verb "Work on quest" on the Next up button when the quest is first.
 - **Repo placement:** `apps/web/src/server/handlers/dashboard/route.ts` (the `quest:` argument to `buildAgenda`). Tests: new handler test beside the dashboard handler.
@@ -46,7 +46,7 @@ How each row is built from the facts the dashboard handler gathers. The builder 
   - [ ] With a stored quest whose text is "Answer 20 cards", the agenda row title is "Daily quest: Answer 20 cards".
   - [ ] With a completed quest, no quest row is returned.
 - **Test plan:** Handler test with a seeded quest; unit fixture already exists in `agenda.test.ts` for the core side.
-- **Sources:** `apps/web/src/server/handlers/dashboard/route.ts` (read, the literal `'daily quest'`), `packages/core/src/agenda.ts` (read), `packages/core/tests/agenda.test.ts` (read).
+- **Sources:** `apps/web/src/server/handlers/dashboard/route.ts` (read, the literal `'daily quest'`), `packages/db/src/schema.ts` (read, `quests` table), `packages/core/src/types.ts` (read, `QuestItem`), `packages/core/src/agenda.ts` (read), `packages/core/tests/agenda.test.ts` (read).
 - **Baseline:** [~] core builder is correct; the handler passes a placeholder title in `route.ts`.
 - **Arabic and RTL:** Quest text may be Arabic. Render it with `dir="auto"` so the title aligns by its own first strong character.
 

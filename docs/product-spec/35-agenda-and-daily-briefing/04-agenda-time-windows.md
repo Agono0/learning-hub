@@ -29,7 +29,7 @@
 ### AGD-108 Exam rows have no countdown window
 
 - **Parent / sub-features:** Parent: AGD-107. Children: none.
-- **What it does:** AS-BUILT against PLN-271 (A day boundary during travel) and PLN-270 (The time zone is a setting, not a guess from the device), both in `19-study-planning/18-time-zones-travel-and-dst.md`: the `AgendaInput.exams` comment says "exams within their countdown window, soonest first". The handler applies no window. It selects the two soonest exams with `date >= today`, however far away, and passes both. An exam in 200 days becomes a priority 0 row above all due cards. The divergence is against the code's own comment on `AgendaInput.exams` in `agenda.ts`, not an owned entry. It stays open for reconciliation.
+- **What it does:** AS-BUILT: the `AgendaInput.exams` comment says "exams within their countdown window, soonest first". The handler applies no window. It selects the two soonest exams with `date >= today`, however far away, and passes both. An exam in 200 days becomes a priority 0 row above all due cards. The divergence is against the code's own comment on `AgendaInput.exams` in `agenda.ts`, not an owned entry. It stays open for reconciliation.
 - **Rules and edge cases:**
   1. A window must be a number of days. Any value is a `proposal`; none exists in the code today.
   2. An exam outside the window should be dropped from the agenda but stay in `openLoops` and the calendar feed.
