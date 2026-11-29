@@ -298,10 +298,10 @@ These entries deepen BLK-020 to BLK-029 with combination rules, editor flows, st
 
 ### BLK-117 Bidirectional text and embedded LTR runs
 
-- **Parent / sub-features:** BLK-020. Children: BLK-302 to BLK-305 (RTL family), BLK-306 (linkify cousin).
-- **What it does:** correct mixed-direction rendering and editing: Arabic or Hebrew paragraphs containing URLs, code, numbers and Latin words.
+- **Parent / sub-features:** BLK-020, BLK-108 (owns block-level direction resolution, pinned). Children: BLK-302 to BLK-305 (RTL family), BLK-306 (linkify cousin).
+- **What it does:** run-level bidi detail inside a paragraph: Arabic or Hebrew text containing URLs, code, numbers and Latin words. Block-level direction is BLK-108's; this entry owns what happens at run boundaries.
 - **Rules and edge cases:**
-  1. Paragraph direction follows BLK-302 rule 2 (first strong character, pinned); this entry owns runs INSIDE the paragraph.
+  1. Paragraph direction resolution is BLK-108's (pinned: first strong character, per-block override, no invisible control characters in stored text); this entry owns runs INSIDE the paragraph.
   2. URLs, email addresses, inline code and Latin-letter sequences render as LTR runs inside RTL text, per the Unicode Bidirectional Algorithm (proposal; the implementation uses the platform's bidi support, never a hand-rolled reordering).
   3. Neutral characters at direction boundaries (punctuation, spaces, digits) attach per the Unicode rules; a fixture set pins the visible cases: trailing period after a URL in Arabic text, parentheses around Latin words, numbers with units (proposal fixtures).
   4. Cursor movement across a boundary is visual, not logical: arrow keys move through the rendered order, Home and End go to the visual line edges (BLK-303's family, pinned).
@@ -311,7 +311,7 @@ These entries deepen BLK-020 to BLK-029 with combination rules, editor flows, st
 - **API and events:** none.
 - **UI:** none beyond rendering and caret behavior.
 - **Repo placement:** web rendering and caret layers (new), fixtures `packages/core/tests/bidi/` (new).
-- **Dependencies:** BLK-020, BLK-030, BLK-302, BLK-303, BLK-306.
+- **Dependencies:** BLK-020, BLK-030, BLK-108, BLK-302, BLK-303, BLK-306.
 - **Acceptance:**
   - [ ] The boundary fixture set passes (rendered order expectations).
   - [ ] Visual caret movement test across a URL inside Arabic text.
