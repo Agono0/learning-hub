@@ -264,6 +264,11 @@ import * as plansLimitsRoute from '../server/handlers/plans/limits/route'
 import * as plansCurrentRoute from '../server/handlers/plans/current/route'
 import * as plansTrialRoute from '../server/handlers/plans/trial/route'
 import * as plansSeatsRoute from '../server/handlers/plans/seats/route'
+import * as plansLimitsHistoryRoute from '../server/handlers/plans/limits/history/route'
+import * as plansOverLimitRoute from '../server/handlers/plans/over-limit/route'
+import * as plansDowngradePreviewRoute from '../server/handlers/plans/downgrade-preview/route'
+import * as usageWarningsRoute from '../server/handlers/usage/warnings/route'
+import * as usageWarningsDismissRoute from '../server/handlers/usage/warnings/dismiss/route'
 import * as usageRoute from '../server/handlers/usage/route'
 import * as calendarImport from '../server/handlers/calendar/import/route'
 import * as embodiedLearningRoute from '../server/handlers/embodied-learning/route'
@@ -562,6 +567,11 @@ add('plans/current', plansCurrentRoute)
 add('plans/trial', plansTrialRoute)
 add('plans/seats', plansSeatsRoute)
 add('usage', usageRoute)
+add('plans/limits/history', plansLimitsHistoryRoute)
+add('plans/over-limit', plansOverLimitRoute)
+add('plans/downgrade-preview', plansDowngradePreviewRoute)
+add('usage/warnings', usageWarningsRoute)
+add('usage/warnings/dismiss', usageWarningsDismissRoute)
 add('calendar/import', calendarImport)
 add('embodied-learning', embodiedLearningRoute)
 add('designs', designsRoute)

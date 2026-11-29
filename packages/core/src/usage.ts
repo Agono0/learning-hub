@@ -4,3 +4,4 @@
 export * from './usage/meter'
 export * from './usage/window'
 export * from './usage/corrections'
+export * from './usage/warnings'

@@ -53,6 +53,7 @@ import { notesImportMigration } from './040-notes-import'
 import { designsMigration } from './041-designs'
 import type { Migration } from './runner'
 import { plansUsageMigration } from './042-plans-usage'
+import { planLifecycleMigration } from './043-plan-lifecycle'
 
 export const MIGRATIONS: readonly Migration[] = [
   baseline,
@@ -97,6 +98,7 @@ export const MIGRATIONS: readonly Migration[] = [
   notesImportMigration,
   designsMigration,
   plansUsageMigration,
+  planLifecycleMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
