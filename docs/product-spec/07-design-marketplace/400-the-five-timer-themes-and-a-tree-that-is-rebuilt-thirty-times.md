@@ -41,7 +41,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The themes 
   - 4. The scene calls `createTreeTimer()` with no argument, so the species is always `tree_oak`. A person who owns a pine or a sakura sees an oak grow during the block, though the finished tree planted at the end can be the equipped species (MKT-39800 covers the planting).
   - 5. The first tree is built at 0.05 and the last rebuild is at the last step over 0.03, so the tree may reach 0.97 and never show a full tree before the block ends. A block that ends at 1.0 builds the last tree only if the step is passed.
   - 6. The timer takes the equipped species, and the rebuild frees the old tree through a walk helper.
-  - 7. The tree changes shape at 1 percent steps only on a low tier, and the steps are 5 percent on the low tier (a proposal that uses the quality profile of MKT-39601).
+  - 7. The tree changes shape at 1 percent steps only on a low tier, and the steps are 5 percent on the low tier (a proposal that uses the quality profile of MKT-39502).
 - **Data:** none.
 - **API and events:** none.
 - **UI:** the tree on the pedestal during a block.
@@ -95,14 +95,14 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The themes 
   - 2. The flicker is a sum of sines driven by a counter that is not random, so two fires look the same. The point light intensity is 2.0 plus the flicker, with a distance of 8.
   - 3. The crystal is blue until progress reaches 0.9 and then gold. It is a switch, and not a blend, and `setProgress` sets four color values on every call, including calls with no change.
   - 4. The campfire and the crystal each add a `PointLight` to the scene. Adding or removing a light changes the number of lights in the standard material shader, so a theme swap can trigger a recompile of every lit material and a short stall. This is a known three.js behavior and the stall was not measured here.
-  - 5. A swap between themes at quality tiers with few lights (MKT-39601) has no rule for lights.
+  - 5. A swap between themes at quality tiers with few lights (MKT-39502) has no rule for lights.
   - 6. The two lights have a fixed count and are always created, and a "no lights" theme variant is used on the low tier (a proposal).
   - 7. The crystal's gold at 0.9 is a completion hint 10 percent early. A person who stops at 85 percent sees blue, and the "done" color is not the "done" state.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** the timer on the pedestal.
 - **Repo placement:** `apps/web/src/lib/three/Timer3DEngine.ts`, `apps/web/src/lib/three/SceneManager.ts`.
-- **Dependencies:** MKT-40002, MKT-39601.
+- **Dependencies:** MKT-40002, MKT-39502.
 - **Acceptance:**
   - [ ] The comment and the fire intensity agree.
   - [ ] The crystal blends its color.
