@@ -20,9 +20,9 @@ Pinned to head 49b96f6 of docs/product-spec-1 (the commit before this file's own
 | 13-settings-i18n                 | 725   | 88140     | 3693           |
 | 14-forms-sites-automations       | 107   | 10398     | 339            |
 | 15-plans-admin-export            | 97    | 9307      | 299            |
-| 16-mobile-native-accessibility   | 61    | 12949     | 488            |
-| 17-capture                       | 52    | 10921     | 438            |
-| 18-reading-annotation-ink        | 54    | 11482     | 458            |
+| 16-mobile-native-accessibility   | 62    | 13120     | 496            |
+| 17-capture                       | 53    | 11092     | 446            |
+| 18-reading-annotation-ink        | 55    | 11653     | 466            |
 | 19-study-planning                | 42    | 8006      | 290            |
 | 20-courses-lms                   | 41    | 7974      | 290            |
 | 21-social-groups-tutoring        | 38    | 7490      | 270            |
@@ -31,7 +31,8 @@ Pinned to head 49b96f6 of docs/product-spec-1 (the commit before this file's own
 | 25-platform-specific             | 248   | 23708     | 1236           |
 | 26-local-sync-device-discovery   | 258   | 24634     | 1292           |
 | 27-encryption-private-vault      | 140   | 38378     | 1310           |
-| Total own spec                   | 3720  | 570001    | 22195          |
+| 49-visual-template-builder       | 8     | 1573      | 57             |
+| Total own spec                   | 3731  | 572087    | 22276          |
 
 ## Excluded from goal progress
 
@@ -69,11 +70,10 @@ Pinned to head 49b96f6 of docs/product-spec-1 (the commit before this file's own
 | 46-self-regulation-and-sleep            | 6     | 878       | 34             |
 | 47-debate-and-arena-experiences         | 2     | 375       | 15             |
 | 48-practice-design-and-feedback         | 3     | 241       | 9              |
-| 49-visual-template-builder              | 8     | 1573      | 57             |
 
-Bro folders total 21 folders, 142 files, 17071 raw lines, 657 entry headings. Folder 31 passed the integrator audit when merged (see its merge commit). Folders 28 to 30 and 32 to 49 are not audited by the integrator yet, so they get no goal credit. Whether they move into the own-spec total is the integrator's call with Ag after a quality audit. Folder 49 (visual template builder, prefix VTB) was added to the folder tables in 00-README.md and LANES.md.
+Bro folders total 20 folders, 134 files, 15498 raw lines, 600 entry headings. Folder 31 passed the integrator audit when merged (see its merge commit). Folders 28 to 30 and 32 to 48 are not audited by the integrator yet, so they get no goal credit. Whether they move into the own-spec total is the integrator's call with Ag after a quality audit. Folder 49 (visual template builder, prefix VTB) is own spec and is in the table above.
 
-Own spec headline: 570001 raw lines, 22195 entry headings, 57.0 percent of 1,000,000.
+Own spec headline: 572087 raw lines, 22276 entry headings, 57.2 percent of 1,000,000.
 
 Duplicate-id sweep over every `### ID` heading outside research and ideas (thin and bro folders included): 23652 distinct ids, 0 duplicated.
 
