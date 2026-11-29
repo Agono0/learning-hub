@@ -122,15 +122,18 @@ export function DatabaseList({
                           />
                         </div>
                       ))}
-                      <button
-                        className="min-h-11 rounded border px-3 text-sm"
-                        onClick={() => {
-                          if (window.confirm(t('database.presentation.confirmTrash')))
-                            void trash(row.id)
-                        }}
-                      >
-                        {t('database.presentation.trash')}
-                      </button>
+                      <details className="min-w-0">
+                        <summary className="min-h-11 cursor-pointer rounded border px-3 py-2 text-sm">
+                          {t('database.presentation.trash')}
+                        </summary>
+                        <p className="py-2 text-xs">{t('database.presentation.confirmTrash')}</p>
+                        <button
+                          className="min-h-11 rounded border px-3 py-2 text-sm"
+                          onClick={() => void trash(row.id)}
+                        >
+                          {t('database.presentation.trash')}
+                        </button>
+                      </details>
                     </div>
                   </details>
                 </li>

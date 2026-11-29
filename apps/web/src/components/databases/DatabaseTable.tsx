@@ -217,15 +217,18 @@ export function DatabaseTable({
                 })}
                 <td className="min-w-40 border-b border-neutral-200 align-top dark:border-neutral-700">
                   <div className="overflow-auto p-2" style={{ height: rowHeight - 1 }}>
-                    <button
-                      className={control}
-                      onClick={() => {
-                        if (window.confirm(t('database.presentation.confirmTrash')))
-                          void trash(row.id)
-                      }}
-                    >
-                      {t('database.presentation.trash')}
-                    </button>
+                    <details className="min-w-0">
+                      <summary className="min-h-11 cursor-pointer rounded border px-3 py-2 text-sm">
+                        {t('database.presentation.trash')}
+                      </summary>
+                      <p className="py-2 text-xs">{t('database.presentation.confirmTrash')}</p>
+                      <button
+                        className="min-h-11 rounded border px-3 py-2 text-sm"
+                        onClick={() => void trash(row.id)}
+                      >
+                        {t('database.presentation.trash')}
+                      </button>
+                    </details>
                   </div>
                 </td>
               </tr>
