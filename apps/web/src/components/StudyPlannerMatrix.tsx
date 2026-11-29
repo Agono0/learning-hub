@@ -113,18 +113,22 @@ export function StudyPlannerMatrix({
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end justify-between">
           <div className="flex flex-wrap items-end gap-3">
             <div>
-              <label className="block text-xs font-semibold text-neutral-600 dark:text-faint mb-1">
+              <label
+                htmlFor="planner-weekly-minutes"
+                className="block text-xs font-semibold text-neutral-600 dark:text-faint mb-1"
+              >
                 Target Minutes / Week
               </label>
               <div className="flex items-center gap-1">
                 <input
+                  id="planner-weekly-minutes"
                   type="number"
                   min={30}
                   max={3000}
                   step={15}
                   value={weeklyMinutes}
                   onChange={(e) => onUpdateWeeklyMinutes(Number(e.target.value))}
-                  className="w-32 rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 px-3 py-1.5 text-sm font-mono text-neutral-900 dark:text-neutral-100 focus:outline-hidden focus:ring-2 focus:ring-indigo-500/40"
+                  className="w-32 [@media(pointer:coarse)]:min-h-11 rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 px-3 py-1.5 text-sm font-mono text-neutral-900 dark:text-neutral-100 focus:outline-hidden focus:ring-2 focus:ring-indigo-500/40"
                 />
                 <span className="text-xs text-tertiary font-mono">
                   (~{Math.round((weeklyMinutes / 60) * 10) / 10}h)
@@ -133,15 +137,19 @@ export function StudyPlannerMatrix({
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-neutral-600 dark:text-faint mb-1">
+              <label
+                htmlFor="planner-rest-day"
+                className="block text-xs font-semibold text-neutral-600 dark:text-faint mb-1"
+              >
                 Designated Rest Day
               </label>
               <select
+                id="planner-rest-day"
                 value={restDay}
                 onChange={(e) =>
                   onUpdateRestDay(e.target.value === '' ? '' : Number(e.target.value))
                 }
-                className="rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 px-3 py-1.5 text-sm text-neutral-900 dark:text-neutral-100 focus:outline-hidden focus:ring-2 focus:ring-indigo-500/40"
+                className="[@media(pointer:coarse)]:min-h-11 rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 px-3 py-1.5 text-sm text-neutral-900 dark:text-neutral-100 focus:outline-hidden focus:ring-2 focus:ring-indigo-500/40"
               >
                 <option value="">None (7 active days)</option>
                 {DAYS.map((d, i) => (

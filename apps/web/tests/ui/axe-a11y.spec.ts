@@ -23,6 +23,8 @@ const PAGES = [
 ] as const
 
 async function settle(page: Page, theme: 'light' | 'dark') {
+  // Measure the resting page, not a frame of the page fade or a list entrance.
+  await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.waitForLoadState('networkidle')
   await page.evaluate((t) => document.documentElement.classList.toggle('dark', t === 'dark'), theme)
   // The page fade and the shapes finish in well under this.

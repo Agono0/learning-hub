@@ -193,7 +193,7 @@ function Sidebar({ pathname }: { pathname: string | null }) {
         <button
           type="button"
           onClick={openCommandPalette}
-          aria-label="Search or jump to page (Command K)"
+          aria-label="Search… or jump to page (Command K)"
           className="flex w-full items-center justify-between rounded-lg border border-neutral-200 bg-neutral-50 px-2.5 py-1.5 text-xs text-tertiary transition-colors hover:border-neutral-300 hover:text-neutral-800 dark:border-(--hub-border) dark:bg-(--hub-panel-2) dark:hover:border-neutral-700 dark:hover:text-neutral-200"
         >
           <span className="flex items-center gap-1.5">

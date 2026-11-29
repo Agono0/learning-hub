@@ -628,7 +628,7 @@ export default function DecksPage() {
               <span className="col-start-3 row-start-1 flex items-center sm:col-auto sm:row-auto sm:contents">
                 <Button
                   variant="ghost"
-                  className="px-2 py-1"
+                  className="px-2 py-1 [@media(pointer:coarse)]:min-w-11"
                   aria-label={`Edit card: ${cardPreview(card.content).slice(0, 40)}`}
                   onClick={() => setEditing(card)}
                 >
@@ -636,7 +636,7 @@ export default function DecksPage() {
                 </Button>
                 <Button
                   variant="ghost"
-                  className="px-2 py-1 hover:text-danger-text"
+                  className="px-2 py-1 hover:text-danger-text [@media(pointer:coarse)]:min-w-11"
                   aria-label={`Delete card: ${cardPreview(card.content).slice(0, 40)}`}
                   onClick={() => setConfirmAction({ kind: 'card', id: card.id })}
                 >
