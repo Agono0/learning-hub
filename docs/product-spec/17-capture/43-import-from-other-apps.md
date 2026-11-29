@@ -80,14 +80,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Data:** none.
 - **API and events:** none.
 - **UI:** a screen or setting.
-- **Repo placement:** `packages/core/src/import/ics.ts` (new), tests `packages/core/tests/ics.test.ts` (new)
+- **Repo placement:** `packages/core/src/ics.ts` (exists, parser and writer), tests `packages/core/tests/ics-parse.test.ts` (exists); mapping to captures is new (see ICL-003)
 - **Dependencies:** TZN-001
 - **Acceptance:**
   - [ ] Zone preserved.
   - [ ] Unsupported listed.
 - **Test plan:** Fixture.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` a calendar parser with 16 tests and a bounded feed fetch exist (`packages/core/src/ics.ts`, `apps/web/src/server/handlers/calendar/import/route.ts`, verified); it ignores TZID and does not expand RRULE (see ICL-001); file import and the capture mapping are `[ ]`.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### SPT-005 Import large archives safely
