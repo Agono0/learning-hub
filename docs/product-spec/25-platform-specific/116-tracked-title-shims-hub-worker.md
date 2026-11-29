@@ -37,9 +37,9 @@ Grounded in `apps/web/src/lib/use-tracked-title.ts`, `apps/web/src/platform/shim
 - **Dependencies:** PLAT-930, PLAT-999.
 - **Notes:** The shim set doubles as documentation of exactly which Node paths the Tauri target must never take.
 
-### PLAT-998 Vendored sqlite-wasm loader
+### PLAT-998 sqlite-wasm vendored asset pipeline
 
-- **What it does:** platform/shims/sqlite-wasm.ts loads the sqlite-wasm package from vendored static assets, because the package's browser build contains worker-spawning code paths Turbopack refuses to bundle.
+- **What it does:** platform/shims/sqlite-wasm.ts loads the sqlite-wasm package from vendored static assets at runtime; PLAT-933 covers the build-alias side, this entry covers the asset pipeline itself.
 - **Repo placement:** `apps/web/src/platform/shims/sqlite-wasm.ts`.
 - **Rules:**
   - The package's browser build contains `new Worker(new URL(<dynamic>))` paths (the Worker1 promiser and the OPFS async proxy); the hub worker uses neither, running sqlite in-thread on the opfs-sahpool VFS.
