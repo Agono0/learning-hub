@@ -185,7 +185,7 @@ function Sidebar({ pathname }: { pathname: string | null }) {
         <Brand />
         <span className="flex items-center gap-1">
           <TimerChip />
-          <NotificationBell />
+          <NotificationBell align="start" />
         </span>
       </div>
 
