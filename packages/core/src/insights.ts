@@ -20,7 +20,7 @@ export interface InsightInput {
   mood: DailyMetric[] // 1..5
   focusMinutes: DailyMetric[]
   reviews: DailyMetric[]
-  /** true retention 0..1 (from v_true_retention), null when no mature reviews that day */
+  /** true retention 0..1 (mature reviews only), null when the day has too few mature reviews */
   retention: DailyMetric[]
 }
 
@@ -33,7 +33,19 @@ export interface Insight {
   direction: 'positive' | 'negative' | 'none'
   statement: string
   caveat: string
+  /**
+   * true when the pair count is at least MIN_RELIABLE_N and r could be
+   * computed. Surfaces use it to decide which insights to promote.
+   */
+  reliable: boolean
 }
+
+/**
+ * Product heuristic, not a statistical threshold: below this many paired days
+ * an insight is labelled a hint and is not promoted. No power calculation
+ * stands behind the number of 10.
+ */
+export const MIN_RELIABLE_N = 10
 
 export interface InsightsReport {
   insights: Insight[]
@@ -83,7 +95,7 @@ export function pearson(
   return { r: Math.max(-1, Math.min(1, r)), n }
 }
 
-function strengthOf(r: number): string {
+export function strengthOf(r: number): 'strong' | 'notable' | 'weak' {
   const a = Math.abs(r)
   if (a >= 0.5) return 'strong'
   if (a >= 0.3) return 'notable'
@@ -117,7 +129,7 @@ export function computeLearningInsights(input: InsightInput): InsightsReport {
       metric: input.sleep,
       against: input.retention,
       unit: 'h',
-      againstLabel: 'true retention',
+      againstLabel: 'retention',
     },
     {
       id: 'sleep-quality-retention',
@@ -125,7 +137,7 @@ export function computeLearningInsights(input: InsightInput): InsightsReport {
       metric: input.sleepQuality,
       against: input.retention,
       unit: '/5',
-      againstLabel: 'true retention',
+      againstLabel: 'retention',
     },
     {
       id: 'exercise-retention',
@@ -133,7 +145,7 @@ export function computeLearningInsights(input: InsightInput): InsightsReport {
       metric: input.exercise,
       against: input.retention,
       unit: ' min',
-      againstLabel: 'true retention',
+      againstLabel: 'retention',
     },
     {
       id: 'mood-retention',
@@ -141,7 +153,7 @@ export function computeLearningInsights(input: InsightInput): InsightsReport {
       metric: input.mood,
       against: input.retention,
       unit: '/5',
-      againstLabel: 'true retention',
+      againstLabel: 'retention',
     },
     {
       id: 'focus-reviews',
@@ -170,11 +182,6 @@ export function computeLearningInsights(input: InsightInput): InsightsReport {
       pairs.map(([a]) => a),
       pairs.map(([, b]) => b),
     )
-    const caveat =
-      n < 10
-        ? `Only ${n} day${n === 1 ? '' : 's'} with both numbers — treat as a hint, not a finding.`
-        : 'Correlation is not causation — but with n=' + n + ' it is worth noticing.'
-
     let direction: Insight['direction'] = 'none'
     let statement: string
     if (r == null) {
@@ -192,7 +199,15 @@ export function computeLearningInsights(input: InsightInput): InsightsReport {
             } ${def.againstLabel} (r=${r.toFixed(2)}, n=${n}).`
     }
 
-    insights.push({ id: def.id, label: def.label, r, n, direction, statement, caveat })
+    const caveat =
+      n < MIN_RELIABLE_N
+        ? `Only ${n} day${n === 1 ? '' : 's'} with both numbers — treat as a hint, not a finding.`
+        : r == null || direction === 'none'
+          ? `No relationship to interpret at n=${n}.`
+          : 'Correlation is not causation — but with n=' + n + ' it is worth noticing.'
+    const reliable = r != null && n >= MIN_RELIABLE_N
+
+    insights.push({ id: def.id, label: def.label, r, n, direction, statement, caveat, reliable })
   }
 
   return { insights, daysWithRetention }
