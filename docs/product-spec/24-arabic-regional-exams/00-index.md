@@ -137,5 +137,8 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-786..ARE-791 exam question true-false justification depth (`113-exam-question-true-false-justification-depth.md`)
 - ARE-792..ARE-797 exam workspace resource library depth (`114-exam-workspace-resource-library-depth.md`)
 - ARE-798..ARE-803 exam attempt handwriting annotation depth (`115-exam-attempt-handwriting-annotation-depth.md`)
+- ARE-804..ARE-809 exam question ordering randomization depth (`116-exam-question-ordering-randomization-depth.md`)
+- ARE-810..ARE-815 exam results transcript export depth (`117-exam-results-transcript-export-depth.md`)
+- ARE-816..ARE-821 exam workspace guest lecturer depth (`118-exam-workspace-guest-lecturer-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
