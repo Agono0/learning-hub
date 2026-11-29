@@ -18,9 +18,9 @@ import {
 import { focusSessions } from '../schema'
 import { getDb, type LearningHubDB } from '../index'
 
-export type FocusSessionRow = typeof focusSessions.$inferSelect
+export type SessionRecordRow = typeof focusSessions.$inferSelect
 
-function rowToRecord(row: FocusSessionRow): FocusSessionRecord {
+function rowToRecord(row: SessionRecordRow): FocusSessionRecord {
   return {
     id: row.id,
     startedAt: row.startedAt,
@@ -40,7 +40,7 @@ function rowToRecord(row: FocusSessionRow): FocusSessionRecord {
 }
 
 /** Full history, oldest first - the journal study log reads this. */
-export function listSessionRecords(database?: LearningHubDB): FocusSessionRow[] {
+export function listSessionRecords(database?: LearningHubDB): SessionRecordRow[] {
   const conn = database ?? getDb()
   return conn
     .select()
@@ -51,7 +51,7 @@ export function listSessionRecords(database?: LearningHubDB): FocusSessionRow[] 
 }
 
 /** Records on one local calendar date (the journal's day view). */
-export function listSessionsForDay(dayKey: string, database?: LearningHubDB): FocusSessionRow[] {
+export function listSessionsForDay(dayKey: string, database?: LearningHubDB): SessionRecordRow[] {
   const conn = database ?? getDb()
   return conn
     .select()
@@ -64,7 +64,7 @@ export function listSessionsForDay(dayKey: string, database?: LearningHubDB): Fo
 export function getSessionRecord(
   id: string,
   database?: LearningHubDB,
-): FocusSessionRow | undefined {
+): SessionRecordRow | undefined {
   const conn = database ?? getDb()
   return conn
     .select()
