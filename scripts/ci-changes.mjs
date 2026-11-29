@@ -1,0 +1,262 @@
+/**
+ * Path-aware CI planner. Run via `npm run ci:changes`.
+ *
+ * Reads the list of files a push or pull request changed and decides which CI
+ * jobs have to run, so a change only pays for the checks that can be affected
+ * by it. The workflow (.github/workflows/ci.yml) only consumes the outputs;
+ * every decision lives here so it can be unit-tested (scripts/ci-changes.test.mjs).
+ *
+ * Usage:
+ *   node scripts/ci-changes.mjs --base <sha> [--head <ref>] [--github-output]
+ *   node scripts/ci-changes.mjs --base <sha> --list lint|format|specs
+ *   node scripts/ci-changes.mjs --full            (no usable base: run everything)
+ *
+ * Safety rules (a wrong "skip" is worse than a slow run):
+ *   - an unknown top-level file, a lockfile, a root config, or this planner and
+ *     the workflow itself => run EVERYTHING ("full")
+ *   - a workspace pulls in every workspace that depends on it (from package.json)
+ *   - a missing or unusable base => full
+ *   - spec names that go into a shell command are validated; anything odd => full
+ */
+import { execFileSync } from 'node:child_process'
+import { appendFileSync, existsSync, readFileSync, readdirSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const ROOT = dirname(dirname(fileURLToPath(import.meta.url)))
+
+/** Shard count used for a full Playwright run (ports 3100 + n - 1). */
+export const UI_SHARDS = 4
+const UI_BASE_PORT = 3100
+
+const DOC_RE = /^docs\/|\.md$/i
+const SAFE_SPEC_RE = /^tests\/ui\/[A-Za-z0-9._-]+\.spec\.ts$/
+
+/** Workspaces whose changes cannot affect the web app or the API e2e suite. */
+const ISOLATED = new Set(['@learning-hub/native', '@learning-hub/extension'])
+/** Workspaces whose behaviour the e2e suite only reaches by spawning a process. */
+const SPAWNED = new Set(['@learning-hub/cli', '@learning-hub/mcp', '@learning-hub/server'])
+
+export function readWorkspaces(root = ROOT) {
+  const out = []
+  for (const group of ['packages', 'apps']) {
+    const dir = join(root, group)
+    if (!existsSync(dir)) continue
+    for (const name of readdirSync(dir)) {
+      const file = join(dir, name, 'package.json')
+      if (!existsSync(file)) continue
+      const pkg = JSON.parse(readFileSync(file, 'utf8'))
+      const deps = Object.keys({ ...pkg.dependencies, ...pkg.devDependencies })
+      out.push({
+        name: pkg.name,
+        dir: `${group}/${name}`,
+        deps: deps.filter((d) => d.startsWith('@learning-hub/')),
+        hasTest: Boolean(pkg.scripts?.test),
+        hasTypecheck: Boolean(pkg.scripts?.typecheck),
+        vitest: /vitest/.test(pkg.scripts?.test ?? ''),
+      })
+    }
+  }
+  return out
+}
+
+function ownerOf(file, workspaces) {
+  return workspaces.find((w) => file.startsWith(`${w.dir}/`))
+}
+
+function isFullTrigger(file) {
+  if (file === '.github/workflows/ci.yml') return true
+  if (file === 'scripts/ci-changes.mjs' || file === 'scripts/ci-changes.test.mjs') return true
+  // Root-level files other than docs: lockfile, package.json, tsconfig, eslint,
+  // prettier, vitest, commitlint, husky... anything unknown is treated as global.
+  if (!file.includes('/') && !DOC_RE.test(file)) return true
+  if (file.startsWith('.husky/')) return true
+  if (file.startsWith('tests/') && !file.startsWith('tests/e2e/')) return true
+  return false
+}
+
+/**
+ * @param {string[]} files changed files, repo-relative, forward slashes
+ * @param {{workspaces?: ReturnType<typeof readWorkspaces>, full?: boolean, exists?: (f: string) => boolean}} [opts]
+ */
+export function plan(files, opts = {}) {
+  const workspaces = opts.workspaces ?? readWorkspaces()
+  const exists = opts.exists ?? ((f) => existsSync(join(ROOT, f)))
+  const changed = [...new Set(files.filter(Boolean))]
+  const nonDocs = changed.filter((f) => !DOC_RE.test(f))
+
+  const full = Boolean(opts.full) || nonDocs.some(isFullTrigger)
+  const e2eTouched = nonDocs.some((f) => f.startsWith('tests/e2e/'))
+  const e2eHelpersTouched = nonDocs.some(
+    (f) => f.startsWith('tests/e2e/helpers/') || /tsconfig|config/.test(f.split('/').pop() ?? ''),
+  )
+
+  // Workspaces changed directly, then everything that depends on them.
+  const closure = (seed) => {
+    const set = new Set(seed)
+    for (let grew = true; grew;) {
+      grew = false
+      for (const w of workspaces) {
+        if (!set.has(w.name) && w.deps.some((d) => set.has(d))) {
+          set.add(w.name)
+          grew = true
+        }
+      }
+    }
+    return set
+  }
+  const direct = new Set()
+  for (const f of nonDocs) {
+    const w = ownerOf(f, workspaces)
+    if (w) direct.add(w.name)
+  }
+  const affected = closure(direct)
+  const all = workspaces.map((w) => w.name)
+  const active = full ? new Set(all) : affected
+
+  const code = full || nonDocs.length > 0
+  // Only scripts, workflows and templates changed (no workspace code): static checks, no tests.
+  const noCodeTests = !full && direct.size === 0 && !e2eTouched
+
+  const typecheckWorkspaces = workspaces
+    .filter((w) => w.hasTypecheck && active.has(w.name))
+    .map((w) => w.name)
+  const unitWorkspaces = workspaces.filter((w) => w.hasTest && active.has(w.name))
+  const unitFull = unitWorkspaces.filter((w) => full || !w.vitest).map((w) => w.name)
+  const unitChanged = unitWorkspaces.filter((w) => !full && w.vitest).map((w) => w.name)
+
+  // e2e (vitest, API/CLI/MCP tiers).
+  let e2eMode = 'none'
+  if (full || e2eHelpersTouched) e2eMode = 'all'
+  else if ([...active].some((n) => SPAWNED.has(n))) e2eMode = 'all'
+  else if (e2eTouched || [...active].some((n) => !ISOLATED.has(n))) e2eMode = 'changed'
+  if (noCodeTests) e2eMode = 'none'
+
+  // Web build and browser suites.
+  const webName = '@learning-hub/web'
+  const webAffected = active.has(webName)
+  // A web change counts as "app code" unless it is a spec or a vitest unit test:
+  // those never change what the browser suites render.
+  const webSrcChanged =
+    full ||
+    nonDocs.some((f) => {
+      if (!f.startsWith('apps/web/')) return false
+      if (!f.startsWith('apps/web/tests/')) return true
+      if (f.startsWith('apps/web/tests/ui/') || f.startsWith('apps/web/tests/smoke/')) {
+        return !(f.endsWith('.spec.ts') && SAFE_SPEC_RE.test(f.slice('apps/web/'.length)))
+      }
+      return false
+    })
+  const others = new Set([...direct].filter((n) => n !== webName))
+  const depChanged = closure(others).has(webName)
+  const specsOnly = !full && !depChanged && webAffected && !webSrcChanged
+  const specFiles = nonDocs.filter(
+    (f) => f.startsWith('apps/web/tests/ui/') && f.endsWith('.spec.ts'),
+  )
+  const specs = specFiles
+    .map((f) => f.slice('apps/web/'.length))
+    .filter((f) => exists(`apps/web/${f}`))
+  const specsSafe = specs.every((s) => SAFE_SPEC_RE.test(s))
+
+  let uiMode = 'none'
+  let uiSpecs = []
+  if (webAffected) {
+    if (specsOnly && specsSafe) {
+      uiMode = specs.length > 0 ? 'specs' : 'none'
+      uiSpecs = specs
+    } else {
+      uiMode = 'full'
+    }
+  }
+  const shards = uiMode === 'full' ? UI_SHARDS : uiMode === 'specs' ? 1 : 0
+  const matrix = {
+    include: Array.from({ length: shards }, (_, i) => ({ shard: i + 1, port: UI_BASE_PORT + i })),
+  }
+  // The production build is only needed when a browser suite will consume it.
+  const build = uiMode !== 'none'
+  // Static export for the native shell: only when the web app or the shell inputs change.
+  const nativeBundle =
+    full || webSrcChanged || depChanged || [...direct].includes('@learning-hub/native')
+
+  return {
+    docs_only: String(!code),
+    code: String(code),
+    full: String(full),
+    typecheck_workspaces: JSON.stringify(typecheckWorkspaces),
+    typecheck_e2e: String(full || e2eMode !== 'none'),
+    unit_full: JSON.stringify(unitFull),
+    unit_changed: JSON.stringify(unitChanged),
+    unit: String(unitFull.length + unitChanged.length > 0),
+    e2e_mode: e2eMode,
+    check_api: String(full || webAffected),
+    build: String(build),
+    ui_mode: uiMode,
+    ui_specs: uiSpecs.join(' '),
+    ui_total: String(shards),
+    ui_matrix: JSON.stringify(matrix),
+    native_bundle: String(nativeBundle),
+  }
+}
+
+const LINTABLE = /\.(?:[cm]?[jt]sx?)$/
+const FORMATTABLE = /\.(?:[cm]?[jt]sx?|json|css|ya?ml|md|mdx|html)$/
+
+function diffFiles(base, head) {
+  const out = execFileSync(
+    'git',
+    ['diff', '--name-only', '--no-renames', '--diff-filter=ACMRTD', base, head],
+    { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 },
+  )
+  return out.split('\n').filter(Boolean)
+}
+
+function parseArgs(argv) {
+  const args = { head: 'HEAD' }
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i]
+    if (a === '--base') args.base = argv[++i]
+    else if (a === '--head') args.head = argv[++i]
+    else if (a === '--list') args.list = argv[++i]
+    else if (a === '--full') args.full = true
+    else if (a === '--github-output') args.githubOutput = true
+    else throw new Error(`unknown argument: ${a}`)
+  }
+  return args
+}
+
+function main() {
+  const args = parseArgs(process.argv.slice(2))
+  let files = []
+  let full = Boolean(args.full)
+  const base = args.base
+  if (!full && (!base || /^0+$/.test(base))) full = true
+  if (!full) {
+    try {
+      files = diffFiles(base, args.head)
+    } catch {
+      full = true
+    }
+  }
+
+  if (args.list) {
+    const live = files.filter((f) => existsSync(join(ROOT, f)))
+    const pick =
+      args.list === 'lint'
+        ? live.filter((f) => LINTABLE.test(f))
+        : args.list === 'format'
+          ? live.filter((f) => FORMATTABLE.test(f))
+          : []
+    process.stdout.write(`${pick.join('\n')}${pick.length ? '\n' : ''}`)
+    return
+  }
+
+  const result = plan(files, { full })
+  const lines = Object.entries(result).map(([k, v]) => `${k}=${v}`)
+  console.log(`files changed: ${files.length}${full ? ' (full run)' : ''}`)
+  for (const l of lines) console.log(l)
+  if (args.githubOutput && process.env.GITHUB_OUTPUT) {
+    appendFileSync(process.env.GITHUB_OUTPUT, `${lines.join('\n')}\n`)
+  }
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) main()
