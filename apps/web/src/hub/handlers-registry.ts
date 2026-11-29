@@ -159,6 +159,9 @@ import * as tasksCountersId from '../server/handlers/tasks-counters/[id]/route'
 import * as tasksCounters from '../server/handlers/tasks-counters/route'
 import * as graph from '../server/handlers/graph/route'
 import * as habitsCheckin from '../server/handlers/habits/checkin/route'
+import * as habitsIdEntries from '../server/handlers/habits/[id]/entries/route'
+import * as habitsIdInsights from '../server/handlers/habits/[id]/insights/route'
+import * as habitsIdPlan from '../server/handlers/habits/[id]/plan/route'
 import * as habitsId from '../server/handlers/habits/[id]/route'
 import * as habits from '../server/handlers/habits/route'
 import * as hudCapture from '../server/handlers/hud/capture/route'
@@ -507,6 +510,9 @@ add('graph', graph)
 add('habits', habits)
 add('habits/checkin', habitsCheckin)
 add('habits/[id]', habitsId)
+add('habits/[id]/entries', habitsIdEntries)
+add('habits/[id]/insights', habitsIdInsights)
+add('habits/[id]/plan', habitsIdPlan)
 add('hud/capture', hudCapture)
 add('hud/quick-review', hudQuickReview)
 add('ideas', ideas)

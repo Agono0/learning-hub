@@ -658,6 +658,44 @@ export const habitLogs = table(
   (t) => [uniqueIndex('habit_logs_day_idx').on(t.habitId, t.date)],
 )
 
+/**
+ * Habit plan (spec 08 file 04): the schedule and settings layered on a
+ * habit without touching the original columns. Schedule and target are
+ * JSON text validated by the core habit rules before they are saved.
+ */
+export const habitPlans = table('habit_plans', {
+  habitId: integer('habit_id')
+    .primaryKey()
+    .references(() => habits.id),
+  schedule: text('schedule').notNull().default('{"type":"daily"}'),
+  target: text('target'),
+  pausedFrom: text('paused_from'),
+  pausedTo: text('paused_to'),
+  reminderMinutes: integer('reminder_minutes'),
+  stackAfter: text('stack_after'),
+  weekStart: integer('week_start').notNull().default(1),
+  lateNight: integer('late_night', { mode: 'boolean' }).notNull().default(false),
+  createdOn: text('created_on').notNull(),
+  updatedAt: text('updated_at').notNull(),
+})
+
+/** Check-ins with a state; one row per habit and local day. */
+export const habitEntries = table(
+  'habit_entries',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    habitId: integer('habit_id')
+      .notNull()
+      .references(() => habits.id),
+    localDate: text('local_date').notNull(), // YYYY-MM-DD, local
+    state: text('state').notNull().default('done'), // done|repaired|skipped
+    value: real('value'),
+    source: text('source').notNull().default('app'),
+    createdAt: text('created_at').notNull(),
+  },
+  (t) => [uniqueIndex('habit_entries_day_idx').on(t.habitId, t.localDate)],
+)
+
 /** Commitment devices: a weekly metric threshold plus visible stakes. */
 export const commitments = table('commitments', {
   id: integer('id').primaryKey({ autoIncrement: true }),

@@ -1,0 +1,49 @@
+import {
+  canSkip,
+  dateRange,
+  dayKey,
+  habitStats,
+  isPaused,
+  planRepair,
+  shiftHabitDate,
+} from '@learning-hub/core'
+import { getHabit, getHabitPlan, habitContextFor, listHabitEntries } from '@learning-hub/db'
+import { tzOffsetFromQuery } from '@/lib/api'
+
+type Params = { params: Promise<{ id: string }> }
+
+/**
+ * GET /api/habits/[id]/insights?tzOffset=N: the stats card and the calendar
+ * strip for one habit. Returns the 7/30/90 day adherence with separate
+ * counts, the trend, the streaks, the last 90 days as a day list (state per
+ * day, scheduled or not, paused or not) and whether Skip and Repair can be
+ * used right now. All rules come from the core habit module.
+ */
+export async function GET(req: Request, { params }: Params) {
+  const habitId = Number.parseInt((await params).id, 10)
+  if (!Number.isInteger(habitId)) return Response.json({ error: 'Invalid id' }, { status: 400 })
+  const habit = getHabit(habitId)
+  if (!habit) return Response.json({ error: 'Habit not found' }, { status: 404 })
+
+  const tz = tzOffsetFromQuery(req)
+  const today = dayKey(new Date(), tz)
+  const plan = getHabitPlan(habitId)
+  const ctx = habitContextFor(habit.createdAt, plan)
+  const entries = listHabitEntries(habitId)
+  const byDate = new Map(entries.map((e) => [e.localDate, e.state]))
+
+  const days = dateRange(shiftHabitDate(today, -89), today).map((date) => ({
+    date,
+    state: byDate.get(date) ?? null,
+    paused: isPaused(ctx.pause, date),
+  }))
+
+  return Response.json({
+    today,
+    plan,
+    stats: habitStats(ctx, entries, today),
+    days,
+    canSkip: canSkip(ctx, entries, today),
+    repair: planRepair(ctx, entries, today),
+  })
+}

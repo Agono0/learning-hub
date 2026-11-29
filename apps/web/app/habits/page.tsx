@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { CalendarCheck, Coffee, Link2, PartyPopper, Plus, Trash2 } from 'lucide-react'
 import { DOPAMINE_MENU, type DopamineType } from '@learning-hub/core/src/habits'
 import { dayKey } from '@learning-hub/core/src/streaks'
+import { createTranslator } from '@learning-hub/core'
 import { apiGet, apiSend } from '@/lib/transport'
 import { Callout, EmptyState, IconButton, PageHeader, Skeleton } from '@/ui'
 import { ClayIn } from '@/lib/motion'
@@ -20,6 +21,8 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
+import { HabitInsights } from '@/components/habits/HabitInsights'
+import { useStoredSetting } from '@/lib/settings-store'
 import { useGsapCountUp } from '@/lib/useGsapCountUp'
 import { SimpleCounters } from '@/components/tasks/SimpleCounters'
 
@@ -74,6 +77,8 @@ export default function HabitsPage() {
   const [dopamineFilter, setDopamineFilter] = useState<DopamineType | 'all'>('all')
   // Habit id awaiting destructive confirmation (AlertDialog) — null = none.
   const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null)
+  const [insightId, setInsightId] = useState<number | null>(null)
+  const locale = useStoredSetting<string>('language.locale')
 
   const habitsQ = useQuery({
     queryKey: ['habits'],
@@ -245,6 +250,29 @@ export default function HabitsPage() {
               </div>
             ))}
           </div>
+        </div>
+      )}
+
+      {/* per-habit insights (stats card, calendar strip, skip and repair) */}
+      {habits.length > 0 && (
+        <div className="panel space-y-3">
+          <SectionHeader
+            icon={CalendarCheck}
+            title={createTranslator(locale).t('habits.insights.title')}
+          />
+          <div className="flex flex-wrap gap-2">
+            {habits.map((h) => (
+              <button
+                key={h.id}
+                type="button"
+                className={`btn ${(insightId ?? habits[0]!.id) === h.id ? 'bg-hub-accent text-white' : ''}`}
+                onClick={() => setInsightId(h.id)}
+              >
+                {h.name}
+              </button>
+            ))}
+          </div>
+          <HabitInsights habitId={insightId ?? habits[0]!.id} locale={locale} />
         </div>
       )}
 
