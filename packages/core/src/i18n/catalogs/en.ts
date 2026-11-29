@@ -693,4 +693,12 @@ export const en: Record<string, string> = {
   'database.presentation.trash': 'Trash row',
   'database.presentation.rows': 'rows',
   'database.presentation.actions': 'Actions',
+  // 5d-1: language numerals
+  'settings.language.numerals.label': 'Numerals',
+  'settings.language.numerals.description': 'Digit style for numbers and dates on this device.',
+  'settings.language.numerals.auto': 'Automatic',
+  'settings.language.numerals.latn': 'Western digits (0123)',
+  'settings.language.numerals.arab': 'Arabic-Indic digits (٠١٢٣)',
+  'settings.language.numerals.audienceNote':
+    'Changes how numbers look on this device only. Exports keep Western digits.',
 }

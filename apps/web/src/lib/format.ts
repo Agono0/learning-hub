@@ -15,17 +15,22 @@ export function currentLocale(): string {
   return readStoredSetting<string>('language.locale')
 }
 
+/** Active numeral preference from `language.numerals` ('auto' | 'latn' | 'arab'). */
+function currentNumerals(): string {
+  return readStoredSetting<string>('language.numerals')
+}
+
 /** Active calendar from `language.calendar` ('gregorian' | 'hijri'). */
 function currentCalendar(): string {
   return readStoredSetting<string>('language.calendar')
 }
 
 export function formatAppNumber(value: number, options?: Intl.NumberFormatOptions): string {
-  return formatNumber(value, currentLocale(), options)
+  return formatNumber(value, currentLocale(), options, currentNumerals())
 }
 
 export function formatAppMinutes(totalMinutes: number): string {
-  return formatMinutes(totalMinutes, currentLocale())
+  return formatMinutes(totalMinutes, currentLocale(), currentNumerals())
 }
 
 export function formatAppDate(date: Date, options?: Intl.DateTimeFormatOptions): string {
@@ -33,37 +38,49 @@ export function formatAppDate(date: Date, options?: Intl.DateTimeFormatOptions):
 }
 
 export function formatAppTime(date: Date, options?: Intl.DateTimeFormatOptions): string {
-  return formatTime(date, currentLocale(), {
-    calendar: currentCalendar() === 'hijri' ? 'islamic-umalqura' : 'gregory',
-    ...options,
-  })
+  return formatTime(
+    date,
+    currentLocale(),
+    {
+      calendar: currentCalendar() === 'hijri' ? 'islamic-umalqura' : 'gregory',
+      ...options,
+    },
+    currentNumerals(),
+  )
 }
 
 /** Dates carry the user's calendar choice (LAN-004): Hijri when selected. */
 export function formatAppDateTime(date: Date, options?: Intl.DateTimeFormatOptions): string {
-  return formatDate(date, currentLocale(), {
-    calendar: currentCalendar() === 'hijri' ? 'islamic-umalqura' : 'gregory',
-    ...options,
-  })
+  return formatDate(
+    date,
+    currentLocale(),
+    {
+      calendar: currentCalendar() === 'hijri' ? 'islamic-umalqura' : 'gregory',
+      ...options,
+    },
+    currentNumerals(),
+  )
 }
 
 /**
- * Reactive variant for components: re-renders when `language.locale` or
- * `language.calendar` changes (both apply 'live' per the registry).
+ * Reactive variant for components: re-renders when `language.locale`,
+ * `language.calendar` or `language.numerals` changes (all apply 'live' per the registry).
  */
 export function useAppFormatters() {
   const locale = useStoredSetting<string>('language.locale')
   const calendar = useStoredSetting<string>('language.calendar')
+  const numerals = useStoredSetting<string>('language.numerals')
   const cal = calendar === 'hijri' ? 'islamic-umalqura' : 'gregory'
   return {
     locale,
     calendar,
+    numerals,
     number: (value: number, options?: Intl.NumberFormatOptions) =>
-      formatNumber(value, locale, options),
-    minutes: (totalMinutes: number) => formatMinutes(totalMinutes, locale),
+      formatNumber(value, locale, options, numerals),
+    minutes: (totalMinutes: number) => formatMinutes(totalMinutes, locale, numerals),
     date: (date: Date, options?: Intl.DateTimeFormatOptions) =>
-      formatDate(date, locale, { calendar: cal, ...options }),
+      formatDate(date, locale, { calendar: cal, ...options }, numerals),
     time: (date: Date, options?: Intl.DateTimeFormatOptions) =>
-      formatTime(date, locale, { calendar: cal, ...options }),
+      formatTime(date, locale, { calendar: cal, ...options }, numerals),
   }
 }

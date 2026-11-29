@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { CATALOGS } from '../src/i18n/index'
 import {
   SETTINGS_REGISTRY,
   SETTINGS_SECTIONS,
@@ -70,6 +71,31 @@ describe('settings registry (SET-003, SET-004)', () => {
       'language.locale',
     )
     expect(settingsInSection(SETTINGS_REGISTRY, 'study').length).toBeGreaterThan(0)
+  })
+
+  it('rejects requiresReload on a live setting (SET-006)', () => {
+    expect(() => defineRegistry([{ ...base, requiresReload: true }])).toThrow(/requires a reload/)
+    expect(() => defineRegistry([{ ...base, requiresReload: true, apply: 'reload' }])).not.toThrow()
+    expect(SETTINGS_REGISTRY.get('language.direction-override')?.requiresReload).toBe(true)
+  })
+
+  it('declares the numerals setting with an audience note (LAN-006, SET-007)', () => {
+    const def = SETTINGS_REGISTRY.get('language.numerals')!
+    expect(def.options).toEqual(['auto', 'latn', 'arab'])
+    expect(def.default).toBe('auto')
+    expect(def.scope).toBe('account')
+    expect(def.apply).toBe('live')
+    expect(def.audienceNote).toBe('settings.language.numerals.audienceNote')
+    expect(loadSetting(def, 'arab').value).toBe('arab')
+    expect(loadSetting(def, 'bogus')).toEqual({ value: 'auto', fellBack: true })
+  })
+
+  it('every audience note resolves in both catalogs (SET-007)', () => {
+    for (const def of SETTINGS_REGISTRY.values()) {
+      if (!def.audienceNote) continue
+      expect(CATALOGS.en[def.audienceNote], def.id).toBeTruthy()
+      expect(CATALOGS.ar[def.audienceNote], def.id).toBeTruthy()
+    }
   })
 
   it('declares every section with a catalog entry name pattern', () => {

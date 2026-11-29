@@ -51,6 +51,10 @@ export interface SettingDef {
   scope: SettingScope
   /** Whether a change applies live or needs a reload (SET-006). */
   apply: 'live' | 'reload'
+  /** True when a change needs a reload before it takes effect (SET-006). Requires apply 'reload'. */
+  requiresReload?: boolean
+  /** Catalog key for a note on who or what a change affects (SET-007). */
+  audienceNote?: string
   /** Allowed values for type 'enum'. */
   options?: readonly string[]
   /** Min/max for type 'number'. */
@@ -81,6 +85,9 @@ export function defineRegistry(defs: readonly SettingDef[]): Map<string, Setting
       throw new Error(`setting ${def.id} has unknown section ${def.section}`)
     }
     if (map.has(def.id)) throw new Error(`duplicate setting id: ${def.id}`)
+    if (def.requiresReload && def.apply !== 'reload') {
+      throw new Error(`setting ${def.id} requires a reload but does not apply on reload`)
+    }
     if (def.type === 'enum' && (!def.options || def.options.length === 0)) {
       throw new Error(`enum setting ${def.id} declares no options`)
     }
@@ -312,5 +319,19 @@ export const SETTINGS_REGISTRY = defineRegistry([
     default: 'auto',
     scope: 'device',
     apply: 'reload',
+    requiresReload: true,
+  },
+  {
+    id: 'language.numerals',
+    section: 'language',
+    labelKey: 'settings.language.numerals.label',
+    descriptionKey: 'settings.language.numerals.description',
+    audienceNote: 'settings.language.numerals.audienceNote',
+    type: 'enum',
+    options: ['auto', 'latn', 'arab'],
+    default: 'auto',
+    scope: 'account',
+    apply: 'live',
+    keywords: { en: ['digits', 'numbers', 'arabic-indic'], ar: ['ارقام', 'أرقام'] },
   },
 ])

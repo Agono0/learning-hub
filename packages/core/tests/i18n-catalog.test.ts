@@ -51,6 +51,16 @@ describe('i18n core (I18N-001, LAN-002)', () => {
     }
   })
 
+  it('has the 5d-1 numerals keys in both locales and the full catalog count', () => {
+    const keys = ['label', 'description', 'auto', 'latn', 'arab', 'audienceNote'].map(
+      (k) => `settings.language.numerals.${k}`,
+    )
+    for (const locale of SUPPORTED_LOCALES) {
+      for (const key of keys) expect(CATALOGS[locale][key], `${locale}:${key}`).toBeTruthy()
+      expect(Object.keys(CATALOGS[locale]).length).toBe(633)
+    }
+  })
+
   it('formats numbers and durations with Latin digits in every locale', () => {
     expect(formatNumber(1234.5, 'ar')).toContain('1')
     expect(formatMinutes(75, 'ar')).toBe('1:15')
