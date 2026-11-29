@@ -136,3 +136,162 @@ Research input: `../research/quizlet-inventory-01-study-modes-srs.md` and `../re
 Research input: `../research/mochi-inventory-01-cards-templates-srs.md` (official mutable docs, nothing validated; use only the Mochi-specific deltas).
 
 Research input: `../research/brainscape-inventory-01-confidence-srs.md`. The Brainscape formula is proprietary and unknown, confidence ratings are self-report, and the intervals quoted are approximate, so none of it is a basis for our parameters.
+
+## Added entries (SCH-009 onward)
+
+Written at branch head `1233fd7a` in the full template (`../00-entry-template.md`). The comparison above and SCH-001 to SCH-008 are left exactly as they are. Grounded in `packages/core/src` (`fsrs.ts`, `fsrs-optimizer.ts`, `review.ts`, `retention-planner/`) read at that commit.
+
+### SCH-009 A scheduler or weight change never silently reschedules existing cards
+
+- **Parent / sub-features:** SCH-001, SCH-002. Children SCH-009.1 (preview), SCH-009.2 (apply), SCH-009.3 (revert).
+- **What it does:** Changing the FSRS weights, the library version or the decay constant shows the effect on the existing cards before it applies, and applying it is one action that can be reverted.
+- **Rules and edge cases:**
+  - 1. The preview recomputes the next due date for a sample of the learner's own cards under the new weights and shows how many move earlier and how many later.
+  - 2. Cards already due today are shown separately, because moving them is what a learner notices first.
+  - 3. The apply step records the previous weights with their evaluation, so a revert is exact (SCH-002.3).
+  - 4. A library version change is treated as a weight change for this purpose, because it can change intervals without any setting moving.
+  - 5. Nothing applies automatically on an app update; the learner is asked once, with the preview.
+  - 6. Declining leaves the old weights in force and the question is not asked again until the next change.
+  - 7. A revert restores the previous weights and does not touch `revlog`, so the history stays intact and the next review uses the restored weights.
+  - 8. The preview states the sample size and that it is a sample, not every card.
+  - 9. A test applies new weights, asserts the moved counts match a fixed fixture, then reverts and asserts every due date is back.
+  - 10. The decay constant and any other scheduler constant are named in the record, so a later reader knows exactly what changed.
+- **Data:** `scheduler_settings(workspace_id, weights JSON, decay, library_version, applied_at, previous JSON)` (`new`).
+- **API and events:** `POST /api/scheduler/preview`, `POST /api/scheduler/apply`, `POST /api/scheduler/revert` (`new`). Events `scheduler.weights.applied`, `scheduler.weights.reverted`.
+- **UI:** the scheduler settings screen with the preview and the revert.
+- **Repo placement:** `packages/core/src/fsrs.ts`, `fsrs-optimizer.ts` (`[~]` exist), core `packages/core/src/scheduler/apply.ts` (`new`), tests (`new`).
+- **Dependencies:** SCH-001, SCH-002, SES-003.
+- **Acceptance:**
+  - [ ] The preview shows earlier and later counts on a stated sample.
+  - [ ] Cards due today are shown separately.
+  - [ ] Nothing applies on an update without a confirmation.
+  - [ ] A revert restores every due date in the fixture.
+  - [ ] The record names the constants that changed.
+- **Test plan:** a fixed-fixture preview test; an apply-revert round trip; a decline test; a library-version test.
+- **Sources:** our design; `FSRS6_DEFAULT_DECAY` and the optimizer functions are read in the tree.
+- **Baseline:** `[~]` weights and an optimizer exist; there is no apply, preview or revert path.
+- **Arabic and RTL:** The screen mirrors; the numbers use the reader's locale.
+
+### SCH-010 Suspended and buried cards are excluded from every forecast, and the count is shown
+
+- **Parent / sub-features:** SCH-006, SCH-007. Children SCH-010.1 (forecast), SCH-010.2 (readiness).
+- **What it does:** A suspended card is out of the queue, the forecast and the readiness number, a buried card is out until its bury time, and both counts are visible so a learner is not surprised by a low forecast.
+- **Rules and edge cases:**
+  - 1. `cards.suspended` and `buryUntil` are the two states, and every queue path honours them (the selector already honours `buryUntil`).
+  - 2. The forecast excludes suspended cards entirely and states how many it excluded.
+  - 3. A buried card is included in the forecast for days after its bury time and excluded before it, which is the honest reading of a temporary removal.
+  - 4. Readiness excludes suspended cards from the predicted share and counts them separately (RDY-001 rule 3), so suspending a hard card cannot inflate readiness.
+  - 5. The deck screen shows suspended and buried counts with a link to the card browser filter.
+  - 6. Unsuspending a card restores its due date rather than rescheduling it to today, unless the due date has passed, in which case it joins today's queue and the UI says so.
+  - 7. A leech suspended by the leech action (SCH-007.3) is counted in the suspended total and is listed in the leech list too, without double counting in the queue.
+  - 8. A test suspends, buries and unsuspends cards and asserts the queue, the forecast and the readiness numbers at each step.
+  - 9. The exclusion counts are part of the exported stats (CST-008) so the numbers travel with their caveat.
+  - 10. A card suspended by a bulk action records the action, so a support question about a mass suspension has an answer.
+- **Data:** existing `cards.suspended` and `cards.buryUntil`.
+- **API and events:** part of the deck and forecast routes. Events `card.suspended`, `card.buried`.
+- **UI:** the deck header counts and the forecast's exclusion line.
+- **Repo placement:** `packages/core/src/review.ts`, `packages/core/src/fsrs.ts` (`[~]` exist), core `packages/core/src/scheduler/exclusions.ts` (`new`), tests (`new`).
+- **Dependencies:** SCH-006, SCH-007, RDY-001, CST-008.
+- **Acceptance:**
+  - [ ] Suspended cards are absent from the queue and the forecast.
+  - [ ] Buried cards are excluded only before their bury time.
+  - [ ] Readiness counts suspended cards separately.
+  - [ ] Unsuspending restores the due date.
+  - [ ] The exclusion counts appear in the exported stats.
+- **Test plan:** a suspend-bury-unsuspend matrix test; a forecast exclusion test; a readiness exclusion test.
+- **Sources:** our design; `buryUntil` and `suspended` are read in the tree.
+- **Baseline:** `[~]` both states exist and the selector honours burying; the forecast and readiness do not report exclusions.
+- **Arabic and RTL:** No direction-specific behavior beyond number formatting.
+
+### SCH-011 An imported deck keeps its own settings and changes no other deck
+
+- **Parent / sub-features:** SCH-003, SCH-005, SCH-006. Related IMP-003.
+- **What it does:** A deck that arrives from an import or a shared channel brings its own retention target, learning steps and limits, and applying them touches only that deck.
+- **Rules and edge cases:**
+  - 1. The settings travel with the deck in the export and the channel manifest, and a missing setting falls back to the learner's default rather than to zero.
+  - 2. Applying imported settings is a choice, shown with the values, and the default is to keep the learner's own defaults.
+  - 3. A setting outside our accepted range is clamped and the clamp is reported, not rejected silently (SCH-003 range 0.70 to 0.97).
+  - 4. A deck imported under a parent deck does not change the parent's limits (SCH-006.4), and the parent cap still applies to it.
+  - 5. A shared channel update can carry a settings change, and it is applied only if the learner accepted settings from that channel.
+  - 6. A deck that arrives with a retention target different from the learner's other decks shows that difference in the deck list, so a surprising workload has a visible cause.
+  - 7. Applying settings never reschedules existing cards; the new values affect future scheduling decisions, and the screen says so.
+  - 8. A test imports a deck with all three settings, accepts them, and asserts the other decks' values are unchanged.
+  - 9. A test imports an out-of-range retention target and asserts the clamp and the report line.
+  - 10. The deck's settings are exported back out unchanged (IMP-012).
+- **Data:** deck settings rows (`new` for the three settings per deck).
+- **API and events:** the import and channel paths. Events `deck.settings.imported`.
+- **UI:** the import confirmation with the settings, and a marker in the deck list.
+- **Repo placement:** core `packages/core/src/scheduler/deck-settings.ts` (`new`), `packages/core/src/share-channels/engine.ts` (`[~]` exists), tests (`new`).
+- **Dependencies:** SCH-003, SCH-005, SCH-006, IMP-003, SCH-012.
+- **Acceptance:**
+  - [ ] Settings travel with the deck and fall back to defaults when absent.
+  - [ ] Applying them is a choice and the default keeps the learner's own.
+  - [ ] An out-of-range value is clamped and reported.
+  - [ ] Other decks are unchanged.
+  - [ ] Applying settings does not reschedule existing cards.
+- **Test plan:** a three-setting import test; a clamp test; an other-decks-unchanged test; an export round trip.
+- **Sources:** our design; the channel engine and its merge rules are read in `packages/core/src/share-channels/engine.ts`.
+- **Baseline:** `[ ]` no per-deck settings exist.
+- **Arabic and RTL:** Deck names keep their script; the settings screen mirrors.
+
+### SCH-012 A retention recommendation states its inputs and refuses without them
+
+- **Parent / sub-features:** SCH-003.3, SCH-008. Children SCH-012.1 (inputs), SCH-012.2 (refusal).
+- **What it does:** The planner can recommend a retention target from the exam date and the learner's capacity, and it refuses to recommend when either input is missing rather than inventing one.
+- **Rules and edge cases:**
+  - 1. The inputs are the exam date (from `exam_dates`) and a daily capacity in minutes, and both are required (`retention-planner/recommend.ts` is the existing module).
+  - 2. A recommendation is shown as a range with the workload it implies, not as a single number presented as optimal.
+  - 3. The simulation behind it comes from `retention-planner/simulate.ts` and its assumptions are shown (SCH-008.2).
+  - 4. Without an exam date the planner refuses and says what to add, because a recommendation without a deadline is a guess.
+  - 5. Without a capacity it refuses too, and offers the learner's measured average daily time from `revlog` as a stated default the learner can accept.
+  - 6. A recommendation that would require more reviews than the capacity allows is shown as unreachable with the shortfall (RDY-003 rule 3).
+  - 7. The recommendation never changes a setting; it proposes, and applying is a separate action with its own preview (SCH-009).
+  - 8. A test with a fixed exam date and capacity asserts the range and the shortfall case.
+  - 9. The recommendation states the review count it simulated, so a reader can judge the sample.
+  - 10. `retention-planner/validate.ts` is the validator for the inputs, and a test asserts an invalid date or a zero capacity is refused by it.
+- **Data:** reads `exam_dates`, `revlog`; no new table.
+- **API and events:** `GET /api/scheduler/recommendation` (`new`). Events none.
+- **UI:** the recommendation panel in the deck settings.
+- **Repo placement:** `packages/core/src/retention-planner/` (`[~]` exists: `model.ts`, `simulate.ts`, `recommend.ts`, `timing.ts`, `validate.ts`), tests (`new`).
+- **Dependencies:** SCH-003, SCH-008, RDY-003.
+- **Acceptance:**
+  - [ ] Both inputs are required and the refusal says what is missing.
+  - [ ] The output is a range with its workload.
+  - [ ] Assumptions are shown.
+  - [ ] An unreachable recommendation shows the shortfall.
+  - [ ] Applying is a separate action.
+- **Test plan:** a fixed-input range test; a missing-input test; a shortfall test; a validator test.
+- **Sources:** our design; the planner modules are read in the tree.
+- **Baseline:** `[~]` the planner modules exist; the recommendation screen and its refusals do not.
+- **Arabic and RTL:** The panel mirrors; dates use the reader's locale.
+
+### SCH-013 Every scheduling decision carries the version that produced it
+
+- **Parent / sub-features:** SCH-001. Children SCH-013.1 (stamp), SCH-013.2 (replay).
+- **What it does:** Each scheduled decision records the scheduler version and weight set that produced it, so a replay on another device or after an upgrade can reproduce the same interval or explain why it cannot.
+- **Rules and edge cases:**
+  - 1. The version stamp is a short identifier of the scheduler code and the weights, stored with the review's resulting state.
+  - 2. A replay with the same stamp and the same inputs produces the same next interval, which is the property the golden-vector test asserts (SCH-001 acceptance).
+  - 3. A replay with a different stamp does not pretend to reproduce; it reports the stamp difference, so a support question gets a real answer.
+  - 4. The stamp does not include a timestamp or a random value, so two devices on the same version produce the same stamp.
+  - 5. A weight change produces a new stamp (SCH-009), which is why the change record and the stamp agree.
+  - 6. The stamp is exported with the card and its history (CST-008), so an imported history carries its provenance.
+  - 7. An imported Anki history has no stamp of ours and is recorded as such, not given a fabricated one (IMP-007).
+  - 8. A test replays a fixed script under two stamps and asserts the same intervals for the same stamp and a reported difference across stamps.
+  - 9. The stamp is short enough to read in a card's history row and long enough to be unique per weight set.
+  - 10. A scheduler upgrade keeps the old stamp resolvable, so an old history row can still be explained.
+- **Data:** a `scheduler_stamp` field on the review result (`new`).
+- **API and events:** part of the review path. Events none.
+- **UI:** the stamp in the card history detail.
+- **Repo placement:** `packages/core/src/fsrs.ts` (`[~]`), core `packages/core/src/scheduler/stamp.ts` (`new`), tests (`new`).
+- **Dependencies:** SCH-001, SCH-009, CST-001, IMP-007.
+- **Acceptance:**
+  - [ ] Every decision carries a stamp.
+  - [ ] The same stamp and inputs replay to the same interval.
+  - [ ] A different stamp reports the difference instead of reproducing.
+  - [ ] The stamp has no time or random component.
+  - [ ] An imported history is marked as unstamped, not fabricated.
+- **Test plan:** a replay test under two stamps; a stamp-determinism test across two devices; an import test.
+- **Sources:** our design; the golden-vector requirement is SCH-001's acceptance.
+- **Baseline:** `[ ]` no stamp exists.
+- **Arabic and RTL:** The stamp is ASCII and left to right; the history row around it mirrors.
