@@ -1,0 +1,29 @@
+import { z } from 'zod'
+import { updateStoredDatabaseCell, deleteStoredDatabaseRow } from '@learning-hub/db'
+import { readJson, withRoute } from '@/lib/api'
+import { databaseAction, databaseScope, entityId, cell } from '../../../route'
+type Context = { params: Promise<{ id: string; rowId: string }> }
+export const PATCH = withRoute(async (req: Request, ctx: Context) => {
+  const { id, rowId } = await ctx.params
+  const input = await readJson(
+    req,
+    z.discriminatedUnion('action', [
+      z.object({ action: z.literal('cell'), propertyId: entityId, value: cell }).strict(),
+      z.object({ action: z.literal('restore') }).strict(),
+    ]),
+  )
+  return databaseAction(() =>
+    Response.json({
+      row:
+        input.action === 'restore'
+          ? deleteStoredDatabaseRow(id, databaseScope(req), rowId, false)
+          : updateStoredDatabaseCell(id, databaseScope(req), rowId, input.propertyId, input.value),
+    }),
+  )
+})
+export const DELETE = withRoute(async (req: Request, ctx: Context) => {
+  const { id, rowId } = await ctx.params
+  return databaseAction(() =>
+    Response.json({ row: deleteStoredDatabaseRow(id, databaseScope(req), rowId, true) }),
+  )
+})

@@ -1,0 +1,165 @@
+import { mkdtempSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { beforeAll, expect, it, vi } from 'vitest'
+process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'databases-api-')), 'db.sqlite')
+let H: {
+  root: typeof import('@/server/handlers/databases/route')
+  detail: typeof import('@/server/handlers/databases/[id]/route')
+  properties: typeof import('@/server/handlers/databases/[id]/properties/route')
+  rows: typeof import('@/server/handlers/databases/[id]/rows/route')
+  row: typeof import('@/server/handlers/databases/[id]/rows/[rowId]/route')
+  views: typeof import('@/server/handlers/databases/[id]/views/route')
+  workspaces: typeof import('@/server/handlers/workspaces/route')
+}
+const req = (path: string, method = 'GET', body?: unknown) =>
+  new Request(`http://localhost/api/${path}`, {
+    method,
+    headers: body === undefined ? {} : { 'content-type': 'application/json' },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  })
+const ctx = (id: string) => ({ params: Promise.resolve({ id }) })
+beforeAll(async () => {
+  H = {
+    root: await import('@/server/handlers/databases/route'),
+    detail: await import('@/server/handlers/databases/[id]/route'),
+    properties: await import('@/server/handlers/databases/[id]/properties/route'),
+    rows: await import('@/server/handlers/databases/[id]/rows/route'),
+    row: await import('@/server/handlers/databases/[id]/rows/[rowId]/route'),
+    views: await import('@/server/handlers/databases/[id]/views/route'),
+    workspaces: await import('@/server/handlers/workspaces/route'),
+  }
+})
+it('serves scoped collections, typed rows and independently persisted view configurations', async () => {
+  const { workspace: w } = await (
+    await H.workspaces.POST(req('workspaces', 'POST', { action: 'create', name: 'API DB' }))
+  ).json()
+  const scope = `workspaceId=${w.id}`
+  const created = await H.root.POST(req(`databases?${scope}`, 'POST', { title: 'Reading' }))
+  expect(created.status).toBe(201)
+  const { database: d } = await created.json()
+  expect((await H.root.GET(req('databases'))).status).toBe(400)
+  expect(
+    (await H.detail.GET(req(`databases/${d.id}?workspaceId=${'0'.repeat(26)}`), ctx(d.id))).status,
+  ).toBe(404)
+  const added = await H.properties.POST(
+    req(`databases/${d.id}/properties?${scope}`, 'POST', {
+      action: 'add',
+      name: 'Score',
+      type: 'number',
+    }),
+    ctx(d.id),
+  )
+  expect(added.status).toBe(200)
+  const property = (await added.json()).database.properties.find(
+    (p: { type: string }) => p.type === 'number',
+  )
+  const rowResponse = await H.rows.POST(
+    req(`databases/${d.id}/rows?${scope}`, 'POST', {
+      title: 'Arabic',
+      values: { [property.id]: 0 },
+    }),
+    ctx(d.id),
+  )
+  expect(rowResponse.status).toBe(201)
+  const { row } = await rowResponse.json(),
+    rowCtx = { params: Promise.resolve({ id: d.id, rowId: row.id }) }
+  expect(
+    (
+      await H.row.PATCH(
+        req(`databases/${d.id}/rows/${row.id}?${scope}`, 'PATCH', {
+          action: 'cell',
+          propertyId: property.id,
+          value: 'bad',
+        }),
+        rowCtx,
+      )
+    ).status,
+  ).toBe(400)
+  expect(
+    (
+      await H.row.PATCH(
+        req(`databases/${d.id}/rows/${row.id}?${scope}`, 'PATCH', {
+          action: 'cell',
+          propertyId: property.id,
+          value: 7,
+        }),
+        rowCtx,
+      )
+    ).status,
+  ).toBe(200)
+  const query = await (
+    await H.rows.GET(req(`databases/${d.id}/rows?${scope}&limit=1`), ctx(d.id))
+  ).json()
+  expect(query.total).toBe(1)
+  expect(query.rows[0].values[property.id]).toBe(7)
+  expect(
+    (await H.rows.GET(req(`databases/${d.id}/rows?${scope}&limit=1001`), ctx(d.id))).status,
+  ).toBe(400)
+  expect(
+    (
+      await H.views.POST(
+        req(`databases/${d.id}/views?${scope}`, 'POST', { action: 'delete', id: d.defaultViewId }),
+        ctx(d.id),
+      )
+    ).status,
+  ).toBe(400)
+  expect(
+    (
+      await H.views.POST(
+        req(`databases/${d.id}/views?${scope}`, 'POST', {
+          action: 'duplicate',
+          id: d.defaultViewId,
+        }),
+        ctx(d.id),
+      )
+    ).status,
+  ).toBe(200)
+  expect(
+    (await H.row.DELETE(req(`databases/${d.id}/rows/${row.id}?${scope}`, 'DELETE'), rowCtx)).status,
+  ).toBe(200)
+  expect(
+    (await (await H.rows.GET(req(`databases/${d.id}/rows?${scope}`), ctx(d.id))).json()).total,
+  ).toBe(0)
+  expect(
+    (
+      await H.row.PATCH(
+        req(`databases/${d.id}/rows/${row.id}?${scope}`, 'PATCH', { action: 'restore' }),
+        rowCtx,
+      )
+    ).status,
+  ).toBe(200)
+  const detail = await (await H.detail.GET(req(`databases/${d.id}?${scope}`), ctx(d.id))).json()
+  expect(detail.database.rows).toEqual([])
+  expect(detail.rowCount).toBe(1)
+})
+it('rejects undeclared fields and invalid identities before mutation', async () => {
+  const { workspace: w } = await (
+    await H.workspaces.POST(req('workspaces', 'POST', { action: 'create', name: 'Strict DB' }))
+  ).json()
+  expect(
+    (
+      await H.root.POST(
+        req(`databases?workspaceId=${w.id}`, 'POST', { title: 'Wrong', owner: 'foreign' }),
+      )
+    ).status,
+  ).toBe(400)
+  expect(
+    (await H.detail.GET(req(`databases/invalid?workspaceId=${w.id}`), ctx('invalid'))).status,
+  ).toBe(400)
+})
+const transport = vi.hoisted(() => ({ get: vi.fn(), send: vi.fn() }))
+vi.mock('@/lib/transport', () => ({ apiGet: transport.get, apiSend: transport.send }))
+it('uses native transport with explicit scope for reads and writes', async () => {
+  const { databaseRequest } = await import('@/lib/databases-api')
+  transport.get.mockResolvedValue({ rows: [] })
+  transport.send.mockResolvedValue({})
+  await databaseRequest('databases/collection/rows?limit=10', 'scope')
+  expect(transport.get).toHaveBeenCalledWith(
+    '/api/databases/collection/rows?limit=10&workspaceId=scope',
+  )
+  await databaseRequest('databases', 'scope', 'POST', { title: 'New' })
+  expect(transport.send).toHaveBeenCalledWith('/api/databases?workspaceId=scope', 'POST', {
+    title: 'New',
+  })
+})

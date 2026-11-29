@@ -3286,3 +3286,79 @@ export const focusSessionRecords = table(
   ],
 )
 export type FocusSessionRecordRow = typeof focusSessionRecords.$inferSelect
+
+// Bundle 3b: local-only database collections and typed cell storage.
+export const databases = table('databases', {
+  id: text('id').primaryKey(),
+  workspaceId: text('workspace_id')
+    .notNull()
+    .references(() => pageWorkspaces.id),
+  pageId: text('page_id')
+    .notNull()
+    .unique()
+    .references(() => workspacePages.id),
+  defaultViewId: text('default_view_id').notNull(),
+})
+export const databaseProperties = table(
+  'db_properties',
+  {
+    id: text('id').primaryKey(),
+    databaseId: text('database_id')
+      .notNull()
+      .references(() => databases.id),
+    name: text('name').notNull(),
+    type: text('type').$type<import('@learning-hub/core/databases/index').PropertyType>().notNull(),
+    config: text('config', { mode: 'json' })
+      .$type<import('@learning-hub/core/databases/index').PropertyConfig>()
+      .notNull(),
+    position: text('position').notNull(),
+    deletedAt: integer('deleted_at'),
+  },
+  (t) => [index('db_properties_collection_idx').on(t.databaseId, t.position)],
+)
+export const databaseRows = table(
+  'db_rows',
+  {
+    id: text('id').primaryKey(),
+    databaseId: text('database_id')
+      .notNull()
+      .references(() => databases.id),
+    pageId: text('page_id')
+      .notNull()
+      .unique()
+      .references(() => workspacePages.id),
+    position: text('position').notNull(),
+  },
+  (t) => [index('db_rows_collection_idx').on(t.databaseId, t.position)],
+)
+export const databaseValues = table(
+  'db_values',
+  {
+    rowId: text('row_id')
+      .notNull()
+      .references(() => databaseRows.id),
+    propertyId: text('property_id')
+      .notNull()
+      .references(() => databaseProperties.id),
+    value: text('value', { mode: 'json' })
+      .$type<import('@learning-hub/core/databases/index').CellValue>()
+      .notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.rowId, t.propertyId] })],
+)
+export const databaseViews = table(
+  'db_views',
+  {
+    id: text('id').primaryKey(),
+    databaseId: text('database_id')
+      .notNull()
+      .references(() => databases.id),
+    name: text('name').notNull(),
+    layout: text('layout').$type<'table' | 'board'>().notNull(),
+    config: text('config', { mode: 'json' })
+      .$type<import('@learning-hub/core/databases/index').ViewConfig>()
+      .notNull(),
+    position: text('position').notNull(),
+  },
+  (t) => [index('db_views_collection_idx').on(t.databaseId, t.position)],
+)

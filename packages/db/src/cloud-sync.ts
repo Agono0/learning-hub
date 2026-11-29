@@ -693,6 +693,11 @@ export async function executeCloudSync(opts: {
       'workspace_page_bodies',
       'workspace_page_aliases',
       'workspace_page_links',
+      'databases',
+      'db_properties',
+      'db_rows',
+      'db_values',
+      'db_views',
     ]) {
       delete snapshot.tables[table]
     }

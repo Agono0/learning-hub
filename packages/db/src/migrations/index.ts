@@ -58,6 +58,8 @@ import { plansUsageMigration } from './042-plans-usage'
 import { planLifecycleMigration } from './043-plan-lifecycle'
 import { pagesWorkspacesMigration } from './044-pages-workspaces'
 
+import { databasesMigration } from './047-databases'
+
 export const MIGRATIONS: readonly Migration[] = [
   baseline,
   curriculumV2,
@@ -105,6 +107,7 @@ export const MIGRATIONS: readonly Migration[] = [
   pagesWorkspacesMigration,
   scenesMigration,
   focusSessionsMigration,
+  databasesMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
