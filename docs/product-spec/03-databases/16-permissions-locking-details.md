@@ -174,6 +174,30 @@ These entries expand DBS-071 (short entry: structure lock refuses property add, 
 
 ### DBS-257 Permission change audit
 
+### DBS-259 Database activity log
+
+- **Parent / sub-features:** DBS-001. Children: DBS-257 (permission-specific audit), HIS lane (global history lives there, coordinate).
+- **What it does:** a per-database record of structural and administrative actions: who, when, what.
+- **Rules and edge cases:**
+  1. Recorded events: lock and unlock (DBS-250, DBS-251), permission role changes (DBS-252, detail per DBS-257), property create/delete/type-change, view create/delete, automation enable/disable (DBS-240 family), bulk operations (DBS-225 family) (proposal set; each entry: actor, timestamp, action, target id, before/after summary).
+  2. Cell edits are NOT in this log (proposal; per-cell history is HIS lane's page history, too high-volume for the admin log).
+  3. Retention: 90 days of entries, then compaction to monthly summaries (proposal; count limit 10,000 entries per database, whichever hits first).
+  4. The log is append-only: no entry is editable or deletable by any role, including owners (proposal; an admin log that can be edited is decoration). Database deletion deletes the log with it (DBS-267 rules).
+  5. Export: the log exports as CSV with the same columns, from the database menu, permission-gated to structure-admins (DBS-252) (proposal).
+- **Data:** new migration, number assigned at implementation: `database_activity` table (database id, actor id, action, target, summary json, created at) (new).
+- **API and events:** `GET .../activity` paginated (proposal); new entries emit change events so an open log view updates live.
+- **UI:** an Activity tab in database settings, newest first, filter by actor and action type.
+- **Repo placement:** core repo `packages/db/src/repos/databaseActivity.ts` (new), web tab (new), tests (new).
+- **Dependencies:** DBS-001, DBS-225, DBS-240, DBS-250, DBS-251, DBS-252, DBS-257, DBS-267.
+- **Acceptance:**
+  - [ ] Each recorded event family tested end to end.
+  - [ ] Append-only test (no update or delete path exists in the repo layer).
+  - [ ] Retention compaction test.
+- **Test plan:** unit repo tests; UI tab tests.
+- **Sources:** audit log concepts per `airtable-inventory-01-views-automations-interfaces.md` (ideas); rules proposal.
+- **Baseline:** [ ] new.
+- **Arabic and RTL:** the tab localizes and mirrors; timestamps format per locale.
+
 - **Parent / sub-features:** DBS-252, DBS-259 family. Children: HIS lane.
 - **What it does:** role grants, revocations and lock changes are recorded.
 - **Rules and edge cases:**

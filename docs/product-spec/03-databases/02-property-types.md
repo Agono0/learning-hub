@@ -192,7 +192,7 @@ Source: Notion (formulas 2.0), AppFlowy (property reads, arithmetic, comparisons
 Priority: P1 Effort: L Depends on: DBS-010
 Existing code: none
 Summary: Our own expression language, specified in `04-formulas.md`. Computed per row, never stored.
-Acceptance: see DBS-060 to DBS-069.
+Acceptance: see DBS-060 to DBS-066.
 Sub-features:
 
 - [ ] DBS-022.1 Parser and type checker (DBS-060).

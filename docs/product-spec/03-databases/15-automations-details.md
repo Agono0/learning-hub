@@ -55,7 +55,7 @@ These entries expand DBS-073 (short entry: triggers row added / property changed
 
 ### DBS-242 Trigger: date reached
 
-- **Parent / sub-features:** DBS-240. Children: RMD-012, CAL-006.
+- **Parent / sub-features:** DBS-240. Children: RMD-001 (reminder targets, 13 lane owns), CAL-006.
 - **What it does:** fires when a date property on a row reaches a configured offset (on the day, N days before, N days after).
 - **Rules and edge cases:**
   1. Config: `{ type: 'date_reached', propertyId, offsetDays: int, atTime: '09:00' (workspace zone, proposal) }`.
@@ -67,7 +67,7 @@ These entries expand DBS-073 (short entry: triggers row added / property changed
 - **API and events:** scheduler per the runtime's job mechanism (existing mechanism `unknown`; confirm at implementation).
 - **UI:** offset picker ("3 days before at 9:00"), per-row "will fire" preview in the rule editor (proposal).
 - **Repo placement:** as DBS-240.
-- **Dependencies:** CAL-004, DBS-240, RMD-012.
+- **Dependencies:** CAL-004, DBS-240, RMD-001 (13 lane owns).
 - **Acceptance:**
   - [ ] Tick window and fired-set dedupe tested with a fake clock.
   - [ ] Re-arm on date change tested.

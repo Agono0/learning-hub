@@ -351,6 +351,55 @@ Sub-features:
 
 ## Reference and navigation
 
+### BLK-063 Guests on pages: scoped grants and editor behavior
+
+- **Parent / sub-features:** BLK-002. Children: DBS-255 (database guests, 03 lane), PRM lane (roles and accounts live there, coordinate), 05 lane (page settings own the grant storage, coordinate).
+- **What it does:** a person outside the workspace gets access to named pages only; the editor enforces and reflects that scope.
+- **Rules and edge cases:**
+  1. A guest grant names pages (or a page subtree) explicitly; a guest never gets workspace-level "everything" access (proposal; the 03/16 citation rule for databases mirrors this).
+  2. In the editor, a guest sees only granted pages: navigation, search, mentions pickers and backlink panels filter to the guest's scope (proposal; enforced server-side, not just hidden in UI).
+  3. Guest editing capability comes from the grant: view, comment or edit (PRM role mapping, coordinate); a view-only guest gets the BLK-113 read-only presentation (pinned).
+  4. The share dialog shows guests separately from members, with their granted scope listed per page (proposal; the dialog lives in 05 lane's page settings, this entry owns the editor-side enforcement and badges).
+  5. Removing a guest's last grant ends their sessions on those pages within one sync round (proposal; presence per BLK-328 drops).
+- **Data:** grants stored by 05 lane (unknown schema there); editor consumes the resolved scope.
+- **API and events:** scope resolution flows with the document load response (proposal).
+- **UI:** guest badges in the header, filtered pickers, read-only presentation when view-only.
+- **Repo placement:** web editor enforcement (new), tests (new); dialog in 05 lane (coordinate).
+- **Dependencies:** BLK-002, BLK-113, BLK-328, PRM lane, 05 lane.
+- **Acceptance:**
+  - [ ] Scope filtering test (search and mentions stay in scope).
+  - [ ] View-only read-only presentation test.
+  - [ ] Grant-removal session end test.
+- **Test plan:** unit scope-filter tests; UI.
+- **Sources:** guest scoping concept per `notion-inventory-01-databases.md` (guest model, ideas); rules proposal.
+- **Baseline:** [ ] new.
+- **Arabic and RTL:** badges and dialog text localize and mirror.
+
+### BLK-066 Heading index for outline and navigation consumers
+
+- **Parent / sub-features:** BLK-040. Children: BLK-070 (TOC block), 04 lane outline panel (consumer, coordinate).
+- **What it does:** a live, queryable index of a page's headings that outline panels, TOC blocks and anchor logic read.
+- **Rules and edge cases:**
+  1. The index lists every heading block in document order with: block id, level, text, anchor (BLK-040.3 rules, pinned) (proposal).
+  2. The index updates incrementally on heading edits, inserts, deletes, level changes and moves, through the BLK-281 change events (pinned); it never does a full page re-scan per keystroke.
+  3. Consumers render from the index alone; an empty page yields an empty index, not an error (proposal; the 04-lane outline entry's empty-heading rule reads this).
+  4. Skipped levels (H1 then H3) stay in the index with their true levels; nesting interpretation is the consumer's job (proposal; pinned so outline and TOC can differ in folding policy).
+  5. Headings inside collapsed toggles or hidden layouts still index (proposal; outline shows structure, not visibility).
+  6. The index is derived and in-memory or cached; it is never stored in the document (proposal).
+- **Data:** none stored.
+- **API and events:** `getHeadingIndex(documentId)` in core (proposal) plus change events.
+- **UI:** none itself; consumers render.
+- **Repo placement:** core `packages/core/src/blocks/headingIndex.ts` (new), tests (new).
+- **Dependencies:** BLK-002, BLK-040, BLK-070, BLK-281.
+- **Acceptance:**
+  - [ ] Incremental update tests per edit kind.
+  - [ ] Skipped-level fidelity test.
+  - [ ] Collapsed-heading inclusion test.
+- **Test plan:** unit tests over edit fixtures.
+- **Sources:** outline data concept per `obsidian-inventory-12-tags-navigation.md` (outline behavior, verified at claim level); index design proposal.
+- **Baseline:** [ ] new.
+- **Arabic and RTL:** anchors keep Arabic letters per BLK-040 (pinned); index order is document order regardless of direction.
+
 ### BLK-070 [ ] Table of contents (outline) block
 
 Source: Notion (table of contents), Obsidian (outline pane), AppFlowy (outline block, default depth H1 to H3, configurable to H1 to H6, collapsible, custom background, works in columns, verified)
