@@ -176,3 +176,32 @@ test('workflow files other than ci.yml run no tests', () => {
   assert.equal(r.e2e_mode, 'none')
   assert.equal(r.build, 'false')
 })
+
+test('a11y behavior specs select dev without running them in production', () => {
+  for (const name of ['controls', 'overlays']) {
+    const r = run([`apps/web/tests/ui/accessibility-${name}.spec.ts`])
+    assert.equal(r.a11y_dev, 'true')
+    assert.equal(r.ui_mode, 'none')
+    assert.equal(r.ui_specs, '')
+  }
+})
+test('a11y lane follows UI code and excludes unrelated changes', () => {
+  assert.equal(run(['apps/web/src/ui/Menu.tsx']).a11y_dev, 'true')
+  assert.equal(run(['apps/web/src/lib/menu-navigation.ts']).a11y_dev, 'true')
+  assert.equal(run(['apps/web/app/api/notes/route.ts']).a11y_dev, 'false')
+  assert.equal(run(['docs/accessibility.md']).a11y_dev, 'false')
+  assert.equal(run(['packages/core/src/metrics.ts']).a11y_dev, 'false')
+})
+test('a11y lane is absent before fixture specs land and enabled on full integrated runs', () => {
+  assert.equal(run([], { full: true, exists: () => false }).a11y_dev, 'false')
+  assert.equal(run([], { full: true }).a11y_dev, 'true')
+})
+test('mixed dev and production specs preserve the production selection', () => {
+  const r = run([
+    'apps/web/tests/ui/accessibility-controls.spec.ts',
+    'apps/web/tests/ui/review.spec.ts',
+  ])
+  assert.equal(r.a11y_dev, 'true')
+  assert.equal(r.ui_specs, 'tests/ui/review.spec.ts')
+  assert.equal(r.ui_mode, 'specs')
+})
