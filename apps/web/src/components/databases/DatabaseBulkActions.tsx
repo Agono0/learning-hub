@@ -228,6 +228,9 @@ export function DatabaseBulkActions({
                         ? 'database.bulk.locked'
                         : 'database.bulk.invalid',
                   )}
+                  <span className="block text-xs" dir="auto">
+                    {r.message}
+                  </span>
                 </li>
               ))}
             </ul>

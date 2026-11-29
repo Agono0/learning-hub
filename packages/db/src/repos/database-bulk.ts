@@ -25,7 +25,7 @@ interface Receipt {
 const receipts = new Map<string, Receipt>()
 function prune(now: number) {
   for (const [id, r] of receipts) if (r.expiresAt <= now) receipts.delete(id)
-  while (receipts.size >= 200) receipts.delete(receipts.keys().next().value!)
+  while (receipts.size > 200) receipts.delete(receipts.keys().next().value!)
 }
 function pageMap(id: string, db: LearningHubDB) {
   return new Map(
@@ -112,6 +112,7 @@ export function bulkStoredRows(
       expiresAt: Date.now() + 7 * 86400000,
       db,
     })
+    prune(Date.now())
   }
   return result
 }
