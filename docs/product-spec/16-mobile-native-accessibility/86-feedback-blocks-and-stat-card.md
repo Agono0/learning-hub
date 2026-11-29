@@ -1,6 +1,6 @@
 # 16.86 Feedback blocks and StatCard
 
-Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover `EmptyState`, `Callout`, `Skeleton`, `Badge` and `StatCard`, read from `apps/web/src/ui/Feedback.tsx` and `apps/web/src/ui/StatCard.tsx`. No dedicated test file was found by file name. Contrast values and global reduced motion CSS were not checked.
+Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover `EmptyState`, `Callout`, `Skeleton`, `Badge` and `StatCard`, read from `apps/web/src/ui/Feedback.tsx` and `apps/web/src/ui/StatCard.tsx`. No dedicated test file was found by file name. Contrast values were not checked.
 
 ### FBK-001 EmptyState, Callout and Skeleton
 - **Parent / sub-features:** FBK-000 feedback blocks. Children FBK-002, FBK-003.
@@ -9,7 +9,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   1. Verified `EmptyState({icon, title, children, action})`: a dashed bordered block with a centered icon, a medium weight title, a body capped at max width `sm` and an optional action; rounded 20 px; vertical padding 48 px. It has no heading element and no role, so the title is plain text for a screen reader.
   2. Verified `Callout({tone, title, children})`: role is `alert` only for tone `danger`, otherwise `status`; the tone colors come from the Badge palette; radius 16 px. Gap: `status` and `alert` live regions that mount with their text are announced inconsistently; the message should be rendered into an already mounted region (see the announcer entries) (proposal).
   3. Verified `Skeleton({className})`: `aria-hidden`, `animate-pulse`, 12 px radius; it has no accessible text, so a loading screen made only of skeletons says nothing to a screen reader. Rule: a screen that shows skeletons also renders a visually hidden 'Loading' status line.
-  4. Verified: the pulse animation has no reduced motion guard in this file (the guard may exist in global CSS; unverified).
+  4. Verified: the file has no reduced motion guard of its own, but `apps/web/app/globals.css` sets animation duration to 0.01 ms with one iteration under `prefers-reduced-motion: reduce`, which also stops the pulse; the `theme-e-ink` class has its own kill switch (named in `apps/web/src/lib/motion.tsx`).
   5. Rule: an EmptyState always passes one action unless the screen is read only; the component does not enforce it (the doc comment says it should).
   6. Rule: a Callout with tone neutral, accent, success, warning or cyan uses `status`; messages shown for more than 10 seconds need a dismiss unless they describe a blocking condition (proposal).
   7. Rule: nothing in these blocks encodes meaning by color alone; the title text carries it.
