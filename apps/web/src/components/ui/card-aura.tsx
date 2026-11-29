@@ -189,11 +189,6 @@ const FIELD_SHAPES: readonly AuraShape[] = [
   'liquid',
   'blob',
   'drop',
-  'crescent',
-  'capsule',
-  'cone',
-  'heart',
-  'cloud',
 ]
 
 /** FNV-1a string hash: turns the route into a stable seed. */
@@ -234,7 +229,7 @@ export interface FieldShape {
  * vary; some shapes land under cards (blurred through the glass) and some sit free in the
  * background. Shapes are drawn from a shuffled deck so a page never repeats a form.
  */
-export function scatterShapes(seedText: string, count = 9): FieldShape[] {
+export function scatterShapes(seedText: string, count = 5): FieldShape[] {
   const rand = seededRandom(hashString(seedText))
   const deck = [...FIELD_SHAPES]
   for (let i = deck.length - 1; i > 0; i -= 1) {
