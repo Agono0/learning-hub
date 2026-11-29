@@ -5,6 +5,9 @@
  * server refusal becomes a sentence, and the per-file upload list.
  */
 import { solveChallenge, type Challenge, type VisibilityCondition } from '@learning-hub/core/forms'
+import { FORM_STRINGS, type FormStrings } from './form-strings'
+
+const EN = FORM_STRINGS.en
 
 export interface PublicField {
   id: string
@@ -30,48 +33,34 @@ export interface PublicUploadRules {
   acceptedMimes: string[]
 }
 
-/** "10 MB", "512 KB": decimal-free below 10 so the line stays short. */
-export function formatBytes(n: number): string {
-  if (n >= 1024 * 1024) {
-    const v = n / (1024 * 1024)
-    return `${v >= 10 ? Math.round(v) : Math.round(v * 10) / 10} MB`
-  }
-  if (n >= 1024) return `${Math.round(n / 1024)} KB`
-  return `${n} B`
-}
-
-const MIME_LABEL: Record<string, string> = {
-  'image/png': 'PNG',
-  'image/jpeg': 'JPEG',
-  'image/gif': 'GIF',
-  'image/webp': 'WebP',
-  'application/pdf': 'PDF',
+/** "10 MB", "512 KB": the size wording of the page language (English by default). */
+export function formatBytes(n: number, t: FormStrings = EN): string {
+  return t.bytes(n)
 }
 
 /** The limits line printed on the field before upload (FFM-006 rule 1). */
-export function describeUploadLimits(u: PublicUploadRules): string {
-  const types = u.acceptedMimes.map((m) => MIME_LABEL[m] ?? m).join(', ')
-  return `Up to ${u.maxFiles} ${u.maxFiles === 1 ? 'file' : 'files'}, ${formatBytes(u.maxFileBytes)} each. Accepted: ${types}.`
+export function describeUploadLimits(u: PublicUploadRules, t: FormStrings = EN): string {
+  return t.limits(u.maxFiles, u.maxFileBytes, u.acceptedMimes)
 }
 
 /** A server upload refusal as one plain sentence naming the limit or list. */
-export function uploadRefusalMessage(detail: unknown): string {
+export function uploadRefusalMessage(detail: unknown, t: FormStrings = EN): string {
   const d = (detail ?? {}) as { code?: string; limit?: number; accepted?: string[] }
   switch (d.code) {
     case 'too_large':
-      return `This file is larger than ${formatBytes(d.limit ?? 0)}.`
+      return t.refusal.tooLarge(d.limit ?? 0)
     case 'too_many':
-      return `You can attach at most ${d.limit} files.`
+      return t.refusal.tooMany(d.limit ?? 0)
     case 'type_not_accepted':
-      return `This file type is not accepted. Use ${(d.accepted ?? []).map((m) => MIME_LABEL[m] ?? m).join(', ')}.`
+      return t.refusal.typeNotAccepted(d.accepted ?? [])
     case 'markup_refused':
-      return 'Web page and SVG files are not accepted.'
+      return t.refusal.markup
     case 'signature_mismatch':
-      return 'The file does not match its type.'
+      return t.refusal.mismatch
     case 'empty':
-      return 'The file is empty.'
+      return t.refusal.empty
     default:
-      return 'The file could not be uploaded.'
+      return t.refusal.other
   }
 }
 
@@ -86,13 +75,14 @@ export function requiredErrors(
   fields: PublicField[],
   answers: Answers,
   visible: Set<string>,
+  t: FormStrings = EN,
 ): { fieldId: string; message: string }[] {
   const out: { fieldId: string; message: string }[] = []
   for (const f of fields) {
     if (!visible.has(f.id) || f.readOnly || !f.required) continue
     const v = answers[f.id]
     if (f.type === 'checkbox' ? v !== true : isEmpty(v))
-      out.push({ fieldId: fieldDomId(f.id), message: `${f.label} is required` })
+      out.push({ fieldId: fieldDomId(f.id), message: t.requiredMsg(f.label) })
   }
   return out
 }
@@ -150,6 +140,8 @@ export interface UploadItem {
   name: string
   size: number
   status: 'queued' | 'uploading' | 'done' | 'failed'
+  /** Bytes sent so far as a fraction, 0 to 1, while uploading. */
+  progress?: number
   uploadId?: string
   error?: string
 }
@@ -157,6 +149,7 @@ export interface UploadItem {
 export type UploadAction =
   | { type: 'add'; items: UploadItem[] }
   | { type: 'start'; key: string }
+  | { type: 'progress'; key: string; fraction: number }
   | { type: 'done'; key: string; uploadId: string }
   | { type: 'fail'; key: string; error: string }
   | { type: 'retry'; key: string }
@@ -171,11 +164,20 @@ export function uploadReducer(state: UploadItem[], a: UploadAction): UploadItem[
       return [...state, ...a.items]
     case 'start':
       return state.map((i) =>
-        i.key === a.key ? { ...i, status: 'uploading', error: undefined } : i,
+        i.key === a.key ? { ...i, status: 'uploading', progress: 0, error: undefined } : i,
+      )
+    case 'progress':
+      // Only an uploading file moves, and never backwards or past 1.
+      return state.map((i) =>
+        i.key === a.key && i.status === 'uploading'
+          ? { ...i, progress: Math.max(i.progress ?? 0, Math.min(1, Math.max(0, a.fraction))) }
+          : i,
       )
     case 'done':
       return state.map((i) =>
-        i.key === a.key ? { ...i, status: 'done', uploadId: a.uploadId, error: undefined } : i,
+        i.key === a.key
+          ? { ...i, status: 'done', progress: 1, uploadId: a.uploadId, error: undefined }
+          : i,
       )
     case 'fail':
       return state.map((i) => (i.key === a.key ? { ...i, status: 'failed', error: a.error } : i))

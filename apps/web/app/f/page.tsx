@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useState } from 'react'
+import { formStrings } from '@/lib/form-strings'
 import { PublishedForm } from '@/components/forms/PublishedForm'
 
 /**
@@ -13,12 +14,14 @@ export default function PublicFormPage() {
   useEffect(() => {
     setLinkId(new URLSearchParams(window.location.search).get('l') ?? '')
   }, [])
-  if (linkId === null) return <p role="status">Loading the form</p>
+  // Before the form arrives its language is unknown, so the neutral wait line
+  // is English; the form itself switches to its own language once loaded.
+  if (linkId === null) return <p role="status">{formStrings(undefined).loading}</p>
   if (!linkId)
     return (
       <main className="mx-auto max-w-xl p-4">
-        <h1 className="text-xl font-semibold">This form is not available</h1>
-        <p>The link is incomplete.</p>
+        <h1 className="text-xl font-semibold">{formStrings(undefined).notAvailable}</h1>
+        <p>{formStrings(undefined).incompleteLink}</p>
       </main>
     )
   return <PublishedForm linkId={linkId} />

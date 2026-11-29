@@ -9,13 +9,14 @@
  * the quick check when the server asks for it, and sends the answers with an
  * idempotency key so a flaky connection never double-submits (FRS-004).
  *
- * The page direction follows the form's language (FFM-007 Arabic note).
- * Page strings are English for now `[~]`: the form's own labels and help
- * come from the owner and render as written.
+ * The form's language sets the page words, digits and direction (English
+ * and Arabic, `lib/form-strings.ts`). The form's own labels, help and
+ * consent text come from the owner and render as written.
  */
 import React, { useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import { visibleFieldIds, type Challenge } from '@learning-hub/core/forms'
-import { apiGet, apiSend, HubApiError } from '@/lib/transport'
+import { apiGet, apiSend, apiSendWithProgress, HubApiError } from '@/lib/transport'
+import { formStrings } from '@/lib/form-strings'
 import {
   describeUploadLimits,
   fieldDomId,
@@ -47,12 +48,6 @@ interface PublicForm {
 }
 
 type Phase = 'loading' | 'missing' | 'ready' | 'sent'
-
-const CLOSED_TEXT: Record<string, string> = {
-  switch: 'This form is no longer accepting responses.',
-  date: 'This form closed on its closing date.',
-  count: 'This form reached its response limit.',
-}
 
 export function PublishedForm({ linkId }: { linkId: string }) {
   const [form, setForm] = useState<PublicForm | null>(null)
@@ -95,11 +90,16 @@ export function PublishedForm({ linkId }: { linkId: string }) {
     dispatch({ type: 'start', key: next.key })
     void (async () => {
       try {
-        const res = await apiSend<{ uploadId: string }>(`${linkBase}/upload`, 'POST', {
-          filename: file.name,
-          mime: file.type || 'application/octet-stream',
-          dataBase64: await fileToBase64(file),
-        })
+        // Real progress: bytes of the request that have left the browser.
+        const res = await apiSendWithProgress<{ uploadId: string }>(
+          `${linkBase}/upload`,
+          {
+            filename: file.name,
+            mime: file.type || 'application/octet-stream',
+            dataBase64: await fileToBase64(file),
+          },
+          (fraction) => dispatch({ type: 'progress', key: next.key, fraction }),
+        )
         dispatch({ type: 'done', key: next.key, uploadId: res.uploadId })
       } catch (e) {
         dispatch({
@@ -107,14 +107,16 @@ export function PublishedForm({ linkId }: { linkId: string }) {
           key: next.key,
           error:
             e instanceof HubApiError && e.detail
-              ? uploadRefusalMessage(e.detail)
-              : 'The file could not be uploaded. Check your connection and retry.',
+              ? uploadRefusalMessage(e.detail, t)
+              : t.uploadFailedNetwork,
         })
       }
     })()
   }, [uploads, linkBase])
 
-  const dir = form?.language === 'ar' ? 'rtl' : 'ltr'
+  // The page language sets the words, the digits and the direction.
+  const t = formStrings(form?.language)
+  const dir = t.dir
 
   function addFiles(list: FileList | null) {
     if (!list) return
@@ -142,7 +144,7 @@ export function PublishedForm({ linkId }: { linkId: string }) {
   async function onSubmit(event: React.FormEvent) {
     event.preventDefault()
     setNotice('')
-    const missing = requiredErrors(fields, answers, visible)
+    const missing = requiredErrors(fields, answers, visible, t)
     if (missing.length > 0) {
       setErrors(missing)
       setAttempt((n) => n + 1)
@@ -176,42 +178,42 @@ export function PublishedForm({ linkId }: { linkId: string }) {
         if (list.length > 0) {
           setErrors(list)
           setAttempt((n) => n + 1)
-        } else setNotice(d.formError ?? 'The form could not be sent. Check your answers.')
+        } else setNotice(d.formError ?? t.checkAnswers)
       } else if (e instanceof HubApiError && e.status === 410) {
         setForm((f) => (f ? { ...f, state: 'closed', reason: 'switch' } : f))
       } else {
-        setNotice(
-          e instanceof HubApiError && e.status === 429
-            ? 'Too many tries. Wait a moment and send again.'
-            : 'The form could not be sent. Your answers are still here, try again.',
-        )
+        setNotice(e instanceof HubApiError && e.status === 429 ? t.tooManyTries : t.sendFailed)
       }
     } finally {
       setBusy(false)
     }
   }
 
-  if (phase === 'loading') return <p role="status">Loading the form</p>
+  if (phase === 'loading') return <p role="status">{formStrings(undefined).loading}</p>
   if (phase === 'missing' || !form)
     return (
       <main className="mx-auto max-w-xl p-4">
-        <h1 className="text-xl font-semibold">This form is not available</h1>
-        <p>The link may be wrong or the form may not be published.</p>
+        <h1 className="text-xl font-semibold">{t.notAvailable}</h1>
+        <p>{t.notAvailableBody}</p>
       </main>
     )
   if (form.state === 'closed')
     return (
-      <main dir={dir} className="mx-auto max-w-xl space-y-2 p-4">
+      <main dir={dir} lang={t.lang} className="mx-auto max-w-xl space-y-2 p-4">
         <h1 className="text-xl font-semibold">{form.title}</h1>
-        <p>{CLOSED_TEXT[form.reason ?? 'switch'] ?? CLOSED_TEXT.switch}</p>
+        <p>
+          {t.closed[(form.reason as 'switch' | 'date' | 'count') ?? 'switch'] ?? t.closed.switch}
+        </p>
       </main>
     )
   if (phase === 'sent')
     return (
-      <main dir={dir} className="mx-auto max-w-xl space-y-2 p-4">
-        <h1 className="text-xl font-semibold">Response sent</h1>
-        <p role="status">Thank you. Your response to {form.title} was received.</p>
-        <p className="text-sm text-tertiary">Reference: {reference}</p>
+      <main dir={dir} lang={t.lang} className="mx-auto max-w-xl space-y-2 p-4">
+        <h1 className="text-xl font-semibold">{t.sentTitle}</h1>
+        <p role="status">{t.sentBody(form.title)}</p>
+        <p className="text-sm text-tertiary">
+          {t.reference}: <bdi dir="ltr">{reference}</bdi>
+        </p>
       </main>
     )
 
@@ -219,19 +221,11 @@ export function PublishedForm({ linkId }: { linkId: string }) {
   const set = (id: string, v: unknown) => setAnswers((a) => ({ ...a, [id]: v }))
 
   return (
-    <main dir={dir} className="mx-auto max-w-xl space-y-4 p-4">
+    <main dir={dir} lang={t.lang} className="mx-auto max-w-xl space-y-4 p-4">
       <h1 className="text-xl font-semibold">{form.title}</h1>
       {form.description ? <p dir="auto">{form.description}</p> : null}
-      {form.sensitiveDataWarning ? (
-        <Callout tone="warning">
-          This form collects sensitive information. Share only what you are comfortable sharing.
-        </Callout>
-      ) : null}
-      <ErrorSummary
-        errors={errors}
-        attempt={attempt}
-        title={`${errors.length} ${errors.length === 1 ? 'error' : 'errors'} to fix`}
-      />
+      {form.sensitiveDataWarning ? <Callout tone="warning">{t.sensitive}</Callout> : null}
+      <ErrorSummary errors={errors} attempt={attempt} title={t.errorsToFix(errors.length)} />
       <form onSubmit={onSubmit} noValidate className="space-y-4" aria-label={form.title}>
         {fields.map((f) => {
           if (!visible.has(f.id)) return null
@@ -241,9 +235,9 @@ export function PublishedForm({ linkId }: { linkId: string }) {
             id,
             label: f.label,
             hint: f.help || undefined,
-            error: error ? `Error: ${error}` : undefined,
+            error: error ? `${t.errorPrefix}: ${error}` : undefined,
             required: f.required,
-            requiredLabel: 'required',
+            requiredLabel: t.required,
             disabled: f.readOnly,
           }
           if (f.type === 'text')
@@ -288,7 +282,7 @@ export function PublishedForm({ linkId }: { linkId: string }) {
                 value={String(answers[f.id] ?? '')}
                 onChange={(e) => set(f.id, e.target.value)}
               >
-                <option value="">Choose one</option>
+                <option value="">{t.chooseOne}</option>
                 {f.options.map((o) => (
                   <option key={o.id} value={o.id}>
                     {o.label}
@@ -307,7 +301,7 @@ export function PublishedForm({ linkId }: { linkId: string }) {
                 {/* Group label: the question is announced before the options (FFM-007 rule 2). */}
                 <legend className="label">
                   {f.label}
-                  {f.required ? ' (required)' : ''}
+                  {f.required ? ` (${t.required})` : ''}
                 </legend>
                 {f.help ? (
                   <p id={`${id}-hint`} dir="auto" className="text-xs text-tertiary">
@@ -323,7 +317,7 @@ export function PublishedForm({ linkId }: { linkId: string }) {
                       disabled={f.readOnly}
                       onChange={(e) => set(f.id, e.target.checked)}
                     />
-                    Yes
+                    {t.yes}
                   </label>
                 ) : (
                   f.options.map((o, i) => {
@@ -351,7 +345,7 @@ export function PublishedForm({ linkId }: { linkId: string }) {
                 )}
                 {error ? (
                   <p id={`${id}-error`} dir="auto" className="text-xs text-danger-text">
-                    Error: {error}
+                    {t.errorPrefix}: {error}
                   </p>
                 ) : null}
               </fieldset>
@@ -369,9 +363,9 @@ export function PublishedForm({ linkId }: { linkId: string }) {
 
         {form.uploads ? (
           <fieldset className="space-y-2">
-            <legend className="label">Attach files</legend>
+            <legend className="label">{t.attachFiles}</legend>
             <p id="ff-files-limits" className="text-xs text-tertiary">
-              {describeUploadLimits(form.uploads)}
+              {describeUploadLimits(form.uploads, t)}
             </p>
             <input
               id="ff-files"
@@ -385,7 +379,7 @@ export function PublishedForm({ linkId }: { linkId: string }) {
                 e.target.value = ''
               }}
             />
-            <ul className="space-y-2" aria-label="Files">
+            <ul className="space-y-2" aria-label={t.files}>
               {uploads.map((u) => (
                 <li key={u.key} className="flex flex-wrap items-center gap-2">
                   <span dir="auto" className="min-w-0 break-all">
@@ -393,14 +387,19 @@ export function PublishedForm({ linkId }: { linkId: string }) {
                   </span>
                   {/* Text carries the state; colour is never the only signal. */}
                   <span role="status">
-                    {u.status === 'queued' && 'Waiting'}
+                    {u.status === 'queued' && t.waiting}
                     {u.status === 'uploading' && (
                       <>
-                        <progress aria-label={`Uploading ${u.name}`} /> Uploading
+                        <progress
+                          aria-label={t.uploadingName(u.name)}
+                          max={100}
+                          value={Math.round((u.progress ?? 0) * 100)}
+                        />{' '}
+                        {t.uploading} {t.num(Math.round((u.progress ?? 0) * 100))}%
                       </>
                     )}
-                    {u.status === 'done' && 'Uploaded'}
-                    {u.status === 'failed' && `Failed: ${u.error}`}
+                    {u.status === 'done' && t.uploaded}
+                    {u.status === 'failed' && t.failed(u.error ?? '')}
                   </span>
                   {u.status === 'failed' ? (
                     <Button
@@ -408,7 +407,7 @@ export function PublishedForm({ linkId }: { linkId: string }) {
                       variant="secondary"
                       onClick={() => dispatch({ type: 'retry', key: u.key })}
                     >
-                      Retry {u.name}
+                      {t.retry(u.name)}
                     </Button>
                   ) : null}
                   <Button
@@ -419,7 +418,7 @@ export function PublishedForm({ linkId }: { linkId: string }) {
                       dispatch({ type: 'remove', key: u.key })
                     }}
                   >
-                    Remove {u.name}
+                    {t.remove(u.name)}
                   </Button>
                 </li>
               ))}
@@ -430,7 +429,7 @@ export function PublishedForm({ linkId }: { linkId: string }) {
         {/* Honeypot (FRS-005 rule 1): out of sight and out of the tab order. */}
         <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
           <label>
-            Leave this empty
+            {t.honeypotLabel}
             <input
               type="text"
               tabIndex={-1}
@@ -448,12 +447,10 @@ export function PublishedForm({ linkId }: { linkId: string }) {
         ) : null}
         {notice ? <Callout tone="danger">{notice}</Callout> : null}
         <Button type="submit" loading={busy} disabled={busy || uploadsBlockSubmit(uploads)}>
-          Send response
+          {t.send}
         </Button>
         {uploadsBlockSubmit(uploads) ? (
-          <p className="text-xs text-tertiary">
-            Send is available when every file is uploaded. Retry or remove a failed file.
-          </p>
+          <p className="text-xs text-tertiary">{t.sendBlocked}</p>
         ) : null}
       </form>
     </main>

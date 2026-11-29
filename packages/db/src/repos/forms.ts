@@ -208,6 +208,45 @@ export function addFormField(
   return row
 }
 
+export function getFormField(fieldId: string, db: LearningHubDB = getDb()): FormFieldRow | null {
+  return db.select().from(formFields).where(eq(formFields.id, fieldId)).get() ?? null
+}
+
+/** Edit one field (FFM-002). The property link and type never change here:
+ * a different property is a different field, and a retyped property marks
+ * the field broken instead of being converted (rule 8). */
+export function updateFormField(
+  fieldId: string,
+  patch: Partial<
+    Pick<FormFieldRow, 'label' | 'help' | 'required' | 'readOnly' | 'rules' | 'defaultValue'>
+  >,
+  db: LearningHubDB = getDb(),
+): FormFieldRow | null {
+  if (Object.keys(patch).length > 0)
+    db.update(formFields).set(patch).where(eq(formFields.id, fieldId)).run()
+  return getFormField(fieldId, db)
+}
+
+/** Set the field order (FFM-004). `orderedIds` must be exactly this form's
+ * field ids, each once; anything else changes nothing and returns false, so
+ * a stale browser list can never drop or duplicate a field. */
+export function reorderFormFields(
+  formId: string,
+  orderedIds: string[],
+  db: LearningHubDB = getDb(),
+): boolean {
+  const current = listFormFields(formId, db).map((f) => f.id)
+  const same =
+    orderedIds.length === current.length &&
+    new Set(orderedIds).size === orderedIds.length &&
+    current.every((id) => orderedIds.includes(id))
+  if (!same) return false
+  orderedIds.forEach((id, position) =>
+    db.update(formFields).set({ position }).where(eq(formFields.id, id)).run(),
+  )
+  return true
+}
+
 export function deleteFormField(fieldId: string, db: LearningHubDB = getDb()): void {
   db.delete(formFields).where(eq(formFields.id, fieldId)).run()
 }

@@ -1,0 +1,206 @@
+'use client'
+
+/**
+ * The response inbox (FRS-002): newest first, a status filter, cursor paging,
+ * triage (new, read, archived), delete with an archive-first confirm, and the
+ * CSV export. Each response reads as a list of question and answer pairs,
+ * labelled from the form's current fields (choice ids shown as labels).
+ */
+import React, { useCallback, useEffect, useState } from 'react'
+import { apiGet, apiSend } from '@/lib/transport'
+import { displayValue, type EditorField, type SnapshotProperty } from '@/lib/form-editor'
+import { Badge, Button, Callout, SelectField } from '@/ui'
+
+interface Row {
+  id: string
+  status: 'new' | 'read' | 'archived'
+  values: Record<string, unknown>
+  createdAt: string
+}
+
+type Filter = 'all' | 'new' | 'read' | 'archived'
+
+export function FormResponses({
+  formId,
+  properties,
+  initialFilter = 'all',
+}: {
+  formId: string
+  properties: SnapshotProperty[]
+  initialFilter?: Filter
+}) {
+  const [fields, setFields] = useState<EditorField[]>([])
+  const [rows, setRows] = useState<Row[]>([])
+  const [cursor, setCursor] = useState<string | null>(null)
+  const [filter, setFilter] = useState<Filter>(initialFilter)
+  const [deleting, setDeleting] = useState<string | null>(null)
+  const [error, setError] = useState('')
+  const [loaded, setLoaded] = useState(false)
+  const [busy, setBusy] = useState(false)
+
+  const page = useCallback(
+    async (after: string | null) => {
+      const q = new URLSearchParams({ limit: '25' })
+      if (filter !== 'all') q.set('status', filter)
+      if (after) q.set('cursor', after)
+      const r = await apiGet<{ rows: Row[]; nextCursor: string | null }>(
+        `/api/forms/${formId}/responses?${q}`,
+      )
+      return r
+    },
+    [formId, filter],
+  )
+
+  const reload = useCallback(async () => {
+    try {
+      const [f, r] = await Promise.all([
+        apiGet<{ fields: EditorField[] }>(`/api/forms/${formId}`),
+        page(null),
+      ])
+      setFields(f.fields)
+      setRows(r.rows)
+      setCursor(r.nextCursor)
+      setError('')
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'The responses could not be loaded')
+    } finally {
+      setLoaded(true)
+    }
+  }, [formId, page])
+  useEffect(() => {
+    void reload()
+  }, [reload])
+
+  async function more() {
+    if (!cursor) return
+    setBusy(true)
+    try {
+      const r = await page(cursor)
+      setRows((cur) => [...cur, ...r.rows])
+      setCursor(r.nextCursor)
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'The next page could not be loaded')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function triage(id: string, status: Row['status']) {
+    try {
+      await apiSend(`/api/forms/${formId}/responses/${id}`, 'PATCH', { status })
+      await reload()
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'The change failed')
+    }
+  }
+
+  async function remove(id: string) {
+    try {
+      await apiSend(`/api/forms/${formId}/responses/${id}`, 'DELETE')
+      setDeleting(null)
+      await reload()
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'The delete failed')
+    }
+  }
+
+  const exportUrl = `/api/forms/${formId}/export.csv${filter === 'all' ? '' : `?status=${filter}`}`
+  return (
+    <section aria-labelledby="fr-title" className="space-y-3">
+      <h2 id="fr-title" className="text-lg font-semibold">
+        Responses
+      </h2>
+      <div className="flex flex-wrap items-end gap-3">
+        <SelectField
+          label="Show"
+          value={filter}
+          onChange={(e) => setFilter(e.target.value as Filter)}
+        >
+          <option value="all">All responses</option>
+          <option value="new">New</option>
+          <option value="read">Read</option>
+          <option value="archived">Archived</option>
+        </SelectField>
+        <a
+          className="btn-secondary min-h-11 inline-flex items-center px-3"
+          href={exportUrl}
+          download
+        >
+          Export CSV{filter === 'all' ? '' : ` (${filter})`}
+        </a>
+      </div>
+      {error ? <Callout tone="danger">{error}</Callout> : null}
+      {loaded && rows.length === 0 ? <p>No responses here yet.</p> : null}
+      <ol className="space-y-2" aria-label="Responses">
+        {rows.map((r) => (
+          <li key={r.id} className="panel space-y-2">
+            <p className="flex flex-wrap items-center gap-2">
+              <time dateTime={r.createdAt}>{new Date(r.createdAt).toLocaleString()}</time>
+              <Badge tone={r.status === 'new' ? 'accent' : 'neutral'}>{r.status}</Badge>
+            </p>
+            <dl className="space-y-1">
+              {fields.map((f) => {
+                const text = displayValue(f, r.values[f.id], properties)
+                return text === '' ? null : (
+                  <div key={f.id}>
+                    <dt className="text-sm text-tertiary" dir="auto">
+                      {f.label}
+                    </dt>
+                    <dd dir="auto" className="break-words">
+                      {text}
+                    </dd>
+                  </div>
+                )
+              })}
+            </dl>
+            <div className="flex flex-wrap gap-2">
+              {r.status !== 'read' ? (
+                <Button variant="secondary" onClick={() => triage(r.id, 'read')}>
+                  Mark read
+                </Button>
+              ) : (
+                <Button variant="secondary" onClick={() => triage(r.id, 'new')}>
+                  Mark new
+                </Button>
+              )}
+              {r.status !== 'archived' ? (
+                <Button variant="secondary" onClick={() => triage(r.id, 'archived')}>
+                  Archive
+                </Button>
+              ) : (
+                <Button variant="secondary" onClick={() => triage(r.id, 'read')}>
+                  Restore from archive
+                </Button>
+              )}
+              {deleting === r.id ? (
+                <>
+                  <Button variant="danger" onClick={() => remove(r.id)}>
+                    Delete for good
+                  </Button>
+                  <Button variant="ghost" onClick={() => setDeleting(null)}>
+                    Cancel
+                  </Button>
+                </>
+              ) : (
+                <Button variant="ghost" onClick={() => setDeleting(r.id)}>
+                  Delete
+                </Button>
+              )}
+            </div>
+            {deleting === r.id ? (
+              <p className="text-sm">
+                Deleting removes this response and its database row. Archive keeps it out of the way
+                and can be undone.
+              </p>
+            ) : null}
+          </li>
+        ))}
+      </ol>
+      {cursor ? (
+        <Button variant="secondary" loading={busy} onClick={more}>
+          Load more
+        </Button>
+      ) : null}
+    </section>
+  )
+}
