@@ -1,6 +1,6 @@
 # 14.118 One response per respondent
 
-Header: repo read at branch head `a0a5f2a0` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns the form that accepts each respondent once: what identifies the respondent, what a second attempt sees, and how strong the promise honestly is. Publishing rules are `03-form-publishing-and-responses.md` (FRS-008); the respondent-metadata stance is `110-what-we-do-not-collect-about-respondents.md` (RRM); the sign-in gate for respondents is `03-form-publishing-and-responses.md`'s access family.
+Header: repo read at branch head `a0a5f2a0` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns the form that accepts each respondent once: what identifies the respondent, what a second attempt sees, and how strong the promise honestly is. Publishing rules are `03-form-publishing-and-responses.md` (FRS-008); the respondent-metadata stance is `110-what-a-response-records-about-its-respondent.md` (RRM); the sign-in gate for respondents is `03-form-publishing-and-responses.md`'s access family.
 
 Read in the tree before writing:
 

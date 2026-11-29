@@ -1,6 +1,6 @@
 # 15.104 Learning progress stays with the member
 
-Header: repo read at branch head `ee56f7f1` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns a scope decision stated once: a workspace's owner and admins administer the workspace, and a member's learning - their cards, streaks, grades, review history - belongs to the member. Usage metering is `03-usage-metering.md` (USE-001, counts of things, not learning); the member list is 09's family; the respondent-metadata stance is `../14-forms-sites-automations/110-what-we-do-not-collect-about-respondents.md` (RRM), whose spirit this file applies to members.
+Header: repo read at branch head `ee56f7f1` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns a scope decision stated once: a workspace's owner and admins administer the workspace, and a member's learning - their cards, streaks, grades, review history - belongs to the member. Usage metering is `03-usage-metering.md` (USE-001, counts of things, not learning); the member list is 09's family; the respondent-metadata stance is `../14-forms-sites-automations/110-what-a-response-records-about-its-respondent.md` (RRM), whose spirit this file applies to members.
 
 Read in the tree before writing:
 
