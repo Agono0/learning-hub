@@ -110,6 +110,19 @@ const SKIP_TABLES = new Set([
   'notice_sends',
   'notice_dismissals',
   'over_limit_events',
+  // Forms (slice 9b): hosted-style state. Public links, submission tokens,
+  // idempotency keys, drafts and abuse counters are secrets or per-device
+  // readings, and responses belong to the form owner's server, so none of
+  // these tables are merged between devices.
+  'forms',
+  'form_fields',
+  'form_versions',
+  'form_submission_keys',
+  'form_submission_tokens',
+  'form_drafts',
+  'form_abuse_events',
+  'form_uploads',
+  'form_submissions',
 ])
 
 function str(val: unknown): string {

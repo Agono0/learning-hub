@@ -1,0 +1,586 @@
+/**
+ * Forms repository (bundle 9 slice 9b, spec 14.2/14.3).
+ *
+ * Persistence for the form model: forms and fields (FFM-001/002), published
+ * versions (FFM-008), submissions with idempotency (FRS-004), submitter
+ * tokens (FRS-009), drafts (FFM-004) and abuse counters (FRS-005). The
+ * validation rules themselves live in `@learning-hub/core/forms`; this repo
+ * stores outcomes and never re-implements a rule.
+ */
+import { and, asc, desc, eq, sql } from 'drizzle-orm'
+import { randomBytes, createHash } from 'node:crypto'
+import type { CellValue } from '@learning-hub/core/databases/index'
+import { getDb, type LearningHubDB } from '../index'
+import { createStoredDatabaseRow } from './database-rows'
+import {
+  databases,
+  formAbuseEvents,
+  formDrafts,
+  formFields,
+  formSubmissionKeys,
+  formSubmissions,
+  formSubmissionTokens,
+  formVersions,
+  forms,
+  type FormFieldRow,
+  type FormRow,
+  type FormSubmissionRow,
+  type FormVersionRow,
+} from '../schema'
+
+export type { FormFieldRow, FormRow, FormSubmissionRow, FormVersionRow }
+
+const newId = (prefix: string) => `${prefix}_${randomBytes(12).toString('hex')}`
+const nowIso = () => new Date().toISOString()
+
+/** Hash a token or key for storage (FRS-004 rule 9, FRS-009): a leaked
+ * table can never be used to replay a submission or read a confirmation. */
+export const hashSecret = (value: string) => createHash('sha256').update(value).digest('hex')
+
+/** An unguessable public link id (FRS-001 rule 3), separate from the form id. */
+const newPublicId = () => `f${randomBytes(16).toString('base64url')}`
+
+// ─── Forms ──────────────────────────────────────────────────────────────────
+
+export interface CreateFormInput {
+  databaseId: string
+  workspaceId: string
+  ownerId: string
+  title: string
+  description?: string
+  settings: Record<string, unknown>
+}
+
+export function createForm(input: CreateFormInput, db: LearningHubDB = getDb()): FormRow {
+  const now = nowIso()
+  const row: FormRow = {
+    id: newId('form'),
+    databaseId: input.databaseId,
+    workspaceId: input.workspaceId,
+    ownerId: input.ownerId,
+    title: input.title,
+    description: input.description ?? '',
+    state: 'draft',
+    publicId: null,
+    publicIdRotatedAt: null,
+    closesAt: null,
+    maxResponses: null,
+    closedReason: null,
+    settings: input.settings,
+    createdAt: now,
+    updatedAt: now,
+  }
+  db.insert(forms).values(row).run()
+  return row
+}
+
+export function getForm(id: string, db: LearningHubDB = getDb()): FormRow | null {
+  return db.select().from(forms).where(eq(forms.id, id)).get() ?? null
+}
+
+export function getFormByPublicId(publicId: string, db: LearningHubDB = getDb()): FormRow | null {
+  return db.select().from(forms).where(eq(forms.publicId, publicId)).get() ?? null
+}
+
+export function listFormsByDatabase(databaseId: string, db: LearningHubDB = getDb()): FormRow[] {
+  return db
+    .select()
+    .from(forms)
+    .where(eq(forms.databaseId, databaseId))
+    .orderBy(asc(forms.createdAt))
+    .all()
+}
+
+export function updateForm(
+  id: string,
+  patch: Partial<
+    Pick<
+      FormRow,
+      | 'title'
+      | 'description'
+      | 'state'
+      | 'publicId'
+      | 'publicIdRotatedAt'
+      | 'closesAt'
+      | 'maxResponses'
+      | 'closedReason'
+      | 'settings'
+    >
+  >,
+  db: LearningHubDB = getDb(),
+): void {
+  db.update(forms)
+    .set({ ...patch, updatedAt: nowIso() })
+    .where(eq(forms.id, id))
+    .run()
+}
+
+/**
+ * Delete a form (FFM-001 rule 7): the view and its metadata go, the
+ * submissions stay — deleting a form deletes no rows.
+ */
+export function deleteForm(id: string, db: LearningHubDB = getDb()): void {
+  db.delete(formFields).where(eq(formFields.formId, id)).run()
+  db.delete(formVersions).where(eq(formVersions.formId, id)).run()
+  db.delete(formSubmissionKeys).where(eq(formSubmissionKeys.formId, id)).run()
+  db.delete(formSubmissionTokens).where(eq(formSubmissionTokens.formId, id)).run()
+  db.delete(formDrafts).where(eq(formDrafts.formId, id)).run()
+  db.delete(forms).where(eq(forms.id, id)).run()
+}
+
+/**
+ * Count forms on a database (FFM-001 rule 8): the delete confirmation
+ * names this count.
+ */
+export function countFormsByDatabase(databaseId: string, db: LearningHubDB = getDb()): number {
+  return (
+    db
+      .select({ n: sql<number>`count(*)` })
+      .from(forms)
+      .where(eq(forms.databaseId, databaseId))
+      .get()?.n ?? 0
+  )
+}
+
+/**
+ * Copy a form (FFM-001 rule 9, FFM-008 rule 1): fields, labels, conditions
+ * and settings duplicate; published links and drafts never carry over.
+ */
+export function copyForm(id: string, db: LearningHubDB = getDb()): FormRow {
+  const source = getForm(id, db)
+  if (!source) throw new Error(`Unknown form ${id}`)
+  const copy = createForm(
+    {
+      databaseId: source.databaseId,
+      workspaceId: source.workspaceId,
+      ownerId: source.ownerId,
+      title: `${source.title} (copy)`,
+      description: source.description,
+      settings: source.settings,
+    },
+    db,
+  )
+  const fields = listFormFields(id, db)
+  for (const field of fields) {
+    addFormField(copy.id, { ...field, id: undefined }, db)
+  }
+  return copy
+}
+
+// ─── Fields ─────────────────────────────────────────────────────────────────
+
+export function listFormFields(formId: string, db: LearningHubDB = getDb()): FormFieldRow[] {
+  return db
+    .select()
+    .from(formFields)
+    .where(eq(formFields.formId, formId))
+    .orderBy(asc(formFields.position))
+    .all()
+}
+
+export function addFormField(
+  formId: string,
+  input: Omit<FormFieldRow, 'id' | 'formId' | 'createdAt'> & { id?: string },
+  db: LearningHubDB = getDb(),
+): FormFieldRow {
+  const row: FormFieldRow = {
+    id: input.id ?? newId('ff'),
+    formId,
+    propertyId: input.propertyId,
+    propertyType: input.propertyType,
+    label: input.label,
+    help: input.help,
+    required: input.required,
+    readOnly: input.readOnly,
+    position: input.position,
+    sectionId: input.sectionId,
+    defaultValue: input.defaultValue,
+    rules: input.rules,
+    createdAt: nowIso(),
+  }
+  db.insert(formFields).values(row).run()
+  return row
+}
+
+export function deleteFormField(fieldId: string, db: LearningHubDB = getDb()): void {
+  db.delete(formFields).where(eq(formFields.id, fieldId)).run()
+}
+
+// ─── Versions ───────────────────────────────────────────────────────────────
+
+/**
+ * Publish (FFM-008 rule 2): a version is written on every publish, holding
+ * the field set, conditions, rules and the consent text (FRS-006 rule 5) —
+ * never submissions. Returns the version; the caller sets the state and the
+ * public id (created on first publish, kept on reopen: FRS-001 rule 5).
+ */
+export function publishFormVersion(
+  formId: string,
+  publishedBy: string,
+  db: LearningHubDB = getDb(),
+): FormVersionRow {
+  const form = getForm(formId, db)
+  if (!form) throw new Error(`Unknown form ${formId}`)
+  const fields = listFormFields(formId, db)
+  const settings = form.settings as { consentText?: string }
+  const version: FormVersionRow = {
+    id: newId('fv'),
+    formId,
+    definition: { fields, settings: form.settings },
+    consentText: settings.consentText ?? '',
+    publishedBy,
+    createdAt: nowIso(),
+  }
+  db.insert(formVersions).values(version).run()
+  if (!form.publicId) updateForm(formId, { publicId: newPublicId() }, db)
+  return version
+}
+
+export function listFormVersions(formId: string, db: LearningHubDB = getDb()): FormVersionRow[] {
+  return db
+    .select()
+    .from(formVersions)
+    .where(eq(formVersions.formId, formId))
+    .orderBy(desc(formVersions.createdAt))
+    .all()
+}
+
+export function getFormVersion(
+  versionId: string,
+  db: LearningHubDB = getDb(),
+): FormVersionRow | null {
+  return db.select().from(formVersions).where(eq(formVersions.id, versionId)).get() ?? null
+}
+
+/**
+ * Rotate the public link (FRS-005 rule 9): the old link stops at once.
+ * Invite-token handling is the share-channel path's job; this repo only
+ * moves the link id and stamps the rotation.
+ */
+export function rotateFormLink(formId: string, db: LearningHubDB = getDb()): string {
+  const publicId = newPublicId()
+  updateForm(formId, { publicId, publicIdRotatedAt: nowIso() }, db)
+  return publicId
+}
+
+// ─── Submissions and idempotency ────────────────────────────────────────────
+
+export interface SubmitInput {
+  formId: string
+  formVersionId: string | null
+  databaseId: string
+  title?: string
+  values: Record<string, unknown>
+  submitterAccountId?: string | null
+  /** The raw idempotency key (FRS-004 rule 1), already form-scoped by the
+   * caller; stored hashed (rule 9). Undefined for draft-driven submits
+   * (rule 8). */
+  idempotencyKey?: string
+}
+
+export type SubmitOutcome =
+  | { kind: 'created'; submission: FormSubmissionRow; token: string }
+  | { kind: 'duplicate'; submission: FormSubmissionRow }
+  | { kind: 'conflict' }
+
+/**
+ * Record a submission (FRS-004): the same key twice returns the original
+ * row and writes nothing new (rule 2); the same key with a different body
+ * is a conflict (rule 3). The submitter token (FRS-009) is returned raw
+ * once and stored hashed; it reads this submission and no other (rule 2).
+ */
+export function recordSubmission(input: SubmitInput, db: LearningHubDB = getDb()): SubmitOutcome {
+  const now = nowIso()
+  if (input.idempotencyKey) {
+    const keyHash = hashSecret(`${input.formId}:${input.idempotencyKey}`)
+    const existing = db
+      .select()
+      .from(formSubmissionKeys)
+      .where(
+        and(eq(formSubmissionKeys.formId, input.formId), eq(formSubmissionKeys.keyHash, keyHash)),
+      )
+      .get()
+    if (existing) {
+      const original = db
+        .select()
+        .from(formSubmissions)
+        .where(eq(formSubmissions.id, existing.rowId))
+        .get()
+      if (!original) return { kind: 'conflict' }
+      // Rule 3: a repeat with a different body is refused as a conflict.
+      if (JSON.stringify(original.values) !== JSON.stringify(input.values))
+        return { kind: 'conflict' }
+      return { kind: 'duplicate', submission: original }
+    }
+    const submission = insertSubmission(input, now, db)
+    db.insert(formSubmissionKeys)
+      .values({
+        formId: input.formId,
+        keyHash,
+        rowId: submission.id,
+        formVersionId: input.formVersionId,
+        createdAt: now,
+      })
+      .run()
+    const token = insertSubmissionToken(input.formId, submission.id, db)
+    return { kind: 'created', submission, token }
+  }
+  const submission = insertSubmission(input, now, db)
+  const token = insertSubmissionToken(input.formId, submission.id, db)
+  return { kind: 'created', submission, token }
+}
+
+function insertSubmission(input: SubmitInput, now: string, db: LearningHubDB): FormSubmissionRow {
+  const row: FormSubmissionRow = {
+    id: newId('sub'),
+    formId: input.formId,
+    formVersionId: input.formVersionId,
+    databaseId: input.databaseId,
+    title: input.title ?? '',
+    values: input.values,
+    status: 'new',
+    submitterAccountId: input.submitterAccountId ?? null,
+    editedAt: null,
+    editPrevious: null,
+    createdAt: now,
+  }
+  db.insert(formSubmissions).values(row).run()
+  return row
+}
+
+function insertSubmissionToken(formId: string, rowId: string, db: LearningHubDB): string {
+  const token = `fst.${randomBytes(24).toString('base64url')}`
+  const expires = new Date(Date.now() + 24 * 3600 * 1000).toISOString()
+  db.insert(formSubmissionTokens)
+    .values({
+      tokenHash: hashSecret(token),
+      rowId,
+      formId,
+      expiresAt: expires,
+      createdAt: nowIso(),
+    })
+    .run()
+  return token
+}
+
+/** Read a submission by its raw token (FRS-009 rule 2): one token reads one
+ * submission, and an expired token reads nothing. */
+export function getSubmissionByToken(
+  token: string,
+  now: string,
+  db: LearningHubDB = getDb(),
+): FormSubmissionRow | null {
+  const row = db
+    .select()
+    .from(formSubmissionTokens)
+    .where(eq(formSubmissionTokens.tokenHash, hashSecret(token)))
+    .get()
+  if (!row || row.expiresAt < now) return null
+  return db.select().from(formSubmissions).where(eq(formSubmissions.id, row.rowId)).get() ?? null
+}
+
+/**
+ * Edit a submission inside the window (FRS-009 rules 3 to 6): the previous
+ * values are kept so the owner sees the edit; validation is the caller's
+ * job (rule 5).
+ */
+export function editSubmission(
+  id: string,
+  values: Record<string, unknown>,
+  db: LearningHubDB = getDb(),
+): void {
+  const current = db.select().from(formSubmissions).where(eq(formSubmissions.id, id)).get()
+  if (!current) throw new Error(`Unknown submission ${id}`)
+  db.update(formSubmissions)
+    .set({ values, editPrevious: current.values, editedAt: nowIso() })
+    .where(eq(formSubmissions.id, id))
+    .run()
+}
+
+/** Inbox listing (FRS-002 rules 1, 5 and 6): cursor paginated, bounded. */
+export function listSubmissions(
+  formId: string,
+  opts: { status?: 'new' | 'read' | 'archived'; cursor?: string; limit?: number } = {},
+  db: LearningHubDB = getDb(),
+): { rows: FormSubmissionRow[]; nextCursor: string | null } {
+  const limit = Math.min(Math.max(opts.limit ?? 50, 1), 200)
+  const conditions = [eq(formSubmissions.formId, formId)]
+  if (opts.status) conditions.push(eq(formSubmissions.status, opts.status))
+  // Keyset pagination (API-003): the cursor is `createdAt|id` of the last
+  // row, and the next page is everything strictly older in the (createdAt,
+  // id) descending order, so ties on the timestamp never skip or repeat.
+  if (opts.cursor) {
+    const [cursorTs, cursorId] = opts.cursor.split('|')
+    conditions.push(
+      sql`(${formSubmissions.createdAt} < ${cursorTs}) OR (${formSubmissions.createdAt} = ${cursorTs} AND ${formSubmissions.id} < ${cursorId})`,
+    )
+  }
+  const rows = db
+    .select()
+    .from(formSubmissions)
+    .where(and(...conditions))
+    .orderBy(desc(formSubmissions.createdAt), desc(formSubmissions.id))
+    .limit(limit + 1)
+    .all()
+  const page = rows.slice(0, limit)
+  const last = page[page.length - 1]
+  const nextCursor = rows.length > limit && last ? `${last.createdAt}|${last.id}` : null
+  return { rows: page, nextCursor }
+}
+
+export function setSubmissionStatus(
+  ids: string[],
+  status: 'new' | 'read' | 'archived',
+  db: LearningHubDB = getDb(),
+): void {
+  for (const id of ids)
+    db.update(formSubmissions).set({ status }).where(eq(formSubmissions.id, id)).run()
+}
+
+export function countSubmissions(formId: string, db: LearningHubDB = getDb()): number {
+  return (
+    db
+      .select({ n: sql<number>`count(*)` })
+      .from(formSubmissions)
+      .where(eq(formSubmissions.formId, formId))
+      .get()?.n ?? 0
+  )
+}
+
+/**
+ * Delete a response (FRS-002 rule 10): the response is the row, so this
+ * deletes it; the confirmation in the UI offers archive instead.
+ */
+export function deleteSubmission(id: string, db: LearningHubDB = getDb()): void {
+  db.delete(formSubmissions).where(eq(formSubmissions.id, id)).run()
+}
+
+// ─── Drafts (FFM-004) ───────────────────────────────────────────────────────
+
+/** Save a draft (rule 5): kept 30 days (`proposal`), identified by a hashed
+ * token; the answers never live in the browser token (rule 4). */
+export function saveFormDraft(
+  formId: string,
+  token: string,
+  answers: Record<string, unknown>,
+  retentionDays: number,
+  db: LearningHubDB = getDb(),
+): void {
+  const tokenHash = hashSecret(token)
+  const existing = db.select().from(formDrafts).where(eq(formDrafts.tokenHash, tokenHash)).get()
+  const expiresAt = new Date(Date.now() + retentionDays * 24 * 3600 * 1000).toISOString()
+  if (existing) {
+    db.update(formDrafts).set({ answers, expiresAt }).where(eq(formDrafts.id, existing.id)).run()
+    return
+  }
+  db.insert(formDrafts)
+    .values({ id: newId('fd'), formId, tokenHash, answers, createdAt: nowIso(), expiresAt })
+    .run()
+}
+
+export function getFormDraft(token: string, now: string, db: LearningHubDB = getDb()) {
+  const row = db
+    .select()
+    .from(formDrafts)
+    .where(eq(formDrafts.tokenHash, hashSecret(token)))
+    .get()
+  if (!row || row.expiresAt < now) return null
+  return row
+}
+
+/** Delete the draft on submit (rule 6): the same draft id cannot produce
+ * two rows, because the submit path deletes the draft after the row write. */
+export function deleteFormDraft(token: string, db: LearningHubDB = getDb()): void {
+  db.delete(formDrafts)
+    .where(eq(formDrafts.tokenHash, hashSecret(token)))
+    .run()
+}
+
+// ─── Abuse counters (FRS-005) ───────────────────────────────────────────────
+
+/** Count one refused submission (rule 7): aggregated per form, kind and
+ * day; no raw client address is ever stored (rule 10). */
+export function countAbuseEvent(
+  formId: string,
+  kind: string,
+  day: string,
+  db: LearningHubDB = getDb(),
+): void {
+  const existing = db
+    .select()
+    .from(formAbuseEvents)
+    .where(
+      and(
+        eq(formAbuseEvents.formId, formId),
+        eq(formAbuseEvents.kind, kind),
+        eq(formAbuseEvents.day, day),
+      ),
+    )
+    .get()
+  if (existing) {
+    db.update(formAbuseEvents)
+      .set({ count: existing.count + 1 })
+      .where(eq(formAbuseEvents.id, existing.id))
+      .run()
+    return
+  }
+  db.insert(formAbuseEvents)
+    .values({ id: newId('fae'), formId, kind, day, count: 1 })
+    .run()
+}
+
+export function listAbuseCounts(formId: string, db: LearningHubDB = getDb()) {
+  return db
+    .select()
+    .from(formAbuseEvents)
+    .where(eq(formAbuseEvents.formId, formId))
+    .orderBy(desc(formAbuseEvents.day))
+    .all()
+}
+
+/**
+ * Mirror an accepted submission into the form's database as a real row
+ * (spec 14.2 "a form is a database view with its own write path").
+ *
+ * The database row store (#248) owns row persistence, so this goes through
+ * its repo and gets the same page, position and value writes as any other
+ * row. `form_submissions` stays the response record (inbox, triage, edits,
+ * tokens); this is the second, best-effort write: if the database or a
+ * property is gone the response is still safe, so a failure returns null
+ * instead of failing the submitter.
+ *
+ * `values` are keyed by form field id; each field's `propertyId` maps it to
+ * the database column. Fields without a property are skipped.
+ */
+export function mirrorSubmissionToDatabase(
+  formId: string,
+  databaseId: string,
+  values: Record<string, unknown>,
+  db: LearningHubDB = getDb(),
+): { rowId: string } | null {
+  try {
+    const stored = db.select().from(databases).where(eq(databases.id, databaseId)).get()
+    if (!stored) return null
+    const cells: Record<string, CellValue> = {}
+    let title = ''
+    for (const field of listFormFields(formId, db)) {
+      const value = values[field.id]
+      if (value === undefined || value === null || value === '') continue
+      // The title property is the row page's title, not a stored cell.
+      if (field.propertyType === 'title') {
+        if (!title && typeof value === 'string') title = value
+        continue
+      }
+      cells[field.propertyId] = value as CellValue
+    }
+    const row = createStoredDatabaseRow(
+      databaseId,
+      stored.workspaceId,
+      { title: title || 'Form response', values: cells },
+      db,
+    )
+    return { rowId: row.id }
+  } catch {
+    return null
+  }
+}
