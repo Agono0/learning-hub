@@ -79,52 +79,56 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 
 ### OFL-004 Duplicate detection on retry
 - **Parent / sub-features:** OFL-001.
-- **What it does:** A retry never creates a second capture.
+- **What it does:** A retried capture never creates a second record. Sync already collapses exact duplicates in `quick_captures`; this entry adds a client id so a retried upload is idempotent before sync runs.
 - **Rules and edge cases:**
-  1. Client id used as an idempotency key.
-  2. Server returns existing id.
-  3. Test with network drop at each step.
-  4. Media chunks resume.
-  5. Hash check at the end.
-  6. Report mismatches.
-- **Data:** none.
-- **API and events:** none.
-- **UI:** a screen or setting.
+  1. Verified: `quick_captures` is in `EXACT_DEDUPE_TABLES` in `packages/db/src/sync.ts`, meaning rows identical in every non id column are collapsed during merge.
+  2. That is not enough on its own: two real captures of the same text on different days differ by time, but an upload retry after a lost response has the same body, so the server must recognize it.
+  3. Each capture gets a `client_id` (ULID) when created on the device. The server keeps a unique index on `(user_scope, client_id)` and returns the existing row on a repeat.
+  4. The idempotency record lives at least 30 days (proposal).
+  5. Media is uploaded in chunks of 1 MB (proposal) with a final SHA-256 check; a repeated chunk with the same index and hash is accepted as a no op.
+  6. If the final hash differs from the declared hash, the upload is rejected with `hash_mismatch` and the item stays local as failed.
+  7. Delete is not undone by sync: deletions write a tombstone with the natural key (`pendingTombstone`, verified), so a deleted capture does not come back from a second device.
+- **Data:** `quick_captures.client_id` text unique (migration `082` placeholder), `capture_media(capture_id, chunk_idx, sha256, bytes)`.
+- **API and events:** `POST /api/capture` with `client_id` returns 200 and the existing id on repeat; `PUT /api/capture/:id/media/:idx`. Event `capture.duplicate_suppressed`.
+- **UI:** No visible duplicate. The activity list marks 'already saved' for a suppressed repeat.
 - **Repo placement:** `packages/core/src/offline/idem.ts` (new), tests `packages/core/tests/idem.test.ts` (new)
 - **Dependencies:** OFL-001
 - **Acceptance:**
-  - [ ] Behavior matches the rules.
-  - [ ] State is shown in text.
-  - [ ] Works with keyboard.
-  - [ ] Both languages.
-- **Test plan:** unit and UI test.
+  - [ ] Posting the same `client_id` twice returns the same id and creates one row.
+  - [ ] Dropping the network after the server stored the row but before the reply, then retrying, yields one row.
+  - [ ] Chunk 3 sent twice is stored once.
+  - [ ] A final hash that does not match is rejected and the item is marked failed.
+  - [ ] A capture deleted on device A is not restored by a sync from device B.
+- **Test plan:** Cases: `same_client_id_twice_one_row`, `retry_after_lost_response_one_row`, `chunk_resend_no_double_bytes`, `hash_mismatch_rejected`, `delete_tombstone_blocks_resurrection` (extends the style of `packages/db/tests/sync-delete-tombstones.test.ts`, verified file), `exact_duplicate_rows_collapse_in_merge` (quick_captures).
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` exact duplicate collapse for `quick_captures` and deletion tombstones exist (`packages/db/src/sync.ts`, `packages/db/tests/sync-delete-tombstones.test.ts`, verified). `client_id`, chunk upload and hash check are `[ ]`.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### OFL-005 Conflicts on edited captures
 - **Parent / sub-features:** OFL-001.
-- **What it does:** Editing a capture offline then online merges by field with last write per field.
+- **What it does:** When the same capture is edited on two devices, sync merges it without losing text, using the existing merge result counts and natural keys, and shows a conflict list for what it cannot merge.
 - **Rules and edge cases:**
-  1. Per field timestamps.
-  2. Body text conflicts keep both with a marker.
-  3. User picks in a review list.
-  4. No silent drop.
-  5. Conflict count shown.
-  6. Tests with two devices.
-- **Data:** none.
-- **API and events:** none.
-- **UI:** a screen or setting.
+  1. Verified: `mergeBackup` returns `MergeResult {tablesProcessed, inserted, updated, tombstoned, rescheduledCards}`; the conflict report extends this with `conflicts`.
+  2. Append only tables (for example `revlog`, `xp_events`) never conflict because rows only add; capture events follow the same pattern.
+  3. For a capture row, fields merge one by one: for each field the newer `updated_at` wins, except `body` where equal times or divergent edits keep both versions.
+  4. When both bodies changed, the stored body is the newer one followed by a marker line '--- other device version ---' and the older text, and a conflict item is created.
+  5. A tombstone newer than the other device's edit wins (the delete is kept); an edit newer than the tombstone restores the row and notes it.
+  6. The conflict list shows device names, times and a diff by line; resolving means picking one version or editing the merged text, then clearing the marker.
+  7. Conflicts older than 30 days (proposal) are kept until resolved but stop counting in the badge.
+- **Data:** `capture_conflicts(capture_id, device_a, device_b, body_a, body_b, created_at, resolved_at)` (migration `083` placeholder).
+- **API and events:** `GET /api/capture/conflicts`, `POST /api/capture/conflicts/:id/resolve {choice|text}`. Event `capture.conflict_created`.
+- **UI:** Conflict badge, list, and a two column compare with Keep this, Keep other, Edit merged.
 - **Repo placement:** `packages/core/src/offline/conflict.ts` (new), tests `packages/core/tests/conflict.test.ts` (new)
 - **Dependencies:** OFL-001
 - **Acceptance:**
-  - [ ] Behavior matches the rules.
-  - [ ] State is shown in text.
-  - [ ] Works with keyboard.
-  - [ ] Both languages.
-- **Test plan:** unit and UI test.
+  - [ ] Edits to different fields on two devices both survive.
+  - [ ] Edits to the body on both devices produce a merged body with the marker and one conflict item.
+  - [ ] A delete newer than an edit keeps the delete.
+  - [ ] An edit newer than a delete restores the capture.
+  - [ ] Resolving removes the marker and the conflict.
+- **Test plan:** Cases: `different_fields_merge_clean`, `same_body_edit_creates_conflict_with_marker`, `tombstone_newer_than_edit_wins`, `edit_newer_than_tombstone_restores`, `resolve_choice_a_clears_marker`, `append_only_events_never_conflict`. Two device script using the pattern of `packages/db/tests/sync.test.ts` (verified file).
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` merge counts, append only tables and tombstones exist (`packages/db/src/sync.ts`, verified). Field level merge for captures, conflict table and UI are `[ ]`.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### OFL-006 Cleanup of synced local media
