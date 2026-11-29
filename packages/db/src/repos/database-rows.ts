@@ -1,3 +1,4 @@
+import { and, eq } from 'drizzle-orm'
 import { newBlockId } from '@learning-hub/core/blocks/index'
 import {
   addRow,
@@ -62,8 +63,9 @@ export function createStoredDatabaseRow(
       .insert(databaseRows)
       .values({ id: row.id, databaseId: id, pageId: row.pageId, position: row.position })
       .run()
+    // The NOT NULL JSON column uses absent rows for empty cells, not SQL NULL.
     for (const [propertyId, value] of Object.entries(row.values))
-      handle.insert(databaseValues).values({ rowId, propertyId, value }).run()
+      if (value !== null) handle.insert(databaseValues).values({ rowId, propertyId, value }).run()
     return row
   }, db)
 }
@@ -90,15 +92,22 @@ export function updateStoredDatabaseCell(
         : {},
       handle,
     )
-    if (state.properties.find((p) => p.id === propertyId)?.type !== 'title')
-      handle
-        .insert(databaseValues)
-        .values({ rowId, propertyId, value })
-        .onConflictDoUpdate({
-          target: [databaseValues.rowId, databaseValues.propertyId],
-          set: { value },
-        })
-        .run()
+    if (state.properties.find((p) => p.id === propertyId)?.type !== 'title') {
+      if (value === null)
+        handle
+          .delete(databaseValues)
+          .where(and(eq(databaseValues.rowId, rowId), eq(databaseValues.propertyId, propertyId)))
+          .run()
+      else
+        handle
+          .insert(databaseValues)
+          .values({ rowId, propertyId, value })
+          .onConflictDoUpdate({
+            target: [databaseValues.rowId, databaseValues.propertyId],
+            set: { value },
+          })
+          .run()
+    }
     return getStoredDatabase(id, workspaceId, handle).rows.find((r) => r.id === rowId)!
   }, db)
 }

@@ -2,7 +2,7 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, expect, it } from 'vitest'
-import { initDb, type LearningHubDB, workspacePages } from '../src/index'
+import { initDb, type LearningHubDB, workspacePages, databaseValues } from '../src/index'
 import { eq } from 'drizzle-orm'
 import {
   createStoredDatabase,
@@ -90,4 +90,31 @@ it('returns bounded windows with a stable next offset and rejects cross-collecti
   expect(() =>
     updateStoredDatabaseCell(other.id, w.id, a.rows[0].id, other.properties[0].id, 'Bad', db),
   ).toThrow('unavailable')
+})
+
+it('stores empty typed cells by absence on create and clear, preserving zero and false', () => {
+  const w = createPageWorkspace('Empty typed cells', db)
+  let d = createStoredDatabase({ workspaceId: w.id, title: 'Blanks' }, db)
+  for (const type of ['number', 'checkbox', 'date', 'select', 'multi_select'] as const)
+    d = changeStoredProperty(d.id, w.id, { action: 'add', name: type, type }, db)
+  const ids = d.properties.slice(1).map((p) => p.id)
+  const row = createStoredDatabaseRow(
+    d.id,
+    w.id,
+    { title: 'Blank', values: Object.fromEntries(ids.map((id) => [id, null])) },
+    db,
+  )
+  expect(db.select().from(databaseValues).where(eq(databaseValues.rowId, row.id)).all()).toEqual([])
+  updateStoredDatabaseCell(d.id, w.id, row.id, ids[0], 0, db)
+  updateStoredDatabaseCell(d.id, w.id, row.id, ids[1], false, db)
+  expect(getStoredDatabase(d.id, w.id, db).rows[0].values).toMatchObject({
+    [ids[0]]: 0,
+    [ids[1]]: false,
+  })
+  for (const id of ids) updateStoredDatabaseCell(d.id, w.id, row.id, id, null, db)
+  expect(db.select().from(databaseValues).where(eq(databaseValues.rowId, row.id)).all()).toEqual([])
+  expect(queryStoredDatabase(d.id, w.id, {}, db).rows[0].title).toBe('Blank')
+  updateStoredPage(row.pageId, w.id, { locked: true }, db)
+  expect(() => updateStoredDatabaseCell(d.id, w.id, row.id, ids[0], null, db)).toThrow('locked')
+  expect(getStoredDatabase(d.id, w.id, db).rows[0].values).toEqual({})
 })
