@@ -37,6 +37,10 @@ One writer owns each group. No cross-edits. Folders 21 and 22 are created by the
 | bro (ideas)     | 23-brainstorm-original-ideas                                                                   |
 | integrator (me) | 00-_, 01-_, 99-traceability.md, QUARANTINE.md, LANES.md, research/                             |
 
+## Entry id prefixes
+
+21 social-groups-tutoring uses SOC. 22 observability-testing-release uses REL. Other prefixes are whatever each folder already uses (BLK, DBS, PGS, KNW, DSG, MKT, COL, HIS, PRM, SET, ARE, PLAT, DISC, LSYN, ENC, A11, MOB, DSK, PRF, ARB, PLN, LMS). Ids are unique across the whole spec.
+
 ## Lanes
 
 ### 02-editor-blocks: Editor and blocks
