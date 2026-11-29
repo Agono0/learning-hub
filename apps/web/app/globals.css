@@ -243,7 +243,7 @@
      --ac-text mixes a little black into the palette accent so every palette
      clears 4.5:1 on the tinted --n-50 page background. */
   --ac-text: color-mix(in oklab, var(--ac-strong) 80%, black 20%);
-  --status-success-text: #047857; /* emerald-700 */
+  --status-success-text: #065f46; /* emerald-800: AA on the emerald/15 badge tint */
   --status-warning-text: #92400e; /* amber-800 */
   --status-info-text: #0369a1; /* sky-700 */
   /* 500-level equivalents: darker in light (AA as text + 3:1 as fills), the
@@ -464,7 +464,7 @@
      --ac-text mixes a little black into the palette accent so every palette
      clears 4.5:1 on the tinted --n-50 page background. */
   --ac-text: color-mix(in oklab, var(--ac-strong) 80%, black 20%);
-  --status-success-text: #047857; /* emerald-700 */
+  --status-success-text: #065f46; /* emerald-800: AA on the emerald/15 badge tint */
   --status-warning-text: #92400e; /* amber-800 */
   --status-info-text: #0369a1; /* sky-700 */
   /* 500-level equivalents: darker in light (AA as text + 3:1 as fills), the
