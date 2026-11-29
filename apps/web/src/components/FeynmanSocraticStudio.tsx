@@ -314,7 +314,7 @@ export function FeynmanSocraticStudio({
       {/* Real-Time Telemetry Bar (Readability, Causal, Depth, IOED) */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {/* Readability Ease */}
-        <div className="p-3 rounded-xl bg-neutral-50 dark:bg-neutral-800/40 border border-neutral-200/80 dark:border-neutral-700/60">
+        <div className="panel-inset p-3">
           <div className="text-[11px] font-semibold uppercase tracking-wider text-tertiary dark:text-faint">
             Reading Ease
           </div>
@@ -328,7 +328,7 @@ export function FeynmanSocraticStudio({
         </div>
 
         {/* Grade Level */}
-        <div className="p-3 rounded-xl bg-neutral-50 dark:bg-neutral-800/40 border border-neutral-200/80 dark:border-neutral-700/60">
+        <div className="panel-inset p-3">
           <div className="text-[11px] font-semibold uppercase tracking-wider text-tertiary dark:text-faint">
             Grade Level
           </div>
@@ -346,7 +346,7 @@ export function FeynmanSocraticStudio({
         </div>
 
         {/* Causal Markers */}
-        <div className="p-3 rounded-xl bg-neutral-50 dark:bg-neutral-800/40 border border-neutral-200/80 dark:border-neutral-700/60">
+        <div className="panel-inset p-3">
           <div className="text-[11px] font-semibold uppercase tracking-wider text-tertiary dark:text-faint">
             Causal Mechanism
           </div>
@@ -359,7 +359,7 @@ export function FeynmanSocraticStudio({
         </div>
 
         {/* IOED Gap */}
-        <div className="p-3 rounded-xl bg-neutral-50 dark:bg-neutral-800/40 border border-neutral-200/80 dark:border-neutral-700/60">
+        <div className="panel-inset p-3">
           <div className="text-[11px] font-semibold uppercase tracking-wider text-tertiary dark:text-faint">
             IOED Illusion Gap
           </div>
@@ -393,7 +393,7 @@ export function FeynmanSocraticStudio({
             {report.jargonTerms.map((term) => (
               <span
                 key={term}
-                className="px-2 py-0.5 text-xs font-mono font-medium rounded-md bg-white dark:bg-neutral-800 text-amber-800 dark:text-status-warning-text border border-amber-300 dark:border-amber-800 shadow-2xs"
+                className="panel-inset px-2 py-0.5 text-xs font-mono font-medium text-amber-800 dark:text-status-warning-text border-amber-300 dark:border-amber-800 shadow-2xs"
               >
                 {term}
               </span>
@@ -422,10 +422,7 @@ export function FeynmanSocraticStudio({
           {report.socraticProbes.map((probe) => {
             const hasAnswer = Boolean(probeAnswers[probe.id]?.trim())
             return (
-              <div
-                key={probe.id}
-                className="p-3.5 rounded-xl bg-neutral-50 dark:bg-neutral-800/40 border border-neutral-200 dark:border-neutral-700/60 space-y-2"
-              >
+              <div key={probe.id} className="panel-inset p-3.5 space-y-2">
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <span className="h-2 w-2 rounded-full bg-indigo-500 shrink-0" />
@@ -500,7 +497,7 @@ export function FeynmanSocraticStudio({
               return (
                 <div
                   key={`gap-${idx}`}
-                  className="p-3 rounded-xl bg-neutral-50 dark:bg-neutral-800/40 border border-neutral-200 dark:border-neutral-700/60 flex flex-col justify-between gap-2.5"
+                  className="panel-inset p-3 flex flex-col justify-between gap-2.5"
                 >
                   <div className="space-y-1">
                     <div className="text-[11px] font-semibold text-faint flex items-center justify-between">

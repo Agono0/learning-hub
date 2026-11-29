@@ -163,7 +163,7 @@ export function RepresentationalFluencyHUD({
       {/* Metric Visualizers: Fluency Index, Coordination Gap, Cross-Modal Coherence */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-1">
         {/* Fluency Index */}
-        <div className="p-3 rounded-xl bg-neutral-50 dark:bg-(--hub-panel-2) border border-neutral-200 dark:border-(--hub-border) space-y-1.5">
+        <div className="panel-inset p-3 space-y-1.5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-secondary flex items-center gap-1.5">
               <Compass className="w-3.5 h-3.5 text-status-info-text" />
@@ -180,7 +180,7 @@ export function RepresentationalFluencyHUD({
         </div>
 
         {/* Coordination Gap (Ainsworth 2006) */}
-        <div className="p-3 rounded-xl bg-neutral-50 dark:bg-(--hub-panel-2) border border-neutral-200 dark:border-(--hub-border) space-y-1.5">
+        <div className="panel-inset p-3 space-y-1.5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-secondary flex items-center gap-1.5">
               <Layers
@@ -209,7 +209,7 @@ export function RepresentationalFluencyHUD({
         </div>
 
         {/* Cross-Modal Coherence */}
-        <div className="p-3 rounded-xl bg-neutral-50 dark:bg-(--hub-panel-2) border border-neutral-200 dark:border-(--hub-border) space-y-1.5">
+        <div className="panel-inset p-3 space-y-1.5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-secondary flex items-center gap-1.5">
               <Activity className="w-3.5 h-3.5 text-ac-text" />

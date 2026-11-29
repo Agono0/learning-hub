@@ -595,7 +595,7 @@ export function DualCodingCanvasStudio({
           </div>
 
           {/* AI Recommended Modality & Guidance */}
-          <div className="p-3.5 rounded-xl bg-neutral-50 dark:bg-neutral-800/40 border border-neutral-200 dark:border-neutral-700/60 text-xs space-y-1.5">
+          <div className="panel-inset p-3.5 text-xs space-y-1.5">
             <div className="flex items-center justify-between">
               <span className="font-semibold text-neutral-700 dark:text-secondary flex items-center gap-1.5">
                 <Sparkles className="h-3.5 w-3.5 text-ac-text" />

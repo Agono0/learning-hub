@@ -104,7 +104,7 @@ export function ProductiveFailureHUD({
       {/* Main 4-metric diagnostic grid */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {/* Productive Failure Index (PFI) */}
-        <div className="p-3 rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-neutral-50/50 dark:bg-(--hub-panel-2)/40 space-y-1">
+        <div className="panel-inset p-3 space-y-1">
           <div className="flex items-center justify-between text-xs text-secondary">
             <span>Productive Failure (PFI)</span>
             <Sparkles className="w-3.5 h-3.5 text-status-warning-text" />
@@ -119,7 +119,7 @@ export function ProductiveFailureHUD({
         </div>
 
         {/* Generation Diversity Index (GDI) */}
-        <div className="p-3 rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-neutral-50/50 dark:bg-(--hub-panel-2)/40 space-y-1">
+        <div className="panel-inset p-3 space-y-1">
           <div className="flex items-center justify-between text-xs text-secondary">
             <span>Generation Diversity (GDI)</span>
             <Layers className="w-3.5 h-3.5 text-ac-text" />
@@ -134,7 +134,7 @@ export function ProductiveFailureHUD({
         </div>
 
         {/* Impasse Sensitivity Score (ISS) */}
-        <div className="p-3 rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-neutral-50/50 dark:bg-(--hub-panel-2)/40 space-y-1">
+        <div className="panel-inset p-3 space-y-1">
           <div className="flex items-center justify-between text-xs text-secondary">
             <span>Impasse Depth (ISS)</span>
             <Flame className="w-3.5 h-3.5 text-danger-text" />
@@ -149,7 +149,7 @@ export function ProductiveFailureHUD({
         </div>
 
         {/* Adaptive Transfer Score (ATS) */}
-        <div className="p-3 rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-neutral-50/50 dark:bg-(--hub-panel-2)/40 space-y-1">
+        <div className="panel-inset p-3 space-y-1">
           <div className="flex items-center justify-between text-xs text-secondary">
             <span>Adaptive Transfer (ATS)</span>
             <Target className="w-3.5 h-3.5 text-status-success-text" />
@@ -194,7 +194,7 @@ export function ProductiveFailureHUD({
       </div>
 
       {/* Qualitative Feedback banner */}
-      <div className="p-3 rounded-lg bg-neutral-50 dark:bg-(--hub-panel-2)/50 border border-neutral-200 dark:border-(--hub-border) text-xs space-y-1">
+      <div className="panel-inset p-3 text-xs space-y-1">
         <div className="flex items-center gap-1.5 font-semibold text-strong">
           <TrendingUp className="w-3.5 h-3.5 text-status-warning-text" />
           <span>Diagnostic Recommendation</span>

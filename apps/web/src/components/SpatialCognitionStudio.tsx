@@ -623,7 +623,7 @@ export function SpatialCognitionStudio() {
             </div>
 
             {/* Scenario Header Info */}
-            <div className="p-3.5 rounded-lg bg-neutral-50 dark:bg-(--hub-panel-2) border border-neutral-200 dark:border-(--hub-border) space-y-2 text-xs">
+            <div className="panel-inset p-3.5 space-y-2 text-xs">
               <div className="flex items-center justify-between">
                 <span className="font-semibold text-strong">{activeScenario.title}</span>
                 <Badge tone="accent">{activeScenario.domain}</Badge>
@@ -690,10 +690,7 @@ export function SpatialCognitionStudio() {
                 const isCorrect = userChoice === q.correctOptionIndex
 
                 return (
-                  <div
-                    key={q.id}
-                    className="p-4 rounded-lg bg-neutral-50 dark:bg-(--hub-panel-2) border border-neutral-200 dark:border-(--hub-border) space-y-3 text-xs"
-                  >
+                  <div key={q.id} className="panel-inset p-4 space-y-3 text-xs">
                     <p className="font-medium text-strong leading-relaxed">{q.prompt}</p>
 
                     <div className="space-y-1.5">

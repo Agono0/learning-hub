@@ -205,7 +205,7 @@ export function InterleavingHUD({
 
       {/* Top confusion + top contrast pair */}
       <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <div className="rounded-lg border border-neutral-200/50 dark:border-(--hub-border)/50 bg-white/40 dark:bg-(--hub-panel)/40 p-3">
+        <div className="panel-inset p-3">
           <h4 className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-strong">
             <AlertTriangle className="h-3.5 w-3.5 text-danger-text" />
             Top Confusions
@@ -229,7 +229,7 @@ export function InterleavingHUD({
             <p className="text-xs text-tertiary">No confusions recorded yet.</p>
           )}
         </div>
-        <div className="rounded-lg border border-neutral-200/50 dark:border-(--hub-border)/50 bg-white/40 dark:bg-(--hub-panel)/40 p-3">
+        <div className="panel-inset p-3">
           <h4 className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-strong">
             <Shuffle className="h-3.5 w-3.5 text-ac-text" />
             Sharpest Contrast Pair
@@ -271,7 +271,7 @@ function HudStat({
   hint?: string
 }) {
   return (
-    <div className="rounded-lg border border-neutral-200/50 dark:border-(--hub-border)/50 bg-white/40 dark:bg-(--hub-panel)/40 p-2.5">
+    <div className="panel-inset p-2.5">
       <div className="flex items-center gap-1.5 text-tertiary">
         <span className="text-ac-text/80">{icon}</span>
         <span className="text-[10px] font-medium uppercase tracking-wide">{label}</span>

@@ -423,10 +423,7 @@ export function QuickHudModal() {
               {searchResults.length > 0 && (
                 <div className="max-h-48 overflow-y-auto space-y-2 pr-1">
                   {searchResults.map((m) => (
-                    <div
-                      key={m.cardId}
-                      className="space-y-1 rounded-lg border border-neutral-200 bg-neutral-50 p-2.5 text-xs dark:border-(--hub-border) dark:bg-(--hub-panel-2)/40"
-                    >
+                    <div key={m.cardId} className="panel-inset space-y-1 p-2.5 text-xs">
                       <div className="flex justify-between items-center text-faint">
                         <span className="font-medium text-strong">{m.front}</span>
                         <span className="rounded bg-indigo-600/10 px-1.5 py-0.5 text-[10px] text-ac-text font-mono">

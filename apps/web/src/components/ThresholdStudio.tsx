@@ -139,7 +139,7 @@ export function ThresholdStudio() {
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               {/* Concept Profile Card */}
-              <div className="rounded-xl p-4 bg-neutral-50 dark:bg-(--hub-sunken) border border-neutral-200 dark:border-(--hub-border) space-y-4">
+              <div className="panel-inset p-4 space-y-4">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold uppercase tracking-wider text-secondary">
                     {currentConcept.discipline}
@@ -224,7 +224,7 @@ export function ThresholdStudio() {
               </div>
 
               {/* Unlocked Downstream Knowledge Cluster */}
-              <div className="rounded-xl p-4 bg-neutral-50 dark:bg-(--hub-sunken) border border-neutral-200 dark:border-(--hub-border) space-y-4">
+              <div className="panel-inset p-4 space-y-4">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold uppercase tracking-wider text-secondary">
                     Downstream Competency Cluster
@@ -287,10 +287,7 @@ export function ThresholdStudio() {
                 {currentProbes.map((probe) => {
                   const selectedId = selectedOptionIds[probe.id]
                   return (
-                    <div
-                      key={probe.id}
-                      className="p-4 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-neutral-50 dark:bg-(--hub-sunken) space-y-4"
-                    >
+                    <div key={probe.id} className="panel-inset p-4 space-y-4">
                       {/* Comparison: Standard vs Perturbed */}
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div className="panel-inset p-3 space-y-1.5">
@@ -435,7 +432,7 @@ export function ThresholdStudio() {
               </div>
             </div>
 
-            <div className="rounded-xl p-4 bg-neutral-50 dark:bg-(--hub-sunken) border border-neutral-200 dark:border-(--hub-border) space-y-3">
+            <div className="panel-inset p-4 space-y-3">
               <div className="text-xs font-bold uppercase tracking-wider text-secondary">
                 Prescribed Liminal De-Anchoring Scaffold:
               </div>
@@ -464,7 +461,7 @@ export function ThresholdStudio() {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="rounded-xl p-4 bg-neutral-50 dark:bg-(--hub-sunken) border border-neutral-200 dark:border-(--hub-border) space-y-4">
+              <div className="panel-inset p-4 space-y-4">
                 <div className="text-xs font-bold uppercase tracking-wider text-secondary">
                   Curriculum Transfer Metrics
                 </div>
@@ -500,7 +497,7 @@ export function ThresholdStudio() {
                 </div>
               </div>
 
-              <div className="rounded-xl p-4 bg-neutral-50 dark:bg-(--hub-sunken) border border-neutral-200 dark:border-(--hub-border) space-y-3">
+              <div className="panel-inset p-4 space-y-3">
                 <div className="text-xs font-bold uppercase tracking-wider text-secondary">
                   Pedagogical Diagnostic Notes:
                 </div>

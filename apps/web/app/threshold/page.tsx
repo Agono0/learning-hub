@@ -50,7 +50,7 @@ export default function ThresholdPage() {
       <ThresholdStudio />
 
       {/* Learning Science Foundations Card */}
-      <div className="rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-neutral-50 dark:bg-(--hub-sunken) p-6">
+      <div className="panel-inset p-6">
         <div className="flex items-center gap-2.5 mb-3">
           <Sparkles className="h-5 w-5 text-status-warning-text dark:text-status-warning-text" />
           <h2 className="text-base font-bold text-strong">

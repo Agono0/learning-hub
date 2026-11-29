@@ -630,7 +630,7 @@ export default function SettingsPage() {
             </p>
           )}
 
-          <div className="rounded-xl border border-neutral-200 bg-neutral-50/70 p-3 dark:border-(--hub-border) dark:bg-(--hub-sunken)">
+          <div className="panel-inset p-3">
             <div className="label mb-1.5">1-Click Free &amp; Local Presets</div>
             <div ref={presetsRef} className="flex flex-wrap gap-1.5">
               {AI_PRESETS.map((preset) => (

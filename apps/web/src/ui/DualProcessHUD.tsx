@@ -126,7 +126,7 @@ export function DualProcessHUD({
       {/* Metric Visualizers: Decoupling, Vulnerability, Reflective Mind Index */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-1">
         {/* Stanovich Reflective Mind Index */}
-        <div className="p-3 rounded-xl bg-neutral-50 dark:bg-(--hub-panel-2) border border-neutral-200 dark:border-(--hub-border) space-y-1.5">
+        <div className="panel-inset p-3 space-y-1.5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-secondary flex items-center gap-1.5">
               <Compass className="w-3.5 h-3.5 text-ac-text" />
@@ -143,7 +143,7 @@ export function DualProcessHUD({
         </div>
 
         {/* Cognitive Decoupling Depth */}
-        <div className="p-3 rounded-xl bg-neutral-50 dark:bg-(--hub-panel-2) border border-neutral-200 dark:border-(--hub-border) space-y-1.5">
+        <div className="panel-inset p-3 space-y-1.5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-secondary flex items-center gap-1.5">
               <Eye className="w-3.5 h-3.5 text-status-info-text" />
@@ -160,7 +160,7 @@ export function DualProcessHUD({
         </div>
 
         {/* Croskerry Bias Vulnerability */}
-        <div className="p-3 rounded-xl bg-neutral-50 dark:bg-(--hub-panel-2) border border-neutral-200 dark:border-(--hub-border) space-y-1.5">
+        <div className="panel-inset p-3 space-y-1.5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-secondary flex items-center gap-1.5">
               <ShieldAlert
