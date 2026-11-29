@@ -20,6 +20,6 @@ test('accept as card requires an explicit deck choice', async ({ page, request }
   await page.goto('/inbox')
   await page.getByRole('button', { name: 'Accept as card', exact: true }).first().click()
   await expect(page.getByLabel('Deck', { exact: true })).toBeVisible()
-  await expect(page.getByLabel('Front')).toBeVisible()
-  await expect(page.getByLabel('Back')).toBeVisible()
+  await expect(page.getByLabel('Front', { exact: true })).toBeVisible()
+  await expect(page.getByLabel('Back', { exact: true })).toBeVisible()
 })
