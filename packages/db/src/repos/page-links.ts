@@ -35,7 +35,10 @@ export function rebuildWorkspacePageLinks(db: LearningHubDB, workspaceId: string
   for (const page of pages) {
     db.delete(workspacePageLinks).where(eq(workspacePageLinks.sourcePageId, page.id)).run()
     const links = extractPageLinks(blocks, map, page.id, workspaceId, aliases)
-    if (links.length) db.insert(workspacePageLinks).values(links).run()
+    if (links.length)
+      db.insert(workspacePageLinks)
+        .values(links.map(({ embed, ...row }) => ({ ...row, isEmbed: embed })))
+        .run()
   }
 }
 export function storedPageBacklinks(

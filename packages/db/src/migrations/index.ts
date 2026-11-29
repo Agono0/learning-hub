@@ -65,6 +65,7 @@ import { captureTriageMigration } from './057-capture-triage'
 import { habitSessionLinkMigration } from './058-habit-session-link'
 import { databaseImportMappingsMigration } from './059-database-import-mappings'
 import { pageHistoryMigration } from './060-page-history'
+import { linkFragmentsMigration } from './061-link-fragments'
 import type { Migration } from './runner'
 import { plansUsageMigration } from './042-plans-usage'
 import { planLifecycleMigration } from './043-plan-lifecycle'
@@ -134,6 +135,7 @@ export const MIGRATIONS: readonly Migration[] = [
   habitSessionLinkMigration,
   databaseImportMappingsMigration,
   pageHistoryMigration,
+  linkFragmentsMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
