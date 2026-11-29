@@ -13,13 +13,13 @@ Migration note: any new table below says "new migration, number assigned at impl
 ### KNW-600 [ ] Depth and direction
 
 - **Parent / sub-features:** parent KNW-600. Children .1 rules, .2 states, .3 errors.
-- **What it does:** The local graph shows neighbors up to a depth from 1 to 4.
+- **What it does:** The local graph shows neighbors up to a depth from 1 to 3, as KNW-085 states.
 - **Rules and edge cases:**
-  1. The local graph shows neighbors up to a depth from 1 to 4.
+  1. The local graph shows neighbors up to a depth from 1 to 3, as KNW-085 states.
   2. Default depth is 1.
   3. Direction is all, outgoing or incoming.
   4. Edge kinds can be limited (KNW-530).
-  5. A cap of 200 nodes applies with a notice and a way to narrow.
+  5. A cap of 300 nodes applies, as KNW-085 rule 6 states, with a notice and a way to narrow.
   6. Unreadable notes are not shown.
   7. The open note is centered and marked.
   8. Settings are per device.
@@ -29,8 +29,8 @@ Migration note: any new table below says "new migration, number assigned at impl
 - **Repo placement:** `packages/core/src/knowledge-graph/local.ts` (new).
 - **Dependencies:** traversal.ts, relation edges (05.40)
 - **Acceptance:**
-  - [ ] Depth 5 is rejected.
-  - [ ] The 201st node is dropped with a notice.
+  - [ ] Depth 4 is rejected.
+  - [ ] The 301st node is dropped with a notice.
   - [ ] Hidden notes never appear.
 - **Test plan:** neighborhood tests on fixtures.
 - **Sources:** `../research/obsidian-inventory-04-graph.md` (behavior only); our rules.
