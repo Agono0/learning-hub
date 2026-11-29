@@ -500,5 +500,14 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-3072..ARE-3077 exam result pending label wording depth (`485-exam-result-pending-label-wording-depth.md`)
 - ARE-3078..ARE-3083 exam result absent label wording depth (`486-exam-result-absent-label-wording-depth.md`)
 - ARE-3084..ARE-3089 exam result exempt label wording depth (`487-exam-result-exempt-label-wording-depth.md`)
+- ARE-3090..ARE-3095 exam paper barcode label note depth (`488-exam-paper-barcode-label-note-depth.md`)
+- ARE-3096..ARE-3101 exam qr code on cover rule depth (`489-exam-qr-code-on-cover-rule-depth.md`)
+- ARE-3102..ARE-3107 exam answer script lookup for staff depth (`490-exam-answer-script-lookup-for-staff-depth.md`)
+- ARE-3108..ARE-3113 exam sitting log search depth (`491-exam-sitting-log-search-depth.md`)
+- ARE-3114..ARE-3119 exam incident search by date depth (`492-exam-incident-search-by-date-depth.md`)
+- ARE-3120..ARE-3125 exam staff activity log filter depth (`493-exam-staff-activity-log-filter-depth.md`)
+- ARE-3126..ARE-3131 exam export history list depth (`494-exam-export-history-list-depth.md`)
+- ARE-3132..ARE-3137 exam staff share link expiry rule depth (`495-exam-staff-share-link-expiry-rule-depth.md`)
+- ARE-3138..ARE-3143 exam learner sitting history filter depth (`496-exam-learner-sitting-history-filter-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
