@@ -11,7 +11,7 @@ use std::sync::{Arc, Mutex, OnceLock};
 use std::thread;
 
 use crate::loopback_http::{
-    classify, read_request_head, write_busy, ConnGuard, Route, READ_DEADLINE,
+    classify, ct_eq, read_request_head, write_busy, ConnGuard, Route, READ_DEADLINE,
 };
 // Duration feeds only the Windows watchdog cadence + heartbeat windows.
 #[cfg(windows)]
@@ -353,12 +353,109 @@ pub fn focus_lock_apply(payload: FocusLockPayload) -> Result<FocusLockStatus, St
     })
 }
 
+/// Seconds since the Unix epoch for an RFC 3339 timestamp such as "2030-01-01T00:00:00Z",
+/// with an optional fraction and a "Z" or "+hh:mm" / "-hh:mm" offset. `None` when it does not
+/// parse. No date crate is needed for this one comparison.
+pub(crate) fn parse_rfc3339_secs(s: &str) -> Option<i64> {
+    let b = s.as_bytes();
+    if b.len() < 20 {
+        return None;
+    }
+    let num = |from: usize, to: usize| -> Option<i64> {
+        let part = s.get(from..to)?;
+        if part.is_empty() || !part.bytes().all(|c| c.is_ascii_digit()) {
+            return None;
+        }
+        part.parse::<i64>().ok()
+    };
+    if b[4] != b'-' || b[7] != b'-' || b[13] != b':' || b[16] != b':' {
+        return None;
+    }
+    if b[10] != b'T' && b[10] != b't' && b[10] != b' ' {
+        return None;
+    }
+    let (y, mo, d) = (num(0, 4)?, num(5, 7)?, num(8, 10)?);
+    let (h, mi, sec) = (num(11, 13)?, num(14, 16)?, num(17, 19)?);
+    if !(1..=12).contains(&mo) || !(1..=31).contains(&d) || h > 23 || mi > 59 || sec > 60 {
+        return None;
+    }
+    let mut i = 19;
+    if b[i] == b'.' {
+        i += 1;
+        let start = i;
+        while i < b.len() && b[i].is_ascii_digit() {
+            i += 1;
+        }
+        if i == start {
+            return None;
+        }
+    }
+    let offset: i64 = match *b.get(i)? {
+        b'Z' | b'z' if i + 1 == b.len() => 0,
+        b'+' | b'-' if b.len() == i + 6 && b[i + 3] == b':' => {
+            let oh = num(i + 1, i + 3)?;
+            let om = num(i + 4, i + 6)?;
+            if oh > 23 || om > 59 {
+                return None;
+            }
+            let v = oh * 3600 + om * 60;
+            if b[i] == b'-' {
+                -v
+            } else {
+                v
+            }
+        }
+        _ => return None,
+    };
+    // Days since 1970-01-01 from a civil date (proleptic Gregorian, March-based years).
+    let y2 = if mo <= 2 { y - 1 } else { y };
+    let era = (if y2 >= 0 { y2 } else { y2 - 399 }) / 400;
+    let yoe = y2 - era * 400;
+    let mp = (mo + 9) % 12;
+    let doy = (153 * mp + 2) / 5 + d - 1;
+    let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+    let days = era * 146_097 + doe - 719_468;
+    Some(days * 86_400 + h * 3_600 + mi * 60 + sec - offset)
+}
+
+fn now_unix_secs() -> i64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_secs() as i64)
+        .unwrap_or(0)
+}
+
+/// Clear the lock when the caller may. A caller may when there is no lock (idempotent), when
+/// it presents the token the lock was applied with (constant-time compare), when the lock was
+/// applied without a token (nothing to prove), or when the lock has run past `ends_at`, or its
+/// `ends_at` cannot be read. The last three keep a lock that cannot be authenticated from
+/// trapping the user: it ends by time, and an app restart also clears this in-memory state.
+pub(crate) fn release_lock_if_authorized(
+    state: &Arc<Mutex<FocusState>>,
+    presented: &str,
+    now_secs: i64,
+) -> Result<(), String> {
+    let mut s = state.lock().map_err(|_| "focus state poisoned".to_string())?;
+    let Some(lock) = s.lock.as_ref() else {
+        return Ok(());
+    };
+    let expired = match parse_rfc3339_secs(&lock.ends_at) {
+        Some(end) => now_secs >= end,
+        None => true,
+    };
+    let no_token = lock.token.is_empty();
+    let same = ct_eq(presented.as_bytes(), lock.token.as_bytes());
+    if expired || no_token || same {
+        s.lock = None;
+        Ok(())
+    } else {
+        Err("focus lock token mismatch".to_string())
+    }
+}
+
 #[tauri::command]
-pub fn focus_lock_release(_token: String) -> Result<(), String> {
-    let state = get_state();
-    let mut s = state.lock().unwrap();
-    s.lock = None;
-    Ok(())
+pub fn focus_lock_release(token: String) -> Result<(), String> {
+    release_lock_if_authorized(&get_state(), &token, now_unix_secs())
 }
 
 #[tauri::command]
@@ -1076,5 +1173,146 @@ mod package_allowlist_tests {
         assert!(sanitize_packages(many).is_err());
         let ok: Vec<String> = (0..64).map(|i| format!("com.example.app{i}")).collect();
         assert_eq!(sanitize_packages(ok).unwrap().len(), 64);
+    }
+}
+
+#[cfg(test)]
+mod release_tests {
+    use super::*;
+
+    const FAR_FUTURE: &str = "2030-01-01T00:00:00Z";
+    const EPOCH_2030: i64 = 1_893_456_000;
+
+    fn locked(token: &str, ends_at: &str) -> Arc<Mutex<FocusState>> {
+        Arc::new(Mutex::new(FocusState {
+            lock: Some(FocusLockPayload {
+                ends_at: ends_at.into(),
+                apps: vec![],
+                domains: vec![],
+                token: token.into(),
+                strict: false,
+            }),
+            last_heartbeat: None,
+            server_running: false,
+            watchdog_running: false,
+        }))
+    }
+
+    fn unlocked() -> Arc<Mutex<FocusState>> {
+        Arc::new(Mutex::new(FocusState {
+            lock: None,
+            last_heartbeat: None,
+            server_running: false,
+            watchdog_running: false,
+        }))
+    }
+
+    fn is_locked(st: &Arc<Mutex<FocusState>>) -> bool {
+        st.lock().unwrap().lock.is_some()
+    }
+
+    #[test]
+    fn parses_rfc3339_against_known_epochs() {
+        assert_eq!(parse_rfc3339_secs("1970-01-01T00:00:00Z"), Some(0));
+        assert_eq!(parse_rfc3339_secs("2000-03-01T00:00:00Z"), Some(951_868_800));
+        assert_eq!(parse_rfc3339_secs("2024-02-29T12:34:56Z"), Some(1_709_210_096));
+        assert_eq!(parse_rfc3339_secs("2038-01-19T03:14:07Z"), Some(2_147_483_647));
+        assert_eq!(parse_rfc3339_secs(FAR_FUTURE), Some(EPOCH_2030));
+    }
+
+    #[test]
+    fn parses_fractions_and_offsets() {
+        assert_eq!(parse_rfc3339_secs("2030-01-01T00:00:00.123Z"), Some(EPOCH_2030));
+        assert_eq!(parse_rfc3339_secs("2030-01-01T02:00:00+02:00"), Some(EPOCH_2030));
+        assert_eq!(parse_rfc3339_secs("2029-12-31T22:00:00-02:00"), Some(EPOCH_2030));
+    }
+
+    #[test]
+    fn rejects_text_that_is_not_a_timestamp() {
+        for bad in [
+            "",
+            "soon",
+            "2030-01-01",
+            "2030-13-01T00:00:00Z",
+            "2030-01-32T00:00:00Z",
+            "2030-01-01T24:00:00Z",
+            "2030-01-01T00:00:00",
+            "2030-01-01T00:00:00.Z",
+            "2030-01-01T00:00:00+0200",
+            "2030-01-01T00:00:00Zjunk",
+        ] {
+            assert_eq!(parse_rfc3339_secs(bad), None, "{bad}");
+        }
+    }
+
+    #[test]
+    fn matching_token_releases_the_lock() {
+        let st = locked("secret", FAR_FUTURE);
+        assert!(release_lock_if_authorized(&st, "secret", 0).is_ok());
+        assert!(!is_locked(&st));
+    }
+
+    #[test]
+    fn wrong_or_empty_token_cannot_release_a_live_lock() {
+        for presented in ["nope", "", "secre", "secret "] {
+            let st = locked("secret", FAR_FUTURE);
+            let r = release_lock_if_authorized(&st, presented, 0);
+            assert!(r.is_err(), "{presented:?}");
+            assert!(is_locked(&st), "{presented:?}");
+        }
+    }
+
+    #[test]
+    fn releasing_with_no_lock_is_a_no_op_success() {
+        let st = unlocked();
+        assert!(release_lock_if_authorized(&st, "anything", 0).is_ok());
+        assert!(release_lock_if_authorized(&st, "", 0).is_ok());
+        assert!(!is_locked(&st));
+    }
+
+    #[test]
+    fn a_second_release_after_a_good_one_still_succeeds() {
+        let st = locked("secret", FAR_FUTURE);
+        assert!(release_lock_if_authorized(&st, "secret", 0).is_ok());
+        assert!(release_lock_if_authorized(&st, "secret", 0).is_ok());
+        assert!(!is_locked(&st));
+    }
+
+    #[test]
+    fn an_expired_lock_releases_without_the_token() {
+        let st = locked("secret", FAR_FUTURE);
+        assert!(release_lock_if_authorized(&st, "stale-rotated-token", EPOCH_2030).is_ok());
+        assert!(!is_locked(&st));
+    }
+
+    #[test]
+    fn a_lock_one_second_before_its_end_still_needs_the_token() {
+        let st = locked("secret", FAR_FUTURE);
+        assert!(release_lock_if_authorized(&st, "wrong", EPOCH_2030 - 1).is_err());
+        assert!(is_locked(&st));
+    }
+
+    #[test]
+    fn a_lock_with_an_unreadable_end_time_never_traps_the_user() {
+        let st = locked("secret", "not a time");
+        assert!(release_lock_if_authorized(&st, "wrong", 0).is_ok());
+        assert!(!is_locked(&st));
+    }
+
+    #[test]
+    fn a_lock_applied_without_a_token_releases_for_anyone() {
+        let st = locked("", FAR_FUTURE);
+        assert!(release_lock_if_authorized(&st, "", 0).is_ok());
+        assert!(!is_locked(&st));
+    }
+
+    #[test]
+    fn a_failed_release_leaves_the_lock_data_untouched() {
+        let st = locked("secret", FAR_FUTURE);
+        let _ = release_lock_if_authorized(&st, "wrong", 0);
+        let s = st.lock().unwrap();
+        let lock = s.lock.as_ref().unwrap();
+        assert_eq!(lock.token, "secret");
+        assert_eq!(lock.ends_at, FAR_FUTURE);
     }
 }

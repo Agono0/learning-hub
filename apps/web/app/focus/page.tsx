@@ -49,6 +49,11 @@ import { FlowStatePanel } from '@/components/FlowStatePanel'
 import Link from 'next/link'
 import dynamic from 'next/dynamic'
 import { queryKeys } from '@/lib/query-keys'
+import {
+  forgetNativeLockToken,
+  nativeReleaseToken,
+  rememberNativeLockToken,
+} from '@/lib/focus-native-token'
 import { EmergencyDialerTile } from '@/components/EmergencyDialerTile'
 import { MaxFocusExitGate } from '@/components/MaxFocusExitGate'
 import { FocusModePicker } from '@/components/tasks/FocusModePicker'
@@ -485,15 +490,17 @@ export default function FocusPage() {
       if (isTauriDesktop) {
         try {
           const { invoke } = await import('@tauri-apps/api/core')
+          const nativeToken = bridge.data?.pairingToken ?? ''
           await invoke('focus_lock_apply', {
             payload: {
               ends_at: res.lock.endsAt,
               apps: res.lock.allowlist.apps,
               domains: res.lock.allowlist.domains,
-              token: bridge.data?.pairingToken ?? '',
+              token: nativeToken,
               strict: false,
             },
           })
+          rememberNativeLockToken(nativeToken)
         } catch (err) {
           console.warn('Native focus watchdog apply note:', err)
         }
@@ -529,7 +536,12 @@ export default function FocusPage() {
       void (async () => {
         try {
           const { invoke } = await import('@tauri-apps/api/core')
-          await invoke('focus_lock_release', { token: bridge.data?.pairingToken ?? '' })
+          // The native lock releases only for the token it was applied with, which can differ
+          // from the current pairing token after a rotation.
+          await invoke('focus_lock_release', {
+            token: nativeReleaseToken(bridge.data?.pairingToken ?? ''),
+          })
+          forgetNativeLockToken()
         } catch {
           /* native bridge optional — the server already ended the session */
         }
