@@ -14,7 +14,7 @@ Read in the tree before writing:
 - **Rules and edge cases:**
   - 1. Retire is one action with a confirmation that says what changes: new cards stop, due reviews continue, nothing is deleted.
   - 2. A retired deck's due reviews still schedule and still count toward the day, because retirement is a promise to finish, not to forget.
-  - 3. When a retired deck's queue reaches zero the deck shows a finished marker, and that marker is the same "done" the streak freeze uses (ADO-002), so the day does not depend on a dead deck.
+  - 3. When a retired deck's queue reaches zero the deck shows a finished marker, and that marker is the same day-done counting the streak uses (PLN-242 in `../19-study-planning/15-goals-motivation-and-streaks.md`), so the day does not depend on a dead deck.
   - 4. New cards can never be added to a retired deck from anywhere: import, move, and create refuse it with the reason and an offer to unretire, because a retired deck that quietly grows is not retired.
   - 5. Unretire is one action and restores normal new-card behavior; there is no cool-down, because the learner's change of mind is legitimate.
   - 6. Retiring a deck does not touch its cards' scheduling state, unlike suspend (DPS-001) which freezes due dates; a retired card that is due today is still due today.
@@ -26,14 +26,14 @@ Read in the tree before writing:
 - **API and events:** a `deck_retired` event with the deck id, consumed by the streak and planning lanes.
 - **UI:** Retire under the deck menu with the stated confirmation; a Finished badge on drained decks; the deck list filter.
 - **Repo placement:** the retirement check next to the new-card introduction code (`new` module); the badge in the deck list component.
-- **Dependencies:** DPS-001 for the suspend contrast; ADO-002 for the done marker; the deck-hierarchy rules of `06-decks-hierarchy-and-settings.md`.
+- **Dependencies:** DPS-001 for the suspend contrast; PLN-242 for the streak's day-done counting; the deck-hierarchy rules of `06-decks-hierarchy-and-settings.md`.
 - **Acceptance:**
   - [ ] Retired decks introduce no new cards from any path and keep scheduling due reviews.
-  - [ ] The finished marker matches ADO-002's done definition.
+  - [ ] The finished marker matches the day-done counting in PLN-242.
   - [ ] Unretire restores normal behavior in one action.
 - **Test plan:** an import-refusal test; a drain-to-finished test; an unretire test.
 - **Sources:** our design; Anki's community treats deck completion as a real state.
-- **Baseline:** [ ] verify no other lane already owns a deck done state; ADO-002 owns the daily marker, not the deck lifecycle.
+- **Baseline:** [ ] verify no other lane already owns a deck done state; PLN-242 owns the streak's day counting, not the deck lifecycle.
 - **Arabic and RTL:** the Finished badge is an Arabic word, not a checkmark alone, because a bare check reads as selected.
 
 ### RDK-002 Retirement is recorded so the learner can see when each deck was finished
