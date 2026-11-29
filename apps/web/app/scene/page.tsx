@@ -14,6 +14,7 @@ import type { Scene } from '@learning-hub/core'
 import { apiGet } from '@/lib/transport'
 import { SceneScreen } from '@/components/ambient/SceneScreen'
 import { SceneSwitcher } from '@/components/ambient/SceneSwitcher'
+import { useStoredSetting } from '@/lib/settings-store'
 
 const CURRENT_SCENE_KEY = 'ambient.current-scene'
 
@@ -28,6 +29,9 @@ export default function ScenePage() {
   const router = useRouter()
   const [current, setCurrent] = useState<Scene | null>(null)
   const [switching, setSwitching] = useState(false)
+  // Privacy gate (AMB-046): network backgrounds only load when the user
+  // has explicitly enabled online scenes in settings.
+  const onlineScenesEnabled = useStoredSetting<boolean>('ambient.online-scenes')
 
   const list = useQuery({
     queryKey: ['scenes'],
@@ -60,7 +64,11 @@ export default function ScenePage() {
 
   return (
     <>
-      <SceneScreen scene={current} onExit={() => router.push('/focus')} />
+      <SceneScreen
+        scene={current}
+        onlineScenesEnabled={onlineScenesEnabled}
+        onExit={() => router.push('/focus')}
+      />
       {/* One switch control; the list itself shows installed scenes only. */}
       <button
         type="button"
