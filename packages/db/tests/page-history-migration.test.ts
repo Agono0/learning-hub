@@ -78,9 +78,8 @@ it('refuses a second snapshot with the same page and version', () => {
   raw.close()
 })
 
-it('is registered at its number and keeps the order check green', () => {
-  // Later migrations (063 vault files) follow it; this one only has to stay registered at 60.
-  expect(MIGRATIONS.find((m) => m.id === 60)).toBe(pageHistoryMigration)
+it('is registered and keeps the order check green', () => {
+  expect(MIGRATIONS.some((m) => m === pageHistoryMigration)).toBe(true)
   expect(pageHistoryMigration.id).toBe(60)
   expect(() => assertMigrationOrder(MIGRATIONS)).not.toThrow()
   expect(new Set(MIGRATIONS.map((m) => m.id)).size).toBe(MIGRATIONS.length)

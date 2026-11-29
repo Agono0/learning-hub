@@ -1,0 +1,188 @@
+import { and, eq } from 'drizzle-orm'
+import { serializeBlock, toPlainText, type Block } from '@learning-hub/core/blocks/index'
+import {
+  buildLinkGraph,
+  findUnlinkedMentions,
+  localGraph,
+  pageNames,
+  rewriteLinksForRename,
+  type Page,
+  type PageLink,
+} from '@learning-hub/core/pages/index'
+import type { StoredBlock } from '@learning-hub/core/history/index'
+import { getDb, type LearningHubDB } from '../index'
+import {
+  workspacePages,
+  workspacePageAliases,
+  workspacePageBodies,
+  workspacePageLinks,
+} from '../schema'
+import { assertStoredWorkspace } from './workspaces'
+import { invalidatePageBlocks, readPageBlocks } from './blocks'
+import { recordPageBodySnapshot, snapshotProps } from './page-history'
+
+function livePages(db: LearningHubDB, workspaceId: string): Page[] {
+  assertStoredWorkspace(workspaceId, db)
+  return db
+    .select()
+    .from(workspacePages)
+    .where(eq(workspacePages.workspaceId, workspaceId))
+    .all()
+    .filter((p) => p.deletedAt === null)
+}
+
+function linkRows(db: LearningHubDB, pages: readonly Page[]): PageLink[] {
+  const ids = new Set(pages.map((p) => p.id))
+  return db
+    .select()
+    .from(workspacePageLinks)
+    .all()
+    .filter((r) => ids.has(r.sourcePageId))
+    .map((r) => ({
+      sourcePageId: r.sourcePageId,
+      sourceBlockId: r.sourceBlockId,
+      occurrence: r.occurrence,
+      targetPageId: r.targetPageId,
+      targetBlockId: r.targetBlockId,
+      kind: r.kind,
+      rawTarget: r.rawTarget,
+      targetHeading: r.targetHeading,
+      embed: r.isEmbed,
+    }))
+}
+
+/** The whole page link graph of a workspace (nodes, collapsed edges). */
+export function storedLinkGraph(workspaceId: string, db: LearningHubDB = getDb()) {
+  const pages = livePages(db, workspaceId)
+  return buildLinkGraph(pages, linkRows(db, pages), workspaceId)
+}
+
+/** The neighbourhood of one page, depth 1 to 5, links followed both ways. */
+export function storedLocalGraph(
+  pageId: string,
+  workspaceId: string,
+  depth = 1,
+  db: LearningHubDB = getDb(),
+) {
+  return localGraph(storedLinkGraph(workspaceId, db), pageId, depth)
+}
+
+/** Links written in one page, resolved or not, for the outgoing links panel. */
+export function storedOutgoingLinks(
+  pageId: string,
+  workspaceId: string,
+  db: LearningHubDB = getDb(),
+) {
+  const pages = livePages(db, workspaceId)
+  const titles = new Map(pages.map((p) => [p.id, p.title]))
+  if (!titles.has(pageId)) return []
+  return linkRows(db, pages)
+    .filter((l) => l.sourcePageId === pageId)
+    .map((l) => ({
+      sourceBlockId: l.sourceBlockId,
+      occurrence: l.occurrence,
+      rawTarget: l.rawTarget,
+      kind: l.kind,
+      embed: l.embed,
+      targetHeading: l.targetHeading,
+      targetPageId: l.targetPageId,
+      targetTitle: l.targetPageId ? (titles.get(l.targetPageId) ?? null) : null,
+      targetBlockId: l.targetBlockId,
+      resolved: l.targetPageId !== null,
+    }))
+}
+
+/** Text in other pages that names this page by title or alias without linking to it. */
+export function storedUnlinkedMentions(
+  pageId: string,
+  workspaceId: string,
+  db: LearningHubDB = getDb(),
+) {
+  const pages = livePages(db, workspaceId)
+  const target = pages.find((p) => p.id === pageId)
+  if (!target) return []
+  const aliases = db
+    .select()
+    .from(workspacePageAliases)
+    .where(
+      and(
+        eq(workspacePageAliases.workspaceId, workspaceId),
+        eq(workspacePageAliases.pageId, pageId),
+      ),
+    )
+    .all()
+    .filter((a) => a.legacyNoteId === null)
+    .map((a) => a.alias)
+  const blocks: Block[] = pages.flatMap((p) => (p.id === pageId ? [] : readPageBlocks(p.id, db)))
+  const titles = new Map(pages.map((p) => [p.id, p.title]))
+  const byId = new Map(blocks.map((b) => [b.id, b]))
+  return findUnlinkedMentions(blocks, pageId, pageNames(target.title, aliases)).map((m) => {
+    const text = toPlainText(byId.get(m.blockId)?.text ?? [])
+    return {
+      ...m,
+      pageTitle: titles.get(m.pageId) ?? '',
+      snippet: text.slice(Math.max(0, m.index - 40), m.index + m.match.length + 40),
+    }
+  })
+}
+
+/**
+ * Follow a page rename: every link written by the old title (or an alias) in the
+ * workspace now names the new title. Same transaction as the rename; each page
+ * whose text changed gets its own history version.
+ */
+export function renameLinksInWorkspace(
+  handle: LearningHubDB,
+  workspaceId: string,
+  pageId: string,
+  oldTitle: string,
+  newTitle: string,
+  now: number,
+): { pages: number; links: number } {
+  const aliases = handle
+    .select()
+    .from(workspacePageAliases)
+    .where(
+      and(
+        eq(workspacePageAliases.workspaceId, workspaceId),
+        eq(workspacePageAliases.pageId, pageId),
+      ),
+    )
+    .all()
+    .filter((a) => a.legacyNoteId === null)
+    .map((a) => a.alias)
+  const pages = handle
+    .select()
+    .from(workspacePages)
+    .where(eq(workspacePages.workspaceId, workspaceId))
+    .all()
+    .filter((p) => p.deletedAt === null)
+  // Only links that resolved to this page by its OLD title move: another page with the same title keeps its own links.
+  const sameTitle = pages.filter((p) => p.id !== pageId && p.title === oldTitle).length
+  if (sameTitle > 0 || oldTitle === newTitle) return { pages: 0, links: 0 }
+  let changedPages = 0
+  let links = 0
+  for (const page of pages) {
+    const previous = readPageBlocks(page.id, handle)
+    const result = rewriteLinksForRename(previous, [oldTitle, ...aliases], newTitle, now)
+    if (!result.changed.length) continue
+    const blocks = result.blocks.map(serializeBlock)
+    handle
+      .insert(workspacePageBodies)
+      .values({ pageId: page.id, blocks, updatedAt: now })
+      .onConflictDoUpdate({ target: workspacePageBodies.pageId, set: { blocks, updatedAt: now } })
+      .run()
+    invalidatePageBlocks(handle, page.id)
+    recordPageBodySnapshot(handle, {
+      pageId: page.id,
+      previous: previous.map(serializeBlock) as StoredBlock[],
+      previousProps: snapshotProps(page),
+      blocks: blocks as StoredBlock[],
+      props: snapshotProps(page),
+      now,
+    })
+    changedPages++
+    links += result.links
+  }
+  return { pages: changedPages, links }
+}

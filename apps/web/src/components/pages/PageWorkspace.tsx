@@ -6,6 +6,7 @@ import { PageTree } from './PageTree'
 import { DailyNotes } from './DailyNotes'
 import { VaultPanel } from './VaultPanel'
 import { AttachmentStrip } from './AttachmentStrip'
+import { LinksPanel } from './LinksPanel'
 import { VersionList } from '@/components/history/VersionList'
 import { pageLink, readRecentPages, recordRecentPage, type RecentPage } from '@/lib/page-navigation'
 import { pagesRequest, type StoredPageDetail, type WorkspaceSummary } from '@/lib/pages-api'
@@ -646,6 +647,13 @@ export function PageWorkspace() {
                   <p className="mt-2 text-sm opacity-60">No incoming page references.</p>
                 )}
               </div>
+              <LinksPanel
+                workspaceId={workspaceId}
+                pageId={detail.page.id}
+                onOpen={async (id) => {
+                  if (await mayLeave()) void openPage(id)
+                }}
+              />
             </>
           )}
         </section>
