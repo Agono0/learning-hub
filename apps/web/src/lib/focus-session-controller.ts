@@ -13,6 +13,7 @@ import {
   FocusSession,
   buildWrapUpSummary,
   type SessionDraft,
+  type SessionInterruptionStats,
   type SessionOutcome,
   type SessionTickEvent,
   type WrapUpSummary,
@@ -20,7 +21,7 @@ import {
 
 export interface FocusSessionControllerAdapters {
   /** Persists the finished session record (POST /api/sessions in the app). */
-  saveRecord(outcome: SessionOutcome): Promise<string | null>
+  saveRecord(outcome: SessionOutcome, extra?: FinishExtra): Promise<string | null>
   /** Saves the wrap-up note and returns its id (AMB-1601). */
   saveNote(text: string): Promise<string>
   /** Links the note to the session record (PATCH /api/sessions/[id]). */
@@ -31,6 +32,16 @@ export interface FocusSessionControllerAdapters {
   newId(): string
 }
 
+/** Facts only the UI holds, added to the record when the session ends (slice 5k). */
+export interface FinishExtra {
+  /** Time-only interruption facts (AMB-2905). */
+  interruptions?: SessionInterruptionStats
+  /** Restored after a close or crash (AMB-2900 rule 7). */
+  restored?: boolean
+  /** Notes written during the session, attached once the record exists (AMB-2600). */
+  sessionNoteIds?: string[]
+}
+
 export interface FocusSessionController {
   readonly machine: FocusSession
   /** Tick the machine and return events for the UI to announce. */
@@ -38,6 +49,7 @@ export interface FocusSessionController {
   /** End the session, persist the record when kept, return the wrap-up. */
   finish(
     rating?: number,
+    extra?: FinishExtra,
   ): Promise<{ outcome: SessionOutcome; wrapUp: WrapUpSummary; recordId: string | null }>
   /** Save a note from the wrap-up and link it to the record (AMB-1601). */
   saveWrapUpNote(recordId: string | null, text: string): Promise<void>
@@ -54,13 +66,15 @@ export function createFocusSessionController(
   return {
     machine,
     tick: () => machine.tick(),
-    async finish(rating) {
+    async finish(rating, extra) {
       const outcome = machine.end({
         id: adapters.newId(),
         localDate: adapters.localDateKey(),
         rating,
+        interruptions: extra?.interruptions,
+        restored: extra?.restored,
       })
-      const recordId = outcome.record ? await adapters.saveRecord(outcome) : null
+      const recordId = outcome.record ? await adapters.saveRecord(outcome, extra) : null
       return {
         outcome,
         wrapUp: buildWrapUpSummary(outcome, draft, todayFocusedSecondsBefore),

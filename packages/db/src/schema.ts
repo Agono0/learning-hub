@@ -3277,6 +3277,16 @@ export const focusSessionRecords = table(
     roomId: text('room_id'),
     noteId: text('note_id'),
     correctedAt: text('corrected_at'),
+    /** Interruption facts (AMB-2905): null = none recorded. Seconds, no types. */
+    interruptionCount: integer('interruption_count'),
+    totalAwaySeconds: integer('total_away_seconds'),
+    longestAwaySeconds: integer('longest_away_seconds'),
+    /** Restored after a close or crash (AMB-2900 rule 7). */
+    restored: integer('restored', { mode: 'boolean' }).notNull().default(false),
+    /** Automatic pause was off, so interruptions were not tracked (AMB-2906). */
+    interruptionsUntracked: integer('interruptions_untracked', { mode: 'boolean' })
+      .notNull()
+      .default(false),
     deletedAt: text('deleted_at'),
     createdAt: text('created_at').notNull(),
   },
@@ -3286,6 +3296,35 @@ export const focusSessionRecords = table(
   ],
 )
 export type FocusSessionRecordRow = typeof focusSessionRecords.$inferSelect
+
+/**
+ * Session notes and reflections (bundle 5 slice 5k, AMB-2600..2603).
+ * `sessionId` is null for notes of a discarded session (kept unattached).
+ * Deletes are tombstones so the 10 second undo is an update. Plain text
+ * only, never analysed (AMB-2606): there is no derived column.
+ */
+export const focusSessionNotes = table(
+  'focus_session_notes',
+  {
+    id: text('id').primaryKey(),
+    sessionId: text('session_id'),
+    kind: text('kind').notNull().default('note'),
+    body: text('body').notNull(),
+    offsetSeconds: integer('offset_seconds').notNull().default(0),
+    inBreak: integer('in_break', { mode: 'boolean' }).notNull().default(false),
+    subjectKind: text('subject_kind'),
+    subjectId: text('subject_id'),
+    subjectLabel: text('subject_label'),
+    createdAt: text('created_at').notNull(),
+    editedAt: text('edited_at'),
+    deletedAt: text('deleted_at'),
+  },
+  (t) => [
+    index('focus_session_notes_session_idx').on(t.sessionId),
+    index('focus_session_notes_created_idx').on(t.createdAt),
+  ],
+)
+export type FocusSessionNoteRow = typeof focusSessionNotes.$inferSelect
 
 // Bundle 3b: local-only database collections and typed cell storage.
 export const databases = table('databases', {

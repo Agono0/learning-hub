@@ -39,8 +39,11 @@ import {
 import { apiGet, apiSend } from '@/lib/transport'
 import {
   createFocusSessionController,
+  type FinishExtra,
   type FocusSessionController,
 } from '@/lib/focus-session-controller'
+import { isNoteShortcut } from '@/lib/session-notes-client'
+import { ReflectionPrompt, SessionNotePanel, SessionNotesList } from './SessionNotes'
 import {
   appendDiagnostic,
   clearSessionState,
@@ -72,7 +75,7 @@ interface Props {
 }
 
 /** Persists the finished record through the 5f API (AMB-900). */
-async function postRecord(outcome: SessionOutcome) {
+async function postRecord(outcome: SessionOutcome, extra?: FinishExtra) {
   const record = outcome.record
   if (!record) return null
   const res = await apiSend<{ session?: { id: string } } | undefined>('/api/sessions', 'POST', {
@@ -81,6 +84,10 @@ async function postRecord(outcome: SessionOutcome) {
     breaks: outcome.breaks,
     localDate: record.localDate,
     taskLabel: record.taskLabel,
+    // Interruption facts and the session's notes ride along (slice 5k).
+    interruptions: record.interruptions,
+    restored: record.restored,
+    sessionNoteIds: extra?.sessionNoteIds,
   })
   return res?.session?.id ?? null
 }
@@ -118,6 +125,13 @@ export function FocusLifecycle({
   const [staleBreakNote, setStaleBreakNote] = useState(false)
   const [restoreOffer, setRestoreOffer] = useState<PersistedSession | null>(null)
   const restoreCheckedRef = useRef(false)
+  // Session notes (slice 5k): ids written this session, the open panel,
+  // the start time for per-note offsets, and the end reflection.
+  const noteIdsRef = useRef<string[]>([])
+  const sessionStartRef = useRef(Date.now())
+  const [notePanelOpen, setNotePanelOpen] = useState(false)
+  const [reflectionOpen, setReflectionOpen] = useState(false)
+  const reflectionShownRef = useRef(false)
 
   // Keep the page informed so it can hide its legacy start panel.
   useEffect(() => onPhaseChange?.(phase), [phase, onPhaseChange])
@@ -132,17 +146,35 @@ export function FocusLifecycle({
     }))
   }, [minutes, task, phase])
 
+  /** What only the UI knows, added to the record at the end. */
+  const finishExtra = useCallback(
+    (): FinishExtra => ({
+      interruptions: trackerRef.current.summary(),
+      restored: restoredRef.current,
+      sessionNoteIds: noteIdsRef.current,
+    }),
+    [],
+  )
+
+  /** Offers the reflection once per session (AMB-2601 rule 3). */
+  const offerReflection = useCallback(() => {
+    if (reflectionShownRef.current) return
+    reflectionShownRef.current = true
+    setReflectionOpen(true)
+  }, [])
+
   const finish = useCallback(async () => {
     const controller = controllerRef.current
     if (!controller) return
     try {
-      const result = await controller.finish()
+      const result = await controller.finish(undefined, finishExtra())
       setWrapUp(result.wrapUp)
       setRecordId(result.recordId)
+      offerReflection()
     } finally {
       setPhase('ended')
     }
-  }, [])
+  }, [finishExtra, offerReflection])
 
   // The legacy session ending finishes the machine (records + wrap-up).
   const prevRunning = useRef(legacyRunning)
@@ -200,7 +232,7 @@ export function FocusLifecycle({
         d,
         todayBefore,
         {
-          saveRecord: (outcome) => postRecord(outcome),
+          saveRecord: (outcome, extra) => postRecord(outcome, extra),
           saveNote: async (text) => {
             const res = await apiSend<{ note: { id: number | string } }>('/api/notes', 'POST', {
               title: text.slice(0, 80),
@@ -251,14 +283,15 @@ export function FocusLifecycle({
       clearSessionState(window.localStorage)
       onRequestLegacyEnd()
       try {
-        const result = await controller.finish()
+        const result = await controller.finish(undefined, finishExtra())
         setWrapUp(result.wrapUp)
         setRecordId(result.recordId)
+        offerReflection()
       } finally {
         setPhase('ended')
       }
     },
-    [rebuild, buildController, onRequestLegacyEnd],
+    [rebuild, buildController, onRequestLegacyEnd, finishExtra, offerReflection],
   )
 
   const continueRestored = useCallback(() => {
@@ -382,6 +415,11 @@ export function FocusLifecycle({
       clearSessionState(window.localStorage)
       trackerRef.current = new InterruptionTracker(() => Date.now())
       restoredRef.current = false
+      noteIdsRef.current = []
+      sessionStartRef.current = Date.now()
+      reflectionShownRef.current = false
+      setNotePanelOpen(false)
+      setReflectionOpen(false)
       setResumePrompt(null)
       setStaleBreakNote(false)
       const controller = buildController(draftRef.current, todayBefore)
@@ -447,10 +485,84 @@ export function FocusLifecycle({
     setResting(false)
     setResumePrompt(null)
     setStaleBreakNote(false)
+    setNotePanelOpen(false)
+    setReflectionOpen(false)
     setPhase('draft')
   }, [])
 
-  // Plain-time notes for the wrap-up (AMB-2905 rules 4-5, AMB-2906 rule 7):
+  // ── Session notes (AMB-2600) ──
+  // "n" opens the panel while a session runs or rests; Esc (inside the
+  // panel) closes it. The timer is never touched. A new panel = a new note.
+  const noteSeqRef = useRef(0)
+  const [noteSeq, setNoteSeq] = useState(0)
+  useEffect(() => {
+    if (phase !== 'running' && phase !== 'break') return
+    const onKey = (e: KeyboardEvent) => {
+      const el = e.target as HTMLElement | null
+      if (
+        isNoteShortcut({
+          key: e.key,
+          ctrlKey: e.ctrlKey,
+          metaKey: e.metaKey,
+          altKey: e.altKey,
+          targetTag: el?.tagName,
+          targetEditable: el?.isContentEditable === true,
+        })
+      ) {
+        e.preventDefault()
+        openNotePanel()
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+    // openNotePanel only touches refs and setters, stable for a session.
+  }, [phase])
+
+  function openNotePanel() {
+    noteSeqRef.current += 1
+    setNoteSeq(noteSeqRef.current)
+    setNotePanelOpen(true)
+  }
+
+  /** Saves the note for the open panel (same id each time = same note). */
+  const saveSessionNote = useCallback(async (text: string) => {
+    const id = `note-${sessionStartRef.current}-${noteSeqRef.current}`
+    const inBreak = controllerRef.current?.machine.phase === 'break'
+    const res = await apiSend<{ note?: { id: string } } | undefined>('/api/session-notes', 'POST', {
+      id,
+      text,
+      kind: 'note',
+      offsetSeconds: Math.max(0, (Date.now() - sessionStartRef.current) / 1000),
+      inBreak,
+    })
+    if (res?.note && !noteIdsRef.current.includes(res.note.id)) {
+      noteIdsRef.current.push(res.note.id)
+    }
+  }, [])
+
+  const notesUi = (
+    <>
+      {notePanelOpen ? (
+        <SessionNotePanel
+          key={noteSeq}
+          locale={locale}
+          onSave={saveSessionNote}
+          onClose={() => setNotePanelOpen(false)}
+        />
+      ) : (
+        <button
+          type="button"
+          onClick={openNotePanel}
+          title={t('focus.notes.hint')}
+          className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-300 px-3 py-1.5 text-xs dark:border-neutral-700"
+        >
+          {t('focus.notes.add')}
+        </button>
+      )}
+    </>
+  )
+
+  // Plain-time notes for the wrap-up (AMB-2905 rules 4-5, AMB-2906 rule 7).
   // time away, a restore marker without a cause, a neutral untracked note.
   const interruptions = trackerRef.current.summary()
   const wrapNotes: string[] = []
@@ -508,12 +620,15 @@ export function FocusLifecycle({
 
   if (phase === 'break') {
     return (
-      <BreakPanel
-        breakSecondsLeft={breakLeft}
-        lengthReached={breakLengthReached}
-        onResume={resumeBreak}
-        locale={locale}
-      />
+      <>
+        <BreakPanel
+          breakSecondsLeft={breakLeft}
+          lengthReached={breakLengthReached}
+          onResume={resumeBreak}
+          locale={locale}
+        />
+        <div className="mt-2 flex justify-center">{notesUi}</div>
+      </>
     )
   }
 
@@ -525,20 +640,36 @@ export function FocusLifecycle({
 
   if (phase === 'ended' && wrapUp) {
     return (
-      <WrapUpPanel
-        wrapUp={wrapUp}
-        locale={locale}
-        onSaveNote={(text) => {
-          void controllerRef.current?.saveWrapUpNote(recordId, text)
-        }}
-        onStartBreak={() => {
-          setWrapUp(null)
-          setResting(true)
-        }}
-        onStartAnother={settle}
-        onClose={settle}
-        notes={wrapNotes}
-      />
+      <>
+        <WrapUpPanel
+          wrapUp={wrapUp}
+          locale={locale}
+          onSaveNote={(text) => {
+            void controllerRef.current?.saveWrapUpNote(recordId, text)
+          }}
+          onStartBreak={() => {
+            setWrapUp(null)
+            setResting(true)
+          }}
+          onStartAnother={settle}
+          onClose={settle}
+          notes={wrapNotes}
+        />
+        {reflectionOpen && (
+          <ReflectionPrompt
+            locale={locale}
+            onDone={() => setReflectionOpen(false)}
+            onSave={async (text) => {
+              await apiSend('/api/session-notes', 'POST', {
+                text,
+                kind: 'reflection',
+                offsetSeconds: 0,
+                sessionId: recordId,
+              })
+            }}
+          />
+        )}
+      </>
     )
   }
 
@@ -580,17 +711,24 @@ export function FocusLifecycle({
           <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
           {t('focus.session.discard')}
         </button>
+        {notesUi}
       </div>
     )
   }
 
   return (
-    <SessionStartSummary
-      draft={draft}
-      onChange={setDraft}
-      onStart={begin}
-      starting={starting}
-      locale={locale}
-    />
+    <>
+      <SessionStartSummary
+        draft={draft}
+        onChange={setDraft}
+        onStart={begin}
+        starting={starting}
+        locale={locale}
+      />
+      <details className="mt-3 text-sm">
+        <summary className="cursor-pointer text-tertiary">{t('focus.notesList.title')}</summary>
+        <SessionNotesList locale={locale} />
+      </details>
+    </>
   )
 }
