@@ -35,15 +35,15 @@ Read in the tree before writing:
 ### RSD-002 A deck in a shared context resets only the learner's own copy
 
 - **Parent / sub-features:** RSD-001.
-- **What it does:** On a subscribed deck (DPL-001), the reset applies to the subscriber's copy of the settings, never to the shared original, and the confirm names that scope.
+- **What it does:** On a subscribed deck (DKC-007's family), the reset applies to the subscriber's copy of the settings, never to the shared original, and the confirm names that scope.
 - **Rules and edge cases:**
   - 1. The subscriber's reset follows their own workspace's default preset, because defaults are where the studying happens, not where the deck was born.
-  - 2. The original's author never learns of any subscriber's reset, because subscriber settings are the subscriber's own affairs (DPL-001's copy-is-yours rule).
+  - 2. The original's author never learns of any subscriber's reset, because subscriber settings are the subscriber's own affairs (DKC-007's copy-is-yours rule).
 - **Data:** none.
 - **API and events:** none.
 - **UI:** the scope line in the confirm.
 - **Repo placement:** with RSD-001.
-- **Dependencies:** RSD-001; DPL-001.
+- **Dependencies:** RSD-001; DKC-007's family.
 - **Acceptance:**
   - [ ] The scope is the subscriber's copy and the confirm says so.
 - **Test plan:** a shared-deck scope test.

@@ -16,14 +16,14 @@ Read in the tree before writing:
   - 3. Random draws uniformly from the unseen pool at introduction time, not from a shuffled list made once, because a frozen shuffle goes stale as new cards arrive.
   - 4. A card placed by hand (the rescheduling family, 51's seam) or reintroduced after a reset (49's family (RST-001)) leaves the queue and follows its new state; the setting governs only unseen cards.
   - 5. Changing the setting changes the next pick onward and never reorders already-introduced cards, because study history is not a queue.
-  - 6. The deck picker for a shared deck (DPL-001) carries the setting with the deck; the subscriber can change their own copy's setting, because intake order is study preference, not content.
+  - 6. The deck picker for a shared deck (DKC-007's family) carries the setting with the deck; the subscriber can change their own copy's setting, because intake order is study preference, not content.
   - 7. A filtered review built on "new cards" (SCH-006's family) follows the deck's setting per source deck, because a study session should not quietly re-teach in a different order than the deck promised.
   - 8. A test asserts added order is stable across two devices syncing the same deck.
 - **Data:** a `new_card_order` enum on deck settings (`new` column, default `added`, migration 092).
 - **API and events:** none; the introduction query reads the setting.
 - **UI:** a two-option row in deck settings next to the intake cap.
 - **Repo placement:** the pick in the new-card query beside the cap enforcement (`packages/core` study lane, `new` branch); the setting row in `apps/web` (`new`).
-- **Dependencies:** DKC-004; 51's and 49's families; DPL-001; SCH-006.
+- **Dependencies:** DKC-004; 51's and 49's families; DKC-007's family; SCH-006.
 - **Acceptance:**
   - [ ] Both orders work; added order is stable across syncs; changes never touch history.
   - [ ] Hand-placed and reset cards leave the queue.

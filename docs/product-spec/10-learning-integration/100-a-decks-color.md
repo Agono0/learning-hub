@@ -14,7 +14,7 @@ Read in the tree before writing:
   - 1. The palette is fixed and small (`proposal`: eight colors plus none), each tested for contrast in both app themes, because an author-picked hex that vanishes in dark mode is the same defect CCS-001 refuses on cards.
   - 2. The color is a marker, never information: nothing about study state is ever shown by color alone, and the row's counts stay text, because color-as-meaning excludes the color-blind learner.
   - 3. The mark is a chip or a strip beside the deck name, never a full-row wash, because a rainbow list is a distraction with a settings page.
-  - 4. The choice syncs as deck settings do; it is the deck's, so every device and, on a shared deck (DPL-001), every subscriber's own copy picks its own, because the mark is organization, not content.
+  - 4. The choice syncs as deck settings do; it is the deck's, so every device and, on a shared deck (DKC-007's family), every subscriber's own copy picks its own, because the mark is organization, not content.
   - 5. The default is none, and none looks like every deck does today, because a feature that rearranges the list on arrival is a bug with good intentions.
   - 6. Sub-decks inherit nothing: each deck's color is its own, because a parent wash over children re-creates the row-wash problem one level down.
   - 7. A test sets a color and asserts the chip renders in both themes with the stated contrast pair.
@@ -22,7 +22,7 @@ Read in the tree before writing:
 - **API and events:** none; the row render reads it.
 - **UI:** the palette row in deck settings; the chip in the list; the session header mark.
 - **Repo placement:** the palette constant in `packages/core` (`new` list); the chip in `apps/web` (`new`).
-- **Dependencies:** DLO-001's surfaces; CCS-001's stance; DPL-001.
+- **Dependencies:** DLO-001's surfaces; CCS-001's stance; DKC-007's family.
 - **Acceptance:**
   - [ ] Palette only, tested contrast, marker never meaning, default none.
   - [ ] Syncs as settings; a shared deck's color is the subscriber's own choice.
