@@ -16,7 +16,7 @@ Read in the tree before writing:
   - 2. Retired answers stay in the response record and in exports (FRS-007, XLS-001) under the question's label with a retired marker, because data collected is data owned by the response, not by the current form shape.
   - 3. The summary surfaces can hide retired questions with one toggle, on by default, because the owner usually wants the live picture and the archive is one toggle away.
   - 4. Automations that read a retired question stop matching it and the run history (05's family) marks those runs skipped with the reason, because a silent change of automation meaning is how wrong messages go out.
-  - 5. Required-ness, validations, and branches on a retired question are gone with it; branches that named it are flagged at the branch (CND-001), because dead branches should be found at their own place.
+  - 5. Required-ness, validations, and branches on a retired question are gone with it; branches that named it are flagged at the branch (FFM-005's family, SCB-001's family), because dead branches should be found at their own place.
   - 6. A re-added question with the same label is a new question, never a resurrection: the retired one keeps its id and its answers, because merging identities across a delete is how answer sets get silently mixed.
   - 7. The delete is one undoable act inside the editing session (FFM-009's family), and the undo restores the question and its wiring, because the confirm is a guard, not a punishment.
   - 8. A test asserts a response submitted before the delete exports identically before and after.
@@ -24,7 +24,7 @@ Read in the tree before writing:
 - **API and events:** a `form.field_retired` event for the automation lane (`new`).
 - **UI:** the confirm with the count; the retired marker in exports and responses; the archive toggle on summaries.
 - **Repo placement:** the guard in the builder's field ops (`apps/web`, `new`); the retired filter in the response queries (`packages/core` forms lane, `new`).
-- **Dependencies:** FFM-001, FFM-009's family; FRS-001, FRS-007; XLS-001; CND-001; the automation run history.
+- **Dependencies:** FFM-001, FFM-009's family; FRS-001, FRS-007; XLS-001; FFM-005's family; SCB-001's family; the automation run history.
 - **Acceptance:**
   - [ ] The delete names the count and keeps the answers exportable under the retired marker.
   - [ ] Re-adding never resurrects; automations mark skips with the reason.

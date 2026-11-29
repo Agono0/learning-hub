@@ -1,6 +1,6 @@
 # 10.92 Card styling stays with the app
 
-Header: repo read at branch head `b954acab` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns a refusal and the small latitude around it: card templates do not take custom CSS, and what an author can tune instead. Note types and their fields are `18-note-types-and-templates.md`; the same refusal on the forms side is `../14-forms-sites-automations/89-a-forms-own-branding.md` (FBR-004's family).
+Header: repo read at branch head `b954acab` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns a refusal and the small latitude around it: card templates do not take custom CSS, and what an author can tune instead. Note types and their fields are `18-note-types-and-templates.md`; the same refusal on the forms side is `../14-forms-sites-automations/89-a-forms-own-branding.md` (FBR-001's family).
 
 Read in the tree before writing:
 
@@ -13,7 +13,7 @@ Read in the tree before writing:
 - **What it does:** A note type chooses among a small stated set of card themes: type scale, alignment, and an accent from the app's palette. Raw CSS is not accepted, stored or rendered.
 - **Rules and edge cases:**
   - 1. The themes are the whole surface: three type scales, left or start-aligned or centered text, and the accent, because every added knob is a card that breaks on a screen the author never tested.
-  - 2. Raw CSS is refused at the editor with the reason and a pointer to the themes, never accepted-and-sanitized, because a sanitizer is a promise to keep up with the web forever (the same call as FBR-004's family on forms).
+  - 2. Raw CSS is refused at the editor with the reason and a pointer to the themes, never accepted-and-sanitized, because a sanitizer is a promise to keep up with the web forever (the same call as FBR-001's family on forms).
   - 3. Cards render correctly in the app's light and dark modes with any theme choice; the accent comes from a palette with tested contrast pairs, because an author-picked color that vanishes in dark mode is a bug shipped to every learner.
   - 4. Right-to-left decks get mirrored alignment by default, and the center choice is direction-neutral, because an alignment that fights the script is not a style, it is a defect.
   - 5. Imported decks with their own styling (13's family) render in the nearest stated theme with the original styling dropped and the import report saying so, because honoring foreign CSS is raw CSS by the back door.
@@ -23,7 +23,7 @@ Read in the tree before writing:
 - **API and events:** none.
 - **UI:** the theme picker in the note-type editor; the refusal line where a CSS box would be.
 - **Repo placement:** the picker beside the template editor (`apps/web`, `new` panel); the renderer's theme map in the study surface (`new` map).
-- **Dependencies:** 18's family; 13's import family; FBR-004's family for the shared refusal stance.
+- **Dependencies:** 18's family; 13's import family; FBR-001's family for the shared refusal stance.
 - **Acceptance:**
   - [ ] Themes cover scale, alignment and accent only; raw CSS is refused with the reason.
   - [ ] Contrast holds across modes and directions; imports drop foreign styling and say so.
