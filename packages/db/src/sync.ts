@@ -79,6 +79,14 @@ const SKIP_TABLES = new Set([
   'usage_corrections',
   'limit_changes',
   'seat_count_snapshots',
+  // Plan lifecycle (slice 9f): device-local; merging would double-notify or
+  // resurrect a fired warning, and over-limit events are per-device readings.
+  'limit_versions',
+  'limit_warnings',
+  'warning_dismissals',
+  'notice_sends',
+  'notice_dismissals',
+  'over_limit_events',
 ])
 
 function str(val: unknown): string {

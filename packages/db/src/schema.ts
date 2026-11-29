@@ -3026,3 +3026,119 @@ export const seatCountSnapshots = table(
   },
   (t) => [index('seat_count_snapshots_workspace_idx').on(t.workspaceId, t.takenAt)],
 )
+
+/**
+ * Versioned limit values (LIM-001, spec 15.10): a change is a row with an
+ * effective date, never an edit. `effectiveTo` is derived from the next row
+ * by the core, not stored. The audit of who/why stays in `limit_changes`.
+ */
+export const limitVersions = table(
+  'limit_versions',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    limitKey: text('limit_key').notNull(),
+    /** Serialized limit value ('unlimited' sentinel-safe, ENT-001 rule 7). */
+    value: text('value').notNull(),
+    unit: text('unit').notNull(),
+    effectiveFrom: text('effective_from').notNull(),
+    note: text('note').notNull(),
+    author: text('author').notNull(),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [index('limit_versions_key_from_idx').on(t.limitKey, t.effectiveFrom)],
+)
+
+/** Fired limit-approaching thresholds, once each per cycle (LMT-001 rule 1). */
+export const limitWarnings = table(
+  'limit_warnings',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    workspaceId: text('workspace_id').notNull().default('local'),
+    limitKey: text('limit_key').notNull(),
+    /** The share of the limit that fired (0 < share <= 1). */
+    share: real('share').notNull(),
+    /** Billing-cycle window start the fire belongs to. */
+    cycle: text('cycle').notNull(),
+    /** The USE-001 count at firing time (LMT-001 rule 2). */
+    usage: integer('usage').notNull(),
+    limitValue: integer('limit_value').notNull(),
+    firedAt: text('fired_at').notNull(),
+  },
+  (t) => [uniqueIndex('limit_warnings_unique_idx').on(t.workspaceId, t.limitKey, t.share, t.cycle)],
+)
+
+/** Banner dismissals, per member per threshold per cycle (LMT-002 rule 3). */
+export const warningDismissals = table(
+  'warning_dismissals',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    workspaceId: text('workspace_id').notNull().default('local'),
+    memberId: text('member_id').notNull().default('local'),
+    limitKey: text('limit_key').notNull(),
+    share: real('share').notNull(),
+    cycle: text('cycle').notNull(),
+    dismissedAt: text('dismissed_at').notNull(),
+  },
+  (t) => [
+    uniqueIndex('warning_dismissals_unique_idx').on(
+      t.workspaceId,
+      t.memberId,
+      t.limitKey,
+      t.share,
+      t.cycle,
+    ),
+  ],
+)
+
+/**
+ * Limit-change notice sends (LIM-003): one row per workspace per send, plus
+ * a row with `workspaceId` '' when a change affected nobody, so the absence
+ * of a notice has an answer later (rule 4).
+ */
+export const noticeSends = table(
+  'notice_sends',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    /** '' records "this change affected nobody" (LIM-003 rule 4). */
+    workspaceId: text('workspace_id').notNull(),
+    changeKey: text('change_key').notNull(),
+    limitKey: text('limit_key').notNull(),
+    oldValue: text('old_value').notNull(),
+    newValue: text('new_value').notNull(),
+    effectiveDate: text('effective_date').notNull(),
+    /** 'scheduled' or 'date-changed' (LIM-003 rule 5). */
+    cause: text('cause').notNull(),
+    sentAt: text('sent_at').notNull(),
+  },
+  (t) => [index('notice_sends_change_idx').on(t.changeKey, t.workspaceId)],
+)
+
+/** Notice dismissal, remembered per admin (LIM-003 rule 2). */
+export const noticeDismissals = table(
+  'notice_dismissals',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    workspaceId: text('workspace_id').notNull().default('local'),
+    adminId: text('admin_id').notNull().default('local'),
+    changeKey: text('change_key').notNull(),
+    dismissedAt: text('dismissed_at').notNull(),
+  },
+  (t) => [uniqueIndex('notice_dismissals_unique_idx').on(t.workspaceId, t.adminId, t.changeKey)],
+)
+
+/** Over-limit enter/clear events; the state itself is computed (DGL-001 Data). */
+export const overLimitEvents = table(
+  'over_limit_events',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    workspaceId: text('workspace_id').notNull().default('local'),
+    /** 'entered' or 'cleared' (DGL-001 API section, DGL-003 rule 5). */
+    kind: text('kind').notNull(),
+    /** JSON map of limit key to usage at the event (DGL-003 rule 5). */
+    usageJson: text('usage_json').notNull(),
+    at: text('at').notNull(),
+  },
+  (t) => [index('over_limit_events_workspace_idx').on(t.workspaceId, t.at)],
+)

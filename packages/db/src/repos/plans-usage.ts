@@ -27,6 +27,7 @@ import {
 } from '@learning-hub/core/plans'
 import { buildCorrection, type UsageCorrectionRecord } from '@learning-hub/core/usage'
 import { getDb, type LearningHubDB } from '../index'
+import { evaluateWarningsForMeter } from './plan-lifecycle'
 import { ValidationError } from '../review-service'
 import {
   limitChanges,
@@ -264,6 +265,17 @@ export function incrementMeter(
   const now = new Date().toISOString()
   const value = (existing?.value ?? 0) + by
   upsertMeter(db, input, value, now)
+  // Warnings fire from the metering path, never a separate poller (LMT-001 rule 6).
+  evaluateWarningsForMeter(
+    {
+      workspaceId: input.workspaceId,
+      limitKey: input.limitKey,
+      usage: value,
+      cycle: input.windowStart,
+      now,
+    },
+    opts,
+  )
   return { ...readMeter(input, opts)! }
 }
 
@@ -282,7 +294,19 @@ export function setLevelMeter(
 ): MeterRow {
   if (input.value < 0) throw new ValidationError('a meter cannot go below zero')
   const db = opts.db ?? getDb()
-  upsertMeter(db, input, input.value, new Date().toISOString())
+  const now = new Date().toISOString()
+  upsertMeter(db, input, input.value, now)
+  // Level meters warn too; a drop below a threshold resets it (LMT-001 rule 4).
+  evaluateWarningsForMeter(
+    {
+      workspaceId: input.workspaceId,
+      limitKey: input.limitKey,
+      usage: input.value,
+      cycle: input.windowStart,
+      now,
+    },
+    opts,
+  )
   return { ...readMeter(input, opts)! }
 }
 
