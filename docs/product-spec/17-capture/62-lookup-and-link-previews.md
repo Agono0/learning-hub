@@ -151,21 +151,29 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 
 ### LUP-008 Preview tests
 - **Parent / sub-features:** LUP-001.
-- **What it does:** Tests with odd pages and failures.
+- **What it does:** Named tests for link previews against odd pages and failures, with fixed inputs and expected titles and states.
 - **Rules and edge cases:**
-  1. Missing title.
-  2. Huge image.
-  3. Timeout.
-  4. Redirects.
-  5. CI.
-- **Data:** none.
-- **API and events:** none.
-- **UI:** a screen or setting.
+  1. Fixtures are saved HTML strings, no live network.
+  2. Missing title: a page with no `title`, no `og:title` and no `h1` shows the host name as title (for example `example.org`) and state `no_title`.
+  3. Title priority: a page with `og:title` 'A', `title` 'B' and `h1` 'C' gives 'A' if the repo extractor uses that order; the case asserts the order read from `extractArticleFromHtml` in `packages/core/src/ingest.ts`.
+  4. Huge image: an `og:image` reported as 25 MB is not downloaded; the preview shows no image and state `image_skipped`; the limit is 5 MB (proposal).
+  5. Timeout: a fetch that does not answer in 8 seconds ends with state `timeout` and the saved link still shows its URL (limit 8 seconds is a proposal).
+  6. Redirects: 3 redirects are followed, the 6th is refused with `too_many_redirects` (limit 5, proposal); the final URL is stored beside the original.
+  7. A redirect from https to http is refused with `downgrade_refused`.
+  8. No cookies or referrer are sent and no query string beyond the saved URL is added.
+- **Data:** Fixtures `preview_fixtures.json`: 8 HTML strings and 4 response scripts (timeout, 25 MB image, 3 redirects, 6 redirects).
+- **API and events:** Functions under test: `buildPreview(html, url)`, `fetchPreview(url, fetchImpl, limits)`.
+- **UI:** A preview row states: loading, ready, no title, image skipped, timed out; each with text, not an icon only.
 - **Repo placement:** `packages/core/src/previews/tests.ts` (new), tests `packages/core/tests/tests.test.ts` (new)
 - **Dependencies:** LUP-001
 - **Acceptance:**
-  - [ ] Cases pass.
-- **Test plan:** CI.
+  - [ ] The no title fixture shows the host name.
+  - [ ] The 25 MB image is skipped with the named state.
+  - [ ] A 9 second fetch ends as timeout at 8 seconds.
+  - [ ] 6 redirects are refused, 3 are followed.
+  - [ ] A https to http redirect is refused.
+- **Test plan:** Vitest `packages/core/tests/link-preview.test.ts`: `no_title_uses_host`, `title_priority_order`, `huge_image_skipped`, `timeout_at_8s_fake_timers`, `three_redirects_followed`, `six_redirects_refused`, `https_to_http_refused`, `no_referrer_or_cookies_sent`.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` title extraction logic exists in `packages/core/src/ingest.ts` (read). Preview building, limits and fetch are `[ ]`.
 - **Arabic and RTL:** no direction-specific behavior.
+

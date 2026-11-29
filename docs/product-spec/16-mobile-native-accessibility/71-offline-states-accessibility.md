@@ -151,21 +151,27 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 
 ### OFS-008 Offline tests
 - **Parent / sub-features:** OFS-001.
-- **What it does:** Tests with network off for each table row.
+- **What it does:** Offline tests that run each row of the offline table with the network off, using the real service worker behavior as the oracle.
 - **Rules and edge cases:**
-  1. Row by row.
-  2. Airplane mode script.
-  3. Queue checks.
-  4. Messages.
-  5. CI where possible.
-- **Data:** none.
-- **API and events:** none.
-- **UI:** a screen or setting.
+  1. Oracle from `apps/web/public/sw.js` (read): navigation to a visited page returns the cached page; navigation to an unvisited page returns `/offline.html`; API GET with a cached copy returns it; API GET without a copy returns 503 `{ok:false,error:'offline'}`; a non GET request is not handled and fails as a network error.
+  2. Case: visit `/review`, go offline, reload; expected the cached page and no offline page.
+  3. Case: offline, open `/never-visited`; expected `/offline.html` with one `h1`.
+  4. Case: offline, GET `/api/cards` with no cache; expected status 503 and the single offline notice (PWS-004), announced once.
+  5. Case: offline, create a capture; expected it appears as 'waiting to send' and 1 item in the outbox (SWK-002); going online sends it once.
+  6. Case: offline, edit a note; expected the note is not shown as saved and a retry control is shown.
+  7. Airplane mode script on a device: toggle, run the 5 cases above in order, toggle back, check the queue drains within 30 seconds.
+- **Data:** Test table `offline_rows.json`: 6 rows with route, cached flag and expected outcome.
+- **API and events:** Browser harness with a service worker and a network switch (`context.setOffline(true)` in Playwright).
+- **UI:** Checks: offline page structure, one notice per screen, 'waiting to send' label, retry control.
 - **Repo placement:** `packages/core/src/offlineuse/tests.ts` (new), tests `packages/core/tests/tests.test.ts` (new)
 - **Dependencies:** OFS-001
 - **Acceptance:**
-  - [ ] Rows tested.
-- **Test plan:** CI.
+  - [ ] The 6 rows give the listed outcomes.
+  - [ ] Exactly one announcement for 20 failed requests.
+  - [ ] The outbox drains within 30 seconds after reconnect.
+  - [ ] No offline write is displayed as saved.
+- **Test plan:** Playwright `apps/web/tests/e2e/offline.spec.ts`: `visited_page_served_from_cache`, `unvisited_route_offline_page`, `api_without_cache_503_notice_once`, `offline_capture_waiting_then_sent_once`, `offline_note_edit_not_marked_saved`, `outbox_drains_within_30s`. The airplane mode run is manual on one Android and one iOS device.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` the worker behavior used as oracle exists (`apps/web/public/sw.js`, read). The harness, notice and outbox are `[ ]`.
 - **Arabic and RTL:** no direction-specific behavior.
+
