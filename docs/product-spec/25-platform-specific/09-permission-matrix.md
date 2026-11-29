@@ -222,7 +222,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One
 - **API and events:** `getPermissionPrefs`, `savePermissionPrefs`, `recordPermissionDecision`, `resetPermissionPrefs` (existing).
 - **UI:** Explainers, Permission Center.
 - **Repo placement:** `apps/web/src/platform/permissions.ts` (existing).
-- **Dependencies:** Every PLAT-14x entry.
+- **Dependencies:** Every PLAT-140..149 entry.
 - **Acceptance:**
   - [ ] No permission prompts twice inside its cooling period.
   - [ ] Prefs never appear in a sync payload.

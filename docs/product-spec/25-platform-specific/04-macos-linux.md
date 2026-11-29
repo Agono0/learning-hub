@@ -54,7 +54,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Hon
 - **What it does:** macOS 15+ applies the same local network privacy model as iOS, with macOS-specific process rules the support docs must state.
 - **Rules and edge cases:**
   1. Privilege state is per user account (research, summarized).
-  2. Daemons started by launchd, root processes and command-line tools from Terminal or SSH are allowed automatically; launchd agents are not (research, summarized). The CLI (PLAT-070) documents this.
+  2. Daemons started by launchd, root processes and command-line tools from Terminal or SSH are allowed automatically; launchd agents are not (research, summarized). The CLI (PLAT-104) documents this.
   3. The app that spawns a helper is responsible, so the alert names the app and the choice covers helpers (research, summarized).
   4. Documented quirks (short-lived processes may get no alert; multiple installed versions can confuse System Settings) go in the support doc (DISC-030 rule 8).
   5. The `.networking.multicast` entitlement is not required on macOS (research), unlike iOS (DISC-027).
@@ -62,7 +62,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Hon
 - **API and events:** None.
 - **UI:** Denied state with System Settings deep link.
 - **Repo placement:** `docs/support/local-network-apple.md` (`new`, shared with DISC-030).
-- **Dependencies:** DISC-026, DISC-030, PLAT-070.
+- **Dependencies:** DISC-026, DISC-030, PLAT-104.
 - **Acceptance:**
   - [ ] The support doc covers every case above.
   - [ ] The Denied state deep link works on macOS 15+.

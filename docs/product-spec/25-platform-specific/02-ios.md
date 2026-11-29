@@ -165,12 +165,12 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   1. Width breakpoints (new, proposal): compact (phone), regular (iPad portrait), expanded (iPad landscape and desktop-class).
   2. The same routes render in all three; no iPad-only feature and no phone-only feature except the platform-gated items in this folder.
   3. Split View and Slide Over render the compact layout without breaking modals (test matrix item).
-  4. Pointer and keyboard on iPad follow the desktop shortcut table (PLAT-050).
+  4. Pointer and keyboard on iPad follow the desktop shortcut table (PLAT-170).
 - **Data:** None.
 - **API and events:** None.
 - **UI:** Responsive layouts per breakpoint.
 - **Repo placement:** `apps/web/app/layout.tsx` (existing), design tokens `packages/core/src/design-tokens.ts` (existing).
-- **Dependencies:** PLAT-020, PLAT-050.
+- **Dependencies:** PLAT-020, PLAT-170.
 - **Acceptance:**
   - [ ] Split View at minimum width keeps every control reachable.
   - [ ] No feature gate keys off screen size.
