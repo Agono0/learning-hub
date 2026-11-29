@@ -16,6 +16,7 @@
  */
 
 import { SETTINGS_REGISTRY, createTranslator } from '@learning-hub/core'
+import Link from 'next/link'
 import { Toggle } from '@/ui'
 import { SectionHeader } from '@/components/ui/section-header'
 import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
@@ -89,6 +90,13 @@ export function AmbientSection() {
           className="w-full accent-indigo-500"
         />
       </div>
+
+      {/* Sound pack management lives on the storage sub-page (AMB-102). */}
+      <p className="text-xs">
+        <Link href="/settings/storage" className="text-indigo-500 underline">
+          {t('settings.packs.manageLink')}
+        </Link>
+      </p>
     </section>
   )
 }
