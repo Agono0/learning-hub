@@ -338,5 +338,14 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-1992..ARE-1997 exam sitting window display depth (`314-exam-sitting-window-display-depth.md`)
 - ARE-1998..ARE-2003 exam grade only result mode depth (`315-exam-grade-only-result-mode-depth.md`)
 - ARE-2004..ARE-2009 exam question marks display toggle depth (`316-exam-question-marks-display-toggle-depth.md`)
+- ARE-2010..ARE-2015 exam invigilator incident log depth (`317-exam-invigilator-incident-log-depth.md`)
+- ARE-2016..ARE-2021 exam timetable clash notice depth (`318-exam-timetable-clash-notice-depth.md`)
+- ARE-2022..ARE-2027 exam past paper library labeling depth (`319-exam-past-paper-library-labeling-depth.md`)
+- ARE-2028..ARE-2033 exam extra paper request depth (`320-exam-extra-paper-request-depth.md`)
+- ARE-2034..ARE-2039 exam result query deadline display depth (`321-exam-result-query-deadline-display-depth.md`)
+- ARE-2040..ARE-2045 exam learner name correction request depth (`322-exam-learner-name-correction-request-depth.md`)
+- ARE-2046..ARE-2051 exam shared lab sitting queue depth (`323-exam-shared-lab-sitting-queue-depth.md`)
+- ARE-2052..ARE-2057 exam irregularity summary for staff depth (`324-exam-irregularity-summary-for-staff-depth.md`)
+- ARE-2058..ARE-2063 exam result lookup by candidate number depth (`325-exam-result-lookup-by-candidate-number-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
