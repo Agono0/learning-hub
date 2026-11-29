@@ -77,7 +77,7 @@ export function TodayHeroTile({ data: d }: { data: DashboardData }) {
       hero
       size="lg"
       tall
-      aura="sphere"
+      aura="liquid"
       aria-labelledby="today-next-title"
       className="flex flex-col"
     >
@@ -113,7 +113,7 @@ export function TodayStatTiles({ data: d }: { data: DashboardData }) {
   const focusGoal = Math.min(1, d.focusMinutesToday / FOCUS_TARGET_MINUTES)
   return (
     <>
-      <BentoTile size="stat" eyebrow="Streak" aria-label="Streak" aura="torus">
+      <BentoTile size="stat" eyebrow="Streak" aria-label="Streak" aura="wave">
         <div className="flex items-end gap-2">
           <Flame className="mb-1 h-6 w-6 text-status-warning-text" aria-hidden="true" />
           <span className="text-4xl font-bold leading-none text-strong">

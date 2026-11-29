@@ -14,16 +14,20 @@ test('cards render as glass over palette shapes', async ({ page }) => {
   const panel = page.locator('.panel').first()
   await expect(panel).toBeVisible()
 
-  // A frosted pane must actually blur; without this the card is just a translucent rectangle.
-  const backdrop = await panel.evaluate((el) => getComputedStyle(el).backdropFilter)
+  // A frosted pane must actually blur; a pane that hosts a shape moves its blur to ::after
+  // (so the shape can sit under it), so accept either the element or its pseudo-element.
+  const backdrop = await panel.evaluate(
+    (el) => getComputedStyle(el).backdropFilter + getComputedStyle(el, '::after').backdropFilter,
+  )
   expect(backdrop).toContain('blur')
 
   // The pane is translucent, not opaque: an opaque card would hide the shapes behind it.
   const bg = await panel.evaluate((el) => getComputedStyle(el).backgroundColor)
   expect(bg).toMatch(/rgba?\(/)
 
-  // Exactly one ambient wash for the page.
+  // Exactly one ambient wash and one scatter layer for the page.
   await expect(page.getByTestId('ambient-aura')).toHaveCount(1)
+  await expect(page.getByTestId('shape-field')).toHaveCount(1)
 
   // Shapes are decoration: hidden from assistive tech and never clickable.
   const shapes = page.locator('.card-aura')
@@ -31,11 +35,33 @@ test('cards render as glass over palette shapes', async ({ page }) => {
     await expect(shapes.first()).toHaveAttribute('aria-hidden', 'true')
     expect(await shapes.first().evaluate((el) => getComputedStyle(el).pointerEvents)).toBe('none')
   }
-
-  await page.screenshot({ path: '/downloads/glass-light.png' })
-
-  // Dark mode is a separate token set, so it gets its own screenshot.
-  await page.evaluate(() => document.documentElement.classList.add('dark'))
-  await page.waitForTimeout(150)
-  await page.screenshot({ path: '/downloads/glass-dark.png' })
 })
+
+/**
+ * Live-app screenshots for design review: the real pages, light and dark. They are written
+ * inside the workspace (ui-screenshots/glass/, which CI uploads as the `ui-screenshots-<shard>`
+ * artifact), never to an absolute machine path.
+ */
+const OUT = 'ui-screenshots/glass'
+const PAGES = [
+  ['dashboard', '/'],
+  ['courses', '/courses'],
+  ['decks', '/decks'],
+  ['settings', '/settings'],
+] as const
+
+for (const [name, path] of PAGES) {
+  test(`live screenshot: ${name} (light + dark)`, async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 })
+    await page.goto(path)
+    await page.waitForLoadState('networkidle')
+    await page.evaluate(() => document.documentElement.classList.remove('dark'))
+    await page.waitForTimeout(250)
+    await page.screenshot({ path: `${OUT}/${name}-light.png` })
+
+    // Dark mode is a separate token set, so it gets its own screenshot.
+    await page.evaluate(() => document.documentElement.classList.add('dark'))
+    await page.waitForTimeout(250)
+    await page.screenshot({ path: `${OUT}/${name}-dark.png` })
+  })
+}

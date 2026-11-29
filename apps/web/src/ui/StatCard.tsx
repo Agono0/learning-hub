@@ -72,7 +72,7 @@ export function StatCard({
   variant = 'glass',
   accent = 'indigo',
   className,
-  aura = 'sphere',
+  aura = 'liquid',
   onClick,
 }: StatCardProps) {
   const isInteractive = Boolean(onClick)
