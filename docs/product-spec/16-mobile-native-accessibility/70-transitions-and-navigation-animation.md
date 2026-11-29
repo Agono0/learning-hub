@@ -151,21 +151,29 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 
 ### TRN-008 Motion tests
 - **Parent / sub-features:** TRN-001.
-- **What it does:** Tests run with the reduced motion flag on and off.
+- **What it does:** Tests that motion obeys the real gates: the CSS reduced motion rule, the synchronous JS gate and the stagger limits.
 - **Rules and edge cases:**
-  1. Flag matrix.
-  2. Duration checks.
-  3. Focus checks.
-  4. Snapshots.
-  5. CI.
-- **Data:** none.
-- **API and events:** none.
-- **UI:** a screen or setting.
+  1. Verified in `apps/web/src/lib/motion.tsx`: `motionOK()` returns false on the server, when `window.matchMedia('(prefers-reduced-motion: reduce)')` matches, or when `<html>` has the class `theme-e-ink`; otherwise true; it is synchronous on purpose.
+  2. Verified: `STAGGER_STEP_S` is 0.04 (40 ms per child) and `STAGGER_MAX_DELAY_S` is 0.26, so the slowest child starts under 300 ms; the clay spring is stiffness 400, damping 28; the ease is `[0.34, 1.56, 0.64, 1]`.
+  3. Verified in `apps/web/src/lib/useReducedMotion.ts`: the hook starts false on the first frame and updates in an effect and on the media query `change` event, so it must not drive layout effects; JS animations use `motionOK`.
+  4. Verified in `globals.css` (about line 824): under reduced motion all animation and transition durations become 0.01 ms with iteration count 1; the e-ink theme does the same.
+  5. Verified in `Toast.tsx`: enter uses `animate-fade-in-up` and exit a 180 ms transition; both are covered by the CSS rule.
+  6. Rule: SSR renders the final state; the first client render matches it (`initial={false}`), tested with `renderToString` (the file says 38 such tests exist; count unverified).
+  7. Rule: every transition on the TRN-001 catalog is checked for transform and opacity only, and a duration at most 300 ms for enter and 200 ms for exit (proposal).
+  8. Rule: focus after a screen change goes to the page heading (TRN-002) in the same frame as the transition starts, regardless of motion.
+- **Data:** Fixture `motion-cases.json`: `{reducedMotion: bool, theme: 'default'|'theme-e-ink', ssr: bool, expectedMotionOK: bool}`.
+- **API and events:** `motionOK()`, `staggerDelay(index)` (exist).
+- **UI:** Test only.
 - **Repo placement:** `packages/core/src/transitions/tests.ts` (new), tests `packages/core/tests/tests.test.ts` (new)
 - **Dependencies:** TRN-001
 - **Acceptance:**
-  - [ ] Matrix passes.
-- **Test plan:** CI.
-- **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+  - [ ] motionOK is false in the 3 listed cases and true otherwise.
+  - [ ] staggerDelay(100) is 0.26 or less.
+  - [ ] With reduced motion, a computed transition duration of every catalog item is under 1 ms.
+  - [ ] SSR output has no hidden inline style.
+  - [ ] Focus lands on the heading with motion on and off.
+- **Test plan:** Named cases: `motionok_false_on_server`, `motionok_false_reduced`, `motionok_false_eink`, `motionok_true_default`, `stagger_delay_clamped_0_26`, `stagger_step_0_04`, `css_reduced_motion_0_01ms`, `toast_exit_180ms_collapses_under_reduced`, `ssr_final_state_no_hidden_style`, `focus_heading_same_frame`, `usereducedmotion_updates_on_change`.
+- **Sources:** `apps/web/src/lib/motion.tsx`, `apps/web/src/lib/useReducedMotion.ts`, `apps/web/app/globals.css` (about lines 822 to 830) and `apps/web/src/ui/Toast.tsx` (read).
+- **Baseline:** `[~]` the JS gate, the CSS rule and stagger limits exist (verified); the catalog duration tests and focus tests are `[ ]`.
 - **Arabic and RTL:** no direction-specific behavior.
+
