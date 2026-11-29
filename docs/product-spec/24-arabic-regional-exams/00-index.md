@@ -653,5 +653,14 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-3990..ARE-3995 exam color independence rule depth (`638-exam-sitting-color-independence-rule-depth.md`)
 - ARE-3996..ARE-4001 exam target size rule depth (`639-exam-sitting-target-size-rule-depth.md`)
 - ARE-4002..ARE-4007 exam help text reading level rule depth (`640-exam-sitting-help-text-reading-level-rule-depth.md`)
+- ARE-4008..ARE-4013 exam mark scheme reveal timing rule depth (`641-exam-mark-scheme-reveal-timing-rule-depth.md`)
+- ARE-4014..ARE-4019 exam model answer display rule depth (`642-exam-model-answer-display-rule-depth.md`)
+- ARE-4020..ARE-4025 exam examiner comment display rule depth (`643-exam-examiner-comment-display-rule-depth.md`)
+- ARE-4026..ARE-4031 exam mark breakdown learner view rule depth (`644-exam-mark-breakdown-learner-view-rule-depth.md`)
+- ARE-4032..ARE-4037 exam grade boundary note display depth (`645-exam-grade-boundary-note-display-depth.md`)
+- ARE-4038..ARE-4043 exam rank display opt out rule depth (`646-exam-rank-display-opt-out-rule-depth.md`)
+- ARE-4044..ARE-4049 exam score trend view rule depth (`647-exam-score-trend-view-rule-depth.md`)
+- ARE-4050..ARE-4055 exam result share link rule depth (`648-exam-result-share-link-rule-depth.md`)
+- ARE-4056..ARE-4061 exam result appeal link placement depth (`649-exam-result-appeal-link-placement-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
