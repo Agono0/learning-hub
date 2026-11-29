@@ -7,7 +7,7 @@
  *        `{ envelope, passphrase }` or stored sync passphrase).
  */
 import { decryptSyncPayload, isEncryptedSyncEnvelope } from '@learning-hub/core'
-import { backupAll, getSyncConfig, mergeBackup, restoreAll } from '@learning-hub/db'
+import { backupAll, getSyncConfig, inspectBackup, mergeBackup, restoreAll } from '@learning-hub/db'
 import { ApiError, withRoute } from '@/lib/api'
 import { readBoundedJson } from './bounded-json'
 
@@ -31,7 +31,7 @@ export const GET = withRoute(async () => {
  * in `readBoundedJson` is what enforces the limit when the header is missing or wrong.
  */
 export function createBackupPost(maxBytes: number) {
-  return withRoute(async (req: Request) => {
+  const handler = withRoute(async (req: Request) => {
     const contentLength = Number(req.headers.get('content-length') ?? 0)
     if (contentLength > maxBytes) {
       throw new ApiError(413, 'backup payload exceeds the 64MB limit')
@@ -66,7 +66,14 @@ export function createBackupPost(maxBytes: number) {
       }
     }
 
-    const mode = new URL(req.url).searchParams.get('mode')
+    const params = new URL(req.url).searchParams
+    if (params.get('action') === 'inspect') {
+      return Response.json(
+        { ok: true, inspection: inspectBackup(payload) },
+        { headers: { 'cache-control': 'no-store' } },
+      )
+    }
+    const mode = params.get('mode')
     if (mode === 'merge') {
       const mergeResult = await mergeBackup(payload)
       return Response.json({ ok: true, mode: 'merge', ...mergeResult })
@@ -76,6 +83,13 @@ export function createBackupPost(maxBytes: number) {
     const result = restoreAll(payload)
     return Response.json({ ok: true, mode: 'replace', ...result })
   })
+  return async (req: Request, context?: unknown) => {
+    const response = await handler(req, context)
+    if (new URL(req.url).searchParams.get('action') === 'inspect') {
+      response.headers.set('cache-control', 'no-store')
+    }
+    return response
+  }
 }
 
 export const POST = createBackupPost(MAX_BACKUP_BODY_BYTES)
