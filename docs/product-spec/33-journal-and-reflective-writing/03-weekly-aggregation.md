@@ -1,6 +1,6 @@
 # 33.03 Weekly aggregation
 
-Header: code read on branch docs/product-spec-1 (head e2b2f941b69f3c5375d79e802b42174f44339759). Template: `../00-entry-template.md`. Prefix JRA. Grounded in `aggregateWeek`, `WeekData` and `WeeklySummary` in `packages/core/src/journal.ts`, the handler `apps/web/src/server/handlers/journal/weekly/route.ts` and the weekly view in `apps/web/app/journal/page.tsx`. The reflection offer, report and prompts layered on top of this summary are owned by PLN-251 in `../19-study-planning/16-session-review-and-journal.md`; this file covers only how the summary itself is built.
+Header: code read on branch docs/product-spec-1 (head 001cacf429b46026bbbd65e1d39731d27d6fb31a). Template: `../00-entry-template.md`. Prefix JRA. Grounded in `aggregateWeek`, `WeekData` and `WeeklySummary` in `packages/core/src/journal.ts`, the handler `apps/web/src/server/handlers/journal/weekly/route.ts` and the weekly view in `apps/web/app/journal/page.tsx`. The reflection offer, report and prompts layered on top of this summary are owned by PLN-251 in `../19-study-planning/16-session-review-and-journal.md`; this file covers only how the summary itself is built.
 
 ### JRA-301 The seven-row summary and its totals
 
@@ -60,7 +60,7 @@ Header: code read on branch docs/product-spec-1 (head e2b2f941b69f3c5375d79e802b
 - **Rules and edge cases:**
   - 1. Focus sessions are bucketed by `startedAt.slice(0, 10)`, the UTC date of the ISO timestamp, not the local date.
   - 2. Habit check-ins and journal entries use their stored `date`, which the web page writes as a local date.
-  - 3. Reviews and XP come from `v_daily_reviews` and `v_xp_daily`; the boundary those views use for `day` was not read for this entry and is marked `unknown`.
+  - 3. Reviews and XP come from `v_daily_reviews` and `v_xp_daily`, which `ensureViews` in `packages/db/src/index.ts` defines with `day` as `substr(reviewed_at, 1, 10)` and `substr(created_at, 1, 10)`. Both timestamps are ISO strings, so those days are UTC dates too. Only the journal and habit dates are local.
   - 4. The handler's focus query uses a text comparison on `startedAt` from `weekStart` to `weekEnd + 'T23:59:59'`, so a session starting at 23:59:59.500 UTC on the last day falls outside the window.
   - 5. A focus session with `completed` null is counted. Only `completed === false` is skipped, and negative or null `actualMinutes` count as zero.
   - 6. For a person at UTC+2, a session started at 00:30 local on Monday is dated Sunday in the previous week's UTC bucket, and the week that owns it is the earlier one.
@@ -72,10 +72,10 @@ Header: code read on branch docs/product-spec-1 (head e2b2f941b69f3c5375d79e802b
 - **Acceptance:**
   - [ ] A session at 00:30 local on a Monday counts on that Monday for a UTC+2 user.
   - [ ] A session ending in the last second of Sunday UTC is not dropped.
-  - [ ] The spec names the day boundary of each source view.
+  - [ ] Reviews, XP, focus and journal rows share one day boundary, or the page states which source uses UTC.
 - **Test plan:** unit test with a session at 2026-11-08T22:30:00Z and offset -120; handler test for a session at the last second of the window.
-- **Sources:** `packages/core/src/journal.ts` (verified), `apps/web/src/server/handlers/journal/weekly/route.ts` (verified); view definitions: unknown.
-- **Baseline:** `[~]` weekly totals work; day assignment is UTC for focus and local for journal rows: `packages/core/src/journal.ts`.
+- **Sources:** `packages/core/src/journal.ts` (verified), `apps/web/src/server/handlers/journal/weekly/route.ts` (verified), `packages/db/src/index.ts` (verified, `ensureViews`, read at docs/product-spec-1 head 001cacf), `packages/db/src/schema.ts` (verified, `reviewed_at` is ISO text).
+- **Baseline:** `[~]` weekly totals work; day assignment is UTC for reviews, XP and focus and local for journal and habit rows: `packages/core/src/journal.ts`.
 - **Arabic and RTL:** no direction-specific behavior; the issue is timezone, which affects Cairo at UTC+2 and UTC+3 depending on the season.
 
 ### JRA-304 The weekly view on the journal page

@@ -1,6 +1,6 @@
 # 33.08 Journal gaps in the daily editor and its entry points
 
-Header: code read on branch docs/product-spec-1 (head e2b2f941b69f3c5375d79e802b42174f44339759). Template: `../00-entry-template.md`. Prefix JRA. This file holds three gaps in the shipped journal page that no other entry in this folder owns. Each is a missing behavior found by reading `apps/web/app/journal/page.tsx` and the places that link to it. Gaps already described elsewhere are not repeated: deletion is in JRA-701, the weekly view's missing navigation is in JRA-304, and answering prompts is in JRA-602. Draft recovery for capture is owned by QCP-004 in `../17-capture/02-quick-capture.md`; the entry below is limited to the journal page's own state.
+Header: code read on branch docs/product-spec-1 (head 001cacf429b46026bbbd65e1d39731d27d6fb31a). Template: `../00-entry-template.md`. Prefix JRA. This file holds three gaps in the shipped journal page that no other entry in this folder owns. Each is a missing behavior found by reading `apps/web/app/journal/page.tsx` and the places that link to it. Gaps already described elsewhere are not repeated: deletion is in JRA-701, the weekly view's missing navigation is in JRA-304, and answering prompts is in JRA-602. Draft recovery for capture is owned by QCP-004 in `../17-capture/02-quick-capture.md`; the entry below is limited to the journal page's own state.
 
 ### JRA-801 A page left open across local midnight saves yesterday's text onto the new day
 
@@ -33,7 +33,7 @@ Header: code read on branch docs/product-spec-1 (head e2b2f941b69f3c5375d79e802b
 - **What it does:** Text typed into the daily view exists only in the page's state until Save is pressed. A failed save gives no message.
 - **Rules and edge cases:**
   - 1. Switching between the Studio, Daily and Weekly tabs keeps the text, because the state is held by the page and not by each tab. (`main` adds History and Study log tabs; those are main-only and not part of this entry's baseline.)
-  - 2. Leaving the route, reloading or closing the tab discards the text. There is no autosave, no `beforeunload` warning and no local draft. The main-only document `docs/journal-history.md` (present at main 68c2538, absent at docs head e2b2f941b69f3c5375d79e802b42174f44339759) says the same for the History tab: it adds no autosave or recovery copy.
+  - 2. Leaving the route, reloading or closing the tab discards the text. There is no autosave, no `beforeunload` warning and no local draft. The main-only document `docs/journal-history.md` (present at main 68c2538, absent at docs head 001cacf429b46026bbbd65e1d39731d27d6fb31a) says the same for the History tab: it adds no autosave or recovery copy.
   - 3. The save mutation defines `onSuccess` only. A 400 from validation, a network failure or a server error leaves the button enabled again and shows nothing, so the person may leave believing the entry was saved.
   - 4. The Studio's save path (`onSaveToJournal`) writes through the same route with no catch, so a failure there is silent as well.
   - 5. The "Saved" message disappears after 3 seconds, so a person who looks away cannot tell if the last save went through.
@@ -49,7 +49,7 @@ Header: code read on branch docs/product-spec-1 (head e2b2f941b69f3c5375d79e802b
   - [ ] Leaving with unsaved text asks first.
   - [ ] A draft kept locally is cleared on a successful save and never leaves the device.
 - **Test plan:** a UI test that returns 400 and 500 from the save request and checks the message; a test that a reload restores or warns about the draft, depending on the chosen design.
-- **Sources:** `apps/web/app/journal/page.tsx` (verified), `docs/journal-history.md` (read on main, present at 68c2538, absent at e2b2f941b69f3c5375d79e802b42174f44339759; used only for the main-only remark in rule 2), `../17-capture/02-quick-capture.md` (verified).
+- **Sources:** `apps/web/app/journal/page.tsx` (verified), `docs/journal-history.md` (read on main, present at 68c2538, absent at 001cacf429b46026bbbd65e1d39731d27d6fb31a; used only for the main-only remark in rule 2), `../17-capture/02-quick-capture.md` (verified).
 - **Baseline:** `[ ]` not built: `apps/web/app/journal/page.tsx` has `onSuccess` and no `onError`.
 - **Arabic and RTL:** an error line should be a catalog string and mirror with the page. Restored drafts must keep their paragraph directions.
 

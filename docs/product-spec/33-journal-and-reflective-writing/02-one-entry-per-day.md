@@ -1,6 +1,6 @@
 # 33.02 One entry per day
 
-Header: code read on branch docs/product-spec-1 (head e2b2f941b69f3c5375d79e802b42174f44339759). Template: `../00-entry-template.md`. Prefix JRA (JRN is taken, see `01-journal-entry-shape.md`). Grounded in the `journal_date_idx` unique index in `packages/db/src/schema.ts`, `upsertJournalEntry` in `packages/db/src/repos/journal.ts`, and the day-key helpers in `packages/core/src/streaks.ts`.
+Header: code read on branch docs/product-spec-1 (head 001cacf429b46026bbbd65e1d39731d27d6fb31a). Template: `../00-entry-template.md`. Prefix JRA (JRN is taken, see `01-journal-entry-shape.md`). Grounded in the `journal_date_idx` unique index in `packages/db/src/schema.ts`, `upsertJournalEntry` in `packages/db/src/repos/journal.ts`, and the day-key helpers in `packages/core/src/streaks.ts`.
 
 ### JRA-201 The unique date index and the select-then-insert upsert
 

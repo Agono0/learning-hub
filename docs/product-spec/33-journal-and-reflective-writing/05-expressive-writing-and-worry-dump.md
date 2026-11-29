@@ -1,6 +1,6 @@
 # 33.05 Expressive writing and the worry dump
 
-Header: code read on branch docs/product-spec-1 (head e2b2f941b69f3c5375d79e802b42174f44339759), plus the current `main` branch for the saved-day history view, which is not on the spec branch. Template: `../00-entry-template.md`. Prefix JRA. The worry dump is the third text field of a journal entry. The code comments describe it as the outlet for exam anxiety (the validator's comment cites expressive-writing research); this file describes what the product does with the text, not the research. Privacy rules for the field are partly owned by JRN-002 in `../13-settings-i18n/76-journal-settings-depth.md` and PLN-253 in `../19-study-planning/16-session-review-and-journal.md`; where shipped code differs, the entry says so.
+Header: code read on branch docs/product-spec-1 (head 001cacf429b46026bbbd65e1d39731d27d6fb31a), plus the current `main` branch for the saved-day history view, which is not on the spec branch. Template: `../00-entry-template.md`. Prefix JRA. The worry dump is the third text field of a journal entry. The code comments describe it as the outlet for exam anxiety (the validator's comment cites expressive-writing research); this file describes what the product does with the text, not the research. Privacy rules for the field are partly owned by JRN-002 in `../13-settings-i18n/76-journal-settings-depth.md` and PLN-253 in `../19-study-planning/16-session-review-and-journal.md`; where shipped code differs, the entry says so.
 
 ### JRA-501 What the worry dump is and is not today
 
@@ -82,7 +82,7 @@ Header: code read on branch docs/product-spec-1 (head e2b2f941b69f3c5375d79e802b
 ### JRA-504 Hiding worry text in the saved-day view
 
 - **Parent / sub-features:** JRA-501, JRA-503.
-- **What it does:** MAIN ONLY: this behavior exists on `main` (files present at commit 68c2538) and is not in the docs-target code at docs/product-spec-1 (commit e2b2f941b69f3c5375d79e802b42174f44339759, where every file named here returns 404). On `main`, a History tab lets a person read a past month, pick a day and see small wins and gratitude. The worry text sits behind a Reveal worry text button and is hidden each time a day is selected.
+- **What it does:** MAIN ONLY: this behavior exists on `main` (files present at commit 68c2538) and is not in the docs-target code at docs/product-spec-1 (commit 001cacf429b46026bbbd65e1d39731d27d6fb31a, where every file named here returns 404). On `main`, a History tab lets a person read a past month, pick a day and see small wins and gratitude. The worry text sits behind a Reveal worry text button and is hidden each time a day is selected.
 - **Rules and edge cases:**
   - 1. The component `JournalHistoryEntry` holds `showWorry` state, starts it false, and is keyed by entry so the reveal never follows the selection to another day.
   - 2. The page states the hiding is for display only, not encryption or access control, and that month search includes the worry field.
@@ -101,6 +101,6 @@ Header: code read on branch docs/product-spec-1 (head e2b2f941b69f3c5375d79e802b
   - [ ] Selecting another day hides the worry text again.
   - [ ] Browsing history sends no write request.
 - **Test plan:** `apps/web/tests/journal-history.test.ts` covers month bounds, clamping, in-month search and selection; `apps/web/tests/ui/journal-history.spec.ts` covers the browser flows (both on `main`).
-- **Sources:** `apps/web/src/components/journal/JournalHistoryEntry.tsx` (read on main, present at 68c2538, absent at e2b2f941b69f3c5375d79e802b42174f44339759), `apps/web/src/lib/journal-history.ts` (same), `docs/journal-history.md` (same), `apps/web/tests/journal-history.test.ts` (same).
+- **Sources:** `apps/web/src/components/journal/JournalHistoryEntry.tsx` (read on main, present at 68c2538, absent at 001cacf429b46026bbbd65e1d39731d27d6fb31a), `apps/web/src/lib/journal-history.ts` (same), `docs/journal-history.md` (same), `apps/web/tests/journal-history.test.ts` (same).
 - **Baseline:** `[ ]` at the docs head docs/product-spec-1 (`apps/web/app/journal/page.tsx` there has three tabs and no history). `[x]` on `main` only: `apps/web/src/components/journal/JournalHistoryPanel.tsx`.
 - **Arabic and RTL:** the month picker is a native `type="month"` input, which follows the browser locale. The entry text uses `whitespace-pre-wrap` with no `dir` attribute, so mixed Arabic and Latin text relies on the browser default.

@@ -1,6 +1,6 @@
 # 33.01 Journal entry shape
 
-Header: code read on branch docs/product-spec-1 (head e2b2f941b69f3c5375d79e802b42174f44339759). Template: `../00-entry-template.md`. Prefix note: the letters JRN are already used by `../13-settings-i18n/76-journal-settings-depth.md` (JRN-001 to JRN-005), so this folder takes the next letter of the same word and uses JRA. Grounded in `packages/core/src/journal.ts`, `packages/db/src/repos/journal.ts`, the `journalEntries` table in `packages/db/src/schema.ts`, and the handlers under `apps/web/src/server/handlers/journal/`. Reflection text here is private to the person who wrote it.
+Header: code read on branch docs/product-spec-1 (head 001cacf429b46026bbbd65e1d39731d27d6fb31a). Template: `../00-entry-template.md`. Prefix note: the letters JRN are already used by `../13-settings-i18n/76-journal-settings-depth.md` (JRN-001 to JRN-005), so this folder takes the next letter of the same word and uses JRA. Grounded in `packages/core/src/journal.ts`, `packages/db/src/repos/journal.ts`, the `journalEntries` table in `packages/db/src/schema.ts`, and the handlers under `apps/web/src/server/handlers/journal/`. Reflection text here is private to the person who wrote it.
 
 ### JRA-101 The journal row and its four content fields
 

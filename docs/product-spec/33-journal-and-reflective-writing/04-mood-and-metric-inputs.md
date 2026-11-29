@@ -1,6 +1,6 @@
 # 33.04 Mood and metric inputs
 
-Header: code read on branch docs/product-spec-1 (head e2b2f941b69f3c5375d79e802b42174f44339759). Template: `../00-entry-template.md`. Prefix JRA. Grounded in `moodEmoji`, `moodLabel` and the private `moodIndex` in `packages/core/src/journal.ts`, the insights handler `apps/web/src/server/handlers/insights/route.ts` with `packages/core/src/insights.ts`, and the mood average code in the weekly, AI and coach paths. PLN-252 in `../19-study-planning/16-session-review-and-journal.md` describes a per-session mood and effort tap in a new table; this file covers only the daily journal mood that ships today.
+Header: code read on branch docs/product-spec-1 (head 001cacf429b46026bbbd65e1d39731d27d6fb31a). Template: `../00-entry-template.md`. Prefix JRA. Grounded in `moodEmoji`, `moodLabel` and the private `moodIndex` in `packages/core/src/journal.ts`, the insights handler `apps/web/src/server/handlers/insights/route.ts` with `packages/core/src/insights.ts`, and the mood average code in the weekly, AI and coach paths. PLN-252 in `../19-study-planning/16-session-review-and-journal.md` describes a per-session mood and effort tap in a new table; this file covers only the daily journal mood that ships today.
 
 ### JRA-401 The five-point mood scale, its labels and the controls
 
