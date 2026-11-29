@@ -1,41 +1,43 @@
 # Traceability and counts
 
-Generated. Raw lines, own spec lines and entries are reported separately. Entry counts are `### ID-nnn` headings, not checked for distinctness. Quarantined, ledger and decomposition files get no feature credit.
+Generated. Raw lines, own spec lines and entries are reported separately. Entry headings are `### ID-nnn`. Full-body entries are headings with a long body (over 900 characters and an acceptance checkbox, or over 1200 characters), a rough proxy for full template, not a distinctness check. Quarantined, ledger and decomposition files get no feature credit.
 
-| Area folder                    | Files | Raw lines | Entry headings |
-| ------------------------------ | ----- | --------- | -------------- |
-| 02-editor-blocks               | 9     | 3013      | 137            |
-| 03-databases                   | 14    | 3943      | 247            |
-| 04-pages-workspace             | 7     | 2417      | 86             |
-| 05-linking-knowledge           | 6     | 2251      | 87             |
-| 06-page-designer               | 4     | 974       | 43             |
-| 07-design-marketplace          | 1     | 291       | 15             |
-| 08-ambient-focus               | 2     | 421       | 23             |
-| 09-collab-sync-ai              | 4     | 1822      | 64             |
-| 10-learning-integration        | 3     | 318       | 16             |
-| 11-permissions-security        | 22    | 6796      | 251            |
-| 12-history-sync                | 5     | 2118      | 85             |
-| 13-settings-i18n               | 8     | 1823      | 73             |
-| 14-forms-sites-automations     | 1     | 105       | 0              |
-| 15-plans-admin-export          | 1     | 54        | 0              |
-| 16-mobile-native-accessibility | 2     | 575       | 22             |
-| 17-capture                     | 1     | 65        | 0              |
-| 18-reading-annotation-ink      | 1     | 148       | 6              |
-| 19-study-planning              | 2     | 237       | 9              |
-| 20-courses-lms                 | 1     | 227       | 9              |
-| 23-brainstorm-original-ideas   | 25    | 4618      | 4              |
-| 24-arabic-regional-exams       | 5     | 1344      | 59             |
-| 25-platform-specific           | 15    | 2430      | 106            |
-| 26-local-sync-device-discovery | 18    | 2244      | 94             |
-| 27-encryption-private-vault    | 21    | 5287      | 193            |
+| Area folder                      | Files | Raw lines | Entry headings | Full-body entries |
+| -------------------------------- | ----- | --------- | -------------- | ----------------- |
+| 02-editor-blocks                 | 13    | 4136      | 183            | 166               |
+| 03-databases                     | 18    | 4879      | 286            | 163               |
+| 04-pages-workspace               | 9     | 2848      | 98             | 98                |
+| 05-linking-knowledge             | 8     | 2816      | 97             | 97                |
+| 06-page-designer                 | 10    | 2161      | 86             | 72                |
+| 07-design-marketplace            | 8     | 1696      | 66             | 61                |
+| 08-ambient-focus                 | 11    | 2186      | 87             | 73                |
+| 09-collab-sync-ai                | 9     | 3091      | 106            | 106               |
+| 10-learning-integration          | 10    | 2456      | 82             | 71                |
+| 11-permissions-security          | 30    | 9086      | 332            | 332               |
+| 12-history-sync                  | 9     | 3033      | 115            | 115               |
+| 13-settings-i18n                 | 11    | 2388      | 98             | 90                |
+| 14-forms-sites-automations       | 1     | 105       | 0              | 0                 |
+| 15-plans-admin-export            | 1     | 54        | 0              | 0                 |
+| 16-mobile-native-accessibility   | 11    | 3012      | 118            | 118               |
+| 17-capture                       | 8     | 2201      | 86             | 86                |
+| 18-reading-annotation-ink        | 11    | 2905      | 114            | 114               |
+| 19-study-planning                | 6     | 1084      | 39             | 39                |
+| 20-courses-lms                   | 4     | 909       | 33             | 33                |
+| 21-social-groups-tutoring        | 6     | 1253      | 44             | 44                |
+| 22-observability-testing-release | 3     | 682       | 24             | 24                |
+| 23-brainstorm-original-ideas     | 25    | 4618      | 4              | 4                 |
+| 24-arabic-regional-exams         | 8     | 1990      | 89             | 89                |
+| 25-platform-specific             | 24    | 3256      | 143            | 141               |
+| 26-local-sync-device-discovery   | 24    | 2896      | 123            | 122               |
+| 27-encryption-private-vault      | 29    | 7577      | 274            | 274               |
 
 | Bucket                            | Raw lines |
 | --------------------------------- | --------- |
-| Own spec (area folders except 23) | 38903     |
+| Own spec (area folders except 23) | 68700     |
 | Idea proposals (23, separate)     | 4618      |
-| Credited research                 | 29020     |
+| Credited research                 | 29441     |
 | Decomposition (raw only)          | 1755      |
 | Quarantined (no credit)           | 2067      |
 | Access ledgers (zero credit)      | 2813      |
 
-Full-template entry headings in area folders: 1625. See `QUARANTINE.md`.
+Entry headings in area folders: 2723. Full-body entries: 2528. See `QUARANTINE.md`.
