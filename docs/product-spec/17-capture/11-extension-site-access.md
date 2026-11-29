@@ -83,30 +83,33 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** rows follow interface direction; origins stay left to right.
 
 ### CPA-004 What still works without site access
-
 - **Parent / sub-features:** CPA-001.
-- **What it does:** Quick capture, the inbox, templates and search all work with no site access at all, so the extension is useful before any grant.
+- **What it does:** What works without site access. Corrected for the real extension: capture needs no page access at all, because the server fetches the URL; the popup holds only pairing settings.
 - **Rules and edge cases:**
-  1. Quick capture from the popup works with no host permission.
-  2. Pasting a url into quick capture fetches it server side, not through the browser, so no site access is needed.
-  3. The inbox, search and settings are extension pages with no host permission.
-  4. The context menu item is registered only for pages the extension can read, and its absence is not an error.
-  5. A feature that needs site access says so in its own row instead of failing at click time.
-  6. Turning off all site access leaves the extension installed and its data intact.
-  7. The first run screen names the three things that work without access.
-- **Data:** none.
-- **API and events:** none new.
-- **UI:** the popup shows the clip action as unavailable with the reason, and the other actions normally.
+  1. Verified: the extension reads no page content; both capture actions send a URL or a selected text string taken by the browser itself (`info.linkUrl`, `info.pageUrl`, `tab.url`, `info.selectionText`) to the local backend, so no page script and no per page permission is used for capture.
+  2. Verified: the manifest already holds `<all_urls>` as a required host permission (for blocking), so 'no site access' is not a state the current extension can be in; if the user removes it in the browser's extension settings, blocking stops and capture still works.
+  3. Verified: the popup has pairing fields and two status lines only; there is no quick capture, inbox, template or search page in the extension (the old rule 3 describes pages that do not exist yet).
+  4. Verified: the two context menu items are registered for all pages: 'Save to Learning HUB Reader' for the contexts page and link, and 'Create Flashcard from "%s"' for a selection; they are registered on install and on startup after `removeAll`, and not conditioned on readability (the old rule 4 is changed: they are always present, and a click on an unsupported page ends in a null request and a silent no-op, see CLP-005).
+  5. Verified: during a focus lock the blocking rules allow `localhost` and `127.0.0.1` at priority 2, so captures to the local backend keep working while other sites are blocked.
+  6. Rule: the popup's first section lists what works with each permission state in words: 'Capture: works now (uses no page access)', 'Blocking: needs access to all sites (granted / not granted)'.
+  7. Rule: if the all sites permission is missing, the popup shows 'Blocking is off: grant access to all sites' with the browser's own settings link; capture rows stay normal.
+  8. Rule: the first run screen names what works with no access: both capture actions, and pairing.
+  9. Rule: a future quick capture, inbox and search belong to the app, not to extension pages, until they exist.
+- **Data:** No new data; permission state read through the browser's permissions API (proposal).
+- **API and events:** `chrome.permissions.contains({origins: ['<all_urls>']})` (browser, proposal).
+- **UI:** Popup rows with a state word per feature; one link to the browser extension settings.
 - **Repo placement:** `apps/extension/src/popup.ts` (extend), tests `apps/extension/tests/no-access.test.ts` (new).
 - **Dependencies:** CPA-001, QCP-001, CLP-001.
 - **Acceptance:**
-  - [ ] Quick capture works with zero grants.
-  - [ ] Url paste capture needs no grant.
-  - [ ] A feature needing access states it in its own row.
-- **Test plan:** manual with all grants removed, unit on the availability rules.
-- **Sources:** our design.
-- **Baseline:** `[~]` the popup exists; availability without access is not defined.
-- **Arabic and RTL:** popup follows interface direction.
+  - [ ] Capture works with the all sites permission removed.
+  - [ ] The popup shows blocking as off with the reason when the permission is missing.
+  - [ ] The two context menu items exist on every page.
+  - [ ] Captures work during a lock (loopback allowed).
+  - [ ] The first run screen lists what works without access.
+- **Test plan:** Tests (new, `apps/extension/tests/no-access.test.ts`): `capture_request_built_without_page_access` (pure builders need no chrome global), `menu_items_registered_for_page_link_selection`, `menu_registered_on_install_and_startup`, `popup_shows_blocking_off_without_all_urls`, `popup_capture_row_normal_without_all_urls`, `dnr_allows_localhost_and_loopback_at_priority_2` (reads `buildDnrRules` output: ids, priority 2, request domains), `capture_url_during_lock_not_redirected` (documented), `first_run_lists_capture_and_pairing`.
+- **Sources:** `apps/extension/src/manifest.json`, `apps/extension/src/service-worker.ts` (lines 20 to 128), `apps/extension/src/capture.ts`, `apps/extension/src/popup.html` and `popup.ts`, and `buildDnrRules` in `packages/core/src/focus-lock/index.ts` (lines 135 to 185), all read.
+- **Baseline:** `[~]` capture without page access is the real design (verified by reading, not run); the popup state rows and first run screen are `[ ]`; extension quick capture, inbox and search pages do not exist.
+- **Arabic and RTL:** Popup rows and the first run text need Arabic.
 
 ### CPA-005 Incognito and private windows
 
@@ -135,56 +138,60 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** the badge follows interface direction.
 
 ### CPA-006 Keyboard shortcuts for capture
-
 - **Parent / sub-features:** CPA-001.
-- **What it does:** A shortcut opens quick capture and a second one clips the current page, both user reassignable in the browser's own shortcut page.
+- **What it does:** Keyboard shortcuts for capture. None exist; the manifest has no `commands` key.
 - **Rules and edge cases:**
-  1. Two commands are declared: open quick capture and clip this page.
-  2. Suggested keys avoid combinations the browser already uses, and the browser page remains the place to change them.
-  3. A shortcut with no assigned key shows a warning in the options page, not a silent no-op.
-  4. The clip shortcut works without site access by using the click grant.
-  5. The shortcut opens the panel with focus in the title field (CAX-001).
-  6. A conflict with another extension is reported by the browser, and the options page states that plainly.
-  7. The shortcuts are listed in the first run screen.
-- **Data:** none.
-- **API and events:** `commands` in the manifest and `chrome.commands.onCommand` handling.
-- **UI:** an options row listing both commands with a link to the browser shortcut page.
+  1. Verified: `manifest.json` declares permissions, host permissions, a background service worker, an action popup and one web accessible resource; there is no `commands` key, so the browser's shortcut page lists no shortcut for this extension (the Sources line in the old text was right and is kept).
+  2. Verified: the handlers for both capture actions live inside the `contextMenus.onClicked` listener and take their data from the menu event, so a command handler needs its own data source: the active tab (`chrome.tabs.query`) for the page and `chrome.scripting` or the browser's selection for text; the manifest does not declare `scripting` or `activeTab`.
+  3. Rule: command 1 'Save this page to Reader' uses the active tab's URL and title and needs only the `tabs` permission the extension already has (verified in the manifest); it calls the same `buildReaderIngest` and `sendToFirst` as the menu.
+  4. Rule: command 2 'Create flashcard from selection' needs the selected text; without `scripting` it cannot read it, so it is not declared in the first version; the spec lists it as blocked on a permission decision (CLP-011) and does not add the permission silently.
+  5. Rule: the suggested key for command 1 is Alt+Shift+S (proposal; must be checked against browser defaults); the browser may drop a suggestion that conflicts, which is its own behavior.
+  6. Rule: an unassigned command shows 'No shortcut set' in the popup with a link to the browser's shortcut page.
+  7. Rule: a command result uses the same result message as the menu (CAX-002); it never opens a new tab.
+  8. Rule: the command is available during a lock (the loopback is allowed).
+- **Data:** Manifest `commands: {save-page: {suggested_key, description}}` (proposal).
+- **API and events:** `chrome.commands.onCommand` and `chrome.commands.getAll` (browser).
+- **UI:** Popup row 'Shortcut: Alt+Shift+S' or 'No shortcut set'.
 - **Repo placement:** `apps/extension/src/manifest.json` (add `commands`), `apps/extension/src/service-worker.ts` (extend), tests `apps/extension/tests/commands.test.ts` (new).
 - **Dependencies:** CPA-001, CAX-001, QCP-001.
 - **Acceptance:**
-  - [ ] Both commands are declared and reachable.
-  - [ ] An unassigned key is warned about.
-  - [ ] The clip shortcut works with no stored grant.
-- **Test plan:** manual in Chrome and Firefox, unit on the command handler.
-- **Sources:** `apps/extension/src/manifest.json` (verified: no commands declared today).
-- **Baseline:** `[ ]` no keyboard commands exist.
-- **Arabic and RTL:** no direction-specific behavior.
+  - [ ] One command is declared and visible on the browser's shortcut page.
+  - [ ] The command saves the active tab with the same request as the menu item.
+  - [ ] An unassigned command shows 'No shortcut set' in the popup.
+  - [ ] No new permission is added by this change.
+  - [ ] The command works during a lock.
+- **Test plan:** Tests (new, `apps/extension/tests/commands.test.ts`): `manifest_declares_save_page_command`, `command_builds_same_request_as_menu` (same output for the same url and title), `command_uses_active_tab_url`, `command_chrome_page_gives_null_request`, `no_scripting_permission_added`, `popup_shows_unassigned_text`, `popup_shows_assigned_key`, `result_message_same_as_menu`, `command_not_blocked_by_lock_rules`; manual on 2 browsers.
+- **Sources:** `apps/extension/src/manifest.json`, `apps/extension/src/service-worker.ts` (lines 20 to 128), `apps/extension/src/capture.ts`, `apps/extension/src/popup.html` and `popup.ts`, and `buildDnrRules` in `packages/core/src/focus-lock/index.ts` (lines 135 to 185), all read.
+- **Baseline:** `[ ]` no commands exist (verified); the `tabs` permission needed for command 1 exists (verified); command 2 is blocked on a permission decision.
+- **Arabic and RTL:** Descriptions need Arabic; the key text is shown as the browser gives it.
 
 ### CPA-007 Restricted pages and honest failure
-
 - **Parent / sub-features:** CPA-001.
-- **What it does:** On pages the browser forbids, the extension says it cannot read this page and offers quick capture instead of appearing broken.
+- **What it does:** Restricted pages and honest failure. Today a restricted page ends in a silent no-op; the check that exists is only a scheme test.
 - **Rules and edge cases:**
-  1. Browser internal pages, the extension store and other extensions' pages are detected and refused before any request.
-  2. A PDF shown in the browser viewer is refused with the reason and a suggestion to import the file, since the viewer page is not readable content.
-  3. A page behind a sign in wall clips only what is visible, and the item says the page was partial.
-  4. A page that blocks script injection is refused with the same line as browser pages.
-  5. A very large page that exceeds the extraction cap clips up to the cap and marks the item as truncated.
-  6. Nothing is retried automatically after a refusal.
-  7. The refusal line names the alternative that works in each case.
-- **Data:** none.
-- **API and events:** the popup queries the tab url scheme before enabling the clip action.
-- **UI:** a disabled clip action with a reason line and a quick capture action beside it.
+  1. Verified in `buildReaderIngest`: only a URL that starts with http or https (case insensitive) produces a request; chrome://, edge://, about:, file: and chrome-extension: give null; nothing is shown to the user.
+  2. Verified: other restricted cases in the old text do not apply to this design: since the server fetches the URL, there is no script injection to be blocked and no browser PDF viewer page content to read; a URL ending in .pdf is sent like any other and the server decides (its handling was not read here, unverified).
+  3. Verified: a link context click saves the link target without a title (`title` is undefined), and a page click saves the tab title cut to 300 characters; a `javascript:` or `mailto:` link gives null.
+  4. Verified: the extension store pages (https) are http(s) URLs, so a request is sent and the server fetch result is whatever it gets (a login or block page); the spec cannot promise they are refused unless the extension checks the host (proposal: refuse the browser store hosts by name).
+  5. Rule: a null request shows 'This page type cannot be saved. Open a normal web page, or paste its address into Learning HUB.' once, as the result message (CAX-002); nothing is retried.
+  6. Rule: a pasted url that is not http(s) is refused in the app with the same words.
+  7. Rule: a login wall or a partial page cannot be known by the extension (it does not see the page); the server reply decides, and the saved item says 'Saved from the public page' (see CLP-005).
+  8. Rule: large pages are capped by the server (5 MiB article download, verified earlier), and a capped item is marked truncated by the server; the extension shows the server's word.
+- **Data:** No stored data; refused host list constant (proposal): the browser extension store hosts.
+- **API and events:** `buildReaderIngest` returns null for non http(s) targets (exists).
+- **UI:** One result line for a refused page.
 - **Repo placement:** `apps/extension/src/capture.ts` (extend), `packages/core/src/ingest.ts` (cap reporting), tests `apps/extension/tests/restricted.test.ts` (new).
 - **Dependencies:** CPA-001, CPA-004, CNV-001.
 - **Acceptance:**
-  - [ ] Browser and store pages are refused with the stated line.
-  - [ ] A browser PDF suggests import.
-  - [ ] A capped page is marked truncated.
-- **Test plan:** manual on five restricted page kinds, unit on the url check.
-- **Sources:** `packages/core/src/html-scan.ts` (verified caps), our design.
-- **Baseline:** `[ ]` no restricted page handling exists.
-- **Arabic and RTL:** the reason line follows interface direction.
+  - [ ] chrome://extensions and file:///a.html give no request and one message.
+  - [ ] javascript: and mailto: links give no request.
+  - [ ] An https page gives a request.
+  - [ ] A store host gives the refusal line (proposal).
+  - [ ] The refusal line names the alternative.
+- **Test plan:** Tests (extend `apps/extension/tests/capture.test.ts` by names; new file `restricted.test.ts` for the rest): `null_for_chrome_scheme`, `null_for_edge_scheme`, `null_for_about_blank`, `null_for_file_url`, `null_for_chrome_extension_url`, `null_for_javascript_link`, `null_for_mailto_link`, `request_for_https_url`, `request_for_http_url_uppercase_scheme` ('HTTP://x.com' passes), `link_click_has_no_title`, `page_click_title_cut_300`, `store_host_refused` (proposal), `refusal_message_has_alternative`, `no_retry_after_refusal`.
+- **Sources:** `apps/extension/src/manifest.json`, `apps/extension/src/service-worker.ts` (lines 20 to 128), `apps/extension/src/capture.ts`, `apps/extension/src/popup.html` and `popup.ts`, and `buildDnrRules` in `packages/core/src/focus-lock/index.ts` (lines 135 to 185), all read.
+- **Baseline:** `[~]` the scheme check exists and returns null (verified by reading, not run); the message, store host refusal and server side truncation word are `[ ]`; PDF and login wall handling depend on the server and were not read.
+- **Arabic and RTL:** The refusal line needs Arabic text.
 
 ### CPA-008 Capability audit for capture surfaces
 
