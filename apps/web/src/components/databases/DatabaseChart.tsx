@@ -131,8 +131,8 @@ export function DatabaseChart({
               <th scope="row" className="max-w-64 break-words p-2 text-start">
                 <bdi>{label(group)}</bdi>
               </th>
-              <td className="p-2" dir="auto">
-                {format(group.value)}
+              <td className="p-2">
+                <bdi dir="ltr">{format(group.value)}</bdi>
               </td>
               <td className="p-2">{new Intl.NumberFormat(locale).format(group.rowCount)}</td>
               <td className="p-2">{new Intl.NumberFormat(locale).format(group.numericCount)}</td>
@@ -304,7 +304,7 @@ export function DatabaseChart({
                           <div key={group.key}>
                             <p className="flex justify-between gap-2 text-sm">
                               <bdi className="break-words">{label(group)}</bdi>
-                              <span>{format(group.value)}</span>
+                              <bdi dir="ltr">{format(group.value)}</bdi>
                             </p>
                             <div className="relative h-7 rounded bg-neutral-100 dark:bg-neutral-900">
                               <span
@@ -443,7 +443,11 @@ export function DatabaseChart({
                           className="me-1 inline-block h-3 w-3 rounded"
                           style={{ background: colors[group.colorIndex] }}
                         />
-                        <bdi>{label(group)}</bdi>: {format(group.value)}
+                        <span className="inline-flex items-baseline gap-1" dir="ltr">
+                          <bdi>{label(group)}</bdi>
+                          <span aria-hidden="true">:</span>
+                          <bdi dir="ltr">{format(group.value)}</bdi>
+                        </span>
                         {group.members && (
                           <details>
                             <summary className="min-h-11 cursor-pointer">
@@ -454,7 +458,11 @@ export function DatabaseChart({
                                 const member = result.table.find((g) => g.key === key)!
                                 return (
                                   <li key={key}>
-                                    <bdi>{label(member)}</bdi>: {format(member.value)}
+                                    <span className="inline-flex items-baseline gap-1" dir="ltr">
+                                      <bdi>{label(member)}</bdi>
+                                      <span aria-hidden="true">:</span>
+                                      <bdi dir="ltr">{format(member.value)}</bdi>
+                                    </span>
                                   </li>
                                 )
                               })}

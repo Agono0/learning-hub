@@ -78,12 +78,58 @@ test('chart drafts, aggregates, table, negative refusal and narrow RTL rendering
   await expect(page.getByLabel('Bar chart with zero baseline', { exact: true })).toContainText(
     'Category 14',
   )
+  // Independently sum the known non-top fixture rows: Negative=-4, Category1=1, Category2=2.
+  const independentlyExpectedOther = [-4, 1, 2].reduce((sum, value) => sum + value, 0)
+  expect(independentlyExpectedOther).toBe(-1)
+  const rawChart = await (
+    await page.request.post(`/api/databases/${databaseId}/chart?workspaceId=${workspaceId}`, {
+      data: {
+        viewId: saved.views[0].id,
+        config: {
+          ...saved.views[0].config,
+          chart: {
+            chartType: 'bar',
+            groupPropertyId: title,
+            metricPropertyId: metric,
+            aggregation: 'sum',
+            dateGranularity: 'month',
+          },
+        },
+        timeZone: 'Africa/Cairo',
+      },
+    })
+  ).json()
+  expect(rawChart.groups.find((group: { key: string }) => group.key === 'other:').value).toBe(
+    independentlyExpectedOther,
+  )
+  expect(
+    rawChart.table
+      .filter((group: { key: string }) =>
+        rawChart.groups
+          .find((g: { key: string }) => g.key === 'other:')
+          .members.includes(group.key),
+      )
+      .map((group: { value: number }) => group.value)
+      .sort((a: number, b: number) => a - b),
+  ).toEqual([-4, 1, 2])
   for (const dark of [false, true]) {
     await page.setViewportSize({ width: 390, height: 844 })
     await page.evaluate((d) => {
       document.documentElement.dir = 'rtl'
       document.documentElement.classList.toggle('dark', d)
     }, dark)
+    const legendOther = page
+      .getByRole('region', { name: 'Chart', exact: true })
+      .getByRole('listitem')
+      .filter({ has: page.getByText('Other', { exact: true }) })
+      .first()
+    await expect(legendOther.locator('bdi[dir="ltr"]').first()).toHaveText('-1')
+    expect(
+      await legendOther
+        .locator('bdi[dir="ltr"]')
+        .first()
+        .evaluate((element) => getComputedStyle(element).direction),
+    ).toBe('ltr')
     await page.waitForTimeout(300)
     await page.screenshot({
       path: `ui-screenshots/database-chart-${dark ? 'dark' : 'light'}.png`,
