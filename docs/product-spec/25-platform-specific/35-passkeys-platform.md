@@ -32,6 +32,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One
   1. Platform-synced passkeys (iCloud Keychain, Google Password Manager) sync without the app doing anything; the app never claims credit or control (new rule).
   2. A device-bound passkey (some security keys, some enterprise setups) does not sync; the enrollment flow says so when the platform reports it (unverified per platform what is reported) (new rule).
   3. The app never asks where a passkey lives; it treats the platform store as opaque (new rule).
+  4. A passkey created in one ecosystem is never presented in the app as movable to another ecosystem; the app explains ecosystem sync, not its own sync (new rule).
 - **Data:** None.
 - **API and events:** None.
 - **UI:** Enrollment copy.
@@ -52,6 +53,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One
   1. Security keys work through WebAuthn on desktop browsers and the desktop shell's bridge (new rule).
   2. A key that is absent or times out shows a named retry state; three failures offer the fallback sign-in (new rule).
   3. NFC security keys on mobile are attempted where the platform API supports them, with a clear moving-to-NFC prompt (unverified per platform) (new rule).
+  4. Security key enrollment requires an existing sign-in method first; a hardware key is never the only factor on an account (new rule).
 - **Data:** None.
 - **API and events:** None.
 - **UI:** Prompts and retry states.

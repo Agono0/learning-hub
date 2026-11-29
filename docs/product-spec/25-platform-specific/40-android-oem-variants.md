@@ -10,6 +10,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One
   1. Pixel devices are the reference implementation target: all features are verified there first (new rule).
   2. Stock behavior for battery, background execution and permissions per files 01 and 03 of this folder applies without modification (new rule).
   3. Failure case: a feature that works on Pixel but fails elsewhere is an OEM problem to document in this file, never a reason to weaken the Pixel baseline (new rule).
+  4. Pixel reference results are recorded per release in the matrix evidence (DISC-088); a missing record fails the gate (new rule).
 - **Data:** None.
 - **API and events:** None.
 - **UI:** None.
@@ -30,6 +31,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One
   1. Samsung's battery management can kill background work even when platform rules are followed; the app detects missed background windows (PLAT-303) and its notice names Samsung settings paths where known (paths change per One UI version; unverified per version) (new rule).
   2. Samsung adds a separate "nearby devices" permission prompt on some versions; the rationale sheet (PLAT-150) names it when detected (new rule).
   3. Edge cases: Dual Messenger and Secure Folder installs are separate app instances with separate data (aligns with PLAT-343); the app never tries to bridge them (new rule).
+  4. When the Samsung-specific settings path is unknown for a device generation, the notice falls back to the generic battery-exemption path rather than a wrong deep link (new rule).
 - **Data:** None.
 - **API and events:** None.
 - **UI:** Notices with Samsung-specific paths.

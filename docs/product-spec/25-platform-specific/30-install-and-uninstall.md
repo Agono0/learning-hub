@@ -10,6 +10,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One
   1. Budgets proposal: Android and iOS app bundles under 50 MB; desktop installers under 120 MB; web initial load under 2 MB compressed for the shell route (proposal numbers).
   2. Size is measured in CI per release and a regression over proposal 10 percent fails the release pipeline (new rule).
   3. Fonts, translations and media are audited in every size report; growth must be attributed, never silent (new rule).
+  4. CI reports both download size and installed size per platform; both are budgeted, since they diverge widely on mobile (new rule).
 - **Data:** CI size report per release.
 - **API and events:** None.
 - **UI:** None.

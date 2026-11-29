@@ -54,6 +54,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One
   1. A native crash relaunches the app once automatically; a second crash within proposal 5 minutes stays closed and shows the crash report on next manual launch (new rule).
   2. Unsaved webview state is restored from the last autosave; the app never claims to restore what it did not save (new rule).
   3. The relaunch never re-opens an unlocked session without the lock state it had (PLAT-220; new rule).
+  4. Crash report file names carry the app version and date only, no device identifiers (aligns with LSYN-040 rule 4).
 - **Data:** Crash count in memory plus persisted flag.
 - **API and events:** None.
 - **UI:** Relaunch notice.

@@ -32,6 +32,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One
   1. A managed deployment can pin the update channel (stable only) and pause updates entirely (PLAT-122); both states are visible in the updater UI with the policy named (aligns with PLAT-156 rule 4).
   2. Policy changes apply at the next update check; no app restart needed (new rule).
   3. A pinned channel never receives beta builds even if the user opts in (new rule).
+  4. Policy values are read at startup and on change; malformed policy values are ignored with a log line and never applied (new rule).
 - **Data:** Policy state in the store.
 - **API and events:** Updater events.
 - **UI:** Updater status.
@@ -75,6 +76,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One
   1. v1 provides the local diagnostics export (LSYN-040) and nothing else: no remote audit feed, no telemetry to the organization (scope rule).
   2. The app never sends data to an organization-controlled endpoint in v1 (new rule).
   3. Managed devices get the same redaction rules as personal devices; management never weakens DISC-016 (new rule).
+  4. When an organization asks for more than the export, the documented answer is the same as for any user: the diagnostics export is the boundary (new rule).
 - **Data:** None.
 - **API and events:** None.
 - **UI:** None.

@@ -31,6 +31,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One
   1. iOS 17.4 introduced temporary local network toggling: permission can lapse per network change; the app handles lapse per PLAT-151 rule 3 (research section 3.1; verified basis).
   2. Network change events re-check permission state; a lapse pauses discovery with the banner, a restore resumes it, both without user action (new rule).
   3. Failure case: rapid permission flapping (proposal more than 5 changes in 2 minutes) holds discovery paused for proposal 10 minutes with explanatory copy, to avoid churn (new rule).
+  4. The lapse banner dismisses per network; joining a different network re-evaluates permission state fresh instead of reusing the dismissal (new rule).
 - **Data:** Permission state history in memory.
 - **API and events:** Permission-change events.
 - **UI:** Banner per PLAT-151.
@@ -52,6 +53,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One
   1. iOS 18 changes are verified per capability at implementation time; this entry is the register where each verified 18-specific behavior is recorded before release (process rule).
   2. Known areas to verify: local network permission flow text, background task budgets, widget timeline budgets (unverified until tested).
   3. Failure case: an unverified iOS 18 area defaults to the iOS 17 behavior with a log line, never an assumption of compatibility (new rule).
+  4. Register entry format: area, tested build, result, date; an area without all four fields counts as unverified (new rule).
 - **Data:** Verification register in this entry.
 - **API and events:** None.
 - **UI:** None.

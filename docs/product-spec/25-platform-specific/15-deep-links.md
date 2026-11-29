@@ -76,6 +76,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One
   1. The desktop app registers the custom scheme (PLAT-201) and no file-type associations in v1; the app is not a default opener for any user file type (new rule).
   2. Registration is per user, never system-wide; uninstall removes it cleanly (new rule).
   3. A protocol launch on a locked app opens the unlock flow and continues (new rule).
+  4. A protocol launch arriving while the updater is mid-install queues until the update completes, then continues to its destination (new rule).
 - **Data:** None.
 - **API and events:** None.
 - **UI:** None.

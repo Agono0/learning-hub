@@ -54,6 +54,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One
   1. The CLI (PLAT-104) is the documented automation surface on desktop; AppleScript, COM and similar native bridges are out of scope for v1 (scope rule).
   2. The URL scheme (PLAT-201) handles open-and-navigate automation; it never accepts write actions (aligns with PLAT-201 rule 2).
   3. The MCP server (PLAT-106) covers agent-driven automation; desktop automation questions point to CLI or MCP, never to UI scripting (new rule).
+  4. Automation requests arriving while the app is locked fail closed per PLAT-201 rule 2 and PLAT-220; they never queue past a lock (new rule).
 - **Data:** None.
 - **API and events:** None.
 - **UI:** None.

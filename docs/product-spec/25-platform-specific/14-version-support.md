@@ -54,6 +54,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One
   1. Minimum version proposal: Windows 10 22H2; WebView2 runtime presence is checked at startup with an installer deep link when missing (proposal; WebView2 is the rendering dependency, unverified: confirm the webview stack chosen for the native shell).
   2. The updater covers all supported versions equally; no version-locked updates (PLAT-120).
   3. End-of-support follows PLAT-190 rules 3 and 4.
+  4. The installer blocks below the floor with the floor named in its message; sideloading around the block lands on the same startup check (new rule).
 - **Data:** None.
 - **API and events:** None.
 - **UI:** WebView2 missing prompt, notices.

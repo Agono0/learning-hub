@@ -31,6 +31,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One
   1. The desktop app is single-instance: a second launch focuses the existing window and passes any deep link to it (new rule; Tauri single-instance plugin, unverified whether currently enabled in `tauri.conf.json`).
   2. A deep link arriving at a locked instance queues until unlock, then continues (aligns with PLAT-203 rule 3).
   3. CLI invocations are separate processes and unaffected (PLAT-104).
+  4. A crashed first instance leaves a stale single-instance marker; the next launch detects the stale marker, starts fresh and logs the recovery (new rule).
 - **Data:** None.
 - **API and events:** Deep link forward to the running instance.
 - **UI:** None.
@@ -73,6 +74,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One
   1. v1 is single-window; secondary windows open only as transient sheets (pairing, conflict resolution) owned by the main window (scope rule).
   2. A sheet never outlives its parent window; closing the main window closes its sheets (new rule).
   3. All windows share one webview state; there is no second independent session (new rule).
+  4. Sheets open centered on their parent window; a parent on a disconnected display re-centers per PLAT-240 rule 2 before the sheet appears (new rule).
 - **Data:** None.
 - **API and events:** None.
 - **UI:** Sheets.

@@ -54,6 +54,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One
   1. Mobile uses the platform print and share sheets: Android print framework, iOS print and share; no custom preview UI in v1 (new rule).
   2. Share-as-PDF generates through the same renderer as PLAT-251 so output matches desktop (new rule).
   3. The share sheet is the only path for PDF on mobile in v1; no save-to-files custom flow (new rule).
+  4. A canceled share-as-PDF generation leaves no partial file in the share target (aligns with PLAT-251 rule 4).
 - **Data:** None.
 - **API and events:** None.
 - **UI:** Platform sheets.

@@ -31,6 +31,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One
   1. The Android runtime on ChromeOS uses virtualized networking; mDNS visibility through it is verified at implementation time and the result recorded here (unverified until tested) (new rule).
   2. If container networking blocks mDNS, ChromeOS falls back to manual pairing codes and manual connect (DISC-040, DISC-076) with the container explanation in the Nearby sheet (new rule).
   3. The web app on ChromeOS follows browser rules (PLAT-080, file 44 of this folder), never Android rules (new rule).
+  4. ChromeOS detection uses feature and container probing, never device model strings (aligns with PLAT-194 rule 2) (new rule).
 - **Data:** Detection of ChromeOS at runtime.
 - **API and events:** None.
 - **UI:** Nearby sheet explanation.

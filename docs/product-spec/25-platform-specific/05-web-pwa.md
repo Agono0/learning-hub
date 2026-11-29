@@ -124,6 +124,8 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   1. Vibration runs only when `navigator.vibrate` exists and patterns match the native ones (existing `haptics.ts` fallback); blocked vibration is ignored silently.
   2. Web notification permission flows through the same adapter and catalog as native (PLAT-003); the browser prompt appears at most once per the browser's own rules.
   3. Browser-level denials (site settings) show the manual recovery path with per-browser instructions (new copy).
+  4. Session-only mode shows a persistent banner that data will not survive the browser session, with the install or sign-in path that would persist it.
+  5. Sign-out in a session-only context needs no storage cleanup because nothing persisted; the sign-out still clears in-memory state per rule 3.
 - **Data:** As PLAT-003.
 - **API and events:** None.
 - **UI:** Permission Center with browser-specific recovery help.

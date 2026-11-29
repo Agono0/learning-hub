@@ -54,6 +54,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One
   1. Biometric unlock gates the local app lock (PLAT-221); it never replaces account sign-in (new rule).
   2. After proposal 7 days without a successful biometric unlock, the next unlock requires the account credential again (platform keystore timeout behavior; exact window unverified) (new rule).
   3. Failed biometric attempts fall back to the device passcode per PLAT-221 rule 1, then to full sign-in (new rule).
+  4. Failed biometric attempts follow the PLAT-221 lockout; the lock screen shows the remaining cooldown in plain words (new rule).
 - **Data:** Last-unlock timestamp.
 - **API and events:** None.
 - **UI:** Unlock screen.

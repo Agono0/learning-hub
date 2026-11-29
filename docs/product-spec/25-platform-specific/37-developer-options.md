@@ -10,6 +10,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One
   1. Debug surfaces exist only in debug builds or behind a hidden gesture in release (proposal: 7 taps on the version number, platform convention); the gate is documented here once (new rule).
   2. Release-build debug access enables UI inspection only; it never enables the DISC-074 panel or LSYN-046 harness, which are debug-build-only (new rule).
   3. The gate state resets on sign-out (new rule).
+  4. The gate gesture is not documented in user-facing help; this entry is its only documentation, so support can find it (new rule).
 - **Data:** Gate flag in memory.
 - **API and events:** None.
 - **UI:** Hidden gate, debug menu.
