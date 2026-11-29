@@ -41,12 +41,19 @@ export const NOTIFICATION_CHANNEL_IDS = [
   'max_focus',
   'achievement',
   'league',
+  'form_responses',
 ] as const
 
 export type NotificationChannelId = (typeof NOTIFICATION_CHANNEL_IDS)[number]
 
 /** Grouping for the center UI (calm: grouped lists beat flat walls). */
-export const NOTIFICATION_CATEGORIES = ['reviews', 'focus', 'curriculum', 'system'] as const
+export const NOTIFICATION_CATEGORIES = [
+  'reviews',
+  'focus',
+  'curriculum',
+  'forms',
+  'system',
+] as const
 
 export type NotificationCategory = (typeof NOTIFICATION_CATEGORIES)[number]
 
@@ -160,6 +167,14 @@ export const NOTIFICATION_CHANNELS: Readonly<
     category: 'system',
     defaultEnabled: false,
     defaultViaOs: true,
+  },
+  form_responses: {
+    id: 'form_responses',
+    title: 'Form responses',
+    description: 'A digest (or one note each, if you choose) when a form of yours gets responses.',
+    category: 'forms',
+    defaultEnabled: true,
+    defaultViaOs: false,
   },
   league: {
     id: 'league',

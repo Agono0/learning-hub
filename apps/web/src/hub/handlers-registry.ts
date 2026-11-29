@@ -36,6 +36,7 @@ import * as formsIdAbuse from '../server/handlers/forms/[id]/abuse/route'
 import * as formsSubmissionDeletion from '../server/handlers/forms/submission/[token]/deletion-request/route'
 import * as formsIdDeletionRequests from '../server/handlers/forms/[id]/deletion-requests/route'
 import * as formsIdDeletionRequest from '../server/handlers/forms/[id]/deletion-requests/[requestId]/route'
+import * as formsNotices from '../server/handlers/forms/notices/route'
 import * as formsUploadsHash from '../server/handlers/forms/uploads/[hash]/route'
 import * as fPublicUpload from '../server/handlers/f/[publicId]/upload/route'
 import * as formsIdVersions from '../server/handlers/forms/[id]/versions/route'
@@ -380,6 +381,7 @@ function add(path: string, mod: Record<string, unknown>): void {
 // ─── The route table (mirrors app/api/**) ───────────────────────────────────
 
 add('forms', forms)
+add('forms/notices', formsNotices)
 add('forms/uploads/[hash]', formsUploadsHash)
 add('forms/submission/[token]/deletion-request', formsSubmissionDeletion)
 add('forms/[id]', formsId)

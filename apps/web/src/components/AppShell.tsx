@@ -665,10 +665,17 @@ function StorageWarning() {
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
 
+  // A published form (`/f`) is a public page for people with no account: no
+  // sidebar, no onboarding, no owner tools around it (FRS-009 rule 1).
+  const isPublicForm = pathname === '/f' || pathname?.startsWith('/f/') === true
+
   useEffect(() => {
+    if (isPublicForm) return
     const teardown = initReminderScheduler()
     return teardown
-  }, [])
+  }, [isPublicForm])
+
+  if (isPublicForm) return <>{children}</>
 
   return (
     <LiveAnnouncerProvider>

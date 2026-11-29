@@ -7,6 +7,7 @@
  * restrictive referrer policy (rule 10).
  */
 import { getFormByPublicId, listFormFields } from '@learning-hub/db'
+import { UPLOAD_DEFAULTS, type UploadRules } from '@learning-hub/core/forms'
 import { withRoute } from '@/lib/api'
 import { notFound, publicIdParam } from '../../forms/guard'
 
@@ -28,7 +29,16 @@ export const GET = withRoute(async (req: Request) => {
     consentText?: string
     language?: string
     collectsSensitiveData?: boolean
+    uploads?: UploadRules
+    properties?: { id: string; config?: { options?: { id: string; label: string }[] } }[]
   }
+  // Choice fields need their options on the page. Only id and label leave
+  // the server: no colour, no property name (rule 8).
+  const optionsOf = (propertyId: string) =>
+    (settings.properties?.find((p) => p.id === propertyId)?.config?.options ?? []).map((o) => ({
+      id: o.id,
+      label: o.label,
+    }))
   const fields = listFormFields(form.id).map((f) => ({
     id: f.id,
     type: f.propertyType,
@@ -37,6 +47,10 @@ export const GET = withRoute(async (req: Request) => {
     required: f.required,
     readOnly: f.readOnly,
     rules: f.rules,
+    options:
+      f.propertyType === 'select' || f.propertyType === 'multi_select'
+        ? optionsOf(f.propertyId)
+        : [],
   }))
   return Response.json(
     {
@@ -47,6 +61,16 @@ export const GET = withRoute(async (req: Request) => {
       consentText: settings.consentText ?? '',
       sensitiveDataWarning: settings.collectsSensitiveData === true,
       fields,
+      // FFM-006 rule 1: the per-file and per-submission limits and the
+      // accepted types are shown before upload. The daily storage cap is
+      // for the builder only (rule 10) and is not sent here.
+      uploads: settings.uploads
+        ? {
+            maxFileBytes: settings.uploads.maxFileBytes ?? UPLOAD_DEFAULTS.maxFileBytes,
+            maxFiles: settings.uploads.maxFiles ?? UPLOAD_DEFAULTS.maxFiles,
+            acceptedMimes: settings.uploads.acceptedMimes ?? [...UPLOAD_DEFAULTS.acceptedMimes],
+          }
+        : null,
     },
     { headers: publicHeaders },
   )

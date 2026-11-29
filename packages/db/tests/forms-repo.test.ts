@@ -26,6 +26,8 @@ import {
   deleteFormDraft,
   editSubmission,
   formAbuseEvents,
+  formUploads,
+  formUploadBlobs,
   formDrafts,
   formFields,
   formSubmissionKeys,
@@ -42,6 +44,7 @@ import {
   getUploadBlob,
   purgeOrphanUploads,
   storeUpload,
+  uploadBytesSince,
   createPageWorkspace,
   createStoredDatabase,
   getStoredDatabase,
@@ -72,6 +75,8 @@ beforeEach(() => {
   db.delete(formSubmissionTokens).run()
   db.delete(formDrafts).run()
   db.delete(formAbuseEvents).run()
+  db.delete(formUploads).run()
+  db.delete(formUploadBlobs).run()
   db.delete(forms).run()
 })
 
@@ -349,5 +354,19 @@ describe('uploads storage (FFM-006 rules 4 and 8)', () => {
     // Old and unclaimed: b goes, but the blob stays because a still uses it.
     expect(purgeOrphanUploads('2100-01-01T00:00:00Z', db)).toEqual({ uploads: 1, blobs: 0 })
     expect(getUploadBlob(checked.hash, db)).not.toBeNull()
+  })
+})
+
+describe('daily upload bytes (FFM-006 rule 10)', () => {
+  it('sums every upload row of the form since the day start, deduped or not', () => {
+    const form = makeForm()
+    const other = makeForm()
+    const c = { mime: 'image/png', hash: 'd'.repeat(64), bytes: 10 }
+    storeUpload(form.id, 'a.png', c, 'AAAA', db)
+    storeUpload(form.id, 'b.png', c, 'AAAA', db)
+    storeUpload(other.id, 'c.png', { ...c, hash: 'e'.repeat(64), bytes: 99 }, 'BBBB', db)
+    expect(uploadBytesSince(form.id, '2000-01-01T00:00:00.000Z', db)).toBe(20)
+    expect(uploadBytesSince(form.id, '2100-01-01T00:00:00.000Z', db)).toBe(0)
+    expect(uploadBytesSince(other.id, '2000-01-01T00:00:00.000Z', db)).toBe(99)
   })
 })
