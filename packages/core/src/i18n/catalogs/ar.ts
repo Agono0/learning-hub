@@ -504,6 +504,13 @@ export const ar: Record<string, string> = {
   'database.grid.confirmBody': 'سيغيّر هذا {cells} خلية في خطوة واحدة. يمكنك التراجع مباشرة بعدها.',
   'database.grid.confirmGo': 'كتابة الخلايا',
   'database.grid.cancel': 'إلغاء',
+  'database.xlsx.file': 'ملف Excel (‎.xlsx)',
+  'database.xlsx.sheet': 'الورقة',
+  'database.xlsx.warn.error_cell': 'تُركت {count} خلايا فيها أخطاء Excel فارغة.',
+  'database.xlsx.warn.merged': 'أُلغي دمج {count} نطاقات: تبقى القيمة في الخلية العلوية اليسرى.',
+  'database.xlsx.warn.fake_leap_day':
+    '{count} خلايا تحمل 29 فبراير 1900، وهو تاريخ اخترعه Excel. استُوردت كأرقام.',
+  'database.xlsx.warn.truncated': 'قُرئت الصفوف والأعمدة الأولى فقط.',
   'database.mapping.remembered': 'تم تذكّر الربط من آخر استيراد بالأعمدة نفسها.',
   'database.mapping.stale':
     'الربط المحفوظ لم يعد مناسبًا ولذلك لم يُطبَّق. راجع الأعمدة المحددة بإطار.',

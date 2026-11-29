@@ -20,6 +20,7 @@ import {
 import { pasteToImport, PASTE_ROW_LIMIT } from '@/lib/database-transfer-ui'
 import { DatabaseTransferHistory } from './DatabaseTransferHistory'
 import { DatabaseImportMapping } from './DatabaseImportMapping'
+import { DatabaseXlsxPicker } from './DatabaseXlsxPicker'
 import { DatabaseMappingMemory, DatabaseMappingList } from './DatabaseMappingMemory'
 import { DatabaseMarkdownImport } from './DatabaseMarkdownImport'
 import { DatabaseImportResult } from './DatabaseImportResult'
@@ -77,38 +78,57 @@ export function DatabaseTransfer({
   async function fileChanged(file: File | undefined) {
     if (!file) return
     const n = ++generation.current
+    resetForNewSource()
+    try {
+      if (file.size > TRANSFER_LIMITS.bytes) throw new Error(t('database.transfer.limits'))
+      const decoded = decodeUtf8(new Uint8Array(await file.arrayBuffer()))
+      if (!decoded.ok) throw new Error(t('database.transfer.encoding'))
+      await startFromText(decoded.text, n)
+    } catch (e) {
+      if (n === generation.current) setError(e instanceof Error ? e.message : String(e))
+    }
+  }
+  function resetForNewSource() {
     setMemory({ status: 'none' })
     setInput(null)
     setPlan(null)
     setError('')
     setCommitted(false)
+  }
+  /** DBS-309: one Excel sheet, already turned into CSV text, enters the same flow as a file. */
+  async function sheetChosen(csv: string) {
+    const n = ++generation.current
+    resetForNewSource()
     try {
-      if (file.size > TRANSFER_LIMITS.bytes) throw new Error(t('database.transfer.limits'))
-      const decoded = decodeUtf8(new Uint8Array(await file.arrayBuffer()))
-      if (!decoded.ok) throw new Error(t('database.transfer.encoding'))
-      const parsed = parseDatabaseDelimited(decoded.text, { header: true })
-      const mapping = parsed.header.map((h) => {
-        const matches = database.properties.filter(
-          (p) =>
-            p.deletedAt === null &&
-            !['created_time', 'edited_time'].includes(p.type) &&
-            p.name.normalize('NFC').toLowerCase() === h.trim().normalize('NFC').toLowerCase(),
-        )
-        return matches.length === 1 ? matches[0].id : null
-      })
-      const next = await recall({
-        source: decoded.text,
-        header: true,
-        delimiter: undefined,
-        mapping,
-        locale: { decimal: '.', dateOrder: 'iso' },
-        onDuplicate: 'skip',
-        createOptions: false,
-      })
-      if (n === generation.current) change(next)
+      if (new TextEncoder().encode(csv).byteLength > TRANSFER_LIMITS.bytes)
+        throw new Error(t('database.transfer.limits'))
+      await startFromText(csv, n)
     } catch (e) {
       if (n === generation.current) setError(e instanceof Error ? e.message : String(e))
     }
+  }
+  /** Shared by CSV files and Excel sheets: parse, guess the mapping by name, then apply any remembered one. */
+  async function startFromText(text: string, n: number) {
+    const parsed = parseDatabaseDelimited(text, { header: true })
+    const mapping = parsed.header.map((h) => {
+      const matches = database.properties.filter(
+        (p) =>
+          p.deletedAt === null &&
+          !['created_time', 'edited_time'].includes(p.type) &&
+          p.name.normalize('NFC').toLowerCase() === h.trim().normalize('NFC').toLowerCase(),
+      )
+      return matches.length === 1 ? matches[0].id : null
+    })
+    const next = await recall({
+      source: text,
+      header: true,
+      delimiter: undefined,
+      mapping,
+      locale: { decimal: '.', dateOrder: 'iso' },
+      onDuplicate: 'skip',
+      createOptions: false,
+    })
+    if (n === generation.current) change(next)
   }
   /**
    * DBS-312: look up the remembered mapping for these columns. Applied: use it.
@@ -247,6 +267,7 @@ export function DatabaseTransfer({
               onChange={(e) => void fileChanged(e.target.files?.[0])}
             />
           </label>
+          <DatabaseXlsxPicker t={t} chosen={(csv) => void sheetChosen(csv)} />
           <div className="grid min-w-0 gap-2 text-sm">
             <label htmlFor={`paste-${database.id}`}>{t('database.transfer.paste')}</label>
             <p className="text-xs opacity-80">{t('database.transfer.pasteHelp')}</p>
