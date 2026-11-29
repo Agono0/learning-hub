@@ -833,5 +833,14 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-5070..ARE-5075 exam seat change access rule depth (`818-exam-seat-change-access-rule-depth.md`)
 - ARE-5076..ARE-5081 exam seat change keyboard rule depth (`819-exam-seat-change-keyboard-rule-depth.md`)
 - ARE-5082..ARE-5087 exam seat change log rule depth (`820-exam-seat-change-log-rule-depth.md`)
+- ARE-5088..ARE-5093 exam mock sitting offer rule depth (`821-exam-mock-sitting-offer-rule-depth.md`)
+- ARE-5094..ARE-5099 exam mock sitting wording rule depth (`822-exam-mock-sitting-wording-rule-depth.md`)
+- ARE-5100..ARE-5105 exam mock sitting marks rule depth (`823-exam-mock-sitting-marks-rule-depth.md`)
+- ARE-5106..ARE-5111 exam mock sitting feedback rule depth (`824-exam-mock-sitting-feedback-rule-depth.md`)
+- ARE-5112..ARE-5117 exam mock sitting timer rule depth (`825-exam-mock-sitting-timer-rule-depth.md`)
+- ARE-5118..ARE-5123 exam mock sitting repeat rule depth (`826-exam-mock-sitting-repeat-rule-depth.md`)
+- ARE-5124..ARE-5129 exam mock sitting access rule depth (`827-exam-mock-sitting-access-rule-depth.md`)
+- ARE-5130..ARE-5135 exam mock sitting privacy rule depth (`828-exam-mock-sitting-privacy-rule-depth.md`)
+- ARE-5136..ARE-5141 exam mock sitting log rule depth (`829-exam-mock-sitting-log-rule-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
