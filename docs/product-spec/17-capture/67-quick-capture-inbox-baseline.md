@@ -91,7 +91,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   3. Rule: the inbox list shows new items only by default, newest first, 50 at a time (`listQuickCaptures` default) with a 'Show processed' toggle that uses `includeProcessed`.
   4. Rule: marking an item processed offers Undo for 10 seconds (proposal) by PATCH `processed:false`; undo restores the exact earlier list position by `created_at` sort.
   5. Rule: the count of new items is shown in text on the inbox entry point ('12 to sort') and capped at '99+'.
-  6. Rule: delete is permanent apart from the tombstone, so it asks the permanent class pattern (CNF-001) unless done from the processed list where it is recoverable by re adding is not possible; therefore delete always confirms.
+  6. Rule: delete is permanent (the row is removed and only a tombstone remains), so it always asks for confirmation (permanent class, CNF-001), from both the new list and the processed list.
   7. Rule: the empty inbox shows 'Inbox is empty' and a link to the composer.
 - **Data:** Fields `processed`, `created_at` (verified).
 - **API and events:** `PATCH /api/hud/capture`, `DELETE /api/hud/capture`; events `inbox.processed`, `inbox.deleted`.
