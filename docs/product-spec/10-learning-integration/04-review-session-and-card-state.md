@@ -6,7 +6,7 @@ Existing pieces this file builds on, all read in the tree:
 
 - `packages/core/src/review.ts`: `SessionMode` (`normal`, `pretest`, `cram`), `SessionRow`, `buildSession({ rows, limit = 20, mode, asOf })`, `interleaveBy`, `MAX_ENERGY = 5`, `initialEnergy`, `applyMistake`, `refillEnergy`, `FadePolicy`, `workedExampleFade`, `stepsToShow`, `DifficultyAdjustment`, `adjustDifficulty`.
 - `packages/core/src/fsrs.ts`: `reviewCard`, `previewGrades`, `dueQueueSelector`, `forecastNext30Days`, `leechCandidates`, `leitnerBox`, `leitnerHistogram`, `calculateRetrievability`, `formatInterval`, `formatRotation`.
-- `packages/db/src/schema.ts`: `decks` (line 93, with `desiredRetention`, `delayedFeedback`, `fsrsWeights`), `cards` (line 122, with `suspended`, `buryUntil`, `state`, `learningStep`, `sourceKey`), `revlog` (append-only, id is epoch ms, `rating` 1 to 4, `confidence`, `retrievability`), `revlogUndos` (tombstones).
+- `packages/db/src/schema.ts`: `decks` (line 93, with `desiredRetention`, `delayedFeedback`, `fsrsWeights`), `cards` (line 120, with `suspended`, `buryUntil`, `state`, `learningStep`, `sourceKey`), `revlog` (append-only, id is epoch ms, `rating` 1 to 4, `confidence`, `retrievability`), `revlogUndos` (tombstones).
 - Web: `apps/web/app/review/page.tsx`, handlers under `apps/web/src/server/handlers/review/` (`route.ts`, `undo`, `stats`, `attempt-image`, `card-ids.ts`).
 - Tests: `packages/core/tests/review.test.ts`, `packages/core/tests/cards.test.ts`, `packages/core/tests/fsrs.test.ts`.
 

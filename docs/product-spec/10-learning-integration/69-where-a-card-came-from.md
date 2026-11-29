@@ -4,7 +4,7 @@ Header: repo read at branch head `4e72dc11` (`docs/product-spec-1`). Template: `
 
 Read in the tree before writing:
 
-- `packages/db/src/schema.ts` `cards` carries `source` and `sourceKey` (line 122), and CRD-001 rule 4 already relies on `sourceKey` for re-import updates. The data exists; nothing shows it or filters by it yet.
+- `packages/db/src/schema.ts` `cards` carries `source` and `sourceKey` (line 120), and CRD-001 rule 4 already relies on `sourceKey` for re-import updates. The data exists; nothing shows it or filters by it yet.
 
 ### PRV-001 Every card carries a human-readable origin, derived from its stored source facts, shown on the card
 

@@ -8,7 +8,7 @@ Verified in the tree before writing:
 - `CardContent` in the same file is one object with an optional branch per format, plus the shared fields listed below.
 - `packages/core/src/cards.ts` holds `findClozeMarkers`, `replaceClozeMarkers`, `hasClozeMarker`, `parseCloze`, `clozeSegments`, `buildCloze`, `evaluateClozeAnswer`, `normalizeAnswer`, `evaluateTypeinAnswer`, `isCardAnswerCorrect`, `isCardFormat`, `validateCardContent`, `pickBasicFront`, `pickCardPrompt`, `cardPreviewText`, `interleaveQueue`, `stripBulletMarker`, `syncBulletCard`.
 - `packages/core/src/practice/` holds the exercise engine: `exerciseSchema` and one schema per type (`mcqSchema`, `multiSchema`, `trueFalseSchema`, `numericSchema`, `typeInSchema`, `clozeSchema`, `orderingSchema`, `parsonsSchema`, `matchingSchema`, `categorizeSchema`, `freeTextSchema`, `codeSchema`), `gradeExercise`, `scoreToGrade`, `EXERCISE_CATALOG`, and the successive-relearning state machine in `successive-relearning.ts`.
-- Tables: `cards` (line 122) with `type`, `content` as JSON, `tags`, `source`, `skillId`, `sourceKey`; `images` (id, filename, mime, data as base64); `cardAttemptImages` (cardId, reviewId, imageData, createdAt).
+- Tables: `cards` (line 120) with `type`, `content` as JSON, `tags`, `source`, `skillId`, `sourceKey`; `images` (id, filename, mime, data as base64); `cardAttemptImages` (cardId, reviewId, imageData, createdAt).
 
 ### CRD-001 One format set, one content schema, one validator
 
