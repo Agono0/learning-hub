@@ -65,16 +65,17 @@ const FILLED: Partial<Record<AuraShape, string>> = {
   cone: CONE,
   // Leaning, wrung-out drop with a curled tail instead of a symmetric teardrop.
   drop: 'M138 18c26 46 50 70 40 108-8 32-44 52-80 44-32-8-54-34-42-62 12-26 40-14 54-40 10-18 8-34 28-50Z',
-  crescent: 'M130 24a80 80 0 1 0 46 106A62 62 0 0 1 130 24Z',
+  crescent: 'M132 20C70 26 30 86 52 140c18 40 70 44 106 12-38 10-78-6-86-46-8-38 14-66 60-86Z',
   // Pinched, S-twisted silhouettes: long axis, a waist and an off-centre bulge, so none reads as an egg or a circle.
   liquid:
     'M30 70C22 40 70 18 104 40c26 17 14 38 40 46 34 10 48 40 22 64-18 16-34 6-52 14-26 12-44 34-66 20C26 168 56 120 44 102 36 90 34 82 30 70Z',
-  blob: 'M26 118C10 78 52 66 74 48 96 30 122 20 150 36c26 16 4 40-12 54-18 16 6 28 30 36 20 8 12 36-14 40-30 4-46-14-70-6-24 8-40 4-32-30Z',
+  blob: 'M34 96C28 66 62 56 84 42 108 26 134 22 154 40c20 18-4 36-16 50-12 14 10 30 26 38 16 8 8 32-14 36-28 4-44-12-66-8-22 4-46 0-48-26-2-14 6-22 8-36Z',
 }
 /** Thick round-capped strokes: the ribbon-like twisted forms. [path, stroke width] */
 const STROKED: Partial<Record<AuraShape, [string, number]>> = {
   ribbon: ['M34 156C28 78 112 150 112 84S168 40 168 50', 34],
-  swirl: ['M100 100a14 14 0 0 1 28 0a32 32 0 0 1-64 0a50 50 0 0 1 100 0a66 66 0 0 1-132 0', 18],
+  // Lopsided spiral: each turn is a different shape and width, so it never reads as concentric rings.
+  swirl: ['M24 150C56 176 128 160 126 112S58 92 84 56 156 26 178 70', 18],
   wave: ['M20 120C50 40 84 40 100 104S150 168 180 84', 30],
   twist: ['M52 40C158 28 156 100 100 100S42 168 150 160', 30],
   loop: ['M40 142C36 64 164 136 160 60C158 22 98 34 100 100C102 166 44 172 40 142', 22],
@@ -108,6 +109,8 @@ function ClayDefs({ gradientId, hue }: { gradientId: string; hue: AuraHue }) {
 
 /** Specular highlight: the small bright patch that makes a primitive read as glossy 3D. */
 function Gloss({ id, shape }: { id: string; shape: AuraShape }) {
+  // Twisted liquid forms are flat sweeping gradients. A glossy highlight turns them into balls, so skip it.
+  if (TWISTED_FILL.has(shape) || STROKED[shape]) return null
   const fill = `url(#${id}-g)`
   if (shape === 'capsule') return <rect x="44" y="70" width="70" height="12" rx="6" fill={fill} />
   return <ellipse cx="76" cy="66" rx="22" ry="9" transform="rotate(-30 76 66)" fill={fill} />
