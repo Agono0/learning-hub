@@ -148,3 +148,16 @@ describe('glass fallbacks exist', () => {
     expect(auraRules).not.toContain('@keyframes')
   })
 })
+
+describe('panel-inset (nested rows and chips)', () => {
+  const rule = /\.panel-inset\s*\{([^}]*)\}/.exec(css)?.[1] ?? ''
+
+  it('reuses the pane fill so the contrast lock above covers it', () => {
+    expect(rule).toContain('var(--glass-bg)')
+  })
+
+  it('never blurs or casts a shadow (no glass on glass)', () => {
+    expect(rule).not.toContain('backdrop-filter')
+    expect(rule).not.toContain('box-shadow')
+  })
+})

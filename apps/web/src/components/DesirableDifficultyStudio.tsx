@@ -522,7 +522,7 @@ export function DesirableDifficultyStudio({
                   <span className="text-[10px] font-bold uppercase text-tertiary tracking-wider">
                     Canonical Reference Solution:
                   </span>
-                  <div className="rounded-lg bg-white dark:bg-(--hub-panel) p-2.5 text-xs text-body border border-neutral-200/50 dark:border-(--hub-border)/50">
+                  <div className="panel-inset p-2.5 text-xs text-body">
                     <Markdown>{currentRung.referenceSolution}</Markdown>
                   </div>
                 </div>

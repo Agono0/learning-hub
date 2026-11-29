@@ -789,7 +789,7 @@ export function DualProcessStudio() {
                       {step.instruction}
                     </p>
 
-                    <div className="p-3 rounded-lg bg-white dark:bg-(--hub-panel) border border-neutral-200 dark:border-(--hub-border) text-xs">
+                    <div className="panel-inset p-3 text-xs">
                       <strong className="text-strong font-semibold flex items-center gap-1 mb-0.5">
                         <Compass className="w-3.5 h-3.5 text-ac-text" />
                         Forcing Question to Demand:
@@ -956,21 +956,21 @@ export function DualProcessStudio() {
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div className="p-3 rounded-xl bg-white dark:bg-(--hub-panel) border border-neutral-200 dark:border-(--hub-border)">
+                <div className="panel-inset p-3">
                   <div className="text-[11px] text-secondary">Initial System 1 Choice</div>
                   <div className="text-xs font-bold text-strong mt-0.5 line-clamp-1">
                     {scenario.hypotheses.find((h) => h.id === system1ChoiceId)?.name ?? 'None'}
                   </div>
                 </div>
 
-                <div className="p-3 rounded-xl bg-white dark:bg-(--hub-panel) border border-neutral-200 dark:border-(--hub-border)">
+                <div className="panel-inset p-3">
                   <div className="text-[11px] text-secondary">Final System 2 Choice</div>
                   <div className="text-xs font-bold text-strong mt-0.5 line-clamp-1">
                     {scenario.hypotheses.find((h) => h.id === system2ChoiceId)?.name ?? 'None'}
                   </div>
                 </div>
 
-                <div className="p-3 rounded-xl bg-white dark:bg-(--hub-panel) border border-neutral-200 dark:border-(--hub-border)">
+                <div className="panel-inset p-3">
                   <div className="text-[11px] text-secondary">Stanovich Reflective Tier</div>
                   <div className="text-xs font-bold text-ac-text dark:text-ac-text mt-0.5 uppercase">
                     {reflectiveTier.replace(/_/g, ' ')}
@@ -1056,7 +1056,7 @@ export function DualProcessStudio() {
                   </p>
                 </div>
 
-                <div className="p-3 rounded-lg bg-white dark:bg-(--hub-panel) border border-neutral-200 dark:border-(--hub-border) space-y-2">
+                <div className="panel-inset p-3 space-y-2">
                   <div className="text-[11px] font-bold text-strong">Antidote & Resolution:</div>
                   <p className="text-xs text-secondary whitespace-pre-line leading-relaxed">
                     {card.answer}

@@ -64,7 +64,7 @@ export default function CognitiveLoadPage() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5 text-xs text-secondary leading-relaxed">
-          <div className="space-y-1.5 p-3 rounded-lg bg-white dark:bg-(--hub-panel) border border-neutral-200 dark:border-(--hub-border)">
+          <div className="panel-inset space-y-1.5 p-3">
             <span className="font-semibold text-strong block">
               1. Sweller (1988, 2011) Tripartite Load
             </span>
@@ -76,7 +76,7 @@ export default function CognitiveLoadPage() {
             </p>
           </div>
 
-          <div className="space-y-1.5 p-3 rounded-lg bg-white dark:bg-(--hub-panel) border border-neutral-200 dark:border-(--hub-border)">
+          <div className="panel-inset space-y-1.5 p-3">
             <span className="font-semibold text-strong block">
               2. Paas &amp; Van Merriënboer (1993) 2D Efficiency
             </span>
@@ -88,7 +88,7 @@ export default function CognitiveLoadPage() {
             </p>
           </div>
 
-          <div className="space-y-1.5 p-3 rounded-lg bg-white dark:bg-(--hub-panel) border border-neutral-200 dark:border-(--hub-border)">
+          <div className="panel-inset space-y-1.5 p-3">
             <span className="font-semibold text-strong block">
               3. Pollock Isolated-Elements Scaffolding
             </span>

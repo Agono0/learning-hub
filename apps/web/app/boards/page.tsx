@@ -114,7 +114,7 @@ const PRESET_CHIPS: Array<{ preset: string; chip: BoardRuleChip }> = [
 /** A compact task card body (title + honest badges; overdue reads as danger). */
 function TaskCard({ task, today }: { task: TaskItem; today: string }) {
   return (
-    <div className="rounded-xl border border-neutral-200 bg-white p-3 dark:border-(--hub-border) dark:bg-(--hub-panel)">
+    <div className="panel-inset p-3">
       <p className="text-sm font-medium text-strong">{task.title}</p>
       <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
         <Badge tone="neutral">{priorityBadge(task.priority)}</Badge>

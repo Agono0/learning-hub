@@ -297,20 +297,20 @@ export function CognitiveLoadFlowHUD({
           </div>
 
           <div className="grid grid-cols-3 gap-2 pt-1">
-            <div className="p-2 rounded bg-white dark:bg-(--hub-panel) border border-neutral-200 dark:border-(--hub-border) text-center">
+            <div className="panel-inset p-2 text-center">
               <span className="block text-[10px] text-secondary">Stability</span>
               <span className="text-xs font-bold font-mono text-strong">
                 {fsrsModulation.stabilityMultiplier.toFixed(2)}x
               </span>
             </div>
-            <div className="p-2 rounded bg-white dark:bg-(--hub-panel) border border-neutral-200 dark:border-(--hub-border) text-center">
+            <div className="panel-inset p-2 text-center">
               <span className="block text-[10px] text-secondary">Difficulty Δ</span>
               <span className="text-xs font-bold font-mono text-strong">
                 {fsrsModulation.difficultyDelta > 0 ? '+' : ''}
                 {fsrsModulation.difficultyDelta.toFixed(1)}
               </span>
             </div>
-            <div className="p-2 rounded bg-white dark:bg-(--hub-panel) border border-neutral-200 dark:border-(--hub-border) text-center">
+            <div className="panel-inset p-2 text-center">
               <span className="block text-[10px] text-secondary">Interval Mult</span>
               <span className="text-xs font-bold font-mono text-strong">
                 {fsrsModulation.recommendedIntervalFactor.toFixed(2)}x

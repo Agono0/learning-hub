@@ -73,7 +73,7 @@ export function ElementInteractivityHUD({
   const markerY = mapCoordY(efficiency.zPerformance)
 
   return (
-    <div className="rounded-xl border border-neutral-200/80 dark:border-(--hub-border)/80 bg-white dark:bg-(--hub-panel) p-5 shadow-sm space-y-5">
+    <div className="panel-inset p-5 space-y-5">
       {/* Top Header & Badges */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200/60 dark:border-(--hub-border)/60 pb-3">
         <div className="space-y-1">

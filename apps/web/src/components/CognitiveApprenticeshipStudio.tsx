@@ -596,7 +596,7 @@ export function CognitiveApprenticeshipStudio() {
             {/* Split View: Observable Action vs Hidden Tacit Heuristic */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {/* Observable External Action */}
-              <div className="rounded-xl border border-neutral-200/80 dark:border-(--hub-border)/80 bg-white dark:bg-(--hub-panel) p-4 space-y-2">
+              <div className="panel-inset p-4 space-y-2">
                 <div className="flex items-center gap-1.5 text-xs font-semibold text-strong">
                   <Eye className="h-4 w-4 text-blue-500" />
                   Observable External Action
@@ -664,7 +664,7 @@ export function CognitiveApprenticeshipStudio() {
 
             {/* Metacognitive Self-Correction */}
             {currentTrace.metacognitiveSelfCorrection && (
-              <div className="rounded-xl border border-neutral-200/80 dark:border-(--hub-border)/80 bg-white dark:bg-(--hub-panel) p-3.5 space-y-1.5 text-xs">
+              <div className="panel-inset p-3.5 space-y-1.5 text-xs">
                 <div className="font-semibold text-strong flex items-center gap-1.5">
                   <Sparkles className="h-3.5 w-3.5 text-status-warning-text" />
                   Metacognitive Self-Correction &amp; Boundary Guard

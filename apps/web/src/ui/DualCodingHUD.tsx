@@ -206,7 +206,7 @@ export function DualCodingHUD({
         </div>
 
         {/* Right Column: Mayer CTML Compliance Audit (6 cols) */}
-        <div className="lg:col-span-6 flex flex-col justify-between rounded-lg border border-neutral-200/50 dark:border-(--hub-border)/50 bg-white dark:bg-(--hub-panel) p-3.5 space-y-3">
+        <div className="panel-inset lg:col-span-6 flex flex-col justify-between p-3.5 space-y-3">
           <div className="flex items-center justify-between text-xs font-semibold text-strong">
             <span className="flex items-center gap-1.5">
               <Zap className="h-4 w-4 text-status-warning-text" /> Mayer CTML Compliance Score

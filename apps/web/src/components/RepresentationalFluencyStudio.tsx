@@ -415,7 +415,7 @@ export function RepresentationalFluencyStudio() {
 
               <div>
                 <h3 className="text-sm font-bold text-strong mb-2">{primaryArtifact.title}</h3>
-                <div className="p-3.5 rounded-xl bg-white dark:bg-(--hub-panel) border border-neutral-200 dark:border-(--hub-border) font-mono text-xs whitespace-pre-wrap leading-relaxed text-strong overflow-x-auto">
+                <div className="panel-inset p-3.5 font-mono text-xs whitespace-pre-wrap leading-relaxed text-strong overflow-x-auto">
                   {primaryArtifact.content}
                 </div>
               </div>
@@ -466,7 +466,7 @@ export function RepresentationalFluencyStudio() {
 
                 <div>
                   <h3 className="text-sm font-bold text-strong mb-2">{secondaryArtifact.title}</h3>
-                  <div className="p-3.5 rounded-xl bg-white dark:bg-(--hub-panel) border border-neutral-200 dark:border-(--hub-border) font-mono text-xs whitespace-pre-wrap leading-relaxed text-strong overflow-x-auto">
+                  <div className="panel-inset p-3.5 font-mono text-xs whitespace-pre-wrap leading-relaxed text-strong overflow-x-auto">
                     {secondaryArtifact.content}
                   </div>
                 </div>
@@ -575,7 +575,7 @@ export function RepresentationalFluencyStudio() {
                     {challenge.prompt}
                   </p>
 
-                  <div className="p-3 rounded-xl bg-white dark:bg-(--hub-panel) border border-neutral-200 dark:border-(--hub-border) mb-4 text-xs">
+                  <div className="panel-inset p-3 mb-4 text-xs">
                     <strong className="text-secondary font-medium">Source Element: </strong>
                     <span className="text-strong font-semibold">{challenge.sourceElement}</span>
                   </div>
@@ -616,7 +616,7 @@ export function RepresentationalFluencyStudio() {
 
                   {/* Structural Explanation & Isomorphism Rule Reveal */}
                   {isCompleted && (
-                    <div className="mt-4 p-4 rounded-xl bg-white dark:bg-(--hub-panel) border border-neutral-200 dark:border-(--hub-border) text-xs space-y-1.5">
+                    <div className="panel-inset mt-4 p-4 text-xs space-y-1.5">
                       <div className="flex items-center gap-1.5 font-bold text-strong">
                         <Sparkles className="w-4 h-4 text-status-info-text" />
                         Ainsworth Structural Translation Isomorphism:
@@ -704,7 +704,7 @@ export function RepresentationalFluencyStudio() {
                   </p>
                 </div>
 
-                <div className="p-3 rounded-lg bg-white dark:bg-(--hub-panel) border border-neutral-200 dark:border-(--hub-border) space-y-2">
+                <div className="panel-inset p-3 space-y-2">
                   <div className="text-[11px] font-bold text-strong">Isomorphic Target:</div>
                   <p className="text-xs text-secondary whitespace-pre-line leading-relaxed">
                     {card.answer}

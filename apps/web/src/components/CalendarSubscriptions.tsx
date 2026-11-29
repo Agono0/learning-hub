@@ -202,7 +202,7 @@ export function CalendarSubscriptions(): React.ReactElement {
             aria-label="Feed type"
             value={kind}
             onChange={(e) => setKind(e.target.value as 'ical' | 'caldav')}
-            className="h-11 rounded-lg border border-neutral-200 bg-white px-2 text-sm dark:border-(--hub-border) dark:bg-(--hub-panel)"
+            className="panel-inset h-11 px-2 text-sm"
           >
             <option value="ical">iCal feed</option>
             <option value="caldav">CalDAV</option>

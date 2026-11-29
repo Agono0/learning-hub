@@ -694,7 +694,7 @@ export function CognitiveLoadStudio() {
               </div>
 
               <div className="space-y-2 text-xs">
-                <div className="p-3 rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-1">
+                <div className="panel-inset p-3 space-y-1">
                   <span className="font-bold text-strong">Inverted-U Regions:</span>
                   <div className="grid grid-cols-3 gap-2 text-center pt-1 text-[11px]">
                     <div className="p-1.5 rounded bg-neutral-100 dark:bg-(--hub-panel-2)">
@@ -775,7 +775,7 @@ export function CognitiveLoadStudio() {
                 </div>
               </div>
 
-              <div className="p-3 rounded-lg bg-white dark:bg-(--hub-panel) border border-neutral-200 dark:border-(--hub-border) space-y-1">
+              <div className="panel-inset p-3 space-y-1">
                 <span className="text-xs font-semibold text-secondary uppercase tracking-wider">
                   Instruction & Subgoal Guidance:
                 </span>
@@ -944,7 +944,7 @@ export function CognitiveLoadStudio() {
                 Simulated FSRS Flashcard Review with Cognitive Modulation
               </span>
 
-              <div className="p-4 rounded-lg bg-white dark:bg-(--hub-panel) border border-neutral-200 dark:border-(--hub-border) space-y-3">
+              <div className="panel-inset p-4 space-y-3">
                 <div className="flex justify-between items-center text-xs">
                   <span className="text-secondary font-mono">Card #104 — {scenario.domain}</span>
                   <Badge tone="accent" className="text-[10px]">

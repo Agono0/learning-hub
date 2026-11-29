@@ -494,7 +494,7 @@ export function EpistemicNetworkStudio() {
                   >
                     <div className="flex items-center justify-between gap-2 mb-1.5">
                       <div className="flex items-center gap-2">
-                        <span className="font-bold text-strong bg-white dark:bg-(--hub-panel) px-2 py-0.5 rounded border border-neutral-200 dark:border-(--hub-border)">
+                        <span className="panel-inset font-bold text-strong px-2 py-0.5">
                           #{idx + 1} {utt.speaker}
                         </span>
                         <span className="text-secondary text-[11px]">
@@ -544,7 +544,7 @@ export function EpistemicNetworkStudio() {
               </div>
 
               {/* Add New Utterance */}
-              <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) p-3 text-xs space-y-3">
+              <div className="panel-inset p-3 text-xs space-y-3">
                 <div className="font-semibold text-strong">Add New Discourse Utterance</div>
                 <div className="flex gap-2">
                   <select
@@ -769,7 +769,7 @@ export function EpistemicNetworkStudio() {
                 {model.trajectory.map((pt, i) => (
                   <div
                     key={i}
-                    className="flex flex-wrap items-center justify-between rounded-lg bg-white dark:bg-(--hub-panel) p-2.5 border border-neutral-200 dark:border-(--hub-border)"
+                    className="panel-inset flex flex-wrap items-center justify-between p-2.5"
                   >
                     <div className="flex items-center gap-2">
                       <Badge
@@ -837,7 +837,7 @@ export function EpistemicNetworkStudio() {
                         <Badge tone="warning">Gap: +{Math.round(gap.gapMagnitude * 100)}%</Badge>
                       </div>
 
-                      <div className="grid grid-cols-2 gap-4 text-[11px] bg-white dark:bg-(--hub-panel) p-2.5 rounded border border-neutral-200 dark:border-(--hub-border)">
+                      <div className="panel-inset grid grid-cols-2 gap-4 text-[11px] p-2.5">
                         <div>
                           <span className="text-secondary block">Learner Co-occurrence Weight</span>
                           <span className="font-bold text-strong">{gap.learnerWeight}</span>

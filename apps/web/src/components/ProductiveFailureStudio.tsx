@@ -336,7 +336,7 @@ export function ProductiveFailureStudio() {
                 {scenario.intuitiveStarterPrompts.map((prompt, i) => (
                   <div
                     key={i}
-                    className="p-2.5 rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) text-xs text-secondary flex items-start gap-2"
+                    className="panel-inset p-2.5 text-xs text-secondary flex items-start gap-2"
                   >
                     <Lightbulb className="w-3.5 h-3.5 text-status-warning-text shrink-0 mt-0.5" />
                     <span>{prompt}</span>

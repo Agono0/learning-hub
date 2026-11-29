@@ -119,7 +119,7 @@ export function SelfExplanationHUD({
           <ProgressBar value={depthScore / 100} />
 
           {/* Retention Multiplier Display */}
-          <div className="rounded-lg border border-neutral-200/60 dark:border-(--hub-border)/60 bg-white dark:bg-(--hub-panel) p-2.5 flex items-center justify-between">
+          <div className="panel-inset p-2.5 flex items-center justify-between">
             <div className="text-[11px] text-tertiary">
               <span className="block font-medium text-strong">FSRS Retention Multiplier:</span>
               <span>Chi (1989) Additive Potentiation</span>
@@ -133,7 +133,7 @@ export function SelfExplanationHUD({
         </div>
 
         {/* Right Column: Rule-Naming & Schema Inversion Verification (7 cols) */}
-        <div className="lg:col-span-7 flex flex-col justify-between rounded-lg border border-neutral-200/50 dark:border-(--hub-border)/50 bg-white dark:bg-(--hub-panel) p-3.5 space-y-3">
+        <div className="panel-inset lg:col-span-7 flex flex-col justify-between p-3.5 space-y-3">
           <div className="flex items-center justify-between text-xs font-semibold text-strong">
             <span className="flex items-center gap-1.5">
               <Award className="h-4 w-4 text-status-success-text" /> Cognitive Dual-Check

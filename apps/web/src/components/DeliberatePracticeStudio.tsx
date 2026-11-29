@@ -494,10 +494,7 @@ export function DeliberatePracticeStudio() {
                 const isAnswered = answer !== undefined
 
                 return (
-                  <div
-                    key={drill.id}
-                    className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) p-5 space-y-3.5 text-xs"
-                  >
+                  <div key={drill.id} className="panel-inset p-5 space-y-3.5 text-xs">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
                         <span className="font-bold text-strong text-sm">{drill.title}</span>
@@ -821,7 +818,7 @@ export function DeliberatePracticeStudio() {
             {exportedCards.map((card) => (
               <div
                 key={card.id}
-                className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) p-4 space-y-3 text-xs flex flex-col justify-between"
+                className="panel-inset p-4 space-y-3 text-xs flex flex-col justify-between"
               >
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">

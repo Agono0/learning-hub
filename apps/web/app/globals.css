@@ -593,6 +593,34 @@ h6 {
   box-shadow: var(--glass-shadow);
 }
 
+/* Inset surface: the calm answer for a row, chip or small card that sits INSIDE a pane. It
+   re-uses the pane fill (so the contrast lock covers it) but never blurs, never casts a shadow
+   and has a smaller radius, so nested content reads as a quiet inset instead of glass on glass. */
+.panel-inset {
+  border-radius: 12px;
+  border: 1px solid var(--glass-border);
+  background-color: var(--glass-bg);
+}
+@media (forced-colors: active) {
+  .panel-inset {
+    background-color: Canvas;
+    border-color: CanvasText;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .panel-inset {
+    background-color: var(--glass-bg-strong);
+  }
+}
+html.theme-e-ink .panel-inset {
+  background-color: var(--hub-panel);
+}
+@media print {
+  .panel-inset {
+    background-color: #fff;
+  }
+}
+
 /* Opaque variant: same shape and shadow, no translucency. */
 .panel-solid {
   background-color: color-mix(in oklab, #ffffff 100%, transparent);
@@ -1208,7 +1236,7 @@ html.theme-e-ink .panel {
 .shape-field__item {
   position: absolute;
   display: block;
-  opacity: 0.9;
+  opacity: 0.8;
 }
 .shape-field__item svg,
 .card-aura svg {

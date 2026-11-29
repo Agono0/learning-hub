@@ -266,7 +266,7 @@ export function CounterfactualStudio() {
                   </div>
                 </div>
 
-                <div className="rounded-lg p-3 bg-white dark:bg-(--hub-panel) border border-neutral-200 dark:border-(--hub-border) text-xs text-secondary space-y-1">
+                <div className="panel-inset p-3 text-xs text-secondary space-y-1">
                   <div className="font-semibold text-strong">Abduced Exogenous States (U):</div>
                   <div>
                     • U_Aptitude:{' '}

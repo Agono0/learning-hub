@@ -833,7 +833,7 @@ export function SpatialCognitionStudio() {
                 {/* Answer Explanation & FSRS Rating Buttons */}
                 {cardRevealed && (
                   <div className="pt-4 border-t border-neutral-200 dark:border-(--hub-border) space-y-3">
-                    <div className="p-3 rounded-lg bg-white dark:bg-(--hub-panel) border border-neutral-200 dark:border-(--hub-border) text-xs text-secondary leading-relaxed">
+                    <div className="panel-inset p-3 text-xs text-secondary leading-relaxed">
                       <strong className="text-strong">FSRS Cognitive Explanation:</strong>{' '}
                       {cards[currentCardIdx].explanation}
                     </div>
