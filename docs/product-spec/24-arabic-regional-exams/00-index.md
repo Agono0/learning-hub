@@ -662,5 +662,14 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-4044..ARE-4049 exam score trend view rule depth (`647-exam-score-trend-view-rule-depth.md`)
 - ARE-4050..ARE-4055 exam result share link rule depth (`648-exam-result-share-link-rule-depth.md`)
 - ARE-4056..ARE-4061 exam result appeal link placement depth (`649-exam-result-appeal-link-placement-depth.md`)
+- ARE-4062..ARE-4067 exam rubric criterion wording rule depth (`650-exam-rubric-criterion-wording-rule-depth.md`)
+- ARE-4068..ARE-4073 exam rubric level label rule depth (`651-exam-rubric-level-label-rule-depth.md`)
+- ARE-4074..ARE-4079 exam rubric weight display rule depth (`652-exam-rubric-weight-display-rule-depth.md`)
+- ARE-4080..ARE-4085 exam rubric comment bank rule depth (`653-exam-rubric-comment-bank-rule-depth.md`)
+- ARE-4086..ARE-4091 exam marker feedback length note depth (`654-exam-marker-feedback-length-note-depth.md`)
+- ARE-4092..ARE-4097 exam marker second opinion request rule depth (`655-exam-marker-second-opinion-request-rule-depth.md`)
+- ARE-4098..ARE-4103 exam marker workload display rule depth (`656-exam-marker-workload-display-rule-depth.md`)
+- ARE-4104..ARE-4109 exam marker break timer option depth (`657-exam-marker-break-timer-option-depth.md`)
+- ARE-4110..ARE-4115 exam marker script view layout choice depth (`658-exam-marker-script-view-layout-choice-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
