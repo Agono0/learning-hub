@@ -38,6 +38,10 @@ import {
   getSubmissionByToken,
   hashSecret,
   initDb,
+  createPageWorkspace,
+  createStoredDatabase,
+  getStoredDatabase,
+  mirrorSubmissionToDatabase,
   listAbuseCounts,
   listFormFields,
   listFormVersions,
@@ -289,5 +293,39 @@ describe('abuse counters (FRS-005 rule 7)', () => {
     const counts = listAbuseCounts(form.id, db)
     expect(counts.find((c) => c.kind === 'honeypot')?.count).toBe(2)
     expect(counts.find((c) => c.kind === 'rate')?.count).toBe(1)
+  })
+})
+
+describe('mirroring a submission into a real database row (#248 row store)', () => {
+  it('writes a row whose page title is the title answer, and tolerates a missing database', () => {
+    const ws = createPageWorkspace('Forms mirror', db)
+    const database = createStoredDatabase({ workspaceId: ws.id, title: 'Signups' }, db)
+    const titleProp = database.properties.find((p) => p.type === 'title')!
+    const form = createForm(
+      { databaseId: database.id, workspaceId: ws.id, ownerId: 'u1', title: 'Mirror', settings },
+      db,
+    )
+    const field = addFormField(
+      form.id,
+      {
+        propertyId: titleProp.id,
+        propertyType: 'title',
+        label: 'Name',
+        help: '',
+        required: true,
+        readOnly: false,
+        position: 0,
+        sectionId: null,
+        defaultValue: null,
+        rules: {},
+      },
+      db,
+    )
+    const out = mirrorSubmissionToDatabase(form.id, database.id, { [field.id]: 'Mona' }, db)
+    expect(out).not.toBeNull()
+    const after = getStoredDatabase(database.id, ws.id, db)
+    expect(after.rows.length).toBe(1)
+    expect(after.rows[0].title).toBe('Mona')
+    expect(mirrorSubmissionToDatabase(form.id, 'missing-db', { [field.id]: 'x' }, db)).toBeNull()
   })
 })

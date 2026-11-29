@@ -9,8 +9,11 @@
  */
 import { and, asc, desc, eq, sql } from 'drizzle-orm'
 import { randomBytes, createHash } from 'node:crypto'
+import type { CellValue } from '@learning-hub/core/databases/index'
 import { getDb, type LearningHubDB } from '../index'
+import { createStoredDatabaseRow } from './database-rows'
 import {
+  databases,
   formAbuseEvents,
   formDrafts,
   formFields,
@@ -533,4 +536,51 @@ export function listAbuseCounts(formId: string, db: LearningHubDB = getDb()) {
     .where(eq(formAbuseEvents.formId, formId))
     .orderBy(desc(formAbuseEvents.day))
     .all()
+}
+
+/**
+ * Mirror an accepted submission into the form's database as a real row
+ * (spec 14.2 "a form is a database view with its own write path").
+ *
+ * The database row store (#248) owns row persistence, so this goes through
+ * its repo and gets the same page, position and value writes as any other
+ * row. `form_submissions` stays the response record (inbox, triage, edits,
+ * tokens); this is the second, best-effort write: if the database or a
+ * property is gone the response is still safe, so a failure returns null
+ * instead of failing the submitter.
+ *
+ * `values` are keyed by form field id; each field's `propertyId` maps it to
+ * the database column. Fields without a property are skipped.
+ */
+export function mirrorSubmissionToDatabase(
+  formId: string,
+  databaseId: string,
+  values: Record<string, unknown>,
+  db: LearningHubDB = getDb(),
+): { rowId: string } | null {
+  try {
+    const stored = db.select().from(databases).where(eq(databases.id, databaseId)).get()
+    if (!stored) return null
+    const cells: Record<string, CellValue> = {}
+    let title = ''
+    for (const field of listFormFields(formId, db)) {
+      const value = values[field.id]
+      if (value === undefined || value === null || value === '') continue
+      // The title property is the row page's title, not a stored cell.
+      if (field.propertyType === 'title') {
+        if (!title && typeof value === 'string') title = value
+        continue
+      }
+      cells[field.propertyId] = value as CellValue
+    }
+    const row = createStoredDatabaseRow(
+      databaseId,
+      stored.workspaceId,
+      { title: title || 'Form response', values: cells },
+      db,
+    )
+    return { rowId: row.id }
+  } catch {
+    return null
+  }
 }

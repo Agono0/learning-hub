@@ -16,6 +16,7 @@ import {
   deleteFormDraft,
   getFormByPublicId,
   listFormFields,
+  mirrorSubmissionToDatabase,
   recordSubmission,
   updateForm,
 } from '@learning-hub/db'
@@ -89,6 +90,10 @@ export const POST = withRoute(async (req: Request) => {
       { status: 409 },
     )
   if (body.draftToken) deleteFormDraft(body.draftToken)
+  // Second write: a real database row via the row store (best effort, the
+  // response record above is already safe).
+  if (outcome.kind === 'created')
+    mirrorSubmissionToDatabase(form.id, form.databaseId, result.values)
   const submission = outcome.submission
   return Response.json(
     {
