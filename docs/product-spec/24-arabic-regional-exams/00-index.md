@@ -383,5 +383,14 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-2262..ARE-2267 exam list date grouping depth (`359-exam-list-date-grouping-depth.md`)
 - ARE-2268..ARE-2273 exam invitation link text depth (`360-exam-invitation-link-text-depth.md`)
 - ARE-2274..ARE-2279 exam list recently opened depth (`361-exam-list-recently-opened-depth.md`)
+- ARE-2280..ARE-2285 exam text spacing control depth (`362-exam-text-spacing-control-depth.md`)
+- ARE-2286..ARE-2291 exam high contrast display option depth (`363-exam-high-contrast-display-option-depth.md`)
+- ARE-2292..ARE-2297 exam reduced motion behavior depth (`364-exam-reduced-motion-behavior-depth.md`)
+- ARE-2298..ARE-2303 exam focus order rules depth (`365-exam-focus-order-rules-depth.md`)
+- ARE-2304..ARE-2309 exam readable font option depth (`366-exam-readable-font-option-depth.md`)
+- ARE-2310..ARE-2315 exam audio prompt caption display depth (`367-exam-audio-prompt-caption-display-depth.md`)
+- ARE-2316..ARE-2321 exam screen magnifier compatibility depth (`368-exam-screen-magnifier-compatibility-depth.md`)
+- ARE-2322..ARE-2327 exam diagram color use rules depth (`369-exam-diagram-color-use-rules-depth.md`)
+- ARE-2328..ARE-2333 exam non visual time alerts depth (`370-exam-non-visual-time-alerts-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
