@@ -314,7 +314,7 @@ Migration note: any new table below says "new migration, number assigned at impl
 
 ## Search
 
-### KNW-040 [ ] Search operators and saved searches (merged)
+### KNW-040 [ ] Search operators, closed in favour of the page lane
 
 - **Parent / sub-features:** parent PGS-040. Superseded by PGS-041.
 - **What it does:** This entry is closed as a separate feature. The operator grammar, the AST, the error positions and the saved searches are specified in PGS-041 in the pages folder.
@@ -339,23 +339,23 @@ Migration note: any new table below says "new migration, number assigned at impl
 - **Baseline:** [~] `apps/web/app/search/page.tsx` and `recent-searches.ts` exist; PGS-041 covers the work.
 - **Arabic and RTL:** Not applicable; PGS-040 and PGS-041 own direction behavior.
 
-### KNW-041 [ ] Quick switcher (merged)
+### KNW-041 [ ] Quick switcher, closed in favour of the page lane
 
-- **Parent / sub-features:** parent PGS-040. Superseded by PGS-063 and PGS-064.
-- **What it does:** This entry is closed as a separate feature. Jump by title and alias is PGS-063, create from a query is PGS-064, and the palette that hosts both is PGS-060 to PGS-073.
+- **Parent / sub-features:** parent KNW-001. Superseded by PGS-053, the page lane forwarding entry, which forwards to PGS-063 and PGS-064.
+- **What it does:** This entry is closed as a separate feature, and it is not a second forwarding note. The switcher belongs to the page lane: PGS-053 is the single forwarding entry for it, PGS-063 specifies jump by title and alias, PGS-064 specifies create from a query, and PGS-060 to PGS-073 specify the palette that hosts both.
 - **Rules and edge cases:**
-  1. Implement the target entries; do not implement a second switcher.
-  2. The 100 ms open budget is carried by PGS-072.
-  3. The create when no match rule is carried by PGS-064 rule 1.
-  4. The recent pages list is carried by PGS-091.
-  5. This entry adds no acceptance criteria of its own and is not counted as a feature.
-  6. A reference to KNW-041 resolves here and forwards to the target ids.
-  7. If the targets are renumbered, update this note in the same change.
-- **Data:** none. See the target entries.
+  1. Implement PGS-053 and the entries it forwards to; do not implement a second switcher.
+  2. PGS-053 is the only forwarding entry for the switcher, so this lane keeps no parallel copy of its rules and this note does not restate them.
+  3. A reference to KNW-041 resolves here and then to PGS-053, which forwards to PGS-063 and PGS-064.
+  4. The 100 ms open budget is carried by PGS-072 and is not restated here.
+  5. The recent pages list is carried by PGS-091.
+  6. This entry adds no acceptance criteria of its own and is not counted as a feature.
+  7. If PGS-053 is renumbered, update this note in the same change.
+- **Data:** none. See PGS-053.
 - **API and events:** none.
 - **UI:** none.
 - **Repo placement:** none.
-- **Dependencies:** PGS-063.
+- **Dependencies:** PGS-053.
 - **Acceptance:**
   - [ ] No code is written against KNW-041 directly.
   - [ ] Every reference to KNW-041 resolves to this note.
