@@ -182,7 +182,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **What it does:** Named tests for the reading session timer using a fake clock: active time, idle cut off, pause on leave and summary.
 - **Rules and edge cases:**
   1. Fake clock starts at 10:00:00; idle limit is 120 seconds (proposal in FCL-001).
-  2. Case: activity events at 0, 30, 60 seconds then stop; at 300 seconds the session shows 60 seconds plus the 120 second idle allowance = 180 seconds only if the rule counts the idle window; the spec rule is that idle time is not counted, so the expected active time is 60 plus 0 = 60 seconds. The test asserts 60.
+  2. Case: activity events at 0, 30 and 60 seconds then none: each gap is under 120 seconds so 60 seconds are counted, and the time after the last event is not counted; expected active time is 60 seconds.
   3. Case: events every 100 seconds for 5 events: gaps are under 120, so active time is 400 seconds.
   4. Case: events at 0 and 121 seconds: the gap of 121 is idle, so active time is 0 for that gap (the second event starts a new active run).
   5. Case: leaving the document at 50 seconds pauses at 50; returning at 500 seconds resumes without counting the 450 away.
