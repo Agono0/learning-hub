@@ -49,3 +49,25 @@ Read in the tree before writing:
 - **Sources:** our design.
 - **Baseline:** [ ] none.
 - **Arabic and RTL:** the sample renders in the message's own direction.
+
+### ARH-003 Leaving the matching set and matching again is a new fire, stated
+
+- **Parent / sub-features:** ARH-001.
+- **What it does:** When a response stops matching a rule's condition and later matches again, the rule fires again, and the run history names the re-fire as a re-match, because "matched, unmatched, matched" is two truths and an engine that remembers only the first silently drops the second.
+- **Rules and edge cases:**
+  - 1. The re-fire is a new fact under AUE-004's idempotency: a new run, a new key, and the history line says re-matched, so a second send never reads as a duplicate bug (the Airtable research documents re-entry re-triggers; adopted here as ours).
+  - 2. An edit that leaves the response matching the whole time fires nothing: there is no transition, so there is no event, because per-save fires would mail on every keystroke correction.
+  - 3. The rule's own write cannot be the re-entry, per AUE-006's loop protection; a rule that unmatches and rematches its own subject is the loop case, not this one.
+  - 4. The state the engine compares is the condition's result at the previous settled write, so a flip within one edit (off and on inside a single save) settles as no transition and fires nothing.
+  - 5. A test covers re-match fires, continuous-match silence, self-write refusal and one-save flip-flop settling.
+- **Data:** the condition's last settled result per response per rule (`new` column), migration placeholder 126.
+- **API and events:** none new; the re-fire is an ordinary run with a re-match marker in its record.
+- **UI:** the run history's re-match label.
+- **Repo placement:** the engine's condition evaluation (`packages/core/src/`, `edit`), tests (`new`).
+- **Dependencies:** AUE-003; AUE-004; AUE-006.
+- **Acceptance:**
+  - [ ] A re-match fires once, labeled; a continuous match and a one-save flip fire nothing.
+- **Test plan:** the four cases.
+- **Sources:** `../research/airtable-inventory-01-views-automations-interfaces.md` section 2 (re-entry re-triggers; re-entry semantics) and our design.
+- **Baseline:** [ ] the engine has no settled-state comparison; the event path exists.
+- **Arabic and RTL:** the re-match label localizes.
