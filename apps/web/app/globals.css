@@ -224,7 +224,7 @@
   --n-600-ink: color-mix(in oklab, var(--tint) 64%, black 28%);
   /* Empty heat cell: a light well in light mode (dark mode overrides below). */
   --heat-0: color-mix(in oklab, var(--tint) 15%, white);
-  --n-700: color-mix(in oklab, var(--tint) 52%, black 22%);
+  --n-700: color-mix(in oklab, var(--tint) 52%, black 40%);
   --n-800: color-mix(in oklab, var(--tint) 40%, black 38%);
   --n-900: color-mix(in oklab, var(--tint) 30%, black 52%);
   --n-950: color-mix(in oklab, var(--tint) 18%, black 72%);
@@ -242,7 +242,7 @@
   /* Accent/status text — LIGHT steps (600/700-level so they pass on white).
      --ac-text mixes a little black into the palette accent so every palette
      clears 4.5:1 on the tinted --n-50 page background. */
-  --ac-text: color-mix(in oklab, var(--ac-strong) 88%, black 12%);
+  --ac-text: color-mix(in oklab, var(--ac-strong) 80%, black 20%);
   --status-success-text: #047857; /* emerald-700 */
   --status-warning-text: #92400e; /* amber-800 */
   --status-info-text: #0369a1; /* sky-700 */
@@ -445,7 +445,7 @@
   --n-600-ink: color-mix(in oklab, var(--tint) 64%, black 28%);
   /* Empty heat cell: a light well in light mode (dark mode overrides below). */
   --heat-0: color-mix(in oklab, var(--tint) 15%, white);
-  --n-700: color-mix(in oklab, var(--tint) 52%, black 22%);
+  --n-700: color-mix(in oklab, var(--tint) 52%, black 40%);
   --n-800: color-mix(in oklab, var(--tint) 40%, black 38%);
   --n-900: color-mix(in oklab, var(--tint) 30%, black 52%);
   --n-950: color-mix(in oklab, var(--tint) 18%, black 72%);
@@ -463,7 +463,7 @@
   /* Accent/status text — LIGHT steps (600/700-level so they pass on white).
      --ac-text mixes a little black into the palette accent so every palette
      clears 4.5:1 on the tinted --n-50 page background. */
-  --ac-text: color-mix(in oklab, var(--ac-strong) 88%, black 12%);
+  --ac-text: color-mix(in oklab, var(--ac-strong) 80%, black 20%);
   --status-success-text: #047857; /* emerald-700 */
   --status-warning-text: #92400e; /* amber-800 */
   --status-info-text: #0369a1; /* sky-700 */

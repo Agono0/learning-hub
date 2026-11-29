@@ -1893,7 +1893,7 @@ function TournamentsTab({
                                   `${w} takes R${m.round} #${m.position} of ${t.title}.`,
                                 )
                               }
-                              className="rounded border border-neutral-300 px-1.5 py-0.5 text-xs transition hover:border-indigo-500 hover:text-indigo-600 dark:border-neutral-600 dark:hover:text-indigo-300"
+                              className="rounded border border-neutral-300 px-1.5 py-0.5 text-xs transition hover:border-indigo-500 hover:text-ac-text dark:border-neutral-600 dark:hover:text-indigo-300"
                             >
                               {w} wins
                             </button>

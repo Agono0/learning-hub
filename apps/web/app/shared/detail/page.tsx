@@ -117,7 +117,7 @@ function ChannelDetail() {
         <Callout tone="warning">
           <p className="text-sm">{error}</p>
         </Callout>
-        <Link href="/shared" className="text-sm text-indigo-600 underline">
+        <Link href="/shared" className="text-sm text-ac-text underline">
           Back to Shared Materials
         </Link>
       </div>
@@ -228,7 +228,7 @@ function ChannelDetail() {
         </ul>
       </Panel>
 
-      <Link href="/shared" className="text-sm text-indigo-600 underline">
+      <Link href="/shared" className="text-sm text-ac-text underline">
         Back to Shared Materials
       </Link>
     </div>

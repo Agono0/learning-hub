@@ -221,7 +221,7 @@ export function CognitiveLoadStudio() {
               <Panel className="p-5 space-y-5">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-200 dark:border-(--hub-border) pb-3">
                   <div className="flex items-center gap-2">
-                    <Sliders className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+                    <Sliders className="w-4 h-4 text-ac-text dark:text-indigo-400" />
                     <h3 className="text-sm font-bold text-strong">
                       Live Retrieval Telemetry & Cognitive Friction Sliders
                     </h3>
@@ -393,7 +393,7 @@ export function CognitiveLoadStudio() {
               {/* Diagnostic Narrative Callout */}
               <Panel className="p-4 space-y-3">
                 <div className="flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+                  <Sparkles className="w-4 h-4 text-ac-text dark:text-indigo-400" />
                   <h4 className="text-xs font-bold text-strong uppercase tracking-wider">
                     Diagnostic Telemetry Synthesis & Recommendations
                   </h4>
@@ -680,7 +680,7 @@ export function CognitiveLoadStudio() {
 
                 <div className="flex justify-between items-center text-xs pt-1">
                   <span className="text-secondary">Optimal Target for Task:</span>
-                  <span className="font-mono font-bold text-indigo-600 dark:text-indigo-400">
+                  <span className="font-mono font-bold text-ac-text dark:text-indigo-400">
                     {evaluation.flowEvaluation.optimalArousalTargetPct}% Optimal
                   </span>
                 </div>
@@ -721,7 +721,7 @@ export function CognitiveLoadStudio() {
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-200 dark:border-(--hub-border) pb-3">
               <div>
                 <div className="flex items-center gap-2">
-                  <Workflow className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+                  <Workflow className="w-4 h-4 text-ac-text dark:text-indigo-400" />
                   <h3 className="text-sm font-bold text-strong">
                     Pollock, Chandler & Sweller (2002) Isolated-Elements Scaffolding Continuum
                   </h3>
@@ -866,7 +866,7 @@ export function CognitiveLoadStudio() {
           <Panel className="p-5 space-y-5">
             <div className="flex items-center justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-3">
               <div className="flex items-center gap-2">
-                <Zap className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+                <Zap className="w-4 h-4 text-ac-text dark:text-indigo-400" />
                 <h3 className="text-sm font-bold text-strong">
                   FSRS-6 Dynamic Spaced Repetition Modulation Bridge
                 </h3>
@@ -981,7 +981,7 @@ export function CognitiveLoadStudio() {
                     </span>
                   </button>
                   <button className="p-2 rounded bg-indigo-50 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-900 text-center hover:bg-indigo-100 transition-colors">
-                    <span className="block text-[10px] text-indigo-600 dark:text-indigo-400 font-semibold">
+                    <span className="block text-[10px] text-ac-text dark:text-indigo-400 font-semibold">
                       Good (3)
                     </span>
                     <span className="text-xs font-bold font-mono text-strong">

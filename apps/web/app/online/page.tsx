@@ -1190,7 +1190,7 @@ function GuildsSection({ identity }: { identity?: IdentityResponse['identity'] }
 
                 <div className="mt-3 flex items-center justify-between text-xs text-tertiary">
                   <span>{g.totalXp.toLocaleString()} Total XP</span>
-                  <span className="text-hub-accent">View Roster →</span>
+                  <span className="text-ac-text">View Roster →</span>
                 </div>
               </div>
             ))}
@@ -1253,7 +1253,7 @@ function GuildsSection({ identity }: { identity?: IdentityResponse['identity'] }
                       {m.role}
                     </span>
                   </div>
-                  <span className="font-mono text-xs text-hub-accent">
+                  <span className="font-mono text-xs text-ac-text">
                     {m.xpContributed.toLocaleString()} XP
                   </span>
                 </div>

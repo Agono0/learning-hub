@@ -240,11 +240,7 @@ export function SessionNotesList({ locale }: { locale: string }) {
       {undo && (
         <p className="mt-2 text-xs" role="status">
           {t('focus.notesList.deleted')}{' '}
-          <button
-            type="button"
-            onClick={() => void restore()}
-            className="text-hub-accent underline"
-          >
+          <button type="button" onClick={() => void restore()} className="text-ac-text underline">
             {t('focus.notesList.undo')}
           </button>
         </p>
@@ -271,11 +267,7 @@ export function SessionNotesList({ locale }: { locale: string }) {
                     <button type="button" onClick={() => setEditing(null)}>
                       {t('focus.notesList.cancel')}
                     </button>
-                    <button
-                      type="button"
-                      onClick={() => void saveEdit()}
-                      className="text-hub-accent"
-                    >
+                    <button type="button" onClick={() => void saveEdit()} className="text-ac-text">
                       {t('focus.notesList.save')}
                     </button>
                   </div>

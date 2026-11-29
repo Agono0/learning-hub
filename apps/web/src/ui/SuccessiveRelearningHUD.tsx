@@ -89,7 +89,7 @@ export function SuccessiveRelearningHUD({
         <div className="panel-inset p-4 space-y-2.5">
           <div className="flex items-center justify-between text-xs">
             <span className="font-semibold text-strong">Ebbinghaus Savings</span>
-            <span className="font-bold text-indigo-600 dark:text-indigo-400 text-sm">
+            <span className="font-bold text-ac-text dark:text-indigo-400 text-sm">
               {isAcquisition ? 'Baseline' : `${ebbinghausSavingsPercent}%`}
             </span>
           </div>

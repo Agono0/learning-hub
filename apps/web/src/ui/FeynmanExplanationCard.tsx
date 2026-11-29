@@ -65,7 +65,7 @@ export function FeynmanExplanationCard({
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-100 pb-4 dark:border-(--hub-border)">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-500/10 text-ac-text dark:text-indigo-400">
               <Lightbulb className="h-4 w-4" />
             </span>
             <h3 className="font-semibold text-neutral-900 dark:text-neutral-100">
@@ -190,11 +190,11 @@ export function FeynmanExplanationCard({
                   <p className="font-medium text-neutral-800 dark:text-neutral-200">
                     {probe.prompt}
                   </p>
-                  <ArrowRight className="h-3.5 w-3.5 shrink-0 text-faint transition-transform group-hover:translate-x-0.5 group-hover:text-indigo-600 dark:text-tertiary dark:group-hover:text-indigo-400" />
+                  <ArrowRight className="h-3.5 w-3.5 shrink-0 text-faint transition-transform group-hover:translate-x-0.5 group-hover:text-ac-text dark:text-tertiary dark:group-hover:text-indigo-400" />
                 </div>
                 <div className="mt-2 flex items-center justify-between text-[11px] text-faint dark:text-tertiary">
                   <span className="capitalize">{probe.type.replace('_', ' ')}</span>
-                  <span className="font-medium text-indigo-600 opacity-0 group-hover:opacity-100 dark:text-indigo-400">
+                  <span className="font-medium text-ac-text opacity-0 group-hover:opacity-100 dark:text-indigo-400">
                     Click to probe
                   </span>
                 </div>

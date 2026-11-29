@@ -42,7 +42,7 @@ export interface StatCardProps {
 }
 
 const ACCENT_STYLES = {
-  indigo: 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-indigo-500/20',
+  indigo: 'bg-indigo-500/10 text-ac-text dark:text-indigo-400 border-indigo-500/20',
   emerald:
     'bg-emerald-500/10 text-status-success-text dark:text-status-success-text border-emerald-500/20',
   amber:

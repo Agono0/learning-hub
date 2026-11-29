@@ -148,7 +148,7 @@ export function PeerInstructionHUD({
             <HelpCircle className="w-3.5 h-3.5 text-ac-text" />
           </div>
           <div className="flex items-baseline gap-1">
-            <span className="text-xl font-bold font-mono text-indigo-600 dark:text-indigo-400">
+            <span className="text-xl font-bold font-mono text-ac-text dark:text-indigo-400">
               {`${(metrics.mazurPolarizationIndex * 100).toFixed(0)}%`}
             </span>
             <span className="text-[11px] text-secondary">entropy</span>

@@ -498,7 +498,7 @@ export default function FeynmanPage() {
                   key={p.id}
                   type="button"
                   onClick={() => setInput(p.prompt)}
-                  className="max-w-[260px] truncate rounded-md border border-neutral-200 bg-white px-2 py-0.5 text-xs text-neutral-600 hover:border-indigo-400 hover:text-indigo-600 dark:border-(--hub-border) dark:bg-(--hub-panel-2) dark:text-secondary"
+                  className="max-w-[260px] truncate rounded-md border border-neutral-200 bg-white px-2 py-0.5 text-xs text-neutral-600 hover:border-indigo-400 hover:text-ac-text dark:border-(--hub-border) dark:bg-(--hub-panel-2) dark:text-secondary"
                   title={p.prompt}
                 >
                   {p.prompt}

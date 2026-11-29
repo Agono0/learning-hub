@@ -268,7 +268,7 @@ export function ModelInquiryStudio() {
           onClick={() => setActivePhase('initial_model')}
           className={`px-4 py-2 rounded-lg text-sm font-semibold transition-colors flex items-center gap-2 whitespace-nowrap ${
             activePhase === 'initial_model'
-              ? 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/30'
+              ? 'bg-indigo-500/10 text-ac-text dark:text-indigo-400 border border-indigo-500/30'
               : 'text-secondary hover:text-strong'
           }`}
         >
@@ -280,7 +280,7 @@ export function ModelInquiryStudio() {
           onClick={() => setActivePhase('extreme_perturbation')}
           className={`px-4 py-2 rounded-lg text-sm font-semibold transition-colors flex items-center gap-2 whitespace-nowrap ${
             activePhase === 'extreme_perturbation'
-              ? 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/30'
+              ? 'bg-indigo-500/10 text-ac-text dark:text-indigo-400 border border-indigo-500/30'
               : 'text-secondary hover:text-strong'
           }`}
         >
@@ -292,7 +292,7 @@ export function ModelInquiryStudio() {
           onClick={() => setActivePhase('simulative_animation')}
           className={`px-4 py-2 rounded-lg text-sm font-semibold transition-colors flex items-center gap-2 whitespace-nowrap ${
             activePhase === 'simulative_animation'
-              ? 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/30'
+              ? 'bg-indigo-500/10 text-ac-text dark:text-indigo-400 border border-indigo-500/30'
               : 'text-secondary hover:text-strong'
           }`}
         >
@@ -304,7 +304,7 @@ export function ModelInquiryStudio() {
           onClick={() => setActivePhase('bridging_synthesis')}
           className={`px-4 py-2 rounded-lg text-sm font-semibold transition-colors flex items-center gap-2 whitespace-nowrap ${
             activePhase === 'bridging_synthesis'
-              ? 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/30'
+              ? 'bg-indigo-500/10 text-ac-text dark:text-indigo-400 border border-indigo-500/30'
               : 'text-secondary hover:text-strong'
           }`}
         >
@@ -548,7 +548,7 @@ export function ModelInquiryStudio() {
                 >
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-indigo-500 flex items-center gap-1.5">
-                      <span className="h-5 w-5 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-[11px] font-bold">
+                      <span className="h-5 w-5 rounded-full bg-indigo-500/10 text-ac-text dark:text-indigo-400 flex items-center justify-center text-[11px] font-bold">
                         {idx + 1}
                       </span>
                       Step {step.stepOrder}
@@ -779,7 +779,7 @@ export function ModelInquiryStudio() {
                   >
                     <div className="flex items-center justify-between text-[11px] text-tertiary">
                       <span className="font-mono">{card.id}</span>
-                      <span className="px-2 py-0.5 rounded bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 font-semibold">
+                      <span className="px-2 py-0.5 rounded bg-indigo-500/10 text-ac-text dark:text-indigo-400 font-semibold">
                         Difficulty: {card.initialDifficulty}/10
                       </span>
                     </div>

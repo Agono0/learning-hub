@@ -104,7 +104,7 @@ export function ChipPicker<T extends string>({
               'focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg)',
               '[@media(pointer:coarse)]:min-h-11',
               active
-                ? 'border-transparent bg-hub-accent/10 text-hub-accent ring-2 ring-(--ac-strong)'
+                ? 'border-transparent bg-hub-accent/10 text-ac-text ring-2 ring-(--ac-strong)'
                 : 'border-(--glass-border) text-secondary hover:bg-hub-accent/5',
             )}
           >

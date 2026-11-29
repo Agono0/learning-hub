@@ -233,7 +233,7 @@ export function StudyPlannerMatrix({
                       {isRest ? (
                         <Badge tone="neutral">REST</Badge>
                       ) : (
-                        <span className="text-[10px] font-mono font-semibold text-indigo-600 dark:text-indigo-400">
+                        <span className="text-[10px] font-mono font-semibold text-ac-text dark:text-indigo-400">
                           {effectiveMinutes}m
                         </span>
                       )}
@@ -253,7 +253,7 @@ export function StudyPlannerMatrix({
                             <div className="font-semibold text-indigo-950 dark:text-indigo-200 truncate">
                               {block.label}
                             </div>
-                            <div className="flex items-center justify-between mt-1 text-[10px] text-indigo-600 dark:text-indigo-400 font-mono">
+                            <div className="flex items-center justify-between mt-1 text-[10px] text-ac-text dark:text-indigo-400 font-mono">
                               <span className="flex items-center gap-1">
                                 <Clock className="h-3 w-3" />
                                 {block.minutes} min
@@ -354,7 +354,7 @@ export function StudyPlannerMatrix({
                   <div className="space-y-1.5 text-xs text-neutral-600 dark:text-secondary border-t border-neutral-100 dark:border-neutral-800/80 pt-2.5">
                     <div className="flex items-center justify-between">
                       <span className="font-medium text-tertiary">Optimal Review Spacing:</span>
-                      <span className="font-semibold text-indigo-600 dark:text-indigo-400">
+                      <span className="font-semibold text-ac-text dark:text-indigo-400">
                         {optimalGap}
                       </span>
                     </div>

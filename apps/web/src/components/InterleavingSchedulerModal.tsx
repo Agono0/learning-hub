@@ -42,7 +42,7 @@ interface DeckSummary {
 const DOMAIN_COLORS = [
   {
     bg: 'bg-indigo-500',
-    text: 'text-indigo-600 dark:text-indigo-400',
+    text: 'text-ac-text dark:text-indigo-400',
     pill: 'bg-indigo-50 dark:bg-indigo-950/40 border-indigo-200 dark:border-indigo-800',
   },
   {
@@ -67,7 +67,7 @@ const DOMAIN_COLORS = [
   },
   {
     bg: 'bg-indigo-500',
-    text: 'text-indigo-600 dark:text-indigo-400',
+    text: 'text-ac-text dark:text-indigo-400',
     pill: 'bg-indigo-50 dark:bg-indigo-950/40 border-indigo-200 dark:border-indigo-800',
   },
 ]
@@ -188,7 +188,7 @@ export function InterleavingSchedulerModal({
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-neutral-200 dark:border-neutral-800 bg-neutral-50/80 dark:bg-neutral-900/80">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-500/10 text-ac-text dark:text-indigo-400 border border-indigo-500/20">
               <Shuffle className="h-5 w-5" />
             </div>
             <div>
@@ -271,7 +271,7 @@ export function InterleavingSchedulerModal({
                       </span>
                     </div>
                     {isSelected && (
-                      <CheckCircle2 className="h-4 w-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
+                      <CheckCircle2 className="h-4 w-4 text-ac-text dark:text-indigo-400 shrink-0" />
                     )}
                   </button>
                 )

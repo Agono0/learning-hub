@@ -581,7 +581,7 @@ export default function CurriculumPage() {
               {t.courses.map((c) => (
                 <button
                   key={c.id}
-                  className={`mt-1 block w-full rounded px-2 py-1 text-left text-xs ${courseId === c.id ? 'bg-indigo-600/10 font-medium text-indigo-600 dark:text-indigo-300' : 'text-faint hover:bg-neutral-100 dark:hover:bg-(--hub-panel-2)'}`}
+                  className={`mt-1 block w-full rounded px-2 py-1 text-left text-xs ${courseId === c.id ? 'bg-indigo-600/10 font-medium text-ac-text dark:text-indigo-300' : 'text-faint hover:bg-neutral-100 dark:hover:bg-(--hub-panel-2)'}`}
                   onClick={() => setCourseId(c.id)}
                 >
                   {c.title}

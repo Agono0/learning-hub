@@ -712,7 +712,7 @@ export function ProductiveFailureStudio() {
           <Panel className="p-5 space-y-4">
             <div className="flex items-center justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-3">
               <div>
-                <span className="text-[10px] font-semibold tracking-wider uppercase text-indigo-600 dark:text-indigo-400">
+                <span className="text-[10px] font-semibold tracking-wider uppercase text-ac-text dark:text-indigo-400">
                   Phase 2: Canonical Assembly
                 </span>
                 <h2 className="text-base font-bold text-strong">
@@ -791,7 +791,7 @@ export function ProductiveFailureStudio() {
                           Intuitive: &quot;{mapping.studentConcept}&quot;
                         </span>
                         <span className="text-xs text-secondary">vs</span>
-                        <span className="text-xs font-bold text-indigo-600 dark:text-indigo-400">
+                        <span className="text-xs font-bold text-ac-text dark:text-indigo-400">
                           Canonical: &quot;{mapping.canonicalConcept}&quot;
                         </span>
                       </div>

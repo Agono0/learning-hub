@@ -422,7 +422,7 @@ export default function DecksPage() {
             }}
             className={`rounded-lg border px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-(--ac-strong) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg) focus-visible:outline-none [@media(pointer:coarse)]:min-h-11 ${
               activeDeck === null
-                ? 'border-indigo-500 bg-indigo-600/10 text-indigo-600 dark:text-indigo-300'
+                ? 'border-indigo-500 bg-indigo-600/10 text-ac-text dark:text-indigo-300'
                 : 'border-(--glass-border) bg-(--glass-bg) text-secondary'
             }`}
           >
@@ -434,7 +434,7 @@ export default function DecksPage() {
               index={deckIdx + 1}
               className={`group flex items-center gap-2 rounded-lg border px-3 py-2 text-sm ${
                 activeDeck === d.id
-                  ? 'border-indigo-500 bg-indigo-600/10 text-indigo-600 dark:text-indigo-300'
+                  ? 'border-indigo-500 bg-indigo-600/10 text-ac-text dark:text-indigo-300'
                   : 'border-(--glass-border) bg-(--glass-bg) text-secondary'
               }`}
             >
@@ -450,7 +450,7 @@ export default function DecksPage() {
                   {d.due}/{d.total} due
                 </span>
                 {d.desiredRetention !== null && (
-                  <span className="ml-1.5 rounded bg-indigo-500/15 px-1.5 py-0.5 text-xs text-indigo-600 dark:text-indigo-400">
+                  <span className="ml-1.5 rounded bg-indigo-500/15 px-1.5 py-0.5 text-xs text-ac-text dark:text-indigo-400">
                     {Math.round(d.desiredRetention * 100)}%
                   </span>
                 )}
@@ -549,7 +549,7 @@ export default function DecksPage() {
               <Upload className="h-3.5 w-3.5" /> Share…
             </Button>
             {deckFsrsNote && <span className="text-tertiary">{deckFsrsNote}</span>}
-            {shareNote && <span className="text-indigo-600 dark:text-indigo-300">{shareNote}</span>}
+            {shareNote && <span className="text-ac-text dark:text-indigo-300">{shareNote}</span>}
           </div>
         )}
       </ClayIn>

@@ -356,9 +356,7 @@ export default function WeeklyPage() {
             s ? (
               <span
                 className={`rounded-full px-2 py-0.5 text-xs font-semibold uppercase tracking-wide ${
-                  s.mode === 'ai'
-                    ? 'bg-indigo-500/15 text-hub-accent'
-                    : 'bg-neutral-500/15 text-faint'
+                  s.mode === 'ai' ? 'bg-indigo-500/15 text-ac-text' : 'bg-neutral-500/15 text-faint'
                 }`}
               >
                 {s.mode === 'ai' ? 'AI coach' : 'manual mode (rule-based)'}

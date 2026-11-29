@@ -749,7 +749,7 @@ export default function FocusPage() {
               whileTap={tapOk ? { scale: 0.97 } : undefined}
               className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition focus-visible:ring-2 focus-visible:ring-(--ac-strong) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg) focus-visible:outline-none [@media(pointer:coarse)]:min-h-11 inline-flex items-center ${
                 activeTab === 'standard'
-                  ? 'bg-hub-accent/10 text-hub-accent ring-2 ring-(--ac-strong)'
+                  ? 'bg-hub-accent/10 text-ac-text ring-2 ring-(--ac-strong)'
                   : 'text-tertiary hover:text-body'
               }`}
               onClick={() => setActiveTab('standard')}
@@ -761,7 +761,7 @@ export default function FocusPage() {
               whileTap={tapOk ? { scale: 0.97 } : undefined}
               className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition focus-visible:ring-2 focus-visible:ring-(--ac-strong) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg) focus-visible:outline-none [@media(pointer:coarse)]:min-h-11 ${
                 activeTab === 'max'
-                  ? 'bg-hub-accent/10 text-hub-accent ring-2 ring-(--ac-strong)'
+                  ? 'bg-hub-accent/10 text-ac-text ring-2 ring-(--ac-strong)'
                   : 'text-tertiary hover:text-body'
               }`}
               onClick={() => setActiveTab('max')}
@@ -1105,7 +1105,7 @@ export default function FocusPage() {
                     Allowed Destinations:
                   </div>
                   <div className="flex flex-wrap gap-1.5 mt-2">
-                    <span className="rounded bg-hub-accent/10 px-2 py-0.5 text-hub-accent border border-hub-accent/20">
+                    <span className="rounded bg-hub-accent/10 px-2 py-0.5 text-ac-text border border-hub-accent/20">
                       All of YouTube (learn & research)
                     </span>
                     {activeLock.allowlist.domains
@@ -1485,7 +1485,7 @@ function SessionHistoryRows({
           <div className="min-w-0">
             <p className="truncate text-neutral-700 dark:text-neutral-200 flex items-center gap-2">
               {s.mode === 'max' && (
-                <span className="rounded bg-hub-accent/10 px-1.5 py-0.5 text-xs font-bold text-hub-accent border border-hub-accent/20">
+                <span className="rounded bg-hub-accent/10 px-1.5 py-0.5 text-xs font-bold text-ac-text border border-hub-accent/20">
                   MAX
                 </span>
               )}

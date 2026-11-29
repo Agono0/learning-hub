@@ -802,7 +802,7 @@ export default function ExamSimulatorPage() {
                     <div className="pt-1">
                       <Link
                         href={`/voice-tutor?topic=${encodeURIComponent(res.prompt)}&cardId=${res.cardId}`}
-                        className="inline-flex items-center gap-1 text-xs font-medium text-indigo-600 hover:underline dark:text-indigo-400"
+                        className="inline-flex items-center gap-1 text-xs font-medium text-ac-text hover:underline dark:text-indigo-400"
                       >
                         <Mic className="h-3 w-3" /> Drill with Socratic Voice Tutor
                       </Link>

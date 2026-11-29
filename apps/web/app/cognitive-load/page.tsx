@@ -33,7 +33,7 @@ export default function CognitiveLoadPage() {
         subtitle="Decompose intrinsic and extraneous working memory chunks (Cowan 4-chunk capacity), monitor 2D instructional efficiency, calibrate Csikszentmihalyi flow channels, and modulate FSRS intervals in real-time."
         actions={
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-3 py-1 text-xs font-bold text-indigo-600 dark:text-indigo-400">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-3 py-1 text-xs font-bold text-ac-text dark:text-indigo-400">
               <Cpu className="h-3.5 w-3.5" />
               <span>Sweller Tripartite Load</span>
             </span>

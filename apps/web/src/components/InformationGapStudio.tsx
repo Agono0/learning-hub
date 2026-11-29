@@ -331,7 +331,7 @@ export function InformationGapStudio() {
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-neutral-200/80 dark:border-(--hub-border)/80 pb-4">
         <div>
           <h2 className="text-xl font-bold tracking-tight text-strong flex items-center gap-2">
-            <Sparkles className="h-6 w-6 text-indigo-600 dark:text-indigo-400" />
+            <Sparkles className="h-6 w-6 text-ac-text dark:text-indigo-400" />
             Epistemic Curiosity &amp; Information Gap Studio
           </h2>
           <p className="text-xs text-secondary mt-0.5">
@@ -380,7 +380,7 @@ export function InformationGapStudio() {
           onClick={() => setActiveTab('clues')}
           className={`flex items-center gap-2 px-4 py-2.5 border-b-2 transition-colors ${
             activeTab === 'clues'
-              ? 'border-indigo-600 dark:border-indigo-400 text-indigo-600 dark:text-indigo-400 font-semibold'
+              ? 'border-indigo-600 dark:border-indigo-400 text-ac-text dark:text-indigo-400 font-semibold'
               : 'border-transparent text-secondary hover:text-strong'
           }`}
         >
@@ -393,7 +393,7 @@ export function InformationGapStudio() {
           onClick={() => setActiveTab('crucible')}
           className={`flex items-center gap-2 px-4 py-2.5 border-b-2 transition-colors ${
             activeTab === 'crucible'
-              ? 'border-indigo-600 dark:border-indigo-400 text-indigo-600 dark:text-indigo-400 font-semibold'
+              ? 'border-indigo-600 dark:border-indigo-400 text-ac-text dark:text-indigo-400 font-semibold'
               : 'border-transparent text-secondary hover:text-strong'
           }`}
         >
@@ -409,7 +409,7 @@ export function InformationGapStudio() {
           onClick={() => setActiveTab('audit')}
           className={`flex items-center gap-2 px-4 py-2.5 border-b-2 transition-colors ${
             activeTab === 'audit'
-              ? 'border-indigo-600 dark:border-indigo-400 text-indigo-600 dark:text-indigo-400 font-semibold'
+              ? 'border-indigo-600 dark:border-indigo-400 text-ac-text dark:text-indigo-400 font-semibold'
               : 'border-transparent text-secondary hover:text-strong'
           }`}
         >
@@ -422,7 +422,7 @@ export function InformationGapStudio() {
           onClick={() => setActiveTab('deck')}
           className={`flex items-center gap-2 px-4 py-2.5 border-b-2 transition-colors ${
             activeTab === 'deck'
-              ? 'border-indigo-600 dark:border-indigo-400 text-indigo-600 dark:text-indigo-400 font-semibold'
+              ? 'border-indigo-600 dark:border-indigo-400 text-ac-text dark:text-indigo-400 font-semibold'
               : 'border-transparent text-secondary hover:text-strong'
           }`}
         >
@@ -438,7 +438,7 @@ export function InformationGapStudio() {
           <Panel className="p-5 space-y-4">
             <div className="flex items-center justify-between border-b border-neutral-200/80 dark:border-(--hub-border)/80 pb-3">
               <div className="space-y-0.5">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-ac-text dark:text-indigo-400">
                   Loewenstein Epistemic Deprivation Hook
                 </span>
                 <h3 className="text-base font-bold text-strong">{mystery.title}</h3>
@@ -466,7 +466,7 @@ export function InformationGapStudio() {
 
             {/* Burning Epistemic Deprivation Question */}
             <div className="rounded-xl border border-indigo-500/30 bg-indigo-500/5 p-4 space-y-1.5 text-xs">
-              <span className="font-bold text-indigo-600 dark:text-indigo-400 flex items-center gap-1.5">
+              <span className="font-bold text-ac-text dark:text-indigo-400 flex items-center gap-1.5">
                 <HelpCircle className="h-4 w-4" />
                 The Core Information Gap Question:
               </span>
@@ -481,7 +481,7 @@ export function InformationGapStudio() {
             <div className="flex items-center justify-between">
               <div>
                 <h3 className="text-sm font-bold text-strong flex items-center gap-1.5">
-                  <Compass className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+                  <Compass className="h-4 w-4 text-ac-text dark:text-indigo-400" />
                   Progressive Clue Disclosures ({revealedClueIds.size}/{mystery.clues.length}{' '}
                   Disclosed)
                 </h3>
@@ -514,7 +514,7 @@ export function InformationGapStudio() {
                   <Panel key={clue.id} className="p-4 space-y-3 text-xs">
                     <div className="flex items-center justify-between border-b border-neutral-200/80 dark:border-(--hub-border)/80 pb-2">
                       <div className="flex items-center gap-2">
-                        <span className="flex h-5 w-5 items-center justify-center rounded-full bg-indigo-500/10 text-[11px] font-bold text-indigo-600 dark:text-indigo-400">
+                        <span className="flex h-5 w-5 items-center justify-center rounded-full bg-indigo-500/10 text-[11px] font-bold text-ac-text dark:text-indigo-400">
                           {clue.order}
                         </span>
                         <span className="font-bold text-strong">{clue.title}</span>
@@ -587,7 +587,7 @@ export function InformationGapStudio() {
 
             {/* Burning Question Reminder */}
             <div className="rounded-xl border border-indigo-500/20 bg-indigo-500/5 p-3.5 text-xs">
-              <span className="font-bold text-indigo-600 dark:text-indigo-400 block pb-1">
+              <span className="font-bold text-ac-text dark:text-indigo-400 block pb-1">
                 Core Deprivation Question:
               </span>
               <p className="text-strong font-medium">{mystery.epistemicDeprivationQuestion}</p>
@@ -672,7 +672,7 @@ export function InformationGapStudio() {
                 {/* Deep Scientific Explanation */}
                 {resolutionResult.isAccurate && (
                   <div className="panel-inset border-indigo-500/30 p-4 space-y-2">
-                    <span className="font-bold text-indigo-600 dark:text-indigo-400 flex items-center gap-1.5">
+                    <span className="font-bold text-ac-text dark:text-indigo-400 flex items-center gap-1.5">
                       <Sparkles className="h-4 w-4" />
                       Comprehensive Scientific Closure:
                     </span>
@@ -695,7 +695,7 @@ export function InformationGapStudio() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 animate-fade-in text-xs">
           <Panel className="p-5 space-y-4">
             <h3 className="text-base font-bold text-strong flex items-center gap-2">
-              <Compass className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
+              <Compass className="h-5 w-5 text-ac-text dark:text-indigo-400" />
               Daniel Berlyne’s 5 Collative Variables
             </h3>
             <p className="text-secondary">
@@ -797,7 +797,7 @@ export function InformationGapStudio() {
 
           <Panel className="p-5 space-y-4">
             <h3 className="text-base font-bold text-strong flex items-center gap-2">
-              <Zap className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
+              <Zap className="h-5 w-5 text-ac-text dark:text-indigo-400" />
               Kang et al. (2009) Dopaminergic Striatum Model
             </h3>
             <p className="text-secondary">
@@ -824,9 +824,7 @@ export function InformationGapStudio() {
                 <p className="text-secondary leading-relaxed">
                   Striatal dopamine projects to the hippocampus and parahippocampal cortex.
                   Information revealed during peak curiosity is retained with up to{' '}
-                  <strong className="text-indigo-600 dark:text-indigo-400">
-                    85% higher fidelity
-                  </strong>
+                  <strong className="text-ac-text dark:text-indigo-400">85% higher fidelity</strong>
                   , even on surprise delayed recall tests 2 weeks later.
                 </p>
               </div>
@@ -842,7 +840,7 @@ export function InformationGapStudio() {
                 </p>
               </div>
 
-              <div className="rounded-lg bg-indigo-500/10 p-3 border border-indigo-500/20 text-indigo-600 dark:text-indigo-400">
+              <div className="rounded-lg bg-indigo-500/10 p-3 border border-indigo-500/20 text-ac-text dark:text-indigo-400">
                 Current Facilitation Factor: {metrics.memoryFacilitationMultiplier.toFixed(2)}x
                 baseline stability.
               </div>
@@ -857,7 +855,7 @@ export function InformationGapStudio() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-neutral-200/80 dark:border-(--hub-border)/80 pb-4">
             <div>
               <h3 className="text-sm font-bold text-strong flex items-center gap-1.5">
-                <Layers className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+                <Layers className="h-4 w-4 text-ac-text dark:text-indigo-400" />
                 FSRS-6 Epistemic Curiosity Flashcards ({exportedCards.length} Cards)
               </h3>
               <p className="text-xs text-secondary">
@@ -890,7 +888,7 @@ export function InformationGapStudio() {
                 </div>
 
                 <div className="space-y-1">
-                  <span className="font-semibold text-indigo-600 dark:text-indigo-400">
+                  <span className="font-semibold text-ac-text dark:text-indigo-400">
                     Resolution Insight:
                   </span>
                   <p className="text-strong italic bg-indigo-500/5 p-2 rounded border border-indigo-500/20">

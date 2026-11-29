@@ -247,7 +247,7 @@ function SearchPageInner() {
             <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-tertiary">
               <span>Ask planned keywords, not an answer or a complete merged result set.</span>
               {nl.usedAI ? (
-                <span className="inline-flex items-center gap-1 rounded-full bg-indigo-600/10 px-2 py-0.5 text-indigo-600 dark:text-indigo-300">
+                <span className="inline-flex items-center gap-1 rounded-full bg-indigo-600/10 px-2 py-0.5 text-ac-text dark:text-indigo-300">
                   <Sparkles className="h-3 w-3" /> AI plan:{' '}
                   {nl.plan?.queries.map((q) => `“${q}”`).join(' · ')}
                 </span>
