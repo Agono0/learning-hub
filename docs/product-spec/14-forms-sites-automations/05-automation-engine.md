@@ -1,6 +1,6 @@
 # 14.5 The automation engine
 
-Header: repo read at branch head `9fac79ef` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns the engine that runs rules of the form "when this happens, if these conditions hold, do these things": the model, the run-as principal, triggers, conditions, ordering, retries, loop protection, dry runs, history and quotas. Actions and templates are in `06-automation-actions-and-templates.md`; outgoing webhooks are in `07-webhooks-and-events.md`.
+Header: repo read at branch head `9fac79ef` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns the engine that runs rules of the form "when this happens, if these conditions hold, do these things": the model, the run-as principal, triggers, conditions, ordering, retries, loop protection, dry runs, history and quotas. Actions and templates are in `14-automation-actions-and-templates.md` (AUA-001 to AUA-003); outgoing webhooks are in `06-webhooks-and-events.md`; API keys and versioning are in `07-public-api-and-keys.md`.
 
 Read in the tree before writing:
 
