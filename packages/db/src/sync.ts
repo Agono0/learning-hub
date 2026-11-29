@@ -64,6 +64,7 @@ const SKIP_TABLES = new Set([
   'workspace_page_bodies',
   'workspace_page_aliases',
   'workspace_page_links',
+  'workspace_blocks',
   'databases',
   'db_properties',
   'db_rows',

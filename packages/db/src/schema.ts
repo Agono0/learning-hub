@@ -3249,7 +3249,39 @@ export const workspacePageBodies = table('workspace_page_bodies', {
   /** Immutable imported content, retained even if block conversion is imperfect. */
   legacyContent: text('legacy_content'),
   updatedAt: integer('updated_at').notNull(),
+  /**
+   * Set when `blocks` has been copied into `workspace_blocks`. Null means the JSON array is the
+   * only copy. Every writer of `blocks` clears it and deletes the page's rows in the same transaction.
+   */
+  blocksMigratedAt: integer('blocks_migrated_at'),
 })
+/**
+ * One row per block (bundle 1b, BLK-001.1). Device-local like the other page tables: it is listed in
+ * the sync skip list and the outbound cloud strip list. The primary key is (page_id, id) and not id
+ * alone because a copied page body can carry the same block ids as its source.
+ */
+export const workspaceBlocks = table(
+  'workspace_blocks',
+  {
+    id: text('id').notNull(),
+    pageId: text('page_id')
+      .notNull()
+      .references(() => workspacePages.id),
+    parentId: text('parent_id'),
+    type: text('type').notNull(),
+    props: text('props', { mode: 'json' }).$type<Record<string, unknown>>().notNull(),
+    text: text('text', { mode: 'json' }).$type<unknown[]>().notNull(),
+    position: text('position').notNull(),
+    createdAt: integer('created_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+    deletedAt: integer('deleted_at'),
+  },
+  (t) => [
+    primaryKey({ columns: [t.pageId, t.id] }),
+    index('workspace_blocks_page_parent_pos_idx').on(t.pageId, t.parentId, t.position),
+    index('workspace_blocks_page_deleted_idx').on(t.pageId, t.deletedAt),
+  ],
+)
 export const workspacePageAliases = table(
   'workspace_page_aliases',
   {

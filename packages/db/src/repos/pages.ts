@@ -5,7 +5,6 @@ import {
   toBlockMap,
   exportMarkdown,
   importMarkdown,
-  parseBlock,
   serializeBlock,
 } from '@learning-hub/core/blocks/index'
 import {
@@ -26,6 +25,7 @@ import { workspacePages, workspacePageBodies, workspacePageAliases } from '../sc
 import { withTransaction } from '../transaction'
 import { assertStoredWorkspace } from './workspaces'
 import { rebuildWorkspacePageLinks, storedPageBacklinks } from './page-links'
+import { getPageTree, invalidatePageBlocks, readPageBlocks, reuseBlockIds } from './blocks'
 
 function pageMap(db: LearningHubDB, workspaceId: string) {
   assertStoredWorkspace(workspaceId, db)
@@ -89,7 +89,8 @@ export function getStoredPage(id: string, workspaceId: string, db: LearningHubDB
     else
       markdown = exportMarkdown(
         defaultRegistry,
-        toBlockMap(row.blocks.map((raw) => parseBlock(defaultRegistry, raw, page.id))),
+        // Reads the block rows, copying the JSON body into rows first if this page has none yet.
+        toBlockMap(getPageTree(page.id, { includeDeleted: true, db })),
       )
   } catch {
     bodyError = 'Page body could not be read'
@@ -137,6 +138,7 @@ export function createStoredPage(
     tx.insert(workspacePageBodies)
       .values({ pageId: page.id, blocks: blocks.map(serializeBlock), updatedAt: page.updatedAt })
       .run()
+    invalidatePageBlocks(handle, page.id)
     rebuildWorkspacePageLinks(handle, input.workspaceId)
     return page
   }, db)
@@ -170,10 +172,13 @@ export function updateStoredPage(
     const change = patchPage(pages, id, workspaceId, metadata)
     save(handle, change)
     if (markdown !== undefined) {
-      const blocks = importMarkdown(defaultRegistry, markdown, {
+      // A Markdown save keeps the id of every block that is unchanged (same type, text and ordinal),
+      // so workspace_page_links.source_block_id and block permalinks survive an edit.
+      const imported = importMarkdown(defaultRegistry, markdown, {
         pageId: id,
         newId: newBlockId,
-      }).blocks.map(serializeBlock)
+      }).blocks
+      const blocks = reuseBlockIds(readPageBlocks(id, handle), imported).map(serializeBlock)
       tx.insert(workspacePageBodies)
         .values({ pageId: id, blocks, updatedAt: Date.now() })
         .onConflictDoUpdate({
@@ -181,6 +186,7 @@ export function updateStoredPage(
           set: { blocks, updatedAt: Date.now() },
         })
         .run()
+      invalidatePageBlocks(handle, id)
     }
     rebuildWorkspacePageLinks(handle, workspaceId)
     return change.changed[0]

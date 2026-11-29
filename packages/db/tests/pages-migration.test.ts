@@ -64,9 +64,11 @@ it('preserves local backups but strips pages from the actual outbound cloud payl
     'workspace_page_bodies',
     'workspace_page_aliases',
     'workspace_page_links',
+    'workspace_blocks',
   ])
     expect(snapshot.tables[table]).toBeUndefined()
   expect(backupAll(raw).tables.workspace_pages).toHaveLength(1)
+  expect(backupAll(raw).tables.workspace_blocks).toBeDefined()
 })
 
 it('refuses inbound page rows while leaving local pages intact', async () => {
