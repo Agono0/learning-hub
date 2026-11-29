@@ -2869,3 +2869,44 @@ export const importedObjects = table(
     index('imported_objects_source_idx').on(t.sourceKind, t.sourceKey),
   ],
 )
+
+/**
+ * User-created design systems (bundle 4, token and theme half).
+ *
+ * One row per `lhdesign` document. The shipped palettes are NOT rows: they live
+ * in `@learning-hub/core/design-systems` as generated documents and can never be
+ * edited, so a row whose `design_id` collides with a built-in is refused at the
+ * repository boundary. The whole document is stored as JSON in `doc` (the source
+ * of truth) and the few columns beside it are denormalised for listing and sync
+ * keys, so a list screen never parses 200 documents.
+ *
+ * Archiving, never deleting: a deleted design would come back on the next
+ * multi-device merge, because sync has no tombstone for it. `archived_at` hides
+ * it everywhere the user looks while keeping the row stable.
+ */
+export const designs = table(
+  'designs',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    /** The document's own slug (`lhdesign.id`), stable across devices. */
+    designId: text('design_id').notNull(),
+    name: text('name').notNull(),
+    author: text('author').notNull().default(''),
+    license: text('license').notNull().default('all-rights'),
+    /** The full `lhdesign` v1 document, validated before it is written. */
+    doc: text('doc', { mode: 'json' }).$type<Record<string, unknown>>().notNull(),
+    /** 1 on the one design currently applied; at most one row may hold it. */
+    isActive: integer('is_active').notNull().default(0),
+    archivedAt: text('archived_at'),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    updatedAt: text('updated_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [
+    uniqueIndex('designs_design_id_idx').on(t.designId),
+    index('designs_updated_idx').on(t.updatedAt),
+  ],
+)
