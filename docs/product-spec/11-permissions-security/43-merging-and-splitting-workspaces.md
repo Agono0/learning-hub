@@ -197,7 +197,7 @@ Organisations combine and divide, and the permission model has to survive both w
 - **API and events:** the split report endpoint.
 - **UI:** The link step of the wizard and the report.
 - **Repo placement:** `packages/core/src/permissions/workspace-split.ts` (new).
-- **Dependencies:** PRM-290, PRM-474, PRM-090.
+- **Dependencies:** PRM-290, PRM-474, PRM-132.
 - **Acceptance:**
   - [ ] Links keep working by default with an off switch.
   - [ ] Both counts are shown.

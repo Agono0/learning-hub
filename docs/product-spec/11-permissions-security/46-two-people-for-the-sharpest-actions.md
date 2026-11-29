@@ -154,7 +154,7 @@ Some actions are hard to undo and easy to do alone. These entries add a second p
 
 ### PRM-505 Dual control and the API
 
-- **Parent / sub-features:** parent PRM-500; children PRM-090
+- **Parent / sub-features:** parent PRM-500; children PRM-125
 - **What it does:** The API cannot skip the second person, and it reports the pending state in a way a client can act on.
 - **Rules and edge cases:**
   - 1. A dual control action called without a request returns a 202 with the request id and the pending state, never a 200 with the action done.
@@ -168,7 +168,7 @@ Some actions are hard to undo and easy to do alone. These entries add a second p
 - **API and events:** the 202 shape and the approval endpoint.
 - **UI:** none.
 - **Repo placement:** `apps/api/src/routes/dual-control.ts` (new).
-- **Dependencies:** PRM-090, PRM-500, PRM-448.
+- **Dependencies:** PRM-125, PRM-500, PRM-448.
 - **Acceptance:**
   - [ ] The 202 shape is used and no action runs.
   - [ ] Self approval is refused by id.

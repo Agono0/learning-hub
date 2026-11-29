@@ -213,7 +213,7 @@ Some access should not last. These entries define time bounded grants: who can g
 
 ### PRM-467 Grants and the API
 
-- **Parent / sub-features:** parent PRM-460; children PRM-090
+- **Parent / sub-features:** parent PRM-460; children PRM-125
 - **What it does:** The API can create and end grants, and it cannot create one longer than the UI allows.
 - **Rules and edge cases:**
   - 1. The create endpoint validates the end time with the same 180 day rule, and refuses a missing end time.
@@ -227,7 +227,7 @@ Some access should not last. These entries define time bounded grants: who can g
 - **API and events:** the grant endpoints in the reference with their limits stated.
 - **UI:** none.
 - **Repo placement:** `apps/api/src/routes/grants.ts` (new).
-- **Dependencies:** PRM-090, PRM-460, PRM-441.
+- **Dependencies:** PRM-125, PRM-460, PRM-441.
 - **Acceptance:**
   - [ ] The 180 day rule is enforced in the API.
   - [ ] A machine principal is refused.

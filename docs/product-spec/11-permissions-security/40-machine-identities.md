@@ -243,7 +243,7 @@ Scripts, integrations, and CI jobs act in a workspace without a person behind th
 
 ### PRM-448 Machine identities and the API surface
 
-- **Parent / sub-features:** parent PRM-441; children PRM-090
+- **Parent / sub-features:** parent PRM-441; children PRM-125
 - **What it does:** The API accepts a machine secret only on the routes its subset covers, and says so in its own documentation.
 - **Rules and edge cases:**
   - 1. A request with a machine secret on a route outside its subset gets the same refusal shape as a person's denial, with the machine code.
@@ -257,7 +257,7 @@ Scripts, integrations, and CI jobs act in a workspace without a person behind th
 - **API and events:** the refusal codes and the OpenAPI extension field.
 - **UI:** none.
 - **Repo placement:** `apps/api/src/routes/registry.ts` (new), `packages/core/src/permissions/machine-identity.ts` (new).
-- **Dependencies:** PRM-090, PRM-440.
+- **Dependencies:** PRM-125, PRM-440.
 - **Acceptance:**
   - [ ] The refusal shape matches a person's denial.
   - [ ] Every route is marked in the reference.
