@@ -23,7 +23,7 @@ Read in the tree before writing:
 - **API and events:** none; the introduction query reads the setting.
 - **UI:** a two-option row in deck settings next to the intake cap.
 - **Repo placement:** the pick in the new-card query beside the cap enforcement (`packages/core` study lane, `new` branch); the setting row in `apps/web` (`new`).
-- **Dependencies:** DKC-004; 51's and 26's families; DPL-001; SCH-006.
+- **Dependencies:** DKC-004; 51's and 49's families; DPL-001; SCH-006.
 - **Acceptance:**
   - [ ] Both orders work; added order is stable across syncs; changes never touch history.
   - [ ] Hand-placed and reset cards leave the queue.

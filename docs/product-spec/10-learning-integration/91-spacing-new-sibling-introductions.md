@@ -25,7 +25,7 @@ Read in the tree before writing:
 - **API and events:** none; the introduction query applies the hold.
 - **UI:** the setting in deck options beside the intake cap; a held sibling is invisible, not badged, because it is not information the learner acts on.
 - **Repo placement:** the hold check in the new-card eligibility query (`packages/core` study lane, `new` predicate); the setting row in `apps/web` (`new`).
-- **Dependencies:** DKC-004; NIO-001; SES-005.1's family; 51's, 26's families; SCH-006.
+- **Dependencies:** DKC-004; NIO-001; SES-005.1's family; 51's, 49's families; SCH-006.
 - **Acceptance:**
   - [ ] Later siblings wait the stated introduction count; hand placement and reset behave as stated.
   - [ ] Held cards never dodge the intake cap and never leak into filtered sessions.
