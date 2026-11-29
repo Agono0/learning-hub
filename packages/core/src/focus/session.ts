@@ -79,6 +79,11 @@ export interface SessionDraft {
    * Never sticky across sessions unless chosen as a mode default.
    */
   autoPause?: boolean
+  /**
+   * Do not disturb for this session (AMB-3200): the app quiets its own banners
+   * and chimes. Off by default, never sticky, ends with the session.
+   */
+  dnd?: boolean
 }
 
 /** A saved preset: everything about the session except records (AMB-2705 rule 5). */

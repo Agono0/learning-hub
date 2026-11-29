@@ -18,6 +18,7 @@ import {
   BREAK_LENGTHS_MIN,
   COUNTDOWN_OPTIONS,
   createTranslator,
+  dndStatementKey,
   type SessionDraft,
 } from '@learning-hub/core'
 
@@ -183,6 +184,21 @@ export function SessionStartSummary({
               checked={draft.autoPause !== false}
               onChange={(checked) => onChange({ ...draft, autoPause: checked })}
             />
+          </li>
+
+          {/* Do not disturb for this session (AMB-3200): off by default, never
+              remembered, one line saying exactly what it quiets. It quiets the
+              app only; the help line says the device decides the rest. */}
+          <li>
+            <Toggle
+              label={t('focus.dnd.label')}
+              description={t(
+                dndStatementKey({ on: draft.dnd === true, quietBreakReminders: false }),
+              )}
+              checked={draft.dnd === true}
+              onChange={(checked) => onChange({ ...draft, dnd: checked })}
+            />
+            <p className="mt-1 text-xs text-tertiary">{t('focus.dnd.help')}</p>
           </li>
 
           {/* Records: plain words, never "tracking" (AMB-2700 rule 7) */}
