@@ -16,7 +16,7 @@ Repo facts checked at commit 37105ab against apps/worker/src/study-room.ts (card
 - **Data:** existing participant field; no new migration.
 - **API and events:** existing `review_bump` message.
 - **UI:** a count next to each name.
-- **Repo placement:** `apps/worker/src/study-room.ts` (new)
+- **Repo placement:** `apps/worker/src/study-room.ts`
 - **Dependencies:** COL-084
 - **Acceptance:**
   - [ ] Only sender changes.
@@ -40,7 +40,7 @@ Repo facts checked at commit 37105ab against apps/worker/src/study-room.ts (card
 - **Data:** none.
 - **API and events:** error code `bump_rate_limited`.
 - **UI:** none.
-- **Repo placement:** `apps/worker/src/study-room.ts` (new)
+- **Repo placement:** `apps/worker/src/study-room.ts`
 - **Dependencies:** COL-1280
 - **Acceptance:**
   - [ ] Rate holds.
@@ -112,7 +112,7 @@ Repo facts checked at commit 37105ab against apps/worker/src/study-room.ts (card
 - **Data:** session id on room state; new migration, number assigned at implementation.
 - **API and events:** none.
 - **UI:** none.
-- **Repo placement:** `apps/worker/src/study-room.ts` (new)
+- **Repo placement:** `apps/worker/src/study-room.ts`
 - **Dependencies:** COL-1282
 - **Acceptance:**
   - [ ] Rules hold.

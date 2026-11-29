@@ -131,7 +131,7 @@ Repo facts checked at commit 37105ab against COL-010 and apps/worker/src/validat
   2. Room chat messages do too.
   3. Names inside a message keep their own direction.
   4. A mention chip keeps the name direction.
-  5. Message limits count code points (4,096 for room chat).
+  5. Room chat keeps at most 500 characters of text (COL-1300), counted as string length.
   6. A test asserts that mention chips keep the name direction.
 - **Data:** none.
 - **API and events:** none.

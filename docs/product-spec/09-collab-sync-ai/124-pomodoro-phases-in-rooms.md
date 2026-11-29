@@ -16,7 +16,7 @@ Repo facts checked at commit 37105ab against apps/worker/src/study-room.ts (time
 - **Data:** existing room fields; no new migration.
 - **API and events:** existing `timer_toggle` message.
 - **UI:** a phase label and countdown.
-- **Repo placement:** `apps/worker/src/study-room.ts` (new)
+- **Repo placement:** `apps/worker/src/study-room.ts`
 - **Dependencies:** COL-084
 - **Acceptance:**
   - [ ] Fields as coded.
@@ -40,14 +40,14 @@ Repo facts checked at commit 37105ab against apps/worker/src/study-room.ts (time
 - **Data:** none; fields exist.
 - **API and events:** room message `timer_config`.
 - **UI:** two number fields.
-- **Repo placement:** `apps/worker/src/study-room.ts` (new)
+- **Repo placement:** `apps/worker/src/study-room.ts`
 - **Dependencies:** COL-1270
 - **Acceptance:**
   - [ ] Bounds hold.
   - [ ] Next phase only.
 - **Test plan:** unit tests per rule.
 - **Sources:** none external; limits marked proposal are ours.
-- **Baseline:** [ ] Defaults 25 and 5 exist; no bounds or config message.
+- **Baseline:** [~] Defaults 25 and 5 exist; no bounds or config message.
 - **Arabic and RTL:** Numbers follow the locale.
 
 ### COL-1272 Who can toggle
@@ -64,7 +64,7 @@ Repo facts checked at commit 37105ab against apps/worker/src/study-room.ts (time
 - **Data:** setting flag in room state.
 - **API and events:** error code `timer_forbidden`.
 - **UI:** a toggle permission setting.
-- **Repo placement:** `apps/worker/src/study-room.ts` (new)
+- **Repo placement:** `apps/worker/src/study-room.ts`
 - **Dependencies:** COL-1270, COL-031
 - **Acceptance:**
   - [ ] Default refuses.
@@ -88,7 +88,7 @@ Repo facts checked at commit 37105ab against apps/worker/src/study-room.ts (time
 - **Data:** alarm time in storage.
 - **API and events:** state broadcast.
 - **UI:** none.
-- **Repo placement:** `apps/worker/src/study-room.ts` (new)
+- **Repo placement:** `apps/worker/src/study-room.ts`
 - **Dependencies:** COL-1270
 - **Acceptance:**
   - [ ] Flip on time.

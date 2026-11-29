@@ -56,7 +56,7 @@ Repo facts checked at commit 37105ab against apps/worker/src/study-room.ts and a
 - **What it does:** Scopes chat to the group.
 - **Rules and edge cases:**
   1. Messages in a breakout go only to its members and the host.
-  2. The 4,096 character limit, WS_MAX_MESSAGE_CHARS in apps/worker/src/validation.ts, applies.
+  2. The 4,096 character frame limit, WS_MAX_MESSAGE_CHARS in apps/worker/src/validation.ts, applies, and the server keeps at most 500 characters of chat text.
   3. Messages are not kept after the breakout closes.
   4. The host can broadcast to all breakouts.
   5. A broadcast is marked as from the host.

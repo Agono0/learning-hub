@@ -23,7 +23,7 @@ Repo facts checked at commit 37105ab against apps/worker/src/study-room.ts and a
   - [ ] No repeats.
 - **Test plan:** unit tests per rule.
 - **Sources:** none external; limits marked proposal are ours.
-- **Baseline:** [ ] apps/worker/src/study-room.ts relays messages; no sequence or client id exists.
+- **Baseline:** [~] study-room.ts broadcasts chat with an id of the form msg-time-random and a sentAt time; no sequence number, client id or resume exists.
 - **Arabic and RTL:** Message direction does not affect order.
 
 ### COL-1231 Reconnect backoff
@@ -95,7 +95,7 @@ Repo facts checked at commit 37105ab against apps/worker/src/study-room.ts and a
   - [ ] Pings small.
 - **Test plan:** unit tests per rule.
 - **Sources:** none external; limits marked proposal are ours.
-- **Baseline:** [ ] No heartbeat exists.
+- **Baseline:** [~] The server answers a `ping` message with `pong` in study-room.ts; the 25 second client ping and the 75 second idle close do not exist.
 - **Arabic and RTL:** None.
 
 ### COL-1234 Room message size and rate
@@ -103,7 +103,7 @@ Repo facts checked at commit 37105ab against apps/worker/src/study-room.ts and a
 - **Parent / sub-features:** parent COL-1230, children COL-1234.1 to COL-1234.2
 - **What it does:** Bounds chat.
 - **Rules and edge cases:**
-  1. A message holds at most 4,096 characters, WS_MAX_MESSAGE_CHARS in apps/worker/src/validation.ts.
+  1. A frame holds at most 4,096 characters, WS_MAX_MESSAGE_CHARS in apps/worker/src/validation.ts, and the server keeps at most 500 characters of chat text (see COL-1300).
   2. A member sends at most 5 messages per 5 seconds (proposal).
   3. Over the rate returns a retry time.
   4. Control messages such as ping do not count.
@@ -120,7 +120,7 @@ Repo facts checked at commit 37105ab against apps/worker/src/study-room.ts and a
 - **Test plan:** unit tests per rule.
 - **Sources:** none external; limits marked proposal are ours.
 - **Baseline:** [~] The size constant exists; no rate rule.
-- **Arabic and RTL:** Characters are counted as code points.
+- **Arabic and RTL:** Lengths are JavaScript string lengths (UTF-16 units), so Arabic letters count as 1 and emoji as 2.
 
 ### COL-1235 Room recovery after a restart
 
