@@ -279,3 +279,11 @@ export function generateAudioDigestScript(
     cues,
   }
 }
+
+// Ambient sound mixer, generators, presets and safety caps (bundle 5).
+export * from './mixer'
+export * from './safety'
+export * from './generators'
+export * from './presets'
+export { createRandom, seedFromString } from './prng'
+export type { RandomSource } from './prng'

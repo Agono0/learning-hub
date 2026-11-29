@@ -1,0 +1,233 @@
+/**
+ * Learning HUB — Typed settings registry (SET-003, SET-004).
+ *
+ * Every setting is declared once here: id, section, type, default, scope,
+ * sync flag, validation and how a change applies. UI, storage and sync all
+ * read the same declaration, so a new setting appears everywhere without
+ * page edits (SET-001 rule 2).
+ *
+ * Build-time guarantees (SET-003 acceptance):
+ * - a setting without a scope or a default fails (defineRegistry throws,
+ *   which the registry test exercises, so CI fails before merge);
+ * - validation runs on load: a stored value outside the allowed set falls
+ *   back to the default and logs once, never crashes;
+ * - sync reads the registry: device-scope settings are excluded from sync
+ *   payloads by construction (SET-004 rule 1), via {@link syncableSettingIds}.
+ *
+ * Labels are catalog keys, not literals (I18N-001).
+ */
+
+/** Setting sections with stable route ids (SET-001). */
+export const SETTINGS_SECTIONS = [
+  'account',
+  'appearance',
+  'language',
+  'study',
+  'notifications',
+  'sync',
+  'integrations',
+  'ai',
+  'privacy',
+  'advanced',
+] as const
+export type SettingsSection = (typeof SETTINGS_SECTIONS)[number]
+
+/** Where a setting lives. Device settings never sync (SET-004). */
+export type SettingScope = 'device' | 'account' | 'workspace'
+
+export type SettingValue = boolean | number | string | string[]
+
+export interface SettingDef {
+  /** Stable id, kebab-case, unique. Stored as the user_settings key. */
+  id: string
+  section: SettingsSection
+  /** Catalog key for the row label. */
+  labelKey: string
+  /** Catalog key for the description. */
+  descriptionKey: string
+  type: 'boolean' | 'number' | 'string' | 'enum' | 'string-list'
+  /** Every setting must declare a default (build fails otherwise). */
+  default: SettingValue
+  scope: SettingScope
+  /** Whether a change applies live or needs a reload (SET-006). */
+  apply: 'live' | 'reload'
+  /** Allowed values for type 'enum'. */
+  options?: readonly string[]
+  /** Min/max for type 'number'. */
+  min?: number
+  max?: number
+  /** Extra search keywords per locale (SET-002). */
+  keywords?: { en?: string[]; ar?: string[] }
+}
+
+/** Result of loading a stored value through the registry. */
+export interface LoadedSetting {
+  value: SettingValue
+  /** True when the stored value was invalid and the default was used. */
+  fellBack: boolean
+}
+
+/**
+ * Validates and returns the registry. Throws on any structural problem —
+ * missing scope, missing default, unknown section, duplicate id — so the
+ * failure happens at test/build time, not in a user's session.
+ */
+export function defineRegistry(defs: readonly SettingDef[]): Map<string, SettingDef> {
+  const map = new Map<string, SettingDef>()
+  for (const def of defs) {
+    if (!def.scope) throw new Error(`setting ${def.id} is missing a scope`)
+    if (def.default === undefined) throw new Error(`setting ${def.id} is missing a default`)
+    if (!SETTINGS_SECTIONS.includes(def.section)) {
+      throw new Error(`setting ${def.id} has unknown section ${def.section}`)
+    }
+    if (map.has(def.id)) throw new Error(`duplicate setting id: ${def.id}`)
+    if (def.type === 'enum' && (!def.options || def.options.length === 0)) {
+      throw new Error(`enum setting ${def.id} declares no options`)
+    }
+    // The default itself must pass validation, otherwise every fresh
+    // install would start "corrupt".
+    if (!isValidValue(def, def.default)) {
+      throw new Error(`setting ${def.id} has an invalid default`)
+    }
+    map.set(def.id, def)
+  }
+  return map
+}
+
+/** Type/range check used for defaults and stored values. */
+function isValidValue(def: SettingDef, value: unknown): value is SettingValue {
+  switch (def.type) {
+    case 'boolean':
+      return typeof value === 'boolean'
+    case 'number':
+      return (
+        typeof value === 'number' &&
+        Number.isFinite(value) &&
+        (def.min === undefined || value >= def.min) &&
+        (def.max === undefined || value <= def.max)
+      )
+    case 'string':
+      return typeof value === 'string'
+    case 'enum':
+      return typeof value === 'string' && (def.options ?? []).includes(value)
+    case 'string-list':
+      return Array.isArray(value) && value.every((v) => typeof v === 'string')
+  }
+}
+
+/**
+ * Loads a stored value with fallback (SET-003 rule 3): an out-of-set or
+ * mistyped stored value returns the default and flags `fellBack` so the
+ * caller logs once. Never throws.
+ */
+export function loadSetting(def: SettingDef, stored: unknown): LoadedSetting {
+  if (isValidValue(def, stored)) return { value: stored, fellBack: false }
+  return { value: def.default, fellBack: true }
+}
+
+/**
+ * Ids that are allowed into sync payloads (SET-004 rule 1). Device-scope
+ * settings are excluded here, by construction, so a new device setting
+ * cannot leak by forgetfulness.
+ */
+export function syncableSettingIds(registry: Map<string, SettingDef>): string[] {
+  return [...registry.values()].filter((d) => d.scope !== 'device').map((d) => d.id)
+}
+
+/** Resets a setting: the reset value is always the registry default (SET-005). */
+export function resetValue(def: SettingDef): SettingValue {
+  return def.default
+}
+
+/** Settings of one section, for the routed settings pages. */
+export function settingsInSection(
+  registry: Map<string, SettingDef>,
+  section: SettingsSection,
+): SettingDef[] {
+  return [...registry.values()].filter((d) => d.section === section)
+}
+
+/**
+ * The registry itself. This first slice declares the ambient/audio and
+ * language settings this bundle adds; existing ad-hoc settings migrate onto
+ * the registry in the settings-routing slice.
+ */
+export const SETTINGS_REGISTRY = defineRegistry([
+  {
+    id: 'ambient.online-scenes',
+    section: 'privacy',
+    labelKey: 'settings.ambient.onlineScenes.label',
+    descriptionKey: 'settings.ambient.onlineScenes.description',
+    type: 'boolean',
+    default: false,
+    scope: 'account',
+    apply: 'live',
+    keywords: { en: ['video background', 'youtube'], ar: ['فيديو', 'خلفية'] },
+  },
+  {
+    id: 'ambient.background-audio',
+    section: 'study',
+    labelKey: 'settings.ambient.backgroundAudio.label',
+    descriptionKey: 'settings.ambient.backgroundAudio.description',
+    type: 'boolean',
+    default: false,
+    scope: 'device',
+    apply: 'live',
+  },
+  {
+    id: 'ambient.ducking',
+    section: 'study',
+    labelKey: 'settings.ambient.ducking.label',
+    descriptionKey: 'settings.ambient.ducking.description',
+    type: 'boolean',
+    default: true,
+    scope: 'account',
+    apply: 'live',
+  },
+  {
+    id: 'ambient.volume-cap',
+    section: 'study',
+    labelKey: 'settings.ambient.masterCap.label',
+    descriptionKey: 'settings.ambient.masterCap.description',
+    type: 'number',
+    default: 0.7,
+    min: 0.1,
+    max: 0.8,
+    scope: 'account',
+    apply: 'live',
+  },
+  {
+    id: 'language.locale',
+    section: 'language',
+    labelKey: 'settings.language.locale.label',
+    descriptionKey: 'settings.language.locale.description',
+    type: 'enum',
+    options: ['en', 'ar'],
+    default: 'en',
+    scope: 'account',
+    apply: 'live',
+    keywords: { en: ['arabic', 'english', 'interface'], ar: ['عربي', 'انجليزي'] },
+  },
+  {
+    id: 'language.calendar',
+    section: 'language',
+    labelKey: 'settings.language.calendar.label',
+    descriptionKey: 'settings.language.calendar.description',
+    type: 'enum',
+    options: ['gregorian', 'hijri'],
+    default: 'gregorian',
+    scope: 'account',
+    apply: 'live',
+  },
+  {
+    id: 'language.direction-override',
+    section: 'language',
+    labelKey: 'settings.language.direction.label',
+    descriptionKey: 'settings.language.direction.description',
+    type: 'enum',
+    options: ['auto', 'ltr', 'rtl'],
+    default: 'auto',
+    scope: 'device',
+    apply: 'reload',
+  },
+])
