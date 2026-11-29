@@ -136,23 +136,30 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 
 ### FNL-007 Regression guard tests
 - **Parent / sub-features:** FNL-001.
-- **What it does:** Tests pin fixed defects so they do not return.
+- **What it does:** Regression guard tests: one named test per fixed defect, following the pattern the repo already uses in its accessibility suites.
 - **Rules and edge cases:**
-  1. Test per defect.
-  2. Linked issue.
-  3. Naming rule.
-  4. Run in CI.
-  5. Prune rules.
-- **Data:** none.
-- **API and events:** none.
-- **UI:** a screen or setting.
+  1. Verified: four suites enforce accessibility today (`docs/accessibility.md` lists them): `apps/web/tests/a11y-contract.test.ts` (wiring, skip link, reduced motion, focus ring), `apps/web/tests/a11y-compliance.test.ts` (contrast math, dialog, live regions, roving tabindex, 44 px targets, fields, skip link), `apps/web/tests/design-token-contrast.test.ts` and `packages/core/tests/a11y-wcag.test.ts`.
+  2. Verified pattern in the contract suite: many guards read the component source text and assert on it (for example the focus ring classes `focus-visible:ring-2`, `focus-visible:ring-(--ac-strong)`, `focus-visible:ring-offset-2`, and the rule that `transition-all` is never used); this catches class removal cheaply but not real behavior, so each regression guard pairs a source check with a rendered check.
+  3. Verified guards by name: 'keeps a 44px touch target on coarse pointers in EVERY size', 'NotificationBell trigger keeps the accessible name with the count', 'Sheet close button keeps aria-label="Close" and uses IconButton', 'exercise reorder buttons keep their Move up / Move down names', 'exposes a skip link to #main-content as the first focusable element', 'gives <main> the matching programmatic-focus target', 'keeps the global CSS kill-switch for animation and transitions'.
+  4. Naming rule (proposal): `regression_<issueId>_<short_defect>` in a file `apps/web/tests/a11y-regressions.test.ts`; the test comment holds the issue link and the date fixed.
+  5. Every fixed accessibility defect in the tracker gets one such test before its issue closes; a pull request that closes an accessibility issue without a test fails the checklist (MNT-003).
+  6. A guard is never deleted to make a build pass; pruning needs a note that the component was removed (proposal).
+  7. Seed list of guards from defects found by reading, written as expected failures until fixed: `regression_tabs_missing_aria_controls`, `regression_modal_backdrop_closes_alertdialog`, `regression_permissiongate_fails_open_while_loading`, `regression_skiplink_duplicate_in_appshell`, `regression_menu_arrow_keys_missing`, `regression_toast_no_pause_on_hover`.
+  8. Run: all four suites run in the normal unit test job, not only nightly.
+- **Data:** Regression list `docs/accessibility-regressions.md` with `{testName, issue, fixedOn, component}` (proposal).
+- **API and events:** No API.
+- **UI:** No UI; CI output names the failing guard and its issue.
 - **Repo placement:** `packages/core/src/audit/regression.ts` (new), tests `packages/core/tests/regression.test.ts` (new)
 - **Dependencies:** FNL-002
 - **Acceptance:**
-  - [ ] Each fixed defect has test.
-- **Test plan:** CI.
-- **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+  - [ ] Each of the 6 seed guards exists and is marked expected failure with its defect text.
+  - [ ] When a defect is fixed its guard is switched to a normal test in the same pull request.
+  - [ ] A pull request that closes an a11y issue without a `regression_` test is flagged.
+  - [ ] All four suites run in the main unit job.
+  - [ ] No guard is deleted without a note.
+- **Test plan:** Meta tests: `regression_file_names_follow_rule`, `every_regression_has_issue_link`, `expected_failures_listed_in_doc`, `ci_runs_four_a11y_suites`. The guards themselves are the named seed list above.
+- **Sources:** `apps/web/tests/a11y-compliance.test.ts`, `apps/web/tests/a11y-contract.test.ts`, `packages/core/tests/a11y-wcag.test.ts` and `docs/accessibility.md` (read).
+- **Baseline:** `[~]` four accessibility suites with source and render guards exist (verified); the regression file, naming rule, seed guards and the pull request check are `[ ]`.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### FNL-008 Audit reporting
