@@ -17,7 +17,7 @@ Read in the tree before writing:
   - 3. The setting is off or one-plus days, per deck, default on at one day, because most multi-card notes are direction pairs that need it and single-card notes never feel it.
   - 4. A note whose cards are all held still counts them as new for the deck's counts; the intake cap (DKC-004's family) never sees held cards as a loophole, because the hold is a pacing rule, not a quota dodge.
   - 5. A card placed by hand (51's family) ignores the hold, because a hand decision outranks a pacing heuristic.
-  - 6. Resetting a note (26's family) resets its introduction history, so its cards re-enter under the hold, because a reset note is a new fact again.
+  - 6. Resetting a note (49's family (RST-001)) resets its introduction history, so its cards re-enter under the hold, because a reset note is a new fact again.
   - 7. A filtered session over new cards (SCH-006's family) does not pull held siblings, because a study session that breaks the hold teaches the pairing the hold exists to prevent.
   - 8. The hold's day count uses the learner's day key (the same day boundary the streak and bury rules use), so a sibling held tonight is not eligible an hour later at midnight.
   - 9. A test asserts a two-card note introduces one card on day one and the second no earlier than the stated hold.

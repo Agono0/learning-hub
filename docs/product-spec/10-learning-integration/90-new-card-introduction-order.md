@@ -14,7 +14,7 @@ Read in the tree before writing:
   - 1. Added order is the default because course material is usually authored in teaching order, and random is the choice for vocabulary and fact decks where order teaches nothing.
   - 2. Added order means the card's position in the note's insertion sequence, stable across syncs, because a queue that shuffles itself on every device is random with extra steps.
   - 3. Random draws uniformly from the unseen pool at introduction time, not from a shuffled list made once, because a frozen shuffle goes stale as new cards arrive.
-  - 4. A card placed by hand (the rescheduling family, 51's seam) or reintroduced after a reset (26's family) leaves the queue and follows its new state; the setting governs only unseen cards.
+  - 4. A card placed by hand (the rescheduling family, 51's seam) or reintroduced after a reset (49's family (RST-001)) leaves the queue and follows its new state; the setting governs only unseen cards.
   - 5. Changing the setting changes the next pick onward and never reorders already-introduced cards, because study history is not a queue.
   - 6. The deck picker for a shared deck (DPL-001) carries the setting with the deck; the subscriber can change their own copy's setting, because intake order is study preference, not content.
   - 7. A filtered review built on "new cards" (SCH-006's family) follows the deck's setting per source deck, because a study session should not quietly re-teach in a different order than the deck promised.
