@@ -151,21 +151,30 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 
 ### HRZ-008 Planned capture tests
 - **Parent / sub-features:** HRZ-001.
-- **What it does:** Tests for date parse and reminders.
+- **What it does:** Named tests for date parsing, time zones, quiet hours and series of planned captures, with fixed dates and expected results.
 - **Rules and edge cases:**
-  1. Parse cases.
-  2. Zone cases.
-  3. Quiet cases.
-  4. Series cases.
-  5. CI.
-- **Data:** none.
-- **API and events:** none.
-- **UI:** a screen or setting.
+  1. Fixed clock: now is Sunday 2026-11-29 20:00 in Africa/Cairo (UTC+2, no daylight saving in this period).
+  2. Parse cases: 'tomorrow 9am' gives 2026-11-30 09:00 Cairo; 'Friday' gives 2026-12-04 (the next Friday, never today); 'in 3 days' gives 2026-12-02 20:00; '5/12' is ambiguous and is shown as a question 'Day first or month first?' and never guessed; a past date '2026-11-01' is refused with 'That date has passed'.
+  3. Zone cases: the same due instant 2026-11-30 09:00 Cairo is 07:00 UTC and shows as 02:00 in New York (UTC-5); a user who changes the device zone sees the same instant, not the same wall clock time.
+  4. Quiet hours cases (default 22:00 to 08:00 in the notification center, read): a reminder due 23:30 is held and delivered at 08:00 next day; a reminder due 08:00 is delivered at 08:00; due 07:59 is held to 08:00.
+  5. Cap case: the daily cap default is 8; the 9th reminder of a day is deferred to the next day, never dropped.
+  6. Series cases: a weekly reading task every Sunday at 18:00 for 4 weeks creates 4 dates 2026-11-29, 12-06, 12-13, 12-20; skipping the second removes only that date.
+  7. DST case: a series across 2027-03-28 in Europe/Berlin keeps 18:00 local time on both sides.
+  8. Undo (HRZ-001): undo within 10 seconds removes the task and keeps the capture.
+- **Data:** Fixtures: fixed clock, 6 phrases, 3 zones, a 4 week series.
+- **API and events:** Functions under test: `parseWhen(text, now, zone)`, `scheduleReminder`, `expandSeries(rule, count)`, plus `evaluateDelivery` (exists in `packages/core/src/notification-center/index.ts`).
+- **UI:** Render test: the ambiguous date shows a question with two buttons, never a guess.
 - **Repo placement:** `packages/core/src/planned/tests.ts` (new), tests `packages/core/tests/tests.test.ts` (new)
 - **Dependencies:** HRZ-001
 - **Acceptance:**
-  - [ ] Cases pass.
-- **Test plan:** CI.
+  - [ ] Each of the 5 parse cases gives the listed result.
+  - [ ] The same instant displays as 09:00 Cairo and 02:00 New York.
+  - [ ] Reminders at 23:30 and 07:59 are held to 08:00.
+  - [ ] The 9th reminder is deferred.
+  - [ ] The series gives the 4 listed dates and skipping removes one.
+  - [ ] The DST series keeps 18:00 local.
+- **Test plan:** Vitest `packages/core/tests/planned-capture.test.ts`: `parse_tomorrow_9am`, `parse_friday_next`, `parse_in_3_days`, `parse_5_12_asks`, `parse_past_refused`, `instant_same_across_zones`, `quiet_2330_held_to_0800`, `quiet_0759_held`, `quiet_0800_delivered`, `cap_9th_deferred`, `series_4_sundays`, `series_skip_second`, `series_dst_keeps_local_time`, `undo_keeps_capture`. Delivery cases extend `packages/core/tests/notification-center.test.ts`.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` delivery order, quiet hours default 22:00 to 08:00 and cap default 8 exist (`packages/core/src/notification-center/index.ts`, read). Parsing, series and undo are `[ ]`.
 - **Arabic and RTL:** no direction-specific behavior.
+

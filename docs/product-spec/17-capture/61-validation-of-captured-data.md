@@ -151,21 +151,30 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 
 ### VLD-008 Validation tests
 - **Parent / sub-features:** VLD-001.
-- **What it does:** Property tests with random Unicode and files.
+- **What it does:** Property tests and fixed boundary cases for text normalization and file checks, with real inputs and exact expected outputs.
 - **Rules and edge cases:**
-  1. Random Unicode.
-  2. Odd files.
-  3. Large input.
-  4. Boundary.
-  5. CI.
-- **Data:** none.
-- **API and events:** none.
-- **UI:** a screen or setting.
+  1. Fixed cases for VLD-001: '  hello  ' gives 'hello'; 'a\r\nb' and 'a\rb' both give 'a\nb'; 'e' followed by U+0301 gives the single character U+00E9 (NFC); the Arabic word 'مَكْتَبَة' with diacritics stays byte for byte unchanged except NFC (no mark is removed).
+  2. Property: for any random string s, `normalize(normalize(s)) === normalize(s)` (idempotent), checked over 1000 strings from a seeded generator (seed 11) covering Latin, Arabic, CJK, emoji with joiners and lone combining marks.
+  3. Property: normalizing never changes the count of Arabic letters (characters in U+0621 to U+064A); the test counts before and after.
+  4. Property: normalize never throws and never returns null for input up to 1 MB; a 1 MB string finishes under 100 ms (proposal target).
+  5. Boundary: an empty string gives '' and is later rejected by the empty submit rule, not by normalization; a string of only whitespace gives ''.
+  6. Boundary: text of exactly 20000 characters is accepted and 20001 is refused (proposal cap from QIB-001).
+  7. Odd files: a PNG with a wrong extension `.pdf` is detected by its first bytes and refused with 'This is not a PDF'; a truncated JPEG is refused with 'The image is damaged'; a zip bomb style file with an extracted size over 500 MB is refused before extraction.
+  8. Lone surrogate characters in input are replaced by U+FFFD and counted in a warning.
+- **Data:** Seeded generator seed 11, 1000 strings; 4 odd files as byte fixtures; fixed case list of 8 pairs.
+- **API and events:** Functions under test: `normalizeText(s)`, `detectFileType(bytes, name)`, `validateSize(n)`.
+- **UI:** No UI beyond the error messages quoted in the cases.
 - **Repo placement:** `packages/core/src/validate/tests.ts` (new), tests `packages/core/tests/tests.test.ts` (new)
 - **Dependencies:** VLD-001
 - **Acceptance:**
-  - [ ] Random Unicode safe.
-- **Test plan:** CI.
+  - [ ] The 8 fixed pairs give the listed outputs.
+  - [ ] 1000 random strings are idempotent.
+  - [ ] Arabic letter counts are equal before and after.
+  - [ ] 20000 accepted and 20001 refused.
+  - [ ] A PNG named .pdf is refused with the stated message.
+  - [ ] A 1 MB string normalizes in under 100 ms.
+- **Test plan:** Vitest `packages/core/tests/text-validation.test.ts`: `trim_cases`, `crlf_cr_to_lf`, `nfc_composes_e_acute`, `arabic_diacritics_kept`, `idempotent_1000_seed_11`, `arabic_letter_count_stable`, `one_mb_under_100ms`, `empty_and_whitespace`, `cap_20000_ok_20001_refused`, `png_named_pdf_refused`, `truncated_jpeg_refused`, `lone_surrogate_replaced_warned`.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[ ]` normalization is not implemented as a shared function; the nearest existing text folding is `normalizeAnswer` in `packages/core/src/practice/text.ts` (read), which removes diacritics and so must not be reused for capture text.
 - **Arabic and RTL:** no direction-specific behavior.
+
