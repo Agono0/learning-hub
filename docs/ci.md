@@ -19,6 +19,16 @@ job runs that test first).
 | New or changed Playwright spec only                        | Production build and only those specs, in one shard                     |
 | Lockfile, root config, `ci.yml`, the planner, no base      | Everything                                                              |
 
+Accessibility fixture specs (`accessibility-controls`, `accessibility-overlays`) run in
+their own development-mode job, `Accessibility fixtures (dev mode)`, because their
+`/dev/accessibility-*` routes return 404 in the production bundle the shards serve.
+The planner turns that job on (`a11y_dev`) for a full run, for a change to either
+spec, to web UI code (`src/ui`, `src/components`, `src/lib`, the fixture routes) or
+to the Playwright config, and only when the spec files exist. Production shards
+ignore these two specs and run `accessibility-fixture-production.spec.ts`, which
+asserts the routes are absent. The shard jobs call `npm run test:ui --workspace
+@learning-hub/web -- ...` so `--shard` and spec filters reach Playwright.
+
 Rules that keep it safe:
 
 - A workspace change also runs every workspace that depends on it
