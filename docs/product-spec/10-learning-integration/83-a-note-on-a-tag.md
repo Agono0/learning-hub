@@ -30,13 +30,13 @@ Read in the tree before writing:
 - **Baseline:** `[ ]` no tag metadata exists.
 - **Arabic and RTL:** The note renders in its own direction.
 
-### TGN-002 Renaming or merging a tag carries the note under RTG-002's rules, and a note left orphaned by the last card's departure is kept but marked
+### TGN-002 Renaming or merging a tag carries the note under DKC-009's rules, and a note left orphaned by the last card's departure is kept but marked
 
 - **Parent / sub-features:** TGN-001. Children TGN-002.1 (note survival), TGN-002.2 (orphans).
 - **What it does:** Notes follow their tag through renames and merges; a note whose tag no card still carries stays listed as unused with the fact stated.
 - **Rules and edge cases:**
-  - 1. A rename moves the note to the new name, because the note is about the concept, not the string.
-  - 2. A merge keeps the target tag's note and offers the source's note in the merge confirm for the owner to keep or drop, per RTG-002's stated-winner rule, because two notes cannot occupy one tag and the choice is the owner's.
+  - 1. A rename moves the note to the new name, per DKC-009 rule 5's one-transaction rename, because the note is about the concept, not the string.
+  - 2. A rename onto an existing tag merges the tags under DKC-009's normalization rules; the merge keeps the target tag's note and offers the source's note in the rename confirm for the owner to keep or drop, because two notes cannot occupy one tag and the choice is the owner's.
   - 3. A note on a tag with zero cards stays in the tag list marked "unused", never silently deleted, because a convention note predates its first card and outlives its last, and deleting it with the card is losing the instruction with the inventory.
   - 4. Deleting the note itself is an explicit act, per the everything-is-explicit discipline.
   - 5. A test renames, merges and orphans notes and asserts each rule.
@@ -44,7 +44,7 @@ Read in the tree before writing:
 - **API and events:** inside the rename and merge paths.
 - **UI:** the unused mark in the tag list.
 - **Repo placement:** core `packages/core/src/cards.ts` (`new`), tests (`new`).
-- **Dependencies:** TGN-001, RTG-002.
+- **Dependencies:** TGN-001, DKC-009.
 - **Acceptance:**
   - [ ] Notes survive renames.
   - [ ] Merge offers the source note.
