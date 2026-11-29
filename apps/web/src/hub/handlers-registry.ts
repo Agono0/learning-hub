@@ -147,6 +147,11 @@ import * as mindmapsId from '../server/handlers/mindmaps/[id]/route'
 import * as mindmaps from '../server/handlers/mindmaps/route'
 import * as notesId from '../server/handlers/notes/[id]/route'
 import * as notes from '../server/handlers/notes/route'
+import * as pages from '../server/handlers/pages/route'
+import * as pagesId from '../server/handlers/pages/[id]/route'
+import * as pagesMove from '../server/handlers/pages/[id]/move/route'
+import * as pagesRestore from '../server/handlers/pages/[id]/restore/route'
+import * as pageWorkspaces from '../server/handlers/workspaces/route'
 import * as notesExport from '../server/handlers/notes/export/route'
 import * as notesImport from '../server/handlers/notes/import/route'
 import * as notesImportId from '../server/handlers/notes/import/[id]/route'
@@ -434,6 +439,11 @@ add('mindmaps', mindmaps)
 add('mindmaps/[id]', mindmapsId)
 add('mindmaps/[id]/cards', mindmapsIdCards)
 add('notes', notes)
+add('pages', pages)
+add('pages/[id]', pagesId)
+add('pages/[id]/move', pagesMove)
+add('pages/[id]/restore', pagesRestore)
+add('workspaces', pageWorkspaces)
 add('notes/[id]', notesId)
 add('notes/export', notesExport)
 add('notes/import', notesImport)
