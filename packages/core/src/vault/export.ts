@@ -19,6 +19,7 @@ import { zipSync, strToU8, type Zippable } from 'fflate'
 import { defaultRegistry } from '../blocks/index'
 import type { Block } from '../blocks/tree'
 import {
+  FILE_SRC_SCHEME,
   VAULT_ATTACHMENT_DIR,
   VAULT_CANVAS_DIR,
   VAULT_FRONTMATTER_KEYS,
@@ -29,9 +30,10 @@ import {
   type VaultIssue,
   type VaultManifest,
 } from './types'
-import { NameAllocator, extensionOf, layoutPagePaths, safeSegment, splitPath, stemOf } from './paths'
+import { NameAllocator, encodePathForLink, extensionOf, layoutPagePaths, safeSegment, splitPath, stemOf } from './paths'
 import { buildFrontmatter, propertiesToFrontmatter, type FrontmatterValue } from './frontmatter-out'
 import { blocksToVaultMarkdown, findAmbiguousTitles, type BodyContext } from './export-body'
+import { rewriteLinks } from './wikilinks'
 import { serializeJsonCanvas } from './jsoncanvas'
 import { toJsonCanvas } from './canvas-model'
 import { embedKindForName } from './mime'
@@ -87,6 +89,17 @@ function levelFor(name: string): 0 | 6 {
   return kind === 'image' || kind === 'audio' || kind === 'video' || extensionOf(name) === 'zip' ? 0 : 6
 }
 
+/** For a page given as ready Markdown: point `lh-file:<id>` images at the archive path. */
+export function markdownAttachmentLinks(markdown: string, filePaths: ReadonlyMap<string, string>): string {
+  return rewriteLinks(markdown, (link) => {
+    if (link.kind !== 'image' || !link.target.startsWith(FILE_SRC_SCHEME)) return null
+    const path = filePaths.get(link.target.slice(FILE_SRC_SCHEME.length))
+    if (!path) return ''
+    const name = path.slice(path.lastIndexOf('/') + 1)
+    return link.alias === '' || link.alias === name ? `![[${path}]]` : `![${link.alias}](${encodePathForLink(path)})`
+  })
+}
+
 export function buildVaultArchive(input: VaultExportInput): VaultExportResult {
   const issues: VaultIssue[] = []
   const pagePaths = layoutPagePaths(input.pages)
@@ -119,7 +132,7 @@ export function buildVaultArchive(input: VaultExportInput): VaultExportResult {
     const path = pagePaths.get(page.id)
     if (!path) continue
     const blocks = input.blocks?.get(page.id)
-    const body = blocks ? blocksToVaultMarkdown(defaultRegistry, blocks, ctx) : page.markdown
+    const body = blocks ? blocksToVaultMarkdown(defaultRegistry, blocks, ctx) : markdownAttachmentLinks(page.markdown, filePaths)
     const stem = stemOf(path)
     const text = pageFrontmatter(page, stem, issues, path) + (body === '' ? '' : `${body}`)
     zip[path] = [strToU8(text.endsWith('\n') || text === '' ? text : `${text}\n`), { ...opts, level: 6 }]

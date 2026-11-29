@@ -383,7 +383,9 @@ export function planVaultImport(bytes: Uint8Array, opts: VaultImportOptions = {}
           return /[|\][\n]/.test(link.target) ? null : `[[${link.target}${label}]]`
         }
         stats.resolved += 1
-        const shown = link.alias || (link.anchor ? `${page.title} > ${link.anchor.replace(/^\^/, '')}` : '')
+        // Keep the words the author used: an alias, or the alias name that reached the page.
+        const viaName = normalizePageTarget(link.target) !== normalizePageTarget(page.title) && !link.target.includes('/') ? link.target : ''
+        const shown = link.alias || (link.anchor ? `${page.title} > ${link.anchor.replace(/^\^/, '')}` : viaName)
         const unique = (titleCounts.get(normalizePageTarget(page.title)) ?? 0) === 1
         const safeTitle = !/[|\][\n]/.test(page.title)
         if (unique && safeTitle) return shown && shown !== page.title ? `[[${page.title}|${shown.replace(/[|\][\n]/g, ' ')}]]` : `[[${page.title}]]`
@@ -492,13 +494,15 @@ export function planVaultImport(bytes: Uint8Array, opts: VaultImportOptions = {}
   }
 
   const links = { ...stats }
+  // Generated ids differ on every run, so the fingerprint is taken from the inputs: the
+  // archive bytes, the policy and the existing page set. Same inputs, same plan.
   const fingerprint = fnv1a64(
     canonicalJson({
       policy,
       parent: opts.parentId ?? null,
-      pages: ordered.map((p) => [p.path, p.title, p.action, p.parentId === null, fnv1a64(p.markdown)]),
-      files: files.map((f) => [f.path, f.bytes.length, bytesFingerprint(f.bytes)]),
-      canvases: canvases.map((c) => [c.path, fnv1a64(canonicalJson(c.doc))]),
+      existing: [...existing].sort(),
+      archive: bytesFingerprint(bytes),
+      size: bytes.length,
     }),
   )
   return { pages: ordered, files, canvases, issues, skipped, links, fingerprint, totalBytes }
