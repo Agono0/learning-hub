@@ -83,6 +83,8 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Res
   1. The service type passed to the session initializer must appear in `NSBonjourServices` as the underscored form: type `learninghub-sync` becomes `_learninghub-sync._tcp` (proposal name).
   2. The Multipeer session carries the same pairing proof and encrypted envelope as other transports (DISC-041, LSYN-003); transport choice never changes the security model.
   3. Multipeer behavior beyond the index page is taken from TN3179 in the research; API-level state machine detail (browse, resolve, TXT parsing through Network framework) is `unverified` and marked so in code comments until read.
+  4. A Multipeer session drop falls back per the transport order in LSYN-042; the failure surfaces through the DISC-036 taxonomy, never as a silent hang.
+  5. A Multipeer browser that finds peers but fails every session attempt (proposal 3 in a row) shows the local-network permission banner per PLAT-151 before more retries.
 - **Data:** `sync_sessions.transport = multipeer`.
 - **API and events:** Same session events as other transports.
 - **UI:** Transport badge Nearby (Apple) on peer rows.

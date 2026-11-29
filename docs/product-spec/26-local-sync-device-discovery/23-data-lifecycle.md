@@ -32,6 +32,8 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One
   1. Account deletion does not by itself clear device pairings, because pairings are device-local (LSYN-058 rule 2); the deletion flow offers device reset as a separate explicit step per device (new rule).
   2. Content already synced to peer devices is governed by the sharing lane's deletion rules, not this folder (cross-reference only).
   3. The account-deletion copy states plainly that local pairings on each device are separate (new rule).
+  4. Account deletion during an active session tears the session down per LSYN-020 teardown rules before the account flow completes.
+  5. Peer devices receive no account-deletion signal; they observe only ordinary unpairing or silence (aligns with LSYN-058 rule 4).
 - **Data:** None new.
 - **API and events:** None.
 - **UI:** Deletion flow copy.

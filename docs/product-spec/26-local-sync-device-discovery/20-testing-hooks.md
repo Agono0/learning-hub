@@ -53,6 +53,8 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One
   1. Tests can inject a clock offset per simulated device from minus 5 minutes to plus 5 minutes, matching the rejection window in LSYN-007 rule 4 (new rule).
   2. The simulator covers: skew inside the window, at the boundary, and beyond it (new rule).
   3. All merge acceptance tests (LSYN-029 through LSYN-032) run once per skew class (new rule).
+  4. Injected skew never touches the real device clock; it wraps the HLC source inside the merge layer only, so logs keep real timestamps.
+  5. The simulator is compiled out of release builds like the rest of the harness (LSYN-046 rule 2).
 - **Data:** None.
 - **API and events:** Debug-only clock injection.
 - **UI:** None.
@@ -73,6 +75,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One
   1. Simulates: captive portal (internet checks fail, link-local works), VPN capture, client isolation, mid-session network change, and flapping (new rule list).
   2. Each simulation drives the real state machine in `network-state.ts`, not a mock of it, so tests exercise production code (new rule).
   3. Simulations are debug-only and scriptable per LSYN-046.
+  4. Each scripted simulation names the file-17 entry whose acceptance criteria it drives, so coverage gaps show as unmapped entries.
 - **Data:** None.
 - **API and events:** Debug-only network state injection.
 - **UI:** None.

@@ -55,6 +55,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One
   1. Failures map onto the DISC-036 taxonomy; a consumed or revoked link reports `expired` with copy that says the link is no longer valid (new rule).
   2. Opening a link without the app shows the landing page; a broken or truncated link shows a plain invalid-link page, never a stack of technical detail (new rule).
   3. Cross-network waiting links surface their state in the pairing sheet with a cancel action (new rule).
+  4. Waiting links appear in the pairing sheet with their age; expired waiting links clean up automatically and never pile up.
 - **Data:** None new.
 - **API and events:** As DISC-036.
 - **UI:** Failure pages and states.

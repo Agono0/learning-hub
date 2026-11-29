@@ -54,6 +54,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One
   1. Two records claiming one device ID with different addresses merge per DISC-068 (multihoming); two different device IDs claiming one instance name follow DISC-003 conflict rules (new rule).
   2. A record whose device ID matches a trusted peer but whose address history churns rapidly (proposal: more than 5 changes in 60 seconds) is flagged in diagnostics; pairing and sessions still require the normal crypto checks (DISC-012), so spoofing grants nothing (new rule).
   3. Discovery results are never proof of identity; every sensitive action re-verifies through pairing keys (aligns with DISC-012).
+  4. A spoofed goodbye (a TTL-0 record from another host) removes the row temporarily; the genuine responder's next announcement restores it, and no session trust ever derives from the record (DISC-012).
 - **Data:** Churn counters per peer in memory.
 - **API and events:** Diagnostics lines.
 - **UI:** None.

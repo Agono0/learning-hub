@@ -54,6 +54,8 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One
   1. The first successful sync per device pair shows a fuller summary: what moved, where it is, and how to unpair (DISC-043) (new rule).
   2. Later syncs use the ordinary toast (LSYN-037); the fuller summary never repeats for the same pair.
   3. The summary includes a pointer to the trusted devices page (DISC-044).
+  4. A first sync that merged zero records still shows the fuller summary once, saying nothing needed to move; the pair is then marked seen.
+  5. If the fuller summary is dismissed mid-display (app backgrounded), it does not reappear; the flag is set when the summary is shown, not when it is read.
 - **Data:** First-sync flag per peer in settings (`new`).
 - **API and events:** None.
 - **UI:** Summary card.

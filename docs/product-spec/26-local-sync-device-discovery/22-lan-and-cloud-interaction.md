@@ -76,6 +76,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One
   1. Losing all peers changes nothing about cloud sync; the device keeps syncing through the cloud if configured (new rule).
   2. Unpairing (DISC-043) never deletes LAN-delivered content; it stops future transfers only (DISC-043 rule 2 restated here for the cloud interaction).
   3. A device re-pairing after a long gap resumes from cursors, not from scratch (LSYN-004).
+  4. A device with zero peers shows the Nearby sheet in its ordinary empty state (LSYN-035); the absence of peers is never rendered as an error.
 - **Data:** None new.
 - **API and events:** None.
 - **UI:** None.

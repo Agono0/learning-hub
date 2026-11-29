@@ -53,6 +53,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One
   1. On charger, scheduled auto-sync (LSYN-005) may run immediately instead of waiting for its window (new rule).
   2. On charger, the byte budget per session stays; charging never lifts LSYN-012 (new rule).
   3. Background scanning duty cycle stays the same on charger; discovery cost is radio cost, not just battery (aligns with DISC-061) (new rule).
+  4. Unplugging mid-session never fails the session: scheduling returns to normal windows, and a running session continues under ordinary budgets.
 - **Data:** Charging state in memory.
 - **API and events:** None.
 - **UI:** None.
