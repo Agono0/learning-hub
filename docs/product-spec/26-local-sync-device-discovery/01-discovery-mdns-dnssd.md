@@ -247,7 +247,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Res
 - **API and events:** Subscribes to the discovery event stream (found, resolved, lost, failed).
 - **UI:** Nearby sheet as above; empty art plus a one-line explanation per state.
 - **Repo placement:** `apps/web/app/nearby/page.tsx` (`new`), components `apps/web/src/components/nearby/` (`new`), state hook reading `packages/core/src/discovery/` (`new`).
-- **Dependencies:** DISC-001, DISC-004, DISC-008, platform permission entries (PLAT-040s).
+- **Dependencies:** DISC-001, DISC-004, DISC-008, platform permission entries (PLAT-004, PLAT-020, PLAT-041, PLAT-060).
 - **Acceptance:**
   - [ ] Every state above is reachable and renders in a storybook or test page.
   - [ ] The Denied state offers the settings path on each platform.
