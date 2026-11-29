@@ -66,7 +66,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** consumed by repositories and the CLI/MCP argument paths; no routes of its own.
 - **UI:** no direct surface.
 - **Repo placement:** `packages/db/src/limits.ts` (whole file, 16 lines, verified at 37105ab).
-- **Dependencies:** DISC-348; PLAT-958 (CLI contract), PLAT-960 (MCP tool surface).
+- **Dependencies:** DISC-348; PLAT-696 (CLI scripting contract stability), PLAT-718 (MCP server security review).
 - **Acceptance:**
   - [ ] `rowLimit(-1)` returns the fallback, not "no limit".
   - [ ] `rowLimit(NaN)` and `rowLimit(undefined)` return the fallback.
