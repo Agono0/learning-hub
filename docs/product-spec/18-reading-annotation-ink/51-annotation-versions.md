@@ -109,23 +109,29 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 
 ### VRS-006 Undo across sessions
 - **Parent / sub-features:** VRS-001.
-- **What it does:** Undo in a session ends at close; history covers the rest.
+- **What it does:** Undo inside an ink session works on stroke snapshots as `InkPad` does today, and a longer history is kept separately so a closed session can still be rolled back.
 - **Rules and edge cases:**
-  1. Clear in help.
-  2. Undo depth 100 (proposal).
-  3. Redo.
-  4. History link.
-  5. Announced.
-- **Data:** none.
-- **API and events:** none.
-- **UI:** a screen or setting.
+  1. Verified today: `InkPad` saves an `ImageData` snapshot of the whole canvas after each stroke and keeps `history.slice(-20)` plus the new one, so undo depth is 20 strokes. This replaces the earlier proposal of 100 in this entry.
+  2. Undo is disabled when `history.length <= 1` (only the starting state) and in `readOnly` mode.
+  3. Undo restores the previous snapshot with `putImageData`, then calls `onChange` with a new PNG data URL.
+  4. Clear canvas is a new snapshot, not a history wipe, so it can be undone (new behavior; today `handleClear` resets the canvas).
+  5. Each snapshot is full canvas size times the device pixel ratio, so at 3x on a 600 by 280 pad it is about 3 MB; 21 snapshots is about 63 MB. A cap of 20 stays, and large pads use stroke lists instead of bitmaps (see INK entries).
+  6. Redo is not in v1; the entry says so in help.
+  7. Session history (VRS-004) stores one PNG per session close, not per stroke.
+- **Data:** Today in memory only: `history: ImageData[]`. New: `ink_page_snapshots(page_id, taken_at, png_blob, bytes)` for closed sessions (migration `084` placeholder).
+- **API and events:** Component props `onChange(dataUrl)` (verified). Event `ink.undo`, `ink.cleared`.
+- **UI:** Undo stroke button (title 'Undo stroke') disabled at the start state; Clear canvas button with undo toast.
 - **Repo placement:** `packages/core/src/history/undo.ts` (new), tests `packages/core/tests/undo.test.ts` (new)
 - **Dependencies:** UND-001
 - **Acceptance:**
-  - [ ] Undo depth enforced.
-- **Test plan:** Unit.
+  - [ ] After 25 strokes, 20 undos are possible and the 21st does nothing.
+  - [ ] Undo at the start state does nothing and the button is disabled.
+  - [ ] Clear followed by Undo brings the strokes back.
+  - [ ] `onChange` fires after each undo with a PNG.
+  - [ ] In read only mode neither button works.
+- **Test plan:** Component tests with a mocked canvas context: `undo_depth_is_20_after_25_strokes`, `undo_disabled_at_initial_state`, `clear_is_undoable`, `onChange_called_after_undo`, `readonly_blocks_undo_and_clear`, `snapshot_memory_estimate_at_dpr_3` (assert estimated bytes formula). Manual: draw 25 strokes on a tablet.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` stroke snapshot undo with depth about 20, disabled at the start state, and the PNG `onChange` exist (`apps/web/src/ui/InkPad.tsx`, verified). Undoable clear and session snapshots are `[ ]`.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### VRS-007 History storage limits
