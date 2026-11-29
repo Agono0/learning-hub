@@ -21,7 +21,7 @@ Read in the tree before writing:
   - 7. A parent deck's retirement does not cascade to children; each deck is retired on its own, because a finished chapter does not mean a finished course.
   - 8. The deck list can filter to retired decks, and retired decks are excluded from the default new-card counts everywhere they appear.
   - 9. A retired deck still syncs, exports, and backs up normally; retirement is a study state, not a data state.
-  - 10. The browser (CRB family in `17-card-browser-and-search.md`) marks cards of a retired deck with the deck's state, so a search result does not look like live study material.
+  - 10. The browser (CBR family in `17-card-browser-and-search.md`) marks cards of a retired deck with the deck's state, so a search result does not look like live study material.
 - **Data:** `decks.settings jsonb` gains `retired boolean` plus `retired_at` (`new` keys); no migration beyond the settings note here, since the column is jsonb.
 - **API and events:** a `deck_retired` event with the deck id, consumed by the streak and planning lanes.
 - **UI:** Retire under the deck menu with the stated confirmation; a Finished badge on drained decks; the deck list filter.
