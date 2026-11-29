@@ -1,0 +1,30 @@
+import { z } from 'zod'
+import { deleteScene, listScenes, saveScene } from '@learning-hub/db'
+import { readJson, withRoute } from '@/lib/api'
+
+/** GET /api/scenes — installed scenes (not deleted), oldest first. */
+export async function GET() {
+  const rows = listScenes()
+  return Response.json({ scenes: rows })
+}
+
+/**
+ * POST /api/scenes — validate and save a scene document. The body IS the
+ * scene document (core `Scene` schema v1); validation errors come back as a
+ * list so import/share flows can show them (AMB-010 acceptance).
+ */
+export const POST = withRoute(async (req: Request) => {
+  const body = await readJson(req, z.unknown())
+  const result = saveScene(body)
+  if (!result.ok) return Response.json({ errors: result.errors }, { status: 422 })
+  return Response.json({ scene: result.scene }, { status: 201 })
+})
+
+/** DELETE /api/scenes?id=... — soft-delete; built-ins refuse with 409. */
+export async function DELETE(req: Request) {
+  const id = new URL(req.url).searchParams.get('id') ?? ''
+  if (!id) return Response.json({ error: 'id query param required' }, { status: 400 })
+  const deleted = deleteScene(id)
+  if (!deleted) return Response.json({ error: 'Missing or built-in scene' }, { status: 409 })
+  return Response.json({ ok: true })
+}
