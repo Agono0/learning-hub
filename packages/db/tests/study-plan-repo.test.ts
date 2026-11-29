@@ -148,3 +148,30 @@ describe('course pace (PLN-121)', () => {
     })
   })
 })
+
+describe('reviews due today (PLN-130)', () => {
+  it('counts seen, unsuspended cards due by the end of the day', async () => {
+    const { decks, cards } = await import('../src/index')
+    const [d] = testDb.insert(decks).values({ name: 'Due deck' }).returning().all()
+    const mk = (state: number, due: string, suspended = false) => ({
+      deckId: d!.id,
+      type: 'basic' as const,
+      content: { basic: { front: 'q', back: 'a' } },
+      due,
+      state,
+      suspended,
+    })
+    testDb
+      .insert(cards)
+      .values([
+        mk(2, '2026-11-29T08:00:00.000Z'),
+        mk(2, '2026-11-20T08:00:00.000Z'),
+        mk(0, '2026-11-29T08:00:00.000Z'),
+        mk(2, '2026-11-29T08:00:00.000Z', true),
+        mk(2, '2026-11-30T08:00:00.000Z'),
+      ])
+      .run()
+    const { countReviewsDueBy } = await import('../src/index')
+    expect(countReviewsDueBy('2026-11-29T23:59:59.999Z', { db: testDb })).toBe(2)
+  })
+})

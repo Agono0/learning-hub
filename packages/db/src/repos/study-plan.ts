@@ -2,7 +2,7 @@
  * Study Plan repository — weekly study template, workload distribution,
  * rest-day handling, and exam timeline integration.
  */
-import { asc, eq } from 'drizzle-orm'
+import { and, asc, eq, lte, ne, sql } from 'drizzle-orm'
 import {
   buildStudyPlan,
   computePace,
@@ -11,7 +11,7 @@ import {
   type WeeklyPlan,
 } from '@learning-hub/core'
 import { getDb, type LearningHubDB } from '../index'
-import { examDates, lessons, studyPlans, units } from '../schema'
+import { cards, examDates, lessons, studyPlans, units } from '../schema'
 import { listCourses } from './learning'
 
 export type StudyPlanRow = typeof studyPlans.$inferSelect
@@ -158,4 +158,18 @@ export function getCoursePaces(
     out.push({ courseId, examId: exam.id, examTitle: exam.title, examDate: exam.date, ...pace })
   }
   return out
+}
+
+/**
+ * PLN-130 rule 2: reviews due by `endIso` (end of the learner's local day), overdue included.
+ * Unseen new cards and suspended cards are not on the calendar.
+ */
+export function countReviewsDueBy(endIso: string, opts: { db?: LearningHubDB } = {}): number {
+  const db = opts.db ?? getDb()
+  const [row] = db
+    .select({ n: sql<number>`count(*)` })
+    .from(cards)
+    .where(and(eq(cards.suspended, false), ne(cards.state, 0), lte(cards.due, endIso)))
+    .all()
+  return Number(row?.n ?? 0)
 }
