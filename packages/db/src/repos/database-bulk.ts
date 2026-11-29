@@ -81,7 +81,10 @@ export function bulkStoredRows(
       state = getStoredDatabase(id, workspaceId, handle)
     assertDatabaseEditable(state, handle)
     const pages = pageMap(workspaceId, handle),
-      now = Math.max(Date.now(), ...[...pages.values()].map((p) => p.updatedAt))
+      now = [...pages.values()].reduce(
+        (latest, page) => Math.max(latest, page.updatedAt),
+        Date.now(),
+      )
     const plan = planBulkRows(state, pages, input, now)
     if (fingerprint === undefined)
       return { committed: false, plan, undoToken: null as string | null }
@@ -137,7 +140,7 @@ export function undoStoredBulk(
       state,
       pages,
       receipt,
-      Math.max(Date.now(), ...[...pages.values()].map((p) => p.updatedAt)),
+      [...pages.values()].reduce((latest, page) => Math.max(latest, page.updatedAt), Date.now()),
     )
     persist(plan, handle)
     rebuildWorkspacePageLinks(handle, workspaceId)
