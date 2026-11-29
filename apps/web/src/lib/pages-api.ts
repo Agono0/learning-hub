@@ -24,3 +24,7 @@ export async function pagesRequest<T>(
   const target = url.pathname + url.search
   return method === 'GET' ? apiGet<T>(target) : apiSend<T>(target, method, body)
 }
+
+export function searchPages(workspaceId: string, query: string) {
+  return pagesRequest<{ pages: Page[] }>(`pages?q=${encodeURIComponent(query)}`, workspaceId)
+}

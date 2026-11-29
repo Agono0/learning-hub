@@ -5,7 +5,7 @@ import { pageAction, pageScope } from '../route'
 const patch = z
   .object({
     title: z.string().max(4096).optional(),
-    icon: z.string().nullable().optional(),
+    icon: z.string().max(16).nullable().optional(),
     locked: z.boolean().optional(),
     markdown: z.string().max(500000).optional(),
   })

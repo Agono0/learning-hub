@@ -53,6 +53,15 @@ export function listStoredPages(
     (p) => includeDeleted || p.deletedAt === null,
   )
 }
+/** Workspace scope is validated before title matching; deleted rows are never returned. */
+export function searchStoredPages(workspaceId: string, query: string, db: LearningHubDB = getDb()) {
+  if (typeof query !== 'string' || query.length > 4096)
+    throw new PageError('invalid_query', 'Page search must fit within 4096 characters')
+  const term = query.trim().normalize('NFC').toLocaleLowerCase()
+  return listStoredPages(workspaceId, false, db)
+    .filter((p) => p.title.normalize('NFC').toLocaleLowerCase().includes(term))
+    .slice(0, 200)
+}
 export function getStoredPage(id: string, workspaceId: string, db: LearningHubDB = getDb()) {
   const pages = pageMap(db, workspaceId)
   let resolved = id

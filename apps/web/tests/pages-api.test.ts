@@ -113,3 +113,29 @@ it('uses the shared transport for reads and writes, preserving scope and payload
     directFetch.mockRestore()
   }
 })
+
+it('searches only the scoped title set and enforces icon length', async () => {
+  const { workspace } = await (
+    await H.workspaces.POST(req('workspaces', 'POST', { action: 'create', name: 'Search API' }))
+  ).json()
+  const scope = `workspaceId=${workspace.id}`
+  const { page } = await (
+    await H.pages.POST(req(`pages?${scope}`, 'POST', { title: 'أحمد search' }))
+  ).json()
+  const result = await (
+    await H.pages.GET(req(`pages?${scope}&q=${encodeURIComponent('أحمد')}`))
+  ).json()
+  expect(result.pages.map((p: { id: string }) => p.id)).toEqual([page.id])
+  expect(
+    (
+      await H.detail.PATCH(
+        req(`pages/${page.id}?${scope}`, 'PATCH', { icon: 'x'.repeat(17) }),
+        ctx(page.id),
+      )
+    ).status,
+  ).toBe(400)
+  expect(
+    (await H.detail.PATCH(req(`pages/${page.id}?${scope}`, 'PATCH', { icon: '📚' }), ctx(page.id)))
+      .status,
+  ).toBe(200)
+})
