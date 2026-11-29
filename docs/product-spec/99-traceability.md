@@ -1,37 +1,37 @@
 # Traceability and counts
 
-Pinned to head b5681a1 of docs/product-spec-1 (the commit before this file's own commit). Only own-spec raw lines count toward the 1M target. Research, ideas, decomposition, ledgers and quarantined files are listed separately and get no goal credit. Entry headings are `### ID-nnn`; heading count is not a distinctness check.
+Pinned to head dd8654f of docs/product-spec-1 (the commit before this file's own commit). Only own-spec raw lines count toward the 1M target. Research, ideas, decomposition, ledgers and quarantined files are listed separately and get no goal credit. Entry headings are `### ID-nnn`; heading count is not a distinctness check.
 
 ## Own spec (counts toward goal)
 
 | Area folder                      | Files | Raw lines | Entry headings |
 | -------------------------------- | ----- | --------- | -------------- |
-| 02-editor-blocks                 | 24    | 6836      | 298            |
-| 03-databases                     | 30    | 7711      | 406            |
-| 04-pages-workspace               | 9     | 2848      | 98             |
-| 05-linking-knowledge             | 8     | 2816      | 97             |
-| 06-page-designer                 | 48    | 9078      | 338            |
-| 07-design-marketplace            | 45    | 8475      | 313            |
-| 08-ambient-focus                 | 50    | 9079      | 338            |
-| 09-collab-sync-ai                | 11    | 3461      | 118            |
-| 10-learning-integration          | 21    | 4857      | 157            |
-| 11-permissions-security          | 61    | 18301     | 642            |
-| 12-history-sync                  | 11    | 3342      | 125            |
-| 13-settings-i18n                 | 19    | 3645      | 156            |
-| 14-forms-sites-automations       | 14    | 2825      | 83             |
-| 15-plans-admin-export            | 17    | 2410      | 70             |
-| 16-mobile-native-accessibility   | 15    | 3880      | 150            |
-| 17-capture                       | 13    | 3283      | 126            |
-| 18-reading-annotation-ink        | 17    | 4237      | 162            |
-| 19-study-planning                | 17    | 3581      | 127            |
-| 20-courses-lms                   | 15    | 3406      | 121            |
-| 21-social-groups-tutoring        | 15    | 3292      | 116            |
-| 22-observability-testing-release | 15    | 3405      | 120            |
-| 24-arabic-regional-exams         | 15    | 3158      | 143            |
-| 25-platform-specific             | 36    | 4264      | 188            |
-| 26-local-sync-device-discovery   | 35    | 3543      | 152            |
-| 27-encryption-private-vault      | 60    | 16803     | 584            |
-| Total own spec                   |       | 138536    | 5228           |
+| 02-editor-blocks                 | 34    | 9255      | 398            |
+| 03-databases                     | 40    | 10140     | 506            |
+| 04-pages-workspace               | 14    | 4437      | 154            |
+| 05-linking-knowledge             | 13    | 4429      | 154            |
+| 06-page-designer                 | 87    | 14512     | 535            |
+| 07-design-marketplace            | 84    | 14017     | 514            |
+| 08-ambient-focus                 | 89    | 14461     | 533            |
+| 09-collab-sync-ai                | 23    | 5637      | 190            |
+| 10-learning-integration          | 29    | 5657      | 181            |
+| 11-permissions-security          | 101   | 30421     | 1042           |
+| 12-history-sync                  | 20    | 4959      | 179            |
+| 13-settings-i18n                 | 36    | 5880      | 260            |
+| 14-forms-sites-automations       | 20    | 3423      | 101            |
+| 15-plans-admin-export            | 24    | 3101      | 91             |
+| 16-mobile-native-accessibility   | 18    | 4536      | 174            |
+| 17-capture                       | 16    | 3940      | 150            |
+| 18-reading-annotation-ink        | 20    | 4894      | 186            |
+| 19-study-planning                | 23    | 4943      | 175            |
+| 20-courses-lms                   | 21    | 4768      | 169            |
+| 21-social-groups-tutoring        | 22    | 4878      | 172            |
+| 22-observability-testing-release | 22    | 4992      | 176            |
+| 24-arabic-regional-exams         | 30    | 5360      | 245            |
+| 25-platform-specific             | 57    | 7170      | 323            |
+| 26-local-sync-device-discovery   | 55    | 6694      | 299            |
+| 27-encryption-private-vault      | 100   | 28923     | 984            |
+| Total own spec                   |       | 211427    | 7891           |
 
 ## Excluded from goal progress
 
