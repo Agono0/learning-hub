@@ -2,7 +2,7 @@
 
 Per state and per error detail that deepens KNW-181, KNW-182, KNW-183 and KNW-184. Where this file and a parent differ, this file governs and the parent is the summary.
 
-Research: `../research/obsidian-inventory-04-graph.md`. Behavior sources only.
+Research: `../research/obsidian-inventory-01-links.md`. Behavior sources only.
 
 Migration note: any new table below says "new migration, number assigned at implementation".
 
@@ -33,7 +33,7 @@ Migration note: any new table below says "new migration, number assigned at impl
   - [ ] Never inferred.
   - [ ] One undo step.
 - **Test plan:** context tests.
-- **Sources:** `../research/obsidian-inventory-04-graph.md` (behavior only); our rules.
+- **Sources:** `../research/obsidian-inventory-01-links.md` (behavior only); our rules.
 - **Baseline:** [ ] nothing exists for this yet.
 - **Arabic and RTL:** Messages are translated and layout mirrors.
 
@@ -60,7 +60,7 @@ Migration note: any new table below says "new migration, number assigned at impl
   - [ ] Dropped count reported.
   - [ ] Trash keeps context.
 - **Test plan:** export tests.
-- **Sources:** `../research/obsidian-inventory-04-graph.md` (behavior only); our rules.
+- **Sources:** `../research/obsidian-inventory-01-links.md` (behavior only); our rules.
 - **Baseline:** [ ] nothing exists for this yet.
 - **Arabic and RTL:** Messages are translated and layout mirrors.
 
@@ -87,7 +87,7 @@ Migration note: any new table below says "new migration, number assigned at impl
   - [ ] Mutual stated.
   - [ ] Counted once.
 - **Test plan:** inverse tests.
-- **Sources:** `../research/obsidian-inventory-04-graph.md` (behavior only); our rules.
+- **Sources:** `../research/obsidian-inventory-01-links.md` (behavior only); our rules.
 - **Baseline:** [ ] nothing exists for this yet.
 - **Arabic and RTL:** Messages are translated and layout mirrors.
 
@@ -114,7 +114,7 @@ Migration note: any new table below says "new migration, number assigned at impl
   - [ ] Cycle shown.
   - [ ] Never blocks save.
 - **Test plan:** warning tests.
-- **Sources:** `../research/obsidian-inventory-04-graph.md` (behavior only); our rules.
+- **Sources:** `../research/obsidian-inventory-01-links.md` (behavior only); our rules.
 - **Baseline:** [ ] nothing exists for this yet.
 - **Arabic and RTL:** Messages are translated and layout mirrors.
 
@@ -141,7 +141,7 @@ Migration note: any new table below says "new migration, number assigned at impl
   - [ ] Deleted block states date.
   - [ ] Id never reused.
 - **Test plan:** block open tests.
-- **Sources:** `../research/obsidian-inventory-04-graph.md` (behavior only); our rules.
+- **Sources:** `../research/obsidian-inventory-01-links.md` (behavior only); our rules.
 - **Baseline:** [ ] nothing exists for this yet.
 - **Arabic and RTL:** Messages are translated and layout mirrors.
 
@@ -168,7 +168,7 @@ Migration note: any new table below says "new migration, number assigned at impl
   - [ ] Paste states which.
   - [ ] Count excludes jumps.
 - **Test plan:** block copy tests.
-- **Sources:** `../research/obsidian-inventory-04-graph.md` (behavior only); our rules.
+- **Sources:** `../research/obsidian-inventory-01-links.md` (behavior only); our rules.
 - **Baseline:** [ ] nothing exists for this yet.
 - **Arabic and RTL:** Messages are translated and layout mirrors.
 
@@ -195,7 +195,7 @@ Migration note: any new table below says "new migration, number assigned at impl
   - [ ] Picker shows both.
   - [ ] Unresolved offers repair.
 - **Test plan:** anchor tests.
-- **Sources:** `../research/obsidian-inventory-04-graph.md` (behavior only); our rules.
+- **Sources:** `../research/obsidian-inventory-01-links.md` (behavior only); our rules.
 - **Baseline:** [ ] nothing exists for this yet.
 - **Arabic and RTL:** Messages are translated and layout mirrors.
 
@@ -222,6 +222,6 @@ Migration note: any new table below says "new migration, number assigned at impl
   - [ ] Demoted note.
   - [ ] Rename keeps links.
 - **Test plan:** heading tests.
-- **Sources:** `../research/obsidian-inventory-04-graph.md` (behavior only); our rules.
+- **Sources:** `../research/obsidian-inventory-01-links.md` (behavior only); our rules.
 - **Baseline:** [ ] nothing exists for this yet.
 - **Arabic and RTL:** Messages are translated and layout mirrors.
