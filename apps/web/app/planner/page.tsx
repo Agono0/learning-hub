@@ -29,12 +29,14 @@ import {
   type PlannerCourse,
   type WeeklyPlanShape,
 } from '@/components/StudyPlannerMatrix'
+import { ExamPaceLines, type CoursePaceView } from '@/components/planner/ExamPaceLines'
 import { CalendarSubscriptions } from '@/components/CalendarSubscriptions'
 import { TaskPlannerBoard } from '@/components/tasks/TaskPlannerBoard'
 
 interface PlannerData {
   savedPlan: WeeklyPlanShape | null
   courses: PlannerCourse[]
+  paces?: CoursePaceView[]
   savedWeeklyMinutes: number
   savedRestDay: number | null
   exams?: { id: number; title: string; date: string }[]
@@ -46,7 +48,7 @@ export default function PlannerPage() {
   const matrixRevealRef = useGsapReveal<HTMLDivElement>()
   const { data } = useQuery<PlannerData>({
     queryKey: ['study-plan'],
-    queryFn: () => apiGet<PlannerData>('/api/study-plan'),
+    queryFn: () => apiGet<PlannerData>('/api/study-plan', { tz: new Date().getTimezoneOffset() }),
   })
 
   // Reminder engagement (F-08④): notification clicks vs sends, trailing week.
@@ -126,6 +128,8 @@ export default function PlannerPage() {
           </p>
         </ClayIn>
       )}
+
+      <ExamPaceLines paces={data?.paces ?? []} />
 
       <ClayIn delayS={staggerDelay(3)}>
         {/* GSAP moment for this page: the planner matrix rises in with a capped

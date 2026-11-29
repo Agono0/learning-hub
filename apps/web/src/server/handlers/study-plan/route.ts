@@ -12,6 +12,7 @@ import { z } from 'zod'
 import {
   deleteStudyPlan,
   generateAndSaveStudyPlan,
+  getCoursePaces,
   getPlanCourses,
   getSavedStudyPlan,
 } from '@learning-hub/db'
@@ -64,9 +65,18 @@ export async function GET(req: Request) {
 
   const courses = getPlanCourses()
   const liveWeeklyMinutes = saved?.weeklyMinutes ?? 180
+  // PLN-121: pace per course against its nearest exam. `tz` is the client's getTimezoneOffset().
+  const tz = Number(url.searchParams.get('tz'))
+  const today = dayKey(new Date(), Number.isFinite(tz) ? Math.max(-840, Math.min(840, tz)) : 0)
+  const paces = getCoursePaces({
+    today,
+    weeklyMinutes: liveWeeklyMinutes,
+    restDay: saved?.restDay ?? null,
+  })
   return Response.json({
     savedPlan: saved ? (saved.plan as unknown as WeeklyPlan) : null,
     courses,
+    paces,
     savedWeeklyMinutes: liveWeeklyMinutes,
     savedRestDay: saved?.restDay ?? null,
   })
