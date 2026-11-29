@@ -815,5 +815,14 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-4962..ARE-4967 exam scratch paper access rule depth (`800-exam-scratch-paper-access-rule-depth.md`)
 - ARE-4968..ARE-4973 exam scratch paper count rule depth (`801-exam-scratch-paper-count-rule-depth.md`)
 - ARE-4974..ARE-4979 exam scratch paper log rule depth (`802-exam-scratch-paper-log-rule-depth.md`)
+- ARE-4980..ARE-4985 exam desk check before start rule depth (`803-exam-desk-check-before-start-rule-depth.md`)
+- ARE-4986..ARE-4991 exam desk check wording rule depth (`804-exam-desk-check-wording-rule-depth.md`)
+- ARE-4992..ARE-4997 exam desk check remote rule depth (`805-exam-desk-check-remote-rule-depth.md`)
+- ARE-4998..ARE-5003 exam desk check consent rule depth (`806-exam-desk-check-consent-rule-depth.md`)
+- ARE-5004..ARE-5009 exam desk check access rule depth (`807-exam-desk-check-access-rule-depth.md`)
+- ARE-5010..ARE-5015 exam desk check time rule depth (`808-exam-desk-check-time-rule-depth.md`)
+- ARE-5016..ARE-5021 exam desk check result rule depth (`809-exam-desk-check-result-rule-depth.md`)
+- ARE-5022..ARE-5027 exam desk check privacy rule depth (`810-exam-desk-check-privacy-rule-depth.md`)
+- ARE-5028..ARE-5033 exam desk check log rule depth (`811-exam-desk-check-log-rule-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
