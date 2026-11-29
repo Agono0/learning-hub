@@ -20,6 +20,8 @@ import {
   userSettings,
 } from './schema'
 import { withTransaction } from './transaction'
+import { computeRecordNaturalKey } from './sync'
+import { listTombstones } from './repos/sync-meta'
 
 export type QuoteTuple = [text: string, author: string, context: string, tags: string[]]
 
@@ -1251,7 +1253,18 @@ export function seedCuratedData(database?: LearningHubDB): SeedCuratedReport {
         .all()
         .map((r) => r.text),
     )
-    const missingQuotes = CURATED_QUOTES.filter(([text]) => !existingTexts.has(text))
+    // A curated quote the user deleted stays deleted: its natural key is in sync_tombstones.
+    // Tombstones live in the global database. When another database is injected the check is
+    // skipped (same rule as pendingTombstone for a custom db).
+    const deletedKeys =
+      !database || database === getDb()
+        ? new Set(listTombstones({ tableName: 'quotes' }).map((t) => t.recordKey))
+        : new Set<string>()
+    const missingQuotes = CURATED_QUOTES.filter(
+      ([text, author]) =>
+        !existingTexts.has(text) &&
+        !deletedKeys.has(computeRecordNaturalKey('quotes', { text, author }) ?? ''),
+    )
     if (missingQuotes.length > 0) {
       tx.insert(quotes)
         .values(

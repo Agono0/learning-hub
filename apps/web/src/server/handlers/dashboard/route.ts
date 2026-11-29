@@ -14,6 +14,7 @@ import {
   examDates,
   focusSessions,
   getDailyQuest,
+  getDailyQuote,
   getDueCardCount,
   getOpenFocusSession,
   getStreakRow,
@@ -22,7 +23,6 @@ import {
   journalEntries,
   lessonProgress,
   lessons,
-  listQuotes,
   quests,
   quotes,
   streaks,
@@ -93,14 +93,6 @@ function isFreshStartMoment(d: Date): boolean {
   return d.getUTCDay() === 1 || d.getUTCDate() === 1
 }
 
-function hashString(s: string): number {
-  let h = 0
-  for (let i = 0; i < s.length; i++) {
-    h = (h * 31 + s.charCodeAt(i)) | 0
-  }
-  return Math.abs(h)
-}
-
 /** GET /api/dashboard */
 export const GET = withRoute(async (): Promise<Response> => {
   const now = new Date()
@@ -111,8 +103,7 @@ export const GET = withRoute(async (): Promise<Response> => {
   const streakRow = getStreakRow({ now })
   const { total: xpTotal, today: xpToday } = getXpTotals({ now })
 
-  const { quotes: allQuotes } = listQuotes({ limit: 500 })
-  const quote = allQuotes.length ? allQuotes[hashString(today) % allQuotes.length] : null
+  const { quote } = getDailyQuote({ date: today })
 
   const todayQuest = getDailyQuest(today)
 

@@ -57,6 +57,7 @@ export default function QuotesPage() {
     mutationFn: (q: QuoteRow) =>
       apiSend('/api/quotes', 'PATCH', { id: q.id, favorite: !q.favorite }),
     onSuccess: () => void qc.invalidateQueries({ queryKey: ['quotes'] }),
+    onError: () => void qc.invalidateQueries({ queryKey: ['quotes'] }),
   })
 
   const filtered = useMemo(() => {
@@ -86,6 +87,10 @@ export default function QuotesPage() {
       <div ref={heroRef} className="panel border-indigo-500/30 text-center">
         {daily.isLoading ? (
           <Skeleton className="mx-auto h-24 w-full max-w-md" />
+        ) : daily.isError ? (
+          <Callout tone="danger" title="Couldn't load today's quote">
+            {(daily.error as Error | null)?.message ?? 'Please try again in a moment.'}
+          </Callout>
         ) : daily.data?.quote ? (
           <>
             <p className="text-lg font-medium leading-relaxed text-strong">
@@ -135,6 +140,11 @@ export default function QuotesPage() {
             onChange={(e) => setForm({ ...form, tags: e.target.value })}
           />
         </div>
+        {addQuote.isError && (
+          <Callout tone="danger" title="Couldn't save the quote">
+            {(addQuote.error as Error | null)?.message ?? 'Please try again.'}
+          </Callout>
+        )}
         <Button
           variant="primary"
           onClick={() => addQuote.mutate()}
@@ -176,6 +186,12 @@ export default function QuotesPage() {
         value={tag}
         onChange={setTag}
       />
+
+      {toggleFavorite.isError && (
+        <Callout tone="danger" title="Couldn't update the favourite">
+          {(toggleFavorite.error as Error | null)?.message ?? 'Please try again.'}
+        </Callout>
+      )}
 
       {/* library grid */}
       {all.isLoading ? (
