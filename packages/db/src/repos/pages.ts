@@ -25,6 +25,7 @@ import { workspacePages, workspacePageBodies, workspacePageAliases } from '../sc
 import { withTransaction } from '../transaction'
 import { assertStoredWorkspace } from './workspaces'
 import { rebuildWorkspacePageLinks, storedPageBacklinks } from './page-links'
+import { reindexPageTags } from './note-tag-index'
 import { getPageTree, invalidatePageBlocks, readPageBlocks, reuseBlockIds } from './blocks'
 import {
   readHistoryVersion,
@@ -148,6 +149,7 @@ export function createStoredPage(
       .run()
     invalidatePageBlocks(handle, page.id)
     rebuildWorkspacePageLinks(handle, input.workspaceId)
+    reindexPageTags(handle, input.workspaceId, page.id)
     return page
   }, db)
 }
@@ -207,6 +209,7 @@ export function updateStoredPage(
       })
     }
     rebuildWorkspacePageLinks(handle, workspaceId)
+    reindexPageTags(handle, workspaceId, id)
     return change.changed[0]
   }, db)
 }
@@ -280,6 +283,7 @@ export function restoreStoredPageVersion(
       .run()
     invalidatePageBlocks(handle, id)
     rebuildWorkspacePageLinks(handle, workspaceId)
+    reindexPageTags(handle, workspaceId, id)
     const newVersion = recordPageRestore(handle, {
       pageId: id,
       fromVersion: target.version,
