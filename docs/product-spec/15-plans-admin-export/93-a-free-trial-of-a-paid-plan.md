@@ -61,14 +61,14 @@ Read in the tree before writing:
 - **Rules and edge cases:**
   - 1. Two mails per trial, per the mail discipline's one-decision-one-mail rule, because a trial drip campaign is marketing automation aimed at someone still deciding whether to trust us.
   - 2. Each mail states the end date, the plan, and the two facts that matter: nothing is charged without subscribing, and the data stays either way, per the no-surprise discipline, because those two sentences are the entire reason the mails exist.
-  - 3. The mails stop the moment the workspace subscribes, checked at send time, per RNR-003's suppression discipline, because a "your trial is ending" mail to a paying customer is a contradiction in their inbox.
+  - 3. The mails stop the moment the workspace subscribes, checked at send time, per RNM-003's suppression discipline, because a "your trial is ending" mail to a paying customer is a contradiction in their inbox.
   - 4. The recipient follows the billing-contact rules (BCT-003's family), because trial mail is billing mail.
   - 5. A test runs the clock through both mails, asserts suppression on subscribe and the stated contents.
 - **Data:** the mail log rows.
 - **API and events:** a scheduler hook. Event `plan.trial_reminded`.
 - **UI:** the mails.
 - **Repo placement:** the billing service (`new`), tests (`new`).
-- **Dependencies:** TRI-001, MLG-001, RNR-003, BCT-003.
+- **Dependencies:** TRI-001, MLG-001, RNM-003, BCT-003.
 - **Acceptance:**
   - [ ] Two mails only.
   - [ ] Date, no-charge, data-stays facts.
