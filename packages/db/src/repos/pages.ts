@@ -25,6 +25,7 @@ import { workspacePages, workspacePageBodies, workspacePageAliases } from '../sc
 import { withTransaction } from '../transaction'
 import { assertStoredWorkspace } from './workspaces'
 import { rebuildWorkspacePageLinks, storedPageBacklinks } from './page-links'
+import { renameLinksInWorkspace } from './page-graph'
 import { getPageTree, invalidatePageBlocks, readPageBlocks, reuseBlockIds } from './blocks'
 import {
   readHistoryVersion,
@@ -179,6 +180,17 @@ export function updateStoredPage(
     if (markdown !== undefined) patchPage(pages, id, workspaceId, {})
     const change = patchPage(pages, id, workspaceId, metadata)
     save(handle, change)
+    const before = pages.get(id)
+    if (before && change.changed[0] && before.title !== change.changed[0].title)
+      // Links written by the old title follow the new one, in this same transaction.
+      renameLinksInWorkspace(
+        handle,
+        workspaceId,
+        id,
+        before.title,
+        change.changed[0].title,
+        Date.now(),
+      )
     if (markdown !== undefined) {
       // A Markdown save keeps the id of every block that is unchanged (same type, text and ordinal),
       // so workspace_page_links.source_block_id and block permalinks survive an edit.
