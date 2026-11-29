@@ -325,7 +325,7 @@ export function DynamicAssessmentStudio() {
                 </div>
               </div>
 
-              <div className="p-3.5 rounded-lg bg-neutral-50 dark:bg-(--hub-panel-2) border border-neutral-200 dark:border-(--hub-border) text-xs text-secondary leading-relaxed">
+              <div className="panel-inset p-3.5 text-xs text-secondary leading-relaxed">
                 <strong className="text-strong block mb-1">Context:</strong>
                 {scenario.preTestProblem.context}
               </div>
@@ -408,7 +408,7 @@ export function DynamicAssessmentStudio() {
               </div>
 
               {preTestSubmitted && (
-                <div className="p-4 rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-neutral-50/50 dark:bg-(--hub-panel-2)/40 text-xs space-y-1.5">
+                <div className="panel-inset p-4 text-xs space-y-1.5">
                   <span className="font-bold text-strong block">Structural Concept Analysis:</span>
                   <p className="text-secondary leading-relaxed">
                     {scenario.preTestProblem.explanation}
@@ -452,7 +452,7 @@ export function DynamicAssessmentStudio() {
                   </Button>
                 </div>
 
-                <div className="p-3.5 rounded-lg bg-neutral-50 dark:bg-(--hub-panel-2) border border-neutral-200 dark:border-(--hub-border) text-xs text-secondary leading-relaxed">
+                <div className="panel-inset p-3.5 text-xs text-secondary leading-relaxed">
                   <strong className="text-strong block mb-1">Context:</strong>
                   {scenario.mediatedProblem.context}
                 </div>
@@ -586,7 +586,7 @@ export function DynamicAssessmentStudio() {
                 </div>
               </div>
 
-              <div className="p-3.5 rounded-lg bg-neutral-50 dark:bg-(--hub-panel-2) border border-neutral-200 dark:border-(--hub-border) text-xs text-secondary leading-relaxed">
+              <div className="panel-inset p-3.5 text-xs text-secondary leading-relaxed">
                 <strong className="text-strong block mb-1">Context:</strong>
                 {scenario.postTestProblem.context}
               </div>
@@ -661,7 +661,7 @@ export function DynamicAssessmentStudio() {
               </div>
 
               {postTestSubmitted && (
-                <div className="p-4 rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-neutral-50/50 dark:bg-(--hub-panel-2)/40 text-xs space-y-1.5">
+                <div className="panel-inset p-4 text-xs space-y-1.5">
                   <span className="font-bold text-strong block">
                     Comprehensive Post-Test Explanation:
                   </span>
@@ -859,7 +859,7 @@ export function DynamicAssessmentStudio() {
 
             {/* Feuerstein Mediated Learning Criteria Accordion */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
-              <div className="p-4 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-neutral-50/50 dark:bg-(--hub-panel-2)/30 space-y-1.5 text-xs">
+              <div className="panel-inset p-4 space-y-1.5 text-xs">
                 <span className="font-bold text-indigo-600 dark:text-indigo-400 block">
                   1. Intentionality & Reciprocity
                 </span>
@@ -869,7 +869,7 @@ export function DynamicAssessmentStudio() {
                 </p>
               </div>
 
-              <div className="p-4 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-neutral-50/50 dark:bg-(--hub-panel-2)/30 space-y-1.5 text-xs">
+              <div className="panel-inset p-4 space-y-1.5 text-xs">
                 <span className="font-bold text-indigo-600 dark:text-indigo-400 block">
                   2. Meaning Transcendence
                 </span>
@@ -879,7 +879,7 @@ export function DynamicAssessmentStudio() {
                 </p>
               </div>
 
-              <div className="p-4 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-neutral-50/50 dark:bg-(--hub-panel-2)/30 space-y-1.5 text-xs">
+              <div className="panel-inset p-4 space-y-1.5 text-xs">
                 <span className="font-bold text-indigo-600 dark:text-indigo-400 block">
                   3. Mediation of Competence
                 </span>
@@ -930,10 +930,7 @@ export function DynamicAssessmentStudio() {
                 }
 
                 return (
-                  <div
-                    key={probe.id}
-                    className="p-5 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-neutral-50/40 dark:bg-(--hub-panel-2)/20 space-y-4"
-                  >
+                  <div key={probe.id} className="panel-inset p-5 space-y-4">
                     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-200 dark:border-(--hub-border) pb-2.5">
                       <div className="flex items-center gap-2">
                         <Badge tone={distanceBadge[probe.distance].tone} className="text-[10px]">

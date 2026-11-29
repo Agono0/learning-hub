@@ -226,7 +226,7 @@ export function MetacognitiveCalibrationCard({
       {/* Metric Cards Row */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {/* Brier Score */}
-        <div className="p-3.5 rounded-xl bg-neutral-50 dark:bg-neutral-800/40 border border-neutral-200/70 dark:border-neutral-700/50">
+        <div className="panel-inset p-3.5">
           <div className="text-[11px] font-semibold uppercase tracking-wider text-tertiary dark:text-faint flex items-center justify-between">
             <span>Brier Score</span>
             <span className="text-[10px] text-faint">0.0 = Perfect</span>
@@ -240,7 +240,7 @@ export function MetacognitiveCalibrationCard({
         </div>
 
         {/* Metacognitive Bias */}
-        <div className="p-3.5 rounded-xl bg-neutral-50 dark:bg-neutral-800/40 border border-neutral-200/70 dark:border-neutral-700/50">
+        <div className="panel-inset p-3.5">
           <div className="text-[11px] font-semibold uppercase tracking-wider text-tertiary dark:text-faint">
             Introspection Bias
           </div>
@@ -268,7 +268,7 @@ export function MetacognitiveCalibrationCard({
         </div>
 
         {/* Average Confidence */}
-        <div className="p-3.5 rounded-xl bg-neutral-50 dark:bg-neutral-800/40 border border-neutral-200/70 dark:border-neutral-700/50">
+        <div className="panel-inset p-3.5">
           <div className="text-[11px] font-semibold uppercase tracking-wider text-tertiary dark:text-faint">
             Mean JOL Estimate
           </div>
@@ -279,7 +279,7 @@ export function MetacognitiveCalibrationCard({
         </div>
 
         {/* Actual Recall */}
-        <div className="p-3.5 rounded-xl bg-neutral-50 dark:bg-neutral-800/40 border border-neutral-200/70 dark:border-neutral-700/50">
+        <div className="panel-inset p-3.5">
           <div className="text-[11px] font-semibold uppercase tracking-wider text-tertiary dark:text-faint">
             Empirical Recall
           </div>
@@ -293,7 +293,7 @@ export function MetacognitiveCalibrationCard({
       {/* Calibration Graph & Friction Guidance Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start">
         {/* SVG Calibration Curve */}
-        <div className="rounded-xl p-4 bg-neutral-50/70 dark:bg-neutral-800/30 border border-neutral-200 dark:border-neutral-800">
+        <div className="panel-inset p-4">
           <div className="flex items-center justify-between mb-3">
             <h4 className="text-xs font-semibold uppercase tracking-wider text-neutral-700 dark:text-secondary">
               Calibration Curve (Confidence vs. Recall)
@@ -475,7 +475,7 @@ export function MetacognitiveCalibrationCard({
           </div>
 
           {/* Mini Calibration Challenge */}
-          <div className="p-4 rounded-xl bg-neutral-50 dark:bg-neutral-800/50 border border-neutral-200 dark:border-neutral-700/70 space-y-3">
+          <div className="panel-inset p-4 space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-xs font-semibold uppercase tracking-wider text-neutral-600 dark:text-faint flex items-center gap-1.5">
                 <Play className="h-3.5 w-3.5 text-ac-text fill-indigo-500" />

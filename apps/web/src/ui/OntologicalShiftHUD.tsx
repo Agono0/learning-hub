@@ -107,7 +107,7 @@ export function OntologicalShiftHUD({
       {/* 4 Core Quantitative Metrics */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         {/* Metric 1: Conceptual Shift Readiness */}
-        <div className="p-3 rounded-xl bg-neutral-50 dark:bg-(--hub-panel-2) border border-neutral-200 dark:border-(--hub-border) space-y-1.5">
+        <div className="panel-inset p-3 space-y-1.5">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-semibold text-secondary flex items-center gap-1">
               <Sparkles className="w-3.5 h-3.5 text-ac-text" />
@@ -122,7 +122,7 @@ export function OntologicalShiftHUD({
         </div>
 
         {/* Metric 2: Posner Accommodation Index */}
-        <div className="p-3 rounded-xl bg-neutral-50 dark:bg-(--hub-panel-2) border border-neutral-200 dark:border-(--hub-border) space-y-1.5">
+        <div className="panel-inset p-3 space-y-1.5">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-semibold text-secondary flex items-center gap-1">
               <Activity className="w-3.5 h-3.5 text-ac-text" />
@@ -139,7 +139,7 @@ export function OntologicalShiftHUD({
         </div>
 
         {/* Metric 3: Ontological Discrepancy Gap */}
-        <div className="p-3 rounded-xl bg-neutral-50 dark:bg-(--hub-panel-2) border border-neutral-200 dark:border-(--hub-border) space-y-1.5">
+        <div className="panel-inset p-3 space-y-1.5">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-semibold text-secondary flex items-center gap-1">
               <Layers className="w-3.5 h-3.5 text-status-warning-text" />
@@ -154,7 +154,7 @@ export function OntologicalShiftHUD({
         </div>
 
         {/* Metric 4: Synthetic Model Compromise Risk */}
-        <div className="p-3 rounded-xl bg-neutral-50 dark:bg-(--hub-panel-2) border border-neutral-200 dark:border-(--hub-border) space-y-1.5">
+        <div className="panel-inset p-3 space-y-1.5">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-semibold text-secondary flex items-center gap-1">
               <AlertTriangle className="w-3.5 h-3.5 text-danger-text" />
@@ -172,7 +172,7 @@ export function OntologicalShiftHUD({
       {/* Cognitive Heuristics Breakdown */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
         {/* Dominant P-Prim */}
-        <div className="p-3 rounded-xl bg-neutral-50/70 dark:bg-(--hub-panel-2)/60 border border-neutral-200 dark:border-(--hub-border) space-y-1">
+        <div className="panel-inset p-3 space-y-1">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-strong flex items-center gap-1.5">
               <Brain className="w-3.5 h-3.5 text-status-warning-text" />
@@ -185,7 +185,7 @@ export function OntologicalShiftHUD({
         </div>
 
         {/* 4 Posner Conditions Breakdown */}
-        <div className="p-3 rounded-xl bg-neutral-50/70 dark:bg-(--hub-panel-2)/60 border border-neutral-200 dark:border-(--hub-border) space-y-1.5">
+        <div className="panel-inset p-3 space-y-1.5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-strong flex items-center gap-1.5">
               <CheckCircle2 className="w-3.5 h-3.5 text-status-success-text" />

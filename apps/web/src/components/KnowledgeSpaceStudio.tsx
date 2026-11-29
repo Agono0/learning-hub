@@ -468,10 +468,7 @@ export function KnowledgeSpaceStudio() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {activeStructure?.domainItems.map((item) => (
-              <div
-                key={item.id}
-                className="p-4 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50/60 dark:bg-neutral-800/30 space-y-2"
-              >
+              <div key={item.id} className="panel-inset p-4 space-y-2">
                 <div className="flex items-start justify-between gap-2">
                   <h5 className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">
                     {item.title}
@@ -590,10 +587,7 @@ export function KnowledgeSpaceStudio() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {deck.map((card) => (
-              <div
-                key={card.id}
-                className="p-4 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800/60 shadow-xs space-y-3"
-              >
+              <div key={card.id} className="panel-inset p-4 space-y-3">
                 <div className="flex items-center justify-between">
                   <Badge
                     tone={

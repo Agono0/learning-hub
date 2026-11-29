@@ -101,7 +101,7 @@ export function InquiryHUD({ metrics, activeLabTitle, className = '' }: InquiryH
       {/* Primary Metrics Grid */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {/* 1. VOTAT Rigor Index */}
-        <div className="p-3 rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-neutral-50/50 dark:bg-(--hub-panel-2)/40 space-y-1">
+        <div className="panel-inset p-3 space-y-1">
           <div className="flex items-center justify-between text-xs text-secondary">
             <span>VOTAT Rigor (VRI)</span>
             <Target className="w-3.5 h-3.5 text-status-success-text" />
@@ -116,7 +116,7 @@ export function InquiryHUD({ metrics, activeLabTitle, className = '' }: InquiryH
         </div>
 
         {/* 2. Confirmation Bias Index */}
-        <div className="p-3 rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-neutral-50/50 dark:bg-(--hub-panel-2)/40 space-y-1">
+        <div className="panel-inset p-3 space-y-1">
           <div className="flex items-center justify-between text-xs text-secondary">
             <span>Confirmation Bias</span>
             {metrics.confirmationBiasIndex > 0.75 ? (
@@ -135,7 +135,7 @@ export function InquiryHUD({ metrics, activeLabTitle, className = '' }: InquiryH
         </div>
 
         {/* 3. Anomalous Data Resolution */}
-        <div className="p-3 rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-neutral-50/50 dark:bg-(--hub-panel-2)/40 space-y-1">
+        <div className="panel-inset p-3 space-y-1">
           <div className="flex items-center justify-between text-xs text-secondary">
             <span>Anomaly Resolution</span>
             <RotateCcw className="w-3.5 h-3.5 text-ac-text" />
@@ -150,7 +150,7 @@ export function InquiryHUD({ metrics, activeLabTitle, className = '' }: InquiryH
         </div>
 
         {/* 4. Scientific Discovery Index */}
-        <div className="p-3 rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-neutral-50/50 dark:bg-(--hub-panel-2)/40 space-y-1">
+        <div className="panel-inset p-3 space-y-1">
           <div className="flex items-center justify-between text-xs text-secondary">
             <span>Discovery Index</span>
             <FlaskConical className="w-3.5 h-3.5 text-status-success-text dark:text-status-success-text" />
@@ -185,7 +185,7 @@ export function InquiryHUD({ metrics, activeLabTitle, className = '' }: InquiryH
       </div>
 
       {/* Qualitative Diagnostic & Pedagogical Advice */}
-      <div className="p-3 rounded-lg bg-neutral-50 dark:bg-(--hub-panel-2)/50 border border-neutral-200 dark:border-(--hub-border) text-xs space-y-1">
+      <div className="panel-inset p-3 text-xs space-y-1">
         <div className="flex items-center gap-1.5 font-semibold text-strong">
           <GraduationCap className="w-3.5 h-3.5 text-status-success-text" />
           <span>Scientific Discovery Diagnostic</span>

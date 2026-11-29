@@ -176,7 +176,7 @@ export function CounterfactualStudio() {
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               {/* Left Column: Factual Evidence Input */}
-              <div className="space-y-4 rounded-xl p-4 bg-neutral-50 dark:bg-(--hub-sunken) border border-neutral-200 dark:border-(--hub-border)">
+              <div className="panel-inset space-y-4 p-4">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold uppercase tracking-wider text-secondary">
                     Step 1: Factual Evidence (Observed History)
@@ -281,7 +281,7 @@ export function CounterfactualStudio() {
               </div>
 
               {/* Right Column: Counterfactual Action & Outcome */}
-              <div className="space-y-4 rounded-xl p-4 bg-neutral-50 dark:bg-(--hub-sunken) border border-neutral-200 dark:border-(--hub-border)">
+              <div className="panel-inset space-y-4 p-4">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold uppercase tracking-wider text-secondary">
                     Steps 2 &amp; 3: Hypothetical Action do(X=x*)
@@ -408,10 +408,7 @@ export function CounterfactualStudio() {
                     .map((v) => {
                       const isIntervened = interventions[v.id] !== undefined
                       return (
-                        <div
-                          key={v.id}
-                          className="p-3 rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-neutral-50 dark:bg-(--hub-sunken) space-y-2"
-                        >
+                        <div key={v.id} className="panel-inset p-3 space-y-2">
                           <div className="flex items-center justify-between">
                             <span className="text-xs font-semibold text-strong">{v.name}</span>
                             <Button
@@ -466,7 +463,7 @@ export function CounterfactualStudio() {
                   Downstream Structural Effects
                 </h4>
 
-                <div className="rounded-xl p-4 bg-neutral-50 dark:bg-(--hub-sunken) border border-neutral-200 dark:border-(--hub-border) space-y-4">
+                <div className="panel-inset p-4 space-y-4">
                   <div className="flex items-center justify-between pb-3 border-b border-neutral-200 dark:border-(--hub-border)">
                     <div>
                       <div className="text-xs font-medium text-secondary">
@@ -608,10 +605,7 @@ export function CounterfactualStudio() {
               </h4>
 
               {dSepAnalysis.paths.map((p, idx) => (
-                <div
-                  key={idx}
-                  className="p-3 rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-neutral-50 dark:bg-(--hub-sunken) space-y-2 text-xs"
-                >
+                <div key={idx} className="panel-inset p-3 space-y-2 text-xs">
                   <div className="flex items-center justify-between">
                     <span className="font-mono font-medium text-strong">{p.nodes.join(' ↔ ')}</span>
                     <Badge tone={p.isBlocked ? 'success' : 'danger'}>
@@ -651,10 +645,7 @@ export function CounterfactualStudio() {
               {getStandardDiagnosticProblems().map((prob) => {
                 const selectedOption = diagnosticResponses[prob.id]
                 return (
-                  <div
-                    key={prob.id}
-                    className="p-4 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-neutral-50 dark:bg-(--hub-sunken) space-y-3"
-                  >
+                  <div key={prob.id} className="panel-inset p-4 space-y-3">
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-bold uppercase tracking-wider text-secondary">
                         {prob.title}

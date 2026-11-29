@@ -342,7 +342,7 @@ export function InterleavingStudio({
                   <Badge tone="neutral">{currentProblem.title}</Badge>
                 </div>
 
-                <div className="rounded-xl border border-neutral-200/50 dark:border-(--hub-border)/50 bg-white/40 dark:bg-(--hub-panel)/40 p-4">
+                <div className="panel-inset p-4">
                   <Markdown className="text-sm leading-relaxed">{currentProblem.prompt}</Markdown>
                 </div>
 
@@ -609,10 +609,7 @@ export function InterleavingStudio({
             </p>
             <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
               {deckCards.slice(0, 6).map((card) => (
-                <div
-                  key={card.id}
-                  className="rounded-xl border border-neutral-200/50 dark:border-(--hub-border)/50 bg-white/40 dark:bg-(--hub-panel)/40 p-3"
-                >
+                <div key={card.id} className="panel-inset p-3">
                   <div className="mb-1.5 flex items-center justify-between gap-2">
                     <Badge tone="cyan">{card.metadata.categoryId}</Badge>
                     <span className="text-[10px] text-tertiary tabular-nums">
@@ -641,7 +638,7 @@ export function InterleavingStudio({
       )}
 
       {/* Guiding heuristic */}
-      <div className="flex items-start gap-2 rounded-xl border border-neutral-200/50 dark:border-(--hub-border)/50 bg-white/40 dark:bg-(--hub-panel)/40 p-3 text-xs leading-relaxed text-tertiary">
+      <div className="panel-inset flex items-start gap-2 p-3 text-xs leading-relaxed text-tertiary">
         <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-status-warning-text" />
         <span>
           <strong className="text-strong">How to use this studio:</strong> pick the category by

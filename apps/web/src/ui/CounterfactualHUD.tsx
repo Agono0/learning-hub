@@ -53,7 +53,7 @@ export function CounterfactualHUD({
 
         <div className="flex items-center gap-2">
           <Badge tone={getLadderTone()}>{getLadderLabel()}</Badge>
-          <div className="flex items-baseline gap-1 bg-neutral-50 dark:bg-(--hub-sunken) px-2.5 py-1 rounded-md border border-neutral-200 dark:border-(--hub-border)">
+          <div className="panel-inset flex items-baseline gap-1 px-2.5 py-1">
             <span className="text-xs text-secondary">Causal Fluency:</span>
             <span className="text-base font-bold text-strong">{`${masteryScore}%`}</span>
           </div>
@@ -63,7 +63,7 @@ export function CounterfactualHUD({
       {/* Grid of Key Causal Telemetry Metrics */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
         {/* Metric 1: Causal Lift */}
-        <div className="rounded-lg p-3 border border-neutral-200 dark:border-(--hub-border) bg-neutral-50 dark:bg-(--hub-sunken)">
+        <div className="panel-inset p-3">
           <div className="flex items-center justify-between mb-1.5">
             <span className="flex items-center gap-1.5 text-xs font-medium text-secondary">
               <Zap className="h-3.5 w-3.5 text-status-warning-text" />
@@ -89,7 +89,7 @@ export function CounterfactualHUD({
         </div>
 
         {/* Metric 2: Interventions & Graph Surgery */}
-        <div className="rounded-lg p-3 border border-neutral-200 dark:border-(--hub-border) bg-neutral-50 dark:bg-(--hub-sunken)">
+        <div className="panel-inset p-3">
           <div className="flex items-center justify-between mb-1.5">
             <span className="flex items-center gap-1.5 text-xs font-medium text-secondary">
               <Layers className="h-3.5 w-3.5 text-blue-500" />
@@ -111,7 +111,7 @@ export function CounterfactualHUD({
         </div>
 
         {/* Metric 3: Backdoor Criterion Status */}
-        <div className="rounded-lg p-3 border border-neutral-200 dark:border-(--hub-border) bg-neutral-50 dark:bg-(--hub-sunken)">
+        <div className="panel-inset p-3">
           <div className="flex items-center justify-between mb-1.5">
             <span className="flex items-center gap-1.5 text-xs font-medium text-secondary">
               <ShieldCheck className="h-3.5 w-3.5 text-status-success-text" />
@@ -137,7 +137,7 @@ export function CounterfactualHUD({
       </div>
 
       {/* Summary Narrative Banner */}
-      <div className="flex items-center justify-between rounded-lg bg-neutral-50 dark:bg-(--hub-sunken) p-2.5 border border-neutral-200 dark:border-(--hub-border) text-xs">
+      <div className="panel-inset flex items-center justify-between p-2.5 text-xs">
         <div className="flex items-center gap-2 truncate">
           {confounderRisk === 'HIGH' ? (
             <AlertTriangle className="h-4 w-4 text-danger-text shrink-0" />

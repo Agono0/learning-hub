@@ -212,7 +212,7 @@ export function FeynmanExplanationCard({
             {report.suggestedGapCards.map((card, i) => (
               <div
                 key={i}
-                className="flex items-center justify-between gap-3 rounded-lg border border-neutral-200/60 bg-white/60 p-2.5 text-xs dark:border-(--hub-border) dark:bg-(--hub-panel)/60"
+                className="panel-inset flex items-center justify-between gap-3 p-2.5 text-xs"
               >
                 <div className="min-w-0 flex-1 space-y-0.5">
                   <p className="font-medium text-neutral-800 dark:text-neutral-200">{card.front}</p>

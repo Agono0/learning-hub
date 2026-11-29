@@ -83,7 +83,7 @@ export function KnowledgeSpaceHUD({
       {/* Main telemetry metrics grid */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {/* Metric 1: Diagnosed Knowledge State */}
-        <div className="p-3 rounded-lg bg-neutral-50 dark:bg-neutral-800/40 border border-neutral-200/70 dark:border-neutral-700/50">
+        <div className="panel-inset p-3">
           <div className="flex items-center justify-between text-neutral-500 dark:text-neutral-400 mb-1">
             <span className="text-xs font-medium">State Cardinality |K|</span>
             <Layers className="w-3.5 h-3.5" aria-hidden="true" />
@@ -119,7 +119,7 @@ export function KnowledgeSpaceHUD({
         </div>
 
         {/* Metric 3: Belief Entropy Convergence */}
-        <div className="p-3 rounded-lg bg-neutral-50 dark:bg-neutral-800/40 border border-neutral-200/70 dark:border-neutral-700/50">
+        <div className="panel-inset p-3">
           <div className="flex items-center justify-between text-neutral-500 dark:text-neutral-400 mb-1">
             <span className="text-xs font-medium">Belief Entropy H(P)</span>
             <Activity className="w-3.5 h-3.5" aria-hidden="true" />
@@ -134,7 +134,7 @@ export function KnowledgeSpaceHUD({
         </div>
 
         {/* Metric 4: Bayesian Confidence */}
-        <div className="p-3 rounded-lg bg-neutral-50 dark:bg-neutral-800/40 border border-neutral-200/70 dark:border-neutral-700/50">
+        <div className="panel-inset p-3">
           <div className="flex items-center justify-between text-neutral-500 dark:text-neutral-400 mb-1">
             <span className="text-xs font-medium">Diagnosis Confidence</span>
             <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />

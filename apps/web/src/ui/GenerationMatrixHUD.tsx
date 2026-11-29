@@ -150,7 +150,7 @@ export function GenerationMatrixHUD({
       </div>
 
       {/* Challenge Box */}
-      <div className="mt-5 rounded-xl border border-neutral-200/80 bg-neutral-50/70 p-4 dark:border-(--hub-border) dark:bg-(--hub-panel-2)/60">
+      <div className="panel-inset mt-5 p-4">
         <div className="text-xs font-semibold uppercase tracking-wider text-tertiary dark:text-faint">
           Generation Challenge
         </div>

@@ -208,7 +208,7 @@ export function PeerInstructionStudio() {
             </div>
 
             {/* Premise Context */}
-            <div className="p-3.5 rounded-lg bg-neutral-50 dark:bg-(--hub-panel-2)/60 border border-neutral-200 dark:border-(--hub-border) text-xs space-y-1">
+            <div className="panel-inset p-3.5 text-xs space-y-1">
               <span className="font-semibold text-strong flex items-center gap-1.5">
                 <Compass className="w-3.5 h-3.5 text-status-info-text" />
                 Underlying Physical Premise:
@@ -258,7 +258,7 @@ export function PeerInstructionStudio() {
             </div>
 
             {/* Confidence Slider */}
-            <div className="p-3.5 rounded-lg bg-neutral-50 dark:bg-(--hub-panel-2)/60 border border-neutral-200 dark:border-(--hub-border) space-y-2">
+            <div className="panel-inset p-3.5 space-y-2">
               <div className="flex items-center justify-between text-xs">
                 <span className="font-semibold text-secondary">Your Confidence Level:</span>
                 <span className="font-mono font-bold text-strong">
@@ -353,10 +353,7 @@ export function PeerInstructionStudio() {
                   const pct = suite.q1ClassroomVoteDistribution[opt.id] ?? 0.33
                   const isYourChoice = q1InitialVote === opt.id
                   return (
-                    <div
-                      key={opt.id}
-                      className="p-2.5 rounded-lg bg-neutral-50 dark:bg-(--hub-panel-2)/60 border border-neutral-200 dark:border-(--hub-border) space-y-1.5 text-xs"
-                    >
+                    <div key={opt.id} className="panel-inset p-2.5 space-y-1.5 text-xs">
                       <div className="flex justify-between items-center">
                         <div className="flex items-center gap-2">
                           <span className="font-mono font-bold text-strong">
@@ -479,7 +476,7 @@ export function PeerInstructionStudio() {
                 </p>
               </div>
 
-              <div className="p-3.5 rounded-lg bg-neutral-50 dark:bg-(--hub-panel-2) border border-neutral-200 dark:border-(--hub-border) space-y-2 text-xs">
+              <div className="panel-inset p-3.5 space-y-2 text-xs">
                 <span className="font-semibold text-strong">
                   Michelle Smith et al. (Science 2009) Insight:
                 </span>
@@ -598,7 +595,7 @@ export function PeerInstructionStudio() {
             </div>
 
             {/* Revote Confidence */}
-            <div className="p-3.5 rounded-lg bg-neutral-50 dark:bg-(--hub-panel-2)/60 border border-neutral-200 dark:border-(--hub-border) space-y-2">
+            <div className="panel-inset p-3.5 space-y-2">
               <div className="flex items-center justify-between text-xs">
                 <span className="font-semibold text-secondary">Post-Discussion Confidence:</span>
                 <span className="font-mono font-bold text-strong">
@@ -760,7 +757,7 @@ export function PeerInstructionStudio() {
                 </Button>
               </div>
             ) : (
-              <div className="p-3.5 rounded-lg bg-neutral-50 dark:bg-(--hub-panel-2) border border-neutral-200 dark:border-(--hub-border) text-xs space-y-1.5">
+              <div className="panel-inset p-3.5 text-xs space-y-1.5">
                 <div>
                   <strong className="text-strong">Deep Structural Mapping: </strong>
                   <span className="text-secondary">{suite.deepStructuralMapping}</span>
