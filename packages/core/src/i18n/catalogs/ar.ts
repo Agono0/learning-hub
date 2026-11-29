@@ -69,6 +69,10 @@ export const ar: Record<string, string> = {
   'audio.mixer.preset.manage': 'إدارة الإعدادات المسبقة',
   'audio.mixer.preset.search': 'بحث في الإعدادات المسبقة',
   'audio.mixer.loweredForTonal': 'تم خفض مستوى الصوت الرئيسي إلى 70% أثناء تشغيل قناة نغمية.',
+  'audio.mixer.saveAsScene': 'حفظ كمشهد',
+  'audio.mixer.sceneNamePlaceholder': 'اسم المشهد',
+  'audio.mixer.sceneSaved': 'تم حفظ المشهد.',
+  'audio.mixer.sceneSaveFailed': 'تعذر حفظ المشهد.',
 
   // Picker family group labels
   'audio.family.noise': 'ضجيج',

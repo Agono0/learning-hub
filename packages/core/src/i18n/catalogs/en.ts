@@ -71,6 +71,10 @@ export const en: Record<string, string> = {
   'audio.mixer.preset.manage': 'Manage presets',
   'audio.mixer.preset.search': 'Search presets',
   'audio.mixer.loweredForTonal': 'Master volume was lowered to 70% while a tonal channel plays.',
+  'audio.mixer.saveAsScene': 'Save as scene',
+  'audio.mixer.sceneNamePlaceholder': 'Scene name',
+  'audio.mixer.sceneSaved': 'Scene saved.',
+  'audio.mixer.sceneSaveFailed': 'Could not save the scene.',
 
   // Picker family group labels
   'audio.family.noise': 'Noise',
