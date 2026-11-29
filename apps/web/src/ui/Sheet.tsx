@@ -1,9 +1,11 @@
 'use client'
 
-import React, { useEffect, useRef } from 'react'
+import React, { useEffect, useId } from 'react'
 import type { ReactNode } from 'react'
 import { X } from 'lucide-react'
 import { IconButton } from './IconButton'
+import { FocusTrap } from './FocusTrap'
+import { lockOverlayScroll } from '../lib/overlay-lifecycle'
 
 export interface SheetProps {
   open: boolean
@@ -12,6 +14,8 @@ export interface SheetProps {
   children: ReactNode
   /** Sticky footer (primary actions). */
   footer?: ReactNode
+  closeLabel?: string
+  dir?: 'ltr' | 'rtl' | 'auto'
 }
 
 /**
@@ -19,46 +23,18 @@ export interface SheetProps {
  * Escape and backdrop close it; body scroll is locked; focus moves into the
  * dialog on open and returns to the opener on close.
  */
-export function Sheet({ open, onClose, title, children, footer }: SheetProps) {
-  const panel = useRef<HTMLDivElement | null>(null)
-  // Latest onClose without re-running the open effect: callers pass inline
-  // arrows, and re-running would steal focus from inputs on every keystroke.
-  const onCloseRef = useRef(onClose)
+export function Sheet({
+  open,
+  onClose,
+  title,
+  children,
+  footer,
+  closeLabel = 'Close',
+  dir,
+}: SheetProps) {
+  const titleId = useId()
   useEffect(() => {
-    onCloseRef.current = onClose
-  })
-
-  useEffect(() => {
-    if (!open) return
-    const opener = document.activeElement as HTMLElement | null
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') return onCloseRef.current()
-      // Focus trap: Tab cycles inside the dialog instead of escaping into the
-      // page behind it (WAI-ARIA modal dialog pattern).
-      if (e.key !== 'Tab' || !panel.current) return
-      const focusables = panel.current.querySelectorAll<HTMLElement>(
-        'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
-      )
-      if (focusables.length === 0) return
-      const first = focusables[0]!
-      const last = focusables[focusables.length - 1]!
-      if (e.shiftKey && document.activeElement === first) {
-        e.preventDefault()
-        last.focus()
-      } else if (!e.shiftKey && document.activeElement === last) {
-        e.preventDefault()
-        first.focus()
-      }
-    }
-    document.addEventListener('keydown', onKey)
-    const prevOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    panel.current?.focus()
-    return () => {
-      document.removeEventListener('keydown', onKey)
-      document.body.style.overflow = prevOverflow
-      opener?.focus?.()
-    }
+    if (open) return lockOverlayScroll(document)
   }, [open])
 
   if (!open) return null
@@ -67,22 +43,25 @@ export function Sheet({ open, onClose, title, children, footer }: SheetProps) {
       className="fixed inset-0 z-50 flex items-end justify-center md:items-center"
       role="dialog"
       aria-modal="true"
-      aria-label={typeof title === 'string' ? title : undefined}
+      aria-labelledby={titleId}
+      dir={dir}
     >
-      <button
-        aria-label="Close"
+      <div
+        aria-hidden="true"
         className="sheet-backdrop absolute inset-0 bg-black/50"
         onClick={onClose}
       />
-      <div
-        ref={panel}
-        tabIndex={-1}
+      <FocusTrap
+        active={open}
+        onEscape={onClose}
         className="sheet-panel relative flex max-h-[90dvh] w-full flex-col rounded-t-[28px] border-neutral-200 bg-white outline-none md:max-w-lg md:rounded-[28px] dark:border-(--hub-border) dark:bg-(--hub-panel)"
         style={{ borderWidth: 'var(--clay-border)' }}
       >
         <div className="flex items-center justify-between gap-2 border-b border-neutral-200 px-4 py-3 dark:border-(--hub-border)">
-          <h2 className="text-base font-semibold">{title}</h2>
-          <IconButton label="Close" onClick={onClose} className="rounded-full">
+          <h2 id={titleId} className="text-base font-semibold">
+            {title}
+          </h2>
+          <IconButton label={closeLabel} onClick={onClose} className="rounded-full">
             <X className="h-5 w-5" />
           </IconButton>
         </div>
@@ -92,7 +71,7 @@ export function Sheet({ open, onClose, title, children, footer }: SheetProps) {
             {footer}
           </div>
         )}
-      </div>
+      </FocusTrap>
     </div>
   )
 }

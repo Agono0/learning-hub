@@ -5,6 +5,7 @@ import { X } from 'lucide-react'
 import { FocusTrap } from './FocusTrap'
 import { IconButton } from './IconButton'
 import { cx } from './cx'
+import { lockOverlayScroll } from '../lib/overlay-lifecycle'
 
 export interface ModalProps {
   /** Whether the modal is open and rendered. */
@@ -25,6 +26,9 @@ export interface ModalProps {
   role?: 'dialog' | 'alertdialog'
   /** Additional modal panel classes. */
   className?: string
+  /** Localized accessible dismissal name; defaults preserve existing callers. */
+  closeLabel?: string
+  dir?: 'ltr' | 'rtl' | 'auto'
 }
 
 const SIZE_CLASSES = {
@@ -56,6 +60,8 @@ export function Modal({
   size = 'md',
   role = 'dialog',
   className,
+  closeLabel = 'Close dialog',
+  dir,
 }: ModalProps) {
   const titleId = useId()
   const descId = useId()
@@ -64,11 +70,7 @@ export function Modal({
   // Body scroll lock
   useEffect(() => {
     if (!open) return
-    const originalOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    return () => {
-      document.body.style.overflow = originalOverflow
-    }
+    return lockOverlayScroll(document)
   }, [open])
 
   if (!open) return null
@@ -77,6 +79,7 @@ export function Modal({
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto"
       role="presentation"
+      dir={dir}
     >
       {/* Backdrop */}
       <div
@@ -92,7 +95,7 @@ export function Modal({
         initialFocusRef={closeButtonRef}
         className={cx(
           'relative w-full z-10 rounded-2xl border border-neutral-200 bg-white p-6 shadow-2xl dark:border-(--hub-border) dark:bg-(--hub-panel)',
-          'animate-scale-in transition-all',
+          'animate-scale-in transition-colors',
           SIZE_CLASSES[size],
           className,
         )}
@@ -119,11 +122,11 @@ export function Modal({
 
             <IconButton
               ref={closeButtonRef}
-              label="Close dialog"
+              label={closeLabel}
               onClick={onClose}
               variant="ghost"
               size="md"
-              className="-mr-1.5 -mt-1.5"
+              className="-me-1.5 -mt-1.5"
             >
               <X className="h-5 w-5" />
             </IconButton>
