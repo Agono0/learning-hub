@@ -236,14 +236,50 @@ export function scatterShapes(seedText: string, count = 5): FieldShape[] {
     const j = Math.floor(rand() * (i + 1))
     ;[deck[i], deck[j]] = [deck[j]!, deck[i]!]
   }
-  return Array.from({ length: count }, (_, i) => ({
-    shape: deck[i % deck.length]!,
-    hue: ((Math.floor(rand() * 3) % 3) + 1) as AuraHue,
-    x: 2 + rand() * 94,
-    y: 2 + rand() * 90,
-    size: 11 + rand() * 17,
-    rotate: Math.round(rand() * 120 - 60),
-  }))
+  // Stratified layout: one shape per vertical band across the page, with the rows shuffled, so
+  // the shapes spread out instead of clustering. Each draw is then checked against the shapes
+  // already placed and redrawn (a bounded number of times) until it clears them.
+  const rows = Array.from({ length: count }, (_, i) => i)
+  for (let i = rows.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(rand() * (i + 1))
+    ;[rows[i], rows[j]] = [rows[j]!, rows[i]!]
+  }
+  const placed: FieldShape[] = []
+  for (let i = 0; i < count; i += 1) {
+    const shape = deck[i % deck.length]!
+    // Soft blobs read heavy, so they stay small (about a third of a card); ribbons can be longer.
+    const heavy = shape === 'liquid' || shape === 'blob' || shape === 'drop'
+    let candidate: FieldShape | null = null
+    for (let attempt = 0; attempt < 40 && !candidate; attempt += 1) {
+      const size = heavy ? 6 + rand() * 3 : 8 + rand() * 4
+      const next: FieldShape = {
+        shape,
+        hue: ((Math.floor(rand() * 3) % 3) + 1) as AuraHue,
+        x: ((i + 0.15 + rand() * 0.7) / count) * 100,
+        y: ((rows[i]! + 0.15 + rand() * 0.7) / count) * 100,
+        size,
+        rotate: Math.round(rand() * 120 - 60),
+      }
+      if (placed.every((other) => clearOf(next, other))) candidate = next
+      else if (attempt === 39) candidate = next
+    }
+    placed.push(candidate!)
+  }
+  return placed
+}
+
+/**
+ * True when two shapes keep a gap of at least half their combined size. x and y are viewport
+ * percentages, sizes are vmin, so the distance is checked under both a landscape and a portrait
+ * screen (1% of width is ~1.6vmin in landscape, 1% of height in portrait) and must hold in both.
+ */
+function clearOf(a: FieldShape, b: FieldShape): boolean {
+  const need = (a.size + b.size) * 1.1
+  const dx = Math.abs(a.x - b.x)
+  const dy = Math.abs(a.y - b.y)
+  const landscape = Math.hypot(dx * 1.6, dy)
+  const portrait = Math.hypot(dx, dy * 1.6)
+  return Math.min(landscape, portrait) >= need
 }
 
 /** The page-level scatter of glossy and twisted shapes, one fixed layer behind every card. */
