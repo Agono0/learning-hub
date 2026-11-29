@@ -153,6 +153,16 @@ export const en: Record<string, string> = {
   'audio.session.pause': 'Pause scene sounds',
   'audio.session.resume': 'Resume audio',
   'audio.session.resumeBanner': 'Audio paused. Tap resume to keep listening.',
+  'settings.packs.title': 'Sound packs and storage',
+  'settings.packs.totalUsed': 'Used by packs',
+  'settings.packs.empty': 'No sound packs installed. All sounds use the built-in synthesizers.',
+  'settings.packs.imported': 'Imported',
+  'settings.packs.remove': 'Remove',
+  'settings.packs.removeConfirm':
+    'Remove pack {id}? Scenes using it fall back to the built-in sounds.',
+  'settings.packs.cancel': 'Cancel',
+  'settings.packs.backToSettings': 'Back to settings',
+  'settings.packs.manageLink': 'Manage sound packs and storage',
   'audio.sound.singing_bowl.name': 'Singing bowl',
   'audio.sound.singing_bowl.description': 'A slow struck tone with beating partials.',
 }
