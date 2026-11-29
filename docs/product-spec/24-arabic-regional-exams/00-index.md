@@ -329,5 +329,14 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-1938..ARE-1943 exam question skipping policy depth (`305-exam-question-skipping-policy-depth.md`)
 - ARE-1944..ARE-1949 exam accommodation summary card depth (`306-exam-accommodation-summary-card-depth.md`)
 - ARE-1950..ARE-1955 exam section end confirmation depth (`307-exam-section-end-confirmation-depth.md`)
+- ARE-1956..ARE-1961 exam staff reopen submitted sitting depth (`308-exam-staff-reopen-submitted-sitting-depth.md`)
+- ARE-1962..ARE-1967 exam browser support notice depth (`309-exam-browser-support-notice-depth.md`)
+- ARE-1968..ARE-1973 exam upload size limit display depth (`310-exam-upload-size-limit-display-depth.md`)
+- ARE-1974..ARE-1979 exam duplicate attempt notice depth (`311-exam-duplicate-attempt-notice-depth.md`)
+- ARE-1980..ARE-1985 exam question jump grid depth (`312-exam-question-jump-grid-depth.md`)
+- ARE-1986..ARE-1991 exam answer progress bar depth (`313-exam-answer-progress-bar-depth.md`)
+- ARE-1992..ARE-1997 exam sitting window display depth (`314-exam-sitting-window-display-depth.md`)
+- ARE-1998..ARE-2003 exam grade only result mode depth (`315-exam-grade-only-result-mode-depth.md`)
+- ARE-2004..ARE-2009 exam question marks display toggle depth (`316-exam-question-marks-display-toggle-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
