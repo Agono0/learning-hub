@@ -608,5 +608,14 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-3720..ARE-3725 exam notice archive rule depth (`593-exam-notice-archive-rule-depth.md`)
 - ARE-3726..ARE-3731 exam contact staff form wording depth (`594-exam-contact-staff-form-wording-depth.md`)
 - ARE-3732..ARE-3737 exam notice language fallback rule depth (`595-exam-notice-language-fallback-rule-depth.md`)
+- ARE-3738..ARE-3743 exam answer date format rule depth (`596-exam-answer-date-format-rule-depth.md`)
+- ARE-3744..ARE-3749 exam answer time format rule depth (`597-exam-answer-time-format-rule-depth.md`)
+- ARE-3750..ARE-3755 exam answer unit symbol rule depth (`598-exam-answer-unit-symbol-rule-depth.md`)
+- ARE-3756..ARE-3761 exam answer decimal mark rule depth (`599-exam-answer-decimal-mark-rule-depth.md`)
+- ARE-3762..ARE-3767 exam answer thousands grouping rule depth (`600-exam-answer-thousands-grouping-rule-depth.md`)
+- ARE-3768..ARE-3773 exam answer fraction writing rule depth (`601-exam-answer-fraction-writing-rule-depth.md`)
+- ARE-3774..ARE-3779 exam answer currency writing rule depth (`602-exam-answer-currency-writing-rule-depth.md`)
+- ARE-3780..ARE-3785 exam answer ordinal writing rule depth (`603-exam-answer-ordinal-writing-rule-depth.md`)
+- ARE-3786..ARE-3791 exam answer abbreviation writing rule depth (`604-exam-answer-abbreviation-writing-rule-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
