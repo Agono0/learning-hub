@@ -20,7 +20,7 @@ Each bundle is roughly a tenth of the spec by feature count and groups folders t
 
 | #   | Bundle                                           | Spec folders                     | Depends on             | Owner      | Status                       |
 | --- | ------------------------------------------------ | -------------------------------- | ---------------------- | ---------- | ---------------------------- |
-| 1   | Block model and editor core                      | 02                               | none                   | Integrator | claimed, slice 1 in work     |
+| 1   | Block model and editor core                      | 02                               | none                   | Integrator | 1a merged (#225), 1b next    |
 | 2   | Pages, workspace, linking and knowledge          | 04, 05                           | 1 (slice 1)            | open       | open                         |
 | 3   | Databases and views                              | 03                               | 1 (slice 1), 2 (pages) | open       | open                         |
 | 4   | Design marketplace and page designer             | 06, 07                           | 1 for page designer    | open       | open                         |
@@ -39,12 +39,12 @@ A bundle ships as several big PRs. Each slice lists the spec ids it closes.
 
 ### Bundle 1. Block model and editor core (02)
 
-| Slice | Content                                                                                                                                                                                              | Spec ids                                          | Status           |
-| ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- | ---------------- |
-| 1a    | Pure block core in `packages/core/src/blocks`: ids, fractional order, type registry with typed props, rich text runs, tree operations and integrity check, nesting rules, markdown mapping both ways | BLK-001.2, 002, 003, 004, 005, 006, 009, 020, 021 | claimed, in work |
-| 1b    | Storage: `blocks` table, migration, repository (tree read, insert, move, update, soft delete, restore), sync set, existing-note migration                                                            | BLK-001.1, 001.3, 001.4, 007, 008, 010            | open             |
-| 1c    | Editor UI: block renderer and editing mechanics, slash menu, drag handles, selection, autoformat, undo                                                                                               | BLK-02x to 06x, editor folders 03 to 07           | open             |
-| 1d    | Block types: callout, toggle, quote, code, table, media, learning blocks (bullet to card)                                                                                                            | folder 02 files 04, 09, 14 to 16, 29 to 31        | open             |
+| Slice | Content                                                                                                                                                                                              | Spec ids                                          | Status                 |
+| ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- | ---------------------- |
+| 1a    | Pure block core in `packages/core/src/blocks`: ids, fractional order, type registry with typed props, rich text runs, tree operations and integrity check, nesting rules, markdown mapping both ways | BLK-001.2, 002, 003, 004, 005, 006, 009, 020, 021 | merged (#225, a57b6c6) |
+| 1b    | Storage: `blocks` table, migration, repository (tree read, insert, move, update, soft delete, restore), sync set, existing-note migration                                                            | BLK-001.1, 001.3, 001.4, 007, 008, 010            | open                   |
+| 1c    | Editor UI: block renderer and editing mechanics, slash menu, drag handles, selection, autoformat, undo                                                                                               | BLK-02x to 06x, editor folders 03 to 07           | open                   |
+| 1d    | Block types: callout, toggle, quote, code, table, media, learning blocks (bullet to card)                                                                                                            | folder 02 files 04, 09, 14 to 16, 29 to 31        | open                   |
 
 ### Bundle 9. Forms, sites, automations, plans, export (14, 15)
 
