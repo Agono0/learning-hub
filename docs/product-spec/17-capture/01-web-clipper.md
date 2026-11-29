@@ -1,0 +1,322 @@
+# 17. Capture: web clipper, quick capture, share extension, email-in, OCR and voice
+
+Baseline checked at commit 37105ab. `[x]` exists, `[~]` partial, `[ ]` not built, `[unverified]` not backed by research. Research input: `../research/gap5-templates-clipping-capture-v2.md` (provisional, dated, overlap notes inside), `../research/obsidian-inventory-14-web-clipper.md` (docs only, nothing run), `../research/evernote-inventory-01-notes.md` (docs only), `../research/google-keep-inventory-04.md` (docs only), `../research/apple-notes-inventory-05.md` (docs only). Every entry is a test for our design. Competitor behavior is cited as an idea only and never asserted as parity.
+
+## 17.0 What the repo has today
+
+- `apps/extension` exists with `src/manifest.json`, `src/service-worker.ts`, `src/capture.ts`, `src/popup.ts`, `src/state.ts`, `src/sync.ts`, `src/friction.ts`, `src/popup.html` and `src/blocked.html`. Read them before changing behavior; this spec describes the target, not the current extension.
+- `packages/core/src/ingest.ts` holds `extractArticleFromHtml`, `htmlFragmentToMarkdown`, `extractEpubBytes`, YouTube caption extraction and `extractSurveyHeadings`. `packages/core/src/html-scan.ts` holds the bounded HTML scanner with `MAX_ARTICLE_HTML_CHARS` (8 MB) and `MAX_CHAPTER_HTML_CHARS` (4 MB).
+- `apps/web/app/ingest/page.tsx` is the Universal Ingest studio, which turns a transcript, paper, code or notes into review cards.
+- `packages/core/src/reading.ts` holds reading sources, highlight candidates, highlight triage and resurfacing.
+- Native share targets, email-in, OCR and voice capture are not built on main as far as the code search shows.
+
+### CLP-001 Clip destination with a remembered choice
+
+- **Parent / sub-features:** CLP-000 clipper. Children CLP-002 modes, CLP-003 database target, CLP-004 properties at clip time.
+- **What it does:** The clipper saves the current page into a chosen destination: a page, a database, or the inbox. The destination list is searchable, shows recent destinations first, and remembers the last choice per site.
+- **Rules and edge cases:**
+  1. The destination picker opens focused, and typing filters by title and by path.
+  2. The last destination is preselected; a per-site memory overrides it when the user clipped that site before.
+  3. A destination that was deleted since the last clip is dropped from the memory with a one-line notice.
+  4. Clipping to the inbox needs no destination choice and is one action.
+  5. A destination the account cannot write to is shown disabled with the reason.
+  6. The picker is keyboard operable and announces the selected destination on open.
+- **Data:** `clip_memory(user_id, site, destination_type, destination_id, updated_at)` in migration `040` (placeholder).
+- **API and events:** `GET /api/clip/destinations?q=`, `POST /api/clip` with `{url, mode, destination}`; event `capture.clipped`.
+- **UI:** extension popup with a search field, a destination list and a mode row. States: loading, empty, no destinations, error with retry.
+- **Repo placement:** extension popup `apps/extension/src/popup.ts` (existing), core `packages/core/src/capture/destinations.ts` (new), handler `apps/web/src/server/handlers/clip/route.ts` (new), tests `packages/core/tests/clip-destinations.test.ts` (new).
+- **Dependencies:** CLP-002, CLP-005, area 04 pages.
+- **Acceptance:**
+  - [ ] The last destination is preselected.
+  - [ ] A per-site memory wins over the last destination.
+  - [ ] A deleted destination is dropped with a notice.
+  - [ ] The picker is fully keyboard operable.
+- **Test plan:** unit on the memory resolver, extension test with a stubbed API, manual with three sites.
+- **Sources:** our design; destination selection as a capture step appears in `../research/gap5-templates-clipping-capture-v2.md` section 1 (Capacities) as an idea only.
+- **Baseline:** `[~]` the extension exists with a popup and a capture script; destination memory is `[ ]`.
+- **Arabic and RTL:** the popup mirrors in RTL, the destination path renders with its own direction, and the search field accepts Arabic titles.
+
+### CLP-002 Clip modes and their fidelity contract
+
+- **Parent / sub-features:** CLP-001.
+- **What it does:** Five modes: full article in reader view, simplified text, selection only, visible screenshot, bookmark only. Each mode has a stated fidelity contract and a preview before saving.
+- **Rules and edge cases:**
+  1. Full article uses `extractArticleFromHtml` from `packages/core/src/ingest.ts` and keeps headings, lists, quotes, code blocks and image references.
+  2. Simplified text drops images, tables and footnotes and keeps paragraphs and headings.
+  3. Selection only clips the current selection, and when the selection is empty the mode is disabled with a reason.
+  4. Screenshot captures the visible viewport only, at device pixel ratio capped at 2, and says "visible area" in the preview.
+  5. Bookmark only saves title, URL, site name and description.
+  6. Every mode has a fixture page and an expected output file in the test suite; a change to extraction updates the fixture in the same change.
+- **Data:** `clips(id, url, mode, title, body_markdown, image_refs, created_at)` in migration `040` (placeholder).
+- **API and events:** `POST /api/clip` with `mode`; event `capture.clipped` carries the mode.
+- **UI:** mode row in the popup, preview panel with the first 20 lines of the result and a word count.
+- **Repo placement:** `packages/core/src/ingest.ts` (existing), `packages/core/src/capture/modes.ts` (new), extension `apps/extension/src/capture.ts` (existing), tests `packages/core/tests/clip-modes.test.ts` (new) with fixtures under `packages/core/tests/fixtures/clip/` (new).
+- **Dependencies:** CLP-006, PRF-004.
+- **Acceptance:**
+  - [ ] Each mode has a fixture and an expected output.
+  - [ ] Empty selection disables selection mode with a reason.
+  - [ ] Screenshot mode states it captures the visible area only.
+  - [ ] Simplified text drops tables and footnotes.
+- **Test plan:** fixture comparison test per mode, manual on three real sites, visual check of the screenshot mode.
+- **Sources:** our design; reader view and highlighter mechanics are described in `../research/obsidian-inventory-14-web-clipper.md` sections 3 and 5 (docs only, nothing run) as an idea input.
+- **Baseline:** `[~]` `extractArticleFromHtml` exists; modes and fixtures are `[ ]`.
+- **Arabic and RTL:** an Arabic article keeps paragraph direction, the preview mirrors, and mixed direction lines keep their runs.
+
+### CLP-003 Clip into a database row
+
+- **Parent / sub-features:** CLP-001, area 03.
+- **What it does:** Clipping into a database creates a row, writes the source URL to a URL property (creating the property if the database has none), and fills clip date and site name.
+- **Rules and edge cases:**
+  1. The URL property is chosen by name match first, then by type; the choice is remembered per database.
+  2. Clipping the same URL into the same database twice asks: open the row, add another row, or update the existing row.
+  3. A required property with no default blocks the clip and the popup says which property is missing.
+  4. The clip date is stored as a date property in the user's calendar setting (see ARB-008).
+  5. A clip from a local file has no URL and leaves the URL property empty rather than writing a file path.
+  6. A database with a read-only view still accepts a row; a database the user cannot write shows the reason.
+- **Data:** row write through the existing database tables; `clip_database_map(database_id, url_property_id)` in migration `040` (placeholder).
+- **API and events:** `POST /api/databases/:id/rows` reused; event `database.row.created` with source `clip`.
+- **UI:** property confirmation sheet before the first clip into a database, then a one-line summary.
+- **Repo placement:** `packages/core/src/capture/database-target.ts` (new), handler `apps/web/src/server/handlers/clip/database/route.ts` (new), tests `packages/core/tests/clip-database.test.ts` (new).
+- **Dependencies:** area 03 properties, CLP-007.
+- **Acceptance:**
+  - [ ] The URL property is detected or created.
+  - [ ] A duplicate URL offers the three choices.
+  - [ ] A missing required property blocks with a named reason.
+  - [ ] A local file clip leaves the URL empty.
+- **Test plan:** unit on property matching, handler test with a required property, manual against a real database.
+- **Sources:** our design; property autofill at capture appears in `../research/gap5-templates-clipping-capture-v2.md` section 2 (Tana) as an idea only.
+- **Baseline:** `[ ]` no database clip path exists.
+- **Arabic and RTL:** property names and values are rendered in the database direction; a URL value stays LTR.
+
+### CLP-004 Tags and properties set at clip time
+
+- **Parent / sub-features:** CLP-001, CLP-003.
+- **What it does:** Before saving, the user can add tags and set properties. The popup shows only the properties the destination supports, and it never invents a field.
+- **Rules and edge cases:**
+  1. Tags autocomplete from existing tags and create a new tag only on an explicit confirm.
+  2. A property the destination type does not support is not shown, with no greyed placeholder.
+  3. A select property offers its options; a number property validates on blur.
+  4. The last used tag set for a site is offered as one tap when the site was clipped before.
+  5. A tag with a slash creates a nested tag only when nested tags are enabled in settings.
+  6. Clearing a tag before save removes it from the pending clip only, never from other items.
+- **Data:** pending clip payload in extension state, then the created row or page.
+- **API and events:** part of `POST /api/clip` payload.
+- **UI:** tag input and property list in the popup, collapsed by default to keep the popup short.
+- **Repo placement:** `apps/extension/src/popup.ts` (existing), `packages/core/src/capture/properties.ts` (new), tests `packages/core/tests/clip-properties.test.ts` (new).
+- **Dependencies:** CLP-003, area 03.
+- **Acceptance:**
+  - [ ] Unsupported properties are not shown.
+  - [ ] A new tag needs a confirm.
+  - [ ] The site tag set is offered on a repeat clip.
+  - [ ] Clearing a tag does not touch existing items.
+- **Test plan:** unit on the property filter, manual with three destination types.
+- **Sources:** our design; per-site defaults are an idea from `../research/gap5-templates-clipping-capture-v2.md` section 10 (scoped notes) only.
+- **Baseline:** `[ ]` no clip property editor exists.
+- **Arabic and RTL:** tag chips mirror, the property label is translated, and a numeric value uses locale digits.
+
+### CLP-005 Preview, parse failure and bookmark fallback
+
+- **Parent / sub-features:** CLP-001.
+- **What it does:** The preview shows what will be saved before saving. When extraction fails, the clipper falls back to bookmark only with a visible notice and keeps the page title and URL.
+- **Rules and edge cases:**
+  1. The preview shows title, word count, the first lines and the number of images.
+  2. Extraction fails when the article body is under 200 words after cleaning (proposal) or when the scanner throws `HtmlTooLargeError`.
+  3. A failure notice says which mode failed and what will be saved instead, and the user can cancel.
+  4. A page over 8 MB is refused with the limit named, matching `MAX_ARTICLE_HTML_CHARS`.
+  5. A page that requires a login clips only what is rendered and says so once.
+  6. The preview is skippable with a setting for one-tap clips.
+- **Data:** none beyond the clip payload.
+- **API and events:** the clip response carries `fallback: true` and a reason code.
+- **UI:** preview panel with a fallback banner and two buttons, save as bookmark or cancel.
+- **Repo placement:** `packages/core/src/ingest.ts` (existing), `packages/core/src/capture/preview.ts` (new), extension `apps/extension/src/capture.ts` (existing), tests `packages/core/tests/clip-fallback.test.ts` (new).
+- **Dependencies:** CLP-002, CLP-006.
+- **Acceptance:**
+  - [ ] The preview matches the saved content in the fixture test.
+  - [ ] A parse failure falls back to bookmark with a notice.
+  - [ ] An oversize page is refused with the limit named.
+  - [ ] The preview can be turned off.
+- **Test plan:** unit on the fallback decision, fixture test for preview and save equality, manual on a paywalled page.
+- **Sources:** our design; the size limits are the real constants in `packages/core/src/html-scan.ts` (verified).
+- **Baseline:** `[~]` the scanner and its limits exist; the preview and fallback are `[ ]`.
+- **Arabic and RTL:** the preview renders Arabic text right to left and reports the word count with locale numerals.
+
+### CLP-006 Sanitization of clipped HTML
+
+- **Parent / sub-features:** CLP-002, area 11.
+- **What it does:** Clipped HTML is sanitized before storage with the same scanner as imports: scripts, event handlers, forms, iframes, tracking pixels and inline styles that position content are removed.
+- **Rules and edge cases:**
+  1. The sanitizer runs on the extracted fragment, not on the live page.
+  2. A removed element is counted, and a clip that lost more than 20 percent of its nodes shows a notice (proposal).
+  3. Images are fetched through the pinned fetch policy or kept as references with a stated retention; no image request goes to the page's tracker.
+  4. A data URL image is stored only when it is under 512 KB.
+  5. Links keep their target URL but lose tracking parameters, using the same normalizer as CLP-007.
+  6. The sanitizer is the only path to storage; a test fails if a clip path bypasses it.
+- **Data:** stored markdown plus image references with `retention` field.
+- **API and events:** event `capture.sanitized` with removed element counts.
+- **UI:** notice line in the preview when nodes were removed.
+- **Repo placement:** `packages/core/src/html-scan.ts` (existing), `packages/core/src/capture/sanitize.ts` (new), tests `packages/core/tests/clip-sanitize.test.ts` (new).
+- **Dependencies:** area 11 PRM-071, CLP-002.
+- **Acceptance:**
+  - [ ] Script, form and iframe nodes never reach storage.
+  - [ ] Tracking parameters are stripped from links.
+  - [ ] No clip path bypasses the sanitizer.
+  - [ ] A large removal shows a notice.
+- **Test plan:** fixture with hostile markup, assertion that no script node exists in the stored body, manual with an ad-heavy page.
+- **Sources:** our design; the existing scanner in `packages/core/src/html-scan.ts` is the anchor.
+- **Baseline:** `[~]` the scanner exists; the clip sanitizer is `[ ]`.
+- **Arabic and RTL:** sanitization preserves `dir` and `lang` attributes on kept elements.
+
+### CLP-007 Duplicate detection and URL normalization
+
+- **Parent / sub-features:** CLP-001.
+- **What it does:** Clipping a URL that is already saved asks what to do: open, add a second clip, or update the existing one. URLs are normalized before comparison.
+- **Rules and edge cases:**
+  1. Normalization lowercases the host, removes a default port, removes tracking parameters from a fixed list, sorts remaining parameters, and keeps the fragment only when it starts with `#` and is not `#top`.
+  2. A URL that differs only by normalization is treated as the same page.
+  3. A canonical link in the page head wins over the address bar when the user accepts it (setting, default on).
+  4. Updating an existing clip keeps its tags and replaces the body only after a preview.
+  5. The duplicate check is a local lookup first, then a server lookup, and never blocks the save for more than 300 ms.
+  6. A duplicate found after save is reported in the inbox as a suggestion, not merged automatically.
+- **Data:** URL index on the stored clip URL and normalized form; `clips.url_normalized` column in migration `040` (placeholder).
+- **API and events:** `GET /api/clip/exists?url=`; event `capture.duplicate.found`.
+- **UI:** duplicate sheet with three buttons and a preview of the existing item.
+- **Repo placement:** `packages/core/src/capture/url-normalize.ts` (new), handler `apps/web/src/server/handlers/clip/exists/route.ts` (new), tests `packages/core/tests/url-normalize.test.ts` (new).
+- **Dependencies:** CLP-003.
+- **Acceptance:**
+  - [ ] Tracking parameters are removed by the fixed list.
+  - [ ] A normalized duplicate is detected.
+  - [ ] Update keeps existing tags.
+  - [ ] The check never blocks over 300 ms.
+- **Test plan:** unit over 20 URL fixtures, handler test, manual with a link that has `utm_` parameters.
+- **Sources:** our design.
+- **Baseline:** `[ ]` no normalization or duplicate check exists.
+- **Arabic and RTL:** Arabic URLs are percent encoded and compared in their encoded form; the display shows the decoded form with its own direction.
+
+### CLP-008 Highlight and annotate on the live page
+
+- **Parent / sub-features:** CLP-002, area 18.
+- **What it does:** The user highlights text on the live page, optionally adds a note, and the highlight is stored with a text anchor that survives small page changes.
+- **Rules and edge cases:**
+  1. The anchor stores the exact quote, 32 characters before and after, and the block path.
+  2. On a revisit, the anchor is resolved by exact quote first, then by prefix and suffix, then marked detached.
+  3. A detached highlight keeps its text and shows "page changed" instead of a wrong position.
+  4. Highlights from the same page are grouped under one source item.
+  5. A highlight can become a flashcard draft through the ingest path.
+  6. The highlighter works without the popup open and shows a count badge.
+- **Data:** `highlights(id, source_url, quote, prefix, suffix, note, color, created_at, state)` in migration `040` (placeholder).
+- **API and events:** `POST /api/highlights`, event `highlight.created`.
+- **UI:** selection toolbar with highlight colors and a note action; detached state in the source view.
+- **Repo placement:** extension `apps/extension/src/capture.ts` (existing), core `packages/core/src/capture/anchor.ts` (new), page `apps/web/app/sources/[id]/page.tsx` (new), tests `packages/core/tests/highlight-anchor.test.ts` (new).
+- **Dependencies:** CLP-002, area 18 ANN entries.
+- **Acceptance:**
+  - [ ] A highlight resolves after a small page change.
+  - [ ] A detached highlight keeps its text.
+  - [ ] Highlights group under one source item.
+  - [ ] A highlight can become a card draft.
+- **Test plan:** unit with three page-change fixtures, manual on a news site that updates, e2e of the card draft.
+- **Sources:** our design; highlighter behavior is described in `../research/obsidian-inventory-14-web-clipper.md` section 4 (docs only) as an idea.
+- **Baseline:** `[ ]` no highlight anchor exists.
+- **Arabic and RTL:** anchors store the quote as written, so Arabic shaping does not change the match; the note field follows content direction.
+
+### CLP-009 Paywalled and signed-in pages
+
+- **Parent / sub-features:** CLP-002, area 11.
+- **What it does:** The clipper saves only what the user's browser already displays. It never sends cookies, session tokens or credentials to our servers, and it says when it clipped a partial page.
+- **Rules and edge cases:**
+  1. Extraction runs in the page context and the result is sent, not the page's cookies or headers.
+  2. A page that renders a paywall banner clips the visible text and adds a "partial" label.
+  3. The clipper does not attempt to bypass a paywall, a login wall or a captcha, and it says so in the popup.
+  4. A page with `noarchive` or `noindex` metadata is still clipped when the user asks, with a note in the item.
+  5. The extension never requests host permissions for all sites by default; active tab access is the default and the install screen says so.
+- **Data:** `clips.partial` boolean and `clips.note`.
+- **API and events:** none beyond the clip request.
+- **UI:** partial label on the item and a popup line naming the reason.
+- **Repo placement:** `apps/extension/src/capture.ts` (existing), `apps/extension/src/manifest.json` (existing), tests `apps/extension/tests/paywall.test.ts` (new).
+- **Dependencies:** area 11 PRM-061, CLP-006.
+- **Acceptance:**
+  - [ ] No cookie or header is sent with a clip.
+  - [ ] A paywalled page is labeled partial.
+  - [ ] The clipper never attempts a bypass.
+  - [ ] Default permissions are active tab only.
+- **Test plan:** request inspection test, manual on a paywalled site, manifest assertion in a test.
+- **Sources:** our design; the extension manifest is verified code.
+- **Baseline:** `[~]` the extension exists; the policy and labels are `[ ]`.
+- **Arabic and RTL:** the partial note is translated and the page title keeps its direction.
+
+### CLP-010 Offline clip queue
+
+- **Parent / sub-features:** CLP-001, area 12.
+- **What it does:** A clip made while offline is stored in the extension and sent when the connection returns, with a visible queue and a per-item state.
+- **Rules and edge cases:**
+  1. The queue holds at most 50 items and 10 MB (proposal); the oldest item is reported, not silently dropped.
+  2. Each item shows pending, sending, sent or failed with a reason.
+  3. A failed item can be retried or deleted individually.
+  4. The queue survives a browser restart.
+  5. A clip that becomes a duplicate while queued goes through the duplicate path when it is sent.
+  6. The queue never blocks a new clip.
+- **Data:** extension storage queue with the clip payload and timestamps.
+- **API and events:** service worker sync; event `capture.queued`.
+- **UI:** queue list in the popup with a count badge.
+- **Repo placement:** `apps/extension/src/state.ts` (existing), `apps/extension/src/sync.ts` (existing), tests `apps/extension/tests/clip-queue.test.ts` (new).
+- **Dependencies:** CLP-007.
+- **Acceptance:**
+  - [ ] A queued clip is sent when the connection returns.
+  - [ ] The queue survives a restart.
+  - [ ] A failed item retries alone.
+  - [ ] The size cap reports the oldest item.
+- **Test plan:** extension test with the network stubbed offline, manual with the network toggled.
+- **Sources:** our design; the existing `state.ts` and `sync.ts` are verified code.
+- **Baseline:** `[~]` extension state and sync modules exist; queue semantics are `[ ]`.
+- **Arabic and RTL:** queued Arabic titles render with their direction in the list.
+
+### CLP-011 Minimum extension permissions and install disclosure
+
+- **Parent / sub-features:** CLP-009, area 11.
+- **What it does:** The extension asks for the fewest permissions that make clipping work and lists each one in plain words on install and in settings.
+- **Rules and edge cases:**
+  1. Required: active tab, scripting on the active tab, storage, context menu.
+  2. Optional and off by default: access to all sites, notifications, clipboard read.
+  3. The install screen names each permission and what it enables, and the same list is in extension settings.
+  4. A permission that is needed for a feature is requested at the moment of use, not at install.
+  5. Revoking an optional permission disables the feature with a reason and keeps the rest working.
+  6. The extension never requests a permission for a feature that does not exist yet.
+- **Data:** none.
+- **API and events:** permission requests through the extension API.
+- **UI:** install disclosure page and a permissions section in extension settings.
+- **Repo placement:** `apps/extension/src/manifest.json` (existing), `apps/extension/src/permissions.ts` (new), tests `apps/extension/tests/permissions.test.ts` (new).
+- **Dependencies:** CLP-009.
+- **Acceptance:**
+  - [ ] The manifest requests only the four required permissions.
+  - [ ] Each permission has a plain-words description.
+  - [ ] Revoking an optional permission disables only its feature.
+  - [ ] No permission is requested for a missing feature.
+- **Test plan:** manifest assertion test, manual install and revoke flow, review of the disclosure text.
+- **Sources:** our design; the existing manifest is verified code.
+- **Baseline:** `[~]` a manifest exists; the disclosure and optional flow are `[ ]`.
+- **Arabic and RTL:** the disclosure is translated and the permission names stay in the browser's own language.
+
+### CLP-012 Clip into learning: card and cloze drafts
+
+- **Parent / sub-features:** CLP-002, area 10.
+- **What it does:** A selection or a highlight can become a flashcard draft or a cloze deletion, with the source URL attached to the card, without leaving the page.
+- **Rules and edge cases:**
+  1. The draft opens in a small editor with the front prefilled from the selected term and the back from the surrounding sentence.
+  2. A cloze draft wraps the selection in the cloze marker and keeps the full sentence as the context.
+  3. The source URL and the exact quote are stored on the card.
+  4. The draft is saved to a chosen deck or to a drafts deck when none is chosen.
+  5. A draft with an empty back is refused with a message, not saved as a broken card.
+  6. The page never navigates away while a draft is open with unsaved text.
+- **Data:** card rows with `source_url` and `source_quote` fields (new columns) in migration `040` (placeholder).
+- **API and events:** `POST /api/cards/draft`; event `card.draft.created`.
+- **UI:** in-page draft panel with front, back, deck picker and save.
+- **Repo placement:** extension `apps/extension/src/capture.ts` (existing), core `packages/core/src/capture/card-draft.ts` (new), page `apps/web/app/ingest/page.tsx` (existing studio reused), tests `packages/core/tests/card-draft.test.ts` (new).
+- **Dependencies:** area 10 cards, CLP-008.
+- **Acceptance:**
+  - [ ] A selection becomes a draft with front and back filled.
+  - [ ] A cloze draft keeps the full sentence.
+  - [ ] Source URL and quote are stored on the card.
+  - [ ] An empty back is refused.
+- **Test plan:** unit on the draft builder, e2e in the extension, manual on three sites.
+- **Sources:** our design; the Universal Ingest studio in `apps/web/app/ingest/page.tsx` is verified code and is reused.
+- **Baseline:** `[~]` the ingest studio exists; the in-page draft is `[ ]`.
+- **Arabic and RTL:** Arabic selections produce Arabic drafts with correct direction, and the cloze marker sits correctly in an RTL sentence.
