@@ -55,6 +55,7 @@ export function DatabaseXlsxPicker({ t, chosen }: { t: T; chosen: (csv: string) 
           {t('database.xlsx.sheet')}
           <select
             className="min-h-11 min-w-0 rounded-lg border border-neutral-300 bg-transparent px-3 py-2 dark:border-neutral-600"
+            aria-label={t('database.xlsx.sheet')}
             value={sheet}
             onChange={(e) => {
               const i = Number(e.target.value)
