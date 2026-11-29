@@ -122,6 +122,7 @@ The AI layer today is per learner: one `user_settings` row holds the provider, m
 - **Test plan:** unit tests with two fake settings rows; a text assertion on the statement.
 - **Sources:** none external. Provider retention is deliberately not claimed.
 - **Arabic and RTL:** Provider and model names stay Latin inside localized sentences; the statement is a paragraph with the provider name in an LTR span.
+- **Baseline:** [x] Provider, model, base URL, key and headers are per learner in the single `user_settings` row. [ ] No statement on a shared page, no provider and model recorded per answer.
 
 ### COL-104 Envelope version and transport failure
 
