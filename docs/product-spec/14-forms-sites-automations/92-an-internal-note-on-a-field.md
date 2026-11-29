@@ -56,7 +56,7 @@ Read in the tree before writing:
 ### IFN-003 The note rides duplication and the question library with its field, marked as internal on arrival
 
 - **Parent / sub-features:** IFN-001. Children IFN-003.1 (copy behavior), IFN-003.2 (library behavior).
-- **What it does:** Duplicating the field (DQP-001's family) copies the note; library entries (QLB-001's family) carry the note, labeled as an internal note in the library preview.
+- **What it does:** Duplicating the field (DPQ-001's family) copies the note; library entries (QLB-001's family) carry the note, labeled as an internal note in the library preview.
 - **Rules and edge cases:**
   - 1. Duplication copies the note unchanged, because the remark belongs with the field and a copy that drops it quietly loses the warning it carried.
   - 2. The library preview shows the note with an "internal note" label, per the library's transparency rules, because an owner importing a question deserves to see the remark that travels with it before, not after.
@@ -66,7 +66,7 @@ Read in the tree before writing:
 - **API and events:** the duplicate and library paths.
 - **UI:** the library preview's label.
 - **Repo placement:** the editor and the library beside QLB-001's family, tests (`new`).
-- **Dependencies:** IFN-001, DQP-001, QLB-001.
+- **Dependencies:** IFN-001, DPQ-001, QLB-001.
 - **Acceptance:**
   - [ ] Copies with the field.
   - [ ] Labeled in the library preview.
