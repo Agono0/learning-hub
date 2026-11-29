@@ -179,25 +179,30 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 
 ### FCL-008 Reading session tests
 - **Parent / sub-features:** FCL-001.
-- **What it does:** Tests for timing, idle and summary.
+- **What it does:** Named tests for the reading session timer using a fake clock: active time, idle cut off, pause on leave and summary.
 - **Rules and edge cases:**
-  1. Fake clock tests.
-  2. Idle edge cases.
-  3. Sync of goals.
-  4. UI checks.
-  5. RTL snapshots.
-  6. CI run.
-- **Data:** none.
-- **API and events:** none.
-- **UI:** a screen or setting.
+  1. Fake clock starts at 10:00:00; idle limit is 120 seconds (proposal in FCL-001).
+  2. Case: activity events at 0, 30, 60 seconds then stop; at 300 seconds the session shows 60 seconds plus the 120 second idle allowance = 180 seconds only if the rule counts the idle window; the spec rule is that idle time is not counted, so the expected active time is 60 plus 0 = 60 seconds. The test asserts 60.
+  3. Case: events every 100 seconds for 5 events: gaps are under 120, so active time is 400 seconds.
+  4. Case: events at 0 and 121 seconds: the gap of 121 is idle, so active time is 0 for that gap (the second event starts a new active run).
+  5. Case: leaving the document at 50 seconds pauses at 50; returning at 500 seconds resumes without counting the 450 away.
+  6. Case: a goal of 20 minutes is reached at 1200 active seconds and fires one 'Goal reached' announcement, never again that day.
+  7. Case: the timer is off setting: no events are stored, summary shows nothing.
+  8. Summary: two sessions of 600 and 300 seconds on one document show '15 min' total and '2 sessions'; no streak text appears anywhere.
+- **Data:** Fixtures: three event sequences, one two session day, a goal of 1200 seconds.
+- **API and events:** Functions under test: `startSession(clock)`, `recordActivity(state, t)`, `pause`, `resume`, `summarize(sessions)`.
+- **UI:** Render tests: the timer is shown only on request, with text 'Reading time 1 min' and no animation; RTL mirror of the summary row.
 - **Repo placement:** `packages/core/src/sessions/tests.ts` (new), tests `packages/core/tests/tests.test.ts` (new)
 - **Dependencies:** FCL-001
 - **Acceptance:**
-  - [ ] Behavior matches the rules.
-  - [ ] State is shown in text.
-  - [ ] Works with keyboard.
-  - [ ] Both languages.
-- **Test plan:** unit and UI test.
+  - [ ] Events at 0, 30, 60 give 60 seconds.
+  - [ ] Five events 100 seconds apart give 400 seconds.
+  - [ ] A gap of 121 seconds is not counted.
+  - [ ] Away time 450 seconds is not counted.
+  - [ ] The goal announcement fires once.
+  - [ ] No streak wording exists in any summary string.
+- **Test plan:** Vitest `packages/core/tests/reading-session.test.ts`: `active_0_30_60_is_60`, `five_events_100s_apart_400s`, `gap_121s_idle`, `leave_return_not_counted`, `goal_1200s_announces_once`, `timer_off_stores_nothing`, `summary_15min_2_sessions`, `no_streak_words` (scans all summary strings).
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[ ]` timer functions do not exist; the closest existing reading logic is in `packages/core/src/reading.ts` (read) which has no timer.
 - **Arabic and RTL:** no direction-specific behavior.
+

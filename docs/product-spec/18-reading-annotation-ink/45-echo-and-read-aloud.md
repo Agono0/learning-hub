@@ -158,22 +158,29 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 
 ### ECH-008 Read aloud tests
 - **Parent / sub-features:** ECH-001.
-- **What it does:** Tests for queueing, highlighting and language switch.
+- **What it does:** Named tests for read aloud queueing, highlight order, pause and resume, and language switching with a fake speech engine.
 - **Rules and edge cases:**
-  1. Fake speech engine.
-  2. Event order checks.
-  3. Pause and resume.
-  4. Language switch cases.
-  5. CI run.
-- **Data:** none.
-- **API and events:** none.
-- **UI:** a screen or setting.
+  1. Fake engine implements `speak(utterance)`, `pause`, `resume`, `cancel` and records events `{type, index, atMs}`; no real speech is used.
+  2. Case: a text of 3 sentences queues 3 utterances in order; events are start0, end0, start1, end1, start2, end2.
+  3. Case: the highlighted range always equals the sentence of the last `start` event; after `end2` the highlight is cleared.
+  4. Case: pause after start1 gives pause event; resume continues with the same sentence 1, not a restart of sentence 0.
+  5. Case: skip next during sentence 0 cancels it and starts sentence 1; skip back during sentence 1 starts sentence 0.
+  6. Case: a document tagged `ar` uses the first system voice with language `ar` and a document tagged `en` the first `en` voice; if no voice for the language exists the state is `no_voice` with a message and nothing is spoken.
+  7. Case: a sentence that mixes Arabic and English is split by script run only when the engine reports a different language voice (proposal); otherwise it is spoken by one voice.
+  8. Case: with no network a installed voice still speaks, and a not installed voice gives `voice_not_installed` instead of a silent failure.
+- **Data:** Fixtures: 3 sentence text, an Arabic text, a mixed text, a voice list with en and ar voices and one with ar missing.
+- **API and events:** Functions under test: `createReadAloud(engine, voices)`, `play`, `pause`, `resume`, `skip(+1|-1)`, `pickVoice(lang, voices)`.
+- **UI:** Render tests: the Play button label toggles Play and Pause; the current sentence is highlighted with an outline, not color alone.
 - **Repo placement:** `packages/core/src/readaloud/tests.ts` (new), tests `packages/core/tests/tests.test.ts` (new)
 - **Dependencies:** ECH-001
 - **Acceptance:**
-  - [ ] Fake engine used.
-  - [ ] Cases pass.
-- **Test plan:** CI.
+  - [ ] Event order for 3 sentences is the listed 6 events.
+  - [ ] Resume continues sentence 1.
+  - [ ] Skip next and back start the right sentence.
+  - [ ] A missing ar voice gives `no_voice` and no speech call.
+  - [ ] The highlight clears after the last end event.
+- **Test plan:** Vitest `packages/core/tests/read-aloud.test.ts`: `three_sentences_six_events_in_order`, `highlight_follows_start_events`, `pause_resume_same_sentence`, `skip_next_cancels_current`, `skip_back_restarts_previous`, `ar_voice_picked_for_ar_doc`, `no_ar_voice_gives_no_voice`, `uninstalled_voice_reports_error`, `highlight_cleared_after_end`.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[ ]` read aloud code does not exist; document text and sentence splitting would build on `packages/core/src/ingest.ts` (read).
 - **Arabic and RTL:** no direction-specific behavior.
+

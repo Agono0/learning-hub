@@ -160,21 +160,29 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 
 ### RSM-008 Resume tests
 - **Parent / sub-features:** RSM-001.
-- **What it does:** Tests for anchors after edits and reflow.
+- **What it does:** Named tests for resume position: the verified fragment math, anchor recovery after edits and reflow, sync order and offline queue.
 - **Rules and edge cases:**
-  1. Reflow at three font sizes.
-  2. Document edits move anchors safely.
-  3. Sync order cases.
-  4. Offline cases.
-  5. CI run.
-- **Data:** none.
-- **API and events:** none.
-- **UI:** a screen or setting.
+  1. Verified math from `nextFragment` in `packages/core/src/reading.ts`: position 50 on a 1000 word text starts at word 500; position -5 starts at 0; position 130 is clamped to 100 and `done` is true; an empty text returns `done: true`.
+  2. Case: `nextFragment(text1000, 800)` at position 0 returns 800 words; at position 90 returns 100 words and `done` true.
+  3. Anchor case: document text 'A B C target phrase D E F'; anchor `{quote:'target phrase', prefix:'A B C ', suffix:' D E F'}`; after inserting 40 words before 'A', resume finds the phrase at its new offset (expected offset old + inserted length).
+  4. Anchor case: the quote is deleted; the prefix and suffix fuzzy match gives the nearest position within 1 sentence, and if nothing matches the percentage is used and the user is told 'Position estimated'.
+  5. Reflow case at three font sizes (16, 20, 28 pixels): the anchor offset in characters is unchanged because the anchor is text based; only the scroll pixel differs.
+  6. Sync order case: device A saves at t=100 position 30, device B at t=200 position 10; the saved position is 10 (newest timestamp wins) unless B is more than 20 points behind, which triggers the choice prompt for a gap of 20 or more.
+  7. Offline case: three position saves while offline are queued; on reconnect only the newest is applied.
+- **Data:** Fixtures: a 1000 word text, a short text with anchors, three font sizes, two device events.
+- **API and events:** Functions under test: `nextFragment` (exists), `resolveAnchor(text, anchor)`, `mergePosition(a, b)`.
+- **UI:** Render test: the 'Position estimated' notice is polite and dismissable.
 - **Repo placement:** `packages/core/src/resume/tests.ts` (new), tests `packages/core/tests/tests.test.ts` (new)
 - **Dependencies:** RSM-001
 - **Acceptance:**
-  - [ ] Anchors stable at three sizes.
-- **Test plan:** CI.
+  - [ ] Position 50 of 1000 words starts at word 500.
+  - [ ] Position 130 clamps to 100 with done true.
+  - [ ] Inserting 40 words shifts the resolved offset by the inserted length.
+  - [ ] Deleted quote falls back to fuzzy then percentage with the notice.
+  - [ ] Newest timestamp wins in the sync case.
+  - [ ] Only the newest of 3 offline saves is applied.
+- **Test plan:** Vitest in `packages/core/tests/reading.test.ts` (extend) and new `packages/core/tests/resume.test.ts`: `fragment_pos_50_starts_500`, `fragment_negative_clamps_0`, `fragment_130_clamps_done`, `fragment_empty_done`, `anchor_survives_40_word_insert`, `anchor_deleted_falls_back_with_notice`, `reflow_offset_unchanged`, `newest_timestamp_wins`, `gap_20_points_prompts`, `offline_three_saves_apply_newest`.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` `nextFragment` and clamping exist with tests (`packages/core/src/reading.ts`, `packages/core/tests/reading.test.ts`, read). Anchor resolve and merge are `[ ]`.
 - **Arabic and RTL:** no direction-specific behavior.
+
