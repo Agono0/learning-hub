@@ -85,6 +85,16 @@ export interface Sort {
   propertyId: string
   direction: 'asc' | 'desc'
 }
+/** Chart settings live here, not in chart.ts, so types.ts never imports chart.ts (runtime import cycle guard). */
+export type ChartType = 'bar' | 'line' | 'donut' | 'number'
+export type ChartAggregation = 'count' | 'sum' | 'average' | 'min' | 'max'
+export interface ChartSettings {
+  chartType: ChartType
+  groupPropertyId: string | null
+  metricPropertyId: string | null
+  aggregation: ChartAggregation
+  dateGranularity: 'day' | 'week' | 'month' | 'year'
+}
 export interface ViewConfig {
   version: 1
   visiblePropertyIds: string[]
@@ -92,7 +102,7 @@ export interface ViewConfig {
   sorts: Sort[]
   groupBy: string | null
   showNewProperties: boolean
-  chart?: import('./chart').ChartSettings
+  chart?: ChartSettings
   timeline?: {
     datePropertyId: string | null
     zoom: 'day' | 'week' | 'month' | 'quarter'
