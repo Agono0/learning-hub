@@ -860,5 +860,14 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-5232..ARE-5237 exam late arrival remote rule depth (`845-exam-late-arrival-remote-rule-depth.md`)
 - ARE-5238..ARE-5243 exam late arrival approval rule depth (`846-exam-late-arrival-approval-rule-depth.md`)
 - ARE-5244..ARE-5249 exam late arrival log rule depth (`847-exam-late-arrival-log-rule-depth.md`)
+- ARE-5250..ARE-5255 exam sitting reschedule request rule depth (`848-exam-sitting-reschedule-request-rule-depth.md`)
+- ARE-5256..ARE-5261 exam sitting reschedule wording rule depth (`849-exam-sitting-reschedule-wording-rule-depth.md`)
+- ARE-5262..ARE-5267 exam sitting reschedule deadline rule depth (`850-exam-sitting-reschedule-deadline-rule-depth.md`)
+- ARE-5268..ARE-5273 exam sitting reschedule reason rule depth (`851-exam-sitting-reschedule-reason-rule-depth.md`)
+- ARE-5274..ARE-5279 exam sitting reschedule approval rule depth (`852-exam-sitting-reschedule-approval-rule-depth.md`)
+- ARE-5280..ARE-5285 exam sitting reschedule access rule depth (`853-exam-sitting-reschedule-access-rule-depth.md`)
+- ARE-5286..ARE-5291 exam sitting reschedule keyboard rule depth (`854-exam-sitting-reschedule-keyboard-rule-depth.md`)
+- ARE-5292..ARE-5297 exam sitting reschedule calendar rule depth (`855-exam-sitting-reschedule-calendar-rule-depth.md`)
+- ARE-5298..ARE-5303 exam sitting reschedule log rule depth (`856-exam-sitting-reschedule-log-rule-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
