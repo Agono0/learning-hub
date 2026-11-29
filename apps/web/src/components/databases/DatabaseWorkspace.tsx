@@ -21,6 +21,7 @@ import {
 } from '@/lib/database-view-drafts'
 import { DatabaseViewSettings } from './DatabaseViewSettings'
 import { databaseRequest, queryDatabaseDraft, databaseViewPayload } from '@/lib/databases-api'
+import { DatabaseTimeline } from './DatabaseTimeline'
 import { DatabaseCalendar } from './DatabaseCalendar'
 import { DatabaseTable } from './DatabaseTable'
 import { DatabaseTransfer } from './DatabaseTransfer'
@@ -421,17 +422,20 @@ export function DatabaseWorkspace() {
                       layout: e.target.value,
                       groupBy:
                         view.config.groupBy ??
-                        database.properties.find(
-                          (p) =>
-                            p.deletedAt === null &&
-                            ['select', 'checkbox', 'title'].includes(p.type),
-                        )?.id,
+                        (e.target.value === 'board'
+                          ? database.properties.find(
+                              (p) =>
+                                p.deletedAt === null &&
+                                ['select', 'checkbox', 'title'].includes(p.type),
+                            )?.id
+                          : undefined),
                     }),
                   )
                 }
               >
                 <option value="table">Table</option>
                 <option value="board">Board</option>
+                <option value="timeline">{t('database.timeline.title')}</option>
                 <option value="calendar">{t('database.calendar.title')}</option>
               </select>
             </label>
@@ -498,6 +502,55 @@ export function DatabaseWorkspace() {
             viewId={viewId}
             changed={() => setRevision((r) => r + 1)}
           />
+          {view.layout === 'timeline' && (
+            <DatabaseTimeline
+              key={`${scope}:${id}:${viewId}:timeline`}
+              database={database}
+              view={{ ...view, config: effectiveConfig! }}
+              search={search}
+              revision={revision}
+              configure={(timeline) => updateDraft({ ...effectiveConfig!, timeline })}
+              edit={async (rowId, propertyId, value) => {
+                const input = {
+                  rowIds: [rowId],
+                  change: { kind: 'cell', propertyId, mode: 'set', value },
+                }
+                const preview = await databaseRequest<{
+                  plan: { fingerprint: string; succeeded: string[]; refused: { message: string }[] }
+                }>(`databases/${id}/bulk`, scope, 'POST', input)
+                if (!preview.plan.succeeded.length)
+                  throw new Error(preview.plan.refused.map((r) => r.message).join('; '))
+                if (
+                  !window.confirm(
+                    `${t('database.timeline.confirmWrite')}\n${value.start}${value.end ? ` / ${value.end}` : ''}`,
+                  )
+                )
+                  return null
+                const result = await databaseRequest<{
+                  undoToken: string | null
+                  plan: { refused: { message: string }[] }
+                }>(`databases/${id}/bulk`, scope, 'POST', {
+                  ...input,
+                  fingerprint: preview.plan.fingerprint,
+                })
+                setRevision((r) => r + 1)
+                if (result.plan.refused.length)
+                  throw new Error(result.plan.refused.map((r) => r.message).join('; '))
+                return result.undoToken
+              }}
+              undo={async (undoToken) => {
+                const result = await databaseRequest<{ plan: { refused: { message: string }[] } }>(
+                  `databases/${id}/bulk`,
+                  scope,
+                  'POST',
+                  { undoToken },
+                )
+                setRevision((r) => r + 1)
+                if (result.plan.refused.length)
+                  throw new Error(result.plan.refused.map((r) => r.message).join('; '))
+              }}
+            />
+          )}
           {view.layout === 'calendar' && (
             <DatabaseCalendar
               key={`${scope}:${id}:${viewId}:calendar`}
@@ -554,7 +607,7 @@ export function DatabaseWorkspace() {
               }}
             />
           )}
-          {view.layout !== 'calendar' && (
+          {!['calendar', 'timeline'].includes(view.layout) && (
             <>
               <p role="status" className="text-sm">
                 {t('database.bulk.counts', {

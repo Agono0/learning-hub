@@ -99,3 +99,18 @@ export function queryDatabaseCalendar(
     { viewId, config, ...window },
   )
 }
+
+export function queryDatabaseTimeline(
+  id: string,
+  workspaceId: string,
+  viewId: string,
+  config: import('@learning-hub/core/databases/index').ViewConfig,
+  window: import('@learning-hub/core/databases/timeline').TimelineWindow,
+) {
+  return databaseRequest<import('@learning-hub/core/databases/timeline').TimelineResult>(
+    `databases/${id}/timeline`,
+    workspaceId,
+    'POST',
+    { viewId, config, ...window },
+  )
+}

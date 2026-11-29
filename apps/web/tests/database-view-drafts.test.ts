@@ -111,3 +111,27 @@ it('validates calendar setup/mode in local drafts and retains the saved base sep
     ),
   ).toBeNull()
 })
+
+it('retains timeline settings only in a validated device-local draft', () => {
+  const next = addProperty(state, { id: id(7), name: 'When', type: 'date' })
+  const view = { ...next.views[0], layout: 'timeline' as const }
+  const config = {
+    ...view.config,
+    timeline: { datePropertyId: id(7), zoom: 'quarter' as const, showToday: false },
+  }
+  const raw = JSON.stringify({ version: 1, base: view.config, config, savedAt: 100 })
+  expect(readViewDraft(raw, next, view)?.config.timeline?.zoom).toBe('quarter')
+  expect(readViewDraft(raw, next, view)?.base.timeline).toBeUndefined()
+  expect(
+    readViewDraft(
+      JSON.stringify({
+        version: 1,
+        base: view.config,
+        config: { ...config, timeline: { ...config.timeline, datePropertyId: id(6) } },
+        savedAt: 100,
+      }),
+      next,
+      view,
+    ),
+  ).toBeNull()
+})
