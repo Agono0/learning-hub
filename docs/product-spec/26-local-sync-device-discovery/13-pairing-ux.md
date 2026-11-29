@@ -48,26 +48,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One
 
 ### DISC-042 Pairing failure states
 
-- **Parent / sub-features:** DISC-011.
-- **What it does:** Every way pairing can fail and what the user sees.
-- **Rules and edge cases:**
-  1. Wrong code: named error, the attempt counter increments, five failed attempts lock the code entry for proposal 5 minutes (DISC-011 rule 5 sets the attempt budget; lockout duration is our proposal).
-  2. Expired code (five minutes, DISC-011 rule 4): named error with a "get a new code" action; the hosting device is offered a fresh code in one tap.
-  3. Peer went offline mid-pairing: named error distinguishing it from a wrong code; retry keeps the same code if still valid (new rule).
-  4. Crypto failure or downgrade attempt (DISC-012 rule 3): generic failure message to the user, detailed log line, no retry hint that would help an attacker (new rule).
-  5. No failure state writes a partial trusted-peer row (DISC-041 rule 3).
-- **Data:** Attempt counters in the pairing session only; nothing persisted.
-- **API and events:** As DISC-011.
-- **UI:** Error states on the pairing sheet.
-- **Repo placement:** `packages/core/src/discovery/pairing.ts` (`new`).
-- **Dependencies:** DISC-011, DISC-012.
-- **Acceptance:**
-  - [ ] Five wrong attempts lock entry for the window.
-  - [ ] Offline-peer and wrong-code errors read differently.
-- **Test plan:** Failure injection for each state.
-- **Sources:** Our design; session limits from DISC-011.
-- **Baseline:** [ ] New.
-- **Arabic and RTL:** Error copy localized.
+Superseded: consolidated into DISC-036 (file `06-pairing-trust.md`), which now carries the reason-code taxonomy plus the lockout, expiry, peer-left and crypto-failure rules. This ID is kept as a forwarding note so existing references do not dangle; do not add new rules here.
 
 ### DISC-043 Unpairing and revocation
 
