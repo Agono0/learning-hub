@@ -5,6 +5,7 @@ import { Providers } from '@/components/Providers'
 import { AppShell } from '@/components/AppShell'
 import { GlobalErrorBoundary } from '@/components/GlobalErrorBoundary'
 import { LocaleBootstrap } from '@/components/LocaleBootstrap'
+import { LOCALE_INIT_SCRIPT } from '@/lib/locale-init'
 import { AmbientAura } from '@/components/ui/card-aura'
 
 /**
@@ -66,6 +67,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: LOCALE_INIT_SCRIPT }} />
       </head>
       <body>
         {/* Applies stored interface language/direction to <html> after mount (I18N-002). */}

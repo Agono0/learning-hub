@@ -933,4 +933,6 @@ export const ar: Record<string, string> = {
   'focus.shared.item.journal': 'اليوميات',
   'focus.shared.item.participant-names': 'أسماء المشاركين',
   'focus.shared.item.account-name': 'اسم الحساب',
+  'settings.language.reload.pending': 'أعد التحميل لتطبيق اتجاه الواجهة الجديد.',
+  'settings.language.reload.action': 'إعادة التحميل',
 }

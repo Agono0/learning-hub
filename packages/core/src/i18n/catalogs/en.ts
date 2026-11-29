@@ -957,4 +957,6 @@ export const en: Record<string, string> = {
   'focus.shared.item.journal': 'Journal',
   'focus.shared.item.participant-names': 'Participant names',
   'focus.shared.item.account-name': 'Account name',
+  'settings.language.reload.pending': 'Reload to apply the new layout direction.',
+  'settings.language.reload.action': 'Reload',
 }

@@ -1,0 +1,72 @@
+/**
+ * Logical-direction ratchet (spec 13 I18N-003) - run via `npm run check:direction`.
+ *
+ * Counts physical-direction utilities (ml-/mr-/pl-/pr-, left-/right-, text-left/right,
+ * border-l/r, rounded-l/r) per file under apps/web and compares with
+ * scripts/logical-direction-baseline.json. Fails when a file has more than its
+ * baseline (new files baseline 0). Fewer is fine: run with --update to lower the baseline.
+ */
+import { readFileSync, readdirSync, writeFileSync, existsSync } from 'node:fs'
+import { join, dirname, relative } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const root = dirname(dirname(fileURLToPath(import.meta.url)))
+const BASELINE = join(root, 'scripts', 'logical-direction-baseline.json')
+const EXTS = /\.(tsx|ts|css)$/
+const SKIP = new Set(['node_modules', '.next', 'out', 'tests', 'dist'])
+const PATTERNS = [
+  /(?<![\w-])-?(?:ml|mr|pl|pr)-[\w[(]/g,
+  /(?<![\w-])(?:left|right)-[\w[(]/g,
+  /(?<![\w-])text-(?:left|right)(?![\w-])/g,
+  /(?<![\w-])(?:border|rounded)-[lr](?:-[\w[]+)?(?![\w-])/g,
+]
+
+/** Per-file physical-direction counts, keyed by repo-relative path. */
+export function countPhysical(dir = join(root, 'apps', 'web')) {
+  const out = {}
+  const walk = (d) => {
+    for (const e of readdirSync(d, { withFileTypes: true })) {
+      if (SKIP.has(e.name)) continue
+      const p = join(d, e.name)
+      if (e.isDirectory()) walk(p)
+      else if (EXTS.test(e.name)) {
+        const text = readFileSync(p, 'utf8')
+        const n = PATTERNS.reduce((a, re) => a + (text.match(re)?.length ?? 0), 0)
+        if (n > 0) out[relative(root, p).split('\\').join('/')] = n
+      }
+    }
+  }
+  walk(dir)
+  return out
+}
+
+/** Files whose count exceeds the baseline. */
+export function regressions(current, baseline) {
+  return Object.entries(current)
+    .filter(([f, n]) => n > (baseline[f] ?? 0))
+    .map(([f, n]) => ({ file: f, count: n, allowed: baseline[f] ?? 0 }))
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const current = countPhysical()
+  if (process.argv.includes('--update')) {
+    const sorted = Object.fromEntries(
+      Object.entries(current).sort(([a], [b]) => a.localeCompare(b)),
+    )
+    writeFileSync(BASELINE, JSON.stringify(sorted, null, 2) + '\n')
+    console.log(`baseline written: ${Object.keys(sorted).length} files`)
+  } else {
+    const baseline = existsSync(BASELINE) ? JSON.parse(readFileSync(BASELINE, 'utf8')) : {}
+    const bad = regressions(current, baseline)
+    if (bad.length) {
+      for (const b of bad)
+        console.error(`direction: ${b.file} has ${b.count}, allowed ${b.allowed}`)
+      console.error('Use logical utilities (ms-/me-/ps-/pe-, text-start/end, start-/end-).')
+      process.exit(1)
+    }
+    const total = Object.values(current).reduce((a, b) => a + b, 0)
+    console.log(
+      `direction: ok (${total} physical utilities in ${Object.keys(current).length} files, none above baseline)`,
+    )
+  }
+}
