@@ -689,7 +689,7 @@ export default function Arena3DPage() {
       {canvasEnabled && phase !== 'setup' && phase !== 'loading' ? (
         <div
           ref={stageRef}
-          className="relative h-48 w-full scroll-mt-20 overflow-hidden rounded-2xl border border-(--hub-border) bg-neutral-950 sm:h-80 md:scroll-mt-6"
+          className="relative h-48 w-full scroll-mt-20 overflow-hidden rounded-2xl border border-(--glass-border) bg-neutral-950 sm:h-80 md:scroll-mt-6"
           data-testid="arena-stage"
         >
           <ArenaCanvas ref={arenaHandle} className="h-full w-full" />
@@ -723,7 +723,7 @@ export default function Arena3DPage() {
                       className={`inline-flex min-h-11 items-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-(--ac-strong) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg) ${
                         active
                           ? 'border-transparent bg-hub-accent/10 text-hub-accent ring-2 ring-(--ac-strong)'
-                          : 'border-(--hub-border) text-secondary hover:bg-hub-accent/5'
+                          : 'border-(--glass-border) text-secondary hover:bg-hub-accent/5'
                       }`}
                     >
                       {d.emoji ? `${d.emoji} ` : ''}
@@ -783,7 +783,7 @@ export default function Arena3DPage() {
 
             {record?.trial ? (
               <div
-                className="rounded-lg border border-(--hub-border) p-3"
+                className="rounded-lg border border-(--glass-border) p-3"
                 data-testid="arena-trial"
               >
                 <div className="flex flex-wrap items-center gap-2">
@@ -846,7 +846,7 @@ export default function Arena3DPage() {
               return (
                 <div
                   key={key}
-                  className="rounded-lg border border-(--hub-border) p-3"
+                  className="rounded-lg border border-(--glass-border) p-3"
                   data-testid={`arena-bestiary-${key}`}
                 >
                   <p className="text-sm font-semibold">{info.name}</p>
@@ -1209,7 +1209,7 @@ export default function Arena3DPage() {
               </p>
               {revealed ? (
                 <p
-                  className="mt-4 whitespace-pre-wrap border-t border-(--hub-border) pt-4 text-base text-faint"
+                  className="mt-4 whitespace-pre-wrap border-t border-(--glass-border) pt-4 text-base text-faint"
                   data-testid="arena-card-back"
                 >
                   {currentChallenge.answer}

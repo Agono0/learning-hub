@@ -305,7 +305,7 @@ function SectionJumpNav({ onJump }: { onJump: (id: string) => void }) {
             type="button"
             onClick={() => onJump(anchor.id)}
             className={[
-              'shrink-0 whitespace-nowrap rounded-full border border-(--hub-border) px-3 py-1.5',
+              'shrink-0 whitespace-nowrap rounded-full border border-(--glass-border) px-3 py-1.5',
               'text-xs font-medium text-secondary transition-colors duration-(--duration-fast)',
               'hover:bg-hub-accent/5 hover:text-hub-accent [@media(pointer:coarse)]:min-h-11',
               'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-(--ac-strong)',
@@ -1327,7 +1327,7 @@ function LearnerProfileSection() {
               className={`min-h-[44px] rounded-xl border p-3 text-left transition-colors ${
                 active
                   ? 'border-transparent bg-hub-accent/10 text-hub-accent ring-2 ring-(--ac-strong)'
-                  : 'border-(--hub-border) text-secondary hover:bg-hub-accent/5'
+                  : 'border-(--glass-border) text-secondary hover:bg-hub-accent/5'
               }`}
             >
               <div className="text-sm font-medium">{preset.label}</div>

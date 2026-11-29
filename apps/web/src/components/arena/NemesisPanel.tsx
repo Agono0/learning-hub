@@ -130,7 +130,7 @@ export function NemesisPanel({
               {data.nemeses.map((c) => (
                 <li
                   key={c.cardId}
-                  className="rounded-lg border border-(--hub-border) p-2"
+                  className="rounded-lg border border-(--glass-border) p-2"
                   data-testid={`arena-nemesis-row-${c.cardId}`}
                 >
                   <div className="flex flex-wrap items-center gap-2">

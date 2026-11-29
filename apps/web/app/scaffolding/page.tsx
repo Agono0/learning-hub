@@ -61,7 +61,7 @@ export default function ScaffoldingPage() {
           </h3>
         </div>
         <div className="grid grid-cols-1 gap-4 text-xs leading-relaxed text-secondary md:grid-cols-3">
-          <div className="rounded-xl border border-(--hub-border) bg-(--hub-panel-2) p-4">
+          <div className="rounded-xl border border-(--glass-border) bg-(--hub-panel-2) p-4">
             <strong className="mb-1 block text-hub-accent">
               1. The Fading Effect (Renkl & Atkinson)
             </strong>
@@ -71,7 +71,7 @@ export default function ScaffoldingPage() {
               preserving sub-goal schemas while reducing cognitive friction.
             </p>
           </div>
-          <div className="rounded-xl border border-(--hub-border) bg-(--hub-panel-2) p-4">
+          <div className="rounded-xl border border-(--glass-border) bg-(--hub-panel-2) p-4">
             <strong className="mb-1 block text-hub-accent">
               2. Working Memory Budget (Sweller & Cowan)
             </strong>
@@ -81,7 +81,7 @@ export default function ScaffoldingPage() {
               protecting against working memory saturation.
             </p>
           </div>
-          <div className="rounded-xl border border-(--hub-border) bg-(--hub-panel-2) p-4">
+          <div className="rounded-xl border border-(--glass-border) bg-(--hub-panel-2) p-4">
             <strong className="mb-1 block text-hub-accent">
               3. The Expertise Reversal Effect (Kalyuga)
             </strong>

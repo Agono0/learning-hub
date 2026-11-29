@@ -144,7 +144,7 @@ export default function PhysiologyPage() {
       {/* View Mode Switcher */}
       <div
         ref={switcherRef}
-        className="flex min-w-0 flex-wrap gap-2 border-b border-(--hub-border) pb-3"
+        className="flex min-w-0 flex-wrap gap-2 border-b border-(--glass-border) pb-3"
       >
         <button
           type="button"

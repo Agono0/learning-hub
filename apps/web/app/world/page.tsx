@@ -112,7 +112,7 @@ const CATEGORY_ICON: Record<MarketItem['category'], typeof User> = {
 
 /** Rarity-tinted card glow — echoes the 3D preview pedestal ring. */
 const RARITY_CARD: Record<MarketItem['rarity'], string> = {
-  common: 'border-(--hub-border) hover:border-indigo-400/60',
+  common: 'border-(--glass-border) hover:border-indigo-400/60',
   rare: 'border-sky-500/30 hover:border-sky-400/60',
   epic: 'border-indigo-500/30 hover:border-indigo-400/60',
   legendary: 'border-amber-500/30 hover:border-amber-400/60',
@@ -675,7 +675,7 @@ export default function WorldPage() {
                   )}
                 </div>
                 <button
-                  className="btn-ghost w-full rounded-lg border border-(--hub-border) py-2 mt-2 text-xs"
+                  className="btn-ghost w-full rounded-lg border border-(--glass-border) py-2 mt-2 text-xs"
                   onClick={() => setActiveTab('market')}
                 >
                   <ShoppingBag className="w-3.5 h-3.5 mr-1.5" /> Open Marketplace
@@ -740,7 +740,7 @@ export default function WorldPage() {
                         <p className="text-xs leading-relaxed text-faint">{item.description}</p>
                       </div>
 
-                      <div className="flex items-center justify-between gap-2 border-t border-(--hub-border) pt-2">
+                      <div className="flex items-center justify-between gap-2 border-t border-(--glass-border) pt-2">
                         <div className="flex items-center gap-1.5 text-sm font-bold text-status-warning-text">
                           <Coins className="w-4 h-4" />
                           {item.priceCoins === 0 ? 'Free' : item.priceCoins}
@@ -749,7 +749,7 @@ export default function WorldPage() {
                         <div className="flex items-center gap-1.5">
                           <button
                             onClick={() => setPreviewItem(item)}
-                            className="btn-ghost rounded-lg border border-(--hub-border) px-2.5 py-1.5 text-xs"
+                            className="btn-ghost rounded-lg border border-(--glass-border) px-2.5 py-1.5 text-xs"
                           >
                             Preview
                           </button>
@@ -760,7 +760,7 @@ export default function WorldPage() {
                             item.category !== 'decor' &&
                             item.category !== 'timer_theme' ? (
                               <button
-                                className="btn-ghost rounded-lg border border-(--hub-border) px-3 py-1.5 text-xs"
+                                className="btn-ghost rounded-lg border border-(--glass-border) px-3 py-1.5 text-xs"
                                 onClick={() => handleEquipItem(item)}
                               >
                                 Equip

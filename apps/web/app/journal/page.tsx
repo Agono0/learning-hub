@@ -177,7 +177,7 @@ function JournalPageInner() {
       />
 
       {/* View Mode Switcher */}
-      <div ref={switcherRef} className="flex flex-wrap gap-2 border-b border-(--hub-border) pb-3">
+      <div ref={switcherRef} className="flex flex-wrap gap-2 border-b border-(--glass-border) pb-3">
         <button
           type="button"
           onClick={() => setViewMode('metacognitive')}

@@ -693,7 +693,7 @@ function SeasonalStudyPassSection() {
                     ? 'border-emerald-500/30 bg-emerald-500/10 text-secondary'
                     : isUnlocked
                       ? 'border-amber-500/40 bg-amber-500/10 text-strong shadow-md'
-                      : 'border-(--hub-border) bg-(--hub-panel-2) opacity-60 text-tertiary'
+                      : 'border-(--glass-border) bg-(--hub-panel-2) opacity-60 text-tertiary'
                 }`}
               >
                 <div>

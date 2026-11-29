@@ -136,7 +136,7 @@ export function ArenaProgressPanel({ refreshKey }: { refreshKey?: unknown }): Re
           data-testid="arena-bests"
         >
           {bestsLines(data.bests).map(([label, value]) => (
-            <div key={label} className="rounded-lg border border-(--hub-border) p-2">
+            <div key={label} className="rounded-lg border border-(--glass-border) p-2">
               <dt className="text-faint">{label}</dt>
               <dd className="font-semibold">{value}</dd>
             </div>
