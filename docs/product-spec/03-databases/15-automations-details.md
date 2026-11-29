@@ -82,7 +82,7 @@ These entries expand DBS-073 (short entry: triggers row added / property changed
 - **Parent / sub-features:** DBS-240. Children: DBS-210 (forms), INT lane (webhooks).
 - **What it does:** fires when a form submission creates a row, or when an external webhook posts to the rule's URL.
 - **Rules and edge cases:**
-  1. Form-submitted fires after the row exists with the submission's values (spam-filtered submissions never fire it, DBS-210 rule 5).
+  1. Form-submitted fires after the row exists with the submission's values (spam-filtered submissions never fire it, DBS-208 rule 5).
   2. Webhook rules get a per-rule secret URL (generated, revocable, proposal); a POST creates a row from the payload's mapped fields and then fires the rule (Coda documents webhook triggers as a concept, verified; our mapping design proposal).
   3. Payload mapping: JSON keys to properties by config; unmapped keys are dropped; a payload missing a required property creates the row with the validation failure recorded and the run failed (proposal; no silent partial rows).
   4. Rate limiting per URL applies (shared limiter, INT lane coordinate); abuse locks the URL, not the workspace.
