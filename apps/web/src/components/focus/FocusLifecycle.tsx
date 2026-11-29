@@ -33,11 +33,13 @@ import {
   dayKey,
   decideCue,
   decideRestore,
+  dndSuppresses,
   defaultSessionDraft,
   formatNumber,
   grantAllowance,
   isBreakStale,
   milestoneDue,
+  sessionEndAwayNotice,
   shouldAutoResume,
   speakerSilenced,
   type AppCueId,
@@ -179,6 +181,11 @@ export function FocusLifecycle({
   const prevPhaseRef = useRef<LifecyclePhase>('draft')
 
   const fireCue = useCallback((cue: AppCueId, sessionEnded = false) => {
+    // Do not disturb quiets the app's own chimes and banners for this
+    // session (AMB-3200 rule 2). Break reminders are not cues.
+    if (dndSuppresses({ on: draftRef.current.dnd === true, quietBreakReminders: false }, 'chime')) {
+      return
+    }
     const device = readDeviceSound()
     const decision = decideCue({
       cue,
@@ -209,6 +216,51 @@ export function FocusLifecycle({
       setSilentNote(false)
     }
   }, [phase, fireCue])
+
+  // ── A session that ended while the user was away (AMB-3202) ──
+  // The end is noted only when the page was hidden at that moment, so the
+  // user did not end it and did not see it. No push is sent: it is one in app
+  // line on return, shown once and then gone. Do not disturb and the switch
+  // in settings both silence it. Discards never reach 'ended'.
+  const noticeSessionEnd = useStoredSetting<boolean>('notice.session-end')
+  const wrapUpRef = useRef(wrapUp)
+  wrapUpRef.current = wrapUp
+  const [awayNotice, setAwayNotice] = useState<{ minutes: number | null } | null>(null)
+  const AWAY_KEY = 'focus.notice.session-end.v1'
+  useEffect(() => {
+    if (phase !== 'ended') return
+    if (document.visibilityState !== 'hidden') return
+    if (draftRef.current.dnd === true || noticeSessionEnd === false) return
+    const seconds = wrapUpRef.current?.focusedSeconds ?? 0
+    window.localStorage.setItem(AWAY_KEY, JSON.stringify({ minutes: seconds / 60 }))
+  }, [phase, noticeSessionEnd])
+  useEffect(() => {
+    const show = () => {
+      if (document.visibilityState !== 'visible') return
+      const raw = window.localStorage.getItem(AWAY_KEY)
+      if (!raw) return
+      // Read once and remove at once: it is never shown a second time.
+      window.localStorage.removeItem(AWAY_KEY)
+      try {
+        const saved = JSON.parse(raw) as { minutes?: number }
+        setAwayNotice(
+          sessionEndAwayNotice({
+            viewVisibleAtEnd: false,
+            endedByUser: false,
+            discarded: false,
+            alreadyShown: false,
+            sharedDevice: false,
+            focusedMinutes: typeof saved.minutes === 'number' ? saved.minutes : 0,
+          }),
+        )
+      } catch {
+        /* a damaged note is dropped */
+      }
+    }
+    show()
+    document.addEventListener('visibilitychange', show)
+    return () => document.removeEventListener('visibilitychange', show)
+  }, [])
 
   // Milestone cue: focused time crossing a multiple of the spacing.
   useEffect(() => {
@@ -747,6 +799,29 @@ export function FocusLifecycle({
   if (phase === 'ended' && wrapUp) {
     return (
       <>
+        {awayNotice && (
+          <p className="mb-2 text-center text-sm text-tertiary" role="status">
+            {awayNotice.minutes === null
+              ? t('focus.notice.sessionEndedShared')
+              : t('focus.notice.sessionEnded', {
+                  minutes: formatNumber(awayNotice.minutes, locale),
+                })}{' '}
+            <button
+              type="button"
+              onClick={settle}
+              className="text-hub-accent underline-offset-2 hover:underline"
+            >
+              {t('focus.notice.startAnother')}
+            </button>{' '}
+            <button
+              type="button"
+              onClick={() => setAwayNotice(null)}
+              className="text-hub-accent underline-offset-2 hover:underline"
+            >
+              {t('focus.notice.dismiss')}
+            </button>
+          </p>
+        )}
         <WrapUpPanel
           wrapUp={wrapUp}
           locale={locale}

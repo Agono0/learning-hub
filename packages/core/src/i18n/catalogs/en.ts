@@ -888,4 +888,28 @@ export const en: Record<string, string> = {
   'focus.cue.allowSound': 'Allow sound this session',
   'focus.cue.silentNote': 'The device is on silent, so sound is off. The session keeps running.',
   'focus.cue.platformPause': 'The system paused the session while the app was away.',
+  'settings.notice.breakReminder.label': 'Break end reminder',
+  'settings.notice.breakReminder.description':
+    'A scene change when a break ends. No sound unless you chose one.',
+  'settings.notice.sessionEnd.label': 'Session end notice',
+  'settings.notice.sessionEnd.description':
+    'One line when you come back to a session that ended while you were away.',
+  'settings.notice.syncFailure.label': 'Sync problem notice',
+  'settings.notice.syncFailure.description': 'At most once a day, only when sync needs you.',
+  'settings.notice.quietEnabled.label': 'Quiet hours',
+  'settings.notice.quietEnabled.description':
+    "Hold the app's notices during one window each day on this device. Account security notices still arrive.",
+  'settings.notice.quietStart.label': 'Quiet hours start',
+  'settings.notice.quietStart.description': 'Minutes after midnight on this device clock.',
+  'settings.notice.quietEnd.label': 'Quiet hours end',
+  'settings.notice.quietEnd.description': 'Minutes after midnight on this device clock.',
+  'focus.dnd.label': 'Do not disturb',
+  'focus.dnd.off': 'Banners and sounds from the app are on.',
+  'focus.dnd.on': "The app's banners and sounds are off for this session. Break reminders stay on.",
+  'focus.dnd.onAll': "The app's banners, sounds and break reminders are off for this session.",
+  'focus.dnd.help': 'This quiets the app only. Your device settings decide everything else.',
+  'focus.notice.sessionEnded': 'Your session ended after {minutes} minutes.',
+  'focus.notice.sessionEndedShared': 'Your session ended.',
+  'focus.notice.startAnother': 'Start another',
+  'focus.notice.dismiss': 'Dismiss',
 }

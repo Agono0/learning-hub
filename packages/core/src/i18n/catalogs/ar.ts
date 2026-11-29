@@ -866,4 +866,28 @@ export const ar: Record<string, string> = {
   'focus.cue.allowSound': 'اسمح بالصوت في هذه الجلسة',
   'focus.cue.silentNote': 'الجهاز في الوضع الصامت، فالصوت متوقف. وتستمر الجلسة.',
   'focus.cue.platformPause': 'أوقف النظام الجلسة مؤقتًا أثناء غياب التطبيق.',
+  'settings.notice.breakReminder.label': 'تذكير نهاية الاستراحة',
+  'settings.notice.breakReminder.description':
+    'تغيّر المشهد عند انتهاء الاستراحة. بلا صوت إلا إن اخترته.',
+  'settings.notice.sessionEnd.label': 'إشعار انتهاء الجلسة',
+  'settings.notice.sessionEnd.description': 'سطر واحد عند عودتك إلى جلسة انتهت أثناء غيابك.',
+  'settings.notice.syncFailure.label': 'إشعار مشكلة المزامنة',
+  'settings.notice.syncFailure.description':
+    'مرة واحدة في اليوم على الأكثر، وفقط حين تحتاج المزامنة إليك.',
+  'settings.notice.quietEnabled.label': 'ساعات الهدوء',
+  'settings.notice.quietEnabled.description':
+    'تأجيل إشعارات التطبيق خلال فترة واحدة كل يوم على هذا الجهاز. وتصل إشعارات أمان الحساب.',
+  'settings.notice.quietStart.label': 'بداية ساعات الهدوء',
+  'settings.notice.quietStart.description': 'دقائق بعد منتصف الليل بحسب ساعة هذا الجهاز.',
+  'settings.notice.quietEnd.label': 'نهاية ساعات الهدوء',
+  'settings.notice.quietEnd.description': 'دقائق بعد منتصف الليل بحسب ساعة هذا الجهاز.',
+  'focus.dnd.label': 'عدم الإزعاج',
+  'focus.dnd.off': 'لافتات التطبيق وأصواته تعمل.',
+  'focus.dnd.on': 'لافتات التطبيق وأصواته متوقفة في هذه الجلسة. وتبقى تذكيرات الاستراحة.',
+  'focus.dnd.onAll': 'لافتات التطبيق وأصواته وتذكيرات الاستراحة متوقفة في هذه الجلسة.',
+  'focus.dnd.help': 'هذا يُهدّئ التطبيق وحده. وإعدادات جهازك تحدد كل ما سواه.',
+  'focus.notice.sessionEnded': 'انتهت جلستك بعد {minutes} دقيقة.',
+  'focus.notice.sessionEndedShared': 'انتهت جلستك.',
+  'focus.notice.startAnother': 'ابدأ جلسة أخرى',
+  'focus.notice.dismiss': 'إغلاق',
 }
