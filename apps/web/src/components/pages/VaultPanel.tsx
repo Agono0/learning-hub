@@ -7,6 +7,8 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import type { Page } from '@learning-hub/core/pages/index'
 import { embedMarkdown } from '@learning-hub/core/vault/embeds'
+import { createTranslator } from '@learning-hub/core/i18n/index'
+import { useStoredSetting } from '@/lib/settings-store'
 import { useConfirm } from '@/components/ui/use-confirm'
 import {
   commitVault,
@@ -40,6 +42,7 @@ export function VaultPanel({
   onInsertEmbed?: (markdown: string) => void
 }) {
   const { ask, confirmDialog } = useConfirm()
+  const { t } = createTranslator(useStoredSetting<string>('language.locale'))
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState<{ text: string; error?: boolean } | null>(null)
   const [archive, setArchive] = useState<Uint8Array | null>(null)
@@ -95,7 +98,11 @@ export function VaultPanel({
       if (!archive || !preview) return
       const r = await commitVault(workspaceId, archive, onExisting, parent, preview.fingerprint)
       setMsg({
-        text: `Imported ${r.result.created} pages, ${r.result.files} files, ${r.result.canvases} canvases.`,
+        text: t('vault.import.done', {
+          pages: r.result.created,
+          files: r.result.files,
+          canvases: r.result.canvases,
+        }),
       })
       setArchive(null)
       setPreview(null)
@@ -106,9 +113,9 @@ export function VaultPanel({
   const undo = (run: VaultRun) =>
     guarded(async () => {
       const ok = await ask({
-        title: 'Undo this import?',
-        description: 'Pages it created go to the trash. Files and canvases it added are removed.',
-        confirmLabel: 'Undo import',
+        title: t('vault.undo.title'),
+        description: t('vault.undo.body'),
+        confirmLabel: t('vault.undo.confirm'),
         destructive: true,
       })
       if (!ok) return
@@ -116,9 +123,11 @@ export function VaultPanel({
         await undoRun(workspaceId, run.id)
       } catch (e) {
         const edited = await ask({
-          title: 'Some imported pages were edited',
-          description: `${e instanceof Error ? e.message : 'The import cannot be undone as is.'} Undo anyway and trash them?`,
-          confirmLabel: 'Undo anyway',
+          title: t('vault.undo.editedTitle'),
+          description: t('vault.undo.editedBody', {
+            reason: e instanceof Error ? e.message : t('vault.undo.editedFallback'),
+          }),
+          confirmLabel: t('vault.undo.force'),
           destructive: true,
         })
         if (!edited) return
@@ -136,7 +145,11 @@ export function VaultPanel({
   const remove = (f: VaultFile) =>
     guarded(async () => {
       if (
-        !(await ask({ title: `Delete ${f.name}?`, confirmLabel: 'Delete file', destructive: true }))
+        !(await ask({
+          title: t('vault.file.deleteTitle', { name: f.name }),
+          confirmLabel: t('vault.file.deleteConfirm'),
+          destructive: true,
+        }))
       )
         return
       await deleteFile(workspaceId, f.id)
@@ -145,7 +158,7 @@ export function VaultPanel({
 
   return (
     <details className="mt-3 min-w-0 text-sm" data-testid="vault-panel">
-      <summary className="min-h-11 cursor-pointer font-semibold">Vault, files and canvases</summary>
+      <summary className="min-h-11 cursor-pointer font-semibold">{t('vault.panel.title')}</summary>
       <div className="min-w-0 space-y-3 pt-2">
         {msg && (
           <p
@@ -161,17 +174,17 @@ export function VaultPanel({
           disabled={busy || !workspaceId}
           onClick={() => guarded(async () => void (await downloadVault(workspaceId)))}
         >
-          Download vault (.zip)
+          {t('vault.export.download')}
         </button>
         <a
           className={`${btn} ms-2 inline-block`}
           href={`/p/canvas?workspaceId=${encodeURIComponent(workspaceId)}`}
         >
-          Canvases
+          {t('vault.canvases.link')}
         </a>
         <div className="space-y-2">
           <label className="grid gap-1">
-            Import vault (.zip)
+            {t('vault.import.file')}
             <input
               ref={zipInput}
               type="file"
@@ -182,9 +195,9 @@ export function VaultPanel({
             />
           </label>
           <label className="grid gap-1">
-            When a page already exists
+            {t('vault.import.existing')}
             <select
-              aria-label="When a page already exists"
+              aria-label={t('vault.import.existing')}
               className={field}
               value={onExisting}
               onChange={(e) => {
@@ -192,15 +205,15 @@ export function VaultPanel({
                 void repreview(e.target.value as OnExisting, parentId)
               }}
             >
-              <option value="skip">Skip it</option>
-              <option value="overwrite">Overwrite it (keeps a history version)</option>
-              <option value="copy">Import a copy</option>
+              <option value="skip">{t('vault.import.skip')}</option>
+              <option value="overwrite">{t('vault.import.overwrite')}</option>
+              <option value="copy">{t('vault.import.copy')}</option>
             </select>
           </label>
           <label className="grid gap-1">
-            Import under
+            {t('vault.import.under')}
             <select
-              aria-label="Import under"
+              aria-label={t('vault.import.under')}
               className={field}
               value={parentId}
               onChange={(e) => {
@@ -208,12 +221,12 @@ export function VaultPanel({
                 void repreview(onExisting, e.target.value)
               }}
             >
-              <option value="">Top level</option>
+              <option value="">{t('vault.import.topLevel')}</option>
               {pages
                 .filter((p) => p.workspaceId === workspaceId && p.deletedAt === null)
                 .map((p) => (
                   <option key={p.id} value={p.id}>
-                    {p.title || 'Untitled'}
+                    {p.title || t('vault.untitled')}
                   </option>
                 ))}
             </select>
@@ -221,12 +234,14 @@ export function VaultPanel({
           {preview && (
             <div role="status" className="space-y-2" data-testid="vault-preview">
               <p>
-                {preview.pages.length} pages, {preview.files.length} files,{' '}
-                {preview.canvases.length} canvases
+                {t('vault.import.preview', {
+                  pages: preview.pages.length,
+                  files: preview.files.length,
+                  canvases: preview.canvases.length,
+                })}
                 {preview.unresolved.length > 0
-                  ? `, ${preview.unresolved.length} links with no target`
+                  ? ` ${t('vault.import.unresolved', { count: preview.unresolved.length })}`
                   : ''}
-                .
               </p>
               {preview.issues.length > 0 && (
                 <ul className="list-disc ps-5 text-xs text-rose-800 dark:text-rose-200">
@@ -243,20 +258,21 @@ export function VaultPanel({
                 disabled={busy || preview.pages.length === 0}
                 onClick={() => void commit()}
               >
-                Import {preview.pages.length} pages
+                {t('vault.import.commit', { pages: preview.pages.length })}
               </button>
             </div>
           )}
         </div>
         <div>
-          <h3 className="font-semibold">Import history</h3>
-          {runs.length === 0 && <p className="text-xs opacity-70">No imports yet.</p>}
+          <h3 className="font-semibold">{t('vault.history.title')}</h3>
+          {runs.length === 0 && <p className="text-xs opacity-70">{t('vault.history.empty')}</p>}
           <ul className="space-y-1">
             {runs.map((r) => (
               <li key={r.id} className="flex flex-wrap items-center gap-2">
                 <span className="min-w-0 break-words">
-                  {new Date(r.createdAt).toLocaleString()}: {r.pages} pages, {r.files} files
-                  {r.undone ? ' (undone)' : ''}
+                  {new Date(r.createdAt).toLocaleString()}:{' '}
+                  {t('vault.history.row', { pages: r.pages, files: r.files })}
+                  {r.undone ? ` ${t('vault.history.undone')}` : ''}
                 </span>
                 {!r.undone && (
                   <button
@@ -265,7 +281,7 @@ export function VaultPanel({
                     disabled={busy}
                     onClick={() => void undo(r)}
                   >
-                    Undo
+                    {t('vault.history.undo')}
                   </button>
                 )}
               </li>
@@ -273,9 +289,9 @@ export function VaultPanel({
           </ul>
         </div>
         <div>
-          <h3 className="font-semibold">Attachments</h3>
+          <h3 className="font-semibold">{t('vault.files.title')}</h3>
           <label className="grid gap-1">
-            Add files
+            {t('vault.files.add')}
             <input
               type="file"
               multiple
@@ -294,7 +310,7 @@ export function VaultPanel({
                     className={btn}
                     onClick={() => onInsertEmbed(embedMarkdown(f.id, f.name))}
                   >
-                    Embed in page
+                    {t('vault.files.embed')}
                   </button>
                 )}
                 <button
@@ -303,7 +319,7 @@ export function VaultPanel({
                   disabled={busy}
                   onClick={() => void remove(f)}
                 >
-                  Delete
+                  {t('vault.files.delete')}
                 </button>
               </li>
             ))}

@@ -8,6 +8,8 @@
 import React, { useEffect, useState } from 'react'
 import { embedKindForName } from '@learning-hub/core/vault/mime'
 import { findFileEmbeds } from '@learning-hub/core/vault/embeds'
+import { createTranslator } from '@learning-hub/core/i18n/index'
+import { useStoredSetting } from '@/lib/settings-store'
 import { readFile } from '@/lib/vault-api'
 
 interface Loaded {
@@ -31,6 +33,7 @@ export function AttachmentStrip({
   workspaceId: string
   markdown: string
 }) {
+  const { t } = createTranslator(useStoredSetting<string>('language.locale'))
   const embeds = findFileEmbeds(markdown)
   const key = embeds.map((e) => e.fileId).join(',')
   const [files, setFiles] = useState<Record<string, Loaded | 'missing'>>({})
@@ -61,7 +64,7 @@ export function AttachmentStrip({
   if (embeds.length === 0) return null
   return (
     <section
-      aria-label="Attachments on this page"
+      aria-label={t('vault.attachments.region')}
       data-testid="attachment-strip"
       className="mt-4 grid gap-3"
     >
@@ -70,13 +73,13 @@ export function AttachmentStrip({
         if (!f)
           return (
             <p key={i} className="text-xs opacity-70">
-              Loading attachment…
+              {t('vault.attachments.loading')}
             </p>
           )
         if (f === 'missing')
           return (
             <p key={i} className="rounded-lg border border-rose-400 p-2 text-xs">
-              Attachment not found
+              {t('vault.attachments.missing')}
             </p>
           )
         const kind = embedKindForName(f.name)
@@ -97,7 +100,7 @@ export function AttachmentStrip({
             )}
             {f.url && kind === 'pdf' && (
               <a className="underline" href={f.url} target="_blank" rel="noopener noreferrer">
-                Open PDF: {label}
+                {t('vault.attachments.openPdf', { name: label })}
               </a>
             )}
             {(!f.url || kind === 'file') && <span className="break-words text-sm">{f.name}</span>}

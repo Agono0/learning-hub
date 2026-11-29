@@ -25,6 +25,8 @@ import {
   type CanvasDoc,
   type CanvasNode,
 } from '@learning-hub/core/vault/index'
+import { createTranslator } from '@learning-hub/core/i18n/index'
+import { useStoredSetting } from '@/lib/settings-store'
 import { useConfirm } from '@/components/ui/use-confirm'
 import { pagesRequest } from '@/lib/pages-api'
 import {
@@ -44,8 +46,11 @@ const btn = 'min-h-11 rounded-lg border border-neutral-300 px-3 py-2 dark:border
 const field =
   'min-h-11 min-w-0 rounded-lg border border-neutral-300 bg-transparent px-2 dark:border-neutral-600'
 
+type T = (key: string, params?: Record<string, string | number>) => string
+
 export function CanvasWorkspace() {
   const { ask, confirmDialog } = useConfirm()
+  const { t } = createTranslator(useStoredSetting<string>('language.locale'))
   const [workspaceId, setWorkspaceId] = useState('')
   const [pages, setPages] = useState<Page[]>([])
   const [files, setFiles] = useState<VaultFile[]>([])
@@ -94,8 +99,8 @@ export function CanvasWorkspace() {
     if (
       dirty &&
       !(await ask({
-        title: 'Discard unsaved canvas changes?',
-        confirmLabel: 'Discard changes',
+        title: t('vault.canvas.discardTitle'),
+        confirmLabel: t('vault.canvas.discardConfirm'),
         destructive: true,
       }))
     )
@@ -118,7 +123,11 @@ export function CanvasWorkspace() {
   const create = (layout?: 'tree' | 'grid') =>
     run(async () => {
       const { canvas } = await createCanvas(workspaceId, {
-        title: layout ? (layout === 'tree' ? 'Page tree' : 'Page grid') : 'New canvas',
+        title: layout
+          ? layout === 'tree'
+            ? t('vault.canvas.treeTitle')
+            : t('vault.canvas.gridTitle')
+          : t('vault.canvas.newTitle'),
         layout,
       })
       await reload()
@@ -132,7 +141,7 @@ export function CanvasWorkspace() {
       const { canvas } = await saveCanvas(workspaceId, current.id, { title: current.title, doc })
       setCurrent(canvas)
       setDirty(false)
-      setMsg({ text: 'Canvas saved.' })
+      setMsg({ text: t('vault.canvas.saved') })
       await reload()
     })
   const remove = () =>
@@ -140,8 +149,8 @@ export function CanvasWorkspace() {
       if (
         !current ||
         !(await ask({
-          title: `Delete ${current.title}?`,
-          confirmLabel: 'Delete canvas',
+          title: t('vault.canvas.deleteTitle', { title: current.title }),
+          confirmLabel: t('vault.canvas.deleteConfirm'),
           destructive: true,
         }))
       )
@@ -235,10 +244,10 @@ export function CanvasWorkspace() {
 
   return (
     <main className="mx-auto max-w-7xl p-4 sm:p-6" data-testid="canvas-workspace">
-      <h1 className="mb-3 text-2xl font-semibold">Canvases</h1>
+      <h1 className="mb-3 text-2xl font-semibold">{t('vault.canvases.link')}</h1>
       <p className="mb-3 text-sm">
         <a className="underline" href="/p">
-          Back to pages
+          {t('vault.canvas.back')}
         </a>
       </p>
       {msg && (
@@ -251,16 +260,16 @@ export function CanvasWorkspace() {
       )}
       <div className="mb-3 flex flex-wrap gap-2">
         <button type="button" className={btn} onClick={() => void create()}>
-          New canvas
+          {t('vault.canvas.new')}
         </button>
         <button type="button" className={btn} onClick={() => void create('tree')}>
-          Page tree layout
+          {t('vault.canvas.treeLayout')}
         </button>
         <button type="button" className={btn} onClick={() => void create('grid')}>
-          Page grid layout
+          {t('vault.canvas.gridLayout')}
         </button>
         <label className={`${btn} cursor-pointer`}>
-          Import .canvas
+          {t('vault.canvas.import')}
           <input
             ref={importInput}
             type="file"
@@ -270,12 +279,12 @@ export function CanvasWorkspace() {
           />
         </label>
         <select
-          aria-label="Open canvas"
+          aria-label={t('vault.canvas.open')}
           className={field}
           value={current?.id ?? ''}
           onChange={(e) => e.target.value && void open(e.target.value)}
         >
-          <option value="">Open a canvas…</option>
+          <option value="">{t('vault.canvas.openPlaceholder')}</option>
           {list.map((c) => (
             <option key={c.id} value={c.id}>
               {c.title}
@@ -287,7 +296,7 @@ export function CanvasWorkspace() {
         <div className="space-y-3">
           <div className="flex flex-wrap items-center gap-2">
             <label className="flex items-center gap-2 text-sm">
-              Title
+              {t('vault.canvas.titleLabel')}
               <input
                 className={field}
                 value={current.title}
@@ -298,45 +307,45 @@ export function CanvasWorkspace() {
               />
             </label>
             <button type="button" className={btn} disabled={!dirty} onClick={() => void save()}>
-              Save canvas
+              {t('vault.canvas.save')}
             </button>
             <button
               type="button"
               className={btn}
               onClick={() => run(async () => void (await downloadCanvas(workspaceId, current.id)))}
             >
-              Export .canvas
+              {t('vault.canvas.export')}
             </button>
             <button type="button" className={btn} onClick={() => void remove()}>
-              Delete canvas
+              {t('vault.canvas.deleteConfirm')}
             </button>
-            {dirty && <span className="text-xs">Unsaved changes</span>}
+            {dirty && <span className="text-xs">{t('vault.canvas.unsaved')}</span>}
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               className={btn}
-              onClick={() => add({ type: 'text', text: 'New note' })}
+              onClick={() => add({ type: 'text', text: t('vault.canvas.newNote') })}
             >
-              Add text card
+              {t('vault.canvas.addText')}
             </button>
             <button
               type="button"
               className={btn}
               onClick={() => add({ type: 'group', label: 'Group' })}
             >
-              Add group
+              {t('vault.canvas.addGroup')}
             </button>
             <select
-              aria-label="Page to embed"
+              aria-label={t('vault.canvas.pagePick')}
               className={field}
               value={pagePick}
               onChange={(e) => setPagePick(e.target.value)}
             >
-              <option value="">Page…</option>
+              <option value="">{t('vault.canvas.pageOption')}</option>
               {pages.map((p) => (
                 <option key={p.id} value={p.id}>
-                  {p.title || 'Untitled'}
+                  {p.title || t('vault.untitled')}
                 </option>
               ))}
             </select>
@@ -346,15 +355,15 @@ export function CanvasWorkspace() {
               disabled={!pagePick}
               onClick={() => add({ type: 'page', pageId: pagePick })}
             >
-              Embed page
+              {t('vault.canvas.embedPage')}
             </button>
             <select
-              aria-label="File to embed"
+              aria-label={t('vault.canvas.filePick')}
               className={field}
               value={filePick}
               onChange={(e) => setFilePick(e.target.value)}
             >
-              <option value="">File…</option>
+              <option value="">{t('vault.canvas.fileOption')}</option>
               {files.map((f) => (
                 <option key={f.id} value={f.id}>
                   {f.name}
@@ -367,10 +376,10 @@ export function CanvasWorkspace() {
               disabled={!filePick}
               onClick={() => add({ type: 'file', fileId: filePick })}
             >
-              Embed file
+              {t('vault.canvas.embedFile')}
             </button>
             <input
-              aria-label="Link address"
+              aria-label={t('vault.canvas.linkLabel')}
               className={field}
               placeholder="https://"
               value={linkText}
@@ -385,17 +394,17 @@ export function CanvasWorkspace() {
                 setLinkText('')
               }}
             >
-              Add link card
+              {t('vault.canvas.addLink')}
             </button>
           </div>
           {sel && (
             <div
               className="flex flex-wrap items-center gap-2"
               role="group"
-              aria-label="Selected card"
+              aria-label={t('vault.canvas.selected')}
             >
               <button type="button" className={btn} onClick={() => setConnecting(sel.id)}>
-                {connecting ? 'Pick the target card…' : 'Connect'}
+                {connecting ? t('vault.canvas.connectPick') : t('vault.canvas.connect')}
               </button>
               <button
                 type="button"
@@ -405,7 +414,7 @@ export function CanvasWorkspace() {
                   setSelected(null)
                 }}
               >
-                Remove card
+                {t('vault.canvas.removeCard')}
               </button>
               {doc.edges
                 .filter((e) => e.fromNode === sel.id || e.toNode === sel.id)
@@ -416,12 +425,14 @@ export function CanvasWorkspace() {
                     className={btn}
                     onClick={() => edit(removeEdge(doc, e.id))}
                   >
-                    Remove edge to{' '}
-                    {nodeTitle(
-                      nodeById.get(e.fromNode === sel.id ? e.toNode : e.fromNode),
-                      pageById,
-                      fileById,
-                    )}
+                    {t('vault.canvas.removeEdge', {
+                      name: nodeTitle(
+                        nodeById.get(e.fromNode === sel.id ? e.toNode : e.fromNode),
+                        pageById,
+                        fileById,
+                        t,
+                      ),
+                    })}
                   </button>
                 ))}
             </div>
@@ -471,7 +482,10 @@ export function CanvasWorkspace() {
                   key={n.id}
                   role="group"
                   tabIndex={0}
-                  aria-label={`${n.type} card: ${nodeTitle(n, pageById, fileById)}`}
+                  aria-label={t('vault.canvas.cardLabel', {
+                    type: t(CARD_TYPE_KEYS[n.type]),
+                    name: nodeTitle(n, pageById, fileById, t),
+                  })}
                   data-testid={`card-${n.type}`}
                   className={`absolute overflow-hidden rounded-xl border bg-white p-2 text-sm text-neutral-900 dark:bg-neutral-900 dark:text-neutral-100 ${
                     selected === n.id
@@ -495,7 +509,8 @@ export function CanvasWorkspace() {
                     n={n}
                     pageById={pageById}
                     fileById={fileById}
-                    onText={(t) => edit(setCardText(doc, n.id, t))}
+                    onText={(text) => edit(setCardText(doc, n.id, text))}
+                    t={t}
                   />
                   <span
                     aria-hidden="true"
@@ -513,25 +528,36 @@ export function CanvasWorkspace() {
   )
 }
 
+/** Literal keys (not built from the type) so the catalog scan sees every one. */
+const CARD_TYPE_KEYS: Record<CanvasNode['type'], string> = {
+  text: 'vault.canvas.type.text',
+  page: 'vault.canvas.type.page',
+  file: 'vault.canvas.type.file',
+  unresolved: 'vault.canvas.type.unresolved',
+  link: 'vault.canvas.type.link',
+  group: 'vault.canvas.type.group',
+}
+
 function nodeTitle(
   n: CanvasNode | undefined,
   pages: Map<string, Page>,
   files: Map<string, VaultFile>,
+  t: T,
 ): string {
-  if (!n) return 'card'
+  if (!n) return t('vault.canvas.cardFallback')
   switch (n.type) {
     case 'text':
-      return n.text.slice(0, 40) || 'empty note'
+      return n.text.slice(0, 40) || t('vault.canvas.emptyNote')
     case 'page':
-      return pages.get(n.pageId)?.title || 'missing page'
+      return pages.get(n.pageId)?.title || t('vault.canvas.missingPage')
     case 'file':
-      return files.get(n.fileId)?.name ?? 'missing file'
+      return files.get(n.fileId)?.name ?? t('vault.canvas.missingFile')
     case 'unresolved':
       return n.path
     case 'link':
       return n.url
     case 'group':
-      return n.label ?? 'group'
+      return n.label ?? t('vault.canvas.type.group')
   }
 }
 
@@ -540,16 +566,18 @@ function CardBody({
   pageById,
   fileById,
   onText,
+  t,
 }: {
   n: CanvasNode
   pageById: Map<string, Page>
   fileById: Map<string, VaultFile>
-  onText: (t: string) => void
+  onText: (text: string) => void
+  t: T
 }) {
   if (n.type === 'text')
     return (
       <textarea
-        aria-label="Card text"
+        aria-label={t('vault.canvas.cardText')}
         dir="auto"
         className="h-full w-full resize-none bg-transparent"
         value={n.text}
@@ -565,16 +593,22 @@ function CardBody({
         href={`/p?pageId=${encodeURIComponent(p.id)}`}
         onPointerDown={(e) => e.stopPropagation()}
       >
-        {p.title || 'Untitled'}
+        {p.title || t('vault.untitled')}
       </a>
     ) : (
-      <span className="text-rose-800 dark:text-rose-200">This page is gone</span>
+      <span className="text-rose-800 dark:text-rose-200">{t('vault.canvas.pageGone')}</span>
     )
   }
   if (n.type === 'file')
-    return <span className="break-all">{fileById.get(n.fileId)?.name ?? 'This file is gone'}</span>
+    return (
+      <span className="break-all">
+        {fileById.get(n.fileId)?.name ?? t('vault.canvas.fileGone')}
+      </span>
+    )
   if (n.type === 'unresolved')
-    return <span className="break-all opacity-70">Not found: {n.path}</span>
+    return (
+      <span className="break-all opacity-70">{t('vault.canvas.notFound', { path: n.path })}</span>
+    )
   if (n.type === 'link')
     return (
       <a
