@@ -48,6 +48,8 @@ export * from './analytics'
 // ── Ideas / AI / agents ──
 export * from './ideas'
 export * from './notes'
+export * from './export'
+export * from './import'
 export * from './reading'
 export * from './ai'
 export * from './curriculum'

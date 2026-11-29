@@ -18,18 +18,18 @@ Status values: `open`, `claimed by <who>`, `in PR #N`, `merged <sha>`.
 
 Each bundle is roughly a tenth of the spec by feature count and groups folders that share code. Folder `23-brainstorm-original-ideas` is ideas only and is never implemented as written. Folders 28 to 30 (bro's lane, in review) join bundle 10 when merged into the spec.
 
-| #   | Bundle                                           | Spec folders                     | Depends on             | Owner      | Status                   |
-| --- | ------------------------------------------------ | -------------------------------- | ---------------------- | ---------- | ------------------------ |
-| 1   | Block model and editor core                      | 02                               | none                   | Integrator | claimed, slice 1 in work |
-| 2   | Pages, workspace, linking and knowledge          | 04, 05                           | 1 (slice 1)            | open       | open                     |
-| 3   | Databases and views                              | 03                               | 1 (slice 1), 2 (pages) | open       | open                     |
-| 4   | Design marketplace and page designer             | 06, 07                           | 1 for page designer    | open       | open                     |
-| 5   | Ambient focus and settings, i18n                 | 08, 13                           | none                   | open       | open                     |
-| 6   | Collaboration, history and sync                  | 09, 12, 26                       | 1, 2                   | open       | open                     |
-| 7   | Permissions, security and private vault          | 11, 27                           | 2                      | open       | open                     |
-| 8   | Learning integration, capture, reading, planning | 10, 17, 18, 19                   | 1, 2                   | open       | open                     |
-| 9   | Forms, sites, automations, plans, export         | 14, 15                           | 1, 2, 3                | open       | open                     |
-| 10  | Platform, courses, social, observability, Arabic | 16, 20, 21, 22, 24, 25, 28 to 30 | varies                 | open       | open                     |
+| #   | Bundle                                           | Spec folders                     | Depends on             | Owner      | Status                       |
+| --- | ------------------------------------------------ | -------------------------------- | ---------------------- | ---------- | ---------------------------- |
+| 1   | Block model and editor core                      | 02                               | none                   | Integrator | claimed, slice 1 in work     |
+| 2   | Pages, workspace, linking and knowledge          | 04, 05                           | 1 (slice 1)            | open       | open                         |
+| 3   | Databases and views                              | 03                               | 1 (slice 1), 2 (pages) | open       | open                         |
+| 4   | Design marketplace and page designer             | 06, 07                           | 1 for page designer    | open       | open                         |
+| 5   | Ambient focus and settings, i18n                 | 08, 13                           | none                   | open       | open                         |
+| 6   | Collaboration, history and sync                  | 09, 12, 26                       | 1, 2                   | open       | open                         |
+| 7   | Permissions, security and private vault          | 11, 27                           | 2                      | open       | open                         |
+| 8   | Learning integration, capture, reading, planning | 10, 17, 18, 19                   | 1, 2                   | open       | open                         |
+| 9   | Forms, sites, automations, plans, export         | 14, 15                           | 1, 2, 3                | Ag         | claimed, slice 9a in PR #228 |
+| 10  | Platform, courses, social, observability, Arabic | 16, 20, 21, 22, 24, 25, 28 to 30 | varies                 | open       | open                         |
 
 Bro (and extra agents) can take any `open` bundle. Start with the ones that have no dependency (5, 4 token and theme half, 10 slices that touch existing code) while bundle 1 slice 1 lands.
 
@@ -45,6 +45,15 @@ A bundle ships as several big PRs. Each slice lists the spec ids it closes.
 | 1b    | Storage: `blocks` table, migration, repository (tree read, insert, move, update, soft delete, restore), sync set, existing-note migration                                                            | BLK-001.1, 001.3, 001.4, 007, 008, 010            | open             |
 | 1c    | Editor UI: block renderer and editing mechanics, slash menu, drag handles, selection, autoformat, undo                                                                                               | BLK-02x to 06x, editor folders 03 to 07           | open             |
 | 1d    | Block types: callout, toggle, quote, code, table, media, learning blocks (bullet to card)                                                                                                            | folder 02 files 04, 09, 14 to 16, 29 to 31        | open             |
+
+### Bundle 9. Forms, sites, automations, plans, export (14, 15)
+
+| Slice | Content                                                                                                                                                                                                                                                                                      | Spec ids                                                                    | Status |
+| ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | ------ |
+| 9a    | Notes transfer: workspace/note export as Markdown bundle, CSV and verified zip archive with manifest; Markdown/Obsidian folder, CSV and archive import with dry-run report, fingerprint confirm, saved mappings, repeat-import identity and rollback; file names that keep the user's script | XAR-001, 002, 004, 005; IPT-001, 002, 003, 004 (each `[~]`, gaps in the PR) | in PR  |
+| 9b    | Forms: schema, renderer, submissions                                                                                                                                                                                                                                                         | folder 14 forms files                                                       | open   |
+| 9c    | Sites and publishing                                                                                                                                                                                                                                                                         | folder 14 sites files                                                       | open   |
+| 9d    | Automations and plans/admin surface                                                                                                                                                                                                                                                          | folders 14, 15 remaining                                                    | open   |
 
 ### Bundles 2 to 10
 
@@ -66,8 +75,9 @@ Slices are cut by the claiming owner when the bundle starts, and added here in t
 
 Fill one line per item in the PR that adds it. Nothing is listed yet.
 
-| Item | Kind (schema, migration, dependency, economy, sync, secret) | PR  | Decision and reason |
-| ---- | ----------------------------------------------------------- | --- | ------------------- |
+| Item                                                                                                     | Kind (schema, migration, dependency, economy, sync, secret) | PR   | Decision and reason                                                                                                                                                                     |
+| -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- | ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Migration `040-notes-import` (`import_jobs`, `import_mappings`, `imported_objects`; +3 sync skip tables) | schema, migration, sync                                     | #228 | Import jobs must survive restarts but must never sync: a dry-run payload is device-local until confirmed (IPT-001/004). No new npm dependencies (zip via the already-present `fflate`). |
 
 ## Spec progress
 

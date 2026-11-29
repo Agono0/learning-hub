@@ -147,6 +147,12 @@ import * as mindmapsId from '../server/handlers/mindmaps/[id]/route'
 import * as mindmaps from '../server/handlers/mindmaps/route'
 import * as notesId from '../server/handlers/notes/[id]/route'
 import * as notes from '../server/handlers/notes/route'
+import * as notesExport from '../server/handlers/notes/export/route'
+import * as notesImport from '../server/handlers/notes/import/route'
+import * as notesImportId from '../server/handlers/notes/import/[id]/route'
+import * as notesImportIdConfirm from '../server/handlers/notes/import/[id]/confirm/route'
+import * as notesImportIdRollback from '../server/handlers/notes/import/[id]/rollback/route'
+import * as notesImportMappings from '../server/handlers/notes/import/mappings/route'
 import * as onboardingDetox from '../server/handlers/onboarding/detox/route'
 import * as onlineBuddies from '../server/handlers/online/buddies/route'
 import * as onlineIdentity from '../server/handlers/online/identity/route'
@@ -418,6 +424,12 @@ add('mindmaps/[id]', mindmapsId)
 add('mindmaps/[id]/cards', mindmapsIdCards)
 add('notes', notes)
 add('notes/[id]', notesId)
+add('notes/export', notesExport)
+add('notes/import', notesImport)
+add('notes/import/mappings', notesImportMappings)
+add('notes/import/[id]', notesImportId)
+add('notes/import/[id]/confirm', notesImportIdConfirm)
+add('notes/import/[id]/rollback', notesImportIdRollback)
 add('onboarding/detox', onboardingDetox)
 add('online/buddies', onlineBuddies)
 add('online/identity', onlineIdentity)

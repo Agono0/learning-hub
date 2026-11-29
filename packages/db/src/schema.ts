@@ -2769,3 +2769,103 @@ export const contextGoals = table(
   },
   (t) => [uniqueIndex('context_goals_label_place_idx').on(t.label, t.place)],
 )
+
+// ─── Notes import (bundle 9, spec folder 15.6) ──────────────────────────────
+//
+// Three device-local tables back the import flow:
+// - import_jobs stores the dry-run report a user confirms. Nothing is written
+//   to the notes tables until a job with a matching input fingerprint is
+//   confirmed (IPT-001).
+// - import_mappings stores a named, reusable column/property mapping (IPT-003).
+// - imported_objects records where every created object came from, which is
+//   what makes a repeat import idempotent and a rollback exact (IPT-004).
+//
+// All three are in sync.ts SKIP_TABLES: they describe files on THIS device and
+// a job id from one device means nothing on another.
+
+/** Source kinds an import job can describe. */
+export type ImportJobSource = 'markdown' | 'obsidian' | 'csv' | 'archive'
+
+/** Job lifecycle: dry_run -> completed (or failed), and completed -> rolled_back. */
+export type ImportJobStatus = 'dry_run' | 'completed' | 'failed' | 'rolled_back'
+
+/**
+ * One import job. `report` is the dry-run report exactly as the core builder
+ * produced it; `counts` mirrors its headline numbers so a list view does not
+ * have to parse the whole report.
+ */
+export const importJobs = table(
+  'import_jobs',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    source: text('source').$type<ImportJobSource>().notNull(),
+    status: text('status').$type<ImportJobStatus>().notNull().default('dry_run'),
+    /** Fingerprint of the exact input the report describes (IPT-001 rule 6). */
+    fingerprint: text('fingerprint').notNull(),
+    /** File or folder name the user picked, for the job list. */
+    fileName: text('file_name'),
+    report: text('report', { mode: 'json' }).$type<Record<string, unknown>>(),
+    mapping: text('mapping', { mode: 'json' }).$type<Record<string, unknown> | null>(),
+    /**
+     * The parsed pages/records the dry run described, stored so the confirm
+     * step never re-uploads the input and cannot drift from the report. The
+     * fingerprint still guards against a different input being confirmed.
+     */
+    payload: text('payload', { mode: 'json' }).$type<Record<string, unknown> | null>(),
+    counts: text('counts', { mode: 'json' }).$type<Record<string, number>>(),
+    requestedBy: text('requested_by').notNull().default('local'),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    confirmedAt: text('confirmed_at'),
+    completedAt: text('completed_at'),
+    rolledBackAt: text('rolled_back_at'),
+    failedReason: text('failed_reason'),
+  },
+  (t) => [index('import_jobs_status_idx').on(t.status)],
+)
+
+/** A named mapping, reusable for the same source shape (IPT-003 rule 5). */
+export const importMappings = table(
+  'import_mappings',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    name: text('name').notNull(),
+    sourceKind: text('source_kind').$type<ImportJobSource>().notNull(),
+    /** Lower-cased column names joined by "|", so a changed header is detected. */
+    sourceShape: text('source_shape').notNull(),
+    mapping: text('mapping', { mode: 'json' }).$type<Record<string, unknown>>().notNull(),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    updatedAt: text('updated_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [uniqueIndex('import_mappings_name_idx').on(t.name)],
+)
+
+/**
+ * Provenance for every object an import created. A repeat import matches on
+ * (source_kind, source_key) and a rollback deletes exactly the rows a job
+ * created, refusing any row edited afterwards (IPT-004 rules 1 and 7).
+ */
+export const importedObjects = table(
+  'imported_objects',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    jobId: integer('job_id').notNull(),
+    /** "note" today; a card or database row later uses the same table. */
+    objectType: text('object_type').notNull(),
+    /** The created row's id in its own table. */
+    objectId: integer('object_id').notNull(),
+    sourceKind: text('source_kind').notNull(),
+    /** Path inside the imported folder, lower-cased. ASCII, never user prose. */
+    sourceKey: text('source_key').notNull(),
+    importedAt: text('imported_at').notNull(),
+  },
+  (t) => [
+    index('imported_objects_job_idx').on(t.jobId),
+    index('imported_objects_source_idx').on(t.sourceKind, t.sourceKey),
+  ],
+)
