@@ -2,16 +2,20 @@
 
 /**
  * The owner's forms page: pick a workspace and a database, pick one of its
- * forms, then work in three tabs: version history (restore, compare), abuse
- * and storage (counts, burst archive, daily cap) and settings (notification
- * mode, file uploads). The field editor and the inbox are other slices `[~]`.
+ * forms, then work in five tabs: fields (add, edit, reorder, remove),
+ * responses (the inbox), version history (restore, compare), abuse and
+ * storage (counts, burst archive, daily cap) and settings (notification mode,
+ * file uploads).
  */
 import React, { useCallback, useEffect, useState } from 'react'
 import { apiGet } from '@/lib/transport'
 import { databaseRequest } from '@/lib/databases-api'
 import { publicLink } from '@/lib/form-owner'
 import { Badge, SelectField, Tabs } from '@/ui'
+import type { SnapshotProperty } from '@/lib/form-editor'
 import { FormAbusePanel } from './FormAbusePanel'
+import { FormFieldsEditor } from './FormFieldsEditor'
+import { FormResponses } from './FormResponses'
 import { FormSettingsPanel } from './FormSettingsPanel'
 import { FormVersions } from './FormVersions'
 
@@ -24,7 +28,12 @@ interface FormSummary {
   settings: Record<string, unknown>
 }
 
-type Tab = 'versions' | 'abuse' | 'settings'
+type Tab = 'fields' | 'responses' | 'versions' | 'abuse' | 'settings'
+const TABS: Tab[] = ['fields', 'responses', 'versions', 'abuse', 'settings']
+
+/** The database property snapshot the form was built against. */
+const propertiesOf = (form: FormSummary): SnapshotProperty[] =>
+  ((form.settings.properties as SnapshotProperty[] | undefined) ?? []).filter(Boolean)
 
 export function FormsWorkspace() {
   const [workspaces, setWorkspaces] = useState<{ id: string; name: string }[]>([])
@@ -33,14 +42,15 @@ export function FormsWorkspace() {
   const [databaseId, setDatabaseId] = useState('')
   const [forms, setForms] = useState<FormSummary[]>([])
   const [formId, setFormId] = useState('')
-  const [tab, setTab] = useState<Tab>('versions')
+  const [tab, setTab] = useState<Tab>('fields')
   const [error, setError] = useState('')
 
   useEffect(() => {
     const wanted = new URLSearchParams(window.location.search)
     if (wanted.get('form')) setFormId(wanted.get('form') ?? '')
-    if (wanted.get('tab') === 'abuse' || wanted.get('tab') === 'settings')
-      setTab(wanted.get('tab') as Tab)
+    // A notice links here with `?form=<id>&tab=responses`.
+    const wantedTab = wanted.get('tab') as Tab | null
+    if (wantedTab && TABS.includes(wantedTab)) setTab(wantedTab)
     apiGet<{ workspaces: { id: string; name: string }[] }>('/api/workspaces')
       .then((r) => {
         setWorkspaces(r.workspaces)
@@ -134,11 +144,24 @@ export function FormsWorkspace() {
             value={tab}
             onChange={setTab}
             items={[
+              { key: 'fields', label: 'Fields' },
+              { key: 'responses', label: 'Responses' },
               { key: 'versions', label: 'Versions' },
               { key: 'abuse', label: 'Abuse and storage' },
               { key: 'settings', label: 'Settings' },
             ]}
           />
+          {tab === 'fields' ? (
+            <FormFieldsEditor
+              key={form.id}
+              formId={form.id}
+              properties={propertiesOf(form)}
+              changed={loadForms}
+            />
+          ) : null}
+          {tab === 'responses' ? (
+            <FormResponses key={form.id} formId={form.id} properties={propertiesOf(form)} />
+          ) : null}
           {tab === 'versions' ? (
             <FormVersions formId={form.id} ownerId={form.ownerId} changed={loadForms} />
           ) : null}

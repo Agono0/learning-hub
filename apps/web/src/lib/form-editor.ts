@@ -1,0 +1,134 @@
+/**
+ * Pure helpers for the field editor and the response inbox (FFM-002,
+ * FFM-004, FRS-002): which properties can still be added, how a field's rules
+ * map to inputs and back, how to reorder, and how an answer reads in the
+ * inbox. No React, no fetch.
+ */
+import { WRITABLE_PROPERTY_TYPES, fieldHealth } from '@learning-hub/core/forms'
+
+export interface SnapshotProperty {
+  id: string
+  name: string
+  type: string
+  config?: { options?: { id: string; label: string }[] }
+  deletedAt: number | null
+}
+
+export interface EditorField {
+  id: string
+  propertyId: string
+  propertyType: string
+  label: string
+  help: string
+  required: boolean
+  readOnly: boolean
+  rules: Record<string, unknown>
+}
+
+/** Properties the picker offers: writable, not deleted, not already on the
+ * form (one field per property keeps answers unambiguous). */
+export function availableProperties(
+  properties: SnapshotProperty[],
+  fields: Pick<EditorField, 'propertyId'>[],
+): SnapshotProperty[] {
+  const used = new Set(fields.map((f) => f.propertyId))
+  return properties.filter(
+    (p) =>
+      p.deletedAt === null &&
+      !used.has(p.id) &&
+      (WRITABLE_PROPERTY_TYPES as readonly string[]).includes(p.type),
+  )
+}
+
+/** The new id order after moving one field a step. Out of range or unknown
+ * ids return the list unchanged. */
+export function moveId(ids: string[], id: string, step: -1 | 1): string[] {
+  const from = ids.indexOf(id)
+  const to = from + step
+  if (from === -1 || to < 0 || to >= ids.length) return ids
+  const next = [...ids]
+  next.splice(to, 0, next.splice(from, 1)[0])
+  return next
+}
+
+/** The text inputs the editor shows for a type's rules. Empty string means
+ * "no limit". */
+export interface RuleInputs {
+  maxChars: string
+  min: string
+  max: string
+  maxOptions: string
+}
+
+export const EMPTY_RULE_INPUTS: RuleInputs = { maxChars: '', min: '', max: '', maxOptions: '' }
+
+export function inputsFromRules(rules: Record<string, unknown>): RuleInputs {
+  const text = (v: unknown) => (typeof v === 'number' ? String(v) : '')
+  return {
+    maxChars: text(rules.maxChars),
+    min: text(rules.min),
+    max: text(rules.max),
+    maxOptions: text(rules.maxOptions),
+  }
+}
+
+/** Rules to save: the type's own keys from the inputs, and every other key
+ * (a visibility condition, for example) carried over untouched. Returns an
+ * error sentence when an input is not a number. */
+export function rulesFromInputs(
+  type: string,
+  inputs: RuleInputs,
+  existing: Record<string, unknown>,
+): { rules: Record<string, unknown> } | { error: string } {
+  const keysByType: Record<string, (keyof RuleInputs)[]> = {
+    title: ['maxChars'],
+    text: ['maxChars'],
+    number: ['min', 'max'],
+    multi_select: ['maxOptions'],
+  }
+  const keys = keysByType[type] ?? []
+  const rules: Record<string, unknown> = { ...existing }
+  for (const k of ['maxChars', 'min', 'max', 'maxOptions']) delete rules[k]
+  for (const k of keys) {
+    const raw = inputs[k].trim()
+    if (raw === '') continue
+    const n = Number(raw)
+    if (!Number.isFinite(n)) return { error: `${k} must be a number` }
+    if ((k === 'maxChars' || k === 'maxOptions') && (!Number.isInteger(n) || n < 1))
+      return { error: `${k} must be a whole number of at least 1` }
+    rules[k] = n
+  }
+  if (typeof rules.min === 'number' && typeof rules.max === 'number' && rules.min > rules.max)
+    return { error: 'The smallest value cannot be above the largest' }
+  return { rules }
+}
+
+/** A short health sentence for a field row, or null when it is fine. */
+export function healthNote(
+  field: Pick<EditorField, 'propertyId' | 'propertyType'>,
+  properties: SnapshotProperty[],
+): string | null {
+  // The stored type is a plain string here; core types it as the writable union.
+  const h = fieldHealth(field as Parameters<typeof fieldHealth>[0], properties)
+  if (h === 'ok') return null
+  return h === 'broken'
+    ? 'The database property is gone. Remove this field or restore the property.'
+    : 'The database property changed type. Remove this field and add it again.'
+}
+
+/** One answer as text for the inbox. Choice ids become labels; unknown ids
+ * stay as they are so nothing is hidden; booleans read Yes or No. */
+export function displayValue(
+  field: Pick<EditorField, 'propertyType' | 'propertyId'>,
+  value: unknown,
+  properties: SnapshotProperty[],
+): string {
+  if (value === undefined || value === null || value === '') return ''
+  const options = properties.find((p) => p.id === field.propertyId)?.config?.options ?? []
+  const label = (id: unknown) => options.find((o) => o.id === id)?.label ?? String(id)
+  if (field.propertyType === 'checkbox') return value === true ? 'Yes' : 'No'
+  if (field.propertyType === 'select') return label(value)
+  if (field.propertyType === 'multi_select' && Array.isArray(value))
+    return value.map(label).join(', ')
+  return String(value)
+}

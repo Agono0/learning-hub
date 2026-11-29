@@ -1,0 +1,191 @@
+/**
+ * The words on the published form page, in English and Arabic (FFM-007
+ * Arabic note, FFM-006 Arabic note). The form's own labels, help and consent
+ * text come from the owner and are never translated here. Numbers use the
+ * language's digits and size units use its words.
+ */
+export type FormLang = 'en' | 'ar'
+
+export interface FormStrings {
+  lang: FormLang
+  dir: 'ltr' | 'rtl'
+  num: (n: number) => string
+  loading: string
+  notAvailable: string
+  notAvailableBody: string
+  incompleteLink: string
+  closed: { switch: string; date: string; count: string }
+  sensitive: string
+  errorsToFix: (n: number) => string
+  errorPrefix: string
+  required: string
+  requiredMsg: (label: string) => string
+  chooseOne: string
+  yes: string
+  send: string
+  sentTitle: string
+  sentBody: (title: string) => string
+  reference: string
+  attachFiles: string
+  files: string
+  waiting: string
+  uploading: string
+  uploaded: string
+  failed: (reason: string) => string
+  retry: (name: string) => string
+  remove: (name: string) => string
+  uploadingName: (name: string) => string
+  sendBlocked: string
+  honeypotLabel: string
+  tooManyTries: string
+  sendFailed: string
+  checkAnswers: string
+  uploadFailedNetwork: string
+  limits: (maxFiles: number, maxBytes: number, types: string[]) => string
+  bytes: (n: number) => string
+  refusal: {
+    tooLarge: (maxBytes: number) => string
+    tooMany: (n: number) => string
+    typeNotAccepted: (types: string[]) => string
+    markup: string
+    mismatch: string
+    empty: string
+    other: string
+  }
+}
+
+const MIME_LABEL: Record<string, string> = {
+  'image/png': 'PNG',
+  'image/jpeg': 'JPEG',
+  'image/gif': 'GIF',
+  'image/webp': 'WebP',
+  'application/pdf': 'PDF',
+}
+const typeList = (types: string[], sep: string) => types.map((m) => MIME_LABEL[m] ?? m).join(sep)
+
+function sizeText(n: number, num: (x: number) => string, units: [string, string, string]) {
+  if (n >= 1024 * 1024) {
+    const v = n / (1024 * 1024)
+    return `${num(v >= 10 ? Math.round(v) : Math.round(v * 10) / 10)} ${units[0]}`
+  }
+  if (n >= 1024) return `${num(Math.round(n / 1024))} ${units[1]}`
+  return `${num(n)} ${units[2]}`
+}
+
+const enNum = (n: number) => new Intl.NumberFormat('en').format(n)
+const arNum = (n: number) => new Intl.NumberFormat('ar-EG').format(n)
+
+const en: FormStrings = {
+  lang: 'en',
+  dir: 'ltr',
+  num: enNum,
+  loading: 'Loading the form',
+  notAvailable: 'This form is not available',
+  notAvailableBody: 'The link may be wrong or the form may not be published.',
+  incompleteLink: 'The link is incomplete.',
+  closed: {
+    switch: 'This form is no longer accepting responses.',
+    date: 'This form closed on its closing date.',
+    count: 'This form reached its response limit.',
+  },
+  sensitive:
+    'This form collects sensitive information. Share only what you are comfortable sharing.',
+  errorsToFix: (n) => `${n} ${n === 1 ? 'error' : 'errors'} to fix`,
+  errorPrefix: 'Error',
+  required: 'required',
+  requiredMsg: (l) => `${l} is required`,
+  chooseOne: 'Choose one',
+  yes: 'Yes',
+  send: 'Send response',
+  sentTitle: 'Response sent',
+  sentBody: (t) => `Thank you. Your response to ${t} was received.`,
+  reference: 'Reference',
+  attachFiles: 'Attach files',
+  files: 'Files',
+  waiting: 'Waiting',
+  uploading: 'Uploading',
+  uploaded: 'Uploaded',
+  failed: (r) => `Failed: ${r}`,
+  retry: (n) => `Retry ${n}`,
+  remove: (n) => `Remove ${n}`,
+  uploadingName: (n) => `Uploading ${n}`,
+  sendBlocked: 'Send is available when every file is uploaded. Retry or remove a failed file.',
+  honeypotLabel: 'Leave this empty',
+  tooManyTries: 'Too many tries. Wait a moment and send again.',
+  sendFailed: 'The form could not be sent. Your answers are still here, try again.',
+  checkAnswers: 'The form could not be sent. Check your answers.',
+  uploadFailedNetwork: 'The file could not be uploaded. Check your connection and retry.',
+  bytes: (n) => sizeText(n, enNum, ['MB', 'KB', 'B']),
+  limits: (f, b, types) =>
+    `Up to ${f} ${f === 1 ? 'file' : 'files'}, ${sizeText(b, enNum, ['MB', 'KB', 'B'])} each. Accepted: ${typeList(types, ', ')}.`,
+  refusal: {
+    tooLarge: (b) => `This file is larger than ${sizeText(b, enNum, ['MB', 'KB', 'B'])}.`,
+    tooMany: (n) => `You can attach at most ${n} files.`,
+    typeNotAccepted: (t) => `This file type is not accepted. Use ${typeList(t, ', ')}.`,
+    markup: 'Web page and SVG files are not accepted.',
+    mismatch: 'The file does not match its type.',
+    empty: 'The file is empty.',
+    other: 'The file could not be uploaded.',
+  },
+}
+
+const arUnits: [string, string, string] = ['ميغابايت', 'كيلوبايت', 'بايت']
+const ar: FormStrings = {
+  lang: 'ar',
+  dir: 'rtl',
+  num: arNum,
+  loading: 'جارٍ تحميل النموذج',
+  notAvailable: 'هذا النموذج غير متاح',
+  notAvailableBody: 'ربما الرابط غير صحيح أو النموذج غير منشور.',
+  incompleteLink: 'الرابط غير مكتمل.',
+  closed: {
+    switch: 'هذا النموذج لم يعد يقبل الردود.',
+    date: 'أُغلق هذا النموذج في تاريخ الإغلاق.',
+    count: 'وصل هذا النموذج إلى الحد الأقصى للردود.',
+  },
+  sensitive: 'يجمع هذا النموذج معلومات حساسة. شارك فقط ما ترتاح لمشاركته.',
+  errorsToFix: (n) => `${arNum(n)} ${n === 1 ? 'خطأ' : 'أخطاء'} للتصحيح`,
+  errorPrefix: 'خطأ',
+  required: 'مطلوب',
+  requiredMsg: (l) => `${l} مطلوب`,
+  chooseOne: 'اختر واحدًا',
+  yes: 'نعم',
+  send: 'إرسال الرد',
+  sentTitle: 'تم إرسال الرد',
+  sentBody: (t) => `شكرًا لك. تم استلام ردك على ${t}.`,
+  reference: 'المرجع',
+  attachFiles: 'إرفاق ملفات',
+  files: 'الملفات',
+  waiting: 'في الانتظار',
+  uploading: 'جارٍ الرفع',
+  uploaded: 'تم الرفع',
+  failed: (r) => `فشل: ${r}`,
+  retry: (n) => `إعادة المحاولة ${n}`,
+  remove: (n) => `إزالة ${n}`,
+  uploadingName: (n) => `جارٍ رفع ${n}`,
+  sendBlocked: 'يتوفر الإرسال بعد رفع كل الملفات. أعد المحاولة أو أزل الملف الذي فشل.',
+  honeypotLabel: 'اتركه فارغًا',
+  tooManyTries: 'محاولات كثيرة. انتظر قليلًا ثم أرسل مرة أخرى.',
+  sendFailed: 'تعذّر إرسال النموذج. إجاباتك ما زالت هنا، حاول مرة أخرى.',
+  checkAnswers: 'تعذّر إرسال النموذج. راجع إجاباتك.',
+  uploadFailedNetwork: 'تعذّر رفع الملف. تحقق من الاتصال وأعد المحاولة.',
+  bytes: (n) => sizeText(n, arNum, arUnits),
+  limits: (f, b, types) =>
+    `حتى ${arNum(f)} ${f === 1 ? 'ملف' : 'ملفات'}، ${sizeText(b, arNum, arUnits)} لكل ملف. المقبول: ${typeList(types, '، ')}.`,
+  refusal: {
+    tooLarge: (b) => `حجم هذا الملف أكبر من ${sizeText(b, arNum, arUnits)}.`,
+    tooMany: (n) => `يمكنك إرفاق ${arNum(n)} ملفات كحد أقصى.`,
+    typeNotAccepted: (t) => `نوع هذا الملف غير مقبول. استخدم ${typeList(t, '، ')}.`,
+    markup: 'ملفات صفحات الويب وSVG غير مقبولة.',
+    mismatch: 'الملف لا يطابق نوعه.',
+    empty: 'الملف فارغ.',
+    other: 'تعذّر رفع الملف.',
+  },
+}
+
+export const FORM_STRINGS: Record<FormLang, FormStrings> = { en, ar }
+
+/** Strings for a form language code; anything but Arabic reads English. */
+export function formStrings(language: string | undefined): FormStrings {
+  return (language ?? 'en').toLowerCase().startsWith('ar') ? ar : en
+}

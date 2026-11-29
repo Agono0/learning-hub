@@ -27,6 +27,8 @@ import * as databaseRoute5 from '../server/handlers/databases/[id]/views/route'
 import * as forms from '../server/handlers/forms/route'
 import * as formsId from '../server/handlers/forms/[id]/route'
 import * as formsIdFields from '../server/handlers/forms/[id]/fields/route'
+import * as formsIdFieldsOrder from '../server/handlers/forms/[id]/fields/order/route'
+import * as formsIdFieldsField from '../server/handlers/forms/[id]/fields/[fieldId]/route'
 import * as formsIdPublish from '../server/handlers/forms/[id]/publish/route'
 import * as formsIdCopy from '../server/handlers/forms/[id]/copy/route'
 import * as formsIdRotateLink from '../server/handlers/forms/[id]/rotate-link/route'
@@ -390,6 +392,8 @@ add('forms/uploads/[hash]', formsUploadsHash)
 add('forms/submission/[token]/deletion-request', formsSubmissionDeletion)
 add('forms/[id]', formsId)
 add('forms/[id]/fields', formsIdFields)
+add('forms/[id]/fields/order', formsIdFieldsOrder)
+add('forms/[id]/fields/[fieldId]', formsIdFieldsField)
 add('forms/[id]/publish', formsIdPublish)
 add('forms/[id]/copy', formsIdCopy)
 add('forms/[id]/rotate-link', formsIdRotateLink)
