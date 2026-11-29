@@ -635,5 +635,14 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-3882..ARE-3887 exam copy from question rule depth (`620-exam-answer-copy-from-question-rule-depth.md`)
 - ARE-3888..ARE-3893 exam dialect word rule depth (`621-exam-answer-dialect-word-rule-depth.md`)
 - ARE-3894..ARE-3899 exam loanword spelling rule depth (`622-exam-answer-loanword-spelling-rule-depth.md`)
+- ARE-3900..ARE-3905 exam verb form writing rule depth (`623-exam-answer-verb-form-writing-rule-depth.md`)
+- ARE-3906..ARE-3911 exam noun ending writing rule depth (`624-exam-answer-noun-ending-writing-rule-depth.md`)
+- ARE-3912..ARE-3917 exam plural form writing rule depth (`625-exam-answer-plural-form-writing-rule-depth.md`)
+- ARE-3918..ARE-3923 exam gender agreement writing rule depth (`626-exam-answer-gender-agreement-writing-rule-depth.md`)
+- ARE-3924..ARE-3929 exam pronoun suffix writing rule depth (`627-exam-answer-pronoun-suffix-writing-rule-depth.md`)
+- ARE-3930..ARE-3935 exam conjunction writing rule depth (`628-exam-answer-conjunction-writing-rule-depth.md`)
+- ARE-3936..ARE-3941 exam sentence end mark rule depth (`629-exam-answer-sentence-end-mark-rule-depth.md`)
+- ARE-3942..ARE-3947 exam comma form rule depth (`630-exam-answer-comma-form-rule-depth.md`)
+- ARE-3948..ARE-3953 exam question mark form rule depth (`631-exam-answer-question-mark-form-rule-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
