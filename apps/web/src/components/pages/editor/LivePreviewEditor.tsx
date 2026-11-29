@@ -14,7 +14,15 @@
  * Other lanes plug in through `contract.ts` only: renderers and trigger handlers.
  */
 
-import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import React, {
+  useCallback,
+  useEffect,
+  useImperativeHandle,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
 import {
   detectTrigger,
   listEnter,
@@ -49,12 +57,35 @@ export function LivePreviewEditor(props: LivePreviewEditorProps) {
   const caretRef = useRef(0)
   caretRef.current = caret
   const eventRef = useRef<TriggerEvent | null>(null)
+  const scrollPending = useRef(false)
+  const lastReported = useRef<number | null>(null)
+  const [, bump] = useState(0)
 
   const activeIndex = segmentIndexAt(segments, Math.min(caret, value.length))
   const active = segments[activeIndex]
 
   const fallbackDir = props.dir === 'ltr' || props.dir === 'rtl' ? props.dir : null
   const dirOf = (text: string): 'ltr' | 'rtl' => textDirection(text) ?? fallbackDir ?? 'ltr'
+
+  useImperativeHandle(
+    props.editorRef,
+    () => ({
+      scrollToOffset: (from: number) => {
+        const at = Math.max(0, Math.min(from, valueRef.current.length))
+        pendingCaret.current = at
+        scrollPending.current = true
+        setCaret(at)
+        bump((n) => n + 1)
+      },
+    }),
+    [],
+  )
+
+  useEffect(() => {
+    if (lastReported.current === caret) return
+    lastReported.current = caret
+    props.onCaretChange?.(caret)
+  })
 
   // Put the real caret into the active textarea after any structural change.
   useLayoutEffect(() => {
@@ -69,6 +100,10 @@ export function LivePreviewEditor(props: LivePreviewEditorProps) {
     }
     el.style.height = 'auto'
     el.style.height = `${el.scrollHeight}px`
+    if (scrollPending.current) {
+      scrollPending.current = false
+      el.scrollIntoView({ block: 'center' })
+    }
   })
 
   const emitTrigger = useCallback(

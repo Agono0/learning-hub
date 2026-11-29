@@ -5,6 +5,25 @@ import type { Page } from '@learning-hub/core/pages/index'
 import { PageTree } from './PageTree'
 import { DailyNotes } from './DailyNotes'
 import { LivePreviewEditor } from './editor/LivePreviewEditor'
+import type { LivePreviewEditorHandle } from './editor/contract'
+import { PageOutline } from './outline/PageOutline'
+import { PageTabs } from './PageTabs'
+import { SplitPane } from './SplitPane'
+import {
+  EMPTY_TABS,
+  closeSplit,
+  closeTab,
+  openSplit,
+  openTab,
+  parseTabs,
+  pruneTabs,
+  serializeTabs,
+  swapSplit,
+  tabsStorageKey,
+  type TabsState,
+} from '@/lib/page-tabs'
+import { createTranslator } from '@learning-hub/core/i18n/index'
+import { useStoredSetting } from '@/lib/settings-store'
 import { VersionList } from '@/components/history/VersionList'
 import { pageLink, readRecentPages, recordRecentPage, type RecentPage } from '@/lib/page-navigation'
 import { pagesRequest, type StoredPageDetail, type WorkspaceSummary } from '@/lib/pages-api'
@@ -60,6 +79,13 @@ export function PageWorkspace() {
     [busy, setBusy] = useState(false),
     [dirty, setDirty] = useState(false)
   const [showHistory, setShowHistory] = useState(false)
+  const [caret, setCaret] = useState(0)
+  const editorRef = useRef<LivePreviewEditorHandle | null>(null)
+  const [tabsState, setTabsState] = useState<TabsState>(EMPTY_TABS)
+  const [tabsFor, setTabsFor] = useState('')
+  const [pagesReady, setPagesReady] = useState(false)
+  const uiLocale = useStoredSetting<string>('language.locale')
+  const tr = createTranslator(uiLocale).t
   dirtyRef.current = dirty
   const classes =
     'min-h-11 rounded-lg border border-neutral-300 bg-transparent px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 dark:border-neutral-600'
@@ -91,6 +117,9 @@ export function PageWorkspace() {
   useEffect(() => {
     if (!workspaceId) return
     localStorage.setItem('pages-active-workspace', workspaceId)
+    setPagesReady(false)
+    setTabsState(parseTabs(localStorage.getItem(tabsStorageKey(workspaceId))))
+    setTabsFor(workspaceId)
     setRecents(readRecentPages(localStorage.getItem(`pages-recents:${workspaceId}`)))
     setSearch('')
     let current = true
@@ -101,6 +130,7 @@ export function PageWorkspace() {
         if (current) {
           setPages(r.pages.filter((p) => p.deletedAt === null))
           setTrash(r.pages.filter((p) => p.deletedAt !== null))
+          setPagesReady(true)
         }
       })
       .catch((e) => {
@@ -151,6 +181,29 @@ export function PageWorkspace() {
     window.addEventListener('beforeunload', prevent)
     return () => window.removeEventListener('beforeunload', prevent)
   }, [dirty])
+  useEffect(() => {
+    if (tabsFor && tabsFor === workspaceId)
+      localStorage.setItem(tabsStorageKey(workspaceId), serializeTabs(tabsState))
+  }, [tabsState, tabsFor, workspaceId])
+  useEffect(() => {
+    if (pagesReady) setTabsState((s) => pruneTabs(s, (id) => pages.some((p) => p.id === id)))
+  }, [pagesReady, pages])
+  const openedId = detail?.page.id
+  useEffect(() => {
+    if (openedId && tabsFor === workspaceId) setTabsState((s) => openTab(s, openedId))
+  }, [openedId, tabsFor, workspaceId])
+  const tabItems = tabsState.tabs.map((id) => ({
+    id,
+    title: id === detail?.page.id ? title : (pages.find((p) => p.id === id)?.title ?? ''),
+    dirty: id === detail?.page.id && dirty,
+  }))
+  async function closeTabById(id: string) {
+    const closingActive = id === routePageId
+    if (closingActive && !(await mayLeave())) return
+    const next = closeTab(tabsState, id)
+    setTabsState(next)
+    if (closingActive) navigatePage(next.activeId)
+  }
   function openPage(id: string) {
     navigatePage(id)
   }
@@ -405,6 +458,39 @@ export function PageWorkspace() {
           aria-label="Page editor"
           className="min-w-0 rounded-2xl border border-neutral-200 p-5 sm:p-7 dark:border-neutral-700"
         >
+          <PageTabs
+            tabs={tabItems}
+            activeId={routePageId}
+            onActivate={async (id) => {
+              if (id !== routePageId && (await mayLeave())) navigatePage(id)
+            }}
+            onClose={(id) => void closeTabById(id)}
+          />
+          {detail && tabsState.tabs.length > 1 && (
+            <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
+              <label htmlFor="page-split-target">{tr('editor.tabs.openSplit')}</label>
+              <select
+                id="page-split-target"
+                dir="auto"
+                className={classes}
+                value={tabsState.splitId ?? ''}
+                onChange={(e) =>
+                  setTabsState((s) => (e.target.value ? openSplit(s, e.target.value) : closeSplit(s)))
+                }
+              >
+                <option value=""></option>
+                {tabItems
+                  .filter((tab) => tab.id !== routePageId)
+                  .map((tab) => (
+                    <option key={tab.id} value={tab.id}>
+                      {tab.title.trim() || tr('editor.tabs.untitled')}
+                    </option>
+                  ))}
+              </select>
+            </div>
+          )}
+          <div className={tabsState.splitId && detail ? 'mt-4 grid gap-6 md:grid-cols-2' : 'mt-4'}>
+          <div className="min-w-0">
           {!detail ? (
             <div className="py-14">
               <h2 className="text-xl font-medium">Your next idea starts here</h2>
@@ -474,9 +560,17 @@ export function PageWorkspace() {
                   setDirty(true)
                 }}
               />
+              <PageOutline
+                className="mt-5 rounded-xl border border-neutral-200 p-3 dark:border-neutral-700"
+                markdown={detail.legacyNoteId ? (detail.legacyContent ?? markdown) : markdown}
+                caret={caret}
+                onJump={(item) => editorRef.current?.scrollToOffset(item.from, item.to)}
+              />
               <div className="mt-5 block text-sm font-medium">Markdown body</div>
               <LivePreviewEditor
                 id="page-body"
+                editorRef={editorRef}
+                onCaretChange={setCaret}
                 label="Markdown body"
                 dir="auto"
                 value={detail.legacyNoteId ? (detail.legacyContent ?? markdown) : markdown}
@@ -631,6 +725,22 @@ export function PageWorkspace() {
               </div>
             </>
           )}
+          </div>
+          {tabsState.splitId && detail && (
+            <SplitPane
+              key={tabsState.splitId}
+              workspaceId={workspaceId}
+              pageId={tabsState.splitId}
+              onClose={() => setTabsState((s) => closeSplit(s))}
+              onMakePrimary={async () => {
+                if (!(await mayLeave())) return
+                const next = swapSplit(tabsState)
+                setTabsState(next)
+                navigatePage(next.activeId)
+              }}
+            />
+          )}
+          </div>
         </section>
       </div>
       {confirmDialog}

@@ -12,7 +12,7 @@
  * Markdown) and must be pure: no fetching, no writes. All offsets are UTF-16 code
  * unit indexes into the whole document string, so they are safe with Arabic text.
  */
-import type { ComponentType } from 'react'
+import type { ComponentType, Ref } from 'react'
 
 /** Kinds that have a pluggable inactive rendering. Unknown kinds use the core renderer. */
 export type RenderableKind = 'callout' | 'math' | 'footnote' | 'mermaid'
@@ -83,6 +83,12 @@ export interface TriggerHandlers {
   onTriggerKey?: (kind: TriggerKind, key: string, event: TriggerEvent) => boolean
 }
 
+/** Imperative handle for hosts (outline jump). */
+export interface LivePreviewEditorHandle {
+  /** Move the caret to [from, to) of the document, make that block active and scroll it into view. */
+  scrollToOffset: (from: number, to?: number) => void
+}
+
 export interface LivePreviewEditorProps extends TriggerHandlers {
   /** Markdown source of truth. */
   value: string
@@ -92,6 +98,10 @@ export interface LivePreviewEditorProps extends TriggerHandlers {
   dir?: 'auto' | 'ltr' | 'rtl'
   renderers?: BlockRenderers
   id?: string
+  /** Called with the caret offset whenever it changes (for the outline's active heading). */
+  onCaretChange?: (caret: number) => void
+  /** Receives the imperative handle. */
+  editorRef?: Ref<LivePreviewEditorHandle>
   /** Accessible name for the editing surface. */
   label: string
 }
