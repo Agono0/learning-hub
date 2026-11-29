@@ -1,3 +1,5 @@
+> QUARANTINED (Duolingo hold, 2026-11-29): no credit, no reuse, no retrieval. Provenance kept.
+
 # Learning Hub research: Duolingo chunk 1 — Engagement mechanics and subscription tiers
 
 Area: Duolingo (docs-only: official help center and official blog). Self-contained; numbering starts at 1.

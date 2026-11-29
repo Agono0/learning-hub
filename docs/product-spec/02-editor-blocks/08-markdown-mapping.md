@@ -395,7 +395,7 @@ These entries implement BLK-009 (Markdown as interchange contract): for each blo
   - [ ] Envelope round-trips per type.
   - [ ] No-guessing import rule tested.
 - **Test plan:** conformance fixtures.
-- **Sources:** proposal; card concepts per `readwise-inventory-03.md` (comparison).
+- **Sources:** proposal; card concepts per `../research/quarantine/readwise-inventory-03.md` (QUARANTINED, no credit) (comparison).
 - **Baseline:** [ ] new.
 - **Arabic and RTL:** Q and A labels localize in strict export (proposal; the labels are "س:" and "ج:" in Arabic UI exports).
 

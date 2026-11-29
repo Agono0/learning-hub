@@ -116,9 +116,9 @@ Sub-features:
 
 The Anki scheduling comparison is in `02-scheduling-comparison.md` (SCH IDs), checked against `packages/core/src`.
 
-Research input: `../research/readwise-inventory-01-highlight-review.md` (Readwise Highlights review, not Reader; official docs, no retention guarantees).
+Research input: `../research/quarantine/readwise-inventory-01-highlight-review.md` (QUARANTINED, no credit) (Readwise Highlights review, not Reader; official docs, no retention guarantees).
 
-Research inputs: `../research/readwise-inventory-02-reader-flow.md` (Reader; sync covers highlights and highlight notes, not document Notebook notes), `../research/memrise-inventory-01-review-srs.md` (historical or platform-scoped rules) and `../research/busuu-inventory-01-grammar-ratings-certificates.md` (CEFR alignment is not an accredited qualification).
+Research inputs: `../research/quarantine/readwise-inventory-02-reader-flow.md` (QUARANTINED, no credit) (Reader; sync covers highlights and highlight notes, not document Notebook notes), `../research/memrise-inventory-01-review-srs.md` (historical or platform-scoped rules) and `../research/busuu-inventory-01-grammar-ratings-certificates.md` (CEFR alignment is not an accredited qualification).
 
 ## Added entries (LRN-009 onward)
 

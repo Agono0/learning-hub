@@ -396,7 +396,7 @@ One entry per block type that has settings, states or error cases worth pinning.
   - [ ] Reversed two-card lifecycle tested with the LRN side mocked.
   - [ ] Deck-missing state tested.
 - **Test plan:** unit validation tests; integration test with the cards module (`packages/core/src/cards.ts` existing, verify linkage).
-- **Sources:** card creation from notes as a concept in `readwise-inventory-03.md` and Anki research `anki-*` (ideas only for Anki, AGPL); block design ours.
+- **Sources:** card creation from notes as a concept in `../research/quarantine/readwise-inventory-03.md` (QUARANTINED, no credit) and Anki research `anki-*` (ideas only for Anki, AGPL); block design ours.
 - **Baseline:** [~] flashcard-like surfaces exist in the app (decks and cards modules exist: `packages/core/src/cards.ts`); the inline block does not.
 - **Arabic and RTL:** front and back fields use per-field direction (BLK-108); cloze markers are ASCII and direction-neutral.
 

@@ -24,7 +24,7 @@ Raw research that the spec entries draw on. Status labels in these files (verifi
 - `roam-inventory-04-import-export.md`, `roam-inventory-05-api.md`: community secondary source only.
 - Quizlet provenance correction: the Quizlet chunks were retrieved 2026-11-29 with no version pin.
 - `tana-inventory-01-core-model.md`, `tana-inventory-02-live-search.md`: official but mutable docs, nothing executed. Only Tana-specific deltas matter; generic node, type and query primitives overlap earlier products.
-- `duolingo-inventory-01-mechanics.md`: credit only distinct mechanics (streak freeze, repair, cohorts, tournaments). Streak basics overlap earlier work. XP examples are not a universal rate table.
+- `quarantine/duolingo-inventory-01-mechanics.md` QUARANTINED: credit only distinct mechanics (streak freeze, repair, cohorts, tournaments). Streak basics overlap earlier work. XP examples are not a universal rate table.
 - `tana-inventory-03..05`: AI features, pricing and limits, import and export. Official mutable docs, nothing tested. Vendor model-quality claims are not an independent evaluation. Pricing is a dated observation. Credit only distinct mechanics.
 - `brainscape-inventory-01-confidence-srs.md`: the scheduling formula is proprietary and unknown. Confidence is self-reported and intervals are approximate.
 - `quarantine/khan-inventory-01-mastery-progress.md` QUARANTINED: percentages and country-specific revisions are not timeless policy. Effort rewards are distinct from mastery evidence. Shared mastery and XP patterns are not credited twice.

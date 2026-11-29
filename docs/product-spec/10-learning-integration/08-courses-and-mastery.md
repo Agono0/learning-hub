@@ -68,7 +68,7 @@ Read in the tree before writing:
   - [ ] A missing card id is dropped and counted.
   - [ ] Completion follows the type rule, proven per type.
 - **Test plan:** validation table over the seven types; completion tests per type; an import test with an unknown type.
-- **Sources:** our design; the column, the comment listing types and `BLOOM_VERBS` were read in the tree. The four-level course structure in `../research/moodle-inventory-01-courses-enrolment.md` is a comparison only.
+- **Sources:** our design; the column, the comment listing types and `BLOOM_VERBS` were read in the tree. The four-level course structure in `../research/moodle-inventory-01-assessment-release.md` is a comparison only.
 - **Baseline:** `[x]` the type column, the objective and Bloom columns and the content type exist; the per-type completion rules and the capstone rule are `[~]` or `[ ]`.
 - **Arabic and RTL:** Objective text is user content; the Bloom verb picker offers Arabic equivalents and stores the canonical English key, and the lesson body renders in its own direction.
 
@@ -100,7 +100,7 @@ Read in the tree before writing:
   - [ ] `nextLessonId` never returns a locked lesson.
   - [ ] Removing an edge unlocks the dependent lessons.
 - **Test plan:** graph tests for cycles and removal; a threshold boundary test at exactly the constant; a UI test for the lock tooltip; a "no reachable start" test.
-- **Sources:** our design; the tables and the five functions were read in the tree. Prerequisite gating in `../research/khan-inventory-01-mastery-progress.md` is quarantined and is not cited or used.
+- **Sources:** our design; the tables and the five functions were read in the tree. Prerequisite gating in `../research/quarantine/khan-inventory-01-mastery-progress.md` (QUARANTINED, no credit) is quarantined and is not cited or used.
 - **Baseline:** `[x]` the tables, the threshold constant and the lock functions exist.
 - **Arabic and RTL:** The lock tooltip reads right to left; skill names keep their own direction; the graph view lays out from the reading start and does not mirror the arrow meaning.
 

@@ -249,7 +249,7 @@ Research: `../research/obsidian-inventory-12-tags-navigation.md` (folders, bookm
   - [ ] A failed source shows no badge and does not show a stale value.
   - [ ] Counts exclude other workspaces.
 - **Test plan:** unit test for the cap and accessible name; event driven refresh test; failure test with a mocked error.
-- **Sources:** `../research/obsidian-inventory-12-tags-navigation.md` (badge behavior is not described there, so this is our design), `../research/duolingo-inventory-01-mechanics.md` (counts and badges; verified at the claim level).
+- **Sources:** `../research/obsidian-inventory-12-tags-navigation.md` (badge behavior is not described there, so this is our design), `../research/quarantine/duolingo-inventory-01-mechanics.md` (QUARANTINED, no credit) (counts and badges; verified at the claim level).
 - **Baseline:** [ ] no badges or counts exist in navigation.
 - **Arabic and RTL:** Counts use the user's numeral system, so an Arabic locale shows Arabic-Indic digits. The badge sits at the reading end of the entry.
 

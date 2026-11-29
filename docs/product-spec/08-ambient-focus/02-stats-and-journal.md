@@ -66,7 +66,7 @@ Acceptance:
 - [ ] STS-004.3 Privacy defaults.
 - [ ] STS-004.4 Mood and energy optional properties feeding CircadianAlertness (existing studio).
 
-Research input: `../research/duolingo-inventory-01-mechanics.md`. Only the distinct mechanics (freeze, repair, cohorts, tournaments) are relevant to us, and its XP examples are not a universal rate table.
+Research input: `../research/quarantine/duolingo-inventory-01-mechanics.md` (QUARANTINED, no credit). Only the distinct mechanics (freeze, repair, cohorts, tournaments) are relevant to us, and its XP examples are not a universal rate table.
 
 Research input (QUARANTINED Khan-derived file, no credit, not relied on): `../research/quarantine/khan-inventory-01-mastery-progress.md`. Keep effort rewards separate from mastery evidence in our own stats. Its percentages and country revisions are dated observations, not policy.
 

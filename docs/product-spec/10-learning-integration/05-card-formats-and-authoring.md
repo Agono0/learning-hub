@@ -195,7 +195,7 @@ Verified in the tree before writing:
   - [ ] A device without pressure still produces a usable drawing.
   - [ ] A remote reference is not fetched before the learner allows it.
 - **Test plan:** unit tests for validation and the rubric mapping; a UI test on the canvas with a pointer event fixture; a storage test that writes eleven attempts and checks ten remain.
-- **Sources:** our design; the content branch and `card_attempt_images` were read in the tree. Sketch and rubric ideas appear in `../research/goodnotes-inventory-01-ink-ocr-audio-pdf.md`, which is quarantined, so nothing is taken from it and the entry stands on our own design.
+- **Sources:** our design; the content branch and `card_attempt_images` were read in the tree. Sketch and rubric ideas appear in `../research/quarantine/goodnotes-inventory-01-ink-ocr-audio-pdf.md` (QUARANTINED, no credit), which is quarantined, so nothing is taken from it and the entry stands on our own design.
 - **Baseline:** `[~]` the content branch, the attempt table and `InkPad` exist; the rubric mapping, the attempt cap and the remote-image consent are `[ ]`.
 - **Arabic and RTL:** The canvas is a neutral surface and is not mirrored; the rubric list and the history strip mirror, and a reference text in Arabic is right aligned beside a drawing.
 
