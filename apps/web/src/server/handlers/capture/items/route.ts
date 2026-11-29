@@ -1,0 +1,28 @@
+/**
+ * GET /api/capture/items?state=new|accepted|deferred|discarded&today=YYYY-MM-DD
+ *
+ * The capture inbox (ITG-001): synced quick captures with their triage state. Without `state` every
+ * capture except discarded ones is returned; `today` is the caller's local date, used to bring a
+ * deferred capture back as new on its day. The legacy /api/hud/capture route is unchanged.
+ */
+import { z } from 'zod'
+import { listInbox } from '@learning-hub/db'
+import { ApiError, withRoute } from '@/lib/api'
+
+const query = z.object({
+  state: z.enum(['new', 'accepted', 'deferred', 'discarded']).optional(),
+  today: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .optional(),
+})
+
+export const GET = withRoute(async (req: Request) => {
+  const params = new URL(req.url).searchParams
+  const parsed = query.safeParse({
+    state: params.get('state') ?? undefined,
+    today: params.get('today') ?? undefined,
+  })
+  if (!parsed.success) throw new ApiError(400, 'state or today is not valid')
+  return Response.json({ items: listInbox({ state: parsed.data.state, today: parsed.data.today }) })
+})

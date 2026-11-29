@@ -173,6 +173,11 @@ import * as habitsIdPlan from '../server/handlers/habits/[id]/plan/route'
 import * as habitsId from '../server/handlers/habits/[id]/route'
 import * as habits from '../server/handlers/habits/route'
 import * as hudCapture from '../server/handlers/hud/capture/route'
+import * as captureItems from '../server/handlers/capture/items/route'
+import * as captureItemAccept from '../server/handlers/capture/items/[id]/accept/route'
+import * as captureItemDefer from '../server/handlers/capture/items/[id]/defer/route'
+import * as captureItemDiscard from '../server/handlers/capture/items/[id]/discard/route'
+import * as captureItemRestore from '../server/handlers/capture/items/[id]/restore/route'
 import * as hudQuickReview from '../server/handlers/hud/quick-review/route'
 import * as ideasBrainwrite from '../server/handlers/ideas/brainwrite/route'
 import * as ideasCouncil from '../server/handlers/ideas/council/route'
@@ -526,6 +531,11 @@ add('habits/[id]/entries', habitsIdEntries)
 add('habits/[id]/insights', habitsIdInsights)
 add('habits/[id]/plan', habitsIdPlan)
 add('hud/capture', hudCapture)
+add('capture/items', captureItems)
+add('capture/items/[id]/accept', captureItemAccept)
+add('capture/items/[id]/defer', captureItemDefer)
+add('capture/items/[id]/discard', captureItemDiscard)
+add('capture/items/[id]/restore', captureItemRestore)
 add('hud/quick-review', hudQuickReview)
 add('ideas', ideas)
 add('ideas/[id]', ideasId)

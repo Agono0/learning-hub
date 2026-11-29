@@ -82,6 +82,11 @@ describe('quick captures', () => {
     expect(deleteQuickCapture(b.id)).toBe(true)
     expect(deleteQuickCapture(b.id)).toBe(false)
   })
+
+  it('keeps the legacy shape and still reads a new capture as untriaged', () => {
+    const c = createQuickCapture({ text: 'compat' })
+    expect(c).toMatchObject({ text: 'compat', processed: false })
+  })
 })
 
 describe('card embeddings', () => {

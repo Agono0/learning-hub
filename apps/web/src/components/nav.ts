@@ -52,6 +52,7 @@ import {
   Network,
   NotebookPen,
   PenTool,
+  Inbox,
   FlaskConical,
   Quote,
   Radar,
@@ -391,6 +392,7 @@ export const NAV: NavGroup[] = [
     items: [
       { href: '/search', label: 'Search', icon: SearchIcon },
       { href: '/notes', label: 'Notes', icon: PenTool },
+      { href: '/inbox', label: 'Inbox', icon: Inbox },
       { href: '/shared', label: 'Shared Materials', icon: Share2, shortLabel: 'Shared' },
       { href: '/graph', label: 'Graph', icon: Network },
       { href: '/canvas', label: 'Canvas', icon: Images },
