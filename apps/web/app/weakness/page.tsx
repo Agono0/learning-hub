@@ -45,7 +45,7 @@ interface WeaknessV2Data {
 function ReplacementCard({ cand }: { cand: LeechDecomposition['candidates'][number] }) {
   return (
     <div className="rounded-lg border border-indigo-100 bg-indigo-50/40 p-2.5 text-xs dark:border-indigo-950/60 dark:bg-indigo-950/20">
-      <div className="font-semibold text-indigo-700 dark:text-indigo-300">{cand.front}</div>
+      <div className="font-semibold text-ac-text dark:text-indigo-300">{cand.front}</div>
       <div className="mt-1 text-secondary">{cand.back}</div>
       <div className="mt-1.5 text-xs italic text-faint">{cand.rationale}</div>
     </div>

@@ -473,7 +473,7 @@ export function ModelInquiryStudio() {
 
                     {result && (
                       <div className="p-3.5 rounded-lg border border-indigo-500/30 bg-indigo-500/10 space-y-2">
-                        <div className="flex items-center gap-2 text-xs font-bold text-indigo-700 dark:text-indigo-300">
+                        <div className="flex items-center gap-2 text-xs font-bold text-ac-text dark:text-indigo-300">
                           <CheckCircle2 className="h-4 w-4 text-ac-text" />
                           {result.behavior}
                         </div>

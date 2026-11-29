@@ -465,7 +465,7 @@ export function CognitiveLoadStudio() {
                   </div>
 
                   <div className="p-3 rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-indigo-50/30 dark:bg-indigo-950/20 text-xs space-y-1">
-                    <span className="font-bold text-indigo-700 dark:text-indigo-300">
+                    <span className="font-bold text-ac-text dark:text-indigo-300">
                       Pedagogical Guidance:
                     </span>
                     <p className="text-secondary">{evaluation.flowEvaluation.guidance}</p>
@@ -599,7 +599,7 @@ export function CognitiveLoadStudio() {
                       : 'border-neutral-200 dark:border-(--hub-border) bg-neutral-50/20 dark:bg-(--hub-panel-2)/20'
                   }`}
                 >
-                  <span className="font-bold text-indigo-700 dark:text-indigo-400 block mb-1">
+                  <span className="font-bold text-ac-text dark:text-indigo-400 block mb-1">
                     Quadrant 2: Balanced Effort
                   </span>
                   <p className="text-[11px] text-secondary">
@@ -781,7 +781,7 @@ export function CognitiveLoadStudio() {
 
               {/* Sample Problem Prompt */}
               <div className="p-4 rounded-lg bg-indigo-50/40 dark:bg-indigo-950/20 border border-indigo-200 dark:border-indigo-900/50 space-y-2">
-                <div className="flex items-center gap-2 text-xs font-bold text-indigo-700 dark:text-indigo-300">
+                <div className="flex items-center gap-2 text-xs font-bold text-ac-text dark:text-indigo-300">
                   <Brain className="w-4 h-4" />
                   <span>Curricular Problem Prompt:</span>
                 </div>

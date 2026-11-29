@@ -395,7 +395,7 @@ export default function FeynmanPage() {
                       onClick={() => setInitialConfidence(val)}
                       className={`rounded-lg border px-2 py-1.5 text-center transition-colors ${
                         initialConfidence === val
-                          ? 'border-indigo-500 bg-indigo-500/15 font-semibold text-indigo-700 dark:text-indigo-300'
+                          ? 'border-indigo-500 bg-indigo-500/15 font-semibold text-ac-text dark:text-indigo-300'
                           : 'border-neutral-200 bg-neutral-50 text-neutral-600 hover:bg-neutral-100 dark:border-(--hub-border) dark:bg-(--hub-panel-2) dark:text-faint'
                       }`}
                     >

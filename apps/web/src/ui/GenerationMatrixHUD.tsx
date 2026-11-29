@@ -202,7 +202,7 @@ export function GenerationMatrixHUD({
                       'rounded-lg border px-2.5 py-1 text-xs font-medium transition-all',
                       isExhausted
                         ? 'border-neutral-200 bg-neutral-100 text-faint opacity-40 dark:border-neutral-800 dark:bg-neutral-900'
-                        : 'border-indigo-300 bg-white text-indigo-700 shadow-2xs hover:border-indigo-500 hover:bg-indigo-50 dark:border-indigo-800 dark:bg-(--hub-panel) dark:text-indigo-300 dark:hover:bg-indigo-950/40',
+                        : 'border-indigo-300 bg-white text-ac-text shadow-2xs hover:border-indigo-500 hover:bg-indigo-50 dark:border-indigo-800 dark:bg-(--hub-panel) dark:text-indigo-300 dark:hover:bg-indigo-950/40',
                     )}
                   >
                     {token}

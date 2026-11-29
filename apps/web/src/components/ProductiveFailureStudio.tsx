@@ -378,7 +378,7 @@ export function ProductiveFailureStudio() {
                           <div className="flex items-center gap-2">
                             <h4 className="text-xs font-bold text-strong">{rep.title}</h4>
                             {isAdopted && (
-                              <span className="text-[10px] px-1.5 py-0.5 rounded bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 font-semibold">
+                              <span className="text-[10px] px-1.5 py-0.5 rounded bg-indigo-100 dark:bg-indigo-900/50 text-ac-text dark:text-indigo-300 font-semibold">
                                 Active in Model
                               </span>
                             )}
