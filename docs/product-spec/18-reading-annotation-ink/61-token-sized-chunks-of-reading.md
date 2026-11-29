@@ -151,21 +151,29 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 
 ### TKN-008 Chunk tests
 - **Parent / sub-features:** TKN-001.
-- **What it does:** Tests for range edits and progress.
+- **What it does:** Named tests for splitting a reading into parts: range edits, overlaps, gaps, progress and sync, with exact page ranges.
 - **Rules and edge cases:**
-  1. Overlap cases.
-  2. Gap cases.
-  3. Progress cases.
-  4. Sync cases.
-  5. CI.
-- **Data:** none.
-- **API and events:** none.
-- **UI:** a screen or setting.
+  1. Fixture: a 100 page document split into parts A 1 to 30, B 31 to 70, C 71 to 100.
+  2. Overlap case: editing A to 1 to 35 overlaps B; the edit is refused with `overlap:A,B` or auto trimmed B to 36 to 70 depending on the setting; the default is refuse and the error names both parts.
+  3. Gap case: editing B to 31 to 60 leaves pages 61 to 70 in no part; the screen shows 'Pages 61 to 70 are not in any part' and offers to add a part; saving is allowed.
+  4. Bounds case: a part 0 to 10 or 90 to 120 is refused with `out_of_range`; a part with start greater than end is refused with `bad_range`.
+  5. Progress case: reading to page 45 gives A 100 percent, B `(45-31+1)/(70-31+1)` = 15/40 = 37.5 percent, C 0 percent, and total 45 percent; the display rounds to whole numbers (38 percent and 45 percent).
+  6. Anchor case: a highlight at page 40 stays in B after A is edited to 1 to 25 (anchors are by page and text, not by part).
+  7. Sync case: two devices split the same document differently at 10:00:00 and 10:00:05; the later split wins as a whole (parts are one value, not merged by part), and the earlier is kept as a version.
+  8. Export case: exporting parts gives 3 files named from the part names plus page ranges, in order.
+- **Data:** Fixtures: 100 page document, 3 parts, 2 sync versions.
+- **API and events:** Functions under test: `splitDocument(doc, ranges)`, `validateRanges`, `partProgress(parts, page)`.
+- **UI:** Render test: the gap notice is polite and lists the exact page range.
 - **Repo placement:** `packages/core/src/chunks/tests.ts` (new), tests `packages/core/tests/tests.test.ts` (new)
 - **Dependencies:** TKN-001
 - **Acceptance:**
-  - [ ] Overlap rejected.
-- **Test plan:** CI.
+  - [ ] The overlap edit is refused naming A and B.
+  - [ ] The gap notice names pages 61 to 70.
+  - [ ] Progress at page 45 is 100, 38 and 0 percent with total 45 percent.
+  - [ ] A highlight keeps its part membership by page.
+  - [ ] The later split wins and the older is kept as a version.
+- **Test plan:** Vitest `packages/core/tests/reading-parts.test.ts`: `overlap_refused_names_a_b`, `gap_notice_61_to_70`, `out_of_range_refused`, `bad_range_refused`, `progress_page_45_values`, `highlight_stays_in_b`, `later_split_wins_keeps_version`, `export_three_named_files`.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[ ]` splitting does not exist; the chunk by day logic in `nextFragment` (`packages/core/src/reading.ts`, read) works on words and not on pages.
 - **Arabic and RTL:** no direction-specific behavior.
+

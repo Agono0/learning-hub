@@ -151,21 +151,29 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 
 ### WDW-008 Multi document tests
 - **Parent / sub-features:** WDW-001.
-- **What it does:** Tests for layout and sync of positions.
+- **What it does:** Named tests for side by side reading: layout widths, linked scroll, restore and keyboard access, with exact numbers.
 - **Rules and edge cases:**
-  1. Layout cases.
-  2. Linked scroll cases.
-  3. Restore cases.
-  4. A11y.
-  5. CI.
-- **Data:** none.
-- **API and events:** none.
-- **UI:** a screen or setting.
+  1. Layout cases at viewport widths 1280, 1024, 768 and 480: two panes with a 50 percent split at 1280 and 1024, a 50 percent split with a 44 pixel minimum divider target at 768, and a single pane with a Switch document button at 480 (below 600, proposal).
+  2. Case: dragging the divider is limited to 25 to 75 percent; arrow keys on the divider move it by 5 percent steps and Home and End jump to 25 and 75.
+  3. Case: Swap exchanges the panes and keeps each document's scroll position; focus stays on the Swap button.
+  4. Linked scroll cases: with link on and a ratio of the two documents lengths 2000 to 1000 pixels, scrolling the left to 600 pixels puts the right at 300 pixels; with link off the right does not move; turning link on again keeps the current offset difference.
+  5. Restore case: reopening restores both documents, split percent and scroll offsets within 1 percent; if one document was deleted the other opens alone with the notice 'The second document is no longer available'.
+  6. Close case: closing one pane gives the other the full width and focus moves to it.
+  7. A11y cases: each pane is a `region` with the document title as its name; the focused pane has a visible outline and text 'Active pane' (not color only); Tab order is pane 1, divider, pane 2.
+  8. Pair memory: the last 10 pairs are kept (proposal) and listed by title.
+- **Data:** Fixtures: 4 viewport widths, two documents of 2000 and 1000 pixel lengths, a stored layout.
+- **API and events:** Functions under test: `layoutPanes(width)`, `moveDivider(percent, key)`, `linkedOffset(a, lenA, lenB)`, `restoreLayout(stored, docs)`.
+- **UI:** Render tests at the four widths with names of the regions and the active pane text.
 - **Repo placement:** `packages/core/src/multidoc/tests.ts` (new), tests `packages/core/tests/tests.test.ts` (new)
 - **Dependencies:** WDW-001
 - **Acceptance:**
-  - [ ] Cases pass.
-- **Test plan:** CI.
+  - [ ] Layouts are two panes at 1280, 1024, 768 and one pane at 480.
+  - [ ] The divider stays between 25 and 75 percent and moves 5 percent per arrow key.
+  - [ ] Linked scroll 600 gives 300.
+  - [ ] Restore is within 1 percent and handles a deleted document.
+  - [ ] The active pane has the text label.
+- **Test plan:** Vitest `packages/core/tests/side-by-side.test.ts`: `layout_1280_two_panes`, `layout_480_single_pane_switch`, `divider_clamped_25_75`, `divider_arrow_5_percent`, `swap_keeps_scroll_and_focus`, `linked_600_to_300`, `link_off_right_static`, `restore_within_1_percent`, `restore_deleted_second_doc_notice`, `close_one_gives_full_width`, `active_pane_text_label`.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[ ]` side by side reading does not exist; no reader layout code was found under `apps/web/src/ui` in the component list read.
 - **Arabic and RTL:** no direction-specific behavior.
+

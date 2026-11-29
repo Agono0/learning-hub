@@ -151,21 +151,29 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 
 ### NDG-008 Prompt tests
 - **Parent / sub-features:** NDG-001.
-- **What it does:** Tests for caps and quiet rules.
+- **What it does:** Named tests for reading prompt caps, quiet rules, focus mode and dismissal, with a fake clock and fixed prompts.
 - **Rules and edge cases:**
-  1. Fake clock.
-  2. Cap cases.
-  3. Focus mode cases.
-  4. Dismiss cases.
-  5. CI.
-- **Data:** none.
-- **API and events:** none.
-- **UI:** a screen or setting.
+  1. Fake clock starts Sunday 2026-11-29 10:00 local; the prompt table has 4 types: `resume`, `highlight_review`, `goal_reached`, `break_suggest`.
+  2. Cap case: with a cap of 2 per day (proposal), prompts at 10:00 and 11:00 are shown and the one at 12:00 is suppressed with reason `daily_cap`; at 00:00 the next day the counter is 0.
+  3. Focus case: any prompt while focus mode (RCH-001) is on is suppressed with reason `focus_mode` and is not queued for later the same day.
+  4. Exam case: any prompt while exam mode is on is suppressed with reason `exam_mode`.
+  5. Quiet case: with quiet hours 22:00 to 08:00 (the notification center default, read), a prompt due 22:30 is suppressed and not queued; a prompt due 08:00 is allowed.
+  6. Dismiss case: dismissing `break_suggest` forever sets the flag, and that type is never shown again while the others still are; the settings page lists the dismissed type with a Turn on again action.
+  7. Order case: the checks run in the order master off, focus or exam mode, dismissed type, quiet hours, daily cap, as the delivery order in `evaluateDelivery` does for notifications (master, DND, channel, quiet hours, cap); each case asserts the reason string.
+  8. Opt in case: with the prompt feature off (default), 0 prompts are shown for any input.
+- **Data:** Fixtures: fake clock, 4 prompt types, quiet hours config, 6 scenarios.
+- **API and events:** Function under test: `shouldPrompt(type, state, now)` returning `{show, reason?}`; reasons `off`, `focus_mode`, `exam_mode`, `dismissed`, `quiet_hours`, `daily_cap`.
+- **UI:** Render test: a shown prompt has a Dismiss and a Never show this button and does not take focus.
 - **Repo placement:** `packages/core/src/prompts/tests.ts` (new), tests `packages/core/tests/tests.test.ts` (new)
 - **Dependencies:** NDG-001
 - **Acceptance:**
-  - [ ] Cases pass.
-- **Test plan:** CI.
+  - [ ] The third prompt of a day is suppressed with `daily_cap`.
+  - [ ] Prompts in focus mode and exam mode are suppressed and not queued.
+  - [ ] A prompt at 22:30 is suppressed and at 08:00 allowed.
+  - [ ] A forever dismissed type is never shown and listed in settings.
+  - [ ] With the feature off the result is `off` for all inputs.
+- **Test plan:** Vitest `packages/core/tests/reading-prompts.test.ts`: `cap_2_third_suppressed`, `cap_resets_midnight`, `focus_mode_suppressed_not_queued`, `exam_mode_suppressed`, `quiet_2230_suppressed`, `quiet_0800_allowed`, `dismiss_forever_one_type_only`, `check_order_reasons`, `feature_off_always_off`.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[ ]` prompt policy does not exist; the delivery order and quiet hours default it mirrors are in `packages/core/src/notification-center/index.ts` (read).
 - **Arabic and RTL:** no direction-specific behavior.
+
