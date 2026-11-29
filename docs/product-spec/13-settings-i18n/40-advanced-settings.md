@@ -1,6 +1,6 @@
 # 13.40 Advanced and developer settings (detailed entries)
 
-Header: repo checked at commit e70a565. Template: `../00-entry-template.md`. Continues the id registry from earlier folder 13 files (ADV block). Anchors: update module (verified), backup module (verified), schema migrations (verified pattern).
+Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Continues the id registry from earlier folder 13 files (ADV block). Anchors: update module (verified), backup module (verified), schema migrations (verified pattern).
 
 ### ADV-001 Advanced section gate
 
