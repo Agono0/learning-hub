@@ -154,28 +154,32 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 
 ### TBR-007 Tooltips and labels
 - **Parent / sub-features:** TBR-001.
-- **What it does:** Icon buttons have visible text options and accessible names, with tooltips on hover and focus.
+- **What it does:** Accessible names, tooltips and visible labels for icon buttons. Three kinds of tooltip already exist in the web app; the gap is consistent use and a text label setting.
 - **Rules and edge cases:**
-  1. Accessible name for every icon.
-  2. Tooltip on focus too.
-  3. Label text setting shows text beside icons.
-  4. No tooltip only info.
-  5. Delay 500 ms (proposal).
-  6. Translated labels.
-- **Data:** none.
-- **API and events:** none.
-- **UI:** a screen or setting.
+  1. Verified in `IconButton.tsx`: the required prop `label` is set as both `aria-label` and `title`, the default type is 'button', sizes are 32, 36 and 44 px (h-8, h-9, h-11) and sm and md grow to 44 px on coarse pointers; `loading` adds `aria-busy` and disables the button.
+  2. Verified in `InfoHint.tsx`: a button toggles a bubble on tap, click and keyboard focus; Esc closes it and returns focus to the trigger; an outside pointer press closes it; `aria-expanded` is on the trigger and `aria-describedby` points at the bubble while open; default label 'More information'; placement top or bottom (default bottom).
+  3. Verified in `components/ui/tooltip.tsx`: a Radix tooltip with hover delay 200 ms (library default is 700 ms) and a 300 ms skip window; it opens on hover and keyboard focus; its entrance animation is gated by `motionOK()`; its header comment says it replaces `title=` only affordances and names an audit count of 196 (a repo claim, unverified here).
+  4. Verified by search: 154 lines in `apps/web/src` still use a `title="` attribute and 111 use `aria-label=`; a `title` is not reachable by touch or keyboard focus, so any control whose only explanation is a title fails rule 4. The new check lists those controls (the count is by line, not by element).
+  5. Rule: every icon only control uses `IconButton` with a non empty label, or has a visible text; a lint rule or test fails a `<button>` whose only child is an svg and which has no `aria-label` and no text (5 multi line `<button>` openings were found by one grep, which is a lower bound, not a count of violations).
+  6. Rule: the delay is the existing 200 ms (replaces the 500 ms proposal); the tooltip also opens on focus and closes on Esc without moving focus.
+  7. Rule: a tooltip text never holds information that is not available elsewhere; long help goes to InfoHint, which opens on tap.
+  8. Rule: a setting 'Show labels next to icons' (off by default) shows the `label` text beside the glyph in toolbars; when on, the tooltip is not shown for that button (the text is already visible).
+  9. Rule: the label is the same string for `aria-label`, tooltip and visible text, so the three cannot disagree; each is translated through the app's text catalog (the Arabic text must be checked for length in the narrow toolbar).
+- **Data:** Proposed `user_settings.show_toolbar_labels` boolean default false (placeholder migration 087).
+- **API and events:** `IconButton` gains `showLabel` read from a context (proposal); no network call.
+- **UI:** Icon buttons with tooltip on hover and focus; optional text labels beside icons; InfoHint for long help; a settings switch.
 - **Repo placement:** `packages/core/src/toolbars/labels.ts` (new), tests `packages/core/tests/labels.test.ts` (new)
 - **Dependencies:** LBL-001
 - **Acceptance:**
-  - [ ] Behavior matches the rules.
-  - [ ] State is shown in text.
-  - [ ] Works with keyboard.
-  - [ ] Both languages.
-- **Test plan:** unit and UI test.
-- **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
-- **Arabic and RTL:** no direction-specific behavior.
+  - [ ] Every `IconButton` has a non empty `aria-label` equal to its `title`.
+  - [ ] A tooltip opens 200 ms after hover and at once on keyboard focus, and closes on Esc.
+  - [ ] With labels on, the visible text equals the accessible name and no tooltip shows.
+  - [ ] A control with only a `title` attribute is reported by the test and the count goes down over time.
+  - [ ] Touch: the target is 44 px on a coarse pointer.
+- **Test plan:** Tests (new, `apps/web/tests/icon-button-labels.test.tsx`; none by that name): `label_sets_aria_and_title` (label 'Close' gives both 'Close'), `empty_label_rejected_type_level`, `size_md_grows_to_44_coarse` (computed style), `loading_sets_aria_busy_and_disabled`, `infohint_esc_returns_focus`, `infohint_outside_press_closes`, `infohint_describedby_only_when_open`, `tooltip_delay_200ms` (fake timers: closed at 199 ms, open at 200 ms), `tooltip_opens_on_focus`, `labels_on_hides_tooltip`, `title_only_audit_count_not_increasing` (baseline 154, a ratchet), `arabic_label_fits_narrow_toolbar` (manual).
+- **Sources:** `apps/web/src/ui/IconButton.tsx`, `apps/web/src/ui/InfoHint.tsx` and `apps/web/src/components/ui/tooltip.tsx` (read); counts from grep over `apps/web/src` (run once, 111 `aria-label=` lines, 154 `title="` lines).
+- **Baseline:** `[~]` `IconButton`, `InfoHint` and the Radix tooltip exist with the listed behavior (verified by reading, not run); the label setting, the audit ratchet and the lint are `[ ]`; 154 title only lines remain (verified by grep).
+- **Arabic and RTL:** Labels and tooltips are in Arabic where the catalog has them; the tooltip placement flips with direction; the Arabic label may be longer, so toolbars wrap or fall back to icons with tooltips.
 
 ### TBR-008 Toolbar tests
 - **Parent / sub-features:** TBR-001.
