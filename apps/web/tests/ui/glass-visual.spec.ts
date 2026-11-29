@@ -76,6 +76,10 @@ for (const [name, path] of PAGES) {
 for (const [name, path] of [
   ['dashboard', '/'],
   ['courses', '/courses'],
+  ['review', '/review'],
+  ['decks', '/decks'],
+  ['planner', '/planner'],
+  ['reading', '/reading'],
 ] as const) {
   test(`live screenshot: ${name} at 390px (light + dark)`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
@@ -95,3 +99,27 @@ for (const [name, path] of [
     }
   })
 }
+
+// Motion: pages fade in, and the OS reduced-motion setting turns the fade (and every other
+// animation) into a no-op. The rule is read from a probe element so the check does not depend on
+// the page staying mounted while the app redirects or hydrates.
+async function pageEnterDuration(page: import('@playwright/test').Page): Promise<number> {
+  await page.goto('/')
+  await page.waitForLoadState('networkidle')
+  return page.evaluate(() => {
+    const probe = document.createElement('div')
+    probe.className = 'page-enter'
+    document.body.appendChild(probe)
+    const raw = getComputedStyle(probe).animationDuration
+    probe.remove()
+    return parseFloat(raw)
+  })
+}
+
+test('page transition fades in and reduced motion collapses it', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  expect(await pageEnterDuration(page)).toBeGreaterThan(0.05)
+
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  expect(await pageEnterDuration(page)).toBeLessThan(0.01)
+})
