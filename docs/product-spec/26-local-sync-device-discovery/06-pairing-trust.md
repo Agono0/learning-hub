@@ -150,4 +150,4 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Pai
 - **Test plan:** Unit tests per failure code; copy review.
 - **Sources:** Our design, aligned with the failure catalogue style of `../research/local-discovery-sync-08.md` section 10.
 - **Baseline:** [ ] New.
-- **Arabic and RTL:** All failure copy localized; reason codes stay in English for support.- **Dependencies:** DISC-031, DISC-012, DISC-041.rust and revocation
+- **Arabic and RTL:** All failure copy localized; reason codes stay in English for support.
