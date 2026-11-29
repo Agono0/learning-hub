@@ -483,7 +483,9 @@ export function PageWorkspace() {
                 className={classes}
                 value={tabsState.splitId ?? ''}
                 onChange={(e) =>
-                  setTabsState((s) => (e.target.value ? openSplit(s, e.target.value) : closeSplit(s)))
+                  setTabsState((s) =>
+                    e.target.value ? openSplit(s, e.target.value) : closeSplit(s),
+                  )
                 }
               >
                 <option value=""></option>
@@ -498,260 +500,260 @@ export function PageWorkspace() {
             </div>
           )}
           <div className={tabsState.splitId && detail ? 'mt-4 grid gap-6 md:grid-cols-2' : 'mt-4'}>
-          <div className="min-w-0">
-          {!detail ? (
-            <div className="py-14">
-              <h2 className="text-xl font-medium">Your next idea starts here</h2>
-              <p className="mt-3 text-sm opacity-70">
-                Open a page from the tree, or create a new page.
-              </p>
-            </div>
-          ) : (
-            <>
-              {detail.legacyNoteId && (
-                <p className="mb-5 rounded-lg border p-3 text-sm">
-                  Read-only snapshot. Changes in Notes do not update this copy.{' '}
-                  <a className="underline" href="/notes">
-                    Open Notes
-                  </a>
-                </p>
-              )}
-              {detail.bodyError && (
-                <p role="alert" className="mb-4 text-sm">
-                  {detail.bodyError}. Metadata is still available.
-                </p>
-              )}
-              <div className="mb-4 flex flex-wrap items-end gap-2">
-                <div className="min-w-0 flex-1">
-                  <label htmlFor="page-icon" className="block text-sm font-medium">
-                    Page icon
+            <div className="min-w-0">
+              {!detail ? (
+                <div className="py-14">
+                  <h2 className="text-xl font-medium">Your next idea starts here</h2>
+                  <p className="mt-3 text-sm opacity-70">
+                    Open a page from the tree, or create a new page.
+                  </p>
+                </div>
+              ) : (
+                <>
+                  {detail.legacyNoteId && (
+                    <p className="mb-5 rounded-lg border p-3 text-sm">
+                      Read-only snapshot. Changes in Notes do not update this copy.{' '}
+                      <a className="underline" href="/notes">
+                        Open Notes
+                      </a>
+                    </p>
+                  )}
+                  {detail.bodyError && (
+                    <p role="alert" className="mb-4 text-sm">
+                      {detail.bodyError}. Metadata is still available.
+                    </p>
+                  )}
+                  <div className="mb-4 flex flex-wrap items-end gap-2">
+                    <div className="min-w-0 flex-1">
+                      <label htmlFor="page-icon" className="block text-sm font-medium">
+                        Page icon
+                      </label>
+                      <input
+                        id="page-icon"
+                        className={`${classes} mt-2 w-full`}
+                        value={icon}
+                        maxLength={16}
+                        readOnly={readOnly}
+                        onChange={(e) => {
+                          setIcon(e.target.value)
+                          setDirty(true)
+                        }}
+                        placeholder="Emoji or short text"
+                      />
+                    </div>
+                    <button
+                      className={classes}
+                      disabled={busy}
+                      onClick={() =>
+                        void action(async () => {
+                          await navigator.clipboard.writeText(
+                            new URL(pageLink(detail.page.id), window.location.origin).href,
+                          )
+                          setNotice('Page link copied.')
+                        })
+                      }
+                    >
+                      Copy page link
+                    </button>
+                  </div>
+                  <label htmlFor="page-title" className="block text-sm font-medium">
+                    Title
                   </label>
                   <input
-                    id="page-icon"
-                    className={`${classes} mt-2 w-full`}
-                    value={icon}
-                    maxLength={16}
+                    id="page-title"
+                    dir="auto"
+                    className={`${classes} mt-2 w-full text-lg`}
+                    value={title}
                     readOnly={readOnly}
                     onChange={(e) => {
-                      setIcon(e.target.value)
+                      setTitle(e.target.value)
                       setDirty(true)
                     }}
-                    placeholder="Emoji or short text"
                   />
-                </div>
-                <button
-                  className={classes}
-                  disabled={busy}
-                  onClick={() =>
-                    void action(async () => {
-                      await navigator.clipboard.writeText(
-                        new URL(pageLink(detail.page.id), window.location.origin).href,
-                      )
-                      setNotice('Page link copied.')
-                    })
-                  }
-                >
-                  Copy page link
-                </button>
-              </div>
-              <label htmlFor="page-title" className="block text-sm font-medium">
-                Title
-              </label>
-              <input
-                id="page-title"
-                dir="auto"
-                className={`${classes} mt-2 w-full text-lg`}
-                value={title}
-                readOnly={readOnly}
-                onChange={(e) => {
-                  setTitle(e.target.value)
-                  setDirty(true)
-                }}
-              />
-              <PageOutline
-                className="mt-5 rounded-xl border border-neutral-200 p-3 dark:border-neutral-700"
-                markdown={detail.legacyNoteId ? (detail.legacyContent ?? markdown) : markdown}
-                caret={caret}
-                onJump={(item) => editorRef.current?.scrollToOffset(item.from, item.to)}
-              />
-              <div className="mt-5 block text-sm font-medium">Markdown body</div>
-              <LivePreviewEditor
-                id="page-body"
-                editorRef={editorRef}
-                onCaretChange={setCaret}
-                renderers={editorRenderers}
-                activeDescendant={menus.activeDescendant}
-                {...menus.handlers}
-                label="Markdown body"
-                dir="auto"
-                value={detail.legacyNoteId ? (detail.legacyContent ?? markdown) : markdown}
-                readOnly={readOnly}
-                onChange={(next) => {
-                  setMarkdown(next)
-                  setDirty(true)
-                }}
-              />
-              {menus.menu}
-              <div className="mt-4 flex flex-wrap gap-2">
-                <button
-                  className={`${classes} bg-neutral-800! text-white! dark:bg-neutral-100! dark:text-neutral-900! disabled:opacity-50`}
-                  disabled={busy || readOnly || !dirty}
-                  onClick={() =>
-                    void action(async () => {
-                      await pagesRequest(`pages/${detail.page.id}`, workspaceId, 'PATCH', {
-                        title,
-                        markdown,
-                        icon: icon || null,
-                      })
-                      setDirty(false)
-                      await refresh(workspaceId)
-                      setNotice('Page saved.')
-                    })
-                  }
-                >
-                  Save page
-                </button>
-                {!detail.legacyNoteId && (
-                  <button
-                    className={classes}
-                    disabled={busy}
-                    onClick={() =>
-                      void action(async () => {
-                        const r = await pagesRequest<{ page: Page }>(
-                          `pages/${detail.page.id}`,
-                          workspaceId,
-                          'PATCH',
-                          { locked: !detail.page.locked },
+                  <PageOutline
+                    className="mt-5 rounded-xl border border-neutral-200 p-3 dark:border-neutral-700"
+                    markdown={detail.legacyNoteId ? (detail.legacyContent ?? markdown) : markdown}
+                    caret={caret}
+                    onJump={(item) => editorRef.current?.scrollToOffset(item.from, item.to)}
+                  />
+                  <div className="mt-5 block text-sm font-medium">Markdown body</div>
+                  <LivePreviewEditor
+                    id="page-body"
+                    editorRef={editorRef}
+                    onCaretChange={setCaret}
+                    renderers={editorRenderers}
+                    activeDescendant={menus.activeDescendant}
+                    {...menus.handlers}
+                    label="Markdown body"
+                    dir="auto"
+                    value={detail.legacyNoteId ? (detail.legacyContent ?? markdown) : markdown}
+                    readOnly={readOnly}
+                    onChange={(next) => {
+                      setMarkdown(next)
+                      setDirty(true)
+                    }}
+                  />
+                  {menus.menu}
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    <button
+                      className={`${classes} bg-neutral-800! text-white! dark:bg-neutral-100! dark:text-neutral-900! disabled:opacity-50`}
+                      disabled={busy || readOnly || !dirty}
+                      onClick={() =>
+                        void action(async () => {
+                          await pagesRequest(`pages/${detail.page.id}`, workspaceId, 'PATCH', {
+                            title,
+                            markdown,
+                            icon: icon || null,
+                          })
+                          setDirty(false)
+                          await refresh(workspaceId)
+                          setNotice('Page saved.')
+                        })
+                      }
+                    >
+                      Save page
+                    </button>
+                    {!detail.legacyNoteId && (
+                      <button
+                        className={classes}
+                        disabled={busy}
+                        onClick={() =>
+                          void action(async () => {
+                            const r = await pagesRequest<{ page: Page }>(
+                              `pages/${detail.page.id}`,
+                              workspaceId,
+                              'PATCH',
+                              { locked: !detail.page.locked },
+                            )
+                            setDetail({ ...detail, page: r.page })
+                            await refresh(workspaceId)
+                          })
+                        }
+                      >
+                        {detail.page.locked ? 'Unlock page' : 'Lock page'}
+                      </button>
+                    )}
+                    <button
+                      className={classes}
+                      aria-expanded={showHistory}
+                      onClick={() => setShowHistory((v) => !v)}
+                    >
+                      {showHistory ? 'Hide history' : 'History'}
+                    </button>
+                    <button
+                      className={classes}
+                      disabled={busy || detail.page.locked}
+                      onClick={async () => {
+                        if (
+                          (await mayLeave()) &&
+                          (await ask({
+                            title: 'Move this page and its children to trash?',
+                            confirmLabel: 'Move to trash',
+                            destructive: true,
+                          }))
                         )
-                        setDetail({ ...detail, page: r.page })
-                        await refresh(workspaceId)
-                      })
-                    }
-                  >
-                    {detail.page.locked ? 'Unlock page' : 'Lock page'}
-                  </button>
-                )}
-                <button
-                  className={classes}
-                  aria-expanded={showHistory}
-                  onClick={() => setShowHistory((v) => !v)}
-                >
-                  {showHistory ? 'Hide history' : 'History'}
-                </button>
-                <button
-                  className={classes}
-                  disabled={busy || detail.page.locked}
-                  onClick={async () => {
-                    if (
-                      (await mayLeave()) &&
-                      (await ask({
-                        title: 'Move this page and its children to trash?',
-                        confirmLabel: 'Move to trash',
-                        destructive: true,
-                      }))
-                    )
-                      void action(async () => {
-                        await pagesRequest(`pages/${detail.page.id}`, workspaceId, 'DELETE')
-                        setDetail(null)
-                        setDirty(false)
-                        navigatePage(null)
-                        await refresh(workspaceId)
-                        navigatePage(null)
-                      })
-                  }}
-                >
-                  Move to trash
-                </button>
-              </div>
-              {showHistory && (
-                <VersionList
-                  pageId={detail.page.id}
-                  workspaceId={workspaceId}
-                  refreshKey={detail.page.updatedAt}
-                  restoreBlocked={Boolean(detail.legacyNoteId || detail.page.locked)}
-                  hasUnsavedChanges={dirty}
-                  onRestored={() => reloadAfterRestore(detail.page.id)}
-                />
+                          void action(async () => {
+                            await pagesRequest(`pages/${detail.page.id}`, workspaceId, 'DELETE')
+                            setDetail(null)
+                            setDirty(false)
+                            navigatePage(null)
+                            await refresh(workspaceId)
+                            navigatePage(null)
+                          })
+                      }}
+                    >
+                      Move to trash
+                    </button>
+                  </div>
+                  {showHistory && (
+                    <VersionList
+                      pageId={detail.page.id}
+                      workspaceId={workspaceId}
+                      refreshKey={detail.page.updatedAt}
+                      restoreBlocked={Boolean(detail.legacyNoteId || detail.page.locked)}
+                      hasUnsavedChanges={dirty}
+                      onRestored={() => reloadAfterRestore(detail.page.id)}
+                    />
+                  )}
+                  <div className="mt-6 border-t pt-4">
+                    <label htmlFor="page-parent" className="block text-sm font-medium">
+                      Move under page
+                    </label>
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      <select
+                        id="page-parent"
+                        className={`${classes} min-w-0 max-w-full flex-1`}
+                        value={parentId}
+                        onChange={(e) => setParentId(e.target.value)}
+                      >
+                        <option value="">Workspace root</option>
+                        {pages
+                          .filter((p) => p.id !== detail.page.id)
+                          .map((p) => (
+                            <option key={p.id} value={p.id}>
+                              {p.title || 'Untitled'}
+                            </option>
+                          ))}
+                      </select>
+                      <button
+                        className={classes}
+                        disabled={busy || detail.page.locked}
+                        onClick={() =>
+                          void action(async () => {
+                            const r = await pagesRequest<{ page: Page }>(
+                              `pages/${detail.page.id}/move`,
+                              workspaceId,
+                              'POST',
+                              { parentId: parentId || null },
+                            )
+                            setDetail({ ...detail, page: r.page })
+                            await refresh(workspaceId)
+                            setNotice('Page moved.')
+                          })
+                        }
+                      >
+                        Move page
+                      </button>
+                    </div>
+                  </div>
+                  <div className="mt-6 border-t pt-4">
+                    <h2 className="font-medium">Backlinks</h2>
+                    {detail.backlinks.length ? (
+                      <ul>
+                        {detail.backlinks.map((b, i) => (
+                          <li key={i}>
+                            <button
+                              className="min-h-11 text-start text-sm underline"
+                              onClick={async () => {
+                                if (await mayLeave()) void openPage(b.sourcePageId)
+                              }}
+                            >
+                              {b.title || 'Untitled'}
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p className="mt-2 text-sm opacity-60">No incoming page references.</p>
+                    )}
+                  </div>
+                </>
               )}
-              <div className="mt-6 border-t pt-4">
-                <label htmlFor="page-parent" className="block text-sm font-medium">
-                  Move under page
-                </label>
-                <div className="mt-2 flex flex-wrap gap-2">
-                  <select
-                    id="page-parent"
-                    className={`${classes} min-w-0 max-w-full flex-1`}
-                    value={parentId}
-                    onChange={(e) => setParentId(e.target.value)}
-                  >
-                    <option value="">Workspace root</option>
-                    {pages
-                      .filter((p) => p.id !== detail.page.id)
-                      .map((p) => (
-                        <option key={p.id} value={p.id}>
-                          {p.title || 'Untitled'}
-                        </option>
-                      ))}
-                  </select>
-                  <button
-                    className={classes}
-                    disabled={busy || detail.page.locked}
-                    onClick={() =>
-                      void action(async () => {
-                        const r = await pagesRequest<{ page: Page }>(
-                          `pages/${detail.page.id}/move`,
-                          workspaceId,
-                          'POST',
-                          { parentId: parentId || null },
-                        )
-                        setDetail({ ...detail, page: r.page })
-                        await refresh(workspaceId)
-                        setNotice('Page moved.')
-                      })
-                    }
-                  >
-                    Move page
-                  </button>
-                </div>
-              </div>
-              <div className="mt-6 border-t pt-4">
-                <h2 className="font-medium">Backlinks</h2>
-                {detail.backlinks.length ? (
-                  <ul>
-                    {detail.backlinks.map((b, i) => (
-                      <li key={i}>
-                        <button
-                          className="min-h-11 text-start text-sm underline"
-                          onClick={async () => {
-                            if (await mayLeave()) void openPage(b.sourcePageId)
-                          }}
-                        >
-                          {b.title || 'Untitled'}
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="mt-2 text-sm opacity-60">No incoming page references.</p>
-                )}
-              </div>
-            </>
-          )}
-          </div>
-          {tabsState.splitId && detail && (
-            <SplitPane
-              key={tabsState.splitId}
-              workspaceId={workspaceId}
-              pageId={tabsState.splitId}
-              onClose={() => setTabsState((s) => closeSplit(s))}
-              onMakePrimary={async () => {
-                if (!(await mayLeave())) return
-                const next = swapSplit(tabsState)
-                setTabsState(next)
-                navigatePage(next.activeId)
-              }}
-            />
-          )}
+            </div>
+            {tabsState.splitId && detail && (
+              <SplitPane
+                key={tabsState.splitId}
+                workspaceId={workspaceId}
+                pageId={tabsState.splitId}
+                onClose={() => setTabsState((s) => closeSplit(s))}
+                onMakePrimary={async () => {
+                  if (!(await mayLeave())) return
+                  const next = swapSplit(tabsState)
+                  setTabsState(next)
+                  navigatePage(next.activeId)
+                }}
+              />
+            )}
           </div>
         </section>
       </div>

@@ -42,9 +42,7 @@ const DEF_RE = /^ {0,3}\[\^([^\]\s]+)\]:[ \t]?(.*)$/
 const REF_RE = /\[\^([^\]\s]+)\]/g
 
 /** Parse one line as a footnote definition. Returns null for any other line. */
-export function parseFootnoteDefinitionLine(
-  line: string,
-): { label: string; body: string } | null {
+export function parseFootnoteDefinitionLine(line: string): { label: string; body: string } | null {
   const m = DEF_RE.exec(line)
   return m ? { label: m[1], body: m[2] } : null
 }

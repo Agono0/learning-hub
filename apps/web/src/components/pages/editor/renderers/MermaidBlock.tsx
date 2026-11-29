@@ -21,9 +21,21 @@ const SVG_FONT = '11px system-ui, sans-serif'
 
 function FlowchartSvg({ model }: { model: MermaidFlowchart }) {
   return (
-    <svg viewBox={`0 0 ${model.width} ${model.height}`} className="h-auto w-full" role="presentation">
+    <svg
+      viewBox={`0 0 ${model.width} ${model.height}`}
+      className="h-auto w-full"
+      role="presentation"
+    >
       <defs>
-        <marker id="lh-mm-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <marker
+          id="lh-mm-arrow"
+          viewBox="0 0 10 10"
+          refX="9"
+          refY="5"
+          markerWidth="7"
+          markerHeight="7"
+          orient="auto-start-reverse"
+        >
           <path d="M 0 1 L 9 5 L 0 9 z" fill="currentColor" />
         </marker>
       </defs>
@@ -44,7 +56,13 @@ function FlowchartSvg({ model }: { model: MermaidFlowchart }) {
               markerEnd="url(#lh-mm-arrow)"
             />
             {e.label !== null && (
-              <text x={midX} y={midY - 4} textAnchor="middle" style={{ font: SVG_FONT, unicodeBidi: 'plaintext' }} fill="currentColor">
+              <text
+                x={midX}
+                y={midY - 4}
+                textAnchor="middle"
+                style={{ font: SVG_FONT, unicodeBidi: 'plaintext' }}
+                fill="currentColor"
+              >
                 {e.label}
               </text>
             )}
@@ -72,7 +90,14 @@ function FlowchartSvg({ model }: { model: MermaidFlowchart }) {
               strokeWidth={1.25}
             />
           )}
-          <text x={n.x + n.w / 2} y={n.y + n.h / 2} textAnchor="middle" dominantBaseline="central" style={{ font: SVG_FONT, unicodeBidi: 'plaintext' }} fill="currentColor">
+          <text
+            x={n.x + n.w / 2}
+            y={n.y + n.h / 2}
+            textAnchor="middle"
+            dominantBaseline="central"
+            style={{ font: SVG_FONT, unicodeBidi: 'plaintext' }}
+            fill="currentColor"
+          >
             {n.label}
           </text>
         </g>
@@ -87,19 +112,56 @@ function SequenceSvg({ model }: { model: MermaidSequence }) {
   const bottom = model.height - 16
   const byId = new Map(model.actors.map((a) => [a.id, a]))
   return (
-    <svg viewBox={`0 0 ${model.width} ${model.height}`} className="h-auto w-full" role="presentation">
+    <svg
+      viewBox={`0 0 ${model.width} ${model.height}`}
+      className="h-auto w-full"
+      role="presentation"
+    >
       <defs>
-        <marker id="lh-mm-sarrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <marker
+          id="lh-mm-sarrow"
+          viewBox="0 0 10 10"
+          refX="9"
+          refY="5"
+          markerWidth="7"
+          markerHeight="7"
+          orient="auto-start-reverse"
+        >
           <path d="M 0 1 L 9 5 L 0 9 z" fill="currentColor" />
         </marker>
       </defs>
       {model.actors.map((a) => (
         <g key={a.id}>
-          <rect x={a.x - a.w / 2} y={top} width={a.w} height={actorH} rx={4} fill="none" stroke="currentColor" strokeWidth={1.25} />
-          <text x={a.x} y={top + actorH / 2} textAnchor="middle" dominantBaseline="central" style={{ font: SVG_FONT, unicodeBidi: 'plaintext' }} fill="currentColor">
+          <rect
+            x={a.x - a.w / 2}
+            y={top}
+            width={a.w}
+            height={actorH}
+            rx={4}
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={1.25}
+          />
+          <text
+            x={a.x}
+            y={top + actorH / 2}
+            textAnchor="middle"
+            dominantBaseline="central"
+            style={{ font: SVG_FONT, unicodeBidi: 'plaintext' }}
+            fill="currentColor"
+          >
             {a.label}
           </text>
-          <line x1={a.x} y1={top + actorH} x2={a.x} y2={bottom} stroke="currentColor" strokeWidth={1} strokeDasharray="4 4" opacity={0.5} />
+          <line
+            x1={a.x}
+            y1={top + actorH}
+            x2={a.x}
+            y2={bottom}
+            stroke="currentColor"
+            strokeWidth={1}
+            strokeDasharray="4 4"
+            opacity={0.5}
+          />
         </g>
       ))}
       {model.messages.map((m, i) => {
@@ -150,7 +212,10 @@ function SequenceSvg({ model }: { model: MermaidSequence }) {
 export function MermaidBlock({ meta, activate }: BlockRenderProps) {
   const locale = useStoredSetting<string>('language.locale')
   const { t } = createTranslator(locale)
-  const model = useMemo(() => (meta.kind === 'mermaid' ? renderMermaidLite(meta.code) : null), [meta])
+  const model = useMemo(
+    () => (meta.kind === 'mermaid' ? renderMermaidLite(meta.code) : null),
+    [meta],
+  )
   if (meta.kind !== 'mermaid' || model === null) return null
   if (model.kind === 'unsupported') {
     return (

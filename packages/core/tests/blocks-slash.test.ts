@@ -32,7 +32,10 @@ describe('slash items', () => {
         newId: () => `b${String(++n).padStart(6, '0')}`,
         now: 1,
       })
-      expect(blocks.map((b) => b.type), i.id).toContain(i.type)
+      expect(
+        blocks.map((b) => b.type),
+        i.id,
+      ).toContain(i.type)
     }
   })
 })
@@ -87,7 +90,12 @@ describe('applySlashItem', () => {
 
 describe('wikilink trigger and insert', () => {
   it('finds the open [[ and an existing closer', () => {
-    expect(detectWikilinkTrigger('see [[Pla', 9)).toEqual({ start: 4, end: 9, query: 'Pla', closeEnd: 9 })
+    expect(detectWikilinkTrigger('see [[Pla', 9)).toEqual({
+      start: 4,
+      end: 9,
+      query: 'Pla',
+      closeEnd: 9,
+    })
     expect(detectWikilinkTrigger('see [[Pla]] x', 9)?.closeEnd).toBe(11)
   })
   it('stays closed for link syntax that is not agreed and for finished links', () => {
@@ -98,7 +106,10 @@ describe('wikilink trigger and insert', () => {
   })
   it('inserts a title-only link and refuses unsafe titles', () => {
     const t = detectWikilinkTrigger('see [[Pla]] x', 9)!
-    expect(applyWikilink('see [[Pla]] x', t, 'Plan B')).toEqual({ text: 'see [[Plan B]] x', caret: 14 })
+    expect(applyWikilink('see [[Pla]] x', t, 'Plan B')).toEqual({
+      text: 'see [[Plan B]] x',
+      caret: 14,
+    })
     expect(applyWikilink('see [[Pla]] x', t, 'A|B')).toBeNull()
     expect(isLinkableTitle('خطة الأسبوع')).toBe(true)
     expect(isLinkableTitle('C#')).toBe(false)
@@ -134,10 +145,27 @@ describe('rankPageTitles and placeMenu', () => {
     const { placeMenu } = await import('../src/blocks/slash')
     const size = { width: 288, height: 240 }
     const vp = { width: 390, height: 700 }
-    expect(placeMenu({ anchor: { left: 20, top: 100, bottom: 120 }, viewport: vp, size, dir: 'ltr' })).toEqual({ left: 20, top: 124, width: 288, above: false })
-    expect(placeMenu({ anchor: { left: 300, top: 100, bottom: 120 }, viewport: vp, size, dir: 'ltr' }).left).toBe(94)
-    expect(placeMenu({ anchor: { left: 300, top: 600, bottom: 620 }, viewport: vp, size, dir: 'ltr' })).toEqual({ left: 94, top: 360, width: 288, above: true })
-    expect(placeMenu({ anchor: { left: 300, top: 100, bottom: 120 }, viewport: vp, size, dir: 'rtl' }).left).toBe(12)
-    expect(placeMenu({ anchor: { left: 10, top: 100, bottom: 120 }, viewport: { width: 200, height: 700 }, size, dir: 'rtl' })).toEqual({ left: 8, top: 124, width: 184, above: false })
+    expect(
+      placeMenu({ anchor: { left: 20, top: 100, bottom: 120 }, viewport: vp, size, dir: 'ltr' }),
+    ).toEqual({ left: 20, top: 124, width: 288, above: false })
+    expect(
+      placeMenu({ anchor: { left: 300, top: 100, bottom: 120 }, viewport: vp, size, dir: 'ltr' })
+        .left,
+    ).toBe(94)
+    expect(
+      placeMenu({ anchor: { left: 300, top: 600, bottom: 620 }, viewport: vp, size, dir: 'ltr' }),
+    ).toEqual({ left: 94, top: 360, width: 288, above: true })
+    expect(
+      placeMenu({ anchor: { left: 300, top: 100, bottom: 120 }, viewport: vp, size, dir: 'rtl' })
+        .left,
+    ).toBe(12)
+    expect(
+      placeMenu({
+        anchor: { left: 10, top: 100, bottom: 120 },
+        viewport: { width: 200, height: 700 },
+        size,
+        dir: 'rtl',
+      }),
+    ).toEqual({ left: 8, top: 124, width: 184, above: false })
   })
 })

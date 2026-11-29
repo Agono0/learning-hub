@@ -11,13 +11,19 @@ import {
 describe('parseFootnoteDefinitionLine', () => {
   it('reads a definition with up to three leading spaces', () => {
     expect(parseFootnoteDefinitionLine('[^a]: first')).toEqual({ label: 'a', body: 'first' })
-    expect(parseFootnoteDefinitionLine('   [^a]: indented')).toEqual({ label: 'a', body: 'indented' })
+    expect(parseFootnoteDefinitionLine('   [^a]: indented')).toEqual({
+      label: 'a',
+      body: 'indented',
+    })
     expect(parseFootnoteDefinitionLine('    [^a]: code block')).toBeNull()
   })
 
   it('keeps an empty body and Arabic labels', () => {
     expect(parseFootnoteDefinitionLine('[^a]:')).toEqual({ label: 'a', body: '' })
-    expect(parseFootnoteDefinitionLine('[^هامش]: ملاحظة')).toEqual({ label: 'هامش', body: 'ملاحظة' })
+    expect(parseFootnoteDefinitionLine('[^هامش]: ملاحظة')).toEqual({
+      label: 'هامش',
+      body: 'ملاحظة',
+    })
   })
 
   it('rejects references (no colon) and labels with spaces', () => {

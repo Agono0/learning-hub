@@ -59,7 +59,11 @@ describe('splitSegments', () => {
   it('offsets index the document', () => {
     const md = 'ab\n\ncde'
     const s = splitSegments(md)
-    expect(s.map((x) => [x.start, x.end])).toEqual([[0, 2], [3, 3], [4, 7]])
+    expect(s.map((x) => [x.start, x.end])).toEqual([
+      [0, 2],
+      [3, 3],
+      [4, 7],
+    ])
     expect(md.slice(s[2]!.start, s[2]!.end)).toBe('cde')
     expect(segmentIndexAt(s, 0)).toBe(0)
     expect(segmentIndexAt(s, 2)).toBe(0)
@@ -121,8 +125,18 @@ describe('detectTrigger', () => {
     expect(detectTrigger('http://x', 8)).toBeNull()
   })
   it('finds a wikilink query, including Arabic', () => {
-    expect(detectTrigger('see [[Pa', 8)).toEqual({ kind: 'wikilink', query: 'Pa', start: 4, end: 8 })
-    expect(detectTrigger('[[صفحة', 6)).toEqual({ kind: 'wikilink', query: 'صفحة', start: 0, end: 6 })
+    expect(detectTrigger('see [[Pa', 8)).toEqual({
+      kind: 'wikilink',
+      query: 'Pa',
+      start: 4,
+      end: 8,
+    })
+    expect(detectTrigger('[[صفحة', 6)).toEqual({
+      kind: 'wikilink',
+      query: 'صفحة',
+      start: 0,
+      end: 6,
+    })
   })
   it('closes after ]] and on a new line', () => {
     expect(detectTrigger('[[A]] b', 7)).toBeNull()

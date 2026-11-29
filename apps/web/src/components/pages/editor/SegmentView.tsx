@@ -25,15 +25,23 @@ function InlineRuns({ text }: { text: string }) {
     <>
       {runs.map((r, i) => {
         let node: React.ReactNode = r.ref
-          ? (r.ref.kind === 'page' ? (r.ref.alias ?? r.ref.title ?? r.t) : r.t)
+          ? r.ref.kind === 'page'
+            ? (r.ref.alias ?? r.ref.title ?? r.t)
+            : r.t
           : r.t
         const m = r.m
-        if (m?.code) node = <code className="rounded bg-neutral-100 px-1 font-mono text-[0.9em] dark:bg-neutral-800">{node}</code>
+        if (m?.code)
+          node = (
+            <code className="rounded bg-neutral-100 px-1 font-mono text-[0.9em] dark:bg-neutral-800">
+              {node}
+            </code>
+          )
         if (m?.b) node = <strong>{node}</strong>
         if (m?.i) node = <em>{node}</em>
         if (m?.s) node = <s>{node}</s>
         if (m?.u) node = <u>{node}</u>
-        if (m?.href) node = <span className="text-blue-600 underline dark:text-blue-400">{node}</span>
+        if (m?.href)
+          node = <span className="text-blue-600 underline dark:text-blue-400">{node}</span>
         return <React.Fragment key={i}>{node}</React.Fragment>
       })}
     </>
@@ -63,10 +71,16 @@ export function SegmentView(p: SegmentViewProps) {
   }
   switch (s.kind) {
     case 'blank':
-      return <div className={base} aria-hidden="true">{'\u200B'}</div>
+      return (
+        <div className={base} aria-hidden="true">
+          {'\u200B'}
+        </div>
+      )
     case 'heading': {
       const level = Math.min(6, /^#+/.exec(s.text)![0].length)
-      const size = ['text-2xl', 'text-xl', 'text-lg', 'text-base', 'text-base', 'text-sm'][level - 1]
+      const size = ['text-2xl', 'text-xl', 'text-lg', 'text-base', 'text-base', 'text-sm'][
+        level - 1
+      ]
       return (
         <div role="heading" aria-level={level} className={`${base} ${size} font-semibold`}>
           <InlineRuns text={s.text.replace(/^#+\s+/, '')} />
@@ -90,9 +104,7 @@ export function SegmentView(p: SegmentViewProps) {
               disabled={p.readOnly}
               aria-label={p.taskLabel}
               onClick={(e) => e.stopPropagation()}
-              onChange={() =>
-                p.setText(s.text.replace(/\[[ xX]\]/, checked ? '[ ]' : '[x]'))
-              }
+              onChange={() => p.setText(s.text.replace(/\[[ xX]\]/, checked ? '[ ]' : '[x]'))}
             />
           ) : (
             <span aria-hidden="true">{/^\d/.test(m[2]!) ? m[2] : '\u2022'}</span>
@@ -105,7 +117,9 @@ export function SegmentView(p: SegmentViewProps) {
     }
     case 'quote':
       return (
-        <blockquote className={`${base} border-s-4 border-neutral-300 ps-3 text-neutral-600 dark:border-neutral-600 dark:text-neutral-300`}>
+        <blockquote
+          className={`${base} border-s-4 border-neutral-300 ps-3 text-neutral-600 dark:border-neutral-600 dark:text-neutral-300`}
+        >
           <InlineRuns text={s.text.replace(/^>\s?/gm, '')} />
         </blockquote>
       )
@@ -115,7 +129,9 @@ export function SegmentView(p: SegmentViewProps) {
       const meta: BlockMeta = { kind: 'callout', ...c }
       return (
         plugged('callout', meta) ?? (
-          <div className={`${base} rounded-lg border border-neutral-300 p-3 dark:border-neutral-600`}>
+          <div
+            className={`${base} rounded-lg border border-neutral-300 p-3 dark:border-neutral-600`}
+          >
             <div className="text-sm font-semibold uppercase">{c.title || c.calloutKind}</div>
             <div>
               <InlineRuns text={c.body} />
@@ -128,7 +144,9 @@ export function SegmentView(p: SegmentViewProps) {
       const mm = parseMath(s.text)
       return (
         plugged('math', { kind: 'math', ...mm }) ?? (
-          <pre dir="ltr" className={`${base} font-mono text-sm`}>{mm.tex}</pre>
+          <pre dir="ltr" className={`${base} font-mono text-sm`}>
+            {mm.tex}
+          </pre>
         )
       )
     }
@@ -147,14 +165,22 @@ export function SegmentView(p: SegmentViewProps) {
       const { code } = parseFence(s.text)
       return (
         plugged('mermaid', { kind: 'mermaid', code }) ?? (
-          <pre dir="ltr" className={`${base} rounded-lg bg-neutral-100 p-3 font-mono text-sm dark:bg-neutral-800`}>{code}</pre>
+          <pre
+            dir="ltr"
+            className={`${base} rounded-lg bg-neutral-100 p-3 font-mono text-sm dark:bg-neutral-800`}
+          >
+            {code}
+          </pre>
         )
       )
     }
     case 'code': {
       const { code } = parseFence(s.text)
       return (
-        <pre dir="ltr" className={`${base} rounded-lg bg-neutral-100 p-3 font-mono text-sm dark:bg-neutral-800`}>
+        <pre
+          dir="ltr"
+          className={`${base} rounded-lg bg-neutral-100 p-3 font-mono text-sm dark:bg-neutral-800`}
+        >
           {code}
         </pre>
       )

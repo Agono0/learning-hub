@@ -28,20 +28,118 @@ const CARRIER_TOGGLE = '<!--lh:block {"type":"toggle","props":{"open":false}}-->
 
 /** The menu order. Each `type` must exist in the default registry (tested). */
 export const SLASH_ITEMS: readonly SlashItem[] = [
-  { id: 'text', type: 'paragraph', label: 'Text', keywords: ['text', 'paragraph', 'plain'], insert: '', caretBack: 0 },
-  { id: 'h1', type: 'heading', label: 'Heading 1', keywords: ['heading', 'title', 'h1', 'header'], insert: '# ', caretBack: 0 },
-  { id: 'h2', type: 'heading', label: 'Heading 2', keywords: ['heading', 'h2', 'subtitle'], insert: '## ', caretBack: 0 },
-  { id: 'h3', type: 'heading', label: 'Heading 3', keywords: ['heading', 'h3'], insert: '### ', caretBack: 0 },
-  { id: 'bullet', type: 'bulleted_list_item', label: 'Bulleted list', keywords: ['bullet', 'list', 'ul'], insert: '- ', caretBack: 0 },
-  { id: 'numbered', type: 'numbered_list_item', label: 'Numbered list', keywords: ['number', 'list', 'ol'], insert: '1. ', caretBack: 0 },
-  { id: 'todo', type: 'to_do', label: 'To-do', keywords: ['todo', 'task', 'checkbox'], insert: '- [ ] ', caretBack: 0 },
-  { id: 'toggle', type: 'toggle', label: 'Toggle', keywords: ['toggle', 'collapse', 'fold'], insert: CARRIER_TOGGLE, caretBack: 0 },
-  { id: 'quote', type: 'quote', label: 'Quote', keywords: ['quote', 'blockquote'], insert: '> ', caretBack: 0 },
-  { id: 'callout', type: 'callout', label: 'Callout', keywords: ['callout', 'note', 'admonition', 'info'], insert: '> [!note] ', caretBack: 0 },
-  { id: 'code', type: 'code', label: 'Code', keywords: ['code', 'fence', 'snippet'], insert: '```\n\n```', caretBack: 4 },
-  { id: 'divider', type: 'divider', label: 'Divider', keywords: ['divider', 'line', 'rule', 'hr'], insert: '---\n', caretBack: 0 },
-  { id: 'equation', type: 'equation', label: 'Equation', keywords: ['equation', 'math', 'latex', 'tex'], insert: '$$\n\n$$', caretBack: 3 },
-  { id: 'image', type: 'image', label: 'Image', keywords: ['image', 'picture', 'photo'], insert: '![]()', caretBack: 1 },
+  {
+    id: 'text',
+    type: 'paragraph',
+    label: 'Text',
+    keywords: ['text', 'paragraph', 'plain'],
+    insert: '',
+    caretBack: 0,
+  },
+  {
+    id: 'h1',
+    type: 'heading',
+    label: 'Heading 1',
+    keywords: ['heading', 'title', 'h1', 'header'],
+    insert: '# ',
+    caretBack: 0,
+  },
+  {
+    id: 'h2',
+    type: 'heading',
+    label: 'Heading 2',
+    keywords: ['heading', 'h2', 'subtitle'],
+    insert: '## ',
+    caretBack: 0,
+  },
+  {
+    id: 'h3',
+    type: 'heading',
+    label: 'Heading 3',
+    keywords: ['heading', 'h3'],
+    insert: '### ',
+    caretBack: 0,
+  },
+  {
+    id: 'bullet',
+    type: 'bulleted_list_item',
+    label: 'Bulleted list',
+    keywords: ['bullet', 'list', 'ul'],
+    insert: '- ',
+    caretBack: 0,
+  },
+  {
+    id: 'numbered',
+    type: 'numbered_list_item',
+    label: 'Numbered list',
+    keywords: ['number', 'list', 'ol'],
+    insert: '1. ',
+    caretBack: 0,
+  },
+  {
+    id: 'todo',
+    type: 'to_do',
+    label: 'To-do',
+    keywords: ['todo', 'task', 'checkbox'],
+    insert: '- [ ] ',
+    caretBack: 0,
+  },
+  {
+    id: 'toggle',
+    type: 'toggle',
+    label: 'Toggle',
+    keywords: ['toggle', 'collapse', 'fold'],
+    insert: CARRIER_TOGGLE,
+    caretBack: 0,
+  },
+  {
+    id: 'quote',
+    type: 'quote',
+    label: 'Quote',
+    keywords: ['quote', 'blockquote'],
+    insert: '> ',
+    caretBack: 0,
+  },
+  {
+    id: 'callout',
+    type: 'callout',
+    label: 'Callout',
+    keywords: ['callout', 'note', 'admonition', 'info'],
+    insert: '> [!note] ',
+    caretBack: 0,
+  },
+  {
+    id: 'code',
+    type: 'code',
+    label: 'Code',
+    keywords: ['code', 'fence', 'snippet'],
+    insert: '```\n\n```',
+    caretBack: 4,
+  },
+  {
+    id: 'divider',
+    type: 'divider',
+    label: 'Divider',
+    keywords: ['divider', 'line', 'rule', 'hr'],
+    insert: '---\n',
+    caretBack: 0,
+  },
+  {
+    id: 'equation',
+    type: 'equation',
+    label: 'Equation',
+    keywords: ['equation', 'math', 'latex', 'tex'],
+    insert: '$$\n\n$$',
+    caretBack: 3,
+  },
+  {
+    id: 'image',
+    type: 'image',
+    label: 'Image',
+    keywords: ['image', 'picture', 'photo'],
+    insert: '![]()',
+    caretBack: 1,
+  },
 ]
 
 export interface SlashTrigger {
@@ -212,7 +310,11 @@ export const LINKABLE_PAGE_KINDS: readonly string[] = ['doc', 'database']
  * the rest, each group by shorter title first and then by input order. Kinds
  * that cannot be linked and titles that do not contain the query are dropped. At most `limit` hits are returned.
  */
-export function rankPageTitles<T extends TitleHit>(query: string, pages: readonly T[], limit = 8): T[] {
+export function rankPageTitles<T extends TitleHit>(
+  query: string,
+  pages: readonly T[],
+  limit = 8,
+): T[] {
   const q = fold(query.trim())
   const rank = (title: string) => {
     const t = fold(title)

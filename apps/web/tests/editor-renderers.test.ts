@@ -38,7 +38,10 @@ describe('CalloutBlock', () => {
 
 describe('MathBlock', () => {
   it('renders KaTeX markup for a display equation', () => {
-    const html = render({ kind: 'math', display: true, tex: 'e^{i\\pi} + 1 = 0' }, '$$e^{i\\pi} + 1 = 0$$')
+    const html = render(
+      { kind: 'math', display: true, tex: 'e^{i\\pi} + 1 = 0' },
+      '$$e^{i\\pi} + 1 = 0$$',
+    )
     expect(html).toContain('katex')
     expect(html).toContain('role="img"')
   })
@@ -52,7 +55,10 @@ describe('MathBlock', () => {
 
 describe('FootnoteBlock', () => {
   it('renders the label as a superscript with the body', () => {
-    const html = render({ kind: 'footnote', label: '1', body: 'the note text' }, '[^1]: the note text')
+    const html = render(
+      { kind: 'footnote', label: '1', body: 'the note text' },
+      '[^1]: the note text',
+    )
     expect(html).toContain('<sup')
     expect(html).toContain('the note text')
     expect(html).toContain('Footnote 1')
