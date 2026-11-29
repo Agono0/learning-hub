@@ -373,7 +373,7 @@ export default function FocusPage() {
   const sharedOn = useStoredSetting<boolean>('focus.shared.enabled') === true
   const hideTitleOn = useStoredSetting<boolean>('focus.shared.hide-title') === true
   const privacy: DisplayPrivacy = { shared: sharedOn, hideTitle: hideTitleOn }
-  const tShared = createTranslator(locale === 'ar' ? 'ar' : 'en')
+  const { t: tShared } = createTranslator(locale ?? 'en')
   const [quick, setQuick] = useState<QuickExit>(QUICK_EXIT_OFF)
   // Quick exit key (AMB-2202): Ctrl+Shift+X works in every mode.
   useEffect(() => {
