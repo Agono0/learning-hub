@@ -313,7 +313,7 @@ export function RepresentationalFluencyStudio() {
 
       {/* View 1: Multi-Modal Explorer */}
       {view === 'multimodal_explorer' && (
-        <Panel className="p-5 sm:p-6 border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-6">
+        <Panel className="p-5 sm:p-6 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-neutral-200 dark:border-(--hub-border) pb-4">
             <div>
               <div className="flex items-center gap-2 mb-1">
@@ -507,7 +507,7 @@ export function RepresentationalFluencyStudio() {
 
       {/* View 2: Translation Crucible */}
       {view === 'translation_crucible' && (
-        <Panel className="p-5 sm:p-6 border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-6">
+        <Panel className="p-5 sm:p-6 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-neutral-200 dark:border-(--hub-border) pb-4">
             <div>
               <div className="flex items-center gap-2 mb-1">
@@ -643,7 +643,7 @@ export function RepresentationalFluencyStudio() {
 
       {/* View 3: FSRS Translation Deck */}
       {view === 'fsrs_deck' && (
-        <Panel className="p-5 sm:p-6 border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-6">
+        <Panel className="p-5 sm:p-6 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-neutral-200 dark:border-(--hub-border) pb-4">
             <div>
               <div className="flex items-center gap-2 mb-1">

@@ -518,7 +518,7 @@ export function OntologicalShiftStudio() {
 
       {/* Tab 1: Attribute Crucible (Chi 2013) */}
       {tab === 'attribute_crucible' && (
-        <Panel className="p-5 sm:p-6 border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-6">
+        <Panel className="p-5 sm:p-6 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-neutral-200 dark:border-(--hub-border) pb-4">
             <div>
               <div className="flex items-center gap-2 mb-1">
@@ -650,7 +650,7 @@ export function OntologicalShiftStudio() {
 
       {/* Tab 2: Ontological Tree Re-Mapping */}
       {tab === 'tree_remapping' && (
-        <Panel className="p-5 sm:p-6 border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-6">
+        <Panel className="p-5 sm:p-6 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-neutral-200 dark:border-(--hub-border) pb-4">
             <div>
               <div className="flex items-center gap-2 mb-1">
@@ -867,7 +867,7 @@ export function OntologicalShiftStudio() {
 
       {/* Tab 3: Posner Refutation & Anomaly Crucible */}
       {tab === 'posner_refutation' && (
-        <Panel className="p-5 sm:p-6 border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-6">
+        <Panel className="p-5 sm:p-6 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-neutral-200 dark:border-(--hub-border) pb-4">
             <div>
               <div className="flex items-center gap-2 mb-1">
@@ -975,7 +975,7 @@ export function OntologicalShiftStudio() {
 
       {/* Tab 4: FSRS Conceptual Shift Flashcards Deck */}
       {tab === 'fsrs_deck' && (
-        <Panel className="p-5 sm:p-6 border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-6">
+        <Panel className="p-5 sm:p-6 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-neutral-200 dark:border-(--hub-border) pb-4">
             <div>
               <div className="flex items-center gap-2 mb-1">

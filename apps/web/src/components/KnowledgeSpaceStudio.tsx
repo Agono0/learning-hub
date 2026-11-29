@@ -288,7 +288,7 @@ export function KnowledgeSpaceStudio() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Main Assessment Card */}
           <div className="lg:col-span-2 space-y-4">
-            <Panel className="p-6 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-5">
+            <Panel className="p-6 space-y-5">
               <div className="flex items-center justify-between border-b border-neutral-200/80 dark:border-neutral-800 pb-3">
                 <div className="flex items-center gap-2">
                   <span className="px-2.5 py-1 rounded bg-teal-100 dark:bg-teal-950 text-teal-800 dark:text-teal-300 font-mono text-xs font-semibold">
@@ -409,7 +409,7 @@ export function KnowledgeSpaceStudio() {
 
           {/* Probability Distribution & History Sidebar */}
           <div className="space-y-4">
-            <Panel className="p-4 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-3">
+            <Panel className="p-4 space-y-3">
               <h4 className="text-sm font-semibold text-neutral-900 dark:text-neutral-100 flex items-center gap-1.5">
                 <Target className="w-4 h-4 text-teal-600" />
                 State Belief Distribution
@@ -453,7 +453,7 @@ export function KnowledgeSpaceStudio() {
 
       {/* Tab 2: Prerequisite Graph */}
       {activeTab === 'prerequisite_graph' && (
-        <Panel className="p-6 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-5">
+        <Panel className="p-6 space-y-5">
           <div className="flex items-center justify-between border-b border-neutral-200 pb-3">
             <div>
               <h4 className="text-base font-semibold text-neutral-900 dark:text-neutral-100">
@@ -506,7 +506,7 @@ export function KnowledgeSpaceStudio() {
 
       {/* Tab 3: State Lattice */}
       {activeTab === 'state_lattice' && (
-        <Panel className="p-6 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-5">
+        <Panel className="p-6 space-y-5">
           <div className="flex items-center justify-between border-b border-neutral-200 pb-3">
             <div>
               <h4 className="text-base font-semibold text-neutral-900 dark:text-neutral-100">
@@ -570,7 +570,7 @@ export function KnowledgeSpaceStudio() {
 
       {/* Tab 4: FSRS-6 Deck */}
       {activeTab === 'fsrs_deck' && (
-        <Panel className="p-6 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-5">
+        <Panel className="p-6 space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200 pb-3">
             <div>
               <h4 className="text-base font-semibold text-neutral-900 dark:text-neutral-100 flex items-center gap-2">
@@ -628,7 +628,7 @@ export function KnowledgeSpaceStudio() {
 
       {/* Tab 5: Curriculum Audit */}
       {activeTab === 'curriculum_audit' && (
-        <Panel className="p-6 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-4">
+        <Panel className="p-6 space-y-4">
           <div className="flex items-center justify-between border-b border-neutral-200 pb-3">
             <div>
               <h4 className="text-base font-semibold text-neutral-900 dark:text-neutral-100">

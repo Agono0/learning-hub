@@ -219,7 +219,7 @@ export function InquiryStudio() {
       {/* TAB 1: HYPOTHESIS FORMULATION & PARAMETER WORKBENCH */}
       {activeTab === 'hypothesis_design' && (
         <div className="space-y-6">
-          <Panel className="p-5 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-4">
+          <Panel className="p-5 space-y-4">
             <div className="flex items-center justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-3">
               <div>
                 <span className="text-[10px] font-semibold tracking-wider uppercase text-status-success-text dark:text-status-success-text">
@@ -346,7 +346,7 @@ export function InquiryStudio() {
       {/* TAB 2: EMPIRICAL TRIALS & VOTAT AUDIT */}
       {activeTab === 'empirical_trials' && (
         <div className="space-y-6">
-          <Panel className="p-5 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-4">
+          <Panel className="p-5 space-y-4">
             <div className="flex items-center justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-3">
               <div>
                 <span className="text-[10px] font-semibold tracking-wider uppercase text-status-success-text dark:text-status-success-text">
@@ -474,7 +474,7 @@ export function InquiryStudio() {
       {/* TAB 3: ANOMALOUS EVIDENCE & EPISTEMIC RESOLUTION */}
       {activeTab === 'anomalous_data' && (
         <div className="space-y-6">
-          <Panel className="p-5 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-4">
+          <Panel className="p-5 space-y-4">
             <div className="flex items-center justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-3">
               <div>
                 <span className="text-[10px] font-semibold tracking-wider uppercase text-status-warning-text dark:text-status-warning-text">
@@ -593,7 +593,7 @@ export function InquiryStudio() {
       {/* TAB 4: CAUSAL LAW SYNTHESIS & CALIBRATED CARDS */}
       {activeTab === 'causal_synthesis' && (
         <div className="space-y-6">
-          <Panel className="p-5 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-4">
+          <Panel className="p-5 space-y-4">
             <div className="flex items-center justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-3">
               <div>
                 <span className="text-[10px] font-semibold tracking-wider uppercase text-status-success-text dark:text-status-success-text">

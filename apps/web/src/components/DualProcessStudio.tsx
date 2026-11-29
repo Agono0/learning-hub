@@ -562,7 +562,7 @@ export function DualProcessStudio() {
 
       {/* Main Interactive Stage Panels */}
       {stage === 'stage_1_system1' && (
-        <Panel className="p-5 sm:p-6 border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-5">
+        <Panel className="p-5 sm:p-6 space-y-5">
           <div className="flex items-start justify-between gap-4 border-b border-neutral-200 dark:border-(--hub-border) pb-4">
             <div>
               <div className="flex items-center gap-2 mb-1">
@@ -695,7 +695,7 @@ export function DualProcessStudio() {
 
       {/* Stage 2: Croskerry Cognitive Forcing Checkpoints */}
       {stage === 'stage_2_forcing' && (
-        <Panel className="p-5 sm:p-6 border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-6">
+        <Panel className="p-5 sm:p-6 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-neutral-200 dark:border-(--hub-border) pb-4">
             <div>
               <div className="flex items-center gap-2 mb-1">
@@ -866,7 +866,7 @@ export function DualProcessStudio() {
 
       {/* Stage 3: Stanovich Reflective Mind Audit */}
       {stage === 'stage_3_reflective' && (
-        <Panel className="p-5 sm:p-6 border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-6">
+        <Panel className="p-5 sm:p-6 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-neutral-200 dark:border-(--hub-border) pb-4">
             <div>
               <div className="flex items-center gap-2 mb-1">
@@ -978,7 +978,7 @@ export function DualProcessStudio() {
                 </div>
               </div>
 
-              <div className="p-4 rounded-xl bg-white dark:bg-(--hub-panel) border border-neutral-200 dark:border-(--hub-border) space-y-2">
+              <div className="panel p-4 space-y-2">
                 <div className="text-xs font-bold text-strong flex items-center gap-1.5">
                   <CheckCircle2 className="w-4 h-4 text-status-success-text" />
                   Authoritative Diagnostic Resolution
@@ -998,7 +998,7 @@ export function DualProcessStudio() {
 
       {/* Stage 4: Spaced Debiasing Flashcards Deck */}
       {stage === 'stage_4_deck' && (
-        <Panel className="p-5 sm:p-6 border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-6">
+        <Panel className="p-5 sm:p-6 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-neutral-200 dark:border-(--hub-border) pb-4">
             <div>
               <div className="flex items-center gap-2 mb-1">

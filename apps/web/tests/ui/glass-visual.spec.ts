@@ -50,6 +50,10 @@ const PAGES = [
   ['courses', '/courses'],
   ['decks', '/decks'],
   ['settings', '/settings'],
+  ['reading', '/reading'],
+  ['planner', '/planner'],
+  ['metrics', '/metrics'],
+  ['review', '/review'],
 ] as const
 
 for (const [name, path] of PAGES) {

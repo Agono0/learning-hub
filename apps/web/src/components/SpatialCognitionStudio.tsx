@@ -217,7 +217,7 @@ export function SpatialCognitionStudio() {
       {/* TAB 1: SHEPARD-METZLER MENTAL ROTATION CRUCIBLE */}
       {activeTab === 'crucible' && (
         <div className="space-y-6">
-          <Panel className="p-5 border border-neutral-200 dark:border-(--hub-border) rounded-xl space-y-4 bg-white dark:bg-(--hub-panel)">
+          <Panel className="p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
                 <h3 className="text-base font-semibold text-strong flex items-center gap-2">
@@ -277,7 +277,7 @@ export function SpatialCognitionStudio() {
           {/* Dual Polycube Comparison Canvas */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Left Box: Reference Target Shape */}
-            <Panel className="p-5 border border-neutral-200 dark:border-(--hub-border) rounded-xl space-y-3 bg-white dark:bg-(--hub-panel)">
+            <Panel className="p-5 space-y-3">
               <div className="flex items-center justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-2">
                 <span className="text-xs font-semibold text-strong flex items-center gap-1.5">
                   <Eye className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
@@ -314,7 +314,7 @@ export function SpatialCognitionStudio() {
             </Panel>
 
             {/* Right Box: Comparison Figure (Candidate B) */}
-            <Panel className="p-5 border border-neutral-200 dark:border-(--hub-border) rounded-xl space-y-3 bg-white dark:bg-(--hub-panel)">
+            <Panel className="p-5 space-y-3">
               <div className="flex items-center justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-2">
                 <span className="text-xs font-semibold text-strong flex items-center gap-1.5">
                   <RotateCw className="w-3.5 h-3.5 text-status-info-text dark:text-status-info-text" />
@@ -427,7 +427,7 @@ export function SpatialCognitionStudio() {
       {/* TAB 2: MARY HEGARTY (2004) KINEMATIC SIMULATION */}
       {activeTab === 'kinematics' && (
         <div className="space-y-6">
-          <Panel className="p-5 border border-neutral-200 dark:border-(--hub-border) rounded-xl space-y-4 bg-white dark:bg-(--hub-panel)">
+          <Panel className="p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
                 <h3 className="text-base font-semibold text-strong flex items-center gap-2">
@@ -593,7 +593,7 @@ export function SpatialCognitionStudio() {
       {/* TAB 3: MULTIDISCIPLINARY STEM SPATIAL LAB */}
       {activeTab === 'scenarios' && (
         <div className="space-y-6">
-          <Panel className="p-5 border border-neutral-200 dark:border-(--hub-border) rounded-xl space-y-4 bg-white dark:bg-(--hub-panel)">
+          <Panel className="p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
                 <h3 className="text-base font-semibold text-strong flex items-center gap-2">
@@ -752,7 +752,7 @@ export function SpatialCognitionStudio() {
       {/* TAB 4: SPATIAL SPACED REPETITION (FSRS-6) DECK */}
       {activeTab === 'flashcards' && (
         <div className="space-y-6">
-          <Panel className="p-5 border border-neutral-200 dark:border-(--hub-border) rounded-xl space-y-4 bg-white dark:bg-(--hub-panel)">
+          <Panel className="p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
                 <h3 className="text-base font-semibold text-strong flex items-center gap-2">

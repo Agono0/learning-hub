@@ -64,7 +64,7 @@ export function DeliberatePracticeHUD({
   const slipShare = (errorTaxonomy.attentionalSlipCount / totalErrors) * 100
 
   return (
-    <div className="rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) p-5 shadow-sm space-y-5">
+    <div className="panel p-5 space-y-5">
       {/* Top Header & Tiers */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200 dark:border-(--hub-border) pb-3">
         <div className="space-y-1">
