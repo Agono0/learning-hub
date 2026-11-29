@@ -11,7 +11,7 @@ Repo read on branch `docs/product-spec-1`, code read at `main` 3f6964447995e8a7b
   2. A place is 2 to 60 characters as typed, then normalized by `normalizePlace`: lowercase, only Unicode letters, digits, spaces and dashes, at most 40 characters, and at least 2 characters after cleaning. Noise is `quiet`, `moderate` or `loud`. Tags are at most 8, each at most 30 characters, with duplicates removed.
   3. `start` when the same place is already open returns that session with `created: false` and status 200. Otherwise it returns 201.
   4. `start` first closes any other open session, at `min(now, startedAt + 3 hours)` (`cappedEnd`, never before its start), so a forgotten session does not count a night of reviews. The store holds at most 5000 sessions; beyond that the reply is 409.
-  5. `end` closes the open session. With none open the reply is 404 "No open session to end".
+  5. `end` closes the open session, or the open session with a given positive `id` when the body carries one (the CLI and MCP tools cannot send an id, see SPR-703). With none open the reply is 404 "No open session to end".
   6. `log` records a past session by `startedAt` and `endedAt`. End must be after start, the span at most 12 hours, and the end not more than 5 minutes in the future. A session with the same start and place is not added twice.
   7. A session open for more than 3 hours is ignored by `getOpenContextSession`, so the page shows nothing open.
   8. Validation errors give 400, limit errors give 409.
@@ -36,12 +36,12 @@ Repo read on branch `docs/product-spec-1`, code read at `main` 3f6964447995e8a7b
 - **Parent / sub-features:** SPR-601
 - **What it does:** The user can state where and when they expect to be tested, for example "exam hall, 9 to 12". The app compares the past reviews with that target and says how familiar the target setting is, with a short script to rehearse it.
 - **Rules and edge cases:**
-  1. `goal-add` needs a label of 2 to 60 characters (inner whitespace collapsed), a place, `startHour` 0 to 23 and `endHour` 0 to 24. Start and end must differ. A window that wraps past midnight, such as 22 to 6, is allowed.
+  1. `goal-add` needs a label of 2 to 60 characters (inner whitespace collapsed), a place, `startHour` 0 to 23 and `endHour` 0 to 24. Start and end must differ. A window that wraps past midnight, such as 22 to 6, is allowed. The body also accepts an optional `noise` (`quiet`, `moderate`, `loud`), which is stored with the goal.
   2. The same label (any letter case) and place updates the existing goal and brings it back if archived. At most 20 active goals; the 21st gives 409.
   3. `goal-archive` is a soft delete. It returns 404 when the goal does not exist or is already archived.
   4. `goalReadiness` counts reviews that match the place and the hour window. It returns `matchShare`, `placeShare` and `hourShare`, with status `familiar` at 0.25 or more, `partial` at 0.10 or more, else `unfamiliar`.
   5. `reviewsToFamiliar` is `ceil((0.25 * total - matched) / 0.75)`, and 0 when already familiar. By calculation, 40 reviews with 4 matched need 8 more.
-  6. It returns a three line reinstatement script that names the place and the hours.
+  6. It returns a three line reinstatement script: the first line names the place and the hours, the second line names the goal's noise level (near silence, plenty of background noise or some background sound) or, with no noise, tells the learner to notice the expected sounds, and the third asks for three small details of the setting.
   7. Readiness is a description of past reviews. The app does not schedule reviews in that place.
 - **Data:** table of context goals per user (label, place, hours, archived flag).
 - **API and events:** `goal-add` and `goal-archive` actions on `POST /api/context-variability`; the goals come back in the GET reply (SPR-603).
