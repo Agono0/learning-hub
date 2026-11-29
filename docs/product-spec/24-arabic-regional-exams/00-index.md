@@ -509,5 +509,14 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-3126..ARE-3131 exam export history list depth (`494-exam-export-history-list-depth.md`)
 - ARE-3132..ARE-3137 exam staff share link expiry rule depth (`495-exam-staff-share-link-expiry-rule-depth.md`)
 - ARE-3138..ARE-3143 exam learner sitting history filter depth (`496-exam-learner-sitting-history-filter-depth.md`)
+- ARE-3144..ARE-3149 exam learner private note per question depth (`497-exam-learner-private-note-per-question-depth.md`)
+- ARE-3150..ARE-3155 exam learner note clear at end rule depth (`498-exam-learner-note-clear-at-end-rule-depth.md`)
+- ARE-3156..ARE-3161 exam staff question bookmark for review depth (`499-exam-staff-question-bookmark-for-review-depth.md`)
+- ARE-3162..ARE-3167 exam marker flag for discussion depth (`500-exam-marker-flag-for-discussion-depth.md`)
+- ARE-3168..ARE-3173 exam marker star exemplar answer depth (`501-exam-marker-star-exemplar-answer-depth.md`)
+- ARE-3174..ARE-3179 exam flag legend wording depth (`502-exam-flag-legend-wording-depth.md`)
+- ARE-3180..ARE-3185 exam note visibility rule by role depth (`503-exam-note-visibility-rule-by-role-depth.md`)
+- ARE-3186..ARE-3191 exam note export rule depth (`504-exam-note-export-rule-depth.md`)
+- ARE-3192..ARE-3197 exam note retention wording depth (`505-exam-note-retention-wording-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
