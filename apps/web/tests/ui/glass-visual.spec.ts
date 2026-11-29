@@ -67,3 +67,27 @@ for (const [name, path] of PAGES) {
     await page.screenshot({ path: `${OUT}/${name}-dark.png` })
   })
 }
+
+// Small-screen pass: no horizontal scroll, and the shapes stay decoration.
+for (const [name, path] of [
+  ['dashboard', '/'],
+  ['courses', '/courses'],
+] as const) {
+  test(`live screenshot: ${name} at 390px (light + dark)`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto(path)
+    await page.waitForLoadState('networkidle')
+    for (const theme of ['light', 'dark'] as const) {
+      await page.evaluate(
+        (t) => document.documentElement.classList.toggle('dark', t === 'dark'),
+        theme,
+      )
+      await page.waitForTimeout(250)
+      const over = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      )
+      expect(over).toBeLessThanOrEqual(1)
+      await page.screenshot({ path: `${OUT}/${name}-narrow-${theme}.png` })
+    }
+  })
+}

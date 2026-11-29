@@ -1253,6 +1253,20 @@ html.theme-e-ink .panel {
   stop-opacity: 0;
 }
 
+/* Small screens: fewer, quieter shapes so they never compete with text in a narrow column. */
+@media (max-width: 640px) {
+  .shape-field__item {
+    opacity: 0.6;
+  }
+  .shape-field__item:nth-child(n + 4) {
+    display: none;
+  }
+  .card-aura {
+    --aura-size: clamp(64px, 30%, 96px);
+    opacity: 0.85;
+  }
+}
+
 /* Four corners, each hanging ~40% of its size outside the card. */
 .card-aura--tr,
 .card-aura--corner {
