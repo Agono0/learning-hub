@@ -151,21 +151,30 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 
 ### RLE-008 Reading list tests
 - **Parent / sub-features:** RLE-001.
-- **What it does:** Tests for ordering, progress and due dates.
+- **What it does:** Tests for reading lists, written on the real reading queue that exists: sources with a status, a priority and a position percent, and the daily fragment function.
 - **Rules and edge cases:**
-  1. Order cases.
-  2. Progress cases.
-  3. Zone cases.
-  4. Sync cases.
-  5. CI.
-- **Data:** none.
-- **API and events:** none.
-- **UI:** a screen or setting.
+  1. Verified in `packages/db/src/schema.ts` (`sources`): fields `kind`, `title`, `url`, `content`, `priority` (real, default 50, range 0 to 100), `position` (integer percent, default 0), `status` (text `queued`, `reading` or `done`, default `queued`), `added_at`, `last_read_at`; there is no list table, no list order and no due date field, so lists, due dates and list progress are `[ ]`.
+  2. Verified in `nextFragment(source, wordsPerDay = 800)` (`packages/core/src/reading.ts`): words are split on whitespace; `fromWord = min(total, floor(position / 100 * total))`; `toWord = min(total, fromWord + max(1, floor(wordsPerDay)))`; `nextPosition = min(100, toWord / total * 100)`; `done` when `toWord >= total`; an empty text gives position 100 and `done: true`.
+  3. Worked values for a 2000 word source at 800 per day: day 1 position 0 gives words 0 to 800 and next position 40; day 2 gives 800 to 1600 and next 80; day 3 gives 1600 to 2000 (400 words) and next 100 with `done: true`.
+  4. Because position is a stored integer percent, a 2000 word source cannot represent word 1234 exactly; floor of percent times total moves the start back by up to one percent of the document (20 words here); the test pins this rounding and the spec accepts it or stores words (open decision).
+  5. List progress (RLE-002) is `done sources / all sources` in the list, shown as whole percent and as 'n of m'; a source in `reading` counts its `position` as a fraction only in the detailed view.
+  6. Next up (RLE-004): order is `reading` first, then `queued` by priority descending, then by `added_at` ascending (proposal); a `done` source never appears.
+  7. Due dates (RLE-003): a list due date stores a local day, not an instant; overdue is judged against the user's local day.
+  8. Arabic text splits correctly on whitespace for the word count; test an Arabic fixture of 100 words.
+- **Data:** Fixture sources: S1 2000 words priority 50, S2 100 Arabic words priority 80, S3 empty; list `{id, title, sourceIds[], dueDay?}` (proposal).
+- **API and events:** `nextFragment(source, wordsPerDay)` (exists); `listProgress(list, sources)`, `nextUp(lists, sources)` (new).
+- **UI:** Test only; list screens show 'n of m read' and a percent.
 - **Repo placement:** `packages/core/src/lists/tests.ts` (new), tests `packages/core/tests/tests.test.ts` (new)
 - **Dependencies:** RLE-001
 - **Acceptance:**
-  - [ ] Cases pass.
-- **Test plan:** CI.
-- **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+  - [ ] The three day sequence of the 2000 word source matches the worked values.
+  - [ ] The empty source returns done at position 100.
+  - [ ] List with 3 of 4 done gives 75 percent and '3 of 4'.
+  - [ ] Next up puts the reading source first, then priority 80 before priority 50.
+  - [ ] A list due day of today is not overdue at 23:59 local.
+  - [ ] The Arabic fixture counts 100 words.
+- **Test plan:** Existing tests in `packages/core/tests/reading.test.ts` (read): 'returns an empty done fragment when source content has no words', 'extracts wordsPerDay starting at position 0 and advances nextPosition', 'flags done=true when reading reaches or exceeds document length'. New: `fragment_2000_words_three_days`, `fragment_rounding_start_back_20_words`, `fragment_arabic_100_words`, `list_progress_3_of_4`, `next_up_order_reading_then_priority`, `done_never_in_next_up`, `due_day_local_not_overdue_2359`, `wordsperday_zero_floors_to_one`.
+- **Sources:** `packages/db/src/schema.ts` (sources table) and `packages/core/src/reading.ts` (`nextFragment`), `packages/core/tests/reading.test.ts` (read).
+- **Baseline:** `[~]` sources with status, priority and position, plus the daily fragment function with 3 tests, exist (verified); lists, progress, next up and due days are `[ ]`.
 - **Arabic and RTL:** no direction-specific behavior.
+
