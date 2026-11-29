@@ -115,7 +115,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   2. Undo is disabled when `history.length <= 1` (only the starting state) and in `readOnly` mode.
   3. Undo restores the previous snapshot with `putImageData`, then calls `onChange` with a new PNG data URL.
   4. Clear canvas is a new snapshot, not a history wipe, so it can be undone (new behavior; today `handleClear` resets the canvas).
-  5. Each snapshot is full canvas size times the device pixel ratio, so at 3x on a 600 by 280 pad it is about 3 MB; 21 snapshots is about 63 MB. A cap of 20 stays, and large pads use stroke lists instead of bitmaps (see INK entries).
+  5. Each snapshot is full canvas size times the device pixel ratio, so at 3x on a 600 by 280 pad it is about 6 MB (1800 x 840 x 4 bytes); 21 snapshots is about 127 MB. A cap of 20 stays, and large pads use stroke lists instead of bitmaps (see INK entries).
   6. Redo is not in v1; the entry says so in help.
   7. Session history (VRS-004) stores one PNG per session close, not per stroke.
 - **Data:** Today in memory only: `history: ImageData[]`. New: `ink_page_snapshots(page_id, taken_at, png_blob, bytes)` for closed sessions (migration `084` placeholder).
