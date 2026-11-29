@@ -105,7 +105,7 @@ These entries specify multi-user editing of one document. Same-device two-tab co
 - **What it does:** editing keeps working offline; reconnecting merges.
 - **Rules and edge cases:**
   1. Offline edits queue locally in order; the offline indicator shows in the header (proposal; visible, quiet, non-blocking).
-  2. Editing offline is fully featured except media upload (DBS-287's resumable upload queue handles files; pinned pattern) and anything the sync lane marks online-only (`unknown` list).
+  2. Editing offline is fully featured except media upload (the DBS-187 family resumable upload queue handles files; pinned pattern) and anything the sync lane marks online-only (`unknown` list).
   3. On reconnect the queue replays through the same merge rules as BLK-331; the user sees a brief "Syncing" state, then the up-to-date indicator (proposal).
   4. A queue older than 30 days that cannot merge cleanly opens the conflict surface (BLK-333) instead of forcing or dropping (proposal; BLK-285's rule 6 family).
   5. Reloading while offline restores the queue and the document from local persistence (proposal; nothing typed offline is lost to a refresh).
@@ -113,7 +113,7 @@ These entries specify multi-user editing of one document. Same-device two-tab co
 - **API and events:** `sync:state` events (proposal).
 - **UI:** the offline and syncing indicators.
 - **Repo placement:** web (new), core queue (new), tests (new).
-- **Dependencies:** BLK-285, BLK-331, DBS-287, sync lane (`unknown`).
+- **Dependencies:** BLK-285, BLK-331, DBS-187, sync lane (`unknown`).
 - **Acceptance:**
   - [ ] Reload-while-offline restoration test.
   - [ ] Replay-through-merge test with a concurrent remote edit.

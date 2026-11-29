@@ -63,10 +63,10 @@ These entries cover the database as an object: creating it, naming and dressing 
   4. Creators auto-watch rows they create; commenters auto-watch threads they join (BLK-351 rule 1, aligned); both can unwatch (proposal).
   5. View-scope watches re-evaluate membership: a row entering or leaving the filter notifies as added or removed (proposal; pinned semantics).
 - **Data:** new migration, number assigned at implementation: `database_watches` (user, scope, change classes) (new).
-- **API and events:** `watch:set|get|clear` (proposal); change detection hooks into the DBS-281 family change events.
+- **API and events:** `watch:set|get|clear` (proposal); change detection hooks into the DBS-272 live update events.
 - **UI:** the watch bell on database, view and row surfaces.
 - **Repo placement:** core (new), db repo (new), web affordances (new), tests (new).
-- **Dependencies:** BLK-348, BLK-351, DBS-001, DBS-003, DBS-255, DBS-281.
+- **Dependencies:** BLK-348, BLK-351, DBS-001, DBS-003, DBS-255, DBS-272.
 - **Acceptance:**
   - [ ] Per-scope fan-out tests.
   - [ ] View-membership enter/leave notification test.

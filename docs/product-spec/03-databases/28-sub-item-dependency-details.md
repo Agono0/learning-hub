@@ -225,7 +225,7 @@ These entries expand DBS-074 (sub-items and dependencies, short entry) and DBS-2
 - **Parent / sub-features:** DBS-074. Children: DBS-181, DBS-269 (fan-out cousin).
 - **What it does:** deep trees and long dependency chains stay fast.
 - **Rules and edge cases:**
-  1. Nested table rendering virtualizes per DBS-287's windowing rules (pinned); expansion state never forces a full tree render.
+  1. Nested table rendering virtualizes per BLK-287's windowing rules (pinned); expansion state never forces a full tree render.
   2. The progress rollup (DBS-369) and blocked badges (DBS-365) compute through the DBS-265 dependency graph incrementally; editing one leaf never recomputes the whole database (proposal).
   3. Budget: badge and rollup recompute under 50 ms for a 10,000-row tree of depth 10 (proposal; CI-measured per BLK-115's philosophy).
   4. Cycle checks (DBS-366) memoize per edit session (proposal).
@@ -234,7 +234,7 @@ These entries expand DBS-074 (sub-items and dependencies, short entry) and DBS-2
 - **API and events:** none.
 - **UI:** the "show more" affordance.
 - **Repo placement:** core computation (new), web rendering (new), performance tests (new).
-- **Dependencies:** DBS-074, DBS-181, DBS-265, DBS-269, DBS-287, DBS-365, DBS-366, DBS-369, BLK-115.
+- **Dependencies:** BLK-115, BLK-287, DBS-074, DBS-181, DBS-265, DBS-269, DBS-365, DBS-366, DBS-369.
 - **Acceptance:**
   - [ ] CI budget test on the 10,000-row fixture.
   - [ ] Incremental recompute test (leaf edit, measured).

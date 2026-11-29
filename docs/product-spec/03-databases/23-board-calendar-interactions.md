@@ -217,12 +217,12 @@ These entries own interactions on top of the layout rules in 13-view-layout-deta
   1. Cards show the row page's first blocks as plain text per DBS-207's rule (pinned there); the "show more" expansion is per user (pinned there).
   2. Feed order: the view's sorts apply; a "recently edited" default sort exists for feeds (proposal).
   3. Clicking a card opens the row panel at the preview's position (proposal; the feed is a reading entry point to the full page).
-  4. The feed virtualizes per DBS-287's rules (the row previews can be long, proposal).
+  4. The feed virtualizes per BLK-287's windowing rules (the row previews can be long, proposal).
 - **Data:** none new.
 - **API and events:** none.
 - **UI:** cards, expansion.
 - **Repo placement:** web feed (new), tests (new).
-- **Dependencies:** DBS-207, DBS-230, DBS-287.
+- **Dependencies:** BLK-287, DBS-207, DBS-230.
 - **Acceptance:**
   - [ ] Preview content rule tested (plain text, capped).
   - [ ] Open-at-position tested.

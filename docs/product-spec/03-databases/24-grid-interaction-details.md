@@ -218,13 +218,13 @@ These entries own grid-specific interactions on top of DBS-200 (table view layou
   1. The grid exposes a grid or table role with row and column positions announced (proposal; aria rowcount reflects the filtered set, DBS-270 stage (c)).
   2. Every interactive element in a cell is reachable by the DBS-325 keyboard model alone (no mouse-only operation, BLK-107 philosophy, pinned).
   3. State changes announce: cell committed, row added, sort applied, bulk action completed (aria-live, proposal).
-  4. Focus never lands inside collapsed groups or windowed-out rows (DBS-287 pattern; focus moves to the next rendered row, proposal).
+  4. Focus never lands inside collapsed groups or windowed-out rows (BLK-287 pattern; focus moves to the next rendered row, proposal).
   5. Contrast: selected, active and hover states meet the design-token contrast pairs (verified anchor `packages/core/src/design-tokens.ts`; proposal binding).
 - **Data:** none.
 - **API and events:** none.
 - **UI:** semantics and announcements.
 - **Repo placement:** web grid (new), tests with an accessibility tree snapshot (new).
-- **Dependencies:** BLK-107, DBS-200, DBS-270, DBS-287, DBS-325, design tokens.
+- **Dependencies:** BLK-107, BLK-287, DBS-200, DBS-270, DBS-325, design tokens.
 - **Acceptance:**
   - [ ] Accessibility tree snapshot test.
   - [ ] Keyboard-only task completion test (create, edit, sort, select, bulk delete).
