@@ -13,14 +13,14 @@ Read in the tree before writing:
 - **Rules and edge cases:**
   - 1. The list derives from `revlog` for the card, never from a cached summary, per the append-only-history discipline, because the history view is where the owner checks whether the machine's story matches memory, and a cached version of that is a story about a story.
   - 2. Each row shows the rating in the product's words (again, hard, good, easy), the interval it set, and the state change (new to learning, learning to review), because raw enum values are the machine's dialect, not the owner's.
-  - 3. Early reviews (RVA-002's family) and cram-session reviews carry their mode marker, because a history that hides which reviews were out-of-band makes the intervals unreadable.
+  - 3. Early reviews (SAH-001's family) and cram-session reviews carry their mode marker, because a history that hides which reviews were out-of-band makes the intervals unreadable.
   - 4. The view paginates for long histories with the count stated, because a card with three thousand reviews renders as a wall otherwise.
   - 5. A test seeds a card through learning, review, early and cram reviews and asserts the rows with their markers.
 - **Data:** reads only.
 - **API and events:** the card read path with a history page parameter.
 - **UI:** the history section on the card page.
 - **Repo placement:** the card view beside 17's family (`new`), tests (`new`).
-- **Dependencies:** SCH-003, RVA-002.
+- **Dependencies:** SCH-003, SAH-001.
 - **Acceptance:**
   - [ ] Derived from `revlog`.
   - [ ] Product words, intervals, transitions.
