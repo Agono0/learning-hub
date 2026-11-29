@@ -19,6 +19,7 @@ import * as databaseDraftQuery from '../server/handlers/databases/[id]/query/rou
 import * as databaseImportRoute from '../server/handlers/databases/[id]/import/route'
 import * as databaseExportRoute from '../server/handlers/databases/[id]/export/route'
 import * as databaseBulkRoute from '../server/handlers/databases/[id]/bulk/route'
+import * as databaseTransferImportRoute from '../server/handlers/databases/import/route'
 import * as databaseRoute0 from '../server/handlers/databases/route'
 import * as databaseRoute1 from '../server/handlers/databases/[id]/route'
 import * as databaseRoute2 from '../server/handlers/databases/[id]/properties/route'
@@ -547,6 +548,7 @@ add('databases/[id]/query', databaseDraftQuery)
 add('databases/[id]/calendar', databaseCalendarRoute)
 add('databases/[id]/timeline', databaseTimelineRoute)
 add('databases', databaseRoute0)
+add('databases/import', databaseTransferImportRoute)
 add('databases/[id]', databaseRoute1)
 add('databases/[id]/properties', databaseRoute2)
 add('databases/[id]/rows', databaseRoute3)

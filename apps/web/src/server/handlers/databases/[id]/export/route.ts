@@ -6,10 +6,16 @@ const schema = z
   .object({
     viewId: entityId.optional(),
     rowIds: z.array(entityId).min(1).max(100).optional(),
-    format: z.enum(['csv', 'markdown']),
+    format: z.enum(['csv', 'markdown', 'json']),
     locale: z.enum(['en', 'ar']).default('en'),
   })
   .strict()
+const EXPORT_TYPES = {
+  csv: 'text/csv; charset=utf-8',
+  markdown: 'text/markdown; charset=utf-8',
+  json: 'application/json; charset=utf-8',
+} as const
+const EXPORT_EXTENSIONS = { csv: 'csv', markdown: 'md', json: 'json' } as const
 export const GET = withRoute(async (req: Request, ctx: DatabaseContext) => {
   const { id } = await ctx.params
   const params = new URL(req.url).searchParams
@@ -25,11 +31,8 @@ export const GET = withRoute(async (req: Request, ctx: DatabaseContext) => {
     () =>
       new Response(exportStoredDatabase(id, databaseScope(req), input.data), {
         headers: {
-          'content-type':
-            input.data.format === 'csv'
-              ? 'text/csv; charset=utf-8'
-              : 'text/markdown; charset=utf-8',
-          'content-disposition': `attachment; filename="database-${id}.${input.data.format === 'csv' ? 'csv' : 'md'}"`,
+          'content-type': EXPORT_TYPES[input.data.format],
+          'content-disposition': `attachment; filename="database-${id}.${EXPORT_EXTENSIONS[input.data.format]}"`,
           'cache-control': 'no-store',
           'x-content-type-options': 'nosniff',
         },
