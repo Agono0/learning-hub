@@ -293,5 +293,14 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-1722..ARE-1727 exam candidate number display depth (`269-exam-candidate-number-display-depth.md`)
 - ARE-1728..ARE-1733 exam reference book policy depth (`270-exam-reference-book-policy-depth.md`)
 - ARE-1734..ARE-1739 exam clear answer action depth (`271-exam-clear-answer-action-depth.md`)
+- ARE-1740..ARE-1745 exam section break screen depth (`272-exam-section-break-screen-depth.md`)
+- ARE-1746..ARE-1751 exam end of sitting screen depth (`273-exam-end-of-sitting-screen-depth.md`)
+- ARE-1752..ARE-1757 exam paper page numbering depth (`274-exam-paper-page-numbering-depth.md`)
+- ARE-1758..ARE-1763 exam question image zoom depth (`275-exam-question-image-zoom-depth.md`)
+- ARE-1764..ARE-1769 exam learner help button depth (`276-exam-learner-help-button-depth.md`)
+- ARE-1770..ARE-1775 exam read aloud prompt policy depth (`277-exam-read-aloud-prompt-policy-depth.md`)
+- ARE-1776..ARE-1781 exam text answer spellcheck policy depth (`278-exam-text-answer-spellcheck-policy-depth.md`)
+- ARE-1782..ARE-1787 exam multi part question layout depth (`279-exam-multi-part-question-layout-depth.md`)
+- ARE-1788..ARE-1793 exam non calculator section marker depth (`280-exam-non-calculator-section-marker-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
