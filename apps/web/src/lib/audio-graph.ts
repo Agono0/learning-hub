@@ -8,8 +8,11 @@
  * multiple audio contexts from clashing or leaking across navigation.
  */
 
+import { OUTPUT_CEILING, RAMP_MS, clampToCeiling } from '@learning-hub/core'
+
 let sharedContext: AudioContext | null = null
 let masterGain: GainNode | null = null
+let outputLimiter: DynamicsCompressorNode | null = null
 const activeSources = new Set<() => void>()
 
 /**
@@ -27,8 +30,21 @@ export async function getSharedAudioContext(): Promise<AudioContext> {
     sharedContext = new AudioContextClass()
 
     masterGain = sharedContext.createGain()
-    masterGain.gain.setValueAtTime(0.8, sharedContext.currentTime)
-    masterGain.connect(sharedContext.destination)
+    // App-wide output ceiling (AMB-2400): the master gain is capped at 0.7 of
+    // full scale and can only go lower. A soft knee limiter sits between the
+    // master and the output so a transient is rounded, not clipped. Its
+    // threshold is the limiter peak in decibels; the knee starts below it.
+    masterGain.gain.setValueAtTime(OUTPUT_CEILING.masterGain, sharedContext.currentTime)
+    outputLimiter = sharedContext.createDynamicsCompressor()
+    const peakDb = 20 * Math.log10(OUTPUT_CEILING.limiterPeak)
+    const kneeDb = 20 * Math.log10(OUTPUT_CEILING.limiterKnee)
+    outputLimiter.threshold.setValueAtTime(kneeDb, sharedContext.currentTime)
+    outputLimiter.knee.setValueAtTime(Math.max(0, peakDb - kneeDb), sharedContext.currentTime)
+    outputLimiter.ratio.setValueAtTime(20, sharedContext.currentTime)
+    outputLimiter.attack.setValueAtTime(0.003, sharedContext.currentTime)
+    outputLimiter.release.setValueAtTime(0.1, sharedContext.currentTime)
+    masterGain.connect(outputLimiter)
+    outputLimiter.connect(sharedContext.destination)
   }
 
   if (sharedContext.state === 'suspended') {
@@ -51,12 +67,19 @@ export async function getMasterGain(): Promise<GainNode> {
 }
 
 /**
- * Sets master volume with a smooth 40ms audio ramp to eliminate pops and clicks.
+ * Sets master volume with a smooth audio ramp to eliminate pops and clicks.
+ * The target is held under the output ceiling and the ramp never runs longer
+ * than one second (AMB-2400, AMB-2401). A ramp that is interrupted restarts
+ * from the gain playing now, because the start value is read from the node.
  */
-export async function setMasterVolume(volume: number, rampMs = 40): Promise<void> {
+export async function setMasterVolume(
+  volume: number,
+  rampMs: number = RAMP_MS.slider,
+): Promise<void> {
   const gain = await getMasterGain()
   const ctx = await getSharedAudioContext()
-  const target = Math.max(0, Math.min(1, volume))
+  const target = clampToCeiling(volume)
+  rampMs = Math.min(rampMs, RAMP_MS.max)
   const now = ctx.currentTime
   gain.gain.cancelScheduledValues(now)
   gain.gain.setValueAtTime(gain.gain.value, now)
@@ -90,6 +113,6 @@ export function stopAllAudio(): void {
   if (masterGain && sharedContext) {
     const now = sharedContext.currentTime
     masterGain.gain.cancelScheduledValues(now)
-    masterGain.gain.setValueAtTime(0.8, now)
+    masterGain.gain.setValueAtTime(OUTPUT_CEILING.masterGain, now)
   }
 }

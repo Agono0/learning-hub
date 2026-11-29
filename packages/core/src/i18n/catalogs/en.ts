@@ -837,4 +837,12 @@ export const en: Record<string, string> = {
   'habits.routine.end': 'End routine',
   'habits.routine.running': 'A step is running.',
   'habits.routine.stepDone': 'Step done',
+  'audio.volume.loud': 'Loud',
+  'audio.volume.loudValue': '{percent}, in the louder part of this slider',
+  'audio.volume.quietValue': '{percent}',
+  'audio.volume.profileHeadphones': 'Headphone level',
+  'audio.volume.profileSpeakers': 'Speaker level',
+  'audio.volume.profileUnknown': 'Output not recognised, using the lower level',
+  'audio.volume.limitNote':
+    "This only limits the app's own sound. Your device volume and your headphones decide how loud it is for you.",
 }
