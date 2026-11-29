@@ -244,8 +244,6 @@ export function MixerPanel({ className = '' }: { className?: string }) {
               if (e.key === 'Enter') void saveAsScene()
             }}
             placeholder={t('audio.mixer.sceneNamePlaceholder')}
-            // eslint-disable-next-line jsx-a11y/no-autofocus -- explicit user action opened this form
-            autoFocus
             className="h-7 flex-1 rounded-lg border border-neutral-300 bg-white px-2 text-xs dark:border-neutral-700 dark:bg-neutral-900"
           />
           <button
