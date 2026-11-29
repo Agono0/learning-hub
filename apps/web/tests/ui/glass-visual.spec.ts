@@ -76,6 +76,10 @@ for (const [name, path] of PAGES) {
 for (const [name, path] of [
   ['dashboard', '/'],
   ['courses', '/courses'],
+  ['review', '/review'],
+  ['decks', '/decks'],
+  ['planner', '/planner'],
+  ['reading', '/reading'],
 ] as const) {
   test(`live screenshot: ${name} at 390px (light + dark)`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
@@ -95,3 +99,23 @@ for (const [name, path] of [
     }
   })
 }
+
+// Motion: pages fade in, and the OS reduced-motion setting turns the fade (and every other
+// animation) into a no-op.
+test('page transition fades in and reduced motion collapses it', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/')
+  const duration = await page
+    .locator('.page-enter')
+    .first()
+    .evaluate((el) => getComputedStyle(el).animationDuration)
+  expect(parseFloat(duration)).toBeGreaterThan(0.05)
+
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+  const reduced = await page
+    .locator('.page-enter')
+    .first()
+    .evaluate((el) => getComputedStyle(el).animationDuration)
+  expect(parseFloat(reduced)).toBeLessThan(0.01)
+})

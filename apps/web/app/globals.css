@@ -925,6 +925,42 @@ html.theme-e-ink .panel-solid {
   animation: scale-in var(--duration-base) var(--ease-enter) both;
 }
 
+/* Page transition (app/template.tsx): opacity only, backwards fill so nothing lingers. */
+@keyframes page-enter {
+  from {
+    opacity: 0;
+  }
+}
+.page-enter {
+  animation: page-enter var(--duration-base) var(--ease-enter) backwards;
+}
+
+/* Interactive glass: a pane that is itself a link or button lifts 2px on hover and presses in on
+   click. Only on fine pointers with motion allowed, and never on a pane that hosts a shape
+   (a transform there would lift the card above the shape behind it). The transition names its
+   properties, so the blur is never animated. */
+a.panel:not(:has(> .card-aura)),
+button.panel:not(:has(> .card-aura)),
+.panel-link:not(:has(> .card-aura)) {
+  transition-property: transform, box-shadow, border-color;
+  transition-duration: var(--duration-fast);
+  transition-timing-function: var(--ease-enter);
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  a.panel:not(:has(> .card-aura)):hover,
+  button.panel:not(:has(> .card-aura)):hover,
+  .panel-link:not(:has(> .card-aura)):hover {
+    transform: translateY(-2px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  a.panel:not(:has(> .card-aura)):active,
+  button.panel:not(:has(> .card-aura)):active,
+  .panel-link:not(:has(> .card-aura)):active {
+    transform: scale(0.985);
+  }
+}
+
 /* Calm by default: honor the OS reduced-motion setting everywhere. */
 @media (prefers-reduced-motion: reduce) {
   *,

@@ -55,7 +55,12 @@ export function FeynmanExplanationCard({
   }[report.summaryVerdict]
 
   return (
-    <div className={cx('panel relative overflow-hidden p-5 transition-all', className)}>
+    <div
+      className={cx(
+        'panel relative overflow-hidden p-5 transition-[background-color,border-color,box-shadow,opacity]',
+        className,
+      )}
+    >
       {/* Header bar */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-100 pb-4 dark:border-(--hub-border)">
         <div className="space-y-1">
