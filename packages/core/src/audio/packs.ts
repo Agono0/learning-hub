@@ -46,6 +46,8 @@ export interface PackManifest {
   version: number
   name: string
   description?: string
+  /** Author shown on the pack card for imported packs (AMB-1904 rule 3). */
+  author?: string
   /** Every audio file in the pack. */
   files: PackFileEntry[]
 }
@@ -61,6 +63,8 @@ export interface InstalledPackRecord {
   installedAt: string
   /** Imported packs show author/licence and never upload (AMB-1904 rules 3 and 5). */
   imported: boolean
+  /** Author from the manifest, shown on imported pack cards (AMB-1904 rule 3). */
+  author?: string
 }
 
 export type ManifestValidation =
@@ -165,6 +169,7 @@ export function installRecordFor(
     licenses: [...new Set(manifest.files.map((f) => f.license))],
     installedAt,
     imported,
+    author: manifest.author,
   }
 }
 
