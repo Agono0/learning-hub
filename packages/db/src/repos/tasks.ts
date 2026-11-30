@@ -1842,7 +1842,8 @@ export function deleteCounterRow(id: number, database?: DbOrTx): boolean {
 /**
  * Tap a counter on a day: upserts the (counter, day) row, ADDING `by`
  * (default 1) — repeated taps accumulate, S3-90's streak math reads the
- * resulting per-day counts.
+ * resulting per-day counts. A negative `by` undoes taps and never takes the
+ * day below zero (spec 16/116 CNW-002).
  */
 export function incrementCounter(
   counterId: number,
@@ -1854,6 +1855,17 @@ export function incrementCounter(
     const counter = conn.select().from(simpleCounters).where(eq(simpleCounters.id, counterId)).get()
     if (!counter) throw new Error(`counter #${counterId} not found`)
     if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) throw new Error(`Not a YYYY-MM-DD day: ${day}`)
+    if (!Number.isInteger(by) || by === 0)
+      throw new Error('A tap changes the count by a whole number, not 0')
+    if (by < 0) {
+      // Undo a tap: never below zero, and a missing day has nothing to undo.
+      const existing = conn
+        .select()
+        .from(simpleCounterLogs)
+        .where(and(eq(simpleCounterLogs.counterId, counterId), eq(simpleCounterLogs.day, day)))
+        .get()
+      if (!existing || existing.count + by < 0) throw new Error('Cannot go below zero')
+    }
     conn
       .insert(simpleCounterLogs)
       .values({ counterId, day, count: by, createdAt: new Date().toISOString() })
