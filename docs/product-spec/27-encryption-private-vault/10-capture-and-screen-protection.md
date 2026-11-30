@@ -123,13 +123,13 @@ An unlocked secret on a screen can be photographed. These entries set what the a
 - **Repo placement:** `apps/web/src/app/(app)/vault/`, mobile vault screen.
 - **Dependencies:** ENC-035, ENC-038, ENC-017.
 - **Acceptance:**
-  - [ ] The clear happens at 30 seconds and only when the hash matches.
-  - [ ] The sensitive marker is set where supported.
-  - [ ] The note appears where it is not.
-  - [ ] The clear is logged without the value.
+  - [x] The clear happens at 30 seconds and only when the hash matches.
+  - [x] The sensitive marker is set where supported (flag in `SecretClipboard`; the web has none).
+  - [x] The note appears where it is not.
+  - [x] The clear is logged without the value (device local rows, 90 day retention).
 - **Test plan:** unit test on the hash comparison, manual script (copy, wait, paste elsewhere).
 - **Sources:** our design.
-- **Baseline:** `[ ]` clipboard is never cleared today.
+- **Baseline:** AS-BUILT: `packages/core/src/private-vault/clipboard.ts` (`SecretClipboard`, `appendAccessRow`) and the Copy note button in `PrivateVaultStudio.tsx`. The log rows go to a local storage key, not yet to a `vault_access_log` table or a Recent activity list (ENC-038). A mobile surface still has to pass a native `sensitiveMarker: true` env.
 - **Arabic and RTL:** The note is one Arabic sentence; the countdown is not shown as a live timer, so no numeral formatting issue arises.
 
 ### ENC-095 Printing and export of a secret

@@ -8,8 +8,13 @@
  * and mirrored layout in Arabic (logical spacing only, no left/right classes).
  */
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { createTranslator } from '@learning-hub/core'
-import { KeyRound, Lock, LockOpen, Plus, Settings2, ShieldAlert, Trash2 } from 'lucide-react'
+import {
+  SecretClipboard,
+  appendAccessRow,
+  createTranslator,
+  type AccessRow,
+} from '@learning-hub/core'
+import { Copy, KeyRound, Lock, LockOpen, Plus, Settings2, ShieldAlert, Trash2 } from 'lucide-react'
 import {
   Button,
   Callout,
@@ -34,6 +39,25 @@ import {
 
 const IDLE_CHOICES = [30_000, 60_000, 120_000, 300_000, 900_000, 1_800_000]
 const BACKGROUND_CHOICES = [0, 15_000, 60_000, 300_000]
+
+let secretClipboard: SecretClipboard | null = null
+/** One clipboard guard per page so a pending clear survives closing the editor (ENC-094). */
+function getSecretClipboard(): SecretClipboard {
+  if (!secretClipboard) {
+    secretClipboard = new SecretClipboard({
+      write: (text) => navigator.clipboard.writeText(text),
+      read: () => navigator.clipboard.readText(),
+      sensitiveMarker: false,
+      setTimer: (fn, ms) => window.setTimeout(fn, ms),
+      clearTimer: (h) => window.clearTimeout(h as number),
+      now: () => Date.now(),
+      log: (row: AccessRow) => {
+        appendAccessRow(window.localStorage, row)
+      },
+    })
+  }
+  return secretClipboard
+}
 
 function makeController(): PrivateVaultController {
   return new PrivateVaultController({
@@ -465,6 +489,20 @@ function Editor({
   const [busy, setBusy] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [id, setId] = useState<string | undefined>(item?.id)
+  const [copyState, setCopyState] = useState<'idle' | 'done' | 'failed'>('idle')
+  const [copyNote, setCopyNote] = useState(false)
+
+  const copy = async () => {
+    if (!id) return
+    const r = await getSecretClipboard().copy(id, body)
+    if (r.ok) {
+      setCopyState('done')
+      setCopyNote(r.showNote)
+    } else {
+      setCopyState('failed')
+      setCopyNote(false)
+    }
+  }
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -530,14 +568,27 @@ function Editor({
           setSaved(false)
         }}
       />
-      <div aria-live="polite" className="min-h-5 text-sm text-secondary">
-        {saved ? t('privatevault.editor.saved') : ''}
+      <div aria-live="polite" className="min-h-5 space-y-1 text-sm text-secondary">
+        <div>{saved ? t('privatevault.editor.saved') : ''}</div>
+        {copyState === 'done' && <div>{t('privatevault.copy.done')}</div>}
+        {copyState === 'done' && copyNote && <div>{t('privatevault.copy.note')}</div>}
+        {copyState === 'failed' && <div>{t('privatevault.copy.failed')}</div>}
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex gap-2">
           <Button type="submit" loading={busy}>
             {busy ? t('privatevault.editor.saving') : t('privatevault.editor.save')}
           </Button>
+          {id && (
+            <Button
+              type="button"
+              variant="ghost"
+              icon={<Copy className="h-4 w-4" aria-hidden />}
+              onClick={() => void copy()}
+            >
+              {t('privatevault.copy.action')}
+            </Button>
+          )}
           <Button type="button" variant="ghost" onClick={onClose}>
             {t('privatevault.editor.cancel')}
           </Button>

@@ -324,6 +324,11 @@ export const en: Record<string, string> = {
   'stepup.scope.note':
     'As built: the window, the lock and the per-action rule are live, and the proof is recorded here. No sign-in checks the proof yet, so a route that needs one must call it.',
   'stepup.nav': 'Proof of identity',
+  'privatevault.copy.action': 'Copy note',
+  'privatevault.copy.done':
+    'Copied. The clipboard is cleared in 30 seconds if it still holds this note.',
+  'privatevault.copy.note': 'Your clipboard history may keep a copy of this note.',
+  'privatevault.copy.failed': 'The note could not be copied.',
 }
 
 export const ar: Record<string, string> = {
@@ -633,4 +638,8 @@ export const ar: Record<string, string> = {
   'stepup.scope.note':
     'كما بُني: النافذة والقفل وقاعدة كل إجراء تعمل، ويُسجَّل الإثبات هنا. لا مسار تسجيل دخول يتحقق من الإثبات بعد، فكل مسار يحتاجه يجب أن يستدعيه.',
   'stepup.nav': 'إثبات الهوية',
+  'privatevault.copy.action': 'نسخ الملاحظة',
+  'privatevault.copy.done': 'تم النسخ. تُمسح الحافظة بعد 30 ثانية إذا بقيت تحمل هذه الملاحظة.',
+  'privatevault.copy.note': 'قد يحتفظ سجل الحافظة بنسخة من هذه الملاحظة.',
+  'privatevault.copy.failed': 'تعذر نسخ الملاحظة.',
 }
