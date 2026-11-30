@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Activity, BedDouble, Coffee, Dumbbell, Gauge, Sun, Wind } from 'lucide-react'
 import { dayKey } from '@learning-hub/core/src/streaks'
+import { AROUSAL_UNRATED_ADVICE } from '@learning-hub/core/src/physio'
 import { useConfirm } from '@/components/ui/use-confirm'
 import { apiGet, apiSend } from '@/lib/transport'
 import { CardiacCoherenceHUD, PageHeader } from '@/ui'
@@ -347,12 +348,10 @@ export default function PhysiologyPage() {
             <div className="panel space-y-2">
               <p className="label">Yerkes-Dodson zone</p>
               <p className="text-sm capitalize text-body">
-                {i?.arousal.zone ?? '—'}
+                {i?.arousal.zone && i.arousal.zone !== 'unrated' ? i.arousal.zone : '—'}
                 {i?.arousal.value != null ? ` (arousal ${i.arousal.value}/10)` : ''}
               </p>
-              <p className="text-xs text-tertiary">
-                {i?.arousal.advice ?? 'Log arousal to place yourself on the inverted-U.'}
-              </p>
+              <p className="text-xs text-tertiary">{i?.arousal.advice ?? AROUSAL_UNRATED_ADVICE}</p>
             </div>
           </div>
 

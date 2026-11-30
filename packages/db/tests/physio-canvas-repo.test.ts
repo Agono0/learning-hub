@@ -165,6 +165,13 @@ describe('Physiology repository: clear, delete and merge rules', () => {
     expect(getPhysioLog('2026-03-02')?.sleepHours).toBe(6)
   })
 
+  it('insights report the arousal zone as unrated until a rating is logged', () => {
+    upsertPhysioLog({ date: '2026-03-03', sleepHours: 7 })
+    expect(getPhysioInsights().insights.arousal).toMatchObject({ value: null, zone: 'unrated' })
+    upsertPhysioLog({ date: '2026-03-03', arousal: 6 })
+    expect(getPhysioInsights().insights.arousal).toMatchObject({ value: 6, zone: 'optimal' })
+  })
+
   it('deletePhysioLog removes the row and reports whether one existed', () => {
     upsertPhysioLog({ date: '2026-11-08', sleepHours: 7 }, { db: testDb })
     expect(deletePhysioLog('2026-11-08', { db: testDb })).toBe(true)

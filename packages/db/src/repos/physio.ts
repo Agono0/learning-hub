@@ -11,7 +11,7 @@ import {
   dayKey,
   exerciseNudge,
   sleepVsRetention,
-  yerkesDodsonZone,
+  arousalReading,
   type PhysioField,
   type SleepRetentionDay,
 } from '@learning-hub/core'
@@ -227,7 +227,7 @@ export function getPhysioInsights(
   const latestExercise =
     history.find((h) => h.exerciseHoursAfterLearning != null)?.exerciseHoursAfterLearning ?? null
   const latestArousal = history.find((h) => h.arousal != null)?.arousal ?? null
-  const arousalZone = yerkesDodsonZone(latestArousal ?? 5, 'moderate')
+  const arousalZone = arousalReading(latestArousal, 'moderate')
 
   return {
     history,
