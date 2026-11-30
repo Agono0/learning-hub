@@ -21,10 +21,10 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Repo placement:** `packages/core/src/courses/lifecycle.ts` (`new`).
 - **Dependencies:** LMS-120, LMS-167, LMS-180.
 - **Acceptance:**
-  - [ ] Retiring keeps the row and records a reason and date.
-  - [ ] New enrolment is refused with a plain message.
-  - [ ] A direct link renders with a retired line.
-  - [ ] Un-retiring restores discovery and enrolment.
+  - [x] Retiring keeps the row and records a reason and date.
+  - [x] New enrolment is refused with a plain message.
+  - [x] A direct link renders with a retired line.
+  - [x] Un-retiring restores discovery and enrolment.
 - **Test plan:** a discovery-omission test; a direct-link test; a re-enrolment-refusal test; an un-retire test.
 - **Sources:** `packages/db/src/schema.ts:355` (no retired column), `:378`; discovery is LMS-150..157.
 - **Baseline:** `[ ]` no retired state on a course.
@@ -50,9 +50,9 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Dependencies:** LMS-176, LMS-165, LMS-140.
 - **Acceptance:**
   - [ ] Structure and cards come across as they stood.
-  - [ ] Learner records never come across, and the screen says so.
-  - [ ] A copy gets its own deck.
-  - [ ] The copy starts as a draft with no learners.
+  - [x] Learner records never come across, and the screen says so.
+  - [x] A copy gets its own deck.
+  - [x] The copy starts as a draft with no learners.
 - **Test plan:** a three-learner copy test; a deck-separation test; a retired-source copy test.
 - **Sources:** `packages/db/src/schema.ts:355` (no copy column today), `:383`; versioning is LMS-165.
 - **Baseline:** `[ ]` no copy path.
@@ -77,9 +77,9 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Repo placement:** `packages/core/src/courses/lifecycle.ts` (`new`).
 - **Dependencies:** LMS-176, LMS-110, LMS-132.
 - **Acceptance:**
-  - [ ] A retired course keeps its position with a marker.
+  - [x] A retired course keeps its position with a marker.
   - [ ] A skip is recorded and satisfies a prerequisite.
-  - [ ] Track completion states the skip.
+  - [x] Track completion states the skip.
   - [ ] An issued certificate is unchanged.
 - **Test plan:** the three-course track test; a prerequisite-skip test; an issued-certificate-immutability test.
 - **Sources:** `packages/db/src/schema.ts:355`, `:383`; certificates at `:569`.
