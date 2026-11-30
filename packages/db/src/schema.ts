@@ -4379,6 +4379,12 @@ export const linkIndexRows = table(
     displayText: text('display_text').notNull(),
     line: integer('line').notNull(),
     contentHash: text('content_hash').notNull(),
+    /** Which step of the fixed resolution order matched (KNW-247). */
+    resolvedKind: text('resolved_kind').$type<
+      'page-id' | 'block-id' | 'heading-id' | 'alias' | 'title' | 'none'
+    >(),
+    /** The text the person typed, kept so a rename needs no re-parse. */
+    typedTarget: text('typed_target'),
     createdAt: integer('created_at').notNull(),
   },
   (t) => [

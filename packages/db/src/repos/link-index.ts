@@ -36,6 +36,10 @@ export interface LinkIndexRecord {
   displayText: string
   line: number
   contentHash: string
+  /** Which step of the fixed resolution order matched; null on rows written before KNW-247. */
+  resolvedKind?: 'page-id' | 'block-id' | 'heading-id' | 'alias' | 'title' | 'none' | null
+  /** The text the person typed, so a rename can be explained without re-parsing the body. */
+  typedTarget?: string | null
 }
 
 /** Replace every row of one page, so a rebuild of that page is atomic from the reader's view. */
@@ -68,6 +72,8 @@ export function replacePageLinkRows(
         displayText: row.displayText,
         line: row.line,
         contentHash: row.contentHash,
+        resolvedKind: row.resolvedKind ?? null,
+        typedTarget: row.typedTarget ?? null,
         createdAt: now,
       })),
     )
@@ -99,6 +105,8 @@ export function listPageLinkRows(
       displayText: row.displayText,
       line: row.line,
       contentHash: row.contentHash,
+      resolvedKind: row.resolvedKind ?? null,
+      typedTarget: row.typedTarget ?? null,
     }))
 }
 
@@ -130,6 +138,8 @@ export function listBacklinkRows(
       displayText: row.displayText,
       line: row.line,
       contentHash: row.contentHash,
+      resolvedKind: row.resolvedKind ?? null,
+      typedTarget: row.typedTarget ?? null,
     }))
 }
 
