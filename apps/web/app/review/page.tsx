@@ -65,6 +65,7 @@ import {
   type SuccessiveState,
 } from '@learning-hub/core/practice'
 import { apiGet, apiSend } from '@/lib/transport'
+import { ReviewCapNotice } from '@/components/ReviewCapNotice'
 import { ExercisePractice, type PracticeResponse } from '@/ui/exercises'
 import {
   Button,
@@ -202,6 +203,8 @@ interface SessionPayload {
   explicit?: boolean
   /** explicit list: how many listed cards are not due yet */
   earlyCount?: number
+  /** Due reviews held back today by deck review limits. */
+  cappedRemainder?: number
 }
 
 /** GET /api/settings response — only the learner profile's applied knobs are read here. */
@@ -1347,6 +1350,7 @@ function ReviewPageInner() {
         <ClayIn>
           <PageHeader title="Session complete" />
         </ClayIn>
+        <ReviewCapNotice remainder={session.data?.cappedRemainder} />
         <ClayPop className="panel celebrate space-y-3">
           <div className="flex items-center gap-3">
             <Sparkles className="h-8 w-8 text-status-warning-text" />
@@ -1499,7 +1503,12 @@ function ReviewPageInner() {
   }
 
   if (!current) {
-    return <div className="panel text-sm text-tertiary">No cards due in this deck.</div>
+    return (
+      <div className="space-y-3">
+        <ReviewCapNotice remainder={session.data?.cappedRemainder} />
+        <div className="panel text-sm text-tertiary">No cards due in this deck.</div>
+      </div>
+    )
   }
 
   // ─── Active card ───
@@ -1529,6 +1538,8 @@ function ReviewPageInner() {
           }
         />
       </ClayIn>
+
+      <ReviewCapNotice remainder={session.data?.cappedRemainder} />
 
       {mode === 'commute' && (
         <ClayIn className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-indigo-500/30 bg-indigo-500/10 p-3 text-xs text-indigo-300">
