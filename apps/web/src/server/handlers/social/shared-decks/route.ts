@@ -11,6 +11,7 @@ import {
   studySharedDeck,
 } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { limitRefusal, suspensionRefusal } from '@/server/social/write-guard'
 
 const alias = z.string().trim().min(1).max(60)
 const shareId = z.string().min(1).max(64)
@@ -60,6 +61,20 @@ export const POST = withRoute(async (req: Request) => {
     )
 
   if (body.action === 'share') {
+    const blocked = suspensionRefusal(body.guildId, body.alias, now)
+    if (blocked) {
+      return Response.json(
+        { ok: false, error: blocked.error, detail: blocked.detail },
+        { status: blocked.status },
+      )
+    }
+    const over = limitRefusal(body.alias, 'publish', now)
+    if (over) {
+      return Response.json(
+        { ok: false, error: over.error, detail: over.detail },
+        { status: over.status },
+      )
+    }
     const res = shareDeckToGuild({
       id: newId(),
       guildId: body.guildId,

@@ -12,6 +12,7 @@ import {
   setGuildMemberLimit,
 } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { limitRefusal, suspensionRefusal } from '@/server/social/write-guard'
 
 const alias = z.string().trim().min(1).max(60)
 const guildId = z.number().int().positive()
@@ -61,6 +62,20 @@ export const POST = withRoute(async (req: Request) => {
     )
 
   if (body.action === 'join') {
+    const blocked = suspensionRefusal(body.guildId, body.alias, now)
+    if (blocked) {
+      return Response.json(
+        { ok: false, error: blocked.error, detail: blocked.detail },
+        { status: blocked.status },
+      )
+    }
+    const over = limitRefusal(body.alias, 'join_request', now)
+    if (over) {
+      return Response.json(
+        { ok: false, error: over.error, detail: over.detail },
+        { status: over.status },
+      )
+    }
     const res = joinGuildWithWaitlist(body.guildId, body.alias, now)
     return res.ok ? Response.json({ ...res }) : fail(res.error)
   }
