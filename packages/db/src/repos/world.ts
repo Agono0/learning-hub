@@ -253,6 +253,7 @@ export const COIN_REASONS = [
   'daily_study_goal',
   'welcome_bonus',
   'arena_session',
+  'study_quest_reward',
 ] as const
 
 export function recordCoinTransaction(data: {

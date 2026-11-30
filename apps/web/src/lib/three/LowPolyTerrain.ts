@@ -247,6 +247,7 @@ export interface TerrainOptions {
 export function createLowPolyTerrain(options: TerrainOptions = {}): {
   group: THREE.Group
   update: (elapsed: number) => void
+  dispose: () => void
 } {
   const quality = options.quality ?? 'high'
   const terrainGroup = new THREE.Group()
