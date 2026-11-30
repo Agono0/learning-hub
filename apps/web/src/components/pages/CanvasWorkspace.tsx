@@ -15,13 +15,24 @@ import {
   addCard,
   anchorPoint,
   canvasBounds,
+  canvasCssColor,
+  CANVAS_PRESET_COLORS,
+  clampZoom,
   connectCards,
+  duplicateCard,
   edgePath,
+  fitZoom,
   moveCard,
+  newCanvasId,
   removeCard,
   removeEdge,
   resizeCard,
+  setCardColor,
   setCardText,
+  setEdgeArrow,
+  setEdgeColor,
+  setEdgeLabel,
+  setGroupLabel,
   type CanvasDoc,
   type CanvasNode,
 } from '@learning-hub/core/vault/index'
@@ -64,6 +75,9 @@ export function CanvasWorkspace() {
   const [pagePick, setPagePick] = useState('')
   const [filePick, setFilePick] = useState('')
   const [linkText, setLinkText] = useState('')
+  // Zoom is a CSS scale on the drawing; pointer deltas are divided by it so drags stay 1:1.
+  const [zoom, setZoom] = useState(1)
+  const surface = useRef<HTMLDivElement | null>(null)
   const drag = useRef<{ id: string; mode: 'move' | 'resize'; x: number; y: number } | null>(null)
   const importInput = useRef<HTMLInputElement>(null)
 
@@ -203,8 +217,8 @@ export function CanvasWorkspace() {
   function onPointerMove(e: React.PointerEvent) {
     const d = drag.current
     if (!d) return
-    const dx = e.clientX - d.x
-    const dy = e.clientY - d.y
+    const dx = (e.clientX - d.x) / zoom
+    const dy = (e.clientY - d.y) / zoom
     if (dx === 0 && dy === 0) return
     d.x = e.clientX
     d.y = e.clientY
@@ -416,109 +430,220 @@ export function CanvasWorkspace() {
               >
                 {t('vault.canvas.removeCard')}
               </button>
+              <button
+                type="button"
+                className={btn}
+                onClick={() => {
+                  const id = newCanvasId()
+                  edit(duplicateCard(doc, sel.id, id))
+                  setSelected(id)
+                }}
+              >
+                {t('vault.canvas.duplicate')}
+              </button>
+              <div role="group" aria-label={t('vault.canvas.colorLabel')} className="flex gap-1">
+                <button
+                  type="button"
+                  className={`${btn} text-xs`}
+                  aria-pressed={!sel.color}
+                  onClick={() => edit(setCardColor(doc, sel.id, undefined))}
+                >
+                  {t('vault.canvas.color.none')}
+                </button>
+                {PRESET_KEYS.map(([id, key]) => (
+                  <button
+                    key={id}
+                    type="button"
+                    title={t(key)}
+                    aria-label={t(key)}
+                    aria-pressed={sel.color === id}
+                    className={`h-11 w-11 rounded-lg border-2 ${
+                      sel.color === id ? 'border-sky-600' : 'border-transparent'
+                    }`}
+                    style={{ backgroundColor: CANVAS_PRESET_COLORS[id] }}
+                    onClick={() => edit(setCardColor(doc, sel.id, id))}
+                  />
+                ))}
+              </div>
+              {sel.type === 'group' && (
+                <input
+                  className={field}
+                  aria-label={t('vault.canvas.groupLabel')}
+                  value={sel.label ?? ''}
+                  onChange={(e) => edit(setGroupLabel(doc, sel.id, e.target.value))}
+                />
+              )}
               {doc.edges
                 .filter((e) => e.fromNode === sel.id || e.toNode === sel.id)
-                .map((e) => (
-                  <button
-                    key={e.id}
-                    type="button"
-                    className={btn}
-                    onClick={() => edit(removeEdge(doc, e.id))}
-                  >
-                    {t('vault.canvas.removeEdge', {
-                      name: nodeTitle(
-                        nodeById.get(e.fromNode === sel.id ? e.toNode : e.fromNode),
-                        pageById,
-                        fileById,
-                        t,
-                      ),
-                    })}
-                  </button>
-                ))}
+                .map((e) => {
+                  const name = nodeTitle(
+                    nodeById.get(e.fromNode === sel.id ? e.toNode : e.fromNode),
+                    pageById,
+                    fileById,
+                    t,
+                  )
+                  return (
+                    <span key={e.id} className="flex flex-wrap items-center gap-1">
+                      <input
+                        className={field}
+                        aria-label={t('vault.canvas.edgeLabel', { name })}
+                        value={e.label ?? ''}
+                        onChange={(ev) => edit(setEdgeLabel(doc, e.id, ev.target.value))}
+                      />
+                      <select
+                        className={field}
+                        aria-label={t('vault.canvas.edgeColor', { name })}
+                        value={e.color && CANVAS_PRESET_COLORS[e.color] ? e.color : ''}
+                        onChange={(ev) => edit(setEdgeColor(doc, e.id, ev.target.value))}
+                      >
+                        <option value="">{t('vault.canvas.color.none')}</option>
+                        {PRESET_KEYS.map(([id, key]) => (
+                          <option key={id} value={id}>
+                            {t(key)}
+                          </option>
+                        ))}
+                      </select>
+                      <label className="flex min-h-11 items-center gap-1 text-xs">
+                        <input
+                          type="checkbox"
+                          checked={e.fromEnd === 'arrow'}
+                          aria-label={t('vault.canvas.edgeStartArrow', { name })}
+                          onChange={(ev) =>
+                            edit(setEdgeArrow(doc, e.id, 'from', ev.target.checked))
+                          }
+                        />
+                      </label>
+                      <button
+                        type="button"
+                        className={btn}
+                        onClick={() => edit(removeEdge(doc, e.id))}
+                      >
+                        {t('vault.canvas.removeEdge', { name })}
+                      </button>
+                    </span>
+                  )
+                })}
             </div>
           )}
           <div
+            className="flex items-center gap-2"
+            role="group"
+            aria-label={t('vault.canvas.zoomLevel', { percent: Math.round(zoom * 100) })}
+          >
+            <button type="button" className={btn} onClick={() => setZoom(clampZoom(zoom / 1.25))}>
+              {t('vault.canvas.zoomOut')}
+            </button>
+            <button type="button" className={btn} onClick={() => setZoom(clampZoom(zoom * 1.25))}>
+              {t('vault.canvas.zoomIn')}
+            </button>
+            <button
+              type="button"
+              className={btn}
+              onClick={() =>
+                setZoom(
+                  fitZoom(
+                    b,
+                    surface.current?.clientWidth ?? size.w,
+                    surface.current?.clientHeight ?? size.h,
+                  ),
+                )
+              }
+            >
+              {t('vault.canvas.zoomFit')}
+            </button>
+            <span className="text-xs" data-testid="canvas-zoom">
+              {t('vault.canvas.zoomLevel', { percent: Math.round(zoom * 100) })}
+            </span>
+          </div>
+          <div
+            ref={surface}
             className="relative max-h-[70vh] overflow-auto rounded-2xl border border-neutral-200 dark:border-neutral-700"
             data-testid="canvas-surface"
             onPointerMove={onPointerMove}
             onPointerUp={() => (drag.current = null)}
             onPointerDown={() => setSelected(null)}
           >
-            <div className="relative" style={{ width: size.w, height: size.h }}>
-              <svg
-                className="pointer-events-none absolute inset-0"
-                width={size.w}
-                height={size.h}
-                aria-hidden="true"
+            <div style={{ width: size.w * zoom, height: size.h * zoom }}>
+              <div
+                className="relative origin-top-left"
+                style={{ width: size.w, height: size.h, transform: `scale(${zoom})` }}
               >
-                {doc.edges.map((e) => {
-                  const a = nodeById.get(e.fromNode)
-                  const c = nodeById.get(e.toNode)
-                  if (!a || !c) return null
-                  const fs = e.fromSide ?? 'right'
-                  const ts = e.toSide ?? 'left'
-                  const p1 = anchorPoint(a, fs)
-                  const p2 = anchorPoint(c, ts)
-                  const d = edgePath(
-                    { x: p1.x - origin.x, y: p1.y - origin.y },
-                    fs,
-                    { x: p2.x - origin.x, y: p2.y - origin.y },
-                    ts,
-                  )
-                  return (
-                    <path
-                      key={e.id}
-                      d={d}
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth={2}
-                      opacity={0.6}
-                    />
-                  )
-                })}
-              </svg>
-              {doc.nodes.map((n) => (
-                <div
-                  key={n.id}
-                  role="group"
-                  tabIndex={0}
-                  aria-label={t('vault.canvas.cardLabel', {
-                    type: t(CARD_TYPE_KEYS[n.type]),
-                    name: nodeTitle(n, pageById, fileById, t),
-                  })}
-                  data-testid={`card-${n.type}`}
-                  className={`absolute overflow-hidden rounded-xl border bg-white p-2 text-sm text-neutral-900 dark:bg-neutral-900 dark:text-neutral-100 ${
-                    selected === n.id
-                      ? 'border-2 border-sky-600'
-                      : n.type === 'group'
-                        ? 'border-dashed border-neutral-400 bg-transparent dark:bg-transparent'
-                        : 'border-neutral-300 dark:border-neutral-600'
-                  }`}
-                  style={{
-                    left: n.x - origin.x,
-                    top: n.y - origin.y,
-                    width: n.width,
-                    height: n.height,
-                    touchAction: 'none',
-                  }}
-                  onPointerDown={(e) => onPointerDown(e, n, 'move')}
-                  onKeyDown={(e) => onKey(e, n)}
-                  onFocus={() => setSelected(n.id)}
+                <svg
+                  className="pointer-events-none absolute inset-0"
+                  width={size.w}
+                  height={size.h}
+                  aria-hidden="true"
                 >
-                  <CardBody
-                    n={n}
-                    pageById={pageById}
-                    fileById={fileById}
-                    onText={(text) => edit(setCardText(doc, n.id, text))}
-                    t={t}
-                  />
-                  <span
-                    aria-hidden="true"
-                    className="absolute bottom-0 end-0 h-4 w-4 cursor-nwse-resize rounded-tl bg-neutral-400"
-                    onPointerDown={(e) => onPointerDown(e, n, 'resize')}
-                  />
-                </div>
-              ))}
+                  {doc.edges.map((e) => {
+                    const a = nodeById.get(e.fromNode)
+                    const c = nodeById.get(e.toNode)
+                    if (!a || !c) return null
+                    const fs = e.fromSide ?? 'right'
+                    const ts = e.toSide ?? 'left'
+                    const p1 = anchorPoint(a, fs)
+                    const p2 = anchorPoint(c, ts)
+                    const d = edgePath(
+                      { x: p1.x - origin.x, y: p1.y - origin.y },
+                      fs,
+                      { x: p2.x - origin.x, y: p2.y - origin.y },
+                      ts,
+                    )
+                    return (
+                      <path
+                        key={e.id}
+                        d={d}
+                        fill="none"
+                        stroke={canvasCssColor(e.color) ?? 'currentColor'}
+                        strokeWidth={2}
+                        opacity={e.color ? 1 : 0.6}
+                      />
+                    )
+                  })}
+                </svg>
+                {doc.nodes.map((n) => (
+                  <div
+                    key={n.id}
+                    role="group"
+                    tabIndex={0}
+                    aria-label={t('vault.canvas.cardLabel', {
+                      type: t(CARD_TYPE_KEYS[n.type]),
+                      name: nodeTitle(n, pageById, fileById, t),
+                    })}
+                    data-testid={`card-${n.type}`}
+                    className={`absolute overflow-hidden rounded-xl border bg-white p-2 text-sm text-neutral-900 dark:bg-neutral-900 dark:text-neutral-100 ${
+                      selected === n.id
+                        ? 'border-2 border-sky-600'
+                        : n.type === 'group'
+                          ? 'border-dashed border-neutral-400 bg-transparent dark:bg-transparent'
+                          : 'border-neutral-300 dark:border-neutral-600'
+                    }`}
+                    style={{
+                      ...(canvasCssColor(n.color) ? { borderColor: canvasCssColor(n.color) } : {}),
+                      left: n.x - origin.x,
+                      top: n.y - origin.y,
+                      width: n.width,
+                      height: n.height,
+                      touchAction: 'none',
+                    }}
+                    onPointerDown={(e) => onPointerDown(e, n, 'move')}
+                    onKeyDown={(e) => onKey(e, n)}
+                    onFocus={() => setSelected(n.id)}
+                  >
+                    <CardBody
+                      n={n}
+                      pageById={pageById}
+                      fileById={fileById}
+                      onText={(text) => edit(setCardText(doc, n.id, text))}
+                      t={t}
+                    />
+                    <span
+                      aria-hidden="true"
+                      className="absolute bottom-0 end-0 h-4 w-4 cursor-nwse-resize rounded-tl bg-neutral-400"
+                      onPointerDown={(e) => onPointerDown(e, n, 'resize')}
+                    />
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </div>
@@ -527,6 +652,16 @@ export function CanvasWorkspace() {
     </main>
   )
 }
+
+/** Preset color ids with literal catalog keys, so the catalog scan sees each one. */
+const PRESET_KEYS: [string, string][] = [
+  ['1', 'vault.canvas.color.1'],
+  ['2', 'vault.canvas.color.2'],
+  ['3', 'vault.canvas.color.3'],
+  ['4', 'vault.canvas.color.4'],
+  ['5', 'vault.canvas.color.5'],
+  ['6', 'vault.canvas.color.6'],
+]
 
 /** Literal keys (not built from the type) so the catalog scan sees every one. */
 const CARD_TYPE_KEYS: Record<CanvasNode['type'], string> = {
