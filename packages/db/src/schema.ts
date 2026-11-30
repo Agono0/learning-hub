@@ -5096,3 +5096,44 @@ export const communityReports = table(
   (t) => [index('community_reports_item_idx').on(t.itemId, t.state)],
 )
 export type CommunityReportRow = typeof communityReports.$inferSelect
+
+/** One message in a group room; a reply points at its thread's root (SOC-1701, SOC-1702). */
+export const groupMessages = table(
+  'group_messages',
+  {
+    id: text('id').primaryKey(),
+    guildId: integer('guild_id').notNull(),
+    author: text('author').notNull(),
+    body: text('body').notNull(),
+    parentId: text('parent_id'),
+    createdAt: integer('created_at').notNull(),
+    editedAt: integer('edited_at'),
+    deletedAt: integer('deleted_at'),
+  },
+  (t) => [index('group_messages_guild_idx').on(t.guildId, t.createdAt)],
+)
+export type GroupMessageRow = typeof groupMessages.$inferSelect
+
+/** A resolved mention: one row per person per message, so a repeat never doubles it (SOC-1701). */
+export const messageMentions = table(
+  'message_mentions',
+  {
+    id: text('id').primaryKey(),
+    messageId: text('message_id').notNull(),
+    guildId: integer('guild_id').notNull(),
+    mentioned: text('mentioned').notNull(),
+    resolved: integer('resolved').notNull().default(1),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [index('message_mentions_person_idx').on(t.mentioned, t.guildId)],
+)
+export type MessageMentionRow = typeof messageMentions.$inferSelect
+
+/** One read position per person per group, which is what the unread count comes from (SOC-1704). */
+export const groupReadPositions = table('group_read_positions', {
+  guildId: integer('guild_id').notNull(),
+  reader: text('reader').notNull(),
+  lastReadMessageId: text('last_read_message_id'),
+  lastReadAt: integer('last_read_at').notNull(),
+})
+export type GroupReadPositionRow = typeof groupReadPositions.$inferSelect

@@ -89,6 +89,7 @@ import { copyrightMigration } from './149-copyright'
 import { communityItemsMigration } from './150-community-items'
 import { communityCopiesMigration } from './151-community-copies'
 import { communityReportsMigration } from './152-community-reports'
+import { groupMessagesMigration } from './153-group-messages'
 import type { Migration } from './runner'
 import { plansUsageMigration } from './042-plans-usage'
 import { planLifecycleMigration } from './043-plan-lifecycle'
@@ -192,6 +193,7 @@ export const MIGRATIONS: readonly Migration[] = [
   communityItemsMigration,
   communityCopiesMigration,
   communityReportsMigration,
+  groupMessagesMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
