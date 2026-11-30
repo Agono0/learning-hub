@@ -618,7 +618,7 @@ export const CALIBRATED_ANALOGICAL_SUITES: Record<string, AnalogicalTransferSuit
  * Analyzes entity 1-to-1 correspondence, relational predicate alignment,
  * Gentner systematicity score, and convergence schema maturity.
  */
-/** Systematicity at or above this marks a suite complete; the studio chime and success badge use it too. */
+/** Systematicity at or above this marks a suite complete. The studio chime (75) and badge (80) keep their own marks. */
 export const ANALOGY_PASS_SYSTEMATICITY = 70
 /** Systematicity at or above this (with schema maturity 70) earns the strongest feedback. */
 export const ANALOGY_STRONG_SYSTEMATICITY = 80

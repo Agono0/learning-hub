@@ -14,7 +14,6 @@
 import React, { useMemo, useState } from 'react'
 import {
   AnalogicalTransferSession,
-  ANALOGY_PASS_SYSTEMATICITY,
   AnalogicalTransferSuite,
   CALIBRATED_ANALOGICAL_SUITES,
   exportAnalogicalToFSRSCards,
@@ -64,6 +63,10 @@ function playStudioAudio(freq: number, duration = 0.15, type: OscillatorType = '
       // Audio fallback
     })
 }
+
+/** Studio feedback marks, kept as they shipped; the suite pass mark is separate (ANALOGY_PASS_SYSTEMATICITY in core). */
+const STUDIO_CHIME_SYSTEMATICITY = 75
+const STUDIO_BADGE_SUCCESS_SYSTEMATICITY = 80
 
 export function AnalogicalTransferStudio({
   initialSuites = CALIBRATED_ANALOGICAL_SUITES,
@@ -125,7 +128,7 @@ export function AnalogicalTransferStudio({
     session.setSchemaText(schemaText)
     const telemetry = session.evaluateCurrentMapping()
 
-    if (telemetry && telemetry.systematicityScore >= ANALOGY_PASS_SYSTEMATICITY) {
+    if (telemetry && telemetry.systematicityScore >= STUDIO_CHIME_SYSTEMATICITY) {
       hapticMedium()
       playStudioAudio(659.25, 0.25, 'sine') // E5 chime
     } else {
@@ -542,7 +545,7 @@ export function AnalogicalTransferStudio({
                   <span className="text-xs font-bold text-slate-200">Gentner Evaluation:</span>
                   <Badge
                     tone={
-                      currentTelemetry.systematicityScore >= ANALOGY_PASS_SYSTEMATICITY
+                      currentTelemetry.systematicityScore >= STUDIO_BADGE_SUCCESS_SYSTEMATICITY
                         ? 'success'
                         : 'warning'
                     }
