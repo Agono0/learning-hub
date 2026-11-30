@@ -22,6 +22,16 @@ const FALLBACK: Record<string, string> = {
   'metrics.cross': 'Pairs worth linking across topics',
   'metrics.none': 'Nothing here yet.',
   'metrics.failed': 'The graph metrics could not be read.',
+  'report.bridges': 'Bridge pages',
+  'report.orphans': 'Pages with no links',
+  'report.pairs': 'Pairs to link',
+  'report.broken-links': 'Broken links',
+  'report.empty': 'Nothing in this report.',
+  'report.capped': 'Showing the first {shown} of {total}.',
+  'report.too-small': 'This report needs at least {min} pages.',
+  'report.close': 'Close the report',
+  'report.failed': 'The report could not be read.',
+  'report.pair': '{a} and {b} share {count} neighbours',
 }
 
 const t0: Translate = (key, params) => {
@@ -59,8 +69,83 @@ export interface GraphMetricsPayload {
 
 const pct = (v: number) => `${Math.round(v * 100)}%`
 
+export type GraphReportKind = 'bridges' | 'orphans' | 'pairs' | 'broken-links'
+
+export interface GraphReport {
+  kind: GraphReportKind
+  rows: { id: string; title: string; otherId?: string; otherTitle?: string; count: number }[]
+  total: number
+  capped: boolean
+  tooSmall?: true
+  minPages?: number
+}
+
+/** One report as it renders: the rows, what was left out, and the too-small case. */
+export function GraphReportView({
+  report,
+  onClose,
+  t = t0,
+}: {
+  report: GraphReport
+  onClose?: () => void
+  t?: Translate
+}) {
+  return (
+    <div className="mt-3 rounded-xl border border-neutral-300/60 p-3 dark:border-neutral-600/60">
+      <div className="flex items-center justify-between gap-2">
+        <h3 className="text-xs font-medium">{t(`report.${report.kind}`)}</h3>
+        <button type="button" className="min-h-9 text-xs underline" onClick={onClose}>
+          {t('report.close')}
+        </button>
+      </div>
+      {report.tooSmall ? (
+        <p className="mt-1 text-xs opacity-60">
+          {t('report.too-small', { min: report.minPages ?? 0 })}
+        </p>
+      ) : report.rows.length === 0 ? (
+        <p className="mt-1 text-xs opacity-60">{t('report.empty')}</p>
+      ) : (
+        <ul className="mt-1 space-y-1 text-xs">
+          {report.rows.map((row) =>
+            row.otherTitle === undefined ? (
+              <li
+                key={row.id}
+              >{`${row.title || row.id}${row.count > 0 ? `: ${row.count}` : ''}`}</li>
+            ) : (
+              <li key={`${row.id}-${row.otherId}`}>
+                {t('report.pair', {
+                  a: row.title || row.id,
+                  b: row.otherTitle || row.otherId || '',
+                  count: row.count,
+                })}
+              </li>
+            ),
+          )}
+        </ul>
+      )}
+      {report.capped && (
+        <p className="mt-1 text-xs opacity-60">
+          {t('report.capped', { shown: report.rows.length, total: report.total })}
+        </p>
+      )}
+    </div>
+  )
+}
+
 /** The metrics as they render, from one payload. */
-export function GraphMetricsView({ data, t = t0 }: { data: GraphMetricsPayload; t?: Translate }) {
+export function GraphMetricsView({
+  data,
+  report = null,
+  onOpenReport,
+  onCloseReport,
+  t = t0,
+}: {
+  data: GraphMetricsPayload
+  report?: GraphReport | null
+  onOpenReport?: (kind: GraphReportKind) => void
+  onCloseReport?: () => void
+  t?: Translate
+}) {
   const { metrics } = data
   return (
     <section
@@ -148,6 +233,20 @@ export function GraphMetricsView({ data, t = t0 }: { data: GraphMetricsPayload; 
         </>
       )}
 
+      <div className="mt-4 flex flex-wrap gap-2">
+        {(['bridges', 'orphans', 'pairs', 'broken-links'] as GraphReportKind[]).map((kind) => (
+          <button
+            key={kind}
+            type="button"
+            className="min-h-9 rounded-lg border border-neutral-300/70 px-2 text-xs dark:border-neutral-600/70"
+            onClick={() => onOpenReport?.(kind)}
+          >
+            {t(`report.${kind}`)}
+          </button>
+        ))}
+      </div>
+      {report === null ? null : <GraphReportView report={report} onClose={onCloseReport} t={t} />}
+
       {data.crossPairs.length > 0 && (
         <>
           <h3 className="mt-4 text-xs font-medium">{t('metrics.cross')}</h3>
@@ -173,6 +272,7 @@ export function GraphMetricsPanel({
   const translate = t ?? t0
   const [data, setData] = useState<GraphMetricsPayload | null>(null)
   const [failed, setFailed] = useState(false)
+  const [report, setReport] = useState<GraphReport | null>(null)
 
   const load = useCallback(async () => {
     if (!workspaceId) return
@@ -188,6 +288,19 @@ export function GraphMetricsPanel({
     void load()
   }, [load])
 
+  const openReport = useCallback(
+    async (kind: GraphReportKind) => {
+      if (!workspaceId) return
+      try {
+        setReport(await apiGet<GraphReport>(`/api/pages/graph/${kind}`, { workspaceId }))
+        setFailed(false)
+      } catch {
+        setFailed(true)
+      }
+    },
+    [workspaceId],
+  )
+
   if (failed)
     return (
       <p role="alert" className="mt-4 text-xs text-rose-600 dark:text-rose-400">
@@ -195,5 +308,13 @@ export function GraphMetricsPanel({
       </p>
     )
   if (data === null) return null
-  return <GraphMetricsView data={data} t={translate} />
+  return (
+    <GraphMetricsView
+      data={data}
+      report={report}
+      onOpenReport={(kind) => void openReport(kind)}
+      onCloseReport={() => setReport(null)}
+      t={translate}
+    />
+  )
 }

@@ -7,7 +7,9 @@ import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import {
   GraphMetricsView,
+  GraphReportView,
   type GraphMetricsPayload,
+  type GraphReport,
 } from '../src/components/pages/GraphMetricsPanel'
 
 const base: GraphMetricsPayload = {
@@ -84,5 +86,61 @@ describe('graph metrics panel', () => {
       crossPairs: [],
     })
     expect(empty).toContain('Nothing here yet.')
+  })
+})
+
+describe('graph report view', () => {
+  const report = (over: Partial<GraphReport> = {}): GraphReport => ({
+    kind: 'orphans',
+    rows: [{ id: 'page-d', title: 'Lonely', count: 0 }],
+    total: 1,
+    capped: false,
+    ...over,
+  })
+
+  it('lists the rows of a report', () => {
+    const html = renderToStaticMarkup(React.createElement(GraphReportView, { report: report() }))
+    expect(html).toContain('Pages with no links')
+    expect(html).toContain('Lonely')
+    expect(html).toContain('Close the report')
+  })
+
+  it('shows the pair rows with the shared count', () => {
+    const html = renderToStaticMarkup(
+      React.createElement(GraphReportView, {
+        report: report({
+          kind: 'pairs',
+          rows: [{ id: 'a', title: 'Garden', otherId: 'b', otherTitle: 'Kitchen', count: 2 }],
+        }),
+      }),
+    )
+    expect(html).toContain('Garden and Kitchen share 2 neighbours')
+  })
+
+  it('says when a report is capped and when it needs a bigger graph', () => {
+    const capped = renderToStaticMarkup(
+      React.createElement(GraphReportView, { report: report({ capped: true, total: 40 }) }),
+    )
+    expect(capped).toContain('Showing the first 1 of 40.')
+    const small = renderToStaticMarkup(
+      React.createElement(GraphReportView, {
+        report: report({ kind: 'bridges', rows: [], total: 0, tooSmall: true, minPages: 10 }),
+      }),
+    )
+    expect(small).toContain('This report needs at least 10 pages.')
+  })
+
+  it('says when a report is empty', () => {
+    const html = renderToStaticMarkup(
+      React.createElement(GraphReportView, { report: report({ rows: [], total: 0 }) }),
+    )
+    expect(html).toContain('Nothing in this report.')
+  })
+
+  it('offers the four reports as buttons', () => {
+    const html = render()
+    expect(html).toContain('Bridge pages')
+    expect(html).toContain('Pairs to link')
+    expect(html).toContain('Broken links')
   })
 })

@@ -213,6 +213,16 @@ export const en: Record<string, string> = {
   'metrics.cross': 'Pairs worth linking across topics',
   'metrics.none': 'Nothing here yet.',
   'metrics.failed': 'The graph metrics could not be read.',
+  'report.bridges': 'Bridge pages',
+  'report.orphans': 'Pages with no links',
+  'report.pairs': 'Pairs to link',
+  'report.broken-links': 'Broken links',
+  'report.empty': 'Nothing in this report.',
+  'report.capped': 'Showing the first {shown} of {total}.',
+  'report.too-small': 'This report needs at least {min} pages.',
+  'report.close': 'Close the report',
+  'report.failed': 'The report could not be read.',
+  'report.pair': '{a} and {b} share {count} neighbours',
 }
 
 export const ar: Record<string, string> = {
@@ -423,4 +433,14 @@ export const ar: Record<string, string> = {
   'metrics.cross': 'أزواج تستحق الربط بين الموضوعات',
   'metrics.none': 'لا شيء هنا بعد.',
   'metrics.failed': 'تعذر قراءة مقاييس الرسم.',
+  'report.bridges': 'صفحات الجسر',
+  'report.orphans': 'صفحات بلا روابط',
+  'report.pairs': 'أزواج تستحق الربط',
+  'report.broken-links': 'روابط مكسورة',
+  'report.empty': 'لا شيء في هذا التقرير.',
+  'report.capped': 'تظهر الأولى {shown} من {total}.',
+  'report.too-small': 'يحتاج هذا التقرير إلى {min} صفحة على الأقل.',
+  'report.close': 'أغلق التقرير',
+  'report.failed': 'تعذر قراءة التقرير.',
+  'report.pair': '{a} و{b} يشتركان في {count} جارًا',
 }
