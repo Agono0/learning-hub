@@ -384,7 +384,7 @@ export function AddTaskBar({ todayIso, tags, projects, onCreated }: AddTaskBarPr
 
       {accepted && (
         <p className="flex items-center gap-2 text-sm">
-          <Badge>{accepted.kind === 'repeat' ? 'Repeat' : 'Due'}</Badge>
+          <Badge tone="neutral">{accepted.kind === 'repeat' ? 'Repeat' : 'Due'}</Badge>
           <bdi>{accepted.raw}</bdi> ({accepted.day})
           <button type="button" className="min-h-11 underline" onClick={() => setAccepted(null)}>
             Remove
