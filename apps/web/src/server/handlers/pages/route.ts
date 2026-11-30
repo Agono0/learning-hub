@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import {
   createStoredPage,
+  getNewPageSettings,
   getStoredPage,
   listStoredPages,
   searchStoredPages,
@@ -93,8 +94,10 @@ export const POST = withRoute(async (req: Request) => {
     const workspaceId = pageScope(req)
     const locale = new URL(req.url).searchParams.get('locale') ?? 'en'
     const pages = listStoredPages(workspaceId)
+    // The workspace's stored rules are the source; a caller may still pass rules for one request.
     const settings: NewPageSettings = {
       ...DEFAULT_NEW_PAGE_SETTINGS,
+      ...getNewPageSettings(workspaceId),
       ...(body.rules ?? {}),
     }
     const liveIds = new Set(pages.map((page) => page.id))

@@ -91,6 +91,7 @@ import { dualCodingSketchesMigration } from './131-dual-coding-sketches'
 import { indexResolutionMigration } from './158-index-resolution'
 import { singleKeyShortcutsMigration } from './159-single-key-shortcuts'
 import { pageTemplatesMigration } from './160-page-templates'
+import { newPageSettingsMigration } from './161-new-page-settings'
 import type { Migration } from './runner'
 import { plansUsageMigration } from './042-plans-usage'
 import { planLifecycleMigration } from './043-plan-lifecycle'
@@ -196,6 +197,7 @@ export const MIGRATIONS: readonly Migration[] = [
   indexResolutionMigration,
   singleKeyShortcutsMigration,
   pageTemplatesMigration,
+  newPageSettingsMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

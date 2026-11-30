@@ -3036,6 +3036,12 @@ export const noteSystemSettings = table('note_system_settings', {
     .default('monday'),
   tagsIndexedAt: integer('tags_indexed_at'),
   updatedAt: integer('updated_at').notNull(),
+  // The workspace's new page rules (spec 04 PGS-122, migration 161). Null means the core default.
+  defaultParentId: text('default_parent_id'),
+  titleTemplate: text('title_template'),
+  defaultTemplateId: text('default_template_id'),
+  autofocusTitle: integer('autofocus_title', { mode: 'boolean' }),
+  autoCards: integer('auto_cards', { mode: 'boolean' }),
 })
 // ─── Ambient focus (bundle 5) ───────────────────────────────────────────────
 
