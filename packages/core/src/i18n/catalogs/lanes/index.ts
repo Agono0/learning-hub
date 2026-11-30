@@ -6,6 +6,7 @@
  */
 import * as l1 from './l1-editor-databases'
 import * as l2 from './l2-pages-graph'
+import * as l2c from './l2-pages-collab'
 import * as l3 from './l3-designer-settings'
 import * as l4 from './l4-sync-collab'
 import * as l5 from './l5-security-vault'
@@ -21,6 +22,7 @@ import * as l11 from './l11-template-builder'
 export const LANE_FILES = {
   'l1-editor-databases': l1,
   'l2-pages-graph': l2,
+  'l2-pages-collab': l2c,
   'l3-designer-settings': l3,
   'l4-sync-collab': l4,
   'l5-security-vault': l5,
