@@ -376,6 +376,15 @@ export const courses = table(
     spec: text('spec', { mode: 'json' }).$type<LhcfCourse>(),
     /** Deck holding this course's exercise cards. */
     deckId: integer('deck_id'),
+    /** Who may enrol: open, by invite or by teacher approval (LMS-083). */
+    enrollmentMode: text('enrollment_mode')
+      .$type<'open' | 'invite' | 'approval'>()
+      .notNull()
+      .default('open'),
+    /** A course is listed and enrolable only once published; null means draft. */
+    publishedAt: integer('published_at'),
+    /** Archived after enrolment: progress stays readable, new lessons do not open. */
+    archivedAt: integer('archived_at'),
     updatedAt: text('updated_at'),
     createdAt: text('created_at')
       .notNull()
@@ -5218,3 +5227,26 @@ export const guildClosures = table('guild_closures', {
   memberCount: integer('member_count').notNull().default(0),
 })
 export type GuildClosureRow = typeof guildClosures.$inferSelect
+
+/** One learner's enrolment in one course (LMS-083): state, the times that matter, last activity. */
+export const enrollments = table(
+  'enrollments',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    courseId: integer('course_id')
+      .notNull()
+      .references(() => courses.id, { onDelete: 'cascade' }),
+    userId: text('user_id').notNull(),
+    state: text('state').$type<'active' | 'requested' | 'left'>().notNull(),
+    enrolledAt: integer('enrolled_at'),
+    requestedAt: integer('requested_at'),
+    leftAt: integer('left_at'),
+    /** Shown in the learner's course list, so the list is ordered by what happened last. */
+    lastActivityAt: integer('last_activity_at'),
+  },
+  (t) => [
+    uniqueIndex('enrollments_course_user_idx').on(t.courseId, t.userId),
+    index('enrollments_user_idx').on(t.userId),
+  ],
+)
+export type EnrollmentRow = typeof enrollments.$inferSelect

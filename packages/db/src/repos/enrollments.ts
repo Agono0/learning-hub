@@ -1,0 +1,345 @@
+/**
+ * Course enrolment persistence (spec LMS-083). The rules live in `@learning-hub/core/courses`;
+ * this file reads and writes `enrollments` and the three course columns that decide who may enrol
+ * (published, archived, enrolment mode). Enrolment never charges anything, so no row here has a
+ * price or a payment field.
+ */
+import { and, desc, eq } from 'drizzle-orm'
+import {
+  approveRequest,
+  availability,
+  enrol,
+  leave,
+  leaveStatement,
+  lessonAccess,
+  progressReadable,
+  type CourseForEnrolment,
+  type EnrolmentAvailability,
+  type EnrolmentErrorCode,
+  type EnrolmentMode,
+  type EnrolmentRecord,
+  type EnrolmentState,
+  type LessonAccess,
+} from '@learning-hub/core/courses'
+import { getDb, type LearningHubDB } from '../index'
+import { courses, enrollments } from '../schema'
+
+export type EnrolmentFailure = EnrolmentErrorCode | 'unknown_course'
+
+function factsOf(row: {
+  publishedAt: number | null
+  archivedAt: number | null
+  enrollmentMode: EnrolmentMode
+}): CourseForEnrolment {
+  return {
+    published: row.publishedAt !== null,
+    archived: row.archivedAt !== null,
+    mode: row.enrollmentMode,
+  }
+}
+
+function recordOf(row: typeof enrollments.$inferSelect | undefined): EnrolmentRecord | null {
+  if (!row) return null
+  return {
+    state: row.state,
+    enrolledAt: row.enrolledAt,
+    requestedAt: row.requestedAt,
+    leftAt: row.leftAt,
+    lastActivityAt: row.lastActivityAt,
+  }
+}
+
+export function enrolmentOf(
+  courseId: number,
+  userId: string,
+  database?: LearningHubDB,
+): EnrolmentRecord | null {
+  const db = database ?? getDb()
+  const row = db
+    .select()
+    .from(enrollments)
+    .where(and(eq(enrollments.courseId, courseId), eq(enrollments.userId, userId)))
+    .all()[0]
+  return recordOf(row)
+}
+
+export interface CourseEnrolmentView {
+  courseId: number
+  title: string
+  availability: EnrolmentAvailability
+  record: EnrolmentRecord | null
+  /** The sentence the course page states about leaving, before the learner acts. */
+  leaveStatement: string
+  lessonAccess: LessonAccess
+}
+
+/** What the course page needs: the rule stated before the action, and the learner's own state. */
+export function courseEnrolmentView(
+  courseId: number,
+  userId: string,
+  now: number = Date.now(),
+  database?: LearningHubDB,
+): CourseEnrolmentView | null {
+  const db = database ?? getDb()
+  const row = db.select().from(courses).where(eq(courses.id, courseId)).all()[0]
+  if (!row) return null
+  const facts = factsOf(row)
+  const record = enrolmentOf(courseId, userId, db)
+  return {
+    courseId,
+    title: row.title,
+    availability: availability(facts, record),
+    record,
+    leaveStatement: leaveStatement(),
+    lessonAccess: lessonAccess(facts, record, now),
+  }
+}
+
+export type EnrolOutcome =
+  | { ok: true; state: 'active' | 'requested'; at: number; restarted: boolean }
+  | { ok: false; error: { code: EnrolmentFailure } }
+
+/** One action for an open course, a request with a time for a course by approval. */
+export function enrolInCourse(
+  input: { courseId: number; userId: string; invited?: boolean },
+  now: number = Date.now(),
+  database?: LearningHubDB,
+): EnrolOutcome {
+  const db = database ?? getDb()
+  const row = db.select().from(courses).where(eq(courses.id, input.courseId)).all()[0]
+  if (!row) return { ok: false, error: { code: 'unknown_course' } }
+  const facts = { ...factsOf(row), invited: input.invited }
+  const decision = enrol(facts, enrolmentOf(input.courseId, input.userId, db), now)
+  if (!decision.ok) return decision
+  const values = {
+    state: decision.state,
+    enrolledAt: decision.state === 'active' ? now : null,
+    requestedAt: decision.state === 'requested' ? now : null,
+    leftAt: null,
+    lastActivityAt: now,
+  }
+  const existing = db
+    .select({ id: enrollments.id })
+    .from(enrollments)
+    .where(and(eq(enrollments.courseId, input.courseId), eq(enrollments.userId, input.userId)))
+    .all()[0]
+  if (existing) {
+    db.update(enrollments).set(values).where(eq(enrollments.id, existing.id)).run()
+  } else {
+    db.insert(enrollments)
+      .values({ courseId: input.courseId, userId: input.userId, ...values })
+      .run()
+  }
+  return decision
+}
+
+function transition(
+  input: { courseId: number; userId: string },
+  now: number,
+  db: LearningHubDB,
+  decide: (
+    record: EnrolmentRecord | null,
+  ) => { ok: true } | { ok: false; error: { code: EnrolmentErrorCode } },
+  values: (at: number) => Partial<typeof enrollments.$inferInsert>,
+): { ok: true; at: number } | { ok: false; error: { code: EnrolmentFailure } } {
+  const record = enrolmentOf(input.courseId, input.userId, db)
+  const decision = decide(record)
+  if (!decision.ok) return decision
+  db.update(enrollments)
+    .set(values(now))
+    .where(and(eq(enrollments.courseId, input.courseId), eq(enrollments.userId, input.userId)))
+    .run()
+  return { ok: true, at: now }
+}
+
+/** A learner leaves; their progress stays readable for the stated window. */
+export function leaveCourse(
+  input: { courseId: number; userId: string },
+  now: number = Date.now(),
+  database?: LearningHubDB,
+): { ok: true; at: number } | { ok: false; error: { code: EnrolmentFailure } } {
+  const db = database ?? getDb()
+  return transition(
+    input,
+    now,
+    db,
+    (record) => leave(record, now),
+    (at) => ({
+      state: 'left',
+      leftAt: at,
+      lastActivityAt: at,
+    }),
+  )
+}
+
+/** A teacher approves a request; the request time stays as the record of asking. */
+export function approveEnrolment(
+  input: { courseId: number; userId: string },
+  now: number = Date.now(),
+  database?: LearningHubDB,
+): { ok: true; at: number } | { ok: false; error: { code: EnrolmentFailure } } {
+  const db = database ?? getDb()
+  return transition(
+    input,
+    now,
+    db,
+    (record) => approveRequest(record, now),
+    (at) => ({
+      state: 'active',
+      enrolledAt: at,
+      lastActivityAt: at,
+    }),
+  )
+}
+
+/** Bumps the activity time so the learner's list shows which course they touched last. */
+export function touchEnrolment(
+  courseId: number,
+  userId: string,
+  now: number = Date.now(),
+  database?: LearningHubDB,
+): void {
+  const db = database ?? getDb()
+  db.update(enrollments)
+    .set({ lastActivityAt: now })
+    .where(and(eq(enrollments.courseId, courseId), eq(enrollments.userId, userId)))
+    .run()
+}
+
+export interface LearnerCourseRow {
+  courseId: number
+  title: string
+  state: EnrolmentState
+  enrolledAt: number | null
+  leftAt: number | null
+  lastActivityAt: number | null
+  /** False once the leave window has passed, so the list can say the progress is gone. */
+  progressReadable: boolean
+}
+
+/** Every course this learner is enrolled in, requested or recently left, newest activity first. */
+export function listLearnerCourses(
+  userId: string,
+  now: number = Date.now(),
+  database?: LearningHubDB,
+): LearnerCourseRow[] {
+  const db = database ?? getDb()
+  return db
+    .select({
+      courseId: enrollments.courseId,
+      title: courses.title,
+      state: enrollments.state,
+      enrolledAt: enrollments.enrolledAt,
+      leftAt: enrollments.leftAt,
+      lastActivityAt: enrollments.lastActivityAt,
+    })
+    .from(enrollments)
+    .innerJoin(courses, eq(courses.id, enrollments.courseId))
+    .where(eq(enrollments.userId, userId))
+    .orderBy(desc(enrollments.lastActivityAt))
+    .all()
+    .map((row) => ({
+      ...row,
+      progressReadable: progressReadable(
+        {
+          state: row.state,
+          enrolledAt: row.enrolledAt,
+          requestedAt: null,
+          leftAt: row.leftAt,
+          lastActivityAt: row.lastActivityAt,
+        },
+        now,
+      ),
+    }))
+}
+
+/** The catalogue a learner browses: published, not archived, so a draft course never appears. */
+export function listEnrolableCourses(database?: LearningHubDB): {
+  courseId: number
+  title: string
+  availability: EnrolmentAvailability
+}[] {
+  const db = database ?? getDb()
+  return db
+    .select()
+    .from(courses)
+    .orderBy(desc(courses.publishedAt))
+    .all()
+    .filter((row) => row.publishedAt !== null && row.archivedAt === null)
+    .map((row) => ({
+      courseId: row.id,
+      title: row.title,
+      availability: availability(factsOf(row)),
+    }))
+}
+
+/** The teacher's side of the same state, for the course's enrolment list. */
+export function listCourseEnrolments(
+  courseId: number,
+  database?: LearningHubDB,
+): {
+  userId: string
+  state: EnrolmentState
+  requestedAt: number | null
+  enrolledAt: number | null
+}[] {
+  const db = database ?? getDb()
+  return db
+    .select({
+      userId: enrollments.userId,
+      state: enrollments.state,
+      requestedAt: enrollments.requestedAt,
+      enrolledAt: enrollments.enrolledAt,
+    })
+    .from(enrollments)
+    .where(eq(enrollments.courseId, courseId))
+    .all()
+}
+
+/** Sets who may enrol; the course page states it before the learner tries. */
+export function setCourseEnrolmentMode(
+  courseId: number,
+  mode: EnrolmentMode,
+  database?: LearningHubDB,
+): boolean {
+  const db = database ?? getDb()
+  const row = db
+    .update(courses)
+    .set({ enrollmentMode: mode })
+    .where(eq(courses.id, courseId))
+    .returning({ id: courses.id })
+    .all()[0]
+  return Boolean(row)
+}
+
+/** Publishing is what makes a course listed and enrolable. */
+export function publishCourse(
+  courseId: number,
+  now: number = Date.now(),
+  database?: LearningHubDB,
+): boolean {
+  const db = database ?? getDb()
+  const row = db
+    .update(courses)
+    .set({ publishedAt: now })
+    .where(eq(courses.id, courseId))
+    .returning({ id: courses.id })
+    .all()[0]
+  return Boolean(row)
+}
+
+/** Archiving keeps enrolled learners' progress readable and opens no new lesson. */
+export function archiveCourse(
+  courseId: number,
+  now: number = Date.now(),
+  database?: LearningHubDB,
+): boolean {
+  const db = database ?? getDb()
+  const row = db
+    .update(courses)
+    .set({ archivedAt: now })
+    .where(eq(courses.id, courseId))
+    .returning({ id: courses.id })
+    .all()[0]
+  return Boolean(row)
+}
