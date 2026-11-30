@@ -5,13 +5,26 @@
  * Features auto-reconnect with exponential backoff and message typing.
  */
 
-export type ConnectionStatus = 'disconnected' | 'connecting' | 'connected' | 'error'
+export type ConnectionStatus =
+  | 'disconnected'
+  | 'connecting'
+  | 'connected'
+  | 'error'
+  /** A retry is scheduled; see onReconnecting for the attempt number. */
+  | 'reconnecting'
+  /** Every retry failed. The socket stays down until retry() is called. */
+  | 'gave_up'
+
+/** Retries before the socket gives up and tells the UI. */
+export const MAX_RECONNECT_ATTEMPTS = 5
 
 export interface OnlineSocketOptions<TState, TChat> {
   url: string
   onState: (state: TState) => void
   onChat?: (message: TChat) => void
   onStatusChange?: (status: ConnectionStatus) => void
+  /** A retry was scheduled: which attempt (1-based), the maximum and the wait in ms. */
+  onReconnecting?: (attempt: number, max: number, delayMs: number) => void
   /** The server refused this client (for example an unverified or replayed join). */
   onRefused?: (code: string) => void
   /**
@@ -32,9 +45,10 @@ export class OnlineSocket<TState = unknown, TChat = unknown> {
   private onChat?: (message: TChat) => void
   private onStatusChange?: (status: ConnectionStatus) => void
   private onRefused?: (code: string) => void
+  private onReconnecting?: (attempt: number, max: number, delayMs: number) => void
   private onOpen?: (socket: OnlineSocket<TState, TChat>) => void
   private reconnectAttempts = 0
-  private maxReconnectAttempts = 5
+  private maxReconnectAttempts = MAX_RECONNECT_ATTEMPTS
   private reconnectTimer: ReturnType<typeof setTimeout> | null = null
   private heartbeatTimer: ReturnType<typeof setInterval> | null = null
   private closedExplicitly = false
@@ -45,6 +59,7 @@ export class OnlineSocket<TState = unknown, TChat = unknown> {
     this.onChat = options.onChat
     this.onStatusChange = options.onStatusChange
     this.onRefused = options.onRefused
+    this.onReconnecting = options.onReconnecting
     this.onOpen = options.onOpen
   }
 
@@ -165,11 +180,27 @@ export class OnlineSocket<TState = unknown, TChat = unknown> {
     }
   }
 
+  /** After a give-up: start over with a fresh retry budget. No-op after an explicit close. */
+  retry(): void {
+    if (this.closedExplicitly) return
+    if (this.reconnectTimer) {
+      clearTimeout(this.reconnectTimer)
+      this.reconnectTimer = null
+    }
+    this.reconnectAttempts = 0
+    this.connect()
+  }
+
   private scheduleReconnect(): void {
-    if (this.reconnectAttempts >= this.maxReconnectAttempts) return
+    if (this.reconnectAttempts >= this.maxReconnectAttempts) {
+      this.setStatus('gave_up')
+      return
+    }
 
     this.reconnectAttempts++
     const delay = Math.min(1000 * Math.pow(2, this.reconnectAttempts), 15000)
+    this.setStatus('reconnecting')
+    this.onReconnecting?.(this.reconnectAttempts, this.maxReconnectAttempts, delay)
     this.reconnectTimer = setTimeout(() => {
       this.connect()
     }, delay)

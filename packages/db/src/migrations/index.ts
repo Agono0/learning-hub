@@ -71,6 +71,8 @@ import { vaultFilesCanvasesMigration } from './063-vault-files-canvases'
 import { reviewTargetMigration } from './076-review-target'
 import { calmSkyMigration } from './077-calm-sky'
 import { treeTintMigration } from './078-tree-tint'
+import { syncMergeReportsMigration } from './082-sync-merge-reports'
+import { syncMergeConflictsMigration } from './083-sync-merge-conflicts'
 import { spatialAttemptsMigration } from './130-spatial-attempts'
 import { dualCodingSketchesMigration } from './131-dual-coding-sketches'
 import type { Migration } from './runner'
@@ -155,6 +157,8 @@ export const MIGRATIONS: readonly Migration[] = [
   treeTintMigration,
   streakPausesMigration,
   calendarFeedsMigration,
+  syncMergeReportsMigration,
+  syncMergeConflictsMigration,
   automationsMigration,
   webhooksMigration,
   apiKeysMigration,
