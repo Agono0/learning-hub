@@ -5,6 +5,7 @@ import * as l5VaultLogPolicyRoute from '../server/handlers/vault/log-policy/rout
 import * as l5VaultMetadataPolicyRoute from '../server/handlers/vault/metadata-policy/route'
 import * as l5TelemetryPolicyRoute from '../server/handlers/telemetry/policy/route'
 import * as l5VaultRelockPolicyRoute from '../server/handlers/vault/relock-policy/route'
+import * as l5VaultAttemptPolicyRoute from '../server/handlers/vault/attempt-policy/route'
 import * as l5WorkspaceTokensRotateRoute from '../server/handlers/workspace/tokens/rotate/route'
 import * as l5WorkspaceTokensRevokeRoute from '../server/handlers/workspace/tokens/revoke/route'
 /**
@@ -925,3 +926,6 @@ add('telemetry/policy', l5TelemetryPolicyRoute)
 
 // L5 vault relock policy (spec 27.107)
 add('vault/relock-policy', l5VaultRelockPolicyRoute)
+
+// L5 vault attempt policy (spec 27.106)
+add('vault/attempt-policy', l5VaultAttemptPolicyRoute)

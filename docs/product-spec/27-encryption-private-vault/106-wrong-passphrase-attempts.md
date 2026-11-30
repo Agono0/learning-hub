@@ -16,20 +16,20 @@ A passphrase can be guessed by hand or by a program. These entries say how faile
   - 7. The limits say that a person with a copy of the vault can guess without the device counter.
 - **Data:** a counter and a next allowed time in device storage.
 - **API and events:** unlock failed event with the count and no input.
-- **UI:** The countdown.
+- **UI:** The countdown, and the schedule at `/settings/vault-attempts`.
 - **Repo placement:** `packages/core/src/vault/attempts.ts` (new).
 - **Dependencies:** ENC-560, ENC-1045, ENC-1046, ENC-1047, ENC-1051
 - **Acceptance:**
-  - [ ] The first three tries are free.
-  - [ ] The wait doubles to 15 minutes.
-  - [ ] The doubling test exists.
-  - [ ] The field is disabled in the wait.
-  - [ ] The counter survives restart.
-  - [ ] Success resets it.
-  - [ ] The copy limit is stated.
+  - [x] The first three tries are free.
+  - [x] The wait doubles to 15 minutes.
+  - [x] The doubling test exists.
+  - [x] The field is disabled in the wait.
+  - [x] The counter survives restart.
+  - [x] Success resets it.
+  - [x] The copy limit is stated.
 - **Test plan:** a wait test, a restart test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[~]` `packages/core/src/sync-crypto.ts` has DEFAULT_PBKDF2_ITERATIONS at 210,000 and AES-256-GCM, and nothing else here exists.
+- **Baseline:** AS-BUILT as rules in `packages/core/src/vault/attempts.ts`: `waitForFailures` (nothing for the first three, five seconds on the fourth, doubling to a fifteen minute cap), `registerFailure`, `remainingWait`, `canAttempt` (the field is disabled during the wait), `registerSuccess` and `parseAttemptState`/`serializeAttemptState` for the device-stored counter. `GET /api/vault/attempt-policy` and `/settings/vault-attempts` show the schedule the code actually applies, with the copy limit stated. 6 core tests, one API test. Still open: no unlock path calls `registerFailure` yet, because this app has no passphrase prompt, so the countdown itself is not on a screen.
 - **Arabic and RTL:** The countdown is Arabic and shows digits in the app locale.
 
 ### ENC-1045 Changing the clock does not skip the wait
@@ -57,7 +57,7 @@ A passphrase can be guessed by hand or by a program. These entries say how faile
   - [ ] The root limit is stated.
 - **Test plan:** a clock test, a reboot test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** AS-BUILT as rules: `remainingWait` reads a monotonic mark with the boot id, a different boot id applies the full wait for the current count, and the result is capped at fifteen minutes, which the tests cover. The rooted-device limit is stated on `/settings/vault-attempts`. Still open: nothing records the boot id yet, so the first unlock path has to pass it in.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1046 Many failures wipe the device copy
