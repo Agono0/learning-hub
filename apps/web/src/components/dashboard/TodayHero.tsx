@@ -150,7 +150,7 @@ export function TodayStatTiles({ data: d }: { data: DashboardData }) {
           <div>
             <p className="text-2xl font-bold leading-none text-strong">
               <span className="tnum">{d.focusMinutesToday}</span>
-              <span className="ml-1 text-sm font-normal text-tertiary">min</span>
+              <span className="ms-1 text-sm font-normal text-tertiary">min</span>
             </p>
             <p className="mt-1 text-xs text-tertiary">of {FOCUS_TARGET_MINUTES} min goal</p>
           </div>

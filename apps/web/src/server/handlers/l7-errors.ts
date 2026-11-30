@@ -3,6 +3,7 @@
  * so every route answers with the same `{ error, detail }` shape and a stable `code` in
  * `detail`. Anything else is rethrown for `withRoute` to log and hide (PAPI-005 rule 7).
  */
+import { AdminExportError } from '@learning-hub/core/admin-export'
 import { AutomationError } from '@learning-hub/core/automations'
 import { ApiKeyError, ScopeError } from '@learning-hub/core/publicapi'
 import { WebhookError } from '@learning-hub/core/webhooks'
@@ -20,9 +21,17 @@ export function l7Guard<T>(fn: () => T): T {
       err instanceof AutomationError ||
       err instanceof WebhookError ||
       err instanceof ApiKeyError ||
-      err instanceof ScopeError
+      err instanceof ScopeError ||
+      err instanceof AdminExportError
     ) {
-      const status = NOT_FOUND.has(err.code) ? 404 : CONFLICT.has(err.code) ? 409 : 422
+      const status =
+        err.code === 'not_owner'
+          ? 403
+          : NOT_FOUND.has(err.code)
+            ? 404
+            : CONFLICT.has(err.code)
+              ? 409
+              : 422
       const scope = err instanceof ScopeError ? err.scope : undefined
       throw new ApiError(status, err.message, { code: err.code, ...(scope ? { scope } : {}) })
     }

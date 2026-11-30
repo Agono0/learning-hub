@@ -1,5 +1,8 @@
+import { inPondKeepOut, mushroomSpots } from './terrain-spots'
 import * as THREE from 'three'
 import { LOW_POLY_PALETTE } from '@learning-hub/core/world'
+import { seeded } from './terrain-hash'
+import { disposeObject3D } from './dispose-object'
 
 /**
  * Procedural low-poly floating forest island, v2.
@@ -9,12 +12,6 @@ import { LOW_POLY_PALETTE } from '@learning-hub/core/world'
  * flowers/grass tufts/mushrooms for volume without extra draw calls, and a
  * subtle rune ring around the study pedestal.
  */
-
-/** Deterministic pseudo-random in [0, 1) from an integer seed (stable per session). */
-function seeded(n: number): number {
-  const x = Math.sin(n * 127.1 + 311.7) * 43758.5453
-  return x - Math.floor(x)
-}
 
 function grassColorAt(x: number, z: number): THREE.Color {
   // Blend two greens with a slow noise field; sprinkle dry patches on hills.
@@ -177,7 +174,7 @@ function createFlora(detail: 'high' | 'medium' | 'low'): THREE.Group {
     const r = 5.5 + seeded(i * 17 + 3) * 13
     const x = Math.cos(a) * r
     const z = Math.sin(a) * r
-    if (Math.abs(x + 10.5) < 5 && Math.abs(z - 7.5) < 5) continue // keep out of the pond
+    if (inPondKeepOut(x, z)) continue // keep out of the pond
     pv.set(x, 0.85, z)
     q.identity()
     sv.setScalar(0.8 + seeded(i) * 0.7)
@@ -204,7 +201,7 @@ function createFlora(detail: 'high' | 'medium' | 'low'): THREE.Group {
     const r = 3.2 + seeded(i * 3 + 2) * 15.5
     const x = Math.cos(a) * r
     const z = Math.sin(a) * r
-    if (Math.abs(x + 10.5) < 5 && Math.abs(z - 7.5) < 5) continue
+    if (inPondKeepOut(x, z)) continue
     pv.set(x, 0.5, z)
     q.setFromEuler(
       new THREE.Euler((seeded(i) - 0.5) * 0.25, seeded(i * 2) * 6.28, (seeded(i * 3) - 0.5) * 0.25),
@@ -228,17 +225,15 @@ function createFlora(detail: 'high' | 'medium' | 'low'): THREE.Group {
   })
   const shroomStemMat = new THREE.MeshStandardMaterial({ color: 0xe9e4f5, flatShading: true })
   const shroomCount = Math.floor(9 * Math.max(0.4, density))
-  for (let i = 0; i < shroomCount; i++) {
-    const a = seeded(i * 31 + 9) * Math.PI * 2
-    const r = 7 + seeded(i * 13 + 4) * 11
+  for (const spot of mushroomSpots(shroomCount, seeded)) {
     const shroom = new THREE.Group()
     const stem = new THREE.Mesh(shroomStemGeo, shroomStemMat)
     stem.position.y = 0.1
     const cap = new THREE.Mesh(shroomCapGeo, shroomCapMat)
     cap.position.y = 0.26
     shroom.add(stem, cap)
-    shroom.position.set(Math.cos(a) * r, 0.32, Math.sin(a) * r)
-    shroom.scale.setScalar(0.8 + seeded(i) * 0.9)
+    shroom.position.set(spot.x, 0.32, spot.z)
+    shroom.scale.setScalar(spot.scale)
     flora.add(shroom)
   }
 
@@ -252,6 +247,7 @@ export interface TerrainOptions {
 export function createLowPolyTerrain(options: TerrainOptions = {}): {
   group: THREE.Group
   update: (elapsed: number) => void
+  dispose: () => void
 } {
   const quality = options.quality ?? 'high'
   const terrainGroup = new THREE.Group()
@@ -395,5 +391,9 @@ export function createLowPolyTerrain(options: TerrainOptions = {}): {
     runeMat.emissiveIntensity = 0.55 + Math.sin(elapsed * 1.6) * 0.25
   }
 
-  return { group: terrainGroup, update }
+  function dispose() {
+    disposeObject3D(terrainGroup)
+  }
+
+  return { group: terrainGroup, update, dispose }
 }

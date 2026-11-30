@@ -68,6 +68,9 @@ import { pageHistoryMigration } from './060-page-history'
 import { linkFragmentsMigration } from './061-link-fragments'
 import { noteSystemMigration } from './062-note-system'
 import { vaultFilesCanvasesMigration } from './063-vault-files-canvases'
+import { reviewTargetMigration } from './076-review-target'
+import { calmSkyMigration } from './077-calm-sky'
+import { treeTintMigration } from './078-tree-tint'
 import { syncMergeReportsMigration } from './082-sync-merge-reports'
 import { syncMergeConflictsMigration } from './083-sync-merge-conflicts'
 import { deckOptionsMigration } from './094-deck-options'
@@ -86,6 +89,7 @@ import { databasesMigration } from './047-databases'
 import { automationsMigration } from './100-automations'
 import { webhooksMigration } from './101-webhooks'
 import { apiKeysMigration } from './102-api-keys'
+import { automationHealthMigration } from './103-automation-health'
 import { streakPausesMigration } from './080-streak-pauses'
 import { calendarFeedsMigration } from './081-calendar-feeds'
 
@@ -153,6 +157,9 @@ export const MIGRATIONS: readonly Migration[] = [
   linkFragmentsMigration,
   noteSystemMigration,
   vaultFilesCanvasesMigration,
+  reviewTargetMigration,
+  calmSkyMigration,
+  treeTintMigration,
   streakPausesMigration,
   calendarFeedsMigration,
   syncMergeReportsMigration,
@@ -164,6 +171,7 @@ export const MIGRATIONS: readonly Migration[] = [
   automationsMigration,
   webhooksMigration,
   apiKeysMigration,
+  automationHealthMigration,
   spatialAttemptsMigration,
   dualCodingSketchesMigration,
 ]
