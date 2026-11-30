@@ -49,9 +49,11 @@ export function JudgingLine({ assignment, t }: { assignment: AssignmentView; t: 
 export function AssignmentList({
   assignments,
   t,
+  onEdit,
 }: {
   assignments: AssignmentView[]
   t: Translator
+  onEdit?: (assignment: AssignmentView) => void
 }) {
   if (assignments.length === 0) {
     return (
@@ -69,7 +71,19 @@ export function AssignmentList({
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-sm font-medium">{assignment.title}</span>
-            <span className="text-xs text-faint">{t.t(stateKey(assignment.state))}</span>
+            <span className="flex items-center gap-2">
+              <span className="text-xs text-faint">{t.t(stateKey(assignment.state))}</span>
+              {onEdit ? (
+                <Button
+                  type="button"
+                  variant="secondary"
+                  onClick={() => onEdit(assignment)}
+                  aria-label={`${t.t('l9.asg.edit')}: ${assignment.title}`}
+                >
+                  {t.t('l9.asg.edit')}
+                </Button>
+              ) : null}
+            </span>
           </div>
           <JudgingLine assignment={assignment} t={t} />
         </li>
@@ -96,6 +110,7 @@ export function CourseAssignmentPanel({
   const [load, setLoad] = useState<'loading' | 'error' | 'ok'>('loading')
   const [note, setNote] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const [editing, setEditing] = useState<number | null>(null)
 
   const refresh = useCallback(async () => {
     if (courseId === null) return
@@ -115,25 +130,55 @@ export function CourseAssignmentPanel({
     void refresh()
   }, [refresh])
 
+  const loadForEdit = (assignment: AssignmentView) => {
+    setEditing(assignment.id)
+    setTitle(assignment.title)
+    setInstructions(assignment.instructions)
+    setDue(assignment.dueAt ? new Date(assignment.dueAt).toISOString().slice(0, 16) : '')
+    setZone(assignment.zone ?? 'Africa/Cairo')
+    setPoints(assignment.pointsMax ? String(assignment.pointsMax) : '')
+    setKind(assignment.submissionKind)
+    setNote(null)
+  }
+
+  const reset = () => {
+    setEditing(null)
+    setTitle('')
+    setInstructions('')
+    setDue('')
+    setPoints('')
+  }
+
   const save = async (publish: boolean) => {
     setBusy(true)
     try {
-      await apiSend('/api/curriculum/assignments', 'POST', {
-        action: 'create',
-        courseId,
-        title: title.trim(),
-        instructions,
-        dueAt: due ? new Date(due).getTime() : undefined,
-        zone,
-        pointsMax: points ? Number(points) : undefined,
-        submissionKind: kind,
-        publish,
-      })
-      setNote(t.t(publish ? 'l9.asg.publishedNote' : 'l9.asg.saved'))
-      setTitle('')
-      setInstructions('')
-      setDue('')
-      setPoints('')
+      if (editing !== null) {
+        await apiSend('/api/curriculum/assignments', 'POST', {
+          action: 'update',
+          id: editing,
+          title: title.trim(),
+          instructions,
+          dueAt: due ? new Date(due).getTime() : null,
+          zone: zone || null,
+          pointsMax: points ? Number(points) : null,
+          submissionKind: kind,
+        })
+        setNote(t.t('l9.asg.updated'))
+      } else {
+        await apiSend('/api/curriculum/assignments', 'POST', {
+          action: 'create',
+          courseId,
+          title: title.trim(),
+          instructions,
+          dueAt: due ? new Date(due).getTime() : undefined,
+          zone,
+          pointsMax: points ? Number(points) : undefined,
+          submissionKind: kind,
+          publish,
+        })
+        setNote(t.t(publish ? 'l9.asg.publishedNote' : 'l9.asg.saved'))
+      }
+      reset()
       await refresh()
     } catch (err) {
       setNote(t.t(assignmentErrorKey((err as { detail?: { code?: string } })?.detail?.code)))
@@ -223,17 +268,24 @@ export function CourseAssignmentPanel({
         </div>
         <div className="flex flex-wrap gap-2">
           <Button type="submit" disabled={busy || !title.trim()}>
-            {t.t('l9.asg.save')}
+            {t.t(editing === null ? 'l9.asg.save' : 'l9.asg.saveChanges')}
           </Button>
-          <Button
-            type="button"
-            variant="secondary"
-            disabled={busy || !title.trim()}
-            onClick={() => void save(true)}
-          >
-            {t.t('l9.asg.publish')}
-          </Button>
+          {editing === null ? (
+            <Button
+              type="button"
+              variant="secondary"
+              disabled={busy || !title.trim()}
+              onClick={() => void save(true)}
+            >
+              {t.t('l9.asg.publish')}
+            </Button>
+          ) : (
+            <Button type="button" variant="secondary" onClick={reset}>
+              {t.t('l9.asg.cancelEdit')}
+            </Button>
+          )}
         </div>
+        {editing !== null ? <p className="text-xs text-faint">{t.t('l9.asg.locked')}</p> : null}
       </form>
       {load === 'loading' ? (
         <p role="status" className="text-sm text-faint">
@@ -244,7 +296,7 @@ export function CourseAssignmentPanel({
           {t.t('l9.asg.error')}
         </p>
       ) : (
-        <AssignmentList assignments={assignments} t={t} />
+        <AssignmentList assignments={assignments} t={t} onEdit={loadForEdit} />
       )}
     </Panel>
   )
