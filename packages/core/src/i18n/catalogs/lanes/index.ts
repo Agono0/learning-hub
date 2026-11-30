@@ -1,0 +1,44 @@
+/**
+ * Per-lane message catalogs. Each implementation lane owns one file here and adds its keys there,
+ * so en.ts and ar.ts stop being a merge hotspot (the old way conflicted on the same lines and on the
+ * key count). `LANE_EN` and `LANE_AR` are spread at the end of the legacy catalogs; the count test
+ * adds up the legacy total and these. To add a lane, add a file and one line in each list below.
+ */
+import * as l1 from './l1-editor-databases'
+import * as l2 from './l2-pages-graph'
+import * as l3 from './l3-designer-settings'
+import * as l4 from './l4-sync-collab'
+import * as l5 from './l5-security-vault'
+import * as l6 from './l6-learning-capture'
+import * as l7 from './l7-forms-export'
+import * as l8 from './l8-platform-a11y'
+import * as l9 from './l9-courses-social'
+import * as l10A from './l10a-arena-economy'
+import * as l10B from './l10b-inbox-insights'
+import * as l10C from './l10c-studios'
+import * as l11 from './l11-template-builder'
+
+export const LANE_FILES = {
+  'l1-editor-databases': l1,
+  'l2-pages-graph': l2,
+  'l3-designer-settings': l3,
+  'l4-sync-collab': l4,
+  'l5-security-vault': l5,
+  'l6-learning-capture': l6,
+  'l7-forms-export': l7,
+  'l8-platform-a11y': l8,
+  'l9-courses-social': l9,
+  'l10a-arena-economy': l10A,
+  'l10b-inbox-insights': l10B,
+  'l10c-studios': l10C,
+  'l11-template-builder': l11,
+} as const
+
+export const LANE_EN: Record<string, string> = Object.assign(
+  {},
+  ...Object.values(LANE_FILES).map((l) => l.en),
+)
+export const LANE_AR: Record<string, string> = Object.assign(
+  {},
+  ...Object.values(LANE_FILES).map((l) => l.ar),
+)

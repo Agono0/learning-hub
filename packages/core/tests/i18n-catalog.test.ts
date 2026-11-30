@@ -8,6 +8,7 @@ import {
   formatNumber,
 } from '../src/i18n/index'
 import { normalizeForSearch } from '../src/i18n/normalize'
+import { LANE_AR, LANE_EN } from '../src/i18n/catalogs/lanes'
 import { buildSettingsSearchIndex, searchSettings } from '../src/i18n/settings-search'
 import { SETTINGS_REGISTRY } from '../src/settings/registry'
 
@@ -57,7 +58,10 @@ describe('i18n core (I18N-001, LAN-002)', () => {
     )
     for (const locale of SUPPORTED_LOCALES) {
       for (const key of keys) expect(CATALOGS[locale][key], `${locale}:${key}`).toBeTruthy()
-      expect(Object.keys(CATALOGS[locale]).length).toBe(1195)
+      // 1195 keys live in en.ts and ar.ts themselves and do not change; new keys go in catalogs/lanes,
+      // so this line never conflicts between parallel PRs.
+      const lane = locale === 'ar' ? LANE_AR : LANE_EN
+      expect(Object.keys(CATALOGS[locale]).length).toBe(1195 + Object.keys(lane).length)
     }
   })
 

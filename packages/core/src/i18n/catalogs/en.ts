@@ -4,6 +4,8 @@
  * label and generator name resolves here; a missing key is a build failure
  * (see tests/i18n-catalog.test.ts).
  */
+import { LANE_EN } from './lanes'
+
 export const en: Record<string, string> = {
   'database.timeline.title': 'Timeline',
   'database.timeline.property': 'Timeline date property',
@@ -1297,4 +1299,6 @@ export const en: Record<string, string> = {
   'notes.props.chipAdd': 'Add item',
   'notes.props.chipRemove': 'Remove item',
   'notes.props.today': 'Today',
+  // Per-lane keys (catalogs/lanes): new work adds keys there, not above.
+  ...LANE_EN,
 }
