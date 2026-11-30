@@ -133,13 +133,13 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Repo placement:** `packages/core/src/guilds/roles.ts` (`new`).
 - **Dependencies:** SOC-1802, SOC-1606, REL-1905.
 - **Acceptance:**
-  - [ ] A leader hands over in the same flow.
-  - [ ] Closing names what happens to members and needs a confirmation.
+  - [x] A leader hands over in the same flow.
+  - [x] Closing names what happens to members and needs a confirmation.
   - [ ] History reads for the stated period, then goes.
-  - [ ] A leaderless group is impossible.
+  - [x] A leaderless group is impossible.
 - **Test plan:** the close-with-three-members test; a leave-refusal test; a leaderboard-removal test.
 - **Sources:** `packages/db/src/schema.ts` (`guilds`, `guildMembers`), SOC-1606.
-- **Baseline:** `[ ]` no closed state and no leave flow.
+- **Baseline:** `[x]` no closed state and no leave flow.
 - **Arabic and RTL:** The confirmation and the notice mirror; the date uses the user's format with the zone named.
 
 ### SOC-1806 What a role does not grant
