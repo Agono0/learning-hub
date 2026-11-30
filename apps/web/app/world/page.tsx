@@ -36,6 +36,8 @@ import {
   Tabs,
   useToast,
 } from '@/ui'
+import { plainFailureReason } from '@/lib/plain-error'
+import { slotOf } from '@learning-hub/core/world'
 import { ChipPicker } from '@/components/ui/chip-picker'
 import { useGsapCountUp } from '@/lib/useGsapCountUp'
 import type { WorldCanvasHandle } from '@/ui/WorldCanvas'
@@ -91,6 +93,7 @@ interface MarketItem {
   priceCoins: number
   rarity: 'common' | 'rare' | 'epic' | 'legendary'
   isDefault: boolean
+  previewProps?: Record<string, unknown> | null
 }
 
 const CATEGORY_FILTERS = [
@@ -341,10 +344,15 @@ export default function WorldPage() {
     } catch (err) {
       toast({
         title: 'Purchase failed',
-        description: (err as Error).message || 'Try again in a moment.',
+        description: plainFailureReason(err),
         tone: 'danger',
       })
     }
+  }
+
+  /** A failed equip is told to the learner, same tone as Purchase failed (spec 07/MKT-38901). */
+  function equipFailed(err: unknown) {
+    toast({ title: 'Could not equip', description: plainFailureReason(err), tone: 'danger' })
   }
 
   async function handleEquipCharacter(charId: string) {
@@ -359,6 +367,7 @@ export default function WorldPage() {
       }
     } catch (err) {
       console.error('Failed to equip character:', err)
+      equipFailed(err)
     }
   }
 
@@ -374,6 +383,7 @@ export default function WorldPage() {
       }
     } catch (err) {
       console.error('Failed to equip companion:', err)
+      equipFailed(err)
     }
   }
 
@@ -391,6 +401,7 @@ export default function WorldPage() {
       }
     } catch (err) {
       console.error('Failed to equip accessory:', err)
+      equipFailed(err)
     }
   }
 
@@ -399,8 +410,10 @@ export default function WorldPage() {
     if (item.category === 'character') return handleEquipCharacter(item.id)
     if (item.category === 'companion') return handleEquipCompanion(item.id)
     if (item.category === 'accessory') {
-      const slot = item.id.startsWith('head_') ? 'head' : 'hand'
-      return handleEquipAccessory(slot, item.id)
+      // The catalog slot decides, not the id text (spec 07/MKT-38903).
+      const slot = slotOf(item)
+      if (slot === 'head' || slot === 'hand') return handleEquipAccessory(slot, item.id)
+      return equipFailed(new Error(`${item.name} has no slot to wear it in`))
     }
   }
 
