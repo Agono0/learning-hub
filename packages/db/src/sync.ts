@@ -102,6 +102,10 @@ const SKIP_TABLES = new Set([
   'workspace_files',
   'workspace_canvases',
   'vault_import_runs',
+  // Streak pauses and subscribed calendar feeds (L3 B, migrations 080/081): device-local. A feed
+  // address can hold a secret token and must never leave the device; pauses follow until a merge rule exists.
+  'streak_pauses',
+  'calendar_feeds',
   // Mental rotation attempts (spec 45, migration 130): a per-device practice log.
   'spatial_attempts',
   // Dual coding sketches (spec 45, migration 131): the card syncs, the drawing stays local.

@@ -1,4 +1,15 @@
 import * as databaseChartRoute from '../server/handlers/databases/[id]/chart/route'
+import * as l5AdminAuditRoute from '../server/handlers/admin/audit/route'
+import * as l5AdminAuditExportRoute from '../server/handlers/admin/audit/export/route'
+import * as l5AdminWorkspacesRoute from '../server/handlers/admin/workspaces/route'
+import * as l5AuthSessionsRoute from '../server/handlers/auth/sessions/route'
+import * as l5AuthSessionsRevokeRoute from '../server/handlers/auth/sessions/revoke/route'
+import * as l5AuthSessionsRevokeOthersRoute from '../server/handlers/auth/sessions/revoke-others/route'
+import * as l5AuthSessionsTouchRoute from '../server/handlers/auth/sessions/touch/route'
+import * as l5AuthSessionsPersistentRoute from '../server/handlers/auth/sessions/persistent/route'
+import * as l5SecurityQuarantineRoute from '../server/handlers/security/quarantine/route'
+import * as l5SecurityQuarantineQueueRoute from '../server/handlers/security/quarantine/queue/route'
+import * as l5StepUpRoute from '../server/handlers/auth/step-up/route'
 /**
  * Static handler registry for the hub worker — every runtime-neutral handler
  * under `src/server/handlers/**`, imported EAGERLY so the worker bundle is
@@ -410,6 +421,8 @@ import * as freeRecallRoute from '../server/handlers/free-recall/route'
 import * as retrievalForgettingRoute from '../server/handlers/retrieval-forgetting/route'
 import * as interferenceRoute from '../server/handlers/interference/route'
 import * as contextVariabilityRoute from '../server/handlers/context-variability/route'
+import * as streakPausesRoute from '../server/handlers/streak-pauses/route'
+import * as calendarFeedsRoute from '../server/handlers/calendar-feeds/route'
 
 /** Request→Response function as produced by `withRoute` (context optional). */
 export type HubHandler = (req: Request, context?: unknown) => Promise<Response>
@@ -893,3 +906,18 @@ add('databases/[id]/bulk', databaseBulkRoute)
 add('databases/[id]/cells', databaseCellsRoute)
 
 add('databases/[id]/chart', databaseChartRoute)
+add('streak-pauses', streakPausesRoute)
+add('calendar-feeds', calendarFeedsRoute)
+
+// L5 security and vault lane (spec 11 and 27)
+add('admin/audit', l5AdminAuditRoute)
+add('admin/audit/export', l5AdminAuditExportRoute)
+add('admin/workspaces', l5AdminWorkspacesRoute)
+add('auth/sessions', l5AuthSessionsRoute)
+add('auth/sessions/revoke', l5AuthSessionsRevokeRoute)
+add('auth/sessions/revoke-others', l5AuthSessionsRevokeOthersRoute)
+add('auth/sessions/touch', l5AuthSessionsTouchRoute)
+add('auth/sessions/persistent', l5AuthSessionsPersistentRoute)
+add('security/quarantine', l5SecurityQuarantineRoute)
+add('security/quarantine/queue', l5SecurityQuarantineQueueRoute)
+add('auth/step-up', l5StepUpRoute)
