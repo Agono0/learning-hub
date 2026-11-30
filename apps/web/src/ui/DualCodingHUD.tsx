@@ -105,8 +105,10 @@ export function DualCodingHUD({
             <Layers className="h-5 w-5" />
           </div>
           <div className="min-w-0">
-            <h3 className="text-sm font-semibold text-strong">Dual-Coding &amp; Mayer CTML HUD</h3>
-            <p className="text-xs text-tertiary">
+            <h3 dir="auto" className="text-sm font-semibold text-strong">
+              Dual-Coding &amp; Mayer CTML HUD
+            </h3>
+            <p dir="auto" className="text-xs text-tertiary">
               Paivio (1971) Additive Dual-Channel Model • Mayer (2014) Multimedia Learning
             </p>
           </div>
@@ -115,7 +117,10 @@ export function DualCodingHUD({
         <div className="flex items-center gap-2">
           <Badge tone={statusMeta.tone}>{statusMeta.label}</Badge>
           {status === 'optimally_dual_coded' && (
-            <span className="flex items-center gap-1 text-xs font-semibold text-status-success-text animate-pulse">
+            <span
+              dir="auto"
+              className="flex items-center gap-1 text-xs font-semibold text-status-success-text animate-pulse"
+            >
               <Sparkles className="h-3.5 w-3.5" /> 2x Dual Retrieval Paths
             </span>
           )}
@@ -127,10 +132,13 @@ export function DualCodingHUD({
         {/* Left Column: Paivio Dual-Channel Architecture (6 cols) */}
         <div className="panel-inset lg:col-span-6 flex flex-col justify-between p-3.5 space-y-3">
           <div className="flex items-center justify-between text-xs font-semibold text-strong">
-            <span className="flex items-center gap-1.5">
+            <span dir="auto" className="flex items-center gap-1.5">
               <Brain className="h-4 w-4 text-ac-text" /> Paivio Dual-Channel Subsystems
             </span>
-            <span className="font-mono text-status-success-text dark:text-status-success-text font-bold">
+            <span
+              dir="auto"
+              className="font-mono text-status-success-text dark:text-status-success-text font-bold"
+            >
               {dualCodingRetentionMultiplier}x Retention Boost
             </span>
           </div>
@@ -146,10 +154,12 @@ export function DualCodingHUD({
               }`}
             >
               <div className="flex items-center justify-between text-xs text-tertiary mb-1">
-                <span className="flex items-center gap-1 font-medium text-strong">
+                <span dir="auto" className="flex items-center gap-1 font-medium text-strong">
                   <Type className="h-3.5 w-3.5 text-ac-text" /> Verbal (Logogens)
                 </span>
-                <span className="font-mono font-semibold">{logogenCount}</span>
+                <span dir="auto" className="font-mono font-semibold">
+                  {logogenCount}
+                </span>
               </div>
               <div className="text-[10px] text-tertiary leading-tight">
                 Sequential propositions &amp; mathematical lemmas.
@@ -165,10 +175,12 @@ export function DualCodingHUD({
               }`}
             >
               <div className="flex items-center justify-between text-xs text-tertiary mb-1">
-                <span className="flex items-center gap-1 font-medium text-strong">
+                <span dir="auto" className="flex items-center gap-1 font-medium text-strong">
                   <Eye className="h-3.5 w-3.5 text-status-info-text" /> Visual (Imagens)
                 </span>
-                <span className="font-mono font-semibold">{imagenCount}</span>
+                <span dir="auto" className="font-mono font-semibold">
+                  {imagenCount}
+                </span>
               </div>
               <div className="text-[10px] text-tertiary leading-tight">
                 Synchronous spatial topology &amp; state diagrams.
@@ -180,8 +192,8 @@ export function DualCodingHUD({
           <div className="space-y-2 pt-1">
             <div>
               <div className="flex items-center justify-between text-[11px] text-tertiary mb-1">
-                <span>Dual-Channel Balance Ratio:</span>
-                <span className="font-mono font-semibold text-strong">
+                <span dir="auto">Dual-Channel Balance Ratio:</span>
+                <span dir="auto" className="font-mono font-semibold text-strong">
                   {Math.round(dualCodingBalanceRatio * 100)}%
                 </span>
               </div>
@@ -190,11 +202,11 @@ export function DualCodingHUD({
 
             <div>
               <div className="flex items-center justify-between text-[11px] text-tertiary mb-1">
-                <span className="flex items-center gap-1">
+                <span dir="auto" className="flex items-center gap-1">
                   <LinkIcon className="h-3 w-3 text-status-success-text" /> Referential Link
                   Density:
                 </span>
-                <span className="font-mono font-semibold text-strong">
+                <span dir="auto" className="font-mono font-semibold text-strong">
                   {referentialLinkCount} links ({Math.round(referentialDensity * 100)}%)
                 </span>
               </div>
@@ -202,16 +214,20 @@ export function DualCodingHUD({
             </div>
           </div>
 
-          <p className="text-[11px] text-tertiary leading-tight">{statusMeta.description}</p>
+          <p dir="auto" className="text-[11px] text-tertiary leading-tight">
+            {statusMeta.description}
+          </p>
         </div>
 
         {/* Right Column: Mayer CTML Compliance Audit (6 cols) */}
         <div className="panel-inset lg:col-span-6 flex flex-col justify-between p-3.5 space-y-3">
           <div className="flex items-center justify-between text-xs font-semibold text-strong">
-            <span className="flex items-center gap-1.5">
+            <span dir="auto" className="flex items-center gap-1.5">
               <Zap className="h-4 w-4 text-status-warning-text" /> Mayer CTML Compliance Score
             </span>
-            <span className="font-mono font-bold text-strong">{overallComplianceScore} / 100</span>
+            <span dir="auto" className="font-mono font-bold text-strong">
+              {overallComplianceScore} / 100
+            </span>
           </div>
 
           {/* CTML Principles Breakdown Grid */}
@@ -219,8 +235,8 @@ export function DualCodingHUD({
             {/* Spatial Contiguity */}
             <div className="rounded-md border border-neutral-200/40 dark:border-(--hub-border)/40 bg-neutral-100/20 dark:bg-(--hub-panel-2)/20 p-2">
               <div className="flex items-center justify-between text-[11px] text-tertiary">
-                <span>Spatial Contiguity</span>
-                <span className="font-mono font-semibold text-strong">
+                <span dir="auto">Spatial Contiguity</span>
+                <span dir="auto" className="font-mono font-semibold text-strong">
                   {spatialContiguityScore}%
                 </span>
               </div>
@@ -232,8 +248,10 @@ export function DualCodingHUD({
             {/* Coherence Purity */}
             <div className="rounded-md border border-neutral-200/40 dark:border-(--hub-border)/40 bg-neutral-100/20 dark:bg-(--hub-panel-2)/20 p-2">
               <div className="flex items-center justify-between text-[11px] text-tertiary">
-                <span>Coherence Purity</span>
-                <span className="font-mono font-semibold text-strong">{coherencePurityScore}%</span>
+                <span dir="auto">Coherence Purity</span>
+                <span dir="auto" className="font-mono font-semibold text-strong">
+                  {coherencePurityScore}%
+                </span>
               </div>
               <div className="mt-1">
                 <ProgressBar value={coherencePurityScore / 100} />
@@ -243,8 +261,8 @@ export function DualCodingHUD({
             {/* Signaling Salience */}
             <div className="rounded-md border border-neutral-200/40 dark:border-(--hub-border)/40 bg-neutral-100/20 dark:bg-(--hub-panel-2)/20 p-2">
               <div className="flex items-center justify-between text-[11px] text-tertiary">
-                <span>Signaling Salience</span>
-                <span className="font-mono font-semibold text-strong">
+                <span dir="auto">Signaling Salience</span>
+                <span dir="auto" className="font-mono font-semibold text-strong">
                   {signalingSalienceScore}%
                 </span>
               </div>
@@ -256,8 +274,8 @@ export function DualCodingHUD({
             {/* Segmenting Modularity */}
             <div className="rounded-md border border-neutral-200/40 dark:border-(--hub-border)/40 bg-neutral-100/20 dark:bg-(--hub-panel-2)/20 p-2">
               <div className="flex items-center justify-between text-[11px] text-tertiary">
-                <span>Segmenting Steps</span>
-                <span className="font-mono font-semibold text-strong">
+                <span dir="auto">Segmenting Steps</span>
+                <span dir="auto" className="font-mono font-semibold text-strong">
                   {segmentingModularityScore}%
                 </span>
               </div>
@@ -271,12 +289,14 @@ export function DualCodingHUD({
           {identifiedViolations.length > 0 ? (
             <div className="rounded-md border border-amber-500/30 bg-amber-500/5 p-2 text-[11px] text-status-warning-text dark:text-status-warning-text flex items-start gap-1.5">
               <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-status-warning-text mt-0.5" />
-              <span className="line-clamp-2">{identifiedViolations[0]}</span>
+              <span dir="auto" className="line-clamp-2">
+                {identifiedViolations[0]}
+              </span>
             </div>
           ) : (
             <div className="rounded-md border border-emerald-500/30 bg-emerald-500/5 p-2 text-[11px] text-status-success-text dark:text-status-success-text flex items-center gap-1.5">
               <CheckCircle2 className="h-3.5 w-3.5 text-status-success-text shrink-0" />
-              <span>
+              <span dir="auto">
                 Full compliance with Mayer multimedia learning invariants. Zero split-attention.
               </span>
             </div>

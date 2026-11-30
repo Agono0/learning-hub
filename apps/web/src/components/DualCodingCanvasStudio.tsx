@@ -514,7 +514,7 @@ export function DualCodingCanvasStudio({
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h3 className="text-base font-bold text-neutral-900 dark:text-neutral-100">
+              <h3 dir="auto" className="text-base font-bold text-neutral-900 dark:text-neutral-100">
                 Paivio Dual-Coding Studio
               </h3>
               <Badge tone="accent">
@@ -522,7 +522,7 @@ export function DualCodingCanvasStudio({
                 Retention Boost
               </Badge>
             </div>
-            <p className="text-xs text-tertiary dark:text-faint">
+            <p dir="auto" className="text-xs text-tertiary dark:text-faint">
               Allan Paivio (1971) Dual-Trace Synthesis · Independent Verbal &amp; Imagistic
               Retention
             </p>
@@ -543,33 +543,39 @@ export function DualCodingCanvasStudio({
       {/* Paivio Formula Telemetry Strip */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-3.5 rounded-xl bg-indigo-50/50 dark:bg-indigo-950/20 border border-indigo-200/60 dark:border-indigo-900/40 text-xs">
         <div>
-          <span className="font-semibold text-neutral-600 dark:text-faint block">
+          <span dir="auto" className="font-semibold text-neutral-600 dark:text-faint block">
             Verbal Trace Only (P_v):
           </span>
           <div className="text-lg font-mono font-bold text-neutral-900 dark:text-neutral-100">
             {Math.round(analysis.verbalRetention * 100)}%
           </div>
-          <span className="text-[11px] text-tertiary">Language channel alone</span>
+          <span dir="auto" className="text-[11px] text-tertiary">
+            Language channel alone
+          </span>
         </div>
 
         <div>
-          <span className="font-semibold text-neutral-600 dark:text-faint block">
+          <span dir="auto" className="font-semibold text-neutral-600 dark:text-faint block">
             Dual-Coded Trace (1 - (1-Pv)(1-Pimg)):
           </span>
           <div className="text-lg font-mono font-bold text-status-success-text dark:text-status-success-text">
             {Math.round(analysis.compositeRetention * 100)}%
           </div>
-          <span className="text-[11px] text-tertiary">Composite dual recall</span>
+          <span dir="auto" className="text-[11px] text-tertiary">
+            Composite dual recall
+          </span>
         </div>
 
         <div>
-          <span className="font-semibold text-neutral-600 dark:text-faint block">
+          <span dir="auto" className="font-semibold text-neutral-600 dark:text-faint block">
             Forgetting Reduction:
           </span>
           <div className="text-lg font-mono font-bold text-ac-text dark:text-indigo-400">
             {analysis.forgettingReductionFactor.toFixed(1)}x Less Forgetting
           </div>
-          <span className="text-[11px] text-tertiary">Mayer &amp; Paivio retention gain</span>
+          <span dir="auto" className="text-[11px] text-tertiary">
+            Mayer &amp; Paivio retention gain
+          </span>
         </div>
       </div>
 
@@ -579,6 +585,7 @@ export function DualCodingCanvasStudio({
         <div className="lg:col-span-5 space-y-4">
           <div className="space-y-1.5">
             <label
+              dir="auto"
               htmlFor="dual-coding-concept-input"
               className="block text-xs font-semibold uppercase tracking-wider text-tertiary"
             >
@@ -596,6 +603,7 @@ export function DualCodingCanvasStudio({
 
           <div className="space-y-1.5">
             <label
+              dir="auto"
               htmlFor="dual-coding-verbal-input"
               className="block text-xs font-semibold uppercase tracking-wider text-tertiary"
             >
@@ -614,20 +622,26 @@ export function DualCodingCanvasStudio({
           {/* AI Recommended Modality & Guidance */}
           <div className="panel-inset p-3.5 text-xs space-y-1.5">
             <div className="flex items-center justify-between">
-              <span className="font-semibold text-neutral-700 dark:text-secondary flex items-center gap-1.5">
+              <span
+                dir="auto"
+                className="font-semibold text-neutral-700 dark:text-secondary flex items-center gap-1.5"
+              >
                 <Sparkles className="h-3.5 w-3.5 text-ac-text" />
                 Recommended Visual Modality:
               </span>
               <Badge tone="accent">{analysis.recommendedModality.replace('_', ' ')}</Badge>
             </div>
-            <p className="text-neutral-600 dark:text-faint text-[11px] leading-relaxed">
+            <p dir="auto" className="text-neutral-600 dark:text-faint text-[11px] leading-relaxed">
               {analysis.visualPromptSuggestion}
             </p>
           </div>
 
           {/* Preset Diagram Quick Buttons */}
           <div className="space-y-1.5">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-tertiary block">
+            <span
+              dir="auto"
+              className="text-[11px] font-semibold uppercase tracking-wider text-tertiary block"
+            >
               Quick Structural Templates:
             </span>
             <div className="flex flex-wrap gap-1.5">
@@ -808,10 +822,10 @@ export function DualCodingCanvasStudio({
             {elements.length === 0 && !isDrawing && (
               <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-tertiary p-4 text-center">
                 <Palette className="h-8 w-8 mb-2 opacity-40 text-indigo-400" />
-                <span className="text-xs font-medium">
+                <span dir="auto" className="text-xs font-medium">
                   Draw your visual anchor or click a template above
                 </span>
-                <span className="text-[11px] opacity-75">
+                <span dir="auto" className="text-[11px] opacity-75">
                   Non-verbal imagery trace potentiates recall
                 </span>
               </div>
@@ -819,8 +833,8 @@ export function DualCodingCanvasStudio({
           </div>
 
           <div className="flex items-center justify-between text-[11px] text-faint px-1">
-            <span>600x400 vector resolution · Touch &amp; stylus compatible</span>
-            <span>{elements.length} visual entities</span>
+            <span dir="auto">600x400 vector resolution · Touch &amp; stylus compatible</span>
+            <span dir="auto">{elements.length} visual entities</span>
           </div>
         </div>
       </div>
@@ -845,7 +859,7 @@ export function DualCodingCanvasStudio({
 
         <div className="flex items-center gap-2">
           {saveError && (
-            <span role="alert" className="text-xs text-rose-600">
+            <span dir="auto" role="alert" className="text-xs text-rose-600">
               {saveError}
             </span>
           )}
@@ -856,7 +870,7 @@ export function DualCodingCanvasStudio({
             className="px-4 py-2 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed rounded-lg shadow-xs flex items-center gap-1.5 transition"
           >
             <Save className="h-3.5 w-3.5" />
-            <span>Save Dual-Coded Flashcard</span>
+            <span dir="auto">Save Dual-Coded Flashcard</span>
           </button>
         </div>
       </div>

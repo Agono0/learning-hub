@@ -97,12 +97,17 @@ export function RepresentationalFluencyHUD({
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-xs font-semibold uppercase tracking-wider text-secondary">
+              <span
+                dir="auto"
+                className="text-xs font-semibold uppercase tracking-wider text-secondary"
+              >
                 Representational Fluency HUD
               </span>
               <Badge tone="accent">Ainsworth DeFT · Lesh Model</Badge>
             </div>
-            <h3 className="text-sm font-semibold text-strong line-clamp-1">{problemTitle}</h3>
+            <h3 dir="auto" className="text-sm font-semibold text-strong line-clamp-1">
+              {problemTitle}
+            </h3>
           </div>
         </div>
 
@@ -146,15 +151,20 @@ export function RepresentationalFluencyHUD({
               }`}
             >
               <div className="flex items-center justify-between mb-1">
-                <span className="text-xs font-bold text-strong flex items-center gap-1.5">
+                <span
+                  dir="auto"
+                  className="text-xs font-bold text-strong flex items-center gap-1.5"
+                >
                   <IconComponent className="w-3.5 h-3.5 text-secondary" />
                   {cfg.short}
                 </span>
                 {isExplored && (
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
+                  <span dir="auto" className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
                 )}
               </div>
-              <p className="text-[10px] text-secondary line-clamp-1">{cfg.label}</p>
+              <p dir="auto" className="text-[10px] text-secondary line-clamp-1">
+                {cfg.label}
+              </p>
             </button>
           )
         })}
@@ -165,16 +175,19 @@ export function RepresentationalFluencyHUD({
         {/* Fluency Index */}
         <div className="panel-inset p-3 space-y-1.5">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-secondary flex items-center gap-1.5">
+            <span
+              dir="auto"
+              className="text-xs font-medium text-secondary flex items-center gap-1.5"
+            >
               <Compass className="w-3.5 h-3.5 text-status-info-text" />
               Fluency Index
             </span>
-            <span className="text-xs font-bold text-strong">
+            <span dir="auto" className="text-xs font-bold text-strong">
               {(metrics.representationalFluencyIndex * 100).toFixed(0)}%
             </span>
           </div>
           <ProgressBar value={metrics.representationalFluencyIndex} />
-          <p className="text-[10px] text-tertiary">
+          <p dir="auto" className="text-[10px] text-tertiary">
             Composite of accuracy, modality diversity, and translation coherence.
           </p>
         </div>
@@ -182,7 +195,10 @@ export function RepresentationalFluencyHUD({
         {/* Coordination Gap (Ainsworth 2006) */}
         <div className="panel-inset p-3 space-y-1.5">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-secondary flex items-center gap-1.5">
+            <span
+              dir="auto"
+              className="text-xs font-medium text-secondary flex items-center gap-1.5"
+            >
               <Layers
                 className={`w-3.5 h-3.5 ${
                   isCoordinationGapHigh
@@ -193,6 +209,7 @@ export function RepresentationalFluencyHUD({
               Coordination Gap
             </span>
             <span
+              dir="auto"
               className={`text-xs font-bold ${
                 isCoordinationGapHigh
                   ? 'text-danger-text dark:text-danger-text'
@@ -203,7 +220,7 @@ export function RepresentationalFluencyHUD({
             </span>
           </div>
           <ProgressBar value={metrics.representationalCoordinationGap} />
-          <p className="text-[10px] text-tertiary">
+          <p dir="auto" className="text-[10px] text-tertiary">
             Friction or disorientation when coordinating between representations.
           </p>
         </div>
@@ -211,16 +228,19 @@ export function RepresentationalFluencyHUD({
         {/* Cross-Modal Coherence */}
         <div className="panel-inset p-3 space-y-1.5">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-secondary flex items-center gap-1.5">
+            <span
+              dir="auto"
+              className="text-xs font-medium text-secondary flex items-center gap-1.5"
+            >
               <Activity className="w-3.5 h-3.5 text-ac-text" />
               Cross-Modal Coherence
             </span>
-            <span className="text-xs font-bold text-strong">
+            <span dir="auto" className="text-xs font-bold text-strong">
               {(metrics.crossModalCoherenceScore * 100).toFixed(0)}%
             </span>
           </div>
           <ProgressBar value={metrics.crossModalCoherenceScore} />
-          <p className="text-[10px] text-tertiary">
+          <p dir="auto" className="text-[10px] text-tertiary">
             Speed and consistency of structural mapping across paired representations.
           </p>
         </div>
@@ -229,10 +249,10 @@ export function RepresentationalFluencyHUD({
       {/* Footer Telemetry */}
       <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-secondary border-t border-neutral-200 dark:border-(--hub-border)">
         <div className="flex items-center gap-3">
-          <span className="flex items-center gap-1">
+          <span dir="auto" className="flex items-center gap-1">
             <Clock className="w-3.5 h-3.5" />
             Avg Translation Latency:{' '}
-            <strong className="text-strong">
+            <strong dir="auto" className="text-strong">
               {(metrics.averageTranslationLatencyMs / 1000).toFixed(1)}s
             </strong>
           </span>
@@ -242,9 +262,9 @@ export function RepresentationalFluencyHUD({
         </div>
 
         <div className="flex items-center gap-3">
-          <span className="flex items-center gap-1">
+          <span dir="auto" className="flex items-center gap-1">
             Translation Challenges Solved:{' '}
-            <strong className="text-strong">
+            <strong dir="auto" className="text-strong">
               {metrics.correctChallengeIds.length}/{metrics.completedChallengeIds.length}
             </strong>
           </span>

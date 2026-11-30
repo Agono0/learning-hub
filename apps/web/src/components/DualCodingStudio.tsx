@@ -277,7 +277,9 @@ export function DualCodingStudio({
 
         {/* Schema Selector Dropdown */}
         <div className="flex flex-wrap items-center gap-2 max-w-full">
-          <span className="text-xs text-tertiary font-medium">Domain Schema:</span>
+          <span dir="auto" className="text-xs text-tertiary font-medium">
+            Domain Schema:
+          </span>
           <select
             className="rounded-lg border border-neutral-200/80 dark:border-(--hub-border)/80 bg-white dark:bg-(--hub-panel) px-2.5 py-1 text-xs font-medium text-strong focus:outline-hidden focus:ring-1 focus:ring-(--ac-strong)"
             value={currentSchema.id}
@@ -301,14 +303,14 @@ export function DualCodingStudio({
               <div className="flex items-center justify-between border-b border-neutral-200/40 dark:border-(--hub-border)/40 pb-2">
                 <div className="flex items-center gap-2">
                   <Type className="h-4 w-4 text-ac-text" />
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-strong">
+                  <h4 dir="auto" className="text-xs font-bold uppercase tracking-wider text-strong">
                     Verbal Logogens ({currentSchema.logogens.length})
                   </h4>
                 </div>
                 <Badge tone="cyan">{currentSchema.domain.replace('_', ' ')}</Badge>
               </div>
 
-              <p className="text-[11px] text-tertiary leading-tight">
+              <p dir="auto" className="text-[11px] text-tertiary leading-tight">
                 Click any proposition to highlight its grounding visual imagen on the diagram:
               </p>
 
@@ -335,13 +337,16 @@ export function DualCodingStudio({
                           {logogen.modality.replace('_', ' ')}
                         </Badge>
                         {hasLink && (
-                          <span className="flex items-center gap-1 text-[10px] font-mono font-medium text-status-success-text">
+                          <span
+                            dir="auto"
+                            className="flex items-center gap-1 text-[10px] font-mono font-medium text-status-success-text"
+                          >
                             <LinkIcon className="h-3 w-3" /> Grounded
                           </span>
                         )}
                       </div>
 
-                      <p className="text-xs text-body leading-relaxed font-medium">
+                      <p dir="auto" className="text-xs text-body leading-relaxed font-medium">
                         {logogen.text}
                       </p>
 
@@ -349,6 +354,7 @@ export function DualCodingStudio({
                         <div className="mt-2 flex flex-wrap gap-1">
                           {logogen.keyTokens.map((t) => (
                             <span
+                              dir="auto"
                               key={t}
                               className="rounded bg-neutral-100 dark:bg-(--hub-panel-2) px-1.5 py-0.5 text-[9px] font-mono text-tertiary"
                             >
@@ -370,7 +376,7 @@ export function DualCodingStudio({
               <div className="flex items-center justify-between border-b border-neutral-200/40 dark:border-(--hub-border)/40 pb-2">
                 <div className="flex items-center gap-2">
                   <Eye className="h-4 w-4 text-status-info-text" />
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-strong">
+                  <h4 dir="auto" className="text-xs font-bold uppercase tracking-wider text-strong">
                     Visuospatial Imagens Canvas
                   </h4>
                 </div>
@@ -397,7 +403,7 @@ export function DualCodingStudio({
               {isLinking && (
                 <div className="rounded-xl border border-(--ac-strong)/40 bg-indigo-600/5 p-3 space-y-2">
                   <div className="flex items-center justify-between text-xs font-semibold text-strong">
-                    <span>Create Referential Binding:</span>
+                    <span dir="auto">Create Referential Binding:</span>
                     <Badge tone="violet">{newRelation}</Badge>
                   </div>
                   <div className="flex flex-wrap gap-2 text-xs">
@@ -487,9 +493,15 @@ export function DualCodingStudio({
                       >
                         {/* Pulsing indicator if signaled */}
                         {isSignaled && (
-                          <span className="absolute -top-1 -right-1 flex h-3 w-3">
-                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                            <span className="relative inline-flex rounded-full h-3 w-3 bg-emerald-500" />
+                          <span dir="auto" className="absolute -top-1 -right-1 flex h-3 w-3">
+                            <span
+                              dir="auto"
+                              className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"
+                            />
+                            <span
+                              dir="auto"
+                              className="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"
+                            />
                           </span>
                         )}
 
@@ -503,7 +515,7 @@ export function DualCodingStudio({
                         {/* Hover Details Popover */}
                         {isHovered && (
                           <div className="absolute top-full left-1/2 -translate-x-1/2 mt-1.5 z-20 whitespace-nowrap rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel-2) px-2.5 py-1 text-[10px] text-tertiary shadow-lg">
-                            <span>
+                            <span dir="auto">
                               Coords: ({imagen.x}, {imagen.y}) • Shape: {imagen.shape}
                             </span>
                           </div>
@@ -516,11 +528,14 @@ export function DualCodingStudio({
 
               {/* Referential Invariant Note */}
               <div className="panel-inset p-2.5 text-xs text-tertiary flex items-center justify-between">
-                <span>
+                <span dir="auto">
                   Spatial Contiguity Principle: Integrated labels near graphics eliminate
                   split-attention.
                 </span>
-                <span className="font-mono text-status-success-text dark:text-status-success-text font-semibold">
+                <span
+                  dir="auto"
+                  className="font-mono text-status-success-text dark:text-status-success-text font-semibold"
+                >
                   Mayer (2014) Validated
                 </span>
               </div>
@@ -537,10 +552,10 @@ export function DualCodingStudio({
             <Panel className="p-5 space-y-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <h4 className="text-sm font-semibold text-strong">
+                  <h4 dir="auto" className="text-sm font-semibold text-strong">
                     Mayer Cognitive Theory of Multimedia Learning (CTML) Audit
                   </h4>
-                  <p className="text-xs text-tertiary">
+                  <p dir="auto" className="text-xs text-tertiary">
                     Rigorous verification of the 12 multimedia learning science principles.
                   </p>
                 </div>
@@ -604,14 +619,18 @@ export function DualCodingStudio({
                   <div key={item.name} className="panel-inset p-3.5 space-y-1.5">
                     <div className="flex items-center justify-between text-xs">
                       <div className="font-semibold text-strong flex items-center gap-2">
-                        <span>{item.name}</span>
-                        <span className="text-[11px] font-normal text-tertiary">({item.rule})</span>
+                        <span dir="auto">{item.name}</span>
+                        <span dir="auto" className="text-[11px] font-normal text-tertiary">
+                          ({item.rule})
+                        </span>
                       </div>
                       <Badge tone={item.status === 'Compliant' ? 'success' : 'warning'}>
                         {item.score}%
                       </Badge>
                     </div>
-                    <p className="text-[11px] text-tertiary leading-relaxed">{item.details}</p>
+                    <p dir="auto" className="text-[11px] text-tertiary leading-relaxed">
+                      {item.details}
+                    </p>
                   </div>
                 ))}
               </div>
@@ -621,14 +640,17 @@ export function DualCodingStudio({
           {/* Right Column: Violations & Evidence-Based Recommendations (5 cols) */}
           <div className="lg:col-span-5 flex flex-col gap-4">
             <Panel className="p-4 space-y-3">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-strong flex items-center gap-2">
+              <h4
+                dir="auto"
+                className="text-xs font-bold uppercase tracking-wider text-strong flex items-center gap-2"
+              >
                 <AlertTriangle className="h-4 w-4 text-status-warning-text" /> Identified Violations
               </h4>
 
               {audit.identifiedViolations.length === 0 ? (
                 <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/5 p-3 text-xs text-status-success-text dark:text-status-success-text flex items-center gap-2">
                   <CheckCircle2 className="h-4 w-4 shrink-0 text-status-success-text" />
-                  <span>No CTML principle violations detected in active schema!</span>
+                  <span dir="auto">No CTML principle violations detected in active schema!</span>
                 </div>
               ) : (
                 <div className="space-y-2">
@@ -645,7 +667,10 @@ export function DualCodingStudio({
             </Panel>
 
             <Panel className="p-4 space-y-3">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-strong flex items-center gap-2">
+              <h4
+                dir="auto"
+                className="text-xs font-bold uppercase tracking-wider text-strong flex items-center gap-2"
+              >
                 <BookOpen className="h-4 w-4 text-ac-text" /> Learning Science Recommendations
               </h4>
               <div className="space-y-2 text-xs text-tertiary leading-relaxed">
@@ -659,7 +684,7 @@ export function DualCodingStudio({
                     </div>
                   ))
                 ) : (
-                  <p>
+                  <p dir="auto">
                     Maintain high referential link coupling and keep captions integrated directly
                     inside or adjacent to visual objects to sustain low extraneous load.
                   </p>
@@ -678,11 +703,11 @@ export function DualCodingStudio({
             <Panel className="p-5 space-y-4">
               <div className="flex items-center justify-between border-b border-neutral-200/40 dark:border-(--hub-border)/40 pb-3">
                 <div>
-                  <h4 className="text-sm font-semibold text-strong">
+                  <h4 dir="auto" className="text-sm font-semibold text-strong">
                     Segmented Process Tour (Step {currentStepIdx + 1} of{' '}
                     {currentSchema.stageSteps.length})
                   </h4>
-                  <p className="text-xs text-tertiary">
+                  <p dir="auto" className="text-xs text-tertiary">
                     Learner-paced segmentation eliminates temporal split-attention.
                   </p>
                 </div>
@@ -694,7 +719,7 @@ export function DualCodingStudio({
                 <div className="text-[10px] font-bold uppercase text-ac-text tracking-wider">
                   Active Operational Phase:
                 </div>
-                <h3 className="text-base font-bold text-strong leading-snug">
+                <h3 dir="auto" className="text-base font-bold text-strong leading-snug">
                   {currentSchema.stageSteps[currentStepIdx]}
                 </h3>
               </div>
@@ -737,7 +762,7 @@ export function DualCodingStudio({
           {/* Right Column: Step Telemetry & Context (5 cols) */}
           <div className="lg:col-span-5 flex flex-col gap-4">
             <Panel className="p-4 space-y-3">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-strong">
+              <h4 dir="auto" className="text-xs font-bold uppercase tracking-wider text-strong">
                 All Process Steps
               </h4>
               <div className="space-y-2">
@@ -769,10 +794,10 @@ export function DualCodingStudio({
           <Panel className="p-5">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200/40 dark:border-(--hub-border)/40 pb-4">
               <div>
-                <h4 className="text-sm font-semibold text-strong">
+                <h4 dir="auto" className="text-sm font-semibold text-strong">
                   FSRS Dual-Coded Flashcard Deck
                 </h4>
-                <p className="text-xs text-tertiary">
+                <p dir="auto" className="text-xs text-tertiary">
                   Cards generated with initial stability scaled by the Paivio Additive Multiplier.
                 </p>
               </div>
@@ -807,7 +832,10 @@ export function DualCodingStudio({
                   <div className="space-y-3">
                     <div className="flex items-center justify-between border-b border-neutral-200/40 dark:border-(--hub-border)/40 pb-2">
                       <Badge tone="cyan">{card.tags[1] ?? 'Dual-Coded'}</Badge>
-                      <span className="font-mono text-xs font-bold text-status-success-text dark:text-status-success-text">
+                      <span
+                        dir="auto"
+                        className="font-mono text-xs font-bold text-status-success-text dark:text-status-success-text"
+                      >
                         Initial S: {card.suggestedInitialStability}d
                       </span>
                     </div>
@@ -835,6 +863,7 @@ export function DualCodingStudio({
                     <div className="flex flex-wrap gap-1">
                       {card.tags.map((t) => (
                         <span
+                          dir="auto"
                           key={t}
                           className="rounded bg-neutral-100 dark:bg-(--hub-panel-2) px-1.5 py-0.5 font-mono"
                         >
@@ -842,7 +871,7 @@ export function DualCodingStudio({
                         </span>
                       ))}
                     </div>
-                    <span className="font-mono text-ac-text font-bold">
+                    <span dir="auto" className="font-mono text-ac-text font-bold">
                       {card.metadata.retentionMultiplier}x Boost
                     </span>
                   </div>

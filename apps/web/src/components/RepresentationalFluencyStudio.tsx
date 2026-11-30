@@ -222,15 +222,15 @@ export function RepresentationalFluencyStudio() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="text-xs font-bold uppercase tracking-wider text-secondary">
+            <span dir="auto" className="text-xs font-bold uppercase tracking-wider text-secondary">
               Multi-Representational Fluency Studio
             </span>
             <Badge tone="accent">Ainsworth DeFT · Lesh 5-Mode Model</Badge>
           </div>
-          <h1 className="text-2xl font-bold text-strong tracking-tight">
+          <h1 dir="auto" className="text-2xl font-bold text-strong tracking-tight">
             Cross-Modal Representational Competence
           </h1>
-          <p className="text-sm text-secondary mt-1">
+          <p dir="auto" className="text-sm text-secondary mt-1">
             Bridge abstract formalisms with executable code, geometric topology, and grounded
             physical analogies to dismantle the Ainsworth coordination barrier.
           </p>
@@ -278,12 +278,17 @@ export function RepresentationalFluencyStudio() {
           }`}
         >
           <div className="flex items-center justify-between text-xs font-bold text-strong mb-1">
-            <span>1. Multi-Modal Explorer</span>
-            <span className="text-[10px] text-status-info-text dark:text-status-info-text">
+            <span dir="auto">1. Multi-Modal Explorer</span>
+            <span
+              dir="auto"
+              className="text-[10px] text-status-info-text dark:text-status-info-text"
+            >
               {exploredModalities.length}/5 Explored
             </span>
           </div>
-          <p className="text-[11px] text-secondary">Ainsworth Complementary Views</p>
+          <p dir="auto" className="text-[11px] text-secondary">
+            Ainsworth Complementary Views
+          </p>
         </button>
 
         <button
@@ -299,12 +304,14 @@ export function RepresentationalFluencyStudio() {
           }`}
         >
           <div className="flex items-center justify-between text-xs font-bold text-strong mb-1">
-            <span>2. Translation Crucible</span>
-            <span className="text-[10px] text-ac-text dark:text-ac-text">
+            <span dir="auto">2. Translation Crucible</span>
+            <span dir="auto" className="text-[10px] text-ac-text dark:text-ac-text">
               {correctChallengeIds.length}/{problem.translationChallenges.length} Solved
             </span>
           </div>
-          <p className="text-[11px] text-secondary">Lesh Cross-Modal Isomorphisms</p>
+          <p dir="auto" className="text-[11px] text-secondary">
+            Lesh Cross-Modal Isomorphisms
+          </p>
         </button>
 
         <button
@@ -317,10 +324,12 @@ export function RepresentationalFluencyStudio() {
           }`}
         >
           <div className="flex items-center justify-between text-xs font-bold text-strong mb-1">
-            <span>3. FSRS Translation Deck</span>
+            <span dir="auto">3. FSRS Translation Deck</span>
             <Badge tone="success">{translationDeck.length} Cards</Badge>
           </div>
-          <p className="text-[11px] text-secondary">Spaced Isomorphism Practice</p>
+          <p dir="auto" className="text-[11px] text-secondary">
+            Spaced Isomorphism Practice
+          </p>
         </button>
       </div>
 
@@ -331,12 +340,18 @@ export function RepresentationalFluencyStudio() {
             <div>
               <div className="flex items-center gap-2 mb-1">
                 <Badge tone="accent">Shaaron Ainsworth (2006)</Badge>
-                <span className="text-xs text-secondary">DeFT Cognitive Coordination</span>
+                <span dir="auto" className="text-xs text-secondary">
+                  DeFT Cognitive Coordination
+                </span>
               </div>
-              <h2 className="text-lg font-bold text-strong">{problem.title}</h2>
-              <p className="text-xs text-secondary mt-1 max-w-2xl">
+              <h2 dir="auto" className="text-lg font-bold text-strong">
+                {problem.title}
+              </h2>
+              <p dir="auto" className="text-xs text-secondary mt-1 max-w-2xl">
                 Core Invariant:{' '}
-                <strong className="text-strong">{problem.coreInvariancePrinciple}</strong>
+                <strong dir="auto" className="text-strong">
+                  {problem.coreInvariancePrinciple}
+                </strong>
               </p>
             </div>
 
@@ -363,7 +378,9 @@ export function RepresentationalFluencyStudio() {
           {/* Primary & Secondary Modality Switchers */}
           <div className="panel-inset flex flex-wrap items-center justify-between gap-4 p-3">
             <div className="flex flex-wrap items-center gap-2 max-w-full">
-              <span className="text-xs font-semibold text-secondary">Primary Modality:</span>
+              <span dir="auto" className="text-xs font-semibold text-secondary">
+                Primary Modality:
+              </span>
               <div className="flex flex-wrap items-center gap-1 max-w-full">
                 {(Object.keys(CANONICAL_MODALITY_CATALOG) as RepresentationModality[]).map((m) => (
                   <button
@@ -384,7 +401,9 @@ export function RepresentationalFluencyStudio() {
 
             {isDualCompareActive && (
               <div className="flex flex-wrap items-center gap-2 max-w-full">
-                <span className="text-xs font-semibold text-secondary">Contrast With:</span>
+                <span dir="auto" className="text-xs font-semibold text-secondary">
+                  Contrast With:
+                </span>
                 <div className="flex flex-wrap items-center gap-1 max-w-full">
                   {(Object.keys(CANONICAL_MODALITY_CATALOG) as RepresentationModality[]).map(
                     (m) => (
@@ -421,13 +440,15 @@ export function RepresentationalFluencyStudio() {
                     Primary: {CANONICAL_MODALITY_CATALOG[primaryModality].label}
                   </Badge>
                 </div>
-                <span className="text-[11px] text-tertiary">
+                <span dir="auto" className="text-[11px] text-tertiary">
                   Lesh Mode: {CANONICAL_MODALITY_CATALOG[primaryModality].leshEquivalent}
                 </span>
               </div>
 
               <div>
-                <h3 className="text-sm font-bold text-strong mb-2">{primaryArtifact.title}</h3>
+                <h3 dir="auto" className="text-sm font-bold text-strong mb-2">
+                  {primaryArtifact.title}
+                </h3>
                 <div className="panel-inset p-3.5 font-mono text-xs whitespace-pre-wrap leading-relaxed text-strong overflow-x-auto">
                   {primaryArtifact.content}
                 </div>
@@ -439,8 +460,10 @@ export function RepresentationalFluencyStudio() {
                 <div className="space-y-1">
                   {primaryArtifact.keyElements.map((elem, idx) => (
                     <div key={idx} className="text-xs text-secondary flex items-start gap-1.5">
-                      <span className="text-status-info-text font-bold">•</span>
-                      <span>{elem}</span>
+                      <span dir="auto" className="text-status-info-text font-bold">
+                        •
+                      </span>
+                      <span dir="auto">{elem}</span>
                     </div>
                   ))}
                 </div>
@@ -472,13 +495,15 @@ export function RepresentationalFluencyStudio() {
                       Contrast: {CANONICAL_MODALITY_CATALOG[secondaryModality].label}
                     </Badge>
                   </div>
-                  <span className="text-[11px] text-tertiary">
+                  <span dir="auto" className="text-[11px] text-tertiary">
                     Lesh Mode: {CANONICAL_MODALITY_CATALOG[secondaryModality].leshEquivalent}
                   </span>
                 </div>
 
                 <div>
-                  <h3 className="text-sm font-bold text-strong mb-2">{secondaryArtifact.title}</h3>
+                  <h3 dir="auto" className="text-sm font-bold text-strong mb-2">
+                    {secondaryArtifact.title}
+                  </h3>
                   <div className="panel-inset p-3.5 font-mono text-xs whitespace-pre-wrap leading-relaxed text-strong overflow-x-auto">
                     {secondaryArtifact.content}
                   </div>
@@ -490,8 +515,10 @@ export function RepresentationalFluencyStudio() {
                   <div className="space-y-1">
                     {secondaryArtifact.keyElements.map((elem, idx) => (
                       <div key={idx} className="text-xs text-secondary flex items-start gap-1.5">
-                        <span className="text-ac-text font-bold">•</span>
-                        <span>{elem}</span>
+                        <span dir="auto" className="text-ac-text font-bold">
+                          •
+                        </span>
+                        <span dir="auto">{elem}</span>
                       </div>
                     ))}
                   </div>
@@ -525,15 +552,15 @@ export function RepresentationalFluencyStudio() {
             <div>
               <div className="flex items-center gap-2 mb-1">
                 <Badge tone="violet">Richard Lesh (1987)</Badge>
-                <span className="text-xs text-secondary">
+                <span dir="auto" className="text-xs text-secondary">
                   Cross-Modal Translation Isomorphisms ({correctChallengeIds.length}/
                   {problem.translationChallenges.length})
                 </span>
               </div>
-              <h2 className="text-lg font-bold text-strong">
+              <h2 dir="auto" className="text-lg font-bold text-strong">
                 Representational Translation Crucible
               </h2>
-              <p className="text-xs text-secondary mt-1">
+              <p dir="auto" className="text-xs text-secondary mt-1">
                 Map structural components between distinct representational modes to eliminate the
                 Ainsworth coordination gap and achieve multi-representational fluency.
               </p>
@@ -571,26 +598,32 @@ export function RepresentationalFluencyStudio() {
                 >
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold text-strong">Challenge #{idx + 1}:</span>
+                      <span dir="auto" className="text-xs font-bold text-strong">
+                        Challenge #{idx + 1}:
+                      </span>
                       <Badge tone="accent">
                         {src.label} ➔ {tgt.label}
                       </Badge>
                       <Badge tone="neutral">DeFT: {challenge.deftFunction}</Badge>
                     </div>
 
-                    <span className="text-[11px] text-tertiary">
+                    <span dir="auto" className="text-[11px] text-tertiary">
                       Concreteness Step:{' '}
-                      <strong>{challenge.goldstoneFadingStep.replace(/_/g, ' ')}</strong>
+                      <strong dir="auto">{challenge.goldstoneFadingStep.replace(/_/g, ' ')}</strong>
                     </span>
                   </div>
 
-                  <p className="text-xs font-semibold text-strong mb-3 leading-relaxed">
+                  <p dir="auto" className="text-xs font-semibold text-strong mb-3 leading-relaxed">
                     {challenge.prompt}
                   </p>
 
                   <div className="panel-inset p-3 mb-4 text-xs">
-                    <strong className="text-secondary font-medium">Source Element: </strong>
-                    <span className="text-strong font-semibold">{challenge.sourceElement}</span>
+                    <strong dir="auto" className="text-secondary font-medium">
+                      Source Element:{' '}
+                    </strong>
+                    <span dir="auto" className="text-strong font-semibold">
+                      {challenge.sourceElement}
+                    </span>
                   </div>
 
                   {/* Multiple Choice Target Options */}
@@ -614,7 +647,7 @@ export function RepresentationalFluencyStudio() {
                           }`}
                         >
                           <div className="flex items-center justify-between">
-                            <span>{opt}</span>
+                            <span dir="auto">{opt}</span>
                             {isCompleted && opt === challenge.correctTargetElement && (
                               <CheckCircle2 className="w-4 h-4 text-status-success-text shrink-0" />
                             )}
@@ -634,7 +667,7 @@ export function RepresentationalFluencyStudio() {
                         <Sparkles className="w-4 h-4 text-status-info-text" />
                         Ainsworth Structural Translation Isomorphism:
                       </div>
-                      <p className="text-secondary leading-relaxed">
+                      <p dir="auto" className="text-secondary leading-relaxed">
                         {challenge.structuralMappingExplanation}
                       </p>
                     </div>
@@ -649,7 +682,7 @@ export function RepresentationalFluencyStudio() {
             <div className="font-bold text-strong text-sky-900 dark:text-status-info-text">
               Goldstone & Son (2005) Concreteness Fading Principle:
             </div>
-            <p>{problem.deepSynthesisSynthesis}</p>
+            <p dir="auto">{problem.deepSynthesisSynthesis}</p>
           </div>
         </Panel>
       )}
@@ -661,14 +694,14 @@ export function RepresentationalFluencyStudio() {
             <div>
               <div className="flex items-center gap-2 mb-1">
                 <Badge tone="success">FSRS-6 Cross-Modal Bridge</Badge>
-                <span className="text-xs text-secondary">
+                <span dir="auto" className="text-xs text-secondary">
                   Spaced Repetition Translation Cards ({translationDeck.length} generated)
                 </span>
               </div>
-              <h2 className="text-lg font-bold text-strong">
+              <h2 dir="auto" className="text-lg font-bold text-strong">
                 Multi-Representational Translation Flashcards
               </h2>
-              <p className="text-xs text-secondary mt-1">
+              <p dir="auto" className="text-xs text-secondary mt-1">
                 Retain isomorphic mappings and DeFT cognitive links across representations in
                 long-term memory using FSRS-6 spaced retrieval.
               </p>
@@ -715,23 +748,31 @@ export function RepresentationalFluencyStudio() {
                     {card.sourceModality.replace(/_/g, ' ')} ➔{' '}
                     {card.targetModality.replace(/_/g, ' ')}
                   </Badge>
-                  <span className="text-[11px] text-tertiary">Card #{idx + 1}</span>
+                  <span dir="auto" className="text-[11px] text-tertiary">
+                    Card #{idx + 1}
+                  </span>
                 </div>
 
                 <div className="space-y-1">
                   <div className="text-xs font-bold text-strong">Translation Query:</div>
-                  <p className="text-xs text-secondary font-medium leading-relaxed whitespace-pre-wrap">
+                  <p
+                    dir="auto"
+                    className="text-xs text-secondary font-medium leading-relaxed whitespace-pre-wrap"
+                  >
                     {card.prompt}
                   </p>
                 </div>
 
                 <div className="panel-inset p-3 space-y-2">
                   <div className="text-[11px] font-bold text-strong">Isomorphic Target:</div>
-                  <p className="text-xs text-secondary whitespace-pre-line leading-relaxed">
+                  <p
+                    dir="auto"
+                    className="text-xs text-secondary whitespace-pre-line leading-relaxed"
+                  >
                     {card.answer}
                   </p>
                   <div className="text-[10px] text-tertiary pt-1 border-t border-neutral-200 dark:border-(--hub-border)">
-                    DeFT Rule: <em>{card.isomorphismRule}</em>
+                    DeFT Rule: <em dir="auto">{card.isomorphismRule}</em>
                   </div>
                 </div>
               </div>
