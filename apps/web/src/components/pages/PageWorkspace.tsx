@@ -25,6 +25,7 @@ import { BackupPlanPanel } from './BackupPlanPanel'
 import { GraphInsightsPanel } from './GraphInsightsPanel'
 import { GraphMetricsPanel } from './GraphMetricsPanel'
 import { PathFinderPanel } from './PathFinderPanel'
+import { CommonContextPanel } from './CommonContextPanel'
 import { StoragePressurePanel } from './StoragePressurePanel'
 import { PageSlugPanel } from './PageSlugPanel'
 import { WorkspaceHomePanel } from './WorkspaceHomePanel'
@@ -1065,6 +1066,11 @@ export function PageWorkspace() {
                     t={(key, params) => translator.t(key, params)}
                   />
                   <PathFinderPanel
+                    workspaceId={workspaceId}
+                    from={detail.page.id}
+                    t={(key, params) => translator.t(key, params)}
+                  />
+                  <CommonContextPanel
                     workspaceId={workspaceId}
                     from={detail.page.id}
                     t={(key, params) => translator.t(key, params)}

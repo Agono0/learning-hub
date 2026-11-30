@@ -114,6 +114,7 @@ export * from './daily-notes'
 export * from './page-history'
 export * from './vault'
 export * from './note-system'
+export { listPageTags } from './note-tag-index'
 
 export * from './comments'
 export * from './page-suggestions'

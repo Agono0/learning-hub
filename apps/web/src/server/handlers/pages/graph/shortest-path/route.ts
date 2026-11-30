@@ -9,10 +9,11 @@
  *   naming both pages.
  */
 import { z } from 'zod'
-import { listLinkAnnotations, storedLinkGraph } from '@learning-hub/db'
+import { storedLinkGraph } from '@learning-hub/db'
 import { MAX_PATH_STEPS, shortestPath } from '@learning-hub/core/pages/graph-analysis'
 import { ApiError, readQuery, withRoute } from '@/lib/api'
 import { pageScope } from '../../_collab'
+import { linkTypeMap, typeOfStep } from '../../_link-types'
 
 const querySchema = z
   .object({
@@ -23,17 +24,6 @@ const querySchema = z
   })
   .strict()
 
-/** The link type of one directed pair, from the annotations of the page the link is written in. */
-function typeOf(
-  annotations: Map<string, string>,
-  from: string,
-  to: string,
-  reversed: boolean,
-): string | null {
-  const key = reversed ? `${to}\u0000${from}` : `${from}\u0000${to}`
-  return annotations.get(key) ?? null
-}
-
 export const GET = withRoute(async (req: Request) => {
   const workspaceId = pageScope(req)
   const query = readQuery(req, querySchema)
@@ -42,13 +32,7 @@ export const GET = withRoute(async (req: Request) => {
   if (!titles.has(query.from) || !titles.has(query.to)) {
     throw new ApiError(404, 'One of those pages is not in this workspace')
   }
-  const annotations = new Map<string, string>()
-  for (const node of graph.nodes) {
-    for (const annotation of listLinkAnnotations(node.id)) {
-      if (!annotation.targetPageId) continue
-      annotations.set(`${node.id}\u0000${annotation.targetPageId}`, annotation.type)
-    }
-  }
+  const types = linkTypeMap(graph.nodes.map((node) => node.id))
   const result = shortestPath(graph, query.from, query.to, { directed: query.directed === '1' })
   const named = (steps: { from: string; to: string; reversed: boolean }[]) =>
     steps.map((step) => ({
@@ -57,7 +41,7 @@ export const GET = withRoute(async (req: Request) => {
       fromTitle: titles.get(step.from) ?? '',
       toTitle: titles.get(step.to) ?? '',
       reversed: step.reversed,
-      type: typeOf(annotations, step.from, step.to, step.reversed),
+      type: typeOfStep(types, step.from, step.to, step.reversed),
     }))
   return Response.json({
     result:

@@ -1,7 +1,7 @@
-import { eq } from 'drizzle-orm'
+import { asc, eq } from 'drizzle-orm'
 import { defaultRegistry, exportMarkdown, toBlockMap } from '@learning-hub/core/blocks/index'
 import { noteTags } from '@learning-hub/core/note-system/index'
-import type { LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../index'
 import { noteTagIndex, workspacePages } from '../schema'
 import { readPageBlocks } from './blocks'
 
@@ -58,4 +58,17 @@ export function reindexPageTags(db: LearningHubDB, workspaceId: string, pageId: 
     )
     .run()
   return tags.length
+}
+
+/** The tags one page carries, in key order. The key is already normalized for comparison. */
+export function listPageTags(
+  pageId: string,
+  db: LearningHubDB = getDb(),
+): { key: string; label: string }[] {
+  return db
+    .select({ key: noteTagIndex.tag, label: noteTagIndex.label })
+    .from(noteTagIndex)
+    .where(eq(noteTagIndex.pageId, pageId))
+    .orderBy(asc(noteTagIndex.tag))
+    .all()
 }
