@@ -57,7 +57,8 @@ for (const look of LOOKS) {
       .click()
     const bindRow = page.getByTestId('binding-row').first()
     await expect(bindRow).toBeVisible()
-    await bindRow.getByRole('combobox').selectOption({ label: /Current streak|الاستمرارية/i })
+    // Select by the source id, so the same step works in English and Arabic.
+    await bindRow.getByRole('combobox').selectOption('streak.current')
 
     // The sample profile supplies the value the learner would see.
     await page.getByTestId('sample-profile').selectOption('new')
