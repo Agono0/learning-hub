@@ -138,19 +138,22 @@ test('calendar setup drafts, range rendering, overflow, zone navigation and day 
   await expect
     .poll(() => readDate('Week span'))
     .toEqual({ start: '2026-11-29', end: '2026-12-12', hasTime: false })
+  // Undo posts, then bumps the revision and the calendar refetches. Wait for that refetch to be
+  // answered so the next Review does not start while Undo is still settling.
+  const refetched = page.waitForResponse((response) =>
+    /\/api\/databases\/[^/]+\/calendar/.test(response.url()),
+  )
   await page.getByRole('button', { name: 'Undo last calendar change', exact: true }).click()
   await expect
     .poll(() => readDate('Week span'))
     .toEqual({ start: '2026-11-29', end: '2026-12-10', hasTime: false })
+  await refetched
+  await expect(page.getByRole('button', { name: 'Review date change', exact: true })).toBeEnabled()
   await page.getByLabel('Target day', { exact: true }).fill('2026-11-01')
-  // The undo above is still settling its own refresh when this click can land, so the refusal is
-  // asserted together with the click and retried as one step.
-  await expect(async () => {
-    await page.getByRole('button', { name: 'Review date change', exact: true }).click()
-    await expect(
-      page.getByRole('region', { name: 'Calendar', exact: true }).getByRole('alert'),
-    ).toContainText('before', { timeout: 1500 })
-  }).toPass({ timeout: 15000 })
+  await page.getByRole('button', { name: 'Review date change', exact: true }).click()
+  await expect(
+    page.getByRole('region', { name: 'Calendar', exact: true }).getByRole('alert'),
+  ).toContainText('before')
   // A new selection clears the error when the next valid reviewed edit begins.
   await page.getByLabel('Date change operation', { exact: true }).selectOption('move')
   await page.getByLabel('Target day', { exact: true }).fill('2026-11-27')
