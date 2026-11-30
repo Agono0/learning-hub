@@ -329,6 +329,11 @@ import * as spatialPalace3d from '../server/handlers/spatial/palace-3d/route'
 import * as spatialAttempts from '../server/handlers/spatial/attempts/route'
 import * as representationsTranslationDeck from '../server/handlers/representations/translation-deck/route'
 import * as dualCodingSketches from '../server/handlers/dual-coding/sketches/route'
+import * as templateDraftsRoute from '../server/handlers/templates/drafts/route'
+import * as templateReleasesRoute from '../server/handlers/templates/releases/route'
+import * as templateInstallsRoute from '../server/handlers/templates/installs/route'
+import * as templateInstallApplyRoute from '../server/handlers/templates/installs/apply/route'
+import * as templateInstallUpdatesRoute from '../server/handlers/templates/installs/updates/route'
 import * as dualCodingCards from '../server/handlers/dual-coding/cards/route'
 import * as dialecticArena from '../server/handlers/dialectic/arena/route'
 import * as ingestMultimodal from '../server/handlers/ingest/multimodal/route'
@@ -747,6 +752,11 @@ add('spatial/palace-3d', spatialPalace3d)
 add('spatial/attempts', spatialAttempts)
 add('representations/translation-deck', representationsTranslationDeck)
 add('dual-coding/sketches', dualCodingSketches)
+add('templates/drafts', templateDraftsRoute)
+add('templates/releases', templateReleasesRoute)
+add('templates/installs', templateInstallsRoute)
+add('templates/installs/apply', templateInstallApplyRoute)
+add('templates/installs/updates', templateInstallUpdatesRoute)
 add('dual-coding/cards', dualCodingCards)
 add('dialectic/arena', dialecticArena)
 add('ingest/multimodal', ingestMultimodal)
