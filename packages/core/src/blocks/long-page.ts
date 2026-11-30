@@ -62,3 +62,34 @@ export function estimateBlockHeight(block: Block, columnWidth: number): number {
     .reduce((sum, line) => sum + Math.max(1, Math.ceil(line.length / chars)), 0)
   return Math.max(52, lines * 24 + 32)
 }
+
+export interface PageFind {
+  query: string
+  matches: PageTextMatch[]
+  count: number
+  /** The matches inside each block, in the block's own text, for marking on the page. */
+  byBlock: Map<string, PageTextMatch[]>
+}
+
+/** Find on one page only (DSG-9801): words the reader can see, never an address or an image. */
+export function findInPage(blocks: readonly Block[], query: string): PageFind {
+  const matches = findPageWords(blocks, query)
+  const byBlock = new Map<string, PageTextMatch[]>()
+  for (const match of matches) {
+    const list = byBlock.get(match.blockId)
+    if (list) list.push(match)
+    else byBlock.set(match.blockId, [match])
+  }
+  return { query, matches, count: matches.length, byBlock }
+}
+
+/** The next or previous match, wrapping at either end; -1 when the page holds none. */
+export function stepMatch(count: number, current: number, delta: number): number {
+  if (count <= 0) return -1
+  return (((current + delta) % count) + count) % count
+}
+
+/** The designer refuses the next block past its own cap, in one line (DSG-9800.5). */
+export function canAddDesignerBlock(count: number): boolean {
+  return count < DESIGNER_MAX_BLOCKS
+}

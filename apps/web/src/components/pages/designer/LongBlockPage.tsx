@@ -2,15 +2,21 @@
 
 import React, { memo, useEffect, useRef, useState } from 'react'
 import type { Block } from '@learning-hub/core/blocks'
-import { blockWindow, estimateBlockHeight } from '@learning-hub/core/blocks/long-page'
+import {
+  blockWindow,
+  estimateBlockHeight,
+  type PageTextMatch,
+} from '@learning-hub/core/blocks/long-page'
 
 const MeasuredBlock = memo(function MeasuredBlock({
   block,
+  marks,
   render,
   measure,
 }: {
   block: Block
-  render: (block: Block) => React.ReactNode
+  marks?: PageTextMatch[]
+  render: (block: Block, marks?: PageTextMatch[]) => React.ReactNode
   measure: (id: string, height: number) => void
 }) {
   const element = useRef<HTMLDivElement>(null)
@@ -25,7 +31,7 @@ const MeasuredBlock = memo(function MeasuredBlock({
   }, [block.id, measure])
   return (
     <div ref={element} id={`designer-block-${block.id}`} data-designer-block>
-      {render(block)}
+      {render(block, marks)}
     </div>
   )
 })
@@ -35,10 +41,13 @@ export function LongBlockPage({
   blocks,
   renderBlock,
   targetId,
+  marks,
 }: {
   blocks: readonly Block[]
-  renderBlock: (block: Block) => React.ReactNode
+  /** `marks` carries the find matches inside that block, so the page can mark them. */
+  renderBlock: (block: Block, marks?: PageTextMatch[]) => React.ReactNode
   targetId?: string
+  marks?: ReadonlyMap<string, PageTextMatch[]>
 }) {
   const host = useRef<HTMLDivElement>(null)
   const cache = useRef(new Map<string, number>())
@@ -86,7 +95,13 @@ export function LongBlockPage({
     <div ref={host}>
       <div aria-hidden style={{ height: range.before }} />
       {visible.slice(range.start, range.end).map((block) => (
-        <MeasuredBlock key={block.id} block={block} render={renderBlock} measure={measure} />
+        <MeasuredBlock
+          key={block.id}
+          block={block}
+          marks={marks?.get(block.id)}
+          render={renderBlock}
+          measure={measure}
+        />
       ))}
       <div aria-hidden style={{ height: range.after }} />
     </div>
