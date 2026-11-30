@@ -157,6 +157,26 @@ export const en: Record<string, string> = {
   'template.change.asset': 'Files changed',
   'template.change.breakpoint': 'Sizes changed',
   'template.change.meta': 'Details changed',
+  'template.install.action': 'Install on this device',
+  'template.install.title': 'Installed on this device',
+  'template.install.none': 'Nothing installed yet. Install a release to try it as a learner would.',
+  'template.install.version': 'Version {version}',
+  'template.install.upToDate': 'Up to date',
+  'template.install.available': 'Update to {version} available',
+  'template.install.review': 'Review update',
+  'template.install.apply': 'Apply update',
+  'template.install.applied': 'Updated to {version}',
+  'template.install.remove': 'Remove copy',
+  'template.install.conflicts':
+    '{count, plural, one {# conflict: your edit was kept} other {# conflicts: your edits were kept}}',
+  'template.install.noConflicts': 'Nothing of yours is overwritten.',
+  'template.install.major':
+    'This is a major update. It changes parts that can hold your work. Your answers are kept.',
+  'template.install.failed': 'The update could not be applied and nothing was changed: {reason}',
+  'template.install.unreadable': 'Installed copies could not be read, so they were left untouched.',
+  'template.install.moved':
+    '{count, plural, one {# item you added was moved to the page start.} other {# items you added were moved to the page start.}}',
+  'template.install.history': 'Update history',
 }
 
 export const ar: Record<string, string> = {
@@ -312,4 +332,23 @@ export const ar: Record<string, string> = {
   'template.change.asset': 'تغيّرت الملفات',
   'template.change.breakpoint': 'تغيّرت الأحجام',
   'template.change.meta': 'تغيّرت التفاصيل',
+  'template.install.action': 'تثبيت على هذا الجهاز',
+  'template.install.title': 'المثبّت على هذا الجهاز',
+  'template.install.none': 'لا شيء مثبّت بعد. ثبّت إصدارًا لتجربه كما يراه المتعلّم.',
+  'template.install.version': 'النسخة {version}',
+  'template.install.upToDate': 'محدَّث',
+  'template.install.available': 'يتوفر تحديث إلى {version}',
+  'template.install.review': 'مراجعة التحديث',
+  'template.install.apply': 'تطبيق التحديث',
+  'template.install.applied': 'تم التحديث إلى {version}',
+  'template.install.remove': 'إزالة النسخة',
+  'template.install.conflicts':
+    '{count, plural, zero {لا تعارضات} one {تعارض واحد: حُفظ تعديلك} two {تعارضان: حُفظ تعديلاك} few {# تعارضات: حُفظت تعديلاتك} many {# تعارضًا: حُفظت تعديلاتك} other {# تعارض: حُفظت تعديلاتك}}',
+  'template.install.noConflicts': 'لا يُستبدل أي شيء من عملك.',
+  'template.install.major': 'هذا تحديث رئيسي. يغيّر أجزاء قد تحمل عملك. إجاباتك محفوظة.',
+  'template.install.failed': 'تعذّر تطبيق التحديث ولم يتغيّر شيء: {reason}',
+  'template.install.unreadable': 'تعذّرت قراءة النسخ المثبّتة فتُركت كما هي.',
+  'template.install.moved':
+    '{count, plural, zero {لا عناصر منقولة} one {نُقل عنصر أضفته إلى بداية الصفحة.} two {نُقل عنصران أضفتهما إلى بداية الصفحة.} few {نُقلت # عناصر أضفتها إلى بداية الصفحة.} many {نُقلت # عنصرًا أضفتها إلى بداية الصفحة.} other {نُقلت # عنصر أضفتها إلى بداية الصفحة.}}',
+  'template.install.history': 'سجل التحديثات',
 }

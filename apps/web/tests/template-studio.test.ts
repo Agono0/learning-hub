@@ -170,3 +170,53 @@ describe('ReleasePanel', () => {
     expect(html).toContain('Setting changed')
   })
 })
+
+describe('InstalledPanel', () => {
+  it('shows an empty state, then an update with its level once a newer release exists', async () => {
+    const { InstalledPanel, pendingRelease } =
+      await import('../src/components/template-studio/InstalledPanel')
+    const { installFromRelease } = await import('@learning-hub/core/template-package')
+    const empty = renderToString(
+      React.createElement(InstalledPanel, { installs: [], drafts: [], onChange: () => {}, t: en }),
+    )
+    expect(empty).toContain('Nothing installed yet')
+    const v1 = createStarter('review-dashboard', 'I')
+    const text = Object.values(v1.nodes).find((n) => n.kind === 'text')!
+    const v2 = { ...v1, nodes: { ...v1.nodes, [text.id]: { ...text, props: { text: 'new' } } } }
+    const install = {
+      id: v1.templateId,
+      installedAt: 1,
+      install: installFromRelease(v1, '1.0.0'),
+      updates: [],
+    }
+    const draft = {
+      id: v1.templateId,
+      updatedAt: 2,
+      doc: v2,
+      releases: [
+        { version: '1.0.1', createdAt: 2, hash: 'h', doc: v2 },
+        { version: '1.0.0', createdAt: 1, hash: 'h', doc: v1 },
+      ],
+    }
+    expect(pendingRelease(install, [draft])?.version).toBe('1.0.1')
+    const html = renderToString(
+      React.createElement(InstalledPanel, {
+        installs: [install],
+        drafts: [draft],
+        onChange: () => {},
+        t: ar,
+      }),
+    )
+    expect(html).toContain(ar('template.install.available', { version: '1.0.1' }))
+    expect(html).toContain(ar('template.install.review'))
+    const upToDate = renderToString(
+      React.createElement(InstalledPanel, {
+        installs: [install],
+        drafts: [{ ...draft, releases: [draft.releases[1]] }],
+        onChange: () => {},
+        t: en,
+      }),
+    )
+    expect(upToDate).toContain('Up to date')
+  })
+})

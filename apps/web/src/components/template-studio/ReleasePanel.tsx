@@ -30,6 +30,7 @@ export function ReleasePanel({
   releases,
   onRelease,
   onClose,
+  onInstall,
   t,
   locale,
   now = Date.now,
@@ -38,6 +39,7 @@ export function ReleasePanel({
   releases: StoredRelease[]
   onRelease: (r: StoredRelease) => void
   onClose: () => void
+  onInstall?: (r: StoredRelease) => void
   t: T
   locale?: string
   now?: () => number
@@ -160,6 +162,15 @@ export function ReleasePanel({
                 >
                   <Ver v={r.version} />
                   <span className="text-xs text-tertiary">{fmt(r.createdAt)}</span>
+                  {onInstall && (
+                    <Button
+                      variant="ghost"
+                      className="!px-2 !py-1 !text-xs"
+                      onClick={() => onInstall(r)}
+                    >
+                      {t('template.install.action')}
+                    </Button>
+                  )}
                 </li>
               ))}
             </ul>

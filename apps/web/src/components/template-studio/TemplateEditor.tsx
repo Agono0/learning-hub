@@ -56,6 +56,7 @@ export interface TemplateEditorProps {
   onBack: () => void
   releases?: StoredRelease[]
   onRelease?: (r: StoredRelease) => void
+  onInstall?: (r: StoredRelease) => void
   locale?: string
   t: (key: string, params?: Record<string, string | number>) => string
   /** Test seam. */
@@ -190,6 +191,7 @@ export function TemplateEditor({
   t,
   releases = [],
   onRelease,
+  onInstall,
   locale,
   now = Date.now,
 }: TemplateEditorProps) {
@@ -539,6 +541,7 @@ export function TemplateEditor({
           t={t}
           onClose={() => setReleasing(false)}
           onRelease={onRelease}
+          onInstall={onInstall}
         />
       )}
       <div aria-live="polite" role="status">

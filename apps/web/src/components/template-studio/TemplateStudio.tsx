@@ -19,9 +19,19 @@ import type { TemplateDocument } from '@learning-hub/core/template-doc'
 import { Button, Callout, EmptyState, IconButton, PageHeader, Panel, Skeleton } from '@/ui'
 import { useStoredSetting } from '@/lib/settings-store'
 import { TemplateEditor } from './TemplateEditor'
+import { InstalledPanel } from './InstalledPanel'
+import {
+  installFromRelease,
+  loadInstalls,
+  serializeInstalls,
+  upsertInstall,
+  type StoredInstall,
+} from '@learning-hub/core/template-package'
 
 /** Browser-only drafts, per device. Versioned envelope; see core template-editor/storage. */
 export const TEMPLATE_DRAFTS_KEY = 'learning-hub.template-drafts.v1'
+/** Installed copies, kept apart from drafts so an update only touches creator-owned data. */
+export const TEMPLATE_INSTALLS_KEY = 'learning-hub.template-installs.v1'
 
 export function StarterPicker({
   t,
@@ -54,6 +64,8 @@ export function TemplateStudio() {
   const [status, setStatus] = useState<DraftsStatus>('empty')
   const [dropped, setDropped] = useState(0)
   const [saveFailed, setSaveFailed] = useState(false)
+  const [installs, setInstalls] = useState<StoredInstall[]>([])
+  const [installsUnreadable, setInstallsUnreadable] = useState(false)
   const [openId, setOpenId] = useState<string | null>(null)
   const [picking, setPicking] = useState(false)
   const unreadable =
@@ -73,6 +85,13 @@ export function TemplateStudio() {
     latest.current = r.drafts
     setStatus(r.status)
     setDropped(r.dropped)
+    try {
+      const ir = loadInstalls(window.localStorage.getItem(TEMPLATE_INSTALLS_KEY))
+      setInstalls(ir.installs)
+      setInstallsUnreadable(ir.unreadable)
+    } catch {
+      setInstalls([])
+    }
     const wanted = new URLSearchParams(window.location.search).get('open')
     if (wanted && r.drafts.some((d) => d.id === wanted)) setOpenId(wanted)
   }, [])
@@ -105,6 +124,36 @@ export function TemplateStudio() {
       }
     },
     [flush],
+  )
+
+  const saveInstalls = useCallback(
+    (next: StoredInstall[]) => {
+      setInstalls(next)
+      if (installsUnreadable) return
+      try {
+        window.localStorage.setItem(TEMPLATE_INSTALLS_KEY, serializeInstalls(next))
+        setSaveFailed(false)
+      } catch {
+        setSaveFailed(true)
+      }
+    },
+    [installsUnreadable],
+  )
+  const onInstall = useCallback(
+    (release: StoredRelease) => {
+      const id = `${release.doc.templateId}`
+      const existing = installs.find((x) => x.id === id)
+      if (existing) return
+      saveInstalls(
+        upsertInstall(installs, {
+          id,
+          installedAt: Date.now(),
+          install: installFromRelease(release.doc, release.version),
+          updates: [],
+        }),
+      )
+    },
+    [installs, saveInstalls],
   )
 
   const create = (id: StarterId) => {
@@ -146,6 +195,7 @@ export function TemplateStudio() {
         doc={open.doc}
         releases={open.releases}
         onRelease={onRelease}
+        onInstall={onInstall}
         locale={locale}
         t={t}
         onChange={onChange}
@@ -176,6 +226,7 @@ export function TemplateStudio() {
           </Button>
         }
       />
+      {installsUnreadable && <Callout tone="danger">{t('template.install.unreadable')}</Callout>}
       {unreadable && <Callout tone="danger">{t('template.studio.unreadable')}</Callout>}
       {dropped > 0 && (
         <Callout tone="warning">{t('template.studio.dropped', { count: dropped })}</Callout>
@@ -233,6 +284,9 @@ export function TemplateStudio() {
             ))}
           </ul>
         </Panel>
+      )}
+      {drafts !== null && (
+        <InstalledPanel installs={installs} drafts={drafts} onChange={saveInstalls} t={t} />
       )}
     </div>
   )
