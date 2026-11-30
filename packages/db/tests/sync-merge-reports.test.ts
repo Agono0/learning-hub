@@ -87,6 +87,7 @@ describe('sync merge report log (migration 082)', () => {
   it('is device-local: a foreign report row in a snapshot is never merged in', async () => {
     const { raw, sqlite } = createDb()
     const snapshot = backupAll(raw)
+    delete snapshot.checksum // hand-crafted foreign file
     snapshot.tables['sync_merge_reports'] = [
       {
         id: 'foreign-1',

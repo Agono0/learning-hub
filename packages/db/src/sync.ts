@@ -28,6 +28,7 @@ import {
   normalizeBackupValue,
   presentTables,
   topologicalOrder,
+  assertBackupChecksum,
 } from './backup'
 import { getRawDb, type RawSqliteHandle } from './index'
 import { ValidationError } from './review-service'
@@ -575,6 +576,7 @@ export async function mergeBackup(
     )
   }
 
+  assertBackupChecksum(parsed.data)
   const incomingTables = parsed.data.tables
   const unknownTables = Object.keys(incomingTables).filter((name) => !KNOWN_TABLES.has(name))
   if (unknownTables.length > 0) {
