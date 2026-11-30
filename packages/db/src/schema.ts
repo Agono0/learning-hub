@@ -739,6 +739,10 @@ export const quotes = table('quotes', {
   tags: text('tags', { mode: 'json' }).$type<string[]>().notNull().default([]),
   isUserAdded: integer('is_user_added', { mode: 'boolean' }).notNull().default(false),
   favorite: integer('favorite', { mode: 'boolean' }).notNull().default(false),
+  /** BCP 47 primary language of the quote text (QTS-603). 'en' for the curated English set. */
+  language: text('language').notNull().default('en'),
+  /** Hidden quotes stay in the library but are skipped by the daily and random picks (QTS-603). */
+  hidden: integer('hidden', { mode: 'boolean' }).notNull().default(false),
   createdAt: text('created_at')
     .notNull()
     .$defaultFn(() => new Date().toISOString()),
