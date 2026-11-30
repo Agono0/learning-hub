@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover the rule pool and rule evaluator, the procedural learner and the session report of the dual system module. Outputs were observed by running a copy of the module on fixed streams, not the repo test runner. Observed defects: the session changes the caller's rule pool, an empty pool throws, 3 categories break the rule side, wrong answers push the correct centroid away so the procedural side learns below chance, and a report with no participant choices still states findings about a participant.
 
 ### CVD-001 Verbal rules: the candidate pool and how a rule answers
+
 - **Parent / sub-features:** CVD-000 dual system category learning model. Children CVD-002, CVD-003.
 - **What it does:** The rule side of the model: how the rule pool is built and what one rule returns, observed on concrete inputs.
 - **Rules and edge cases:**
@@ -37,6 +38,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Rule descriptions are English text built in code and need message keys for Arabic; no direction dependent behavior.
 
 ### CVD-002 The procedural side: a learner that moves the wrong way
+
 - **Parent / sub-features:** CVD-001, CVD-003.
 - **What it does:** The implicit learner of the model, with the trial by trial update, observed learning on a plain one dimension rule.
 - **Rules and edge cases:**
@@ -69,6 +71,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** No direction dependent behavior.
 
 ### CVD-003 The session report: arbitration, fit numbers and what it says with no data
+
 - **Parent / sub-features:** CVD-001, CVD-002.
 - **What it does:** How the two sides are combined per trial and how the report words its findings, observed on streams with and without participant choices.
 - **Rules and edge cases:**
