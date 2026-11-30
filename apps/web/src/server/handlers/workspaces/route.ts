@@ -60,7 +60,7 @@ export const POST = withRoute(async (req: Request) => {
     const pin = pinRegion({ requested: body.region ?? null })
     if (!pin.ok) return Response.json({ error: pin.error }, { status: 400 })
     return pageAction(() =>
-      Response.json({ workspace: createPageWorkspace(body.name, pin.region) }),
+      Response.json({ workspace: createPageWorkspace(body.name, undefined, pin.region) }),
     )
   }
   return pageAction(() => Response.json(projectLegacyNotes()))

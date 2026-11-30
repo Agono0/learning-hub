@@ -20,8 +20,8 @@ export function ensurePersonalPageWorkspace(db: LearningHubDB = getDb()) {
 }
 export function createPageWorkspace(
   name: string,
-  region: string = DEFAULT_REGION,
   db: LearningHubDB = getDb(),
+  region: string = DEFAULT_REGION,
 ) {
   const title = name.trim()
   if (!title || title.length > 200)
