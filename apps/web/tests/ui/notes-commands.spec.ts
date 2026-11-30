@@ -27,20 +27,28 @@ test('Ctrl+O opens the quick switcher and offers to create a note', async ({ pag
   await page.goto('/')
   await page.waitForLoadState('networkidle')
   await page.keyboard.press('Control+o')
-  const dialog = page.getByRole('dialog', { name: 'Quick switcher' })
+  const dialog = page.locator('[cmdk-root]')
+  await expect(page.getByRole('dialog', { name: 'Quick switcher' })).toHaveAttribute(
+    'data-state',
+    'open',
+  )
   await expect(dialog).toBeVisible()
   await dialog.getByRole('combobox').fill('Fresh idea')
   await expect(dialog.getByText('Create "Fresh idea"')).toBeVisible()
   await shoot(page, 'quick-switcher')
   await page.keyboard.press('Escape')
-  await expect(dialog).toBeHidden()
+  await expect(page.getByRole('dialog', { name: 'Quick switcher' })).toHaveCount(0)
 })
 
 test('the palette lists notes commands with hotkey hints and a > mode', async ({ page }) => {
   await page.goto('/')
   await page.waitForLoadState('networkidle')
   await page.keyboard.press('Control+k')
-  const dialog = page.getByRole('dialog', { name: 'Global command palette' })
+  const dialog = page.locator('[cmdk-root]')
+  await expect(page.getByRole('dialog', { name: 'Global command palette' })).toHaveAttribute(
+    'data-state',
+    'open',
+  )
   await expect(dialog).toBeVisible()
   await dialog.getByRole('combobox').fill('>daily')
   await expect(dialog.getByText("Open today's daily note")).toBeVisible()
@@ -57,7 +65,12 @@ test('hotkeys can be recorded, flagged when reserved, and reset', async ({ page 
   await section.scrollIntoViewIfNeeded()
   const row = section.getByRole('listitem').filter({ hasText: 'New note' }).first()
 
-  await row.getByRole('button', { name: /New note: Record/ }).click()
+  // The page may still be hydrating on the first click; retry until recording starts.
+  const rec = row.getByRole('button', { name: /New note: Record/ })
+  await expect(async () => {
+    await rec.click()
+    await expect(rec).toHaveText('Press the new keys…', { timeout: 1000 })
+  }).toPass()
   await page.keyboard.press('Alt+m')
   await expect(row.getByRole('button', { name: /New note: Record/ })).toHaveText('Alt+M')
   await expect(row.getByText('Customized')).toBeVisible()
@@ -119,10 +132,13 @@ test('typing in a field does not trigger bare-key chords but modifier hotkeys st
   await page.goto('/')
   await page.waitForLoadState('networkidle')
   await page.keyboard.press('Control+k')
-  const palette = page.getByRole('dialog', { name: 'Global command palette' })
+  const palette = page.locator('[cmdk-root]')
   await palette.getByRole('combobox').fill('g')
   await expect(palette.getByRole('combobox')).toHaveValue('g')
   await page.keyboard.press('Escape')
   await page.keyboard.press('Control+o')
-  await expect(page.getByRole('dialog', { name: 'Quick switcher' })).toBeVisible()
+  await expect(page.getByRole('dialog', { name: 'Quick switcher' })).toHaveAttribute(
+    'data-state',
+    'open',
+  )
 })
