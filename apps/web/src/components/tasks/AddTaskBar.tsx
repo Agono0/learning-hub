@@ -15,6 +15,9 @@ import React, { useEffect, useMemo, useState } from 'react'
 import { AlertTriangle, Plus } from 'lucide-react'
 import {
   describePasteResult,
+  findNaturalPhrases,
+  stripPhrase,
+  type NaturalMatch,
   isMarkdownPaste,
   parseMarkdownPaste,
   parseShortSyntax,
@@ -102,6 +105,9 @@ export function AddTaskBar({ todayIso, tags, projects, onCreated }: AddTaskBarPr
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
+  // A date or repeat phrase the user accepted from the suggestions (PLN-102): used when the line
+  // carries no `@` date of its own. Phrases are only ever offered, never applied silently.
+  const [accepted, setAccepted] = useState<NaturalMatch | null>(null)
   const [keepDone, setKeepDone] = useState(false)
 
   const suggestion: ShortSyntaxSuggestion | null = todayIso ? suggestAt(input, caret) : null
@@ -122,6 +128,25 @@ export function AddTaskBar({ todayIso, tags, projects, onCreated }: AddTaskBarPr
   useEffect(() => {
     setError(null)
   }, [input])
+
+  // Plain-language dates in the title ("tomorrow", "next friday", "غدا", "كل جمعة"). Only repeats the
+  // task model can store (every day, week, month, year, or every N of them) are offered.
+  const phrases = useMemo(
+    () =>
+      todayIso && input.trim().length > 0 && !accepted
+        ? findNaturalPhrases(input, `${todayIso}T12:00:00.000Z`).filter(
+            (m) =>
+              m.kind === 'date' ||
+              (m.repeat !== null && m.repeat.weekday === null && !m.repeat.weekdaysOnly),
+          )
+        : [],
+    [input, todayIso, accepted],
+  )
+
+  function acceptPhrase(m: NaturalMatch): void {
+    setInput(stripPhrase(input, m))
+    setAccepted(m)
+  }
 
   /** Apply a suggestion: replace the trailing token text with the chosen option. */
   function applySuggestion(option: string): void {
@@ -177,19 +202,25 @@ export function AddTaskBar({ todayIso, tags, projects, onCreated }: AddTaskBarPr
       const tagIds: number[] = []
       for (const name of parsed.tags) tagIds.push(await ensureTag(name))
       const projectId = parsed.project ? await ensureProject(parsed.project) : null
-      const repeatCfgId = await ensureRepeat(parsed.repeat)
+      const repeatCfgId = await ensureRepeat(
+        parsed.repeat ??
+          (accepted?.kind === 'repeat' && accepted.repeat
+            ? { cycle: accepted.repeat.cycle, interval: accepted.repeat.interval }
+            : null),
+      )
       const body: CreateTaskBody = {
         title: parsed.title.trim(),
         tagIds,
         projectId,
         estimateMs: parsed.estimateMs,
-        due: parsed.due?.day ?? null,
+        due: parsed.due?.day ?? accepted?.day ?? null,
         deadline: parsed.deadline?.day ?? null,
         priority: parsed.priority ?? 'none',
         repeatCfgId,
       }
       await apiSend('/api/tasks', 'POST', body)
       setInput('')
+      setAccepted(null)
       onCreated()
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not add the task — try again.')
@@ -347,6 +378,30 @@ export function AddTaskBar({ todayIso, tags, projects, onCreated }: AddTaskBarPr
               <AlertTriangle className="size-3.5 shrink-0" aria-hidden />
               {w}
             </p>
+          ))}
+        </div>
+      )}
+
+      {accepted && (
+        <p className="flex items-center gap-2 text-sm">
+          <Badge>{accepted.kind === 'repeat' ? 'Repeat' : 'Due'}</Badge>
+          <bdi>{accepted.raw}</bdi> ({accepted.day})
+          <button type="button" className="min-h-11 underline" onClick={() => setAccepted(null)}>
+            Remove
+          </button>
+        </p>
+      )}
+      {phrases.length > 0 && (
+        <div role="group" aria-label="Date suggestions" className="flex flex-wrap gap-2 text-sm">
+          {phrases.map((m) => (
+            <button
+              key={`${m.start}-${m.end}`}
+              type="button"
+              className="min-h-11 rounded border px-2"
+              onClick={() => acceptPhrase(m)}
+            >
+              Use <bdi>{m.raw}</bdi> as {m.kind === 'repeat' ? 'repeat' : 'due'} ({m.day})
+            </button>
           ))}
         </div>
       )}
