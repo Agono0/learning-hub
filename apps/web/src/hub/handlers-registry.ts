@@ -302,6 +302,8 @@ import * as socialLimits from '../server/handlers/social/limits/route'
 import * as socialCopyright from '../server/handlers/social/copyright/route'
 import * as socialCommunityItems from '../server/handlers/social/community-items/route'
 import * as socialGroupMessages from '../server/handlers/social/group-messages/route'
+import * as socialPresence from '../server/handlers/social/presence/route'
+import * as socialRoomCodes from '../server/handlers/social/room-codes/route'
 import * as socialLeaderboard from '../server/handlers/social/leaderboard/route'
 import * as socialSeasons from '../server/handlers/social/seasons/route'
 import * as starter from '../server/handlers/starter/route'
@@ -769,6 +771,8 @@ add('social/limits', socialLimits)
 add('social/copyright', socialCopyright)
 add('social/community-items', socialCommunityItems)
 add('social/group-messages', socialGroupMessages)
+add('social/presence', socialPresence)
+add('social/room-codes', socialRoomCodes)
 add('social/leaderboard', socialLeaderboard)
 add('social/seasons', socialSeasons)
 add('starter', starter)
