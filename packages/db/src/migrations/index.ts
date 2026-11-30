@@ -68,6 +68,9 @@ import { pageHistoryMigration } from './060-page-history'
 import { linkFragmentsMigration } from './061-link-fragments'
 import { noteSystemMigration } from './062-note-system'
 import { vaultFilesCanvasesMigration } from './063-vault-files-canvases'
+import { reviewTargetMigration } from './076-review-target'
+import { calmSkyMigration } from './077-calm-sky'
+import { treeTintMigration } from './078-tree-tint'
 import { courseDependenciesMigration } from './112-course-dependencies'
 import { guildInvitesMigration } from './113-guild-invites'
 import { studyBuddiesMigration } from './114-study-buddies'
@@ -76,6 +79,7 @@ import { sharedDecksMigration } from './116-shared-decks'
 import { tutorAvailabilityMigration } from './117-tutor-availability'
 import { syncMergeReportsMigration } from './082-sync-merge-reports'
 import { syncMergeConflictsMigration } from './083-sync-merge-conflicts'
+import { deckOptionsMigration } from './094-deck-options'
 import { spatialAttemptsMigration } from './130-spatial-attempts'
 import { dualCodingSketchesMigration } from './131-dual-coding-sketches'
 import type { Migration } from './runner'
@@ -155,10 +159,14 @@ export const MIGRATIONS: readonly Migration[] = [
   linkFragmentsMigration,
   noteSystemMigration,
   vaultFilesCanvasesMigration,
+  reviewTargetMigration,
+  calmSkyMigration,
+  treeTintMigration,
   streakPausesMigration,
   calendarFeedsMigration,
   syncMergeReportsMigration,
   syncMergeConflictsMigration,
+  deckOptionsMigration,
   automationsMigration,
   webhooksMigration,
   apiKeysMigration,

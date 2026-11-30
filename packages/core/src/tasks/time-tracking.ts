@@ -127,6 +127,7 @@ export function trackedOnDay(task: Pick<TaskItem, 'timeSpentOnDay'>, day: string
 
 /** Human "worked today" text for the tick indicator (S3-77): `12m`, `1h 5m`. */
 export function formatTracked(ms: number): string {
+  if (!Number.isFinite(ms) || ms <= 0) return '0m'
   const totalMinutes = Math.floor(ms / 60_000)
   const hours = Math.floor(totalMinutes / 60)
   const minutes = totalMinutes % 60

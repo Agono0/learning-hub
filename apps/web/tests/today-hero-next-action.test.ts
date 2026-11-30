@@ -18,6 +18,7 @@ function fixture(over: Partial<DashboardData>): DashboardData {
     notifications: [],
     focusMinutesToday: 0,
     reviewsToday: 0,
+    reviewTarget: 20,
     runningFocus: null,
     ...over,
   }

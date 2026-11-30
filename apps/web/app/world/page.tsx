@@ -22,9 +22,11 @@ import {
   VolumeX,
 } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
+import { sessionOutcome } from '@/lib/world-session'
 import { usePalette } from '@/components/ThemeSync'
 import {
   Badge,
+  Button,
   Callout,
   EmptyState,
   IconButton,
@@ -34,6 +36,8 @@ import {
   Tabs,
   useToast,
 } from '@/ui'
+import { plainFailureReason } from '@/lib/plain-error'
+import { isEquippableCategory, ownedItemNote, slotOf } from '@learning-hub/core/world'
 import { ChipPicker } from '@/components/ui/chip-picker'
 import { useGsapCountUp } from '@/lib/useGsapCountUp'
 import type { WorldCanvasHandle } from '@/ui/WorldCanvas'
@@ -41,6 +45,7 @@ import { WorldExplorerPanel } from '@/components/world/WorldExplorerPanel'
 import { WorldLedgerExport } from '@/components/world/WorldLedgerExport'
 import type { LandmarkId } from '@/lib/three/WorldLandmarkModel'
 import { ItemPreviewModal } from '@/ui/ItemPreviewModal'
+import { showStillWorld, useEInk } from '@/lib/use-e-ink'
 
 // three.js is heavy — load the canvas chunk after first paint (same pattern as
 // the knowledge graph's react-force-graph-2d, per ENGINE-REFERENCE).
@@ -79,6 +84,8 @@ interface WorldState {
     integrationMode: 'dedicated' | 'focus_embedded' | 'hud_modal'
     soundscape: 'none' | 'birds' | 'rain' | 'fire' | 'wind'
     lowPolyQuality: 'high' | 'medium' | 'low'
+    calmSky?: boolean
+    treeTint?: string
   }
 }
 
@@ -90,6 +97,7 @@ interface MarketItem {
   priceCoins: number
   rarity: 'common' | 'rare' | 'epic' | 'legendary'
   isDefault: boolean
+  previewProps?: Record<string, unknown> | null
 }
 
 const CATEGORY_FILTERS = [
@@ -134,12 +142,16 @@ export default function WorldPage() {
   const [catalog, setCatalog] = useState<MarketItem[]>([])
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState(false)
+  const [marketError, setMarketError] = useState(false)
+  const [reloadKey, setReloadKey] = useState(0)
   const [categoryFilter, setCategoryFilter] =
     useState<(typeof CATEGORY_FILTERS)[number]['key']>('all')
   const [previewItem, setPreviewItem] = useState<MarketItem | null>(null)
 
   // Timer state
   const [plannedMinutes, setPlannedMinutes] = useState(25)
+  // The species for the next block (spec 07/MKT-39402 rule 3); empty means the first unlocked.
+  const [treeChoice, setTreeChoice] = useState('')
   const [secondsLeft, setSecondsLeft] = useState(25 * 60)
   const [timerRunning, setTimerRunning] = useState(false)
   const [selectedTheme, setSelectedTheme] = useState<
@@ -147,11 +159,16 @@ export default function WorldPage() {
   >('tree')
   const [viewMode, setViewMode] = useState<'diorama' | 'third_person' | 'hybrid'>('hybrid')
   const [soundscape, setSoundscape] = useState<'none' | 'birds' | 'rain' | 'fire' | 'wind'>('none')
-  const [heartbeats, setHeartbeats] = useState(0)
+  // The ticker callback outlives the render that created it, so the claim reads
+  // the count from a ref (spec 07/MKT-39800): a state read there was frozen at 0.
+  const heartbeatsRef = useRef(0)
 
   const canvasRef = useRef<WorldCanvasHandle | null>(null)
   // The app palette drives the world's sky/light mood (calm → morning, midnight → night…).
   const palette = usePalette()
+  const isEInk = useEInk()
+  const [sceneOnEInk, setSceneOnEInk] = useState(false)
+  const [buying, setBuying] = useState<string | null>(null)
 
   useEffect(() => {
     if (activeTab === 'world') {
@@ -164,30 +181,38 @@ export default function WorldPage() {
   useEffect(() => {
     let mounted = true
     async function loadData() {
-      try {
-        const stateRes = await apiGet<WorldState & { ok: boolean }>('/api/world/state')
-        const marketRes = await apiGet<{ catalog: MarketItem[]; ok: boolean }>('/api/world/market')
-        if (mounted && stateRes && stateRes.ok) {
-          setWorldState(stateRes)
-          setSelectedTheme(stateRes.settings.timerTheme)
-          setViewMode(stateRes.settings.viewMode)
-          setSoundscape(stateRes.settings.soundscape)
-        }
-        if (mounted && marketRes && marketRes.ok) {
-          setCatalog(marketRes.catalog)
-        }
-      } catch (err) {
-        console.error('Failed to load world data:', err)
-        if (mounted) setLoadError(true)
-      } finally {
-        if (mounted) setLoading(false)
+      setLoadError(false)
+      setMarketError(false)
+      // Two independent reads (spec 07/MKT-39802): a shop failure no longer
+      // drops a good forest state, and each failure is named on its own.
+      const [stateOutcome, marketOutcome] = await Promise.allSettled([
+        apiGet<WorldState & { ok: boolean }>('/api/world/state'),
+        apiGet<{ catalog: MarketItem[]; ok: boolean }>('/api/world/market'),
+      ])
+      if (!mounted) return
+      if (stateOutcome.status === 'fulfilled' && stateOutcome.value?.ok) {
+        const stateRes = stateOutcome.value
+        setWorldState(stateRes)
+        setSelectedTheme(stateRes.settings.timerTheme)
+        setViewMode(stateRes.settings.viewMode)
+        setSoundscape(stateRes.settings.soundscape)
+      } else {
+        console.error('Failed to load world state:', stateOutcome)
+        setLoadError(true)
       }
+      if (marketOutcome.status === 'fulfilled' && marketOutcome.value?.ok) {
+        setCatalog(marketOutcome.value.catalog)
+      } else {
+        console.error('Failed to load marketplace:', marketOutcome)
+        setMarketError(true)
+      }
+      if (mounted) setLoading(false)
     }
     loadData()
     return () => {
       mounted = false
     }
-  }, [])
+  }, [reloadKey])
 
   // Timer ticker
   useEffect(() => {
@@ -195,19 +220,15 @@ export default function WorldPage() {
 
     const timer = setInterval(() => {
       setSecondsLeft((prev) => {
-        if (prev <= 1) {
-          clearInterval(timer)
-          setTimerRunning(false)
-          handleSessionComplete()
-          return 0
-        }
-        return prev - 1
+        // Pure updater: completion runs from the effect below, never in here
+        // (spec 07/MKT-39801), so a double-invoked updater cannot claim twice.
+        return prev <= 1 ? 0 : prev - 1
       })
     }, 1000)
 
     // Heartbeat ticker for anti-cheat verification
     const hb = setInterval(() => {
-      setHeartbeats((h) => h + 1)
+      heartbeatsRef.current += 1
     }, 60000)
 
     return () => {
@@ -215,6 +236,13 @@ export default function WorldPage() {
       clearInterval(hb)
     }
   }, [timerRunning])
+
+  // Finish the block once the clock reaches zero while it is running.
+  useEffect(() => {
+    if (!timerRunning || secondsLeft > 0) return
+    setTimerRunning(false)
+    void handleSessionComplete()
+  }, [timerRunning, secondsLeft])
 
   // Update canvas progress
   const totalSeconds = plannedMinutes * 60
@@ -244,16 +272,21 @@ export default function WorldPage() {
       }>('/api/world/verify/focus', 'POST', {
         plannedMinutes,
         actualSeconds: plannedMinutes * 60,
-        heartbeatsCount: Math.max(1, heartbeats),
+        heartbeatsCount: Math.max(1, heartbeatsRef.current),
         completedWithoutExit: true,
       })
 
-      // 2. Plant a tree in the 3D forest
-      const treeSpecies = worldState?.avatar.unlockedTrees[0] || 'tree_oak'
-      await apiSend('/api/world/plots', 'POST', {
-        treeType: treeSpecies,
-        durationMinutes: plannedMinutes,
-      })
+      const outcome = sessionOutcome(res)
+
+      // 2. Plant a tree in the 3D forest, only for a verified block
+      if (outcome.plantTree) {
+        const owned = worldState?.avatar.unlockedTrees ?? []
+        const treeSpecies = owned.includes(treeChoice) ? treeChoice : owned[0] || 'tree_oak'
+        await apiSend('/api/world/plots', 'POST', {
+          treeType: treeSpecies,
+          durationMinutes: plannedMinutes,
+        })
+      }
 
       // 3. Refresh world state
       const stateRes = await apiGet<WorldState & { ok: boolean }>('/api/world/state')
@@ -262,16 +295,26 @@ export default function WorldPage() {
       }
 
       toast({
-        title: 'Focus block complete',
-        description: `You earned +${res.coinsAwarded} Study Coins and planted a new tree in the Forest.`,
-        tone: 'success',
+        title: outcome.title,
+        description: outcome.description,
+        tone: outcome.tone,
       })
     } catch (err) {
       console.error('Session complete error:', err)
+      toast({
+        title: 'Could not save this focus block',
+        description: err instanceof Error ? err.message : 'Try again in a moment.',
+        tone: 'danger',
+      })
     }
   }
 
   function handleStartTimer() {
+    // A finished block starts a fresh one instead of completing again at once.
+    if (secondsLeft <= 0) {
+      setSecondsLeft(plannedMinutes * 60)
+      heartbeatsRef.current = 0
+    }
     setTimerRunning(true)
   }
 
@@ -282,17 +325,20 @@ export default function WorldPage() {
   function handleResetTimer() {
     setTimerRunning(false)
     setSecondsLeft(plannedMinutes * 60)
-    setHeartbeats(0)
+    heartbeatsRef.current = 0
   }
 
   function handleSelectDuration(mins: number) {
     setPlannedMinutes(mins)
     setSecondsLeft(mins * 60)
     setTimerRunning(false)
-    setHeartbeats(0)
+    heartbeatsRef.current = 0
   }
 
   async function handlePurchase(itemId: string) {
+    // One press at a time per item: the button is off while a purchase is in flight (MKT-38701).
+    if (buying === itemId) return
+    setBuying(itemId)
     try {
       const res = await apiSend<{
         ok: boolean
@@ -311,10 +357,17 @@ export default function WorldPage() {
     } catch (err) {
       toast({
         title: 'Purchase failed',
-        description: (err as Error).message || 'Try again in a moment.',
+        description: plainFailureReason(err),
         tone: 'danger',
       })
+    } finally {
+      setBuying(null)
     }
+  }
+
+  /** A failed equip is told to the learner, same tone as Purchase failed (spec 07/MKT-38901). */
+  function equipFailed(err: unknown) {
+    toast({ title: 'Could not equip', description: plainFailureReason(err), tone: 'danger' })
   }
 
   async function handleEquipCharacter(charId: string) {
@@ -329,6 +382,7 @@ export default function WorldPage() {
       }
     } catch (err) {
       console.error('Failed to equip character:', err)
+      equipFailed(err)
     }
   }
 
@@ -344,6 +398,7 @@ export default function WorldPage() {
       }
     } catch (err) {
       console.error('Failed to equip companion:', err)
+      equipFailed(err)
     }
   }
 
@@ -361,6 +416,7 @@ export default function WorldPage() {
       }
     } catch (err) {
       console.error('Failed to equip accessory:', err)
+      equipFailed(err)
     }
   }
 
@@ -369,9 +425,33 @@ export default function WorldPage() {
     if (item.category === 'character') return handleEquipCharacter(item.id)
     if (item.category === 'companion') return handleEquipCompanion(item.id)
     if (item.category === 'accessory') {
-      const slot = item.id.startsWith('head_') ? 'head' : 'hand'
-      return handleEquipAccessory(slot, item.id)
+      // The catalog slot decides, not the id text (spec 07/MKT-38903).
+      const slot = slotOf(item)
+      if (slot === 'head' || slot === 'hand') return handleEquipAccessory(slot, item.id)
+      return equipFailed(new Error(`${item.name} has no slot to wear it in`))
     }
+  }
+
+  /** Saves a world setting; a failed save is told to the learner (spec 07/MKT-40000). */
+  function saveWorldSetting(patch: Record<string, string>, label: string, rollback?: () => void) {
+    apiSend('/api/world/settings', 'POST', patch).catch((err: unknown) => {
+      rollback?.()
+      toast({
+        title: `Could not save your ${label}`,
+        description: `${rollback ? 'Your previous choice is back.' : 'It applies for this session only.'} ${
+          err instanceof Error ? err.message : 'Try again in a moment.'
+        }`,
+        tone: 'danger',
+      })
+    })
+  }
+
+  function handleTreeTint(hex: string) {
+    const previous = worldState?.settings.treeTint ?? ''
+    const set = (value: string) =>
+      setWorldState((w) => (w ? { ...w, settings: { ...w.settings, treeTint: value } } : w))
+    set(hex)
+    saveWorldSetting({ treeTint: hex }, 'leaf color', () => set(previous))
   }
 
   async function handleChangeTheme(theme: typeof selectedTheme) {
@@ -379,7 +459,7 @@ export default function WorldPage() {
     if (canvasRef.current) {
       canvasRef.current.setTimerTheme(theme)
     }
-    apiSend('/api/world/settings', 'POST', { timerTheme: theme }).catch(() => {})
+    saveWorldSetting({ timerTheme: theme }, 'timer theme')
   }
 
   async function handleChangeViewMode(mode: typeof viewMode) {
@@ -387,7 +467,7 @@ export default function WorldPage() {
     if (canvasRef.current) {
       canvasRef.current.setViewMode(mode)
     }
-    apiSend('/api/world/settings', 'POST', { viewMode: mode }).catch(() => {})
+    saveWorldSetting({ viewMode: mode }, 'view mode')
   }
 
   const isItemUnlocked = (item: MarketItem): boolean =>
@@ -457,10 +537,20 @@ export default function WorldPage() {
         </div>
       </div>
 
-      {loadError && (
+      {(loadError || marketError) && (
         <Callout tone="danger" title="World data unavailable">
-          The forest state and marketplace could not be loaded. Controls below still work and sync
-          once the backend is reachable.
+          <div className="space-y-2">
+            <p>
+              {loadError && marketError
+                ? 'The forest state and the marketplace could not be loaded.'
+                : loadError
+                  ? 'The forest state could not be loaded. The marketplace loaded.'
+                  : 'The marketplace could not be loaded. Your forest state loaded.'}
+            </p>
+            <Button variant="secondary" onClick={() => setReloadKey((k) => k + 1)}>
+              Try again
+            </Button>
+          </div>
         </Callout>
       )}
 
@@ -479,28 +569,48 @@ export default function WorldPage() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Main 3D Canvas Viewport */}
           <div className="lg:col-span-2 relative h-[480px] lg:h-[640px] self-start bg-slate-900 rounded-3xl overflow-hidden border border-slate-800 shadow-2xl">
-            <WorldCanvas
-              ref={canvasRef}
-              enableLandmarks
-              onLandmarkSelect={setSelectedLandmark}
-              onSceneStatus={setSceneStatus}
-              viewMode={viewMode}
-              timerTheme={selectedTheme}
-              characterId={worldState?.avatar.characterId}
-              equippedHead={worldState?.avatar.equippedHead}
-              equippedHand={worldState?.avatar.equippedHand}
-              equippedCompanion={worldState?.avatar.equippedCompanion}
-              equippedSkin={worldState?.avatar.equippedSkin}
-              soundscape={soundscape}
-              lowPolyQuality={worldState?.settings.lowPolyQuality ?? 'high'}
-              mood={palette}
-              plantedPlots={worldState?.plots}
-              unlockedDecor={unlockedDecor}
-              progress={progress}
-            />
+            {showStillWorld(isEInk, sceneOnEInk) ? (
+              <div className="grid h-full w-full place-items-center p-6 text-center">
+                <div className="max-w-sm space-y-3">
+                  <p className="text-sm text-secondary">
+                    Your forest has {worldState?.plots.length ?? 0} planted trees and{' '}
+                    {worldState?.balance ?? 0} Study Coins. The 3D scene is paused on this display.
+                  </p>
+                  <button
+                    type="button"
+                    className="btn-ghost rounded-lg border border-(--glass-border) px-3 py-1.5 text-xs"
+                    onClick={() => setSceneOnEInk(true)}
+                  >
+                    Show the 3D world
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <WorldCanvas
+                ref={canvasRef}
+                enableLandmarks
+                onLandmarkSelect={setSelectedLandmark}
+                onSceneStatus={setSceneStatus}
+                viewMode={viewMode}
+                timerTheme={selectedTheme}
+                characterId={worldState?.avatar.characterId}
+                equippedHead={worldState?.avatar.equippedHead}
+                equippedHand={worldState?.avatar.equippedHand}
+                equippedCompanion={worldState?.avatar.equippedCompanion}
+                equippedSkin={worldState?.avatar.equippedSkin}
+                soundscape={soundscape}
+                lowPolyQuality={worldState?.settings.lowPolyQuality ?? 'high'}
+                calmSky={worldState?.settings.calmSky ?? false}
+                treeTint={worldState?.settings.treeTint ?? ''}
+                mood={palette}
+                plantedPlots={worldState?.plots}
+                unlockedDecor={unlockedDecor}
+                progress={progress}
+              />
+            )}
 
             {/* In-Canvas Top Overlay Controls */}
-            <div className="absolute top-4 left-4 right-4 flex items-center justify-between pointer-events-none">
+            <div className="absolute top-4 start-4 end-4 flex items-center justify-between pointer-events-none">
               <div className="flex items-center gap-2 pointer-events-auto bg-slate-900/80 backdrop-blur-md px-3 py-1.5 rounded-xl border border-slate-700/50 text-xs text-slate-300">
                 <Compass className="w-4 h-4 text-status-success-text" />
                 <span className="capitalize">{viewMode.replace('_', ' ')} Mode</span>
@@ -514,15 +624,23 @@ export default function WorldPage() {
                   className="btn-ghost !text-slate-100 bg-slate-900/80 backdrop-blur-md border border-slate-700/50 text-xs px-2.5 py-1.5 flex items-center rounded-lg"
                 >
                   {viewMode === 'diorama' ? (
-                    <Maximize2 className="w-3.5 h-3.5 mr-1" />
+                    <Maximize2 className="w-3.5 h-3.5 me-1" />
                   ) : (
-                    <Minimize2 className="w-3.5 h-3.5 mr-1" />
+                    <Minimize2 className="w-3.5 h-3.5 me-1" />
                   )}
                   {viewMode === 'diorama' ? 'Third-Person (WASD)' : 'Orbit Diorama'}
                 </button>
                 <IconButton
                   label={soundscape === 'none' ? 'Enable soundscape' : 'Mute soundscape'}
-                  onClick={() => setSoundscape(soundscape === 'none' ? 'birds' : 'none')}
+                  onClick={() => {
+                    // Saved like the theme and view mode; a failed save puts the old value back (spec 07/MKT-39302).
+                    const previous = soundscape
+                    const next = previous === 'none' ? 'birds' : 'none'
+                    setSoundscape(next)
+                    saveWorldSetting({ soundscape: next }, 'soundscape', () =>
+                      setSoundscape(previous),
+                    )
+                  }}
                   className="border border-slate-700/50 bg-slate-900/80 backdrop-blur-md"
                 >
                   {soundscape === 'none' ? (
@@ -535,7 +653,7 @@ export default function WorldPage() {
             </div>
 
             {/* In-Canvas Bottom Floating HUD */}
-            <div className="absolute bottom-4 left-4 right-4 pointer-events-none flex justify-center">
+            <div className="absolute bottom-4 start-4 end-4 pointer-events-none flex justify-center">
               <div className="pointer-events-auto flex items-center gap-4 bg-slate-900/90 backdrop-blur-md px-6 py-3 rounded-2xl border border-slate-700/60 shadow-xl">
                 <div className="text-3xl font-mono font-bold tracking-wider text-status-success-text">
                   {formatTime(secondsLeft)}
@@ -547,14 +665,14 @@ export default function WorldPage() {
                       onClick={handleStartTimer}
                       className="btn bg-emerald-600 hover:bg-emerald-500 text-white font-medium text-xs px-3 py-2 flex items-center gap-1 rounded-lg"
                     >
-                      <Play className="w-4 h-4 mr-1.5" /> Start
+                      <Play className="w-4 h-4 me-1.5" /> Start
                     </button>
                   ) : (
                     <button
                       onClick={handlePauseTimer}
                       className="btn-ghost border border-amber-500/50 text-status-warning-text text-xs px-3 py-2 flex items-center gap-1 rounded-lg"
                     >
-                      <Pause className="w-4 h-4 mr-1.5" /> Pause
+                      <Pause className="w-4 h-4 me-1.5" /> Pause
                     </button>
                   )}
                   <IconButton
@@ -624,6 +742,22 @@ export default function WorldPage() {
                 value={String(plannedMinutes)}
                 onChange={(v) => handleSelectDuration(Number(v))}
               />
+              {(worldState?.avatar.unlockedTrees.length ?? 0) > 1 && (
+                <ChipPicker<string>
+                  className="mt-3"
+                  label="Tree for the next block"
+                  items={(worldState?.avatar.unlockedTrees ?? []).map((id) => ({
+                    value: id,
+                    label: catalog.find((c) => c.id === id)?.name ?? id,
+                  }))}
+                  value={
+                    worldState?.avatar.unlockedTrees.includes(treeChoice)
+                      ? treeChoice
+                      : (worldState?.avatar.unlockedTrees[0] ?? '')
+                  }
+                  onChange={setTreeChoice}
+                />
+              )}
               <p className="text-xs text-faint mt-3 leading-relaxed">
                 Completing a verified study block earns{' '}
                 <strong className="text-status-warning-text">+30 Study Coins</strong> and plants a
@@ -679,7 +813,7 @@ export default function WorldPage() {
                   className="btn-ghost w-full rounded-lg border border-(--glass-border) py-2 mt-2 text-xs"
                   onClick={() => setActiveTab('market')}
                 >
-                  <ShoppingBag className="w-3.5 h-3.5 mr-1.5" /> Open Marketplace
+                  <ShoppingBag className="w-3.5 h-3.5 me-1.5" /> Open Marketplace
                 </button>
               </div>
             </Panel>
@@ -727,10 +861,10 @@ export default function WorldPage() {
                       aria-label={`Preview ${item.name} in 3D`}
                     >
                       <Icon className="w-10 h-10 opacity-70 group-hover:scale-110 transition-transform" />
-                      <span className="absolute bottom-2 right-2 rounded bg-slate-950/60 px-1.5 py-0.5 text-xs uppercase tracking-wider font-bold opacity-80">
+                      <span className="absolute bottom-2 end-2 rounded bg-slate-950/60 px-1.5 py-0.5 text-xs uppercase tracking-wider font-bold opacity-80">
                         {item.rarity}
                       </span>
-                      <span className="absolute bottom-2 left-2 rounded bg-slate-950/60 px-1.5 py-0.5 text-xs uppercase tracking-wider font-bold opacity-80">
+                      <span className="absolute bottom-2 start-2 rounded bg-slate-950/60 px-1.5 py-0.5 text-xs uppercase tracking-wider font-bold opacity-80">
                         {item.category.replace('_', ' ')}
                       </span>
                     </button>
@@ -771,11 +905,13 @@ export default function WorldPage() {
                             )
                           ) : (
                             <button
-                              disabled={!canAfford}
+                              disabled={!canAfford || buying === item.id}
                               onClick={() => handlePurchase(item.id)}
                               className="btn rounded-lg bg-amber-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-amber-500 disabled:opacity-50"
                             >
-                              Buy
+                              {canAfford
+                                ? 'Buy'
+                                : `Need ${item.priceCoins - (worldState?.balance ?? 0)} more`}
                             </button>
                           )}
                         </div>
@@ -826,7 +962,18 @@ export default function WorldPage() {
         onClose={() => setPreviewItem(null)}
         isUnlocked={previewItem ? isItemUnlocked(previewItem) : false}
         isEquipped={previewItem ? isItemEquipped(previewItem) : false}
-        canAfford={previewItem ? (worldState?.balance ?? 0) >= previewItem.priceCoins : false}
+        treeTint={worldState?.settings.treeTint ?? ''}
+        onTreeTintChange={handleTreeTint}
+        equippable={previewItem ? isEquippableCategory(previewItem.category) : true}
+        ownedNote={previewItem ? ownedItemNote(previewItem.category) : null}
+        canAfford={
+          previewItem
+            ? (worldState?.balance ?? 0) >= previewItem.priceCoins && buying === null
+            : false
+        }
+        shortfall={
+          previewItem ? Math.max(0, previewItem.priceCoins - (worldState?.balance ?? 0)) : 0
+        }
         onBuy={(itemId) => handlePurchase(itemId)}
         onEquip={(itemId) => {
           const item = catalog.find((c) => c.id === itemId)
