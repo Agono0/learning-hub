@@ -276,6 +276,52 @@ export const en: Record<string, string> = {
   'quarantine.scope.note':
     'As built: the state, its recorded steps and the serve rule exist. No scanner runs yet and uploads do not call this on their own, so results are applied here by hand.',
   'quarantine.nav': 'Held files',
+
+  'stepup.title': 'Proof of identity',
+  'stepup.subtitle':
+    'Six actions ask you to prove it is you again, even while you are signed in. A proof lasts five minutes and covers the one action you gave it for.',
+  'stepup.pick.session': 'Session',
+  'stepup.pick.sessionHint':
+    'There is no sign-in yet, so paste the session id to check. Nothing else on this screen changes a session.',
+  'stepup.pick.sessionPlaceholder': 'session id',
+  'stepup.window': 'Five minutes, one action.',
+  'stepup.action.sign-in.change': 'Changing how you sign in',
+  'stepup.action.second-factor.change': 'Adding or removing a second factor',
+  'stepup.action.workspace.delete': 'Deleting a workspace',
+  'stepup.action.data.export': 'Exporting all data',
+  'stepup.action.ownership.transfer': 'Transferring ownership',
+  'stepup.action.token.write': 'Creating a token that can write',
+  'stepup.state.allowed': 'Proved, {n} minutes left',
+  'stepup.state.needs': 'Needs proof',
+  'stepup.state.stale': 'The last proof expired',
+  'stepup.state.locked': 'Locked until {time}',
+  'stepup.state.none': 'Not asked',
+  'stepup.attempts': '{n} attempts left before this action locks.',
+  'stepup.method.passkey': 'Passkey',
+  'stepup.method.password': 'Password',
+  'stepup.method.second-factor': 'Authenticator code',
+  'stepup.field.method': 'How do you want to prove it',
+  'stepup.field.code': 'Password or code',
+  'stepup.field.codePlaceholder': 'Type it here',
+  'stepup.submit': 'Prove it is you',
+  'stepup.submit.busy': 'Checking',
+  'stepup.success': 'Proved. This action is open for the next five minutes.',
+  'stepup.locked.title': 'This action is locked for 30 minutes',
+  'stepup.locked.body':
+    'Three wrong proofs inside ten minutes locked this one action. You stay signed in and everything else works; the lock lifts on its own.',
+  'stepup.error.code': 'That did not match. Try again.',
+  'stepup.error.session': 'Paste the session id first.',
+  'stepup.error.server': 'The proof was not recorded. Try again.',
+  'stepup.error.load': 'The proof state did not load.',
+  'stepup.error.title': 'Nothing loaded',
+  'stepup.error.body': 'The list of actions could not be read. Nothing changed.',
+  'stepup.error.retry': 'Try again',
+  'stepup.empty.title': 'Paste a session id',
+  'stepup.empty.body':
+    'Once a session id is in, each of the six actions shows whether it is open, needs proof, or is locked.',
+  'stepup.scope.note':
+    'As built: the window, the lock and the per-action rule are live, and the proof is recorded here. No sign-in checks the proof yet, so a route that needs one must call it.',
+  'stepup.nav': 'Proof of identity',
 }
 
 export const ar: Record<string, string> = {
@@ -537,4 +583,50 @@ export const ar: Record<string, string> = {
   'quarantine.scope.note':
     'كما بُني: الحالة وخطواتها المسجّلة وقاعدة التقديم موجودة. لا فاحص يعمل بعد، والرفع لا يستدعي هذا تلقائيًا، لذلك تُطبَّق النتائج هنا يدويًا.',
   'quarantine.nav': 'الملفات المحتجزة',
+
+  'stepup.title': 'إثبات الهوية',
+  'stepup.subtitle':
+    'ستة إجراءات تطلب منك إثبات أنك أنت، حتى وأنت مسجّل الدخول. الإثبات يبقى خمس دقائق ويخص الإجراء الذي قدّمته من أجله فقط.',
+  'stepup.pick.session': 'الجلسة',
+  'stepup.pick.sessionHint':
+    'لا يوجد تسجيل دخول بعد، لذلك ألصق معرّف الجلسة للفحص. لا شيء آخر في هذه الشاشة يغيّر جلسة.',
+  'stepup.pick.sessionPlaceholder': 'معرّف الجلسة',
+  'stepup.window': 'خمس دقائق، لإجراء واحد.',
+  'stepup.action.sign-in.change': 'تغيير طريقة تسجيل الدخول',
+  'stepup.action.second-factor.change': 'إضافة عامل تحقق ثانٍ أو إزالته',
+  'stepup.action.workspace.delete': 'حذف مساحة عمل',
+  'stepup.action.data.export': 'تصدير كل البيانات',
+  'stepup.action.ownership.transfer': 'نقل الملكية',
+  'stepup.action.token.write': 'إنشاء رمز يستطيع الكتابة',
+  'stepup.state.allowed': 'مُثبت، بقي {n} دقائق',
+  'stepup.state.needs': 'يحتاج إثباتًا',
+  'stepup.state.stale': 'انتهى الإثبات السابق',
+  'stepup.state.locked': 'مقفل حتى {time}',
+  'stepup.state.none': 'غير مطلوب',
+  'stepup.attempts': 'بقيت {n} محاولات قبل أن يُقفل هذا الإجراء.',
+  'stepup.method.passkey': 'مفتاح مرور',
+  'stepup.method.password': 'كلمة المرور',
+  'stepup.method.second-factor': 'رمز تطبيق المصادقة',
+  'stepup.field.method': 'كيف تريد الإثبات',
+  'stepup.field.code': 'كلمة المرور أو الرمز',
+  'stepup.field.codePlaceholder': 'اكتبه هنا',
+  'stepup.submit': 'أثبت أنك أنت',
+  'stepup.submit.busy': 'جارٍ التحقق',
+  'stepup.success': 'تم الإثبات. هذا الإجراء مفتوح للخمس دقائق القادمة.',
+  'stepup.locked.title': 'هذا الإجراء مقفل لثلاثين دقيقة',
+  'stepup.locked.body':
+    'ثلاثة إثباتات خاطئة خلال عشر دقائق أقفلت هذا الإجراء وحده. تبقى مسجّل الدخول ويعمل كل شيء آخر، ويُرفع القفل وحده.',
+  'stepup.error.code': 'لم يتطابق. جرّب مرة أخرى.',
+  'stepup.error.session': 'ألصق معرّف الجلسة أولًا.',
+  'stepup.error.server': 'لم يُسجَّل الإثبات. جرّب مرة أخرى.',
+  'stepup.error.load': 'لم تُحمَّل حالة الإثبات.',
+  'stepup.error.title': 'لم يُحمَّل شيء',
+  'stepup.error.body': 'تعذّرت قراءة قائمة الإجراءات. لم يتغيّر شيء.',
+  'stepup.error.retry': 'أعد المحاولة',
+  'stepup.empty.title': 'ألصق معرّف جلسة',
+  'stepup.empty.body':
+    'بعد إدخال معرّف الجلسة، يُظهر كل إجراء من الستة إن كان مفتوحًا أو يحتاج إثباتًا أو مقفلًا.',
+  'stepup.scope.note':
+    'كما بُني: النافذة والقفل وقاعدة كل إجراء تعمل، ويُسجَّل الإثبات هنا. لا مسار تسجيل دخول يتحقق من الإثبات بعد، فكل مسار يحتاجه يجب أن يستدعيه.',
+  'stepup.nav': 'إثبات الهوية',
 }

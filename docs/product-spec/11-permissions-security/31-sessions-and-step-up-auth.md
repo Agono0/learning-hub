@@ -47,15 +47,15 @@ A signed-in session is the unit every permission check starts from. These entrie
 - **Repo placement:** `packages/core/src/auth/step-up.ts` (new).
 - **Dependencies:** PRM-350, PRM-357, PRM-070.
 - **Acceptance:**
-  - [ ] Six actions are listed.
-  - [ ] Proof lasts 5 minutes by proposal.
-  - [ ] Failures lock the action, not the session.
-  - [ ] The list is one constant.
-  - [ ] The requirement is stated up front.
-  - [ ] The expiry test exists.
+  - [x] Six actions are listed.
+  - [x] Proof lasts 5 minutes by proposal.
+  - [x] Failures lock the action, not the session.
+  - [x] The list is one constant.
+  - [x] The requirement is stated up front.
+  - [x] The expiry test exists.
 - **Test plan:** handler tests per route, unit test for the lockout.
 - **Sources:** our design; `research/webauthn-passkeys-21.md` for passkey behavior, cited as an idea only and marked unverified by its own banner.
-- **Baseline:** `[ ]` no step-up exists.
+- **Baseline:** `[x]` `step_up_proofs` and `step_up_failures` (migration 090), the constant and the decision in `packages/core/src/auth/step-up.ts`, `GET/POST /api/auth/step-up`, and the `/step-up` screen. As built: the rules, the lock and the record are live and tested; no route calls the check yet, so a sensitive route must call `checkStepUp` before doing its work, and no audit event is emitted because there is no audit writer for auth events.
 - **Arabic and RTL:** The dialog names the action in Arabic and the proof field follows the interface direction.
 
 ### PRM-352 Binding a session to something

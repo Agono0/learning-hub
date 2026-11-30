@@ -4304,3 +4304,39 @@ export const fileScanStates = table(
   ],
 )
 export type FileScanStateRow = typeof fileScanStates.$inferSelect
+
+// ─── Step-up proofs (spec 11.31, migration 090) ─────────────────────────────
+
+/**
+ * One fresh proof for a sensitive action (PRM-351). A proof stands five minutes and only for the
+ * action it was given for, so the row carries the action rather than a boolean on the session.
+ */
+export const stepUpProofs = table(
+  'step_up_proofs',
+  {
+    id: text('id').primaryKey(),
+    sessionId: text('session_id').notNull(),
+    action: text('action').notNull(),
+    /** 'password' | 'passkey' | 'second-factor'. */
+    method: text('method').notNull(),
+    at: text('at').notNull(),
+  },
+  (t) => [index('step_up_proofs_session_idx').on(t.sessionId, t.at)],
+)
+export type StepUpProofRow = typeof stepUpProofs.$inferSelect
+
+/**
+ * One failed proof attempt (PRM-351 rule 3). Three inside ten minutes lock the action for thirty
+ * minutes; the session stays signed in.
+ */
+export const stepUpFailures = table(
+  'step_up_failures',
+  {
+    id: text('id').primaryKey(),
+    sessionId: text('session_id').notNull(),
+    action: text('action').notNull(),
+    at: text('at').notNull(),
+  },
+  (t) => [index('step_up_failures_session_idx').on(t.sessionId, t.action, t.at)],
+)
+export type StepUpFailureRow = typeof stepUpFailures.$inferSelect
