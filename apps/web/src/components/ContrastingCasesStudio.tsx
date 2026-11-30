@@ -179,7 +179,7 @@ export function ContrastingCasesStudio() {
           onClick={() => setActiveTab('variants')}
           className={`pb-2 px-3 font-medium flex items-center gap-1.5 border-b-2 transition-colors ${
             activeTab === 'variants'
-              ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400 dark:border-indigo-400'
+              ? 'border-indigo-600 text-ac-text dark:text-indigo-400 dark:border-indigo-400'
               : 'border-transparent text-secondary hover:text-strong'
           }`}
         >
@@ -191,7 +191,7 @@ export function ContrastingCasesStudio() {
           onClick={() => setActiveTab('invention')}
           className={`pb-2 px-3 font-medium flex items-center gap-1.5 border-b-2 transition-colors ${
             activeTab === 'invention'
-              ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400 dark:border-indigo-400'
+              ? 'border-indigo-600 text-ac-text dark:text-indigo-400 dark:border-indigo-400'
               : 'border-transparent text-secondary hover:text-strong'
           }`}
         >
@@ -203,7 +203,7 @@ export function ContrastingCasesStudio() {
           onClick={() => setActiveTab('telling')}
           className={`pb-2 px-3 font-medium flex items-center gap-1.5 border-b-2 transition-colors ${
             activeTab === 'telling'
-              ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400 dark:border-indigo-400'
+              ? 'border-indigo-600 text-ac-text dark:text-indigo-400 dark:border-indigo-400'
               : 'border-transparent text-secondary hover:text-strong'
           }`}
         >
@@ -215,7 +215,7 @@ export function ContrastingCasesStudio() {
           onClick={() => setActiveTab('transfer')}
           className={`pb-2 px-3 font-medium flex items-center gap-1.5 border-b-2 transition-colors ${
             activeTab === 'transfer'
-              ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400 dark:border-indigo-400'
+              ? 'border-indigo-600 text-ac-text dark:text-indigo-400 dark:border-indigo-400'
               : 'border-transparent text-secondary hover:text-strong'
           }`}
         >

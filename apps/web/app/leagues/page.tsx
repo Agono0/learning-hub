@@ -1047,7 +1047,7 @@ function EloSparkline({ values, start }: { values: number[]; start: number }) {
   return (
     <svg
       viewBox={`0 0 ${w} ${h}`}
-      className="h-9 w-full text-indigo-500"
+      className="h-9 w-full text-ac-text"
       data-testid="profile-elo-sparkline"
       role="img"
       aria-label={`Elo trajectory ending at ${all[all.length - 1]}`}
@@ -1893,7 +1893,7 @@ function TournamentsTab({
                                   `${w} takes R${m.round} #${m.position} of ${t.title}.`,
                                 )
                               }
-                              className="rounded border border-neutral-300 px-1.5 py-0.5 text-xs transition hover:border-indigo-500 hover:text-indigo-600 dark:border-neutral-600 dark:hover:text-indigo-300"
+                              className="rounded border border-neutral-300 px-1.5 py-0.5 text-xs transition hover:border-indigo-500 hover:text-ac-text dark:border-neutral-600 dark:hover:text-indigo-300"
                             >
                               {w} wins
                             </button>

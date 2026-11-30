@@ -1199,7 +1199,7 @@ function DuelsArenaSection() {
         {inMatch && (
           <div className="rounded-xl border border-indigo-500/40 bg-hub-accent/5 p-5 space-y-4">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase text-hub-accent">
+              <span className="text-xs font-semibold uppercase text-ac-text">
                 Round {round} of 5
               </span>
               <div className="flex items-center gap-4 text-sm font-bold">

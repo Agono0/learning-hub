@@ -89,7 +89,7 @@ export function SuccessiveRelearningHUD({
         <div className="panel-inset p-4 space-y-2.5">
           <div className="flex items-center justify-between text-xs">
             <span className="font-semibold text-strong">Ebbinghaus Savings</span>
-            <span className="font-bold text-indigo-600 dark:text-indigo-400 text-sm">
+            <span className="font-bold text-ac-text dark:text-indigo-400 text-sm">
               {isAcquisition ? 'Baseline' : `${ebbinghausSavingsPercent}%`}
             </span>
           </div>
@@ -138,7 +138,7 @@ export function SuccessiveRelearningHUD({
       </div>
 
       {/* Research Citation Callout */}
-      <div className="rounded-lg bg-indigo-50 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800/40 p-3 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-indigo-700 dark:text-indigo-300">
+      <div className="rounded-lg bg-indigo-50 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800/40 p-3 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-ac-text dark:text-indigo-300">
         <div>
           <strong>Rawson &amp; Dunlosky (2012):</strong> &ldquo;Successive relearning yields large
           and durable gains in retention when items are practiced to a criterion of 1–2 correct

@@ -103,7 +103,7 @@ export function CognitiveLoadFlowHUD({
       {/* Header telemetry bar */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200 dark:border-(--hub-border) pb-3">
         <div className="flex items-center gap-2.5">
-          <div className="p-2 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
+          <div className="p-2 rounded-lg bg-indigo-500/10 text-ac-text dark:text-indigo-400">
             <Cpu className="w-5 h-5" />
           </div>
           <div className="min-w-0">

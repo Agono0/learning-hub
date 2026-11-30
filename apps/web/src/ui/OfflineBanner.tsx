@@ -39,7 +39,7 @@ export function OfflineBanner() {
   return (
     <div
       role="status"
-      className="flex items-center gap-2 rounded-lg bg-amber-500/10 px-3 py-2 text-sm text-amber-700 dark:text-status-warning-text"
+      className="flex items-center gap-2 rounded-lg bg-amber-500/10 px-3 py-2 text-sm text-status-warning-text dark:text-status-warning-text"
     >
       <WifiOff className="h-4 w-4 shrink-0" aria-hidden />
       <p className="min-w-0 flex-1">

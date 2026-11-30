@@ -438,7 +438,7 @@ export function SystemDynamicsStudio() {
 
                   <p className="text-xs text-secondary">{loop.explanation}</p>
                   {loop.delayDescription && (
-                    <div className="text-[11px] text-amber-700 dark:text-amber-400 font-medium">
+                    <div className="text-[11px] text-status-warning-text dark:text-amber-400 font-medium">
                       Latent Lag: {loop.delayDescription} ({loop.delaySteps} steps)
                     </div>
                   )}

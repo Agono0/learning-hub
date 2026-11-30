@@ -62,7 +62,7 @@ export function PrototypeExemplarHud({ evaluation, setTitle }: PrototypeExemplar
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-tertiary">
-              <Brain className="h-3.5 w-3.5 text-indigo-500" aria-hidden />
+              <Brain className="h-3.5 w-3.5 text-ac-text" aria-hidden />
               Categorical Representation Index (CRI)
             </div>
             <h2 className="mt-0.5 text-lg font-bold text-strong sm:text-xl">{setTitle}</h2>
@@ -123,7 +123,7 @@ export function PrototypeExemplarHud({ evaluation, setTitle }: PrototypeExemplar
       <Panel
         title={
           <span className="flex items-center gap-1.5">
-            <Shapes className="h-4 w-4 text-indigo-500" aria-hidden />
+            <Shapes className="h-4 w-4 text-ac-text" aria-hidden />
             Formal Model Comparison
           </span>
         }
@@ -217,7 +217,7 @@ export function PrototypeExemplarHud({ evaluation, setTitle }: PrototypeExemplar
         <Panel
           title={
             <span className="flex items-center gap-1.5">
-              <CircleHelp className="h-4 w-4 text-indigo-500" aria-hidden />
+              <CircleHelp className="h-4 w-4 text-ac-text" aria-hidden />
               Most Diagnostic Items (model splits)
             </span>
           }

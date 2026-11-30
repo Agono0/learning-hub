@@ -484,7 +484,7 @@ export function ThresholdStudio() {
 
                 <div className="flex items-center justify-between text-xs">
                   <span className="text-secondary">Gateway Multiplier:</span>
-                  <span className="font-bold text-indigo-600 dark:text-indigo-400">
+                  <span className="font-bold text-ac-text dark:text-indigo-400">
                     {`${curriculumBridge.gatewayMultiplier}x`}
                   </span>
                 </div>

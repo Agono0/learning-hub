@@ -315,7 +315,7 @@ export function CounterfactualStudio() {
                   <div>
                     <label className="text-xs font-medium text-strong flex justify-between">
                       <span>What if Sleep Quality had been:</span>
-                      <span className="font-bold text-indigo-600 dark:text-indigo-400">
+                      <span className="font-bold text-ac-text dark:text-indigo-400">
                         {`${counterfactualInterventions.SleepRest ?? 85}%`}
                       </span>
                     </label>

@@ -251,7 +251,7 @@ function CalendarSubscriptionCard() {
           type="button"
           onClick={() => void copy()}
           className="btn-secondary min-h-[44px] border"
-          aria-label="Copy the calendar feed URL"
+          aria-label="Copy URL for the calendar feed"
         >
           {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
           {copied ? 'Copied' : 'Copy URL'}

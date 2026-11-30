@@ -286,7 +286,7 @@ export default function MindmapPage() {
             onClick={() => setStudioMode('studio')}
             className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-semibold transition-colors [@media(pointer:coarse)]:min-h-11 ${
               studioMode === 'studio'
-                ? 'bg-hub-accent/10 text-hub-accent ring-2 ring-(--ac-strong)'
+                ? 'bg-hub-accent/10 text-ac-text ring-2 ring-(--ac-strong)'
                 : 'text-faint hover:text-body'
             }`}
           >
@@ -298,7 +298,7 @@ export default function MindmapPage() {
             onClick={() => setStudioMode('classic')}
             className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-semibold transition-colors [@media(pointer:coarse)]:min-h-11 ${
               studioMode === 'classic'
-                ? 'bg-hub-accent/10 text-hub-accent ring-2 ring-(--ac-strong)'
+                ? 'bg-hub-accent/10 text-ac-text ring-2 ring-(--ac-strong)'
                 : 'text-faint hover:text-body'
             }`}
           >
@@ -448,7 +448,7 @@ export default function MindmapPage() {
                     onClick={() => setViewMode('visual')}
                     className={`flex items-center gap-1.5 rounded px-2.5 py-1 transition-colors [@media(pointer:coarse)]:min-h-11 ${
                       viewMode === 'visual'
-                        ? 'bg-hub-accent/10 text-hub-accent ring-2 ring-(--ac-strong) font-medium'
+                        ? 'bg-hub-accent/10 text-ac-text ring-2 ring-(--ac-strong) font-medium'
                         : 'text-faint hover:text-body'
                     }`}
                   >
@@ -460,7 +460,7 @@ export default function MindmapPage() {
                     onClick={() => setViewMode('outline')}
                     className={`flex items-center gap-1.5 rounded px-2.5 py-1 transition-colors [@media(pointer:coarse)]:min-h-11 ${
                       viewMode === 'outline'
-                        ? 'bg-hub-accent/10 text-hub-accent ring-2 ring-(--ac-strong) font-medium'
+                        ? 'bg-hub-accent/10 text-ac-text ring-2 ring-(--ac-strong) font-medium'
                         : 'text-faint hover:text-body'
                     }`}
                   >
