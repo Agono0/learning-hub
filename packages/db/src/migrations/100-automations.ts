@@ -52,6 +52,7 @@ export const automationsMigration: Migration = {
       "attempt" INTEGER NOT NULL DEFAULT 1,
       "next_attempt_at" INTEGER,
       "steps" TEXT NOT NULL,
+      "plan" TEXT NOT NULL DEFAULT '[]',
       "error" TEXT,
       "started_at" INTEGER NOT NULL,
       "finished_at" INTEGER

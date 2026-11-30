@@ -267,12 +267,21 @@ export function claimRun(
     attempt: 1,
     nextAttemptAt: null,
     steps: [],
+    plan: [],
     error: null,
     startedAt: input.now ?? Date.now(),
     finishedAt: null,
   }
   const r = db.insert(automationRuns).values(row).onConflictDoNothing().run()
   return r.changes > 0 ? row : null
+}
+
+/** Keep the rendered actions on the run so a retry replays exactly what was planned. */
+export function setRunPlan(runId: string, plan: unknown[], db: LearningHubDB = getDb()): void {
+  db.update(automationRuns)
+    .set({ plan: plan as Record<string, unknown>[] })
+    .where(eq(automationRuns.id, runId))
+    .run()
 }
 
 export function hasRun(ruleId: string, sourceId: string, db: LearningHubDB = getDb()): boolean {

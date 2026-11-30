@@ -387,6 +387,19 @@ export function listDeliveries(
     .all()
 }
 
+/** The stored endpoint row, for the delivery worker (it holds sealed secrets: never return it to a caller). */
+export function endpointRow(id: string, db: LearningHubDB = getDb()): WebhookEndpointRow | null {
+  return db.select().from(webhookEndpoints).where(eq(webhookEndpoints.id, id)).get() ?? null
+}
+
+/** Mark a retrying delivery as handled so the next sweep does not pick it up again. */
+export function closeDelivery(id: string, db: LearningHubDB = getDb()): void {
+  db.update(webhookDeliveries)
+    .set({ status: 'failed', nextAttemptAt: null })
+    .where(eq(webhookDeliveries.id, id))
+    .run()
+}
+
 /** Deliveries waiting for a retry that is now due. */
 export function dueDeliveries(now: number, db: LearningHubDB = getDb()): WebhookDeliveryRow[] {
   return db

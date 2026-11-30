@@ -4258,6 +4258,8 @@ export const automationRuns = table(
     attempt: integer('attempt').notNull().default(1),
     nextAttemptAt: integer('next_attempt_at'),
     steps: text('steps', { mode: 'json' }).$type<Record<string, unknown>[]>().notNull(),
+    /** The rendered actions, kept so a retry replays exactly what was planned. Local only. */
+    plan: text('plan', { mode: 'json' }).$type<Record<string, unknown>[]>().notNull().default([]),
     error: text('error'),
     startedAt: integer('started_at').notNull(),
     finishedAt: integer('finished_at'),
