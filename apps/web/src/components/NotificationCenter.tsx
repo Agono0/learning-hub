@@ -30,6 +30,8 @@ import {
 import { Badge, Button, Callout, PermissionGate, SelectField, TextField, Toggle } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { deliverLocalNotification } from '@/platform/permissions'
+import { ChannelDetails, SuppressionFeed } from './NotificationExtras'
+import { detectDeviceZone, type NotificationLogEntry } from '@learning-hub/core'
 
 interface PrefsPayload {
   ok: boolean
@@ -377,6 +379,27 @@ export function NotificationCenter() {
           </p>
         )}
       </div>
+      {prefs ? (
+        <ChannelDetails
+          prefs={prefs}
+          onHours={(id, hours) => {
+            const next = { ...(prefs.channelHours ?? {}) }
+            if (hours) next[id] = hours
+            else delete next[id]
+            patch({ channelHours: next })
+          }}
+        />
+      ) : null}
+      <SuppressionFeed
+        entries={
+          (logQ.data?.entries ?? []).map((e) => ({
+            ...e,
+            body: e.body ?? '',
+            actionUrl: null,
+          })) as NotificationLogEntry[]
+        }
+        zone={detectDeviceZone()}
+      />
     </div>
   )
 }

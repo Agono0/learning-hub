@@ -45,6 +45,18 @@ export function BackupInspectionPanel({ state, busy, onInspect, onRestore }: Pro
               cleared by Full Replace, even if absent from the file.
             </p>
           </div>
+          {state.inspection.integrity.status === 'mismatch' && (
+            <p role="alert">
+              This file failed its integrity check. Damaged or edited tables:{' '}
+              {state.inspection.integrity.mismatched.join(', ')}. Restore is disabled. Export a
+              fresh backup and try again.
+            </p>
+          )}
+          {state.inspection.integrity.status === 'verified' && (
+            <p className="text-secondary">
+              Integrity check passed for {state.inspection.integrity.checked} tables.
+            </p>
+          )}
           {state.inspection.unavailableTables.length > 0 && (
             <p role="alert">
               Tables with rows are unavailable in this installation:{' '}

@@ -4,6 +4,7 @@ import { databasesMigration } from '../src/migrations/047-databases'
 import { pagesWorkspacesMigration } from '../src/migrations/044-pages-workspaces'
 import { createMigrationContext } from '../src/migrations/runner'
 import type { RawSqliteHandle } from '../src/index'
+import { computeBackupChecksum } from '../src/backup-checksum'
 it('adds five database tables idempotently without changing legacy task bytes', () => {
   const raw = new Database(':memory:')
   raw.exec(
@@ -91,6 +92,8 @@ it('refuses incoming database metadata, values and views without changing local 
   incoming.tables.db_properties[0].name = 'Foreign'
   incoming.tables.db_views[0].name = 'Foreign'
   incoming.tables.databases[0].default_view_id = '0'.repeat(26)
+  // A hostile file can carry a valid checksum, so re-stamp it: the merge guard must not rely on it.
+  incoming.checksum = computeBackupChecksum(incoming.tables)
   await mergeBackup(incoming, raw)
   expect(getStoredDatabase(d.id, w.id, db)).toEqual(before)
 })
