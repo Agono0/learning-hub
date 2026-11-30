@@ -943,3 +943,7 @@ add('streak-pauses', streakPausesRoute)
 add('calendar-feeds', calendarFeedsRoute)
 add('notifications/snooze', notificationsSnoozeRoute)
 add('calendar-feeds/refresh', calendarFeedsRefreshRoute)
+
+// L6: syllabus coverage pace (spec 19, PLN-120/121).
+import * as curriculumPace from '../server/handlers/curriculum/pace/route'
+add('curriculum/pace', curriculumPace)
