@@ -64,6 +64,46 @@ it('computes a prerequisite path and the bottlenecks over the page graph', async
   ).json()
   expect(forbidden.result).toEqual({ status: 'forbidden' })
 
+  // A skill with the same name as a page gives that page a mastery record, so it is skipped.
+  const { db, skills, mastery } = await import('@learning-hub/db')
+  const skill = db.insert(skills).values({ name: 'Base' }).returning().get()
+  db.insert(mastery).values({ skillId: skill.id, pKnown: 0.9, attempts: 4, correct: 3 }).run()
+  const masteredPath = await (
+    await path.GET(req(`pages/learning-path?${scope}&targetId=${target.id}`))
+  ).json()
+  expect(masteredPath.mastered).toBe(1)
+  expect(masteredPath.result.skipped.map((s: { title: string }) => s.title)).toEqual(['Base'])
+  expect(masteredPath.result.steps.map((s: { title: string }) => s.title)).toEqual([
+    'Mid',
+    'Target',
+  ])
+
+  // Accepting the path adds only the steps the plan does not already have.
+  const accepted = await (
+    await path.POST(
+      req(`pages/learning-path?${scope}`, 'POST', {
+        targetId: target.id,
+        plan: { items: [{ conceptId: mid.id, position: 1 }], locked: false },
+      }),
+    )
+  ).json()
+  expect(accepted.accepted.status).toBe('created')
+  expect(accepted.accepted.added).toBe(1)
+  expect(accepted.accepted.items.map((i: { conceptId: string }) => i.conceptId)).toEqual([
+    mid.id,
+    target.id,
+  ])
+  const locked = await (
+    await path.POST(
+      req(`pages/learning-path?${scope}`, 'POST', {
+        targetId: target.id,
+        plan: { items: [], locked: true, lockReason: 'exam week' },
+      }),
+    )
+  ).json()
+  expect(locked.accepted.status).toBe('locked')
+  expect(locked.accepted.params.reason).toBe('exam week')
+
   // Base blocks Mid, Target and Side, so a threshold of one keeps it and drops the rest.
   const report = await (
     await bottlenecks.GET(req(`pages/learning-path/bottlenecks?${scope}&threshold=1`))
