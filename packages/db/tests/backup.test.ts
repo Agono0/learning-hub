@@ -226,6 +226,7 @@ describe('restoreAll (round-trip)', () => {
 
     // hand-craft a card referencing a deck id that does not exist in the backup
     const bad = structuredClone(backup)
+    delete bad.checksum // hand-crafted file: this test targets FK atomicity, not the integrity check
     ;(bad.tables['cards'] as Record<string, unknown>[])[0]!['deck_id'] = 9999
     expect(() => restoreAll(bad, db)).toThrow(/FOREIGN KEY/)
 
