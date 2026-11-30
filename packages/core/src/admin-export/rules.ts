@@ -66,7 +66,11 @@ export class AdminExportError extends Error {
       | 'not_owner'
       | 'password_required'
       | 'password_too_short'
-      | 'wrong_password',
+      | 'wrong_password'
+      | 'pin_limit'
+      | 'schedule_invalid'
+      | 'not_found'
+      | 'expired',
     message: string,
   ) {
     super(message)

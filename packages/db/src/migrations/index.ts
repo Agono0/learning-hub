@@ -74,6 +74,9 @@ import { treeTintMigration } from './078-tree-tint'
 import { syncMergeReportsMigration } from './082-sync-merge-reports'
 import { syncMergeConflictsMigration } from './083-sync-merge-conflicts'
 import { deckOptionsMigration } from './094-deck-options'
+import { exportBundlesMigration } from './106-export-bundles'
+import { exportSchedulesMigration } from './107-export-schedules'
+import { exportScheduleRunsMigration } from './108-export-schedule-runs'
 import { spatialAttemptsMigration } from './130-spatial-attempts'
 import { dualCodingSketchesMigration } from './131-dual-coding-sketches'
 import type { Migration } from './runner'
@@ -166,6 +169,9 @@ export const MIGRATIONS: readonly Migration[] = [
   webhooksMigration,
   apiKeysMigration,
   automationHealthMigration,
+  exportBundlesMigration,
+  exportSchedulesMigration,
+  exportScheduleRunsMigration,
   spatialAttemptsMigration,
   dualCodingSketchesMigration,
 ]

@@ -4352,6 +4352,61 @@ export const automationNotices = table(
 )
 export type AutomationNoticeRow = typeof automationNotices.$inferSelect
 
+/** A workspace export bundle (15.84). The zip lives in `bytesB64` until the download expires. */
+export const exportBundles = table(
+  'export_bundles',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id').notNull(),
+    createdBy: text('created_by').notNull(),
+    kind: text('kind').$type<'manual' | 'scheduled'>().notNull(),
+    createdAt: integer('created_at').notNull(),
+    expiresAt: integer('expires_at').notNull(),
+    expiredAt: integer('expired_at'),
+    pinned: integer('pinned', { mode: 'boolean' }).notNull().default(false),
+    sizeBytes: integer('size_bytes').notNull(),
+    manifest: text('manifest', { mode: 'json' }).$type<Record<string, unknown>>().notNull(),
+    bytesB64: text('bytes_b64'),
+  },
+  (t) => [index('export_bundles_workspace_idx').on(t.workspaceId, t.createdAt)],
+)
+export type ExportBundleRow = typeof exportBundles.$inferSelect
+
+/** The one schedule of a workspace's full export (15.84 SCX-001). */
+export const exportSchedules = table('export_schedules', {
+  workspaceId: text('workspace_id').primaryKey(),
+  cadence: text('cadence').$type<'weekly' | 'monthly'>().notNull(),
+  weekday: integer('weekday'),
+  dayOfMonth: integer('day_of_month'),
+  hour: integer('hour').notNull(),
+  timeZone: text('time_zone').notNull(),
+  enabled: integer('enabled', { mode: 'boolean' }).notNull(),
+  armedAt: integer('armed_at').notNull(),
+  lastSlotAt: integer('last_slot_at'),
+  consecutiveFailedRuns: integer('consecutive_failed_runs').notNull().default(0),
+  pausedReason: text('paused_reason'),
+  createdBy: text('created_by').notNull(),
+  updatedAt: integer('updated_at').notNull(),
+})
+export type ExportScheduleRow = typeof exportSchedules.$inferSelect
+
+/** One handled slot of a schedule: ok with its bundle, or failed with a reason class. */
+export const exportScheduleRuns = table(
+  'export_schedule_runs',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id').notNull(),
+    slotAt: integer('slot_at').notNull(),
+    ranAt: integer('ran_at').notNull(),
+    status: text('status').$type<'ok' | 'failed'>().notNull(),
+    attempts: integer('attempts').notNull(),
+    bundleId: text('bundle_id'),
+    reasonClass: text('reason_class'),
+  },
+  (t) => [index('export_schedule_runs_ws_idx').on(t.workspaceId, t.slotAt)],
+)
+export type ExportScheduleRunRow = typeof exportScheduleRuns.$inferSelect
+
 /** Pull-side event stream (WHK-005): every webhook-visible event, with a retention window. */
 export const hubEvents = table(
   'hub_events',

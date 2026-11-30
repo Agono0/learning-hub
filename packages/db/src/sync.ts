@@ -81,6 +81,10 @@ const SKIP_TABLES = new Set([
   'automation_rules',
   'automation_runs',
   'automation_notices',
+  // Export bundles hold member and audit data and run on this server only (lane L7).
+  'export_bundles',
+  'export_schedules',
+  'export_schedule_runs',
   'hub_events',
   'webhook_endpoints',
   'webhook_deliveries',
