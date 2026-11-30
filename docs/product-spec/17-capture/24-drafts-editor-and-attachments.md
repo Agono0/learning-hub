@@ -161,28 +161,33 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 ### DFT-007 Word count and limits
 
 - **Parent / sub-features:** DFT-001.
-- **What it does:** The editor shows counts and warns near limits for body size.
+- **What it does:** Counts and limits for the body of a note or idea. The real limit today is not a character count: it is the size of the whole request, 1 MiB, and over that the server answers 413 with no explanation the editor can show. This entry sets a visible limit below it.
 - **Rules and edge cases:**
-  1. Counts: words and characters.
-  2. Limit is 100,000 characters per note (proposal).
-  3. Warning at 90 percent.
-  4. Paste over limit asks to split.
-  5. Counts update without lag.
-  6. Arabic words are counted by spaces.
-- **Data:** none.
-- **API and events:** none.
-- **UI:** a count line.
+  1. Verified: the notes route accepts `content` as any string and the ideas route the same; the database columns are plain text with no check, so the only limit is the request body cap of 1048576 bytes (1 MiB) counted in UTF-8 bytes of the whole JSON, which includes the title, fields and tags and the quoting of the text.
+  2. Verified: a body over the cap fails with status 413 and the message 'Request body too large' before the JSON is parsed; the editor has no handler for it in the code read (the screens were not read, so this is unverified for the web editor), so a user who pastes a very long text may see a generic failure.
+  3. Verified: because the cap counts bytes and not characters, Arabic text (2 bytes per letter in UTF-8) reaches it at about half the character count of Latin text: about 524,000 Arabic letters against 1,048,000 Latin letters, before the JSON escaping of quotes and line breaks, which adds more (arithmetic from the cap, not run).
+  4. Rule: the editor limit is 200,000 characters (proposal, about 20 percent of the cap for 2 byte text with escaping margin); the count line shows characters and words, and turns into a warning at 90 percent (180,000) and an error at 100 percent.
+  5. Rule: the save checks the encoded size, not only the characters: `new TextEncoder().encode(JSON.stringify(payload)).length` must be under 900,000 bytes (proposal, leaving 148,576 bytes margin); a payload over it is refused in the editor before the request with the message 'This note is too long to save. Split it.'
+  6. Rule: a 413 from the server is shown with that same message and the text stays in the editor and in the local draft; nothing is lost and nothing is cut.
+  7. Rule: a paste that would pass the limit is not inserted: the editor asks 'Split into notes of about N characters?' and the split is at paragraph breaks, never inside a word or inside an Arabic word joined by a zero width joiner; each part gets the title plus ' (2/3)'.
+  8. Rule: words are counted by splitting on white space, including the no break space and the Arabic comma and full stop as separators when attached to a word; code blocks count by their text; a markdown link counts its label; counts are computed on the text with markdown marks stripped for words and on the raw text for characters.
+  9. Rule: the count updates within one frame for texts up to 50,000 characters and is debounced to 250 ms above that, so typing never waits on the count.
+- **Data:** No new stored field. The two limits live as constants in core (`NOTE_MAX_CHARS` 200000, `NOTE_MAX_BYTES` 900000), proposed.
+- **API and events:** Existing `POST /api/notes`, `POST /api/ideas` and the note update route; proposed: the routes return 413 with `{ error, maxBytes }` so the editor can show the limit.
+- **UI:** A count line with words and characters, a warning style at 90 percent, an error style at the limit and the split prompt for pastes.
 - **Repo placement:** `packages/core/src/capture/limits.ts` (new), tests `packages/core/tests/limits.test.ts` (new)
 - **Dependencies:** DFT-003
 - **Acceptance:**
-  - [ ] Counts shown.
-  - [ ] Warning.
-  - [ ] Split offered.
-  - [ ] Arabic counted.
-- **Test plan:** unit.
-- **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
-- **Arabic and RTL:** word counting uses whitespace splitting; limits noted.
+  - [ ] A note of 180,000 characters shows the warning; 200,001 shows the error and blocks save.
+  - [ ] An Arabic note of 450,000 letters is refused by the byte check before the request, with the split message.
+  - [ ] A server 413 shows the same message and keeps the text.
+  - [ ] Pasting 300,000 characters offers a split at paragraph breaks into 2 parts titled (1/2) and (2/2).
+  - [ ] `مرحبا بالعالم` counts as 2 words and 13 characters.
+  - [ ] Typing in a 50,000 character note does not lag the count.
+- **Test plan:** Tests (core counters and web editor, new): `body_cap_1_mib_returns_413_today` (documents, request over 1048576 bytes), `no_content_length_check_in_schema_today` (documents), `byte_size_arabic_is_double_latin`, `count_words_white_space_and_nbsp`, `count_words_arabic_example_2_words_13_chars`, `count_words_markdown_link_label`, `warn_at_180000_error_at_200001`, `payload_over_900000_bytes_refused_before_request`, `server_413_message_shown_text_kept`, `paste_over_limit_offers_split`, `split_at_paragraph_not_inside_word`, `split_titles_2_of_3_format`, `count_debounced_over_50000_chars`, `local_draft_kept_after_refusal`.
+- **Sources:** `apps/web/src/lib/api.ts` (`DEFAULT_JSON_BODY_BYTES` = 1048576 at line 86, `readBodyText` and `readJson`, answering 413 'Request body too large' before parsing), `apps/web/src/server/handlers/notes/route.ts` (`createNoteSchema`: `content` is an optional string with no length limit), `apps/web/src/server/handlers/ideas/route.ts` (same for ideas) and `packages/db/src/schema.ts` (`notes.content` and `ideas.content` are unbounded text); all by reading, none run.
+- **Baseline:** `[~]` a hard request cap of 1 MiB with a 413 exists (read); the editor limits, the byte check, the warning, the split prompt, word counting and the 413 message handling are `[ ]`; stated limits are proposals; the web editor was not read.
+- **Arabic and RTL:** Arabic text uses 2 bytes per letter, so the byte check matters more than the character count; the split never cuts inside a word and keeps joiners; the count line shows Arabic Indic digits when that interface setting is on.
 
 ### DFT-008 Editor test suite
 
