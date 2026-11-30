@@ -7,6 +7,19 @@
 
 // ─── SCAMPER (Eberle's 7 lenses) ────────────────────────────────────────────
 
+/**
+ * One set of capture limits for every host (web handlers, headless server,
+ * MCP), so text accepted in one place is accepted in all of them (IDE-114
+ * rule 3). The web create schema used to have no maximum at all.
+ */
+export const IDEA_LIMITS = {
+  titleMax: 200,
+  contentMax: 20_000,
+  tagsMax: 20,
+  tagMax: 40,
+  linkContextMax: 1000,
+} as const
+
 export interface ScamperLens {
   key: 'substitute' | 'combine' | 'adapt' | 'modify' | 'put-to-other-use' | 'eliminate' | 'reverse'
   name: string
