@@ -2,7 +2,8 @@
  * /api/world/avatar — Equip and customize the 3D low-poly character avatar.
  */
 import { z } from 'zod'
-import { getUserAvatar, updateUserAvatar } from '@learning-hub/db'
+import { getMarketCatalog, getUserAvatar, updateUserAvatar } from '@learning-hub/db'
+import { equipSlotError } from '@learning-hub/core/world'
 import { readJson, withRoute } from '@/lib/api'
 
 const avatarUpdateSchema = z.object({
@@ -52,6 +53,17 @@ export const POST = withRoute(async (req: Request) => {
       { ok: false, error: `Companion ${body.equippedCompanion} is not unlocked` },
       { status: 400 },
     )
+  }
+
+  // Slot rules (spec 07/MKT-39000): the catalog decides where an item may go.
+  // Checked before any write, so a refusal changes nothing.
+  const catalog = getMarketCatalog()
+  const slotError =
+    equipSlotError('head', body.equippedHead, catalog) ??
+    equipSlotError('hand', body.equippedHand, catalog) ??
+    equipSlotError('companion', body.equippedCompanion, catalog)
+  if (slotError) {
+    return Response.json({ ok: false, error: slotError }, { status: 400 })
   }
 
   const updated = updateUserAvatar('default', {
