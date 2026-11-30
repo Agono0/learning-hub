@@ -13,6 +13,8 @@ export interface StoredRelease {
   createdAt: number
   hash: string
   doc: TemplateDocument
+  /** Channel-key signature of the manifest (VTB-400.3); absent on releases made before signing. */
+  signature?: { alg: string; value: string }
 }
 
 export const MAX_RELEASES = 20
@@ -95,7 +97,13 @@ function readReleases(input: unknown): StoredRelease[] {
   if (!Array.isArray(input)) return []
   const out: StoredRelease[] = []
   for (const r of input.slice(0, MAX_RELEASES)) {
-    const x = r as { version?: unknown; createdAt?: unknown; hash?: unknown; doc?: unknown }
+    const x = r as {
+      version?: unknown
+      createdAt?: unknown
+      hash?: unknown
+      doc?: unknown
+      signature?: unknown
+    }
     const parsed = parseTemplateDocument(x?.doc)
     if (
       typeof x?.version !== 'string' ||
@@ -104,7 +112,18 @@ function readReleases(input: unknown): StoredRelease[] {
       !parsed.ok
     )
       continue
-    out.push({ version: x.version, createdAt: x.createdAt, hash: x.hash, doc: parsed.doc })
+    const sig = x.signature as { alg?: unknown; value?: unknown } | undefined
+    const signature =
+      typeof sig?.alg === 'string' && typeof sig.value === 'string'
+        ? { alg: sig.alg, value: sig.value }
+        : undefined
+    out.push({
+      version: x.version,
+      createdAt: x.createdAt,
+      hash: x.hash,
+      doc: parsed.doc,
+      ...(signature ? { signature } : {}),
+    })
   }
   return out
 }

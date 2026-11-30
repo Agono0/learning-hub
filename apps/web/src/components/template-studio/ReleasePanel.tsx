@@ -9,11 +9,14 @@ import {
   parseVersion,
   planRelease,
   bumpVersion,
+  signStoredRelease,
+  verifyStoredRelease,
   type ReleaseLevel,
 } from '@learning-hub/core/template-package'
 import type { StoredRelease } from '@learning-hub/core/template-editor'
 import type { TemplateDocument } from '@learning-hub/core/template-doc'
 import { Badge, Button, Callout, Panel, TextField } from '@/ui'
+import { getTemplateChannelKey } from '@/lib/template-channel-key'
 
 type T = (key: string, params?: Record<string, string | number>) => string
 const SHOWN = 12
@@ -72,13 +75,27 @@ export function ReleasePanel({
     if (!claim.ok) return
     const built = buildRelease(doc, version, now())
     if (!built.ok) return
-    onRelease({
+    const release: StoredRelease = {
       version: built.pkg.manifest.version,
       createdAt: built.pkg.manifest.publishedAt,
       hash: built.pkg.manifest.files[0].hash,
       doc,
-    })
+    }
+    const key = getTemplateChannelKey()
+    if (key) {
+      const signature = signStoredRelease(release, key)
+      if (signature) release.signature = signature
+    }
+    onRelease(release)
     setTouched(false)
+  }
+
+  /** Signed and verified against this device's channel key: true, false, or null when unsigned. */
+  const signatureState = (r: StoredRelease): boolean | null => {
+    if (!r.signature) return null
+    const key = getTemplateChannelKey()
+    if (!key) return null
+    return verifyStoredRelease(r, key)
   }
 
   return (
@@ -155,24 +172,32 @@ export function ReleasePanel({
             <p className="text-sm text-tertiary">{t('template.release.none')}</p>
           ) : (
             <ul className="space-y-1.5" data-testid="release-history">
-              {releases.map((r) => (
-                <li
-                  key={r.version + r.createdAt}
-                  className="panel-inset flex items-center justify-between gap-2 px-3 py-2 text-sm"
-                >
-                  <Ver v={r.version} />
-                  <span className="text-xs text-tertiary">{fmt(r.createdAt)}</span>
-                  {onInstall && (
-                    <Button
-                      variant="ghost"
-                      className="!px-2 !py-1 !text-xs"
-                      onClick={() => onInstall(r)}
-                    >
-                      {t('template.install.action')}
-                    </Button>
-                  )}
-                </li>
-              ))}
+              {releases.map((r) => {
+                const sig = signatureState(r)
+                return (
+                  <li
+                    key={r.version + r.createdAt}
+                    className="panel-inset flex items-center justify-between gap-2 px-3 py-2 text-sm"
+                  >
+                    <Ver v={r.version} />
+                    {sig !== null && (
+                      <Badge tone={sig ? 'success' : 'danger'}>
+                        {t(sig ? 'template.release.signed' : 'template.release.signatureFailed')}
+                      </Badge>
+                    )}
+                    <span className="text-xs text-tertiary">{fmt(r.createdAt)}</span>
+                    {onInstall && (
+                      <Button
+                        variant="ghost"
+                        className="!px-2 !py-1 !text-xs"
+                        onClick={() => onInstall(r)}
+                      >
+                        {t('template.install.action')}
+                      </Button>
+                    )}
+                  </li>
+                )
+              })}
             </ul>
           )}
         </div>
