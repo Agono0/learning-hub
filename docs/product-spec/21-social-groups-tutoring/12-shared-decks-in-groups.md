@@ -21,9 +21,9 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Repo placement:** `packages/core/src/groups/decks.ts` (`new`).
 - **Dependencies:** SOC-101, SOC-303, LMS-021, SOC-701.
 - **Acceptance:**
-  - [ ] A shared deck is a snapshot and does not track later edits.
+  - [x] A shared deck is a snapshot and does not track later edits.
   - [ ] A blocked card refuses the share with the card named.
-  - [ ] Unsharing keeps existing downloads and says so.
+  - [x] Unsharing keeps existing downloads and says so.
   - [ ] The author never sees which member studied what.
 - **Test plan:** a snapshot test with a later author edit; a blocked card test; an access test that member progress is absent from the author's payload.
 - **Sources:** our design; the safety filter is read from `packages/core/src/online/index.ts`.
@@ -49,8 +49,8 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Repo placement:** `packages/core/src/groups/deck-roles.ts` (`new`).
 - **Dependencies:** SOC-1201, SOC-902, LMS-067.
 - **Acceptance:**
-  - [ ] Each role's share and remove rights are enforced on the server.
-  - [ ] A member can always remove their own share.
+  - [x] Each role's share and remove rights are enforced on the server.
+  - [x] A member can always remove their own share.
   - [ ] The 20 deck cap is enforced and named.
   - [ ] A share grants no edit rights.
 - **Test plan:** a matrix test of role against action; a test at the cap; a test that a member's share can be removed by its author.

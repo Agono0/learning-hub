@@ -21,10 +21,10 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Repo placement:** `packages/core/src/courses/dependencies.ts` (`new`).
 - **Dependencies:** LMS-023, LMS-130.
 - **Acceptance:**
-  - [ ] The condition is one of the two stated values.
+  - [x] The condition is one of the two stated values.
   - [ ] The learner's state is shown per prerequisite.
   - [ ] A retired prerequisite is satisfied by a skip.
-  - [ ] A cycle is refused with the path shown.
+  - [x] A cycle is refused with the path shown.
 - **Test plan:** the three-course cycle test; a refusal-wording test; a retired-prerequisite test.
 - **Sources:** `packages/db/src/schema.ts:355`, LMS-178, LMS-143.
 - **Baseline:** `[ ]` no cross-course prerequisite table.
@@ -49,7 +49,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Repo placement:** `packages/core/src/courses/dependencies.ts` (`new`).
 - **Dependencies:** LMS-208, LMS-176.
 - **Acceptance:**
-  - [ ] The impact count is shown before saving.
+  - [x] The impact count is shown before saving.
   - [ ] Existing access is kept as a recorded exception.
   - [ ] Deleting a depended-on course is refused with the list.
   - [ ] One message per affected learner.

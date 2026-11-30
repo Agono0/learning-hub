@@ -21,10 +21,10 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Repo placement:** `packages/core/src/tutoring/availability.ts` (`new`).
 - **Dependencies:** SOC-401, SOC-406, CAL-004.
 - **Acceptance:**
-  - [ ] A window shorter than 30 minutes is refused.
+  - [x] A window shorter than 30 minutes is refused.
   - [ ] Overlapping windows on the same weekday are refused with the overlap named.
   - [ ] A learner sees windows in their zone with the tutor's zone named.
-  - [ ] A tutor with no windows is shown as no stated availability.
+  - [x] A tutor with no windows is shown as no stated availability.
 - **Test plan:** unit tests for the minimum length and the overlap; a zone conversion test across two zones and a daylight saving boundary; a test for the no windows case.
 - **Sources:** our design; the zone rules restate CAL-004 and PLN-176.
 - **Baseline:** `[ ]` no availability windows exist.

@@ -21,10 +21,10 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Repo placement:** `packages/core/src/groups/invites.ts` (`new`).
 - **Dependencies:** SOC-103, SOC-105.
 - **Acceptance:**
-  - [ ] The lifetime is bounded between 60 seconds and 7 days.
+  - [x] The lifetime is bounded between 60 seconds and 7 days.
   - [ ] A use limit above 20 is refused with the bound named.
   - [ ] The code is stored as a digest only.
-  - [ ] An expired invite returns not-found.
+  - [x] An expired invite returns not-found.
 - **Test plan:** a fake clock test at 60 and 61 seconds; a use-limit test; a test that the raw code is not in the row.
 - **Sources:** the lifetime, use limit, tombstone and digest rules are read from `packages/core/src/leagues/invites.ts`; group roles are from `packages/db/src/schema.ts` line 1753.
 - **Baseline:** `[~]` league invites already implement these bounds. `[ ]` no group invite model.
@@ -49,10 +49,10 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Repo placement:** `packages/core/src/groups/invites.ts` (`new`).
 - **Dependencies:** SOC-1601, SOC-1603, SOC-105.
 - **Acceptance:**
-  - [ ] A sixth active invite is refused with the bound named.
-  - [ ] A code is shown only at creation.
+  - [x] A sixth active invite is refused with the bound named.
+  - [x] A code is shown only at creation.
   - [ ] Tombstones stay for 7 days and are capped at 1000.
-  - [ ] A member cannot read the invite list.
+  - [x] A member cannot read the invite list.
 - **Test plan:** the six-invite case; a tombstone-window test with a fake clock; a role access test.
 - **Sources:** the bounds and the tombstone behaviour are read from `packages/core/src/leagues/invites.ts`; group roles are SOC-105.
 - **Baseline:** `[~]` the league invite bounds exist as precedent. `[ ]` no group invite list.
@@ -77,7 +77,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Repo placement:** `packages/core/src/groups/invites.ts` (`new`).
 - **Dependencies:** SOC-1602, SOC-1601.
 - **Acceptance:**
-  - [ ] A revoked code returns not-found.
+  - [x] A revoked code returns not-found.
   - [ ] A revoked code cannot be reissued.
   - [ ] Other invites keep working.
   - [ ] Group deletion revokes every invite in the same action.
