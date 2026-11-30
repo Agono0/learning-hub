@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import React, { useState } from 'react'
 import { Trash2 } from 'lucide-react'
 import {
@@ -117,6 +118,12 @@ export function InstalledPanel({
                   ) : (
                     <Badge tone="success">{t('template.install.upToDate')}</Badge>
                   )}
+                  <Link
+                    href={`/templates/learn?id=${encodeURIComponent(s.id)}`}
+                    className="rounded-xl px-2 py-1 text-xs text-secondary hover:bg-(--hub-panel-2)"
+                  >
+                    {t('template.learn.open')}
+                  </Link>
                   <IconButton
                     label={t('template.install.remove')}
                     onClick={() => onChange(installs.filter((x) => x.id !== s.id))}
