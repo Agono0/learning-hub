@@ -4,6 +4,7 @@
  * the host component passes `pagesRequest`.
  */
 import { localDateKey } from '@learning-hub/core/pages/index'
+import type { PeriodicKind } from '@learning-hub/core/note-system/index'
 import { pageLink } from './page-navigation'
 
 export type PagesRequest = <T>(
@@ -49,6 +50,27 @@ export async function openDailyLink(
 ): Promise<string | null> {
   if (!workspaceId) return null
   const r = await request<{ page: { id: string } }>('pages/daily', workspaceId, 'POST', {
+    date: localDateKey(now),
+    locale,
+    localTime: localTimeString(now),
+  })
+  return pageLink(r.page.id)
+}
+
+/**
+ * Open (or create) the weekly, monthly, quarterly or yearly note that holds `now` and return its
+ * link. The server picks the period key from the local date and the workspace's week start.
+ */
+export async function openPeriodicLink(
+  request: PagesRequest,
+  workspaceId: string | null,
+  kind: PeriodicKind,
+  now: Date,
+  locale: string,
+): Promise<string | null> {
+  if (!workspaceId) return null
+  const r = await request<{ page: { id: string } }>('periodic-notes', workspaceId, 'POST', {
+    kind,
     date: localDateKey(now),
     locale,
     localTime: localTimeString(now),

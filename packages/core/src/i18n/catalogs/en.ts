@@ -1189,4 +1189,11 @@ export const en: Record<string, string> = {
   'editor.render.mermaid.diagram': 'Diagram',
   'editor.render.mermaid.unsupported':
     'This diagram uses mermaid syntax the preview does not cover yet; the code stays editable.',
+  'command.notes.periodic.weekly.open': "Open this week's note",
+  'command.notes.periodic.monthly.open': "Open this month's note",
+  'command.notes.periodic.quarterly.open': "Open this quarter's note",
+  'command.notes.periodic.yearly.open': "Open this year's note",
+  'command.notes.search.tag': 'Search notes by tag',
+  'command.notes.search.property': 'Search notes by property',
+  'command.notes.tag.rename': 'Rename or merge a tag',
 }

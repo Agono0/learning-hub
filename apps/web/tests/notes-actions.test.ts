@@ -3,6 +3,7 @@ import {
   createPageLink,
   localTimeString,
   openDailyLink,
+  openPeriodicLink,
   resolveWorkspaceId,
   type PagesRequest,
 } from '../src/lib/notes-actions'
@@ -70,5 +71,24 @@ describe('openDailyLink', () => {
         'en',
       ),
     ).toBeNull()
+  })
+})
+
+describe('openPeriodicLink', () => {
+  it('sends the kind with the local date, locale and time', async () => {
+    const r = fake(() => ({ page: { id: 'P1' } }))
+    const link = await openPeriodicLink(r, 'W1', 'weekly', new Date(2026, 10, 30, 9, 7), 'en-US')
+    expect(link).toBe('/p?pageId=P1')
+    expect(r).toHaveBeenCalledWith('periodic-notes', 'W1', 'POST', {
+      kind: 'weekly',
+      date: '2026-11-30',
+      locale: 'en-US',
+      localTime: '09:07',
+    })
+  })
+  it('does nothing without a workspace', async () => {
+    const r = fake(() => ({}))
+    expect(await openPeriodicLink(r, null, 'yearly', new Date(), 'en')).toBeNull()
+    expect(r).not.toHaveBeenCalled()
   })
 })

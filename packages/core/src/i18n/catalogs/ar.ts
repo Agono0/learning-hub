@@ -1165,4 +1165,11 @@ export const ar: Record<string, string> = {
   'editor.render.mermaid.diagram': 'مخطط',
   'editor.render.mermaid.unsupported':
     'يستخدم هذا المخطط صيغة لا تغطيها المعاينة بعد؛ يبقى الكود قابلا للتحرير.',
+  'command.notes.periodic.weekly.open': 'فتح ملاحظة هذا الأسبوع',
+  'command.notes.periodic.monthly.open': 'فتح ملاحظة هذا الشهر',
+  'command.notes.periodic.quarterly.open': 'فتح ملاحظة هذا الربع',
+  'command.notes.periodic.yearly.open': 'فتح ملاحظة هذه السنة',
+  'command.notes.search.tag': 'البحث في الملاحظات بالوسم',
+  'command.notes.search.property': 'البحث في الملاحظات بالخاصية',
+  'command.notes.tag.rename': 'إعادة تسمية وسم أو دمجه',
 }
