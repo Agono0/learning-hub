@@ -3,6 +3,7 @@ import { expect, it } from 'vitest'
 import { pagesWorkspacesMigration } from '../src/migrations/044-pages-workspaces'
 import { createMigrationContext } from '../src/migrations/runner'
 import type { RawSqliteHandle } from '../src/index'
+import { computeBackupChecksum } from '../src/backup-checksum'
 it('adds only page tables idempotently and preserves legacy note bytes', () => {
   const raw = new Database(':memory:')
   raw.exec(
@@ -93,6 +94,7 @@ it('refuses inbound page rows while leaving local pages intact', async () => {
   const raw = getRawDb(),
     incoming = backupAll(raw)
   incoming.tables.workspace_pages[0].title = 'Foreign overwrite'
+  incoming.checksum = computeBackupChecksum(incoming.tables) // hostile file with a valid stamp
   await mergeBackup(incoming, raw)
   expect(getStoredPage(page.id, w.id, db).page.title).toBe('Original')
 })
