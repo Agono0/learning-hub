@@ -51,6 +51,7 @@ function PrintedBlock({ row, imageMissing }: { row: PrintSheetBlock; imageMissin
       data-print-block=""
       data-print-surface={surface}
       data-print-short={short ? 'true' : 'false'}
+      dir="auto"
     >
       {block.type === 'image' ? (
         <PrintImage
