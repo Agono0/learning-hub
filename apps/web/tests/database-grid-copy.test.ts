@@ -34,6 +34,17 @@ describe('database grid copy', () => {
     expect(table).toContain('editor.selectionStart !== editor.selectionEnd')
   })
 
+  it('copies a row page link from the row actions', () => {
+    expect(table).toContain('const copyRowLink = async (row: DatabaseRow)')
+    expect(table).toContain('navigator.clipboard.writeText(link)')
+    expect(table).toContain(
+      '`${window.location.origin}/p?pageId=${encodeURIComponent(row.pageId)}`',
+    )
+    expect(table).toContain("t('database.grid.copyLink')")
+    expect(table).toContain("t('database.grid.linkCopied')")
+    expect(table).toContain("t('database.grid.copyFailed')")
+  })
+
   it('listens on the table viewport', () => {
     expect(table).toContain('onCopy={onCopy}')
   })

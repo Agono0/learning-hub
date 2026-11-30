@@ -89,6 +89,7 @@ export function DatabaseTable({
   })
   // DBS-331: a grouped table shows headers, so it lays out its own row order.
   const [collapsed, setCollapsed] = useState<string[]>([])
+  const [linkNotice, setLinkNotice] = useState<{ rowId: string; text: string } | null>(null)
   const groupedRows =
     view.config.groupBy !== null && result.groups.length ? groupedGridRows(result, collapsed) : null
   const groupProperty = database.properties.find(
@@ -200,6 +201,16 @@ export function DatabaseTable({
     if (!text) return
     e.clipboardData.setData('text/plain', text)
     e.preventDefault()
+  }
+  // DBS-230: the row's page link, ready to paste to someone.
+  const copyRowLink = async (row: DatabaseRow) => {
+    const link = `${window.location.origin}/p?pageId=${encodeURIComponent(row.pageId)}`
+    try {
+      await navigator.clipboard.writeText(link)
+      setLinkNotice({ rowId: row.id, text: t('database.grid.linkCopied') })
+    } catch {
+      setLinkNotice({ rowId: row.id, text: `${t('database.grid.copyFailed')} ${link}` })
+    }
   }
   const sortOf = (propertyId: string) => view.config.sorts.find((s) => s.propertyId === propertyId)
   const ariaSort = (propertyId: string) => {
@@ -344,6 +355,17 @@ export function DatabaseTable({
             >
               {t('database.presentation.trash')}
             </button>
+            <button
+              className="ms-2 min-h-11 rounded border px-3 py-2 text-sm"
+              onClick={() => void copyRowLink(row)}
+            >
+              {t('database.grid.copyLink')}
+            </button>
+            {linkNotice?.rowId === row.id && (
+              <p className="py-2 text-xs break-all" role="status" dir="auto">
+                {linkNotice.text}
+              </p>
+            )}
           </details>
         </div>
       </td>

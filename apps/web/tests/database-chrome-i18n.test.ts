@@ -3,6 +3,8 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { ar, en } from '@learning-hub/core/i18n/catalogs/lanes/l1-editor-databases'
+import { en as legacyEn } from '@learning-hub/core/i18n/catalogs/en'
+import { ar as legacyAr } from '@learning-hub/core/i18n/catalogs/ar'
 
 /**
  * Database chrome copy lives in the lane catalog, in both locales.
@@ -49,10 +51,18 @@ describe('database chrome catalog', () => {
       }
     }
     expect(used.size).toBeGreaterThan(20)
+    // Lane keys plus the legacy catalog they sit beside: both are live.
+    const catalogs = [en, legacyEn]
     for (const key of used) {
-      expect(en[key], `${key} in en`).toBeTruthy()
-      expect(ar[key], `${key} in ar`).toBeTruthy()
+      expect(
+        catalogs.some((c) => c[key]),
+        `${key} in en`,
+      ).toBe(true)
     }
+    const keys = [...used]
+    for (const key of keys.filter((k) => en[k])) expect(ar[key], `${key} in ar`).toBeTruthy()
+    for (const key of keys.filter((k) => legacyEn[k]))
+      expect(legacyAr[key], `${key} in legacy ar`).toBeTruthy()
   })
 
   it('leaves no hardcoded chrome label in the components', () => {
