@@ -435,6 +435,9 @@ export function simulateAnchoredSensitivity(
     margin: number
     warningMessage?: string
   }>
+  /** False when this case has no what-if model: the outputs are then empty, not invented. */
+  supported: boolean
+  note?: string
 } {
   const dataPoint = macroCase.embeddedData.find((d) => d.id === parameterId)
   const originalValue = dataPoint?.value ?? 0
@@ -491,13 +494,18 @@ export function simulateAnchoredSensitivity(
         : `Sunset breached by ${(returnTime - 18.75).toFixed(2)} hours!`,
     })
   } else {
-    // Generic fallback sensitivity propagation
-    simulatedOutputs.genericMetric = variedValue * 1.2
-    constraintImpacts.push({
-      constraintId: macroCase.constraints[0]?.id ?? 'const-generic',
-      isSatisfied: true,
-      margin: 10,
-    })
+    // Only the Jasper case has a what-if model. For the others, say so instead of inventing
+    // numbers (the old fallback returned variedValue * 1.2 and a constraint that always passed).
+    return {
+      caseId: macroCase.id,
+      parameterId,
+      originalValue,
+      variedValue,
+      simulatedOutputs,
+      constraintImpacts,
+      supported: false,
+      note: 'No what-if model exists for this case yet; only the Jasper flight case can be simulated.',
+    }
   }
 
   return {
@@ -507,6 +515,7 @@ export function simulateAnchoredSensitivity(
     variedValue,
     simulatedOutputs,
     constraintImpacts,
+    supported: true,
   }
 }
 

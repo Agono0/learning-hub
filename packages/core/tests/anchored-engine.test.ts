@@ -126,6 +126,20 @@ describe('Anchored Instruction & Situated Macrocontext Engine', () => {
     expect(evalResult.decisionApproved).toBe(true)
   })
 
+  it('says so when a case has no what-if model instead of inventing numbers', () => {
+    const other = CANONICAL_MACROCONTEXT_CASES.find((c) => c.id !== 'case-jasper-flight')!
+    const sim = simulateAnchoredSensitivity(other, other.embeddedData[0]!.id, 10)
+    expect(sim.supported).toBe(false)
+    expect(sim.constraintImpacts).toEqual([])
+    expect(Object.keys(sim.simulatedOutputs)).toEqual([])
+    const jasper = simulateAnchoredSensitivity(
+      CANONICAL_MACROCONTEXT_CASES[0]!,
+      'data-headwind',
+      30,
+    )
+    expect(jasper.supported).toBe(true)
+  })
+
   it('caps SGAI when a sub-goal id is repeated and does not approve an opposite decision', () => {
     const c = CANONICAL_MACROCONTEXT_CASES[0]!
     const first = c.subGoalHierarchy.find((g) => g.dependsOnSubGoalIds.length === 0)!
