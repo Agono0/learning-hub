@@ -1,0 +1,41 @@
+/**
+ * Pieces the two backup handlers share. They live here, not in a route module, so no route file
+ * imports another route file and each route module exports only its HTTP methods.
+ */
+import { LATEST_MIGRATION_ID, resolveDbPath } from '@learning-hub/db'
+import { validateDestinationPath } from '@learning-hub/core/pages/backup-plan'
+import { ApiError } from '@/lib/api'
+
+/** Highest applied migration id; a restore compares it with the manifest's. */
+export const SCHEMA_VERSION = LATEST_MIGRATION_ID
+
+export interface BackupIndexPage {
+  id: string
+  parentId: string | null
+  title: string
+  path: string
+  links: string[]
+}
+
+/** Node file work loads lazily: the native webview runs the same handler without node builtins. */
+export async function nodeFs() {
+  return import('node:fs/promises')
+}
+export async function nodePath() {
+  return import('node:path')
+}
+
+export async function appDataDir(): Promise<string> {
+  const { dirname } = await nodePath()
+  return dirname(resolveDbPath())
+}
+
+/** A destination problem is a 400 naming the core problem, so the screen shows the same text. */
+export async function checkDestination(destination: string) {
+  const check = validateDestinationPath(destination, await appDataDir())
+  if (!check.ok) {
+    throw new ApiError(400, `Destination refused: ${check.problem}`, {
+      messageId: `backup.plan.destination.${check.problem}`,
+    })
+  }
+}
