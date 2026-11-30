@@ -19,7 +19,66 @@ import {
   NOTE_UNDO_SECONDS,
 } from '@learning-hub/core'
 import { apiGet, apiSend } from '@/lib/transport'
-import { createAutosaver, offsetLabel, type Autosaver } from '@/lib/session-notes-client'
+import {
+  createAutosaver,
+  noteLimitState,
+  noteSaveErrorKey,
+  offsetLabel,
+  type Autosaver,
+} from '@/lib/session-notes-client'
+
+type Tr = (key: string, params?: Record<string, string | number>) => string
+
+/**
+ * Character counter under a note field. Quiet until 90% of the limit, then it says how many
+ * characters are left, and at the limit it says that longer text is cut. Announced politely
+ * only when the state changes, never on every keystroke.
+ */
+function NoteCounter({ length, t }: { length: number; t: Tr }) {
+  const state = noteLimitState(length, NOTE_MAX_CHARS)
+  const tone =
+    state === 'ok'
+      ? 'text-tertiary'
+      : state === 'near'
+        ? 'text-amber-600 dark:text-amber-400'
+        : 'text-rose-600 dark:text-rose-400'
+  return (
+    <span className="flex flex-col">
+      <span className={tone} dir="ltr">
+        {t('studios.notes.count', { count: length, max: NOTE_MAX_CHARS })}
+      </span>
+      <span className={`sr-only`} role="status" aria-live="polite">
+        {state === 'near'
+          ? t('studios.notes.left', { left: NOTE_MAX_CHARS - length })
+          : state === 'at'
+            ? t('studios.notes.atLimit', { max: NOTE_MAX_CHARS })
+            : ''}
+      </span>
+      {state === 'at' && (
+        <span className="text-rose-600 dark:text-rose-400">
+          {t('studios.notes.atLimit', { max: NOTE_MAX_CHARS })}
+        </span>
+      )}
+    </span>
+  )
+}
+
+/** Inline save failure with the reason and a retry. The text stays in the field. */
+function NoteError({ message, onRetry, t }: { message: string; onRetry?: () => void; t: Tr }) {
+  return (
+    <p
+      role="alert"
+      className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-rose-300/60 bg-rose-50/60 px-3 py-2 text-xs text-rose-700 dark:border-rose-500/30 dark:bg-rose-950/20 dark:text-rose-300"
+    >
+      <span>{message}</span>
+      {onRetry && (
+        <button type="button" onClick={onRetry} className="underline underline-offset-2">
+          {t('studios.notes.retry')}
+        </button>
+      )}
+    </p>
+  )
+}
 
 /**
  * Note panel shown beside the running timer. Opened by the "n" key or
@@ -42,7 +101,22 @@ export function SessionNotePanel({
   const saverRef = useRef<Autosaver | null>(null)
   const saveRef = useRef(onSave)
   saveRef.current = onSave
-  if (saverRef.current === null) saverRef.current = createAutosaver((v) => saveRef.current(v))
+  const [status, setStatus] = useState<'idle' | 'saving' | 'saved' | { error: string }>('idle')
+  const failedRef = useRef(false)
+  if (saverRef.current === null) {
+    saverRef.current = createAutosaver(async (v) => {
+      setStatus('saving')
+      try {
+        await saveRef.current(v)
+        failedRef.current = false
+        setStatus('saved')
+      } catch (e) {
+        failedRef.current = true
+        setStatus({ error: noteSaveErrorKey(e) })
+        throw e
+      }
+    })
+  }
 
   // The panel opens because the user asked, so taking focus is expected.
   useEffect(() => {
@@ -50,7 +124,10 @@ export function SessionNotePanel({
   }, [])
 
   const close = useCallback(() => {
-    void saverRef.current?.flush().then(onClose)
+    // A failed save keeps the panel open so the text is not lost.
+    void saverRef.current?.flush().then(() => {
+      if (!failedRef.current) onClose()
+    })
   }, [onClose])
 
   return (
@@ -73,9 +150,23 @@ export function SessionNotePanel({
         }}
         className="h-28 w-full resize-none rounded-lg border border-neutral-300 bg-transparent p-2 text-sm dark:border-neutral-700"
       />
-      <div className="mt-2 flex items-center justify-between text-xs text-tertiary">
-        <span>
-          {text.length} / {NOTE_MAX_CHARS}
+      {typeof status === 'object' && (
+        <NoteError
+          message={t(status.error, { max: NOTE_MAX_CHARS })}
+          onRetry={() => void saverRef.current?.flush()}
+          t={t}
+        />
+      )}
+      <div className="mt-2 flex items-center justify-between gap-3 text-xs text-tertiary">
+        <span className="flex items-start gap-3">
+          <NoteCounter length={text.length} t={t} />
+          <span role="status" aria-live="polite">
+            {status === 'saving'
+              ? t('studios.notes.saving')
+              : status === 'saved'
+                ? t('studios.notes.saved')
+                : ''}
+          </span>
         </span>
         <button
           type="button"
@@ -104,6 +195,17 @@ export function ReflectionPrompt({
 }) {
   const { t } = createTranslator(locale)
   const [text, setText] = useState('')
+  const [errorKey, setErrorKey] = useState<string | null>(null)
+  const [saving, setSaving] = useState(false)
+
+  const save = () => {
+    setSaving(true)
+    setErrorKey(null)
+    onSave(text).then(onDone, (e) => {
+      setErrorKey(noteSaveErrorKey(e))
+      setSaving(false)
+    })
+  }
 
   useEffect(() => {
     const id = setTimeout(onDone, REFLECTION_AUTODISMISS_SECONDS * 1000)
@@ -124,6 +226,15 @@ export function ReflectionPrompt({
         onChange={(e) => setText(e.target.value)}
         className="h-20 w-full resize-none rounded-lg border border-neutral-300 bg-transparent p-2 text-sm dark:border-neutral-700"
       />
+      <div className="flex items-start justify-between gap-2 text-xs text-tertiary">
+        <NoteCounter length={text.length} t={t} />
+        <span role="status" aria-live="polite">
+          {saving ? t('studios.notes.saving') : ''}
+        </span>
+      </div>
+      {errorKey && (
+        <NoteError message={t(errorKey, { max: NOTE_MAX_CHARS })} onRetry={save} t={t} />
+      )}
       <div className="flex justify-end gap-2 text-xs">
         <button
           type="button"
@@ -134,8 +245,8 @@ export function ReflectionPrompt({
         </button>
         <button
           type="button"
-          disabled={text.trim() === ''}
-          onClick={() => void onSave(text).then(onDone)}
+          disabled={text.trim() === '' || saving}
+          onClick={save}
           className="rounded-lg bg-hub-accent px-3 py-1.5 text-white disabled:opacity-50"
         >
           {t('focus.reflection.save')}
@@ -183,13 +294,23 @@ export function SessionNotesList({ locale }: { locale: string }) {
   const [query, setQuery] = useState('')
   const [editing, setEditing] = useState<{ id: string; text: string } | null>(null)
   const [undo, setUndo] = useState<string | null>(null)
+  const [listError, setListError] = useState<string | null>(null)
+  const [loaded, setLoaded] = useState(false)
   const undoTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const load = useCallback(async (q: string) => {
-    const res = await apiGet<{ notes?: NoteRow[] }>(
-      `/api/session-notes${q.trim() ? `?q=${encodeURIComponent(q.trim())}` : ''}`,
-    ).catch(() => ({ notes: [] as NoteRow[] }))
-    setNotes(res.notes ?? [])
+    try {
+      const res = await apiGet<{ notes?: NoteRow[] }>(
+        `/api/session-notes${q.trim() ? `?q=${encodeURIComponent(q.trim())}` : ''}`,
+      )
+      setNotes(res.notes ?? [])
+      setListError(null)
+    } catch {
+      setNotes([])
+      setListError('studios.notes.failed')
+    } finally {
+      setLoaded(true)
+    }
   }, [])
 
   useEffect(() => {
@@ -220,7 +341,18 @@ export function SessionNotesList({ locale }: { locale: string }) {
 
   const saveEdit = async () => {
     if (!editing || editing.text.trim() === '') return
-    await apiSend(`/api/session-notes/${editing.id}`, 'PATCH', { text: editing.text })
+    try {
+      await apiSend(`/api/session-notes/${editing.id}`, 'PATCH', { text: editing.text })
+    } catch (e) {
+      // Keep the editor open with the text so nothing is lost.
+      setListError(
+        noteSaveErrorKey(e) === 'studios.notes.tooLong'
+          ? 'studios.notes.tooLong'
+          : 'studios.notes.editFailed',
+      )
+      return
+    }
+    setListError(null)
     setEditing(null)
     await load(query)
   }
@@ -245,7 +377,18 @@ export function SessionNotesList({ locale }: { locale: string }) {
           </button>
         </p>
       )}
-      {notes.length === 0 ? (
+      {listError && (
+        <NoteError
+          message={t(listError, { max: NOTE_MAX_CHARS })}
+          onRetry={() => void load(query)}
+          t={t}
+        />
+      )}
+      {!loaded ? (
+        <p className="mt-2 text-xs text-tertiary" role="status">
+          {t('studios.notes.loading')}
+        </p>
+      ) : notes.length === 0 ? (
         <p className="mt-2 text-xs text-tertiary">{t('focus.notesList.empty')}</p>
       ) : (
         <ul className="mt-2 flex flex-col gap-2">
@@ -263,8 +406,17 @@ export function SessionNotesList({ locale }: { locale: string }) {
                     onChange={(e) => setEditing({ id: n.id, text: e.target.value })}
                     className="h-20 w-full resize-none rounded-lg border border-neutral-300 bg-transparent p-2 dark:border-neutral-700"
                   />
+                  <div className="flex items-start justify-between gap-2 text-xs text-tertiary">
+                    <NoteCounter length={editing.text.length} t={t} />
+                  </div>
                   <div className="flex justify-end gap-2 text-xs">
-                    <button type="button" onClick={() => setEditing(null)}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditing(null)
+                        setListError(null)
+                      }}
+                    >
                       {t('focus.notesList.cancel')}
                     </button>
                     <button type="button" onClick={() => void saveEdit()} className="text-ac-text">
