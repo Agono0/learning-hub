@@ -7,9 +7,8 @@ import {
   appendAccessRow,
   readAccessLog,
   sanitizeRow,
-  type StorageLike,
 } from '@learning-hub/core'
-import { PrivateVaultController } from '../src/lib/private-vault-controller'
+import { PrivateVaultController, type StorageLike } from '../src/lib/private-vault-controller'
 
 class MemStorage implements StorageLike {
   data = new Map<string, string>()
