@@ -11,6 +11,7 @@ import {
   heatmapData,
   hourOfDayAccuracy,
   learningScore,
+  overdueCount,
   timeOfDayPerformance,
   type DailyReviewsRow,
 } from '@learning-hub/core'
@@ -26,6 +27,8 @@ export const GET = withRoute(async (req: Request) => {
   // forecast: upcoming workload
   const cardRows = db.select({ due: cards.due, suspended: cards.suspended }).from(cards).all()
   const forecast = forecastHistogram(cardRows, 30, today)
+  // Additive field (spec 06/DSG-39901): cards the forecast hides in 'later' because they are past due.
+  const overdue = overdueCount(cardRows, today)
 
   // calibration: bucket the logged FSRS retrievability (Addon 10 column,
   // written by the review pipeline) against the actual outcomes
@@ -141,6 +144,7 @@ export const GET = withRoute(async (req: Request) => {
 
   return Response.json({
     forecast,
+    overdue,
     calibration,
     calibrationMetrics,
     calibrationNote:

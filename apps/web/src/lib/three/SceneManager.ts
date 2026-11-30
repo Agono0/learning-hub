@@ -4,7 +4,7 @@ import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js'
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js'
-import { getDecorPlacement } from '@learning-hub/core/world'
+import { getDecorPlacements } from '@learning-hub/core/world'
 import { createWorldLandmarks, type LandmarkLayer } from './WorldLandmarks'
 import {
   allowsWorldMovement,
@@ -18,9 +18,13 @@ import { createLowPolyTerrain } from './LowPolyTerrain'
 import { createLowPolyTree, updateTreeWind } from './LowPolyTree'
 import { createLowPolyCharacter, type CharacterInstance } from './LowPolyCharacter'
 import { createLowPolyCompanion, type CompanionInstance } from './LowPolyCompanion'
+import { decorPalette } from './decor-palette'
+import { capDecorLights } from './decor-lights'
+import { plotGrowth } from './plot-stage'
 import { createLowPolyDecor, type DecorInstance } from './LowPolyDecor'
 import { createAtmosphere, type Atmosphere } from './WorldAtmosphere'
 import { resolveWorldMood, type WorldMoodPreset } from './WorldMood'
+import { MOOD_FADE_SECONDS, blendMood, easeOutCubic } from './mood-fade'
 import {
   createCampfireTimer,
   createClockworkTimer,
@@ -30,7 +34,9 @@ import {
   type Timer3DInstance,
 } from './Timer3DEngine'
 
-export type WorldQuality = 'high' | 'medium' | 'low'
+import { disposeObject3D } from './dispose-object'
+import { QUALITY_PROFILES, diffQuality, type WorldQuality } from './world-quality'
+export type { WorldQuality } from './world-quality'
 
 export interface SceneConfig {
   enableLandmarks?: boolean
@@ -57,20 +63,6 @@ export interface SceneConfig {
   unlockedDecor?: string[]
 }
 
-interface QualityProfile {
-  pixelRatio: number
-  shadowMapSize: number
-  bloom: boolean
-  clouds: number
-  fireflies: number
-}
-
-const QUALITY_PROFILES: Record<WorldQuality, QualityProfile> = {
-  high: { pixelRatio: 2, shadowMapSize: 2048, bloom: true, clouds: 7, fireflies: 44 },
-  medium: { pixelRatio: 1.5, shadowMapSize: 1024, bloom: false, clouds: 4, fireflies: 24 },
-  low: { pixelRatio: 1, shadowMapSize: 512, bloom: false, clouds: 2, fireflies: 0 },
-}
-
 export class WorldSceneManager {
   private landmarks: LandmarkLayer | null = null
   private focusedLandmark: LandmarkId | null = null
@@ -92,6 +84,16 @@ export class WorldSceneManager {
   private decorGroup = new THREE.Group()
   private decorInstances: DecorInstance[] = []
   private atmosphere: Atmosphere
+  private calmSky = false
+  private treeTint = ''
+  private lastPlots: Array<{
+    treeType: string
+    posX: number
+    posZ: number
+    growthStage?: string
+  }> = []
+  private moodShown: WorldMoodPreset | null = null
+  private moodFade: { from: WorldMoodPreset; to: WorldMoodPreset; t: number } | null = null
 
   private hemiLight: THREE.HemisphereLight
   private sunLight: THREE.DirectionalLight
@@ -185,12 +187,14 @@ export class WorldSceneManager {
     // 5. Atmosphere: sky dome, clouds, stars, fireflies.
     this.atmosphere = createAtmosphere(profile.clouds, profile.fireflies)
     this.atmosphere.applyMood(this.mood)
+    this.moodShown = this.mood
     this.scene.add(this.atmosphere.group)
 
     // 6. Terrain
     const terrain = createLowPolyTerrain({ quality: this.quality })
     this.scene.add(terrain.group)
     this.terrainUpdate = terrain.update
+    this.terrainDispose = terrain.dispose
 
     if (config.enableLandmarks) {
       this.landmarks = createWorldLandmarks(this.quality)
@@ -233,20 +237,7 @@ export class WorldSceneManager {
 
     // 11. Post-processing: gentle bloom so emissive things (fireflies, runes,
     // crystals, campfire) actually glow. Disabled below high quality.
-    if (profile.bloom) {
-      this.composer = new EffectComposer(this.renderer)
-      this.composer.addPass(new RenderPass(this.scene, this.camera))
-      this.bloomPass = new UnrealBloomPass(
-        new THREE.Vector2(config.canvas.clientWidth, config.canvas.clientHeight),
-        0.32, // strength — subtle, never blurry
-        0.55, // radius
-        0.82, // threshold — only bright emissives bloom
-      )
-      this.composer.addPass(this.bloomPass)
-      this.composer.addPass(new OutputPass())
-      this.composer.setSize(config.canvas.clientWidth, config.canvas.clientHeight)
-      this.composer.setPixelRatio(this.renderer.getPixelRatio())
-    }
+    if (profile.bloom) this.buildComposer(config.canvas.clientWidth, config.canvas.clientHeight)
 
     // 12. Input, audio, loop
     this.clock = new THREE.Clock()
@@ -258,8 +249,13 @@ export class WorldSceneManager {
   }
 
   private terrainUpdate: (elapsed: number) => void = () => {}
+  private terrainDispose: () => void = () => {}
+
+  /** Last progress the page set, so a theme swap mid-block starts at the real fraction. */
+  private timerProgress = 0
 
   public setProgress(progress: number) {
+    this.timerProgress = progress
     if (this.activeTimer) {
       this.activeTimer.setProgress(progress)
     }
@@ -292,6 +288,7 @@ export class WorldSceneManager {
     }
 
     this.activeTimer.group.position.set(0, 0.5, 0)
+    this.activeTimer.setProgress(this.timerProgress)
     this.scene.add(this.activeTimer.group)
   }
 
@@ -303,6 +300,7 @@ export class WorldSceneManager {
   ) {
     if (this.character) {
       this.scene.remove(this.character.group)
+      disposeObject3D(this.character.group)
       this.character = null
     }
 
@@ -336,28 +334,35 @@ export class WorldSceneManager {
     }
     this.decorInstances = []
 
-    for (const itemId of itemIds) {
-      if (!itemId.startsWith('decor_')) continue
-      const placement = getDecorPlacement(itemId)
-      const decor = createLowPolyDecor(itemId)
+    const decorIds = itemIds.filter((id) => id.startsWith('decor_'))
+    const placements = getDecorPlacements(decorIds)
+    for (const itemId of decorIds) {
+      const placement = placements.get(itemId)
+      if (!placement) continue
+      const decor = createLowPolyDecor(itemId, decorPalette(itemId))
       decor.group.position.set(placement.x, 0.3, placement.z)
       decor.group.rotation.y = placement.rotationY
       this.decorGroup.add(decor.group)
       this.decorInstances.push(decor)
     }
+    capDecorLights(this.decorInstances.map((d) => d.group))
   }
 
   public setPlantedPlots(
     plots: Array<{ treeType: string; posX: number; posZ: number; growthStage?: string }>,
   ) {
+    this.lastPlots = plots
     while (this.plantedTreesGroup.children.length > 0) {
-      this.plantedTreesGroup.remove(this.plantedTreesGroup.children[0]!)
+      const old = this.plantedTreesGroup.children[0]!
+      this.plantedTreesGroup.remove(old)
+      disposeObject3D(old)
     }
 
     plots.forEach((p) => {
       const tree = createLowPolyTree({
         type: p.treeType,
-        growthProgress: p.growthStage === 'sapling' ? 0.3 : 1.0,
+        growthProgress: plotGrowth(p.growthStage),
+        customFoliageColor: this.treeTint || undefined,
       })
       tree.position.set(p.posX, 0.3, p.posZ)
       this.plantedTreesGroup.add(tree)
@@ -405,11 +410,40 @@ export class WorldSceneManager {
     this.updateCameraTarget()
   }
 
+  /** Leaf tint for planted trees; '' keeps each species' own color (spec 07/MKT-40202). */
+  public setTreeTint(tint: string) {
+    if (tint === this.treeTint) return
+    this.treeTint = tint
+    this.setPlantedPlots(this.lastPlots)
+  }
+
+  /** Calm sky: hides clouds and fireflies, and survives a quality rebuild. */
+  public setCalmSky(calm: boolean) {
+    this.calmSky = calm
+    this.atmosphere.setCalm(calm)
+  }
+
   /** Re-skins the whole atmosphere + light rig for an app palette mood. */
   public setMood(moodId: string) {
-    this.mood = resolveWorldMood(moodId)
-    const m = this.mood
+    const next = resolveWorldMood(moodId)
+    const reduce =
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (reduce || !this.moodShown || this.moodShown.id === next.id) {
+      this.moodFade = null
+      this.mood = next
+      this.paintMood(next)
+      return
+    }
+    // A palette change fades over about a second (spec 07/MKT-39503).
+    this.moodFade = { from: this.moodShown, to: next, t: 0 }
+    this.mood = next
+  }
 
+  /** Writes one mood (or one frame of a fade) to the sky, fog, lights and exposure. */
+  private paintMood(m: WorldMoodPreset) {
+    this.moodShown = m
     this.atmosphere.applyMood(m)
     ;(this.scene.background as THREE.Color).setHex(m.fogColor)
     if (this.scene.fog instanceof THREE.Fog) {
@@ -427,18 +461,51 @@ export class WorldSceneManager {
     this.renderer.toneMappingExposure = m.exposure
   }
 
+  /** Gentle bloom so emissive things glow; only built at high quality. */
+  private buildComposer(width: number, height: number) {
+    this.composer = new EffectComposer(this.renderer)
+    this.composer.addPass(new RenderPass(this.scene, this.camera))
+    this.bloomPass = new UnrealBloomPass(
+      new THREE.Vector2(width, height),
+      0.32, // strength: subtle, never blurry
+      0.55, // radius
+      0.82, // threshold: only bright emissives bloom
+    )
+    this.composer.addPass(this.bloomPass)
+    this.composer.addPass(new OutputPass())
+    this.composer.setSize(width, height)
+    this.composer.setPixelRatio(this.renderer.getPixelRatio())
+  }
+
   public setQuality(quality: WorldQuality) {
+    const change = diffQuality(this.quality, quality)
     this.quality = quality
     const profile = QUALITY_PROFILES[quality]
     this.landmarks?.setQuality(quality)
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, profile.pixelRatio))
-    this.composer?.setPixelRatio(this.renderer.getPixelRatio())
-    this.sunLight.castShadow = quality !== 'low'
+    this.sunLight.castShadow = change.castShadow
     if (this.sunLight.shadow.mapSize.width !== profile.shadowMapSize) {
       this.sunLight.shadow.mapSize.set(profile.shadowMapSize, profile.shadowMapSize)
       this.sunLight.shadow.map?.dispose()
       this.sunLight.shadow.map = null
     }
+    if (change.rebuildAtmosphere) {
+      this.scene.remove(this.atmosphere.group)
+      this.atmosphere.dispose()
+      this.atmosphere = createAtmosphere(profile.clouds, profile.fireflies)
+      this.atmosphere.applyMood(this.mood)
+      this.atmosphere.setCalm(this.calmSky)
+      this.scene.add(this.atmosphere.group)
+    }
+    if (change.disableBloom) {
+      this.composer?.dispose()
+      this.composer = null
+      this.bloomPass = null
+    } else if (change.enableBloom && !this.composer) {
+      const el = this.renderer.domElement
+      this.buildComposer(el.clientWidth, el.clientHeight)
+    }
+    this.composer?.setPixelRatio(this.renderer.getPixelRatio())
   }
 
   private updateCameraTarget() {
@@ -664,6 +731,13 @@ export class WorldSceneManager {
     const delta = Math.min(this.clock.getDelta(), 0.1)
     const elapsed = this.clock.elapsedTime
 
+    if (this.moodFade) {
+      this.moodFade.t += delta / MOOD_FADE_SECONDS
+      const k = easeOutCubic(this.moodFade.t)
+      this.paintMood(blendMood(this.moodFade.from, this.moodFade.to, k))
+      if (this.moodFade.t >= 1) this.moodFade = null
+    }
+
     // Character WASD navigation in Third-Person mode
     let isMoving = false
     if (this.viewMode === 'third_person' && this.character && !this.focusedLandmark) {
@@ -754,6 +828,8 @@ export class WorldSceneManager {
       this.activeTimer.dispose()
     }
     for (const d of this.decorInstances) d.dispose()
+    for (const t of [...this.plantedTreesGroup.children]) disposeObject3D(t)
+    this.terrainDispose()
     this.atmosphere.dispose()
     if (this.companion) this.companion.dispose()
 
