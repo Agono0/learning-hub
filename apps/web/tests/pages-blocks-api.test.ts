@@ -38,12 +38,23 @@ async function setup(name: string) {
   ).json()
   return { scope, id: page.id as string, workspaceId: workspace.id as string }
 }
+const tree = async (id: string, scope: string) =>
+  (await (await H.blocks.GET(req(`pages/${id}/blocks?${scope}`), ctx(id))).json()).blocks as {
+    id: string
+    type: string
+    parentId: string | null
+    deletedAt: number | null
+    text: { t: string }[]
+  }[]
 
 it('serves the block tree, applies ordered operations and scopes the page', async () => {
   const { scope, id, workspaceId } = await setup('Blocks routes')
 
-  const empty = await (await H.blocks.GET(req(`pages/${id}/blocks?${scope}`), ctx(id))).json()
-  expect(empty.blocks).toEqual([])
+  // The page was created with a body, so the first read hydrates that body as one paragraph.
+  const initial = await tree(id, scope)
+  expect(initial).toHaveLength(1)
+  expect(initial[0]).toMatchObject({ type: 'paragraph', parentId: null, text: [{ t: 'Body' }] })
+  const body = initial[0].id
 
   const inserted = await (
     await H.blocks.PATCH(
@@ -56,9 +67,20 @@ it('serves the block tree, applies ordered operations and scopes the page', asyn
       ctx(id),
     )
   ).json()
-  expect(inserted.blocks.map((b: { type: string }) => b.type)).toEqual(['paragraph', 'to_do'])
-  const first = inserted.blocks[0].id as string
-  const second = inserted.blocks[1].id as string
+  // The answer is the tree after the last operation: the body block, then the two inserts.
+  expect(inserted.blocks.map((b: { text: { t: string }[] }) => b.text[0].t)).toEqual([
+    'Body',
+    'First block',
+    'Second block',
+  ])
+  expect(inserted.blocks.map((b: { type: string }) => b.type)).toEqual([
+    'paragraph',
+    'paragraph',
+    'to_do',
+  ])
+  expect(inserted.blocks[0].id).toBe(body)
+  const first = inserted.blocks[1].id as string
+  const second = inserted.blocks[2].id as string
 
   const edited = await (
     await H.blocks.PATCH(
@@ -86,6 +108,8 @@ it('serves the block tree, applies ordered operations and scopes the page', asyn
   ).json()
   const tombstone = deleted.blocks.find((b: { id: string }) => b.id === first)
   expect(tombstone.deletedAt).toBeTruthy()
+  // Deleting a parent takes its subtree with it.
+  expect(deleted.blocks.find((b: { id: string }) => b.id === second).deletedAt).toBeTruthy()
 
   const restored = await (
     await H.blocks.PATCH(
@@ -94,6 +118,7 @@ it('serves the block tree, applies ordered operations and scopes the page', asyn
     )
   ).json()
   expect(restored.blocks.find((b: { id: string }) => b.id === first).deletedAt).toBeFalsy()
+  expect(restored.blocks.find((b: { id: string }) => b.id === second).deletedAt).toBeFalsy()
 
   const wrongScope = await H.blocks.GET(
     req(`pages/${id}/blocks?workspaceId=${workspaceId}x`),
@@ -107,6 +132,7 @@ it('serves the block tree, applies ordered operations and scopes the page', asyn
 
 it('refuses a bad operation with a 400 and leaves the page unchanged', async () => {
   const { scope, id } = await setup('Blocks validation')
+  const before = await tree(id, scope)
 
   const unknown = await H.blocks.PATCH(
     req(`pages/${id}/blocks?${scope}`, 'PATCH', { ops: [{ kind: 'insert', type: 'nope' }] }),
@@ -114,8 +140,8 @@ it('refuses a bad operation with a 400 and leaves the page unchanged', async () 
   )
   expect(unknown.status).toBe(400)
 
-  const after = await (await H.blocks.GET(req(`pages/${id}/blocks?${scope}`), ctx(id))).json()
-  expect(after.blocks).toEqual([])
+  const after = await tree(id, scope)
+  expect(after).toEqual(before)
 
   const badBody = await H.blocks.PATCH(
     req(`pages/${id}/blocks?${scope}`, 'PATCH', { ops: [] }),

@@ -145,8 +145,7 @@ export const PATCH = withRoute(async (req: Request, ctx: Context) => {
   const body = await readJson(req, patchSchema)
   return blockAction(() => {
     getStoredPage(id, pageScope(req))
-    let blocks = readPageBlocks(id)
-    for (const op of body.ops) blocks = applyBlockOp(id, op)
-    return Response.json({ blocks })
+    for (const op of body.ops) applyBlockOp(id, op)
+    return Response.json({ blocks: readPageBlocks(id) })
   })
 })
