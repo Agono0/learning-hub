@@ -9,6 +9,7 @@ import {
   findPeriodicTemplate,
   isPeriodicKind,
   isPropertyType,
+  isValidTag,
   isWeekStart,
   listPeriodicPages,
   noteTemplateNames,
@@ -19,6 +20,8 @@ import {
   periodTitle,
   propertyKey,
   propertyUsage,
+  renameTagInProperty,
+  renameTagInText,
   renderNoteTemplate,
   requirePeriodKey,
   searchNotes,
@@ -152,6 +155,66 @@ export function listPagesByTag(
     .all()
     .sort((a, b) => b.updatedAt - a.updatedAt || a.title.localeCompare(b.title))
     .slice(0, Math.max(0, opts.limit ?? 200))
+}
+
+/** What a tag rename did. */
+export interface TagRenameResult {
+  /** Pages whose text or `tags` property changed. */
+  pages: number
+  /** Tags changed in those pages (inline uses plus property entries). */
+  tags: number
+  /** Pages that carry the tag but are locked, so they were left as they are. */
+  locked: number
+}
+
+/** Most pages one rename rewrites; the tag pane asks again if more remain. */
+export const TAG_RENAME_LIMIT = 500
+
+/**
+ * Renames a tag, and the tags below it, in every live page of the workspace: `#a/b` in the text
+ * and the `tags` property. Renaming onto an existing tag merges the two. Every page goes through
+ * the normal page write, so history, links and the tag index follow, and one failing page never
+ * leaves a half done rename: the whole rename is one transaction. Locked pages are skipped and
+ * counted. The new name must be a valid tag and differ from the old one.
+ */
+export function renameWorkspaceTag(
+  workspaceId: string,
+  from: string,
+  to: string,
+  db: LearningHubDB = getDb(),
+): TagRenameResult {
+  const f = normalizeTag(from)
+  const t = to.replace(/^#+/, '').trim()
+  if (!f) throw new PageError('invalid_tag', 'A tag needs a name')
+  if (!isValidTag(t)) throw new PageError('invalid_tag', 'The new tag name is not valid')
+  if (normalizeTag(t) === f) throw new PageError('invalid_tag', 'The new name is the same tag')
+  const refs = listPagesByTag(workspaceId, f, { includeNested: true, limit: TAG_RENAME_LIMIT }, db)
+  return withTransaction((tx) => {
+    const handle = tx as unknown as LearningHubDB
+    const result: TagRenameResult = { pages: 0, tags: 0, locked: 0 }
+    for (const ref of refs) {
+      const { page } = getStoredPage(ref.id, workspaceId, handle)
+      if (page.locked) {
+        result.locked += 1
+        continue
+      }
+      const text = renameTagInText(pageMarkdown(handle, page.id), f, t)
+      const prop = renameTagInProperty(page.properties.tags, f, t)
+      if (text.changed + prop.changed === 0) continue
+      updateStoredPage(
+        page.id,
+        workspaceId,
+        {
+          ...(text.changed ? { markdown: text.text } : {}),
+          ...(prop.changed ? { properties: { ...page.properties, tags: prop.value } } : {}),
+        },
+        handle,
+      )
+      result.pages += 1
+      result.tags += text.changed + prop.changed
+    }
+    return result
+  }, db)
 }
 
 // ---------------------------------------------------------------------------

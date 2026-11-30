@@ -51,6 +51,11 @@ export const noteTags = {
   tree: (ws: string) => pagesRequest<{ tree: TagNode[] }>('note-tags', ws),
   pages: (ws: string, tag: string, nested = true) =>
     pagesRequest<{ pages: TaggedPage[] }>(`note-tags${q({ tag, nested: nested ? '1' : '0' })}`, ws),
+  rename: (ws: string, from: string, to: string) =>
+    pagesRequest<{ pages: number; tags: number; locked: number }>('note-tags', ws, 'PATCH', {
+      from,
+      to,
+    }),
   rebuild: (ws: string) =>
     pagesRequest<{ indexed: number }>('note-tags', ws, 'POST', { action: 'rebuild' }),
 }

@@ -12,7 +12,13 @@ import { useRouter } from 'next/navigation'
 import { commandBus } from '@/lib/command-bus'
 import { useHotkeys } from '@/lib/use-hotkeys'
 import { pagesRequest } from '@/lib/pages-api'
-import { createPageLink, openDailyLink, resolveWorkspaceId } from '@/lib/notes-actions'
+import {
+  createPageLink,
+  openDailyLink,
+  openPeriodicLink,
+  resolveWorkspaceId,
+} from '@/lib/notes-actions'
+import { PERIODIC_KINDS } from '@learning-hub/core/note-system/index'
 import { openCommandPalette } from '../CommandPalette'
 import { QuickSwitcher } from './QuickSwitcher'
 import { ChordIndicator } from './ChordIndicator'
@@ -42,6 +48,20 @@ export function NotesCommandHost() {
         if (link) router.push(link)
         else return false
       }),
+      // Weekly, monthly, quarterly and yearly notes: one command per kind.
+      ...PERIODIC_KINDS.map((kind) =>
+        commandBus.register(`notes.periodic.${kind}.open`, async () => {
+          const link = await openPeriodicLink(
+            pagesRequest,
+            await workspace(),
+            kind,
+            new Date(),
+            navigator.language,
+          )
+          if (link) router.push(link)
+          else return false
+        }),
+      ),
       commandBus.register('notes.graph.open', () => router.push('/graph')),
       commandBus.register('notes.search.vault', () => openCommandPalette()),
       commandBus.register('notes.hotkeys.open', () => router.push('/settings#hotkeys')),

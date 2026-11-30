@@ -73,7 +73,8 @@ test('tags, properties, templates and periodic notes work together', async ({ pa
   await expect(picker.getByRole('button', { name: /Meeting/ })).toBeVisible({ timeout: 25000 })
   await picker.getByRole('button', { name: /Meeting/ }).click()
   await expect(page.getByRole('group', { name: 'Markdown body', exact: true })).toContainText(
-    '## Alpha plan',
+    // The live preview hides the heading marker away from the caret, so match the heading text.
+    'Alpha plan',
     { timeout: 25000 },
   )
 
