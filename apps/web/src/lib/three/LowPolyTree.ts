@@ -1,5 +1,10 @@
 import * as THREE from 'three'
-import { calculateTreeGrowth, LOW_POLY_PALETTE, parseHexColor } from '@learning-hub/core/world'
+import {
+  calculateTreeGrowth,
+  LOW_POLY_PALETTE,
+  parseHexColor,
+  tintHex,
+} from '@learning-hub/core/world'
 
 export interface TreeSpeciesOptions {
   type: string // 'tree_oak' | 'tree_pine' | 'tree_birch' | 'tree_sakura' | 'tree_golden_maple' | 'tree_willow' | 'tree_crystal' | 'tree_biomushroom'
@@ -90,6 +95,8 @@ export function createLowPolyTree(options: TreeSpeciesOptions): THREE.Group {
   if (options.customFoliageColor) {
     foliageColor = parseHexColor(options.customFoliageColor, foliageColor)
   }
+  // A young tree reads a little darker (spec 07/MKT-40202 rule 6).
+  foliageColor = tintHex(foliageColor, growth.colorMultiplier)
 
   // Trunk
   const trunkHeight = (type === 'tree_birch' ? 3.8 : 2.6) * growth.trunkHeight

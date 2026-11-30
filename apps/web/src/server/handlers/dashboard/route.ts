@@ -8,7 +8,7 @@
  * component that fetches this.
  */
 import { and, asc, eq, gte, sql } from 'drizzle-orm'
-import { db } from '@learning-hub/db'
+import { db, userSettings } from '@learning-hub/db'
 import {
   courses,
   examDates,
@@ -82,6 +82,8 @@ export interface DashboardData {
   focusMinutesToday: number
   /** reviews committed today (revlog rows, undone excluded) — the Daily Loop reviews ring */
   reviewsToday: number
+  /** the learner's daily review target (setting, default 20); the Review loop ring fills to it */
+  reviewTarget: number
   /**
    * The focus session currently running (not completed AND not ended), if any —
    * same "live" definition as GET /api/focus. Null when nothing is running.
@@ -224,6 +226,19 @@ export const GET = withRoute(async (): Promise<Response> => {
     failed,
   )
 
+  const reviewTarget = await guardSection(
+    'reviewTarget',
+    async () => {
+      const [targetRow] = await db
+        .select({ reviewTarget: userSettings.reviewTarget })
+        .from(userSettings)
+        .limit(1)
+      return targetRow?.reviewTarget && targetRow.reviewTarget > 0 ? targetRow.reviewTarget : 20
+    },
+    20,
+    failed,
+  )
+
   // The live focus session (not completed, not ended): same repo call the
   // focus handler uses, so the dashboard ring and /focus always agree.
   const runningFocus = await guardSection(
@@ -307,6 +322,7 @@ export const GET = withRoute(async (): Promise<Response> => {
     notifications,
     focusMinutesToday,
     reviewsToday,
+    reviewTarget,
     runningFocus,
     ...(failed.length > 0 ? { degraded: failed } : {}),
   }

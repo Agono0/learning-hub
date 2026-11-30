@@ -1367,6 +1367,8 @@ export const userSettings = table('user_settings', {
   remindersQuietStart: text('reminders_quiet_start').notNull().default('22:00'),
   remindersQuietEnd: text('reminders_quiet_end').notNull().default('08:00'),
   remindersDailyCap: integer('reminders_daily_cap').notNull().default(3),
+  /** Daily review target the Today review ring fills to (spec 06/DSG-40302). */
+  reviewTarget: integer('review_target').notNull().default(20),
   remindersKinds: text('reminders_kinds', { mode: 'json' })
     .$type<string[]>()
     .notNull()
@@ -2028,6 +2030,8 @@ export const userWorldSettings = table('user_world_settings', {
   integrationMode: text('integration_mode').notNull().default('dedicated'),
   soundscape: text('soundscape').notNull().default('none'),
   lowPolyQuality: text('low_poly_quality').notNull().default('high'),
+  calmSky: integer('calm_sky', { mode: 'boolean' }).notNull().default(false),
+  treeTint: text('tree_tint').notNull().default(''),
   updatedAt: text('updated_at')
     .notNull()
     .$defaultFn(() => new Date().toISOString()),
