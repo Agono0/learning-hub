@@ -33,6 +33,7 @@ import {
 import { getDb, type LearningHubDB } from './index'
 import type { AutomationRuleRow } from './schema'
 import * as repo from './repos/automations'
+import { afterFailedRun } from './repos/automation-health'
 
 /** Consecutive failed runs before a rule with auto-pause on is paused (AUE-005 rule 9). */
 export const FAILURE_PAUSE_THRESHOLD = 5
@@ -118,6 +119,8 @@ async function runOne(
     repo.consecutiveFailures(rule.id, db) >= FAILURE_PAUSE_THRESHOLD
   )
     repo.pauseRule(rule.id, 'failures', db, now)
+  // A run that failed for good: tell the owner once per streak, and once more if paused.
+  if (retryAt === null) afterFailedRun(rule.id, db, now)
   return 'failed'
 }
 
@@ -246,6 +249,7 @@ export async function retryDueRuns(
     const next = result.retryable ? backoffMs(run.attempt + 1, o.random) : null
     const retryAt = next === null || run.attempt >= MAX_ATTEMPTS ? null : now + next
     repo.finishRun(run.id, result, { retryAt, now }, db)
+    if (result.outcome === 'failed' && retryAt === null) afterFailedRun(run.ruleId, db, now)
     n += 1
   }
   return n
