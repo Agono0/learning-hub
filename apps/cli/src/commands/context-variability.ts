@@ -2,11 +2,11 @@
  * Context Variability CLI command (`ctxv`).
  *
  *   ctxv status [--json]                          open session and recent sessions
- *   ctxv start <place> [--noise quiet|moderate|loud]
- *   ctxv end
- *   ctxv log <place> <startISO> <endISO>          record a past session
- *   ctxv audit [--days N] [--json]                recall by place and time of day
- *   ctxv goal add <label> <place> <fromHour> <toHour>
+ *   ctxv start <place> [--noise quiet|moderate|loud] [--tags a,b]
+ *   ctxv end [--id N]
+ *   ctxv log <place> <startISO> <endISO> [--noise N] [--tags a,b]   record a past session
+ *   ctxv audit [--days 7..365] [--tz MINUTES] [--json]   recall by place and time of day
+ *   ctxv goal add <label> <place> <fromHour> <toHour> [--noise N]
  *   ctxv goal archive <id>
  *
  * Calls the same repository functions as the web handler and the MCP tools.
@@ -27,7 +27,7 @@ import {
 import type { RegisteredCommand } from './registry'
 
 const USAGE =
-  'usage: ctxv status | start <place> [--noise N] | end | log <place> <startISO> <endISO> | audit [--days N] | goal add <label> <place> <from> <to> | goal archive <id>'
+  'usage: ctxv status | start <place> [--noise N] [--tags a,b] | end [--id N] | log <place> <startISO> <endISO> [--noise N] [--tags a,b] | audit [--days 7..365] [--tz MINUTES] | goal add <label> <place> <from> <to> [--noise N] | goal archive <id>'
 
 function flag(args: string[], name: string): string | undefined {
   const i = args.indexOf(name)
@@ -53,6 +53,27 @@ function fail(message: string): void {
   process.exitCode = 1
 }
 
+/** `--tags a,b` as a list; undefined when absent. Limits are checked by the repository. */
+function tagsFlag(args: string[]): string[] | undefined {
+  const raw = flag(args, '--tags')
+  return raw === undefined
+    ? undefined
+    : raw
+        .split(',')
+        .map((t) => t.trim())
+        .filter(Boolean)
+}
+
+/** An integer flag within [min, max]. Out of range or not a number is a validation error, never clamped. */
+function intFlag(args: string[], name: string, min: number, max: number): number | undefined {
+  const raw = flag(args, name)
+  if (raw === undefined) return undefined
+  const n = Number(raw)
+  if (raw.trim() === '' || !Number.isInteger(n) || n < min || n > max)
+    throw new ContextValidationError(`${name} must be a whole number from ${min} to ${max}`)
+  return n
+}
+
 const pct = (n: number | null) => (n === null ? 'n/a' : `${Math.round(n * 100)}%`)
 
 /** Run one `ctxv` invocation. Exported for tests. */
@@ -72,7 +93,11 @@ export async function contextVariabilityCommand(args: string[]): Promise<void> {
     }
     if (sub === 'start') {
       if (!pos[0]) return fail(USAGE)
-      const r = startContextSession({ place: pos[0], noise: flag(rest, '--noise') ?? null })
+      const r = startContextSession({
+        place: pos[0],
+        noise: flag(rest, '--noise') ?? null,
+        tags: tagsFlag(rest),
+      })
       if (asJson) return console.log(JSON.stringify({ ok: true, ...r }, null, 2))
       console.log(
         r.created ? `Started at ${r.session.place}.` : `Already studying at ${r.session.place}.`,
@@ -80,7 +105,7 @@ export async function contextVariabilityCommand(args: string[]): Promise<void> {
       return
     }
     if (sub === 'end') {
-      const s = endContextSession()
+      const s = endContextSession(intFlag(rest, '--id', 1, Number.MAX_SAFE_INTEGER))
       if (!s) return fail('No open session to end.')
       if (asJson) return console.log(JSON.stringify({ ok: true, session: s }, null, 2))
       console.log(`Ended session at ${s.place}.`)
@@ -94,15 +119,17 @@ export async function contextVariabilityCommand(args: string[]): Promise<void> {
         startedAt,
         endedAt,
         noise: flag(rest, '--noise') ?? null,
+        tags: tagsFlag(rest),
       })
       if (asJson) return console.log(JSON.stringify({ ok: true, ...r }, null, 2))
       console.log(r.created ? 'Logged.' : 'Already logged.')
       return
     }
     if (sub === 'audit') {
-      const days = Number(flag(rest, '--days') ?? 60)
+      // Out-of-range values are rejected like the web API and the MCP tool, not clamped.
       const run = runContextAuditDb({
-        windowDays: Number.isFinite(days) ? Math.min(365, Math.max(7, days)) : 60,
+        windowDays: intFlag(rest, '--days', 7, 365) ?? 60,
+        tzOffsetMinutes: intFlag(rest, '--tz', -720, 840),
       })
       if (asJson) return console.log(JSON.stringify({ ok: true, ...run }, null, 2))
       console.log(run.report.headline)
@@ -118,7 +145,13 @@ export async function contextVariabilityCommand(args: string[]): Promise<void> {
       if (action === 'add') {
         const [label, place, from, to] = gp
         if (!label || !place || from === undefined || to === undefined) return fail(USAGE)
-        const r = addContextGoal({ label, place, startHour: Number(from), endHour: Number(to) })
+        const r = addContextGoal({
+          label,
+          place,
+          startHour: Number(from),
+          endHour: Number(to),
+          noise: flag(rest, '--noise') ?? null,
+        })
         if (asJson) return console.log(JSON.stringify({ ok: true, ...r }, null, 2))
         console.log(`${r.created ? 'Added' : 'Updated'} goal #${r.goal.id}.`)
         return
