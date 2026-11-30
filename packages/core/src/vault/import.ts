@@ -30,6 +30,7 @@ import { bytesFingerprint, canonicalJson, fnv1a64 } from '../export/hash'
 import { normalizePageTarget } from '../pages/links'
 import { stripObsidianComments } from './comments'
 import { normalizeObsidianSyntax } from './syntax'
+import { EMBED_LINE, lineStarts, quoteEmbed, sliceForEmbed } from './note-embeds'
 import { strFromU8 } from 'fflate'
 import {
   FILE_SRC_SCHEME,
@@ -37,7 +38,14 @@ import {
   VAULT_MANIFEST_PATH,
   type VaultIssue,
 } from './types'
-import { decodePathFromLink, extensionOf, resolveRelative, splitPath, stemOf } from './paths'
+import {
+  decodePathFromLink,
+  encodePathForLink,
+  extensionOf,
+  resolveRelative,
+  splitPath,
+  stemOf,
+} from './paths'
 import { codeRanges, findLinks, embedWidth, rewriteLinks, type WikiLink } from './wikilinks'
 import { MAX_ATTACHMENT_BYTES, mimeForName } from './mime'
 import { parseJsonCanvas } from './jsoncanvas'
@@ -245,6 +253,8 @@ export function planVaultImport(bytes: Uint8Array, opts: VaultImportOptions = {}
   interface Draft {
     path: string
     body: string
+    /** Body without comments but with block ids, for `![[Note#^id]]` embeds. */
+    raw: string
     fm: ReturnType<typeof parseFrontmatter>
     id: string
     action: PlannedPage['action']
@@ -284,6 +294,7 @@ export function planVaultImport(bytes: Uint8Array, opts: VaultImportOptions = {}
     drafts.push({
       path: s.path,
       body: normalizeObsidianSyntax(stripObsidianComments(fm.body)),
+      raw: stripObsidianComments(fm.body),
       fm,
       id,
       action,
@@ -469,85 +480,134 @@ export function planVaultImport(bytes: Uint8Array, opts: VaultImportOptions = {}
     )
   }
 
-  const rewriteBody = (d: Draft): string =>
-    rewriteLinks(mdLinksToWikilinks(d), (link: WikiLink) => {
-      if (link.kind === 'wikilink') {
-        if (link.target === '') return null // [[#Heading]]: a link inside the page, kept as text
-        const page = findPage(link.target, d.path)
-        if (!page) {
-          stats.unresolved += 1
-          // Keep a plain `[[Name]]`: it resolves later if a page with that title appears.
-          const label = link.alias ? `|${link.alias}` : ''
-          return /[|\][\n]/.test(link.target) ? null : `[[${link.target}${label}]]`
-        }
+  /**
+   * Copy the text of an embedded note in where `![[Note]]` stood on its own line. See
+   * note-embeds.ts. An embed that cannot be cut (anchor not found, text too long, the page
+   * embeds itself) is left for the link rewriter, which turns it into a plain link.
+   */
+  const inlineNoteEmbeds = (d: Draft, body: string): string => {
+    if (!body.includes('![[')) return body
+    const code = codeRanges(body)
+    const starts = lineStarts(body)
+    return body
+      .split('\n')
+      .map((line, i) => {
+        const m = EMBED_LINE.exec(line)
+        if (!m || code.some(([a, b]) => (starts[i] ?? 0) >= a && (starts[i] ?? 0) < b)) return line
+        const target = m[1] as string
+        if (findFile(target, d.path)) return line
+        const page = findPage(target, d.path)
+        if (!page || page === d) return line
+        const slice = sliceForEmbed(page.raw, m[2])
+        if (slice === null) return line
         stats.resolved += 1
-        // Keep the words the author used: an alias, or the alias name that reached the page.
-        const viaName =
-          normalizePageTarget(link.target) !== normalizePageTarget(page.title) &&
-          !link.target.includes('/')
-            ? link.target
-            : ''
-        const shown =
-          link.alias ||
-          (link.anchor ? `${page.title} > ${link.anchor.replace(/^\^/, '')}` : viaName)
-        const unique = (titleCounts.get(normalizePageTarget(page.title)) ?? 0) === 1
-        const safeTitle = !/[|\][\n]/.test(page.title)
-        if (unique && safeTitle)
-          return shown && shown !== page.title
-            ? `[[${page.title}|${shown.replace(/[|\][\n]/g, ' ')}]]`
-            : `[[${page.title}]]`
-        // Duplicate or awkward title: point by id. The reader turns this comment into a page mention.
-        const ref = {
-          kind: 'page',
-          pageId: page.id,
-          title: page.title,
-          ...(shown ? { alias: shown } : {}),
-        }
-        return `<!--lh:ref ${JSON.stringify(ref).replace(/-/g, '\\u002d').replace(/>/g, '\\u003e')}-->`
-      }
-      if (link.kind === 'embed') {
-        const file = findFile(link.target, d.path)
-        if (file) {
-          stats.embeds += 1
-          file.referenced = true
-          const alt = embedWidth(link.alias) === null && link.alias ? link.alias : file.name
-          return `![${altText(alt)}](${FILE_SRC_SCHEME}${file.id})`
-        }
-        const page = findPage(link.target, d.path)
-        if (page) {
+        issues.push({
+          severity: 'info',
+          path: d.path,
+          message: `Embedded note "${page.title}" was copied in as a quote`,
+        })
+        const head = /[|\][\n]/.test(page.title)
+          ? page.title.replace(/[|\][\n]/g, ' ')
+          : `[[${page.title}]]`
+        // The copy moves to another folder: make its relative image and note links absolute.
+        const moved = mdLinksToWikilinks({ ...page, body: normalizeObsidianSyntax(slice) }).replace(
+          /!\[([^\]\n]*)\]\(<?([^)\s>]+)>?\)/g,
+          (m: string, alt: string, src: string) => {
+            if (/^[a-z][a-z0-9+.-]*:/i.test(src)) return m
+            const file = findFile(src, page.path)
+            return file ? `![${alt}](${encodePathForLink(file.path)})` : m
+          },
+        )
+        return quoteEmbed(head, moved)
+      })
+      .join('\n')
+  }
+
+  const rewriteBody = (d: Draft): string =>
+    rewriteLinks(
+      mdLinksToWikilinks({ ...d, body: inlineNoteEmbeds(d, d.body) }),
+      (link: WikiLink) => {
+        if (link.kind === 'wikilink') {
+          if (link.target === '') return null // [[#Heading]]: a link inside the page, kept as text
+          const page = findPage(link.target, d.path)
+          if (!page) {
+            stats.unresolved += 1
+            // Keep a plain `[[Name]]`: it resolves later if a page with that title appears.
+            const label = link.alias ? `|${link.alias}` : ''
+            return /[|\][\n]/.test(link.target) ? null : `[[${link.target}${label}]]`
+          }
           stats.resolved += 1
-          issues.push({
-            severity: 'info',
-            path: d.path,
-            message: `Embedded note "${page.title}" became a link`,
-          })
-          return `[[${page.title}]]`
+          // Keep the words the author used: an alias, or the alias name that reached the page.
+          const viaName =
+            normalizePageTarget(link.target) !== normalizePageTarget(page.title) &&
+            !link.target.includes('/')
+              ? link.target
+              : ''
+          const shown =
+            link.alias ||
+            (link.anchor ? `${page.title} > ${link.anchor.replace(/^\^/, '')}` : viaName)
+          const unique = (titleCounts.get(normalizePageTarget(page.title)) ?? 0) === 1
+          const safeTitle = !/[|\][\n]/.test(page.title)
+          if (unique && safeTitle)
+            return shown && shown !== page.title
+              ? `[[${page.title}|${shown.replace(/[|\][\n]/g, ' ')}]]`
+              : `[[${page.title}]]`
+          // Duplicate or awkward title: point by id. The reader turns this comment into a page mention.
+          const ref = {
+            kind: 'page',
+            pageId: page.id,
+            title: page.title,
+            ...(shown ? { alias: shown } : {}),
+          }
+          return `<!--lh:ref ${JSON.stringify(ref).replace(/-/g, '\\u002d').replace(/>/g, '\\u003e')}-->`
         }
-        stats.missingEmbeds += 1
-        issues.push({
-          severity: 'warning',
-          path: d.path,
-          message: `Embed "${link.target}" was not found in the archive`,
-        })
-        return null
-      }
-      // Standard Markdown image.
-      if (/^(https?:|data:|mailto:)/i.test(link.target) || link.target.startsWith(FILE_SRC_SCHEME))
-        return null
-      const file = findFile(link.target, d.path)
-      if (!file) {
-        stats.missingEmbeds += 1
-        issues.push({
-          severity: 'warning',
-          path: d.path,
-          message: `Image "${link.target}" was not found in the archive`,
-        })
-        return null
-      }
-      stats.embeds += 1
-      file.referenced = true
-      return `![${altText(link.alias || file.name)}](${FILE_SRC_SCHEME}${file.id})`
-    })
+        if (link.kind === 'embed') {
+          const file = findFile(link.target, d.path)
+          if (file) {
+            stats.embeds += 1
+            file.referenced = true
+            const alt = embedWidth(link.alias) === null && link.alias ? link.alias : file.name
+            return `![${altText(alt)}](${FILE_SRC_SCHEME}${file.id})`
+          }
+          const page = findPage(link.target, d.path)
+          if (page) {
+            stats.resolved += 1
+            issues.push({
+              severity: 'info',
+              path: d.path,
+              message: `Embedded note "${page.title}" became a link`,
+            })
+            return `[[${page.title}]]`
+          }
+          stats.missingEmbeds += 1
+          issues.push({
+            severity: 'warning',
+            path: d.path,
+            message: `Embed "${link.target}" was not found in the archive`,
+          })
+          return null
+        }
+        // Standard Markdown image.
+        if (
+          /^(https?:|data:|mailto:)/i.test(link.target) ||
+          link.target.startsWith(FILE_SRC_SCHEME)
+        )
+          return null
+        const file = findFile(link.target, d.path)
+        if (!file) {
+          stats.missingEmbeds += 1
+          issues.push({
+            severity: 'warning',
+            path: d.path,
+            message: `Image "${link.target}" was not found in the archive`,
+          })
+          return null
+        }
+        stats.embeds += 1
+        file.referenced = true
+        return `![${altText(link.alias || file.name)}](${FILE_SRC_SCHEME}${file.id})`
+      },
+    )
 
   // ── Build planned pages ───────────────────────────────────────────────────
   const planned: PlannedPage[] = []
