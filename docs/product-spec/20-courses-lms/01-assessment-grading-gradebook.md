@@ -196,9 +196,9 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Sou
 - **Repo placement:** `packages/core/src/grading/gradebook.ts` (`new`).
 - **Dependencies:** LMS-004.
 - **Acceptance:**
-  - [ ] Weights that do not sum to 100 show a warning and still compute by a stated rule.
-  - [ ] A weight change appears in grade history.
-  - [ ] Skip versus zero changes the total as stated.
+  - [x] Weights that do not sum to 100 show a warning and still compute by a stated rule.
+  - [x] A weight change appears in grade history.
+  - [x] Skip versus zero changes the total as stated.
 - **Test plan:** Unit tests with worked examples we compute ourselves.
 - **Sources:** Moodle gradebook in `../research/moodle-inventory-02-gradebook-scorm-lti.md` (GPL, ideas only, unexecuted) and Canvas periods in `../research/canvas-inventory-02-gradebook-periods.md` (both AGPL or GPL, ideas only, unexecuted). Vendor worked numbers are not our validation.
 - **Baseline:** [ ] Not present.
