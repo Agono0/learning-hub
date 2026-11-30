@@ -11,7 +11,7 @@ import { LockKeyhole } from 'lucide-react'
 import { Badge, Button, Callout, EmptyState, PageHeader, Skeleton } from '@/ui'
 import { apiGet } from '@/lib/transport'
 import { readRelockSettings, saveRelockSettings } from '@/lib/vault-relock-store'
-import { normaliseRelock } from '@learning-hub/core/vault/relock'
+import { normalizeRelock } from '@learning-hub/core/private-vault/relock'
 
 interface PolicyBody {
   idle: { choices: number[]; defaultMs: number }
@@ -37,7 +37,7 @@ export function VaultRelockSettings({ locale = 'en' }: { locale?: string }) {
   }, [])
 
   const save = () => {
-    const clean = saveRelockSettings(normaliseRelock({ idleMs, backgroundMs }))
+    const clean = saveRelockSettings(normalizeRelock({ idleMs, backgroundMs }))
     setIdleMs(clean.idleMs)
     setBackgroundMs(clean.backgroundMs)
     setSaved(true)

@@ -29,7 +29,7 @@ A passphrase can be guessed by hand or by a program. These entries say how faile
   - [x] The copy limit is stated.
 - **Test plan:** a wait test, a restart test, a copy review.
 - **Sources:** our design.
-- **Baseline:** AS-BUILT as rules in `packages/core/src/vault/attempts.ts`: `waitForFailures` (nothing for the first three, five seconds on the fourth, doubling to a fifteen minute cap), `registerFailure`, `remainingWait`, `canAttempt` (the field is disabled during the wait), `registerSuccess` and `parseAttemptState`/`serializeAttemptState` for the device-stored counter. `GET /api/vault/attempt-policy` and `/settings/vault-attempts` show the schedule the code actually applies, with the copy limit stated. 6 core tests, one API test. Still open: no unlock path calls `registerFailure` yet, because this app has no passphrase prompt, so the countdown itself is not on a screen.
+- **Baseline:** AS-BUILT as rules in `packages/core/src/private-vault/unlock-attempts.ts` (shipped with #347): `FREE_TRIES` three, `waitAfterWrong` (nothing for the first three, five seconds on the fourth, doubling to `MAX_WAIT_MS` fifteen minutes), `gateAttempt` (the field is disabled while a wait runs), `recordWrong`, `recordSuccess` and `initialAttemptState` for the device-stored counter. `GET /api/vault/attempt-policy` and `/settings/vault-attempts` show the schedule the code actually applies, with the copy limit stated. 6 core tests, one API test. Still open: no unlock path calls `registerFailure` yet, because this app has no passphrase prompt, so the countdown itself is not on a screen.
 - **Arabic and RTL:** The countdown is Arabic and shows digits in the app locale.
 
 ### ENC-1045 Changing the clock does not skip the wait
@@ -57,7 +57,7 @@ A passphrase can be guessed by hand or by a program. These entries say how faile
   - [ ] The root limit is stated.
 - **Test plan:** a clock test, a reboot test, a copy review.
 - **Sources:** our design.
-- **Baseline:** AS-BUILT as rules: `remainingWait` reads a monotonic mark with the boot id, a different boot id applies the full wait for the current count, and the result is capped at fifteen minutes, which the tests cover. The rooted-device limit is stated on `/settings/vault-attempts`. Still open: nothing records the boot id yet, so the first unlock path has to pass it in.
+- **Baseline:** AS-BUILT as rules: `remainingWaitMs` reads a monotonic mark with the boot id, a different boot id applies the full wait for the current count, and the result is capped at fifteen minutes, which the tests cover. The rooted-device limit is stated on `/settings/vault-attempts`. Still open: nothing records the boot id yet, so the first unlock path has to pass it in.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1046 Many failures wipe the device copy

@@ -7,7 +7,7 @@ import {
   DEFAULT_RELOCK,
   normaliseRelock,
   type RelockSettings,
-} from '@learning-hub/core/vault/relock'
+} from '@learning-hub/core/private-vault/relock'
 
 export const RELOCK_STORAGE_KEY = 'lh-vault-relock'
 
@@ -15,14 +15,14 @@ export function readRelockSettings(): RelockSettings {
   if (typeof window === 'undefined') return DEFAULT_RELOCK
   try {
     const raw = window.localStorage.getItem(RELOCK_STORAGE_KEY)
-    return raw ? normaliseRelock(JSON.parse(raw)) : DEFAULT_RELOCK
+    return raw ? normalizeRelock(JSON.parse(raw)) : DEFAULT_RELOCK
   } catch {
     return DEFAULT_RELOCK
   }
 }
 
 export function saveRelockSettings(settings: RelockSettings): RelockSettings {
-  const clean = normaliseRelock(settings)
+  const clean = normalizeRelock(settings)
   if (typeof window !== 'undefined') {
     try {
       window.localStorage.setItem(RELOCK_STORAGE_KEY, JSON.stringify(clean))

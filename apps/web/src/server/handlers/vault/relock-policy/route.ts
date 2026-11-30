@@ -7,18 +7,22 @@
  */
 import {
   BACKGROUND_DEFAULT_MS,
-  BACKGROUND_DEFERRAL_MS,
-  IDLE_BALANCE_KEY,
-  IDLE_CHOICES_MS,
   IDLE_DEFAULT_MS,
-  ZERO_PERIOD_KEY,
-} from '@learning-hub/core/vault/relock'
+  IDLE_MAX_MS,
+  IDLE_MIN_MS,
+  PICKER_HOLD_MS,
+} from '@learning-hub/core/private-vault/relock'
 import { withRoute } from '@/lib/api'
+
+/** The six offered pauses, filtered by the bounds the rules module owns. */
+const IDLE_CHOICES_MS = [30_000, 60_000, 120_000, 300_000, 900_000, 1_800_000].filter(
+  (ms) => ms >= IDLE_MIN_MS && ms <= IDLE_MAX_MS,
+)
 
 export const GET = withRoute(async () =>
   Response.json({
-    idle: { choices: [...IDLE_CHOICES_MS], defaultMs: IDLE_DEFAULT_MS },
-    background: { defaultMs: BACKGROUND_DEFAULT_MS, maxDeferralMs: BACKGROUND_DEFERRAL_MS },
-    limits: { idleKey: IDLE_BALANCE_KEY, zeroKey: ZERO_PERIOD_KEY },
+    idle: { choices: IDLE_CHOICES_MS, defaultMs: IDLE_DEFAULT_MS },
+    background: { defaultMs: BACKGROUND_DEFAULT_MS, maxDeferralMs: PICKER_HOLD_MS },
+    limits: { idleKey: 'relock.limit.idle', zeroKey: 'relock.limit.zero' },
   }),
 )
