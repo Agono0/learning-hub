@@ -17,6 +17,7 @@ import { and, desc, eq, inArray, isNull } from 'drizzle-orm'
 import {
   defaultRegistry,
   importMarkdown,
+  type Block,
   newBlockId,
   serializeBlock,
 } from '@learning-hub/core/blocks/index'
@@ -45,6 +46,7 @@ import {
   treeOfPages,
   summarizePlan,
   validateCanvasDoc,
+  FILE_SRC_SCHEME,
   type CanvasDoc,
   type VaultExportPage,
   type VaultPlan,
@@ -326,14 +328,55 @@ export function deleteWorkspaceCanvas(
 
 // ─── Export ──────────────────────────────────────────────────────────────────
 
-/** Every live page, file and canvas of a workspace as a vault `.zip`. */
-export function exportStoredVault(workspaceId: string, db: LearningHubDB = getDb()) {
+export interface VaultExportOptions {
+  /** `folders` mirrors the tree as folders (default); `flat` writes every note to the root. */
+  layout?: 'folders' | 'flat'
+  /** Export only this page and its descendants. Canvases and files follow what they use. */
+  rootPageId?: string
+}
+
+/** Ids of stored files used by image blocks (`lh-file:<id>`). Blocks are stored flat. */
+export function fileIdsInBlocks(blocks: readonly Block[]): string[] {
+  const out: string[] = []
+  for (const b of blocks) {
+    const src = b.type === 'image' ? b.props.src : undefined
+    if (typeof src === 'string' && src.startsWith(FILE_SRC_SCHEME))
+      out.push(src.slice(FILE_SRC_SCHEME.length))
+  }
+  return out
+}
+
+/** Every live page, file and canvas of a workspace as a vault `.zip`, or one subtree of it. */
+export function exportStoredVault(
+  workspaceId: string,
+  db: LearningHubDB = getDb(),
+  options: VaultExportOptions = {},
+) {
   const workspace = assertStoredWorkspace(workspaceId, db) as { name?: string } | undefined
-  const pages: Page[] = db
+  let pages: Page[] = db
     .select()
     .from(workspacePages)
     .where(and(eq(workspacePages.workspaceId, workspaceId), isNull(workspacePages.deletedAt)))
     .all()
+  const subtree = options.rootPageId
+  if (subtree) {
+    // Keep the root and everything below it. The root itself becomes a top-level note.
+    if (!pages.some((p) => p.id === subtree)) throw new PageError('not_found', 'Page not found')
+    const kids = new Map<string, string[]>()
+    for (const p of pages)
+      if (p.parentId) kids.set(p.parentId, [...(kids.get(p.parentId) ?? []), p.id])
+    const keep = new Set<string>([subtree])
+    for (const queue = [subtree]; queue.length > 0;) {
+      for (const k of kids.get(queue.shift() as string) ?? [])
+        if (!keep.has(k)) {
+          keep.add(k)
+          queue.push(k)
+        }
+    }
+    pages = pages
+      .filter((p) => keep.has(p.id))
+      .map((p) => (p.id === subtree ? { ...p, parentId: null } : p))
+  }
   const aliasRows = db
     .select()
     .from(workspacePageAliases)
@@ -360,22 +403,34 @@ export function exportStoredVault(workspaceId: string, db: LearningHubDB = getDb
     properties: p.properties,
     aliases: aliasesByPage.get(p.id) ?? [],
   }))
+  // A subtree export carries only the canvases that show its pages and the files they use.
+  const pageIds = new Set(pages.map((p) => p.id))
+  const usedFiles = new Set<string>()
+  if (subtree)
+    for (const list of blocks.values()) for (const id of fileIdsInBlocks(list)) usedFiles.add(id)
+  const canvases = listWorkspaceCanvases(workspaceId, db).flatMap((c) => {
+    const full = getWorkspaceCanvas(c.id, workspaceId, db)
+    if (!full) return []
+    if (subtree) {
+      if (!full.doc.nodes.some((n) => n.type === 'page' && pageIds.has(n.pageId))) return []
+      for (const n of full.doc.nodes) if (n.type === 'file') usedFiles.add(n.fileId)
+    }
+    return [{ id: full.id, title: full.title, doc: full.doc }]
+  })
   const files = listWorkspaceFiles(workspaceId, db)
     .reverse()
+    .filter((f) => !subtree || usedFiles.has(f.id))
     .flatMap((f) => {
       const full = readWorkspaceFile(f.id, workspaceId, db)
       return full ? [{ id: f.id, name: f.name, mime: f.mime, bytes: full.data }] : []
     })
-  const canvases = listWorkspaceCanvases(workspaceId, db).flatMap((c) => {
-    const full = getWorkspaceCanvas(c.id, workspaceId, db)
-    return full ? [{ id: full.id, title: full.title, doc: full.doc }] : []
-  })
   return buildVaultArchive({
     workspaceName: workspace?.name ?? 'Learning Hub',
     pages: exportPages,
     blocks,
     files,
     canvases,
+    layout: options.layout,
     now: new Date(),
   })
 }
