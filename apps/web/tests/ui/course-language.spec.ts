@@ -117,3 +117,63 @@ test.describe('course language and publishing', () => {
     await page.screenshot({ path: `${shotDir}/ar-phone.png`, fullPage: true })
   })
 })
+
+test.describe('enrolling in a course written in another language', () => {
+  test('states the mismatch on the enrol panel, keeps the enrol action, and enrols', async ({
+    page,
+  }) => {
+    await importCourse(page, courseDoc('ui-lang-enrol-ar', 'دورة للتسجيل', 'ar'))
+    await importCourse(page, courseDoc('ui-lang-enrol-en', 'Course to enrol in', 'en'))
+    const arabic = await courseIdBySlug(page, 'ui-lang-enrol-ar')
+    expect(arabic).not.toBeNull()
+    expect((await publish(page, arabic!)).ok()).toBeTruthy()
+
+    await page.setViewportSize({ width: 1280, height: 900 })
+    await openCourse(page, arabic!, 'en')
+
+    // The interface stays English while the course is Arabic: the line appears and the action stays.
+    const enrolPanel = page.getByTestId('course-language')
+    await expect(enrolPanel.first()).toBeVisible()
+    await expect(page.locator('html')).toHaveAttribute('dir', 'ltr')
+    const enrolButton = page.getByRole('button', { name: /Enrol|Request to enrol/ }).first()
+    await expect(enrolButton).toBeEnabled()
+    await page.screenshot({ path: `${shotDir}/en-desktop-enrol-mismatch.png`, fullPage: true })
+    await enrolButton.click()
+    await expect(page.getByText(/enrolled|You are enrolled/i).first()).toBeVisible({
+      timeout: 30_000,
+    })
+  })
+})
+
+test.describe('filtering the catalogue by language', () => {
+  test('states the hidden count and keeps the order of what it shows', async ({ page }) => {
+    await importCourse(page, courseDoc('ui-lang-cat-ar', 'دورة في الكتالوج', 'ar'))
+    await importCourse(page, courseDoc('ui-lang-cat-en', 'Catalogue course', 'en'))
+    await page.addInitScript(() => {
+      window.localStorage.setItem('language.locale', JSON.stringify('en'))
+      window.localStorage.setItem('lh-onboarding-dismissed', '1')
+    })
+    await page.goto('/courses')
+    const titles = page.locator('a[href^="/courses/course?id="]')
+    await expect(titles.first()).toBeVisible({ timeout: 60_000 })
+    const before = await titles.evaluateAll((nodes) =>
+      nodes.map((node) => (node.textContent ?? '').trim()).filter(Boolean),
+    )
+    const excludedBefore = await page.getByTestId('language-excluded').innerText()
+    expect(excludedBefore).toMatch(/Showing every course/i)
+
+    await page.getByLabel('Language', { exact: true }).selectOption('ar')
+    await expect(page.getByTestId('language-excluded')).toContainText(/\d+/)
+    const excludedText = await page.getByTestId('language-excluded').innerText()
+    const hidden = Number(excludedText.replace(/\D+/g, ''))
+    expect(hidden).toBeGreaterThan(0)
+
+    const after = await titles.evaluateAll((nodes) =>
+      nodes.map((node) => (node.textContent ?? '').trim()).filter(Boolean),
+    )
+    // Every course still shown was shown before, in the same relative order.
+    const kept = before.filter((title) => after.includes(title))
+    expect(after).toEqual(kept)
+    await page.screenshot({ path: `${shotDir}/en-desktop-catalogue-filter.png`, fullPage: true })
+  })
+})
