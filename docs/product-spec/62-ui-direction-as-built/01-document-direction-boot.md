@@ -1,5 +1,7 @@
 # 62.1 Document direction: pre-paint boot, live apply and the reload gate (AS-BUILT)
 
+FINAL: Batch 1 final. As-built docs with code-read grounding; unverified notes remain as stated.
+
 Header: code read at origin/main `ada9df660bd5523b1b1ab20bf23e788acc38651b` (the merge of PR #317, the tip when this was written). Template: `../00-entry-template.md`. The contract entries are I18N-002 and LAN-002 in `../13-settings-i18n/09-language-direction-detailed.md` and `../13-settings-i18n/01-settings-rtl-arabic-calendars.md`, with SET-001 and SET-006 in `../13-settings-i18n/05-settings-registry-detailed.md`. None of those files is edited here. They still describe a server-rendered `dir`, and `05-settings-registry-detailed.md` still says there is no typed settings registry; both statements are stale at this commit, so the entries below record what ships and say where they disagree. Nothing here was run; the three test files named below were read for coverage only.
 
 ### DRA-101 One rule for `<html lang>` and `<html dir>`, applied before first paint

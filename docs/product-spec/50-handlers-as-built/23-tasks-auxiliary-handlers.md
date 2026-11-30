@@ -1,5 +1,7 @@
 # 50.23 Tasks auxiliary handlers: time, worklog, finish-day, planner, schedule, reminders, repeats, views, attachments (AS-BUILT)
 
+FINAL: Batch 1 final. As-built docs with code-read grounding; unverified notes remain as stated.
+
 Header: read at origin/main `ada9df660bd5523b1b1ab20bf23e788acc38651b`. Template: `../00-entry-template.md`. Rules come from `apps/web/src/server/handlers/tasks-{time,worklog,finish-day,planner,schedule,reminders,repeat-cfgs,views,attachments}/**` (route headers cite S3-10, S3-11, S3-17 to S3-29, S3-44, S3-47, S3-63, S3-75, S3-77, S3-88, S3-90, S3-92 and S3-95 from the planned tasks spec, cross-owner). Core task routes are in `21-tasks-handlers.md`, structure routes in `22-tasks-structure-handlers.md`; the same `_shared.ts` id check and error map applies. A recurring flag: several routes default "today" from the UTC clock, not the user's local day. No inventory entries in `26-local-sync-device-discovery/` (checked 215 to 232). Nothing here was run; every rule was read in code.
 
 ### TTM-101 Reading the time log

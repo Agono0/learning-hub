@@ -1,5 +1,7 @@
 # 50.20 Database import and export handlers (AS-BUILT)
 
+FINAL: Batch 1 final. As-built docs with code-read grounding; unverified notes remain as stated.
+
 Header: read at origin/main `ada9df660bd5523b1b1ab20bf23e788acc38651b`. Template: `../00-entry-template.md`. Rules come from `apps/web/src/server/handlers/databases/import/route.ts` and `databases/[id]/{export,export-audit,import,import/mappings,import/markdown,import/rollback}/route.ts`. The route headers cite DBS-172, DBS-177, DBS-306, DBS-308, DBS-312 and DBS-314 from the planned databases spec (cross-owner); these entries document the handlers as built. No inventory entries exist in `26-local-sync-device-discovery/` for any of them (checked 215 to 232). Nothing here was run; every rule was read in code.
 
 All routes here use the same `databaseScope` (workspaceId required) and `databaseAction` (404 / 409 / 400 mapping) described in `19-databases-handlers.md`.

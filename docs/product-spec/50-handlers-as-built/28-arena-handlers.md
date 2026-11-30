@@ -1,5 +1,7 @@
 # 50.28 Arena handlers (AS-BUILT)
 
+FINAL: Batch 1 final. As-built docs with code-read grounding; unverified notes remain as stated.
+
 Header: read at origin/main `ada9df660bd5523b1b1ab20bf23e788acc38651b`. Template: `../00-entry-template.md`. Rules come from `apps/web/src/server/handlers/arena/**`. Folder `30-review-arena-run-integrity/` owns the planned ARN integrity spec (cross-owner, referenced only; its claims are the design, this file is the code). The arena's honest scope, stated in the route header: settlement is exactly-once and consistent in this local-first app, but grades remain client-controlled and honor-system; arena insights never feed the SRS scheduler. No inventory entries in `26-local-sync-device-discovery/` (checked 215 to 232). Nothing here was run; every rule was read in code.
 
 ### ARX-101 Building a run and settling it

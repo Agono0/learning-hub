@@ -1,5 +1,7 @@
 # 50.11 Card CRUD and generation handlers (AS-BUILT)
 
+FINAL: Batch 1 final. As-built docs with code-read grounding; unverified notes remain as stated.
+
 Header: read at origin/main `ada9df660bd5523b1b1ab20bf23e788acc38651b`. Template: `../00-entry-template.md`. Rules come from `apps/web/src/server/handlers/cards/route.ts`, `cards/[id]/route.ts`, `cards/{bullet,from-text,occlusion}/route.ts`, `packages/core/src/{cards,linter,sentence-mining}.ts` and `packages/db/src/repos/visual.ts`. The inventory entry for `/api/cards` is `26-local-sync-device-discovery/217-api-handlers-c.md`; these entries add the behavior that entry does not state. `/api/cards/bullet`, `/api/cards/from-text` and `/api/cards/occlusion` have no inventory entry (checked 215 to 226), so this file is their first spec coverage. Nothing here was run; every rule was read in code.
 
 ### CDK-101 Browsing cards: deck, state and tag filters with a clamped limit

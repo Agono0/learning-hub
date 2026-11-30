@@ -1,5 +1,7 @@
 # 50.24 Focus handlers (AS-BUILT)
 
+FINAL: Batch 1 final. As-built docs with code-read grounding; unverified notes remain as stated.
+
 Header: read at origin/main `ada9df660bd5523b1b1ab20bf23e788acc38651b`. Template: `../00-entry-template.md`. Rules come from `apps/web/src/server/handlers/focus/**` (route headers cite M2-02, M2-03, M2-04 and M2-25 from the planned focus-lock spec, cross-owner; the settings folder 13 owns the FCS entry ids, so this file uses FOC). No inventory entries in `26-local-sync-device-discovery/` (checked 215 to 232). Nothing here was run; every rule was read in code.
 
 ### FOC-101 Listing and starting focus sessions

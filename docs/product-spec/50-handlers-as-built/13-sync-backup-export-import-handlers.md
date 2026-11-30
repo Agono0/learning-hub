@@ -1,5 +1,7 @@
 # 50.13 Sync, backup, export and import handlers (AS-BUILT)
 
+FINAL: Batch 1 final. As-built docs with code-read grounding; unverified notes remain as stated.
+
 Header: read at origin/main `ada9df660bd5523b1b1ab20bf23e788acc38651b`. Template: `../00-entry-template.md`. Rules come from `apps/web/src/server/handlers/{sync,backup,export,import}/route.ts`, `packages/db/src/repos/sync-meta.ts`, `packages/db/src/cloud-sync.ts`, `packages/db/src/backup.ts` and `packages/db/src/sync.ts`. Inventory entries exist for `/api/sync` (`26-local-sync-device-discovery/224-api-handlers-s.md`), `/api/backup` (`232-misc-subroutes.md`) and `/api/export` (`218-api-handlers-g.md`); these entries add the behavior those do not state. `/api/import` has no inventory entry (checked 215 to 232). Nothing here was run; every rule was read in code.
 
 ### SYC-101 Sync configuration: masked reads and secret-preserving writes

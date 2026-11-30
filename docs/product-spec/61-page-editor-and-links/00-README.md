@@ -1,5 +1,7 @@
 # 61 The page editor surface (as built, with the remaining gaps)
 
+FINAL: Batch 1 final. As-built docs with code-read grounding; unverified notes remain as stated.
+
 Header: read at `origin/main` `16a06ea13e61649d8dfd4b29c2e7480225160483`. The scan wake named `f3ce0e6cfb76f317fc0b0686caec3c748345e9ae`, which is an ancestor of that commit and has no live-preview editor, so every entry below records the newer commit and says which files it read. Template: `../00-entry-template.md`. Nothing here was run: rules were read in code, tests were read by name, and no browser was opened.
 
 ## Scope: the editor, not the links

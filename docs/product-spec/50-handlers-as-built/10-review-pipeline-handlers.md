@@ -1,5 +1,7 @@
 # 50.10 Review pipeline handlers (AS-BUILT)
 
+FINAL: Batch 1 final. As-built docs with code-read grounding; unverified notes remain as stated.
+
 Header: read at origin/main `ada9df660bd5523b1b1ab20bf23e788acc38651b`. Template: `../00-entry-template.md`. Rules come from `apps/web/src/server/handlers/review/route.ts` (plus `card-ids.ts` beside it), `apps/web/src/server/handlers/review/{stats,undo,attempt-image}/route.ts`, `packages/db/src/review-service.ts`, `packages/db/src/repos/{fsrs,stats,visual}.ts` and `packages/core/src/review.ts`. The shims in `apps/web/app/api/review/**/route.ts` only re-export these handlers with `runtime = 'nodejs'`. No inventory entry in `26-local-sync-device-discovery/` covers these four routes (checked 215 to 226 and the e2e files), so this file is their first spec coverage. Nothing here was run; every rule was read in code.
 
 ### RVQ-101 Session scope: deck, decks, course and the due window

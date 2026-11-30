@@ -1,5 +1,7 @@
 # 70.01 Obsidian links as built
 
+FINAL: Batch 1 final. As-built docs with code-read grounding; unverified notes remain as stated.
+
 Header: spec read on `pr/206` at 8232eca1, code read at `origin/main` 16a06ea13e61649d8dfd4b29c2e7480225160483, where #324 (editor), #325 (heading order fix) and #319 (links, embeds, graph) are all merged. Template: `../00-entry-template.md`. Prefix `OLG` and folder 70 are absent on every remote ref as checked 2026-11-30 02:35. This file records the shipped `[[Page#Heading]]`, `[[Page#^ID]]` and `![[Page]]` behavior, the document order heading resolver, the link index, the graph model, unlinked mentions, rename follow, the anchor list and the Links panel. The three graph and links routes are specified in SPR-803 (`68-handlers-gap-scan-as-built/01-session-pages-graph-and-forms-resume-handlers.md`) and the session note routes in SPR-802; neither is repeated here. Nothing from unmerged work (#326, #322, #323) is described. Limits are read from code and are `[unverified]` as behavior under load.
 
 ### OLG-001 Wikilink syntax with heading, block anchor and embed

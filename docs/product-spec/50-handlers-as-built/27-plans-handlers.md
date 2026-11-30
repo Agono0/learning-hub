@@ -1,5 +1,7 @@
 # 50.27 Plans and entitlement handlers (AS-BUILT)
 
+FINAL: Batch 1 final. As-built docs with code-read grounding; unverified notes remain as stated.
+
 Header: read at origin/main `ada9df660bd5523b1b1ab20bf23e788acc38651b`. Template: `../00-entry-template.md`. Rules come from `apps/web/src/server/handlers/plans/**` (route headers cite ENT-001..005, LIM-001, DGL-001..003 and BIL-002 from spec 15.2/15.10/15.15, cross-owner; folder 19 owns the PLN entry ids, so this file uses PLE). No inventory entries in `26-local-sync-device-discovery/` (checked 215 to 232). Nothing here was run; every rule was read in code.
 
 ### PLE-101 The resolved entitlement set

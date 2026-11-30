@@ -1,5 +1,7 @@
 # 50.14 Pages handlers (AS-BUILT)
 
+FINAL: Batch 1 final. As-built docs with code-read grounding; unverified notes remain as stated.
+
 Header: read at origin/main `ada9df660bd5523b1b1ab20bf23e788acc38651b`. Template: `../00-entry-template.md`. Rules come from `apps/web/src/server/handlers/pages/route.ts`, `pages/[id]/route.ts`, `pages/[id]/{move,restore}/route.ts`, `pages/[id]/history/**/route.ts`, `pages/daily/route.ts`, `pages/daily/template/route.ts`, and the repos `packages/db/src/repos/{pages,daily-notes,page-history}.ts` plus `packages/core/src/pages/daily.ts`. No inventory entry in `26-local-sync-device-discovery/` covers these eleven routes (checked 215 to 232); the planned workspace pages UX lives in `04-pages-workspace/` (cross-owner, referenced only). Nothing here was run; every rule was read in code.
 
 ### PGW-101 The workspace scope and the fail-closed error contract

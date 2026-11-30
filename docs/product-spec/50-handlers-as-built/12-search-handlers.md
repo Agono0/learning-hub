@@ -1,5 +1,7 @@
 # 50.12 Search handlers (AS-BUILT)
 
+FINAL: Batch 1 final. As-built docs with code-read grounding; unverified notes remain as stated.
+
 Header: read at origin/main `ada9df660bd5523b1b1ab20bf23e788acc38651b`. Template: `../00-entry-template.md`. Rules come from `apps/web/src/server/handlers/search/route.ts`, `apps/web/src/server/handlers/search/nl/route.ts`, `packages/db/src/repos/search.ts` and `packages/core/src/tasks/search.ts`. Neither route has an inventory entry in `26-local-sync-device-discovery/` (checked 215 to 226), so this file is their first spec coverage; the planned search experience entries live in `04-pages-workspace/12-search-experience-detail.md` and `66-error-states-semantic-bookmarks-query-planner.md` (cross-owner, referenced only). Nothing here was run; every rule was read in code.
 
 ### SRV-101 Global search: one box over knowledge surfaces and tasks

@@ -1,5 +1,7 @@
 # 68.1 Session edit, session note edit, page graph and links, form draft resume and upload serving handlers (AS-BUILT)
 
+FINAL: Batch 1 final. As-built docs with code-read grounding; unverified notes remain as stated.
+
 Header: read at `main` f3ce0e6cfb76f317fc0b0686caec3c748345e9ae. Spec branch `docs/product-spec-1` tip read for dedupe: 343e30ef280d5d5dcb68eea06daf5c54c3382cba. Template: `../00-entry-template.md`. Folder 68 and the entry prefix SPR-8xx were checked against that tip: no folder 68 and no SPR-8 entry exist there.
 
 Reading, not running: every claim comes from reading the code named in each entry. Anything only a run can settle is marked `[unverified]`. Bug candidates are notes for review, not findings.

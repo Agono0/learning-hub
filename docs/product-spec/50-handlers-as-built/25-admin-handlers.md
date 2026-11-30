@@ -1,5 +1,7 @@
 # 50.25 Admin handlers (AS-BUILT)
 
+FINAL: Batch 1 final. As-built docs with code-read grounding; unverified notes remain as stated.
+
 Header: read at origin/main `ada9df660bd5523b1b1ab20bf23e788acc38651b`. Template: `../00-entry-template.md`. Rules come from `apps/web/src/server/handlers/admin/**` (route headers cite ADX-001..006 and ENT-004 from spec 15.4, cross-owner). Every route takes `workspaceId` and an `actorId` in the body or query and delegates authorization and rules to the repo; these entries document what the handler layer itself guarantees. No inventory entries in `26-local-sync-device-discovery/` (checked 215 to 232). Nothing here was run; every rule was read in code.
 
 ### ADM-101 The member list

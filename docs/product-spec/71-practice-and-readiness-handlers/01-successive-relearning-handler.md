@@ -1,5 +1,7 @@
 # 71.1 Successive relearning handler (AS-BUILT)
 
+FINAL: Batch 1 final. As-built docs with code-read grounding; unverified notes remain as stated.
+
 Header: repo checked at commit 16a06ea13e61649d8dfd4b29c2e7480225160483 of `main`. Template: `../00-entry-template.md`. Grounded in `apps/web/src/server/handlers/practice/successive-relearning/route.ts` (146 lines, read in full) and the shim `apps/web/app/api/practice/successive-relearning/route.ts` (one re-export line). The route contract DISC-981 covers structure only; the core engine `packages/core/src/successive-relearning/successive-relearning-engine.ts` (707 lines) is catalogued in the core-module entries and is not restated here; the studio component `SuccessiveRelearningStudio.tsx` is owned by `../25-platform-specific/205-web-studios-o.md`. This file covers only the API handler, which no existing entry describes in depth.
 
 Reading, not running: every claim comes from reading the code. Anything only a run can settle is `[unverified]` and is a note for review, not a finding.

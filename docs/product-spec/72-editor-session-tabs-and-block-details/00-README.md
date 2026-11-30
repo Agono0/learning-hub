@@ -1,5 +1,7 @@
 # 72 Editor sessions, page tabs and block details (as built)
 
+FINAL: Batch 1 final. As-built docs with code-read grounding; unverified notes remain as stated.
+
 Header: read at `origin/main` `16a06ea13e61649d8dfd4b29c2e7480225160483`. Template: `../00-entry-template.md`. Nothing here was run: rules were read in code, tests were read by name, and no browser was opened.
 
 ## Scope

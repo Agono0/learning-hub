@@ -1,5 +1,7 @@
 # 50.19 Database handlers (AS-BUILT)
 
+FINAL: Batch 1 final. As-built docs with code-read grounding; unverified notes remain as stated.
+
 Header: read at origin/main `ada9df660bd5523b1b1ab20bf23e788acc38651b`. Template: `../00-entry-template.md`. Rules come from `apps/web/src/server/handlers/databases/**/route.ts` (the cells route is specced separately in `09-database-cells-handler.md`). None of these routes has an inventory entry in `26-local-sync-device-discovery/` (checked 215 to 232). The planned databases UX lives in its own cross-owner spec folder; these entries document the handlers as built and only reference the DBS ids their code headers cite. Nothing here was run; every rule was read in code.
 
 Every databases route shares two helpers from `databases/route.ts`: `databaseScope` requires a valid ULID `workspaceId` query param (400 otherwise), and `databaseAction` maps core errors to 404 (not found or workspace unavailable), 409 (locked) and 400 (everything else, with the code in the body).

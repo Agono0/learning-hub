@@ -1,5 +1,7 @@
 # 50.18 Habit handlers (AS-BUILT)
 
+FINAL: Batch 1 final. As-built docs with code-read grounding; unverified notes remain as stated.
+
 Header: read at origin/main `ada9df660bd5523b1b1ab20bf23e788acc38651b`. Template: `../00-entry-template.md`. Rules come from `apps/web/src/server/handlers/habits/route.ts`, `habits/[id]/route.ts`, `habits/{checkin,practice-off,reminders,session-time}/route.ts`, `habits/[id]/insights/route.ts`, `packages/db/src/repos/{habits,habit-plans}.ts` and the core habit module. The entries and plan routes are specced in `07-habit-entries-and-plan-handlers.md` (HBE); this file covers the other seven habit routes, none of which has an inventory entry in `26-local-sync-device-discovery/` (checked 215 to 232). The habits UX lives in cross-owner folder `08-ambient-focus/`; these entries document the handlers as built and only cross-reference it. Nothing here was run; every rule was read in code.
 
 ### HBT-101 Listing habits with chain order and today's state

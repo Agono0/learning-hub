@@ -1,5 +1,7 @@
 # 50.16 Cognitive telemetry handlers (AS-BUILT)
 
+FINAL: Batch 1 final. As-built docs with code-read grounding; unverified notes remain as stated.
+
 Header: read at origin/main `ada9df660bd5523b1b1ab20bf23e788acc38651b`. Template: `../00-entry-template.md`. Rules come from `apps/web/src/server/handlers/cognitive/{difficulty-audit,load,metacognition,hypercorrection,pretesting,tmr}/route.ts` and the core and db functions they name. `difficulty-audit` has an inventory entry (`26-local-sync-device-discovery/217-api-handlers-c.md`); the other five routes have none (checked 215 to 232). These entries add the behavior the inventory does not state. Nothing here was run; every rule was read in code.
 
 Shared shape: every route here wraps `withRoute`, answers `{ ok: true, ... }`, and the GET paths derive from the learner's REAL data (revlog, cards) with an honest empty result when there is none; POST paths evaluate explicit input for manual mode and host parity. The sibling file `17-cognitive-engine-handlers.md` covers the seven pure-engine routes.

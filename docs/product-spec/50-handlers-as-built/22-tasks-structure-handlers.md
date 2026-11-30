@@ -1,5 +1,7 @@
 # 50.22 Tasks structure handlers: projects, sections, tags, counters (AS-BUILT)
 
+FINAL: Batch 1 final. As-built docs with code-read grounding; unverified notes remain as stated.
+
 Header: read at origin/main `ada9df660bd5523b1b1ab20bf23e788acc38651b`. Template: `../00-entry-template.md`. Rules come from `apps/web/src/server/handlers/tasks-{projects,sections,tags,counters}/**` (route headers cite S3-17, S3-19, S3-20, S3-23, S3-75, S3-90 and S3-91 from the planned tasks spec, cross-owner). Core task routes are in `21-tasks-handlers.md`; the same `_shared.ts` id check and error map applies here. No inventory entries in `26-local-sync-device-discovery/` (checked 215 to 232). Nothing here was run; every rule was read in code.
 
 ### TSS-101 Listing and creating projects

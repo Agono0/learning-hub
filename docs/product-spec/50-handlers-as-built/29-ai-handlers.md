@@ -1,5 +1,7 @@
 # 50.29 AI handlers (AS-BUILT)
 
+FINAL: Batch 1 final. As-built docs with code-read grounding; unverified notes remain as stated.
+
 Header: read at origin/main `ada9df660bd5523b1b1ab20bf23e788acc38651b`. Template: `../00-entry-template.md`. Rules come from `apps/web/src/server/handlers/ai/**`. The family contract, repeated in every route: AI features degrade to `needsSetup` plus a `manualHint` when no provider is configured (never a dead end), provider failures surface as sanitized errors (raw upstream messages never reach the client), and the prompt-transport route (AIH-107) is the fully-offline path for every surface. No inventory entries in `26-local-sync-device-discovery/` (checked 215 to 232). Nothing here was run; every rule was read in code.
 
 ### AIH-101 Streaming tutor and Feynman chat

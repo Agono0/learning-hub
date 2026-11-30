@@ -1,5 +1,7 @@
 # 50.30 Workspaces handlers (AS-BUILT)
 
+FINAL: Batch 1 final. As-built docs with code-read grounding; unverified notes remain as stated.
+
 Header: read at origin/main `ada9df660bd5523b1b1ab20bf23e788acc38651b`. Template: `../00-entry-template.md`. Rules come from `apps/web/src/server/handlers/workspaces/**` (route headers cite WCR-001..004, INV-001, INV-003, INV-004 and ENT-004 from spec 15.12/15.14, cross-owner). No inventory entries in `26-local-sync-device-discovery/` (checked 215 to 232). Nothing here was run; every rule was read in code.
 
 ### WKS-101 Two workspace concepts on one route

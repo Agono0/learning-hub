@@ -1,5 +1,7 @@
 # 50.21 Tasks handlers (AS-BUILT)
 
+FINAL: Batch 1 final. As-built docs with code-read grounding; unverified notes remain as stated.
+
 Header: read at origin/main `ada9df660bd5523b1b1ab20bf23e788acc38651b`. Template: `../00-entry-template.md`. Rules come from `apps/web/src/server/handlers/tasks/**` (route headers cite S3-09, S3-11, S3-12, S3-16, S3-18, S3-20, S3-21, S3-23, S3-37, S3-60 and S3-70 from the planned tasks spec, cross-owner). This file covers the core task routes; the sibling families (tasks-projects, tasks-sections, tasks-tags, tasks-counters, tasks-time, tasks-reminders, tasks-repeat-cfgs, tasks-views, tasks-worklog, tasks-planner, tasks-schedule, tasks-finish-day, tasks-attachments) get their own as-built files. No inventory entries in `26-local-sync-device-discovery/` (checked 215 to 232). Nothing here was run; every rule was read in code.
 
 Every tasks route shares `_shared.ts`: the path id must be a positive integer (400 `Invalid id` otherwise), and `taskErrorResponse` maps errors once for all of them: `TaskDomainError` to 400 with the stable domain code, Zod failures to 400 with per-field detail, a repo message ending "not found" to 404, "already exists" to 409, "Unknown tag ids" to 400, anything else rethrown into `withRoute`'s 500. SQLite FKs are off; the repos own referential integrity.

@@ -1,5 +1,7 @@
 # 64.1 Task list components: row anatomy, windowing and the keyboard cursor (AS-BUILT)
 
+FINAL: Batch 1 final. As-built docs with code-read grounding; unverified notes remain as stated.
+
 Header: code read at origin/main `ada9df660bd5523b1b1ab20bf23e788acc38651b`. Template: `../00-entry-template.md`. These entries cover the a11y and direction behavior of the task list components under `apps/web/src/components/tasks/`: `TaskRow.tsx` (240 lines), `WindowedTaskList.tsx` (76 lines) and `MultiSelectBar.tsx` (54 lines), plus the keyboard cursor the Tasks page drives through them. Task semantics, the handlers and the page are owned elsewhere: folder 12 for the task domain, folder 55 for the Tasks page, and PLAT-1153 for the counters section. Nothing here was run; the existing tests read for coverage are `apps/web/tests/sp-tasks-page-integration.test.ts` and `apps/web/tests/task-evaluation-sheet.test.ts`, and neither asserts a name, a role or a key path below.
 
 ### TRW-101 One task row: five controls, the names they carry, and two direction defects

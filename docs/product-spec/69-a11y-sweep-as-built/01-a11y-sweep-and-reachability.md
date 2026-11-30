@@ -1,5 +1,7 @@
 # 69.1 The accessibility sweep and the reachability fixes behind it (AS-BUILT)
 
+FINAL: Batch 1 final. As-built docs with code-read grounding; unverified notes remain as stated.
+
 Header: code read at origin/main `f3ce0e6cfb76f317fc0b0686caec3c748345e9ae` (PR #315, "accessibility pass, axe sweep, focus and touch-target e2e"). Template: `../00-entry-template.md`. The sweep is `apps/web/tests/ui/axe-a11y.spec.ts` (138 lines), and the shape rules it forced are in `apps/web/src/components/tasks/TaskPlannerBoard.tsx` and `apps/web/src/ui/IconButton.tsx`. The component contracts live elsewhere and are not re-specified here: IconButton is PLAT-1848, the shell is PLAT-1857 and DISC-1267, and the dev accessibility fixtures are out of scope for this folder. Nothing here was run; the file, the two components and the CI job were read. The unverified list is at the end.
 
 ### AXS-101 The axe sweep: eight routes, two themes, serious and critical only

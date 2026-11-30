@@ -1,5 +1,7 @@
 # 50.17 Cognitive engine handlers (AS-BUILT)
 
+FINAL: Batch 1 final. As-built docs with code-read grounding; unverified notes remain as stated.
+
 Header: read at origin/main `ada9df660bd5523b1b1ab20bf23e788acc38651b`. Template: `../00-entry-template.md`. Rules come from `apps/web/src/server/handlers/cognitive/{dual-coding,feynman-eval,flow-state,generation,gkt,interleaving,structural-invariance}/route.ts` and the core functions they name. None of these seven routes has an inventory entry in `26-local-sync-device-discovery/` (checked 215 to 232), so this file is their first spec coverage. Nothing here was run; every rule was read in code.
 
 Shared shape: each GET is a no-input demonstration or a light projection of the engine, each POST evaluates the caller's input through a pure core function and answers `{ ok: true, ... }`. Only `gkt` persists. The sibling file `16-cognitive-telemetry-handlers.md` covers the six telemetry-backed routes.

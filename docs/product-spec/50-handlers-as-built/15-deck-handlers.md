@@ -1,5 +1,7 @@
 # 50.15 Deck handlers (AS-BUILT)
 
+FINAL: Batch 1 final. As-built docs with code-read grounding; unverified notes remain as stated.
+
 Header: read at origin/main `ada9df660bd5523b1b1ab20bf23e788acc38651b`. Template: `../00-entry-template.md`. Rules come from `apps/web/src/server/handlers/decks/route.ts`, `decks/[id]/route.ts` and `packages/db/src/repos/stats.ts` (`getDeckSummaries`). The deck doctor route is specced separately in `06-deck-doctor-handler.md` (DKD); this file covers the two plain deck routes, which have no inventory entry in `26-local-sync-device-discovery/` (checked 215 to 232). Nothing here was run; every rule was read in code.
 
 ### DKV-101 Listing decks with live counts
