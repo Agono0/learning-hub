@@ -57,7 +57,9 @@ describe('database table markup', () => {
 
   it('renders as an ARIA grid with counted rows and columns', () => {
     expect(table).toContain('role="grid"')
-    expect(table).toContain('aria-rowcount={result.rows.length + 1}')
+    expect(table).toContain(
+      'aria-rowcount={(groupedRows ? groupedRows.length : result.rows.length) + 1}',
+    )
     expect(table).toContain('aria-colcount={columns.length + 1}')
     expect(table).toContain('role="row"')
     expect(table).toContain('role="gridcell"')

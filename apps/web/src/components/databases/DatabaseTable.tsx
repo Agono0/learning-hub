@@ -7,6 +7,9 @@ import {
   presentationColumns,
   cellText,
   gridCopyTsv,
+  groupedGridRows,
+  groupId,
+  type DatabaseRow,
   type DatabaseState,
   type QueryResult,
 } from '@learning-hub/core/databases/index'
@@ -76,6 +79,13 @@ export function DatabaseTable({
     changed,
     t,
   })
+  // DBS-331: a grouped table shows headers, so it lays out its own row order.
+  const [collapsed, setCollapsed] = useState<string[]>([])
+  const groupedRows =
+    view.config.groupBy !== null && result.groups.length ? groupedGridRows(result, collapsed) : null
+  const visualRowIds = groupedRows
+    ? groupedRows.flatMap((item) => (item.kind === 'row' ? [item.row.id] : []))
+    : result.rows.map((r) => r.id)
   if (view.layout === 'list')
     return (
       <DatabaseList
@@ -103,11 +113,10 @@ export function DatabaseTable({
     )
   // Keyboard grid: one Tab stop enters the table, arrows move between cells, and
   // text editors keep their own arrow keys so the caret still works.
+  const firstRow = result.rows.find((r) => r.id === visualRowIds[0])
   const activeCell =
     anchor ??
-    (columns.length && result.rows[start]
-      ? { rowId: result.rows[start].id, propertyId: columns[0].property.id }
-      : null)
+    (columns.length && firstRow ? { rowId: firstRow.id, propertyId: columns[0].property.id } : null)
   const focusCell = (rowId: string, propertyId: string) => {
     const cell = viewport.current?.querySelector<HTMLElement>(
       `[data-cell][data-row-id="${rowId}"][data-property-id="${propertyId}"]`,
@@ -122,7 +131,7 @@ export function DatabaseTable({
     const cell = from.closest<HTMLElement>('[data-cell]')
     if (!cell?.dataset.rowId || !cell.dataset.propertyId) return
     const next = nextGridCell(
-      result.rows.map((r) => r.id),
+      visualRowIds,
       columns.map((c) => c.property.id),
       { rowId: cell.dataset.rowId, propertyId: cell.dataset.propertyId },
       rowStep,
@@ -180,6 +189,143 @@ export function DatabaseTable({
     maxWidth: column.width,
     ...(column.pinned ? { insetInlineStart: column.offset } : {}),
   })
+  const renderRow = (row: DatabaseRow, rowIndex: number, prefix = '') => (
+    <tr
+      key={prefix + row.id}
+      role="row"
+      aria-rowindex={rowIndex + 2}
+      data-row-id={row.id}
+      style={{ height: rowHeight }}
+    >
+      {columns.map((column, columnIndex) => {
+        const p = column.property
+        return (
+          <td
+            key={p.id}
+            role="gridcell"
+            aria-colindex={columnIndex + 1}
+            tabIndex={activeCell?.rowId === row.id && activeCell.propertyId === p.id ? 0 : -1}
+            data-cell=""
+            data-row-id={row.id}
+            data-property-id={p.id}
+            onFocus={() => setAnchor({ rowId: row.id, propertyId: p.id })}
+            style={columnStyle(column)}
+            className={`${column.pinned ? 'z-10 md:sticky ' : 'relative '}${
+              dragTarget?.rowId === row.id || dragTarget?.propertyId === p.id
+                ? 'bg-neutral-100 dark:bg-neutral-900 '
+                : ''
+            }border-b border-neutral-200 bg-white align-top dark:border-neutral-700 dark:bg-neutral-950`}
+          >
+            <div style={{ height: rowHeight - 1 }} className="overflow-auto p-2">
+              {p.type === 'title' && (
+                <div className="mb-1 flex min-w-0 gap-2">
+                  {toggleSelection && (
+                    <input
+                      type="checkbox"
+                      className="mt-2 h-5 w-5 shrink-0"
+                      aria-label={`${selectionLabel}: ${row.title || row.id}`}
+                      checked={selected.includes(row.id)}
+                      onChange={() => {}}
+                      onClick={(e) => toggleSelection(row.id, e.shiftKey)}
+                    />
+                  )}
+                  <a
+                    className="min-h-11 min-w-0 break-words py-2 underline"
+                    href={`/p?pageId=${encodeURIComponent(row.pageId)}`}
+                    dir="auto"
+                  >
+                    {row.title || t('database.presentation.untitled')}
+                  </a>
+                </div>
+              )}
+              {settings.wrapCells && p.type !== 'title' && (
+                <p className="mb-2 whitespace-pre-wrap break-words" dir="auto">
+                  {cellText(row, p, locale, fmt.numerals, cellDate)}
+                </p>
+              )}
+              <DatabaseCellEditor
+                key={`${row.updatedAt}:${p.id}`}
+                row={row}
+                property={p}
+                t={t}
+                commit={(v) => edit(row.id, p.id, v)}
+              />
+            </div>
+            {grid.enabled &&
+              anchor?.rowId === row.id &&
+              anchor.propertyId === p.id &&
+              p.type !== 'title' && (
+                <button
+                  type="button"
+                  data-testid="fill-handle"
+                  aria-label={t('database.grid.handle')}
+                  title={t('database.grid.handleHelp')}
+                  className="absolute bottom-0 end-0 z-20 h-4 w-4 cursor-crosshair touch-none rounded-sm border border-neutral-500 bg-white dark:bg-neutral-950"
+                  onPointerDown={(e) => {
+                    e.currentTarget.setPointerCapture(e.pointerId)
+                  }}
+                  onPointerMove={(e) => {
+                    if (!(e.buttons & 1)) return
+                    const hit = document
+                      .elementFromPoint(e.clientX, e.clientY)
+                      ?.closest<HTMLElement>('[data-cell]')
+                    setDragTarget(
+                      hit
+                        ? {
+                            rowId: hit.dataset.rowId!,
+                            propertyId: hit.dataset.propertyId!,
+                          }
+                        : null,
+                    )
+                  }}
+                  onPointerUp={(e) => {
+                    const target = dragTarget
+                    setDragTarget(null)
+                    if (target) grid.fill(anchor, target, e.altKey)
+                  }}
+                  onKeyDown={(e) => {
+                    // Keyboard fill: one step per arrow press, Alt counts numbers up.
+                    const i = result.rows.findIndex((x) => x.id === row.id)
+                    const j = columns.findIndex((c) => c.property.id === p.id)
+                    if (e.key === 'ArrowDown' && result.rows[i + 1]) {
+                      e.preventDefault()
+                      grid.fill(
+                        anchor,
+                        { rowId: result.rows[i + 1].id, propertyId: p.id },
+                        e.altKey,
+                      )
+                    } else if (e.key === 'ArrowRight' && columns[j + 1]) {
+                      e.preventDefault()
+                      grid.fill(
+                        anchor,
+                        { rowId: row.id, propertyId: columns[j + 1].property.id },
+                        e.altKey,
+                      )
+                    }
+                  }}
+                />
+              )}
+          </td>
+        )
+      })}
+      <td className="min-w-40 border-b border-neutral-200 align-top dark:border-neutral-700">
+        <div className="overflow-auto p-2" style={{ height: rowHeight - 1 }}>
+          <details className="min-w-0">
+            <summary className="min-h-11 cursor-pointer rounded border px-3 py-2 text-sm">
+              {t('database.presentation.trash')}
+            </summary>
+            <p className="py-2 text-xs">{t('database.presentation.confirmTrash')}</p>
+            <button
+              className="min-h-11 rounded border px-3 py-2 text-sm"
+              onClick={() => void trash(row.id)}
+            >
+              {t('database.presentation.trash')}
+            </button>
+          </details>
+        </div>
+      </td>
+    </tr>
+  )
   return (
     <section className="min-w-0">
       <p className="mb-2 text-xs">
@@ -195,7 +341,7 @@ export function DatabaseTable({
       >
         <table
           role="grid"
-          aria-rowcount={result.rows.length + 1}
+          aria-rowcount={(groupedRows ? groupedRows.length : result.rows.length) + 1}
           aria-colcount={columns.length + 1}
           aria-multiselectable={selectWindow ? true : undefined}
           className="table-fixed border-separate border-spacing-0 text-start text-sm"
@@ -237,7 +383,7 @@ export function DatabaseTable({
             </tr>
           </thead>
           <tbody>
-            {before > 0 && (
+            {!groupedRows && before > 0 && (
               <tr aria-hidden="true">
                 <td
                   colSpan={columns.length + 1}
@@ -245,146 +391,47 @@ export function DatabaseTable({
                 />
               </tr>
             )}
-            {result.rows.slice(start, end).map((row, index) => (
-              <tr
-                key={row.id}
-                role="row"
-                aria-rowindex={start + index + 2}
-                data-row-id={row.id}
-                style={{ height: rowHeight }}
-              >
-                {columns.map((column, columnIndex) => {
-                  const p = column.property
-                  return (
-                    <td
-                      key={p.id}
-                      role="gridcell"
-                      aria-colindex={columnIndex + 1}
-                      tabIndex={
-                        activeCell?.rowId === row.id && activeCell.propertyId === p.id ? 0 : -1
-                      }
-                      data-cell=""
-                      data-row-id={row.id}
-                      data-property-id={p.id}
-                      onFocus={() => setAnchor({ rowId: row.id, propertyId: p.id })}
-                      style={columnStyle(column)}
-                      className={`${column.pinned ? 'z-10 md:sticky ' : 'relative '}${
-                        dragTarget?.rowId === row.id || dragTarget?.propertyId === p.id
-                          ? 'bg-neutral-100 dark:bg-neutral-900 '
-                          : ''
-                      }border-b border-neutral-200 bg-white align-top dark:border-neutral-700 dark:bg-neutral-950`}
+            {groupedRows
+              ? groupedRows.map((item, index) =>
+                  item.kind === 'group' ? (
+                    <tr
+                      key={`g:${groupId(item.key)}`}
+                      role="row"
+                      aria-rowindex={index + 2}
+                      className="bg-neutral-50 dark:bg-neutral-900"
                     >
-                      <div style={{ height: rowHeight - 1 }} className="overflow-auto p-2">
-                        {p.type === 'title' && (
-                          <div className="mb-1 flex min-w-0 gap-2">
-                            {toggleSelection && (
-                              <input
-                                type="checkbox"
-                                className="mt-2 h-5 w-5 shrink-0"
-                                aria-label={`${selectionLabel}: ${row.title || row.id}`}
-                                checked={selected.includes(row.id)}
-                                onChange={() => {}}
-                                onClick={(e) => toggleSelection(row.id, e.shiftKey)}
-                              />
-                            )}
-                            <a
-                              className="min-h-11 min-w-0 break-words py-2 underline"
-                              href={`/p?pageId=${encodeURIComponent(row.pageId)}`}
-                              dir="auto"
-                            >
-                              {row.title || t('database.presentation.untitled')}
-                            </a>
-                          </div>
-                        )}
-                        {settings.wrapCells && p.type !== 'title' && (
-                          <p className="mb-2 whitespace-pre-wrap break-words" dir="auto">
-                            {cellText(row, p, locale, fmt.numerals, cellDate)}
-                          </p>
-                        )}
-                        <DatabaseCellEditor
-                          key={`${row.updatedAt}:${p.id}`}
-                          row={row}
-                          property={p}
-                          t={t}
-                          commit={(v) => edit(row.id, p.id, v)}
-                        />
-                      </div>
-                      {grid.enabled &&
-                        anchor?.rowId === row.id &&
-                        anchor.propertyId === p.id &&
-                        p.type !== 'title' && (
-                          <button
-                            type="button"
-                            data-testid="fill-handle"
-                            aria-label={t('database.grid.handle')}
-                            title={t('database.grid.handleHelp')}
-                            className="absolute bottom-0 end-0 z-20 h-4 w-4 cursor-crosshair touch-none rounded-sm border border-neutral-500 bg-white dark:bg-neutral-950"
-                            onPointerDown={(e) => {
-                              e.currentTarget.setPointerCapture(e.pointerId)
-                            }}
-                            onPointerMove={(e) => {
-                              if (!(e.buttons & 1)) return
-                              const hit = document
-                                .elementFromPoint(e.clientX, e.clientY)
-                                ?.closest<HTMLElement>('[data-cell]')
-                              setDragTarget(
-                                hit
-                                  ? {
-                                      rowId: hit.dataset.rowId!,
-                                      propertyId: hit.dataset.propertyId!,
-                                    }
-                                  : null,
-                              )
-                            }}
-                            onPointerUp={(e) => {
-                              const target = dragTarget
-                              setDragTarget(null)
-                              if (target) grid.fill(anchor, target, e.altKey)
-                            }}
-                            onKeyDown={(e) => {
-                              // Keyboard fill: one step per arrow press, Alt counts numbers up.
-                              const i = result.rows.findIndex((x) => x.id === row.id)
-                              const j = columns.findIndex((c) => c.property.id === p.id)
-                              if (e.key === 'ArrowDown' && result.rows[i + 1]) {
-                                e.preventDefault()
-                                grid.fill(
-                                  anchor,
-                                  { rowId: result.rows[i + 1].id, propertyId: p.id },
-                                  e.altKey,
-                                )
-                              } else if (e.key === 'ArrowRight' && columns[j + 1]) {
-                                e.preventDefault()
-                                grid.fill(
-                                  anchor,
-                                  { rowId: row.id, propertyId: columns[j + 1].property.id },
-                                  e.altKey,
-                                )
-                              }
-                            }}
-                          />
-                        )}
-                    </td>
-                  )
-                })}
-                <td className="min-w-40 border-b border-neutral-200 align-top dark:border-neutral-700">
-                  <div className="overflow-auto p-2" style={{ height: rowHeight - 1 }}>
-                    <details className="min-w-0">
-                      <summary className="min-h-11 cursor-pointer rounded border px-3 py-2 text-sm">
-                        {t('database.presentation.trash')}
-                      </summary>
-                      <p className="py-2 text-xs">{t('database.presentation.confirmTrash')}</p>
-                      <button
-                        className="min-h-11 rounded border px-3 py-2 text-sm"
-                        onClick={() => void trash(row.id)}
+                      <th
+                        scope="colgroup"
+                        role="gridcell"
+                        aria-colindex={1}
+                        colSpan={columns.length + 1}
+                        className="border-b border-neutral-200 px-2 text-start dark:border-neutral-700"
                       >
-                        {t('database.presentation.trash')}
-                      </button>
-                    </details>
-                  </div>
-                </td>
-              </tr>
-            ))}
-            {after > 0 && (
+                        <button
+                          type="button"
+                          aria-expanded={!collapsed.includes(groupId(item.key))}
+                          className="min-h-11 py-2 text-sm font-medium"
+                          onClick={() =>
+                            setCollapsed((keys) =>
+                              keys.includes(groupId(item.key))
+                                ? keys.filter((k) => k !== groupId(item.key))
+                                : [...keys, groupId(item.key)],
+                            )
+                          }
+                        >
+                          <span aria-hidden="true">
+                            {collapsed.includes(groupId(item.key)) ? '\u25B8' : '\u25BE'}{' '}
+                          </span>
+                          <bdi>{item.label}</bdi> ({item.count})
+                        </button>
+                      </th>
+                    </tr>
+                  ) : (
+                    renderRow(item.row, index, 'g:')
+                  ),
+                )
+              : result.rows.slice(start, end).map((row, index) => renderRow(row, start + index))}
+            {!groupedRows && after > 0 && (
               <tr aria-hidden="true">
                 <td colSpan={columns.length + 1} style={{ height: after, padding: 0, border: 0 }} />
               </tr>
