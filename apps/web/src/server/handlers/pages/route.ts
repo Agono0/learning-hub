@@ -1,6 +1,17 @@
 import { z } from 'zod'
-import { createStoredPage, listStoredPages, searchStoredPages } from '@learning-hub/db'
+import {
+  createStoredPage,
+  getStoredPage,
+  listStoredPages,
+  searchStoredPages,
+} from '@learning-hub/db'
 import { PageError as CorePageError } from '@learning-hub/core/pages/index'
+import {
+  DEFAULT_NEW_PAGE_SETTINGS,
+  planNewPage,
+  type NewPageSettings,
+} from '@learning-hub/core/pages/new-page'
+import { createTranslator } from '@learning-hub/core/i18n'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 
 /** Page contracts fail closed and do not reveal targets outside the requested scope. */
@@ -36,6 +47,20 @@ const schema = z
     title: z.string().max(4096).default(''),
     parentId: z.string().nullable().optional(),
     markdown: z.string().max(500000).optional(),
+    /**
+     * The workspace's new page rules (spec 04 PGS-122). The settings surface stores them; the
+     * server applies them, so a client that forgets a rule cannot bypass it.
+     */
+    rules: z
+      .object({
+        defaultParentId: z.string().nullable().optional(),
+        titleTemplate: z.string().max(200).optional(),
+        defaultTemplateId: z.string().nullable().optional(),
+        autofocusTitle: z.boolean().optional(),
+        autoCards: z.boolean().nullable().optional(),
+      })
+      .strict()
+      .optional(),
   })
   .strict()
 export const GET = withRoute(async (req: Request) =>
@@ -47,12 +72,75 @@ export const GET = withRoute(async (req: Request) =>
     }),
   ),
 )
+/** The Inbox page a new page falls back to: a live page at the root named Inbox. */
+function inboxPageId(
+  pages: { id: string; title: string; parentId: string | null }[],
+): string | null {
+  const found = pages.find(
+    (page) => page.parentId === null && page.title.trim().toLowerCase() === 'inbox',
+  )
+  return found ? found.id : null
+}
+
+/**
+ * Creating a page applies the workspace's new page rules (spec 04 PGS-122, PGS-870, PGS-871):
+ * the parent, the title template, the default template and the focus plan are decided here, so a
+ * client that forgets them cannot bypass them. The locale query picks the localized Untitled word.
+ */
 export const POST = withRoute(async (req: Request) => {
   const body = await readJson(req, schema)
-  return pageAction(() =>
-    Response.json(
-      { page: createStoredPage({ ...body, workspaceId: pageScope(req) }) },
+  return pageAction(() => {
+    const workspaceId = pageScope(req)
+    const locale = new URL(req.url).searchParams.get('locale') ?? 'en'
+    const pages = listStoredPages(workspaceId)
+    const settings: NewPageSettings = {
+      ...DEFAULT_NEW_PAGE_SETTINGS,
+      ...(body.rules ?? {}),
+    }
+    const liveIds = new Set(pages.map((page) => page.id))
+    const editableIds = new Set(pages.filter((page) => !page.locked).map((page) => page.id))
+    const templateStored = settings.defaultTemplateId
+      ? getStoredPage(settings.defaultTemplateId, workspaceId)
+      : null
+    const templatePage = templateStored?.page ?? null
+    const template =
+      templatePage && templatePage.kind === 'template' && !templatePage.deletedAt
+        ? // Learning block detection arrives with the editor block registry, so a default template
+          // never asks the automatic cards question yet; the answer is still stored when it does.
+          { id: templatePage.id, hasLearningBlocks: false }
+        : null
+    const plan = planNewPage({
+      requestedParentId: body.parentId ?? null,
+      requestedTitle: body.title,
+      settings,
+      liveIds,
+      editableIds,
+      inboxId: inboxPageId(pages),
+      takenTitles: pages.map((page) => page.title),
+      untitled: createTranslator(locale).t('pages.new.untitled'),
+      now: Date.now(),
+      locale,
+      template,
+    })
+    const markdown = body.markdown ?? (template ? (templateStored?.markdown ?? '') : undefined)
+    const page = createStoredPage({
+      workspaceId,
+      title: plan.title,
+      parentId: plan.parentId,
+      markdown,
+    })
+    return Response.json(
+      {
+        page,
+        newPage: {
+          focus: plan.focus,
+          selectAll: plan.selectAll,
+          parentFallback: plan.parentFallback,
+          templateId: plan.templateId,
+          autoCards: plan.autoCards,
+        },
+      },
       { status: 201 },
-    ),
-  )
+    )
+  })
 })

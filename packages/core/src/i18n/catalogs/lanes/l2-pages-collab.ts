@@ -395,6 +395,7 @@ export const en: Record<string, string> = {
   'diagnostics.repair': 'Repairs this rebuild reported',
   'diagnostics.repair-alias-removed':
     'The alias {alias} no longer exists, so a link to it is unresolved.',
+  'pages.new.untitled': 'Untitled',
   'template.gallery.title': 'Templates',
   'template.gallery.search': 'Search templates',
   'template.gallery.search-placeholder': 'Title, description or category',
@@ -836,6 +837,7 @@ export const ar: Record<string, string> = {
   'diagnostics.resolution-none': 'غير محلولة: {count}',
   'diagnostics.repair': 'إصلاحات أبلغ عنها إعادة البناء',
   'diagnostics.repair-alias-removed': 'الاسم البديل {alias} لم يبق موجودًا، فالرابط إليه غير محلول.',
+  'pages.new.untitled': 'بلا عنوان',
   'template.gallery.title': 'القوالب',
   'template.gallery.search': 'ابحث في القوالب',
   'template.gallery.search-placeholder': 'العنوان أو الوصف أو التصنيف',
