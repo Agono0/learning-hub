@@ -327,6 +327,7 @@ import * as cognitiveDifficultyAudit from '../server/handlers/cognitive/difficul
 import * as cognitivePretesting from '../server/handlers/cognitive/pretesting/route'
 import * as spatialPalace3d from '../server/handlers/spatial/palace-3d/route'
 import * as spatialAttempts from '../server/handlers/spatial/attempts/route'
+import * as representationsTranslationDeck from '../server/handlers/representations/translation-deck/route'
 import * as dialecticArena from '../server/handlers/dialectic/arena/route'
 import * as ingestMultimodal from '../server/handlers/ingest/multimodal/route'
 import * as curriculumSkillsWeaknessV2 from '../server/handlers/curriculum/skills/weakness-v2/route'
@@ -742,6 +743,7 @@ add('cognitive/difficulty-audit', cognitiveDifficultyAudit)
 add('cognitive/pretesting', cognitivePretesting)
 add('spatial/palace-3d', spatialPalace3d)
 add('spatial/attempts', spatialAttempts)
+add('representations/translation-deck', representationsTranslationDeck)
 add('dialectic/arena', dialecticArena)
 add('ingest/multimodal', ingestMultimodal)
 add('curriculum/skills/weakness-v2', curriculumSkillsWeaknessV2)
