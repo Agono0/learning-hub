@@ -351,6 +351,9 @@ export const en: Record<string, string> = {
   'designer.accent.amber': 'Amber',
   'designer.accent.rose': 'Rose',
   'designer.accent.slate': 'Slate',
+  'designer.quote.help':
+    'A quotation holds text you wrote. The app adds no source, date or author.',
+  'designer.quote.label': 'Quotation',
   'designer.settings.undoReset': 'Undo reset',
   'designer.validation.type': 'That is not a valid value. Type a correct one.',
   'designer.validation.choice': 'Choose one of the listed options.',
@@ -708,6 +711,8 @@ export const ar: Record<string, string> = {
   'designer.accent.amber': 'عنبري',
   'designer.accent.rose': 'وردي',
   'designer.accent.slate': 'رمادي مزرق',
+  'designer.quote.help': 'يحمل الاقتباس نصًا كتبته أنت. ولا يضيف التطبيق مصدرًا أو تاريخًا أو مؤلفًا.',
+  'designer.quote.label': 'اقتباس',
   'designer.settings.undoReset': 'تراجع عن الإعادة',
   'designer.validation.type': 'هذه ليست قيمة صالحة. اكتب قيمة صحيحة.',
   'designer.validation.choice': 'اختر أحد الخيارات المدرجة.',
