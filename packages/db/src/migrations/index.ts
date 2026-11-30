@@ -71,6 +71,7 @@ import { vaultFilesCanvasesMigration } from './063-vault-files-canvases'
 import { courseDependenciesMigration } from './112-course-dependencies'
 import { guildInvitesMigration } from './113-guild-invites'
 import { studyBuddiesMigration } from './114-study-buddies'
+import { guildMutesMigration } from './115-guild-mutes'
 import { spatialAttemptsMigration } from './130-spatial-attempts'
 import { dualCodingSketchesMigration } from './131-dual-coding-sketches'
 import type { Migration } from './runner'
@@ -148,6 +149,7 @@ export const MIGRATIONS: readonly Migration[] = [
   courseDependenciesMigration,
   guildInvitesMigration,
   studyBuddiesMigration,
+  guildMutesMigration,
   spatialAttemptsMigration,
   dualCodingSketchesMigration,
 ]

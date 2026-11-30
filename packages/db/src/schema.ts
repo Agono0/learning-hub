@@ -4418,3 +4418,37 @@ export const dualCodingSketches = table(
   (t) => [index('dual_coding_sketches_card_idx').on(t.cardId)],
 )
 export type DualCodingSketchRow = typeof dualCodingSketches.$inferSelect
+
+/** Officer mutes (SOC-1803). A mute stops posting, never reading, and ends at `endsAt`. */
+export const guildMutes = table(
+  'guild_mutes',
+  {
+    id: text('id').primaryKey(),
+    guildId: integer('guild_id')
+      .notNull()
+      .references(() => guilds.id, { onDelete: 'cascade' }),
+    alias: text('alias').notNull(),
+    mutedBy: text('muted_by').notNull(),
+    period: text('period').$type<'1h' | '1d' | '7d'>().notNull(),
+    startsAt: integer('starts_at').notNull(),
+    endsAt: integer('ends_at').notNull(),
+  },
+  (t) => [index('guild_mutes_guild_idx').on(t.guildId, t.alias)],
+)
+
+/** Moderation log: alias, action, period and time. No message text, and never rewritten. */
+export const guildModLog = table(
+  'guild_mod_log',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    guildId: integer('guild_id')
+      .notNull()
+      .references(() => guilds.id, { onDelete: 'cascade' }),
+    actor: text('actor').notNull(),
+    action: text('action').notNull(),
+    target: text('target'),
+    period: text('period'),
+    at: integer('at').notNull(),
+  },
+  (t) => [index('guild_mod_log_guild_idx').on(t.guildId, t.at)],
+)
