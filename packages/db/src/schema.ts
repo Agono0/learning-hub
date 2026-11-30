@@ -5250,3 +5250,33 @@ export const enrollments = table(
   ],
 )
 export type EnrollmentRow = typeof enrollments.$inferSelect
+
+/** An assignment in a course (LMS-090): what to hand in, how it is judged, when it is due. */
+export const assignments = table(
+  'assignments',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    courseId: integer('course_id')
+      .notNull()
+      .references(() => courses.id, { onDelete: 'cascade' }),
+    unitId: integer('unit_id'),
+    title: text('title').notNull(),
+    instructions: text('instructions').notNull().default(''),
+    /** Absolute time; the zone is stated beside it, so the due moment never moves. */
+    dueAt: integer('due_at'),
+    zone: text('zone'),
+    /** A whole number, not money: it cannot be exchanged for anything (LMS-090 rule 6). */
+    pointsMax: integer('points_max'),
+    submissionKind: text('submission_kind')
+      .$type<'text' | 'file' | 'files' | 'project_stage'>()
+      .notNull()
+      .default('text'),
+    rubricId: text('rubric_id'),
+    state: text('state').$type<'draft' | 'published'>().notNull().default('draft'),
+    createdAt: integer('created_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+    publishedAt: integer('published_at'),
+  },
+  (t) => [index('assignments_course_idx').on(t.courseId, t.state)],
+)
+export type AssignmentRow = typeof assignments.$inferSelect
