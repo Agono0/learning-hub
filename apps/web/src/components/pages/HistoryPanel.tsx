@@ -21,6 +21,13 @@ const FALLBACK: Record<string, string> = {
   'history.diff-none': 'No differences from now.',
   'history.failed': 'The history could not be read.',
   'history.name': 'Name this version',
+  'history.cleanup': 'Clean up old versions',
+  'history.cleanup-none': 'Nothing to clean up: every version is still kept.',
+  'history.cleanup-plan': '{count} old versions can go, {kept} stay.',
+  'history.cleanup-confirm':
+    'Delete {count} old versions? Pinned versions and the newest one stay.',
+  'history.cleanup-yes': 'Yes, delete them',
+  'history.cleanup-done': '{count} old versions deleted.',
 }
 
 const t0: Translate = (key, params) => {
@@ -77,6 +84,12 @@ export function HistoryPanelView({
   onAskRestore,
   onRestore,
   onCancelRestore,
+  cleanup = null,
+  cleanupConfirm = false,
+  cleanupResult = null,
+  onPlanCleanup,
+  onApplyCleanup,
+  onCancelCleanup,
   t = t0,
 }: {
   versions: readonly HistoryRow[]
@@ -90,6 +103,12 @@ export function HistoryPanelView({
   onAskRestore?: (version: number) => void
   onRestore?: (version: number) => void
   onCancelRestore?: () => void
+  cleanup?: HistoryCleanupPlan | null
+  cleanupConfirm?: boolean
+  cleanupResult?: number | null
+  onPlanCleanup?: () => void
+  onApplyCleanup?: () => void
+  onCancelCleanup?: () => void
   t?: Translate
 }) {
   return (
@@ -197,6 +216,43 @@ export function HistoryPanelView({
           {t('history.restored', { version: restoredVersion })}
         </p>
       )}
+      <div className="mt-4 border-t border-neutral-300/60 pt-3 dark:border-neutral-600/60">
+        <button type="button" className="min-h-9 text-xs underline" onClick={onPlanCleanup}>
+          {t('history.cleanup')}
+        </button>
+        {cleanup === null ? null : cleanup.remove.length === 0 ? (
+          <p className="mt-2 text-xs opacity-70">{t('history.cleanup-none')}</p>
+        ) : cleanupConfirm ? (
+          <div role="alert" className="mt-2 flex flex-wrap items-center gap-2">
+            <span className="text-xs text-rose-600 dark:text-rose-400">
+              {t('history.cleanup-confirm', { count: cleanup.remove.length })}
+            </span>
+            <button
+              type="button"
+              onClick={onApplyCleanup}
+              className="min-h-9 rounded-lg bg-neutral-900 px-2 text-xs text-white dark:bg-white dark:text-neutral-900"
+            >
+              {t('history.cleanup-yes')}
+            </button>
+            <button
+              type="button"
+              onClick={onCancelCleanup}
+              className="min-h-9 rounded-lg px-2 text-xs text-neutral-500 dark:text-neutral-400"
+            >
+              {t('history.restore-no')}
+            </button>
+          </div>
+        ) : (
+          <p className="mt-2 text-xs opacity-70">
+            {t('history.cleanup-plan', { count: cleanup.remove.length, kept: cleanup.kept })}
+          </p>
+        )}
+        {cleanupResult === null ? null : (
+          <p role="status" className="mt-2 text-xs text-emerald-700 dark:text-emerald-400">
+            {t('history.cleanup-done', { count: cleanupResult })}
+          </p>
+        )}
+      </div>
     </section>
   )
 }
@@ -219,6 +275,9 @@ export function HistoryPanel({
   const [confirmVersion, setConfirmVersion] = useState<number | null>(null)
   const [restoredVersion, setRestoredVersion] = useState<number | null>(null)
   const [failed, setFailed] = useState(false)
+  const [cleanup, setCleanup] = useState<HistoryCleanupPlan | null>(null)
+  const [cleanupConfirm, setCleanupConfirm] = useState(false)
+  const [cleanupResult, setCleanupResult] = useState<number | null>(null)
 
   const load = useCallback(async () => {
     if (!workspaceId || !pageId) return
@@ -257,6 +316,37 @@ export function HistoryPanel({
     },
     [load, pageId, workspaceId],
   )
+
+  const planCleanup = useCallback(async () => {
+    if (!workspaceId || !pageId) return
+    try {
+      const body = await apiGet<HistoryCleanupPlan>(
+        `/api/pages/${encodeURIComponent(pageId)}/history/retention`,
+        { workspaceId },
+      )
+      setCleanup(body)
+      setCleanupResult(null)
+      setCleanupConfirm(body.remove.length > 0)
+    } catch {
+      setFailed(true)
+    }
+  }, [pageId, workspaceId])
+
+  const applyCleanup = useCallback(async () => {
+    if (!workspaceId || !pageId) return
+    try {
+      const body = await apiSend<{ removed: number[] }>(
+        `/api/pages/${encodeURIComponent(pageId)}/history/retention`,
+        'POST',
+      )
+      setCleanupConfirm(false)
+      setCleanupResult(body.removed.length)
+      setCleanup(null)
+      await load()
+    } catch {
+      setFailed(true)
+    }
+  }, [load, pageId, workspaceId])
 
   const compareVersion = useCallback(
     async (version: number) => {
@@ -300,6 +390,12 @@ export function HistoryPanel({
         onAskRestore={setConfirmVersion}
         onRestore={(version) => act(version, 'restore')}
         onCancelRestore={() => setConfirmVersion(null)}
+        cleanup={cleanup}
+        cleanupConfirm={cleanupConfirm}
+        cleanupResult={cleanupResult}
+        onPlanCleanup={() => void planCleanup()}
+        onApplyCleanup={() => void applyCleanup()}
+        onCancelCleanup={() => setCleanupConfirm(false)}
         t={translate}
       />
     </>
