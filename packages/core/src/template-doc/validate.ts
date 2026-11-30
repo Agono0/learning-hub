@@ -15,6 +15,7 @@ import {
   subtreeIds,
   validateParts,
 } from './parts'
+import { validateActions } from '../template-runtime/actions'
 import {
   NODE_ID_PATTERN,
   TEMPLATE_LIMITS,
@@ -50,6 +51,9 @@ export type ValidationCode =
   | 'part-slot-unknown'
   | 'part-override-undeclared'
   | 'part-props-invalid'
+  | 'action-unknown'
+  | 'action-arg-invalid'
+  | 'action-target-missing'
 
 export interface ValidationIssue {
   code: ValidationCode
@@ -77,6 +81,12 @@ export type KindLookup = (kind: string) => KindInfo | undefined
 
 export interface ValidateOptions {
   kinds?: KindLookup
+  /** Declared dependencies a startReview/openBlueprint action may name (VTB-320 rule 2). */
+  dependencies?: {
+    decks?: readonly string[]
+    tags?: readonly string[]
+    blueprints?: readonly string[]
+  }
   /** publish: an unknown kind is an error. draft: a warning (VTB-110 rule 2). */
   mode?: 'draft' | 'publish'
   /** Highest schema this build understands. */
@@ -264,6 +274,10 @@ export function validateTemplateDocument(
         message: `node ${id} is not on any page`,
       })
     }
+  }
+
+  for (const issue of validateActions(doc, opts.dependencies)) {
+    err({ code: issue.code, path: issue.path, nodeId: issue.nodeId, message: issue.message })
   }
 
   for (const issue of validateParts(doc)) {

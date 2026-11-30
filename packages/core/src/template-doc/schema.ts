@@ -157,6 +157,19 @@ export const nodeSchema = z
     label: z.string().max(80).optional(),
     lock: z.enum(NODE_LOCKS).default('locked'),
     hidden: z.record(z.string(), z.boolean()).default({}),
+    /** Tap/submit actions (VTB-320); a closed registry, checked by validateActions. */
+    actions: z
+      .array(
+        z
+          .object({
+            event: z.enum(['tap', 'submit', 'open']),
+            action: z.string().min(1).max(40),
+            args: z.record(z.string(), z.unknown()).default({}),
+          })
+          .strict(),
+      )
+      .max(6)
+      .optional(),
     /** Motion preset and duration (VTB-330); absent means no motion. */
     motion: z
       .object({
