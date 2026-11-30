@@ -64,6 +64,10 @@ function playStudioAudio(freq: number, duration = 0.15, type: OscillatorType = '
     })
 }
 
+/** Studio feedback marks, kept as they shipped; the suite pass mark is separate (ANALOGY_PASS_SYSTEMATICITY in core). */
+const STUDIO_CHIME_SYSTEMATICITY = 75
+const STUDIO_BADGE_SUCCESS_SYSTEMATICITY = 80
+
 export function AnalogicalTransferStudio({
   initialSuites = CALIBRATED_ANALOGICAL_SUITES,
   onExportCards,
@@ -124,7 +128,7 @@ export function AnalogicalTransferStudio({
     session.setSchemaText(schemaText)
     const telemetry = session.evaluateCurrentMapping()
 
-    if (telemetry && telemetry.systematicityScore >= 75) {
+    if (telemetry && telemetry.systematicityScore >= STUDIO_CHIME_SYSTEMATICITY) {
       hapticMedium()
       playStudioAudio(659.25, 0.25, 'sine') // E5 chime
     } else {
@@ -539,7 +543,13 @@ export function AnalogicalTransferStudio({
               <div className="mt-5 rounded-xl border border-slate-800 bg-slate-950/80 p-4 animate-fade-in">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-slate-200">Gentner Evaluation:</span>
-                  <Badge tone={currentTelemetry.systematicityScore >= 80 ? 'success' : 'warning'}>
+                  <Badge
+                    tone={
+                      currentTelemetry.systematicityScore >= STUDIO_BADGE_SUCCESS_SYSTEMATICITY
+                        ? 'success'
+                        : 'warning'
+                    }
+                  >
                     Systematicity: {currentTelemetry.systematicityScore}/100
                   </Badge>
                 </div>
