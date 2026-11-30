@@ -203,6 +203,8 @@ export const en: Record<string, string> = {
   'designer.checklist.readOnly': 'This page is read only, so the boxes do not respond.',
   'designer.checklist.loadFailed': 'The list did not load.',
   'designer.checklist.writeFailed': 'That change did not save.',
+  'designer.links.full': 'A block holds at most {max} links. This one stays as words.',
+  'designer.links.showAddress': 'Link address: {address}',
 }
 
 export const ar: Record<string, string> = {
@@ -399,4 +401,6 @@ export const ar: Record<string, string> = {
   'designer.checklist.readOnly': 'هذه الصفحة للقراءة فقط، لذا لا تستجيب المربعات.',
   'designer.checklist.loadFailed': 'لم يتم تحميل القائمة.',
   'designer.checklist.writeFailed': 'لم يُحفظ هذا التغيير.',
+  'designer.links.full': 'يحتوي المكوّن على {max} رابطًا كحد أقصى. يبقى هذا الرابط كلمات.',
+  'designer.links.showAddress': 'عنوان الرابط: {address}',
 }
