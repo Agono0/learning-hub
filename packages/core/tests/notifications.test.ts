@@ -55,4 +55,69 @@ describe('buildNotifications', () => {
     })
     expect(items.filter((i) => i.id.startsWith('lesson:'))).toHaveLength(2)
   })
+
+  it('tone boundary: 3 days is danger, 4 is warning', () => {
+    const items = buildNotifications({
+      ...base,
+      exams: [
+        { title: 'A', daysLeft: 3 },
+        { title: 'B', daysLeft: 4 },
+      ],
+    })
+    expect(items.map((i) => i.tone)).toEqual(['danger', 'warning'])
+  })
+
+  it('caps exams at two', () => {
+    const exams = [1, 2, 3].map((d) => ({ title: `E${d}`, daysLeft: d }))
+    expect(buildNotifications({ ...base, exams })).toHaveLength(2)
+  })
+
+  it('uses the singular title for exactly one due card', () => {
+    expect(buildNotifications({ ...base, dueCount: 1 })[0]!.title).toBe('1 card due')
+    expect(buildNotifications({ ...base, dueCount: 2 })[0]!.title).toBe('2 cards due')
+  })
+
+  it('streak edge cases give no item', () => {
+    const zero = { current: 0, lastActiveDate: '2026-11-04' }
+    const noDate = { current: 4, lastActiveDate: null }
+    expect(buildNotifications({ ...base, streak: zero })).toEqual([])
+    expect(buildNotifications({ ...base, streak: noDate })).toEqual([])
+  })
+
+  it('orders items exam, due, streak, lesson', () => {
+    const items = buildNotifications({
+      dueCount: 3,
+      exams: [{ title: 'X', daysLeft: 2 }],
+      streak: { current: 2, lastActiveDate: '2026-11-04' },
+      today: '2026-11-05',
+      openLessons: [{ lessonId: 9, title: 'L' }],
+    })
+    expect(items.map((i) => i.id)).toEqual(['exam:X', 'due', 'streak', 'lesson:9'])
+  })
+
+  it('says the exam is today at zero days', () => {
+    const items = buildNotifications({ ...base, exams: [{ title: 'T', daysLeft: 0 }] })
+    expect(items[0]!.detail).toBe('exam is today')
+  })
+
+  it('keeps ids unique when two exams share a title', () => {
+    const exams = [
+      { title: 'Same', daysLeft: 1 },
+      { title: 'Same', daysLeft: 2 },
+    ]
+    expect(buildNotifications({ ...base, exams }).map((i) => i.id)).toEqual([
+      'exam:Same',
+      'exam:Same#2',
+    ])
+  })
+
+  it('builds exam ids from the row id when given, and links to the course', () => {
+    const exams = [
+      { title: 'Q', daysLeft: 1, id: 7, courseId: 3 },
+      { title: 'R', daysLeft: 2, id: 8, courseId: null },
+    ]
+    const items = buildNotifications({ ...base, exams })
+    expect(items.map((i) => i.id)).toEqual(['exam:7', 'exam:8'])
+    expect(items.map((i) => i.href)).toEqual(['/courses/exam?id=3', '/courses'])
+  })
 })
