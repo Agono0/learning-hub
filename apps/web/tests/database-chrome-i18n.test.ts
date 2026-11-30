@@ -17,6 +17,7 @@ const src = (rel: string) => readFileSync(join(resolve(here, '..'), rel), 'utf8'
 const FILES = [
   'src/components/databases/DatabaseWorkspace.tsx',
   'src/components/databases/DatabaseTable.tsx',
+  'src/components/databases/DatabaseBoard.tsx',
   'src/components/databases/DatabaseCellEditor.tsx',
   'src/components/databases/DatabaseList.tsx',
   'src/components/databases/DatabaseBulkActions.tsx',

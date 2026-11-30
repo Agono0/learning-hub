@@ -13,14 +13,13 @@ import {
 import { createTranslator } from '@learning-hub/core/i18n/index'
 import { useAppFormatters } from '@/lib/format'
 import { useStoredSetting } from '@/lib/settings-store'
+import { DatabaseBoard } from './DatabaseBoard'
 import { DatabaseList } from './DatabaseList'
 import { DatabaseCellEditor } from './DatabaseCellEditor'
 import { useGridEdit } from './useGridEdit'
 import { nextGridCell } from './grid-navigation'
 import type { GridAnchor } from '@/lib/database-grid-ui'
 
-const control =
-  'min-h-11 w-full min-w-28 rounded border border-neutral-300 bg-transparent px-2 py-2 text-sm dark:border-neutral-600'
 export function DatabaseTable({
   database,
   result,
@@ -92,47 +91,15 @@ export function DatabaseTable({
     )
   if (view.layout === 'board')
     return (
-      <div
-        className="flex max-w-full gap-3 overflow-x-auto pb-4"
-        aria-label={t('database.board.label')}
-      >
-        {result.groups.map((g) => (
-          <section
-            key={g.key ?? 'empty'}
-            className="w-64 shrink-0 rounded-xl border border-neutral-300 p-3 dark:border-neutral-600"
-          >
-            <h2 className="mb-3 font-medium" dir="auto">
-              {g.label} ({g.rowIds.length})
-            </h2>
-            {g.rowIds.map((id) => {
-              const row = result.rows.find((r) => r.id === id)!
-              return (
-                <div key={id} className="mb-2">
-                  {toggleSelection && (
-                    <input
-                      type="checkbox"
-                      aria-label={`${selectionLabel}: ${row.title || row.id}`}
-                      checked={selected.includes(row.id)}
-                      onChange={() => {}}
-                      onClick={(e) => toggleSelection(row.id, e.shiftKey)}
-                      className="h-5 w-5"
-                    />
-                  )}
-                  <a
-                    className="mb-2 block min-h-11 rounded border border-neutral-300 p-3 dark:border-neutral-600"
-                    key={id}
-                    href={`/p?pageId=${encodeURIComponent(row.pageId)}`}
-                    dir="auto"
-                  >
-                    {row.title || t('database.presentation.untitled')}
-                  </a>
-                </div>
-              )
-            })}
-          </section>
-        ))}
-        {!result.groups.length && <p className="p-4">{t('database.presentation.empty')}</p>}
-      </div>
+      <DatabaseBoard
+        database={database}
+        view={view}
+        result={result}
+        edit={edit}
+        selected={selected}
+        toggleSelection={toggleSelection}
+        selectionLabel={selectionLabel}
+      />
     )
   // Keyboard grid: one Tab stop enters the table, arrows move between cells, and
   // text editors keep their own arrow keys so the caret still works.
