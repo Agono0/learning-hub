@@ -85,3 +85,21 @@ describe('isNoteShortcut', () => {
     expect(offsetLabel(-3)).toBe('0:00')
   })
 })
+
+import { noteLimitState, noteSaveErrorKey } from '../src/lib/session-notes-client'
+
+describe('note limit and save error (spec 45 UI follow-up)', () => {
+  it('is quiet, then near at 90 percent, then at the limit', () => {
+    expect(noteLimitState(0, 2000)).toBe('ok')
+    expect(noteLimitState(1799, 2000)).toBe('ok')
+    expect(noteLimitState(1800, 2000)).toBe('near')
+    expect(noteLimitState(1999, 2000)).toBe('near')
+    expect(noteLimitState(2000, 2000)).toBe('at')
+  })
+  it('maps a 400 to the too long message and anything else to the retry message', () => {
+    expect(noteSaveErrorKey({ status: 400 })).toBe('studios.notes.tooLong')
+    expect(noteSaveErrorKey({ status: 500 })).toBe('studios.notes.failed')
+    expect(noteSaveErrorKey(new Error('offline'))).toBe('studios.notes.failed')
+    expect(noteSaveErrorKey(null)).toBe('studios.notes.failed')
+  })
+})

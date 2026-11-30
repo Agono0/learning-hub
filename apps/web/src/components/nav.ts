@@ -500,6 +500,7 @@ export const NAV: NavGroup[] = [
       { href: '/ideas', label: 'Ideas', icon: Lightbulb },
       { href: '/quotes', label: 'Quotes', icon: Quote },
       { href: '/analytics', label: 'Analytics', icon: Route },
+      { href: '/automations', label: 'Automations', icon: Zap, shortLabel: 'Automate' },
       { href: '/backup', label: 'Backup', icon: DatabaseBackup },
       { href: '/notifications', label: 'Notifications', icon: BellRing },
       { href: '/permissions', label: 'Permissions', icon: LockKeyhole },

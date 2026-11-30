@@ -271,7 +271,7 @@ export function RepresentationalFluencyStudio() {
         <button
           type="button"
           onClick={() => setView('multimodal_explorer')}
-          className={`p-3 rounded-xl border text-left transition-all ${
+          className={`p-3 rounded-xl border text-start transition-all ${
             view === 'multimodal_explorer'
               ? 'border-sky-500 bg-sky-50/40 dark:bg-sky-950/20 ring-1 ring-sky-500/40'
               : 'border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel)'
@@ -292,7 +292,7 @@ export function RepresentationalFluencyStudio() {
             setView('translation_crucible')
             setTranslationStartMs(Date.now())
           }}
-          className={`p-3 rounded-xl border text-left transition-all ${
+          className={`p-3 rounded-xl border text-start transition-all ${
             view === 'translation_crucible'
               ? 'border-violet-500 bg-violet-50/40 dark:bg-violet-950/20 ring-1 ring-violet-500/40'
               : 'border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel)'
@@ -310,7 +310,7 @@ export function RepresentationalFluencyStudio() {
         <button
           type="button"
           onClick={() => setView('fsrs_deck')}
-          className={`p-3 rounded-xl border text-left transition-all ${
+          className={`p-3 rounded-xl border text-start transition-all ${
             view === 'fsrs_deck'
               ? 'border-emerald-500 bg-emerald-50/40 dark:bg-emerald-950/20 ring-1 ring-emerald-500/40'
               : 'border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel)'
@@ -355,7 +355,7 @@ export function RepresentationalFluencyStudio() {
                 }}
               >
                 Test Translations
-                <ChevronRight className="w-4 h-4 ml-1 inline" />
+                <ChevronRight className="w-4 h-4 ms-1 inline rtl:-scale-x-100" />
               </Button>
             </div>
           </div>
@@ -545,7 +545,7 @@ export function RepresentationalFluencyStudio() {
               </Button>
               <Button variant="primary" onClick={() => setView('fsrs_deck')}>
                 View Translation Deck
-                <ChevronRight className="w-4 h-4 ml-1 inline" />
+                <ChevronRight className="w-4 h-4 ms-1 inline rtl:-scale-x-100" />
               </Button>
             </div>
           </div>
@@ -603,7 +603,7 @@ export function RepresentationalFluencyStudio() {
                           type="button"
                           disabled={isCompleted}
                           onClick={() => handleAnswerChallenge(challenge, opt)}
-                          className={`p-3 rounded-xl border text-left text-xs font-medium transition-all ${
+                          className={`p-3 rounded-xl border text-start text-xs font-medium transition-all ${
                             isCompleted
                               ? opt === challenge.correctTargetElement
                                 ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200 font-bold'
@@ -676,7 +676,7 @@ export function RepresentationalFluencyStudio() {
 
             <div className="flex flex-wrap items-center gap-2 max-w-full">
               <Button variant="secondary" onClick={handleCopyDeck}>
-                <Copy className="w-3.5 h-3.5 mr-1.5 inline" />
+                <Copy className="w-3.5 h-3.5 me-1.5 inline" />
                 {isDeckCopied ? 'Deck Copied!' : 'Copy Cards'}
               </Button>
               <Button
@@ -702,7 +702,7 @@ export function RepresentationalFluencyStudio() {
                 }}
               >
                 Next Problem
-                <ArrowRight className="w-4 h-4 ml-1 inline" />
+                <ArrowRight className="w-4 h-4 ms-1 inline rtl:-scale-x-100" />
               </Button>
             </div>
           </div>
