@@ -49,14 +49,14 @@ Repo checked at branch head `docs/product-spec-1`. Template: `../00-entry-templa
 - **Repo placement:** core `template-editor/commands.ts`, `patch.ts`, `history.ts` (new); db repo `packages/db/src/repos/template-drafts.ts` (new); schema and migration (new, placeholder number).
 - **Dependencies:** VTB-100.
 - **Acceptance:**
-  - [ ] Apply then undo returns the document to an identical value (deep equal) for every command.
-  - [ ] A move is one undo step.
-  - [ ] An invalid patch changes nothing.
-  - [ ] Autosave survives a reload.
-  - [ ] The inverse of every inverse equals the original patch.
+  - [x] Apply then undo returns the document to an identical value (deep equal) for every command. (`template-editor.test.ts` add/undo/redo and the property test over seeds.)
+  - [x] A move is one undo step. (`template-editor.test.ts`.)
+  - [x] An invalid patch changes nothing. (`template-editor.test.ts` rejects bad paths atomically.)
+  - [x] Autosave survives a reload. (Drafts store on the device: `template-widgets.test.ts` round trip and unreadable-data handling; the studio loads them on mount.)
+  - [x] The inverse of every inverse equals the original patch. (`template-editor.test.ts` normalizes add onto an existing key and checks the double inverse.)
 - **Test plan:** unit (property test: random command sequences, undo all returns the start), handler (draft save, revision conflict), UI.
 - **Sources:** Webstudio's article describes JSON patches for sync and an undo layer on top of Immer and Nanostores that groups changes into transactions (https://webstudio.is/blog/webstudios-architecture-an-overview, verified). We use patches and transactions as ideas; the implementation is ours and uses no part of their libraries' code beyond what a normal dependency would be. Whether to adopt the open source Immer library as a dependency is a decision for the implementer and is checked against the repo's dependency rules (`unknown`).
-- **Baseline:** `[ ]`.
+- **Baseline:** `[x]` commands, patches, undo, autosave and the property test shipped on this branch.
 - **Arabic and RTL:** Shortcut keys are the same in RTL. Undo and redo button order mirrors.
 
 ### VTB-220 Canvas, breakpoint bar and preview
@@ -125,7 +125,7 @@ Repo checked at branch head `docs/product-spec-1`. Template: `../00-entry-templa
 - **Repo placement:** `template-studio/Inspector.tsx`, `SettingsTab.tsx`, `BindingsTab.tsx` (new).
 - **Dependencies:** VTB-300, VTB-140.
 - **Acceptance:**
-  - [ ] Controls come from registry schema, not hand written per widget.
+  - [x] Controls come from registry schema, not hand written per widget. (`PropControl` builds every control from `entry.props`; `template-widgets.test.ts` checks every default passes its own check.)
   - [ ] Multi-select edit is one undo step.
   - [ ] Locked node is read-only.
 - **Test plan:** unit (schema to controls), UI.
