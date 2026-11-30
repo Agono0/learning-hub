@@ -105,13 +105,13 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Repo placement:** `packages/core/src/courses/versions.ts` (`new`).
 - **Dependencies:** LMS-091, LMS-074, LMS-050.
 - **Acceptance:**
-  - [ ] Every submission is kept as its own version.
-  - [ ] The graded version is stated and shown to the learner.
-  - [ ] A resubmission after the due time is late.
-  - [ ] Reopening after a grade is recorded.
+  - [x] Every submission is kept as its own version.
+  - [x] The graded version is stated and shown to the learner.
+  - [x] A resubmission after the due time is late.
+  - [x] Reopening after a grade is recorded.
 - **Test plan:** unit tests for version numbering and the graded pointer; a test that the previous files remain; a test that the late flag follows the version.
 - **Sources:** our design; grading restates LMS-050 in this folder.
-- **Baseline:** `[ ]` no versioning exists.
+- **Baseline:** `[x]` no versioning existed; versions exist now.
 - **Arabic and RTL:** The version list reads right to left with times in locale digits; the graded label is translated.
 
 ### LMS-094 Late policy stated before it is applied
@@ -133,13 +133,13 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Repo placement:** `packages/core/src/courses/late-policy.ts` (`new`, the computation as a pure function).
 - **Dependencies:** LMS-090, LMS-091, LMS-057.
 - **Acceptance:**
-  - [ ] The policy is visible before the deadline.
-  - [ ] The deduction arithmetic is shown to the learner.
-  - [ ] A hard cut off refuses with the cut off time in the learner's zone.
-  - [ ] An extension is recorded and the learner is told.
+  - [x] The policy is visible before the deadline.
+  - [x] The deduction arithmetic is shown to the learner.
+  - [x] A hard cut off refuses with the cut off time in the learner's zone.
+  - [x] An extension is recorded and the learner is told.
 - **Test plan:** unit tests for each policy kind with fixture times across a zone boundary; a test that the policy cannot change after a submission; a test for the extension path.
 - **Sources:** our design; the zone rule restates CAL-004 and the learner-facing honesty rule restates LMS-057.
-- **Baseline:** `[ ]` no late policy exists.
+- **Baseline:** `[x]` no late policy existed; the policy exists now.
 - **Arabic and RTL:** The policy line is translated and reads right to left; times use locale digits and the learner's zone label.
 
 ### LMS-095 Feedback a learner can act on
