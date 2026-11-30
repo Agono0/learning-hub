@@ -233,7 +233,7 @@ export function BlockEditor({
           checked,
         })
         setFocusId(key)
-      } else if (intent.kind === 'merge-back' && previousEl) {
+      } else if (intent.kind === 'merge-back' && previous && previousEl) {
         previousEl.value = previousValue + value
         heldText.current[block.id] = value
         setFocusId(previous.id)
@@ -265,7 +265,7 @@ export function BlockEditor({
           el.value = value.slice(0, intent.offset) + rest
           setPendingRow((row) => (row?.key === key ? null : row))
           setFocusId(block.id)
-        } else if (intent.kind === 'merge-back' && previousEl) {
+        } else if (intent.kind === 'merge-back' && previous && previousEl) {
           const joined = previousValue + value
           const current = previousEl.value
           previousEl.value =
