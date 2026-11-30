@@ -97,7 +97,7 @@ test('close-out card: skipping posts only the skip and moves to the next day', a
   const card = page.getByRole('region', { name: /close out/i })
   await expect(card).toBeVisible()
   // The card shows the newest finished day without a close-out. Skipping it moves on to the next older one.
-  const dayLine = card.getByText(/\d{4}-\d{2}-\d{2}/)
+  const dayLine = card.locator('bdi')
   const firstDay = await dayLine.innerText()
   await card.getByRole('button', { name: /skip/i }).click()
   await expect(dayLine).not.toHaveText(firstDay)
@@ -122,3 +122,39 @@ test('catch-up card: raising capacity changes the date, keeping hides it', async
   await page.reload()
   await expect(page.getByRole('region', { name: /catch up/i })).toBeHidden()
 })
+
+for (const look of LOOKS) {
+  const name = `${look.theme}${look.rtl ? ' rtl' : ''}`
+  test(`catch-up card: controls are reachable above the fixed nav (${name})`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 800 })
+    await prepare(page, look)
+    await seed(page)
+    await page.goto('/planner')
+    await applyLook(page, look)
+    const card = page.getByRole('region', { name: look.rtl ? /تعويض/ : /catch up/i })
+    await expect(card).toBeVisible()
+    // Close-out day is an isolated left-to-right run even in Arabic.
+    await expect(page.locator('bdi[dir="ltr"]').first()).toBeVisible()
+    await card.scrollIntoViewIfNeeded()
+    await card.evaluate((el) => el.scrollIntoView({ block: 'center' }))
+    await page.waitForTimeout(300)
+    // Every control must be the element actually hit at its centre, not covered by the fixed nav.
+    const controls = card.getByRole('button')
+    const n = await controls.count()
+    expect(n).toBeGreaterThan(1)
+    for (let i = 0; i < n; i++) {
+      const c = controls.nth(i)
+      await expect(c).toBeVisible()
+      const box = await c.boundingBox()
+      expect(box).not.toBeNull()
+      const hit = await c.evaluate((el) => {
+        const r = el.getBoundingClientRect()
+        const top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)
+        return !!top && (top === el || el.contains(top))
+      })
+      expect(hit).toBe(true)
+      expect(box!.y + box!.height).toBeLessThanOrEqual(800)
+    }
+    await page.screenshot({ path: shotPath('planner-cards', 'catch-up-viewport', look) })
+  })
+}

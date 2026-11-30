@@ -27,7 +27,8 @@ export const en: Record<string, string> = {
   'l6.closeOut.optional': 'Optional. You can skip.',
   'l6.closeOut.skip': 'Skip',
   'l6.closeOut.done.button': 'Done',
-  'l6.closeOut.note': 'Saved on this device only.',
+  'l6.closeOut.note':
+    'Your answer is saved with your other data and syncs between your devices. Skipping saves no answer.',
   'l6.closeOut.prompt.went-well': 'What went well today?',
   'l6.closeOut.prompt.got-in-the-way': 'What got in the way today?',
   'l6.closeOut.prompt.tomorrow-first': 'What is the first thing you want to do tomorrow?',
@@ -160,7 +161,7 @@ export const ar: Record<string, string> = {
   'l6.closeOut.optional': 'اختياري. يمكنك التخطي.',
   'l6.closeOut.skip': 'تخطَّ',
   'l6.closeOut.done.button': 'تم',
-  'l6.closeOut.note': 'يُحفظ على هذا الجهاز فقط.',
+  'l6.closeOut.note': 'تُحفظ إجابتك مع بياناتك الأخرى وتتزامن بين أجهزتك. التخطي لا يحفظ أي إجابة.',
   'l6.closeOut.prompt.went-well': 'ما الذي سار على ما يرام اليوم؟',
   'l6.closeOut.prompt.got-in-the-way': 'ما الذي أعاقك اليوم؟',
   'l6.closeOut.prompt.tomorrow-first': 'ما أول شيء تريد فعله غداً؟',

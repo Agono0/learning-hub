@@ -44,6 +44,8 @@ export function CloseOutCard() {
     setAnswer('')
   }
 
+  const [before = '', after = ''] = t('l6.closeOut.day', { day: '\u0000' }).split('\u0000')
+  const dayParts = [before, after]
   const left = unfinishedMinutes(pending)
   const stat = (label: string, value: number) => (
     <div className="rounded-2xl bg-black/5 px-3 py-2 dark:bg-white/5">
@@ -62,7 +64,12 @@ export function CloseOutCard() {
         <MoonStar className="h-4 w-4 text-indigo-500" aria-hidden />
         {t('l6.closeOut.title')}
       </h2>
-      <p className="mb-3 text-xs text-tertiary">{t('l6.closeOut.day', { day: pending.dayKey })}</p>
+      <p className="mb-3 text-xs text-tertiary">
+        {dayParts[0]}
+        {/* The ISO date keeps its own left-to-right order inside Arabic text. */}
+        <bdi dir="ltr">{pending.dayKey}</bdi>
+        {dayParts[1]}
+      </p>
       <div className="mb-3 grid grid-cols-3 gap-2">
         {stat(t('l6.closeOut.planned'), pending.plannedMinutes)}
         {stat(t('l6.closeOut.done'), pending.doneMinutes)}
