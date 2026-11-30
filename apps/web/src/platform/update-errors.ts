@@ -16,15 +16,20 @@ export function classifyUpdateError(err: unknown): UpdateFailureKind {
   return 'other'
 }
 
-export function updateFailureText(kind: UpdateFailureKind): string {
-  switch (kind) {
-    case 'verification':
-      return 'The update did not pass its safety check, so it was not installed. Your current version is untouched. Try again.'
-    case 'downgrade':
-      return 'That package is older than the version you have, so it was not installed.'
-    case 'network':
-      return 'The update could not be downloaded. Check your connection and try again.'
-    default:
-      return 'The update could not be installed. Your current version is untouched. Try again.'
-  }
+/** The catalog key for a failure kind (lanes/l8-platform-a11y.ts). */
+export function updateFailureKey(kind: UpdateFailureKind): string {
+  return `update.fail.${kind}`
+}
+
+const EN: Record<UpdateFailureKind, string> = {
+  verification:
+    'The update did not pass its safety check, so it was not installed. Your current version is untouched. Try again.',
+  downgrade: 'That package is older than the version you have, so it was not installed.',
+  network: 'The update could not be downloaded. Check your connection and try again.',
+  other: 'The update could not be installed. Your current version is untouched. Try again.',
+}
+
+/** Plain copy for a failure; pass a translator to get the learner's language. */
+export function updateFailureText(kind: UpdateFailureKind, t?: (key: string) => string): string {
+  return t ? t(updateFailureKey(kind)) : EN[kind]
 }

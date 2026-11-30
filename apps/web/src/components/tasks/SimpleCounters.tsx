@@ -17,7 +17,8 @@
 import React, { useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Archive, Plus, RotateCcw, Trash2, Undo2 } from 'lucide-react'
-import { counterStreak, countSkippedLogs } from '@learning-hub/core'
+import { counterStreak, countSkippedLogs, createTranslator } from '@learning-hub/core'
+import { useStoredSetting } from '@/lib/settings-store'
 import { apiGet, apiSend } from '@/lib/transport'
 import { Badge, Button, EmptyState, Skeleton, TextField } from '@/ui'
 import { cx } from '@/ui/cx'
@@ -61,6 +62,8 @@ function CounterCard({
   today: string
   onChanged: () => void
 }) {
+  const locale = useStoredSetting<string>('language.locale')
+  const { t } = useMemo(() => createTranslator(locale), [locale])
   const detail = useQuery({
     queryKey: ['tasks-counters', counter.id, 'logs'],
     queryFn: () => apiGet<CounterDetailResponse>(`/api/tasks-counters/${counter.id}`),
@@ -111,7 +114,7 @@ function CounterCard({
             className="min-h-[44px] px-2"
             onClick={() => undoM.mutate()}
             loading={undoM.isPending}
-            aria-label={`Undo the last tap on ${counter.label}`}
+            aria-label={t('counter.undo', { label: counter.label })}
           >
             <Undo2 className="size-4" aria-hidden />
           </Button>
@@ -125,13 +128,12 @@ function CounterCard({
       </div>
       {(tapM.isError || undoM.isError) && (
         <p role="alert" className="text-xs text-status-warning-text">
-          That did not save. Try again.
+          {t('counter.saveFailed')}
         </p>
       )}
       {skipped > 0 && (
         <p className="text-xs text-tertiary">
-          {skipped} {skipped === 1 ? 'entry was' : 'entries were'} skipped in the totals because the
-          data looked wrong.
+          {skipped === 1 ? t('counter.skippedOne') : t('counter.skippedMany', { count: skipped })}
         </p>
       )}
       <div className="flex gap-1.5">

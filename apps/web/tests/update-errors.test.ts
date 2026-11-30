@@ -16,3 +16,17 @@ describe('updater failure kinds (spec 25/10 PLAT-156)', () => {
     expect(updateFailureText('downgrade')).toMatch(/older/)
   })
 })
+
+describe('updater failure copy in Arabic', () => {
+  it('uses the catalog when a translator is passed', async () => {
+    const { createTranslator } = await import('@learning-hub/core')
+    const ar = createTranslator('ar')
+    for (const kind of ['verification', 'downgrade', 'network', 'other'] as const) {
+      const text = updateFailureText(kind, ar.t)
+      expect(text).not.toBe(updateFailureText(kind))
+      expect(text).toMatch(/[\u0600-\u06FF]/)
+    }
+    const en = createTranslator('en')
+    expect(updateFailureText('network', en.t)).toBe(updateFailureText('network'))
+  })
+})
