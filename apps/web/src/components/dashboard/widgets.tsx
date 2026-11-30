@@ -19,6 +19,7 @@
  * SSR-safe — the HTML always shows the final state; animation is client-side
  * only.
  */
+import { DASHBOARD_ORDER_KEY, mergeWidgetOrder, parseSavedOrder } from './widget-order'
 import React from 'react'
 import Link from 'next/link'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -880,11 +881,8 @@ export function useDashboardWidgets(): {
 
   React.useEffect(() => {
     try {
-      const saved = window.localStorage.getItem('lh-dashboard-order')
-      if (saved) {
-        const parsed = JSON.parse(saved) as string[]
-        if (Array.isArray(parsed)) setOrderState(parsed)
-      }
+      const saved = parseSavedOrder(window.localStorage.getItem(DASHBOARD_ORDER_KEY))
+      if (saved) setOrderState(saved)
     } catch {
       /* fresh install */
     }
@@ -901,22 +899,12 @@ export function useDashboardWidgets(): {
   }))
 
   const all = [...BUILT_IN_WIDGETS, ...pluginWidgets]
-  const byId = new Map(all.map((w) => [w.id, w]))
-  // Saved order first (known ids only), then any new widgets appended.
-  const ordered: WidgetDef[] = []
-  for (const id of order) {
-    const w = byId.get(id)
-    if (w) {
-      ordered.push(w)
-      byId.delete(id)
-    }
-  }
-  for (const w of byId.values()) ordered.push(w)
+  const ordered = mergeWidgetOrder(order, all)
 
   const setOrder = (ids: string[]) => {
     setOrderState(ids)
     try {
-      window.localStorage.setItem('lh-dashboard-order', JSON.stringify(ids))
+      window.localStorage.setItem(DASHBOARD_ORDER_KEY, JSON.stringify(ids))
     } catch {
       /* private mode */
     }
