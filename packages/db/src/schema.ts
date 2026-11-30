@@ -2013,6 +2013,7 @@ export const userWorldSettings = table('user_world_settings', {
   integrationMode: text('integration_mode').notNull().default('dedicated'),
   soundscape: text('soundscape').notNull().default('none'),
   lowPolyQuality: text('low_poly_quality').notNull().default('high'),
+  calmSky: integer('calm_sky', { mode: 'boolean' }).notNull().default(false),
   updatedAt: text('updated_at')
     .notNull()
     .$defaultFn(() => new Date().toISOString()),

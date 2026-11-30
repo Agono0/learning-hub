@@ -118,6 +118,7 @@ export const worldSettingsSchema = z.object({
   integrationMode: worldIntegrationModeSchema.default('dedicated'),
   soundscape: worldSoundscapeSchema.default('none'),
   lowPolyQuality: z.enum(['high', 'medium', 'low']).default('high'),
+  calmSky: z.boolean().default(false),
 })
 
 export type WorldSettings = z.infer<typeof worldSettingsSchema>

@@ -11,6 +11,8 @@ export interface Atmosphere {
   group: THREE.Group
   update: (deltaSeconds: number, elapsed: number) => void
   applyMood: (preset: WorldMoodPreset) => void
+  /** Calm sky: no clouds and no fireflies (spec 07/MKT-39603). */
+  setCalm: (calm: boolean) => void
   dispose: () => void
 }
 
@@ -208,7 +210,11 @@ export function createAtmosphere(cloudCount = 7, fireflyCount = 44): Atmosphere 
 
   group.add(sky.mesh, clouds.group, stars.points, fireflies.points)
 
+  let calm = false
+  let lastPreset: WorldMoodPreset | null = null
+
   function applyMood(preset: WorldMoodPreset) {
+    lastPreset = preset
     const u = sky.uniforms
     ;(u.uTop.value as THREE.Color).setHex(preset.skyTop)
     ;(u.uHorizon.value as THREE.Color).setHex(preset.skyHorizon)
@@ -219,13 +225,19 @@ export function createAtmosphere(cloudCount = 7, fireflyCount = 44): Atmosphere 
 
     stars.material.opacity = preset.night ? 0.9 : 0
     fireflies.material.opacity = preset.night ? 0.7 : 0
-    clouds.group.visible = !preset.night || cloudCount > 0
+    clouds.group.visible = !calm && (!preset.night || cloudCount > 0)
+    fireflies.points.visible = !calm
+  }
+
+  function setCalm(next: boolean) {
+    calm = next
+    if (lastPreset) applyMood(lastPreset)
   }
 
   function update(delta: number, elapsed: number) {
-    clouds.update(delta)
+    if (!calm) clouds.update(delta)
     stars.points.rotation.y += delta * 0.004
-    if (fireflies.material.opacity > 0) fireflies.update(elapsed, delta)
+    if (!calm && fireflies.material.opacity > 0) fireflies.update(elapsed, delta)
   }
 
   function dispose() {
@@ -236,5 +248,5 @@ export function createAtmosphere(cloudCount = 7, fireflyCount = 44): Atmosphere 
     fireflies.points.geometry.dispose()
   }
 
-  return { group, update, applyMood, dispose }
+  return { group, update, applyMood, setCalm, dispose }
 }

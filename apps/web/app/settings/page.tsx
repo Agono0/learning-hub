@@ -1885,6 +1885,7 @@ function WorldSettingsSection() {
   const [integrationMode, setIntegrationMode] = useState<WorldIntegrationMode>('dedicated')
   const [soundscape, setSoundscape] = useState<WorldSoundscape>('none')
   const [quality, setQuality] = useState<'high' | 'medium' | 'low'>('high')
+  const [calmSky, setCalmSky] = useState(false)
 
   const settingsQuery = useQuery<{
     ok: boolean
@@ -1894,6 +1895,7 @@ function WorldSettingsSection() {
       integrationMode: WorldIntegrationMode
       soundscape: WorldSoundscape
       lowPolyQuality?: 'high' | 'medium' | 'low'
+      calmSky?: boolean
     }
   }>({
     queryKey: ['world-settings'],
@@ -1908,10 +1910,11 @@ function WorldSettingsSection() {
       setIntegrationMode(s.integrationMode)
       setSoundscape(s.soundscape)
       if (s.lowPolyQuality) setQuality(s.lowPolyQuality)
+      setCalmSky(Boolean(s.calmSky))
     }
   }, [settingsQuery.data])
 
-  const saveSettings = async (patch: Record<string, string>) => {
+  const saveSettings = async (patch: Record<string, string | boolean>) => {
     try {
       await apiSend('/api/world/settings', 'POST', patch)
       toast({ title: '3D world preference saved', tone: 'success' })
@@ -2037,6 +2040,22 @@ function WorldSettingsSection() {
                   { value: 'high', label: 'High', hint: 'Full detail.' },
                   { value: 'medium', label: 'Medium', hint: 'Fewer effects.' },
                   { value: 'low', label: 'Low', hint: 'Helps older machines.' },
+                ]}
+              />
+            </div>
+
+            <div>
+              <div className="label mb-1.5 block">Sky</div>
+              <ChipPicker<'lively' | 'calm'>
+                label="Sky"
+                value={calmSky ? 'calm' : 'lively'}
+                onChange={(next) => {
+                  setCalmSky(next === 'calm')
+                  void saveSettings({ calmSky: next === 'calm' })
+                }}
+                items={[
+                  { value: 'lively', label: 'Lively', hint: 'Clouds drift, fireflies glow.' },
+                  { value: 'calm', label: 'Calm', hint: 'No clouds or fireflies moving.' },
                 ]}
               />
             </div>

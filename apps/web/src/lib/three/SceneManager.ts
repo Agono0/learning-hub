@@ -83,6 +83,7 @@ export class WorldSceneManager {
   private decorGroup = new THREE.Group()
   private decorInstances: DecorInstance[] = []
   private atmosphere: Atmosphere
+  private calmSky = false
 
   private hemiLight: THREE.HemisphereLight
   private sunLight: THREE.DirectionalLight
@@ -394,6 +395,12 @@ export class WorldSceneManager {
     this.updateCameraTarget()
   }
 
+  /** Calm sky: hides clouds and fireflies, and survives a quality rebuild. */
+  public setCalmSky(calm: boolean) {
+    this.calmSky = calm
+    this.atmosphere.setCalm(calm)
+  }
+
   /** Re-skins the whole atmosphere + light rig for an app palette mood. */
   public setMood(moodId: string) {
     this.mood = resolveWorldMood(moodId)
@@ -449,6 +456,7 @@ export class WorldSceneManager {
       this.atmosphere.dispose()
       this.atmosphere = createAtmosphere(profile.clouds, profile.fireflies)
       this.atmosphere.applyMood(this.mood)
+      this.atmosphere.setCalm(this.calmSky)
       this.scene.add(this.atmosphere.group)
     }
     if (change.disableBloom) {

@@ -82,6 +82,7 @@ interface WorldState {
     integrationMode: 'dedicated' | 'focus_embedded' | 'hud_modal'
     soundscape: 'none' | 'birds' | 'rain' | 'fire' | 'wind'
     lowPolyQuality: 'high' | 'medium' | 'low'
+    calmSky?: boolean
   }
 }
 
@@ -563,6 +564,7 @@ export default function WorldPage() {
               equippedSkin={worldState?.avatar.equippedSkin}
               soundscape={soundscape}
               lowPolyQuality={worldState?.settings.lowPolyQuality ?? 'high'}
+              calmSky={worldState?.settings.calmSky ?? false}
               mood={palette}
               plantedPlots={worldState?.plots}
               unlockedDecor={unlockedDecor}

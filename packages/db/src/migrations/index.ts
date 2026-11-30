@@ -69,6 +69,7 @@ import { linkFragmentsMigration } from './061-link-fragments'
 import { noteSystemMigration } from './062-note-system'
 import { vaultFilesCanvasesMigration } from './063-vault-files-canvases'
 import { reviewTargetMigration } from './076-review-target'
+import { calmSkyMigration } from './077-calm-sky'
 import { spatialAttemptsMigration } from './130-spatial-attempts'
 import { dualCodingSketchesMigration } from './131-dual-coding-sketches'
 import type { Migration } from './runner'
@@ -144,6 +145,7 @@ export const MIGRATIONS: readonly Migration[] = [
   noteSystemMigration,
   vaultFilesCanvasesMigration,
   reviewTargetMigration,
+  calmSkyMigration,
   spatialAttemptsMigration,
   dualCodingSketchesMigration,
 ]
