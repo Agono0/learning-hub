@@ -236,6 +236,46 @@ export const en: Record<string, string> = {
   'sessions.scope.note':
     'As built: sessions are stored with the two clocks (30 days absolute, 14 days idle for a browser), the device label and a coarse region. Sign-in is not built yet, so nothing issues sessions on its own, and the region check is not wired.',
   'sessions.nav': 'Sessions',
+
+  'quarantine.title': 'Held files',
+  'quarantine.subtitle':
+    'Uploads are stored but not served until a scan says they are clean. This is what is being held, and what never reported.',
+  'quarantine.pick.workspace': 'Workspace',
+  'quarantine.summary':
+    '{pending} waiting, {clean} clean, {blocked} blocked, {unscannable} could not be scanned.',
+  'quarantine.queue.heading': 'Put a file on hold',
+  'quarantine.queue.field.fileId': 'File id',
+  'quarantine.queue.field.fileIdHint':
+    'Uploads do this in the same transaction that writes the file; until uploads exist, name the file here.',
+  'quarantine.queue.action': 'Hold this file',
+  'quarantine.queue.done': '"{id}" is held until a scan reports.',
+  'quarantine.state.pending': 'Being checked',
+  'quarantine.state.clean': 'Clean',
+  'quarantine.state.blocked': 'Blocked',
+  'quarantine.state.unscannable': 'Could not be scanned',
+  'quarantine.denied.pending':
+    'Not openable yet: the check is still running, for everyone including you.',
+  'quarantine.denied.blocked':
+    'Not openable: the check found something and this file stays closed.',
+  'quarantine.denied.unscannable': 'Not openable: the check could not read this file.',
+  'quarantine.row.queued': 'queued {time}',
+  'quarantine.row.transitions': '{n} recorded steps',
+  'quarantine.action.clean': 'Mark clean',
+  'quarantine.action.blocked': 'Mark blocked',
+  'quarantine.action.unscannable': 'Mark unscannable',
+  'quarantine.stuck.title': 'A check never reported',
+  'quarantine.stuck':
+    '{n} files have been waiting longer than the queue allows. Their scans did not run.',
+  'quarantine.empty.title': 'Nothing is being held',
+  'quarantine.empty.body':
+    'Every file in this workspace has finished its check. New uploads appear here until they do.',
+  'quarantine.error.title': 'The held files did not load',
+  'quarantine.error.body': 'Nothing changed. Try again.',
+  'quarantine.error.retry': 'Try again',
+  'quarantine.error.load': 'The held files did not load.',
+  'quarantine.scope.note':
+    'As built: the state, its recorded steps and the serve rule exist. No scanner runs yet and uploads do not call this on their own, so results are applied here by hand.',
+  'quarantine.nav': 'Held files',
 }
 
 export const ar: Record<string, string> = {
@@ -460,4 +500,41 @@ export const ar: Record<string, string> = {
   'sessions.scope.note':
     'كما بُني: تُحفظ الجلسات بالمؤقتين (30 يومًا مدة قصوى، و14 يومًا خمول للمتصفح)، واسم الجهاز، ومنطقة تقريبية. تسجيل الدخول غير مبني بعد، فلا شيء ينشئ الجلسات تلقائيًا، وفحص المنطقة غير موصول.',
   'sessions.nav': 'الجلسات',
+
+  'quarantine.title': 'الملفات المحتجزة',
+  'quarantine.subtitle':
+    'تُحفظ الملفات المرفوعة ولا تُقدَّم حتى يقول الفحص إنها سليمة. هذه قائمة ما هو محتجز، وما لم يُبلَّغ عنه.',
+  'quarantine.pick.workspace': 'مساحة العمل',
+  'quarantine.summary':
+    '{pending} في الانتظار، {clean} سليمة، {blocked} محجوبة، {unscannable} تعذّر فحصها.',
+  'quarantine.queue.heading': 'احجز ملفًا',
+  'quarantine.queue.field.fileId': 'معرّف الملف',
+  'quarantine.queue.field.fileIdHint':
+    'الرفع يفعل هذا في المعاملة نفسها التي تكتب سجل الملف؛ وإلى أن يوجد رفع، اذكر الملف هنا.',
+  'quarantine.queue.action': 'احجز هذا الملف',
+  'quarantine.queue.done': '«{id}» محتجز حتى يُبلَّغ عن فحصه.',
+  'quarantine.state.pending': 'قيد الفحص',
+  'quarantine.state.clean': 'سليم',
+  'quarantine.state.blocked': 'محجوب',
+  'quarantine.state.unscannable': 'تعذّر فحصه',
+  'quarantine.denied.pending': 'لا يُفتح بعد: الفحص جارٍ، للجميع بما فيهم أنت.',
+  'quarantine.denied.blocked': 'لا يُفتح: وجد الفحص شيئًا، ويبقى هذا الملف مغلقًا.',
+  'quarantine.denied.unscannable': 'لا يُفتح: لم يستطع الفحص قراءة هذا الملف.',
+  'quarantine.row.queued': 'حُجز {time}',
+  'quarantine.row.transitions': '{n} خطوة مسجّلة',
+  'quarantine.action.clean': 'تعليمه سليمًا',
+  'quarantine.action.blocked': 'تعليمه محجوبًا',
+  'quarantine.action.unscannable': 'تعليمه غير قابل للفحص',
+  'quarantine.stuck.title': 'فحص لم يُبلَّغ عنه',
+  'quarantine.stuck': '{n} ملفات تنتظر أطول مما يسمح به الطابور. لم تُشغَّل فحوصها.',
+  'quarantine.empty.title': 'لا شيء محتجز',
+  'quarantine.empty.body':
+    'كل ملفات مساحة العمل هذه أنهت فحصها. تظهر الملفات الجديدة هنا حتى تنتهي.',
+  'quarantine.error.title': 'لم تُحمَّل الملفات المحتجزة',
+  'quarantine.error.body': 'لم يتغيّر شيء. جرّب مرة أخرى.',
+  'quarantine.error.retry': 'أعد المحاولة',
+  'quarantine.error.load': 'لم تُحمَّل الملفات المحتجزة.',
+  'quarantine.scope.note':
+    'كما بُني: الحالة وخطواتها المسجّلة وقاعدة التقديم موجودة. لا فاحص يعمل بعد، والرفع لا يستدعي هذا تلقائيًا، لذلك تُطبَّق النتائج هنا يدويًا.',
+  'quarantine.nav': 'الملفات المحتجزة',
 }
