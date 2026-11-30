@@ -22,6 +22,8 @@ import {
   expireAccessRequests,
   findOpenAccessRequest,
   getLinkIndexState,
+  getAccessRequest,
+  getPageGrant,
   getPagePermissionSettings,
   grantGuestPage,
   initDb,
@@ -31,6 +33,7 @@ import {
   listGuestPages,
   listMentionedThreadIds,
   listPageDiscussion,
+  listPageGrants,
   listPageGuests,
   listPageSuggestions,
   listPendingMentions,
@@ -38,6 +41,8 @@ import {
   markMentionsNotified,
   markPageSuggestionsStale,
   pageWorkspaces,
+  removePageGrant,
+  setPageGrant,
   pruneLinkIndexRows,
   rebasePageSuggestion,
   removePageGuest,
@@ -239,6 +244,34 @@ describe('page permission settings', () => {
     const rotated = rotatePageLink({ pageId: PAGE, address: 'https://x/new' }, { db, now: 220 })
     expect(rotated.linkAddress).toBe('https://x/new')
     expect(rotated.linkState).toBe('workspace')
+  })
+})
+
+describe('direct share rows', () => {
+  it('adds a person, changes the level in place, lists and removes them', () => {
+    expect(listPageGrants(PAGE, { db })).toEqual([])
+    const first = setPageGrant(
+      { pageId: PAGE, principalId: 'u20', level: 'view' },
+      { db, now: 230 },
+    )
+    expect(first.level).toBe('view')
+    expect(first.createdAt).toBe(230)
+
+    const changed = setPageGrant(
+      { pageId: PAGE, principalId: 'u20', level: 'edit' },
+      { db, now: 240 },
+    )
+    expect(changed.level).toBe('edit')
+    // The upsert keeps the first row, so the dialog order does not jump.
+    expect(changed.createdAt).toBe(230)
+    expect(getPageGrant({ pageId: PAGE, principalId: 'u20' }, { db })?.level).toBe('edit')
+
+    setPageGrant({ pageId: PAGE, principalId: 'u21', level: 'comment' }, { db, now: 250 })
+    expect(listPageGrants(PAGE, { db }).map((row) => row.principalId)).toEqual(['u20', 'u21'])
+
+    expect(removePageGrant({ pageId: PAGE, principalId: 'u20' }, { db })).toBe(true)
+    expect(removePageGrant({ pageId: PAGE, principalId: 'u20' }, { db })).toBe(false)
+    expect(getPageGrant({ pageId: PAGE, principalId: 'u20' }, { db })).toBeNull()
   })
 })
 

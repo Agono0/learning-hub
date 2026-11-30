@@ -154,3 +154,13 @@ export function listOpenAccessRequests(
     .all()
     .map(toRecord)
 }
+
+/** One request by id, for the decision route that only holds its id. */
+export function getAccessRequest(
+  id: string,
+  opts: { db?: LearningHubDB } = {},
+): AccessRequestRecord | null {
+  const db = opts.db ?? getDb()
+  const row = db.select().from(accessRequests).where(eq(accessRequests.id, id)).all()[0]
+  return row ? toRecord(row) : null
+}

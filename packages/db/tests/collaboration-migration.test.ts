@@ -54,6 +54,7 @@ describe('070 to 075 collaboration tables', () => {
         'link_index_rows',
         'link_index_state',
         'page_permission_settings',
+        'page_share_grants',
       ]),
     )
   })
@@ -76,6 +77,17 @@ describe('070 to 075 collaboration tables', () => {
       content_hashes: string
     }[]
     expect(state).toEqual([{ content_hashes: '{}' }])
+  })
+
+  it('cascades a page delete to its direct share rows', () => {
+    const raw = open()
+    runMigrations(raw, MIGRATIONS)
+    raw.exec(`
+      INSERT INTO page_share_grants (page_id, principal_id, level, created_at)
+        VALUES ('p1', 'u2', 'comment', 1);
+      DELETE FROM workspace_pages WHERE id = 'p1';
+    `)
+    expect(raw.prepare('SELECT page_id FROM page_share_grants').all()).toEqual([])
   })
 
   it('cascades a thread delete to its comments and mentions', () => {
