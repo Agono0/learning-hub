@@ -10,26 +10,26 @@ import { z } from 'zod'
 import {
   buildWorkspaceArchive,
   pagePath,
+  planWorkspaceRestore,
   readWorkspaceArchive,
   verifyReportText,
   verifyWorkspaceArchive,
 } from '@learning-hub/core/pages/index'
-import { getStoredPage, listStoredPages, storedLinkGraph } from '@learning-hub/db'
+import { createStoredPage, getStoredPage, listStoredPages, storedLinkGraph } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
 import { pageScope } from '../../pages/_collab'
 
 /** The schema number a backup records: bump when a restore would need a migration. */
 export const BACKUP_SCHEMA_VERSION = 1
 
-const body = z
-  .object({
-    action: z.literal('verify'),
-    archive: z
-      .string()
-      .min(1)
-      .max(64 * 1024 * 1024),
-  })
-  .strict()
+const archive = z
+  .string()
+  .min(1)
+  .max(64 * 1024 * 1024)
+const body = z.discriminatedUnion('action', [
+  z.object({ action: z.literal('verify'), archive }).strict(),
+  z.object({ action: z.literal('restore'), archive, mode: z.literal('merge').optional() }).strict(),
+])
 
 export const GET = withRoute(async (req: Request) => {
   const workspaceId = pageScope(req)
@@ -69,9 +69,22 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  pageScope(req)
+  const workspaceId = pageScope(req)
   const input = await readJson(req, body)
   const bytes = Uint8Array.from(Buffer.from(input.archive, 'base64'))
+  if (input.action === 'restore') {
+    // A restore refuses an archive it cannot verify: nothing is written on a failed check.
+    const plan = planWorkspaceRestore(bytes)
+    if (!plan.ok) return Response.json({ error: plan.reason, created: 0 }, { status: 409 })
+    const created = plan.pages.map(
+      (page) => createStoredPage({ workspaceId, title: page.title, markdown: page.markdown }).id,
+    )
+    return Response.json({
+      created: created.length,
+      titles: plan.pages.map((page) => page.title),
+      mode: input.mode ?? 'merge',
+    })
+  }
   const report = verifyWorkspaceArchive(bytes)
   const read = readWorkspaceArchive(bytes)
   return Response.json({

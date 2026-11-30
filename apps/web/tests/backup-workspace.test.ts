@@ -66,6 +66,45 @@ it('verifies the archive it just made', async () => {
   expect(body.text).toContain('verdict: verified')
 })
 
+it('restores the pages of one workspace into another', async () => {
+  const from = await setup('From')
+  const bytes = new Uint8Array(
+    await (await H.backup.GET(req(`backup/workspace?${from.scope}`))).arrayBuffer(),
+  )
+  const { workspace: into } = await (
+    await H.workspaces.POST(req('workspaces', 'POST', { action: 'create', name: 'Into' }))
+  ).json()
+  const intoScope = `workspaceId=${into.id}`
+  const res = await H.backup.POST(
+    req(`backup/workspace?${intoScope}`, 'POST', {
+      action: 'restore',
+      mode: 'merge',
+      archive: toBase64(bytes),
+    }),
+  )
+  expect(res.status).toBe(200)
+  const body = await res.json()
+  expect(body.created).toBe(2)
+  const { pages } = await (await H.pages.GET(req(`pages?${intoScope}`))).json()
+  const titles = pages.map((p: { title: string }) => p.title).sort()
+  expect(titles).toEqual(['Source', 'Target'])
+})
+
+it('refuses to restore from a file it cannot verify', async () => {
+  const { scope } = await setup('Refuse')
+  const res = await H.backup.POST(
+    req(`backup/workspace?${scope}`, 'POST', {
+      action: 'restore',
+      mode: 'merge',
+      archive: toBase64(new Uint8Array([1, 2, 3])),
+    }),
+  )
+  expect(res.status).toBe(409)
+  const body = await res.json()
+  expect(body.error).toBe('no-manifest')
+  expect(body.created).toBe(0)
+})
+
 it('reports a file that is not a backup instead of throwing', async () => {
   const { scope } = await setup('Garbage')
   const res = await H.backup.POST(

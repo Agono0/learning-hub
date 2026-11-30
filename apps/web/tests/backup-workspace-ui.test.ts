@@ -53,3 +53,25 @@ describe('workspace backup panel', () => {
     expect(html).toContain('disabled=""')
   })
 })
+
+describe('restoring from a backup file', () => {
+  it('offers the restore input with the merge note', () => {
+    const html = render()
+    expect(html).toContain('Restore pages from a backup file')
+    expect(html).toContain('Nothing already here is changed.')
+  })
+
+  it('says how many pages came back', () => {
+    const html = renderToStaticMarkup(
+      React.createElement(WorkspaceBackupView, { restored: 2, onRestore: () => {} }),
+    )
+    expect(html).toContain('Restored 2 pages.')
+  })
+
+  it('names the reason nothing was restored', () => {
+    const html = renderToStaticMarkup(
+      React.createElement(WorkspaceBackupView, { refused: 'unverified', onRestore: () => {} }),
+    )
+    expect(html).toContain('the file does not match its manifest')
+  })
+})

@@ -338,6 +338,14 @@ export const en: Record<string, string> = {
   'backup.workspace.failed': '{missing} missing, {corrupt} corrupt.',
   'backup.workspace.no-manifest': 'That file has no manifest, so it is not a backup.',
   'backup.workspace.error': 'The file could not be read.',
+  'backup.workspace.restore': 'Restore pages from a backup file',
+  'backup.workspace.restore-hint':
+    'Pages are added to this workspace. Nothing already here is changed.',
+  'backup.workspace.restored': 'Restored {count} pages.',
+  'backup.workspace.restore-refused': 'Nothing was restored: {reason}.',
+  'backup.workspace.reason-no-manifest': 'the file is not a backup',
+  'backup.workspace.reason-unverified': 'the file does not match its manifest',
+  'backup.workspace.reason-empty': 'the file has no pages',
 }
 
 export const ar: Record<string, string> = {
@@ -672,4 +680,11 @@ export const ar: Record<string, string> = {
   'backup.workspace.failed': '{missing} مفقود، {corrupt} تالف.',
   'backup.workspace.no-manifest': 'هذا الملف بلا بيان، فليس نسخة احتياطية.',
   'backup.workspace.error': 'تعذر قراءة الملف.',
+  'backup.workspace.restore': 'استعد الصفحات من ملف نسخة احتياطية',
+  'backup.workspace.restore-hint': 'تُضاف الصفحات إلى هذه المساحة. لا يتغير شيء موجود.',
+  'backup.workspace.restored': 'استُعيدت {count} صفحة.',
+  'backup.workspace.restore-refused': 'لم يُستعد شيء: {reason}.',
+  'backup.workspace.reason-no-manifest': 'الملف ليس نسخة احتياطية',
+  'backup.workspace.reason-unverified': 'الملف لا يطابق بيانه',
+  'backup.workspace.reason-empty': 'الملف بلا صفحات',
 }
