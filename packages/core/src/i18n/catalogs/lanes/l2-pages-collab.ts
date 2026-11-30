@@ -401,7 +401,7 @@ export const en: Record<string, string> = {
   'pages.new.settings.inbox': 'Inbox, or the workspace root',
   'pages.new.settings.title-template': 'Title template',
   'pages.new.settings.tokens':
-    'Tokens: {{date}}, {{date:YYYY-MM-DD}}, {{time}}, {{counter}}. Anything else stays as written.',
+    'Tokens: {open}date{close}, {open}date:YYYY-MM-DD{close}, {open}time{close}, {open}counter{close}. Anything else stays as written.',
   'pages.new.settings.preview': 'A new page will be called {title}',
   'pages.new.settings.default-template': 'Start from a template',
   'pages.new.settings.none': 'No template',
@@ -859,7 +859,7 @@ export const ar: Record<string, string> = {
   'pages.new.settings.inbox': 'الوارد، أو جذر مساحة العمل',
   'pages.new.settings.title-template': 'قالب العنوان',
   'pages.new.settings.tokens':
-    'الرموز: {{date}}، {{date:YYYY-MM-DD}}، {{time}}، {{counter}}. وأي شيء آخر يبقى كما كُتب.',
+    'الرموز: {open}date{close}، {open}date:YYYY-MM-DD{close}، {open}time{close}، {open}counter{close}. وأي شيء آخر يبقى كما كُتب.',
   'pages.new.settings.preview': 'ستُسمى الصفحة الجديدة {title}',
   'pages.new.settings.default-template': 'ابدأ من قالب',
   'pages.new.settings.none': 'بلا قالب',

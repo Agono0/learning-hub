@@ -95,7 +95,9 @@ export function NewPageSettingsView({
           onChange={(event) => onChange?.({ titleTemplate: event.target.value })}
           data-testid="new-page-settings-template"
         />
-        <span className="mt-1 block text-xs opacity-70">{t('pages.new.settings.tokens')}</span>
+        <span className="mt-1 block text-xs opacity-70">
+          {t('pages.new.settings.tokens', { open: '{', close: '}' })}
+        </span>
       </label>
       {preview.length > 0 ? (
         <p role="status" className="text-sm" data-testid="new-page-settings-preview">
