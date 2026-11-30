@@ -26,6 +26,17 @@ async function settle(page: Page, theme: 'light' | 'dark') {
   // Measure the resting page, not a frame of the page fade or a list entrance.
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.waitForLoadState('networkidle')
+  // networkidle only means the network went quiet; hydration can still be running, and a class
+  // toggle during that long task leaves every transition on the page pending with no frame to
+  // start them. Wait for a rendered page and two animation frames before touching the class.
+  await page.waitForLoadState('load')
+  await page.waitForSelector('main', { state: 'attached' })
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+      ),
+  )
   // Watch <html> while the page settles: a class, style or data attribute written after the toggle
   // is what restarts colour transitions, and the log names it instead of leaving a guess.
   await page.evaluate(() => {

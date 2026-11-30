@@ -130,6 +130,7 @@ export * from './notification-snoozes'
 export * as adminExportRepo from './admin-export'
 export { exportRoster, exportAuditLog, listAuditExports, listExportContext } from './admin-export'
 export * as automationHealthRepo from './automation-health'
+export * as automationMessagesRepo from './automation-messages'
 
 export * from './template-builder'
 
