@@ -161,9 +161,9 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Repo placement:** `packages/core/src/grading/feedback.ts` (`new`).
 - **Dependencies:** LMS-074, LMS-093, LMS-050.
 - **Acceptance:**
-  - [ ] Each note is attached to its criterion.
-  - [ ] The total is shown with how it was reached.
-  - [ ] Feedback is invisible until released.
+  - [x] Each note is attached to its criterion.
+  - [x] The total is shown with how it was reached.
+  - [x] Feedback is invisible until released.
   - [ ] No comparison with other learners appears.
 - **Test plan:** unit tests for the total derivation; an access test before release; a test that the note cap is enforced.
 - **Sources:** our design; the rubric restates LMS-074.
@@ -189,9 +189,9 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Repo placement:** `packages/core/src/grading/changes.ts` (`new`).
 - **Dependencies:** LMS-095, LMS-041, LMS-067.
 - **Acceptance:**
-  - [ ] A regrade keeps the previous total.
-  - [ ] The learner is told with the new value and that the old was replaced.
-  - [ ] Only the assigned teacher or a publisher can regrade, checked on the server.
+  - [x] A regrade keeps the previous total.
+  - [x] The learner is told with the new value and that the old was replaced.
+  - [x] Only the assigned teacher or a publisher can regrade, checked on the server.
   - [ ] A certificate is unaffected by a later regrade.
 - **Test plan:** unit tests for the history record and the role check; a test that a certificate row is unchanged; a test that a second request is refused.
 - **Sources:** our design; the certificate rule restates LMS-041.
@@ -217,9 +217,9 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Repo placement:** `packages/core/src/grading/export.ts` (`new`).
 - **Dependencies:** LMS-096, LMS-057, PLN-173, SOC-605.
 - **Acceptance:**
-  - [ ] The columns match the documented list exactly.
-  - [ ] No submission text or file appears in the file.
-  - [ ] An ungraded row has an empty total, not a zero.
+  - [x] The columns match the documented list exactly.
+  - [x] No submission text or file appears in the file.
+  - [x] An ungraded row has an empty total, not a zero.
   - [ ] A course outside the teacher's scope is refused on the server.
 - **Test plan:** a header equality test; a fixture test with an ungraded row and a formula leading name; a scope test across two teachers.
 - **Sources:** our design; the escaping rule restates PLN-173 and the scope rule restates LMS-067.
