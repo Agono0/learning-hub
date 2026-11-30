@@ -150,17 +150,14 @@ export const MIGRATIONS: readonly Migration[] = [
   linkFragmentsMigration,
   noteSystemMigration,
   vaultFilesCanvasesMigration,
-<<<<<<< HEAD
   commentsMigration,
   pageSuggestionsMigration,
   accessRequestsMigration,
   pageGuestsMigration,
   linkIndexMigration,
   pagePermissionSettingsMigration,
-=======
   streakPausesMigration,
   calendarFeedsMigration,
->>>>>>> origin/main
   spatialAttemptsMigration,
   dualCodingSketchesMigration,
 ]

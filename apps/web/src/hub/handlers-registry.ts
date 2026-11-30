@@ -918,7 +918,6 @@ add('databases/[id]/bulk', databaseBulkRoute)
 add('databases/[id]/cells', databaseCellsRoute)
 
 add('databases/[id]/chart', databaseChartRoute)
-<<<<<<< HEAD
 
 add('pages/[id]/comments', pagesIdComments)
 add('pages/[id]/threads', pagesIdThreads)
@@ -947,7 +946,5 @@ add('pages/graph/export', pagesGraphExport)
 
 add('pages/learning-path', pagesLearningPath)
 add('pages/learning-path/bottlenecks', pagesBottlenecks)
-=======
 add('streak-pauses', streakPausesRoute)
 add('calendar-feeds', calendarFeedsRoute)
->>>>>>> origin/main
