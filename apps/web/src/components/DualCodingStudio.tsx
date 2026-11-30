@@ -1,5 +1,8 @@
 'use client'
 
+import { createTranslator } from '@learning-hub/core/i18n/index'
+import { useStoredSetting } from '@/lib/settings-store'
+
 /**
  * @file DualCodingStudio.tsx
  * @description Dual-Coding & Visuospatial Generative Schematization Studio.
@@ -28,7 +31,7 @@ import { hapticHeavy, hapticLight, hapticMedium } from '../platform/haptics'
 import {
   AlertTriangle,
   BookOpen,
-  CheckCircle2,
+  Check,
   ChevronLeft,
   ChevronRight,
   Compass,
@@ -38,7 +41,7 @@ import {
   Layers,
   Link as LinkIcon,
   RotateCcw,
-  Sparkles,
+  Lightbulb,
   Type,
   Zap,
 } from 'lucide-react'
@@ -75,6 +78,9 @@ export function DualCodingStudio({
   initialSchemata = CALIBRATED_DUAL_CODING_SCHEMATA,
   onExportCards,
 }: DualCodingStudioProps) {
+  const locale = useStoredSetting<string>('language.locale')
+  const { t } = useMemo(() => createTranslator(locale), [locale])
+
   const [session, setSession] = useState(() => new DualCodingSession(initialSchemata))
   const [activeTab, setActiveTab] = useState<StudioTab>('schematizer')
 
@@ -82,6 +88,8 @@ export function DualCodingStudio({
   const [selectedLogogenId, setSelectedLogogenId] = useState<string | null>(null)
   const [selectedImagenId, setSelectedImagenId] = useState<string | null>(null)
   const [hoveredNodeId, setHoveredNodeId] = useState<string | null>(null)
+  const [exportPending, setExportPending] = useState(false)
+  const [exportFailed, setExportFailed] = useState(false)
   const [copyStatus, setCopyStatus] = useState<string | null>(null)
 
   // Step tour state
@@ -203,23 +211,34 @@ export function DualCodingStudio({
   const handleCopyCards = () => {
     hapticMedium()
     navigator.clipboard.writeText(JSON.stringify(fsrsCards, null, 2))
-    setCopyStatus('Copied Dual-Coded JSON to clipboard!')
+    setCopyStatus(t('studios.dual.action_0'))
     setTimeout(() => setCopyStatus(null), 3000)
   }
 
   // Export to Review Engine
   const handleExportDeck = async () => {
     hapticHeavy()
+    setExportPending(true)
+    setExportFailed(false)
     try {
       if (onExportCards) await onExportCards(fsrsCards)
-      setCopyStatus(`Exported ${fsrsCards.length} dual-coded cards to review engine!`)
+      setCopyStatus(t('studios.dual.exportSuccess', { count: fsrsCards.length }))
     } catch {
-      setCopyStatus('Could not export the cards. Try again.')
+      setExportFailed(true)
+      setCopyStatus(t('studios.dual.action_1'))
+    } finally {
+      setExportPending(false)
     }
-    setTimeout(() => setCopyStatus(null), 3500)
   }
 
-  if (!currentSchema || !metrics || !audit) return null
+  if (!currentSchema || !metrics || !audit)
+    return (
+      <Panel data-testid="dual-empty" className="rounded-xl p-5">
+        <p dir="auto" role="status">
+          {t('studios.dual.empty')}
+        </p>
+      </Panel>
+    )
 
   return (
     <div className="flex flex-col gap-6">
@@ -241,7 +260,8 @@ export function DualCodingStudio({
               setActiveTab('schematizer')
             }}
           >
-            <Layers className="me-1.5 h-4 w-4 text-ac-text" /> Visual Schematizer
+            <Layers className="me-1.5 h-4 w-4 text-ac-text" />{' '}
+            {t('studios.dual.visual_schematizer')}
           </Button>
 
           <Button
@@ -251,7 +271,8 @@ export function DualCodingStudio({
               setActiveTab('mayer_audit')
             }}
           >
-            <Zap className="me-1.5 h-4 w-4 text-status-warning-text" /> Mayer CTML Audit
+            <Zap className="me-1.5 h-4 w-4 text-status-warning-text" />{' '}
+            {t('studios.dual.mayer_ctml_audit')}
           </Button>
 
           <Button
@@ -261,7 +282,8 @@ export function DualCodingStudio({
               setActiveTab('segmented_tour')
             }}
           >
-            <Compass className="me-1.5 h-4 w-4 text-status-success-text" /> Segmented Tour
+            <Compass className="me-1.5 h-4 w-4 text-status-success-text" />{' '}
+            {t('studios.dual.segmented_tour')}
           </Button>
 
           <Button
@@ -271,14 +293,15 @@ export function DualCodingStudio({
               setActiveTab('fsrs_deck')
             }}
           >
-            <Sparkles className="me-1.5 h-4 w-4 text-ac-text" /> FSRS Cards ({fsrsCards.length})
+            <Lightbulb className="me-1.5 h-4 w-4 text-ac-text" />{' '}
+            {t('studios.dual.cardsCount', { count: fsrsCards.length })}
           </Button>
         </div>
 
         {/* Schema Selector Dropdown */}
         <div className="flex flex-wrap items-center gap-2 max-w-full">
           <span dir="auto" className="text-xs text-tertiary font-medium">
-            Domain Schema:
+            {t('studios.dual.domain_schema')}
           </span>
           <select
             className="rounded-lg border border-neutral-200/80 dark:border-(--hub-border)/80 bg-white dark:bg-(--hub-panel) px-2.5 py-1 text-xs font-medium text-strong focus:outline-hidden focus:ring-1 focus:ring-(--ac-strong)"
@@ -304,14 +327,14 @@ export function DualCodingStudio({
                 <div className="flex items-center gap-2">
                   <Type className="h-4 w-4 text-ac-text" />
                   <h4 dir="auto" className="text-xs font-bold uppercase tracking-wider text-strong">
-                    Verbal Logogens ({currentSchema.logogens.length})
+                    {t('studios.dual.logogenCount', { count: currentSchema.logogens.length })}
                   </h4>
                 </div>
                 <Badge tone="cyan">{currentSchema.domain.replace('_', ' ')}</Badge>
               </div>
 
               <p dir="auto" className="text-[11px] text-tertiary leading-tight">
-                Click any proposition to highlight its grounding visual imagen on the diagram:
+                {t('studios.dual.click_any_proposition_to')}
               </p>
 
               {/* Logogens List */}
@@ -341,7 +364,7 @@ export function DualCodingStudio({
                             dir="auto"
                             className="flex items-center gap-1 text-[10px] font-mono font-medium text-status-success-text"
                           >
-                            <LinkIcon className="h-3 w-3" /> Grounded
+                            <LinkIcon className="h-3 w-3" /> {t('studios.dual.grounded')}
                           </span>
                         )}
                       </div>
@@ -377,14 +400,15 @@ export function DualCodingStudio({
                 <div className="flex items-center gap-2">
                   <Eye className="h-4 w-4 text-status-info-text" />
                   <h4 dir="auto" className="text-xs font-bold uppercase tracking-wider text-strong">
-                    Visuospatial Imagens Canvas
+                    {t('studios.dual.visuospatial_imagens_canvas')}
                   </h4>
                 </div>
 
                 <div className="flex items-center gap-2">
                   {selectedLogogenId && selectedImagenId && (
                     <Button variant="primary" onClick={() => setIsLinking(true)}>
-                      <LinkIcon className="me-1.5 h-3.5 w-3.5" /> Bind Referential Link
+                      <LinkIcon className="me-1.5 h-3.5 w-3.5" />{' '}
+                      {t('studios.dual.bind_referential_link')}
                     </Button>
                   )}
                   <Button
@@ -403,7 +427,7 @@ export function DualCodingStudio({
               {isLinking && (
                 <div className="rounded-xl border border-(--ac-strong)/40 bg-indigo-600/5 p-3 space-y-2">
                   <div className="flex items-center justify-between text-xs font-semibold text-strong">
-                    <span dir="auto">Create Referential Binding:</span>
+                    <span dir="auto">{t('studios.dual.create_referential_binding')}</span>
                     <Badge tone="violet">{newRelation}</Badge>
                   </div>
                   <div className="flex flex-wrap gap-2 text-xs">
@@ -426,19 +450,19 @@ export function DualCodingStudio({
                   </div>
                   <div className="flex justify-end gap-2 pt-1">
                     <Button variant="ghost" onClick={() => setIsLinking(false)}>
-                      Cancel
+                      {t('studios.dual.cancel')}
                     </Button>
                     <Button variant="primary" onClick={handleCreateLink}>
-                      Confirm Binding
+                      {t('studios.dual.confirm_binding')}
                     </Button>
                   </div>
                 </div>
               )}
 
               {/* Interactive 2D Visuospatial Diagram */}
-              <div className="relative aspect-video w-full rounded-xl border border-neutral-200/70 dark:border-(--hub-border)/70 bg-white/80 dark:bg-(--hub-panel)/80 p-4 shadow-inner overflow-hidden select-none">
+              <div className="relative flex flex-col gap-3 sm:block sm:aspect-video w-full rounded-xl border border-neutral-200/70 dark:border-(--hub-border)/70 bg-white/80 dark:bg-(--hub-panel)/80 p-4 shadow-inner overflow-hidden select-none">
                 {/* SVG Connections Layer */}
-                <svg className="absolute inset-0 h-full w-full pointer-events-none">
+                <svg className="absolute inset-0 hidden sm:block h-full w-full pointer-events-none">
                   {currentSchema.referentialLinks.map((link) => {
                     const img = currentSchema.imagens.find((i) => i.id === link.imagenId)
                     if (!img) return null
@@ -455,7 +479,7 @@ export function DualCodingStudio({
                           r="18"
                           fill="none"
                           stroke={isHighlight ? 'currentColor' : 'transparent'}
-                          className="text-ac-text/40 animate-pulse"
+                          className="text-ac-text/40 motion-safe:animate-pulse"
                           strokeWidth="2"
                         />
                       </g>
@@ -472,15 +496,26 @@ export function DualCodingStudio({
                   return (
                     <div
                       key={imagen.id}
+                      role="button"
+                      tabIndex={0}
+                      aria-pressed={isSelected}
+                      onKeyDown={(event) => {
+                        if (event.key === 'Enter' || event.key === ' ') {
+                          event.preventDefault()
+                          handleSelectImagen(imagen.id)
+                        }
+                      }}
                       onClick={() => handleSelectImagen(imagen.id)}
                       onMouseEnter={() => setHoveredNodeId(imagen.id)}
                       onMouseLeave={() => setHoveredNodeId(null)}
-                      className="absolute -translate-x-1/2 -translate-y-1/2 cursor-pointer transition-all duration-300"
-                      style={{
-                        left: `${imagen.x}%`,
-                        top: `${imagen.y}%`,
-                        width: `${imagen.width}%`,
-                      }}
+                      className="relative sm:absolute sm:left-(--node-x) sm:top-(--node-y) sm:w-(--node-width) sm:-translate-x-1/2 sm:-translate-y-1/2 cursor-pointer transition-all duration-300"
+                      style={
+                        {
+                          '--node-x': `${imagen.x}%`,
+                          '--node-y': `${imagen.y}%`,
+                          '--node-width': `${imagen.width}%`,
+                        } as React.CSSProperties
+                      }
                     >
                       <div
                         className={`group relative rounded-xl border p-3 text-center transition-all ${
@@ -496,11 +531,11 @@ export function DualCodingStudio({
                           <span dir="auto" className="absolute -top-1 -right-1 flex h-3 w-3">
                             <span
                               dir="auto"
-                              className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"
+                              className="motion-safe:animate-ping absolute inline-flex h-full w-full rounded-lg bg-emerald-400 opacity-75"
                             />
                             <span
                               dir="auto"
-                              className="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"
+                              className="relative inline-flex rounded-lg h-3 w-3 bg-emerald-500"
                             />
                           </span>
                         )}
@@ -528,15 +563,12 @@ export function DualCodingStudio({
 
               {/* Referential Invariant Note */}
               <div className="panel-inset p-2.5 text-xs text-tertiary flex items-center justify-between">
-                <span dir="auto">
-                  Spatial Contiguity Principle: Integrated labels near graphics eliminate
-                  split-attention.
-                </span>
+                <span dir="auto">{t('studios.dual.spatial_contiguity_principle_integrated')}</span>
                 <span
                   dir="auto"
                   className="font-mono text-status-success-text dark:text-status-success-text font-semibold"
                 >
-                  Mayer (2014) Validated
+                  {t('studios.dual.action_4')}
                 </span>
               </div>
             </Panel>
@@ -553,10 +585,10 @@ export function DualCodingStudio({
               <div className="flex items-center justify-between">
                 <div>
                   <h4 dir="auto" className="text-sm font-semibold text-strong">
-                    Mayer Cognitive Theory of Multimedia Learning (CTML) Audit
+                    {t('studios.dual.mayer_cognitive_theory_of')}
                   </h4>
                   <p dir="auto" className="text-xs text-tertiary">
-                    Rigorous verification of the 12 multimedia learning science principles.
+                    {t('studios.dual.rigorous_verification_of_the')}
                   </p>
                 </div>
                 <Badge tone={audit.overallComplianceScore >= 80 ? 'success' : 'warning'}>
@@ -644,13 +676,14 @@ export function DualCodingStudio({
                 dir="auto"
                 className="text-xs font-bold uppercase tracking-wider text-strong flex items-center gap-2"
               >
-                <AlertTriangle className="h-4 w-4 text-status-warning-text" /> Identified Violations
+                <AlertTriangle className="h-4 w-4 text-status-warning-text" />{' '}
+                {t('studios.dual.identified_violations')}
               </h4>
 
               {audit.identifiedViolations.length === 0 ? (
                 <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/5 p-3 text-xs text-status-success-text dark:text-status-success-text flex items-center gap-2">
-                  <CheckCircle2 className="h-4 w-4 shrink-0 text-status-success-text" />
-                  <span dir="auto">No CTML principle violations detected in active schema!</span>
+                  <Check className="h-4 w-4 shrink-0 text-status-success-text" />
+                  <span dir="auto">{t('studios.dual.no_ctml_principle_violations')}</span>
                 </div>
               ) : (
                 <div className="space-y-2">
@@ -671,7 +704,8 @@ export function DualCodingStudio({
                 dir="auto"
                 className="text-xs font-bold uppercase tracking-wider text-strong flex items-center gap-2"
               >
-                <BookOpen className="h-4 w-4 text-ac-text" /> Learning Science Recommendations
+                <BookOpen className="h-4 w-4 text-ac-text" />{' '}
+                {t('studios.dual.learning_science_recommendations')}
               </h4>
               <div className="space-y-2 text-xs text-tertiary leading-relaxed">
                 {audit.evidenceBasedRecommendations.length > 0 ? (
@@ -684,10 +718,7 @@ export function DualCodingStudio({
                     </div>
                   ))
                 ) : (
-                  <p dir="auto">
-                    Maintain high referential link coupling and keep captions integrated directly
-                    inside or adjacent to visual objects to sustain low extraneous load.
-                  </p>
+                  <p dir="auto">{t('studios.dual.maintain_high_referential_link')}</p>
                 )}
               </div>
             </Panel>
@@ -704,20 +735,22 @@ export function DualCodingStudio({
               <div className="flex items-center justify-between border-b border-neutral-200/40 dark:border-(--hub-border)/40 pb-3">
                 <div>
                   <h4 dir="auto" className="text-sm font-semibold text-strong">
-                    Segmented Process Tour (Step {currentStepIdx + 1} of{' '}
-                    {currentSchema.stageSteps.length})
+                    {t('studios.dual.tourStep', {
+                      step: currentStepIdx + 1,
+                      total: currentSchema.stageSteps.length,
+                    })}
                   </h4>
                   <p dir="auto" className="text-xs text-tertiary">
-                    Learner-paced segmentation eliminates temporal split-attention.
+                    {t('studios.dual.learner_paced_segmentation_eliminates')}
                   </p>
                 </div>
-                <Badge tone="success">Paced Segmenting</Badge>
+                <Badge tone="success">{t('studios.dual.paced_segmenting')}</Badge>
               </div>
 
               {/* Active Step Hero Card */}
               <div className="rounded-2xl border border-(--ac-strong)/40 bg-indigo-600/5 p-5 space-y-3">
                 <div className="text-[10px] font-bold uppercase text-ac-text tracking-wider">
-                  Active Operational Phase:
+                  {t('studios.dual.active_operational_phase')}
                 </div>
                 <h3 dir="auto" className="text-base font-bold text-strong leading-snug">
                   {currentSchema.stageSteps[currentStepIdx]}
@@ -727,19 +760,21 @@ export function DualCodingStudio({
               {/* Stepper Navigation Buttons */}
               <div className="flex items-center justify-between gap-3 pt-2">
                 <Button variant="ghost" disabled={currentStepIdx === 0} onClick={handlePrevStep}>
-                  <ChevronLeft className="me-1.5 h-4 w-4" /> Previous Step
+                  <ChevronLeft className="me-1.5 h-4 w-4" /> {t('studios.dual.previous_step')}
                 </Button>
 
                 <div className="flex items-center gap-1">
                   {currentSchema.stageSteps.map((_, idx) => (
                     <button
                       key={idx}
+                      aria-label={t('studios.dual.selectStep', { step: idx + 1 })}
+                      aria-current={idx === currentStepIdx ? 'step' : undefined}
                       type="button"
                       onClick={() => {
                         hapticLight()
                         setCurrentStepIdx(idx)
                       }}
-                      className={`h-2.5 rounded-full transition-all ${
+                      className={`h-2.5 rounded-lg transition-all ${
                         idx === currentStepIdx
                           ? 'w-6 bg-indigo-600'
                           : 'w-2.5 bg-neutral-100 dark:bg-(--hub-panel-2)-foreground/30 bg-neutral-100 dark:bg-(--hub-panel-2)-foreground/50'
@@ -753,7 +788,8 @@ export function DualCodingStudio({
                   disabled={currentStepIdx === currentSchema.stageSteps.length - 1}
                   onClick={handleNextStep}
                 >
-                  Next Step <ChevronRight className="ms-1.5 h-4 w-4 rtl:-scale-x-100" />
+                  {t('studios.dual.action_3')}{' '}
+                  <ChevronRight className="ms-1.5 h-4 w-4 rtl:-scale-x-100" />
                 </Button>
               </div>
             </Panel>
@@ -763,7 +799,7 @@ export function DualCodingStudio({
           <div className="lg:col-span-5 flex flex-col gap-4">
             <Panel className="p-4 space-y-3">
               <h4 dir="auto" className="text-xs font-bold uppercase tracking-wider text-strong">
-                All Process Steps
+                {t('studios.dual.all_process_steps')}
               </h4>
               <div className="space-y-2">
                 {currentSchema.stageSteps.map((step, idx) => (
@@ -795,30 +831,37 @@ export function DualCodingStudio({
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200/40 dark:border-(--hub-border)/40 pb-4">
               <div>
                 <h4 dir="auto" className="text-sm font-semibold text-strong">
-                  FSRS Dual-Coded Flashcard Deck
+                  {t('studios.dual.fsrs_dual_coded_flashcard')}
                 </h4>
                 <p dir="auto" className="text-xs text-tertiary">
-                  Cards generated with initial stability scaled by the Paivio Additive Multiplier.
+                  {t('studios.dual.cards_generated_with_initial')}
                 </p>
               </div>
 
               <div className="flex items-center gap-2">
                 <Button variant="ghost" onClick={handleCopyCards} disabled={fsrsCards.length === 0}>
-                  <Copy className="me-1.5 h-3.5 w-3.5" /> Copy JSON
+                  <Copy className="me-1.5 h-3.5 w-3.5" /> {t('studios.dual.copy_json')}
                 </Button>
                 <Button
                   variant="primary"
                   onClick={handleExportDeck}
-                  disabled={fsrsCards.length === 0}
+                  disabled={exportPending || fsrsCards.length === 0}
+                  aria-busy={exportPending}
                 >
-                  <Download className="me-1.5 h-3.5 w-3.5" /> Export to Review Engine
+                  <Download className="me-1.5 h-3.5 w-3.5" />{' '}
+                  {exportPending
+                    ? t('studios.dual.exportPending')
+                    : t('studios.dual.export_to_review_engine')}
                 </Button>
               </div>
             </div>
 
-            {copyStatus && (
-              <div className="mt-3 rounded-lg bg-emerald-500/10 border border-emerald-500/30 p-2 text-xs font-semibold text-status-success-text dark:text-status-success-text">
-                {copyStatus}
+            {(copyStatus || exportPending) && (
+              <div
+                role={exportFailed ? 'alert' : 'status'}
+                className={`mt-3 rounded-xl border p-3 text-xs font-semibold ${exportFailed ? 'border-rose-500/30 bg-rose-500/10 text-danger-text' : 'border-emerald-500/30 bg-emerald-500/10 text-status-success-text'}`}
+              >
+                {exportPending ? t('studios.dual.exportPending') : copyStatus}
               </div>
             )}
 
@@ -842,7 +885,7 @@ export function DualCodingStudio({
 
                     <div className="space-y-1">
                       <div className="text-[10px] font-bold uppercase text-tertiary tracking-wider">
-                        Front Dual-Coded Stimulus
+                        {t('studios.dual.front_dual_coded_stimulus')}
                       </div>
                       <div className="text-xs text-body font-medium">
                         <Markdown>{card.front}</Markdown>
@@ -851,7 +894,7 @@ export function DualCodingStudio({
 
                     <div className="space-y-1 pt-2 border-t border-neutral-200/30 dark:border-(--hub-border)/30">
                       <div className="text-[10px] font-bold uppercase text-tertiary tracking-wider">
-                        Back Referential Synthesis
+                        {t('studios.dual.back_referential_synthesis')}
                       </div>
                       <div className="text-xs text-body">
                         <Markdown>{card.back}</Markdown>

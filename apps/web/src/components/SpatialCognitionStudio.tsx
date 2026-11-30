@@ -33,15 +33,15 @@ import { apiGet, apiSend } from '@/lib/transport'
 import {
   Activity,
   Award,
-  CheckCircle2,
+  Check,
   Compass,
   Cog,
   Eye,
   Layers,
   Rotate3d,
   RotateCw,
-  Sparkles,
-  XCircle,
+  Lightbulb,
+  X,
   Zap,
 } from 'lucide-react'
 
@@ -60,22 +60,27 @@ export function SpatialCognitionStudio() {
   useEffect(() => {
     setTrial((t) => t ?? generateShepardMetzlerTrial('sm_canonical_alpha', 60, false))
   }, [])
-  // Load the saved practice log once, so the history survives a reload.
+  const [historyState, setHistoryState] = useState<'loading' | 'loaded' | 'error'>('loading')
+  const [historyRequest, setHistoryRequest] = useState(0)
+  // Retry only the history read. Local answers remain available during a failed request.
   useEffect(() => {
     let live = true
+    setHistoryState('loading')
     apiGet<{ attempts: RotationPerformanceAttempt[] }>('/api/spatial/attempts?limit=50').then(
       (res) => {
-        if (live && res.attempts.length > 0)
+        if (!live) return
+        if (res.attempts.length > 0)
           setAttemptsHistory((prev) => (prev.length > 0 ? prev : res.attempts))
+        setHistoryState('loaded')
       },
       () => {
-        if (live) setLogNote('studios.spatial.historyFailed')
+        if (live) setHistoryState('error')
       },
     )
     return () => {
       live = false
     }
-  }, [])
+  }, [historyRequest])
   const locale = useStoredSetting<string>('language.locale')
   const { t } = useMemo(() => createTranslator(locale), [locale])
   const [logNote, setLogNote] = useState<string | null>(null)
@@ -193,6 +198,26 @@ export function SpatialCognitionStudio() {
 
   return (
     <div className="space-y-6">
+      <section
+        data-testid="spatial-history"
+        aria-busy={historyState === 'loading'}
+        className="panel-inset rounded-xl p-3 text-xs space-y-2"
+      >
+        <p dir="auto" role={historyState === 'error' ? 'alert' : 'status'}>
+          {historyState === 'loading'
+            ? t('studios.spatial.historyLoading')
+            : historyState === 'error'
+              ? t('studios.spatial.historyFailed')
+              : attemptsHistory.length === 0
+                ? t('studios.spatial.historyEmpty')
+                : t('studios.spatial.historyCount', { count: attemptsHistory.length })}
+        </p>
+        {historyState === 'error' && (
+          <Button variant="secondary" onClick={() => setHistoryRequest((n) => n + 1)}>
+            {t('studios.notes.retry')}
+          </Button>
+        )}
+      </section>
       {logNote && (
         <p
           dir="auto"
@@ -214,7 +239,7 @@ export function SpatialCognitionStudio() {
       {/* Tabs Navigation */}
       <div className="min-w-0 max-w-full">
         <Tabs
-          label="Spatial cognition studio navigation tabs"
+          label={t('studios.spatial.action_1')}
           value={activeTab}
           onChange={(key) => setActiveTab(key)}
           items={[
@@ -223,7 +248,7 @@ export function SpatialCognitionStudio() {
               label: (
                 <span dir="auto" className="flex items-center gap-2">
                   <Rotate3d className="w-4 h-4 text-ac-text dark:text-indigo-400" />
-                  Shepard-Metzler Crucible
+                  {t('studios.spatial.shepard_metzler_crucible')}
                 </span>
               ),
             },
@@ -232,7 +257,7 @@ export function SpatialCognitionStudio() {
               label: (
                 <span dir="auto" className="flex items-center gap-2">
                   <Cog className="w-4 h-4 text-status-info-text dark:text-status-info-text" />
-                  Hegarty Kinematics
+                  {t('studios.spatial.hegarty_kinematics')}
                 </span>
               ),
             },
@@ -241,7 +266,7 @@ export function SpatialCognitionStudio() {
               label: (
                 <span dir="auto" className="flex items-center gap-2">
                   <Layers className="w-4 h-4 text-status-success-text dark:text-status-success-text" />
-                  STEM Spatial Lab
+                  {t('studios.spatial.stem_spatial_lab')}
                 </span>
               ),
             },
@@ -250,7 +275,7 @@ export function SpatialCognitionStudio() {
               label: (
                 <span dir="auto" className="flex items-center gap-2">
                   <Zap className="w-4 h-4 text-status-warning-text dark:text-status-warning-text" />
-                  FSRS Spatial Deck
+                  {t('studios.spatial.fsrs_spatial_deck')}
                 </span>
               ),
             },
@@ -269,18 +294,17 @@ export function SpatialCognitionStudio() {
                   className="text-base font-semibold text-strong flex items-center gap-2"
                 >
                   <Compass className="w-4 h-4 text-ac-text dark:text-indigo-400" />
-                  3D Mental Rotation & Chiral Enantiomer Crucible
+                  {t('studios.spatial.3d_mental_rotation_chiral')}
                 </h3>
                 <p dir="auto" className="text-xs text-secondary mt-0.5">
-                  Roger Shepard & Jacqueline Metzler (1971): Reaction time is a direct linear
-                  function of angular disparity (RT = α + β·θ).
+                  {t('studios.spatial.roger_shepard_jacqueline_metzler')}
                 </p>
               </div>
 
               {/* Stimulus Shape Selector */}
               <div className="flex flex-wrap items-center gap-2 max-w-full">
                 <span dir="auto" className="text-xs text-secondary">
-                  Stimulus:
+                  {t('studios.spatial.stimulus')}
                 </span>
                 <select
                   value={selectedShapeId}
@@ -303,7 +327,7 @@ export function SpatialCognitionStudio() {
             {/* Trial Disparity Generator Buttons */}
             <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-neutral-200 dark:border-(--hub-border)">
               <span dir="auto" className="text-xs font-medium text-secondary me-1">
-                New Disparity Trial:
+                {t('studios.spatial.new_disparity_trial')}
               </span>
               {[20, 45, 60, 90, 120, 150, 180].map((deg) => (
                 <Button
@@ -320,7 +344,7 @@ export function SpatialCognitionStudio() {
                 className="text-xs px-3 py-1 h-7 ms-auto flex items-center gap-1.5"
                 onClick={() => startNewTrial(Math.floor(Math.random() * 5 + 1) * 30)}
               >
-                <Sparkles className="w-3.5 h-3.5" /> Random Trial
+                <Lightbulb className="w-3.5 h-3.5" /> {t('studios.spatial.random_trial')}
               </Button>
             </div>
           </Panel>
@@ -335,7 +359,7 @@ export function SpatialCognitionStudio() {
                   className="text-xs font-semibold text-strong flex items-center gap-1.5"
                 >
                   <Eye className="w-3.5 h-3.5 text-ac-text dark:text-indigo-400" />
-                  Reference Target Figure (A)
+                  {t('studios.spatial.reference_target_figure_a')}
                 </span>
                 <span dir="auto" className="text-[11px] font-mono text-secondary">
                   Yaw: {leftEuler.yaw}°, Pitch: {leftEuler.pitch}°
@@ -351,7 +375,7 @@ export function SpatialCognitionStudio() {
               <div className="space-y-2 pt-2 text-xs">
                 <div className="flex items-center justify-between">
                   <span dir="auto" className="text-secondary">
-                    Yaw (Y-Axis Horizontal):
+                    {t('studios.spatial.yaw_y_axis_horizontal')}
                   </span>
                   <span dir="auto" className="font-mono text-strong">
                     {leftEuler.yaw}°
@@ -379,7 +403,7 @@ export function SpatialCognitionStudio() {
                   className="text-xs font-semibold text-strong flex items-center gap-1.5"
                 >
                   <RotateCw className="w-3.5 h-3.5 text-status-info-text dark:text-status-info-text" />
-                  Comparison Figure (B)
+                  {t('studios.spatial.comparison_figure_b')}
                 </span>
                 <span dir="auto" className="text-[11px] font-mono text-secondary">
                   Yaw: {rightEuler.yaw}°, Pitch: {rightEuler.pitch}°
@@ -399,7 +423,7 @@ export function SpatialCognitionStudio() {
               <div className="space-y-2 pt-2 text-xs">
                 <div className="flex items-center justify-between">
                   <span dir="auto" className="text-secondary">
-                    Test Rotation Angle (Yaw):
+                    {t('studios.spatial.test_rotation_angle_yaw')}
                   </span>
                   <span dir="auto" className="font-mono text-strong">
                     {rightEuler.yaw}°
@@ -429,11 +453,10 @@ export function SpatialCognitionStudio() {
                   className="text-sm font-semibold text-strong flex items-center gap-2"
                 >
                   <Activity className="w-4 h-4 text-ac-text dark:text-indigo-400" />
-                  Congruence vs Chirality Judgment
+                  {t('studios.spatial.congruence_vs_chirality_judgment')}
                 </h4>
                 <p dir="auto" className="text-xs text-secondary mt-0.5">
-                  Is Figure B congruent to Figure A through 3D rigid rotation, or is it a
-                  non-superimposable mirror enantiomer?
+                  {t('studios.spatial.is_figure_b_congruent')}
                 </p>
               </div>
 
@@ -443,8 +466,8 @@ export function SpatialCognitionStudio() {
                   className="flex items-center gap-2 px-4 py-2"
                   onClick={() => handleAnswerTrial(true)}
                 >
-                  <CheckCircle2 className="w-4 h-4 text-status-success-text dark:text-status-success-text" />
-                  Congruent (SO3 Rotated)
+                  <Check className="w-4 h-4 text-status-success-text dark:text-status-success-text" />
+                  {t('studios.spatial.congruent_so3_rotated')}
                 </Button>
                 <Button
                   variant="secondary"
@@ -452,7 +475,7 @@ export function SpatialCognitionStudio() {
                   onClick={() => handleAnswerTrial(false)}
                 >
                   <RotateCw className="w-4 h-4 text-status-warning-text" />
-                  Mirror Enantiomer (Chiral)
+                  {t('studios.spatial.mirror_enantiomer_chiral')}
                 </Button>
               </div>
             </div>
@@ -468,9 +491,9 @@ export function SpatialCognitionStudio() {
               >
                 <div className="flex items-center gap-2">
                   {lastAttempt.isCorrect ? (
-                    <CheckCircle2 className="w-4 h-4" />
+                    <Check className="w-4 h-4" />
                   ) : (
-                    <XCircle className="w-4 h-4" />
+                    <X className="w-4 h-4" />
                   )}
                   <span dir="auto">
                     <strong dir="auto">
@@ -505,11 +528,10 @@ export function SpatialCognitionStudio() {
                   className="text-base font-semibold text-strong flex items-center gap-2"
                 >
                   <Cog className="w-4 h-4 text-status-info-text dark:text-status-info-text" />
-                  Mary Hegarty Kinematic Simulation Engine
+                  {t('studios.spatial.mary_hegarty_kinematic_simulation')}
                 </h3>
                 <p dir="auto" className="text-xs text-secondary mt-0.5">
-                  Humans reason about mechanical machines by piecemeal mental animation: tracing
-                  causality link-by-link along the kinematic chain.
+                  {t('studios.spatial.humans_reason_about_mechanical')}
                 </p>
               </div>
 
@@ -558,8 +580,8 @@ export function SpatialCognitionStudio() {
                     }
                   }}
                 >
-                  <RotateCw className="w-3.5 h-3.5 text-ac-text dark:text-indigo-400" /> Predict
-                  Clockwise
+                  <RotateCw className="w-3.5 h-3.5 text-ac-text dark:text-indigo-400" />{' '}
+                  {t('studios.spatial.predict_clockwise')}
                 </Button>
 
                 <Button
@@ -590,7 +612,7 @@ export function SpatialCognitionStudio() {
                     setUserKinematicGuesses({})
                   }}
                 >
-                  Reset Sequence
+                  {t('studios.spatial.action_0')}
                 </Button>
               </div>
 
@@ -600,19 +622,19 @@ export function SpatialCognitionStudio() {
                   <thead>
                     <tr className="border-b border-neutral-200 dark:border-(--hub-border) text-secondary text-[11px]">
                       <th dir="auto" className="py-1 px-2 font-medium">
-                        Kinematic Node
+                        {t('studios.spatial.kinematic_node')}
                       </th>
                       <th dir="auto" className="py-1 px-2 font-medium">
-                        Coupling Type
+                        {t('studios.spatial.coupling_type')}
                       </th>
                       <th dir="auto" className="py-1 px-2 font-medium">
-                        Speed (RPM)
+                        {t('studios.spatial.speed_rpm')}
                       </th>
                       <th dir="auto" className="py-1 px-2 font-medium">
-                        Actual Direction
+                        {t('studios.spatial.actual_direction')}
                       </th>
                       <th dir="auto" className="py-1 px-2 font-medium">
-                        Your Prediction
+                        {t('studios.spatial.your_prediction')}
                       </th>
                     </tr>
                   </thead>
@@ -655,15 +677,15 @@ export function SpatialCognitionStudio() {
                                 }`}
                               >
                                 {isCorrect ? (
-                                  <CheckCircle2 className="w-3 h-3" />
+                                  <Check className="w-3 h-3" />
                                 ) : (
-                                  <XCircle className="w-3 h-3" />
+                                  <X className="w-3 h-3" />
                                 )}
                                 {guess}
                               </span>
                             ) : (
                               <span dir="auto" className="text-secondary italic text-[11px]">
-                                Pending
+                                {t('studios.spatial.pending')}
                               </span>
                             )}
                           </td>
@@ -689,11 +711,10 @@ export function SpatialCognitionStudio() {
                   className="text-base font-semibold text-strong flex items-center gap-2"
                 >
                   <Layers className="w-4 h-4 text-status-success-text dark:text-status-success-text" />
-                  Multidisciplinary STEM Spatial Reasoning Lab
+                  {t('studios.spatial.multidisciplinary_stem_spatial_reasoning')}
                 </h3>
                 <p dir="auto" className="text-xs text-secondary mt-0.5">
-                  Uttal et al. (2013): Spatial visualization skills transfer powerfully across STEM
-                  fields (d ≈ 0.47).
+                  {t('studios.spatial.uttal_et_al_2013')}
                 </p>
               </div>
 
@@ -752,7 +773,7 @@ export function SpatialCognitionStudio() {
 
                 <div className="space-y-1.5 text-xs">
                   <div className="flex items-center justify-between text-secondary text-[11px]">
-                    <span dir="auto">Interactive Orbit (Yaw):</span>
+                    <span dir="auto">{t('studios.spatial.interactive_orbit_yaw')}</span>
                     <span dir="auto" className="font-mono text-strong">
                       {scenarioEuler.yaw}°
                     </span>
@@ -779,7 +800,7 @@ export function SpatialCognitionStudio() {
                 className="text-xs font-semibold text-strong flex items-center gap-1.5"
               >
                 <Award className="w-3.5 h-3.5 text-ac-text dark:text-indigo-400" />
-                Spatial Verification Questions:
+                {t('studios.spatial.spatial_verification_questions')}
               </h4>
 
               {activeScenario.keyQuestions.map((q) => {
@@ -823,9 +844,9 @@ export function SpatialCognitionStudio() {
                             </span>
                             {isSelected &&
                               (isCorrect ? (
-                                <CheckCircle2 className="w-4 h-4 text-status-success-text dark:text-status-success-text shrink-0" />
+                                <Check className="w-4 h-4 text-status-success-text dark:text-status-success-text shrink-0" />
                               ) : (
-                                <XCircle className="w-4 h-4 text-danger-text dark:text-danger-text shrink-0" />
+                                <X className="w-4 h-4 text-danger-text dark:text-danger-text shrink-0" />
                               ))}
                           </button>
                         )
@@ -840,7 +861,7 @@ export function SpatialCognitionStudio() {
                             : 'bg-rose-500/5 border-rose-500/20 text-danger-text dark:text-danger-text'
                         }`}
                       >
-                        <strong dir="auto">Rationale:</strong> {q.rationale}
+                        <strong dir="auto">{t('studios.spatial.rationale')}</strong> {q.rationale}
                       </div>
                     )}
                   </div>
@@ -862,17 +883,16 @@ export function SpatialCognitionStudio() {
                   className="text-base font-semibold text-strong flex items-center gap-2"
                 >
                   <Zap className="w-4 h-4 text-status-warning-text dark:text-status-warning-text" />
-                  Spatial Spaced Repetition (FSRS-6) Retention Deck
+                  {t('studios.spatial.spatial_spaced_repetition_fsrs')}
                 </h3>
                 <p dir="auto" className="text-xs text-secondary mt-0.5">
-                  Long-term spatial consolidation through scheduled model-checking and kinematic
-                  flashcards.
+                  {t('studios.spatial.long_term_spatial_consolidation')}
                 </p>
               </div>
 
               <div className="flex items-center gap-2 text-xs">
                 <span dir="auto" className="text-secondary">
-                  Session Progress:
+                  {t('studios.spatial.session_progress')}
                 </span>
                 <Badge tone="accent">
                   {currentCardIdx + 1} / {cards.length} ({deckCompletedCount} reviewed)
@@ -931,9 +951,9 @@ export function SpatialCognitionStudio() {
                         <span dir="auto">{opt}</span>
                         {cardRevealed &&
                           (isCorrectAnswer ? (
-                            <CheckCircle2 className="w-4 h-4 text-status-success-text dark:text-status-success-text" />
+                            <Check className="w-4 h-4 text-status-success-text dark:text-status-success-text" />
                           ) : isSelected ? (
-                            <XCircle className="w-4 h-4 text-danger-text dark:text-danger-text" />
+                            <X className="w-4 h-4 text-danger-text dark:text-danger-text" />
                           ) : null)}
                       </button>
                     )
@@ -945,14 +965,14 @@ export function SpatialCognitionStudio() {
                   <div className="pt-4 border-t border-neutral-200 dark:border-(--hub-border) space-y-3">
                     <div className="panel-inset p-3 text-xs text-secondary leading-relaxed">
                       <strong dir="auto" className="text-strong">
-                        FSRS Cognitive Explanation:
+                        {t('studios.spatial.fsrs_cognitive_explanation')}
                       </strong>{' '}
                       {cards[currentCardIdx].explanation}
                     </div>
 
                     <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
                       <span dir="auto" className="text-[11px] text-secondary">
-                        Rate Mental Retrieval Difficulty:
+                        {t('studios.spatial.rate_mental_retrieval_difficulty')}
                       </span>
                       <div className="flex flex-wrap items-center gap-2 max-w-full">
                         {['Again (1)', 'Hard (2)', 'Good (3)', 'Easy (4)'].map((rate, rIdx) => (

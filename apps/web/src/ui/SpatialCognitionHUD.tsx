@@ -1,3 +1,7 @@
+'use client'
+
+import { createTranslator } from '@learning-hub/core/i18n/index'
+import { useStoredSetting } from '@/lib/settings-store'
 /**
  * Learning HUB — Spatial Cognition & Mental Rotation HUD
  *
@@ -8,21 +12,12 @@
  * - Spatial Visualization Index (SVI) & Skill Tier Progression
  */
 
-import React from 'react'
+import React, { useMemo } from 'react'
 import type { SpatialVisualizationMetrics } from '@learning-hub/core/spatial'
 import { Badge } from './Feedback'
 import { Panel } from './Panel'
 import { ProgressBar } from './Progress'
-import {
-  Activity,
-  AlertCircle,
-  Award,
-  CheckCircle2,
-  Compass,
-  Gauge,
-  RotateCw,
-  Zap,
-} from 'lucide-react'
+import { Activity, Info, Award, Check, Compass, Gauge, RotateCw, Zap } from 'lucide-react'
 
 export interface SpatialCognitionHUDProps {
   metrics: SpatialVisualizationMetrics
@@ -41,29 +36,32 @@ export function SpatialCognitionHUD({
   isCongruentStimulus,
   className = '',
 }: SpatialCognitionHUDProps) {
+  const locale = useStoredSetting<string>('language.locale')
+  const { t } = useMemo(() => createTranslator(locale), [locale])
+
   const tierMeta: Record<
     SpatialVisualizationMetrics['skillTier'],
     { label: string; tone: 'neutral' | 'warning' | 'accent' | 'success'; desc: string }
   > = {
     piecemeal_2d_rotator: {
-      label: 'Piecemeal 2D Rotator',
+      label: t('studios.chrome.label_0'),
       tone: 'warning',
-      desc: 'High cognitive load on depth disparity; relies on sequential 2D slices',
+      desc: t('studios.chrome.label_4'),
     },
     constrained_3d_animator: {
-      label: 'Constrained 3D Animator',
+      label: t('studios.chrome.label_1'),
       tone: 'neutral',
-      desc: 'Rotates 3D frames with moderate speed; susceptible to chirality inversions',
+      desc: t('studios.chrome.label_5'),
     },
     holistic_spatial_synthesizer: {
-      label: 'Holistic Spatial Synthesizer',
+      label: t('studios.chrome.label_2'),
       tone: 'accent',
-      desc: 'Simulates continuous 3D rotations and multi-step kinematic chains',
+      desc: t('studios.chrome.label_6'),
     },
     master_spatial_modeler: {
-      label: 'Master Spatial Modeler',
+      label: t('studios.chrome.label_3'),
       tone: 'success',
-      desc: 'Seamless coordinate frame switching and rapid mental SO(3) invariance',
+      desc: t('studios.chrome.label_7'),
     },
   }
 
@@ -81,10 +79,8 @@ export function SpatialCognitionHUD({
           </div>
           <div>
             <h3 dir="auto" className="text-sm font-semibold text-strong flex items-center gap-2">
-              Spatial Cognition Telemetry
-              <Badge tone={currentTier.tone} dot>
-                {currentTier.label}
-              </Badge>
+              {t('studios.spatial.spatial_cognition_telemetry')}
+              <Badge tone={currentTier.tone}>{currentTier.label}</Badge>
             </h3>
             <p dir="auto" className="text-xs text-secondary">
               {currentTier.desc}
@@ -94,7 +90,7 @@ export function SpatialCognitionHUD({
 
         <div className="flex items-center gap-2 text-xs">
           <span dir="auto" className="text-secondary">
-            Disparity:
+            {t('studios.spatial.disparity')}
           </span>
           <span
             dir="auto"
@@ -117,7 +113,7 @@ export function SpatialCognitionHUD({
           <div className="flex items-center justify-between text-xs text-secondary">
             <span dir="auto" className="flex items-center gap-1">
               <Award className="w-3.5 h-3.5 text-ac-text dark:text-indigo-400" />
-              SVI Index
+              {t('studios.spatial.svi_index')}
             </span>
             <span dir="auto" className="font-mono font-medium text-strong">
               {Math.round(metrics.overallSpatialVisualizationIndex * 100)}%
@@ -125,7 +121,7 @@ export function SpatialCognitionHUD({
           </div>
           <ProgressBar value={metrics.overallSpatialVisualizationIndex} className="h-1.5" />
           <span dir="auto" className="text-[10px] text-secondary block truncate">
-            Composite spatial dexterity
+            {t('studios.spatial.composite_spatial_dexterity')}
           </span>
         </div>
 
@@ -134,7 +130,7 @@ export function SpatialCognitionHUD({
           <div className="flex items-center justify-between text-xs text-secondary">
             <span dir="auto" className="flex items-center gap-1">
               <RotateCw className="w-3.5 h-3.5 text-status-info-text dark:text-status-info-text" />
-              Rotation Speed
+              {t('studios.spatial.rotation_speed')}
             </span>
             <span dir="auto" className="font-mono font-bold text-strong">
               {metrics.mentalRotationVelocityDegPerSec}{' '}
@@ -148,7 +144,7 @@ export function SpatialCognitionHUD({
             className="h-1.5"
           />
           <span dir="auto" className="text-[10px] text-secondary block truncate">
-            Shepard-Metzler benchmark
+            {t('studios.spatial.shepard_metzler_benchmark')}
           </span>
         </div>
 
@@ -157,7 +153,7 @@ export function SpatialCognitionHUD({
           <div className="flex items-center justify-between text-xs text-secondary">
             <span dir="auto" className="flex items-center gap-1">
               <Gauge className="w-3.5 h-3.5 text-status-success-text dark:text-status-success-text" />
-              Kinematics
+              {t('studios.spatial.kinematics')}
             </span>
             <span dir="auto" className="font-mono font-bold text-strong">
               {Math.round(metrics.kinematicStepCoherence * 100)}%
@@ -165,7 +161,7 @@ export function SpatialCognitionHUD({
           </div>
           <ProgressBar value={metrics.kinematicStepCoherence} className="h-1.5" />
           <span dir="auto" className="text-[10px] text-secondary block truncate">
-            Hegarty causal coherence
+            {t('studios.spatial.hegarty_causal_coherence')}
           </span>
         </div>
 
@@ -174,7 +170,7 @@ export function SpatialCognitionHUD({
           <div className="flex items-center justify-between text-xs text-secondary">
             <span dir="auto" className="flex items-center gap-1">
               <Zap className="w-3.5 h-3.5 text-status-warning-text dark:text-status-warning-text" />
-              Chirality Acc.
+              {t('studios.spatial.chirality_acc')}
             </span>
             <span dir="auto" className="font-mono font-bold text-strong">
               {Math.round(metrics.chiralityDiscriminationAccuracy * 100)}%
@@ -182,7 +178,7 @@ export function SpatialCognitionHUD({
           </div>
           <ProgressBar value={metrics.chiralityDiscriminationAccuracy} className="h-1.5" />
           <span dir="auto" className="text-[10px] text-secondary block truncate">
-            Reflection vs rotation
+            {t('studios.spatial.reflection_vs_rotation')}
           </span>
         </div>
       </div>
@@ -193,7 +189,7 @@ export function SpatialCognitionHUD({
           <div className="flex items-center gap-2">
             <Activity className="w-4 h-4 text-ac-text dark:text-indigo-400" />
             <span dir="auto" className="text-secondary">
-              Reaction Time Latency:
+              {t('studios.spatial.reaction_time_latency')}
             </span>
             <span dir="auto" className="font-mono font-semibold text-strong">
               {measuredReactionTimeMs} ms
@@ -209,14 +205,17 @@ export function SpatialCognitionHUD({
                 dir="auto"
                 className="text-status-success-text dark:text-status-success-text flex items-center gap-1"
               >
-                <CheckCircle2 className="w-3.5 h-3.5" /> Fast Mental Rotation (+
-                {expectedReactionTimeMs - measuredReactionTimeMs} ms lead)
+                <Check className="w-3.5 h-3.5" />{' '}
+                {t('studios.spatial.fastRotation', {
+                  ms: expectedReactionTimeMs - measuredReactionTimeMs,
+                })}
               </span>
             ) : (
               <span dir="auto" className="text-secondary flex items-center gap-1">
-                <AlertCircle className="w-3.5 h-3.5 text-status-warning-text" /> Piecemeal latency
-                overhead (+
-                {measuredReactionTimeMs - expectedReactionTimeMs} ms)
+                <Info className="w-3.5 h-3.5 text-status-warning-text" />{' '}
+                {t('studios.spatial.slowRotation', {
+                  ms: measuredReactionTimeMs - expectedReactionTimeMs,
+                })}
               </span>
             )}
           </div>
@@ -227,8 +226,8 @@ export function SpatialCognitionHUD({
       {metrics.recommendations.length > 0 && (
         <div className="pt-1 text-xs space-y-1">
           <div className="text-[11px] font-medium text-secondary flex items-center gap-1">
-            <AlertCircle className="w-3 h-3 text-ac-text dark:text-indigo-400" />
-            Adaptive Spatial Training Focus:
+            <Info className="w-3 h-3 text-ac-text dark:text-indigo-400" />
+            {t('studios.spatial.adaptive_spatial_training_focus')}
           </div>
           <ul className="list-disc list-inside text-secondary text-[11px] space-y-0.5">
             {metrics.recommendations.slice(0, 2).map((rec, i) => (
