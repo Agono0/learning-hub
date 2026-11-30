@@ -3,11 +3,13 @@
 import React from 'react'
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { timerView } from '@learning-hub/core'
 import type { ReactNode } from 'react'
 import Link from 'next/link'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import {
   Award,
+  Check,
   CheckCircle2,
   Clock,
   Flag,
@@ -25,6 +27,7 @@ import { Button, Callout, PageHeader, Panel, Sheet, Skeleton, useToast } from '@
 import { motion, useAnimationControls } from 'framer-motion'
 import { ClayIn, Stagger, StaggerItem, clayPopVariants, motionOK, staggerDelay } from '@/lib/motion'
 import { useGsapCountUp } from '@/lib/useGsapCountUp'
+import { paceHint } from '@/lib/exam-pace'
 
 /**
  * Clay pop-in for CLIENT-STATE-triggered surfaces: scale 0.96 → 1 + fade on the
@@ -119,6 +122,7 @@ export default function ExamSimulatorPage() {
   const [answers, setAnswers] = useState<Record<number, string>>({})
   const [flagged, setFlagged] = useState<Set<number>>(new Set())
   const [secondsRemaining, setSecondsRemaining] = useState<number>(0)
+  const endsAtRef = useRef<number | null>(null)
   const [timerActive, setTimerActive] = useState<boolean>(false)
 
   // Graded report state
@@ -156,11 +160,20 @@ export default function ExamSimulatorPage() {
         })
         return
       }
+      if (data.questions.length < questionCount) {
+        // Say so plainly instead of quietly giving a shorter paper (ARE-021).
+        toast({
+          title: `Short paper: ${data.questions.length} of ${questionCount} questions`,
+          description: 'That is all the active cards the selected deck has.',
+          tone: 'warning',
+        })
+      }
       setExamData(data)
       setCurrentIndex(0)
       setAnswers({})
       setFlagged(new Set())
       setSecondsRemaining(data.durationMinutes * 60)
+      endsAtRef.current = Date.now() + data.durationMinutes * 60_000
       setTimerActive(true)
       setInExam(true)
       setGradedReport(null)
@@ -248,8 +261,13 @@ export default function ExamSimulatorPage() {
   // Timer countdown: interval updates seconds without re-creating interval every second
   useEffect(() => {
     if (!timerActive) return
+    // Read the wall clock every tick so a throttled or sleeping tab cannot
+    // make the countdown run long (spec 24/03 ARE-024).
     const interval = setInterval(() => {
-      setSecondsRemaining((s) => Math.max(0, s - 1))
+      const end = endsAtRef.current
+      if (end === null) return
+      const view = timerView({ endsAtMs: end, skewMs: 0 }, Date.now())
+      setSecondsRemaining(Math.ceil(view.remainingMs / 1000))
     }, 1000)
     return () => clearInterval(interval)
   }, [timerActive])
@@ -420,6 +438,10 @@ export default function ExamSimulatorPage() {
                   </div>
                 </div>
 
+                <p className="text-xs text-tertiary" data-testid="exam-pace">
+                  {paceHint(questionCount, durationMinutes)}
+                </p>
+
                 <div className="pt-2">
                   <Button
                     className="w-full"
@@ -470,17 +492,17 @@ export default function ExamSimulatorPage() {
               <Clock className="h-4 w-4" />
               {formatTimer(secondsRemaining)}
             </div>
-            {/* Throttled screen reader announcement at critical thresholds */}
+            {/* Announce once per threshold crossed (10 and 1 minutes), not on an exact second. */}
             <div className="sr-only" aria-live="polite">
-              {secondsRemaining === 600
-                ? '10 minutes remaining'
-                : secondsRemaining === 300
-                  ? '5 minutes remaining'
-                  : secondsRemaining === 60
-                    ? '1 minute remaining'
-                    : secondsRemaining === 30
-                      ? '30 seconds remaining'
-                      : null}
+              {timerView({ endsAtMs: secondsRemaining * 1000, skewMs: 0 }, 0).warningMinutes ===
+              null
+                ? null
+                : `${timerView({ endsAtMs: secondsRemaining * 1000, skewMs: 0 }, 0).warningMinutes} ${
+                    timerView({ endsAtMs: secondsRemaining * 1000, skewMs: 0 }, 0)
+                      .warningMinutes === 1
+                      ? 'minute'
+                      : 'minutes'
+                  } remaining or less`}
             </div>
 
             <Button
@@ -510,8 +532,27 @@ export default function ExamSimulatorPage() {
                   role="tab"
                   aria-selected={isCur}
                   aria-label={`Question ${idx + 1}${hasAns ? ', answered' : ', unanswered'}${isFlg ? ', flagged' : ''}`}
+                  tabIndex={isCur ? 0 : -1}
                   onClick={() => setCurrentIndex(idx)}
-                  className={`h-8 w-8 min-h-[36px] min-w-[36px] rounded text-xs font-medium transition-colors ${
+                  onKeyDown={(e) => {
+                    // Arrow keys move along the map; in Arabic (rtl) left goes forward.
+                    const rtl = document.documentElement.dir === 'rtl'
+                    const fwd = rtl ? 'ArrowLeft' : 'ArrowRight'
+                    const back = rtl ? 'ArrowRight' : 'ArrowLeft'
+                    const last = examData.questions.length - 1
+                    let next: number | null = null
+                    if (e.key === fwd) next = Math.min(last, idx + 1)
+                    else if (e.key === back) next = Math.max(0, idx - 1)
+                    else if (e.key === 'Home') next = 0
+                    else if (e.key === 'End') next = last
+                    if (next === null) return
+                    e.preventDefault()
+                    setCurrentIndex(next)
+                    const tabs =
+                      e.currentTarget.parentElement?.querySelectorAll<HTMLElement>('[role="tab"]')
+                    tabs?.[next]?.focus()
+                  }}
+                  className={`relative h-9 w-9 min-h-[36px] min-w-[36px] rounded-xl text-xs font-medium transition-colors ${
                     isCur
                       ? 'ring-2 ring-indigo-500 font-bold bg-indigo-50 text-ac-text dark:bg-indigo-950/80 dark:text-indigo-300'
                       : isFlg
@@ -522,6 +563,11 @@ export default function ExamSimulatorPage() {
                   }`}
                 >
                   {idx + 1}
+                  {isFlg ? (
+                    <Flag className="absolute -top-1 end-0 size-3" aria-hidden />
+                  ) : hasAns ? (
+                    <Check className="absolute -top-1 end-0 size-3" aria-hidden />
+                  ) : null}
                 </button>
               )
             })}

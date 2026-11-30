@@ -59,7 +59,8 @@ export const DEFAULT_SHORTCUTS: readonly ShortcutBinding[] = [
 /** Overrides: binding id → combo. zod-validated at every boundary. */
 export const shortcutOverridesSchema = z.record(
   z.string().min(1).max(80),
-  z.string().min(1).max(40),
+  // An empty string means "unassigned" (the learner turned the shortcut off).
+  z.string().max(40),
 )
 
 export type ShortcutOverrides = z.infer<typeof shortcutOverridesSchema>
@@ -67,6 +68,34 @@ export type ShortcutOverrides = z.infer<typeof shortcutOverridesSchema>
 const MODIFIER_ORDER = ['ctrl', 'alt', 'shift'] as const
 /** Keys the grammar accepts as the final press (letters, digits, symbols). */
 const FINAL_KEY_RE = /^[a-z0-9?!.,;:='"()[\]{}\-_/\\`~@#$%^&*+=<>]$/i
+
+/**
+ * Named keys the grammar accepts as a final press, alone or with modifiers
+ * (`shift+enter`, `ctrl+f1`). `plus` stands for the plus sign, which the
+ * `+` separator cannot spell.
+ */
+export const NAMED_KEYS: readonly string[] = [
+  'enter',
+  'escape',
+  'tab',
+  'space',
+  'backspace',
+  'delete',
+  'home',
+  'end',
+  'pageup',
+  'pagedown',
+  'arrowup',
+  'arrowdown',
+  'arrowleft',
+  'arrowright',
+  'plus',
+  ...Array.from({ length: 12 }, (_, i) => `f${i + 1}`),
+]
+
+function isFinalKey(key: string): boolean {
+  return FINAL_KEY_RE.test(key) || NAMED_KEYS.includes(key)
+}
 
 /**
  * Normalize a combo into canonical grammar: lowercase, modifiers in
@@ -81,12 +110,16 @@ export function normalizeCombo(raw: string): string | null {
     .map((p) => p.trim())
     .filter((p) => p.length > 0)
   if (parts.length === 0) return null
+  // A lone modifier can never be the final key of a press.
+  if (parts.length === 1 && (MODIFIER_ORDER as readonly string[]).includes(parts[0] ?? '')) {
+    return null
+  }
   const final = parts[parts.length - 1] ?? ''
   const modifiers = parts.slice(0, -1)
   for (const m of modifiers) {
     if (!(MODIFIER_ORDER as readonly string[]).includes(m)) return null
   }
-  if (parts.length > 1 && !FINAL_KEY_RE.test(final)) return null
+  if (!isFinalKey(final)) return null
   const ordered = MODIFIER_ORDER.filter((m) => modifiers.includes(m))
   return [...ordered, final].join('+')
 }
@@ -96,25 +129,47 @@ export function effectiveShortcuts(overrides: ShortcutOverrides): Record<string,
   const map: Record<string, string> = {}
   for (const binding of DEFAULT_SHORTCUTS) {
     const override = overrides[binding.id]
+    if (override === '') {
+      map[binding.id] = '' // unassigned: nothing resolves to it, never a conflict
+      continue
+    }
     const combo = override !== undefined ? normalizeCombo(override) : binding.defaultCombo
     map[binding.id] = combo ?? binding.defaultCombo
   }
   return map
 }
 
-/** Combos claimed by MORE than one binding after overrides (conflict ids). */
+/**
+ * Bindings that share a combo with another binding that can be active at the
+ * same time: same surface, or either one global. Unassigned bindings never
+ * conflict.
+ */
 export function detectConflicts(overrides: ShortcutOverrides): string[] {
   const effective = effectiveShortcuts(overrides)
-  const byCombo = new Map<string, string[]>()
-  for (const [id, combo] of Object.entries(effective)) {
-    byCombo.set(combo, [...(byCombo.get(combo) ?? []), id])
+  const surfaceOf = new Map(DEFAULT_SHORTCUTS.map((b) => [b.id, b.surface]))
+  const ids = Object.keys(effective).filter((id) => effective[id] !== '')
+  const clash = new Set<string>()
+  for (let i = 0; i < ids.length; i++) {
+    for (let j = i + 1; j < ids.length; j++) {
+      const a = ids[i]!
+      const b = ids[j]!
+      if (effective[a] !== effective[b]) continue
+      const sa = surfaceOf.get(a)
+      const sb = surfaceOf.get(b)
+      if (sa === sb || sa === 'global' || sb === 'global') {
+        clash.add(a)
+        clash.add(b)
+      }
+    }
   }
-  return [...byCombo.values()].filter((ids) => ids.length > 1).flat()
+  return ids.filter((id) => clash.has(id))
 }
 
 /** The event shape the resolver consumes (KeyboardEvent projection). */
 export interface ShortcutEvent {
   key: string
+  /** Physical key code (`KeyJ`, `Digit1`); letters match by it so any layout works. */
+  code?: string
   ctrlKey: boolean
   shiftKey: boolean
   altKey: boolean
@@ -122,8 +177,13 @@ export interface ShortcutEvent {
 
 /** Build the canonical combo for a keyboard event (null when unmatchable). */
 export function comboFromEvent(event: ShortcutEvent): string | null {
-  const key = event.key.length === 1 ? event.key.toLowerCase() : event.key.toLowerCase()
-  if (key.length === 1 && !FINAL_KEY_RE.test(key)) return null
+  const letter = /^Key([A-Z])$/.exec(event.code ?? '')
+  const digit = /^Digit([0-9])$/.exec(event.code ?? '')
+  let key = event.key === ' ' ? 'space' : event.key.toLowerCase()
+  if (letter) key = (letter[1] ?? '').toLowerCase()
+  else if (digit) key = digit[1] ?? ''
+  if (key === '+') key = 'plus'
+  if (!isFinalKey(key)) return null
   const modifiers = MODIFIER_ORDER.filter((m) =>
     m === 'ctrl' ? event.ctrlKey : m === 'alt' ? event.altKey : event.shiftKey,
   )
@@ -138,7 +198,7 @@ export function resolveShortcut(event: ShortcutEvent, overrides: ShortcutOverrid
   const combo = comboFromEvent(event)
   if (combo === null) return null
   const effective = effectiveShortcuts(overrides)
-  const direct = Object.entries(effective).find(([, c]) => c === combo)
+  const direct = Object.entries(effective).find(([, c]) => c !== '' && c === combo)
   if (direct !== undefined) return direct[0]
   // `?` is shift+/ (or shift+?) on most layouts — match any of the shapes.
   if (combo === 'shift+/' || combo === '?' || combo === 'shift+?') {
