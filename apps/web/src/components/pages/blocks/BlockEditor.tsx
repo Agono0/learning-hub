@@ -40,10 +40,15 @@ export function BlockEditor({
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [focusId, setFocusId] = useState<string | null>(null)
-  /** The first row of an empty page: it becomes block one when Enter is pressed. */
-  const [draft, setDraft] = useState('')
+  /**
+   * The block that grew out of the first row of an empty page. That row keeps its textarea when the
+   * insert lands, so the caret, the focus and anything typed while the request was on the wire stay
+   * where the user put them instead of dying with a row that is being replaced.
+   */
+  const [draftBlockId, setDraftBlockId] = useState<string | null>(null)
   const [loaded, setLoaded] = useState(false)
   const refs = useRef<Record<string, HTMLTextAreaElement | null>>({})
+  const firstRow = useRef<HTMLTextAreaElement | null>(null)
   const enabled = blocksEditorEnabled()
   const locale = useStoredSetting<string>('language.locale')
   const { t } = createTranslator(locale)
@@ -72,7 +77,16 @@ export function BlockEditor({
   useEffect(() => {
     setBlocks([])
     setLoaded(false)
+    setDraftBlockId(null)
   }, [pageId])
+
+  // The row that was block one is a draft again when that block is deleted: it starts empty rather
+  // than keeping the text of the block that is gone.
+  useEffect(() => {
+    if (draftBlockId === null || live.length !== 0) return
+    setDraftBlockId(null)
+    if (firstRow.current) firstRow.current.value = ''
+  }, [draftBlockId, live.length])
 
   useEffect(() => {
     if (focusId === null) return
@@ -107,9 +121,10 @@ export function BlockEditor({
           { kind: 'insert', type: 'paragraph', index: 0, text: textToRuns(text) },
         ])
         setBlocks(next)
-        setDraft('')
         const first = liveBlocks(next)[0]
-        if (first) setFocusId(first.id)
+        // Adopt the row in place rather than clearing it and focusing a new one: no remount, so the
+        // caret does not jump and a keystroke that arrives after the response is not dropped.
+        if (first) setDraftBlockId(first.id)
       } catch (e: unknown) {
         setError(e instanceof Error ? e.message : t('blocks.refused'))
       } finally {
@@ -160,6 +175,9 @@ export function BlockEditor({
     [blocks, live, pageId, workspaceId],
   )
 
+  const adopted = live[0] !== undefined && live[0].id === draftBlockId ? live[0] : null
+  const adoptedText = adopted ? toPlainText(adopted.text ?? []) : ''
+
   if (!enabled)
     return (
       <p role="status" className="text-sm text-tertiary">
@@ -180,25 +198,41 @@ export function BlockEditor({
         </p>
       )}
       <ul className="min-w-0 space-y-1">
-        {loaded && live.length === 0 && !busy && (
+        {loaded && (adopted !== null || live.length === 0) && (
           <li className="flex min-w-0 items-start gap-2">
             <textarea
+              ref={(el) => {
+                firstRow.current = el
+                if (adopted) refs.current[adopted.id] = el
+              }}
               aria-label="paragraph block"
               rows={1}
-              value={draft}
-              placeholder={t('blocks.start')}
+              defaultValue={adoptedText}
+              placeholder={adopted ? undefined : t('blocks.start')}
               className="min-w-0 flex-1 resize-none bg-transparent p-1 text-base outline-none"
-              onChange={(event) => setDraft(event.target.value)}
               onKeyDown={(event) => {
                 if (event.key !== 'Enter') return
                 event.preventDefault()
-                const text = draft.trim()
+                if (adopted) {
+                  void onKeyDown(event, adopted)
+                  return
+                }
+                // One insert at a time; the row stays typable while it is out.
+                if (busy) return
+                const text = event.currentTarget.value.trim()
                 if (text) void start(text)
+              }}
+              onBlur={(event) => {
+                if (!adopted) return
+                const next = event.currentTarget.value
+                if (next === adoptedText) return
+                void save([{ kind: 'update', id: adopted.id, text: textToRuns(next) }])
               }}
             />
           </li>
         )}
         {live.map((block) => {
+          if (adopted !== null && block.id === adopted.id) return null
           const text = toPlainText(block.text ?? [])
           const checked =
             block.props !== null && (block.props as { checked?: boolean }).checked === true
