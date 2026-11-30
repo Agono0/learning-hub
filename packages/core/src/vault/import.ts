@@ -28,6 +28,7 @@ import { newBlockId } from '../blocks/ids'
 import { parseFrontmatter } from '../import/frontmatter'
 import { bytesFingerprint, canonicalJson, fnv1a64 } from '../export/hash'
 import { normalizePageTarget } from '../pages/links'
+import { stripObsidianComments } from './comments'
 import { strFromU8 } from 'fflate'
 import {
   FILE_SRC_SCHEME,
@@ -276,7 +277,8 @@ export function planVaultImport(bytes: Uint8Array, opts: VaultImportOptions = {}
     } else id = newId()
     takenIds.add(id)
     const title = (fm.properties['title'] ?? '').trim() || stemOf(s.path) || 'Untitled'
-    drafts.push({ path: s.path, body: fm.body, fm, id, action, title })
+    // Obsidian `%%comments%%` are author-only notes: drop them before reading links.
+    drafts.push({ path: s.path, body: stripObsidianComments(fm.body), fm, id, action, title })
   }
 
   // ── Tree: folders become parents ──────────────────────────────────────────
