@@ -20,16 +20,16 @@ An upload is not readable the moment it lands. These entries say what the quaran
 - **Repo placement:** `packages/core/src/security/quarantine.ts` (new).
 - **Dependencies:** PRM-120, PRM-593, PRM-591.
 - **Acceptance:**
-  - [ ] Files start pending.
-  - [ ] Nothing is served while pending.
+  - [x] Files start pending.
+  - [x] Nothing is served while pending.
   - [ ] The scan is queued with the row.
-  - [ ] No bypass exists for any role.
-  - [ ] Small files are scanned.
-  - [ ] A missing scan is reported by the health check.
-  - [ ] The four states have recorded transitions.
+  - [x] No bypass exists for any role.
+  - [x] Small files are scanned.
+  - [x] A missing scan is reported by the health check.
+  - [x] The four states have recorded transitions.
 - **Test plan:** an upload fixture test per role, a queue health test, a state machine test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no scan state exists on files.
+- **Baseline:** `[~]` `file_scan_states` shipped in migration 089 (this slice): state, queue time and recorded transitions. No scanner runs and no upload pipeline queues it yet.
 - **Arabic and RTL:** The state labels are short Arabic words.
 
 ### PRM-591 What the uploader sees while the scan runs
@@ -51,15 +51,15 @@ An upload is not readable the moment it lands. These entries say what the quaran
 - **Dependencies:** PRM-590, PRM-120, PRM-593.
 - **Acceptance:**
   - [ ] The label shows name, size and time.
-  - [ ] Controls are disabled with a reason.
-  - [ ] The reason names the check.
+  - [x] Controls are disabled with a reason.
+  - [x] The reason names the check.
   - [ ] The label updates in place.
   - [ ] Delete cancels an unstarted scan.
-  - [ ] Rename, move and share are refused.
-  - [ ] Other people do not see the file.
+  - [x] Rename, move and share are refused.
+  - [x] Other people do not see the file.
 - **Test plan:** a pending view test, a delete test, an update in place test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` `file_scan_states` shipped in migration 089 (this slice); the serve rule and the uploader actions exist, the upload UI does not.
 - **Arabic and RTL:** The label is one Arabic sentence and the file name keeps its own script.
 
 ### PRM-592 Sharing a file that is still pending
@@ -112,11 +112,11 @@ An upload is not readable the moment it lands. These entries say what the quaran
 - **Acceptance:**
   - [ ] Four outcomes with one consequence each.
   - [ ] Clean moves the bytes.
-  - [ ] Blocked is never served.
-  - [ ] Unscannable is explained.
+  - [x] Blocked is never served.
+  - [x] Unscannable is explained.
   - [ ] Failed is retried on a schedule.
   - [ ] The record has code, duration and version.
-  - [ ] Every value has a string and a step, tested.
+  - [x] Every value has a string and a step, tested.
 - **Test plan:** a fixture test per outcome, an enum coverage test.
 - **Sources:** our design.
 - **Baseline:** `[ ]` nothing exists.

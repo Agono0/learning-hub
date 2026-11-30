@@ -90,7 +90,17 @@ export interface ActionResult {
   /** Failure detail for the log. */
   error?: { status?: number; code?: string; message: string }
 }
-export type ActionExecutor = (action: PlannedAction) => Promise<ActionResult>
+/**
+ * Who the run is for. An executor that writes (a tag, a message) needs the rule's workspace
+ * and owner so it can never touch another workspace's objects. Optional, so a test executor
+ * that ignores it still works.
+ */
+export interface ExecContext {
+  workspaceId: string
+  ruleId: string
+  ownerId: string
+}
+export type ActionExecutor = (action: PlannedAction, ctx?: ExecContext) => Promise<ActionResult>
 
 export interface StepLog {
   index: number
@@ -111,6 +121,7 @@ export interface RunResult {
 export async function executeRun(
   actions: PlannedAction[],
   exec: ActionExecutor,
+  ctx?: ExecContext,
 ): Promise<RunResult> {
   const steps: StepLog[] = []
   let failed = false
@@ -122,7 +133,7 @@ export async function executeRun(
     }
     let res: ActionResult
     try {
-      res = await exec(a)
+      res = await exec(a, ctx)
     } catch (e) {
       res = {
         ok: false,

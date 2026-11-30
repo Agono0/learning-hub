@@ -748,6 +748,10 @@ export const quotes = table('quotes', {
   tags: text('tags', { mode: 'json' }).$type<string[]>().notNull().default([]),
   isUserAdded: integer('is_user_added', { mode: 'boolean' }).notNull().default(false),
   favorite: integer('favorite', { mode: 'boolean' }).notNull().default(false),
+  /** BCP 47 primary language of the quote text (QTS-603). 'en' for the curated English set. */
+  language: text('language').notNull().default('en'),
+  /** Hidden quotes stay in the library but are skipped by the daily and random picks (QTS-603). */
+  hidden: integer('hidden', { mode: 'boolean' }).notNull().default(false),
   createdAt: text('created_at')
     .notNull()
     .$defaultFn(() => new Date().toISOString()),
@@ -1203,6 +1207,10 @@ export const focusSessions = table(
     exitReason: text('exit_reason'),
     /** M2-03: absolute hard-cap timestamp (ISO) — the session auto-unlocks past it. */
     hardCapAt: text('hard_cap_at'),
+    /** LOK-905: wrong exit PIN attempts recorded on the row, so a restart cannot reset them. */
+    exitPinFailures: integer('exit_pin_failures').notNull().default(0),
+    /** LOK-905: ISO start of the attempt window the count belongs to. */
+    exitPinWindowStart: text('exit_pin_window_start'),
   },
   (t) => [index('focus_started_idx').on(t.startedAt)],
 )
@@ -3300,6 +3308,8 @@ export const overLimitEvents = table(
 export const pageWorkspaces = table('page_workspaces', {
   id: text('id').primaryKey(),
   name: text('name').notNull(),
+  /** The one region this workspace's content lives in (PRM-220). Fixed at creation. */
+  region: text('region').notNull().default('us'),
   icon: text('icon'),
   createdAt: integer('created_at').notNull(),
   deletedAt: integer('deleted_at'),
@@ -3319,6 +3329,8 @@ export const workspacePages = table(
     properties: text('properties', { mode: 'json' }).$type<Record<string, unknown>>().notNull(),
     position: text('position').notNull(),
     locked: integer('locked', { mode: 'boolean' }).notNull().default(false),
+    /** Chosen page width in px, 480 to 1200 (DSG-13500). Null means the default width. */
+    width: integer('width'),
     createdAt: integer('created_at').notNull(),
     updatedAt: integer('updated_at').notNull(),
     deletedAt: integer('deleted_at'),
@@ -3634,6 +3646,8 @@ export const workspaces = table(
     name: text('name').notNull(),
     /** Public URL-facing name; unique across the service (WCR-002 rule 2). */
     slug: text('slug').notNull(),
+    /** The one region this workspace's content lives in (PRM-220). Fixed at creation. */
+    region: text('region').notNull().default('us'),
     /** Plan at creation is always free (WCR-001 rule 2); upgrades go through billing. */
     planId: text('plan_id').notNull().default('free'),
     createdBy: text('created_by').notNull(),
@@ -4220,6 +4234,21 @@ export const vaultImportRuns = table('vault_import_runs', {
 export type VaultImportRunRow = typeof vaultImportRuns.$inferSelect
 
 /**
+ * Agenda skips (spec 35, AGD-114): the soft agenda rows a learner hid for one agenda day (UTC day
+ * key). The key changes at midnight, so a skip ends by itself. Device-local, not synced.
+ */
+export const agendaSkips = table(
+  'agenda_skips',
+  {
+    dayKey: text('day_key').notNull(),
+    kind: text('kind').notNull(),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.dayKey, t.kind] })],
+)
+export type AgendaSkipRow = typeof agendaSkips.$inferSelect
+
+/**
  * One row per merge of a backup or sync snapshot into this device. Counts only, never row
  * content. Device-local: it describes what happened on this device, so it is skipped by sync and
  * never leaves it.
@@ -4366,6 +4395,29 @@ export const automationNotices = table(
   ],
 )
 export type AutomationNoticeRow = typeof automationNotices.$inferSelect
+
+/**
+ * An in-app message from a rule's `send_notification` step. Kept until the owner dismisses
+ * it. Title and body are the rendered text the author wrote, capped before they are stored.
+ */
+export const automationMessages = table(
+  'automation_messages',
+  {
+    id: text('id').primaryKey(),
+    ruleId: text('rule_id').notNull(),
+    workspaceId: text('workspace_id').notNull(),
+    ownerId: text('owner_id').notNull(),
+    title: text('title').notNull(),
+    body: text('body').notNull(),
+    createdAt: integer('created_at').notNull(),
+    dismissedAt: integer('dismissed_at'),
+  },
+  (t) => [
+    index('automation_messages_owner_idx').on(t.ownerId, t.dismissedAt),
+    index('automation_messages_rule_idx').on(t.ruleId, t.createdAt),
+  ],
+)
+export type AutomationMessageRow = typeof automationMessages.$inferSelect
 
 /** Pull-side event stream (WHK-005): every webhook-visible event, with a retention window. */
 export const hubEvents = table(
@@ -4536,6 +4588,196 @@ export const dualCodingSketches = table(
 )
 export type DualCodingSketchRow = typeof dualCodingSketches.$inferSelect
 
+// ─── Personal API tokens (spec 11.10, migration 097) ────────────────────────
+
+/**
+ * One personal API token (PRM-125). The secret is returned once at creation and only its salted
+ * SHA-256 is stored, so a database read never yields a usable token.
+ */
+export const apiTokens = table(
+  'api_tokens',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id').notNull(),
+    creatorId: text('creator_id').notNull(),
+    label: text('label').notNull(),
+    salt: text('salt').notNull(),
+    secretHash: text('secret_hash').notNull(),
+    capabilities: text('capabilities', { mode: 'json' }).$type<string[]>().notNull(),
+    createdAt: text('created_at').notNull(),
+    expiresAt: text('expires_at').notNull(),
+    revokedAt: text('revoked_at'),
+    /** The token this one replaced, during a rotation (PRM-126 rule 1). */
+    rotatedFrom: text('rotated_from'),
+    /** While this is in the future the old token still works (rule 2). */
+    overlapEndsAt: text('overlap_ends_at'),
+    lastUsedAt: text('last_used_at'),
+  },
+  (t) => [
+    index('api_tokens_ws_idx').on(t.workspaceId, t.createdAt),
+    index('api_tokens_creator_idx').on(t.creatorId),
+  ],
+)
+export type ApiTokenRow = typeof apiTokens.$inferSelect
+// ─── Session regions (spec 11.31, migration 092) ────────────────────────────
+
+/**
+ * The coarse region a session last ran in (PRM-352 rule 1). One row per session, so a change is
+ * judged against the previous label rather than against a history nobody needs. The point is kept
+ * only to judge distance, and the row is dropped after thirty days (rule 5).
+ */
+export const sessionRegions = table('session_regions', {
+  sessionId: text('session_id').primaryKey(),
+  region: text('region').notNull(),
+  lat: real('lat').notNull(),
+  lon: real('lon').notNull(),
+  seenAt: text('seen_at').notNull(),
+  confirmedAt: text('confirmed_at'),
+})
+export type SessionRegionRow = typeof sessionRegions.$inferSelect
+
+/**
+ * One region check (PRM-352 rules 2 to 4). It stays pending until the person answers, and the answer
+ * is what decides whether the session continues or ends suspicious.
+ */
+export const sessionRegionChallenges = table(
+  'session_region_challenges',
+  {
+    id: text('id').primaryKey(),
+    sessionId: text('session_id').notNull(),
+    /** 'new_region' | 'impossible_travel'. */
+    reason: text('reason').notNull(),
+    fromRegion: text('from_region'),
+    toRegion: text('to_region').notNull(),
+    /** 'pending' | 'confirmed' | 'failed' | 'expired'. */
+    state: text('state').notNull(),
+    createdAt: text('created_at').notNull(),
+    resolvedAt: text('resolved_at'),
+  },
+  (t) => [index('session_region_challenges_session_idx').on(t.sessionId, t.createdAt)],
+)
+export type SessionRegionChallengeRow = typeof sessionRegionChallenges.$inferSelect
+
+// ─── Vault health marks (spec 27.129, migration 093) ────────────────────────
+
+/**
+ * A group of items sharing a secret that the person accepted (ENC-1229 rule 5). The row holds the
+ * item ids and the group key and never a value, a hash or a hint of one.
+ */
+export const vaultHealthMarks = table(
+  'vault_health_marks',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id').notNull(),
+    /** The sorted item ids joined with a bar, which is also the key the check compares. */
+    groupKey: text('group_key').notNull(),
+    itemIds: text('item_ids', { mode: 'json' }).$type<string[]>().notNull(),
+    acceptedAt: text('accepted_at').notNull(),
+  },
+  (t) => [index('vault_health_marks_ws_idx').on(t.workspaceId, t.groupKey)],
+)
+export type VaultHealthMarkRow = typeof vaultHealthMarks.$inferSelect
+
+// ─── Sessions (spec 11.31, migration 088) ───────────────────────────────────
+
+/**
+ * One signed-in session (PRM-350, PRM-353, PRM-354, PRM-356). Device-local
+ * (sync.ts SKIP_TABLES): a session id is meaningful on the device that holds it,
+ * and merging another device's row would resurrect an ended session.
+ */
+export const userSessions = table(
+  'user_sessions',
+  {
+    id: text('id').primaryKey(),
+    actorId: text('actor_id').notNull(),
+    /** 'browser' | 'mobile' (PRM-350 rule 2). */
+    kind: text('kind').$type<'browser' | 'mobile'>().notNull(),
+    /** What the person recognizes in the list: "Chrome on Windows". */
+    deviceLabel: text('device_label').notNull(),
+    /** Coarse region only, never a full address (PRM-352 rule 1). */
+    region: text('region'),
+    createdAt: text('created_at').notNull(),
+    lastSeenAt: text('last_seen_at').notNull(),
+    /** First sign-in plus the absolute lifetime; it never moves (PRM-350 rule 1). */
+    absoluteExpiresAt: text('absolute_expires_at').notNull(),
+    revokedAt: text('revoked_at'),
+    /** 'ended' | 'all_others' | 'membership_removed' | 'suspicious' (PRM-354, PRM-355). */
+    revokedReason: text('revoked_reason'),
+    /** The workspace name shown when a removal ended the session (PRM-355 rule 2). */
+    revokedNote: text('revoked_note'),
+    /** The workspace the session started in, when one was known (PRM-355 rule 3). */
+    workspaceId: text('workspace_id'),
+    /** Staying signed in (PRM-356): stored, not a cookie flag. */
+    persistent: integer('persistent', { mode: 'boolean' }).notNull().default(false),
+  },
+  (t) => [
+    index('user_sessions_actor_seen_idx').on(t.actorId, t.lastSeenAt),
+    index('user_sessions_actor_idx').on(t.actorId),
+  ],
+)
+export type UserSessionRow = typeof userSessions.$inferSelect
+
+// ─── Upload quarantine (spec 11.55, migration 089) ──────────────────────────
+
+/**
+ * The scan state of one uploaded file (PRM-590 to PRM-593). Every upload starts pending and only
+ * a clean result lets it be served; the transitions array is the recorded history.
+ */
+export const fileScanStates = table(
+  'file_scan_states',
+  {
+    fileId: text('file_id').primaryKey(),
+    workspaceId: text('workspace_id'),
+    /** 'pending' | 'clean' | 'blocked' | 'unscannable'. */
+    state: text('state').$type<'pending' | 'clean' | 'blocked' | 'unscannable'>().notNull(),
+    queuedAt: text('queued_at').notNull(),
+    updatedAt: text('updated_at').notNull(),
+    /** Oldest first: the queue entry, then each result (PRM-590 rule 7). */
+    transitions: text('transitions', { mode: 'json' }).$type<unknown[]>().notNull(),
+    reason: text('reason'),
+  },
+  (t) => [
+    index('file_scan_states_state_idx').on(t.state, t.queuedAt),
+    index('file_scan_states_ws_idx').on(t.workspaceId),
+  ],
+)
+export type FileScanStateRow = typeof fileScanStates.$inferSelect
+
+// ─── Step-up proofs (spec 11.31, migration 090) ─────────────────────────────
+
+/**
+ * One fresh proof for a sensitive action (PRM-351). A proof stands five minutes and only for the
+ * action it was given for, so the row carries the action rather than a boolean on the session.
+ */
+export const stepUpProofs = table(
+  'step_up_proofs',
+  {
+    id: text('id').primaryKey(),
+    sessionId: text('session_id').notNull(),
+    action: text('action').notNull(),
+    /** 'password' | 'passkey' | 'second-factor'. */
+    method: text('method').notNull(),
+    at: text('at').notNull(),
+  },
+  (t) => [index('step_up_proofs_session_idx').on(t.sessionId, t.at)],
+)
+export type StepUpProofRow = typeof stepUpProofs.$inferSelect
+
+/**
+ * One failed proof attempt (PRM-351 rule 3). Three inside ten minutes lock the action for thirty
+ * minutes; the session stays signed in.
+ */
+export const stepUpFailures = table(
+  'step_up_failures',
+  {
+    id: text('id').primaryKey(),
+    sessionId: text('session_id').notNull(),
+    action: text('action').notNull(),
+    at: text('at').notNull(),
+  },
+  (t) => [index('step_up_failures_session_idx').on(t.sessionId, t.action, t.at)],
+)
+export type StepUpFailureRow = typeof stepUpFailures.$inferSelect
 /** Snoozed notifications (migration 079). `redeliveredAt` set once the item came back. */
 export const notificationSnoozes = table(
   'notification_snoozes',

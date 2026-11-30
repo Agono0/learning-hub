@@ -21,6 +21,7 @@ import {
   newBlockId,
   serializeBlock,
 } from '@learning-hub/core/blocks/index'
+import { newItemId } from '@learning-hub/core/vault/ids'
 import {
   PageError,
   createPage,
@@ -142,7 +143,8 @@ export function storeWorkspaceFile(
   return withTransaction((tx) => {
     const handle = tx as unknown as LearningHubDB
     assertStoredWorkspace(workspaceId, handle)
-    return insertFile(handle, workspaceId, { id: newBlockId(), ...input }, Date.now())
+    // Spec 27.17, ENC-163: a vault item id is 128 random bits with no time in it.
+    return insertFile(handle, workspaceId, { id: newItemId(), ...input }, Date.now())
   }, db)
 }
 
@@ -338,7 +340,8 @@ export function createWorkspaceCanvas(
     const now = Date.now()
     const doc = checkDoc(input.doc ?? { nodes: [], edges: [] })
     const row = {
-      id: newBlockId(),
+      // Spec 27.17, ENC-163: a canvas id is random too, so the id reveals no creation time.
+      id: newItemId(),
       workspaceId,
       title: cleanTitle(input.title ?? ''),
       doc,

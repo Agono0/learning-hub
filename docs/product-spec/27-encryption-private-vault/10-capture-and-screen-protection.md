@@ -94,16 +94,16 @@ An unlocked secret on a screen can be photographed. These entries set what the a
 - **Data:** no table.
 - **API and events:** none.
 - **UI:** A security note reachable from the vault header.
-- **Repo placement:** i18n catalogs under `apps/web/src/i18n/`, vault screen (existing).
+- **Repo placement:** `packages/core/src/private-vault/capture-note.ts` (new) and the vault screen.
 - **Dependencies:** ENC-089, ENC-035, ENC-047.
 - **Acceptance:**
-  - [ ] Six limits are listed.
-  - [ ] The list matches across languages.
-  - [ ] Clipboard is linked, not repeated.
-  - [ ] No promise of impossibility.
+  - [x] Six limits are listed.
+  - [x] The list matches across languages (a test compares both catalogs key by key).
+  - [x] Clipboard is linked, not repeated.
+  - [x] No promise of impossibility (a test refuses those words).
 - **Test plan:** review checklist, catalog diff test for the list length in both languages.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no such note.
+- **Baseline:** AS-BUILT: the note opens from the vault header in one tap and lists the six limits, with the clipboard rule linked and no claim that capture is impossible.
 - **Arabic and RTL:** The Arabic list keeps the same six items in the same order as the English list.
 
 ### ENC-094 Clipboard handling for secrets
@@ -123,13 +123,13 @@ An unlocked secret on a screen can be photographed. These entries set what the a
 - **Repo placement:** `apps/web/src/app/(app)/vault/`, mobile vault screen.
 - **Dependencies:** ENC-035, ENC-038, ENC-017.
 - **Acceptance:**
-  - [ ] The clear happens at 30 seconds and only when the hash matches.
-  - [ ] The sensitive marker is set where supported.
-  - [ ] The note appears where it is not.
-  - [ ] The clear is logged without the value.
+  - [x] The clear happens at 30 seconds and only when the hash matches.
+  - [x] The sensitive marker is set where supported (flag in `SecretClipboard`; the web has none).
+  - [x] The note appears where it is not.
+  - [x] The clear is logged without the value (device local rows, 90 day retention).
 - **Test plan:** unit test on the hash comparison, manual script (copy, wait, paste elsewhere).
 - **Sources:** our design.
-- **Baseline:** `[ ]` clipboard is never cleared today.
+- **Baseline:** AS-BUILT: `packages/core/src/private-vault/clipboard.ts` (`SecretClipboard`, `appendAccessRow`) and the Copy note button in `PrivateVaultStudio.tsx`. The log rows go to a local storage key, not yet to a `vault_access_log` table or a Recent activity list (ENC-038). A mobile surface still has to pass a native `sensitiveMarker: true` env.
 - **Arabic and RTL:** The note is one Arabic sentence; the countdown is not shown as a live timer, so no numeral formatting issue arises.
 
 ### ENC-095 Printing and export of a secret
@@ -146,16 +146,16 @@ An unlocked secret on a screen can be photographed. These entries set what the a
 - **Data:** no table.
 - **API and events:** none.
 - **UI:** No print button; a masked print view.
-- **Repo placement:** `apps/web/src/app/(app)/vault/`, stylesheet with the print rule.
+- **Repo placement:** `apps/web/app/globals.css` (print rule) and the vault screen.
 - **Dependencies:** ENC-036, ENC-094, ENC-017.
 - **Acceptance:**
-  - [ ] No print action on vault surfaces.
-  - [ ] Print renders masked values.
-  - [ ] Export is encrypted only.
-  - [ ] No decrypted temp file.
+  - [x] No print action on vault surfaces.
+  - [x] Print renders masked values (print rule on `data-vault-secret`).
+  - [x] Export is encrypted only: the vault offers no export at all, since the encrypted archive (ENC-036) has no screen yet.
+  - [x] No decrypted temp file.
 - **Test plan:** manual script (print preview the unlocked vault), test asserting the stylesheet rule.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no print rule.
+- **Baseline:** AS-BUILT: `canPrintVaultValue` is false, a revealed value carries `data-vault-secret`, and the print stylesheet draws dots in its place. A test asserts the rule is in the stylesheet.
 - **Arabic and RTL:** The export dialog sentence is Arabic and does not name the passphrase value.
 
 ### ENC-096 Overlay and accessibility risks
@@ -172,16 +172,16 @@ An unlocked secret on a screen can be photographed. These entries set what the a
 - **Data:** no table.
 - **API and events:** none.
 - **UI:** Reveal control per item with automatic reset.
-- **Repo placement:** `apps/web/src/app/(app)/vault/`, mobile vault screen.
+- **Repo placement:** `packages/core/src/private-vault/reveal.ts` (new) and the masked body in `apps/web/src/components/PrivateVaultStudio.tsx`.
 - **Dependencies:** ENC-093, ENC-031, ENC-046.
 - **Acceptance:**
-  - [ ] No overlay or accessibility detection.
-  - [ ] Both limits are listed.
-  - [ ] Reveal resets on close, lock and blur.
-  - [ ] No accessibility permission request.
+  - [x] No overlay or accessibility detection.
+  - [x] Both limits are listed (`privatevault.limits.5`).
+  - [x] Reveal resets on close, lock and blur (`nextRevealState` and the editor effect).
+  - [x] No accessibility permission request.
 - **Test plan:** manual script (reveal, blur the window, confirm the value is masked again), accessibility check with a screen reader.
 - **Sources:** our design.
-- **Baseline:** `[ ]` reveal currently persists until navigation.
+- **Baseline:** AS-BUILT: an existing note opens masked. The value enters the tree only after the reveal button and leaves it on close, lock or window blur, so a screen reader reads the masked form again. The copy button only appears after a reveal.
 - **Arabic and RTL:** The reveal control label is one Arabic word and flips to the opposite word when revealed.
 
 ### ENC-097 Watermarking a revealed secret
@@ -201,13 +201,13 @@ An unlocked secret on a screen can be photographed. These entries set what the a
 - **Repo placement:** `apps/web/src/app/(app)/vault/`, `apps/web/src/app/(settings)/vault/`.
 - **Dependencies:** ENC-096, ENC-093.
 - **Acceptance:**
-  - [ ] Off by default.
-  - [ ] Contents are the handle and the minute.
-  - [ ] The text says it is not protection.
-  - [ ] No watermark in copy or export.
+  - [x] Off by default (`WATERMARK_DEFAULT_ENABLED`, a toggle in vault settings).
+  - [x] Contents are the handle and the minute, set per install.
+  - [x] The text says it is not protection.
+  - [x] No watermark in copy or export (`watermarkInCopy` is false; the copy path never reads the mark).
 - **Test plan:** manual script at the smallest text size, visual check of contrast.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no watermark.
+- **Baseline:** AS-BUILT: `packages/core/src/private-vault/watermark.ts` and the settings section in `PrivateVaultStudio.tsx`. The mark is drawn behind a revealed value only, at 8% opacity so the value stays readable, and the settings text says a photo of the screen still has the note.
 - **Arabic and RTL:** The watermark text follows the interface direction and is rendered with the app font.
 
 ### ENC-098 Reveal requires the vault to be unlocked
@@ -224,16 +224,16 @@ An unlocked secret on a screen can be photographed. These entries set what the a
 - **Data:** `vault_access_log`.
 - **API and events:** none.
 - **UI:** The locked surface sentence.
-- **Repo placement:** `apps/web/src/app/(app)/vault/`, `packages/core/src/vault/reveal.ts` (new).
+- **Repo placement:** `packages/core/src/private-vault/reveal.ts` (new) and `apps/web/src/lib/private-vault-controller.ts`.
 - **Dependencies:** ENC-031, ENC-038, ENC-096.
 - **Acceptance:**
-  - [ ] State is read at call time.
-  - [ ] Cached values are dropped on lock.
-  - [ ] Late reveals are refused.
-  - [ ] The concurrency test exists.
+  - [x] State is read at call time (`PrivateVaultController.reveal`).
+  - [x] Cached values are dropped on lock.
+  - [x] Late reveals are refused, with the locked sentence.
+  - [x] The concurrency test exists (`apps/web/tests/vault-reveal.test.ts`, lock mid-reveal).
 - **Test plan:** unit test with an interleaved lock, manual script (lock mid-reveal).
 - **Sources:** our design.
-- **Baseline:** `[ ]` reveal reads a render-time flag.
+- **Baseline:** AS-BUILT: `revealOutcome` in `packages/core/src/private-vault/reveal.ts`, enforced in the controller. A reveal that finishes after a lock is dropped, and a refused reveal writes no access log row.
 - **Arabic and RTL:** The refusal sentence is the existing Arabic lock sentence, reused rather than newly written.
 
 ### ENC-099 Capture protection review for new surfaces
