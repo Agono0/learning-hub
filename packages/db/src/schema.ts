@@ -4205,3 +4205,18 @@ export const vaultImportRuns = table('vault_import_runs', {
   undoneAt: integer('undone_at'),
 })
 export type VaultImportRunRow = typeof vaultImportRuns.$inferSelect
+
+/**
+ * Agenda skips (spec 35, AGD-114): the soft agenda rows a learner hid for one agenda day (UTC day
+ * key). The key changes at midnight, so a skip ends by itself. Device-local, not synced.
+ */
+export const agendaSkips = table(
+  'agenda_skips',
+  {
+    dayKey: text('day_key').notNull(),
+    kind: text('kind').notNull(),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.dayKey, t.kind] })],
+)
+export type AgendaSkipRow = typeof agendaSkips.$inferSelect

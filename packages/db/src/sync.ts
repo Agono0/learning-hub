@@ -71,6 +71,7 @@ const SKIP_TABLES = new Set([
   'note_tag_index',
   'note_property_defs',
   'note_system_settings',
+  'agenda_skips',
   'databases',
   'db_properties',
   'db_rows',
