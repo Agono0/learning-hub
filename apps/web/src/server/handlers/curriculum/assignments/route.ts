@@ -40,7 +40,6 @@ const bodySchema = z.discriminatedUnion('action', [
     pointsMax: z.number().int().nullable().optional(),
     submissionKind: kind.optional(),
     rubricId: z.string().trim().max(80).nullable().optional(),
-    submissionCount: z.number().int().min(0).default(0),
   }),
   z.object({ action: z.literal('publish'), id }),
   z.object({ action: z.literal('delete'), id }),
@@ -102,8 +101,8 @@ export const POST = withRoute(async (req: Request) => {
       return res.ok ? Response.json({ ok: true, id: res.id }) : fail(res.error)
     }
     case 'update': {
-      const { action: _action, id: assignmentId, submissionCount, ...patch } = body
-      const res = updateAssignment(assignmentId, patch, submissionCount, now)
+      const { action: _action, id: assignmentId, ...patch } = body
+      const res = updateAssignment(assignmentId, patch, now)
       return res.ok ? Response.json({ ok: true }) : fail(res.error)
     }
     case 'publish': {

@@ -16,6 +16,7 @@ beforeEach(async () => {
   db = getDb()
   R = await import('../src/repos/assignments')
   const S = await import('../src/schema')
+  db.delete(S.submissions).run()
   db.delete(S.assignments).run()
   db.delete(S.courses).run()
   db.delete(S.tracks).run()
@@ -45,7 +46,7 @@ describe('publishing', () => {
       error: { code: 'missing_fields', missing: ['due date', 'points maximum'] },
     })
     expect(
-      R.updateAssignment(id, { dueAt: DUE, zone: 'Africa/Cairo', pointsMax: 20 }, 0, NOW, db),
+      R.updateAssignment(id, { dueAt: DUE, zone: 'Africa/Cairo', pointsMax: 20 }, NOW, db),
     ).toEqual({ ok: true })
     expect(R.publishAssignment(id, NOW, db)).toEqual({ ok: true })
   })
@@ -64,7 +65,6 @@ describe('what a learner reads', () => {
     R.updateAssignment(
       id,
       { dueAt: DUE, zone: 'Africa/Cairo', pointsMax: 20, rubricId: 'rub-9', state: 'published' },
-      0,
       NOW,
       db,
     )
@@ -75,7 +75,7 @@ describe('what a learner reads', () => {
 })
 
 describe('editing', () => {
-  it('locks the maximum after a submission and still takes instructions', () => {
+  it('locks the maximum after a submission and still takes instructions', async () => {
     const created = R.createAssignment(
       {
         courseId,
@@ -89,14 +89,19 @@ describe('editing', () => {
       db,
     )
     const id = (created as { id: number }).id
-    expect(R.updateAssignment(id, { pointsMax: 15 }, 2, NOW, db)).toEqual({
+    const { createSubmission } = await import('../src/repos/submissions')
+    createSubmission({ assignmentId: id, userId: 'u1', text: 'my work' }, NOW, db)
+    expect(R.updateAssignment(id, { pointsMax: 15 }, NOW, db)).toEqual({
       ok: false,
       error: { code: 'points_locked', pointsMax: 10 },
     })
-    expect(R.updateAssignment(id, { instructions: 'New wording.' }, 2, NOW, db)).toEqual({
+    expect(R.updateAssignment(id, { instructions: 'New wording.' }, NOW, db)).toEqual({
       ok: true,
     })
     expect(R.getAssignmentForLearner(id, db)!.instructions).toBe('New wording.')
-    expect(R.updateAssignment(id, { pointsMax: 15 }, 0, NOW, db)).toEqual({ ok: true })
+    expect(R.updateAssignment(id, { pointsMax: 15 }, NOW, db)).toEqual({
+      ok: false,
+      error: { code: 'points_locked', pointsMax: 10 },
+    })
   })
 })

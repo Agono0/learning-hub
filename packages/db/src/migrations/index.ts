@@ -95,6 +95,7 @@ import { subjectReportsMigration } from './155-subject-reports'
 import { guildLeavingMigration } from './156-guild-leaving'
 import { courseEnrolmentMigration } from './157-course-enrolment'
 import { courseAssignmentsMigration } from './166-course-assignments'
+import { courseSubmissionsMigration } from './167-course-submissions'
 import type { Migration } from './runner'
 import { plansUsageMigration } from './042-plans-usage'
 import { planLifecycleMigration } from './043-plan-lifecycle'
@@ -204,6 +205,7 @@ export const MIGRATIONS: readonly Migration[] = [
   guildLeavingMigration,
   courseEnrolmentMigration,
   courseAssignmentsMigration,
+  courseSubmissionsMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

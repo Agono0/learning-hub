@@ -1,0 +1,118 @@
+/**
+ * /api/curriculum/submissions: handing work in and looking a receipt up (spec LMS-091, LMS-092). A
+ * submission after the due time is accepted and marked late, never refused, and the answer carries
+ * the reference the learner can quote. A receipt is readable by the learner and the course's
+ * teachers only, and says so when the work was removed under retention.
+ */
+import { z } from 'zod'
+import {
+  checksumShort,
+  deletedReceipt,
+  receiptReadableBy,
+  receiptLine,
+} from '@learning-hub/core/courses'
+import {
+  createSubmission,
+  latestSubmission,
+  receiptFor,
+  submissionByReference,
+} from '@learning-hub/db'
+import { readJson, withRoute } from '@/lib/api'
+
+/** This app is single-user: the learner is the local account. */
+const LEARNER = 'default'
+const id = z.number().int().positive()
+
+const bodySchema = z.object({
+  action: z.literal('submit'),
+  assignmentId: id,
+  text: z.string().max(20_000).optional(),
+  files: z
+    .array(z.object({ name: z.string().trim().min(1).max(200), bytes: z.number().int().min(0) }))
+    .max(5)
+    .optional(),
+})
+
+const STATUS: Record<string, number> = {
+  not_found: 404,
+  unknown_reference: 404,
+  empty: 400,
+  too_long: 400,
+  too_many_files: 400,
+  too_large: 400,
+}
+
+export const GET = withRoute(async (req: Request) => {
+  const url = new URL(req.url)
+  const reference = url.searchParams.get('reference')
+  if (reference !== null) {
+    const view = submissionByReference(reference)
+    if (!view) return Response.json({ ok: false, error: 'unknown_reference' }, { status: 404 })
+    if (!receiptReadableBy({ userId: LEARNER, teacherUserIds: [] }, view.userId)) {
+      return Response.json({ ok: false, error: 'unknown_reference' }, { status: 404 })
+    }
+    return Response.json({
+      ok: true,
+      receipt: {
+        reference: view.reference,
+        assignmentTitle: view.assignmentTitle,
+        submittedAt: view.submittedAt,
+        fileNames: view.files.map((file) => file.name),
+        checksumShort: checksumShort(view.checksum),
+        late: view.late,
+        deletedAt: view.deletedAt,
+        line: view.deletedAt
+          ? deletedReceipt({
+              reference: view.reference,
+              assignmentTitle: view.assignmentTitle,
+              submittedAt: view.submittedAt,
+              fileNames: view.files.map((file) => file.name),
+              checksum: view.checksum,
+              late: view.late,
+              deletedAt: view.deletedAt,
+            })
+          : receiptLine({
+              reference: view.reference,
+              assignmentTitle: view.assignmentTitle,
+              submittedAt: view.submittedAt,
+              fileNames: view.files.map((file) => file.name),
+              checksum: view.checksum,
+              late: view.late,
+            }),
+      },
+    })
+  }
+  const assignmentId = Number(url.searchParams.get('assignmentId'))
+  if (!Number.isInteger(assignmentId) || assignmentId <= 0) {
+    return Response.json({ ok: false, error: 'pass assignmentId' }, { status: 400 })
+  }
+  const view = latestSubmission(assignmentId, LEARNER)
+  return Response.json({
+    ok: true,
+    submission: view,
+    receipt: view ? { reference: view.reference, line: receiptFor(view) } : null,
+  })
+})
+
+export const POST = withRoute(async (req: Request) => {
+  const body = await readJson(req, bodySchema)
+  const res = createSubmission({
+    assignmentId: body.assignmentId,
+    userId: LEARNER,
+    text: body.text,
+    files: body.files,
+  })
+  if (!res.ok) {
+    return Response.json(
+      { ok: false, error: res.error.code, detail: res.error },
+      { status: STATUS[res.error.code] ?? 400 },
+    )
+  }
+  return Response.json({
+    ok: true,
+    submission: {
+      ...res.submission,
+      checksumShort: checksumShort(res.submission.checksum),
+    },
+  })
+})

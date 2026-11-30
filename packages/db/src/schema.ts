@@ -5280,3 +5280,37 @@ export const assignments = table(
   (t) => [index('assignments_course_idx').on(t.courseId, t.state)],
 )
 export type AssignmentRow = typeof assignments.$inferSelect
+
+/** Work handed in for an assignment (LMS-091): the bytes' checksum, the time, the late mark, a reference. */
+export const submissions = table(
+  'submissions',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    assignmentId: integer('assignment_id')
+      .notNull()
+      .references(() => assignments.id, { onDelete: 'cascade' }),
+    userId: text('user_id').notNull(),
+    kind: text('kind')
+      .$type<'text' | 'file' | 'files' | 'project_stage'>()
+      .notNull()
+      .default('text'),
+    text: text('text'),
+    /** Names and sizes only: the bytes live in the media store (LMS-072). */
+    files: text('files', { mode: 'json' })
+      .$type<{ name: string; bytes: number }[]>()
+      .notNull()
+      .default([]),
+    /** The checksum of what was submitted, so a later dispute is settled from the record. */
+    checksum: text('checksum').notNull(),
+    /** Short, Latin and digits, unique, and carrying no ids (LMS-092 rule 1 and 5). */
+    reference: text('reference').notNull(),
+    submittedAt: integer('submitted_at').notNull(),
+    late: integer('late', { mode: 'boolean' }).notNull().default(false),
+    deletedAt: integer('deleted_at'),
+  },
+  (t) => [
+    uniqueIndex('submissions_reference_idx').on(t.reference),
+    index('submissions_assignment_user_idx').on(t.assignmentId, t.userId),
+  ],
+)
+export type SubmissionRow = typeof submissions.$inferSelect

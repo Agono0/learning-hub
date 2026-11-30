@@ -15,7 +15,7 @@ import {
   type SubmissionKind,
 } from '@learning-hub/core/courses'
 import { getDb, type LearningHubDB } from '../index'
-import { assignments, courses } from '../schema'
+import { assignments, courses, submissions } from '../schema'
 
 export interface AssignmentInput {
   courseId: number
@@ -102,19 +102,23 @@ export type UpdateOutcome =
   | { ok: false; error: AssignmentFailure | { code: 'points_locked'; pointsMax: number } }
 
 /**
- * Editing: instructions always, the maximum only while no submission exists. `submissionCount` is
- * passed in by the caller until the submission path lands, so the lock has one rule either way.
+ * Editing: instructions always, the maximum only while no submission exists. The count is read from
+ * `submissions` here, so the lock cannot be talked out of by a caller.
  */
 export function updateAssignment(
   id: number,
   patch: Partial<Omit<AssignmentInput, 'courseId'>>,
-  submissionCount: number,
   now: number = Date.now(),
   database?: LearningHubDB,
 ): UpdateOutcome {
   const db = database ?? getDb()
   const row = db.select().from(assignments).where(eq(assignments.id, id)).all()[0]
   if (!row) return { ok: false, error: { code: 'not_found' } }
+  const submissionCount = db
+    .select({ id: submissions.id })
+    .from(submissions)
+    .where(eq(submissions.assignmentId, id))
+    .all().length
   if (patch.pointsMax !== undefined) {
     const decision = checkEdit({ pointsMax: patch.pointsMax ?? undefined }, submissionCount, {
       pointsMax: row.pointsMax ?? 0,
