@@ -27,6 +27,12 @@
 
 import { z } from 'zod'
 
+/**
+ * Bumped whenever catalog copy or a rule changes, so the UI can tell that what it shows is newer
+ * than what it cached (PRM-060 rule 4).
+ */
+export const CATALOG_VERSION = 2
+
 /** Every capability the app may ask the OS/browser for. */
 export const PERMISSION_IDS = [
   'notifications',
@@ -101,6 +107,11 @@ export interface PermissionDef {
    * every entry covers at least the platforms it ships on.
    */
   grantSteps: Partial<Record<PermissionPlatform, readonly string[]>>
+  /**
+   * Another capability that must be granted first, e.g. push needs notifications (PRM-063 rule 1).
+   * A dependent row says what it needs instead of offering a prompt that would fail.
+   */
+  requires?: PermissionId
   /** App features that depend on this capability (for the readiness matrix). */
   enables: readonly string[]
   /**
@@ -172,6 +183,7 @@ export const PERMISSION_CATALOG: Readonly<Record<PermissionId, PermissionDef>> =
         'Set "Notifications" to Allow, then reload',
       ],
     },
+    requires: 'notifications',
     enables: ['Offline reminder delivery', 'Reminders with the tab closed'],
     impact: 2,
   },
@@ -284,6 +296,32 @@ export function isActionable(id: PermissionId, status: PermissionStatus): boolea
   if (!def.platforms.length) return false
   if (status === 'undetermined') return true
   return status === 'denied' || status === 'manual'
+}
+
+/**
+ * The capability this one waits on, when that capability is not granted yet (PRM-063 rule 1). A row
+ * with an unmet requirement shows what it needs rather than a request button.
+ */
+export function permissionBlockedBy(
+  id: PermissionId,
+  snapshot: PermissionSnapshot,
+): PermissionId | null {
+  const requires = PERMISSION_CATALOG[id].requires
+  if (!requires) return null
+  return snapshot[requires] === 'granted' ? null : requires
+}
+
+/**
+ * The status to show for one permission given what the platform could report (PRM-061 rule 2): a
+ * capability that cannot be queried is always `manual`, never a fake `granted`.
+ */
+export function statusForPermission(
+  id: PermissionId,
+  queried: PermissionStatus | undefined,
+): PermissionStatus {
+  const def = PERMISSION_CATALOG[id]
+  if (!def.canQuery) return 'manual'
+  return queried ?? 'undetermined'
 }
 
 /**

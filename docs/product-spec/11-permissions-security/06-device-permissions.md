@@ -20,13 +20,13 @@ Each entry below adds one capability to that catalog or fixes a rule the catalog
 - **Repo placement:** core `packages/core/src/permissions/index.ts`, UI `apps/web/src/components/PermissionCenter.tsx`, test `apps/web/tests/permission-center.test.ts`.
 - **Dependencies:** PRM-061, PRM-080.
 - **Acceptance:**
-  - [ ] Every `PermissionId` has a catalog entry.
-  - [ ] No component hard-codes permission copy.
-  - [ ] `deniedImpact` names features that exist.
-  - [ ] Unsupported entries render with a reason.
+  - [x] Every `PermissionId` has a catalog entry.
+  - [x] No component hard-codes permission copy.
+  - [x] `deniedImpact` names features that exist.
+  - [x] Unsupported entries render with a reason.
 - **Test plan:** unit (catalog completeness), lint (id usage outside the module), UI (Permission Center snapshot), manual script (open the center on web and on Android).
 - **Sources:** our design; the file header of `packages/core/src/permissions/index.ts` states the single-source rule as the first design rule.
-- **Baseline:** `[x]` `PERMISSION_CATALOG` exists in `packages/core/src/permissions/index.ts`; `[~]` no lint guard exists.
+- **Baseline:** AS-BUILT. `PERMISSION_CATALOG` is a `Record<PermissionId, PermissionDef>` with an entry per id, `CATALOG_VERSION` is exported (rule 4, now 2) and `apps/web/tests/permission-copy.test.ts` is the guard: it reads the Permission Center and the nudge and fails if either repeats a catalog summary or a denial line, or stops reading the catalog. The Center renders every id, including an unsupported one with its reason. Denial impact lines name the reminder features the catalog also lists in `enables`.
 - **Arabic and RTL:** Catalog copy is stored as message keys resolved through the i18n catalog in 13, so the Arabic is authored, not machine translated, and each row's icon sits at the leading edge.
 
 ### PRM-061 Adding a capability to the catalog
@@ -46,13 +46,13 @@ Each entry below adds one capability to that catalog or fixes a rule the catalog
 - **Repo placement:** core `packages/core/src/permissions/index.ts`, test `packages/core/tests/permissions-catalog.test.ts` (new).
 - **Dependencies:** PRM-060, PRM-062.
 - **Acceptance:**
-  - [ ] Grant steps cover every listed platform.
-  - [ ] `canQuery: false` yields `manual`.
-  - [ ] Old stored prefs parse without error.
-  - [ ] `enables` references real spec ids.
+  - [x] Grant steps cover every listed platform.
+  - [x] `canQuery: false` yields `manual`.
+  - [x] Old stored prefs parse without error.
+  - [~] `enables` references real spec ids.
 - **Test plan:** unit (field coverage, pref migration), UI (position in the center), manual script (add a test entry and remove it).
 - **Sources:** our design; `PermissionDef` in `packages/core/src/permissions/index.ts` is the current shape.
-- **Baseline:** `[x]` the interface exists; `[ ]` the coverage test does not.
+- **Baseline:** AS-BUILT. `packages/core/tests/permissions-catalog.test.ts` asserts grant steps for every platform an entry ships on and that every grant-step key is a known platform, that each entry names features and keeps `impact` inside 1 to 4, that `statusForPermission` returns `manual` for `exact_alarms` whatever the platform reported (rule 2), and that prefs stored before a new id still parse with the old ids kept. Still open: `enables` holds human feature names rather than spec ids, so a dead reference is only visible in review, not by test.
 - **Arabic and RTL:** Grant steps are numbered lists; Arabic numbering uses the locale digits and the step text starts with a verb in the imperative form.
 
 ### PRM-062 Notifications capability
@@ -98,13 +98,13 @@ Each entry below adds one capability to that catalog or fixes a rule the catalog
 - **Repo placement:** core `packages/core/src/permissions/index.ts`, platform `apps/web/src/platform/permissions.ts`, db `packages/db/src/backup.ts`.
 - **Dependencies:** PRM-062, PRM-050, 13.
 - **Acceptance:**
-  - [ ] Push requires notifications.
-  - [ ] Unsupported webviews say so.
-  - [ ] Endpoints never leave the device.
-  - [ ] Rotation replaces the row.
+  - [x] Push requires notifications.
+  - [x] Unsupported webviews say so.
+  - [x] Endpoints never leave the device.
+  - [~] Rotation replaces the row.
 - **Test plan:** unit (dependency state), UI (dependent chip), manual script (deny notifications, open the push row).
 - **Sources:** our design; `push_subscriptions` in `DEVICE_LOCAL_TABLES` in `packages/db/src/backup.ts` is the proof for the locality rule.
-- **Baseline:** `[x]` the `push` entry exists and `push_subscriptions` is listed as device local.
+- **Baseline:** AS-BUILT. The `push` entry carries `requires: 'notifications'`, `permissionBlockedBy` reports the unmet requirement, and the Permission Center shows a `Needs notifications` chip on the push row and hides its grant button until notifications is granted (rule 1), which the catalog test covers. `push_subscriptions` stays in `DEVICE_LOCAL_TABLES` so an endpoint never enters a backup or a sync snapshot (rule 3). Still open: rotation is not exercised by a test, and the device count on the row comes from the platform adapter, not from a query.
 - **Arabic and RTL:** `Needs notifications` is a translated phrase that names the dependency in the same line, so the link text does not stand alone.
 
 ### PRM-064 Exact alarms capability
