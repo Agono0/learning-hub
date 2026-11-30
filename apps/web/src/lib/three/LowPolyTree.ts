@@ -1,5 +1,10 @@
 import * as THREE from 'three'
-import { calculateTreeGrowth, LOW_POLY_PALETTE, parseHexColor, tintHex } from '@learning-hub/core/world'
+import {
+  calculateTreeGrowth,
+  LOW_POLY_PALETTE,
+  parseHexColor,
+  tintHex,
+} from '@learning-hub/core/world'
 
 export interface TreeSpeciesOptions {
   type: string // 'tree_oak' | 'tree_pine' | 'tree_birch' | 'tree_sakura' | 'tree_golden_maple' | 'tree_willow' | 'tree_crystal' | 'tree_biomushroom'
