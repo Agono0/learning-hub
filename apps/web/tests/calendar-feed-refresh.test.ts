@@ -2,9 +2,10 @@
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { beforeAll, describe, expect, it, vi } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { MAX_FEED_BYTES } from '@learning-hub/core'
 import { fetchFeedText } from '@/server/feed-fetch'
+import { setPinnedFetch } from '@/server/bounded-fetch'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-feed-')), 'api.db')
 
@@ -51,7 +52,7 @@ describe('fetchFeedText', () => {
     ).toEqual({ ok: false, error: 'http-404' })
     const big = await fetchFeedText('https://example.com/a', (async () =>
       ok('a'.repeat(MAX_FEED_BYTES + 5000))) as unknown as typeof fetch)
-    expect(big.ok && big.text.length).toBe(MAX_FEED_BYTES)
+    expect(big).toEqual({ ok: false, error: 'too-large' })
     expect(
       await fetchFeedText('https://example.com/a', (async () => {
         throw new Error('x')
@@ -83,7 +84,7 @@ describe('refresh handler', () => {
     )
     const { feeds: list } = (await add.json()) as { feeds: Array<{ id: string }> }
     const id = list[0]!.id
-    vi.stubGlobal('fetch', async () => new Response('x', { status: 500 }))
+    setPinnedFetch(async () => new Response('x', { status: 500 }))
     const res = await refresh.POST(post('http://l/api/calendar-feeds/refresh', { id }))
     const body = (await res.json()) as {
       ok: boolean
@@ -102,7 +103,7 @@ describe('refresh handler', () => {
     const list = (await (await feeds.GET(new Request('http://l/api/calendar-feeds'))).json()) as {
       feeds: Array<{ id: string }>
     }
-    vi.stubGlobal('fetch', async () => ok(ICS))
+    setPinnedFetch(async () => ok(ICS))
     const res = await refresh.POST(
       post('http://l/api/calendar-feeds/refresh', { id: list.feeds[0]!.id }),
     )
@@ -116,10 +117,12 @@ describe('refresh handler', () => {
     expect(body.report.unsupported.map((u) => u.feature)).toContain('alarm')
     expect(body.feeds[0]!.failCount).toBe(0)
     expect(body.feeds[0]!.lastOkAt).not.toBeNull()
-    vi.stubGlobal('fetch', async () => ok('<html>no</html>'))
+    setPinnedFetch(async () => ok('<html>no</html>'))
     const bad = (await (
       await refresh.POST(post('http://l/api/calendar-feeds/refresh', { id: list.feeds[0]!.id }))
     ).json()) as { error: string }
     expect(bad.error).toBe('not-a-calendar')
   })
 })
+
+afterAll(() => setPinnedFetch(null))
