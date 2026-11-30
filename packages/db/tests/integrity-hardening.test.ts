@@ -8,6 +8,7 @@ import { MIGRATIONS, runMigrations } from '../src/migrations'
 import { DbChannelSyncStore } from '../src/repos/share-channels'
 import { BACKUP_VERSION, backupAll, restoreAll } from '../src/backup'
 import { mergeBackup } from '../src/sync'
+import { computeBackupChecksum } from '../src/backup-checksum'
 import { ValidationError } from '../src/review-service'
 
 function createDb(): RawSqliteHandle {
@@ -101,6 +102,7 @@ describe('AI endpoint pinning across restore and merge', () => {
         updated_at: updatedAt,
       },
     ]
+    backup.checksum = computeBackupChecksum(backup.tables) // hostile file with a valid stamp
     return backup
   }
   type BackupFileLike = ReturnType<typeof backupAll>

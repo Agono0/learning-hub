@@ -74,6 +74,8 @@ import { accessRequestsMigration } from './072-access-requests'
 import { pageGuestsMigration } from './073-page-guests'
 import { linkIndexMigration } from './074-link-index'
 import { pagePermissionSettingsMigration } from './075-page-permission-settings'
+import { syncMergeReportsMigration } from './082-sync-merge-reports'
+import { syncMergeConflictsMigration } from './083-sync-merge-conflicts'
 import { spatialAttemptsMigration } from './130-spatial-attempts'
 import { dualCodingSketchesMigration } from './131-dual-coding-sketches'
 import type { Migration } from './runner'
@@ -161,6 +163,8 @@ export const MIGRATIONS: readonly Migration[] = [
   pagePermissionSettingsMigration,
   streakPausesMigration,
   calendarFeedsMigration,
+  syncMergeReportsMigration,
+  syncMergeConflictsMigration,
   automationsMigration,
   webhooksMigration,
   apiKeysMigration,
