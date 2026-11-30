@@ -176,12 +176,13 @@ Repo checked at branch head `docs/product-spec-1`. Template: `../00-entry-templa
 - **Repo placement:** `template-studio/InsertMenu.tsx` (new), core `template-editor/transfer.ts` (new).
 - **Dependencies:** VTB-210, VTB-300.
 - **Acceptance:**
-  - [ ] Paste assigns new ids and keeps relative structure.
-  - [ ] Unsafe payload rejected.
-  - [ ] Cross-template paste lists missing variables.
+  - [x] Paste assigns new ids and keeps relative structure. (`packages/core/tests/template-transfer.test.ts`: the pasted copy has a fresh id, the same props and a fresh parent link; a colliding id is never reused.)
+  - [x] Unsafe payload rejected. (Same file: a payload without our version marker or without nodes is refused, and a payload that fails document validation is refused before anything applies.)
+  - [x] Cross-template paste lists missing variables. (`pasteTransfer` returns `missing-variables` with the ids; the editor shows `template.transfer.missing` and offers "Paste without those bindings", which drops only those bindings.)
 - **Test plan:** unit (transfer round trip), UI.
 - **Sources:** Webstudio documents a copy and paste payload for style groups between projects (https://docs.webstudio.is/university/mcp, verified for that one case). The full node payload is our design.
-- **Baseline:** `[ ]`.
+- **As built:** core `template-editor/transfer.ts` (payload with nodes, local style layers, the tokens those styles reference, scoped variables, bindings and referenced assets; paste rewrites ids, validates the result as a document, and reports missing variables). The editor copies the selection with Ctrl/Cmd+C into a per-device payload and pastes with Ctrl/Cmd+V, asking first when a variable is missing. The insert menu still lists every kind without a search box, and drag-from-panel is still open.
+- **Baseline:** `[~]` copy and paste shipped; insert-menu search and drag are still open.
 - **Arabic and RTL:** Drop indicators use logical sides.
 
 ### VTB-260 Starters and learning-aware scaffolds

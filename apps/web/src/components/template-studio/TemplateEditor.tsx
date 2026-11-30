@@ -37,6 +37,8 @@ import {
   setMotion,
   setTokens,
   bindProp,
+  copyNodes,
+  pasteTransfer,
   unbindProp,
   setProp,
   setTemplateTitle,
@@ -107,6 +109,9 @@ const choiceLabel = (t: TemplateEditorProps['t'], opt: string) => {
   const v = t(key)
   return v === key ? opt : v
 }
+
+/** Where a copied subtree waits between a copy and a paste, per device (VTB-250). */
+export const TRANSFER_KEY = 'learning-hub.template-transfer.v1'
 
 function PropControl({
   name,
@@ -418,6 +423,9 @@ export function TemplateEditor({
     run((d) => makePartNode(d, { id: selected }))
   }
 
+  /** Clipboard payload lives in localStorage so a copy survives a reload (VTB-250). */
+  const [pasteBlocked, setPasteBlocked] = useState<{ missing: string[] } | null>(null)
+
   const [deleteConfirm, setDeleteConfirm] = useState<{
     id: string
     problems: BindingProblem[]
@@ -439,6 +447,50 @@ export function TemplateEditor({
     reallyRemove(id)
   }
 
+  const copySelection = () => {
+    const ids = selected ? [selected, ...moreSelected] : moreSelected
+    if (ids.length === 0) return
+    const payload = copyNodes(stateRef.current.doc, ids)
+    try {
+      window.localStorage.setItem(TRANSFER_KEY, JSON.stringify(payload))
+      setNotice(t('template.transfer.copied', { count: ids.length }))
+    } catch {
+      setNotice(t('template.transfer.failed'))
+    }
+  }
+
+  const pasteSelection = (acceptMissingVariables = false) => {
+    let payload: unknown
+    try {
+      const raw = window.localStorage.getItem(TRANSFER_KEY)
+      if (!raw) {
+        setNotice(t('template.transfer.empty'))
+        return
+      }
+      payload = JSON.parse(raw)
+    } catch {
+      setNotice(t('template.transfer.failed'))
+      return
+    }
+    const doc = stateRef.current.doc
+    const parentId = selected ? selected : doc.pages[0].root
+    const target = doc.nodes[parentId]
+    const takesChildren = target ? (getWidget(target.kind)?.acceptsChildren ?? false) : false
+    const parent = takesChildren ? parentId : doc.pages[0].root
+    const index = doc.nodes[parent]?.children.length ?? 0
+    const cmd = pasteTransfer(doc, payload, { parentId: parent, index })
+    if (!cmd.ok) {
+      if (cmd.reason === 'missing-variables' && !acceptMissingVariables) {
+        setPasteBlocked({ missing: cmd.missingVariables })
+        return
+      }
+      setNotice(t('template.transfer.refused'))
+      return
+    }
+    setPasteBlocked(null)
+    if (run(() => cmd)) setNotice(t('template.transfer.pasted'))
+  }
+
   const onTreeKey = (e: React.KeyboardEvent) => {
     if (!selected) return
     const at = rows.findIndex((r) => r.id === selected)
@@ -455,11 +507,24 @@ export function TemplateEditor({
 
   const onKeyDown = (e: React.KeyboardEvent) => {
     const mod = e.metaKey || e.ctrlKey
-    if (!mod || e.key.toLowerCase() !== 'z') return
+    if (!mod) return
     if ((e.target as HTMLElement).closest('input, textarea, select')) return
-    e.preventDefault()
-    if (e.shiftKey) doRedo()
-    else doUndo()
+    const key = e.key.toLowerCase()
+    if (key === 'z') {
+      e.preventDefault()
+      if (e.shiftKey) doRedo()
+      else doUndo()
+      return
+    }
+    if (key === 'c') {
+      e.preventDefault()
+      copySelection()
+      return
+    }
+    if (key === 'v') {
+      e.preventDefault()
+      pasteSelection()
+    }
   }
 
   const hiddenHere = node ? isHiddenAt(state.doc, node.id, width) : false
@@ -1061,6 +1126,25 @@ export function TemplateEditor({
       <div aria-live="polite" role="status">
         {notice && <Callout tone="warning">{notice}</Callout>}
       </div>
+      {pasteBlocked && (
+        <div data-testid="paste-blocked">
+          <Callout tone="warning">
+            <div className="space-y-1">
+              <div dir="auto">
+                {t('template.transfer.missing', { list: pasteBlocked.missing.join(', ') })}
+              </div>
+              <div className="flex gap-2 pt-1">
+                <Button onClick={() => pasteSelection(true)}>
+                  {t('template.transfer.pasteWithout')}
+                </Button>
+                <Button variant="secondary" onClick={() => setPasteBlocked(null)}>
+                  {t('template.transfer.cancel')}
+                </Button>
+              </div>
+            </div>
+          </Callout>
+        </div>
+      )}
       {deleteConfirm && (
         <div data-testid="delete-confirm">
           <Callout tone="warning">
