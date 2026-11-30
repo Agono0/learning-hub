@@ -64,6 +64,73 @@ it('computes a prerequisite path and the bottlenecks over the page graph', async
   ).json()
   expect(forbidden.result).toEqual({ status: 'forbidden' })
 
+  // A skill with the same name as a page gives that page a mastery record, so it is skipped.
+  const { db, skills, mastery } = await import('@learning-hub/db')
+  const skill = db.insert(skills).values({ name: 'Base' }).returning().get()
+  db.insert(mastery).values({ skillId: skill.id, pKnown: 0.9, attempts: 4, correct: 3 }).run()
+  const masteredPath = await (
+    await path.GET(req(`pages/learning-path?${scope}&targetId=${target.id}`))
+  ).json()
+  expect(masteredPath.mastered).toBe(1)
+  expect(masteredPath.result.skipped.map((s: { title: string }) => s.title)).toEqual(['Base'])
+  expect(masteredPath.result.steps.map((s: { title: string }) => s.title)).toEqual([
+    'Mid',
+    'Target',
+  ])
+
+  // Accepting the path stores the steps with the workspace, not on the device.
+  const accepted = await (
+    await path.POST(
+      req(`pages/learning-path?${scope}`, 'POST', { targetId: target.id, action: 'accept' }),
+    )
+  ).json()
+  expect(accepted.accepted.status).toBe('created')
+  expect(accepted.accepted.added).toBe(2)
+  expect(accepted.plan.items.map((i: { conceptId: string }) => i.conceptId)).toEqual([
+    mid.id,
+    target.id,
+  ])
+  expect(accepted.plan.locked).toBe(false)
+
+  // The stored plan comes back with the path, and accepting again adds nothing.
+  const stored = await (
+    await path.GET(req(`pages/learning-path?${scope}&targetId=${target.id}`))
+  ).json()
+  expect(stored.plan.items).toHaveLength(2)
+  const again = await (
+    await path.POST(
+      req(`pages/learning-path?${scope}`, 'POST', { targetId: target.id, action: 'accept' }),
+    )
+  ).json()
+  expect(again.accepted.added).toBe(0)
+  expect(again.plan.items).toHaveLength(2)
+
+  // A locked plan refuses new steps and names the reason.
+  const lockedPlan = await (
+    await path.POST(
+      req(`pages/learning-path?${scope}`, 'POST', {
+        targetId: target.id,
+        action: 'lock',
+        lockReason: 'exam week',
+      }),
+    )
+  ).json()
+  expect(lockedPlan.plan.locked).toBe(true)
+  expect(lockedPlan.plan.lockReason).toBe('exam week')
+  const refused = await (
+    await path.POST(
+      req(`pages/learning-path?${scope}`, 'POST', { targetId: target.id, action: 'accept' }),
+    )
+  ).json()
+  expect(refused.accepted.status).toBe('locked')
+  expect(refused.accepted.params.reason).toBe('exam week')
+  const unlocked = await (
+    await path.POST(
+      req(`pages/learning-path?${scope}`, 'POST', { targetId: target.id, action: 'unlock' }),
+    )
+  ).json()
+  expect(unlocked.plan.locked).toBe(false)
+
   // Base blocks Mid, Target and Side, so a threshold of one keeps it and drops the rest.
   const report = await (
     await bottlenecks.GET(req(`pages/learning-path/bottlenecks?${scope}&threshold=1`))

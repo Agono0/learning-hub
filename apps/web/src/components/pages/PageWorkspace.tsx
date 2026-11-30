@@ -12,6 +12,7 @@ import { PeriodicNotes } from './PeriodicNotes'
 import { PropertiesPanel } from './PropertiesPanel'
 import { TemplatePicker } from './TemplatePicker'
 import { commandBus } from '@/lib/command-bus'
+import { acknowledgeEdit, queueEdit, saveFailed } from '@/lib/sync-state'
 import { LinksPanel } from './LinksPanel'
 import { DiscussionFooter } from './DiscussionFooter'
 import { ShareDialog } from './ShareDialog'
@@ -22,6 +23,9 @@ import { GuestPanel } from './GuestPanel'
 import { ShortcutHelpOverlay } from './ShortcutHelpOverlay'
 import { BackupPlanPanel } from './BackupPlanPanel'
 import { GraphInsightsPanel } from './GraphInsightsPanel'
+import { GraphMetricsPanel } from './GraphMetricsPanel'
+import { HistoryPanel } from './HistoryPanel'
+import { SyncStatusBar } from './SyncStatusBar'
 import { LearningPathPanel } from './LearningPathPanel'
 import { LivePreviewEditor } from './editor/LivePreviewEditor'
 import type { LivePreviewEditorHandle } from './editor/contract'
@@ -849,17 +853,27 @@ export function PageWorkspace() {
                       onChanged={() => setTagVersion((v) => v + 1)}
                     />
                   )}
+                  <div className="mt-4">
+                    <SyncStatusBar t={(key, params) => translator.t(key, params)} />
+                  </div>
                   <div className="mt-4 flex flex-wrap gap-2">
                     <button
                       className={`${classes} bg-neutral-800! text-white! dark:bg-neutral-100! dark:text-neutral-900! disabled:opacity-50`}
                       disabled={busy || readOnly || !dirty}
                       onClick={() =>
                         void action(async () => {
-                          await pagesRequest(`pages/${detail.page.id}`, workspaceId, 'PATCH', {
-                            title,
-                            markdown,
-                            icon: icon || null,
-                          })
+                          const seq = queueEdit(detail.page.id, markdown)
+                          try {
+                            await pagesRequest(`pages/${detail.page.id}`, workspaceId, 'PATCH', {
+                              title,
+                              markdown,
+                              icon: icon || null,
+                            })
+                          } catch (err) {
+                            saveFailed()
+                            throw err
+                          }
+                          acknowledgeEdit(seq)
                           setDirty(false)
                           await refresh(workspaceId)
                           setTagVersion((v) => v + 1)
@@ -1021,11 +1035,20 @@ export function PageWorkspace() {
                     onClose={() => setHelpOpen(false)}
                     t={(key) => translator.t(key)}
                   />
+                  <HistoryPanel
+                    workspaceId={workspaceId}
+                    pageId={detail.page.id}
+                    t={(key, params) => translator.t(key, params)}
+                  />
                   <LearningPathPanel
                     workspaceId={workspaceId}
                     t={(key, params) => translator.t(key, params)}
                   />
                   <GraphInsightsPanel
+                    workspaceId={workspaceId}
+                    t={(key, params) => translator.t(key, params)}
+                  />
+                  <GraphMetricsPanel
                     workspaceId={workspaceId}
                     t={(key, params) => translator.t(key, params)}
                   />
