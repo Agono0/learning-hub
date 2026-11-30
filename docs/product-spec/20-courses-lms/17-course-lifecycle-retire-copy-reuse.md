@@ -217,10 +217,10 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Repo placement:** `packages/core/src/courses/lifecycle.ts` (`new`).
 - **Dependencies:** LMS-176, REL-1904.
 - **Acceptance:**
-  - [ ] A guarded delete refuses with the reason named.
-  - [ ] An empty course deletes with a confirmation.
-  - [ ] No bulk path exists.
-  - [ ] No automatic retirement exists.
+  - [x] A guarded delete refuses with the reason named.
+  - [x] An empty course deletes with a confirmation.
+  - [x] No bulk path exists.
+  - [x] No automatic retirement exists.
 - **Test plan:** a guarded-delete test; an empty-course delete test; a route-list test asserting no bulk endpoint.
 - **Sources:** `packages/db/src/schema.ts:637` (the habit archive flag, a different table), `:355`, `:569`.
 - **Baseline:** `[ ]` no delete path and no stated limits.
