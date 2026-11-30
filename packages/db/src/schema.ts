@@ -1198,6 +1198,10 @@ export const focusSessions = table(
     exitReason: text('exit_reason'),
     /** M2-03: absolute hard-cap timestamp (ISO) — the session auto-unlocks past it. */
     hardCapAt: text('hard_cap_at'),
+    /** LOK-905: wrong exit PIN attempts recorded on the row, so a restart cannot reset them. */
+    exitPinFailures: integer('exit_pin_failures').notNull().default(0),
+    /** LOK-905: ISO start of the attempt window the count belongs to. */
+    exitPinWindowStart: text('exit_pin_window_start'),
   },
   (t) => [index('focus_started_idx').on(t.startedAt)],
 )

@@ -5,7 +5,7 @@
  * columns surfacing in the responses, the PIN gate (wrong PIN, missing PIN,
  * rate limit) and the reflection-gate conflict mapping.
  */
-import { beforeAll, describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -220,11 +220,52 @@ describe('/api/focus/max/exit — PIN-gated early exit', () => {
     expect(limited.retryAfterSec).toBeGreaterThan(0)
   })
 
+  it('keeps the attempt count on the session row, so a restart cannot reset it (LOK-905)', async () => {
+    const status = await H.max.GET(new Request(url('/api/focus/max')))
+    const body = (await status.json()) as { lock: { sessionId: number | null } }
+    const sessionId = body.lock.sessionId!
+    expect(sessionId).not.toBeNull()
+
+    const row = H.db
+      .getDb()
+      .select()
+      .from(H.db.focusSessions)
+      .where(eq(H.db.focusSessions.id, sessionId))
+      .get()!
+    expect(row.exitPinFailures).toBe(5)
+    expect(row.exitPinWindowStart).not.toBeNull()
+
+    // Reaching the limit leaves one friction row for the guessing.
+    const limitRows = H.db
+      .getDb()
+      .select()
+      .from(H.db.frictionEvents)
+      .where(eq(H.db.frictionEvents.sessionId, sessionId))
+      .all()
+      .filter((r) => (r.reflection ?? '').includes('PIN attempt limit'))
+    expect(limitRows).toHaveLength(1)
+
+    // A fresh module instance stands in for a restarted server: the old
+    // in-memory map would be gone, the row is not.
+    vi.resetModules()
+    const restarted = await import('@/server/handlers/focus/max/exit/route')
+    const after = await restarted.POST(
+      new Request(
+        url('/api/focus/max/exit'),
+        json({
+          action: 'confirm',
+          reflection: 'a reflection that is long enough here',
+          pin: '135790',
+          vault,
+        }),
+      ),
+    )
+    expect(after.status).toBe(429)
+  })
+
   it('a few (not lockout-level) failures do not block the correct PIN', async () => {
-    // Two more wrong attempts (below the 5-failure lockout on a fresh window
-    // would be 429 — so first clear the lockout by waiting it out in-process:
-    // the window is process-local, so a new session id resets the counter.
-    // Ending this session first frees the counter keyed to it.
+    // The counter is keyed to the session row, so starting a new session is a
+    // fresh window. Ending the locked-out session first frees its row.
     const status = await H.max.GET(new Request(url('/api/focus/max')))
     const body = (await status.json()) as { lock: { sessionId: number | null } }
     const db = H.db.getDb()
@@ -265,11 +306,21 @@ describe('/api/focus/max/exit — PIN-gated early exit', () => {
     )
     expect(right.status).toBe(200)
     const done = (await right.json()) as {
-      session: { state: string | null; exitReason: string | null; endedEarly: boolean }
+      session: { id: number; state: string | null; exitReason: string | null; endedEarly: boolean }
     }
     expect(done.session.state).toBe('ended')
     expect(done.session.exitReason).toBe('pin')
     expect(done.session.endedEarly).toBe(true)
+
+    // A correct PIN clears only its own session's counter.
+    const cleared = H.db
+      .getDb()
+      .select()
+      .from(H.db.focusSessions)
+      .where(eq(H.db.focusSessions.id, done.session.id))
+      .get()!
+    expect(cleared.exitPinFailures).toBe(0)
+    expect(cleared.exitPinWindowStart).toBeNull()
   })
 })
 
