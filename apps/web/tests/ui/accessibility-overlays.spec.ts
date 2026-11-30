@@ -84,6 +84,10 @@ test('focus cycling skips hidden and negative-tabindex controls; empty trap hand
 }) => {
   await page.goto(path)
   await page.getByRole('button', { name: 'Open modal', exact: true }).click()
+  // The dialog moves focus to its first control when it mounts. Waiting for that here keeps the
+  // Tab below a test of the wrap-around rather than a race with the mount focus: without it, a
+  // loaded runner can press Tab before the focus scope is attached and focus leaves the dialog.
+  await expect(page.getByRole('button', { name: 'Close outer dialog', exact: true })).toBeFocused()
   await page.getByRole('button', { name: 'Outer last', exact: true }).focus()
   await page.keyboard.press('Tab')
   await expect(page.getByRole('button', { name: 'Close outer dialog', exact: true })).toBeFocused()
