@@ -99,3 +99,30 @@ test('activity list mirrors in RTL', async ({ page }) => {
     fullPage: true,
   })
 })
+
+test('a saved note opens masked and shows only when asked', async ({ page }) => {
+  await openVault(page)
+  await makeVault(page)
+  await page
+    .getByRole('button', { name: /new note|ملاحظة جديدة/i })
+    .first()
+    .click()
+  await page.getByLabel(/title|العنوان/i).fill('Wifi')
+  await page.getByLabel(/^note$|^الملاحظة$/i).fill('hunter2-secret')
+  await page.getByRole('button', { name: /^save|^حفظ/i }).click()
+  await expect(page.getByText(/saved and sealed|محفوظة ومختومة/i)).toBeVisible()
+  await page.getByRole('button', { name: /^close|^إغلاق/i }).click()
+
+  // Opening it again shows the masked block, and the value is nowhere on the page.
+  await page.getByRole('button', { name: 'Wifi' }).click()
+  await expect(page.getByTestId('pv-masked')).toBeVisible()
+  await expect(page.locator('body')).not.toContainText('hunter2-secret')
+  await page.screenshot({ path: 'ui-screenshots/private-vault-masked-light.png', fullPage: true })
+
+  // The reveal is a deliberate tap, and the copy button only appears after it.
+  await expect(page.getByRole('button', { name: /copy note|نسخ الملاحظة/i })).toHaveCount(0)
+  await page.getByRole('button', { name: /show note|إظهار الملاحظة/i }).click()
+  await expect(page.getByLabel(/^note$|^الملاحظة$/i)).toHaveValue('hunter2-secret')
+  await expect(page.getByRole('button', { name: /copy note|نسخ الملاحظة/i })).toBeVisible()
+  await page.screenshot({ path: 'ui-screenshots/private-vault-revealed-light.png', fullPage: true })
+})

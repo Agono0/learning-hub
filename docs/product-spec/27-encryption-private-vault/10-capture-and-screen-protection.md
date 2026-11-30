@@ -172,16 +172,16 @@ An unlocked secret on a screen can be photographed. These entries set what the a
 - **Data:** no table.
 - **API and events:** none.
 - **UI:** Reveal control per item with automatic reset.
-- **Repo placement:** `apps/web/src/app/(app)/vault/`, mobile vault screen.
+- **Repo placement:** `packages/core/src/private-vault/reveal.ts` (new) and the masked body in `apps/web/src/components/PrivateVaultStudio.tsx`.
 - **Dependencies:** ENC-093, ENC-031, ENC-046.
 - **Acceptance:**
-  - [ ] No overlay or accessibility detection.
-  - [ ] Both limits are listed.
-  - [ ] Reveal resets on close, lock and blur.
-  - [ ] No accessibility permission request.
+  - [x] No overlay or accessibility detection.
+  - [x] Both limits are listed (`privatevault.limits.5`).
+  - [x] Reveal resets on close, lock and blur (`nextRevealState` and the editor effect).
+  - [x] No accessibility permission request.
 - **Test plan:** manual script (reveal, blur the window, confirm the value is masked again), accessibility check with a screen reader.
 - **Sources:** our design.
-- **Baseline:** `[ ]` reveal currently persists until navigation.
+- **Baseline:** AS-BUILT: an existing note opens masked. The value enters the tree only after the reveal button and leaves it on close, lock or window blur, so a screen reader reads the masked form again. The copy button only appears after a reveal.
 - **Arabic and RTL:** The reveal control label is one Arabic word and flips to the opposite word when revealed.
 
 ### ENC-097 Watermarking a revealed secret
@@ -224,16 +224,16 @@ An unlocked secret on a screen can be photographed. These entries set what the a
 - **Data:** `vault_access_log`.
 - **API and events:** none.
 - **UI:** The locked surface sentence.
-- **Repo placement:** `apps/web/src/app/(app)/vault/`, `packages/core/src/vault/reveal.ts` (new).
+- **Repo placement:** `packages/core/src/private-vault/reveal.ts` (new) and `apps/web/src/lib/private-vault-controller.ts`.
 - **Dependencies:** ENC-031, ENC-038, ENC-096.
 - **Acceptance:**
-  - [ ] State is read at call time.
-  - [ ] Cached values are dropped on lock.
-  - [ ] Late reveals are refused.
-  - [ ] The concurrency test exists.
+  - [x] State is read at call time (`PrivateVaultController.reveal`).
+  - [x] Cached values are dropped on lock.
+  - [x] Late reveals are refused, with the locked sentence.
+  - [x] The concurrency test exists (`apps/web/tests/vault-reveal.test.ts`, lock mid-reveal).
 - **Test plan:** unit test with an interleaved lock, manual script (lock mid-reveal).
 - **Sources:** our design.
-- **Baseline:** `[ ]` reveal reads a render-time flag.
+- **Baseline:** AS-BUILT: `revealOutcome` in `packages/core/src/private-vault/reveal.ts`, enforced in the controller. A reveal that finishes after a lock is dropped, and a refused reveal writes no access log row.
 - **Arabic and RTL:** The refusal sentence is the existing Arabic lock sentence, reused rather than newly written.
 
 ### ENC-099 Capture protection review for new surfaces

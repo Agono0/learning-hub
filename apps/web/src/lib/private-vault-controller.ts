@@ -265,6 +265,37 @@ export class PrivateVaultController {
     return reason
   }
 
+  /**
+   * Opens one item's value (ENC-096, ENC-098). The unlock state is read here, at the call,
+   * not by the caller: a reveal that starts before a lock and finishes after it is refused
+   * and nothing is returned. The row is written only when the reveal succeeds.
+   */
+  async reveal(
+    id: string,
+  ): Promise<{ ok: true; item: VaultItem } | { ok: false; error: 'locked' | 'not_found' }> {
+    const key = this.key
+    const v = this.read()
+    if (!key || !v) return { ok: false, error: 'locked' }
+    const stored = v.items[id]
+    if (!stored) return { ok: false, error: 'not_found' }
+    let plain: { title: string; body: string }
+    try {
+      plain = JSON.parse(await openItem(key, v.vaultId, id, stored.sealed)) as {
+        title: string
+        body: string
+      }
+    } catch {
+      return { ok: false, error: 'not_found' }
+    }
+    // A lock during the await drops the value instead of rendering it.
+    if (this.key !== key) return { ok: false, error: 'locked' }
+    this.log('reveal', { itemId: id })
+    return {
+      ok: true,
+      item: { id, title: plain.title, body: plain.body, updatedAt: stored.updatedAt },
+    }
+  }
+
   async list(): Promise<VaultItem[]> {
     const v = this.read()
     if (!this.key || !v) return []

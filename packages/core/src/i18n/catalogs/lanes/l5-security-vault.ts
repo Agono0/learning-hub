@@ -344,6 +344,8 @@ export const en: Record<string, string> = {
   'privatevault.activity.export': 'Exported',
   'privatevault.activity.import': 'Imported',
   'privatevault.activity.reveal': 'Note shown',
+  'privatevault.reveal.action': 'Show note',
+  'privatevault.reveal.hidden': 'Hidden. It is only shown when you ask for it.',
 }
 
 export const ar: Record<string, string> = {
@@ -672,4 +674,6 @@ export const ar: Record<string, string> = {
   'privatevault.activity.export': 'صُدِّر',
   'privatevault.activity.import': 'استُورد',
   'privatevault.activity.reveal': 'عُرضت ملاحظة',
+  'privatevault.reveal.action': 'إظهار الملاحظة',
+  'privatevault.reveal.hidden': 'مخفية. لا تظهر إلا عندما تطلبها.',
 }

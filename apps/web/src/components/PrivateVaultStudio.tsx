@@ -491,8 +491,43 @@ function Editor({
   const [busy, setBusy] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [id, setId] = useState<string | undefined>(item?.id)
+  // An existing note opens masked (ENC-096). The body is not in the tree until the person
+  // asks for it, and it leaves the tree again on close, lock or blur.
+  const [revealed, setRevealed] = useState(item === null)
+  const [revealError, setRevealError] = useState<string | null>(null)
   const [copyState, setCopyState] = useState<'idle' | 'done' | 'failed'>('idle')
   const [copyNote, setCopyNote] = useState(false)
+
+  const reveal = async () => {
+    if (!id) return
+    setRevealError(null)
+    const r = await ctl.reveal(id)
+    if (r.ok) {
+      setTitle(r.item.title)
+      setBody(r.item.body)
+      setRevealed(true)
+      return
+    }
+    setRevealError(t('privatevault.error.locked'))
+  }
+
+  const hide = useCallback(() => {
+    setRevealed(false)
+    setBody('')
+  }, [])
+
+  useEffect(() => {
+    if (!id) return
+    const onBlur = () => hide()
+    window.addEventListener('blur', onBlur)
+    const unsub = ctl.subscribe(() => {
+      if (ctl.status() !== 'unlocked') hide()
+    })
+    return () => {
+      window.removeEventListener('blur', onBlur)
+      unsub()
+    }
+  }, [ctl, hide, id])
 
   const copy = async () => {
     if (!id) return
@@ -560,16 +595,29 @@ function Editor({
         }}
         error={error ?? undefined}
       />
-      <TextArea
-        label={t('privatevault.editor.body')}
-        value={body}
-        rows={8}
-        maxLength={MAX_BODY_LENGTH}
-        onChange={(e) => {
-          setBody(e.target.value)
-          setSaved(false)
-        }}
-      />
+      {revealed ? (
+        <TextArea
+          label={t('privatevault.editor.body')}
+          value={body}
+          rows={8}
+          maxLength={MAX_BODY_LENGTH}
+          onChange={(e) => {
+            setBody(e.target.value)
+            setSaved(false)
+          }}
+        />
+      ) : (
+        <div className="space-y-2" data-testid="pv-masked">
+          <span className="label">{t('privatevault.editor.body')}</span>
+          <p className="panel-inset rounded-2xl px-4 py-6 text-center text-sm text-secondary">
+            {t('privatevault.reveal.hidden')}
+          </p>
+          <Button type="button" variant="secondary" onClick={() => void reveal()}>
+            {t('privatevault.reveal.action')}
+          </Button>
+          {revealError && <p className="text-sm text-[var(--danger-text)]">{revealError}</p>}
+        </div>
+      )}
       <div aria-live="polite" className="min-h-5 space-y-1 text-sm text-secondary">
         <div>{saved ? t('privatevault.editor.saved') : ''}</div>
         {copyState === 'done' && <div>{t('privatevault.copy.done')}</div>}
@@ -581,7 +629,7 @@ function Editor({
           <Button type="submit" loading={busy}>
             {busy ? t('privatevault.editor.saving') : t('privatevault.editor.save')}
           </Button>
-          {id && (
+          {id && revealed && (
             <Button
               type="button"
               variant="ghost"
