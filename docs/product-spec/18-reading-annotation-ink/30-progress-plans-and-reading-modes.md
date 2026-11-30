@@ -185,27 +185,35 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** the strip sits on the trailing side in RTL.
 
 ### PRG-008 Progress data export
-
 - **Parent / sub-features:** PRG-001.
-- **What it does:** Progress, plans and lists export as CSV and JSON.
+- **What it does:** Export of reading progress. The stored progress is a snapshot per source (a whole percent, a status and two dates); there is no history of sessions, so the export can state where each source stands, not how it got there.
 - **Rules and edge cases:**
-  1. Fields documented.
-  2. Dates in ISO form.
-  3. Deleted items excluded.
-  4. Large exports in the background.
-  5. Import matches by file hash.
-  6. Round trip tested.
-- **Data:** none.
-- **API and events:** `GET /api/reading/progress.csv`.
-- **UI:** an export action.
+  1. Verified `sources` columns usable for progress: `id`, `kind`, `title`, `url`, `priority` (0 to 100, rounded to a whole number on update), `position` (integer percent), `status` (`queued`, `reading` or `done` by the column comment), `added_at`, `last_read_at` (null until the first position save). There is no reading time, no session table for reading, no per day record and no word count column (a count can be computed from `content`).
+  2. Verified: the status is a free text column and the patch route accepts any string (`status: z.string()`), so a row can hold a value outside the three names; the export writes the stored value and flags unknown ones in a `status_note` column instead of changing them.
+  3. Verified: saving a position sets `last_read_at`, sets `done` at 100 or more and moves `queued` to `reading`; setting `status` alone does not touch `position`, so a row can be `done` at position 40 or `queued` at position 80; the export keeps both values and does not repair them.
+  4. Verified: the list route returns at most 200 sources ordered by priority, high first, and returns the full `content` of each; a progress export must select columns without `content` and must not use the list route (it would carry up to 200 full texts).
+  5. Verified: deleting a source deletes its highlights and its study session rows in one transaction and writes a tombstone for sync; a deleted source cannot be in the export, and the export must not read from the tombstone.
+  6. Verified: the only CSV export read (the worklog) is a `text/csv; charset=utf-8` attachment with quoting on the title only; the highlight export of ANN-009 sets stricter rules (RFC 4180 quoting, formula guard) and this export reuses them.
+  7. Rule: CSV columns: `id,title,kind,url,status,status_note,position_percent,priority,words,added_at,last_read_at,highlights_total,highlights_kept`; `words` is the count of white space separated words in the content (computed during the export, not stored); counts of highlights are computed by a grouped query on `highlights` (triage 1 is kept).
+  8. Rule: dates are ISO 8601 strings as stored (UTC, with the Z); an empty `last_read_at` is an empty cell, never `null` or `0`.
+  9. Rule: JSON is `{exportedAt, count, sources:[...]}` with the same fields as the CSV and numbers as numbers; the file names are `reading-progress-YYYY-MM-DD.csv` and `.json` with the date in the user's time zone.
+  10. Rule: the first version has no import; an import by file hash (the entry's idea) needs a stored content hash that does not exist today, so it is deferred and named in the baseline.
+  11. Rule: 200 or fewer sources download at once; more than 200 is cut into pages of 200 by priority and id, since the repo's list function caps at 200 (a streaming export is a later change).
+  12. Rule: round trip test: export, parse the CSV with a compliant parser and compare to the rows; Arabic titles and titles with commas, quotes and line feeds must survive.
+- **Data:** No new column for the export. A content hash column on `sources` (text, a sha 256 digest of the extracted content) is proposed only for a later import (migration 091 placeholder).
+- **API and events:** Proposed `GET /api/reading/progress/export?format=csv|json` (new; no export route for reading exists); the grouped highlight counts are a new repo function.
+- **UI:** An export action on the reading library with a format choice, a count line ('42 sources') and a download.
 - **Repo placement:** `packages/core/src/reading/progress-export.ts` (new), tests `packages/core/tests/progress-export.test.ts` (new)
 - **Dependencies:** EPB-008
 - **Acceptance:**
-  - [ ] Fields documented.
-  - [ ] ISO dates.
-  - [ ] Round trip.
-  - [ ] Background.
-- **Test plan:** unit.
-- **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
-- **Arabic and RTL:** no direction-specific behavior.
+  - [ ] The CSV has exactly the 13 columns listed, one row per source, and no `content` text.
+  - [ ] A source with no reads has an empty `last_read_at` cell.
+  - [ ] A source with status `finished` (not one of the three) is exported as stored with a `status_note` of `unknown status`.
+  - [ ] A title with a comma, a quote and a line feed round trips.
+  - [ ] An Arabic title round trips.
+  - [ ] A source deleted before the export is absent.
+- **Test plan:** Tests (repo function and route, new; none exist for reading export): `csv_exact_13_columns`, `csv_no_content_column`, `csv_empty_last_read_cell`, `csv_unknown_status_noted_not_changed`, `csv_done_at_position_40_kept_as_is`, `csv_title_comma_quote_lf_roundtrip`, `csv_arabic_title_roundtrip`, `csv_formula_title_prefixed`, `json_numbers_are_numbers`, `words_count_whitespace_split`, `highlight_counts_total_and_kept`, `deleted_source_absent`, `export_pages_of_200_by_priority_then_id`, `file_name_uses_user_time_zone_date`, `export_does_not_select_content` (query inspection).
+- **Sources:** `packages/db/src/schema.ts` (`sources`, lines 258 to 275, `highlights`, lines 277 to 296), `packages/db/src/repos/reading.ts` (`listSources`, lines 74 to 88, `updateSource`, lines 155 to 193, `deleteSource`, lines 195 to 207), `apps/web/src/server/handlers/reading/route.ts` and `apps/web/src/server/handlers/reading/[id]/route.ts`, and `apps/web/src/server/handlers/tasks-worklog/export/route.ts` (the one CSV export read, a text/csv attachment); all of it by reading, none run.
+- **Baseline:** `[ ]` no reading export exists (read); progress is a snapshot (integer percent, status, two dates), there is no session history and no content hash, and the list route returns full content for up to 200 sources.
+- **Arabic and RTL:** Arabic titles are written as stored in UTF-8; a byte order mark for spreadsheet tools is proposed and needs a test (unverified).
+

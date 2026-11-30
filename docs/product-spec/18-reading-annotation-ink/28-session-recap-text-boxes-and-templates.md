@@ -29,30 +29,35 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TRK-002 Next step suggestions
-
 - **Parent / sub-features:** TRK-001.
-- **What it does:** After a session the app offers one next step: turn highlights into prompts, or continue.
+- **What it does:** One next step after a reading session, chosen by fixed rules from data that exists: the highlight triage counts and the highlight weights. No suggestion code exists.
 - **Rules and edge cases:**
-  1. Suggestions are rules, not a model.
-  2. At most one suggestion.
-  3. Dismiss is remembered for the document.
-  4. The suggestion states why.
-  5. It never creates items by itself.
-  6. Rules are listed in the spec.
-- **Data:** none.
-- **API and events:** event `reading.suggestion_shown`.
-- **UI:** a suggestion line.
+  1. Verified data available after a session: for the source, the number of highlights by triage state (0 new, 1 kept, 2 discarded), those with a card (`card_id` not null), their `strength`, the source `position` (integer percent), `status` and `last_read_at`.
+  2. Verified: highlights have no page or location and no date of last triage, so a rule cannot say 'untriaged since yesterday'; the rule can use `created_at` only.
+  3. Rule 1: when the source has 3 or more highlights in state 0 created in this session, suggest 'Sort the 5 new highlights' (the count shown, up to 10 then '10 or more') and link to the triage list for that source.
+  4. Rule 2: otherwise, when the source has kept highlights (state 1) without a card, suggest 'Make cards from the 4 kept highlights' and link to the card maker; the app does not create anything.
+  5. Rule 3: otherwise, when `position` is under 100, suggest 'Continue from 40 percent' with the next chunk size from HRS-001.
+  6. Rule 4: otherwise, when `position` is 100 or more, suggest 'Finished: look back at your 6 kept highlights' (no suggestion when there are none).
+  7. Rule 5: at most one suggestion; the first rule that matches wins, and the reason is a fixed sentence listing the numbers that triggered it, for example 'because 5 highlights from this session are not sorted'.
+  8. Rule 6: a dismissal is stored per source and per rule (`reading.suggestion_dismissed:<sourceId>:<rule>`) and the same rule is not shown again for that source until its counts change by 3 or more; other rules may still appear.
+  9. Rule 7: a session with no highlight and no position change shows no suggestion.
+  10. Rule 8: the rules live in one core table with each rule's id, condition, text key and link, so the list in the spec and the code are the same list (a test checks the ids).
+- **Data:** Proposed storage of dismissals in the existing settings area or a small table `reading_suggestion_dismissals(source_id, rule, counts_at_dismissal, dismissed_at)` (migration 091 placeholder); no change to `sources` or `highlights`.
+- **API and events:** Proposed pure `nextReadingStep({source, highlights, session, dismissals})` returning `{rule, reasonKey, params, link} | null`; event `reading.suggestion_shown` with the rule id only.
+- **UI:** One line under the session recap with the reason, an action link and a dismiss control.
 - **Repo placement:** `packages/core/src/reading/next-step.ts` (new), tests `packages/core/tests/next-step.test.ts` (new)
 - **Dependencies:** RPI-001
 - **Acceptance:**
-  - [ ] One suggestion.
-  - [ ] Reason stated.
-  - [ ] Dismiss remembered.
-  - [ ] No auto create.
-- **Test plan:** unit.
-- **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
-- **Arabic and RTL:** no direction-specific behavior.
+  - [ ] 5 new highlights from the session give the sort suggestion with the count 5.
+  - [ ] With none new and 4 kept without cards, the card suggestion shows 4.
+  - [ ] With nothing to sort or turn into cards and position 40, the suggestion says to continue from 40 percent.
+  - [ ] A dismissed rule does not return until its counts change by 3 or more.
+  - [ ] A session with no activity gives no suggestion.
+  - [ ] The suggestion never creates a highlight or card.
+- **Test plan:** Tests (core, new; none exist): `five_new_highlights_gives_sort_rule_count_5`, `two_new_highlights_skips_sort_rule`, `kept_without_card_gives_card_rule_count_4`, `position_40_gives_continue_rule`, `position_100_with_6_kept_gives_look_back`, `position_100_with_none_gives_null`, `only_one_suggestion_first_rule_wins`, `reason_lists_the_numbers`, `dismissed_rule_hidden_until_counts_change_3`, `dismissed_rule_other_rules_still_show`, `no_activity_gives_null`, `rule_ids_match_spec_list`, `suggestion_creates_no_rows` (count rows before and after).
+- **Sources:** `packages/db/src/schema.ts` (`sources`, lines 258 to 275, `highlights`, lines 277 to 296), `packages/db/src/repos/reading.ts` (`listSources`, lines 74 to 88, `updateSource`, lines 155 to 193, `deleteSource`, lines 195 to 207), `apps/web/src/server/handlers/reading/route.ts` and `apps/web/src/server/handlers/reading/[id]/route.ts`, and `apps/web/src/server/handlers/tasks-worklog/export/route.ts` (the one CSV export read, a text/csv attachment); all of it by reading, none run.
+- **Baseline:** `[ ]` no suggestion code exists; the data the rules read (triage state, card link, strength, integer position, status) exists in the tables read; there is no per highlight page or triage date.
+- **Arabic and RTL:** Reason sentences are message keys with plural forms for Arabic; numbers follow the interface digit setting.
 
 ### TRK-003 Annotation color and tag sets
 
