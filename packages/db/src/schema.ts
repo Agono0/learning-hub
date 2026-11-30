@@ -4452,3 +4452,57 @@ export const guildModLog = table(
   },
   (t) => [index('guild_mod_log_guild_idx').on(t.guildId, t.at)],
 )
+
+/** A deck shared to a guild (SOC-1201). The snapshot holds card text only, never notes or history. */
+export const sharedDecks = table(
+  'shared_decks',
+  {
+    id: text('id').primaryKey(),
+    guildId: integer('guild_id')
+      .notNull()
+      .references(() => guilds.id, { onDelete: 'cascade' }),
+    sourceDeckId: integer('source_deck_id'),
+    ownerAlias: text('owner_alias').notNull(),
+    title: text('title').notNull(),
+    version: integer('version').notNull().default(1),
+    snapshot: text('snapshot', { mode: 'json' })
+      .$type<{ id: string; front: string; back: string }[]>()
+      .notNull(),
+    commentsEnabled: integer('comments_enabled', { mode: 'boolean' }).notNull().default(false),
+    sharedAt: integer('shared_at').notNull(),
+    removedAt: integer('removed_at'),
+  },
+  (t) => [index('shared_decks_guild_idx').on(t.guildId, t.removedAt)],
+)
+
+/** A member's own deck copy of a share. Their answers and schedule stay in their own deck. */
+export const sharedDeckCopies = table(
+  'shared_deck_copies',
+  {
+    shareId: text('share_id')
+      .notNull()
+      .references(() => sharedDecks.id, { onDelete: 'cascade' }),
+    alias: text('alias').notNull(),
+    copyDeckId: integer('copy_deck_id').notNull(),
+    version: integer('version').notNull(),
+    copiedAt: integer('copied_at').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.shareId, t.alias] })],
+)
+
+/** Share, update and removal log with counts only, no card text. */
+export const sharedDeckLog = table(
+  'shared_deck_log',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    shareId: text('share_id').notNull(),
+    guildId: integer('guild_id').notNull(),
+    actor: text('actor').notNull(),
+    action: text('action').notNull(),
+    added: integer('added'),
+    changed: integer('changed'),
+    removed: integer('removed'),
+    at: integer('at').notNull(),
+  },
+  (t) => [index('shared_deck_log_share_idx').on(t.shareId, t.at)],
+)
