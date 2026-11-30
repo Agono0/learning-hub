@@ -1,0 +1,11 @@
+/**
+ * Link index pipeline (spec KNW-240 to KNW-248).
+ *
+ * Lives in `link-index/` rather than the spec's `src/index/`: `src/index.ts` is
+ * the package barrel and the package `./*` export map resolves `src/index` to
+ * that file, so a folder of the same name would shadow it.
+ */
+export * from './storage'
+export * from './build'
+export * from './incremental'
+export * from './state'
