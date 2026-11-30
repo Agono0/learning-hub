@@ -45,6 +45,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
 import { BackupInspectionPanel } from '@/components/backup/BackupInspectionPanel'
+import { SyncActivityCard } from '@/components/backup/SyncActivityCard'
 import {
   canRestoreBackup,
   finishInspection,
@@ -829,6 +830,8 @@ export default function BackupPage() {
           </span>
         </div>
       </div>
+
+      <SyncActivityCard />
 
       {/* import drop zone */}
       <div className="panel space-y-3">
