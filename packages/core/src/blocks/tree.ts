@@ -285,12 +285,48 @@ export function checkIntegrity(
 export class BlockOpError extends Error {
   constructor(
     readonly code:
-      'not-found' | 'cycle' | 'nest-denied' | 'too-deep' | 'exists' | 'wrong-page' | 'unknown-type',
+      | 'not-found'
+      | 'cycle'
+      | 'nest-denied'
+      | 'too-deep'
+      | 'exists'
+      | 'wrong-page'
+      | 'unknown-type'
+      | 'locked',
     message: string,
   ) {
     super(message)
     this.name = 'BlockOpError'
   }
+}
+
+/** True when this block, or a block above it, carries the person's lock (DSG-15000). */
+export function isProtected(blocks: BlockMap, id: string): boolean {
+  const seen = new Set<string>()
+  let cur = blocks.get(id)
+  while (cur && !seen.has(cur.id)) {
+    if (cur.props.locked === true) return true
+    seen.add(cur.id)
+    cur = cur.parentId !== null ? blocks.get(cur.parentId) : undefined
+  }
+  return false
+}
+
+/** True when a block above this one is locked, which the block's own lock flag does not count. */
+function underLockedAncestor(blocks: BlockMap, id: string): boolean {
+  const block = blocks.get(id)
+  return block !== undefined && block.parentId !== null && isProtected(blocks, block.parentId)
+}
+
+/** A delete is refused for a protected block and for a block that holds a locked descendant. */
+export function isDeleteBlocked(blocks: BlockMap, id: string): boolean {
+  return (
+    isProtected(blocks, id) || descendantsOf(blocks, id, false).some((d) => d.props.locked === true)
+  )
+}
+
+function refuseLocked(): never {
+  throw new BlockOpError('locked', 'This block is locked')
 }
 
 function must(blocks: BlockMap, id: string): Block {
@@ -366,6 +402,7 @@ export function insertBlock(
   let depth = 0
   if (parentId !== null) {
     const parent = must(blocks, parentId)
+    if (isProtected(blocks, parentId)) refuseLocked()
     if (parent.pageId !== input.pageId)
       throw new BlockOpError('wrong-page', 'parent is on another page')
     depth = depthOf(blocks, parentId) + 1
@@ -412,9 +449,11 @@ export function moveBlock(
   const maxDepth = opts.maxDepth ?? DEFAULT_MAX_DEPTH
   const now = opts.now ?? Date.now()
   const block = must(blocks, id)
+  if (isProtected(blocks, id)) refuseLocked()
   let newDepth = 0
   if (newParentId !== null) {
     const parent = must(blocks, newParentId)
+    if (isProtected(blocks, newParentId)) refuseLocked()
     if (parent.pageId !== block.pageId)
       throw new BlockOpError('wrong-page', 'parent is on another page')
     if (newParentId === id || descendantsOf(blocks, id).some((d) => d.id === newParentId)) {
@@ -495,6 +534,13 @@ export function updateBlock(
   now: number = Date.now(),
 ): OpResult {
   const block = must(blocks, id)
+  // The lock flag alone may change on a locked block (a bare unlock). Anything else is refused.
+  const lockOnly =
+    patch.text === undefined &&
+    isRecord(patch.props) &&
+    Object.keys(patch.props).length === 1 &&
+    'locked' in patch.props
+  if (lockOnly ? underLockedAncestor(blocks, id) : isProtected(blocks, id)) refuseLocked()
   const spec = registry.get(block.type)
   const next = new Map(blocks)
   const updated: Block = { ...block, updatedAt: now }
@@ -522,6 +568,7 @@ export function convertBlock(
   now: number = Date.now(),
 ): OpResult {
   const block = must(blocks, id)
+  if (isProtected(blocks, id)) refuseLocked()
   const spec = registry.get(type)
   if (!spec) throw new BlockOpError('unknown-type', `unknown block type: ${type}`)
   const kids = childrenOf(blocks, id, true)
@@ -555,6 +602,7 @@ export function convertBlock(
  */
 export function deleteBlock(blocks: BlockMap, id: string, now: number = Date.now()): OpResult {
   const block = must(blocks, id)
+  if (isDeleteBlocked(blocks, id)) refuseLocked()
   const next = new Map(blocks)
   const changed: Block[] = []
   for (const b of [block, ...descendantsOf(blocks, id, false)]) {
