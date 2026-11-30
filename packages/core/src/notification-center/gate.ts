@@ -434,3 +434,8 @@ export function sweepableEntries<T extends Pick<NotificationLogEntry, 'createdAt
 export function daysAgoInZone(at: Date, now: Date, zone: string, dayStartHour = 0): number {
   return diffDayKeys(dayKeyInZone(at, zone, dayStartHour), dayKeyInZone(now, zone, dayStartHour))
 }
+
+/** The hour "tomorrow morning" lands on: the end of quiet hours when they are on, else 08:00. */
+export function getNotificationPrefsQuietEnd(prefs: Pick<NotificationPrefs, 'quietHours'>): string {
+  return prefs.quietHours.enabled ? prefs.quietHours.end : '08:00'
+}

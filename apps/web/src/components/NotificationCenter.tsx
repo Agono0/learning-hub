@@ -31,6 +31,7 @@ import { Badge, Button, Callout, PermissionGate, SelectField, TextField, Toggle 
 import { apiGet, apiSend } from '@/lib/transport'
 import { deliverLocalNotification } from '@/platform/permissions'
 import { ChannelDetails, SuppressionFeed } from './NotificationExtras'
+import { SnoozeButtons, SnoozedPanel } from './NotificationSnooze'
 import { detectDeviceZone, type NotificationLogEntry } from '@learning-hub/core'
 
 interface PrefsPayload {
@@ -368,6 +369,16 @@ export function NotificationCenter() {
                     minute: '2-digit',
                   })}
                 </time>
+                {entry.decision === 'deliver' ? (
+                  <div className="basis-full">
+                    <SnoozeButtons
+                      channel={entry.channel}
+                      title={entry.title}
+                      body={entry.body ?? ''}
+                      actionUrl={null}
+                    />
+                  </div>
+                ) : null}
               </li>
             ))}
           </ul>
@@ -390,6 +401,7 @@ export function NotificationCenter() {
           }}
         />
       ) : null}
+      <SnoozedPanel />
       <SuppressionFeed
         entries={
           (logQ.data?.entries ?? []).map((e) => ({

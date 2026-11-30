@@ -82,6 +82,7 @@ import { webhooksMigration } from './101-webhooks'
 import { apiKeysMigration } from './102-api-keys'
 import { streakPausesMigration } from './080-streak-pauses'
 import { calendarFeedsMigration } from './081-calendar-feeds'
+import { notificationSnoozesMigration } from './079-notification-snoozes'
 
 export const MIGRATIONS: readonly Migration[] = [
   baseline,
@@ -147,6 +148,7 @@ export const MIGRATIONS: readonly Migration[] = [
   linkFragmentsMigration,
   noteSystemMigration,
   vaultFilesCanvasesMigration,
+  notificationSnoozesMigration,
   streakPausesMigration,
   calendarFeedsMigration,
   automationsMigration,

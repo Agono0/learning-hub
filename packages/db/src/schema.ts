@@ -4440,3 +4440,21 @@ export const dualCodingSketches = table(
   (t) => [index('dual_coding_sketches_card_idx').on(t.cardId)],
 )
 export type DualCodingSketchRow = typeof dualCodingSketches.$inferSelect
+
+/** Snoozed notifications (migration 079). `redeliveredAt` set once the item came back. */
+export const notificationSnoozes = table(
+  'notification_snoozes',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    channel: text('channel').notNull(),
+    title: text('title').notNull(),
+    body: text('body').notNull().default(''),
+    actionUrl: text('action_url'),
+    until: text('until').notNull(),
+    redeliveredAt: text('redelivered_at'),
+    createdAt: text('created_at').notNull(),
+    cancelledAt: text('cancelled_at'),
+  },
+  (t) => [index('notification_snoozes_due_idx').on(t.redeliveredAt, t.cancelledAt, t.until)],
+)
+export type NotificationSnoozeRow = typeof notificationSnoozes.$inferSelect

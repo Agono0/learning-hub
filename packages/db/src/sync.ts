@@ -113,6 +113,8 @@ const SKIP_TABLES = new Set([
   // Streak pauses and subscribed calendar feeds (L3 B, migrations 080/081): device-local. A feed
   // address can hold a secret token and must never leave the device; pauses follow until a merge rule exists.
   'streak_pauses',
+  // Notification snoozes (migration 079): a snooze fires on the device that set it.
+  'notification_snoozes',
   'calendar_feeds',
   // Mental rotation attempts (spec 45, migration 130): a per-device practice log.
   'spatial_attempts',
