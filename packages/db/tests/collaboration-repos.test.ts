@@ -22,7 +22,6 @@ import {
   expireAccessRequests,
   findOpenAccessRequest,
   getLinkIndexState,
-  getAccessRequest,
   getPageGrant,
   getPagePermissionSettings,
   grantGuestPage,
