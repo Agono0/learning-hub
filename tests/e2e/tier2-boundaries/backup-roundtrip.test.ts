@@ -75,8 +75,12 @@ describe('Tier 2 E2E: Full Backup & Restore Round-Trip Fidelity', () => {
     const backupSnapshot = exportRes.data
 
     // 2. Synthesize an incoming backup with a new deck
+    // A hand-edited file drops the stamped checksum, otherwise the integrity check refuses it.
+    const { checksum: _checksum, ...unstamped } = backupSnapshot as typeof backupSnapshot & {
+      checksum?: unknown
+    }
     const mergePayload = {
-      ...backupSnapshot,
+      ...unstamped,
       tables: {
         ...backupSnapshot.tables,
         decks: [
