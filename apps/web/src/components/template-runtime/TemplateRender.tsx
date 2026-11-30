@@ -40,7 +40,7 @@ export interface TemplateRenderProps {
   selectedId?: string | null
   onSelect?: (id: string) => void
   /** Localizer for the few strings a widget draws itself. */
-  t: (key: string) => string
+  t: (key: string, values?: Record<string, string | number>) => string
   /** Set when the viewer asked for less motion; presets then draw their final state. */
   reducedMotion?: boolean
   /** Learner mode: run a node's tap action (VTB-320). Absent in the builder preview. */
