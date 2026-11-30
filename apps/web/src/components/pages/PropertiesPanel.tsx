@@ -9,6 +9,7 @@ import {
   type PropertyUsage,
 } from '@learning-hub/core/note-system/index'
 import { noteProperties } from '@/lib/notes-system-api'
+import { localDateString } from './DailyNotes'
 import { useNotesText } from './useNotesText'
 
 interface Props {
@@ -33,6 +34,20 @@ const INPUT_TYPE: Record<PropertyType, string> = {
   list: 'text',
   tags: 'text',
   link: 'url',
+}
+
+/**
+ * The value a new property starts with. The server refuses an empty number, date or date and
+ * time, so those start at 0 and today (local day, read in the click handler, never at render).
+ */
+function startValue(type: PropertyType): unknown {
+  const today = localDateString(new Date())
+  if (type === 'number') return 0
+  if (type === 'checkbox') return false
+  if (type === 'date') return today
+  if (type === 'datetime') return `${today}T00:00`
+  if (type === 'list' || type === 'tags') return []
+  return ''
 }
 
 /** Starting text of the editor for a stored value, in the shape the input expects. */
@@ -234,7 +249,7 @@ export function PropertiesPanel({
           className="my-2 flex flex-wrap items-center gap-2"
           onSubmit={(e) => {
             e.preventDefault()
-            const empty = newType === 'checkbox' ? false : ''
+            const empty = startValue(newType)
             void apply(() => noteProperties.set(workspaceId, pageId, newName, empty, newType)).then(
               () => setNewName(''),
             )
