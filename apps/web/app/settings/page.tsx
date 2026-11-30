@@ -1203,6 +1203,7 @@ interface ProfileAppliedRecord {
   changes: ProfileKnobChange[]
   archetypeLabel: string
   previous: { sessionMinutes: number; desiredRetention: number }
+  previousProfile?: LearnerProfile | null
 }
 
 const PROFILE_APPLIED_KEY = 'lh-profile-applied'
@@ -1275,6 +1276,8 @@ function LearnerProfileSection() {
         changes,
         archetypeLabel: applied.archetypeLabel,
         previous: { sessionMinutes: s.sessionMinutes, desiredRetention: s.desiredRetention },
+        // Undo puts the profile back as it was (or clears it when there was none).
+        previousProfile: s.learnerProfile ?? null,
       }
       try {
         window.localStorage.setItem(PROFILE_APPLIED_KEY, JSON.stringify(bannerRecord))
