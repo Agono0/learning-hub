@@ -65,16 +65,24 @@ export function aiErrorResponse(err: unknown): Response {
   )
 }
 
-/** HTTP-tagged error: routes throw it, `withRoute` turns it into a JSON response. */
+/**
+ * HTTP-tagged error: routes throw it, `withRoute` turns it into a JSON response.
+ *
+ * `code` is an optional stable machine-readable tag for clients that must react
+ * to a specific refusal without matching English text (LOK-502). It is emitted
+ * next to `error` and never replaces the human message.
+ */
 export class ApiError extends Error {
   status: number
   detail?: unknown
+  code?: string
 
-  constructor(status: number, message: string, detail?: unknown) {
+  constructor(status: number, message: string, detail?: unknown, code?: string) {
     super(message)
     this.name = 'ApiError'
     this.status = status
     this.detail = detail
+    this.code = code
   }
 }
 
@@ -174,11 +182,21 @@ export function readQuery<T>(req: Request, schema: z.ZodType<T>): T {
   return parsed.data
 }
 
-/** JSON error response with a consistent `{ error, detail? }` shape. */
-export function jsonError(status: number, message: string, detail?: unknown): Response {
-  return Response.json(detail !== undefined ? { error: message, detail } : { error: message }, {
-    status,
-  })
+/** JSON error response with a consistent `{ error, detail?, code? }` shape. */
+export function jsonError(
+  status: number,
+  message: string,
+  detail?: unknown,
+  code?: string,
+): Response {
+  return Response.json(
+    {
+      error: message,
+      ...(detail !== undefined ? { detail } : {}),
+      ...(code !== undefined ? { code } : {}),
+    },
+    { status },
+  )
 }
 
 /**
@@ -227,7 +245,7 @@ export function withRoute<C = unknown>(
     try {
       return await handler(req, await normalizeRouteContext(context))
     } catch (err) {
-      if (err instanceof ApiError) return jsonError(err.status, err.message, err.detail)
+      if (err instanceof ApiError) return jsonError(err.status, err.message, err.detail, err.code)
       if (err instanceof CardNotFoundError) return jsonError(404, err.message)
       if (err instanceof ValidationError) return jsonError(400, err.message)
       console.error('[api] unhandled route error:', err)

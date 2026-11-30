@@ -94,6 +94,13 @@ describe('focus-lock domain logic', () => {
       expect(allAllowedDomains).toContain(def)
     }
     expect(allAllowedDomains).toContain('localhost')
+
+    // LOK-901: the IPv6 loopback is allowed by a URL rule, since
+    // requestDomains takes hostnames only.
+    const ipv6Allow = rules.find((r) => r.priority === 2 && r.condition.urlFilter === '[::1]')
+    expect(ipv6Allow).toBeDefined()
+    expect(ipv6Allow?.action.type).toBe('allow')
+    expect(rules.filter((r) => r.priority === 1)).toHaveLength(1)
   })
 
   it('calculates exitGate cooldown state machine correctly', () => {

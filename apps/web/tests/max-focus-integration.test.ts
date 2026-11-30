@@ -165,6 +165,8 @@ describe('/api/focus/max/exit — PIN-gated early exit', () => {
       ),
     )
     expect(res.status).toBe(400)
+    // LOK-502: the refusal carries a stable code next to the English message.
+    expect(((await res.json()) as { code?: string }).code).toBe('pin_required')
   })
 
   it('confirm with the correct PIN mid-cooldown is a 409 reflection-gate conflict', async () => {
@@ -180,6 +182,7 @@ describe('/api/focus/max/exit — PIN-gated early exit', () => {
       ),
     )
     expect(res.status).toBe(409)
+    expect(((await res.json()) as { code?: string }).code).toBe('cooldown_active')
   })
 
   it('wrong PINs are 401 and rate-limit to 429 after five failures', async () => {
@@ -197,6 +200,7 @@ describe('/api/focus/max/exit — PIN-gated early exit', () => {
         ),
       )
       expect(res.status).toBe(401)
+      expect(((await res.json()) as { code?: string }).code).toBe('pin_incorrect')
     }
     const locked = await H.exit.POST(
       new Request(
@@ -211,6 +215,9 @@ describe('/api/focus/max/exit — PIN-gated early exit', () => {
     )
     expect(locked.status).toBe(429)
     expect(locked.headers.get('retry-after')).not.toBeNull()
+    const limited = (await locked.json()) as { code?: string; retryAfterSec?: number }
+    expect(limited.code).toBe('pin_rate_limited')
+    expect(limited.retryAfterSec).toBeGreaterThan(0)
   })
 
   it('a few (not lockout-level) failures do not block the correct PIN', async () => {
