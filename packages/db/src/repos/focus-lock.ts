@@ -759,6 +759,97 @@ export function confirmMaxFocusEarlyExit(
   }, conn)
 }
 
+/** LOK-905: persisted wrong-PIN state for one Max Focus session. */
+export interface MaxFocusPinAttemptState {
+  failures: number
+  windowStart: string | null
+}
+
+/**
+ * Reads the wrong-PIN counter kept on the session row. The counter is stored in
+ * the database, not in process memory, so restarting the server cannot hand out
+ * fresh guesses (LOK-905).
+ */
+export function getMaxFocusPinAttempts(
+  sessionId: number,
+  database?: LearningHubDB,
+): MaxFocusPinAttemptState {
+  const db = database ?? getDb()
+  const [row] = db
+    .select({
+      failures: focusSessions.exitPinFailures,
+      windowStart: focusSessions.exitPinWindowStart,
+    })
+    .from(focusSessions)
+    .where(eq(focusSessions.id, sessionId))
+    .limit(1)
+    .all()
+  return { failures: row?.failures ?? 0, windowStart: row?.windowStart ?? null }
+}
+
+/**
+ * Records one wrong PIN attempt on the session row, opening a new window when the
+ * previous one has expired. Reaching `maxAttempts` writes one friction row so the
+ * log shows the guessing, and returns the wait a client should observe.
+ */
+export function recordMaxFocusPinFailure(
+  sessionId: number,
+  opts: { windowMs: number; maxAttempts: number },
+  database?: LearningHubDB,
+): { failures: number; lockedOut: boolean; retryAfterSec: number } {
+  return withTransaction((tx) => {
+    const row = tx
+      .select({
+        failures: focusSessions.exitPinFailures,
+        windowStart: focusSessions.exitPinWindowStart,
+      })
+      .from(focusSessions)
+      .where(eq(focusSessions.id, sessionId))
+      .get()
+    if (!row) return { failures: 0, lockedOut: false, retryAfterSec: 0 }
+
+    const now = Date.now()
+    const startedAt = row.windowStart ? Date.parse(row.windowStart) : Number.NaN
+    const insideWindow = Number.isFinite(startedAt) && now - startedAt <= opts.windowMs
+    const windowStart = insideWindow ? startedAt : now
+    const failures = (insideWindow ? row.failures : 0) + 1
+
+    tx.update(focusSessions)
+      .set({
+        exitPinFailures: failures,
+        exitPinWindowStart: new Date(windowStart).toISOString(),
+      })
+      .where(eq(focusSessions.id, sessionId))
+      .run()
+
+    const lockedOut = failures >= opts.maxAttempts
+    if (lockedOut) {
+      tx.insert(frictionEvents)
+        .values({
+          trigger: 'max_focus_exit',
+          delaySec: 0,
+          reflection: 'Exit PIN attempt limit reached; the lock stays on.',
+          proceeded: false,
+          sessionId,
+          createdAt: new Date().toISOString(),
+        })
+        .run()
+    }
+
+    const retryAfterSec = Math.max(1, Math.ceil((windowStart + opts.windowMs - now) / 1000))
+    return { failures, lockedOut, retryAfterSec }
+  }, database)
+}
+
+/** Clears the wrong-PIN counter for one session after a correct PIN. */
+export function clearMaxFocusPinAttempts(sessionId: number, database?: LearningHubDB): void {
+  const db = database ?? getDb()
+  db.update(focusSessions)
+    .set({ exitPinFailures: 0, exitPinWindowStart: null })
+    .where(eq(focusSessions.id, sessionId))
+    .run()
+}
+
 /**
  * Cancels an early exit request, resetting the timer and logging a resistance victory.
  */

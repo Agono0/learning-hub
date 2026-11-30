@@ -748,6 +748,10 @@ export const quotes = table('quotes', {
   tags: text('tags', { mode: 'json' }).$type<string[]>().notNull().default([]),
   isUserAdded: integer('is_user_added', { mode: 'boolean' }).notNull().default(false),
   favorite: integer('favorite', { mode: 'boolean' }).notNull().default(false),
+  /** BCP 47 primary language of the quote text (QTS-603). 'en' for the curated English set. */
+  language: text('language').notNull().default('en'),
+  /** Hidden quotes stay in the library but are skipped by the daily and random picks (QTS-603). */
+  hidden: integer('hidden', { mode: 'boolean' }).notNull().default(false),
   createdAt: text('created_at')
     .notNull()
     .$defaultFn(() => new Date().toISOString()),
@@ -1203,6 +1207,10 @@ export const focusSessions = table(
     exitReason: text('exit_reason'),
     /** M2-03: absolute hard-cap timestamp (ISO) — the session auto-unlocks past it. */
     hardCapAt: text('hard_cap_at'),
+    /** LOK-905: wrong exit PIN attempts recorded on the row, so a restart cannot reset them. */
+    exitPinFailures: integer('exit_pin_failures').notNull().default(0),
+    /** LOK-905: ISO start of the attempt window the count belongs to. */
+    exitPinWindowStart: text('exit_pin_window_start'),
   },
   (t) => [index('focus_started_idx').on(t.startedAt)],
 )
@@ -4218,6 +4226,21 @@ export const vaultImportRuns = table('vault_import_runs', {
   undoneAt: integer('undone_at'),
 })
 export type VaultImportRunRow = typeof vaultImportRuns.$inferSelect
+
+/**
+ * Agenda skips (spec 35, AGD-114): the soft agenda rows a learner hid for one agenda day (UTC day
+ * key). The key changes at midnight, so a skip ends by itself. Device-local, not synced.
+ */
+export const agendaSkips = table(
+  'agenda_skips',
+  {
+    dayKey: text('day_key').notNull(),
+    kind: text('kind').notNull(),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.dayKey, t.kind] })],
+)
+export type AgendaSkipRow = typeof agendaSkips.$inferSelect
 
 /**
  * One row per merge of a backup or sync snapshot into this device. Counts only, never row

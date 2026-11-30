@@ -1,14 +1,16 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Plus, Quote, Search, Star } from 'lucide-react'
+import { Eye, EyeOff, Pencil, Plus, Quote, Search, Star, Trash2 } from 'lucide-react'
+import { QUOTE_TAGS } from '@learning-hub/core'
 import { apiGet, apiSend } from '@/lib/transport'
 import { Button, Callout, EmptyState, IconButton, PageHeader, Skeleton } from '@/ui'
 import { ClayIn, Stagger, StaggerItem } from '@/lib/motion'
 import { ChipPicker } from '@/components/ui/chip-picker'
 import { SectionHeader } from '@/components/ui/section-header'
 import { useGsapReveal } from '@/lib/useGsapReveal'
+import { useConfirm } from '@/components/ui/use-confirm'
 
 interface QuoteRow {
   id: number
@@ -18,9 +20,23 @@ interface QuoteRow {
   tags: string[]
   favorite: boolean
   isUserAdded: boolean
+  hidden?: boolean
+  language?: string
 }
 
-const TAGS = ['discipline', 'learning', 'persistence', 'focus', 'mastery', 'curiosity'] as const
+/** The browser's own calendar day, so the quote of the day follows the user's day (QTS-506). */
+function localDayKey(d = new Date()): string {
+  const mm = String(d.getMonth() + 1).padStart(2, '0')
+  const dd = String(d.getDate()).padStart(2, '0')
+  return `${d.getFullYear()}-${mm}-${dd}`
+}
+
+const EMPTY_EDIT = { text: '', author: '', context: '', tags: '' }
+const splitTags = (v: string) =>
+  v
+    .split(',')
+    .map((t) => t.trim())
+    .filter(Boolean)
 
 export default function QuotesPage() {
   const qc = useQueryClient()
@@ -29,9 +45,25 @@ export default function QuotesPage() {
   const [showFavorites, setShowFavorites] = useState(false)
   const [form, setForm] = useState({ text: '', author: '', context: '', tags: '' })
 
+  const [editingId, setEditingId] = useState<number | null>(null)
+  const [editForm, setEditForm] = useState(EMPTY_EDIT)
+  const [focusId, setFocusId] = useState<number | null>(null)
+  const { ask, confirmDialog } = useConfirm()
+  const today = localDayKey()
+
+  // Global search opens /quotes?id=<n>; find that card and highlight it (QTS-602).
+  useEffect(() => {
+    const raw = new URLSearchParams(window.location.search).get('id')
+    const n = raw ? Number(raw) : NaN
+    if (Number.isInteger(n) && n > 0) setFocusId(n)
+  }, [])
+
   const daily = useQuery({
-    queryKey: ['quotes', 'daily'],
-    queryFn: () => apiGet<{ quote: QuoteRow | null; date: string }>('/api/quotes?mode=daily'),
+    queryKey: ['quotes', 'daily', today],
+    queryFn: () =>
+      apiGet<{ quote: QuoteRow | null; date: string; filtered?: boolean }>(
+        `/api/quotes?mode=daily&date=${today}`,
+      ),
   })
   const all = useQuery({
     queryKey: ['quotes', 'all'],
@@ -42,10 +74,7 @@ export default function QuotesPage() {
     mutationFn: () =>
       apiSend('/api/quotes', 'POST', {
         ...form,
-        tags: form.tags
-          .split(',')
-          .map((t) => t.trim())
-          .filter(Boolean),
+        tags: splitTags(form.tags),
       }),
     onSuccess: () => {
       setForm({ text: '', author: '', context: '', tags: '' })
@@ -59,6 +88,65 @@ export default function QuotesPage() {
     onSuccess: () => void qc.invalidateQueries({ queryKey: ['quotes'] }),
     onError: () => void qc.invalidateQueries({ queryKey: ['quotes'] }),
   })
+
+  const editQuote = useMutation({
+    mutationFn: (id: number) =>
+      apiSend(`/api/quotes/${id}`, 'PUT', {
+        text: editForm.text,
+        author: editForm.author,
+        context: editForm.context.trim() || null,
+        tags: splitTags(editForm.tags),
+      }),
+    onSuccess: () => {
+      setEditingId(null)
+      void qc.invalidateQueries({ queryKey: ['quotes'] })
+    },
+  })
+
+  const setHidden = useMutation({
+    mutationFn: (q: QuoteRow) => apiSend(`/api/quotes/${q.id}`, 'PUT', { hidden: !q.hidden }),
+    onSettled: () => void qc.invalidateQueries({ queryKey: ['quotes'] }),
+  })
+
+  const removeQuote = useMutation({
+    mutationFn: (q: QuoteRow) => apiSend(`/api/quotes/${q.id}`, 'DELETE'),
+    onSettled: () => void qc.invalidateQueries({ queryKey: ['quotes'] }),
+  })
+
+  const startEdit = (q: QuoteRow) => {
+    setEditingId(q.id)
+    setEditForm({
+      text: q.text,
+      author: q.author,
+      context: q.context ?? '',
+      tags: (q.tags ?? []).join(', '),
+    })
+    editQuote.reset()
+  }
+
+  const confirmDelete = async (q: QuoteRow) => {
+    const ok = await ask({
+      title: 'Delete this quote?',
+      description: 'It is removed from the library and from any goal it is pinned to.',
+      confirmLabel: 'Delete',
+      destructive: true,
+    })
+    if (ok) removeQuote.mutate(q)
+  }
+
+  // Chips: the six library tags first, then any other tag a quote carries (QTS-202).
+  const tagChips = useMemo(() => {
+    const extra = new Set<string>()
+    for (const q of all.data?.quotes ?? []) {
+      for (const t of q.tags ?? []) if (!(QUOTE_TAGS as readonly string[]).includes(t)) extra.add(t)
+    }
+    return [...QUOTE_TAGS, ...[...extra].sort()]
+  }, [all.data])
+
+  useEffect(() => {
+    if (focusId === null || !all.data) return
+    document.getElementById(`quote-${focusId}`)?.scrollIntoView({ block: 'center' })
+  }, [focusId, all.data])
 
   const filtered = useMemo(() => {
     const rows = all.data?.quotes ?? []
@@ -93,12 +181,16 @@ export default function QuotesPage() {
           </Callout>
         ) : daily.data?.quote ? (
           <>
-            <p className="text-lg font-medium leading-relaxed text-strong">
+            <p dir="auto" className="text-lg font-medium leading-relaxed text-strong">
               “{daily.data.quote.text}”
             </p>
-            <p className="mt-3 text-sm text-indigo-300">— {daily.data.quote.author}</p>
+            <p dir="auto" className="mt-3 text-sm text-indigo-300">
+              — {daily.data.quote.author}
+            </p>
             {daily.data.quote.context && (
-              <p className="mt-1 text-xs text-tertiary">{daily.data.quote.context}</p>
+              <p dir="auto" className="mt-1 text-xs text-tertiary">
+                {daily.data.quote.context}
+              </p>
             )}
             <p className="mt-2 text-xs uppercase tracking-widest text-faint">
               quote of the day · {daily.data.date} · stable all day
@@ -117,24 +209,29 @@ export default function QuotesPage() {
         <div className="grid gap-2 sm:grid-cols-2">
           <input
             className="input sm:col-span-2"
+            dir="auto"
             placeholder="The quote"
             value={form.text}
             onChange={(e) => setForm({ ...form, text: e.target.value })}
           />
           <input
             className="input"
+            dir="auto"
             placeholder="Author"
             value={form.author}
             onChange={(e) => setForm({ ...form, author: e.target.value })}
           />
           <input
             className="input"
+            dir="auto"
+            maxLength={280}
             placeholder="Context (where/when/why)"
             value={form.context}
             onChange={(e) => setForm({ ...form, context: e.target.value })}
           />
           <input
             className="input sm:col-span-2"
+            dir="auto"
             placeholder="Tags (comma-separated: focus, discipline…)"
             value={form.tags}
             onChange={(e) => setForm({ ...form, tags: e.target.value })}
@@ -182,7 +279,7 @@ export default function QuotesPage() {
       </div>
       <ChipPicker
         label="Filter quotes by tag"
-        items={[{ value: 'all', label: 'All' }, ...TAGS.map((t) => ({ value: t, label: t }))]}
+        items={[{ value: 'all', label: 'All' }, ...tagChips.map((t) => ({ value: t, label: t }))]}
         value={tag}
         onChange={setTag}
       />
@@ -190,6 +287,12 @@ export default function QuotesPage() {
       {toggleFavorite.isError && (
         <Callout tone="danger" title="Couldn't update the favourite">
           {(toggleFavorite.error as Error | null)?.message ?? 'Please try again.'}
+        </Callout>
+      )}
+
+      {(setHidden.isError || removeQuote.isError) && (
+        <Callout tone="danger" title="Couldn't change the quote">
+          {((setHidden.error ?? removeQuote.error) as Error | null)?.message ?? 'Please try again.'}
         </Callout>
       )}
 
@@ -208,32 +311,124 @@ export default function QuotesPage() {
       ) : (
         <Stagger className="grid gap-3 sm:grid-cols-2">
           {filtered.map((q) => (
-            <StaggerItem key={q.id} className="panel flex flex-col justify-between gap-2">
-              <p className="text-sm leading-relaxed text-body">“{q.text}”</p>
-              <div>
-                <p className="text-xs text-indigo-300">
-                  — {q.author}
-                  {q.isUserAdded ? ' (yours)' : ''}
-                </p>
-                {q.context && <p className="text-xs text-tertiary">{q.context}</p>}
-                <div className="mt-1 flex items-center justify-between">
-                  <div className="flex flex-wrap gap-1">
-                    {(q.tags ?? []).map((t) => (
-                      <span
-                        key={t}
-                        className="rounded bg-neutral-200 px-1.5 py-0.5 text-xs text-secondary dark:bg-(--hub-panel-2) dark:text-faint"
-                      >
-                        {t}
-                      </span>
-                    ))}
+            <StaggerItem
+              key={q.id}
+              className={`panel flex flex-col justify-between gap-2 ${
+                q.hidden ? 'opacity-60' : ''
+              } ${focusId === q.id ? 'ring-2 ring-(--ac-strong)' : ''}`}
+            >
+              <span id={`quote-${q.id}`} />
+              {editingId === q.id ? (
+                <div className="space-y-2">
+                  <input
+                    className="input w-full"
+                    dir="auto"
+                    aria-label="Quote text"
+                    value={editForm.text}
+                    onChange={(e) => setEditForm({ ...editForm, text: e.target.value })}
+                  />
+                  <input
+                    className="input w-full"
+                    dir="auto"
+                    aria-label="Author"
+                    value={editForm.author}
+                    onChange={(e) => setEditForm({ ...editForm, author: e.target.value })}
+                  />
+                  <input
+                    className="input w-full"
+                    dir="auto"
+                    maxLength={280}
+                    aria-label="Context"
+                    value={editForm.context}
+                    onChange={(e) => setEditForm({ ...editForm, context: e.target.value })}
+                  />
+                  <input
+                    className="input w-full"
+                    dir="auto"
+                    aria-label="Tags, comma-separated"
+                    value={editForm.tags}
+                    onChange={(e) => setEditForm({ ...editForm, tags: e.target.value })}
+                  />
+                  {editQuote.isError && (
+                    <Callout tone="danger" title="Couldn't save the changes">
+                      {(editQuote.error as Error | null)?.message ?? 'Please try again.'}
+                    </Callout>
+                  )}
+                  <div className="flex gap-2">
+                    <Button
+                      variant="primary"
+                      onClick={() => editQuote.mutate(q.id)}
+                      disabled={
+                        editQuote.isPending ||
+                        editForm.text.trim().length < 3 ||
+                        editForm.author.trim().length < 2
+                      }
+                    >
+                      Save
+                    </Button>
+                    <Button variant="ghost" onClick={() => setEditingId(null)}>
+                      Cancel
+                    </Button>
                   </div>
-                  <IconButton label="favorite" onClick={() => toggleFavorite.mutate(q)}>
-                    <Star
-                      className={`h-4 w-4 ${q.favorite ? 'fill-amber-400 text-status-warning-text' : 'text-faint'}`}
-                    />
-                  </IconButton>
                 </div>
-              </div>
+              ) : (
+                <>
+                  <p dir="auto" className="text-sm leading-relaxed text-body">
+                    “{q.text}”
+                  </p>
+                  <div>
+                    <p dir="auto" className="text-xs text-indigo-300">
+                      — {q.author}
+                      {q.isUserAdded ? ' (yours)' : ''}
+                      {q.hidden ? ' · hidden from the daily pick' : ''}
+                    </p>
+                    {q.context && (
+                      <p dir="auto" className="text-xs text-tertiary">
+                        {q.context}
+                      </p>
+                    )}
+                    <div className="mt-1 flex items-center justify-between">
+                      <div className="flex flex-wrap gap-1">
+                        {(q.tags ?? []).map((t) => (
+                          <span
+                            key={t}
+                            className="rounded bg-neutral-200 px-1.5 py-0.5 text-xs text-secondary dark:bg-(--hub-panel-2) dark:text-faint"
+                          >
+                            {t}
+                          </span>
+                        ))}
+                      </div>
+                      <div className="flex items-center">
+                        {q.isUserAdded && (
+                          <IconButton label="Edit quote" onClick={() => startEdit(q)}>
+                            <Pencil className="h-4 w-4 text-faint" />
+                          </IconButton>
+                        )}
+                        <IconButton
+                          label={q.hidden ? 'Show in the daily pick' : 'Hide from the daily pick'}
+                          onClick={() => setHidden.mutate(q)}
+                        >
+                          {q.hidden ? (
+                            <Eye className="h-4 w-4 text-faint" />
+                          ) : (
+                            <EyeOff className="h-4 w-4 text-faint" />
+                          )}
+                        </IconButton>
+                        {q.isUserAdded && (
+                          <IconButton label="Delete quote" onClick={() => void confirmDelete(q)}>
+                            <Trash2 className="h-4 w-4 text-faint" />
+                          </IconButton>
+                        )}
+                        <IconButton label="favorite" onClick={() => toggleFavorite.mutate(q)}>
+                          <Star
+                            className={`h-4 w-4 ${q.favorite ? 'fill-amber-400 text-status-warning-text' : 'text-faint'}`}
+                          />
+                        </IconButton>
+                      </div>
+                    </div>
+                  </div>
+                </>
+              )}
             </StaggerItem>
           ))}
           {all.data && filtered.length === 0 && (
@@ -245,6 +440,7 @@ export default function QuotesPage() {
           )}
         </Stagger>
       )}
+      {confirmDialog}
     </ClayIn>
   )
 }

@@ -77,6 +77,9 @@ import { sessionRegionsMigration } from './092-session-regions'
 import { vaultHealthMarksMigration } from './093-vault-health-marks'
 import { deckOptionsMigration } from './094-deck-options'
 import { automationMessagesMigration } from './105-automation-messages'
+import { quoteLanguageHiddenMigration } from './118-quote-language-hidden'
+import { agendaSkipsMigration } from './119-agenda-skips'
+import { focusPinAttemptsMigration } from './124-focus-pin-attempts'
 import { spatialAttemptsMigration } from './130-spatial-attempts'
 import { dualCodingSketchesMigration } from './131-dual-coding-sketches'
 import { templateBuilderMigration } from './136-template-builder'
@@ -186,6 +189,9 @@ export const MIGRATIONS: readonly Migration[] = [
   automationHealthMigration,
   automationDateFiresMigration,
   automationMessagesMigration,
+  quoteLanguageHiddenMigration,
+  agendaSkipsMigration,
+  focusPinAttemptsMigration,
   spatialAttemptsMigration,
   dualCodingSketchesMigration,
   templateBuilderMigration,
