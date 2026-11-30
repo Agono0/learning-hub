@@ -1,0 +1,358 @@
+'use client'
+
+/**
+ * Signed-in sessions screen (PRM-353, PRM-354, PRM-356). One person's sessions, newest use first,
+ * the current one marked by id, each row able to be ended or marked to stay signed in, and one
+ * action to end all the others with the count shown before confirming.
+ *
+ * The app has no sign-in yet, so the screen asks which member to read as and which of their
+ * sessions is this device; the API takes those ids directly. The lifetime rules live in
+ * `@learning-hub/core/auth`, the view rules in `@/lib/sessions-controller`.
+ */
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { createTranslator } from '@learning-hub/core'
+import type { SessionList, AuthSessionRow } from '@learning-hub/core/auth/index'
+import { LogOut, MonitorSmartphone, ShieldAlert } from 'lucide-react'
+import { Badge, Button, Callout, EmptyState, PageHeader, Skeleton, Toggle } from '@/ui'
+import { useStoredSetting } from '@/lib/settings-store'
+import { useAppFormatters } from '@/lib/format'
+import { apiGet, apiSend } from '@/lib/transport'
+import {
+  canEnd,
+  capNoteKey,
+  endAllCount,
+  kindKey,
+  rowBadge,
+  warningKey,
+} from '@/lib/sessions-controller'
+
+interface WorkspaceRow {
+  id: string
+  name: string
+  slug: string
+}
+
+interface MemberRow {
+  id: string
+  role: string
+  displayName?: string | null
+  email?: string | null
+}
+
+export function SessionsStudio() {
+  const locale = useStoredSetting<string>('language.locale')
+  const { t } = createTranslator(locale)
+  const fmt = useAppFormatters()
+
+  const [workspaces, setWorkspaces] = useState<WorkspaceRow[] | null>(null)
+  const [workspaceId, setWorkspaceId] = useState('')
+  const [members, setMembers] = useState<MemberRow[]>([])
+  const [actorId, setActorId] = useState('')
+  const [currentId, setCurrentId] = useState('')
+
+  const [list, setList] = useState<SessionList | null>(null)
+  const [loading, setLoading] = useState(false)
+  const [failed, setFailed] = useState(false)
+  const [busy, setBusy] = useState<string | null>(null)
+  const [confirmEndAll, setConfirmEndAll] = useState(false)
+  const [endedAll, setEndedAll] = useState<number | null>(null)
+
+  useEffect(() => {
+    let alive = true
+    apiGet<{ workspaces?: WorkspaceRow[] }>('/api/admin/workspaces')
+      .then((body) => {
+        if (!alive) return
+        const rows = body.workspaces ?? []
+        setWorkspaces(rows)
+        setWorkspaceId((cur) => cur || (rows[0]?.id ?? ''))
+      })
+      .catch(() => alive && setFailed(true))
+    return () => {
+      alive = false
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!workspaceId) return
+    let alive = true
+    apiGet<{ members?: MemberRow[] }>('/api/admin/members', { workspaceId })
+      .then((body) => {
+        if (!alive) return
+        const rows = body.members ?? []
+        setMembers(rows)
+        setActorId((cur) =>
+          rows.some((m) => m.id === cur) ? cur : (rows.find((m) => m.role === 'owner')?.id ?? ''),
+        )
+      })
+      .catch(() => alive && setMembers([]))
+    return () => {
+      alive = false
+    }
+  }, [workspaceId])
+
+  const load = useCallback(async () => {
+    if (!actorId) return
+    setLoading(true)
+    setFailed(false)
+    try {
+      const body = await apiGet<SessionList>('/api/auth/sessions', {
+        actorId,
+        currentSessionId: currentId || undefined,
+      })
+      setList(body)
+    } catch {
+      setFailed(true)
+      setList(null)
+    } finally {
+      setLoading(false)
+    }
+  }, [actorId, currentId])
+
+  useEffect(() => {
+    void load()
+  }, [load])
+
+  const rows = useMemo(() => list?.rows ?? [], [list])
+  const others = endAllCount(rows, list?.currentId ?? null)
+
+  const endOne = async (row: AuthSessionRow) => {
+    setBusy(row.id)
+    try {
+      await apiSend('/api/auth/sessions/revoke', 'POST', { actorId, sessionId: row.id })
+      await load()
+    } catch {
+      setFailed(true)
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  const endOthers = async () => {
+    if (!list?.currentId) return
+    setBusy('all')
+    try {
+      const out = await apiSend<{ revoked: string[] }>('/api/auth/sessions/revoke-others', 'POST', {
+        actorId,
+        keepSessionId: list.currentId,
+      })
+      setEndedAll(out.revoked.length)
+      setConfirmEndAll(false)
+      await load()
+    } catch {
+      setFailed(true)
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  const setPersistent = async (row: AuthSessionRow, persistent: boolean) => {
+    setBusy(row.id)
+    try {
+      await apiSend('/api/auth/sessions/persistent', 'POST', {
+        actorId,
+        sessionId: row.id,
+        persistent,
+      })
+      await load()
+    } catch {
+      setFailed(true)
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  if (workspaces === null) {
+    return (
+      <div className="space-y-6">
+        <PageHeader title={t('sessions.title')} subtitle={t('sessions.subtitle')} />
+        {failed ? (
+          <Callout tone="danger">{t('sessions.error.load')}</Callout>
+        ) : (
+          <Skeleton className="h-40 w-full" />
+        )}
+      </div>
+    )
+  }
+
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        title={t('sessions.title')}
+        subtitle={t('sessions.subtitle')}
+        actions={
+          <Button
+            variant="ghost"
+            className="gap-2"
+            disabled={others === 0 || busy !== null || !list?.currentId}
+            onClick={() => setConfirmEndAll(true)}
+          >
+            <LogOut aria-hidden className="size-4" />
+            {t('sessions.endAll.action', { n: others })}
+          </Button>
+        }
+      />
+
+      <section className="glass rounded-3xl p-4 sm:p-5" aria-label={t('sessions.pick.member')}>
+        <div className="grid gap-4 sm:grid-cols-3">
+          <label className="space-y-1">
+            <span className="label block">{t('sessions.pick.workspace')}</span>
+            <select
+              className="input w-full"
+              value={workspaceId}
+              onChange={(e) => setWorkspaceId(e.target.value)}
+            >
+              {workspaces.map((w) => (
+                <option key={w.id} value={w.id}>
+                  {w.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="space-y-1">
+            <span className="label block">{t('sessions.pick.member')}</span>
+            <select
+              className="input w-full"
+              value={actorId}
+              onChange={(e) => setActorId(e.target.value)}
+              aria-describedby="sessions-member-hint"
+            >
+              {members.map((m) => (
+                <option key={m.id} value={m.id}>
+                  {m.displayName || m.email || m.id}
+                </option>
+              ))}
+            </select>
+            <span id="sessions-member-hint" className="block text-xs text-muted">
+              {t('sessions.pick.memberHint')}
+            </span>
+          </label>
+          <label className="space-y-1">
+            <span className="label block">{t('sessions.pick.current')}</span>
+            <select
+              className="input w-full"
+              value={currentId}
+              onChange={(e) => setCurrentId(e.target.value)}
+            >
+              <option value="">{t('sessions.pick.currentNone')}</option>
+              {rows.map((r) => (
+                <option key={r.id} value={r.id}>
+                  {r.deviceLabel}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+      </section>
+
+      {endedAll !== null && (
+        <Callout tone="success">{t('sessions.endAll.done', { n: endedAll })}</Callout>
+      )}
+
+      {confirmEndAll && (
+        <Callout tone="warning" title={t('sessions.endAll.confirmTitle')}>
+          <p>{t('sessions.endAll.confirm', { n: others })}</p>
+          <div className="mt-2 flex gap-2">
+            <Button onClick={() => void endOthers()} disabled={busy !== null}>
+              {t('sessions.endAll.confirmAction')}
+            </Button>
+            <Button variant="ghost" onClick={() => setConfirmEndAll(false)}>
+              {t('sessions.endAll.cancel')}
+            </Button>
+          </div>
+        </Callout>
+      )}
+
+      <section aria-busy={loading} className="space-y-3">
+        {loading && rows.length === 0 ? (
+          <Skeleton className="h-24 w-full" />
+        ) : failed ? (
+          <Callout tone="danger" title={t('sessions.error.title')}>
+            <p>{t('sessions.error.body')}</p>
+            <Button variant="ghost" className="mt-2" onClick={() => void load()}>
+              {t('sessions.error.retry')}
+            </Button>
+          </Callout>
+        ) : rows.length === 0 ? (
+          <EmptyState
+            icon={<MonitorSmartphone aria-hidden className="size-6" />}
+            title={t('sessions.empty.title')}
+          >
+            {t('sessions.empty.body')}
+          </EmptyState>
+        ) : (
+          <>
+            {capNoteKey(list?.capped ?? false) && (
+              <p className="text-xs text-muted">{t('sessions.capped', { n: list?.total ?? 0 })}</p>
+            )}
+            <ul className="space-y-2">
+              {rows.map((row) => {
+                const badge = rowBadge(row)
+                const warn = warningKey(row)
+                return (
+                  <li key={row.id} className="glass rounded-2xl p-3 sm:p-4">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                      <span className="text-sm font-medium">{row.deviceLabel}</span>
+                      {badge && (
+                        <Badge
+                          tone={badge === 'revoked' || badge === 'expired' ? 'warning' : undefined}
+                        >
+                          {t(`sessions.badge.${badge}`)}
+                        </Badge>
+                      )}
+                      <span className="text-xs text-muted">{t(kindKey(row.kind))}</span>
+                      {row.region && <span className="text-xs text-muted">{row.region}</span>}
+                    </div>
+                    <dl className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
+                      <div className="flex gap-1">
+                        <dt>{t('sessions.field.created')}</dt>
+                        <dd>{fmt.date(new Date(row.createdAt), { dateStyle: 'medium' })}</dd>
+                      </div>
+                      <div className="flex gap-1">
+                        <dt>{t('sessions.field.lastSeen')}</dt>
+                        <dd>
+                          {fmt.date(new Date(row.lastSeenAt), {
+                            dateStyle: 'medium',
+                            timeStyle: 'short',
+                          })}
+                        </dd>
+                      </div>
+                      {row.persistent && (
+                        <div className="flex gap-1">
+                          <dt>{t('sessions.field.persistent')}</dt>
+                          <dd>{t('sessions.field.persistentYes')}</dd>
+                        </div>
+                      )}
+                    </dl>
+                    {warn && (
+                      <p className="mt-2 flex items-center gap-1 text-xs text-warning">
+                        <ShieldAlert aria-hidden className="size-3.5" />
+                        {t(warn.key, { n: warn.n })}
+                      </p>
+                    )}
+                    <div className="mt-3 flex flex-wrap items-center gap-3">
+                      <Toggle
+                        checked={row.persistent}
+                        onChange={(v) => void setPersistent(row, v)}
+                        label={t('sessions.field.staySignedIn')}
+                        disabled={busy !== null || row.state !== 'active'}
+                      />
+                      <Button
+                        variant="ghost"
+                        disabled={!canEnd(row) || busy !== null}
+                        onClick={() => void endOne(row)}
+                      >
+                        {t('sessions.end.action')}
+                      </Button>
+                    </div>
+                  </li>
+                )
+              })}
+            </ul>
+          </>
+        )}
+      </section>
+
+      <p className="text-xs text-muted">{t('sessions.scope.note')}</p>
+    </div>
+  )
+}
