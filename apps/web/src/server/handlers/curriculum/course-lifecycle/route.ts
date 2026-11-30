@@ -31,6 +31,7 @@ import {
   trackLanguageLine,
 } from '@learning-hub/core/courses'
 import { readJson, withRoute } from '@/lib/api'
+import { authorityRefusal, callerVerified } from '@/server/authority'
 import { courseDeleteResponse } from '@/server/course-delete'
 
 /** Access declaration (PRM-080): a workspace route, denied by default. */
@@ -92,6 +93,11 @@ const STATUS: Record<string, number> = {
 
 export const GET = withRoute(async (req: Request) => {
   const params = new URL(req.url).searchParams
+  // The management reads (limits, the workspace list with learner counts, a course's record counts)
+  // belong to the same privileged surface as the changes, so they refuse the same way.
+  const managementRead =
+    params.get('limits') === '1' || params.get('workspace') === '1' || params.get('records') === '1'
+  if (managementRead && !callerVerified()) return authorityRefusal()
   if (params.get('limits') === '1') {
     return Response.json({ ok: true, operations: NO_COURSE_OPERATIONS, bulk: false })
   }
@@ -151,6 +157,8 @@ export const GET = withRoute(async (req: Request) => {
 
 export const POST = withRoute(async (req: Request) => {
   const body = await readJson(req, bodySchema)
+  // Every action below is a privileged course change: none of them runs without a verified caller.
+  if (!callerVerified()) return authorityRefusal()
   const fail = (error: { code: string; detail?: string }) =>
     Response.json(
       { ok: false, error: error.code, detail: { ...error, code: error.code } },

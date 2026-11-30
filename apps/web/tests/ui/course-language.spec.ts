@@ -6,9 +6,11 @@ import { expect, test, type Page } from '@playwright/test'
  *
  * The seeded courses come from the LHCF import path, which is how a course really arrives: one
  * declares Arabic, one declares English, and one deliberately leaves the language out. The run
- * proves the activation path refuses that last one with the field named, accepts it once the
- * language is set, and then captures the course page in English and Arabic at desktop and phone
- * sizes so the language line and its direction are seen, not assumed.
+ * proves the activation path refuses that last one with the field named and accepts it once the
+ * document states a language, and then captures the course page in English and Arabic at desktop
+ * and phone sizes so the language line and its direction are seen, not assumed. Course changes
+ * through the lifecycle route are refused in this build (no verified caller), so the run seeds
+ * everything through the author's document.
  */
 
 const shotDir = 'test-results/shots/course-language'
@@ -69,11 +71,6 @@ const courseIdBySlug = async (page: Page, slug: string) => {
 const publish = (page: Page, courseId: number) =>
   page.request.post('/api/curriculum/enrolments', { data: { action: 'publish', courseId } })
 
-const setLanguage = (page: Page, courseId: number, language: string) =>
-  page.request.post('/api/curriculum/course-lifecycle', {
-    data: { action: 'language', courseId, language },
-  })
-
 const openCourse = async (page: Page, courseId: number, locale: 'en' | 'ar') => {
   await page.addInitScript((lang) => {
     window.localStorage.setItem('language.locale', JSON.stringify(lang))
@@ -100,8 +97,10 @@ test.describe('course language and publishing', () => {
     expect(refusal.error).toBe('language_required')
     expect(refusal.detail.field).toBe('language')
 
-    const set = await setLanguage(page, unstated!, 'en')
-    expect(set.ok()).toBeTruthy()
+    // The language is the course document's, and re-importing the same slug states it in place.
+    // The lifecycle route refuses a language change (no verified caller in this build), so the
+    // author's document is the only path, which is how a course really gets its language.
+    await importCourse(page, courseDoc('ui-lang-none', 'Course without a language', 'en'))
     expect((await publish(page, unstated!)).ok()).toBeTruthy()
 
     const arabic = await courseIdBySlug(page, 'ui-lang-ar')

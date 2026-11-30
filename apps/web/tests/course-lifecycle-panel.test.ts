@@ -54,6 +54,16 @@ describe('CourseLifecyclePanel', () => {
     const ar = html(React.createElement(CourseLifecyclePanel, { courseId: 1, locale: 'ar' }))
     expect(ar).toContain('dir="rtl"')
   })
+
+  it('states the boundary and offers no privileged control', () => {
+    const out = html(React.createElement(CourseLifecyclePanel, { courseId: 1 }))
+    expect(out).toContain(t.t('l9.life.noAuthority'))
+    expect(out).not.toContain(t.t('l9.life.retire'))
+    expect(out).not.toContain(t.t('l9.life.copy'))
+    expect(out).not.toContain(t.t('l9.life.slugSave'))
+    expect(out).not.toContain(t.t('l9.lang.save'))
+    expect(out).not.toContain(t.t('l9.del.delete'))
+  })
 })
 
 describe('LimitList (LMS-183)', () => {

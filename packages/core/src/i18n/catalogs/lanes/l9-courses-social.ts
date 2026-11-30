@@ -804,6 +804,8 @@ export const en: Record<string, string> = {
   'l9.scale.rubric.total': 'Rubric total',
   'l9.scale.rubric.none': 'not set',
   'l9.mod.title': 'Second marking and release',
+  'l9.mod.noAuthority':
+    'Second marking, release and holds need a signed-in course owner. This build has no accounts, so this panel is turned off.',
   'l9.mod.intro':
     'A second mark is entered before the first is shown. A difference of more than one band goes to an adjudicator, and a release states what is still outstanding.',
   'l9.mod.loading': 'Loading the marking view',
@@ -1013,6 +1015,8 @@ export const en: Record<string, string> = {
   'l9.life.title': 'Retire, copy and skip',
   'l9.life.intro':
     'Retiring stops new learners without deleting anything. A copy runs the course again as a fresh draft. A skip covers a retired course in a track.',
+  'l9.life.noAuthority':
+    'Retiring, copying, renaming, changing the language or deleting a course needs a signed-in course owner. This build has no accounts, so those changes are turned off here.',
   'l9.life.loading': 'Loading the course state',
   'l9.life.error': 'The course state did not load. Try again shortly.',
   'l9.life.retired': 'This course is retired.',
@@ -1932,6 +1936,8 @@ export const ar: Record<string, string> = {
   'l9.scale.rubric.total': 'مجموع سلّم التقدير',
   'l9.scale.rubric.none': 'غير مضبوط',
   'l9.mod.title': 'التصحيح الثاني والإطلاق',
+  'l9.mod.noAuthority':
+    'التصحيح الثاني والإطلاق والتقييد تحتاج مالك مقرر مسجل الدخول. هذه النسخة بلا حسابات، لذا هذه اللوحة متوقفة.',
   'l9.mod.intro':
     'تُدخل الدرجة الثانية قبل عرض الأولى. الفرق بأكثر من نطاق يذهب إلى محكّم، والإطلاق يبيّن ما هو معلّق.',
   'l9.mod.loading': 'جارٍ تحميل شاشة التصحيح',
@@ -2140,6 +2146,8 @@ export const ar: Record<string, string> = {
   'l9.life.title': 'الإيقاف والنسخ والتجاوز',
   'l9.life.intro':
     'الإيقاف يمنع المتعلمين الجدد دون حذف شيء. والنسخة تعيد تشغيل المقرر كمسودة جديدة. والتجاوز يغطي مقررًا موقوفًا داخل مسار.',
+  'l9.life.noAuthority':
+    'إيقاف المقرر أو نسخه أو تغيير اسمه أو لغته أو حذفه يحتاج مالك مقرر مسجل الدخول. هذه النسخة بلا حسابات، لذا هذه التغييرات متوقفة هنا.',
   'l9.life.loading': 'جارٍ تحميل حالة المقرر',
   'l9.life.error': 'لم تُحمّل حالة المقرر. حاول بعد قليل.',
   'l9.life.retired': 'هذا المقرر موقوف.',

@@ -1,4 +1,10 @@
-/** /api/curriculum/moderation: second marks, adjudication, release and a hold. */
+/**
+ * /api/curriculum/moderation: both directions refuse without a verified caller.
+ *
+ * This build has no account flow, so the route cannot verify who is asking. The view carries marks,
+ * holds and moderation records, so the reads refuse as well as the writes (see @/server/authority),
+ * and no release is scheduled: nothing runs a schedule, so the only release is a person's.
+ */
 import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -17,31 +23,30 @@ const req = (body: unknown) =>
   })
 
 beforeAll(async () => {
-  const { getDb } = await import('@learning-hub/db')
+  const db = await import('@learning-hub/db')
   const schema = await import('@learning-hub/db')
-  const marks = await import('@learning-hub/db').then((m) => m)
-  const db = getDb()
-  db.delete(schema.markAdjudications).run()
-  db.delete(schema.markReviews).run()
-  db.delete(schema.assessmentReleases).run()
-  db.delete(schema.attemptMarks).run()
-  db.delete(schema.rubrics).run()
-  db.delete(schema.courseScales).run()
-  db.delete(schema.submissions).run()
-  db.delete(schema.assignments).run()
-  db.delete(schema.courses).run()
-  db.delete(schema.tracks).run()
-  const track = db
+  const client = db.getDb()
+  client.delete(schema.markAdjudications).run()
+  client.delete(schema.markReviews).run()
+  client.delete(schema.assessmentReleases).run()
+  client.delete(schema.attemptMarks).run()
+  client.delete(schema.rubrics).run()
+  client.delete(schema.courseScales).run()
+  client.delete(schema.submissions).run()
+  client.delete(schema.assignments).run()
+  client.delete(schema.courses).run()
+  client.delete(schema.tracks).run()
+  const track = client
     .insert(schema.tracks)
     .values({ title: 'Art' })
     .returning({ id: schema.tracks.id })
     .all()[0]!
-  const courseId = db
+  const courseId = client
     .insert(schema.courses)
     .values({ trackId: track.id, title: 'Drawing' })
     .returning({ id: schema.courses.id })
     .all()[0]!.id
-  assignmentId = db
+  assignmentId = client
     .insert(schema.assignments)
     .values({
       courseId,
@@ -55,7 +60,7 @@ beforeAll(async () => {
     })
     .returning({ id: schema.assignments.id })
     .all()[0]!.id
-  submissionId = db
+  submissionId = client
     .insert(schema.submissions)
     .values({
       assignmentId,
@@ -70,78 +75,41 @@ beforeAll(async () => {
     })
     .returning({ id: schema.submissions.id })
     .all()[0]!.id
-  marks.setScale(
-    courseId,
-    {
-      kind: 'percentage',
-      bands: [
-        { from: 0, to: 50, label: 'Not yet' },
-        { from: 50, to: 101, label: 'Ready' },
-      ],
-      rounding: 'half_up',
-    },
-    'teacher',
-  )
   R = await import('../src/server/handlers/curriculum/moderation/route')
 })
 
-describe('second marking', () => {
-  it('keeps the second marker blind, refuses self marking and needs an adjudicator', async () => {
-    const own = await R.POST(
-      req({ action: 'mark', submissionId, markerId: 'default', kind: 'first', value: 18 }),
-    )
-    expect(own.status).toBe(403)
-    expect(((await own.json()) as { error: string }).error).toBe('self_marking')
-    await R.POST(req({ action: 'mark', submissionId, markerId: 't1', kind: 'first', value: 8 }))
-    const blind = (await (
-      await R.GET(new Request(`http://x/api?submissionId=${submissionId}`))
-    ).json()) as { secondView: { blind: boolean }; final: { value: number | null } }
-    expect(blind.secondView.blind).toBe(true)
-    expect(blind.final.value).toBeNull()
-    const second = await R.POST(
-      req({ action: 'mark', submissionId, markerId: 't2', kind: 'second', value: 17 }),
-    )
-    expect(second.status).toBe(200)
-    expect(await second.json()).toMatchObject({ final: { value: null, blocked: 'disagreement' } })
-    const blocked = await R.POST(req({ action: 'release', assignmentId }))
-    expect(blocked.status).toBe(409)
-    const settled = await R.POST(
-      req({
+describe('the moderation reads', () => {
+  it('refuse a submission view, because it carries marks and a second-marker view', async () => {
+    const res = await R.GET(new Request(`http://x/api?submissionId=${submissionId}`))
+    expect(res.status).toBe(403)
+    const body = (await res.json()) as { error: string; detail: { code: string } }
+    expect(body.error).toBe('authority_unavailable')
+    expect(body.detail.code).toBe('authority_unavailable')
+  })
+
+  it('refuse a release view, because it carries holds', async () => {
+    const res = await R.GET(new Request(`http://x/api?assignmentId=${assignmentId}`))
+    expect(res.status).toBe(403)
+    expect(((await res.json()) as { error: string }).error).toBe('authority_unavailable')
+  })
+})
+
+describe('the moderation writes', () => {
+  const writes: [string, () => unknown][] = [
+    ['mark', () => ({ action: 'mark', submissionId, markerId: 't1', kind: 'first', value: 8 })],
+    [
+      'adjudicate',
+      () => ({
         action: 'adjudicate',
         submissionId,
         adjudicatorId: 'lead',
         value: 14,
         reason: 'third read',
       }),
-    )
-    expect(settled.status).toBe(200)
-    expect(await settled.json()).toMatchObject({ final: { value: 14, source: 'adjudicated' } })
-  })
-})
-
-describe('a correction', () => {
-  it('needs a listed reason, keeps the earlier value and reports no certificate', async () => {
-    const marksRoute = await import('../src/server/handlers/curriculum/marks/route')
-    await marksRoute.POST(
-      new Request('http://x/api', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ action: 'release', submissionId, raw: 14, actorId: 'teacher' }),
-      }),
-    )
-    const bad = await R.POST(
-      req({
-        action: 'correct',
-        submissionId,
-        newValue: 6,
-        reason: 'other',
-        note: '',
-        actorId: 't',
-      }),
-    )
-    expect(bad.status).toBe(400)
-    const ok = await R.POST(
-      req({
+    ],
+    [
+      'correct',
+      () => ({
         action: 'correct',
         submissionId,
         newValue: 6,
@@ -149,34 +117,40 @@ describe('a correction', () => {
         note: 'the sum was wrong',
         actorId: 'teacher',
       }),
-    )
-    expect(ok.status).toBe(200)
-    const body = (await ok.json()) as {
-      oldValue: number
-      newValue: number
-      certificate: string
-      notice: string
-    }
-    expect(body).toMatchObject({ oldValue: 14, newValue: 6, certificate: 'none' })
-    expect(body.notice).toContain('14')
+    ],
+    ['release', () => ({ action: 'release', assignmentId })],
+    [
+      'hold',
+      () => ({ action: 'hold', assignmentId, learnerId: 'other', reason: 'checking a file' }),
+    ],
+    ['clear-hold', () => ({ action: 'clear-hold', assignmentId, learnerId: 'other' })],
+  ]
+
+  for (const [name, body] of writes) {
+    it(`refuse ${name} with the same answer`, async () => {
+      const res = await R.POST(req(body()))
+      expect(res.status).toBe(403)
+      expect(((await res.json()) as { error: string }).error).toBe('authority_unavailable')
+    })
+  }
+
+  it('write nothing: no mark, no release, no hold', async () => {
+    const db = await import('@learning-hub/db')
+    const client = db.getDb()
+    expect(client.select().from(db.attemptMarks).all().length).toBe(0)
+    expect(client.select().from(db.assessmentReleases).all().length).toBe(0)
+    expect(client.select().from(db.markReviews).all().length).toBe(0)
+    expect(client.select().from(db.markAdjudications).all().length).toBe(0)
   })
 })
 
-describe('release and a hold', () => {
-  it('releases, holds one learner and clears the hold', async () => {
-    const released = await R.POST(req({ action: 'release', assignmentId }))
-    expect(released.status).toBe(200)
-    expect(await released.json()).toMatchObject({ status: 'released' })
-    const held = await R.POST(
-      req({ action: 'hold', assignmentId, learnerId: 'other', reason: 'checking a file' }),
-    )
-    expect(held.status).toBe(200)
-    expect(await held.json()).toMatchObject({ holds: [{ learnerId: 'other' }] })
-    const cleared = await R.POST(req({ action: 'clear-hold', assignmentId, learnerId: 'other' }))
-    expect(await cleared.json()).toMatchObject({ holds: [] })
-    const scheduled = await R.POST(
+describe('a schedule is not accepted at all', () => {
+  it('rejects the action rather than storing a promised release', async () => {
+    const res = await R.POST(
       req({ action: 'schedule', assignmentId, mode: 'scheduled', scheduledAt: 1_000 }),
     )
-    expect(await scheduled.json()).toMatchObject({ zone: 'Africa/Cairo', due: true })
+    expect(res.status).toBe(400)
+    const db = await import('@learning-hub/db')
+    expect(db.getDb().select().from(db.assessmentReleases).all().length).toBe(0)
   })
 })

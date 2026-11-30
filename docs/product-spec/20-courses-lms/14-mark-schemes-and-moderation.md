@@ -2,6 +2,8 @@
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Builds on LMS-001..008 and LMS-050..057. Grounded in the assessment entries in folder 20: LMS-004 (grading with rubric and marking-guide forms), LMS-005 (marking workflow and grade release), LMS-008 (gradebook categories, weights and periods) and LMS-054 (exporting grades and submissions). The repo has no gradebook table and no mark column today, so every mark model here is new and is marked as such. Nothing in this file computes a predicted grade or compares learners.
 
+**As-built boundary (this build).** Second marking, adjudication, release, corrections and holds are implemented and unit-tested in `packages/core/src/grading` and `packages/db/src/repos/moderation.ts`, but `/api/curriculum/moderation` refuses reads and writes with `403 authority_unavailable`: the view carries marks, holds and moderation records, and the app cannot verify a caller. A scheduled release is not accepted at all, because nothing runs a schedule; the only release is a person pressing release now. The boxes below are unticked for the app.
+
 ### LMS-150 A marking scale defined once per course
 
 - **Parent / sub-features:** LMS-004, area 20 assessment. Children LMS-151 (rubric and points), LMS-152 (rounding).
@@ -105,10 +107,10 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Repo placement:** `packages/core/src/grading/moderation.ts` (`new`).
 - **Dependencies:** LMS-152, LMS-005, LMS-056.
 - **Acceptance:**
-  - [x] The second marker cannot see the first value before entering their own.
-  - [x] A difference beyond the tolerance requires adjudication.
-  - [x] The final mark is the adjudicated value and earlier values stay in history.
-  - [x] An outstanding second mark blocks release.
+  - [ ] The second marker cannot see the first value before entering their own.
+  - [ ] A difference beyond the tolerance requires adjudication.
+  - [ ] The final mark is the adjudicated value and earlier values stay in history.
+  - [ ] An outstanding second mark blocks release.
 - **Test plan:** a blindness test on the second marker's view; a tolerance boundary test; a self-marking refusal test.
 - **Sources:** our design; the marking workflow is LMS-005 and co-teacher rules are LMS-056.
 - **Baseline:** `[ ]` no second marker or adjudication.
@@ -133,10 +135,10 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Repo placement:** `packages/core/src/grading/release.ts` (`new`).
 - **Dependencies:** LMS-153, LMS-005, REL-1601.
 - **Acceptance:**
-  - [x] A scheduled release runs in the course time zone and shows the date to learners.
-  - [x] A per-learner hold leaves the rest releasing.
+  - [ ] A scheduled release runs in the course time zone and shows the date to learners.
+  - [ ] A per-learner hold leaves the rest releasing.
   - [ ] No pre-release endpoint returns a mark.
-  - [x] A release with outstanding work is refused with the reason.
+  - [ ] A release with outstanding work is refused with the reason.
 - **Test plan:** a fake clock test across the scheduled time; an access test per learner; an outstanding-work refusal test.
 - **Sources:** our design; the release workflow is LMS-005 and notification decisions are REL-1601.
 - **Baseline:** `[ ]` no release record and no hold.

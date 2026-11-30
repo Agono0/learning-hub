@@ -2,6 +2,8 @@
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Builds on LMS-076 (authoring in Arabic and right to left) and LMS-160..175. Grounded in `packages/db/src/schema.ts` (`courses.language` as a plain text column with no default, `courses.level` for beginner/intermediate/advanced, `courses.spec` holding the validated LHCF document, `certificates` at line 569 with a JSON snapshot), the full-text table `fts_search` created in `packages/db/src/schema-ddl.ts`, and the import path that reads a course document by slug. The repo has no translation table, no per-course locale list, and no machine-translation call anywhere; those absences are stated here as findings.
 
+**As-built boundary (this build).** The language tag, the publish guard and the learner line hold through the import path and the enrolments route. Changing the language of an existing course through the app is refused with `403 authority_unavailable` (no verified caller), so a course takes its language from its own document and the panel's language field is turned off.
+
 ### LMS-184 A course declares the language it is written in
 
 - **Parent / sub-features:** LMS-020, area 20. Children LMS-185 (learner view), LMS-187 (translation).
@@ -23,7 +25,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Acceptance:**
   - [x] Language is a tag, required before publish.
   - [x] A null language reads as "not stated".
-  - [x] A change to a published course carries the usual notice.
+  - [ ] A change to a published course carries the usual notice.
   - [x] A mixed-language track states it.
 - **Test plan:** the publish-without-language refusal test; a legacy-null test; a track-mixed test.
 - **Sources:** `packages/db/src/schema.ts:355` (`language` column), LMS-062.

@@ -4,6 +4,12 @@
  * AS-BUILT note: the shipped code alphabet still holds L, a look-alike under the room code rule,
  * and the shipped code has no check character. This file adds the stricter code for new issues
  * and reads old codes as `legacy` instead of rejecting them.
+ *
+ * AS-BUILT boundary: nothing in this file is wired to the app. There is no route and no page for
+ * these helpers, and nothing here claims a verified completion. The live certificate path is the
+ * pre-existing POST `/api/curriculum/courses/:id/certificate`, which checks the course rules and
+ * runs no audit. The audit-gated re-issue, the owner-only revoke and the public check below are
+ * helpers with their own tests only; wiring them needs an audit record and a verified owner first.
  */
 
 /** No 0, 1, I, L or O, like the room code alphabet. */

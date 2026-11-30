@@ -1,7 +1,9 @@
 /**
  * Second marking, adjudication and the release of an assessment (LMS-153, LMS-154).
  * GET reads the moderation view for a submission or the release for an assessment; POST records a
- * mark, an adjudication, a schedule, a release or a hold. Nothing here shows a held value.
+ * mark, an adjudication, a release, a correction or a hold. Nothing here shows a held value. Both
+ * directions refuse until the server can verify who is asking (see @/server/authority), because the
+ * view carries marks, holds and moderation records. No release is scheduled: nothing runs one.
  */
 import { z } from 'zod'
 import {
@@ -14,9 +16,9 @@ import {
   releaseNow,
   releaseView,
   secondMarkerView,
-  setRelease,
 } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { authorityRefusal, callerVerified } from '@/server/authority'
 
 const id = z.number().int().positive()
 
@@ -35,13 +37,6 @@ const bodySchema = z.discriminatedUnion('action', [
     adjudicatorId: z.string().trim().min(1),
     value: z.number().min(0),
     reason: z.string().trim().min(1).max(1000),
-  }),
-  z.object({
-    action: z.literal('schedule'),
-    assignmentId: id,
-    mode: z.enum(['manual', 'scheduled']),
-    scheduledAt: z.number().int().nonnegative().nullable().default(null),
-    zone: z.string().trim().min(1).max(60).optional(),
   }),
   z.object({
     action: z.literal('correct'),
@@ -80,6 +75,7 @@ const STATUS: Record<string, number> = {
 }
 
 export const GET = withRoute(async (req: Request) => {
+  if (!callerVerified()) return authorityRefusal('Reading moderation')
   const url = new URL(req.url)
   const submission = url.searchParams.get('submissionId')
   const assignment = url.searchParams.get('assignmentId')
@@ -104,6 +100,7 @@ export const GET = withRoute(async (req: Request) => {
 
 export const POST = withRoute(async (req: Request) => {
   const body = await readJson(req, bodySchema)
+  if (!callerVerified()) return authorityRefusal('Moderation')
   const fail = (error: { code: string; detail?: string; blockers?: string[] }) =>
     Response.json(
       { ok: false, error: error.code, detail: { ...error, code: error.code } },
@@ -124,14 +121,6 @@ export const POST = withRoute(async (req: Request) => {
         adjudicatorId: body.adjudicatorId,
         value: body.value,
         reason: body.reason,
-      })
-      return res.ok ? Response.json({ ok: true, ...res.view }) : fail(res)
-    }
-    case 'schedule': {
-      const res = setRelease(body.assignmentId, {
-        mode: body.mode,
-        scheduledAt: body.scheduledAt,
-        zone: body.zone,
       })
       return res.ok ? Response.json({ ok: true, ...res.view }) : fail(res)
     }

@@ -43,15 +43,20 @@ describe('SecondMarkNote', () => {
 })
 
 describe('CourseModerationPanel', () => {
-  it('renders nothing without a target, and mirrors in Arabic', () => {
+  it('renders nothing without a target, states the boundary, and mirrors in Arabic', () => {
     expect(
       html(React.createElement(CourseModerationPanel, { submissionId: null, assignmentId: null })),
     ).toBe('')
-    const en = html(
+    const out = html(
       React.createElement(CourseModerationPanel, { submissionId: 1, assignmentId: 2 }),
     )
-    expect(en).toContain(t.t('l9.mod.loading'))
-    expect(en).toContain(t.t('l9.mod.intro'))
+    expect(out).toContain(t.t('l9.mod.title'))
+    expect(out).toContain(t.t('l9.mod.noAuthority'))
+    // No release, hold, mark or schedule control is rendered while the server cannot verify a caller.
+    expect(out).not.toContain(t.t('l9.mod.releaseNow'))
+    expect(out).not.toContain(t.t('l9.mod.saveSchedule'))
+    expect(out).not.toContain(t.t('l9.mod.mode.scheduled'))
+    expect(out).not.toContain(t.t('l9.mod.loading'))
     const ar = html(
       React.createElement(CourseModerationPanel, {
         submissionId: 1,

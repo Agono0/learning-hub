@@ -2,6 +2,8 @@
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Builds on LMS-101..175. Grounded in `packages/db/src/schema.ts` (`courses` at line 355 with `slug` as the upsert key and `courses_slug_idx` unique at line 378, `units` at line 383 with `units_course_idx`, `courseExamAttempts` at line 551, `certificates` at line 569 with a unique index on course and learner and a JSON snapshot), in the discovery and enrolment entries in this folder (LMS-150..157), and in the completion and certificate entries (LMS-120..135). The repo has no archive column on `courses`, no copy or duplicate path for a course, and no bulk delete; those absences are stated as findings rather than papered over. The habit table's `archived` flag at line 637 is a different table and is not a precedent this file leans on.
 
+**As-built boundary (this build).** Every lifecycle change is implemented and unit-tested in `packages/core/src/courses/lifecycle.ts` and `packages/db/src/repos/lifecycle.ts`, but the app has no account flow, so `/api/curriculum/course-lifecycle` cannot verify who is asking and refuses each privileged change with `403 authority_unavailable` (`apps/web/src/server/authority.ts`). The panel is read-only and says so. The boxes below are unticked for the app: the rules hold in the modules, not through the UI. Publishing a draft stays available, because it is the supported activation path and it carries the language guard.
+
 ### LMS-176 Retiring a course instead of deleting it
 
 - **Parent / sub-features:** LMS-120, area 20. Children LMS-177 (copying), LMS-180 (enrolled learners).
@@ -21,10 +23,10 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Repo placement:** `packages/core/src/courses/lifecycle.ts` (`new`).
 - **Dependencies:** LMS-120, LMS-167, LMS-180.
 - **Acceptance:**
-  - [x] Retiring keeps the row and records a reason and date.
-  - [x] New enrolment is refused with a plain message.
-  - [x] A direct link renders with a retired line.
-  - [x] Un-retiring restores discovery and enrolment.
+  - [ ] Retiring keeps the row and records a reason and date.
+  - [ ] New enrolment is refused with a plain message.
+  - [ ] A direct link renders with a retired line.
+  - [ ] Un-retiring restores discovery and enrolment.
 - **Test plan:** a discovery-omission test; a direct-link test; a re-enrolment-refusal test; an un-retire test.
 - **Sources:** `packages/db/src/schema.ts:355` (no retired column), `:378`; discovery is LMS-150..157.
 - **Baseline:** `[ ]` no retired state on a course.
@@ -49,10 +51,10 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Repo placement:** `packages/core/src/courses/copy.ts` (`new`).
 - **Dependencies:** LMS-176, LMS-165, LMS-140.
 - **Acceptance:**
-  - [x] Structure and cards come across as they stood.
-  - [x] Learner records never come across, and the screen says so.
-  - [x] A copy gets its own deck.
-  - [x] The copy starts as a draft with no learners.
+  - [ ] Structure and cards come across as they stood.
+  - [ ] Learner records never come across, and the screen says so.
+  - [ ] A copy gets its own deck.
+  - [ ] The copy starts as a draft with no learners.
 - **Test plan:** a three-learner copy test; a deck-separation test; a retired-source copy test.
 - **Sources:** `packages/db/src/schema.ts:355` (no copy column today), `:383`; versioning is LMS-165.
 - **Baseline:** `[ ]` no copy path.
@@ -77,9 +79,9 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Repo placement:** `packages/core/src/courses/lifecycle.ts` (`new`).
 - **Dependencies:** LMS-176, LMS-110, LMS-132.
 - **Acceptance:**
-  - [x] A retired course keeps its position with a marker.
+  - [ ] A retired course keeps its position with a marker.
   - [ ] A skip is recorded and satisfies a prerequisite.
-  - [x] Track completion states the skip.
+  - [ ] Track completion states the skip.
   - [ ] An issued certificate is unchanged.
 - **Test plan:** the three-course track test; a prerequisite-skip test; an issued-certificate-immutability test.
 - **Sources:** `packages/db/src/schema.ts:355`, `:383`; certificates at `:569`.
@@ -105,10 +107,10 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Repo placement:** `packages/core/src/courses/lifecycle.ts` (`new`) using the import path in `packages/core/src/` (exists).
 - **Dependencies:** LMS-177, LMS-164.
 - **Acceptance:**
-  - [x] A copy gets a new slug and the old URL still works.
-  - [x] Retirement does not free the slug.
-  - [x] A collision is refused with the holder named.
-  - [x] An import matching a retired slug updates it rather than duplicating.
+  - [ ] A copy gets a new slug and the old URL still works.
+  - [ ] Retirement does not free the slug.
+  - [ ] A collision is refused with the holder named.
+  - [ ] An import matching a retired slug updates it rather than duplicating.
 - **Test plan:** a copy-slug test; a collision test; a retired-slug-import test.
 - **Sources:** `packages/db/src/schema.ts:378` (`courses_slug_idx`), `:359` (slug upsert comment).
 - **Baseline:** `[~]` the unique index and the upsert exist; copy slug generation does not.
@@ -133,10 +135,10 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Repo placement:** `packages/core/src/courses/lifecycle.ts` (`new`).
 - **Dependencies:** LMS-176, LMS-168, LMS-132, LMS-136.
 - **Acceptance:**
-  - [x] Access before retirement is kept and the date is stated.
-  - [x] An extension wins over the retirement date.
-  - [x] Read access survives and submission does not, both stated in advance.
-  - [x] An issued certificate is untouched.
+  - [ ] Access before retirement is kept and the date is stated.
+  - [ ] An extension wins over the retirement date.
+  - [ ] Read access survives and submission does not, both stated in advance.
+  - [ ] An issued certificate is untouched.
 - **Test plan:** the finished-and-unfinished case; an extension-past-retirement test; an export-after-retirement test.
 - **Sources:** `packages/db/src/schema.ts:569` (certificates), `:551` (exam attempts).
 - **Baseline:** `[ ]` no retirement and no notice.
@@ -161,9 +163,9 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Repo placement:** `packages/core/src/courses/lifecycle.ts` (`new`).
 - **Dependencies:** LMS-180, LMS-150.
 - **Acceptance:**
-  - [x] Search omits retired courses and tracks.
-  - [x] A link renders with the retired line and no enrol action.
-  - [x] A pending notification is cancelled with a logged reason.
+  - [ ] Search omits retired courses and tracks.
+  - [ ] A link renders with the retired line and no enrol action.
+  - [ ] A pending notification is cancelled with a logged reason.
   - [ ] Certificate verification still works.
 - **Test plan:** a share-link test; a pending-notification test; a verification-after-retirement test.
 - **Sources:** discovery is LMS-150..157; certificates at `packages/db/src/schema.ts:569`.
@@ -189,10 +191,10 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Repo placement:** `apps/web/src/` (new work); the workspace baseline is LMS-101.
 - **Dependencies:** LMS-181, LMS-104.
 - **Acceptance:**
-  - [x] Courses are grouped by state with counts.
-  - [x] A report states its period.
-  - [x] A retired row offers only un-retire and copy.
-  - [x] The refresh time is shown.
+  - [ ] Courses are grouped by state with counts.
+  - [ ] A report states its period.
+  - [ ] A retired row offers only un-retire and copy.
+  - [ ] The refresh time is shown.
 - **Test plan:** the three-state list test; a sort test; an actions-per-state test.
 - **Sources:** the teacher workspace is LMS-101..104; retirement is LMS-176.
 - **Baseline:** `[ ]` no retired state in the list.
@@ -217,10 +219,10 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Repo placement:** `packages/core/src/courses/lifecycle.ts` (`new`).
 - **Dependencies:** LMS-176, REL-1904.
 - **Acceptance:**
-  - [x] A guarded delete refuses with the reason named.
-  - [x] An empty course deletes with a confirmation.
-  - [x] No bulk path exists.
-  - [x] No automatic retirement exists.
+  - [ ] A guarded delete refuses with the reason named.
+  - [ ] An empty course deletes with a confirmation.
+  - [ ] No bulk path exists.
+  - [ ] No automatic retirement exists.
 - **Test plan:** a guarded-delete test; an empty-course delete test; a route-list test asserting no bulk endpoint.
 - **Sources:** `packages/db/src/schema.ts:637` (the habit archive flag, a different table), `:355`, `:569`.
 - **Baseline:** `[ ]` no delete path and no stated limits.

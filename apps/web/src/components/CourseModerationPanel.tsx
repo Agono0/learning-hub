@@ -85,6 +85,11 @@ export function CourseModerationPanel({
   locale?: string
 }) {
   const t = createTranslator(locale)
+  /**
+   * Moderation needs a verified actor. This build has no account flow, so the server refuses these
+   * reads and writes (see the moderation route) and the panel offers nothing.
+   */
+  const canModerate = false
   const [view, setView] = useState<ModerationView | null>(null)
   const [release, setRelease] = useState<ReleaseView | null>(null)
   const [value, setValue] = useState('')
@@ -92,7 +97,6 @@ export function CourseModerationPanel({
   const [reason, setReason] = useState('')
   const [learnerId, setLearnerId] = useState('default')
   const [holdReason, setHoldReason] = useState('')
-  const [mode, setMode] = useState<'manual' | 'scheduled'>('manual')
   const [correction, setCorrection] = useState('')
   const [correctionReason, setCorrectionReason] = useState('arithmetic_error')
   const [correctionNote, setCorrectionNote] = useState('')
@@ -119,11 +123,24 @@ export function CourseModerationPanel({
   }, [submissionId, assignmentId])
 
   useEffect(() => {
+    if (!canModerate) return
     setLoad('loading')
     void refresh()
   }, [refresh])
 
   if (submissionId === null && assignmentId === null) return null
+
+  // Marks, holds and moderation records stay hidden until the server can verify who is asking.
+  if (!canModerate) {
+    return (
+      <Panel className="space-y-2 rounded-3xl" dir={t.dir}>
+        <h2 className="text-base font-semibold">{t.t('l9.mod.title')}</h2>
+        <p role="status" className="text-xs text-faint">
+          {t.t('l9.mod.noAuthority')}
+        </p>
+      </Panel>
+    )
+  }
 
   const act = async (payload: Record<string, unknown>, done: string) => {
     setBusy(true)
@@ -304,36 +321,8 @@ export function CourseModerationPanel({
                 {release.learnerDate ? ` · ${release.learnerDate}` : ''} · {release.zone}
               </p>
               {release.refusal ? <p className="text-xs text-faint">{release.refusal}</p> : null}
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault()
-                  void act(
-                    {
-                      action: 'schedule',
-                      assignmentId,
-                      mode,
-                      scheduledAt: mode === 'scheduled' ? Date.now() + 86_400_000 : null,
-                      zone: release.zone,
-                    },
-                    'l9.mod.scheduled',
-                  )
-                }}
-                className="flex flex-wrap items-end gap-2"
-              >
-                <label className="space-y-1 text-xs text-faint">
-                  {t.t('l9.mod.mode')}
-                  <select
-                    value={mode}
-                    onChange={(e) => setMode(e.target.value as 'manual' | 'scheduled')}
-                    className={input}
-                  >
-                    <option value="manual">{t.t('l9.mod.mode.manual')}</option>
-                    <option value="scheduled">{t.t('l9.mod.mode.scheduled')}</option>
-                  </select>
-                </label>
-                <Button type="submit" disabled={busy}>
-                  {t.t('l9.mod.saveSchedule')}
-                </Button>
+              {/* No release is scheduled: nothing runs a schedule, so the only release is this one. */}
+              <div className="flex flex-wrap items-end gap-2">
                 <Button
                   type="button"
                   disabled={busy}
@@ -341,7 +330,7 @@ export function CourseModerationPanel({
                 >
                   {t.t('l9.mod.releaseNow')}
                 </Button>
-              </form>
+              </div>
               <form
                 onSubmit={(e) => {
                   e.preventDefault()

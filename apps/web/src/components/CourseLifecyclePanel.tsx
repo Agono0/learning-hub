@@ -141,16 +141,21 @@ export function CourseLifecyclePanel({
   courseId,
   trackId = null,
   userId = null,
-  role = 'teacher',
   locale = 'en',
 }: {
   courseId: number | null
   trackId?: number | null
   userId?: string | null
-  role?: 'teacher' | 'learner'
   locale?: string
 }) {
   const t = createTranslator(locale)
+  /**
+   * Privileged course changes need a verified owner. This build has no account flow, so the server
+   * refuses them (see the course-lifecycle route) and the panel offers none of them. Publishing a
+   * draft stays available: it is the supported activation path and it carries the language guard.
+   */
+  const canManage = false
+  const canPublish = true
   const [lifecycle, setLifecycle] = useState<Lifecycle | null>(null)
   const [plan, setPlan] = useState<CopyPlan | null>(null)
   const [courses, setCourses] = useState<TrackCourseRow[]>([])
@@ -205,7 +210,7 @@ export function CourseLifecyclePanel({
         setLanguage(lang.language ?? '')
         setState(lang.state)
       }
-      if (courseId !== null && role === 'teacher') {
+      if (courseId !== null && canManage) {
         const res = await apiGet<{ records: CourseRecordCounts }>(
           `/api/curriculum/course-lifecycle?courseId=${courseId}&records=1`,
         )
@@ -215,7 +220,7 @@ export function CourseLifecyclePanel({
         )
         setOperations(limits.operations)
       }
-      if (role === 'teacher') {
+      if (canManage) {
         const res = await apiGet<{
           rows: WorkspaceRow[]
           counts: Record<string, number>
@@ -227,7 +232,7 @@ export function CourseLifecyclePanel({
     } catch {
       setLoad('error')
     }
-  }, [courseId, trackId, userId, role])
+  }, [courseId, trackId, userId])
 
   useEffect(() => {
     setLoad('loading')
@@ -285,6 +290,14 @@ export function CourseLifecyclePanel({
         <h2 className="text-base font-semibold">{t.t('l9.life.title')}</h2>
         <p className="text-xs text-faint">{t.t('l9.life.intro')}</p>
       </div>
+      {canManage ? null : (
+        <p
+          role="status"
+          className="rounded-2xl border border-white/10 bg-white/5 px-4 py-2 text-xs text-faint"
+        >
+          {t.t('l9.life.noAuthority')}
+        </p>
+      )}
       <p role="status" aria-live="polite" className="min-h-5 text-sm text-faint">
         {message}
       </p>
@@ -298,7 +311,7 @@ export function CourseLifecyclePanel({
         </p>
       ) : (
         <>
-          {lifecycle && role === 'learner' && learner ? (
+          {lifecycle && !canManage && learner ? (
             <section className="space-y-1">
               <p className="text-sm">{t.t(learner.noticeKey)}</p>
               <p className="text-xs text-faint">{t.t('l9.life.keepsAccess')}</p>
@@ -316,7 +329,7 @@ export function CourseLifecyclePanel({
           {lifecycle ? (
             <section className="space-y-2">
               <RetiredLine lifecycle={lifecycle} locale={locale} />
-              {role === 'teacher' ? (
+              {canManage ? (
                 lifecycle.retiredAt === null ? (
                   <div className="flex flex-wrap items-end gap-2">
                     <label className="space-y-1 text-xs text-faint">
@@ -352,7 +365,6 @@ export function CourseLifecyclePanel({
                               courseId,
                               reason,
                               note,
-                              by: role,
                             }),
                           'l9.life.retiredDone',
                         )
@@ -380,7 +392,7 @@ export function CourseLifecyclePanel({
                   </Button>
                 )
               ) : null}
-              {role === 'teacher' ? (
+              {canManage ? (
                 <div className="space-y-2">
                   <div className="flex flex-wrap items-end gap-2">
                     <label className="min-w-0 flex-1 space-y-1 text-xs text-faint">
@@ -431,7 +443,7 @@ export function CourseLifecyclePanel({
                         const res = await apiSend<{ plan: CopyPlan }>(
                           '/api/curriculum/course-lifecycle',
                           'POST',
-                          { action: 'copy', courseId, by: role },
+                          { action: 'copy', courseId },
                         )
                         setPlan(res.plan)
                       }, 'l9.life.copied')
@@ -457,46 +469,50 @@ export function CourseLifecyclePanel({
               ) : null}
             </section>
           ) : null}
-          {courseId !== null && role === 'teacher' ? (
+          {courseId !== null && canPublish ? (
             <section className="space-y-2">
               <h3 className="text-sm font-medium">{t.t('l9.lang.heading')}</h3>
               <p className="text-xs text-faint">{t.t('l9.lang.intro')}</p>
-              <div className="flex flex-wrap items-end gap-2">
-                <label className="space-y-1 text-xs text-faint">
-                  {t.t('l9.lang.line')}
-                  <select
-                    value={language}
-                    onChange={(e) => setLanguage(e.target.value)}
-                    className={field}
-                  >
-                    <option value="">{t.t('l9.lang.notStated')}</option>
-                    {LANGUAGE_TAGS.map((tag) => (
-                      <option key={tag} value={tag}>
-                        {t.t(`l9.lang.${tag}`)}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <Button
-                  type="button"
-                  disabled={busy || language === ''}
-                  onClick={() =>
-                    void act(async () => {
-                      const res = await apiSend<{ notice: string | null }>(
-                        '/api/curriculum/course-lifecycle',
-                        'POST',
-                        { action: 'language', courseId, language },
-                      )
-                      setLanguageMessage(res.notice ? t.t(res.notice) : t.t('l9.lang.saved'))
-                    }, 'l9.lang.saved')
-                  }
-                >
-                  {t.t('l9.lang.save')}
-                </Button>
-              </div>
-              <p role="status" aria-live="polite" className="min-h-4 text-xs text-faint">
-                {languageMessage}
-              </p>
+              {canManage ? (
+                <>
+                  <div className="flex flex-wrap items-end gap-2">
+                    <label className="space-y-1 text-xs text-faint">
+                      {t.t('l9.lang.line')}
+                      <select
+                        value={language}
+                        onChange={(e) => setLanguage(e.target.value)}
+                        className={field}
+                      >
+                        <option value="">{t.t('l9.lang.notStated')}</option>
+                        {LANGUAGE_TAGS.map((tag) => (
+                          <option key={tag} value={tag}>
+                            {t.t(`l9.lang.${tag}`)}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <Button
+                      type="button"
+                      disabled={busy || language === ''}
+                      onClick={() =>
+                        void act(async () => {
+                          const res = await apiSend<{ notice: string | null }>(
+                            '/api/curriculum/course-lifecycle',
+                            'POST',
+                            { action: 'language', courseId, language },
+                          )
+                          setLanguageMessage(res.notice ? t.t(res.notice) : t.t('l9.lang.saved'))
+                        }, 'l9.lang.saved')
+                      }
+                    >
+                      {t.t('l9.lang.save')}
+                    </Button>
+                  </div>
+                  <p role="status" aria-live="polite" className="min-h-4 text-xs text-faint">
+                    {languageMessage}
+                  </p>
+                </>
+              ) : null}
               {state === 'draft' ? (
                 <div className="space-y-1">
                   <Button
@@ -532,7 +548,7 @@ export function CourseLifecyclePanel({
               ) : null}
             </section>
           ) : null}
-          {courseId !== null && role === 'teacher' ? (
+          {courseId !== null && canManage ? (
             <section className="space-y-2">
               <h3 className="text-sm font-medium">{t.t('l9.del.title')}</h3>
               <p className="text-xs text-faint">{t.t('l9.del.intro')}</p>
@@ -572,7 +588,7 @@ export function CourseLifecyclePanel({
               <LimitList operations={operations} locale={locale} />
             </section>
           ) : null}
-          {workspace && role === 'teacher' ? (
+          {workspace && canManage ? (
             <section className="space-y-2">
               <h3 className="text-sm font-medium">{t.t('l9.life.ws.title')}</h3>
               <p className="text-xs text-faint">
@@ -616,7 +632,7 @@ export function CourseLifecyclePanel({
                       {course.marker === 'retired' ? ` · ${t.t('l9.life.marker')}` : ''}
                       {course.skipped ? ` · ${t.t('l9.life.skipped')}` : ''}
                     </span>
-                    {role === 'learner' && course.marker === 'retired' && !course.skipped ? (
+                    {canManage && course.marker === 'retired' && !course.skipped ? (
                       <button
                         type="button"
                         disabled={busy}
