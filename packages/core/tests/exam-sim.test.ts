@@ -130,3 +130,123 @@ describe('partial credit (ARE-043)', () => {
     expect(earnedFraction({ answered: true, correctParts: 9, totalParts: 3 }, rule)).toBe(1)
   })
 })
+
+import { assembleSection, seededRandom, type PoolCard } from '../src/exam-sim'
+
+const mk = (type: string, n: number, from: number): PoolCard[] =>
+  Array.from({ length: n }, (_, i) => ({ id: from + i, type }))
+
+describe('assembly (ARE-010, ARE-012)', () => {
+  const pool = [...mk('choice', 40, 1), ...mk('typed', 40, 101), ...mk('matching', 3, 201)]
+
+  it('a 70/30 mix on 20 questions assembles 14 and 6', () => {
+    const r = assembleSection(
+      pool,
+      {
+        count: 20,
+        mix: [
+          { type: 'choice', weight: 70 },
+          { type: 'typed', weight: 30 },
+        ],
+      },
+      7,
+    )
+    expect(r.perType).toEqual({ choice: 14, typed: 6 })
+    expect(r.cardIds).toHaveLength(20)
+    expect(r.unfilled).toBe(0)
+  })
+
+  it('no card repeats inside one paper', () => {
+    const r = assembleSection(
+      pool,
+      {
+        count: 30,
+        mix: [
+          { type: 'choice', weight: 1 },
+          { type: 'typed', weight: 1 },
+        ],
+      },
+      3,
+    )
+    expect(new Set(r.cardIds).size).toBe(r.cardIds.length)
+  })
+
+  it('the same seed gives the same paper and another seed a different one', () => {
+    const spec = { count: 10, mix: [{ type: 'choice', weight: 1 }] }
+    const a = assembleSection(pool, spec, 11)
+    expect(assembleSection(pool, spec, 11).cardIds).toEqual(a.cardIds)
+    expect(assembleSection(pool, spec, 12).cardIds).not.toEqual(a.cardIds)
+  })
+
+  it('a short type redistributes proportionally and reports the deficit', () => {
+    const r = assembleSection(
+      pool,
+      {
+        count: 20,
+        mix: [
+          { type: 'choice', weight: 1 },
+          { type: 'typed', weight: 1 },
+          { type: 'matching', weight: 2 },
+        ],
+      },
+      5,
+    )
+    expect(r.deficits).toEqual({ matching: 7 })
+    expect(r.cardIds).toHaveLength(20)
+    expect(r.perType.matching).toBe(3)
+    expect(r.unfilled).toBe(0)
+  })
+
+  it('a zero weight excludes a type that has cards', () => {
+    const r = assembleSection(
+      pool,
+      {
+        count: 10,
+        mix: [
+          { type: 'choice', weight: 1 },
+          { type: 'typed', weight: 0 },
+        ],
+      },
+      1,
+    )
+    expect(r.perType).toEqual({ choice: 10 })
+  })
+
+  it('pinned cards come first, once, and count toward their share', () => {
+    const r = assembleSection(
+      pool,
+      {
+        count: 10,
+        mix: [
+          { type: 'choice', weight: 1 },
+          { type: 'typed', weight: 1 },
+        ],
+        pinnedCardIds: [101, 101, 5, 9999, 201],
+      },
+      2,
+    )
+    expect(r.cardIds.slice(0, 2)).toEqual([101, 5])
+    expect(r.perType).toEqual({ typed: 5, choice: 5 })
+  })
+
+  it('reports unfilled questions when every allowed type runs out', () => {
+    const r = assembleSection(
+      mk('choice', 3, 1),
+      { count: 8, mix: [{ type: 'choice', weight: 1 }] },
+      1,
+    )
+    expect(r.cardIds).toHaveLength(3)
+    expect(r.unfilled).toBe(5)
+  })
+
+  it('seededRandom stays in [0, 1) and repeats per seed', () => {
+    const a = seededRandom(42)
+    const b = seededRandom(42)
+    for (let i = 0; i < 100; i++) {
+      const v = a()
+      expect(v).toBe(b())
+      expect(v).toBeGreaterThanOrEqual(0)
+      expect(v).toBeLessThan(1)
+    }
+  })
+})
