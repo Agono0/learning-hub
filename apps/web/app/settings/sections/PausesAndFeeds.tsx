@@ -337,6 +337,8 @@ function errorText(t: T, code: string): string {
     'too-many-redirects',
     'private-host',
     'bad-redirect',
+    'too-large',
+    'unavailable',
   ]
   return t(
     known.includes(code)

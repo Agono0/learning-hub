@@ -16,6 +16,8 @@
  *    incoming sync payloads.
  */
 import {
+  mergeStudyDay,
+  type StudyDayRecord,
   parseFsrsWeights,
   rescheduleCardHistory,
   type FsrsOptimizerRevlog,
@@ -291,6 +293,8 @@ export function computeRecordNaturalKey(
       return `name:${str(row['name'])}:created:${str(row['created_at'])}`
     case 'habit_logs':
       return `habit:${str(row['habit_id'])}:date:${str(row['date'])}`
+    case 'study_days':
+      return `day:${str(row['day'])}`
     case 'journal_entries':
       return `date:${str(row['date'])}:type:${str(row['type'])}`
     case 'quests':
@@ -845,6 +849,41 @@ export async function mergeBackup(
               )
             updated += 1
           }
+        }
+        continue
+      }
+
+      // Special case: study_days (migration 186). Matched by day, merged field-wise by core `mergeStudyDay`:
+      // totals take the larger value and a finalized close-out is never erased by a numbers-only copy.
+      if (table === 'study_days') {
+        const nonId = columns.filter((c) => c !== 'id')
+        for (const inc of incomingRows) {
+          const day = str(inc['day'])
+          if (!day) continue
+          const local = database.prepare('SELECT * FROM "study_days" WHERE day = ?').get(day) as
+            Record<string, unknown> | undefined
+          if (!local) {
+            database
+              .prepare(
+                `INSERT INTO "study_days" (${nonId.map((c) => `"${c}"`).join(', ')})
+                 VALUES (${nonId.map(() => '?').join(', ')})`,
+              )
+              .run(...nonId.map((c) => normalizeBackupValue(inc[c] as never)))
+            inserted += 1
+            continue
+          }
+          const merged = mergeStudyDay(
+            local as unknown as StudyDayRecord,
+            inc as unknown as StudyDayRecord,
+          ) as unknown as Record<string, unknown>
+          const changed = nonId.filter((c) => c !== 'day' && str(merged[c]) !== str(local[c]))
+          if (changed.length === 0) continue
+          database
+            .prepare(
+              `UPDATE "study_days" SET ${changed.map((c) => `"${c}" = ?`).join(', ')} WHERE day = ?`,
+            )
+            .run(...changed.map((c) => normalizeBackupValue(merged[c] as never)), day)
+          updated += 1
         }
         continue
       }

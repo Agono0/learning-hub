@@ -24,7 +24,8 @@ import { remoteFetch } from './net'
 
 export class BoundedFetchError extends Error {
   constructor(
-    readonly code: 'blocked' | 'too-large' | 'too-many-redirects' | 'timeout' | 'network',
+    readonly code:
+      'blocked' | 'too-large' | 'too-many-redirects' | 'timeout' | 'network' | 'unavailable',
     message: string,
   ) {
     super(message)
@@ -38,6 +39,13 @@ export interface BoundedFetchOptions {
   maxRedirects?: number
   allowHttp?: boolean
   headers?: Record<string, string>
+  /**
+   * Refuse to run unless a connect-time pinned transport is registered. Set it for fetches of
+   * arbitrary user-supplied hosts: where only the native HTTP bridge exists (the Tauri worker)
+   * the bridge gets name checks, not address checks, so the call fails with `unavailable`
+   * instead of silently being weaker.
+   */
+  requirePinned?: boolean
   /** Injected for tests; defaults to the handler network seam. */
   fetchFn?: (url: string, init?: RequestInit) => Promise<Response>
 }
@@ -167,7 +175,9 @@ function isNodeRuntime(): boolean {
  * registration never ran or failed, requests are refused (fail closed) instead of using the
  * global fetch. Browser and worker runtimes (native bridge) keep `remoteFetch`.
  */
-function defaultFetch(): (url: string, init?: RequestInit) => Promise<Response> {
+function defaultFetch(
+  requirePinned = false,
+): (url: string, init?: RequestInit) => Promise<Response> {
   const pinned = getPinned()
   if (pinned) return pinned
   if (isNodeRuntime()) {
@@ -175,6 +185,14 @@ function defaultFetch(): (url: string, init?: RequestInit) => Promise<Response> 
       throw new BoundedFetchError(
         'network',
         'Outbound fetching is unavailable: address pinning is not registered on this server',
+      )
+    }
+  }
+  if (requirePinned) {
+    return async () => {
+      throw new BoundedFetchError(
+        'unavailable',
+        'This build cannot check the address a request connects to, so it will not fetch arbitrary hosts',
       )
     }
   }
@@ -282,7 +300,7 @@ export async function boundedFetchText(
   rawUrl: string,
   opts: BoundedFetchOptions,
 ): Promise<BoundedFetchResult> {
-  const fetchFn = opts.fetchFn ?? defaultFetch()
+  const fetchFn = opts.fetchFn ?? defaultFetch(opts.requirePinned)
   const maxRedirects = opts.maxRedirects ?? 3
   const signal = AbortSignal.timeout(opts.timeoutMs)
   let url = assertAllowedUrl(rawUrl, opts.allowHttp)

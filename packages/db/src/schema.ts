@@ -4769,3 +4769,30 @@ export const templateInstallUpdates = table(
   (t) => [index('template_install_updates_install_idx').on(t.installId, t.appliedAt)],
 )
 export type TemplateInstallUpdateRow = typeof templateInstallUpdates.$inferSelect
+
+/**
+ * Study days (migration 186, spec 19 file 04). One row per learner-zone study day: planned, done, reviews and
+ * what the learner did with the close-out. Syncs by the unique `day` key, last write wins on `updatedAt`.
+ */
+export const studyDays = table(
+  'study_days',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    day: text('day').notNull(),
+    plannedMinutes: integer('planned_minutes').notNull().default(0),
+    doneMinutes: integer('done_minutes').notNull().default(0),
+    reviewsDone: integer('reviews_done').notNull().default(0),
+    closeStatus: text('close_status'), // 'closed' | 'skipped' | null
+    closePrompt: text('close_prompt'),
+    closeAnswer: text('close_answer'),
+    closedAt: text('closed_at'),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    updatedAt: text('updated_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [uniqueIndex('study_days_day_uq').on(t.day)],
+)
+export type StudyDayRow = typeof studyDays.$inferSelect
