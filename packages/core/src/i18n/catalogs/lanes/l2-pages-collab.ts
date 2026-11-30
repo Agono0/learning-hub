@@ -325,6 +325,10 @@ export const en: Record<string, string> = {
   'diagnostics.rebuild-failed': 'The rebuild did not finish.',
   'history.day': '{date} ({count})',
   'history.load-more': 'Load more',
+  'history.name': 'Name this version',
+  'history.name-placeholder': 'For example: before the rewrite',
+  'history.name-save': 'Save name',
+  'history.name-cancel': 'Cancel',
 }
 
 export const ar: Record<string, string> = {
@@ -647,4 +651,8 @@ export const ar: Record<string, string> = {
   'diagnostics.rebuild-failed': 'لم يكتمل إعادة البناء.',
   'history.day': '{date} ({count})',
   'history.load-more': 'حمّل المزيد',
+  'history.name': 'سمِّ هذه النسخة',
+  'history.name-placeholder': 'مثلًا: قبل إعادة الكتابة',
+  'history.name-save': 'احفظ الاسم',
+  'history.name-cancel': 'إلغاء',
 }

@@ -14,6 +14,10 @@ const FALLBACK: Record<string, string> = {
   'history.pinned': 'Pinned',
   'history.compare': 'Compare with now',
   'history.pin': 'Pin',
+  'history.name': 'Name this version',
+  'history.name-placeholder': 'For example: before the rewrite',
+  'history.name-save': 'Save name',
+  'history.name-cancel': 'Cancel',
   'history.unpin': 'Unpin',
   'history.restore': 'Restore this version',
   'history.restore-confirm': 'Restore version {version}? The page now is saved first.',
@@ -23,7 +27,6 @@ const FALLBACK: Record<string, string> = {
   'history.diff': '{added} added, {removed} removed, {changed} changed, {moved} moved',
   'history.diff-none': 'No differences from now.',
   'history.failed': 'The history could not be read.',
-  'history.name': 'Name this version',
   'history.cleanup': 'Clean up old versions',
   'history.cleanup-none': 'Nothing to clean up: every version is still kept.',
   'history.cleanup-plan': '{count} old versions can go, {kept} stay.',
@@ -101,13 +104,18 @@ export function HistoryPanelView({
   confirmVersion = null,
   restoredVersion = null,
   onCompare,
-  onPin,
   onUnpin,
   onAskRestore,
   onRestore,
   onCancelRestore,
   hasMore = false,
   onLoadMore,
+  namingVersion = null,
+  nameDraft = '',
+  onAskName,
+  onNameDraft,
+  onSaveName,
+  onCancelName,
   cleanup = null,
   cleanupConfirm = false,
   cleanupResult = null,
@@ -122,13 +130,18 @@ export function HistoryPanelView({
   confirmVersion?: number | null
   restoredVersion?: number | null
   onCompare?: (version: number) => void
-  onPin?: (version: number) => void
   onUnpin?: (version: number) => void
   onAskRestore?: (version: number) => void
   onRestore?: (version: number) => void
   onCancelRestore?: () => void
   hasMore?: boolean
   onLoadMore?: () => void
+  namingVersion?: number | null
+  nameDraft?: string
+  onAskName?: (version: number) => void
+  onNameDraft?: (value: string) => void
+  onSaveName?: (version: number) => void
+  onCancelName?: () => void
   cleanup?: HistoryCleanupPlan | null
   cleanupConfirm?: boolean
   cleanupResult?: number | null
@@ -204,7 +217,7 @@ export function HistoryPanelView({
                   <button
                     type="button"
                     onClick={() =>
-                      item.row.pinned ? onUnpin?.(item.row.version) : onPin?.(item.row.version)
+                      item.row.pinned ? onUnpin?.(item.row.version) : onAskName?.(item.row.version)
                     }
                     className="min-h-9 rounded-lg border border-neutral-200/80 px-2 text-xs text-neutral-700 dark:border-neutral-700/70 dark:text-neutral-200"
                   >
@@ -218,6 +231,35 @@ export function HistoryPanelView({
                     {t('history.restore')}
                   </button>
                 </div>
+                {namingVersion === item.row.version ? (
+                  <div className="mt-2 flex flex-wrap items-center gap-2">
+                    <label className="text-xs" htmlFor={`history-name-${item.row.version}`}>
+                      {t('history.name')}
+                    </label>
+                    <input
+                      id={`history-name-${item.row.version}`}
+                      className="min-h-9 min-w-40 rounded-lg border px-2 text-xs"
+                      placeholder={t('history.name-placeholder')}
+                      maxLength={60}
+                      value={nameDraft}
+                      onChange={(e) => onNameDraft?.(e.target.value)}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => onSaveName?.(item.row.version)}
+                      className="min-h-9 rounded-lg bg-neutral-900 px-2 text-xs text-white dark:bg-white dark:text-neutral-900"
+                    >
+                      {t('history.name-save')}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onCancelName?.()}
+                      className="min-h-9 rounded-lg px-2 text-xs text-neutral-500 dark:text-neutral-400"
+                    >
+                      {t('history.name-cancel')}
+                    </button>
+                  </div>
+                ) : null}
                 {compare && compare.version === item.row.version ? (
                   <p className="mt-2 text-xs text-neutral-600 dark:text-neutral-300">
                     {compare.counts.added +
@@ -332,6 +374,8 @@ export function HistoryPanel({
     null,
   )
   const [confirmVersion, setConfirmVersion] = useState<number | null>(null)
+  const [namingVersion, setNamingVersion] = useState<number | null>(null)
+  const [nameDraft, setNameDraft] = useState('')
   const [restoredVersion, setRestoredVersion] = useState<number | null>(null)
   const [failed, setFailed] = useState(false)
   const [cleanup, setCleanup] = useState<HistoryCleanupPlan | null>(null)
@@ -374,17 +418,19 @@ export function HistoryPanel({
   }, [load])
 
   const act = useCallback(
-    async (version: number, action: 'pin' | 'unpin' | 'restore') => {
+    async (version: number, action: 'pin' | 'unpin' | 'restore', name: string | null = null) => {
       if (!workspaceId || !pageId) return
       const base = `/api/pages/${encodeURIComponent(pageId)}/history/${version}`
       try {
-        if (action === 'pin') await apiSend(`${base}/pin`, 'POST', { name: null })
+        if (action === 'pin') await apiSend(`${base}/pin`, 'POST', { name })
         else if (action === 'unpin') await apiSend(`${base}/pin`, 'DELETE')
         else {
           const body = await apiSend<{ version?: number }>(`${base}/restore`, 'POST')
           setRestoredVersion(body.version ?? null)
         }
         setConfirmVersion(null)
+        setNamingVersion(null)
+        setNameDraft('')
         await load()
       } catch {
         setFailed(true)
@@ -461,7 +507,6 @@ export function HistoryPanel({
         confirmVersion={confirmVersion}
         restoredVersion={restoredVersion}
         onCompare={compareVersion}
-        onPin={(version) => act(version, 'pin')}
         onUnpin={(version) => act(version, 'unpin')}
         onAskRestore={setConfirmVersion}
         onRestore={(version) => act(version, 'restore')}
@@ -470,6 +515,18 @@ export function HistoryPanel({
         cleanupConfirm={cleanupConfirm}
         hasMore={hasMore}
         onLoadMore={() => void loadMore()}
+        namingVersion={namingVersion}
+        nameDraft={nameDraft}
+        onAskName={(version) => {
+          setNamingVersion(version)
+          setNameDraft('')
+        }}
+        onNameDraft={setNameDraft}
+        onSaveName={(version) => void act(version, 'pin', nameDraft.trim() || null)}
+        onCancelName={() => {
+          setNamingVersion(null)
+          setNameDraft('')
+        }}
         cleanupResult={cleanupResult}
         onPlanCleanup={() => void planCleanup()}
         onApplyCleanup={() => void applyCleanup()}
