@@ -4,6 +4,21 @@
  * catalog. Keys must be unique across the whole catalog (tests/i18n-lanes.test.ts).
  */
 export const en: Record<string, string> = {
+  'l6.pace.title': 'Pace to your exam',
+  'l6.pace.capacity': 'Minutes you can study per day',
+  'l6.pace.capacityError': 'Enter whole minutes from 0 to 1440.',
+  'l6.pace.inDays': 'Exam in {n} days',
+  'l6.pace.today': 'Exam is today',
+  'l6.pace.past': 'Exam was {n} days ago',
+  'l6.pace.noExam': 'No upcoming exam is set for this course. Add an exam date to see a pace.',
+  'l6.pace.reviewOnly': 'All lessons are done. Only review remains.',
+  'l6.pace.noDays': '{min} min of lessons left and no study days before the exam.',
+  'l6.pace.perDay': '{min} min per study day over {days} study days.',
+  'l6.pace.fits': 'That fits your daily capacity.',
+  'l6.pace.over': 'That is {min} min per day ({pct}%) over your capacity.',
+  'l6.pace.estimated': '{n} lessons were estimated from the course median.',
+  'l6.pace.error': 'Could not load the pace.',
+  'l6.pace.retry': 'Try again',
   'l6.reviewCap.title': 'Daily limit reached',
   'l6.reviewCap.body':
     'Reviews waiting for tomorrow: {n}. They stay due and nothing about them changed.',
@@ -69,6 +84,21 @@ export const en: Record<string, string> = {
 }
 
 export const ar: Record<string, string> = {
+  'l6.pace.title': 'الوتيرة حتى امتحانك',
+  'l6.pace.capacity': 'الدقائق التي يمكنك الدراسة بها يومياً',
+  'l6.pace.capacityError': 'أدخل دقائق صحيحة من 0 إلى 1440.',
+  'l6.pace.inDays': 'الامتحان بعد {n} يوم',
+  'l6.pace.today': 'الامتحان اليوم',
+  'l6.pace.past': 'كان الامتحان قبل {n} يوم',
+  'l6.pace.noExam': 'لا يوجد امتحان قادم لهذه المادة. أضف تاريخ امتحان لعرض الوتيرة.',
+  'l6.pace.reviewOnly': 'اكتملت كل الدروس. تبقّت المراجعة فقط.',
+  'l6.pace.noDays': 'تبقّى {min} دقيقة من الدروس ولا توجد أيام دراسة قبل الامتحان.',
+  'l6.pace.perDay': '{min} دقيقة لكل يوم دراسة على مدى {days} يوم.',
+  'l6.pace.fits': 'هذا يناسب طاقتك اليومية.',
+  'l6.pace.over': 'هذا يزيد {min} دقيقة يومياً ({pct}%) عن طاقتك.',
+  'l6.pace.estimated': 'تم تقدير {n} دروس من وسيط المادة.',
+  'l6.pace.error': 'تعذّر تحميل الوتيرة.',
+  'l6.pace.retry': 'حاول مرة أخرى',
   'l6.reviewCap.title': 'تم بلوغ الحد اليومي',
   'l6.reviewCap.body': 'مراجعات تنتظر الغد: {n}. تبقى مستحقة ولم يتغير شيء فيها.',
   'l6.deckOptions.title': 'خيارات المجموعة',

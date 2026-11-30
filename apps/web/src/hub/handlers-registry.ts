@@ -929,3 +929,7 @@ import * as tasksPaste from '../server/handlers/tasks/paste/route'
 add('tasks/paste', tasksPaste)
 add('streak-pauses', streakPausesRoute)
 add('calendar-feeds', calendarFeedsRoute)
+
+// L6: syllabus coverage pace (spec 19, PLN-120/121).
+import * as curriculumPace from '../server/handlers/curriculum/pace/route'
+add('curriculum/pace', curriculumPace)
