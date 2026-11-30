@@ -254,11 +254,18 @@ export function PageWorkspace() {
     pagesRequest<{ workspaces: WorkspaceSummary[] }>('workspaces')
       .then((r) => {
         if (current) {
-          setWorkspaces(r.workspaces)
+          // A workspace created while this first list was loading must survive it.
+          setWorkspaces((prev) => [
+            ...r.workspaces,
+            ...prev.filter((w) => !r.workspaces.some((x) => x.id === w.id)),
+          ])
           setWorkspaceId(
-            r.workspaces.find((w) => w.id === localStorage.getItem('pages-active-workspace'))?.id ??
-              r.workspaces[0]?.id ??
-              '',
+            (prev) =>
+              prev ||
+              (r.workspaces.find((w) => w.id === localStorage.getItem('pages-active-workspace'))
+                ?.id ??
+                r.workspaces[0]?.id ??
+                ''),
           )
         }
       })
@@ -461,7 +468,7 @@ export function PageWorkspace() {
                       'POST',
                       { action: 'create', name },
                     )
-                    setWorkspaces([...workspaces, r.workspace])
+                    setWorkspaces((prev) => [...prev, r.workspace])
                     setWorkspaceId(r.workspace.id)
                     setDetail(null)
                     navigatePage(null)
