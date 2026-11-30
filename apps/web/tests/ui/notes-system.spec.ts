@@ -77,6 +77,12 @@ test('tags, properties, templates and periodic notes work together', async ({ pa
     { timeout: 25000 },
   )
 
+  // The insert left the page with unsaved changes; save so opening another note does not ask.
+  await page.getByRole('button', { name: 'Save page', exact: true }).click()
+  await expect(page.locator('p[role=status]').filter({ hasText: 'Page saved.' })).toBeVisible({
+    timeout: 25000,
+  })
+
   // Periodic notes: monthly opens once and the second open reuses the page.
   const periodic = page.getByTestId('periodic-notes')
   await periodic.getByRole('button', { name: 'Monthly' }).click()
