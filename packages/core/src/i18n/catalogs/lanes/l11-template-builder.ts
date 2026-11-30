@@ -79,6 +79,9 @@ export const en: Record<string, string> = {
   'template.part.badge': 'Part',
   'template.part.makeHint': 'Select a node to reuse it across pages.',
   'template.part.makeFailed': 'Could not make a part: {reason}',
+  'template.part.instanceNotice':
+    'This is a part instance. Its contents are edited once in the part; detach to edit a private copy.',
+  'template.part.detach': 'Detach',
   'template.motion.title': 'Motion',
   'template.motion.preset': 'Preset',
   'template.motion.none': 'None',
@@ -324,6 +327,9 @@ export const ar: Record<string, string> = {
   'template.part.badge': 'جزء',
   'template.part.makeHint': 'اختر عنصرًا لإعادة استخدامه في عدة صفحات.',
   'template.part.makeFailed': 'تعذّر إنشاء الجزء: {reason}',
+  'template.part.instanceNotice':
+    'هذه نسخة من جزء. يُحرَّر محتواه مرة واحدة في الجزء نفسه؛ افصله لتحرير نسخة خاصة.',
+  'template.part.detach': 'فصل',
   'template.motion.title': 'الحركة',
   'template.motion.preset': 'النمط',
   'template.motion.none': 'بلا حركة',

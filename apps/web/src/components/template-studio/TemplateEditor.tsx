@@ -15,6 +15,7 @@ import {
   canRedo,
   canUndo,
   createHistory,
+  detachPartNode,
   execute,
   flattenPage,
   makePartNode,
@@ -516,6 +517,18 @@ export function TemplateEditor({
         <p className="text-sm text-tertiary">{t('template.inspector.none')}</p>
       ) : (
         <div className="space-y-4">
+          {node.kind === 'part' && (
+            <div className="space-y-2 rounded-2xl border border-(--hub-border) p-3">
+              <p className="text-xs text-tertiary">{t('template.part.instanceNotice')}</p>
+              <Button
+                variant="secondary"
+                className="!px-3 !py-1 !text-xs"
+                onClick={() => run((dd) => detachPartNode(dd, node.id))}
+              >
+                {t('template.part.detach')}
+              </Button>
+            </div>
+          )}
           <TextField
             label={t('template.inspector.label')}
             dir="auto"

@@ -15,7 +15,7 @@ import {
 } from '../src/template-doc'
 import { parseTemplateDocument, type TemplateDocument } from '../src/template-doc'
 import { validateTemplateDocument } from '../src/template-doc/validate'
-import { createHistory, execute, makePartNode } from '../src/template-editor'
+import { createHistory, detachPartNode, execute, makePartNode, undo } from '../src/template-editor'
 import { TEMPLATE_LIMITS } from '../src/template-doc/schema'
 
 const id = (c: string) => c.repeat(21)
@@ -240,5 +240,22 @@ describe('parts (VTB-150)', () => {
       (w) => w.code === 'unreachable-node',
     )
     expect(warnings.map((w) => w.nodeId)).not.toContain(BODY1)
+  })
+})
+
+describe('detach through the editor command', () => {
+  it('detaches an instance: the copy is real nodes and one undo restores the link', () => {
+    const doc = withPart()
+    const cmd = detachPartNode(doc, INST1)
+    const r = execute(createHistory(doc), cmd, { now: 1, validate: {} })
+    expect(r.ok).toBe(true)
+    if (!r.ok) return
+    const out = r.state.doc
+    expect(out.nodes[INST1].kind).toBe('stack')
+    expect(out.nodes[INST1].children).toHaveLength(1)
+    expect(out.nodes[INST1].children[0]).not.toBe(TITLE)
+    expect(out.nodes[INST2].kind).toBe('part')
+    expect(out.parts.header.root).toBe(HEADER)
+    expect(undo(r.state).doc).toEqual(doc)
   })
 })

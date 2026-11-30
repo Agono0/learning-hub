@@ -13,6 +13,7 @@ import {
 } from '../template-doc/schema'
 import { validateDeclaration } from '../template-doc/allowed-properties'
 import { MOTION_PRESETS, clampMotionDuration } from '../template-runtime/motion'
+import { readPartInstanceProps, subtreeIds as partSubtreeIds } from '../template-doc/parts'
 import type { CommandResult } from './history'
 import { applyPatch, type PatchOp } from './patch'
 
@@ -230,6 +231,65 @@ export function setActions(
     name: actions.length === 1 ? 'Set action' : 'Set actions',
     patch: [{ op: has ? 'replace' : 'add', path: ['nodes', id, 'actions'], value: actions }],
   }
+}
+
+/**
+ * Detach a part instance (VTB-150 rule 6): the part's subtree is copied into the page with fresh
+ * ids, declared overrides are applied to the copies, slot fills take their placeholder's place,
+ * and the instance node is replaced by the copied root.
+ */
+export function detachPartNode(
+  doc: TemplateDocument,
+  instanceId: string,
+  random?: () => number,
+): CommandResult {
+  const instance = need(doc, instanceId)
+  if (instance.kind !== 'part') throw new CommandError('that node is not a part instance')
+  const props = readPartInstanceProps(instance)
+  const part = props ? doc.parts[props.ref] : undefined
+  if (!props || !part) throw new CommandError('the part is missing')
+  const parent = parentOf(doc, instanceId)
+  if (!parent) throw new CommandError('the instance has no parent')
+  const ids = partSubtreeIds(doc.nodes, part.root)
+  // The copied root keeps the instance's own id, so the selection and its place survive.
+  const remap = new Map<string, string>()
+  remap.set(part.root, instanceId)
+  for (const old of ids) if (old !== part.root) remap.set(old, newNodeId(random))
+  const ops: PatchOp[] = []
+  const copies = new Map<string, TemplateNode>()
+  for (const old of ids) {
+    const node = doc.nodes[old]
+    const overrides = props.overrides[old]
+    copies.set(remap.get(old) as string, {
+      ...node,
+      id: remap.get(old) as string,
+      props: overrides ? { ...node.props, ...overrides } : node.props,
+      children: node.children.map((c) => remap.get(c) ?? c),
+    })
+  }
+  // Slot fills replace the placeholder copies inside the copy.
+  for (const [slot, placeholder] of Object.entries(part.slots)) {
+    const fill = props.slotFill[slot]
+    if (!fill || fill.length === 0) continue
+    const copiedPlaceholder = remap.get(placeholder)
+    if (!copiedPlaceholder) continue
+    for (const copy of copies.values()) {
+      const at = copy.children.indexOf(copiedPlaceholder)
+      if (at === -1) continue
+      const children = [...copy.children]
+      children.splice(at, 1, ...fill)
+      copies.set(copy.id, { ...copy, children })
+    }
+    copies.delete(copiedPlaceholder)
+  }
+  for (const copy of copies.values())
+    ops.push({
+      op: copy.id === instanceId ? 'replace' : 'add',
+      path: ['nodes', copy.id],
+      value: copy,
+    })
+  void parent
+  return { name: `Detach ${part.name}`, patch: ops }
 }
 
 /**

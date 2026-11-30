@@ -127,7 +127,7 @@ Repo checked at branch head `docs/product-spec-1`. Template: `../00-entry-templa
 - **Acceptance:**
   - [x] Controls come from registry schema, not hand written per widget. (`PropControl` builds every control from `entry.props`; `template-widgets.test.ts` checks every default passes its own check.)
   - [x] Multi-select edit is one undo step. (Shift/⌘ click in the navigator; `setHiddenMany`/`setLockMany`/`removeMany` merge the single-node patches into one command, `template-multi-select.test.ts`.)
-  - [ ] Locked node is read-only.
+  - [x] Locked node is read-only. (A part instance is read-only in the inspector with its reason shown; its contents are edited once in the part, and Detach copies them into the page.)
 - **Test plan:** unit (schema to controls), UI.
 - **Sources:** Webstudio's component metadata lets the builder generate its settings from a declaration (architecture article, "Native extensibility", verified, API described as unstable). Our registry format is ours.
 - **Baseline:** `[ ]`.
