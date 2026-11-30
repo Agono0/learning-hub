@@ -354,6 +354,7 @@ export const en: Record<string, string> = {
   'designer.quote.help':
     'A quotation holds text you wrote. The app adds no source, date or author.',
   'designer.quote.label': 'Quotation',
+  'designer.header.help': "The header line shows the page's name and its date.",
   'designer.steps.label': 'Steps',
   'designer.steps.add': 'Add a step',
   'designer.steps.remove': 'Remove this step',
@@ -750,6 +751,7 @@ export const ar: Record<string, string> = {
   'designer.accent.slate': 'رمادي مزرق',
   'designer.quote.help': 'يحمل الاقتباس نصًا كتبته أنت. ولا يضيف التطبيق مصدرًا أو تاريخًا أو مؤلفًا.',
   'designer.quote.label': 'اقتباس',
+  'designer.header.help': 'سطر العنوان يعرض اسم الصفحة وتاريخها.',
   'designer.steps.label': 'خطوات',
   'designer.steps.add': 'أضف خطوة',
   'designer.steps.remove': 'أزل هذه الخطوة',
