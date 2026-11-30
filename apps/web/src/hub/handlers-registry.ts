@@ -424,6 +424,10 @@ import * as l7WebhooksEvents from '../server/handlers/webhooks/events/route'
 import * as l7ApiKeys from '../server/handlers/api-keys/route'
 import * as l7ApiKeysId from '../server/handlers/api-keys/[id]/route'
 import * as l7ApiKeysScopes from '../server/handlers/api-keys/scopes/route'
+import * as l7ExportBundles from '../server/handlers/admin/export-bundles/route'
+import * as l7ExportBundlesId from '../server/handlers/admin/export-bundles/[id]/route'
+import * as l7ExportBundlesDl from '../server/handlers/admin/export-bundles/[id]/download/route'
+import * as l7ExportSchedule from '../server/handlers/admin/export-schedule/route'
 import * as l7AdminExportContext from '../server/handlers/admin/export-context/route'
 import * as l7AdminMembersExport from '../server/handlers/admin/members-export/route'
 import * as l7AdminAuditExport from '../server/handlers/admin/audit-export/route'
@@ -678,6 +682,10 @@ add('webhooks/events', l7WebhooksEvents)
 add('api-keys', l7ApiKeys)
 add('api-keys/[id]', l7ApiKeysId)
 add('api-keys/scopes', l7ApiKeysScopes)
+add('admin/export-bundles', l7ExportBundles)
+add('admin/export-bundles/[id]', l7ExportBundlesId)
+add('admin/export-bundles/[id]/download', l7ExportBundlesDl)
+add('admin/export-schedule', l7ExportSchedule)
 add('admin/export-context', l7AdminExportContext)
 add('automation-index', l7AutomationIndex)
 add('automation-notices', l7AutomationNotices)
