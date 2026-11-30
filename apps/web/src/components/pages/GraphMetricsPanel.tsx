@@ -78,6 +78,14 @@ const pct = (v: number) => `${Math.round(v * 100)}%`
 
 export type GraphReportKind = 'bridges' | 'orphans' | 'pairs' | 'broken-links'
 
+/** One literal path per report so the route scan can match each against a registered route. */
+const REPORT_PATH: Record<GraphReportKind, string> = {
+  bridges: '/api/pages/graph/bridges',
+  orphans: '/api/pages/graph/orphans',
+  pairs: '/api/pages/graph/pairs',
+  'broken-links': '/api/pages/graph/broken-links',
+}
+
 export interface GraphReport {
   kind: GraphReportKind
   rows: { id: string; title: string; otherId?: string; otherTitle?: string; count: number }[]
@@ -335,7 +343,7 @@ export function GraphMetricsPanel({
     async (kind: GraphReportKind) => {
       if (!workspaceId) return
       try {
-        setReport(await apiGet<GraphReport>(`/api/pages/graph/${kind}`, { workspaceId }))
+        setReport(await apiGet<GraphReport>(REPORT_PATH[kind], { workspaceId }))
         setFailed(false)
       } catch {
         setFailed(true)
