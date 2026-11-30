@@ -10,12 +10,14 @@ import {
   validateNewPrerequisite,
   type ConditionChangeImpact,
   type CoursePrerequisite,
+  type CourseRecords,
   type DeleteDecision,
   type EnrolledLearner,
   type PrerequisiteCondition,
   type PrerequisiteError,
 } from '@learning-hub/core/courses'
 import { getDb, type LearningHubDB } from '../index'
+import { courseRecords } from './lifecycle'
 import {
   courseNoticesSent,
   coursePrerequisiteExceptions,
@@ -174,10 +176,20 @@ export function listPrerequisiteExceptions(courseId: number, database?: Learning
     .sort()
 }
 
-/** Refuses with the dependent list; deletes the course only when nothing requires it. */
-export function deleteCourseGuarded(courseId: number, database?: LearningHubDB): DeleteDecision {
+/**
+ * Refuses with the dependent list; deletes the course only when nothing requires it and nothing
+ * recorded happened in it (LMS-183). Every delete path goes through this one.
+ */
+export function deleteCourseGuarded(
+  courseId: number,
+  database?: LearningHubDB,
+): DeleteDecision & { records?: CourseRecords } {
   const db = database ?? getDb()
   const decision = canDeleteCourse(String(courseId), listCoursePrerequisites(db))
-  if (decision.allowed) db.delete(courses).where(eq(courses.id, courseId)).run()
+  if (!decision.allowed) return decision
+  const records = courseRecords(courseId, db)
+  const recorded = records.certificates + records.submissions + records.examAttempts
+  if (recorded > 0) return { allowed: false, dependents: [], records }
+  db.delete(courses).where(eq(courses.id, courseId)).run()
   return decision
 }

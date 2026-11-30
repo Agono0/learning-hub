@@ -315,3 +315,58 @@ export function cancelPendingNotice(retiredAt: number | null): { cancel: boolean
 export function refreshLine(refreshedAt: number): string {
   return `Refreshed ${new Date(refreshedAt).toISOString().slice(0, 16).replace('T', ' ')} UTC.`
 }
+
+/**
+ * What the app does not do with a finished course (LMS-183), stated on the settings page so nobody
+ * looks for a delete button that does not exist and nobody assumes data is cleaned up for them.
+ */
+export const NO_COURSE_OPERATIONS = [
+  { key: 'l9.del.noDeleteWithRecords', does: 'l9.del.noDeleteWithRecords.does' },
+  { key: 'l9.del.noBulk', does: 'l9.del.noBulk.does' },
+  { key: 'l9.del.noAutoRetire', does: 'l9.del.noAutoRetire.does' },
+  { key: 'l9.del.noArchiveTier', does: 'l9.del.noArchiveTier.does' },
+  { key: 'l9.del.noTransfer', does: 'l9.del.noTransfer.does' },
+] as const
+
+export function noOperationsArePaired(): boolean {
+  return NO_COURSE_OPERATIONS.every((item) => item.key.length > 0 && item.does.length > 0)
+}
+
+export interface CourseRecords {
+  certificates: number
+  submissions: number
+  examAttempts: number
+  learners: number
+}
+
+export type RecordsDeleteDecision =
+  | { ok: true; summary: CourseRecords; line: string }
+  | { ok: false; code: 'course_has_records'; reasons: string[]; summary: CourseRecords }
+
+/**
+ * A course with a certificate, a submission or an exam attempt is never deleted, and the refusal
+ * names every reason rather than a single vague one. An empty course deletes with a count of what
+ * goes, which for an empty course is nothing.
+ */
+export function deleteGuard(records: CourseRecords): RecordsDeleteDecision {
+  const reasons: string[] = []
+  if (records.certificates > 0) reasons.push('certificates')
+  if (records.submissions > 0) reasons.push('submissions')
+  if (records.examAttempts > 0) reasons.push('exam_attempts')
+  if (reasons.length > 0) {
+    return { ok: false, code: 'course_has_records', reasons, summary: records }
+  }
+  return {
+    ok: true,
+    summary: records,
+    line:
+      records.learners > 0
+        ? `This deletes the course and its ${records.learners} enrolments. Nothing else is attached to it.`
+        : 'This deletes the course. Nothing is attached to it.',
+  }
+}
+
+/** There is no path that takes a list of course ids, and this says so in one place. */
+export function acceptsBulkCourseIds(input: unknown): boolean {
+  return !Array.isArray(input)
+}

@@ -1065,6 +1065,37 @@ export const en: Record<string, string> = {
   'l9.life.err.already': 'This course is already retired.',
   'l9.life.err.not': 'This course is not retired.',
   'l9.life.err.generic': 'That did not work. Try again.',
+  'l9.del.title': 'Deleting a course',
+  'l9.del.intro':
+    'A course can be deleted only while nothing has happened in it. Once a certificate, a submission or an exam attempt exists, the course stays.',
+  'l9.del.attached': 'Attached to this course',
+  'l9.del.certificates': 'certificates',
+  'l9.del.submissions': 'submissions',
+  'l9.del.exams': 'exam attempts',
+  'l9.del.learners': 'enrolments',
+  'l9.del.delete': 'Delete this course',
+  'l9.del.confirm': 'This cannot be undone. Delete the course now?',
+  'l9.del.confirmYes': 'Yes, delete',
+  'l9.del.cancel': 'Keep it',
+  'l9.del.refused': 'This course was not deleted. It has',
+  'l9.del.reason.certificates': 'a certificate',
+  'l9.del.reason.submissions': 'student submissions',
+  'l9.del.reason.exam_attempts': 'exam attempts',
+  'l9.del.noDeleteWithRecords': 'No delete once a course has records',
+  'l9.del.noDeleteWithRecords.does':
+    'Retire the course instead. Retiring keeps every submission and certificate and stops new enrolments.',
+  'l9.del.noBulk': 'No bulk delete or bulk retire',
+  'l9.del.noBulk.does': 'Courses are changed one at a time, so a mis-click cannot take out a term.',
+  'l9.del.noAutoRetire': 'No automatic retirement by date',
+  'l9.del.noAutoRetire.does':
+    'A course stays active until a teacher retires it. Nothing expires on a schedule.',
+  'l9.del.noArchiveTier': 'No archive tier',
+  'l9.del.noArchiveTier.does':
+    'Retired is the only resting state. Retired courses keep their page, their roster and their records.',
+  'l9.del.noTransfer': 'No handover of a course to another teacher',
+  'l9.del.noTransfer.does':
+    'A course belongs to the account that created it. Copy it if someone else needs to run it.',
+  'l9.del.none': 'Loading the limits.',
 }
 
 export const ar: Record<string, string> = {
@@ -2116,4 +2147,33 @@ export const ar: Record<string, string> = {
   'l9.life.err.already': 'هذا المقرر موقوف بالفعل.',
   'l9.life.err.not': 'هذا المقرر ليس موقوفًا.',
   'l9.life.err.generic': 'لم تنجح العملية. حاول مرة أخرى.',
+  'l9.del.title': 'حذف مقرر',
+  'l9.del.intro':
+    'لا يمكن حذف المقرر إلا إذا لم يحدث فيه شيء. بعد وجود شهادة أو تسليم أو محاولة اختبار يبقى المقرر.',
+  'l9.del.attached': 'مرتبط بهذا المقرر',
+  'l9.del.certificates': 'شهادات',
+  'l9.del.submissions': 'تسليمات',
+  'l9.del.exams': 'محاولات اختبار',
+  'l9.del.learners': 'تسجيلات',
+  'l9.del.delete': 'احذف هذا المقرر',
+  'l9.del.confirm': 'لا يمكن التراجع عن هذا. هل تريد حذف المقرر الآن؟',
+  'l9.del.confirmYes': 'نعم، احذفه',
+  'l9.del.cancel': 'أبقه',
+  'l9.del.refused': 'لم يُحذف هذا المقرر. لديه',
+  'l9.del.reason.certificates': 'شهادة',
+  'l9.del.reason.submissions': 'تسليمات من الطلاب',
+  'l9.del.reason.exam_attempts': 'محاولات اختبار',
+  'l9.del.noDeleteWithRecords': 'لا حذف بعد وجود سجلات في المقرر',
+  'l9.del.noDeleteWithRecords.does':
+    'أوقف المقرر بدلًا من ذلك. الإيقاف يحفظ كل تسليم وشهادة ويمنع التسجيلات الجديدة.',
+  'l9.del.noBulk': 'لا حذف جماعي ولا إيقاف جماعي',
+  'l9.del.noBulk.does': 'تُعدَّل المقررات واحدًا واحدًا، حتى لا تؤدي نقرة خاطئة إلى إسقاط فصل كامل.',
+  'l9.del.noAutoRetire': 'لا إيقاف تلقائي بتاريخ',
+  'l9.del.noAutoRetire.does': 'يبقى المقرر نشطًا حتى يوقفه معلم. لا شيء ينتهي وفق جدول زمني.',
+  'l9.del.noArchiveTier': 'لا طبقة أرشيف',
+  'l9.del.noArchiveTier.does':
+    'الإيقاف هو الحالة الوحيدة للتوقف. المقررات الموقوفة تحتفظ بصفحتها وقائمتها وسجلاتها.',
+  'l9.del.noTransfer': 'لا نقل لمقرر إلى معلم آخر',
+  'l9.del.noTransfer.does': 'المقرر يخص الحساب الذي أنشأه. انسخه إذا احتاج شخص آخر إلى تدريسه.',
+  'l9.del.none': 'جارٍ تحميل الحدود.',
 }

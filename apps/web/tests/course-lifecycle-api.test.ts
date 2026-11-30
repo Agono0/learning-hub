@@ -1,6 +1,6 @@
 /** /api/curriculum/course-lifecycle: retire hides it, a direct link renders, copy is a draft. */
 import { beforeAll, describe, expect, it } from 'vitest'
-import { mkdtempSync } from 'node:fs'
+import { mkdtempSync, readdirSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
@@ -167,5 +167,84 @@ describe('retirement effects', () => {
     const body = (await res.json()) as { ok: boolean; reason: string }
     expect(body.ok).toBe(true)
     expect(body.reason).toBe('course_retired')
+  })
+})
+
+describe('the guarded delete (LMS-183)', () => {
+  const del = (id: number) =>
+    R.DELETE(
+      new Request(`http://x/api/curriculum/course-lifecycle?courseId=${id}`, { method: 'DELETE' }),
+    )
+
+  it('refuses a course with records and names the reason', async () => {
+    const db = await import('@learning-hub/db')
+    const client = db.getDb()
+    client
+      .insert(db.courseExamAttempts)
+      .values({ courseId, score: 0.8, passed: true, results: [1], takenAt: '2026-02-01' })
+      .run()
+    const res = await del(courseId)
+    expect(res.status).toBe(409)
+    const body = (await res.json()) as {
+      ok: boolean
+      error: string
+      detail: { reasons: string[]; summary: { examAttempts: number } }
+    }
+    expect(body.ok).toBe(false)
+    expect(body.error).toBe('course_has_records')
+    expect(body.detail.reasons).toEqual(['exam_attempts'])
+    expect(body.detail.summary.examAttempts).toBe(1)
+    const still = await R.GET(
+      new Request(`http://x/api/curriculum/course-lifecycle?courseId=${courseId}`),
+    )
+    expect(((await still.json()) as { ok: boolean }).ok).toBe(true)
+  })
+
+  it('deletes an empty course with a line saying what goes', async () => {
+    const db = await import('@learning-hub/db')
+    const client = db.getDb()
+    const emptyId = client
+      .insert(db.courses)
+      .values({ trackId, title: 'Empty', slug: 'empty-course', order: 2 })
+      .returning({ id: db.courses.id })
+      .all()[0]!.id
+    const res = await del(emptyId)
+    expect(res.status).toBe(200)
+    const body = (await res.json()) as { ok: boolean; line: string; summary: { learners: number } }
+    expect(body.ok).toBe(true)
+    expect(body.line).toContain('Nothing is attached')
+    expect(body.summary.learners).toBe(0)
+    const gone = await R.GET(
+      new Request(`http://x/api/curriculum/course-lifecycle?courseId=${emptyId}`),
+    )
+    expect(gone.status).toBe(404)
+  })
+
+  it('states the limits on the settings page', async () => {
+    const res = await R.GET(new Request('http://x/api/curriculum/course-lifecycle?limits=1'))
+    const body = (await res.json()) as {
+      operations: { key: string; does: string }[]
+      bulk: boolean
+    }
+    expect(body.bulk).toBe(false)
+    expect(body.operations).toHaveLength(5)
+    expect(body.operations.map((op) => op.key)).toContain('l9.del.noBulk')
+  })
+
+  it('has no bulk delete or bulk retire endpoint anywhere in the app routes', () => {
+    const root = new URL('../app/api/', import.meta.url).pathname
+    const paths: string[] = []
+    const walk = (dir: string) => {
+      for (const entry of readdirSync(dir, { withFileTypes: true })) {
+        const full = `${dir}/${entry.name}`
+        if (entry.isDirectory()) {
+          paths.push(full.slice(root.length))
+          walk(full)
+        }
+      }
+    }
+    walk(root)
+    const bulk = paths.filter((path) => /bulk/i.test(path) && /course|curriculum/i.test(path))
+    expect(bulk).toEqual([])
   })
 })

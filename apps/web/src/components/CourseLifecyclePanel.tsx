@@ -40,6 +40,18 @@ export interface WorkspaceRow {
   actions: string[]
 }
 
+export interface CourseRecordCounts {
+  certificates: number
+  submissions: number
+  examAttempts: number
+  learners: number
+}
+
+export interface LimitLine {
+  key: string
+  does: string
+}
+
 export interface LearnerView {
   keepsAccess: boolean
   readOnly: boolean
@@ -60,6 +72,37 @@ export interface TrackCourseRow {
 }
 
 const REASONS = ['replaced', 'outdated', 'seasonal', 'merged', 'other'] as const
+
+/** The limits the app states on the settings page, one line each (LMS-183). */
+export function LimitList({
+  operations,
+  locale = 'en',
+}: {
+  operations: readonly LimitLine[]
+  locale?: string
+}) {
+  const t = createTranslator(locale)
+  if (operations.length === 0) {
+    return (
+      <p role="status" className="text-xs text-faint">
+        {t.t('l9.del.none')}
+      </p>
+    )
+  }
+  return (
+    <ul className="space-y-1" dir={t.dir}>
+      {operations.map((op) => (
+        <li
+          key={op.key}
+          className="rounded-2xl border border-white/10 bg-white/5 px-4 py-2 text-xs"
+        >
+          <p>{t.t(op.key)}</p>
+          <p className="text-faint">{t.t(op.does)}</p>
+        </li>
+      ))}
+    </ul>
+  )
+}
 
 /** One plain line for a refusal. */
 export function lifecycleErrorKey(code: unknown): string {
@@ -113,6 +156,10 @@ export function CourseLifecyclePanel({
     refreshedAt: number
   } | null>(null)
   const [learner, setLearner] = useState<LearnerView | null>(null)
+  const [records, setRecords] = useState<CourseRecordCounts | null>(null)
+  const [operations, setOperations] = useState<LimitLine[]>([])
+  const [deleteStage, setDeleteStage] = useState<'idle' | 'confirm'>('idle')
+  const [deleteMessage, setDeleteMessage] = useState<string | null>(null)
   const [summary, setSummary] = useState<{ line: string; retired: boolean } | null>(null)
   const [reason, setReason] = useState<string>('replaced')
   const [slug, setSlug] = useState('')
@@ -140,6 +187,16 @@ export function CourseLifecyclePanel({
         }>(`/api/curriculum/course-lifecycle?trackId=${trackId}&userId=${userId ?? 'learner'}`)
         setCourses(res.courses)
         setSummary(res.summary)
+      }
+      if (courseId !== null && role === 'teacher') {
+        const res = await apiGet<{ records: CourseRecordCounts }>(
+          `/api/curriculum/course-lifecycle?courseId=${courseId}&records=1`,
+        )
+        setRecords(res.records)
+        const limits = await apiGet<{ operations: LimitLine[] }>(
+          '/api/curriculum/course-lifecycle?limits=1',
+        )
+        setOperations(limits.operations)
       }
       if (role === 'teacher') {
         const res = await apiGet<{
@@ -171,6 +228,33 @@ export function CourseLifecyclePanel({
     } catch (err) {
       const code = (err as { detail?: { code?: string } })?.detail?.code
       setMessage(t.t(lifecycleErrorKey(code)))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const removeCourse = async () => {
+    setBusy(true)
+    try {
+      const res = await apiSend<{ line: string }>(
+        `/api/curriculum/course-lifecycle?courseId=${courseId}`,
+        'DELETE',
+      )
+      setDeleteMessage(res.line)
+      setDeleteStage('idle')
+    } catch (err) {
+      const detail = (
+        err as { detail?: { code?: string; reasons?: string[]; summary?: CourseRecordCounts } }
+      )?.detail
+      if (detail?.code === 'course_has_records') {
+        const named = (detail.reasons ?? [])
+          .map((reason) => t.t(`l9.del.reason.${reason}`))
+          .join(', ')
+        setDeleteMessage(`${t.t('l9.del.refused')} ${named}`)
+      } else {
+        setDeleteMessage(t.t('l9.life.err.generic'))
+      }
+      setDeleteStage('idle')
     } finally {
       setBusy(false)
     }
@@ -352,6 +436,44 @@ export function CourseLifecyclePanel({
                   ) : null}
                 </div>
               ) : null}
+            </section>
+          ) : null}
+          {courseId !== null && role === 'teacher' ? (
+            <section className="space-y-2">
+              <h3 className="text-sm font-medium">{t.t('l9.del.title')}</h3>
+              <p className="text-xs text-faint">{t.t('l9.del.intro')}</p>
+              {records ? (
+                <p className="text-xs text-faint">
+                  {t.t('l9.del.attached')}: {records.certificates} {t.t('l9.del.certificates')} ·{' '}
+                  {records.submissions} {t.t('l9.del.submissions')} · {records.examAttempts}{' '}
+                  {t.t('l9.del.exams')} · {records.learners} {t.t('l9.del.learners')}
+                </p>
+              ) : null}
+              {deleteMessage ? (
+                <p role="alert" className="text-xs">
+                  {deleteMessage}
+                </p>
+              ) : null}
+              {deleteStage === 'confirm' ? (
+                <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-white/10 bg-white/5 px-4 py-3">
+                  <p className="min-w-0 flex-1 text-xs">{t.t('l9.del.confirm')}</p>
+                  <Button type="button" disabled={busy} onClick={() => void removeCourse()}>
+                    {t.t('l9.del.confirmYes')}
+                  </Button>
+                  <button
+                    type="button"
+                    onClick={() => setDeleteStage('idle')}
+                    className="rounded-xl px-2 py-1 text-xs text-faint transition hover:text-current"
+                  >
+                    {t.t('l9.del.cancel')}
+                  </button>
+                </div>
+              ) : (
+                <Button type="button" disabled={busy} onClick={() => setDeleteStage('confirm')}>
+                  {t.t('l9.del.delete')}
+                </Button>
+              )}
+              <LimitList operations={operations} locale={locale} />
             </section>
           ) : null}
           {workspace && role === 'teacher' ? (

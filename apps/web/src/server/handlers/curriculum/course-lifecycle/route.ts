@@ -1,10 +1,13 @@
 /**
  * Retiring, copying and skipping (LMS-176 to LMS-179). GET reads one course's lifecycle or a track
  * with its markers and the learner's skips; POST retires, un-retires, copies or records a skip.
+ * DELETE is the one delete path (LMS-183): it refuses a course with records and names the reason.
  */
 import { z } from 'zod'
 import {
   cancelNoticesFor,
+  courseRecords,
+  deleteCourseGuarded,
   changeSlug,
   copyCourse,
   discoverableCourses,
@@ -18,7 +21,7 @@ import {
   trackSummary,
   unretireCourse,
 } from '@learning-hub/db'
-import { teacherGroups } from '@learning-hub/core/courses'
+import { NO_COURSE_OPERATIONS, deleteGuard, teacherGroups } from '@learning-hub/core/courses'
 import { readJson, withRoute } from '@/lib/api'
 
 /** Access declaration (PRM-080): a workspace route, denied by default. */
@@ -67,11 +70,16 @@ const STATUS: Record<string, number> = {
   already_retired: 409,
   not_retired: 409,
   reason_required: 400,
+  course_has_records: 409,
+  course_has_dependents: 409,
   note_too_long: 400,
 }
 
 export const GET = withRoute(async (req: Request) => {
   const params = new URL(req.url).searchParams
+  if (params.get('limits') === '1') {
+    return Response.json({ ok: true, operations: NO_COURSE_OPERATIONS, bulk: false })
+  }
   const slug = params.get('slug')
   if (slug !== null) {
     return Response.json({ ok: true, importTarget: importTargetFor(slug) })
@@ -96,6 +104,9 @@ export const GET = withRoute(async (req: Request) => {
     })
   }
   const courseId = Number(params.get('courseId'))
+  if (Number.isInteger(courseId) && courseId > 0 && params.get('records') === '1') {
+    return Response.json({ ok: true, records: courseRecords(courseId) })
+  }
   if (Number.isInteger(courseId) && courseId > 0) {
     const lifecycle = lifecycleOf(courseId)
     if (!lifecycle) return Response.json({ ok: false, error: 'not_found' }, { status: 404 })
@@ -153,4 +164,42 @@ export const POST = withRoute(async (req: Request) => {
       return res.ok ? Response.json({ ok: true }) : fail(res)
     }
   }
+})
+
+/**
+ * The one delete path (LMS-183). It takes a single course id, refuses when the course has a
+ * certificate, a submission or an exam attempt, and names every reason in the refusal.
+ */
+export const DELETE = withRoute(async (req: Request) => {
+  const courseId = Number(new URL(req.url).searchParams.get('courseId'))
+  if (!Number.isInteger(courseId) || courseId <= 0) {
+    return Response.json({ ok: false, error: 'bad_request' }, { status: 400 })
+  }
+  if (lifecycleOf(courseId) === null) {
+    return Response.json({ ok: false, error: 'not_found' }, { status: 404 })
+  }
+  const records = courseRecords(courseId)
+  const guard = deleteGuard(records)
+  if (!guard.ok) {
+    return Response.json(
+      {
+        ok: false,
+        error: guard.code,
+        detail: { code: guard.code, reasons: guard.reasons, summary: records },
+      },
+      { status: 409 },
+    )
+  }
+  const res = deleteCourseGuarded(courseId)
+  if (!res.allowed) {
+    return Response.json(
+      {
+        ok: false,
+        error: 'course_has_dependents',
+        detail: { code: 'course_has_dependents', dependents: res.dependents },
+      },
+      { status: 409 },
+    )
+  }
+  return Response.json({ ok: true, summary: records, line: guard.line })
 })

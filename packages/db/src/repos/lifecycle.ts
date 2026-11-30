@@ -6,6 +6,7 @@
 import { and, asc, eq, isNull } from 'drizzle-orm'
 import {
   actionsForState,
+  acceptsBulkCourseIds,
   cancelPendingNotice,
   checkSlugChange,
   importTarget,
@@ -18,6 +19,7 @@ import {
   unretire,
   validateRetire,
   type CourseLifecycle,
+  type CourseRecords,
   type CopyPlan,
   type CourseState,
   type LearnerRetirementView,
@@ -28,14 +30,17 @@ import {
 } from '@learning-hub/core/courses'
 import { getDb, type LearningHubDB } from '../index'
 import {
+  assignments,
   cards,
   certificates,
   courseAccessNotices,
+  courseExamAttempts,
   courses,
   decks,
   enrollments,
   extensions as extensionsTable,
   lessons,
+  submissions,
   trackCourseSkips,
   tracks,
   units,
@@ -480,4 +485,31 @@ export function noticesFor(
     .where(and(eq(courseAccessNotices.courseId, courseId), eq(courseAccessNotices.userId, userId)))
     .all()
     .map((row) => ({ kind: row.kind, reason: row.reason, createdAt: row.createdAt }))
+}
+
+/** What is attached to a course, counted so a delete can refuse by name or say what goes (LMS-183). */
+export function courseRecords(courseId: number, db: LearningHubDB = getDb()): CourseRecords {
+  const count = (rows: unknown[]) => rows.length
+  return {
+    certificates: count(
+      db.select().from(certificates).where(eq(certificates.courseId, courseId)).all(),
+    ),
+    submissions: count(
+      db
+        .select({ id: submissions.id })
+        .from(submissions)
+        .innerJoin(assignments, eq(assignments.id, submissions.assignmentId))
+        .where(eq(assignments.courseId, courseId))
+        .all(),
+    ),
+    examAttempts: count(
+      db.select().from(courseExamAttempts).where(eq(courseExamAttempts.courseId, courseId)).all(),
+    ),
+    learners: count(db.select().from(enrollments).where(eq(enrollments.courseId, courseId)).all()),
+  }
+}
+
+/** No route accepts a list of course ids; this is the single place that says so. */
+export function rejectsBulkIds(body: unknown): boolean {
+  return !acceptsBulkCourseIds(body)
 }
