@@ -32,7 +32,7 @@ describe('buildLedger', () => {
       ['2026-12-02', 30],
     ])
   })
-  it('raises done and reviews from totals and never lowers a stored number', () => {
+  it('uses recomputed totals, so an undone review lowers the day even if a higher number was stored', () => {
     const l = buildLedger({
       ...base,
       trackingSince: '2026-11-30',
@@ -43,7 +43,7 @@ describe('buildLedger', () => {
     expect(l.snapshots[0]).toEqual({
       dayKey: '2026-11-30',
       plannedMinutes: 45,
-      doneMinutes: 50,
+      doneMinutes: 20,
       reviewsDone: 7,
     })
   })
@@ -130,5 +130,37 @@ describe('mergeStudyDay', () => {
   it('keeps numbers from the stale copy that is larger', () => {
     const stale = rec({ done_minutes: 80, updated_at: '2026-11-30T00:00:00.000Z' })
     expect(mergeStudyDay(rec({ done_minutes: 10 }), stale).done_minutes).toBe(80)
+  })
+})
+
+describe('mergeStudyDay ties', () => {
+  it('two different closes with the same closed_at pick the same winner in both orders', () => {
+    const at = '2026-12-02T07:00:00.000Z'
+    const a = rec({ close_status: 'closed', close_prompt: 'a', close_answer: 'x', closed_at: at })
+    const b = rec({ close_status: 'skipped', close_prompt: 'b', closed_at: at })
+    expect(mergeStudyDay(a, b)).toEqual(mergeStudyDay(b, a))
+    const c = rec({ close_status: 'closed', close_prompt: 'a', close_answer: 'y', closed_at: at })
+    expect(mergeStudyDay(a, c)).toEqual(mergeStudyDay(c, a))
+  })
+  it('a skipped close never becomes answered by a later answered copy of another device', () => {
+    const skipped = rec({
+      close_status: 'skipped',
+      close_prompt: 'a',
+      closed_at: '2026-12-02T07:00:00.000Z',
+    })
+    const answered = rec({
+      close_status: 'closed',
+      close_prompt: 'a',
+      close_answer: 'late',
+      closed_at: '2026-12-02T09:00:00.000Z',
+    })
+    expect(mergeStudyDay(skipped, answered)).toMatchObject({
+      close_status: 'skipped',
+      close_answer: null,
+    })
+    expect(mergeStudyDay(answered, skipped)).toMatchObject({
+      close_status: 'skipped',
+      close_answer: null,
+    })
   })
 })

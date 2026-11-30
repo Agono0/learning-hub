@@ -3,8 +3,8 @@
  * the server so a day the planner was never opened still counts. For each day:
  *  - planned minutes: the stored row's number if it has one, else the saved weekly template for that weekday
  *    (0 on the rest day);
- *  - done minutes and reviews: the larger of the stored number and the zone-bucketed totals from the work
- *    tables, so a late sync or a session logged afterwards raises the day and nothing lowers it.
+ *  - done minutes and reviews: the zone-bucketed totals recomputed from the work tables, so an undone review
+ *    or a session synced in later moves the day either way. Stored numbers do not override them.
  * Days before `trackingSince` are not invented: the learner had no plan then, so nothing was missed.
  * This is the single place the planner cards get their per-day numbers from.
  */
@@ -55,8 +55,10 @@ export function buildLedger(input: LedgerInput): Ledger {
     snapshots.push({
       dayKey: day,
       plannedMinutes: row ? row.plannedMinutes || templated : templated,
-      doneMinutes: Math.max(row?.doneMinutes ?? 0, Math.round(input.focusByDay[day] ?? 0)),
-      reviewsDone: Math.max(row?.reviewsDone ?? 0, input.reviewsByDay[day] ?? 0),
+      // Recomputed from the work tables, never raised by the stored copy: a review undone later must lower the
+      // day. The stored row is a record for sync, not the source of truth for these two numbers.
+      doneMinutes: Math.round(input.focusByDay[day] ?? 0),
+      reviewsDone: input.reviewsByDay[day] ?? 0,
     })
   }
   const records: CloseOutRecord[] = input.stored

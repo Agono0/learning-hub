@@ -4,6 +4,7 @@
  * catalog. Keys must be unique across the whole catalog (tests/i18n-lanes.test.ts).
  */
 export const en: Record<string, string> = {
+  'l6.closeOut.once': 'Once a day is closed or skipped it stays that way on all your devices.',
   'l6.closeOut.error': 'Could not save this. Try again in a moment.',
   'l6.catchUp.title': 'Catch up on missed days',
   'l6.catchUp.body': '{min} planned lesson minutes are behind, from {days} days.',
@@ -137,6 +138,7 @@ export const en: Record<string, string> = {
 }
 
 export const ar: Record<string, string> = {
+  'l6.closeOut.once': 'عند إغلاق اليوم أو تخطيه يبقى كذلك على كل أجهزتك.',
   'l6.closeOut.error': 'تعذّر الحفظ. حاول مرة أخرى بعد قليل.',
   'l6.catchUp.title': 'تعويض الأيام الفائتة',
   'l6.catchUp.body': 'تأخرت {min} دقيقة من الدروس المخططة، من {days} أيام.',

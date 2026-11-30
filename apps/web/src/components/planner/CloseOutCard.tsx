@@ -92,7 +92,9 @@ export function CloseOutCard() {
           {t('l6.closeOut.error')}
         </p>
       )}
-      <p className="mt-2 text-xs text-tertiary">{t('l6.closeOut.note')}</p>
+      <p className="mt-2 text-xs text-tertiary">
+        {t('l6.closeOut.note')} {t('l6.closeOut.once')}
+      </p>
     </section>
   )
 }
