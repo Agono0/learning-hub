@@ -9,6 +9,8 @@ import {
   loadDrafts,
   serializeDrafts,
   upsertDraft,
+  addRelease,
+  type StoredRelease,
   type DraftsStatus,
   type StarterId,
   type StoredDraft,
@@ -116,7 +118,22 @@ export function TemplateStudio() {
 
   const onChange = useCallback(
     (doc: TemplateDocument) => {
-      commit(upsertDraft(latest.current, { id: doc.templateId, updatedAt: Date.now(), doc }))
+      const existing = latest.current.find((d) => d.id === doc.templateId)
+      commit(
+        upsertDraft(latest.current, {
+          ...existing,
+          id: doc.templateId,
+          updatedAt: Date.now(),
+          doc,
+        }),
+      )
+    },
+    [commit],
+  )
+  const onRelease = useCallback(
+    (release: StoredRelease) => {
+      const existing = latest.current.find((d) => d.id === release.doc.templateId)
+      if (existing) commit(upsertDraft(latest.current, addRelease(existing, release)), true)
     },
     [commit],
   )
@@ -127,6 +144,9 @@ export function TemplateStudio() {
       <TemplateEditor
         key={open.id}
         doc={open.doc}
+        releases={open.releases}
+        onRelease={onRelease}
+        locale={locale}
         t={t}
         onChange={onChange}
         onBack={() => {

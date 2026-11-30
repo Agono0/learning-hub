@@ -8,6 +8,7 @@ import {
   type NodeLock,
   type TemplateDocument,
 } from '@learning-hub/core/template-doc'
+import type { StoredRelease } from '@learning-hub/core/template-editor'
 import {
   CommandError,
   addWidgetNear,
@@ -41,6 +42,7 @@ import {
   type WidgetProp,
 } from '@learning-hub/core/template-runtime'
 import { Button, Callout, IconButton, Panel, SelectField, Tabs, TextArea, TextField } from '@/ui'
+import { ReleasePanel } from './ReleasePanel'
 import { StyleSection } from './StyleSection'
 import { TemplateRender } from '../template-runtime/TemplateRender'
 
@@ -52,6 +54,9 @@ export interface TemplateEditorProps {
   doc: TemplateDocument
   onChange: (doc: TemplateDocument) => void
   onBack: () => void
+  releases?: StoredRelease[]
+  onRelease?: (r: StoredRelease) => void
+  locale?: string
   t: (key: string, params?: Record<string, string | number>) => string
   /** Test seam. */
   now?: () => number
@@ -178,7 +183,17 @@ function PropControl({
   )
 }
 
-export function TemplateEditor({ doc, onChange, onBack, t, now = Date.now }: TemplateEditorProps) {
+export function TemplateEditor({
+  doc,
+  onChange,
+  onBack,
+  t,
+  releases = [],
+  onRelease,
+  locale,
+  now = Date.now,
+}: TemplateEditorProps) {
+  const [releasing, setReleasing] = useState(false)
   const [state, setState] = useState<HistoryState>(() => createHistory(doc))
   const [selected, setSelected] = useState<string | null>(null)
   const [size, setSize] = useState<Size>('phone')
@@ -498,6 +513,15 @@ export function TemplateEditor({ doc, onChange, onBack, t, now = Date.now }: Tem
           />
         </div>
         <div className="flex items-center gap-1">
+          {onRelease && (
+            <Button
+              variant="secondary"
+              aria-expanded={releasing}
+              onClick={() => setReleasing((v) => !v)}
+            >
+              {t('template.release.open')}
+            </Button>
+          )}
           <IconButton label={t('template.editor.undo')} disabled={!canUndo(state)} onClick={doUndo}>
             <Undo2 className="h-4 w-4" />
           </IconButton>
@@ -506,6 +530,17 @@ export function TemplateEditor({ doc, onChange, onBack, t, now = Date.now }: Tem
           </IconButton>
         </div>
       </div>
+      {releasing && onRelease && (
+        <ReleasePanel
+          doc={state.doc}
+          releases={releases}
+          locale={locale}
+          now={now}
+          t={t}
+          onClose={() => setReleasing(false)}
+          onRelease={onRelease}
+        />
+      )}
       <div aria-live="polite" role="status">
         {notice && <Callout tone="warning">{notice}</Callout>}
       </div>

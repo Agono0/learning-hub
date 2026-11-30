@@ -127,3 +127,46 @@ describe('StyleSection', () => {
       expect(html).toContain(s)
   })
 })
+
+describe('ReleasePanel', () => {
+  it('suggests 1.0.0 for a first release and lists the history in Arabic and English', async () => {
+    const { ReleasePanel } = await import('../src/components/template-studio/ReleasePanel')
+    const doc = createStarter('review-dashboard', 'R')
+    for (const t of [en, ar]) {
+      const html = renderToString(
+        React.createElement(ReleasePanel, {
+          doc,
+          releases: [],
+          onRelease: () => {},
+          onClose: () => {},
+          t,
+        }),
+      )
+      expect(html).toContain('1.0.0')
+      expect(html).toContain(t('template.release.first'))
+      expect(html).toContain(t('template.release.none'))
+    }
+  })
+  it('shows the level, the changes and the next version after an edit', async () => {
+    const { ReleasePanel } = await import('../src/components/template-studio/ReleasePanel')
+    const old = createStarter('review-dashboard', 'R')
+    const text = Object.values(old.nodes).find((n) => n.kind === 'text')!
+    const doc = {
+      ...old,
+      nodes: { ...old.nodes, [text.id]: { ...text, props: { text: 'changed' } } },
+    }
+    const html = renderToString(
+      React.createElement(ReleasePanel, {
+        doc,
+        releases: [{ version: '1.2.0', createdAt: 1, hash: 'h', doc: old }],
+        onRelease: () => {},
+        onClose: () => {},
+        t: en,
+      }),
+    )
+    expect(html).toContain('1.2.1')
+    expect(html).toContain('patch')
+    expect(html).toContain('1 change since the last release')
+    expect(html).toContain('Setting changed')
+  })
+})
