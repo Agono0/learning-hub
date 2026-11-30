@@ -963,3 +963,6 @@ add('auth/sessions/persistent', l5AuthSessionsPersistentRoute)
 add('security/quarantine', l5SecurityQuarantineRoute)
 add('security/quarantine/queue', l5SecurityQuarantineQueueRoute)
 add('auth/step-up', l5StepUpRoute)
+// L6: syllabus coverage pace (spec 19, PLN-120/121).
+import * as curriculumPace from '../server/handlers/curriculum/pace/route'
+add('curriculum/pace', curriculumPace)

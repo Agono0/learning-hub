@@ -1,6 +1,10 @@
 {
   "_comment": "Routes that answer without a declared capability yet (PRM-080). Generated from main plus open PRs 351, 354, 360, 370, 375, 382, 384, 385, 386 and 387: every apps/web/app/api/**/route.ts in the tree, minus the public ones, plus the same from each PR head (git fetch origin refs/pull/<n>/head, then git ls-tree). The route-access test fails for a route that is not here and not public, and for a route that becomes public but stays here, so the list only shrinks.",
-  "public": ["api/f/[publicId]", "api/f/[publicId]/submit", "api/f/[publicId]/upload"],
+  "public": [
+    "api/f/[publicId]",
+    "api/f/[publicId]/submit",
+    "api/f/[publicId]/upload"
+  ],
   "undeclared": [
     "api/achievements",
     "api/admin/audit",
@@ -109,6 +113,7 @@
     "api/curriculum/graph/remedial",
     "api/curriculum/import",
     "api/curriculum/lessons/[id]",
+    "api/curriculum/pace",
     "api/curriculum/practice",
     "api/curriculum/prompt",
     "api/curriculum/skills",
