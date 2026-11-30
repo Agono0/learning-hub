@@ -252,4 +252,16 @@ describe('3D World & Economy Repositories', () => {
     expect(updated.timerTheme).toBe('campfire')
     expect(updated.soundscape).toBe('fire')
   })
+
+  it('a patch changes only the keys sent (spec 07/MKT-39303 rule 7)', () => {
+    const userId = 'patch-user-' + Math.random().toString(36).slice(2)
+    const before = getWorldSettings(userId)
+    const after = updateWorldSettings(userId, { viewMode: 'third_person' })
+    expect(after.viewMode).toBe('third_person')
+    expect(after.timerTheme).toBe(before.timerTheme)
+    expect(after.integrationMode).toBe(before.integrationMode)
+    expect(after.soundscape).toBe(before.soundscape)
+    expect(after.lowPolyQuality).toBe(before.lowPolyQuality)
+    expect(updateWorldSettings(userId, {}).viewMode).toBe('third_person')
+  })
 })

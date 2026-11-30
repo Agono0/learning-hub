@@ -1884,6 +1884,7 @@ function WorldSettingsSection() {
   const [timerTheme, setTimerTheme] = useState<WorldTimerTheme>('tree')
   const [integrationMode, setIntegrationMode] = useState<WorldIntegrationMode>('dedicated')
   const [soundscape, setSoundscape] = useState<WorldSoundscape>('none')
+  const [quality, setQuality] = useState<'high' | 'medium' | 'low'>('high')
 
   const settingsQuery = useQuery<{
     ok: boolean
@@ -1892,6 +1893,7 @@ function WorldSettingsSection() {
       timerTheme: WorldTimerTheme
       integrationMode: WorldIntegrationMode
       soundscape: WorldSoundscape
+      lowPolyQuality?: 'high' | 'medium' | 'low'
     }
   }>({
     queryKey: ['world-settings'],
@@ -1905,6 +1907,7 @@ function WorldSettingsSection() {
       setTimerTheme(s.timerTheme)
       setIntegrationMode(s.integrationMode)
       setSoundscape(s.soundscape)
+      if (s.lowPolyQuality) setQuality(s.lowPolyQuality)
     }
   }, [settingsQuery.data])
 
@@ -2017,6 +2020,23 @@ function WorldSettingsSection() {
                     hint: 'Coming soon. A floating popup launcher on every screen.',
                     disabled: true,
                   },
+                ]}
+              />
+            </div>
+
+            <div>
+              <div className="label mb-1.5 block">3D Quality</div>
+              <ChipPicker<'high' | 'medium' | 'low'>
+                label="3D Quality"
+                value={quality}
+                onChange={(next) => {
+                  setQuality(next)
+                  void saveSettings({ lowPolyQuality: next })
+                }}
+                items={[
+                  { value: 'high', label: 'High', hint: 'Full detail.' },
+                  { value: 'medium', label: 'Medium', hint: 'Fewer effects.' },
+                  { value: 'low', label: 'Low', hint: 'Helps older machines.' },
                 ]}
               />
             </div>
