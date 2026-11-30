@@ -1,0 +1,289 @@
+/**
+ * Retiring, copying and skipping (spec LMS-176 to LMS-179). The rules live in
+ * `@learning-hub/core/courses`; this file reads and writes the retired columns on `courses`,
+ * `copied_from_id`, and `track_course_skips`. Retiring never deletes a row.
+ */
+import { and, asc, eq, isNull } from 'drizzle-orm'
+import {
+  planCopy,
+  retire,
+  trackCompletion,
+  trackIsRetired,
+  trackOrder,
+  unretire,
+  validateRetire,
+  type CourseLifecycle,
+  type CopyPlan,
+  type RetireReason,
+  type TrackCourse,
+} from '@learning-hub/core/courses'
+import { getDb, type LearningHubDB } from '../index'
+import { courses, decks, lessons, trackCourseSkips, tracks, units } from '../schema'
+
+export interface LifecycleFailure {
+  code: 'not_found' | 'reason_required' | 'already_retired' | 'not_retired' | 'note_too_long'
+  detail?: string
+}
+
+function lifecycleOfRow(row: typeof courses.$inferSelect): CourseLifecycle {
+  return {
+    courseId: String(row.id),
+    retiredAt: row.retiredAt ?? null,
+    retiredReason: row.retiredReason ?? null,
+    retiredBy: row.retiredBy ?? null,
+  }
+}
+
+export function lifecycleOf(courseId: number, db: LearningHubDB = getDb()): CourseLifecycle | null {
+  const row = db.select().from(courses).where(eq(courses.id, courseId)).all()[0]
+  return row ? lifecycleOfRow(row) : null
+}
+
+export function retireCourse(
+  courseId: number,
+  input: { reason: string; note?: string; by: string; now?: number },
+  db: LearningHubDB = getDb(),
+): { ok: true; lifecycle: CourseLifecycle } | ({ ok: false } & LifecycleFailure) {
+  const row = db.select().from(courses).where(eq(courses.id, courseId)).all()[0]
+  if (!row) return { ok: false, code: 'not_found' }
+  const current = lifecycleOfRow(row)
+  const error = validateRetire({ lifecycle: current, reason: input.reason, note: input.note })
+  if (error) return { ok: false, ...error }
+  const next = retire(current, {
+    reason: input.reason as RetireReason,
+    by: input.by,
+    now: input.now ?? Date.now(),
+  })
+  db.update(courses)
+    .set({
+      retiredAt: next.retiredAt,
+      retiredReason: next.retiredReason,
+      retiredBy: next.retiredBy,
+    })
+    .where(eq(courses.id, courseId))
+    .run()
+  return { ok: true, lifecycle: next }
+}
+
+export function unretireCourse(
+  courseId: number,
+  db: LearningHubDB = getDb(),
+): { ok: true; lifecycle: CourseLifecycle } | ({ ok: false } & LifecycleFailure) {
+  const row = db.select().from(courses).where(eq(courses.id, courseId)).all()[0]
+  if (!row) return { ok: false, code: 'not_found' }
+  const current = lifecycleOfRow(row)
+  if (current.retiredAt === null) return { ok: false, code: 'not_retired' }
+  const next = unretire(current)
+  db.update(courses)
+    .set({ retiredAt: null, retiredReason: null, retiredBy: null })
+    .where(eq(courses.id, courseId))
+    .run()
+  return { ok: true, lifecycle: next }
+}
+
+/** Discovery lists only live courses; a direct link reads the course whatever its state. */
+export function discoverableCourses(
+  trackId: number | null = null,
+  db: LearningHubDB = getDb(),
+): { id: number; title: string; slug: string | null }[] {
+  const rows = db
+    .select()
+    .from(courses)
+    .where(isNull(courses.retiredAt))
+    .orderBy(asc(courses.order))
+    .all()
+  return rows
+    .filter((row) => (trackId === null ? true : row.trackId === trackId))
+    .map((row) => ({ id: row.id, title: row.title, slug: row.slug }))
+}
+
+export interface CopyResult {
+  ok: true
+  courseId: number
+  deckId: number
+  plan: CopyPlan
+  units: number
+  lessons: number
+}
+
+/**
+ * A copy brings the structure as it stood and never a learner record: units and lessons are cloned,
+ * the deck is new, the state is draft, and `copied_from_id` records the source.
+ */
+export function copyCourse(
+  sourceId: number,
+  _input: { by: string; now?: number } = { by: 'teacher' },
+  db: LearningHubDB = getDb(),
+): CopyResult | ({ ok: false } & LifecycleFailure) {
+  const source = db.select().from(courses).where(eq(courses.id, sourceId)).all()[0]
+  if (!source) return { ok: false, code: 'not_found' }
+  const existingSlugs = db
+    .select({ slug: courses.slug })
+    .from(courses)
+    .all()
+    .map((row) => row.slug ?? '')
+  const sourceUnits = db.select().from(units).where(eq(units.courseId, sourceId)).all()
+  const sourceLessons = sourceUnits.flatMap((unit) =>
+    db.select().from(lessons).where(eq(lessons.unitId, unit.id)).all(),
+  )
+  const plan = planCopy(
+    {
+      courseId: String(sourceId),
+      title: source.title,
+      slug: source.slug,
+      deckId: source.deckId ?? null,
+      retired: source.retiredAt !== null,
+      lessonCount: sourceLessons.length,
+      cardCount: 0,
+      learnerCount: 0,
+      submissionCount: 0,
+      copyCount: 0,
+    },
+    existingSlugs,
+  )
+  const deck = db
+    .insert(decks)
+    .values({ name: `${source.title} (copy)` })
+    .returning({ id: decks.id })
+    .all()[0]!
+  const created = db
+    .insert(courses)
+    .values({
+      trackId: source.trackId,
+      title: plan.title,
+      slug: plan.slug,
+      description: source.description,
+      order: source.order,
+      deckId: deck.id,
+      copiedFromId: sourceId,
+    })
+    .returning({ id: courses.id })
+    .all()[0]!
+  let lessonCount = 0
+  for (const unit of sourceUnits) {
+    const newUnit = db
+      .insert(units)
+      .values({
+        courseId: created.id,
+        title: unit.title,
+        order: unit.order,
+        slug: unit.slug,
+        description: unit.description,
+      })
+      .returning({ id: units.id })
+      .all()[0]!
+    const rows = db.select().from(lessons).where(eq(lessons.unitId, unit.id)).all()
+    for (const lesson of rows) {
+      db.insert(lessons)
+        .values({
+          unitId: newUnit.id,
+          title: lesson.title,
+          type: lesson.type,
+          objective: lesson.objective,
+          bloomVerb: lesson.bloomVerb,
+          content: lesson.content,
+          skillId: lesson.skillId,
+          order: lesson.order,
+          slug: lesson.slug,
+          estMinutes: lesson.estMinutes,
+        })
+        .run()
+      lessonCount += 1
+    }
+  }
+  return {
+    ok: true,
+    courseId: created.id,
+    deckId: deck.id,
+    plan,
+    units: sourceUnits.length,
+    lessons: lessonCount,
+  }
+}
+
+/** The track keeps every course in position with a retired marker, plus the learner's own skips. */
+export function trackCourses(
+  trackId: number,
+  userId: string,
+  db: LearningHubDB = getDb(),
+): (TrackCourse & { marker: 'retired' | null; title: string })[] {
+  const rows = db.select().from(courses).where(eq(courses.trackId, trackId)).all()
+  const skips = db
+    .select()
+    .from(trackCourseSkips)
+    .where(and(eq(trackCourseSkips.trackId, trackId), eq(trackCourseSkips.userId, userId)))
+    .all()
+  const ordered = trackOrder(
+    rows.map((row) => ({
+      courseId: String(row.id),
+      position: row.order,
+      lifecycle: lifecycleOfRow(row),
+      skipped: skips.some((skipRow) => skipRow.courseId === row.id),
+    })),
+  )
+  return ordered.map((course) => ({
+    ...course,
+    title: rows.find((row) => String(row.id) === course.courseId)?.title ?? '',
+  }))
+}
+
+export function skipCourse(
+  input: { trackId: number; courseId: number; userId: string; now?: number },
+  db: LearningHubDB = getDb(),
+): { ok: true } | ({ ok: false } & LifecycleFailure) {
+  const row = db.select().from(courses).where(eq(courses.id, input.courseId)).all()[0]
+  if (!row) return { ok: false, code: 'not_found' }
+  if (row.retiredAt === null) return { ok: false, code: 'not_retired' }
+  const existing = db
+    .select()
+    .from(trackCourseSkips)
+    .where(
+      and(
+        eq(trackCourseSkips.trackId, input.trackId),
+        eq(trackCourseSkips.courseId, input.courseId),
+        eq(trackCourseSkips.userId, input.userId),
+      ),
+    )
+    .all()[0]
+  if (!existing) {
+    db.insert(trackCourseSkips)
+      .values({
+        trackId: input.trackId,
+        courseId: input.courseId,
+        userId: input.userId,
+        skippedAt: input.now ?? Date.now(),
+      })
+      .run()
+  }
+  return { ok: true }
+}
+
+export function trackSummary(
+  trackId: number,
+  userId: string,
+  completed: string[],
+  db: LearningHubDB = getDb(),
+): { complete: boolean; line: string; retired: boolean; courses: number } {
+  const list = trackCourses(trackId, userId, db)
+  return {
+    ...trackCompletion(list, completed),
+    retired: trackIsRetired(list),
+    courses: list.length,
+  }
+}
+
+/** A track is retired when every course in it is, so discovery does not offer a dead track. */
+export function trackRetired(trackId: number, db: LearningHubDB = getDb()): boolean {
+  const rows = db.select().from(courses).where(eq(courses.trackId, trackId)).all()
+  return trackIsRetired(
+    rows.map((row) => ({
+      courseId: String(row.id),
+      position: row.order,
+      lifecycle: lifecycleOfRow(row),
+    })),
+  )
+}
+
+export function trackExists(trackId: number, db: LearningHubDB = getDb()): boolean {
+  return db.select().from(tracks).where(eq(tracks.id, trackId)).all().length > 0
+}

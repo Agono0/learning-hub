@@ -1,0 +1,110 @@
+/**
+ * Retiring, copying and skipping (LMS-176 to LMS-179). GET reads one course's lifecycle or a track
+ * with its markers and the learner's skips; POST retires, un-retires, copies or records a skip.
+ */
+import { z } from 'zod'
+import {
+  copyCourse,
+  discoverableCourses,
+  lifecycleOf,
+  retireCourse,
+  skipCourse,
+  trackCourses,
+  trackSummary,
+  unretireCourse,
+} from '@learning-hub/db'
+import { readJson, withRoute } from '@/lib/api'
+
+/** Access declaration (PRM-080): a workspace route, denied by default. */
+export const access = {
+  visibility: 'workspace' as const,
+  capability: 'courses.lifecycle.manage',
+}
+
+const bodySchema = z.discriminatedUnion('action', [
+  z.object({
+    action: z.literal('retire'),
+    courseId: z.number().int().positive(),
+    reason: z.string().max(500),
+    note: z.string().max(500).optional(),
+    by: z.string().trim().min(1),
+  }),
+  z.object({
+    action: z.literal('unretire'),
+    courseId: z.number().int().positive(),
+  }),
+  z.object({
+    action: z.literal('copy'),
+    courseId: z.number().int().positive(),
+    by: z.string().trim().min(1),
+  }),
+  z.object({
+    action: z.literal('skip'),
+    trackId: z.number().int().positive(),
+    courseId: z.number().int().positive(),
+    userId: z.string().trim().min(1),
+  }),
+])
+
+const STATUS: Record<string, number> = {
+  not_found: 404,
+  already_retired: 409,
+  not_retired: 409,
+  reason_required: 400,
+  note_too_long: 400,
+}
+
+export const GET = withRoute(async (req: Request) => {
+  const params = new URL(req.url).searchParams
+  const trackId = Number(params.get('trackId'))
+  if (Number.isInteger(trackId) && trackId > 0) {
+    const userId = params.get('userId') ?? 'learner'
+    return Response.json({
+      ok: true,
+      courses: trackCourses(trackId, userId),
+      summary: trackSummary(trackId, userId, []),
+    })
+  }
+  const courseId = Number(params.get('courseId'))
+  if (Number.isInteger(courseId) && courseId > 0) {
+    const lifecycle = lifecycleOf(courseId)
+    if (!lifecycle) return Response.json({ ok: false, error: 'not_found' }, { status: 404 })
+    return Response.json({ ok: true, lifecycle })
+  }
+  return Response.json({ ok: true, discovery: discoverableCourses(null) })
+})
+
+export const POST = withRoute(async (req: Request) => {
+  const body = await readJson(req, bodySchema)
+  const fail = (error: { code: string; detail?: string }) =>
+    Response.json(
+      { ok: false, error: error.code, detail: { ...error, code: error.code } },
+      { status: STATUS[error.code] ?? 400 },
+    )
+  switch (body.action) {
+    case 'retire': {
+      const res = retireCourse(body.courseId, {
+        reason: body.reason,
+        note: body.note,
+        by: body.by,
+      })
+      return res.ok ? Response.json({ ...res, ok: true }) : fail(res)
+    }
+    case 'unretire': {
+      const res = unretireCourse(body.courseId)
+      return res.ok ? Response.json({ ...res, ok: true }) : fail(res)
+    }
+    case 'copy': {
+      const res = copyCourse(body.courseId, { by: body.by })
+      return 'ok' in res && res.ok ? Response.json({ ...res, ok: true }) : fail(res as never)
+    }
+    case 'skip': {
+      const res = skipCourse({
+        trackId: body.trackId,
+        courseId: body.courseId,
+        userId: body.userId,
+      })
+      return res.ok ? Response.json({ ok: true }) : fail(res)
+    }
+  }
+})

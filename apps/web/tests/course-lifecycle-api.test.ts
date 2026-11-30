@@ -1,0 +1,116 @@
+/** /api/curriculum/course-lifecycle: retire hides it, a direct link renders, copy is a draft. */
+import { beforeAll, describe, expect, it } from 'vitest'
+import { mkdtempSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+
+process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-lifeapi-')), 'r.db')
+
+let R: typeof import('../src/server/handlers/curriculum/course-lifecycle/route')
+let trackId = 0
+let courseId = 0
+const req = (body: unknown) =>
+  new Request('http://x/api', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(body),
+  })
+
+beforeAll(async () => {
+  const db = await import('@learning-hub/db')
+  const schema = await import('@learning-hub/db')
+  const client = db.getDb()
+  client.delete(schema.trackCourseSkips).run()
+  client.delete(schema.lessons).run()
+  client.delete(schema.units).run()
+  client.delete(schema.courses).run()
+  client.delete(schema.tracks).run()
+  trackId = client
+    .insert(schema.tracks)
+    .values({ title: 'Art', slug: 'art' })
+    .returning({ id: schema.tracks.id })
+    .all()[0]!.id
+  courseId = client
+    .insert(schema.courses)
+    .values({ trackId, title: 'Drawing', slug: 'drawing', order: 1 })
+    .returning({ id: schema.courses.id })
+    .all()[0]!.id
+  const unit = client
+    .insert(schema.units)
+    .values({ courseId, title: 'Line', order: 1 })
+    .returning({ id: schema.units.id })
+    .all()[0]!
+  client
+    .insert(schema.lessons)
+    .values({ unitId: unit.id, title: 'One', order: 1, createdAt: '' })
+    .run()
+  R = await import('../src/server/handlers/curriculum/course-lifecycle/route')
+})
+
+describe('the lifecycle route', () => {
+  it('declares its access', () => {
+    expect(R.access.visibility).toBe('workspace')
+    expect(R.access.capability).toBe('courses.lifecycle.manage')
+  })
+
+  it('retires with a reason, hides it from discovery and still renders a direct link', async () => {
+    const retired = await R.POST(
+      req({ action: 'retire', courseId, reason: 'replaced', note: 'new run', by: 'owner' }),
+    )
+    const body = (await retired.json()) as { ok: boolean; lifecycle: { retiredAt: number | null } }
+    expect(body.ok).toBe(true)
+    expect(body.lifecycle.retiredAt).not.toBeNull()
+    const discovery = (await (await R.GET(new Request('http://x/api'))).json()) as {
+      discovery: { id: number }[]
+    }
+    expect(discovery.discovery.map((course) => course.id)).not.toContain(courseId)
+    const direct = (await (
+      await R.GET(new Request(`http://x/api?courseId=${courseId}`))
+    ).json()) as { ok: boolean; lifecycle: { retiredReason: string | null } }
+    expect(direct.ok).toBe(true)
+    expect(direct.lifecycle.retiredReason).toBe('replaced')
+  })
+
+  it('refuses a missing reason and a second retirement', async () => {
+    const noReason = await R.POST(req({ action: 'retire', courseId, reason: '', by: 'owner' }))
+    expect(((await noReason.json()) as { error: string }).error).toBe('reason_required')
+    const again = await R.POST(req({ action: 'retire', courseId, reason: 'other', by: 'owner' }))
+    expect(again.status).toBe(409)
+  })
+
+  it('copies into a draft with its own slug and no learners', async () => {
+    const res = await R.POST(req({ action: 'copy', courseId, by: 'owner' }))
+    const body = (await res.json()) as {
+      ok: boolean
+      courseId: number
+      lessons: number
+      plan: { state: string; slug: string; leaves: string[]; line: string }
+    }
+    expect(body.ok).toBe(true)
+    expect(body.lessons).toBe(1)
+    expect(body.plan.state).toBe('draft')
+    expect(body.plan.slug).toBe('drawing-copy')
+    expect(body.plan.leaves).toContain('learnerProgress')
+    expect(body.plan.line).toContain('never do')
+  })
+
+  it('records a skip for a retired course and states it in the track', async () => {
+    const skipped = await R.POST(req({ action: 'skip', trackId, courseId, userId: 'sara' }))
+    expect(((await skipped.json()) as { ok: boolean }).ok).toBe(true)
+    const track = (await (
+      await R.GET(new Request(`http://x/api?trackId=${trackId}&userId=sara`))
+    ).json()) as { courses: { courseId: string; marker: string | null; skipped?: boolean }[] }
+    const row = track.courses.find((course) => course.courseId === String(courseId))!
+    expect(row.marker).toBe('retired')
+    expect(row.skipped).toBe(true)
+  })
+
+  it('un-retires and restores discovery', async () => {
+    const back = await R.POST(req({ action: 'unretire', courseId }))
+    expect(((await back.json()) as { ok: boolean }).ok).toBe(true)
+    const discovery = (await (await R.GET(new Request('http://x/api'))).json()) as {
+      discovery: { id: number }[]
+    }
+    expect(discovery.discovery.map((course) => course.id)).toContain(courseId)
+  })
+})

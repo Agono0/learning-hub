@@ -391,7 +391,16 @@ export const courses = table(
       .notNull()
       .default('open'),
     /** The course's own end date, named when an extension would pass it (LMS-168 rule 7). */
-    endsAt: integer('ends_at'),
+    endsAt:
+      integer(
+        'ends_at',
+      ) /** Retiring is a state change with a reason and a date; the row stays (LMS-176). */,
+    retiredAt: integer('retired_at'),
+    retiredReason: text('retired_reason'),
+    retiredBy: text('retired_by'),
+    /** The course this one was copied from, so a repeated run is visible (LMS-177). */
+    copiedFromId: integer('copied_from_id'),
+
     /** A course is listed and enrolable only once published; null means draft. */
     publishedAt: integer('published_at'),
     /** Archived after enrolment: progress stays readable, new lessons do not open. */
@@ -5755,3 +5764,21 @@ export const attemptRuns = table(
   (t) => [index('attempt_runs_attempt_idx').on(t.attemptId)],
 )
 export type AttemptRunRow = typeof attemptRuns.$inferSelect
+
+/** A learner's skip of a retired course inside a track (LMS-178), recorded so completion stays honest. */
+export const trackCourseSkips = table(
+  'track_course_skips',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    trackId: integer('track_id')
+      .notNull()
+      .references(() => tracks.id, { onDelete: 'cascade' }),
+    courseId: integer('course_id')
+      .notNull()
+      .references(() => courses.id, { onDelete: 'cascade' }),
+    userId: text('user_id').notNull(),
+    skippedAt: integer('skipped_at').notNull(),
+  },
+  (t) => [uniqueIndex('track_course_skips_idx').on(t.trackId, t.courseId, t.userId)],
+)
+export type TrackCourseSkipRow = typeof trackCourseSkips.$inferSelect

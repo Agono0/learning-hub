@@ -1,0 +1,302 @@
+'use client'
+
+/**
+ * Retiring, copying and skipping (spec LMS-176 to LMS-179). A teacher retires a course with a
+ * reason, un-retires it, or copies it into a draft that states what comes across and what does not.
+ * A learner sees the retired line on a direct link and can skip a retired course in a track.
+ */
+import React, { useCallback, useEffect, useState } from 'react'
+import { createTranslator } from '@learning-hub/core/i18n/index'
+import { Button, Panel } from '@/ui'
+import { apiGet, apiSend } from '@/lib/transport'
+
+export interface Lifecycle {
+  courseId: string
+  retiredAt: number | null
+  retiredReason: string | null
+  retiredBy: string | null
+}
+
+export interface CopyPlan {
+  sourceId: string
+  title: string
+  slug: string
+  state: string
+  copiedFromId: string
+  brings: readonly string[]
+  leaves: readonly string[]
+  line: string
+}
+
+export interface TrackCourseRow {
+  courseId: string
+  title: string
+  position: number
+  marker: 'retired' | null
+  skipped?: boolean
+  lifecycle: Lifecycle
+}
+
+const REASONS = ['replaced', 'outdated', 'seasonal', 'merged', 'other'] as const
+
+/** One plain line for a refusal. */
+export function lifecycleErrorKey(code: unknown): string {
+  if (code === 'reason_required') return 'l9.life.err.reason'
+  if (code === 'already_retired') return 'l9.life.err.already'
+  if (code === 'not_retired') return 'l9.life.err.not'
+  return 'l9.life.err.generic'
+}
+
+/** The retired line a direct link shows, with the reason in words. */
+export function RetiredLine({
+  lifecycle,
+  locale = 'en',
+}: {
+  lifecycle: Lifecycle
+  locale?: string
+}) {
+  const t = createTranslator(locale)
+  if (lifecycle.retiredAt === null) return null
+  return (
+    <p className="text-sm text-faint" data-testid="retired-line">
+      {t.t('l9.life.retired')}{' '}
+      {lifecycle.retiredReason ? t.t(`l9.life.reason.${lifecycle.retiredReason}`) : ''}
+    </p>
+  )
+}
+
+const field =
+  'w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur'
+
+export function CourseLifecyclePanel({
+  courseId,
+  trackId = null,
+  userId = null,
+  role = 'teacher',
+  locale = 'en',
+}: {
+  courseId: number | null
+  trackId?: number | null
+  userId?: string | null
+  role?: 'teacher' | 'learner'
+  locale?: string
+}) {
+  const t = createTranslator(locale)
+  const [lifecycle, setLifecycle] = useState<Lifecycle | null>(null)
+  const [plan, setPlan] = useState<CopyPlan | null>(null)
+  const [courses, setCourses] = useState<TrackCourseRow[]>([])
+  const [summary, setSummary] = useState<{ line: string; retired: boolean } | null>(null)
+  const [reason, setReason] = useState<string>('replaced')
+  const [note, setNote] = useState('')
+  const [load, setLoad] = useState<'loading' | 'error' | 'ok'>('loading')
+  const [message, setMessage] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+
+  const refresh = useCallback(async () => {
+    try {
+      if (courseId !== null) {
+        const res = await apiGet<{ lifecycle: Lifecycle }>(
+          `/api/curriculum/course-lifecycle?courseId=${courseId}`,
+        )
+        setLifecycle(res.lifecycle)
+      }
+      if (trackId !== null) {
+        const res = await apiGet<{
+          courses: TrackCourseRow[]
+          summary: { line: string; retired: boolean }
+        }>(`/api/curriculum/course-lifecycle?trackId=${trackId}&userId=${userId ?? 'learner'}`)
+        setCourses(res.courses)
+        setSummary(res.summary)
+      }
+      setLoad('ok')
+    } catch {
+      setLoad('error')
+    }
+  }, [courseId, trackId, userId])
+
+  useEffect(() => {
+    setLoad('loading')
+    void refresh()
+  }, [refresh])
+
+  if (courseId === null && trackId === null) return null
+
+  const act = async (fn: () => Promise<unknown>, done: string) => {
+    setBusy(true)
+    try {
+      await fn()
+      setMessage(t.t(done))
+      await refresh()
+    } catch (err) {
+      const code = (err as { detail?: { code?: string } })?.detail?.code
+      setMessage(t.t(lifecycleErrorKey(code)))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <Panel className="space-y-4 rounded-3xl" dir={t.dir}>
+      <div className="space-y-1">
+        <h2 className="text-base font-semibold">{t.t('l9.life.title')}</h2>
+        <p className="text-xs text-faint">{t.t('l9.life.intro')}</p>
+      </div>
+      <p role="status" aria-live="polite" className="min-h-5 text-sm text-faint">
+        {message}
+      </p>
+      {load === 'loading' ? (
+        <p role="status" className="text-sm text-faint">
+          {t.t('l9.life.loading')}
+        </p>
+      ) : load === 'error' ? (
+        <p role="alert" className="text-sm text-faint">
+          {t.t('l9.life.error')}
+        </p>
+      ) : (
+        <>
+          {lifecycle ? (
+            <section className="space-y-2">
+              <RetiredLine lifecycle={lifecycle} locale={locale} />
+              {role === 'teacher' ? (
+                lifecycle.retiredAt === null ? (
+                  <div className="flex flex-wrap items-end gap-2">
+                    <label className="space-y-1 text-xs text-faint">
+                      {t.t('l9.life.reasonLabel')}
+                      <select
+                        value={reason}
+                        onChange={(e) => setReason(e.target.value)}
+                        className={field}
+                      >
+                        {REASONS.map((code) => (
+                          <option key={code} value={code}>
+                            {t.t(`l9.life.reason.${code}`)}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <label className="min-w-0 flex-1 space-y-1 text-xs text-faint">
+                      {t.t('l9.life.note')}
+                      <input
+                        value={note}
+                        onChange={(e) => setNote(e.target.value)}
+                        className={field}
+                      />
+                    </label>
+                    <Button
+                      type="button"
+                      disabled={busy}
+                      onClick={() =>
+                        void act(
+                          () =>
+                            apiSend('/api/curriculum/course-lifecycle', 'POST', {
+                              action: 'retire',
+                              courseId,
+                              reason,
+                              note,
+                              by: role,
+                            }),
+                          'l9.life.retiredDone',
+                        )
+                      }
+                    >
+                      {t.t('l9.life.retire')}
+                    </Button>
+                  </div>
+                ) : (
+                  <Button
+                    type="button"
+                    disabled={busy}
+                    onClick={() =>
+                      void act(
+                        () =>
+                          apiSend('/api/curriculum/course-lifecycle', 'POST', {
+                            action: 'unretire',
+                            courseId,
+                          }),
+                        'l9.life.unretiredDone',
+                      )
+                    }
+                  >
+                    {t.t('l9.life.unretire')}
+                  </Button>
+                )
+              ) : null}
+              {role === 'teacher' ? (
+                <div className="space-y-2">
+                  <Button
+                    type="button"
+                    disabled={busy}
+                    onClick={() =>
+                      void act(async () => {
+                        const res = await apiSend<{ plan: CopyPlan }>(
+                          '/api/curriculum/course-lifecycle',
+                          'POST',
+                          { action: 'copy', courseId, by: role },
+                        )
+                        setPlan(res.plan)
+                      }, 'l9.life.copied')
+                    }
+                  >
+                    {t.t('l9.life.copy')}
+                  </Button>
+                  {plan ? (
+                    <div className="space-y-1 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-xs">
+                      <p>{plan.line}</p>
+                      <p className="text-faint">
+                        {t.t('l9.life.brings')}: {plan.brings.join(', ')}
+                      </p>
+                      <p className="text-faint">
+                        {t.t('l9.life.leaves')}: {plan.leaves.join(', ')}
+                      </p>
+                    </div>
+                  ) : null}
+                </div>
+              ) : null}
+            </section>
+          ) : null}
+          {courses.length > 0 ? (
+            <section className="space-y-2">
+              <h3 className="text-sm font-medium">{t.t('l9.life.track')}</h3>
+              <ul className="space-y-1">
+                {courses.map((course) => (
+                  <li
+                    key={course.courseId}
+                    className="flex flex-wrap items-center gap-2 rounded-2xl border border-white/10 bg-white/5 px-4 py-2 text-xs"
+                  >
+                    <span className="min-w-0 flex-1">
+                      {course.position}. {course.title}
+                      {course.marker === 'retired' ? ` · ${t.t('l9.life.marker')}` : ''}
+                      {course.skipped ? ` · ${t.t('l9.life.skipped')}` : ''}
+                    </span>
+                    {role === 'learner' && course.marker === 'retired' && !course.skipped ? (
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() =>
+                          void act(
+                            () =>
+                              apiSend('/api/curriculum/course-lifecycle', 'POST', {
+                                action: 'skip',
+                                trackId,
+                                courseId: Number(course.courseId),
+                                userId: userId ?? 'learner',
+                              }),
+                            'l9.life.skippedDone',
+                          )
+                        }
+                        className="rounded-xl px-2 py-1 text-xs text-faint transition hover:text-current"
+                      >
+                        {t.t('l9.life.skip')}
+                      </button>
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+              {summary ? <p className="text-xs text-faint">{summary.line}</p> : null}
+            </section>
+          ) : null}
+        </>
+      )}
+    </Panel>
+  )
+}

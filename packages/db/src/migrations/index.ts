@@ -109,6 +109,8 @@ import { markCorrectionsMigration } from './173-mark-corrections'
 import { courseGradebookMigration } from './174-course-gradebook'
 import { assignmentExtensionsMigration } from './175-assignment-extensions'
 import { accommodationReviewsMigration } from './176-accommodation-reviews'
+import { courseLifecycleMigration } from './177-course-lifecycle'
+import { trackCourseSkipsMigration } from './178-track-course-skips'
 import type { Migration } from './runner'
 import { plansUsageMigration } from './042-plans-usage'
 import { planLifecycleMigration } from './043-plan-lifecycle'
@@ -234,6 +236,8 @@ export const MIGRATIONS: readonly Migration[] = [
   courseGradebookMigration,
   assignmentExtensionsMigration,
   accommodationReviewsMigration,
+  courseLifecycleMigration,
+  trackCourseSkipsMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
