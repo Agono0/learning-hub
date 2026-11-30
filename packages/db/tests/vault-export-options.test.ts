@@ -67,6 +67,18 @@ describe('flat export', () => {
   })
 })
 
+describe('link style', () => {
+  it('writes standard Markdown links when asked', async () => {
+    const { db, workspaceId, v } = await seed()
+    const text = (o: object) =>
+      Object.values(unzipSync(v.exportStoredVault(workspaceId, db, o).bytes))
+        .map((b) => strFromU8(b))
+        .join('\n')
+    expect(text({ linkStyle: 'markdown' })).not.toMatch(/\[\[[^\]]*\]\]/)
+    expect(text({ linkStyle: 'wikilink' })).toMatch(/\[\[/)
+  })
+})
+
 describe('subtree export', () => {
   it('keeps only the page and its descendants, with the root at top level', async () => {
     const { db, workspaceId, v, child } = await seed()

@@ -16,6 +16,9 @@ export const GET = withRoute(async (req: Request) =>
     const layout = params.get('layout')
     if (layout !== null && layout !== 'flat' && layout !== 'folders')
       throw new ApiError(400, 'layout must be folders or flat')
+    const links = params.get('links')
+    if (links !== null && links !== 'wikilink' && links !== 'markdown')
+      throw new ApiError(400, 'links must be wikilink or markdown')
     const rootPageId = params.get('rootPageId') ?? undefined
     if (rootPageId !== undefined && !/^[0-9A-HJKMNP-TV-Z]{26}$/.test(rootPageId))
       throw new ApiError(400, 'rootPageId must be a page id')
@@ -24,6 +27,7 @@ export const GET = withRoute(async (req: Request) =>
       throw new ApiError(400, 'descendants must be 0 or 1')
     const out = exportStoredVault(pageScope(req), undefined, {
       layout: layout === 'flat' ? 'flat' : 'folders',
+      linkStyle: links === 'markdown' ? 'markdown' : 'wikilink',
       rootPageId,
       descendants: descendants !== '0',
     })

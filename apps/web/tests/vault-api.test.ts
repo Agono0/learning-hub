@@ -391,6 +391,8 @@ it('exports flat, and only one subtree, through query parameters', async () => {
   expect(await names(`&rootPageId=${child.id}&layout=flat`)).toEqual(['Child.md'])
   expect(await names(`&rootPageId=${root.id}&descendants=0`)).toEqual(['Root.md'])
   expect((await H.exp.GET(req(`vault/export?${scope}&descendants=2`))).status).toBe(400)
+  expect((await H.exp.GET(req(`vault/export?${scope}&links=markdown`))).status).toBe(200)
+  expect((await H.exp.GET(req(`vault/export?${scope}&links=html`))).status).toBe(400)
   expect((await H.exp.GET(req(`vault/export?${scope}&layout=zigzag`))).status).toBe(400)
   expect((await H.exp.GET(req(`vault/export?${scope}&rootPageId=nope`))).status).toBe(400)
 })

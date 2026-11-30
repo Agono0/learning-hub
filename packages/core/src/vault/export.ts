@@ -40,6 +40,7 @@ import {
   stemOf,
 } from './paths'
 import { buildFrontmatter, propertiesToFrontmatter, type FrontmatterValue } from './frontmatter-out'
+import { wikilinksToMarkdownLinks, type LinkStyle } from './export-links'
 import { blocksToVaultMarkdown, findAmbiguousTitles, type BodyContext } from './export-body'
 import { rewriteLinks } from './wikilinks'
 import { serializeJsonCanvas } from './jsoncanvas'
@@ -55,6 +56,8 @@ export interface VaultExportInput {
   canvases: readonly VaultExportCanvas[]
   /** `folders` (default) mirrors the page tree as folders; `flat` puts every page in the root. */
   layout?: 'folders' | 'flat'
+  /** `wikilink` (default) writes `[[links]]`; `markdown` writes standard `[text](path.md)` links. */
+  linkStyle?: LinkStyle
   /** Export time; only written to the manifest and used as the file time in the zip. */
   now: Date
 }
@@ -161,6 +164,13 @@ export function buildVaultArchive(input: VaultExportInput): VaultExportResult {
     const body = blocks
       ? blocksToVaultMarkdown(defaultRegistry, blocks, ctx)
       : markdownAttachmentLinks(page.markdown, filePaths)
+    const linked =
+      input.linkStyle === 'markdown'
+        ? wikilinksToMarkdownLinks(body, {
+            pagePaths: [...pagePaths.values()],
+            filePaths: [...filePaths.values()],
+          })
+        : body
     const stem = stemOf(path)
     const text =
       pageFrontmatter(
@@ -169,7 +179,7 @@ export function buildVaultArchive(input: VaultExportInput): VaultExportResult {
         issues,
         path,
         flat && page.parentId && exportedIds.has(page.parentId) ? page.parentId : null,
-      ) + (body === '' ? '' : `${body}`)
+      ) + (linked === '' ? '' : `${linked}`)
     zip[path] = [
       strToU8(text.endsWith('\n') || text === '' ? text : `${text}\n`),
       { ...opts, level: 6 },

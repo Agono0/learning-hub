@@ -1312,4 +1312,7 @@ export const en: Record<string, string> = {
   'vault.canvas.zoomLevel': 'Zoom {percent}%',
   'vault.canvas.zoomOut': 'Zoom out',
   'vault.export.withDescendants': 'Include the sub-pages',
+  'vault.export.links': 'Link style',
+  'vault.export.linksMarkdown': 'Markdown links (text)',
+  'vault.export.linksWiki': 'Wikilinks ([[Note]])',
 }

@@ -1289,4 +1289,7 @@ export const ar: Record<string, string> = {
   'vault.canvas.zoomLevel': 'التكبير {percent}%',
   'vault.canvas.zoomOut': 'تصغير',
   'vault.export.withDescendants': 'تضمين الصفحات الفرعية',
+  'vault.export.links': 'نمط الروابط',
+  'vault.export.linksMarkdown': 'روابط ماركداون (نص)',
+  'vault.export.linksWiki': 'روابط ويكي ([[ملاحظة]])',
 }

@@ -399,6 +399,8 @@ export function deleteWorkspaceCanvas(
 export interface VaultExportOptions {
   /** `folders` mirrors the tree as folders (default); `flat` writes every note to the root. */
   layout?: 'folders' | 'flat'
+  /** `markdown` writes standard `[text](path.md)` links instead of `[[wikilinks]]`. */
+  linkStyle?: 'wikilink' | 'markdown'
   /** Export only this page and its descendants. Canvases and files follow what they use. */
   rootPageId?: string
   /** With `rootPageId`: false exports that one page only, without its descendants (default true). */
@@ -501,6 +503,7 @@ export function exportStoredVault(
     files,
     canvases,
     layout: options.layout,
+    linkStyle: options.linkStyle,
     now: new Date(),
   })
 }

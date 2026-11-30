@@ -57,6 +57,8 @@ export function bytesToBase64(bytes: Uint8Array): string {
 
 export interface VaultExportChoice {
   layout?: 'folders' | 'flat'
+  /** `markdown` writes standard Markdown links instead of wikilinks. */
+  links?: 'wikilink' | 'markdown'
   /** Export only this page and its descendants. */
   rootPageId?: string
   /** With rootPageId: false exports the page alone, without its descendants. */
@@ -68,6 +70,8 @@ export const downloadVault = (workspaceId: string, choice: VaultExportChoice = {
       'export',
       workspaceId,
       `${choice.layout === 'flat' ? '&layout=flat' : ''}${
+        choice.links === 'markdown' ? '&links=markdown' : ''
+      }${
         choice.rootPageId ? `&rootPageId=${encodeURIComponent(choice.rootPageId)}` : ''
       }${choice.rootPageId && choice.descendants === false ? '&descendants=0' : ''}`,
     ),

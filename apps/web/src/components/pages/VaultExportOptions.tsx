@@ -28,6 +28,7 @@ export function VaultExportOptions({
 }) {
   const { t } = createTranslator(useStoredSetting<string>('language.locale'))
   const [layout, setLayout] = useState<'folders' | 'flat'>('folders')
+  const [links, setLinks] = useState<'wikilink' | 'markdown'>('wikilink')
   const [root, setRoot] = useState('')
   const [withKids, setWithKids] = useState(true)
   return (
@@ -42,6 +43,18 @@ export function VaultExportOptions({
         >
           <option value="folders">{t('vault.export.folders')}</option>
           <option value="flat">{t('vault.export.flat')}</option>
+        </select>
+      </label>
+      <label className="grid gap-1">
+        {t('vault.export.links')}
+        <select
+          aria-label={t('vault.export.links')}
+          className={field}
+          value={links}
+          onChange={(e) => setLinks(e.target.value === 'markdown' ? 'markdown' : 'wikilink')}
+        >
+          <option value="wikilink">{t('vault.export.linksWiki')}</option>
+          <option value="markdown">{t('vault.export.linksMarkdown')}</option>
         </select>
       </label>
       <label className="grid gap-1">
@@ -80,6 +93,7 @@ export function VaultExportOptions({
           run(async () => {
             await downloadVault(workspaceId, {
               layout,
+              links,
               rootPageId: root || undefined,
               descendants: withKids,
             })
