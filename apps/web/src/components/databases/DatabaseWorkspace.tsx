@@ -57,6 +57,7 @@ export function DatabaseWorkspace() {
   const [offset, setOffset] = useState(0),
     [search, setSearch] = useState(''),
     [error, setError] = useState(''),
+    [loading, setLoading] = useState(false),
     [busy, setBusy] = useState(false)
   const [propertyType, setPropertyType] = useState<PropertyType>('text'),
     [propertyName, setPropertyName] = useState('')
@@ -130,6 +131,7 @@ export function DatabaseWorkspace() {
     }
     let alive = true
     const n = ++sequence.current
+    setLoading(true)
     databaseRequest<{ database: DatabaseState }>(`databases/${id}`, scope)
       .then(async ({ database: d }) => {
         const selected = d.views.some((v) => v.id === viewId) ? viewId : d.defaultViewId
@@ -155,6 +157,9 @@ export function DatabaseWorkspace() {
       })
       .catch((e) => {
         if (alive) setError(e.message)
+      })
+      .finally(() => {
+        if (alive && n === sequence.current) setLoading(false)
       })
     return () => {
       alive = false
@@ -261,6 +266,12 @@ export function DatabaseWorkspace() {
           {error}
         </p>
       )}
+      {loading &&
+        (view === undefined || !['calendar', 'timeline', 'chart'].includes(view.layout)) && (
+          <p role="status" className="mb-4 text-sm opacity-70">
+            {t('database.workspace.loadingRows')}
+          </p>
+        )}
       <fieldset disabled={busy} className="mb-5 flex min-w-0 flex-wrap items-end gap-3">
         <legend className="sr-only">{t('database.workspace.chooseCollection')}</legend>
         <label className="grid min-w-0 gap-1">
