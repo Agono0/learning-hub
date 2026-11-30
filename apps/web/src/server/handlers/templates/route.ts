@@ -1,0 +1,153 @@
+/**
+ * Page templates (spec 04 PGS-006, PGS-123).
+ *
+ * GET  /api/templates?workspaceId=            the templates of this workspace
+ * POST /api/templates?workspaceId=  { action: 'save', title, body, category?, variables? }
+ * POST /api/templates?workspaceId=  { action: 'save-from-page', pageId, title, category? }
+ * POST /api/templates?workspaceId=  { action: 'create-page', templateId, values? }
+ *   Saving from a page copies its body into a template; a page with more than 200 descendants is
+ *   refused with the count, because a template that large is a workspace. Creating a page renders
+ *   the variables and refuses when a required one has no value, naming the field.
+ */
+import { z } from 'zod'
+import {
+  deletePageTemplate,
+  getPageTemplate,
+  getStoredPage,
+  listPageTemplates,
+  listStoredPages,
+  createStoredPage,
+  savePageTemplate,
+} from '@learning-hub/db'
+import {
+  renderTemplate,
+  templateFormVariables,
+  templateReady,
+} from '@learning-hub/core/templates/variables'
+import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
+import { pageScope } from '../pages/_collab'
+
+/** A template from a page with more descendants than this is refused with the count. */
+export const MAX_TEMPLATE_DESCENDANTS = 200
+
+const variable = z
+  .object({
+    name: z.string().min(1).max(60),
+    type: z.enum(['text', 'date', 'number', 'person', 'page']),
+    default: z.string().max(2000).optional(),
+    prompt: z.string().max(200).optional(),
+    required: z.boolean().optional(),
+  })
+  .strict()
+
+const body = z.discriminatedUnion('action', [
+  z
+    .object({
+      action: z.literal('save'),
+      title: z.string().min(1).max(200),
+      body: z.string().max(200_000),
+      category: z.string().max(60).optional(),
+      variables: z.array(variable).max(50).optional(),
+    })
+    .strict(),
+  z
+    .object({
+      action: z.literal('save-from-page'),
+      pageId: z.string().min(1),
+      title: z.string().min(1).max(200),
+      category: z.string().max(60).optional(),
+    })
+    .strict(),
+  z
+    .object({
+      action: z.literal('create-page'),
+      templateId: z.string().min(1),
+      values: z.record(z.string(), z.string().max(4000)).optional(),
+    })
+    .strict(),
+])
+
+const querySchema = z.object({ workspaceId: z.string().optional() }).strict()
+
+/** How many pages sit under `pageId`, so a template cannot swallow a workspace. */
+function descendants(workspaceId: string, pageId: string): number {
+  const pages = listStoredPages(workspaceId)
+  let count = 0
+  let frontier = [pageId]
+  while (frontier.length > 0) {
+    const next: string[] = []
+    for (const page of pages) {
+      if (page.parentId && frontier.includes(page.parentId)) {
+        count += 1
+        next.push(page.id)
+      }
+    }
+    frontier = next
+  }
+  return count
+}
+
+export const GET = withRoute(async (req: Request) => {
+  const workspaceId = pageScope(req)
+  readQuery(req, querySchema)
+  return Response.json({ templates: listPageTemplates(workspaceId) })
+})
+
+export const POST = withRoute(async (req: Request) => {
+  const workspaceId = pageScope(req)
+  const input = await readJson(req, body)
+
+  if (input.action === 'save') {
+    const template = savePageTemplate({
+      id: `tpl-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
+      workspaceId,
+      title: input.title,
+      category: input.category,
+      body: input.body,
+      variables: input.variables,
+    })
+    return Response.json({ template }, { status: 201 })
+  }
+
+  if (input.action === 'save-from-page') {
+    const stored = getStoredPage(input.pageId, workspaceId)
+    const under = descendants(workspaceId, input.pageId)
+    if (under > MAX_TEMPLATE_DESCENDANTS) {
+      throw new ApiError(400, 'template too large', {
+        messageId: 'template.save.too-large',
+        count: under,
+        limit: MAX_TEMPLATE_DESCENDANTS,
+      })
+    }
+    const template = savePageTemplate({
+      id: `tpl-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
+      workspaceId,
+      title: input.title,
+      category: input.category,
+      body: stored.markdown ?? '',
+      variables: templateFormVariables(stored.markdown ?? ''),
+    })
+    return Response.json({ template }, { status: 201 })
+  }
+
+  const template = getPageTemplate(input.templateId, workspaceId)
+  if (!template) throw new ApiError(404, 'template not found')
+  const render = renderTemplate(template.body, template.variables, input.values ?? {})
+  if (!templateReady(render)) {
+    throw new ApiError(400, 'a required variable is empty', {
+      messageId: 'template.create.required',
+      fields: render.problems.map((p) => p.name),
+    })
+  }
+  const page = createStoredPage({ workspaceId, title: template.title, markdown: render.body })
+  return Response.json({ page, unfilled: render.unfilled }, { status: 201 })
+})
+
+const deleteQuery = z.object({ workspaceId: z.string().optional(), id: z.string().min(1) }).strict()
+
+export const DELETE = withRoute(async (req: Request) => {
+  const workspaceId = pageScope(req)
+  const query = readQuery(req, deleteQuery)
+  if (!deletePageTemplate(query.id, workspaceId)) throw new ApiError(404, 'template not found')
+  return Response.json({ deleted: true })
+})

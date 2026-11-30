@@ -29,6 +29,7 @@ import { PageSlugPanel } from './PageSlugPanel'
 import { WorkspaceHomePanel } from './WorkspaceHomePanel'
 import { AuditLogPanel } from './AuditLogPanel'
 import { LinkTypesPanel } from './LinkTypesPanel'
+import { TemplateGalleryPanel } from './TemplateGallery'
 import { PageIdentityPanel } from './PageIdentityPanel'
 import { WorkspaceBackupPanel } from './WorkspaceBackupPanel'
 import { BackupHealthPanel } from './BackupHealth'
@@ -1098,6 +1099,12 @@ export function PageWorkspace() {
                   <LinkTypesPanel
                     workspaceId={workspaceId}
                     pageId={detail.page.id}
+                    t={(key, params) => translator.t(key, params)}
+                  />
+                  <TemplateGalleryPanel
+                    workspaceId={workspaceId}
+                    pageId={detail.page.id}
+                    onCreatedPage={(id) => void openPage(id)}
                     t={(key, params) => translator.t(key, params)}
                   />
                   <PageSlugPanel

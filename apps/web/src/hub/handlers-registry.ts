@@ -244,6 +244,8 @@ import * as threadsIdReopen from '../server/handlers/threads/[id]/reopen/route'
 import * as pagesIdPermissions from '../server/handlers/pages/[id]/permissions/route'
 import * as pagesIdGrants from '../server/handlers/pages/[id]/grants/route'
 import * as linkIndexDiagnostics from '../server/handlers/link-index/diagnostics/route'
+// L2: saved page templates (spec 04 PGS-006, PGS-123).
+import * as templatesRoute from '../server/handlers/templates/route'
 import * as backupRun from '../server/handlers/backup/run/route'
 import * as backupWorkspace from '../server/handlers/backup/workspace/route'
 import * as backupSchedule from '../server/handlers/backup/schedule/route'
@@ -980,6 +982,7 @@ add('pages/[id]/suggestions/[suggestionId]/accept', pagesIdSuggestionAccept)
 add('pages/[id]/suggestions/[suggestionId]/reject', pagesIdSuggestionReject)
 add('pages/[id]/grants', pagesIdGrants)
 add('link-index/diagnostics', linkIndexDiagnostics)
+add('templates', templatesRoute)
 
 add('backup/run', backupRun)
 add('backup/workspace', backupWorkspace)
