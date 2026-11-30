@@ -2,9 +2,9 @@
  * Page permission settings (spec 04 PGS-321, PGS-322): inheritance and the link row. The rules
  * live in `@learning-hub/core/pages/share-inheritance` and `link-access`; this file stores them.
  */
-import { eq } from 'drizzle-orm'
+import { and, asc, eq } from 'drizzle-orm'
 import { getDb, type LearningHubDB } from '../index'
-import { pagePermissionSettings } from '../schema'
+import { pagePermissionSettings, pageShareGrants } from '../schema'
 
 export interface PagePermissionRecord {
   pageId: string
@@ -112,4 +112,93 @@ export function rotatePageLink(
   opts: { db?: LearningHubDB; now?: number } = {},
 ): PagePermissionRecord {
   return upsert(input.pageId, { linkAddress: input.address }, opts)
+}
+
+export interface PageGrantRecord {
+  pageId: string
+  principalId: string
+  level: 'full' | 'edit' | 'comment' | 'view'
+  createdAt: number
+}
+
+const toGrant = (row: typeof pageShareGrants.$inferSelect): PageGrantRecord => ({
+  pageId: row.pageId,
+  principalId: row.principalId,
+  level: row.level,
+  createdAt: row.createdAt,
+})
+
+/** Direct rows of a page, oldest first so the dialog keeps a stable order. */
+export function listPageGrants(
+  pageId: string,
+  opts: { db?: LearningHubDB } = {},
+): PageGrantRecord[] {
+  const db = opts.db ?? getDb()
+  return db
+    .select()
+    .from(pageShareGrants)
+    .where(eq(pageShareGrants.pageId, pageId))
+    .orderBy(asc(pageShareGrants.createdAt))
+    .all()
+    .map(toGrant)
+}
+
+/** One person's direct level, or null when they only reach the page another way. */
+export function getPageGrant(
+  input: { pageId: string; principalId: string },
+  opts: { db?: LearningHubDB } = {},
+): PageGrantRecord | null {
+  const db = opts.db ?? getDb()
+  const row = db
+    .select()
+    .from(pageShareGrants)
+    .where(
+      and(
+        eq(pageShareGrants.pageId, input.pageId),
+        eq(pageShareGrants.principalId, input.principalId),
+      ),
+    )
+    .all()[0]
+  return row ? toGrant(row) : null
+}
+
+/** Adding someone or changing their level is one upsert; the row keeps its first createdAt. */
+export function setPageGrant(
+  input: { pageId: string; principalId: string; level: PageGrantRecord['level'] },
+  opts: { db?: LearningHubDB; now?: number } = {},
+): PageGrantRecord {
+  const db = opts.db ?? getDb()
+  const now = opts.now ?? Date.now()
+  db.insert(pageShareGrants)
+    .values({
+      pageId: input.pageId,
+      principalId: input.principalId,
+      level: input.level,
+      createdAt: now,
+    })
+    .onConflictDoUpdate({
+      target: [pageShareGrants.pageId, pageShareGrants.principalId],
+      set: { level: input.level },
+    })
+    .run()
+  const saved = getPageGrant(input, { db })
+  if (!saved) throw new Error('grant upsert returned no row')
+  return saved
+}
+
+export function removePageGrant(
+  input: { pageId: string; principalId: string },
+  opts: { db?: LearningHubDB } = {},
+): boolean {
+  const db = opts.db ?? getDb()
+  const result = db
+    .delete(pageShareGrants)
+    .where(
+      and(
+        eq(pageShareGrants.pageId, input.pageId),
+        eq(pageShareGrants.principalId, input.principalId),
+      ),
+    )
+    .run()
+  return result.changes > 0
 }

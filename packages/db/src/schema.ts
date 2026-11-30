@@ -4414,3 +4414,25 @@ export const pagePermissionSettings = table('page_permission_settings', {
   updatedAt: integer('updated_at').notNull(),
 })
 export type PagePermissionSettingsRow = typeof pagePermissionSettings.$inferSelect
+
+/**
+ * Direct share rows (PGS-320, PGS-322): one person's level on one page, which the share dialog
+ * lists and an approved access request writes. Inherited rows are not stored here; they are read
+ * from the parent chain, so a break copies nothing and a restore deletes nothing.
+ */
+export const pageShareGrants = table(
+  'page_share_grants',
+  {
+    pageId: text('page_id')
+      .notNull()
+      .references(() => workspacePages.id, { onDelete: 'cascade' }),
+    principalId: text('principal_id').notNull(),
+    level: text('level').$type<'full' | 'edit' | 'comment' | 'view'>().notNull().default('view'),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.pageId, t.principalId] }),
+    index('page_share_grants_principal_idx').on(t.principalId),
+  ],
+)
+export type PageShareGrantRow = typeof pageShareGrants.$inferSelect
