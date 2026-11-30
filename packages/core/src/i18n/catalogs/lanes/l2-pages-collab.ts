@@ -248,6 +248,16 @@ export const en: Record<string, string> = {
   'slug.saved': 'The address is now {path}.',
   'slug.retired': '{slug} now redirects here.',
   'slug.failed': 'The address could not be saved.',
+  'home.title': 'Workspace home',
+  'home.section.continue': 'Continue',
+  'home.section.today': 'Today',
+  'home.section.favorites': 'Favorites',
+  'home.section.recent': 'Recent',
+  'home.section.catch-up': 'Catch up',
+  'home.section.reviews-due': 'Reviews due',
+  'home.section.reminders': 'Reminders',
+  'home.start': 'This workspace is empty. Start with a page.',
+  'home.failed': 'The home could not be read.',
 }
 
 export const ar: Record<string, string> = {
@@ -493,4 +503,14 @@ export const ar: Record<string, string> = {
   'slug.saved': 'العنوان الآن {path}.',
   'slug.retired': '{slug} يعيد التوجيه إلى هنا الآن.',
   'slug.failed': 'تعذر حفظ العنوان.',
+  'home.title': 'صفحة مساحة العمل',
+  'home.section.continue': 'تابع',
+  'home.section.today': 'اليوم',
+  'home.section.favorites': 'المفضلة',
+  'home.section.recent': 'الأحدث',
+  'home.section.catch-up': 'لحاق',
+  'home.section.reviews-due': 'مراجعات مستحقة',
+  'home.section.reminders': 'تذكيرات',
+  'home.start': 'مساحة العمل فارغة. ابدأ بصفحة.',
+  'home.failed': 'تعذر قراءة الصفحة الرئيسية.',
 }
