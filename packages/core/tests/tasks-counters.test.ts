@@ -4,7 +4,12 @@
  * run anywhere in history; zero-count days don't extend).
  */
 import { describe, expect, it } from 'vitest'
-import { counterStreak, counterTotal, counterTotalTaps } from '../src/tasks/counters'
+import {
+  counterStreak,
+  countSkippedLogs,
+  counterTotal,
+  counterTotalTaps,
+} from '../src/tasks/counters'
 
 const TODAY = '2026-11-22'
 const day = (offset: number, count = 1): { day: string; count: number } => ({
@@ -65,5 +70,51 @@ describe('counterTotal', () => {
   it('sums every tap', () => {
     expect(counterTotal([day(0, 3), day(-1, 2)])).toBe(5)
     expect(counterTotalTaps([day(0, 3), day(-1, 2)])).toBe(5)
+  })
+})
+
+describe('hardened counter math (L8, spec 16/116 CNW-001)', () => {
+  const L = (...a: [string, number][]) => a.map(([day, count]) => ({ day, count }))
+  const T = '2026-11-30'
+
+  it('a malformed day row is skipped, not thrown', () => {
+    const logs = L(['nope', 1], ['2026-11-30T10:00:00Z', 1], ['2026-11-30', 1], ['2026-11-29', 1])
+    expect(counterStreak(logs, T)).toEqual({ current: 2, best: 2, totalDays: 2 })
+    expect(countSkippedLogs(logs)).toBe(2)
+  })
+
+  it('a malformed today yields an empty result, not a throw', () => {
+    expect(counterStreak(L(['2026-11-30', 1]), '30/11/2026')).toEqual({
+      current: 0,
+      best: 0,
+      totalDays: 0,
+    })
+  })
+
+  it('future days do not raise best or total days', () => {
+    expect(counterStreak(L(['2026-12-05', 1], ['2026-12-04', 1]), T)).toEqual({
+      current: 0,
+      best: 0,
+      totalDays: 0,
+    })
+  })
+
+  it('NaN, fractional and negative counts are skipped and totals stay whole', () => {
+    const logs = L(
+      ['2026-11-30', Number.NaN],
+      ['2026-11-29', 0.5],
+      ['2026-11-28', -1],
+      ['2026-11-27', 3],
+    )
+    expect(counterTotalTaps(logs)).toBe(3)
+    expect(counterStreak(logs, T)).toEqual({ current: 0, best: 1, totalDays: 1 })
+    expect(countSkippedLogs(logs)).toBe(3)
+  })
+
+  it('still counts across a month and a leap day', () => {
+    expect(
+      counterStreak(L(['2028-03-01', 1], ['2028-02-29', 1], ['2028-02-28', 1]), '2028-03-01')
+        .current,
+    ).toBe(3)
   })
 })
