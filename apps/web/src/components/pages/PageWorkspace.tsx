@@ -29,6 +29,7 @@ import { PageSlugPanel } from './PageSlugPanel'
 import { WorkspaceHomePanel } from './WorkspaceHomePanel'
 import { AuditLogPanel } from './AuditLogPanel'
 import { LinkTypesPanel } from './LinkTypesPanel'
+import { PageIdentityPanel } from './PageIdentityPanel'
 import { HistoryPanel } from './HistoryPanel'
 import { SyncStatusBar } from './SyncStatusBar'
 import { LearningPathPanel } from './LearningPathPanel'
@@ -1067,6 +1068,12 @@ export function PageWorkspace() {
                   <AuditLogPanel
                     workspaceId={workspaceId}
                     pageId={detail.page.id}
+                    t={(key, params) => translator.t(key, params)}
+                  />
+                  <PageIdentityPanel
+                    workspaceId={workspaceId}
+                    page={detail.page}
+                    onSaved={(page) => setDetail({ ...detail, page: { ...detail.page, ...page } })}
                     t={(key, params) => translator.t(key, params)}
                   />
                   <LinkTypesPanel

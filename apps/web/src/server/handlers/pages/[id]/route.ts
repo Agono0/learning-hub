@@ -6,12 +6,24 @@ import {
   updateStoredPage,
 } from '@learning-hub/db'
 import { auditActionFor } from '@learning-hub/core/pages/audit'
+import {
+  COVER_KINDS,
+  PAGE_ICON_MAX,
+  parsePageCover,
+  parsePageIcon,
+} from '@learning-hub/core/pages/identity'
 import { readJson, withRoute } from '@/lib/api'
 import { pageAction, pageScope } from '../route'
 const patch = z
   .object({
     title: z.string().max(4096).optional(),
-    icon: z.string().max(16).nullable().optional(),
+    icon: z.string().max(PAGE_ICON_MAX).nullable().optional(),
+    // A cover is a small record, so a bad one is refused instead of stored and guessed at later.
+    cover: z
+      .object({ kind: z.enum(COVER_KINDS), value: z.string().min(1).max(500) })
+      .strict()
+      .nullable()
+      .optional(),
     locked: z.boolean().optional(),
     markdown: z.string().max(500000).optional(),
   })
@@ -26,6 +38,11 @@ export const PATCH = withRoute(async (req: Request, ctx: Context) => {
     body = await readJson(req, patch)
   return pageAction(() => {
     const workspaceId = pageScope(req)
+    // An icon or a cover that cannot be painted is refused, never quietly stored as nothing.
+    if (body.icon != null && parsePageIcon(body.icon) === null)
+      return Response.json({ error: 'invalid-icon' }, { status: 400 })
+    if (body.cover != null && parsePageCover(body.cover) === null)
+      return Response.json({ error: 'invalid-cover' }, { status: 400 })
     const page = updateStoredPage(id, workspaceId, body)
     // The log records what the change was, not what a later diff guesses it was.
     appendPageAudit({
