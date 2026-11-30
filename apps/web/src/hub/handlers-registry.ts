@@ -961,3 +961,7 @@ add('calendar-feeds/refresh', calendarFeedsRefreshRoute)
 // L6: syllabus coverage pace (spec 19, PLN-120/121).
 import * as curriculumPace from '../server/handlers/curriculum/pace/route'
 add('curriculum/pace', curriculumPace)
+
+// L6: per study day focus and review totals in the learner zone (spec 19.4).
+import * as studyDays from '../server/handlers/study-days/route'
+add('study-days', studyDays)

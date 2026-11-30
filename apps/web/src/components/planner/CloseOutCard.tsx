@@ -6,7 +6,7 @@
  * optional question. No score, no grade, no streak warning. Skipping keeps only the skip time. Nothing here
  * changes a review date or the plan.
  *
- * Persistence is on this device only (localStorage): the page snapshots today's numbers while it is open,
+ * Done minutes and reviews come from GET /api/study-days, bucketed in the learner's zone. Persistence is on this device only (localStorage): the page snapshots today's numbers while it is open,
  * and the card reads yesterday's snapshot after the boundary. A day nobody opened the planner has no
  * snapshot, so it has no close-out. Both limits are stated in the PR. Storage is read in effects so the
  * server and first client render match.
@@ -24,11 +24,11 @@ import {
   pendingCloseOut,
   pruneSnapshots,
   recordCloseOut,
-  studyDayKey,
   unfinishedMinutes,
   type CloseOutRecord,
   type DaySnapshot,
 } from '@learning-hub/core/planner/close-out'
+import { studyDayInZone } from '@learning-hub/core/planner/study-days'
 import { apiGet } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button, TextArea } from '@/ui'
@@ -36,9 +36,14 @@ import { Button, TextArea } from '@/ui'
 const SNAP_KEY = 'lh.planner.daySnapshots.v1'
 const REC_KEY = 'lh.planner.closeOuts.v1'
 
-interface DashboardLite {
-  focusMinutesToday?: number
-  reviewsToday?: number
+interface StudyDaysLite {
+  today: string
+  days: { day: string; focusMinutes: number; reviews: number }[]
+}
+
+/** The learner's planning zone: the L3 setting, else this browser's zone. Read in effects only. */
+function zoneOrLocal(setting: string | undefined): string {
+  return setting && setting.length > 0 ? setting : Intl.DateTimeFormat().resolvedOptions().timeZone
 }
 
 function read(key: string): unknown {
@@ -61,9 +66,16 @@ export function CloseOutCard({ plannedMinutes }: { plannedMinutes: number | unde
   const locale = useStoredSetting<string>('language.locale')
   const dayStartHour = useStoredSetting<number>('calendar.day-start-hour')
   const { t, dir } = useMemo(() => createTranslator(locale), [locale])
-  const dash = useQuery<DashboardLite>({
-    queryKey: ['close-out-dashboard'],
-    queryFn: () => apiGet<DashboardLite>('/api/dashboard'),
+  const zoneSetting = useStoredSetting<string>('calendar.timezone')
+  const [zone, setZone] = useState<string | null>(null)
+  // Totals per study day come from the server in the learner zone (not the UTC-day dashboard figure).
+  const dash = useQuery<StudyDaysLite>({
+    queryKey: ['study-days', zone, dayStartHour],
+    enabled: zone !== null,
+    queryFn: () =>
+      apiGet<StudyDaysLite>(
+        `/api/study-days?zone=${encodeURIComponent(zone ?? 'UTC')}&dayStartHour=${dayStartHour ?? 0}&days=14`,
+      ),
   })
   const [snapshots, setSnapshots] = useState<DaySnapshot[]>([])
   const [records, setRecords] = useState<CloseOutRecord[]>([])
@@ -74,22 +86,38 @@ export function CloseOutCard({ plannedMinutes }: { plannedMinutes: number | unde
   useEffect(() => {
     setSnapshots(parseSnapshots(read(SNAP_KEY)))
     setRecords(parseCloseOutRecords(read(REC_KEY)))
-    setToday(studyDayKey(new Date(), new Date().getTimezoneOffset(), dayStartHour))
+    const z = zoneOrLocal(zoneSetting)
+    setZone(z)
+    setToday(studyDayInZone(new Date(), z, dayStartHour ?? 0))
     setReady(true)
-  }, [dayStartHour])
+  }, [dayStartHour, zoneSetting])
 
   // Snapshot today's numbers while the planner is open.
   useEffect(() => {
     if (!ready || !today || plannedMinutes === undefined || !dash.data) return
+    const row = dash.data.days.find((d) => d.day === today)
     setSnapshots((all) => {
       const prev = all.find((s) => s.dayKey === today)
       const merged = mergeDaySnapshot(prev, {
         dayKey: today,
         plannedMinutes,
-        doneMinutes: Math.round(dash.data?.focusMinutesToday ?? 0),
-        reviewsDone: dash.data?.reviewsToday ?? 0,
+        doneMinutes: row?.focusMinutes ?? 0,
+        reviewsDone: row?.reviews ?? 0,
       })
-      const next = pruneSnapshots([merged, ...all.filter((s) => s.dayKey !== today)])
+      // Days already snapshotted get their done numbers refreshed from the server totals (late sessions).
+      const refreshed = all
+        .filter((s) => s.dayKey !== today)
+        .map((s) => {
+          const d = dash.data?.days.find((x) => x.day === s.dayKey)
+          return d
+            ? {
+                ...s,
+                doneMinutes: Math.max(s.doneMinutes, d.focusMinutes),
+                reviewsDone: Math.max(s.reviewsDone, d.reviews),
+              }
+            : s
+        })
+      const next = pruneSnapshots([merged, ...refreshed])
       write(SNAP_KEY, next)
       return next
     })

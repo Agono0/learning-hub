@@ -22,10 +22,10 @@ import { dailyCapacity } from '@learning-hub/core/planner/daily-target'
 import {
   parseCloseOutRecords,
   parseSnapshots,
-  studyDayKey,
   type CloseOutRecord,
   type DaySnapshot,
 } from '@learning-hub/core/planner/close-out'
+import { studyDayInZone } from '@learning-hub/core/planner/study-days'
 import { addDayKeys } from '@learning-hub/core/planning-zones/index'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button, SelectField } from '@/ui'
@@ -59,6 +59,7 @@ function write(key: string, value: unknown): void {
 export function CatchUpCard({ blocks, weeklyMinutes, restDay }: Props) {
   const locale = useStoredSetting<string>('language.locale')
   const dayStartHour = useStoredSetting<number>('calendar.day-start-hour')
+  const zoneSetting = useStoredSetting<string>('calendar.timezone')
   const { t, dir, locale: resolved } = useMemo(() => createTranslator(locale), [locale])
   const [snapshots, setSnapshots] = useState<DaySnapshot[]>([])
   const [records, setRecords] = useState<CloseOutRecord[]>([])
@@ -71,8 +72,12 @@ export function CatchUpCard({ blocks, weeklyMinutes, restDay }: Props) {
     setRecords(parseCloseOutRecords(read(REC_KEY)))
     const o = read(OFFER_KEY)
     setLastOffer(typeof o === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(o) ? o : null)
-    setToday(studyDayKey(new Date(), new Date().getTimezoneOffset(), dayStartHour))
-  }, [dayStartHour])
+    const zone =
+      zoneSetting && zoneSetting.length > 0
+        ? zoneSetting
+        : Intl.DateTimeFormat().resolvedOptions().timeZone
+    setToday(studyDayInZone(new Date(), zone, dayStartHour ?? 0))
+  }, [dayStartHour, zoneSetting])
 
   const view = useMemo(() => {
     if (!today || weeklyMinutes === undefined || !blocks) return null
