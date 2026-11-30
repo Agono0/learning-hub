@@ -20,11 +20,9 @@ test('page workspace create, edit, lock, trash and restore stay scoped', async (
   expect(new URL(directLink).pathname).toBe('/p')
   expect(new URL(directLink).searchParams.get('pageId')).toBeTruthy()
   await page.reload({ waitUntil: 'domcontentloaded' })
-  await expect(page.getByRole('textbox', { name: 'Markdown body', exact: true })).toHaveValue(
-    /Study notes/,
-    {
-      timeout: 25000,
-    },
+  await expect(page.getByRole('group', { name: 'Markdown body', exact: true })).toContainText(
+    'Study notes',
+    { timeout: 25000 },
   )
   await page.getByRole('button', { name: 'New page', exact: true }).click()
   await expect(page.getByLabel('Title', { exact: true })).toHaveValue('Untitled page', {
@@ -39,11 +37,9 @@ test('page workspace create, edit, lock, trash and restore stay scoped', async (
     timeout: 25000,
   })
   await page.goto(directLink, { waitUntil: 'domcontentloaded' })
-  await expect(page.getByRole('textbox', { name: 'Markdown body', exact: true })).toHaveValue(
-    /Study notes/,
-    {
-      timeout: 25000,
-    },
+  await expect(page.getByRole('group', { name: 'Markdown body', exact: true })).toContainText(
+    'Study notes',
+    { timeout: 25000 },
   )
   const tree = page.getByRole('tree', { name: 'Page tree', exact: true })
   await tree.focus()
@@ -86,11 +82,9 @@ test('page workspace create, edit, lock, trash and restore stay scoped', async (
     .getByRole('navigation', { name: 'Workspace pages' })
     .getByRole('button', { name: '📚 صفحة عربية / Study', exact: true })
     .click()
-  await expect(page.getByRole('textbox', { name: 'Markdown body', exact: true })).toHaveValue(
-    /Study notes/,
-    {
-      timeout: 25000,
-    },
+  await expect(page.getByRole('group', { name: 'Markdown body', exact: true })).toContainText(
+    'Study notes',
+    { timeout: 25000 },
   )
 })
 for (const theme of ['light', 'dark'])
