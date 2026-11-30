@@ -1,0 +1,109 @@
+/**
+ * The share dialog's permission state (spec 04 PGS-320 to PGS-322).
+ *
+ * GET  /api/pages/[id]/permissions?workspaceId=
+ *   Inheritance, the link row, the states the link may take, and the direct people rows.
+ * POST /api/pages/[id]/permissions?workspaceId=  { inherit: boolean, confirm?: boolean }
+ *   Break inheritance (the page stops following its parent) or restore it. Restoring over direct
+ *   rows answers 409 with the confirm the dialog shows before those rows are dropped.
+ */
+import { z } from 'zod'
+import {
+  getPagePermissionSettings,
+  listPageGrants,
+  removePageGrant,
+  setPageInheritance,
+} from '@learning-hub/db'
+import {
+  brokenBadge,
+  brokenLine,
+  canManageInheritance,
+} from '@learning-hub/core/pages/share-inheritance'
+import { availableStates } from '@learning-hub/core/pages/link-access'
+import { levelRank } from '@learning-hub/core/pages/share-levels'
+import { readJson, withRoute } from '@/lib/api'
+import {
+  conflict,
+  pageAction,
+  pageScope,
+  refuse,
+  routeId,
+  scopedPage,
+  type IdContext,
+} from '../../_collab'
+
+export const GET = withRoute(async (req: Request, ctx: IdContext) => {
+  const pageId = await routeId(ctx)
+  const workspaceId = pageScope(req)
+  return pageAction(() => {
+    const { page } = scopedPage(pageId, workspaceId)
+    const settings = getPagePermissionSettings(pageId)
+    const broken = brokenBadge({ inheritsPermissions: settings.inheritPermissions })
+    const people = listPageGrants(pageId)
+    return Response.json({
+      pageId,
+      title: page.title,
+      inheritPermissions: settings.inheritPermissions,
+      broken,
+      brokenLine: brokenLine(broken),
+      link: {
+        state: settings.linkState,
+        level: settings.linkLevel,
+        address: settings.linkAddress,
+      },
+      linkStates: availableStates({ hasPrivateVaultItem: false }),
+      people: people.map((grant) => ({
+        id: grant.principalId,
+        displayName: grant.principalId,
+        level: grant.level,
+        source: { kind: 'direct' as const },
+        isOwner: grant.level === 'full',
+      })),
+      // The dialog greys "can edit" when nobody on the page holds it.
+      bestLevel: people.reduce<'view' | 'comment' | 'edit' | 'full'>(
+        (best, grant) => (levelRank(grant.level) > levelRank(best) ? grant.level : best),
+        'view',
+      ),
+    })
+  })
+})
+
+const bodySchema = z.object({ inherit: z.boolean(), confirm: z.boolean().default(false) }).strict()
+
+export const POST = withRoute(async (req: Request, ctx: IdContext) => {
+  const pageId = await routeId(ctx)
+  const workspaceId = pageScope(req)
+  const input = await readJson(req, bodySchema)
+  return pageAction(() => {
+    scopedPage(pageId, workspaceId)
+    const settings = getPagePermissionSettings(pageId)
+    // The local user owns every page in this build, so the inheritance guard always passes here;
+    // it stays in place so a multi-user build keeps one rule for break and restore.
+    if (!canManageInheritance({ level: 'full' })) refuse('share.inheritance.forbidden')
+    if (input.inherit) {
+      if (settings.inheritPermissions) {
+        return Response.json({ settings, removed: 0 })
+      }
+      const direct = listPageGrants(pageId)
+      if (direct.length > 0 && !input.confirm) {
+        return Response.json(
+          {
+            needsConfirm: true,
+            confirm: {
+              key: 'share.inheritance.restore.confirm',
+              params: { count: direct.length },
+            },
+          },
+          { status: 409 },
+        )
+      }
+      for (const grant of direct) removePageGrant({ pageId, principalId: grant.principalId })
+      return Response.json({
+        settings: setPageInheritance({ pageId, inherit: true }),
+        removed: direct.length,
+      })
+    }
+    if (!settings.inheritPermissions) conflict('share.inheritance.already-broken')
+    return Response.json({ settings: setPageInheritance({ pageId, inherit: false }), removed: 0 })
+  })
+})

@@ -4206,6 +4206,236 @@ export const vaultImportRuns = table('vault_import_runs', {
 })
 export type VaultImportRunRow = typeof vaultImportRuns.$inferSelect
 
+/* ─────────────── Collaboration: comments, suggestions, sharing, link index ───────────────
+ * Spec 04 PGS-310 to PGS-325 and spec 05 KNW-240 to KNW-250. These live in their own tables so
+ * the shared page tables stay untouched by this lane. Fresh databases get them from
+ * schema-ddl; existing databases get them from migrations 070 to 075.
+ */
+
+/** One comment thread: inline when `blockId` is set, the page footer discussion when it is null. */
+export const commentThreads = table(
+  'comment_threads',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id').notNull(),
+    pageId: text('page_id')
+      .notNull()
+      .references(() => workspacePages.id),
+    /** Null for the page level discussion, which has no anchor. */
+    blockId: text('block_id'),
+    /** Code point offsets into the block text; null for the footer discussion. */
+    startOffset: integer('start_offset'),
+    endOffset: integer('end_offset'),
+    /** Text as written at anchor time, at most 200 characters. */
+    quote: text('quote'),
+    createdBy: text('created_by').notNull(),
+    createdAt: integer('created_at').notNull(),
+    resolvedAt: integer('resolved_at'),
+    resolvedBy: text('resolved_by'),
+    /** Set when an edit removed the anchored text; the thread waits for a reanchor. */
+    orphanedAt: integer('orphaned_at'),
+    deletedAt: integer('deleted_at'),
+  },
+  (t) => [
+    index('comment_threads_page_idx').on(t.pageId, t.resolvedAt),
+    index('comment_threads_block_idx').on(t.blockId),
+  ],
+)
+export type CommentThreadRow = typeof commentThreads.$inferSelect
+
+/** One comment in a thread. `replyToId` is only used by the flat footer discussion. */
+export const commentComments = table(
+  'comment_comments',
+  {
+    id: text('id').primaryKey(),
+    threadId: text('thread_id')
+      .notNull()
+      .references(() => commentThreads.id, { onDelete: 'cascade' }),
+    /** The top level comment a footer reply answers, so replies never nest deeper than one. */
+    replyToId: text('reply_to_id'),
+    body: text('body').notNull(),
+    authorId: text('author_id').notNull(),
+    createdAt: integer('created_at').notNull(),
+    editedAt: integer('edited_at'),
+    deletedAt: integer('deleted_at'),
+  },
+  (t) => [index('comment_comments_thread_idx').on(t.threadId, t.createdAt)],
+)
+export type CommentCommentRow = typeof commentComments.$inferSelect
+
+/** A person mentioned in a comment, with the time the notification went out. */
+export const commentMentions = table(
+  'comment_mentions',
+  {
+    commentId: text('comment_id')
+      .notNull()
+      .references(() => commentComments.id, { onDelete: 'cascade' }),
+    userId: text('user_id').notNull(),
+    notifiedAt: integer('notified_at'),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.commentId, t.userId] })],
+)
+export type CommentMentionRow = typeof commentMentions.$inferSelect
+
+/** One suggestion: an insert or a delete proposed against a block range. */
+export const pageSuggestions = table(
+  'page_suggestions',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id').notNull(),
+    pageId: text('page_id')
+      .notNull()
+      .references(() => workspacePages.id),
+    blockId: text('block_id').notNull(),
+    kind: text('kind').$type<'insert' | 'delete'>().notNull(),
+    payload: text('payload', { mode: 'json' })
+      .$type<{ startOffset: number; endOffset: number; text: string }>()
+      .notNull(),
+    createdBy: text('created_by').notNull(),
+    createdAt: integer('created_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+    state: text('state').$type<'open' | 'accepted' | 'rejected' | 'stale'>().notNull(),
+    decidedBy: text('decided_by'),
+    decidedAt: integer('decided_at'),
+    baseRevision: integer('base_revision').notNull(),
+  },
+  (t) => [index('page_suggestions_page_idx').on(t.pageId, t.state)],
+)
+export type PageSuggestionRow = typeof pageSuggestions.$inferSelect
+
+/** A request to open a page, with the level asked for and the note that came with it. */
+export const accessRequests = table(
+  'access_requests',
+  {
+    id: text('id').primaryKey(),
+    pageId: text('page_id')
+      .notNull()
+      .references(() => workspacePages.id),
+    userId: text('user_id').notNull(),
+    level: text('level').$type<'full' | 'edit' | 'comment' | 'view'>().notNull(),
+    note: text('note').notNull(),
+    state: text('state').$type<'open' | 'approved' | 'denied' | 'expired'>().notNull(),
+    createdAt: integer('created_at').notNull(),
+    decidedBy: text('decided_by'),
+    decidedAt: integer('decided_at'),
+  },
+  (t) => [
+    index('access_requests_page_idx').on(t.pageId, t.state),
+    index('access_requests_user_idx').on(t.userId, t.createdAt),
+  ],
+)
+export type AccessRequestRow = typeof accessRequests.$inferSelect
+
+/** A person outside the workspace invited to one or more pages. */
+export const pageGuests = table(
+  'page_guests',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id').notNull(),
+    email: text('email').notNull(),
+    level: text('level').$type<'view' | 'comment' | 'edit'>().notNull(),
+    /** Language the invite mail is written in. */
+    language: text('language').$type<'en' | 'ar'>().notNull(),
+    invitedBy: text('invited_by').notNull(),
+    invitedAt: integer('invited_at').notNull(),
+    expiresAt: integer('expires_at').notNull(),
+    acceptedAt: integer('accepted_at'),
+    removedAt: integer('removed_at'),
+    /** Set once the person has an account and the guest became a member. */
+    userId: text('user_id'),
+  },
+  (t) => [index('page_guests_workspace_idx').on(t.workspaceId, t.removedAt)],
+)
+export type PageGuestRow = typeof pageGuests.$inferSelect
+
+/** Which pages a guest may open. */
+export const guestPageAccess = table(
+  'guest_page_access',
+  {
+    guestId: text('guest_id')
+      .notNull()
+      .references(() => pageGuests.id, { onDelete: 'cascade' }),
+    pageId: text('page_id')
+      .notNull()
+      .references(() => workspacePages.id),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.guestId, t.pageId] })],
+)
+export type GuestPageAccessRow = typeof guestPageAccess.$inferSelect
+
+/** One indexed link occurrence (KNW-242): no page body, no snippet. */
+export const linkIndexRows = table(
+  'link_index_rows',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id').notNull(),
+    pageId: text('page_id').notNull(),
+    targetKind: text('target_kind').$type<'page' | 'block' | 'heading' | 'alias'>().notNull(),
+    targetId: text('target_id').notNull(),
+    linkType: text('link_type').$type<'link' | 'embed' | 'mention'>().notNull(),
+    context: text('context').notNull(),
+    displayText: text('display_text').notNull(),
+    line: integer('line').notNull(),
+    contentHash: text('content_hash').notNull(),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [
+    index('link_index_rows_page_idx').on(t.workspaceId, t.pageId),
+    index('link_index_rows_target_idx').on(t.workspaceId, t.targetId),
+  ],
+)
+export type LinkIndexRow = typeof linkIndexRows.$inferSelect
+
+/** One row per workspace: when the index was built and the body hash of each page. */
+export const linkIndexState = table('link_index_state', {
+  workspaceId: text('workspace_id').primaryKey(),
+  builtAt: integer('built_at'),
+  lastRunAt: integer('last_run_at'),
+  contentHashes: text('content_hashes', { mode: 'json' }).$type<Record<string, string>>().notNull(),
+  updatedAt: integer('updated_at').notNull(),
+})
+export type LinkIndexStateRow = typeof linkIndexState.$inferSelect
+
+/**
+ * Page permission settings (PGS-321, PGS-322). A separate table rather than columns on
+ * `workspace_pages`, which other lanes own: this lane never edits that shared table.
+ */
+export const pagePermissionSettings = table('page_permission_settings', {
+  pageId: text('page_id')
+    .primaryKey()
+    .references(() => workspacePages.id),
+  /** False once the page stops following its parent. */
+  inheritPermissions: integer('inherit_permissions', { mode: 'boolean' }).notNull().default(true),
+  linkState: text('link_state').$type<'off' | 'workspace' | 'anyone'>().notNull().default('off'),
+  linkLevel: text('link_level').$type<'view' | 'comment'>().notNull().default('view'),
+  linkAddress: text('link_address'),
+  updatedAt: integer('updated_at').notNull(),
+})
+export type PagePermissionSettingsRow = typeof pagePermissionSettings.$inferSelect
+
+/**
+ * Direct share rows (PGS-320, PGS-322): one person's level on one page, which the share dialog
+ * lists and an approved access request writes. Inherited rows are not stored here; they are read
+ * from the parent chain, so a break copies nothing and a restore deletes nothing.
+ */
+export const pageShareGrants = table(
+  'page_share_grants',
+  {
+    pageId: text('page_id')
+      .notNull()
+      .references(() => workspacePages.id, { onDelete: 'cascade' }),
+    principalId: text('principal_id').notNull(),
+    level: text('level').$type<'full' | 'edit' | 'comment' | 'view'>().notNull().default('view'),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.pageId, t.principalId] }),
+    index('page_share_grants_principal_idx').on(t.principalId),
+  ],
+)
+export type PageShareGrantRow = typeof pageShareGrants.$inferSelect
 /** Streak pauses (migration 080). Whole day keys, inclusive; `habitId` null covers every streak. */
 export const streakPauses = table(
   'streak_pauses',

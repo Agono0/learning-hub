@@ -1,0 +1,77 @@
+/**
+ * The learning path and bottleneck routes (spec 05 KNW-204 to KNW-206) over a real database: the
+ * page links read as prerequisites, the order of the steps, a cycle, an unknown target, and the
+ * bottleneck report with a threshold.
+ */
+import { mkdtempSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { expect, it } from 'vitest'
+process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lpath-')), 'db.sqlite')
+const req = (path: string, method = 'GET', body?: unknown) =>
+  new Request(`http://localhost/api/${path}`, {
+    method,
+    headers: body === undefined ? {} : { 'content-type': 'application/json' },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  })
+
+it('computes a prerequisite path and the bottlenecks over the page graph', async () => {
+  const workspaces = await import('@/server/handlers/workspaces/route')
+  const pages = await import('@/server/handlers/pages/route')
+  const path = await import('@/server/handlers/pages/learning-path/route')
+  const bottlenecks = await import('@/server/handlers/pages/learning-path/bottlenecks/route')
+
+  const w = await (
+    await workspaces.POST(req('workspaces', 'POST', { action: 'create', name: 'Path' }))
+  ).json()
+  const scope = `workspaceId=${w.workspace.id}`
+  const create = async (title: string, markdown: string) =>
+    (await (await pages.POST(req(`pages?${scope}`, 'POST', { title, markdown }))).json()).page
+
+  const base = await create('Base', '# Base\n')
+  const mid = await create('Mid', '# Mid\n\n[[Base]]\n')
+  const target = await create('Target', '# Target\n\n[[Mid]]\n')
+  await create('Side', '# Side\n\n[[Base]]\n')
+  const cycleA = await create('Cycle A', '# Cycle A\n\n[[Cycle B]]\n')
+  const cycleB = await create('Cycle B', '# Cycle B\n\n[[Cycle A]]\n')
+
+  const list = await (await path.GET(req(`pages/learning-path?${scope}`))).json()
+  expect(list.result).toBeNull()
+  expect(list.targets.map((t: { title: string }) => t.title)).toContain('Target')
+
+  const result = await (
+    await path.GET(req(`pages/learning-path?${scope}&targetId=${target.id}`))
+  ).json()
+  expect(result.result.status).toBe('ok')
+  expect(result.result.steps.map((s: { title: string }) => s.title)).toEqual([
+    'Base',
+    'Mid',
+    'Target',
+  ])
+  expect(result.result.steps[0].position).toBe(1)
+  expect(result.result.steps[0].effortMinutes).toBeNull()
+  expect(result.result.skipped).toEqual([])
+  expect(result.result.considered).toBe(3)
+
+  const cycle = await (
+    await path.GET(req(`pages/learning-path?${scope}&targetId=${cycleA.id}`))
+  ).json()
+  expect(cycle.result.status).toBe('cycle')
+  expect(cycle.result.cycle).toContain(cycleB.id)
+
+  const forbidden = await (
+    await path.GET(req(`pages/learning-path?${scope}&targetId=not-a-page`))
+  ).json()
+  expect(forbidden.result).toEqual({ status: 'forbidden' })
+
+  // Base blocks Mid, Target and Side, so a threshold of one keeps it and drops the rest.
+  const report = await (
+    await bottlenecks.GET(req(`pages/learning-path/bottlenecks?${scope}&threshold=1`))
+  ).json()
+  expect(report.report.threshold).toBe(1)
+  const row = report.report.rows.find((r: { conceptId: string }) => r.conceptId === base.id)
+  expect(row.blockedCount).toBe(3)
+  expect(row.unknownPrereqs).toBe(0)
+  expect(report.report.cycleConcepts).toContain(cycleA.id)
+  expect(report.report.rows.some((r: { conceptId: string }) => r.conceptId === mid.id)).toBe(false)
+})

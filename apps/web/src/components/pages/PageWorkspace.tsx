@@ -13,6 +13,16 @@ import { PropertiesPanel } from './PropertiesPanel'
 import { TemplatePicker } from './TemplatePicker'
 import { commandBus } from '@/lib/command-bus'
 import { LinksPanel } from './LinksPanel'
+import { DiscussionFooter } from './DiscussionFooter'
+import { ShareDialog } from './ShareDialog'
+import { SuggestionPanel } from './SuggestionPanel'
+import { ThreadPanel } from './ThreadPanel'
+import { AccessRequestPanel } from './AccessRequestPanel'
+import { GuestPanel } from './GuestPanel'
+import { ShortcutHelpOverlay } from './ShortcutHelpOverlay'
+import { BackupPlanPanel } from './BackupPlanPanel'
+import { GraphInsightsPanel } from './GraphInsightsPanel'
+import { LearningPathPanel } from './LearningPathPanel'
 import { LivePreviewEditor } from './editor/LivePreviewEditor'
 import type { LivePreviewEditorHandle } from './editor/contract'
 import { editorRenderers } from './editor/renderers'
@@ -52,6 +62,9 @@ export function PageWorkspace() {
     [icon, setIcon] = useState(''),
     [recents, setRecents] = useState<RecentPage[]>([])
   const [routePageId, setRoutePageId] = useState<string | null>(null)
+  // The share dialog stays closed until the reader asks for it, so opening a page never fetches it.
+  const [shareOpen, setShareOpen] = useState(false)
+  const [helpOpen, setHelpOpen] = useState(false)
   useEffect(() => {
     const readRoute = async () => {
       if (dirtyRef.current) {
@@ -169,6 +182,20 @@ export function PageWorkspace() {
   const [pagesReady, setPagesReady] = useState(false)
   const uiLocale = useStoredSetting<string>('language.locale')
   const translator = createTranslator(uiLocale)
+  // "?" opens the shortcut sheet from anywhere in the page workspace, the way the command says.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null
+      const typing =
+        target?.tagName === 'INPUT' || target?.tagName === 'TEXTAREA' || target?.isContentEditable
+      if (!typing && event.key === '?') {
+        event.preventDefault()
+        setHelpOpen(true)
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
   const tr = translator.t
   const menus = useEditorMenus({
     workspaceId,
@@ -974,6 +1001,56 @@ export function PageWorkspace() {
                       <p className="mt-2 text-sm opacity-60">No incoming page references.</p>
                     )}
                   </div>
+                  <div className="mt-6 flex justify-end">
+                    <button
+                      type="button"
+                      onClick={() => setShareOpen(true)}
+                      className="min-h-11 rounded-xl border border-neutral-300/80 px-4 text-sm text-neutral-800 transition-colors hover:bg-neutral-900/5 dark:border-neutral-600/80 dark:text-neutral-200 dark:hover:bg-white/10"
+                    >
+                      Share
+                    </button>
+                  </div>
+                  <ShareDialog
+                    workspaceId={workspaceId}
+                    pageId={detail.page.id}
+                    open={shareOpen}
+                    onClose={() => setShareOpen(false)}
+                  />
+                  <ShortcutHelpOverlay
+                    open={helpOpen}
+                    onClose={() => setHelpOpen(false)}
+                    t={(key) => translator.t(key)}
+                  />
+                  <LearningPathPanel
+                    workspaceId={workspaceId}
+                    t={(key, params) => translator.t(key, params)}
+                  />
+                  <GraphInsightsPanel
+                    workspaceId={workspaceId}
+                    t={(key, params) => translator.t(key, params)}
+                  />
+                  <BackupPlanPanel t={(key, params) => translator.t(key, params)} />
+                  <GuestPanel
+                    workspaceId={workspaceId}
+                    pageId={detail.page.id}
+                    t={(key, params) => translator.t(key, params)}
+                  />
+                  <AccessRequestPanel
+                    workspaceId={workspaceId}
+                    pageId={detail.page.id}
+                    t={(key, params) => translator.t(key, params)}
+                  />
+                  <ThreadPanel
+                    workspaceId={workspaceId}
+                    pageId={detail.page.id}
+                    t={(key, params) => translator.t(key, params)}
+                  />
+                  <SuggestionPanel
+                    workspaceId={workspaceId}
+                    pageId={detail.page.id}
+                    t={(key, params) => translator.t(key, params)}
+                  />
+                  <DiscussionFooter workspaceId={workspaceId} pageId={detail.page.id} />
                   <LinksPanel
                     workspaceId={workspaceId}
                     pageId={detail.page.id}
