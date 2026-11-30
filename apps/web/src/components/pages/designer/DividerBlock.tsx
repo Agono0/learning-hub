@@ -60,7 +60,7 @@ export function DividerBlock({
             onChange={(event) => onChange?.(event.target.value)}
             data-divider-word
             placeholder=""
-            className="absolute left-1/2 w-40 max-w-[70%] -translate-x-1/2 rounded-lg bg-white/85 px-2 py-0.5 text-center text-xs text-secondary backdrop-blur-sm focus-visible:ring-2 focus-visible:ring-(--ac-mid) focus-visible:outline-none dark:bg-neutral-900/85"
+            className="absolute inset-x-0 mx-auto w-40 max-w-[70%] rounded-lg bg-white/85 px-2 py-0.5 text-center text-xs text-secondary backdrop-blur-sm focus-visible:ring-2 focus-visible:ring-(--ac-mid) focus-visible:outline-none dark:bg-neutral-900/85"
           />
         </>
       ) : view.word === null ? (

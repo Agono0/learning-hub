@@ -72,7 +72,7 @@ export function LinkListBlock({
                 onBlur={() => onChange(updateLinkRow(rows, index, { touched: true }))}
                 placeholder=""
                 data-link-address
-                className="min-w-0 flex-1 rounded-lg bg-transparent px-1 py-0.5 text-left text-xs text-secondary hover:bg-neutral-900/[0.03] focus-visible:ring-2 focus-visible:ring-(--ac-mid) focus-visible:outline-none dark:hover:bg-white/[0.04]"
+                className="min-w-0 flex-1 rounded-lg bg-transparent px-1 py-0.5 text-start text-xs text-secondary hover:bg-neutral-900/[0.03] focus-visible:ring-2 focus-visible:ring-(--ac-mid) focus-visible:outline-none dark:hover:bg-white/[0.04]"
               />
               <button
                 type="button"
