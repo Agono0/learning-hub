@@ -20,7 +20,13 @@ async function shoot(page: Page, name: string) {
 
 test.beforeEach(async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 })
-  await page.addInitScript(() => window.localStorage.removeItem('lh:hotkeys:v2'))
+  // Start every test from default hotkeys, but only once per tab: the init script re-runs on
+  // reload, and the reload test needs the stored override to survive.
+  await page.addInitScript(() => {
+    if (window.sessionStorage.getItem('lh:test:hotkeys-cleared')) return
+    window.sessionStorage.setItem('lh:test:hotkeys-cleared', '1')
+    window.localStorage.removeItem('lh:hotkeys:v2')
+  })
 })
 
 test('Ctrl+O opens the quick switcher and offers to create a note', async ({ page }) => {
