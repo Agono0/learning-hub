@@ -1293,4 +1293,10 @@ export const ar: Record<string, string> = {
   'vault.export.linksMarkdown': 'روابط ماركداون (نص)',
   'vault.export.linksWiki': 'روابط ويكي ([[ملاحظة]])',
   'vault.canvas.edgeEndArrow': 'سهم عند نهاية الرابط مع {name}',
+  'vault.print.button': 'طباعة أو حفظ كملف PDF',
+  'vault.print.link': 'عرض الطباعة',
+  'vault.print.page': 'الصفحة المراد طباعتها',
+  'vault.print.pick': 'اختر صفحة',
+  'vault.print.subpages': 'تضمين الصفحات الفرعية',
+  'vault.print.title': 'طباعة صفحة',
 }

@@ -1316,4 +1316,10 @@ export const en: Record<string, string> = {
   'vault.export.linksMarkdown': 'Markdown links (text)',
   'vault.export.linksWiki': 'Wikilinks ([[Note]])',
   'vault.canvas.edgeEndArrow': 'Arrow at the end of the link to {name}',
+  'vault.print.button': 'Print or save as PDF',
+  'vault.print.link': 'Print view',
+  'vault.print.page': 'Page to print',
+  'vault.print.pick': 'Choose a page',
+  'vault.print.subpages': 'Include the sub-pages',
+  'vault.print.title': 'Print a page',
 }

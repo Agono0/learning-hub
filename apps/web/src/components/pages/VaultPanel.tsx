@@ -148,6 +148,12 @@ export function VaultPanel({
         >
           {t('vault.canvases.link')}
         </a>
+        <a
+          className={`${btn} ms-2 inline-block`}
+          href={`/p/print?workspaceId=${encodeURIComponent(workspaceId)}`}
+        >
+          {t('vault.print.link')}
+        </a>
         <div className="space-y-2">
           <label className="grid gap-1">
             {t('vault.import.file')}

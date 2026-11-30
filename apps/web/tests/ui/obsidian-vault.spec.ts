@@ -62,6 +62,9 @@ test('imports a vault, shows the embed, and opens the canvas', async ({ page }) 
   await panel.getByRole('button', { name: 'Download vault (.zip)', exact: true }).click()
   expect((await download).suggestedFilename()).toMatch(/\.zip$/)
   await page.screenshot({ path: 'ui-screenshots/vault-embed-390-light.png' })
+  const printHref = await panel
+    .getByRole('link', { name: 'Print view', exact: true })
+    .getAttribute('href')
   await panel.getByRole('link', { name: 'Canvases', exact: true }).click()
   await page.getByLabel('Open canvas', { exact: true }).selectOption({ label: 'Map' })
   await expect(page.getByTestId('card-page')).toBeVisible()
@@ -82,4 +85,12 @@ test('imports a vault, shows the embed, and opens the canvas', async ({ page }) 
   await page.setViewportSize({ width: 1280, height: 900 })
   await page.evaluate(() => document.documentElement.classList.add('dark'))
   await page.screenshot({ path: 'ui-screenshots/vault-canvas-1280-dark.png' })
+  // Print view: pick the first page, include sub-pages, and see a sheet.
+  await page.goto(printHref!)
+  await page.getByLabel('Page to print', { exact: true }).selectOption({ index: 1 })
+  await expect(page.getByTestId('print-sheet').first()).toBeVisible()
+  await page.getByLabel('Include the sub-pages', { exact: true }).check()
+  await expect(
+    page.getByRole('button', { name: 'Print or save as PDF', exact: true }),
+  ).toBeEnabled()
 })
