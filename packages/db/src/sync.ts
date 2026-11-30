@@ -85,6 +85,8 @@ const SKIP_TABLES = new Set([
   'webhook_deliveries',
   'install_secrets',
   'api_keys',
+  // Date watcher fire ledger (lane L7): server-local, composite key, no id column to merge on.
+  'automation_date_fires',
   // Local page projection is not enrolled in synchronization (bundle 2b).
   'page_workspaces',
   'workspace_pages',
