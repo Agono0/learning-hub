@@ -237,6 +237,17 @@ export const en: Record<string, string> = {
   'storage.offline-limit': 'A space can be kept offline up to {size}.',
   'storage.failed': 'The storage figures could not be read.',
   'help.overlay.save-sheet': 'Save the shortcut sheet',
+  'slug.title': 'Address',
+  'slug.none': 'This page has no address yet. It still opens by its id.',
+  'slug.current': 'Opens at {path}',
+  'slug.placeholder': 'address-for-this-page',
+  'slug.set': 'Save the address',
+  'slug.use-title': 'Use the title',
+  'slug.redirects': 'Older addresses that still land here',
+  'slug.redirect-row': '{slug} redirects here',
+  'slug.saved': 'The address is now {path}.',
+  'slug.retired': '{slug} now redirects here.',
+  'slug.failed': 'The address could not be saved.',
 }
 
 export const ar: Record<string, string> = {
@@ -471,4 +482,15 @@ export const ar: Record<string, string> = {
   'storage.offline-limit': 'يمكن حفظ مساحة للعمل دون اتصال حتى {size}.',
   'storage.failed': 'تعذر قراءة أرقام التخزين.',
   'help.overlay.save-sheet': 'احفظ ورقة الاختصارات',
+  'slug.title': 'العنوان',
+  'slug.none': 'لا عنوان لهذه الصفحة بعد. تفتح بمعرفها.',
+  'slug.current': 'تفتح على {path}',
+  'slug.placeholder': 'عنوان-لهذه-الصفحة',
+  'slug.set': 'احفظ العنوان',
+  'slug.use-title': 'استخدم العنوان',
+  'slug.redirects': 'عناوين أقدم ما زالت تصل إلى هنا',
+  'slug.redirect-row': '{slug} يعيد التوجيه إلى هنا',
+  'slug.saved': 'العنوان الآن {path}.',
+  'slug.retired': '{slug} يعيد التوجيه إلى هنا الآن.',
+  'slug.failed': 'تعذر حفظ العنوان.',
 }

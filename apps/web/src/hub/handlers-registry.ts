@@ -248,6 +248,8 @@ import * as backupRun from '../server/handlers/backup/run/route'
 import * as backupRestorePlan from '../server/handlers/backup/restore-plan/route'
 import * as pagesGraphInsights from '../server/handlers/pages/graph/insights/route'
 import * as pagesGraphMetrics from '../server/handlers/pages/graph/metrics/route'
+import * as pagesIdSlug from '../server/handlers/pages/[id]/slug/route'
+import * as pagesSlugs from '../server/handlers/pages/slugs/route'
 import * as pagesGraphBridges from '../server/handlers/pages/graph/bridges/route'
 import * as pagesGraphOrphans from '../server/handlers/pages/graph/orphans/route'
 import * as pagesGraphPairs from '../server/handlers/pages/graph/pairs/route'
@@ -949,6 +951,8 @@ add('backup/restore-plan', backupRestorePlan)
 
 add('pages/graph/insights', pagesGraphInsights)
 add('pages/graph/metrics', pagesGraphMetrics)
+add('pages/[id]/slug', pagesIdSlug)
+add('pages/slugs', pagesSlugs)
 add('pages/graph/bridges', pagesGraphBridges)
 add('pages/graph/orphans', pagesGraphOrphans)
 add('pages/graph/pairs', pagesGraphPairs)

@@ -4542,3 +4542,21 @@ export const pageLearningPlanItems = table(
   (t) => [uniqueIndex('page_learning_plan_items_unique_idx').on(t.planId, t.conceptId)],
 )
 export type PageLearningPlanItemRow = typeof pageLearningPlanItems.$inferSelect
+
+/** Page slugs and the redirects a rename leaves behind (spec 04, migration 086). */
+export const pageSlugs = table(
+  'page_slugs',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id').notNull(),
+    pageId: text('page_id').notNull(),
+    slug: text('slug').notNull(),
+    createdAt: integer('created_at').notNull(),
+    retiredAt: integer('retired_at'),
+  },
+  (t) => [
+    uniqueIndex('page_slugs_workspace_slug_idx').on(t.workspaceId, t.slug),
+    index('page_slugs_page_idx').on(t.pageId),
+  ],
+)
+export type PageSlugRow = typeof pageSlugs.$inferSelect
