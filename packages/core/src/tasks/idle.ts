@@ -43,7 +43,7 @@ export const idleThresholdsSchema = z.object({
 export type IdleThresholds = z.infer<typeof idleThresholdsSchema>
 
 /** Why the gate did not prompt (for honest logs). */
-export type IdleSuppressReason = 'max-focus' | null
+export type IdleSuppressReason = 'max-focus' | 'unknown-gap' | null
 
 /** The classify result: verdict + how much of the gap may be subtracted. */
 export interface IdleClassification {
@@ -65,7 +65,15 @@ export function classifyIdle(
   thresholds?: Partial<IdleThresholds>,
   opts: { maxFocusActive?: boolean } = {},
 ): IdleClassification {
-  const t = idleThresholdsSchema.parse({ ignoreMs: 2 * 60_000, ...thresholds })
+  const parsed = idleThresholdsSchema.parse({ ignoreMs: 2 * 60_000, ...thresholds })
+  // The ignore threshold must sit below the discard threshold (30 s apart at
+  // least); a wrong order would make the discard band unreachable, so both
+  // fall back to the defaults.
+  const t = parsed.ignoreMs + 30_000 <= parsed.discardMs ? parsed : idleThresholdsSchema.parse({})
+  // A NaN or infinite gap is an unknown gap: never prompt, say why.
+  if (!Number.isFinite(idleMs)) {
+    return { verdict: 'active', idleMs: 0, subtractMs: 0, suppressedBy: 'unknown-gap' }
+  }
   const idle = Math.max(0, Math.floor(idleMs))
 
   if (opts.maxFocusActive === true) {

@@ -192,3 +192,4 @@ export function parseAppError(raw: unknown): AppError | null {
   const parsed = appErrorSchema.safeParse(raw)
   return parsed.success ? parsed.data : null
 }
+export * from './kinds'

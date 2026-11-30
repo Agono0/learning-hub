@@ -90,6 +90,12 @@ export function IdleClassifyDialog({
           )}
         </div>
 
+        {classification.suppressedBy === 'unknown-gap' && (
+          <p className="text-xs text-tertiary">
+            The clock looked odd, so no idle time was counted. Your tracked time is unchanged.
+          </p>
+        )}
+
         {classification.suppressedBy === 'max-focus' && (
           <p className="text-xs text-tertiary">
             Idle detection is paused during a Max Focus session.
