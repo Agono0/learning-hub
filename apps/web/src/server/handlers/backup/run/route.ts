@@ -20,9 +20,9 @@ import {
   type BackupManifest,
 } from '@learning-hub/core/pages/backup-plan'
 import { readJson, readQuery, withRoute } from '@/lib/api'
-import { APP_VERSION } from '@/lib/updates'
 import { pageScope } from '../../pages/_collab'
 import {
+  BACKUP_APP_VERSION,
   SCHEMA_VERSION,
   appDataDir,
   checkDestination,
@@ -93,7 +93,7 @@ export const GET = withRoute(async (req: Request) => {
     bytes,
     parts: planParts(bytes),
     schemaVersion: SCHEMA_VERSION,
-    appVersion: APP_VERSION || 'dev',
+    appVersion: BACKUP_APP_VERSION,
   })
 })
 
@@ -105,7 +105,7 @@ export const POST = withRoute(async (req: Request) => {
   await checkDestination(destination)
   const { pages, entries } = collectEntries(workspaceId)
   const manifest = buildBackupManifest({
-    appVersion: APP_VERSION || 'dev',
+    appVersion: BACKUP_APP_VERSION,
     schemaVersion: SCHEMA_VERSION,
     createdAt: Date.now(),
     scope: { kind: 'workspace', id: workspaceId },
