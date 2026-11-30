@@ -233,6 +233,40 @@ export function setActions(
   }
 }
 
+/** Connect a prop to a data source (VTB-140). The current prop value becomes the fallback. */
+export function bindProp(
+  doc: TemplateDocument,
+  nodeId: string,
+  prop: string,
+  sourceId: string,
+): CommandResult {
+  const node = need(doc, nodeId)
+  const existing = Object.entries(doc.bindings).find(
+    (e) => e[1].nodeId === nodeId && e[1].prop === prop,
+  )
+  const id = existing ? existing[0] : newNodeId()
+  const fallback =
+    typeof node.props[prop] === 'string' ||
+    typeof node.props[prop] === 'number' ||
+    typeof node.props[prop] === 'boolean'
+      ? (node.props[prop] as string | number | boolean)
+      : null
+  const value = { id, nodeId, prop, expr: { op: 'src', id: sourceId }, fallback }
+  return {
+    name: `${existing ? 'Rebind' : 'Bind'} ${prop}`,
+    patch: [{ op: existing ? 'replace' : 'add', path: ['bindings', id], value }],
+  }
+}
+
+/** Remove the binding on a prop, keeping the value it last showed (VTB-140). */
+export function unbindProp(doc: TemplateDocument, nodeId: string, prop: string): CommandResult {
+  const existing = Object.entries(doc.bindings).find(
+    (e) => e[1].nodeId === nodeId && e[1].prop === prop,
+  )
+  if (!existing) return { name: 'Unbind', patch: [] }
+  return { name: `Unbind ${prop}`, patch: [{ op: 'remove', path: ['bindings', existing[0]] }] }
+}
+
 /** Add or update document tokens in one step (VTB-120 rule 9 token import). */
 export function setTokens(doc: TemplateDocument, tokens: Record<string, string>): CommandResult {
   const ops: PatchOp[] = []

@@ -1,3 +1,4 @@
+import type { ValueType } from '../data-sources'
 import type { WidgetEntry, WidgetProp } from './types'
 
 const text = (labelKey: string, def: string, max = 200, multiline = false): WidgetProp => ({
@@ -180,6 +181,21 @@ export function propValue(kind: string, props: Record<string, unknown>, name: st
   const v = props[name]
   if (checkValue(def, v) === null && v !== undefined) return v
   return def.default
+}
+
+/**
+ * Props of a widget a binding may drive, with the declared type (VTB-140).
+ * A choice prop is a fixed list, so it is not bindable.
+ */
+export function bindableProps(kind: string): Record<string, ValueType> {
+  const entry = getWidget(kind)
+  const out: Record<string, ValueType> = {}
+  for (const [name, prop] of Object.entries(entry?.props ?? {})) {
+    if (prop.def.type === 'text') out[name] = 'text'
+    else if (prop.def.type === 'number') out[name] = 'number'
+    else if (prop.def.type === 'boolean') out[name] = 'boolean'
+  }
+  return out
 }
 
 function checkValue(def: WidgetProp['def'], v: unknown): string | null {

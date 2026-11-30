@@ -6,6 +6,7 @@ import { importDesignTokens } from '@learning-hub/core/template-doc'
 import {
   DEVICE_PREVIEW_WIDTHS,
   validateTemplateDocument,
+  type BindingRecord,
   type NodeLock,
   type TemplateDocument,
 } from '@learning-hub/core/template-doc'
@@ -33,6 +34,8 @@ import {
   setLockMany,
   setMotion,
   setTokens,
+  bindProp,
+  unbindProp,
   setProp,
   setTemplateTitle,
   undo,
@@ -41,17 +44,21 @@ import {
 } from '@learning-hub/core/template-editor'
 import {
   ACTIONS,
+  DATA_SOURCES,
+  DATA_SOURCE_IDS,
   MOTION_MAX_MS,
   MOTION_MIN_MS,
   MOTION_PRESETS,
   WIDGETS,
   activeBreakpointId,
+  bindableProps,
   checkWidgetProps,
   getWidget,
   isHiddenAt,
   propValue,
   readNodeActions,
   widgetKinds,
+  type ValueType,
   type WidgetGroup,
   type WidgetProp,
 } from '@learning-hub/core/template-runtime'
@@ -104,6 +111,10 @@ function PropControl({
   onReset,
   kind,
   t,
+  boundType,
+  binding,
+  onBind,
+  onUnbind,
 }: {
   name: string
   prop: WidgetProp
@@ -114,6 +125,12 @@ function PropControl({
   onReset: () => void
   kind: string
   t: TemplateEditorProps['t']
+  /** Declared type when this prop can be bound to a data source (VTB-140). */
+  boundType?: ValueType
+  /** The binding on this prop, if any. */
+  binding?: BindingRecord
+  onBind: (sourceId: string) => void
+  onUnbind: () => void
 }) {
   const [error, setError] = useState<string | null>(null)
   const [draft, setDraft] = useState(String(value))
@@ -127,6 +144,12 @@ function PropControl({
     setError(err ? err.replace(/^[^:]+:\s*/, '') : null)
     if (!err) onSet(v)
   }
+  const sources = boundType
+    ? DATA_SOURCE_IDS.filter(
+        (id) =>
+          DATA_SOURCES[id].result === boundType && Object.keys(DATA_SOURCES[id].args).length === 0,
+      )
+    : []
   let control: React.ReactNode
   if (def.type === 'text')
     control = def.multiline ? (
@@ -193,9 +216,52 @@ function PropControl({
         {label}
       </label>
     )
+  const sourceId = binding ? (binding.expr as { id?: string } | undefined)?.id : undefined
+  const sourceLabel = sourceId ? DATA_SOURCES[sourceId]?.label : undefined
   return (
     <div className="space-y-1">
       {control}
+      {boundType && !disabled && (
+        <div className="flex flex-wrap items-center gap-2" data-testid="binding-row">
+          {binding ? (
+            <>
+              <span dir="auto" className="text-xs text-secondary">
+                {t('template.bind.bound', {
+                  source: sourceLabel ?? sourceId ?? '',
+                })}
+              </span>
+              <span dir="auto" className="text-xs text-tertiary">
+                {t('template.bind.learner')}
+              </span>
+              <button
+                type="button"
+                className="text-xs text-tertiary underline-offset-2 hover:underline"
+                onClick={onUnbind}
+              >
+                {t('template.bind.remove')}
+              </button>
+            </>
+          ) : sources.length > 0 ? (
+            <label className="flex items-center gap-1.5 text-xs text-tertiary">
+              <span>{t('template.bind.add')}</span>
+              <select
+                className="rounded-lg border border-(--hub-border) bg-transparent px-1.5 py-0.5 text-xs"
+                value=""
+                onChange={(e) => {
+                  if (e.target.value) onBind(e.target.value)
+                }}
+              >
+                <option value="">{t('template.bind.pick')}</option>
+                {sources.map((id) => (
+                  <option key={id} value={id}>
+                    {DATA_SOURCES[id].label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : null}
+        </div>
+      )}
       {isSet && !disabled && (
         <button
           type="button"
@@ -255,6 +321,9 @@ export function TemplateEditor({
     : moreSelected
   const node = selected ? state.doc.nodes[selected] : undefined
   const entry = node ? getWidget(node.kind) : undefined
+  const boundProps = node ? bindableProps(node.kind) : {}
+  const bindingFor = (prop: string) =>
+    Object.values(state.doc.bindings).find((b) => b.nodeId === node?.id && b.prop === prop)
   const rootId = state.doc.pages[0]?.root
   const isRoot = node?.id === rootId
 
@@ -762,6 +831,10 @@ export function TemplateEditor({
                 isSet={Object.prototype.hasOwnProperty.call(node.props, name)}
                 disabled={locked}
                 t={t}
+                boundType={boundProps[name]}
+                binding={bindingFor(name)}
+                onBind={(sourceId) => run((d) => bindProp(d, node.id, name, sourceId))}
+                onUnbind={() => run((d) => unbindProp(d, node.id, name))}
                 onSet={(v) => run((d) => setProp(d, node.id, name, v, `type:${node.id}:${name}`))}
                 onReset={() => run((d) => removeProp(d, node.id, name))}
               />
