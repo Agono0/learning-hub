@@ -9,6 +9,7 @@ import {
   validateKeep,
   type Frequency,
 } from '@learning-hub/core/pages/backup-plan'
+import { apiSend } from '@/lib/transport'
 import type { Translate } from './SuggestionPanel'
 
 export interface BackupPlan {
@@ -18,6 +19,25 @@ export interface BackupPlan {
 }
 
 export const DEFAULT_PLAN: BackupPlan = { frequency: 'weekly', keep: 7, destination: '' }
+
+export interface BackupRunResult {
+  dir: string
+  files: number
+  pages: number
+  bytes: number
+  parts: number[]
+  verdict: 'verified' | 'failed' | 'no-manifest'
+  missing: number
+  corrupt: number
+}
+
+export interface RestorePlanResult {
+  pages: number
+  renamed: number
+  deadLinks: number
+  schema: 'same' | 'migrate' | 'refuse-newer'
+  steps: number
+}
 
 const FALLBACK: Record<string, string> = {
   'backup.plan.title': 'Backups',
@@ -33,6 +53,20 @@ const FALLBACK: Record<string, string> = {
   'backup.plan.parts': 'Parts',
   'backup.plan.parts-none': 'One file',
   'backup.plan.saved': 'Saved on this device',
+  'backup.run.title': 'Run a backup',
+  'backup.run.action': 'Back up now',
+  'backup.run.running': 'Writing the backup',
+  'backup.run.needs-destination': 'Set a destination first.',
+  'backup.run.verified': 'Verified: {files} files, {pages} pages.',
+  'backup.run.failed': 'Verification failed: {missing} missing, {corrupt} corrupt.',
+  'backup.run.parts': 'Written in {parts} part(s).',
+  'backup.run.error': 'The backup did not run.',
+  'backup.restore.title': 'Restore plan',
+  'backup.restore.plan': 'Plan a restore',
+  'backup.restore.summary': '{pages} pages, {renamed} with a new id, {dead} dead links.',
+  'backup.restore.same': 'The backup matches this app version.',
+  'backup.restore.migrate': 'The backup is older: {steps} migration steps.',
+  'backup.restore.refuse-newer': 'The backup is newer than this app and cannot be restored.',
 }
 
 const t0: Translate = (key, params) => {
@@ -68,6 +102,11 @@ export function BackupPlanPanelView({
   estimateBytes,
   appDataDir,
   onChange,
+  run = null,
+  running = false,
+  restore = null,
+  onRun,
+  onPlanRestore,
   t = t0,
 }: {
   plan: BackupPlan
@@ -75,6 +114,11 @@ export function BackupPlanPanelView({
   estimateBytes: number
   appDataDir: string
   onChange: (next: BackupPlan) => void
+  run?: BackupRunResult | null
+  running?: boolean
+  restore?: RestorePlanResult | null
+  onRun?: () => void
+  onPlanRestore?: () => void
   t?: Translate
 }) {
   const keep = validateKeep(plan.keep)
@@ -165,6 +209,70 @@ export function BackupPlanPanelView({
           </dd>
         </div>
       </dl>
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          onClick={onRun}
+          disabled={!destination.ok || running}
+          className="min-h-11 rounded-xl bg-neutral-900 px-4 text-sm text-white disabled:opacity-50 dark:bg-white dark:text-neutral-900"
+        >
+          {running ? t('backup.run.running') : t('backup.run.action')}
+        </button>
+        <button
+          type="button"
+          onClick={onPlanRestore}
+          disabled={!destination.ok || running}
+          className="min-h-11 rounded-xl border border-neutral-200/80 px-4 text-sm text-neutral-700 disabled:opacity-50 dark:border-neutral-700/70 dark:text-neutral-200"
+        >
+          {t('backup.restore.plan')}
+        </button>
+        {destination.ok ? null : (
+          <span className="text-xs text-neutral-500 dark:text-neutral-400">
+            {t('backup.run.needs-destination')}
+          </span>
+        )}
+      </div>
+      {run ? (
+        <div data-testid="backup-run-result" className="mt-3 text-xs">
+          <p
+            role="status"
+            className={
+              run.verdict === 'verified'
+                ? 'text-emerald-700 dark:text-emerald-400'
+                : 'text-rose-600 dark:text-rose-400'
+            }
+          >
+            {run.verdict === 'verified'
+              ? t('backup.run.verified', { files: run.files, pages: run.pages })
+              : t('backup.run.failed', { missing: run.missing, corrupt: run.corrupt })}
+          </p>
+          {run.parts.length > 1 ? (
+            <p className="mt-1 text-neutral-500 dark:text-neutral-400">
+              {t('backup.run.parts', { parts: run.parts.length })}
+            </p>
+          ) : null}
+          <p className="mt-1 break-all text-neutral-500 dark:text-neutral-400">{run.dir}</p>
+        </div>
+      ) : null}
+      {restore ? (
+        <div data-testid="backup-restore-result" className="mt-3 text-xs">
+          <p className="text-neutral-700 dark:text-neutral-200">{t('backup.restore.title')}</p>
+          <p className="mt-1 text-neutral-500 dark:text-neutral-400">
+            {t('backup.restore.summary', {
+              pages: restore.pages,
+              renamed: restore.renamed,
+              dead: restore.deadLinks,
+            })}
+          </p>
+          <p className="mt-1 text-neutral-500 dark:text-neutral-400">
+            {restore.schema === 'same'
+              ? t('backup.restore.same')
+              : restore.schema === 'migrate'
+                ? t('backup.restore.migrate', { steps: restore.steps })
+                : t('backup.restore.refuse-newer')}
+          </p>
+        </div>
+      ) : null}
     </section>
   )
 }
@@ -175,10 +283,12 @@ const STORAGE_KEY = 'lh.backup.plan'
 export function BackupPlanPanel({
   estimateBytes = 0,
   appDataDir = '',
+  workspaceId = '',
   t,
 }: {
   estimateBytes?: number
   appDataDir?: string
+  workspaceId?: string
   t?: Translate
 }) {
   const translate = t ?? t0
@@ -202,6 +312,66 @@ export function BackupPlanPanel({
     }
   }, [])
 
+  const [run, setRun] = useState<BackupRunResult | null>(null)
+  const [restore, setRestore] = useState<RestorePlanResult | null>(null)
+  const [running, setRunning] = useState(false)
+
+  const runBackup = useCallback(async () => {
+    if (!workspaceId) return
+    setRunning(true)
+    try {
+      const body = await apiSend<{
+        dir: string
+        manifest: { files: number; pages: number; bytes: number; parts: number[] }
+        verify: { verdict: 'verified' | 'failed' | 'no-manifest'; missing: number; corrupt: number }
+      }>(`/api/backup/run?workspaceId=${encodeURIComponent(workspaceId)}`, 'POST', {
+        destination: plan.destination,
+      })
+      setRun({
+        dir: body.dir,
+        files: body.manifest.files,
+        pages: body.manifest.pages,
+        bytes: body.manifest.bytes,
+        parts: body.manifest.parts,
+        verdict: body.verify.verdict,
+        missing: body.verify.missing,
+        corrupt: body.verify.corrupt,
+      })
+    } catch {
+      // A refused or failed run clears the result rather than showing the last one.
+      setRun(null)
+    } finally {
+      setRunning(false)
+    }
+  }, [plan.destination, workspaceId])
+
+  const planRestore = useCallback(async () => {
+    if (!workspaceId) return
+    setRunning(true)
+    try {
+      const body = await apiSend<{
+        pages: number
+        renamed: number
+        deadLinks: number
+        schema: { kind: 'same' | 'migrate' | 'refuse-newer'; steps?: number[] }
+      }>(`/api/backup/restore-plan?workspaceId=${encodeURIComponent(workspaceId)}`, 'POST', {
+        source: plan.destination,
+      })
+      setRestore({
+        pages: body.pages,
+        renamed: body.renamed,
+        deadLinks: body.deadLinks,
+        schema: body.schema.kind,
+        steps: body.schema.kind === 'migrate' ? (body.schema.steps?.length ?? 0) : 0,
+      })
+    } catch {
+      // A folder with no usable backup clears the plan instead of keeping a stale one.
+      setRestore(null)
+    } finally {
+      setRunning(false)
+    }
+  }, [plan.destination, workspaceId])
+
   const now = useMemo(() => Date.now(), [])
   return (
     <BackupPlanPanelView
@@ -210,6 +380,11 @@ export function BackupPlanPanel({
       estimateBytes={estimateBytes}
       appDataDir={appDataDir}
       onChange={change}
+      run={run}
+      running={running}
+      restore={restore}
+      onRun={runBackup}
+      onPlanRestore={planRestore}
       t={translate}
     />
   )

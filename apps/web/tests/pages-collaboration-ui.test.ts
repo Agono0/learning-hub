@@ -25,6 +25,8 @@ import type { HelpEntry, HelpOverlay } from '@learning-hub/core/pages/shortcut-h
 import { LinkIndexPanelView, diagnosticsStamp } from '../src/components/pages/LinkIndexPanel'
 import {
   BackupPlanPanelView,
+  type BackupRunResult,
+  type RestorePlanResult,
   nextRunLabel,
   partCountLabel,
   type BackupPlan,
@@ -648,5 +650,98 @@ describe('backup plan panel', () => {
   it('refuses a destination inside the app data directory', () => {
     const html = render({ destination: '/app/data/backups' })
     expect(html).toContain('That destination cannot hold a backup.')
+  })
+})
+
+describe('backup run and restore plan', () => {
+  const now = new Date('2027-03-01T09:00:00Z').getTime()
+  const plan: BackupPlan = { frequency: 'weekly', keep: 7, destination: '/Volumes/Backup' }
+  const render = (
+    run: BackupRunResult | null = null,
+    restore: RestorePlanResult | null = null,
+    over: Partial<BackupPlan> = {},
+  ) =>
+    renderToStaticMarkup(
+      React.createElement(BackupPlanPanelView, {
+        plan: { ...plan, ...over },
+        now,
+        estimateBytes: 0,
+        appDataDir: '/app/data',
+        onChange: noop,
+        run,
+        restore,
+        onRun: noop,
+        onPlanRestore: noop,
+      }),
+    )
+
+  it('offers the run and restore actions when the destination is usable', () => {
+    const html = render()
+    expect(html).toContain('Back up now')
+    expect(html).toContain('Plan a restore')
+    expect(html).not.toContain('disabled=""')
+  })
+
+  it('disables both actions without a usable destination', () => {
+    const html = render(null, null, { destination: '/app/data/backups' })
+    expect(html).toContain('disabled=""')
+    expect(html).toContain('Set a destination first.')
+  })
+
+  it('reports a verified run with its file and page counts', () => {
+    const html = render({
+      dir: '/Volumes/Backup',
+      files: 4,
+      pages: 3,
+      bytes: 2048,
+      parts: [2048],
+      verdict: 'verified',
+      missing: 0,
+      corrupt: 0,
+    })
+    expect(html).toContain('Verified: 4 files, 3 pages.')
+    expect(html).not.toContain('Written in')
+  })
+
+  it('reports a failed verify with the missing and corrupt counts', () => {
+    const html = render({
+      dir: '/Volumes/Backup',
+      files: 4,
+      pages: 3,
+      bytes: 2048,
+      parts: [2048],
+      verdict: 'failed',
+      missing: 2,
+      corrupt: 1,
+    })
+    expect(html).toContain('Verification failed: 2 missing, 1 corrupt.')
+  })
+
+  it('names the part count only when the backup splits', () => {
+    const html = render({
+      dir: '/Volumes/Backup',
+      files: 4,
+      pages: 3,
+      bytes: 3 * 1024 ** 3,
+      parts: [1024 ** 3, 1024 ** 3, 1024 ** 3],
+      verdict: 'verified',
+      missing: 0,
+      corrupt: 0,
+    })
+    expect(html).toContain('Written in 3 part(s).')
+  })
+
+  it('shows the restore plan with renames, dead links and the schema verdict', () => {
+    const html = render(null, { pages: 5, renamed: 2, deadLinks: 1, schema: 'migrate', steps: 3 })
+    expect(html).toContain('5 pages, 2 with a new id, 1 dead links.')
+    expect(html).toContain('The backup is older: 3 migration steps.')
+    const newer = render(null, {
+      pages: 1,
+      renamed: 0,
+      deadLinks: 0,
+      schema: 'refuse-newer',
+      steps: 0,
+    })
+    expect(newer).toContain('The backup is newer than this app and cannot be restored.')
   })
 })

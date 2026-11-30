@@ -244,6 +244,8 @@ import * as threadsIdReopen from '../server/handlers/threads/[id]/reopen/route'
 import * as pagesIdPermissions from '../server/handlers/pages/[id]/permissions/route'
 import * as pagesIdGrants from '../server/handlers/pages/[id]/grants/route'
 import * as linkIndexDiagnostics from '../server/handlers/link-index/diagnostics/route'
+import * as backupRun from '../server/handlers/backup/run/route'
+import * as backupRestorePlan from '../server/handlers/backup/restore-plan/route'
 import * as pagesIdLinkAccess from '../server/handlers/pages/[id]/link-access/route'
 import * as pagesIdLinkAccessRevoke from '../server/handlers/pages/[id]/link-access/revoke/route'
 import * as pagesIdAccessRequests from '../server/handlers/pages/[id]/access-requests/route'
@@ -924,3 +926,6 @@ add('pages/[id]/suggestions/[suggestionId]/accept', pagesIdSuggestionAccept)
 add('pages/[id]/suggestions/[suggestionId]/reject', pagesIdSuggestionReject)
 add('pages/[id]/grants', pagesIdGrants)
 add('link-index/diagnostics', linkIndexDiagnostics)
+
+add('backup/run', backupRun)
+add('backup/restore-plan', backupRestorePlan)
