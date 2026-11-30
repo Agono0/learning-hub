@@ -80,6 +80,9 @@ import { workspaceAdminMigration } from './048-workspace-admin'
 import { pagesWorkspacesMigration } from './044-pages-workspaces'
 
 import { databasesMigration } from './047-databases'
+import { automationsMigration } from './100-automations'
+import { webhooksMigration } from './101-webhooks'
+import { apiKeysMigration } from './102-api-keys'
 import { streakPausesMigration } from './080-streak-pauses'
 import { calendarFeedsMigration } from './081-calendar-feeds'
 
@@ -152,6 +155,9 @@ export const MIGRATIONS: readonly Migration[] = [
   workspaceRegionMigration,
   pageWorkspaceRegionMigration,
   apiTokensMigration,
+  automationsMigration,
+  webhooksMigration,
+  apiKeysMigration,
   spatialAttemptsMigration,
   dualCodingSketchesMigration,
 ]
