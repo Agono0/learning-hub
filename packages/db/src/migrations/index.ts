@@ -98,6 +98,7 @@ import { presenceRoomCodesMigration } from './154-presence-and-room-codes'
 import { subjectReportsMigration } from './155-subject-reports'
 import { guildLeavingMigration } from './156-guild-leaving'
 import { courseEnrolmentMigration } from './157-course-enrolment'
+import { templateBuilderMigration } from './136-template-builder'
 import type { Migration } from './runner'
 import { plansUsageMigration } from './042-plans-usage'
 import { planLifecycleMigration } from './043-plan-lifecycle'
@@ -198,6 +199,7 @@ export const MIGRATIONS: readonly Migration[] = [
   tutorAvailabilityMigration,
   spatialAttemptsMigration,
   dualCodingSketchesMigration,
+  templateBuilderMigration,
   safeguardingMigration,
   tutorSessionsMigration,
   groupReportsMigration,
