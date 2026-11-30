@@ -39,6 +39,7 @@ export function TagPane({ workspaceId, classes, version, mayLeave, onOpenPage, o
   const [nested, setNested] = useState(true)
   const [pages, setPages] = useState<TaggedPage[]>([])
   const [status, setStatus] = useState('')
+  const [renameTo, setRenameTo] = useState('')
 
   useEffect(() => {
     if (!workspaceId) return
@@ -94,6 +95,28 @@ export function TagPane({ workspaceId, classes, version, mayLeave, onOpenPage, o
   function choose(k: string) {
     setSelected(k)
     setExpanded((prev) => new Set([...prev, ...expandedPathFor(k)]))
+  }
+
+  // Rename or merge the selected tag (and the tags below it) in every note. The server rewrites
+  // body text and the tags property in one transaction; locked notes are skipped and reported.
+  async function rename() {
+    const from = selected
+    const to = renameTo.trim().replace(/^#/, '')
+    if (!from || !to || to === from) return
+    try {
+      const r = await noteTags.rename(workspaceId, from, to)
+      setStatus(
+        r.locked
+          ? `${t('notes.tags.renamed')} ${t('notes.tags.renameLocked')}`
+          : t('notes.tags.renamed'),
+      )
+      setSelected(to)
+      setRenameTo('')
+      const tr = await noteTags.tree(workspaceId)
+      setTree(tr.tree)
+    } catch (e) {
+      onError(e instanceof Error ? e.message : String(e))
+    }
   }
 
   return (
@@ -179,6 +202,27 @@ export function TagPane({ workspaceId, classes, version, mayLeave, onOpenPage, o
             <input type="checkbox" checked={nested} onChange={(e) => setNested(e.target.checked)} />
             {t('notes.tags.nested')}
           </label>
+          <form
+            className="my-2 flex gap-2"
+            aria-label={t('notes.tags.rename')}
+            onSubmit={(e) => {
+              e.preventDefault()
+              void rename()
+            }}
+          >
+            <input
+              dir="auto"
+              data-testid="tag-rename-input"
+              aria-label={t('notes.tags.renameTo')}
+              placeholder={t('notes.tags.renameTo')}
+              className={`${classes} min-w-0 flex-1`}
+              value={renameTo}
+              onChange={(e) => setRenameTo(e.target.value)}
+            />
+            <button className={classes} type="submit">
+              {t('notes.tags.renameGo')}
+            </button>
+          </form>
           {pages.length === 0 ? (
             <p className="text-sm opacity-70">{t('notes.tags.none')}</p>
           ) : (

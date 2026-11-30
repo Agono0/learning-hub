@@ -1,7 +1,15 @@
 'use client'
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import type { NoteHit } from '@learning-hub/core/note-system/index'
 import { noteSearch } from '@/lib/notes-system-api'
+import {
+  addSavedSearch,
+  isQuerySaved,
+  loadSavedSearches,
+  removeSavedSearch,
+  storeSavedSearches,
+  type SavedSearch,
+} from '@/lib/saved-searches'
 import { useNotesText } from './useNotesText'
 
 interface Props {
@@ -24,6 +32,18 @@ export function NoteSearch({ workspaceId, classes, seed, mayLeave, onOpenPage, o
   const [hits, setHits] = useState<NoteHit[] | null>(null)
   const [truncated, setTruncated] = useState(false)
   const [seen, setSeen] = useState(0)
+  const [saved, setSaved] = useState<SavedSearch[]>([])
+  const [saveName, setSaveName] = useState('')
+
+  // Saved searches are device-local. They load in an effect, never at render, so server and
+  // browser markup match on first paint.
+  useEffect(() => {
+    if (workspaceId) setSaved(loadSavedSearches(workspaceId))
+  }, [workspaceId])
+  function persist(next: SavedSearch[]) {
+    setSaved(next)
+    storeSavedSearches(workspaceId, next)
+  }
 
   async function run(text: string) {
     if (!workspaceId) return
@@ -69,6 +89,62 @@ export function NoteSearch({ workspaceId, classes, seed, mayLeave, onOpenPage, o
           {t('notes.search.go')}
         </button>
       </form>
+      <div className="my-2" data-testid="saved-searches">
+        <form
+          className="flex gap-2"
+          onSubmit={(e) => {
+            e.preventDefault()
+            if (!query.trim()) return
+            persist(addSavedSearch(saved, saveName, query))
+            setSaveName('')
+          }}
+        >
+          <input
+            dir="auto"
+            aria-label={t('notes.search.saveName')}
+            placeholder={t('notes.search.saveName')}
+            className={`${classes} min-w-0 flex-1`}
+            value={saveName}
+            onChange={(e) => setSaveName(e.target.value)}
+          />
+          <button
+            className={classes}
+            type="submit"
+            disabled={!query.trim() || isQuerySaved(saved, query)}
+          >
+            {t('notes.search.save')}
+          </button>
+        </form>
+        <h3 className="mt-2 text-sm font-medium">{t('notes.search.saved')}</h3>
+        {saved.length === 0 ? (
+          <p className="text-sm opacity-70">{t('notes.search.noSaved')}</p>
+        ) : (
+          <ul className="m-0 list-none p-0">
+            {saved.map((s) => (
+              <li key={s.name} className="flex items-center gap-2">
+                <button
+                  className="min-h-11 flex-1 truncate text-start text-sm underline"
+                  dir="auto"
+                  aria-label={`${t('notes.search.runSaved')} ${s.name}`}
+                  onClick={() => {
+                    setQuery(s.query)
+                    void run(s.query)
+                  }}
+                >
+                  {s.name}
+                </button>
+                <button
+                  className="min-h-11 min-w-11 text-sm"
+                  aria-label={`${t('notes.search.removeSaved')} ${s.name}`}
+                  onClick={() => persist(removeSavedSearch(saved, s.name))}
+                >
+                  <span aria-hidden="true">×</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
       {hits && hits.length === 0 && <p className="text-sm opacity-70">{t('notes.search.none')}</p>}
       {hits?.map((h) => (
         <button

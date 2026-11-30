@@ -99,6 +99,13 @@ describe('notes command catalog', () => {
       'notes.canvas.new',
       'notes.back',
       'notes.forward',
+      'notes.periodic.weekly.open',
+      'notes.periodic.monthly.open',
+      'notes.periodic.quarterly.open',
+      'notes.periodic.yearly.open',
+      'notes.search.tag',
+      'notes.search.property',
+      'notes.tag.rename',
     ])
       expect(ids.has(id)).toBe(true)
   })
