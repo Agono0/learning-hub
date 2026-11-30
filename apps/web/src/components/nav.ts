@@ -5,6 +5,7 @@
  */
 import {
   Activity,
+  LayoutTemplate,
   Anchor,
   FolderKanban,
   BookOpen,
@@ -518,6 +519,12 @@ export const NAV: NavGroup[] = [
       { href: '/file-quarantine', label: 'Held files', icon: FileWarning },
       { href: '/settings', label: 'Settings', icon: Settings },
       { href: '/feedback-studio', label: 'Feedback Studio', icon: Sparkles },
+      {
+        href: '/templates',
+        label: 'Template Builder',
+        icon: LayoutTemplate,
+        shortLabel: 'Templates',
+      },
     ],
   },
 ]
