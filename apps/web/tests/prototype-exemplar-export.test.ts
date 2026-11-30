@@ -46,10 +46,15 @@ beforeAll(async () => {
     core: await import('@learning-hub/core'),
   }
   const set = M.core.BIRD_TYPICALITY_SET
+  const classifications: Record<string, 'A' | 'B'> = {
+    'bird-robin-old': 'A',
+    'bird-eagle': 'A',
+    'bird-penguin-old': 'B',
+  }
   const submission = {
     setId: set.id,
     typicalityRatings: { 'bird-robin-old': 1, 'bird-eagle': 2, 'bird-penguin-old': 5 },
-    classifications: { 'bird-robin-old': 'A', 'bird-eagle': 'A', 'bird-penguin-old': 'B' },
+    classifications,
   }
   const evaluation = M.core.evaluateCategorizationSession(set, submission)
   const days = ['2026-11-26T09:00:00.000Z', '2026-11-27T09:00:00.000Z', '2026-11-28T09:00:00.000Z']
