@@ -97,7 +97,10 @@ export function ArenaProgressPanel({ refreshKey }: { refreshKey?: unknown }): Re
   useEffect(() => {
     let live = true
     setFailed(false)
-    apiGet<ProgressPayload>('/api/arena/progress', { days: 84 })
+    apiGet<ProgressPayload>('/api/arena/progress', {
+      days: 84,
+      tzOffset: new Date().getTimezoneOffset(),
+    })
       .then((d) => {
         if (live) setData(d)
       })
