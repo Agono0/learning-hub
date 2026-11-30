@@ -23,6 +23,7 @@ import { GuestPanel } from './GuestPanel'
 import { ShortcutHelpOverlay } from './ShortcutHelpOverlay'
 import { BackupPlanPanel } from './BackupPlanPanel'
 import { GraphInsightsPanel } from './GraphInsightsPanel'
+import { GraphMetricsPanel } from './GraphMetricsPanel'
 import { HistoryPanel } from './HistoryPanel'
 import { SyncStatusBar } from './SyncStatusBar'
 import { LearningPathPanel } from './LearningPathPanel'
@@ -1044,6 +1045,10 @@ export function PageWorkspace() {
                     t={(key, params) => translator.t(key, params)}
                   />
                   <GraphInsightsPanel
+                    workspaceId={workspaceId}
+                    t={(key, params) => translator.t(key, params)}
+                  />
+                  <GraphMetricsPanel
                     workspaceId={workspaceId}
                     t={(key, params) => translator.t(key, params)}
                   />

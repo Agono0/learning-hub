@@ -247,6 +247,7 @@ import * as linkIndexDiagnostics from '../server/handlers/link-index/diagnostics
 import * as backupRun from '../server/handlers/backup/run/route'
 import * as backupRestorePlan from '../server/handlers/backup/restore-plan/route'
 import * as pagesGraphInsights from '../server/handlers/pages/graph/insights/route'
+import * as pagesGraphMetrics from '../server/handlers/pages/graph/metrics/route'
 import * as pagesGraphExport from '../server/handlers/pages/graph/export/route'
 import * as pagesLearningPath from '../server/handlers/pages/learning-path/route'
 import * as pagesBottlenecks from '../server/handlers/pages/learning-path/bottlenecks/route'
@@ -943,6 +944,7 @@ add('backup/run', backupRun)
 add('backup/restore-plan', backupRestorePlan)
 
 add('pages/graph/insights', pagesGraphInsights)
+add('pages/graph/metrics', pagesGraphMetrics)
 
 add('pages/graph/export', pagesGraphExport)
 
