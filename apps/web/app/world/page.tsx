@@ -418,11 +418,12 @@ export default function WorldPage() {
   }
 
   /** Saves a world setting; a failed save is told to the learner (spec 07/MKT-40000). */
-  function saveWorldSetting(patch: Record<string, string>, label: string) {
+  function saveWorldSetting(patch: Record<string, string>, label: string, rollback?: () => void) {
     apiSend('/api/world/settings', 'POST', patch).catch((err: unknown) => {
+      rollback?.()
       toast({
         title: `Could not save your ${label}`,
-        description: `It applies for this session only. ${
+        description: `${rollback ? 'Your previous choice is back.' : 'It applies for this session only.'} ${
           err instanceof Error ? err.message : 'Try again in a moment.'
         }`,
         tone: 'danger',
@@ -588,7 +589,15 @@ export default function WorldPage() {
                 </button>
                 <IconButton
                   label={soundscape === 'none' ? 'Enable soundscape' : 'Mute soundscape'}
-                  onClick={() => setSoundscape(soundscape === 'none' ? 'birds' : 'none')}
+                  onClick={() => {
+                    // Saved like the theme and view mode; a failed save puts the old value back (spec 07/MKT-39302).
+                    const previous = soundscape
+                    const next = previous === 'none' ? 'birds' : 'none'
+                    setSoundscape(next)
+                    saveWorldSetting({ soundscape: next }, 'soundscape', () =>
+                      setSoundscape(previous),
+                    )
+                  }}
                   className="border border-slate-700/50 bg-slate-900/80 backdrop-blur-md"
                 >
                   {soundscape === 'none' ? (
