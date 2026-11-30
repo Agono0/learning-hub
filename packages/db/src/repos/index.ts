@@ -113,3 +113,5 @@ export * from './daily-notes'
 export * from './page-history'
 export * from './vault'
 export * from './note-system'
+
+export * from './template-builder'

@@ -4243,3 +4243,61 @@ export const dualCodingSketches = table(
   (t) => [index('dual_coding_sketches_card_idx').on(t.cardId)],
 )
 export type DualCodingSketchRow = typeof dualCodingSketches.$inferSelect
+
+// ─── Template builder (spec 49, migration 136) ──────────────────────────────
+
+/** One working template document. Device-local (sync.ts SKIP_TABLES). */
+export const templateDrafts = table(
+  'template_drafts',
+  {
+    id: text('id').primaryKey(),
+    title: text('title').notNull(),
+    docJson: text('doc_json').notNull(),
+    createdAt: integer('created_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+    deletedAt: integer('deleted_at'),
+  },
+  (t) => [index('template_drafts_updated_idx').on(t.deletedAt, t.updatedAt)],
+)
+export type TemplateDraftRow = typeof templateDrafts.$inferSelect
+
+/** An immutable saved copy of a template at one version. */
+export const templateReleases = table(
+  'template_releases',
+  {
+    id: text('id').primaryKey(),
+    templateId: text('template_id').notNull(),
+    version: text('version').notNull(),
+    hash: text('hash').notNull(),
+    docJson: text('doc_json').notNull(),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [uniqueIndex('template_releases_version_idx').on(t.templateId, t.version)],
+)
+export type TemplateReleaseRow = typeof templateReleases.$inferSelect
+
+/** One installed copy: creator release and learner values kept apart in one JSON value. */
+export const templateInstalls = table('template_installs', {
+  id: text('id').primaryKey(),
+  templateId: text('template_id').notNull(),
+  version: text('version').notNull(),
+  installJson: text('install_json').notNull(),
+  installedAt: integer('installed_at').notNull(),
+  updatedAt: integer('updated_at').notNull(),
+})
+export type TemplateInstallRow = typeof templateInstalls.$inferSelect
+
+/** What each applied update did. */
+export const templateInstallUpdates = table(
+  'template_install_updates',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    installId: text('install_id').notNull(),
+    fromVersion: text('from_version').notNull(),
+    toVersion: text('to_version').notNull(),
+    appliedAt: integer('applied_at').notNull(),
+    conflictsJson: text('conflicts_json').notNull(),
+  },
+  (t) => [index('template_install_updates_install_idx').on(t.installId, t.appliedAt)],
+)
+export type TemplateInstallUpdateRow = typeof templateInstallUpdates.$inferSelect
