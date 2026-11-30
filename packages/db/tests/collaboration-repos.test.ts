@@ -66,9 +66,7 @@ beforeAll(async () => {
   db = await initDb({ path: join(mkdtempSync(join(tmpdir(), 'lh-collab-')), 'c.db') })
   setDb(db)
   const now = 1000
-  db.insert(pageWorkspaces)
-    .values({ id: 'ws-1', name: 'Workspace', slug: 'ws', createdAt: now, updatedAt: now })
-    .run()
+  db.insert(pageWorkspaces).values({ id: 'ws-1', name: 'Workspace', createdAt: now }).run()
   for (const id of [PAGE, OTHER]) {
     db.insert(workspacePages)
       .values({
