@@ -189,13 +189,13 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Repo placement:** `packages/core/src/community/reports.ts` (`new`).
 - **Dependencies:** SOC-702, SOC-501, SOC-506.
 - **Acceptance:**
-  - [ ] One report per user per item, updated not duplicated.
-  - [ ] Three open reports hide the item from search.
-  - [ ] The author is not told who reported.
-  - [ ] A report never deletes an item.
+  - [x] One report per user per item, updated not duplicated.
+  - [x] Three open reports hide the item from search.
+  - [x] The author is not told who reported.
+  - [x] A report never deletes an item.
 - **Test plan:** unit tests for the upsert and the three report threshold; a test that search excludes a hidden item; a test that the author payload carries no reporter id.
 - **Sources:** our design; the reason list follows SOC-501 in this folder.
-- **Baseline:** `[ ]` no report path exists.
+- **Baseline:** `[~]` filing, the upsert rule, the three report hide and the unfounded limit exist; the item page report action and the reporter outcome line are `[ ]`.
 - **Arabic and RTL:** Reasons are translated; the note field accepts Arabic; the outcome line reads right to left.
 
 ### SOC-708 What a community notice may say, and when
