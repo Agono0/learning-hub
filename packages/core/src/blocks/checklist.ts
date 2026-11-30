@@ -171,7 +171,7 @@ export function moveChecklistItem(
 ): OpResult {
   const item = mustItem(blocks, input.itemId)
   const parentId = item.parentId
-  if (parentId === null) throw new BlockOpError('wrong-parent', 'an item sits inside a checklist')
+  if (parentId === null) throw new BlockOpError('nest-denied', 'an item sits inside a checklist')
   const rest = childrenOf(blocks, parentId).filter((sibling) => sibling.id !== item.id)
   const index = Math.max(0, Math.min(rest.length, Math.trunc(input.toIndex)))
   return moveBlock(registry, blocks, item.id, parentId, index, { now: input.now })
