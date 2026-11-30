@@ -276,6 +276,9 @@ export const en: Record<string, string> = {
   'designer.archive.restore': 'Restore',
   'designer.archive.empty': 'No archived pages match.',
   'designer.archive.failed': 'The page was not restored. Try again.',
+  'designer.print.imageMissing': 'Image not available.',
+  'designer.print.help': "Printing uses your browser's print dialog. The app makes no file.",
+  'designer.print.comments': 'Comments stay off the sheet. Open the share view to print them.',
 }
 
 export const ar: Record<string, string> = {
@@ -543,4 +546,7 @@ export const ar: Record<string, string> = {
   'designer.archive.restore': 'استعادة',
   'designer.archive.empty': 'لا توجد صفحات مؤرشفة مطابقة.',
   'designer.archive.failed': 'لم تتم استعادة الصفحة. حاول مجددًا.',
+  'designer.print.imageMissing': 'الصورة غير متاحة.',
+  'designer.print.help': 'تتم الطباعة عبر مربع حوار الطباعة في المتصفح. ولا يُنشئ التطبيق أي ملف.',
+  'designer.print.comments': 'تبقى التعليقات خارج الورقة. افتح عرض المشاركة لطباعتها.',
 }

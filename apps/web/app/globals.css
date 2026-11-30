@@ -1715,3 +1715,94 @@ html[data-lh-contrast='more'] :focus-visible {
   outline-width: 3px;
   outline-offset: 2px;
 }
+
+/* ── Designer print sheet (DSG-9500..9504) ─────────────────────────────────
+   Paper has one column, a light surface and no controls. The sheet renders in a
+   portal straight under <body>, so every other child of <body> stays off the
+   paper and the sheet carries the page's own words. Sizes are in points so a
+   device's text size setting never shrinks or grows the sheet. */
+[data-designer-print-sheet] {
+  display: none;
+}
+
+@media print {
+  body:has(> [data-designer-print-sheet]) > *:not([data-designer-print-sheet]) {
+    display: none !important;
+  }
+  [data-designer-print-sheet] {
+    display: block;
+    color: #111;
+    background: #fff;
+    font-size: 11pt;
+    line-height: 1.5;
+    orphans: 2;
+    widows: 2;
+  }
+  [data-designer-print-sheet] * {
+    color: #111 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    max-width: 100% !important;
+  }
+  [data-designer-print-sheet] [data-comment],
+  [data-designer-print-sheet] [data-comment-mark],
+  [data-designer-print-sheet] [data-comment-count],
+  [data-designer-print-sheet] [data-print-controls],
+  [data-designer-print-sheet] [data-block-handle],
+  [data-designer-print-sheet] [hidden] {
+    display: none !important;
+  }
+  [data-designer-print-sheet] [data-print-block] {
+    margin-block: 0 8pt;
+    padding-inline: 0;
+    overflow-wrap: break-word;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+  /* A surface reads as a hairline edge that closes at a break and opens again. */
+  [data-designer-print-sheet] [data-print-surface='raised'],
+  [data-designer-print-sheet] [data-print-surface='quiet'] {
+    border: 0.5pt solid #b3b3b3;
+    padding: 8pt;
+  }
+  [data-designer-print-sheet] [data-print-short='true'] {
+    break-inside: avoid;
+  }
+  [data-designer-print-sheet] h1,
+  [data-designer-print-sheet] h2,
+  [data-designer-print-sheet] h3 {
+    break-after: avoid;
+    margin-block: 0 4pt;
+  }
+  [data-designer-print-sheet] p {
+    margin: 0;
+  }
+  [data-designer-print-sheet] figure {
+    margin: 0;
+    break-inside: avoid;
+  }
+  [data-designer-print-sheet] img {
+    display: block;
+    width: 100%;
+    height: auto;
+    object-fit: contain;
+  }
+  [data-designer-print-sheet] a {
+    text-decoration: none;
+  }
+  [data-designer-print-sheet] a::after {
+    content: none !important;
+  }
+  /* The page's address stands at the foot of every sheet. */
+  [data-designer-print-sheet] [data-print-address] {
+    position: fixed;
+    inset-block-end: 0;
+    inset-inline: 0;
+    padding-block-start: 2pt;
+    border-block-start: 0.5pt solid #cccccc;
+    font-size: 8pt;
+    color: #555 !important;
+    overflow-wrap: break-word;
+  }
+}
