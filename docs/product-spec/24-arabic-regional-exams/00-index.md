@@ -1067,5 +1067,14 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-6474..ARE-6479 exam oral sitting timer rule depth (`1052-exam-oral-sitting-timer-rule-depth.md`)
 - ARE-6480..ARE-6485 exam oral sitting print rule depth (`1053-exam-oral-sitting-print-rule-depth.md`)
 - ARE-6486..ARE-6491 exam oral sitting log rule depth (`1054-exam-oral-sitting-log-rule-depth.md`)
+- ARE-6492..ARE-6497 exam written sitting supervisor rule depth (`1055-exam-written-sitting-supervisor-rule-depth.md`)
+- ARE-6498..ARE-6503 exam written sitting wording rule depth (`1056-exam-written-sitting-wording-rule-depth.md`)
+- ARE-6504..ARE-6509 exam written sitting language rule depth (`1057-exam-written-sitting-language-rule-depth.md`)
+- ARE-6510..ARE-6515 exam written sitting equipment rule depth (`1058-exam-written-sitting-equipment-rule-depth.md`)
+- ARE-6516..ARE-6521 exam written sitting access rule depth (`1059-exam-written-sitting-access-rule-depth.md`)
+- ARE-6522..ARE-6527 exam written sitting safety rule depth (`1060-exam-written-sitting-safety-rule-depth.md`)
+- ARE-6528..ARE-6533 exam written sitting timer rule depth (`1061-exam-written-sitting-timer-rule-depth.md`)
+- ARE-6534..ARE-6539 exam written sitting print rule depth (`1062-exam-written-sitting-print-rule-depth.md`)
+- ARE-6540..ARE-6545 exam written sitting log rule depth (`1063-exam-written-sitting-log-rule-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
