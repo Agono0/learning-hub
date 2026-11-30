@@ -8,7 +8,7 @@ export type PropDef =
   | { type: 'choice'; options: readonly string[]; default: string }
   | { type: 'boolean'; default: boolean }
 
-export type WidgetGroup = 'layout' | 'content' | 'study'
+export type WidgetGroup = 'layout' | 'content' | 'study' | 'progress'
 
 export interface WidgetProp {
   /** i18n key for the control label. */

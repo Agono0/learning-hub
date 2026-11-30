@@ -89,7 +89,7 @@ import { useWindowedList } from '@/lib/use-windowed-list'
 
 type Pane = 'structure' | 'preview' | 'settings'
 type Size = 'phone' | 'tablet'
-const GROUPS: WidgetGroup[] = ['layout', 'content', 'study']
+const GROUPS: WidgetGroup[] = ['layout', 'content', 'study', 'progress']
 
 export interface TemplateEditorProps {
   doc: TemplateDocument

@@ -89,4 +89,29 @@ describe('study widgets (VTB-310 rule 3)', () => {
     expect(draw('link', { label: 'Read it' })).toContain('no address yet')
     expect(draw('icon', { name: 'book' })).toContain('aria-label="Book"')
   })
+
+  it('progress widgets show a value or an honest empty state', () => {
+    expect(draw('streak')).toContain('No data yet')
+    expect(draw('streak', { value: 7 })).toContain('7')
+    expect(draw('progressRing')).toContain('No data yet')
+    expect(draw('progressRing', { value: 60 })).toContain('60%')
+    expect(draw('accuracyChart', { value: 84 })).toContain('84%')
+    expect(draw('heatmap')).toContain('Study days appear once there are some.')
+    expect(draw('examCountdown', { days: 12 })).toContain('12')
+    expect(draw('levelBadge', { level: 3 })).toContain('3')
+  })
+
+  it('offers the progress widgets in the insert list', async () => {
+    const { WIDGETS } = await import('@learning-hub/core/template-runtime')
+    const progress = WIDGETS.filter((w) => w.group === 'progress').map((w) => w.kind)
+    for (const k of [
+      'streak',
+      'progressRing',
+      'accuracyChart',
+      'heatmap',
+      'examCountdown',
+      'levelBadge',
+    ])
+      expect(progress).toContain(k)
+  })
 })

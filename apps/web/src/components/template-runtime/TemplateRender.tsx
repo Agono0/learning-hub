@@ -158,6 +158,75 @@ function Widget({
           <div className="pt-1 text-sm text-tertiary">{t('template.widget.dueCount.empty')}</div>
         </div>
       )
+    case 'streak':
+    case 'examCountdown':
+    case 'levelBadge': {
+      const value = Number(
+        p(node.kind === 'streak' ? 'value' : node.kind === 'examCountdown' ? 'days' : 'level'),
+      )
+      return (
+        <div className="rounded-2xl border border-(--hub-border) px-4 py-3">
+          <div dir="auto" className="text-xs font-medium text-tertiary">
+            {p('caption') as string}
+          </div>
+          <div className="pt-0.5 text-lg font-medium tabular-nums text-strong">
+            {value > 0 ? (
+              value
+            ) : (
+              <span className="text-sm text-tertiary">{t('template.widget.noData')}</span>
+            )}
+          </div>
+        </div>
+      )
+    }
+    case 'progressRing':
+    case 'accuracyChart': {
+      const value = Math.max(0, Math.min(100, Number(p('value'))))
+      const bar =
+        node.kind === 'progressRing' ? (
+          <div
+            role="img"
+            aria-label={t('template.widget.progress', { percent: value })}
+            className="mt-1 h-2 w-full overflow-hidden rounded-full bg-(--hub-panel-2)"
+          >
+            <div className="h-full rounded-full bg-(--ac-mid)" style={{ width: `${value}%` }} />
+          </div>
+        ) : (
+          <div
+            role="img"
+            aria-label={t('template.widget.progress', { percent: value })}
+            className="mt-1 h-2 w-full overflow-hidden rounded-full bg-(--hub-panel-2)"
+          >
+            <div className="h-full rounded-full bg-(--ac-deep)" style={{ width: `${value}%` }} />
+          </div>
+        )
+      return (
+        <div className="rounded-2xl border border-(--hub-border) px-4 py-3">
+          <div className="flex items-baseline justify-between gap-2">
+            <span dir="auto" className="text-xs font-medium text-tertiary">
+              {p('caption') as string}
+            </span>
+            <span className="text-sm font-medium tabular-nums text-strong">
+              {value > 0 ? `${value}%` : ''}
+            </span>
+          </div>
+          {value > 0 ? (
+            bar
+          ) : (
+            <div className="pt-1 text-sm text-tertiary">{t('template.widget.noData')}</div>
+          )}
+        </div>
+      )
+    }
+    case 'heatmap':
+      return (
+        <div className="rounded-2xl border border-(--hub-border) px-4 py-3">
+          <div dir="auto" className="text-xs font-medium text-tertiary">
+            {p('caption') as string}
+          </div>
+          <div className="pt-1 text-sm text-tertiary">{t('template.widget.heatmap.empty')}</div>
+        </div>
+      )
     case 'image':
       // Assets are the only image source (VTB-310 rule 8); without one, the alt text stands in.
       return (
