@@ -14,7 +14,7 @@ const schema = z.object({
   rule: z.unknown(),
   sample: z.object({
     sourceId: z.string().min(1).max(200).default('sample'),
-    data: z.record(z.unknown()),
+    data: z.record(z.string(), z.unknown()),
   }),
 })
 
