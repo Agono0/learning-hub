@@ -55,13 +55,42 @@ test('imports a vault, shows the embed, and opens the canvas', async ({ page }) 
   await expect(panel).toContainText('Imported 2 pages, 1 files, 1 canvases.')
   await page.getByRole('button', { name: 'Home', exact: true }).first().click()
   await expect(page.getByTestId('attachment-strip').locator('img')).toBeVisible()
+  // Export options: flat layout with Markdown links downloads a zip.
+  await panel.getByLabel('Export layout', { exact: true }).selectOption('flat')
+  await panel.getByLabel('Link style', { exact: true }).selectOption('markdown')
+  const download = page.waitForEvent('download')
+  await panel.getByRole('button', { name: 'Download vault (.zip)', exact: true }).click()
+  expect((await download).suggestedFilename()).toMatch(/\.zip$/)
   await page.screenshot({ path: 'ui-screenshots/vault-embed-390-light.png' })
+  const printHref = await panel
+    .getByRole('link', { name: 'Print view', exact: true })
+    .getAttribute('href')
   await panel.getByRole('link', { name: 'Canvases', exact: true }).click()
   await page.getByLabel('Open canvas', { exact: true }).selectOption({ label: 'Map' })
   await expect(page.getByTestId('card-page')).toBeVisible()
   await expect(page.getByTestId('card-text')).toBeVisible()
+  // Canvas polish: copy the text card, color the copy, and zoom out and back to fit.
+  await page.getByTestId('card-text').first().focus()
+  await page.getByRole('button', { name: 'Duplicate card', exact: true }).click()
+  await expect(page.getByTestId('card-text')).toHaveCount(2)
+  await page.getByRole('button', { name: 'Green', exact: true }).click()
+  await expect(page.getByRole('button', { name: 'Green', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+  await page.getByRole('button', { name: 'Zoom out', exact: true }).click()
+  await expect(page.getByTestId('canvas-zoom')).toHaveText('Zoom 80%')
+  await page.getByRole('button', { name: 'Fit to view', exact: true }).click()
   await page.screenshot({ path: 'ui-screenshots/vault-canvas-390-light.png' })
   await page.setViewportSize({ width: 1280, height: 900 })
   await page.evaluate(() => document.documentElement.classList.add('dark'))
   await page.screenshot({ path: 'ui-screenshots/vault-canvas-1280-dark.png' })
+  // Print view: pick the first page, include sub-pages, and see a sheet.
+  await page.goto(printHref!)
+  await page.getByLabel('Page to print', { exact: true }).selectOption({ index: 1 })
+  await expect(page.getByTestId('print-sheet').first()).toBeVisible()
+  await page.getByLabel('Include the sub-pages', { exact: true }).check()
+  await expect(
+    page.getByRole('button', { name: 'Print or save as PDF', exact: true }),
+  ).toBeEnabled()
 })

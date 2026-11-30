@@ -11,6 +11,7 @@ import {
   MAX_COORD,
   MAX_NODE_SIZE,
   MIN_NODE_SIZE,
+  normalizeColor,
   type Side,
 } from './jsoncanvas'
 import {
@@ -168,6 +169,115 @@ export function setEdgeLabel(doc: CanvasDoc, id: string, label: string): CanvasD
   }
 }
 
+/** Change a group's label. Other card types ignore it. An empty label removes it. */
+export function setGroupLabel(doc: CanvasDoc, id: string, label: string): CanvasDoc {
+  return {
+    ...doc,
+    nodes: doc.nodes.map((n) => {
+      if (n.id !== id || n.type !== 'group') return n
+      const { label: _old, ...rest } = n
+      return (label.trim() ? { ...rest, label: label.slice(0, 500) } : rest) as CanvasNode
+    }),
+  }
+}
+
+/** Change an edge's color (a preset digit 1-6 or a hex color). Anything else clears it. */
+export function setEdgeColor(doc: CanvasDoc, id: string, color: string | undefined): CanvasDoc {
+  const clean = normalizeColor(color)
+  return {
+    ...doc,
+    edges: doc.edges.map((e) => {
+      if (e.id !== id) return e
+      const { color: _old, ...rest } = e
+      return clean ? { ...rest, color: clean } : rest
+    }),
+  }
+}
+
+/** Show or hide the arrow at one end of an edge. The default (to end arrow) is explicit here. */
+export function setEdgeArrow(
+  doc: CanvasDoc,
+  id: string,
+  end: 'from' | 'to',
+  arrow: boolean,
+): CanvasDoc {
+  return {
+    ...doc,
+    edges: doc.edges.map((e) =>
+      e.id !== id
+        ? e
+        : end === 'from'
+          ? { ...e, fromEnd: arrow ? 'arrow' : 'none' }
+          : { ...e, toEnd: arrow ? 'arrow' : 'none' },
+    ),
+  }
+}
+
+/** Offset in canvas units between a card and its copy. */
+export const DUPLICATE_OFFSET = 30
+
+/**
+ * Copy a card next to the original. The copy has a new id and no edges. A copy of a group
+ * does not take the cards inside it. Returns the same document when the id is unknown or
+ * the card limit is reached.
+ */
+export function duplicateCard(
+  doc: CanvasDoc,
+  id: string,
+  newId: string = newCanvasId(),
+): CanvasDoc {
+  const src = doc.nodes.find((n) => n.id === id)
+  if (!src || doc.nodes.length >= MAX_CANVAS_NODES) return doc
+  const copy = {
+    ...src,
+    id: newId,
+    x: clampCoord(src.x + DUPLICATE_OFFSET),
+    y: clampCoord(src.y + DUPLICATE_OFFSET),
+  } as CanvasNode
+  // A group stays behind the cards it holds, so its copy goes first like any new group.
+  return { ...doc, nodes: src.type === 'group' ? [copy, ...doc.nodes] : [...doc.nodes, copy] }
+}
+
+/** The six preset colors as CSS colors (Obsidian's order: red, orange, yellow, green, cyan, purple). */
+export const CANVAS_PRESET_COLORS: Record<string, string> = {
+  '1': '#e03131',
+  '2': '#e8590c',
+  '3': '#f59f00',
+  '4': '#2f9e44',
+  '5': '#1098ad',
+  '6': '#7048e8',
+}
+
+/** CSS color for a stored canvas color (a preset digit or hex), or undefined for none. */
+export function canvasCssColor(color: string | undefined): string | undefined {
+  if (!color) return undefined
+  return CANVAS_PRESET_COLORS[color] ?? (/^#[0-9a-f]{6}$/i.test(color) ? color : undefined)
+}
+
+export const MIN_ZOOM = 0.1
+export const MAX_ZOOM = 4
+
+/** Clamp a zoom factor to the supported range; non-finite values give 1. */
+export function clampZoom(z: number): number {
+  return Number.isFinite(z) ? Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, z)) : 1
+}
+
+/**
+ * The zoom that makes `bounds` (plus a margin) fit a viewport, never above 1: a small
+ * canvas is not blown up, a large one shrinks to be seen whole.
+ */
+export function fitZoom(
+  bounds: { width: number; height: number },
+  viewportWidth: number,
+  viewportHeight: number,
+  margin = 80,
+): number {
+  const w = bounds.width + margin * 2
+  const h = bounds.height + margin * 2
+  if (w <= 0 || h <= 0 || viewportWidth <= 0 || viewportHeight <= 0) return 1
+  return clampZoom(Math.min(1, viewportWidth / w, viewportHeight / h))
+}
+
 // ─── Geometry ────────────────────────────────────────────────────────────────
 
 export interface Point {
@@ -237,6 +347,12 @@ export function canvasBounds(doc: CanvasDoc): Rect {
 
 /** Cubic path between two anchors, for drawing an edge as an SVG `d` string. */
 export function edgePath(a: Point, aSide: Side, b: Point, bSide: Side): string {
+  const [c1, c2] = edgeControls(a, aSide, b, bSide)
+  return `M ${a.x} ${a.y} C ${c1.x} ${c1.y}, ${c2.x} ${c2.y}, ${b.x} ${b.y}`
+}
+
+/** The control points `edgePath` uses, so geometry helpers agree with the drawn curve. */
+function edgeControls(a: Point, aSide: Side, b: Point, bSide: Side): [Point, Point] {
   const reach = Math.max(40, Math.min(200, Math.hypot(b.x - a.x, b.y - a.y) / 2))
   const push = (p: Point, side: Side): Point =>
     side === 'right'
@@ -246,9 +362,42 @@ export function edgePath(a: Point, aSide: Side, b: Point, bSide: Side): string {
         : side === 'top'
           ? { x: p.x, y: p.y - reach }
           : { x: p.x, y: p.y + reach }
-  const c1 = push(a, aSide)
-  const c2 = push(b, bSide)
-  return `M ${a.x} ${a.y} C ${c1.x} ${c1.y}, ${c2.x} ${c2.y}, ${b.x} ${b.y}`
+  return [push(a, aSide), push(b, bSide)]
+}
+
+/** The point halfway along the curve `edgePath` draws: where an edge label sits. */
+export function edgeMidpoint(a: Point, aSide: Side, b: Point, bSide: Side): Point {
+  const [c1, c2] = edgeControls(a, aSide, b, bSide)
+  // Cubic Bezier at t = 0.5: (P0 + 3 P1 + 3 P2 + P3) / 8.
+  return {
+    x: (a.x + 3 * c1.x + 3 * c2.x + b.x) / 8,
+    y: (a.y + 3 * c1.y + 3 * c2.y + b.y) / 8,
+  }
+}
+
+/**
+ * Triangle points ("x,y x,y x,y") for an arrow head whose tip is at `tip` on a card's
+ * `side`. The head points into the card, so on the right side it points left.
+ */
+export function arrowHeadPoints(tip: Point, side: Side, size = 12): string {
+  const half = size / 2
+  const pts: Point[] =
+    side === 'right'
+      ? [tip, { x: tip.x + size, y: tip.y - half }, { x: tip.x + size, y: tip.y + half }]
+      : side === 'left'
+        ? [tip, { x: tip.x - size, y: tip.y - half }, { x: tip.x - size, y: tip.y + half }]
+        : side === 'top'
+          ? [tip, { x: tip.x - half, y: tip.y - size }, { x: tip.x + half, y: tip.y - size }]
+          : [tip, { x: tip.x - half, y: tip.y + size }, { x: tip.x + half, y: tip.y + size }]
+  return pts.map((p) => `${p.x},${p.y}`).join(' ')
+}
+
+/** Which ends of an edge show an arrow. JSON Canvas draws one at the end by default. */
+export function edgeArrows(e: { fromEnd?: 'none' | 'arrow'; toEnd?: 'none' | 'arrow' }): {
+  from: boolean
+  to: boolean
+} {
+  return { from: e.fromEnd === 'arrow', to: e.toEnd !== 'none' }
 }
 
 /**

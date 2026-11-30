@@ -32,6 +32,6 @@ describe('per-lane catalogs', () => {
     // A lane key equal to a legacy one would silently override it through the spread.
     const laneKeys = new Set(Object.values(LANE_FILES).flatMap((l) => Object.keys(l.en)))
     const total = Object.keys(en).length
-    expect(total).toBe(1195 + laneKeys.size)
+    expect(total).toBe(1241 + laneKeys.size)
   })
 })
