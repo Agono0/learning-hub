@@ -128,6 +128,9 @@ export function applySessionEdit(
   }
   if (edit.endedAt !== undefined) {
     if (!Number.isFinite(Date.parse(edit.endedAt))) throw new Error('endedAt must be a timestamp')
+    if (Date.parse(edit.endedAt) < Date.parse(record.startedAt)) {
+      throw new Error('endedAt must not be before startedAt')
+    }
     next.endedAt = edit.endedAt
   }
   if (edit.rating !== undefined) {
