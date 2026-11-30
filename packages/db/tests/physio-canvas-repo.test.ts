@@ -172,6 +172,18 @@ describe('Physiology repository: clear, delete and merge rules', () => {
     expect(getPhysioInsights().insights.arousal).toMatchObject({ value: 6, zone: 'optimal' })
   })
 
+  it('historyLimit pages the history without changing the insights', () => {
+    for (let d = 1; d <= 9; d++) {
+      upsertPhysioLog({ date: `2026-02-0${d}`, sleepHours: 5 + d / 10, exerciseMinutes: d })
+    }
+    const base = getPhysioInsights({ limit: 3 })
+    const wide = getPhysioInsights({ limit: 3, historyLimit: 8 })
+    expect(base.history).toHaveLength(3)
+    expect(wide.history).toHaveLength(8)
+    expect(wide.history.slice(0, 3)).toEqual(base.history)
+    expect(wide.insights).toEqual(base.insights)
+  })
+
   it('deletePhysioLog removes the row and reports whether one existed', () => {
     upsertPhysioLog({ date: '2026-11-08', sleepHours: 7 }, { db: testDb })
     expect(deletePhysioLog('2026-11-08', { db: testDb })).toBe(true)

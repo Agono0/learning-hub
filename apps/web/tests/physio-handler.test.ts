@@ -112,4 +112,17 @@ describe('GET /api/physio', () => {
     const data = (await res.json()) as { insights: { caffeine: Record<string, unknown> } }
     expect(data.insights.caffeine).toEqual({ cutoffHour: 14 })
   })
+
+  it('history=N returns that many rows (capped), and a bad value falls back to the default', async () => {
+    for (let d = 10; d <= 14; d++) await post({ date: `2026-01-${d}`, sleepHours: 6 })
+    const get = async (q: string) =>
+      (
+        (await (await H.GET(new Request(`http://localhost/api/physio${q}`))).json()) as {
+          history: unknown[]
+        }
+      ).history.length
+    expect(await get('?history=2')).toBe(2)
+    expect(await get('?history=abc')).toBeGreaterThanOrEqual(5)
+    expect(await get('?history=0')).toBe(1)
+  })
 })

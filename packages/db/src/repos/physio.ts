@@ -192,7 +192,10 @@ export function deletePhysioLog(date: string, opts: { db?: LearningHubDB } = {})
 export function getPhysioInsights(
   opts: {
     bedtimeHour?: number
+    /** Rows the insights are computed from (default 120). */
     limit?: number
+    /** Rows returned as `history`, newest first. Defaults to `limit`; never changes the insights. */
+    historyLimit?: number
     db?: LearningHubDB
   } = {},
 ): PhysioInsightsResult {
@@ -202,7 +205,11 @@ export function getPhysioInsights(
       ? opts.bedtimeHour
       : 23
 
-  const history = listPhysioLogs({ limit: opts.limit ?? 120, db })
+  const analysed = listPhysioLogs({ limit: opts.limit ?? 120, db })
+  const history =
+    opts.historyLimit !== undefined && opts.historyLimit !== (opts.limit ?? 120)
+      ? listPhysioLogs({ limit: opts.historyLimit, db })
+      : analysed
 
   // Join sleep hours with that day's true correct-rate from the review view
   let rateByDay = new Map<string, number>()
@@ -225,8 +232,8 @@ export function getPhysioInsights(
     }))
 
   const latestExercise =
-    history.find((h) => h.exerciseHoursAfterLearning != null)?.exerciseHoursAfterLearning ?? null
-  const latestArousal = history.find((h) => h.arousal != null)?.arousal ?? null
+    analysed.find((h) => h.exerciseHoursAfterLearning != null)?.exerciseHoursAfterLearning ?? null
+  const latestArousal = analysed.find((h) => h.arousal != null)?.arousal ?? null
   const arousalZone = arousalReading(latestArousal, 'moderate')
 
   return {
