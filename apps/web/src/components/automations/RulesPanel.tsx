@@ -19,7 +19,14 @@ import {
   Toggle,
 } from '@/ui'
 import { useConfirm } from '@/components/ui/use-confirm'
-import { l7, type DryRunView, type RuleView, type RunView } from '@/lib/l7-api'
+import {
+  l7,
+  type DateSourceView,
+  type DryRunView,
+  type RuleView,
+  type RunView,
+  type UpcomingView,
+} from '@/lib/l7-api'
 
 const RUN_TONE: Record<string, 'success' | 'danger' | 'warning' | 'neutral'> = {
   success: 'success',
@@ -34,6 +41,7 @@ export function RulesPanel({ t }: { t: Translator['t'] }) {
   const [error, setError] = useState(false)
   const [open, setOpen] = useState(false)
   const [runs, setRuns] = useState<Record<string, RunView[]>>({})
+  const [upcoming, setUpcoming] = useState<Record<string, UpcomingView>>({})
   const { ask, confirmDialog } = useConfirm()
 
   const load = useCallback(() => {
@@ -62,6 +70,10 @@ export function RulesPanel({ t }: { t: Translator['t'] }) {
       return
     await l7.deleteRule(r.id).catch(() => setError(true))
     load()
+  }
+  const showUpcoming = async (r: RuleView) => {
+    const view = await l7.upcoming(r.id).catch(() => ({ zone: null, fires: [] }))
+    setUpcoming((m) => ({ ...m, [r.id]: view }))
   }
   const showRuns = async (r: RuleView) => {
     const list = await l7.runs(r.id).catch(() => [])
@@ -93,7 +105,9 @@ export function RulesPanel({ t }: { t: Translator['t'] }) {
                   {r.name}
                 </div>
                 <div className="text-xs text-tertiary" dir="ltr">
-                  {r.triggerEvent || r.triggerKind}
+                  {r.triggerKind === 'date_field'
+                    ? t('l7.date.kind.label')
+                    : r.triggerEvent || r.triggerKind}
                 </div>
               </div>
               <div className="flex items-center gap-2">
@@ -113,10 +127,16 @@ export function RulesPanel({ t }: { t: Translator['t'] }) {
               <Button variant="ghost" onClick={() => void showRuns(r)}>
                 {t('l7.rules.runs')}
               </Button>
+              {r.triggerKind === 'date_field' && (
+                <Button variant="ghost" onClick={() => void showUpcoming(r)}>
+                  {t('l7.date.upcoming')}
+                </Button>
+              )}
               <Button variant="ghost" onClick={() => void remove(r)}>
                 {t('l7.common.delete')}
               </Button>
             </div>
+            {upcoming[r.id] && <UpcomingList t={t} view={upcoming[r.id]!} />}
             {runs[r.id] && (
               <ul className="mt-2 space-y-1 text-sm">
                 {runs[r.id]!.length === 0 && (
@@ -172,6 +192,27 @@ function RuleSheet({
   const [sample, setSample] = useState('{"payload":{}}')
   const [dry, setDry] = useState<DryRunView | null>(null)
   const [error, setError] = useState<string | null>(null)
+  // Date watcher setup (ADT-001): which form and date question, and the whole-day offset.
+  const [mode, setMode] = useState<'event' | 'date_field'>('event')
+  const [sources, setSources] = useState<DateSourceView[] | null>(null)
+  const [formId, setFormId] = useState('')
+  const [field, setField] = useState('')
+  const [offset, setOffset] = useState('1')
+  const [direction, setDirection] = useState<'before' | 'after'>('before')
+  const [hour, setHour] = useState('9')
+  const source = sources?.find((x) => x.id === formId) ?? null
+
+  useEffect(() => {
+    if (mode !== 'date_field' || sources) return
+    l7.dateSources().then(
+      (list) => {
+        setSources(list)
+        setFormId((cur) => cur || list[0]?.id || '')
+        setField((cur) => cur || list[0]?.fields[0]?.id || '')
+      },
+      () => setError(t('l7.common.error')),
+    )
+  }, [mode, sources, t])
 
   useEffect(() => {
     l7.catalog().then(
@@ -183,9 +224,21 @@ function RuleSheet({
     )
   }, [t])
 
+  const trigger = () =>
+    mode === 'date_field'
+      ? {
+          type: 'date_field',
+          formId,
+          field,
+          offsetDays: Number(offset),
+          direction,
+          hour: Number(hour),
+        }
+      : { type: 'event', event }
+
   const draft = () => ({
     name,
-    trigger: { type: 'event', event },
+    trigger: trigger(),
     conditions: path ? [{ path, operator: 'is', value }] : [],
     actions: [
       kind === 'wait'
@@ -235,16 +288,106 @@ function RuleSheet({
           onChange={(e) => setName(e.target.value)}
         />
         <SelectField
-          label={t('l7.rules.event')}
-          value={event}
-          onChange={(e) => setEvent(e.target.value)}
+          label={t('l7.date.trigger.kind')}
+          value={mode}
+          onChange={(e) => {
+            const next = e.target.value as 'event' | 'date_field'
+            setMode(next)
+            // The sample the test sends must look like what the trigger delivers.
+            setSample(next === 'date_field' ? '{"payload":{"day":"2026-12-10"}}' : '{"payload":{}}')
+          }}
         >
-          {events.map((e) => (
-            <option key={e} value={e}>
-              {e}
-            </option>
-          ))}
+          <option value="event">{t('l7.date.trigger.event')}</option>
+          <option value="date_field">{t('l7.date.trigger.date')}</option>
         </SelectField>
+        {mode === 'event' && (
+          <SelectField
+            label={t('l7.rules.event')}
+            value={event}
+            onChange={(e) => setEvent(e.target.value)}
+          >
+            {events.map((e) => (
+              <option key={e} value={e}>
+                {e}
+              </option>
+            ))}
+          </SelectField>
+        )}
+        {mode === 'date_field' && sources === null && !error && (
+          <p className="text-sm text-tertiary">{t('l7.common.loading')}</p>
+        )}
+        {mode === 'date_field' && sources?.length === 0 && (
+          <EmptyState title={t('l7.date.none.title')}>{t('l7.date.none.body')}</EmptyState>
+        )}
+        {mode === 'date_field' && source && (
+          <div className="space-y-3" data-testid="l7-date-setup">
+            <SelectField
+              label={t('l7.date.form')}
+              value={formId}
+              onChange={(e) => {
+                setFormId(e.target.value)
+                setField(sources?.find((x) => x.id === e.target.value)?.fields[0]?.id ?? '')
+              }}
+            >
+              {sources!.map((x) => (
+                <option key={x.id} value={x.id}>
+                  {x.title}
+                </option>
+              ))}
+            </SelectField>
+            <SelectField
+              label={t('l7.date.field')}
+              value={field}
+              onChange={(e) => setField(e.target.value)}
+            >
+              {source.fields.map((x) => (
+                <option key={x.id} value={x.id}>
+                  {x.label}
+                </option>
+              ))}
+            </SelectField>
+            <div className="grid grid-cols-2 gap-3">
+              <TextField
+                label={t('l7.date.offset')}
+                type="number"
+                min={0}
+                max={365}
+                dir="ltr"
+                value={offset}
+                onChange={(e) => setOffset(e.target.value)}
+              />
+              <SelectField
+                label={t('l7.date.direction')}
+                value={direction}
+                onChange={(e) => setDirection(e.target.value as 'before' | 'after')}
+              >
+                <option value="before">{t('l7.date.before')}</option>
+                <option value="after">{t('l7.date.after')}</option>
+              </SelectField>
+            </div>
+            <SelectField
+              label={t('l7.date.hour')}
+              value={hour}
+              onChange={(e) => setHour(e.target.value)}
+            >
+              {Array.from({ length: 24 }, (_, h) => (
+                <option key={h} value={String(h)}>
+                  {`${String(h).padStart(2, '0')}:00`}
+                </option>
+              ))}
+            </SelectField>
+            <Callout tone="neutral">
+              {Number(offset) === 0
+                ? t('l7.date.summary.same', { hour, zone: source.zone })
+                : t('l7.date.summary', {
+                    offset: offset || '0',
+                    direction: t(`l7.date.${direction}`),
+                    hour,
+                    zone: source.zone,
+                  })}
+            </Callout>
+          </div>
+        )}
         <TextField
           label={t('l7.rules.condition.path')}
           hint={t('l7.rules.condition.path.hint')}
@@ -302,5 +445,36 @@ function RuleSheet({
         {error && <Callout tone="danger">{error}</Callout>}
       </div>
     </Sheet>
+  )
+}
+
+/** The next fires of a date watcher, soonest first, in the form's zone (ADT-002). */
+function UpcomingList({ t, view }: { t: Translator['t']; view: UpcomingView }) {
+  return (
+    <div
+      className="mt-3 rounded-xl bg-neutral-50 p-3 text-sm dark:bg-white/5"
+      data-testid="l7-upcoming"
+    >
+      <div className="font-medium">{t('l7.date.upcoming.title')}</div>
+      {view.fires.length === 0 ? (
+        <p className="mt-1 text-tertiary">{t('l7.date.upcoming.none')}</p>
+      ) : (
+        <ul className="mt-1 space-y-1">
+          {view.fires.map((f) => (
+            <li key={`${f.rowId}|${f.day}`} className="flex justify-between gap-3" dir="ltr">
+              <span>{f.day}</span>
+              <span className="text-tertiary">
+                {new Date(f.at).toLocaleString(undefined, { timeZone: view.zone ?? 'UTC' })}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {view.zone && (
+        <p className="mt-2 text-xs text-tertiary">
+          {t('l7.date.upcoming.zone', { zone: view.zone })}
+        </p>
+      )}
+    </div>
   )
 }
