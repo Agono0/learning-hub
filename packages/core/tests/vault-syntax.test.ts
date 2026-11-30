@@ -44,3 +44,27 @@ describe('import applies it', () => {
     expect(json).not.toContain('ref1')
   })
 })
+
+describe('Markdown-style note links', () => {
+  const body = (md: string, extra: Record<string, string> = {}) => {
+    const plan = planVaultImport(
+      zipSync({
+        'A.md': strToU8(md),
+        'Folder/B Note.md': strToU8('# B\n'),
+        ...Object.fromEntries(Object.entries(extra).map(([k, v]) => [k, strToU8(v)])),
+      }),
+    )
+    return plan.pages.find((p) => p.title === 'A')!.markdown
+  }
+  it('turns a link to a note in the archive into a page link with the same words', () => {
+    expect(body('See [the note](Folder/B%20Note.md) now')).toContain('[[B Note|the note]]')
+  })
+  it('keeps a heading anchor as the shown text of the link', () => {
+    expect(body('[sec](Folder/B%20Note.md#Head)')).toContain('[[B Note|sec]]')
+  })
+  it('leaves web links, missing notes, images and code alone', () => {
+    const md =
+      '[w](https://x.com/a.md) [m](Missing.md) ![i](Folder/B%20Note.md) `[c](Folder/B%20Note.md)`'
+    expect(body(md)).toBe(md)
+  })
+})

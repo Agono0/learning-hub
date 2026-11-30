@@ -38,7 +38,7 @@ import {
   type VaultIssue,
 } from './types'
 import { decodePathFromLink, extensionOf, resolveRelative, splitPath, stemOf } from './paths'
-import { findLinks, embedWidth, rewriteLinks, type WikiLink } from './wikilinks'
+import { codeRanges, findLinks, embedWidth, rewriteLinks, type WikiLink } from './wikilinks'
 import { MAX_ATTACHMENT_BYTES, mimeForName } from './mime'
 import { parseJsonCanvas } from './jsoncanvas'
 import { fromJsonCanvas, type CanvasDoc } from './canvas-model'
@@ -434,8 +434,41 @@ export function planVaultImport(bytes: Uint8Array, opts: VaultImportOptions = {}
   /** Alt text for an image block; characters that would end the Markdown are escaped. */
   const altText = (s: string) => s.replace(/[\\\[\]]/g, (c) => `\\${c}`)
 
+  /**
+   * Obsidian can write note links as plain Markdown: `[text](Folder/Other%20Note.md#Heading)`.
+   * When the target is a note in this archive, turn the link into the wikilink
+   * `[[Folder/Other Note#Heading|text]]`, so the one wikilink path below resolves it, keeps
+   * the words, and handles duplicate titles. A link to anything else is left as it is.
+   */
+  const mdLinksToWikilinks = (d: Draft): string => {
+    if (!/\]\([^)]*\.(?:md|markdown)/i.test(d.body)) return d.body
+    const code = codeRanges(d.body)
+    return d.body.replace(
+      /(!?)\[([^\]\n]*)\]\(<?([^)\s>]+\.(?:md|markdown))(#[^)\s>]*)?>?\)/gi,
+      (
+        m: string,
+        bang: string,
+        text: string,
+        path: string,
+        anchor: string | undefined,
+        at: number,
+      ) => {
+        if (bang || code.some(([x, y]) => at >= x && at < y)) return m
+        if (/^[a-z][a-z0-9+.-]*:/i.test(path)) return m // http:, mailto: ...
+        const page = findPage(path, d.path)
+        if (!page) return m
+        const target = page.path.replace(/\.(md|markdown)$/i, '')
+        if (/[|\][\n#]/.test(target) || /[|\][\n]/.test(text)) return m
+        const hash = anchor ? decodePathFromLink(anchor) : ''
+        if (/[|\][\n]/.test(hash)) return m
+        const label = text.trim()
+        return `[[${target}${hash}${label ? `|${label}` : ''}]]`
+      },
+    )
+  }
+
   const rewriteBody = (d: Draft): string =>
-    rewriteLinks(d.body, (link: WikiLink) => {
+    rewriteLinks(mdLinksToWikilinks(d), (link: WikiLink) => {
       if (link.kind === 'wikilink') {
         if (link.target === '') return null // [[#Heading]]: a link inside the page, kept as text
         const page = findPage(link.target, d.path)
