@@ -190,6 +190,18 @@ export function buildDnrRules(options: {
     },
   })
 
+  // Priority 2: IPv6 loopback (LOK-901). `requestDomains` takes hostnames, so
+  // the literal is matched on the URL instead of the domain list; without this
+  // rule a page served on [::1] is redirected to the blocked page.
+  rules.push({
+    id: ruleId++,
+    priority: 2,
+    action: { type: 'allow' },
+    condition: {
+      urlFilter: '[::1]',
+    },
+  })
+
   // Priority 1: Catch-all redirect for all top-level main_frame navigations
   rules.push({
     id: 999999,
