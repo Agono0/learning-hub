@@ -7,6 +7,7 @@
 import { useEffect } from 'react'
 import { AlertTriangle, Home, RotateCcw } from 'lucide-react'
 import { ClayIn } from '@/lib/motion'
+import { appLog } from '@/lib/log'
 
 export default function ErrorPage({
   error,
@@ -18,6 +19,8 @@ export default function ErrorPage({
   useEffect(() => {
     // report to the console so devtools/server logs keep the stack
     console.error(error)
+    // Local diagnostics log: the error name only, never the stack or message.
+    appLog.crash(error)
   }, [error])
 
   return (

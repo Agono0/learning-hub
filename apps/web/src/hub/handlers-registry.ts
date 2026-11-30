@@ -937,6 +937,10 @@ add('databases/[id]/bulk', databaseBulkRoute)
 add('databases/[id]/cells', databaseCellsRoute)
 
 add('databases/[id]/chart', databaseChartRoute)
+
+// L6: pasted markdown list bulk create (spec 17.76).
+import * as tasksPaste from '../server/handlers/tasks/paste/route'
+add('tasks/paste', tasksPaste)
 add('streak-pauses', streakPausesRoute)
 add('calendar-feeds', calendarFeedsRoute)
 
