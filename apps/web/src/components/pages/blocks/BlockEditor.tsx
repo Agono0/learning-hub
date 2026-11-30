@@ -4,8 +4,8 @@
  * Block editing surface (spec 02, BLK-001..BLK-008), behind `blocksEditorEnabled()`.
  *
  * A page's blocks are rows: each row is a textarea over the block's plain text, with the keyboard
- * rules in `./block-editing.ts`. Nothing here is mounted by the page workspace yet; the flag exists
- * so that mounting it is a one line change and the Markdown body stays the default.
+ * rules in `./block-editing.ts`. The surface is on unless `NEXT_PUBLIC_BLOCKS_EDITOR=0`, which puts
+ * the Markdown body back for anyone who needs it.
  *
  * Edits go through `PATCH /api/pages/:id/blocks`, so the server's tree stays the only truth: after
  * every batch the component renders the tree the server answered with, not its own guess.
@@ -116,7 +116,7 @@ export function BlockEditor({ pageId, workspaceId }: { pageId: string; workspace
   if (!enabled)
     return (
       <p role="status" className="text-sm text-tertiary">
-        Block editing is off. Set NEXT_PUBLIC_BLOCKS_EDITOR=1 to use it.
+        Block editing is off. Unset NEXT_PUBLIC_BLOCKS_EDITOR, or set it to 1, to turn it back on.
       </p>
     )
 

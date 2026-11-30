@@ -1,7 +1,8 @@
 /**
- * The block surface is opt-in: the page body is still the Markdown textarea until this flag is on,
- * so mounting it is one line in the page workspace and nothing changes while the flag is off.
+ * The block surface is on by default: a page body is edited as blocks, and `NEXT_PUBLIC_BLOCKS_EDITOR=0`
+ * is the switch that puts the Markdown body back. Reading the variable this way keeps one seam for
+ * the page workspace, so the choice is a build flag and not a second code path.
  */
 export function blocksEditorEnabled(): boolean {
-  return process.env.NEXT_PUBLIC_BLOCKS_EDITOR === '1'
+  return process.env.NEXT_PUBLIC_BLOCKS_EDITOR !== '0'
 }
