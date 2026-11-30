@@ -4,6 +4,17 @@
  * catalog. Keys must be unique across the whole catalog (tests/i18n-lanes.test.ts).
  */
 export const en: Record<string, string> = {
+  'l6.catchUp.title': 'Catch up on missed days',
+  'l6.catchUp.body': '{min} planned lesson minutes are behind, from {days} days.',
+  'l6.catchUp.older': 'Days older than 14 are left out. They are history, not work.',
+  'l6.catchUp.clearNow': 'At {min} min a day it clears on {date}.',
+  'l6.catchUp.clearRaised': 'At {min} min a day it clears on {date}.',
+  'l6.catchUp.noDate': 'no day within a year',
+  'l6.catchUp.raise': 'Raise your daily time by',
+  'l6.catchUp.plus': '{min} more minutes',
+  'l6.catchUp.note': 'This is a suggestion. Your plan and review dates do not change.',
+  'l6.catchUp.drop': 'Drop the backlog',
+  'l6.catchUp.keep': 'Keep my pace',
   'l6.closeOut.title': 'Close out your study day',
   'l6.closeOut.day': 'For {day}',
   'l6.closeOut.planned': 'Minutes planned',
@@ -125,6 +136,17 @@ export const en: Record<string, string> = {
 }
 
 export const ar: Record<string, string> = {
+  'l6.catchUp.title': 'تعويض الأيام الفائتة',
+  'l6.catchUp.body': 'تأخرت {min} دقيقة من الدروس المخططة، من {days} أيام.',
+  'l6.catchUp.older': 'الأيام الأقدم من 14 يوماً مستبعدة. فهي تاريخ وليست عملاً.',
+  'l6.catchUp.clearNow': 'بمعدل {min} دقيقة يومياً تنتهي في {date}.',
+  'l6.catchUp.clearRaised': 'بمعدل {min} دقيقة يومياً تنتهي في {date}.',
+  'l6.catchUp.noDate': 'لا يوجد يوم خلال سنة',
+  'l6.catchUp.raise': 'ارفع وقتك اليومي بمقدار',
+  'l6.catchUp.plus': '{min} دقيقة إضافية',
+  'l6.catchUp.note': 'هذا اقتراح فقط. لا تتغير خطتك ولا مواعيد المراجعة.',
+  'l6.catchUp.drop': 'تجاهل المتأخرات',
+  'l6.catchUp.keep': 'أبقِ وتيرتي',
   'l6.closeOut.title': 'أنهِ يومك الدراسي',
   'l6.closeOut.day': 'ليوم {day}',
   'l6.closeOut.planned': 'الدقائق المخططة',
