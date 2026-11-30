@@ -8,6 +8,7 @@
  * DELETE /api/session-notes/:id — tombstone.
  */
 import { z } from 'zod'
+import { NOTE_MAX_CHARS } from '@learning-hub/core'
 import {
   deleteSessionNote,
   editSessionNote,
@@ -17,7 +18,7 @@ import {
 import { readJson, withRoute } from '@/lib/api'
 
 const patchSchema = z.object({
-  text: z.string().max(5000).optional(),
+  text: z.string().max(NOTE_MAX_CHARS).optional(),
   subject: z
     .object({
       kind: z.enum(['deck', 'course', 'reading']),

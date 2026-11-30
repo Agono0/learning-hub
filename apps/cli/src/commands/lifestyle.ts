@@ -278,6 +278,8 @@ export function physioCommand(args: string[]): void {
       arousal,
       notes: notesStr,
       clear,
+      // With no --date, file the log under the caller's own calendar day.
+      tzOffset: new Date().getTimezoneOffset(),
     })
     console.log(`✔ Recorded physiology telemetry.`)
   } else if (date !== undefined) {

@@ -19,7 +19,13 @@ import {
 } from '@learning-hub/db'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 
-const archetypeSchema = z.enum(['roman_villa', 'modern_gallery', 'cyber_sanctum'])
+const archetypeSchema = z.enum([
+  'roman_villa',
+  'modern_gallery',
+  'cyber_sanctum',
+  'renaissance_library',
+  'zen_monastery',
+])
 
 const sceneQuerySchema = z.object({
   palaceId: z.coerce.number().int().positive(),

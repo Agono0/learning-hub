@@ -30,6 +30,15 @@ const telemetryQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(200).default(20),
 })
 
+/** Plain-words banner text for the review page, which reads `interventionSuggestion`. */
+const INTERVENTION_SUGGESTION: Record<string, string> = {
+  worked_example:
+    'You have missed several cards in a row. Slow down and study the worked answer before the next one.',
+  format_stepdown:
+    'This card is taking a lot of editing. Try the multiple-choice or cloze version first.',
+  scaffold_hint: 'This one is taking longer than usual. Use a hint before you commit an answer.',
+}
+
 export const GET = withRoute(async (req: Request) => {
   const { cardId, limit } = readQuery(req, telemetryQuerySchema)
   return Response.json({ ok: true, events: getRecentCognitiveTelemetry(limit, cardId) })
@@ -68,5 +77,10 @@ export const POST = withRoute(async (req: Request) => {
     interventionApplied: evaluation.intervention,
   })
 
-  return Response.json({ ok: true, evaluation, eventId: event.id })
+  const interventionSuggestion = INTERVENTION_SUGGESTION[evaluation.intervention]
+  return Response.json({
+    ok: true,
+    evaluation: interventionSuggestion ? { ...evaluation, interventionSuggestion } : evaluation,
+    eventId: event.id,
+  })
 })

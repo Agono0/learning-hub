@@ -126,6 +126,22 @@ describe('buildArenaActivityHeatmap', () => {
     const h = buildArenaActivityHeatmap([at('2026-01-01'), { createdAt: 'nope' }], now, 7)
     expect(h.totalRuns).toBe(0)
   })
+  it('buckets by the viewer local day when an offset is given (ARN-402)', () => {
+    // 23:30Z is already the next local day for a UTC+2 viewer (offset -120).
+    const runs = [
+      { createdAt: '2026-11-24T23:30:00.000Z' },
+      { createdAt: '2026-11-23T23:30:00.000Z' },
+    ]
+    const utc = buildArenaActivityHeatmap(runs, now, 7)
+    const local = buildArenaActivityHeatmap(runs, now, 7, -120)
+    // UTC buckets both runs on Nov 23/24 and leaves today empty; the local
+    // viewer sees them on Nov 24/25, so today has a run.
+    expect(utc.days[6]!.runs).toBe(0)
+    expect(local.days[6]!.runs).toBe(1)
+    expect(local.days[5]!.runs).toBe(1)
+    expect(utc.days.map((d) => d.runs)).toEqual([0, 0, 0, 0, 1, 1, 0])
+    expect(local.days.map((d) => d.runs)).toEqual([0, 0, 0, 0, 0, 1, 1])
+  })
   it('clamps absurd spans', () => {
     expect(buildArenaActivityHeatmap([], now, 100000).days).toHaveLength(366)
     expect(buildArenaActivityHeatmap([], now, 0).days).toHaveLength(1)
