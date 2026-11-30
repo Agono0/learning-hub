@@ -7,12 +7,30 @@
  */
 import { exportStoredVault } from '@learning-hub/db'
 import { contentDisposition } from '@learning-hub/core/export'
-import { withRoute } from '@/lib/api'
+import { ApiError, withRoute } from '@/lib/api'
 import { pageAction, pageScope } from '../../pages/route'
 
 export const GET = withRoute(async (req: Request) =>
   pageAction(() => {
-    const out = exportStoredVault(pageScope(req))
+    const params = new URL(req.url).searchParams
+    const layout = params.get('layout')
+    if (layout !== null && layout !== 'flat' && layout !== 'folders')
+      throw new ApiError(400, 'layout must be folders or flat')
+    const links = params.get('links')
+    if (links !== null && links !== 'wikilink' && links !== 'markdown')
+      throw new ApiError(400, 'links must be wikilink or markdown')
+    const rootPageId = params.get('rootPageId') ?? undefined
+    if (rootPageId !== undefined && !/^[0-9A-HJKMNP-TV-Z]{26}$/.test(rootPageId))
+      throw new ApiError(400, 'rootPageId must be a page id')
+    const descendants = params.get('descendants')
+    if (descendants !== null && descendants !== '0' && descendants !== '1')
+      throw new ApiError(400, 'descendants must be 0 or 1')
+    const out = exportStoredVault(pageScope(req), undefined, {
+      layout: layout === 'flat' ? 'flat' : 'folders',
+      linkStyle: links === 'markdown' ? 'markdown' : 'wikilink',
+      rootPageId,
+      descendants: descendants !== '0',
+    })
     // `encoding=base64` is for hosts whose request tunnel carries JSON only (worker and native).
     if (new URL(req.url).searchParams.get('encoding') === 'base64')
       return Response.json({

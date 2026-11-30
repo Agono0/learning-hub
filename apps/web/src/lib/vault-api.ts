@@ -55,8 +55,28 @@ export function bytesToBase64(bytes: Uint8Array): string {
   return btoa(s)
 }
 
-export const downloadVault = (workspaceId: string) =>
-  apiDownload(url('export', workspaceId), 'vault.zip')
+export interface VaultExportChoice {
+  layout?: 'folders' | 'flat'
+  /** `markdown` writes standard Markdown links instead of wikilinks. */
+  links?: 'wikilink' | 'markdown'
+  /** Export only this page and its descendants. */
+  rootPageId?: string
+  /** With rootPageId: false exports the page alone, without its descendants. */
+  descendants?: boolean
+}
+export const downloadVault = (workspaceId: string, choice: VaultExportChoice = {}) =>
+  apiDownload(
+    url(
+      'export',
+      workspaceId,
+      `${choice.layout === 'flat' ? '&layout=flat' : ''}${
+        choice.links === 'markdown' ? '&links=markdown' : ''
+      }${
+        choice.rootPageId ? `&rootPageId=${encodeURIComponent(choice.rootPageId)}` : ''
+      }${choice.rootPageId && choice.descendants === false ? '&descendants=0' : ''}`,
+    ),
+    'vault.zip',
+  )
 export const downloadCanvas = (workspaceId: string, id: string) =>
   apiDownload(url(`canvases/${encodeURIComponent(id)}/export`, workspaceId), 'canvas.canvas')
 
@@ -93,7 +113,16 @@ export const listRuns = (w: string) => apiGet<{ runs: VaultRun[] }>(url('runs', 
 export const undoRun = (w: string, id: string, force = false) =>
   apiSend<unknown>(url(`runs/${encodeURIComponent(id)}`, w, force ? '&force=1' : ''), 'DELETE')
 
+export interface VaultFileUsage {
+  fileId: string
+  pages: { id: string; title: string }[]
+  canvases: { id: string; title: string }[]
+}
 export const listFiles = (w: string) => apiGet<{ files: VaultFile[] }>(url('files', w))
+export const listFilesWithUsage = (w: string) =>
+  apiGet<{ files: VaultFile[]; usage: VaultFileUsage[] }>(url('files', w, '&usage=1'))
+export const renameFile = (w: string, id: string, name: string) =>
+  apiSend<{ file: VaultFile }>(url(`files/${encodeURIComponent(id)}`, w), 'PATCH', { name })
 export const uploadFile = (w: string, name: string, bytes: Uint8Array) =>
   apiSend<{ file: VaultFile }>(url('files', w), 'POST', { name, dataBase64: bytesToBase64(bytes) })
 export const deleteFile = (w: string, id: string) =>

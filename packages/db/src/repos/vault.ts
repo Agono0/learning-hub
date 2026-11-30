@@ -17,6 +17,7 @@ import { and, desc, eq, inArray, isNull } from 'drizzle-orm'
 import {
   defaultRegistry,
   importMarkdown,
+  type Block,
   newBlockId,
   serializeBlock,
 } from '@learning-hub/core/blocks/index'
@@ -45,6 +46,7 @@ import {
   treeOfPages,
   summarizePlan,
   validateCanvasDoc,
+  FILE_SRC_SCHEME,
   type CanvasDoc,
   type VaultExportPage,
   type VaultPlan,
@@ -204,6 +206,74 @@ export function deleteWorkspaceFile(
   return res.changes > 0
 }
 
+/**
+ * Rename a file. Pages and canvases point at the id, so nothing else changes; the new name
+ * shows in the list and becomes the file name in the next export. The type follows the
+ * new extension, so renaming `a.png` to `a.txt` stops it from being embedded as an image.
+ */
+export function renameWorkspaceFile(
+  id: string,
+  workspaceId: string,
+  rawName: string,
+  db: LearningHubDB = getDb(),
+): StoredFile {
+  assertStoredWorkspace(workspaceId, db)
+  const name = cleanFileName(rawName)
+  const res = db
+    .update(workspaceFiles)
+    .set({ name, mime: mimeForName(name) })
+    .where(
+      and(
+        eq(workspaceFiles.id, id),
+        eq(workspaceFiles.workspaceId, workspaceId),
+        isNull(workspaceFiles.deletedAt),
+      ),
+    )
+    .run()
+  if (res.changes === 0) throw new PageError('not_found', 'File not found')
+  const row = db.select().from(workspaceFiles).where(eq(workspaceFiles.id, id)).get()
+  return toStoredFile(row as WorkspaceFileRow)
+}
+
+export interface FileUsage {
+  fileId: string
+  pages: { id: string; title: string }[]
+  canvases: { id: string; title: string }[]
+}
+
+/**
+ * Where each live file is used: page bodies (image blocks) and canvas file cards. A file
+ * with no pages and no canvases is an orphan the person can delete safely.
+ */
+export function listFileUsage(workspaceId: string, db: LearningHubDB = getDb()): FileUsage[] {
+  assertStoredWorkspace(workspaceId, db)
+  const usage = new Map<string, FileUsage>(
+    listWorkspaceFiles(workspaceId, db).map((f) => [
+      f.id,
+      { fileId: f.id, pages: [], canvases: [] },
+    ]),
+  )
+  const pages = db
+    .select({ id: workspacePages.id, title: workspacePages.title })
+    .from(workspacePages)
+    .where(and(eq(workspacePages.workspaceId, workspaceId), isNull(workspacePages.deletedAt)))
+    .all()
+  for (const p of pages)
+    for (const fileId of new Set(fileIdsInBlocks(readPageBlocks(p.id, db))))
+      usage.get(fileId)?.pages.push({ id: p.id, title: p.title })
+  for (const c of listWorkspaceCanvases(workspaceId, db)) {
+    const full = getWorkspaceCanvas(c.id, workspaceId, db)
+    if (!full) continue
+    for (const n of full.doc.nodes)
+      if (n.type === 'file') {
+        const u = usage.get(n.fileId)
+        if (u && !u.canvases.some((x) => x.id === c.id))
+          u.canvases.push({ id: c.id, title: c.title })
+      }
+  }
+  return [...usage.values()]
+}
+
 // ─── Canvases ────────────────────────────────────────────────────────────────
 
 export interface StoredCanvas {
@@ -326,14 +396,59 @@ export function deleteWorkspaceCanvas(
 
 // ─── Export ──────────────────────────────────────────────────────────────────
 
-/** Every live page, file and canvas of a workspace as a vault `.zip`. */
-export function exportStoredVault(workspaceId: string, db: LearningHubDB = getDb()) {
+export interface VaultExportOptions {
+  /** `folders` mirrors the tree as folders (default); `flat` writes every note to the root. */
+  layout?: 'folders' | 'flat'
+  /** `markdown` writes standard `[text](path.md)` links instead of `[[wikilinks]]`. */
+  linkStyle?: 'wikilink' | 'markdown'
+  /** Export only this page and its descendants. Canvases and files follow what they use. */
+  rootPageId?: string
+  /** With `rootPageId`: false exports that one page only, without its descendants (default true). */
+  descendants?: boolean
+}
+
+/** Ids of stored files used by image blocks (`lh-file:<id>`). Blocks are stored flat. */
+export function fileIdsInBlocks(blocks: readonly Block[]): string[] {
+  const out: string[] = []
+  for (const b of blocks) {
+    const src = b.type === 'image' ? b.props.src : undefined
+    if (typeof src === 'string' && src.startsWith(FILE_SRC_SCHEME))
+      out.push(src.slice(FILE_SRC_SCHEME.length))
+  }
+  return out
+}
+
+/** Every live page, file and canvas of a workspace as a vault `.zip`, or one subtree of it. */
+export function exportStoredVault(
+  workspaceId: string,
+  db: LearningHubDB = getDb(),
+  options: VaultExportOptions = {},
+) {
   const workspace = assertStoredWorkspace(workspaceId, db) as { name?: string } | undefined
-  const pages: Page[] = db
+  let pages: Page[] = db
     .select()
     .from(workspacePages)
     .where(and(eq(workspacePages.workspaceId, workspaceId), isNull(workspacePages.deletedAt)))
     .all()
+  const subtree = options.rootPageId
+  if (subtree) {
+    // Keep the root and everything below it. The root itself becomes a top-level note.
+    if (!pages.some((p) => p.id === subtree)) throw new PageError('not_found', 'Page not found')
+    const kids = new Map<string, string[]>()
+    for (const p of pages)
+      if (p.parentId) kids.set(p.parentId, [...(kids.get(p.parentId) ?? []), p.id])
+    const keep = new Set<string>([subtree])
+    for (const queue = options.descendants === false ? [] : [subtree]; queue.length > 0;) {
+      for (const k of kids.get(queue.shift() as string) ?? [])
+        if (!keep.has(k)) {
+          keep.add(k)
+          queue.push(k)
+        }
+    }
+    pages = pages
+      .filter((p) => keep.has(p.id))
+      .map((p) => (p.id === subtree ? { ...p, parentId: null } : p))
+  }
   const aliasRows = db
     .select()
     .from(workspacePageAliases)
@@ -360,22 +475,35 @@ export function exportStoredVault(workspaceId: string, db: LearningHubDB = getDb
     properties: p.properties,
     aliases: aliasesByPage.get(p.id) ?? [],
   }))
+  // A subtree export carries only the canvases that show its pages and the files they use.
+  const pageIds = new Set(pages.map((p) => p.id))
+  const usedFiles = new Set<string>()
+  if (subtree)
+    for (const list of blocks.values()) for (const id of fileIdsInBlocks(list)) usedFiles.add(id)
+  const canvases = listWorkspaceCanvases(workspaceId, db).flatMap((c) => {
+    const full = getWorkspaceCanvas(c.id, workspaceId, db)
+    if (!full) return []
+    if (subtree) {
+      if (!full.doc.nodes.some((n) => n.type === 'page' && pageIds.has(n.pageId))) return []
+      for (const n of full.doc.nodes) if (n.type === 'file') usedFiles.add(n.fileId)
+    }
+    return [{ id: full.id, title: full.title, doc: full.doc }]
+  })
   const files = listWorkspaceFiles(workspaceId, db)
     .reverse()
+    .filter((f) => !subtree || usedFiles.has(f.id))
     .flatMap((f) => {
       const full = readWorkspaceFile(f.id, workspaceId, db)
       return full ? [{ id: f.id, name: f.name, mime: f.mime, bytes: full.data }] : []
     })
-  const canvases = listWorkspaceCanvases(workspaceId, db).flatMap((c) => {
-    const full = getWorkspaceCanvas(c.id, workspaceId, db)
-    return full ? [{ id: full.id, title: full.title, doc: full.doc }] : []
-  })
   return buildVaultArchive({
     workspaceName: workspace?.name ?? 'Learning Hub',
     pages: exportPages,
     blocks,
     files,
     canvases,
+    layout: options.layout,
+    linkStyle: options.linkStyle,
     now: new Date(),
   })
 }

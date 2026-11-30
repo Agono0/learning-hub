@@ -35,6 +35,8 @@ export const VAULT_FRONTMATTER_KEYS = [
   'updated',
   'lh-kind',
   'lh-locked',
+  // Flat layout only: the id of the parent page, since folders do not carry the tree there.
+  'lh-parent',
 ] as const
 
 /** A page as the exporter needs it. The db layer builds these from stored pages. */

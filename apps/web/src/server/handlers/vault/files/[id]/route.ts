@@ -5,10 +5,11 @@
  * images, audio, video, PDF) are sent inline; every other type, SVG included, is forced
  * to download. `nosniff` and a sandboxing CSP keep a renamed file from running as a page.
  */
-import { deleteWorkspaceFile, readWorkspaceFile } from '@learning-hub/db'
+import { z } from 'zod'
+import { deleteWorkspaceFile, readWorkspaceFile, renameWorkspaceFile } from '@learning-hub/db'
 import { contentDisposition } from '@learning-hub/core/export'
 import { isInlineSafe } from '@learning-hub/core/vault/index'
-import { ApiError, withRoute } from '@/lib/api'
+import { ApiError, readJson, withRoute } from '@/lib/api'
 import { pageAction, pageScope } from '../../../pages/route'
 
 export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
@@ -47,4 +48,15 @@ export const DELETE = withRoute(async (req: Request, ctx: { params: Promise<{ id
     if (!deleteWorkspaceFile(id, pageScope(req))) throw new ApiError(404, 'File not found')
     return Response.json({ deleted: true })
   })
+})
+
+const renameSchema = z.object({ name: z.string().min(1).max(300) }).strict()
+
+/** PATCH { name }: rename a file. Pages and canvases point at the id, so nothing breaks. */
+export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
+  const { id } = await ctx.params
+  const body = await readJson(req, renameSchema)
+  return pageAction(() =>
+    Response.json({ file: renameWorkspaceFile(id, pageScope(req), body.name) }),
+  )
 })

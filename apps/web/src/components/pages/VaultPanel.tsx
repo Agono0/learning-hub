@@ -6,21 +6,17 @@
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import type { Page } from '@learning-hub/core/pages/index'
-import { embedMarkdown } from '@learning-hub/core/vault/embeds'
 import { createTranslator } from '@learning-hub/core/i18n/index'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useConfirm } from '@/components/ui/use-confirm'
+import { AttachmentManager } from './AttachmentManager'
+import { VaultExportOptions } from './VaultExportOptions'
 import {
   commitVault,
-  deleteFile,
-  downloadVault,
-  listFiles,
   listRuns,
   previewVault,
   undoRun,
-  uploadFile,
   type OnExisting,
-  type VaultFile,
   type VaultPreview,
   type VaultRun,
 } from '@/lib/vault-api'
@@ -50,15 +46,12 @@ export function VaultPanel({
   const [onExisting, setOnExisting] = useState<OnExisting>('skip')
   const [parentId, setParentId] = useState('')
   const [runs, setRuns] = useState<VaultRun[]>([])
-  const [files, setFiles] = useState<VaultFile[]>([])
   const zipInput = useRef<HTMLInputElement>(null)
 
   const reload = useCallback(async () => {
     if (!workspaceId) return
     try {
-      const [r, f] = await Promise.all([listRuns(workspaceId), listFiles(workspaceId)])
-      setRuns(r.runs)
-      setFiles(f.files)
+      setRuns((await listRuns(workspaceId)).runs)
     } catch (e) {
       setMsg({ text: e instanceof Error ? e.message : String(e), error: true })
     }
@@ -136,26 +129,6 @@ export function VaultPanel({
       await reload()
       onImported()
     })
-  const upload = (list: FileList | null) =>
-    guarded(async () => {
-      for (const f of Array.from(list ?? []))
-        await uploadFile(workspaceId, f.name, new Uint8Array(await f.arrayBuffer()))
-      await reload()
-    })
-  const remove = (f: VaultFile) =>
-    guarded(async () => {
-      if (
-        !(await ask({
-          title: t('vault.file.deleteTitle', { name: f.name }),
-          confirmLabel: t('vault.file.deleteConfirm'),
-          destructive: true,
-        }))
-      )
-        return
-      await deleteFile(workspaceId, f.id)
-      await reload()
-    })
-
   return (
     <details className="mt-3 min-w-0 text-sm" data-testid="vault-panel">
       <summary className="min-h-11 cursor-pointer font-semibold">{t('vault.panel.title')}</summary>
@@ -168,19 +141,18 @@ export function VaultPanel({
             {msg.text}
           </p>
         )}
-        <button
-          type="button"
-          className={btn}
-          disabled={busy || !workspaceId}
-          onClick={() => guarded(async () => void (await downloadVault(workspaceId)))}
-        >
-          {t('vault.export.download')}
-        </button>
+        <VaultExportOptions workspaceId={workspaceId} pages={pages} busy={busy} run={guarded} />
         <a
           className={`${btn} ms-2 inline-block`}
           href={`/p/canvas?workspaceId=${encodeURIComponent(workspaceId)}`}
         >
           {t('vault.canvases.link')}
+        </a>
+        <a
+          className={`${btn} ms-2 inline-block`}
+          href={`/p/print?workspaceId=${encodeURIComponent(workspaceId)}`}
+        >
+          {t('vault.print.link')}
         </a>
         <div className="space-y-2">
           <label className="grid gap-1">
@@ -288,43 +260,11 @@ export function VaultPanel({
             ))}
           </ul>
         </div>
-        <div>
-          <h3 className="font-semibold">{t('vault.files.title')}</h3>
-          <label className="grid gap-1">
-            {t('vault.files.add')}
-            <input
-              type="file"
-              multiple
-              disabled={busy}
-              className="min-h-11 w-full min-w-0 text-sm"
-              onChange={(e) => void upload(e.target.files)}
-            />
-          </label>
-          <ul className="mt-2 space-y-1">
-            {files.map((f) => (
-              <li key={f.id} className="flex flex-wrap items-center gap-2">
-                <span className="min-w-0 break-all">{f.name}</span>
-                {onInsertEmbed && (
-                  <button
-                    type="button"
-                    className={btn}
-                    onClick={() => onInsertEmbed(embedMarkdown(f.id, f.name))}
-                  >
-                    {t('vault.files.embed')}
-                  </button>
-                )}
-                <button
-                  type="button"
-                  className={btn}
-                  disabled={busy}
-                  onClick={() => void remove(f)}
-                >
-                  {t('vault.files.delete')}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
+        <AttachmentManager
+          workspaceId={workspaceId}
+          onInsertEmbed={onInsertEmbed}
+          onChanged={onImported}
+        />
       </div>
       {confirmDialog}
     </details>

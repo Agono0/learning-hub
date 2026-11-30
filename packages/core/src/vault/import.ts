@@ -28,6 +28,9 @@ import { newBlockId } from '../blocks/ids'
 import { parseFrontmatter } from '../import/frontmatter'
 import { bytesFingerprint, canonicalJson, fnv1a64 } from '../export/hash'
 import { normalizePageTarget } from '../pages/links'
+import { stripObsidianComments } from './comments'
+import { normalizeObsidianSyntax } from './syntax'
+import { EMBED_LINE, lineStarts, quoteEmbed, sliceForEmbed } from './note-embeds'
 import { strFromU8 } from 'fflate'
 import {
   FILE_SRC_SCHEME,
@@ -35,8 +38,15 @@ import {
   VAULT_MANIFEST_PATH,
   type VaultIssue,
 } from './types'
-import { decodePathFromLink, extensionOf, resolveRelative, splitPath, stemOf } from './paths'
-import { findLinks, embedWidth, rewriteLinks, type WikiLink } from './wikilinks'
+import {
+  decodePathFromLink,
+  encodePathForLink,
+  extensionOf,
+  resolveRelative,
+  splitPath,
+  stemOf,
+} from './paths'
+import { codeRanges, findLinks, embedWidth, rewriteLinks, type WikiLink } from './wikilinks'
 import { MAX_ATTACHMENT_BYTES, mimeForName } from './mime'
 import { parseJsonCanvas } from './jsoncanvas'
 import { fromJsonCanvas, type CanvasDoc } from './canvas-model'
@@ -110,6 +120,8 @@ export interface VaultPlan {
   pages: PlannedPage[]
   files: PlannedFile[]
   canvases: PlannedCanvas[]
+  /** Files dropped because another file in the archive has the same bytes. */
+  dedupedFiles: number
   issues: VaultIssue[]
   skipped: { path: string; reason: string }[]
   /** Counts of links by outcome, for the preview. */
@@ -241,6 +253,8 @@ export function planVaultImport(bytes: Uint8Array, opts: VaultImportOptions = {}
   interface Draft {
     path: string
     body: string
+    /** Body without comments but with block ids, for `![[Note#^id]]` embeds. */
+    raw: string
     fm: ReturnType<typeof parseFrontmatter>
     id: string
     action: PlannedPage['action']
@@ -276,15 +290,47 @@ export function planVaultImport(bytes: Uint8Array, opts: VaultImportOptions = {}
     } else id = newId()
     takenIds.add(id)
     const title = (fm.properties['title'] ?? '').trim() || stemOf(s.path) || 'Untitled'
-    drafts.push({ path: s.path, body: fm.body, fm, id, action, title })
+    // Obsidian `%%comments%%` are author-only notes: drop them before reading links.
+    drafts.push({
+      path: s.path,
+      body: normalizeObsidianSyntax(stripObsidianComments(fm.body)),
+      raw: stripObsidianComments(fm.body),
+      fm,
+      id,
+      action,
+      title,
+    })
   }
 
   // ── Tree: folders become parents ──────────────────────────────────────────
   const draftByPath = new Map(drafts.map((d) => [d.path.toLowerCase(), d]))
   const placeholders = new Map<string, PlannedPage>()
+  // Flat vaults keep the tree in `lh-parent`. It only applies to a note in the root folder, and
+  // only when it names another note of this archive without making a loop.
+  const idByPath = new Map(drafts.map((d) => [d.path.toLowerCase(), d.id]))
+  const declaredParent = new Map<string, string>()
+  const idsInArchive = new Set(drafts.map((d) => d.id))
+  for (const d of drafts) {
+    const raw = d.fm.properties['lh-parent']
+    if (raw && ULID.test(raw) && raw !== d.id && idsInArchive.has(raw) && !splitPath(d.path)[0])
+      declaredParent.set(d.id, raw)
+  }
+  // Decide on the loop members first, then drop them together; dropping one at a time would
+  // let the other half of a two-page loop look like a valid chain.
+  const looping = [...declaredParent.keys()].filter((id) => {
+    // Walk up; a chain longer than the page count can only be a loop.
+    let cur: string | undefined = id
+    for (let i = 0; cur !== undefined && i <= declaredParent.size; i++)
+      cur = declaredParent.get(cur)
+    return cur !== undefined
+  })
+  for (const id of looping) declaredParent.delete(id)
   const parentOf = (path: string): string | null => {
     const [folder] = splitPath(path)
-    if (folder === '') return opts.parentId ?? null
+    if (folder === '') {
+      const own = idByPath.get(path.toLowerCase())
+      return (own && declaredParent.get(own)) || (opts.parentId ?? null)
+    }
     const name = splitPath(folder)[1]
     const note = draftByPath.get(`${folder}.md`.toLowerCase())
     if (note && note.path.toLowerCase() !== path.toLowerCase()) return note.id
@@ -401,85 +447,167 @@ export function planVaultImport(bytes: Uint8Array, opts: VaultImportOptions = {}
   /** Alt text for an image block; characters that would end the Markdown are escaped. */
   const altText = (s: string) => s.replace(/[\\\[\]]/g, (c) => `\\${c}`)
 
-  const rewriteBody = (d: Draft): string =>
-    rewriteLinks(d.body, (link: WikiLink) => {
-      if (link.kind === 'wikilink') {
-        if (link.target === '') return null // [[#Heading]]: a link inside the page, kept as text
-        const page = findPage(link.target, d.path)
-        if (!page) {
-          stats.unresolved += 1
-          // Keep a plain `[[Name]]`: it resolves later if a page with that title appears.
-          const label = link.alias ? `|${link.alias}` : ''
-          return /[|\][\n]/.test(link.target) ? null : `[[${link.target}${label}]]`
-        }
+  /**
+   * Obsidian can write note links as plain Markdown: `[text](Folder/Other%20Note.md#Heading)`.
+   * When the target is a note in this archive, turn the link into the wikilink
+   * `[[Folder/Other Note#Heading|text]]`, so the one wikilink path below resolves it, keeps
+   * the words, and handles duplicate titles. A link to anything else is left as it is.
+   */
+  const mdLinksToWikilinks = (d: Draft): string => {
+    if (!/\]\([^)]*\.(?:md|markdown)/i.test(d.body)) return d.body
+    const code = codeRanges(d.body)
+    return d.body.replace(
+      /(!?)\[([^\]\n]*)\]\(<?([^)\s>]+\.(?:md|markdown))(#[^)\s>]*)?>?\)/gi,
+      (
+        m: string,
+        bang: string,
+        text: string,
+        path: string,
+        anchor: string | undefined,
+        at: number,
+      ) => {
+        if (bang || code.some(([x, y]) => at >= x && at < y)) return m
+        if (/^[a-z][a-z0-9+.-]*:/i.test(path)) return m // http:, mailto: ...
+        const page = findPage(path, d.path)
+        if (!page) return m
+        const target = page.path.replace(/\.(md|markdown)$/i, '')
+        if (/[|\][\n#]/.test(target) || /[|\][\n]/.test(text)) return m
+        const hash = anchor ? decodePathFromLink(anchor) : ''
+        if (/[|\][\n]/.test(hash)) return m
+        const label = text.trim()
+        return `[[${target}${hash}${label ? `|${label}` : ''}]]`
+      },
+    )
+  }
+
+  /**
+   * Copy the text of an embedded note in where `![[Note]]` stood on its own line. See
+   * note-embeds.ts. An embed that cannot be cut (anchor not found, text too long, the page
+   * embeds itself) is left for the link rewriter, which turns it into a plain link.
+   */
+  const inlineNoteEmbeds = (d: Draft, body: string): string => {
+    if (!body.includes('![[')) return body
+    const code = codeRanges(body)
+    const starts = lineStarts(body)
+    return body
+      .split('\n')
+      .map((line, i) => {
+        const m = EMBED_LINE.exec(line)
+        if (!m || code.some(([a, b]) => (starts[i] ?? 0) >= a && (starts[i] ?? 0) < b)) return line
+        const target = m[1] as string
+        if (findFile(target, d.path)) return line
+        const page = findPage(target, d.path)
+        if (!page || page === d) return line
+        const slice = sliceForEmbed(page.raw, m[2])
+        if (slice === null) return line
         stats.resolved += 1
-        // Keep the words the author used: an alias, or the alias name that reached the page.
-        const viaName =
-          normalizePageTarget(link.target) !== normalizePageTarget(page.title) &&
-          !link.target.includes('/')
-            ? link.target
-            : ''
-        const shown =
-          link.alias ||
-          (link.anchor ? `${page.title} > ${link.anchor.replace(/^\^/, '')}` : viaName)
-        const unique = (titleCounts.get(normalizePageTarget(page.title)) ?? 0) === 1
-        const safeTitle = !/[|\][\n]/.test(page.title)
-        if (unique && safeTitle)
-          return shown && shown !== page.title
-            ? `[[${page.title}|${shown.replace(/[|\][\n]/g, ' ')}]]`
-            : `[[${page.title}]]`
-        // Duplicate or awkward title: point by id. The reader turns this comment into a page mention.
-        const ref = {
-          kind: 'page',
-          pageId: page.id,
-          title: page.title,
-          ...(shown ? { alias: shown } : {}),
-        }
-        return `<!--lh:ref ${JSON.stringify(ref).replace(/-/g, '\\u002d').replace(/>/g, '\\u003e')}-->`
-      }
-      if (link.kind === 'embed') {
-        const file = findFile(link.target, d.path)
-        if (file) {
-          stats.embeds += 1
-          file.referenced = true
-          const alt = embedWidth(link.alias) === null && link.alias ? link.alias : file.name
-          return `![${altText(alt)}](${FILE_SRC_SCHEME}${file.id})`
-        }
-        const page = findPage(link.target, d.path)
-        if (page) {
+        issues.push({
+          severity: 'info',
+          path: d.path,
+          message: `Embedded note "${page.title}" was copied in as a quote`,
+        })
+        const head = /[|\][\n]/.test(page.title)
+          ? page.title.replace(/[|\][\n]/g, ' ')
+          : `[[${page.title}]]`
+        // The copy moves to another folder: make its relative image and note links absolute.
+        const moved = mdLinksToWikilinks({ ...page, body: normalizeObsidianSyntax(slice) }).replace(
+          /!\[([^\]\n]*)\]\(<?([^)\s>]+)>?\)/g,
+          (m: string, alt: string, src: string) => {
+            if (/^[a-z][a-z0-9+.-]*:/i.test(src)) return m
+            const file = findFile(src, page.path)
+            return file ? `![${alt}](${encodePathForLink(file.path)})` : m
+          },
+        )
+        return quoteEmbed(head, moved)
+      })
+      .join('\n')
+  }
+
+  const rewriteBody = (d: Draft): string =>
+    rewriteLinks(
+      mdLinksToWikilinks({ ...d, body: inlineNoteEmbeds(d, d.body) }),
+      (link: WikiLink) => {
+        if (link.kind === 'wikilink') {
+          if (link.target === '') return null // [[#Heading]]: a link inside the page, kept as text
+          const page = findPage(link.target, d.path)
+          if (!page) {
+            stats.unresolved += 1
+            // Keep a plain `[[Name]]`: it resolves later if a page with that title appears.
+            const label = link.alias ? `|${link.alias}` : ''
+            return /[|\][\n]/.test(link.target) ? null : `[[${link.target}${label}]]`
+          }
           stats.resolved += 1
-          issues.push({
-            severity: 'info',
-            path: d.path,
-            message: `Embedded note "${page.title}" became a link`,
-          })
-          return `[[${page.title}]]`
+          // Keep the words the author used: an alias, or the alias name that reached the page.
+          const viaName =
+            normalizePageTarget(link.target) !== normalizePageTarget(page.title) &&
+            !link.target.includes('/')
+              ? link.target
+              : ''
+          const shown =
+            link.alias ||
+            (link.anchor ? `${page.title} > ${link.anchor.replace(/^\^/, '')}` : viaName)
+          const unique = (titleCounts.get(normalizePageTarget(page.title)) ?? 0) === 1
+          const safeTitle = !/[|\][\n]/.test(page.title)
+          if (unique && safeTitle)
+            return shown && shown !== page.title
+              ? `[[${page.title}|${shown.replace(/[|\][\n]/g, ' ')}]]`
+              : `[[${page.title}]]`
+          // Duplicate or awkward title: point by id. The reader turns this comment into a page mention.
+          const ref = {
+            kind: 'page',
+            pageId: page.id,
+            title: page.title,
+            ...(shown ? { alias: shown } : {}),
+          }
+          return `<!--lh:ref ${JSON.stringify(ref).replace(/-/g, '\\u002d').replace(/>/g, '\\u003e')}-->`
         }
-        stats.missingEmbeds += 1
-        issues.push({
-          severity: 'warning',
-          path: d.path,
-          message: `Embed "${link.target}" was not found in the archive`,
-        })
-        return null
-      }
-      // Standard Markdown image.
-      if (/^(https?:|data:|mailto:)/i.test(link.target) || link.target.startsWith(FILE_SRC_SCHEME))
-        return null
-      const file = findFile(link.target, d.path)
-      if (!file) {
-        stats.missingEmbeds += 1
-        issues.push({
-          severity: 'warning',
-          path: d.path,
-          message: `Image "${link.target}" was not found in the archive`,
-        })
-        return null
-      }
-      stats.embeds += 1
-      file.referenced = true
-      return `![${altText(link.alias || file.name)}](${FILE_SRC_SCHEME}${file.id})`
-    })
+        if (link.kind === 'embed') {
+          const file = findFile(link.target, d.path)
+          if (file) {
+            stats.embeds += 1
+            file.referenced = true
+            const alt = embedWidth(link.alias) === null && link.alias ? link.alias : file.name
+            return `![${altText(alt)}](${FILE_SRC_SCHEME}${file.id})`
+          }
+          const page = findPage(link.target, d.path)
+          if (page) {
+            stats.resolved += 1
+            issues.push({
+              severity: 'info',
+              path: d.path,
+              message: `Embedded note "${page.title}" became a link`,
+            })
+            return `[[${page.title}]]`
+          }
+          stats.missingEmbeds += 1
+          issues.push({
+            severity: 'warning',
+            path: d.path,
+            message: `Embed "${link.target}" was not found in the archive`,
+          })
+          return null
+        }
+        // Standard Markdown image.
+        if (
+          /^(https?:|data:|mailto:)/i.test(link.target) ||
+          link.target.startsWith(FILE_SRC_SCHEME)
+        )
+          return null
+        const file = findFile(link.target, d.path)
+        if (!file) {
+          stats.missingEmbeds += 1
+          issues.push({
+            severity: 'warning',
+            path: d.path,
+            message: `Image "${link.target}" was not found in the archive`,
+          })
+          return null
+        }
+        stats.embeds += 1
+        file.referenced = true
+        return `![${altText(link.alias || file.name)}](${FILE_SRC_SCHEME}${file.id})`
+      },
+    )
 
   // ── Build planned pages ───────────────────────────────────────────────────
   const planned: PlannedPage[] = []
@@ -559,6 +687,19 @@ export function planVaultImport(bytes: Uint8Array, opts: VaultImportOptions = {}
     canvases.push({ id: newId(), path: s.path, title: stemOf(s.path) || 'Canvas', doc })
   }
 
+  // ── Attachments: identical bytes are stored once ───────────────────────────
+  // Vaults often hold the same screenshot under two names (`Pasted image 1.png` pasted twice).
+  // Keep one file, prefer one that is referenced, then the shortest path, and point every
+  // page image and canvas card at it. Equal size and fingerprint are only a hint; the bytes
+  // are compared before two files are merged, so a hash collision cannot lose a file.
+  const dedupedFiles = dedupeFiles(files, ordered, canvases)
+  if (dedupedFiles > 0)
+    issues.push({
+      severity: 'info',
+      path: '',
+      message: `${dedupedFiles} attachment(s) had the same content as another file and are stored once`,
+    })
+
   const links = { ...stats }
   // Generated ids differ on every run, so the fingerprint is taken from the inputs: the
   // archive bytes, the policy and the existing page set. Same inputs, same plan.
@@ -572,7 +713,17 @@ export function planVaultImport(bytes: Uint8Array, opts: VaultImportOptions = {}
       size: bytes.length,
     }),
   )
-  return { pages: ordered, files, canvases, issues, skipped, links, fingerprint, totalBytes }
+  return {
+    pages: ordered,
+    files,
+    canvases,
+    issues,
+    skipped,
+    links,
+    dedupedFiles,
+    fingerprint,
+    totalBytes,
+  }
 }
 
 /** One-line summary for the preview header. */
@@ -606,4 +757,61 @@ export function unresolvedLinks(plan: VaultPlan): { path: string; target: string
     }
   }
   return out
+}
+
+/**
+ * Merge files with identical bytes, in place. Returns how many were dropped. References in
+ * page Markdown (`lh-file:<id>`) and in canvas file cards are moved to the kept file.
+ */
+function dedupeFiles(
+  files: PlannedFile[],
+  pages: { markdown: string }[],
+  canvases: PlannedCanvas[],
+): number {
+  const groups = new Map<string, PlannedFile[]>()
+  for (const f of files) {
+    const key = `${f.bytes.length}:${bytesFingerprint(f.bytes)}`
+    groups.set(key, [...(groups.get(key) ?? []), f])
+  }
+  const sameBytes = (a: Uint8Array, b: Uint8Array) => {
+    if (a.length !== b.length) return false
+    for (let i = 0; i < a.length; i += 1) if (a[i] !== b[i]) return false
+    return true
+  }
+  const remap = new Map<string, string>()
+  const dropped = new Set<PlannedFile>()
+  for (const group of groups.values()) {
+    if (group.length < 2) continue
+    const ranked = [...group].sort(
+      (x, y) => Number(y.referenced) - Number(x.referenced) || x.path.length - y.path.length,
+    )
+    const kept: PlannedFile[] = []
+    for (const f of ranked) {
+      const twin = kept.find((k) => sameBytes(k.bytes, f.bytes))
+      if (!twin) {
+        kept.push(f)
+        continue
+      }
+      remap.set(f.id, twin.id)
+      dropped.add(f)
+      twin.referenced = twin.referenced || f.referenced
+    }
+  }
+  if (dropped.size === 0) return 0
+  for (const p of pages)
+    p.markdown = p.markdown.replace(/lh-file:([^)\s"']+)/g, (m, id: string) =>
+      remap.has(id) ? `lh-file:${remap.get(id)}` : m,
+    )
+  for (const c of canvases)
+    c.doc = {
+      ...c.doc,
+      nodes: c.doc.nodes.map((n) =>
+        n.type === 'file' && remap.has(n.fileId)
+          ? { ...n, fileId: remap.get(n.fileId) as string }
+          : n,
+      ),
+    }
+  for (let i = files.length - 1; i >= 0; i -= 1)
+    if (dropped.has(files[i] as PlannedFile)) files.splice(i, 1)
+  return dropped.size
 }
