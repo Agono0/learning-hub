@@ -238,8 +238,6 @@ import * as pagesIdMentions from '../server/handlers/pages/[id]/mentions/route'
 import * as pagesIdLinks from '../server/handlers/pages/[id]/links/route'
 import * as pagesIdAnchors from '../server/handlers/pages/[id]/anchors/route'
 import * as linkIndexDiagnostics from '../server/handlers/link-index/diagnostics/route'
-import * as backupRun from '../server/handlers/backup/run/route'
-import * as backupRestorePlan from '../server/handlers/backup/restore-plan/route'
 import * as pagesGraphInsights from '../server/handlers/pages/graph/insights/route'
 import * as pagesGraphExport from '../server/handlers/pages/graph/export/route'
 import * as pagesLearningPath from '../server/handlers/pages/learning-path/route'
@@ -943,8 +941,6 @@ add('databases/[id]/chart', databaseChartRoute)
 
 add('link-index/diagnostics', linkIndexDiagnostics)
 
-add('backup/run', backupRun)
-add('backup/restore-plan', backupRestorePlan)
 
 add('pages/graph/insights', pagesGraphInsights)
 
