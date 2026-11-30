@@ -23,6 +23,12 @@ import { GuestPanelView, guestExpiryLabel, type GuestRow } from '../src/componen
 import { ShortcutHelpOverlayView, scopeHeading } from '../src/components/pages/ShortcutHelpOverlay'
 import type { HelpEntry, HelpOverlay } from '@learning-hub/core/pages/shortcut-help'
 import { LinkIndexPanelView, diagnosticsStamp } from '../src/components/pages/LinkIndexPanel'
+import {
+  BackupPlanPanelView,
+  nextRunLabel,
+  partCountLabel,
+  type BackupPlan,
+} from '../src/components/pages/BackupPlanPanel'
 
 const noop = () => undefined
 
@@ -599,5 +605,48 @@ describe('link index diagnostics', () => {
   it('shows a failed read instead of bare numbers', () => {
     const html = render({ error: 'The link index numbers could not be read.' })
     expect(html).toContain('role="alert"')
+  })
+})
+
+describe('backup plan panel', () => {
+  const now = new Date('2027-03-01T09:00:00Z').getTime()
+  const plan: BackupPlan = { frequency: 'weekly', keep: 7, destination: '/Volumes/Backup' }
+  const render = (over: Partial<BackupPlan> = {}, estimateBytes = 0, appDataDir = '/app/data') =>
+    renderToStaticMarkup(
+      React.createElement(BackupPlanPanelView, {
+        plan: { ...plan, ...over },
+        now,
+        estimateBytes,
+        appDataDir,
+        onChange: noop,
+      }),
+    )
+
+  it('labels the next run from the frequency', () => {
+    expect(nextRunLabel('daily', now)).toContain('Mar')
+    expect(nextRunLabel('weekly', now)).toContain('Mar')
+  })
+
+  it('splits only a backup past the threshold', () => {
+    expect(partCountLabel(1024)).toBeNull()
+    expect(partCountLabel(3 * 1024 ** 3)).toBe(3)
+  })
+
+  it('renders the plan with one file and no errors', () => {
+    const html = render()
+    expect(html).toContain('Backups')
+    expect(html).toContain('One file')
+    expect(html).not.toContain('role="alert"')
+    expect(html).toContain('/Volumes/Backup')
+  })
+
+  it('refuses a keep count outside the range', () => {
+    expect(render({ keep: 0 })).toContain('Keep between 1 and 30 backups.')
+    expect(render({ keep: 40 })).toContain('role="alert"')
+  })
+
+  it('refuses a destination inside the app data directory', () => {
+    const html = render({ destination: '/app/data/backups' })
+    expect(html).toContain('That destination cannot hold a backup.')
   })
 })

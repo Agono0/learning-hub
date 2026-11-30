@@ -20,6 +20,7 @@ import { ThreadPanel } from './ThreadPanel'
 import { AccessRequestPanel } from './AccessRequestPanel'
 import { GuestPanel } from './GuestPanel'
 import { ShortcutHelpOverlay } from './ShortcutHelpOverlay'
+import { BackupPlanPanel } from './BackupPlanPanel'
 import { LivePreviewEditor } from './editor/LivePreviewEditor'
 import type { LivePreviewEditorHandle } from './editor/contract'
 import { editorRenderers } from './editor/renderers'
@@ -1018,6 +1019,7 @@ export function PageWorkspace() {
                     onClose={() => setHelpOpen(false)}
                     t={(key) => translator.t(key)}
                   />
+                  <BackupPlanPanel t={(key, params) => translator.t(key, params)} />
                   <GuestPanel
                     workspaceId={workspaceId}
                     pageId={detail.page.id}
