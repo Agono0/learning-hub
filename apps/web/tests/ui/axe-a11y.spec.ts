@@ -57,6 +57,11 @@ for (const [name, path] of PAGES) {
       await page.setViewportSize({ width: 1280, height: 900 })
       await page.goto(path)
       await settle(page, theme)
+      // Evidence for the contrast check: the settled page exactly as axe is about to read it,
+      // in the CI screenshot folder, so a failure can be judged by eye as well as by number.
+      if (name === 'settings') {
+        await page.screenshot({ path: `ui-screenshots/a11y-settings-${theme}.png`, fullPage: true })
+      }
       const results = await new AxeBuilder({ page })
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
         .analyze()
