@@ -59,6 +59,7 @@ import { GuildInvitesPanel } from '@/components/GuildInvitesPanel'
 import { StudyBuddiesPanel } from '@/components/StudyBuddiesPanel'
 import { GuildRolesPanel } from '@/components/GuildRolesPanel'
 import { SharedDecksPanel } from '@/components/SharedDecksPanel'
+import { TutorsPanel } from '@/components/TutorsPanel'
 import { queryKeys } from '@/lib/query-keys'
 
 type OnlineTab = 'rooms' | 'raids' | 'guilds' | 'library' | 'buddies'
@@ -1225,6 +1226,8 @@ function GuildsSection({ identity }: { identity?: IdentityResponse['identity'] }
             (m.role === 'leader' || m.role === 'officer'),
         )}
       />
+
+      <TutorsPanel alias={identity?.alias || 'Learner'} />
 
       {/* Selected Guild Detail Modal / Banner */}
       {selectedGuildId && guildDetailQuery.data?.guild && (
