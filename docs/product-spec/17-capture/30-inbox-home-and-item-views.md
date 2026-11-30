@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover the inbox layout, views, composer shortcuts, refresh, empty state, item detail and keyboard use. Core capture is 17.1 to 17.16.
 
 ### HMS-001 Inbox home layout
+
 - **Parent / sub-features:** HMS-000 capture home. Children HMS-002 to HMS-008.
 - **What it does:** The inbox home as built: a tabbed triage list with no composer, no filters, no age and no row virtualization. The capture composer is a different screen (the HUD modal). This entry now states the real layout and the gaps.
 - **Rules and edge cases:**
@@ -115,6 +116,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### HMS-005 Empty inbox state
+
 - **Parent / sub-features:** HMS-001.
 - **What it does:** The empty state as built: one fixed message for every tab, and the same message when a request fails. This entry sets what each tab says and separates empty from failed.
 - **Rules and edge cases:**

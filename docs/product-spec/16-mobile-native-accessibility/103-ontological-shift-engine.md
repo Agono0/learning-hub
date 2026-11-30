@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover the attribute gap, the readiness and tier numbers and the shift cards of the conceptual change engine. Outputs were observed by running copies of the engine and its content, not the repo test runner. Observed defects: repeated picks move the gap, an unknown attribute throws, NaN passes the clamp, self ratings can lift an all direct answer into a middle tier, and every card repeats one refutation.
 
 ### ONS-001 Misconception diagnosis: the gap from the attributes a learner picks
+
 - **Parent / sub-features:** ONS-000 conceptual change diagnosis. Children ONS-002, ONS-003.
 - **What it does:** How the learner's picked process attributes become a gap number, observed on the shipped scenarios.
 - **Rules and edge cases:**
@@ -36,6 +37,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** The catalog and scenarios are English only; an Arabic set needs translation by a subject expert, and the attribute picker mirrors in right to left.
 
 ### ONS-002 Readiness, hybrid risk and the four tiers
+
 - **Parent / sub-features:** ONS-001, ONS-003.
 - **What it does:** How four self rated conditions and the gap become an accommodation index, a hybrid risk, a readiness number and a tier.
 - **Rules and edge cases:**
@@ -69,6 +71,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Tier descriptions and rating labels need Arabic text; sliders mirror in right to left.
 
 ### ONS-003 Shift cards: six per scenario, one refutation for all
+
 - **Parent / sub-features:** ONS-001, ONS-002.
 - **What it does:** The review cards generated from a scenario's six contrasts.
 - **Rules and edge cases:**

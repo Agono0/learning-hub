@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover the dimension score, the invented rule score and the review cards of the contrasting cases engine. Outputs were observed by running copies of the engine and its five content sets, not the repo test runner. Observed defects: repeated picks inflate the score, filler text earns full formula credit, an empty submission scores 15 with readiness 50, the ranking direction is hidden, the correct transfer option is first in every set, and card ids repeat per set.
 
 ### CTR-001 Contrasting cases: how the feature score treats picked dimensions
+
 - **Parent / sub-features:** CTR-000 invent a rule from contrasting cases. Children CTR-002, CTR-003.
 - **What it does:** How the learner's chosen dimensions become the feature discrimination score, observed on the shipped density set.
 - **Rules and edge cases:**
@@ -34,6 +35,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** The content is English only (names, descriptions and explanations); an Arabic version needs a translated content set, written by a person who can check the physics and statistics.
 
 ### CTR-002 Invented rule: ranking, formula text, reflection and the combined score
+
 - **Parent / sub-features:** CTR-001, CTR-003.
 - **What it does:** How the ranking, the written formula and the reflection become scores and a maturity band, with inputs that show what the score cannot see.
 - **Rules and edge cases:**
@@ -67,6 +69,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Word counting splits on white space, which works for Arabic text; the 15 word and 30 character limits are English based proposals and need fixtures for Arabic (unverified).
 
 ### CTR-003 Review cards built from a contrasting set, and the fixed transfer answer
+
 - **Parent / sub-features:** CTR-001, CTR-002.
 - **What it does:** The four review cards generated after an attempt and the settings placed on them.
 - **Rules and edge cases:**

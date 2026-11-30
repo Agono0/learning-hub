@@ -79,6 +79,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior in the handoff.
 
 ### SHR-004 Unsupported source and empty payload
+
 - **Parent / sub-features:** SHR-001.
 - **What it does:** What each real capture path does today with an empty or unusable payload. There is no mobile share sheet in the repo; the extension, the HUD form and the command line each handle bad input differently, and the share sheet must follow one rule across all of them.
 - **Rules and edge cases:**

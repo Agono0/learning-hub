@@ -185,6 +185,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** the strip sits on the trailing side in RTL.
 
 ### PRG-008 Progress data export
+
 - **Parent / sub-features:** PRG-001.
 - **What it does:** Export of reading progress. The stored progress is a snapshot per source (a whole percent, a status and two dates); there is no history of sessions, so the export can state where each source stands, not how it got there.
 - **Rules and edge cases:**
@@ -216,4 +217,3 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Sources:** `packages/db/src/schema.ts` (`sources`, lines 258 to 275, `highlights`, lines 277 to 296), `packages/db/src/repos/reading.ts` (`listSources`, lines 74 to 88, `updateSource`, lines 155 to 193, `deleteSource`, lines 195 to 207), `apps/web/src/server/handlers/reading/route.ts` and `apps/web/src/server/handlers/reading/[id]/route.ts`, and `apps/web/src/server/handlers/tasks-worklog/export/route.ts` (the one CSV export read, a text/csv attachment); all of it by reading, none run.
 - **Baseline:** `[ ]` no reading export exists (read); progress is a snapshot (integer percent, status, two dates), there is no session history and no content hash, and the list route returns full content for up to 200 sources.
 - **Arabic and RTL:** Arabic titles are written as stored in UTF-8; a byte order mark for spreadsheet tools is proposed and needs a test (unverified).
-

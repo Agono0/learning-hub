@@ -29,6 +29,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TRK-002 Next step suggestions
+
 - **Parent / sub-features:** TRK-001.
 - **What it does:** One next step after a reading session, chosen by fixed rules from data that exists: the highlight triage counts and the highlight weights. No suggestion code exists.
 - **Rules and edge cases:**

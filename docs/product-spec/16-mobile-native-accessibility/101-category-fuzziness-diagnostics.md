@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover the fuzziness score of one item, the overlap and summary of a set, and the boundary sharpness fit. Outputs were observed by running a copy of the module, not the repo test runner. Observed defects: probabilities that do not sum to 1 are accepted, an empty map or set is called crisp, a 70/30 item is called maximally ambiguous, a falling curve is called diffuse, and the fit statistic uses a fixed 0.5 baseline.
 
 ### FZY-001 Fuzziness of one item: entropy, bands and the number of categories
+
 - **Parent / sub-features:** FZY-000 category fuzziness diagnostics. Children FZY-002, FZY-003.
 - **What it does:** What the entropy based fuzziness score does with real inputs, and where its bands mislead a learner.
 - **Rules and edge cases:**
@@ -36,6 +37,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Band words and details need Arabic text; the probability bars mirror in right to left; item labels in Arabic are shown as stored.
 
 ### FZY-002 Overlap between two categories and the set summary
+
 - **Parent / sub-features:** FZY-001, FZY-003.
 - **What it does:** The overlap coefficient, the shared boundary list and the written summary of a whole set, observed on small sets.
 - **Rules and edge cases:**
@@ -70,6 +72,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** The summary needs Arabic message keys with plural forms; shared boundary items show their own direction.
 
 ### FZY-003 Boundary sharpness: the logistic fit and its tiers
+
 - **Parent / sub-features:** FZY-001, FZY-002.
 - **What it does:** The estimate of how sharply membership changes with distance to a boundary, run on constructed curves.
 - **Rules and edge cases:**
