@@ -24,13 +24,21 @@ import React, {
   useState,
 } from 'react'
 import {
+  createHistory,
+  currentEntry,
   detectTrigger,
   listEnter,
+  pushHistory,
+  redoHistory,
+  replaceCurrent,
   replaceRange,
   segmentIndexAt,
   splitSegments,
   textDirection,
   toggleWrap,
+  undoHistory,
+  type HistoryEntry,
+  type HistoryState,
   type TriggerMatch,
 } from '@learning-hub/core/blocks/index'
 import { createTranslator } from '@learning-hub/core'
@@ -41,6 +49,8 @@ import { RefHandlersContext } from './RefHandlersContext'
 import type { LivePreviewEditorProps, TriggerEvent } from './contract'
 
 const FORWARDED_KEYS = new Set(['ArrowUp', 'ArrowDown', 'Enter', 'Tab', 'Escape'])
+/** Typing inside this window, in one segment, folds into a single undo step. */
+const COALESCE_MS = 700
 
 export function LivePreviewEditor(props: LivePreviewEditorProps) {
   return (
@@ -69,6 +79,9 @@ function LivePreviewEditorInner(props: LivePreviewEditorProps) {
   const scrollPending = useRef(false)
   const lastReported = useRef<number | null>(null)
   const [, bump] = useState(0)
+  const history = useRef<HistoryState>(createHistory(value, 0))
+  const historyAt = useRef(0)
+  const applying = useRef(false)
 
   const activeIndex = segmentIndexAt(segments, Math.min(caret, value.length))
   const active = segments[activeIndex]
@@ -157,12 +170,52 @@ function LivePreviewEditorInner(props: LivePreviewEditorProps) {
     [props.onTrigger, props.onTriggerEnd],
   )
 
+  /** Record one undo step, folding a burst of typing inside one segment into a single step. */
+  function record(next: string, at: number) {
+    if (applying.current || readOnly) return
+    const now = Date.now()
+    const entry: HistoryEntry = { value: next, caret: at }
+    const here = segmentIndexAt(segments, Math.min(caret, value.length))
+    const there = segmentIndexAt(splitSegments(next), at)
+    if (now - historyAt.current < COALESCE_MS && here === there) {
+      history.current = replaceCurrent(history.current, entry)
+    } else {
+      history.current = pushHistory(history.current, entry)
+    }
+    historyAt.current = now
+  }
+
+  /** Show a recorded step and put the caret back where it was. */
+  function applyEntry(entry: HistoryEntry) {
+    const at = Math.max(0, Math.min(entry.caret, entry.value.length))
+    applying.current = true
+    pendingCaret.current = at
+    caretRef.current = at
+    valueRef.current = entry.value
+    openTrigger.current = null
+    onChange(entry.value)
+    setCaret(at)
+    applying.current = false
+  }
+
+  // A document change that did not come from this editor (a reload, a restored draft) is its own step.
+  useEffect(() => {
+    if (applying.current) return
+    if (value === currentEntry(history.current).value) return
+    history.current = pushHistory(history.current, {
+      value,
+      caret: Math.min(caretRef.current, value.length),
+    })
+    historyAt.current = 0
+  }, [value])
+
   function replaceAt(start: number, end: number, text: string, caretAt?: number) {
     const next = replaceRange(valueRef.current, start, end, text)
     const at = Math.max(0, Math.min(caretAt ?? start + text.length, next.length))
     pendingCaret.current = at
     caretRef.current = at
     valueRef.current = next
+    record(next, at)
     onChange(next)
     setCaret(at)
     if (openTrigger.current) {
@@ -175,6 +228,7 @@ function LivePreviewEditorInner(props: LivePreviewEditorProps) {
     if (!active) return
     const next = replaceRange(value, active.start, active.end, nextText)
     const at = active.start + selectionInSegment
+    record(next, at)
     onChange(next)
     setCaret(at)
     if (!composing.current) emitTrigger(next, at, areaRef.current)
@@ -184,6 +238,20 @@ function LivePreviewEditorInner(props: LivePreviewEditorProps) {
     if (!active || readOnly) return
     const el = e.currentTarget
     if (composing.current || e.nativeEvent.isComposing || e.keyCode === 229) return
+    if ((e.metaKey || e.ctrlKey) && !e.altKey) {
+      const key = e.key.toLowerCase()
+      if (key === 'z' || key === 'y') {
+        e.preventDefault()
+        const step =
+          key === 'y' || e.shiftKey ? redoHistory(history.current) : undoHistory(history.current)
+        if (step) {
+          history.current = step.state
+          historyAt.current = 0
+          applyEntry(step.entry)
+        }
+        return
+      }
+    }
     if (
       openTrigger.current &&
       eventRef.current &&
@@ -237,8 +305,10 @@ function LivePreviewEditorInner(props: LivePreviewEditorProps) {
     if (e.key === 'Backspace' && a === 0 && b === 0 && active.index > 0) {
       e.preventDefault()
       const at = active.start - 1
+      const merged = replaceRange(value, at, active.start, '')
       pendingCaret.current = at
-      onChange(replaceRange(value, at, active.start, ''))
+      record(merged, at)
+      onChange(merged)
       setCaret(at)
       return
     }
