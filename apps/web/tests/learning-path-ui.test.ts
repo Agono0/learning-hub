@@ -123,4 +123,42 @@ describe('learning path panel', () => {
     const html = render({ bottlenecks: { ...report, rows: [] } })
     expect(html).toContain('No page blocks more than 3 others.')
   })
+
+  it('offers adding the path to the plan and reports what it added', () => {
+    const html = render({ targetId: 'p2', result: okPath, mastered: 2 })
+    expect(html).toContain('Add to my plan')
+    expect(html).toContain('2 pages have a mastery record')
+    const added = render({
+      targetId: 'p2',
+      result: okPath,
+      accepted: {
+        status: 'created',
+        items: [
+          { conceptId: 'p1', position: 1 },
+          { conceptId: 'p2', position: 2 },
+        ],
+        added: 2,
+      },
+    })
+    expect(added).toContain('2 steps added to the plan')
+  })
+
+  it('names the lock reason instead of adding anything', () => {
+    const html = render({
+      targetId: 'p2',
+      result: okPath,
+      accepted: { status: 'locked', key: 'path.plan-locked', params: { reason: 'exam week' } },
+    })
+    expect(html).toContain('role="alert"')
+    expect(html).toContain('The plan is locked: exam week')
+  })
+
+  it('says when the steps are already in the plan', () => {
+    const html = render({
+      targetId: 'p2',
+      result: okPath,
+      accepted: { status: 'nothing', added: 0 },
+    })
+    expect(html).toContain('Those steps are already in the plan.')
+  })
 })
