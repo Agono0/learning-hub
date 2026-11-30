@@ -1,7 +1,7 @@
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   canvases,
   chatSessions,
@@ -182,6 +182,18 @@ describe('Physiology repository: clear, delete and merge rules', () => {
     expect(wide.history).toHaveLength(8)
     expect(wide.history.slice(0, 3)).toEqual(base.history)
     expect(wide.insights).toEqual(base.insights)
+  })
+
+  describe('a save with no date near midnight', () => {
+    afterEach(() => vi.useRealTimers())
+    it('files under the caller local day when a tzOffset is given, else the UTC day', () => {
+      vi.useFakeTimers()
+      // 23:30 UTC on 10 March is 01:30 on 11 March in Cairo (getTimezoneOffset -120).
+      vi.setSystemTime(new Date('2026-03-10T23:30:00Z'))
+      expect(upsertPhysioLog({ sleepHours: 7, tzOffset: -120 }).log.date).toBe('2026-03-11')
+      testDb.delete(physioLog).run()
+      expect(upsertPhysioLog({ sleepHours: 7 }).log.date).toBe('2026-03-10')
+    })
   })
 
   it('deletePhysioLog removes the row and reports whether one existed', () => {
