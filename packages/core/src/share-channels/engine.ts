@@ -536,7 +536,8 @@ export function applyAllPendingVersions(
  */
 export function migrateV1Envelope(input: {
   envelope: {
-    type: 'deck' | 'course'
+    /** V1 predates templates: a template manifest never travels in an lh-share/v1 envelope. */
+    type: ChannelContentType
     metadata: { title: string; author?: string; description?: string }
     data: Record<string, unknown>
   }
@@ -545,6 +546,8 @@ export function migrateV1Envelope(input: {
   visibility: ChannelVisibility
   now?: string
 }): ChannelManifest {
+  if (input.envelope.type === 'template')
+    throw new Error('an lh-share/v1 envelope cannot carry a template channel')
   const rawItems = Array.isArray(input.envelope.data.items) ? input.envelope.data.items : []
   const items = rawItems.map((raw, idx) => {
     const obj = (raw ?? {}) as Record<string, unknown>
