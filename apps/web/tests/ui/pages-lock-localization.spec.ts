@@ -7,8 +7,20 @@ import { expect, test } from '@playwright/test'
 import { LOOKS, applyLook, fitsViewport, prepare, shotPath } from './studios-shots-helpers'
 
 const TEXT = {
-  en: { newWorkspace: 'New workspace', newPage: 'New page', lock: 'Lock page', unlock: 'Unlock page', heading: 'Pages' },
-  ar: { newWorkspace: 'مساحة عمل جديدة', newPage: 'صفحة جديدة', lock: 'قفل الصفحة', unlock: 'فتح الصفحة', heading: 'الصفحات' },
+  en: {
+    newWorkspace: 'New workspace',
+    newPage: 'New page',
+    lock: 'Lock page',
+    unlock: 'Unlock page',
+    heading: 'Pages',
+  },
+  ar: {
+    newWorkspace: 'مساحة عمل جديدة',
+    newPage: 'صفحة جديدة',
+    lock: 'قفل الصفحة',
+    unlock: 'فتح الصفحة',
+    heading: 'الصفحات',
+  },
 }
 const SIZES = [
   { name: 'desktop', width: 1280, height: 900 },
@@ -37,13 +49,19 @@ for (const size of SIZES)
       const lock = page.locator('[data-page-lock]')
       await expect(lock).toHaveAttribute('data-page-lock', 'unlocked')
       await expect(lock).toHaveText(t.lock)
-      await page.screenshot({ path: shotPath('pages-lock', `${size.name}-unlocked`, look), fullPage: true })
+      await page.screenshot({
+        path: shotPath('pages-lock', `${size.name}-unlocked`, look),
+        fullPage: true,
+      })
 
       await lock.click()
       await expect(lock).toHaveAttribute('data-page-lock', 'locked', { timeout: 20000 })
       await expect(lock).toHaveText(t.unlock)
       await expect(page.locator('#page-title')).toHaveAttribute('readonly', '')
-      await page.screenshot({ path: shotPath('pages-lock', `${size.name}-locked`, look), fullPage: true })
+      await page.screenshot({
+        path: shotPath('pages-lock', `${size.name}-locked`, look),
+        fullPage: true,
+      })
       expect(await fitsViewport(page)).toBe(true)
 
       // The lock persists across a reload, and unlocking needs no password.
