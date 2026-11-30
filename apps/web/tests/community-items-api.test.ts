@@ -115,6 +115,44 @@ describe('community items API', () => {
     expect((await view()).listed).toEqual([])
   })
 
+  it('copies a listed item once per copier and keeps the credit on the copy', async () => {
+    const made = await R.POST(
+      req({
+        action: 'share',
+        guildId: gid,
+        alias: 'ann',
+        kind: 'card_set',
+        language: 'en',
+        rightsConfirmed: true,
+        cards,
+      }),
+    )
+    const id = ((await made.json()) as { item: { id: string } }).item.id
+    expect(
+      (await R.POST(req({ action: 'copy', guildId: gid, alias: 'sam', id, deckId: 'd1' }))).status,
+    ).toBe(409)
+    await R.POST(
+      req({ action: 'review', guildId: gid, alias: 'lea', id, decision: 'list', reason: 'other' }),
+    )
+    const first = await R.POST(
+      req({ action: 'copy', guildId: gid, alias: 'sam', id, deckId: 'd1' }),
+    )
+    expect(first.status).toBe(200)
+    const copy = ((await first.json()) as { copy: { id: string; credit: string } }).copy
+    expect(copy.credit).toContain('ann')
+    await R.POST(req({ action: 'copy', guildId: gid, alias: 'sam', id, deckId: 'd2' }))
+    const mine = (await (
+      await R.GET(new Request(`http://x/api?guildId=${gid}&alias=sam&language=en`))
+    ).json()) as { copies: { id: string }[] }
+    expect(mine.copies).toHaveLength(1)
+    expect(
+      (await R.POST(req({ action: 'credit', alias: 'lea', id: copy.id, visible: false }))).status,
+    ).toBe(403)
+    expect(
+      (await R.POST(req({ action: 'credit', alias: 'sam', id: copy.id, visible: false }))).status,
+    ).toBe(200)
+  })
+
   it('refuses an update that drops an answer, and sends a pushed update back to review', async () => {
     const again = await R.POST(
       req({

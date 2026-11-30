@@ -29,11 +29,24 @@ export interface CommunityItemView {
   updatedAt: number
 }
 
+export interface CopyView {
+  id: string
+  itemId: string
+  deckId: string
+  author: string
+  kind: string
+  credit: string | null
+  creditVisible: boolean
+  withdrawn: boolean
+  createdAt: number
+}
+
 export interface CommunityItemsView {
   canReview: boolean
   listed: CommunityItemView[]
   item: CommunityItemView | null
   queue: CommunityItemView[] | null
+  copies: CopyView[]
 }
 
 /** One plain line for an API refusal. The server names the rule, the panel words it. */
@@ -51,6 +64,9 @@ export function communityErrorKey(code: unknown, detail?: { cardIndex?: number }
   if (code === 'not_reviewable') return 'l9.community.err.state'
   if (code === 'not_author') return 'l9.community.err.notAuthor'
   if (code === 'not_moderator') return 'l9.community.err.notModerator'
+  if (code === 'not_listed') return 'l9.community.err.notListed'
+  if (code === 'library_full') return 'l9.community.err.libraryFull'
+  if (code === 'not_copier') return 'l9.community.err.notCopier'
   if (code === 'suspended') return 'l9.community.err.suspended'
   return 'l9.community.err.generic'
 }
@@ -81,11 +97,13 @@ export function ItemRow({
   t,
   mine,
   onUnshare,
+  onCopy,
 }: {
   item: CommunityItemView
   t: Translator
   mine: boolean
   onUnshare: (id: string) => void
+  onCopy?: (id: string) => void
 }) {
   return (
     <li
@@ -105,12 +123,63 @@ export function ItemRow({
         {item.author}
         {item.licenceLine ? ` · ${item.licenceLine}` : ''}
       </p>
-      {mine && item.state !== 'unshared' ? (
-        <Button type="button" variant="secondary" onClick={() => onUnshare(item.id)}>
-          {t.t('l9.community.unshare')}
-        </Button>
-      ) : null}
+      <div className="flex flex-wrap gap-2">
+        {mine && item.state !== 'unshared' ? (
+          <Button type="button" variant="secondary" onClick={() => onUnshare(item.id)}>
+            {t.t('l9.community.unshare')}
+          </Button>
+        ) : null}
+        {!mine && onCopy ? (
+          <Button type="button" onClick={() => onCopy(item.id)}>
+            {t.t('l9.community.copy')}
+          </Button>
+        ) : null}
+      </div>
     </li>
+  )
+}
+
+/** The copier's own library: the credit line, the hide setting and any withdrawn notice. */
+export function CopiesSection({
+  copies,
+  t,
+  onCredit,
+}: {
+  copies: CopyView[]
+  t: Translator
+  onCredit: (id: string, visible: boolean) => void
+}) {
+  return (
+    <section className="space-y-2">
+      <h3 className="text-sm font-medium">{t.t('l9.community.copies')}</h3>
+      {copies.length === 0 ? (
+        <p className="text-sm text-faint">{t.t('l9.community.copiesEmpty')}</p>
+      ) : (
+        <ul className="space-y-2">
+          {copies.map((copy) => (
+            <li
+              key={copy.id}
+              className="space-y-1 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 backdrop-blur transition-colors duration-200"
+              data-testid="community-copy"
+            >
+              <p className="text-sm">{copy.credit ?? t.t('l9.community.creditHidden')}</p>
+              {copy.withdrawn ? (
+                <p className="text-xs text-faint">{t.t('l9.community.withdrawn')}</p>
+              ) : null}
+              <label className="flex items-center gap-2 text-xs text-faint">
+                <input
+                  type="checkbox"
+                  checked={copy.creditVisible}
+                  onChange={(e) => onCredit(copy.id, e.target.checked)}
+                />
+                {t.t('l9.community.hideCredit')}
+              </label>
+            </li>
+          ))}
+        </ul>
+      )}
+      <p className="text-xs text-faint">{t.t('l9.community.creditNote')}</p>
+    </section>
   )
 }
 
@@ -274,10 +343,21 @@ export function CommunityItemsPanel({
                   t={t}
                   mine={item.author === alias}
                   onUnshare={(id) => void post({ action: 'unshare', id }, 'l9.community.unshared')}
+                  onCopy={(id) =>
+                    void post({ action: 'copy', id, deckId: `deck_${id}` }, 'l9.community.copied')
+                  }
                 />
               ))}
             </ul>
           )}
+
+          <CopiesSection
+            copies={view.copies}
+            t={t}
+            onCredit={(id, visible) =>
+              void post({ action: 'credit', id, visible }, 'l9.community.creditSet')
+            }
+          />
 
           {canReview ? (
             <>

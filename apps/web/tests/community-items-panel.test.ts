@@ -5,10 +5,12 @@ import { describe, expect, it } from 'vitest'
 import { createTranslator } from '@learning-hub/core/i18n/index'
 import {
   CommunityItemsPanel,
+  CopiesSection,
   ItemRow,
   communityErrorKey,
   parseCards,
   type CommunityItemView,
+  type CopyView,
 } from '../src/components/CommunityItemsPanel'
 
 const html = (el: React.ReactElement) => renderToString(el).replace(/<!-- -->/g, '')
@@ -53,6 +55,44 @@ describe('ItemRow', () => {
     expect(mine).toContain(t.t('l9.community.unshare'))
     const theirs = html(React.createElement(ItemRow, { item, t, mine: false, onUnshare: () => {} }))
     expect(theirs).not.toContain(t.t('l9.community.unshare'))
+  })
+
+  it('offers a copy to anyone who is not the author', () => {
+    const theirs = html(
+      React.createElement(ItemRow, { item, t, mine: false, onUnshare: () => {}, onCopy: () => {} }),
+    )
+    expect(theirs).toContain(t.t('l9.community.copy'))
+    const mine = html(
+      React.createElement(ItemRow, { item, t, mine: true, onUnshare: () => {}, onCopy: () => {} }),
+    )
+    expect(mine).not.toContain(t.t('l9.community.copy'))
+  })
+})
+
+describe('CopiesSection', () => {
+  const copy: CopyView = {
+    id: 'cc_1',
+    itemId: 'ci_1',
+    deckId: 'deck_ci_1',
+    author: 'ann',
+    kind: 'deck',
+    credit: 'ann · deck · ci_1',
+    creditVisible: false,
+    withdrawn: true,
+    createdAt: Date.UTC(2026, 11, 1, 9, 0),
+  }
+
+  it('shows the credit, the hide setting and the withdrawn notice', () => {
+    const out = html(React.createElement(CopiesSection, { copies: [copy], t, onCredit: () => {} }))
+    expect(out).toContain('ann · deck · ci_1')
+    expect(out).toContain(t.t('l9.community.hideCredit'))
+    expect(out).toContain(t.t('l9.community.withdrawn'))
+    expect(out).toContain(t.t('l9.community.creditNote'))
+  })
+
+  it('says plainly when nothing was copied', () => {
+    const empty = html(React.createElement(CopiesSection, { copies: [], t, onCredit: () => {} }))
+    expect(empty).toContain(t.t('l9.community.copiesEmpty'))
   })
 })
 

@@ -5024,3 +5024,19 @@ export const communityReviews = table(
   (t) => [index('community_reviews_item_idx').on(t.itemId, t.createdAt)],
 )
 export type CommunityReviewRow = typeof communityReviews.$inferSelect
+
+/** One row per copier of a listed item, so the count rises once per person (SOC-703). */
+export const communityCopies = table(
+  'community_copies',
+  {
+    id: text('id').primaryKey(),
+    itemId: text('item_id').notNull(),
+    copier: text('copier').notNull(),
+    deckId: text('deck_id').notNull(),
+    creditVisible: integer('credit_visible').notNull().default(1),
+    withdrawnNotice: integer('withdrawn_notice').notNull().default(0),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [index('community_copies_item_idx').on(t.itemId, t.copier)],
+)
+export type CommunityCopyRow = typeof communityCopies.$inferSelect

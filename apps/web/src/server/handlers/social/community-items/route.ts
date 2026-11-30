@@ -8,6 +8,9 @@
 import { z } from 'zod'
 import {
   canReadLog,
+  copyItem,
+  copiesOf,
+  setCreditVisible,
   itemFor,
   listedItems,
   pushUpdate,
@@ -17,7 +20,7 @@ import {
   unshareItem,
 } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
-import { guardWrite, limitRefusal } from '@/server/social/write-guard'
+import { guardWrite, limitRefusal, suspensionRefusal } from '@/server/social/write-guard'
 
 const alias = z.string().trim().min(1).max(60)
 const itemId = z.string().trim().min(1).max(120)
@@ -49,6 +52,14 @@ const bodySchema = z.discriminatedUnion('action', [
   }),
   z.object({ action: z.literal('unshare'), alias, id: itemId }),
   z.object({
+    action: z.literal('copy'),
+    guildId,
+    alias,
+    id: itemId,
+    deckId: z.string().trim().min(1).max(120),
+  }),
+  z.object({ action: z.literal('credit'), alias, id: itemId, visible: z.boolean() }),
+  z.object({
     action: z.literal('review'),
     guildId,
     alias,
@@ -58,6 +69,9 @@ const bodySchema = z.discriminatedUnion('action', [
     note: z.string().max(400).optional(),
   }),
 ])
+
+/** A person's own library holds 500 copies; the copy counts here, never against the author. */
+const LIBRARY_LIMIT = 500
 
 const STATUS: Record<string, number> = {
   not_found: 404,
@@ -71,6 +85,9 @@ const STATUS: Record<string, number> = {
   no_answer: 400,
   blocked_card: 422,
   not_reviewable: 409,
+  not_listed: 409,
+  not_copier: 403,
+  library_full: 409,
 }
 
 function newId(): string {
@@ -91,6 +108,7 @@ export const GET = withRoute(async (req: Request) => {
     canReview,
     listed: listedItems(language || null),
     item: id ? itemFor(id) : null,
+    copies: who ? copiesOf(who) : [],
     queue: canReview ? reviewQueue() : null,
   })
 })
@@ -135,6 +153,19 @@ export const POST = withRoute(async (req: Request) => {
   if (body.action === 'unshare') {
     const res = unshareItem({ id: body.id, author: body.alias }, now)
     return res.ok ? Response.json({ ok: true, item: res.item }) : fail(res.error)
+  }
+  if (body.action === 'copy') {
+    const blocked = suspensionRefusal(body.guildId, body.alias, now)
+    if (blocked) return refuse(blocked)
+    const res = copyItem(
+      { itemId: body.id, copier: body.alias, deckId: body.deckId, limit: LIBRARY_LIMIT },
+      now,
+    )
+    return res.ok ? Response.json({ ok: true, copy: res.copy }) : fail(res.error)
+  }
+  if (body.action === 'credit') {
+    const res = setCreditVisible({ id: body.id, copier: body.alias, visible: body.visible })
+    return res.ok ? Response.json({ ok: true }) : fail(res.error)
   }
   if (!canReadLog(body.guildId, body.alias)) {
     return fail({ code: 'not_moderator' })
