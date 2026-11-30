@@ -1,3 +1,7 @@
+'use client'
+
+import { createTranslator } from '@learning-hub/core/i18n/index'
+import { useStoredSetting } from '@/lib/settings-store'
 /**
  * Learning HUB — Multi-Representational Fluency & Representational Competence HUD
  *
@@ -7,9 +11,7 @@
  * - Robert Goldstone (2005): Concreteness Fading
  */
 
-'use client'
-
-import React from 'react'
+import React, { useMemo } from 'react'
 import {
   type RepresentationModality,
   type RepresentationalSessionMetrics,
@@ -27,7 +29,7 @@ import {
   Eye,
   GitCompare,
   Layers,
-  Sparkles,
+  Lightbulb,
 } from 'lucide-react'
 
 export interface RepresentationalFluencyHUDProps {
@@ -37,53 +39,55 @@ export interface RepresentationalFluencyHUDProps {
   readonly onModalitySelect?: (modality: RepresentationModality) => void
 }
 
-const MODALITY_CONFIG: Record<
-  RepresentationModality,
-  {
-    label: string
-    short: string
-    icon: typeof Binary
-    tone: 'accent' | 'warning' | 'violet' | 'cyan' | 'neutral'
-  }
-> = {
-  symbolic_formal: {
-    label: 'Symbolic / Formal',
-    short: 'Equations',
-    icon: Binary,
-    tone: 'violet',
-  },
-  computational_code: {
-    label: 'Computational / Code',
-    short: 'Algorithm',
-    icon: Code,
-    tone: 'accent',
-  },
-  visual_geometric: {
-    label: 'Geometric / Visual',
-    short: 'Geometry',
-    icon: Eye,
-    tone: 'cyan',
-  },
-  concrete_physical: {
-    label: 'Concrete / Physical',
-    short: 'Analogy',
-    icon: Boxes,
-    tone: 'warning',
-  },
-  verbal_narrative: {
-    label: 'Verbal / Narrative',
-    short: 'Story',
-    icon: BookOpen,
-    tone: 'neutral',
-  },
-}
-
 export function RepresentationalFluencyHUD({
   activeModality,
   metrics,
   problemTitle,
   onModalitySelect,
 }: RepresentationalFluencyHUDProps) {
+  const locale = useStoredSetting<string>('language.locale')
+  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const MODALITY_CONFIG: Record<
+    RepresentationModality,
+    {
+      label: string
+      short: string
+      icon: typeof Binary
+      tone: 'accent' | 'warning' | 'violet' | 'cyan' | 'neutral'
+    }
+  > = {
+    symbolic_formal: {
+      label: t('studios.chrome.label_16'),
+      short: t('studios.chrome.label_17'),
+      icon: Binary,
+      tone: 'violet',
+    },
+    computational_code: {
+      label: t('studios.chrome.label_18'),
+      short: t('studios.chrome.label_19'),
+      icon: Code,
+      tone: 'accent',
+    },
+    visual_geometric: {
+      label: t('studios.chrome.label_20'),
+      short: t('studios.chrome.label_21'),
+      icon: Eye,
+      tone: 'cyan',
+    },
+    concrete_physical: {
+      label: t('studios.chrome.label_22'),
+      short: t('studios.chrome.label_23'),
+      icon: Boxes,
+      tone: 'warning',
+    },
+    verbal_narrative: {
+      label: t('studios.chrome.label_24'),
+      short: t('studios.chrome.label_25'),
+      icon: BookOpen,
+      tone: 'neutral',
+    },
+  }
+
   const currentTier = evaluateRepresentationalFluencyTier(metrics.representationalFluencyIndex)
   const isCoordinationGapHigh = metrics.representationalCoordinationGap > 0.4
 
@@ -97,12 +101,17 @@ export function RepresentationalFluencyHUD({
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-xs font-semibold uppercase tracking-wider text-secondary">
-                Representational Fluency HUD
+              <span
+                dir="auto"
+                className="text-xs font-semibold uppercase tracking-wider text-secondary"
+              >
+                {t('studios.repr.action_0')}
               </span>
-              <Badge tone="accent">Ainsworth DeFT · Lesh Model</Badge>
+              <Badge tone="accent">{t('studios.repr.ainsworth_deft_lesh_model')}</Badge>
             </div>
-            <h3 className="text-sm font-semibold text-strong line-clamp-1">{problemTitle}</h3>
+            <h3 dir="auto" className="text-sm font-semibold text-strong line-clamp-1">
+              {problemTitle}
+            </h3>
           </div>
         </div>
 
@@ -118,11 +127,13 @@ export function RepresentationalFluencyHUD({
                     : 'warning'
             }
           >
-            <Sparkles className="w-3.5 h-3.5 mr-1 inline" />
-            {currentTier.replace(/_/g, ' ').toUpperCase()}
+            <Lightbulb className="w-3.5 h-3.5 mr-1 inline" />
+            {t(`studios.repr.tier.${currentTier}`)}
           </Badge>
 
-          <Badge tone="neutral">{metrics.exploredModalities.length}/5 Modalities Explored</Badge>
+          <Badge tone="neutral">
+            {t('studios.repr.exploredCount', { count: metrics.exploredModalities.length })}
+          </Badge>
         </div>
       </div>
 
@@ -146,15 +157,20 @@ export function RepresentationalFluencyHUD({
               }`}
             >
               <div className="flex items-center justify-between mb-1">
-                <span className="text-xs font-bold text-strong flex items-center gap-1.5">
+                <span
+                  dir="auto"
+                  className="text-xs font-bold text-strong flex items-center gap-1.5"
+                >
                   <IconComponent className="w-3.5 h-3.5 text-secondary" />
                   {cfg.short}
                 </span>
                 {isExplored && (
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
+                  <span dir="auto" className="w-1.5 h-1.5 rounded-lg bg-emerald-500 shrink-0" />
                 )}
               </div>
-              <p className="text-[10px] text-secondary line-clamp-1">{cfg.label}</p>
+              <p dir="auto" className="text-[10px] text-secondary line-clamp-1">
+                {cfg.label}
+              </p>
             </button>
           )
         })}
@@ -165,24 +181,30 @@ export function RepresentationalFluencyHUD({
         {/* Fluency Index */}
         <div className="panel-inset p-3 space-y-1.5">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-secondary flex items-center gap-1.5">
+            <span
+              dir="auto"
+              className="text-xs font-medium text-secondary flex items-center gap-1.5"
+            >
               <Compass className="w-3.5 h-3.5 text-status-info-text" />
-              Fluency Index
+              {t('studios.repr.fluency_index')}
             </span>
-            <span className="text-xs font-bold text-strong">
+            <span dir="auto" className="text-xs font-bold text-strong">
               {(metrics.representationalFluencyIndex * 100).toFixed(0)}%
             </span>
           </div>
           <ProgressBar value={metrics.representationalFluencyIndex} />
-          <p className="text-[10px] text-tertiary">
-            Composite of accuracy, modality diversity, and translation coherence.
+          <p dir="auto" className="text-[10px] text-tertiary">
+            {t('studios.repr.composite_of_accuracy_modality')}
           </p>
         </div>
 
         {/* Coordination Gap (Ainsworth 2006) */}
         <div className="panel-inset p-3 space-y-1.5">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-secondary flex items-center gap-1.5">
+            <span
+              dir="auto"
+              className="text-xs font-medium text-secondary flex items-center gap-1.5"
+            >
               <Layers
                 className={`w-3.5 h-3.5 ${
                   isCoordinationGapHigh
@@ -190,9 +212,10 @@ export function RepresentationalFluencyHUD({
                     : 'text-status-success-text'
                 }`}
               />
-              Coordination Gap
+              {t('studios.repr.coordination_gap')}
             </span>
             <span
+              dir="auto"
               className={`text-xs font-bold ${
                 isCoordinationGapHigh
                   ? 'text-danger-text dark:text-danger-text'
@@ -203,25 +226,28 @@ export function RepresentationalFluencyHUD({
             </span>
           </div>
           <ProgressBar value={metrics.representationalCoordinationGap} />
-          <p className="text-[10px] text-tertiary">
-            Friction or disorientation when coordinating between representations.
+          <p dir="auto" className="text-[10px] text-tertiary">
+            {t('studios.repr.friction_or_disorientation_when')}
           </p>
         </div>
 
         {/* Cross-Modal Coherence */}
         <div className="panel-inset p-3 space-y-1.5">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-secondary flex items-center gap-1.5">
+            <span
+              dir="auto"
+              className="text-xs font-medium text-secondary flex items-center gap-1.5"
+            >
               <Activity className="w-3.5 h-3.5 text-ac-text" />
-              Cross-Modal Coherence
+              {t('studios.repr.cross_modal_coherence')}
             </span>
-            <span className="text-xs font-bold text-strong">
+            <span dir="auto" className="text-xs font-bold text-strong">
               {(metrics.crossModalCoherenceScore * 100).toFixed(0)}%
             </span>
           </div>
           <ProgressBar value={metrics.crossModalCoherenceScore} />
-          <p className="text-[10px] text-tertiary">
-            Speed and consistency of structural mapping across paired representations.
+          <p dir="auto" className="text-[10px] text-tertiary">
+            {t('studios.repr.speed_and_consistency_of')}
           </p>
         </div>
       </div>
@@ -229,22 +255,22 @@ export function RepresentationalFluencyHUD({
       {/* Footer Telemetry */}
       <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-secondary border-t border-neutral-200 dark:border-(--hub-border)">
         <div className="flex items-center gap-3">
-          <span className="flex items-center gap-1">
+          <span dir="auto" className="flex items-center gap-1">
             <Clock className="w-3.5 h-3.5" />
-            Avg Translation Latency:{' '}
-            <strong className="text-strong">
+            {t('studios.repr.latencyLabel')}{' '}
+            <strong dir="auto" className="text-strong">
               {(metrics.averageTranslationLatencyMs / 1000).toFixed(1)}s
             </strong>
           </span>
           {metrics.averageTranslationLatencyMs > 12000 && (
-            <Badge tone="warning">High Translation Friction</Badge>
+            <Badge tone="warning">{t('studios.repr.high_translation_friction')}</Badge>
           )}
         </div>
 
         <div className="flex items-center gap-3">
-          <span className="flex items-center gap-1">
-            Translation Challenges Solved:{' '}
-            <strong className="text-strong">
+          <span dir="auto" className="flex items-center gap-1">
+            {t('studios.repr.solvedLabel')}{' '}
+            <strong dir="auto" className="text-strong">
               {metrics.correctChallengeIds.length}/{metrics.completedChallengeIds.length}
             </strong>
           </span>
