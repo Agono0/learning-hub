@@ -5,27 +5,34 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 ### RAX-001 Keyboard navigation inside a document
 
 - **Parent / sub-features:** RAX-000. Children RAX-002 focus, RAX-003 reading order.
-- **What it does:** A document can be read and navigated entirely by keyboard: scroll by line and page, jump by heading, and reach every annotation.
+- **What it does:** Keyboard navigation inside a document. Read from the repo: the reading page has almost no keyboard support today (a search for key handlers found one: Enter in the guiding question box; the only labels found are on the dismiss and delete icon buttons), and the fragment text is drawn by the markdown component with no tab stop. A shortcut system already exists for the task list, and its keys overlap with the ones proposed here, so the reader needs its own surface in that system, not a separate key handler.
 - **Rules and edge cases:**
-  1. `J` and `K` scroll by one line, `Space` and `Shift+Space` by one screen, `G` then a number jumps to a page or heading.
-  2. Headings are reachable with `[` and `]` and the current heading is announced.
-  3. Annotations are reachable with `N` and `P` and each announces its quote.
-  4. The focus ring is visible on the document surface and follows the reading position.
-  5. Keyboard scrolling never conflicts with text selection shortcuts.
-- **Data:** none.
-- **API and events:** none.
-- **UI:** keyboard help sheet and a focus ring on the reader surface.
+  1. Verified: the shortcut map has a binding type with an id, a default combo, a label and a `surface` of `task-list` or `global`; the seven defaults are `j` and `k` (task cursor down and up), `x` (select), `enter` (open), `shift+enter` (complete), `?` (cheat sheet) and `escape` (cancel); overrides are stored per device and conflicts are flagged in the settings section.
+  2. Verified: the combo grammar is one final key with ordered modifiers; a sequence such as 'G then a number' cannot be written, and the final key pattern accepts letters, digits and symbols including the square brackets, so `[` and `]` for headings are valid combos.
+  3. Verified: `j`, `k` and `?` are already bound on the task list surface; binding the same letters on a `reader` surface is fine as long as the page gates on the surface (the same rule the task page uses), and the conflict check must compare only bindings of the same surface or global.
+  4. Verified (by search): no reader key handler, no focusable reader surface, no live region for the current heading and no keyboard help sheet were found in the reading page; the cheat sheet `?` is global, so it can list reader keys when the surface is active.
+  5. Rule: add the surface `reader` and these defaults: `j` and `k` line down and up (48 pixels per line, proposal), `space` and `shift+space` one screen minus 40 pixels of overlap, `[` and `]` previous and next heading, `n` and `p` next and previous annotation, `g` opens a small 'go to' box (a page or heading number) instead of a two key sequence, `home` and `end` for the start and end of the fragment.
+  6. Rule: the reader surface is a focusable region with a name (`tabindex 0`, a label such as 'Reading: title') and a visible focus ring; keys act only while it has focus, never while a text field, the guiding question box or a selection menu has focus, and never when a modifier other than the listed ones is held (so copy, select all and find keep working).
+  7. Rule: moving to a heading or annotation updates a polite live region with its text (a heading's text, an annotation's first 80 characters of quote) and puts a visible mark on it; the reading position (percent) updates after the scroll settles.
+  8. Rule: all reader bindings are listed in the cheat sheet under 'Reader' and can be overridden in the shortcuts settings, with the conflict check per surface.
+  9. Rule: the 'go to' box accepts a number and Enter, Escape closes it, and a number out of range says 'Pages 1 to N' and does not move.
+- **Data:** No stored field except per device overrides in the existing shortcut overrides store (device local). The surface value `reader` is added to the binding type.
+- **API and events:** No route. Core change: `surface: 'task-list' | 'global' | 'reader'` and seven new default bindings in the shortcut map.
+- **UI:** A focusable reader region with a visible ring, a live region for announcements, a 'Reader' group in the cheat sheet, and a small go to box.
 - **Repo placement:** `apps/web/src/lib/reader-keys.ts` (new), tests `apps/web/tests/reader-keyboard.test.ts` (new).
 - **Dependencies:** RDG-002, A11-022.
 - **Acceptance:**
-  - [ ] Line and page scrolling work from the keyboard.
-  - [ ] Headings are announced when reached.
-  - [ ] Annotation navigation announces the quote.
-  - [ ] No conflict with selection shortcuts.
-- **Test plan:** keyboard e2e on a book and a PDF, manual with NVDA.
-- **Sources:** our design; the roving tabindex machine in core is reused where a composite widget is involved.
-- **Baseline:** `[ ]` no reader keyboard layer exists.
-- **Arabic and RTL:** `J` and `K` keep their meaning in RTL and `[` and `]` follow heading order, not visual side.
+  - [ ] With the reader focused, `j` scrolls one line and `space` one screen minus the overlap.
+  - [ ] `]` moves to the next heading and the live region says its text.
+  - [ ] `n` moves to the next annotation and the live region gives the quote start.
+  - [ ] Typing `j` in the guiding question box types the letter and does not scroll.
+  - [ ] Ctrl+C with a selection copies as before.
+  - [ ] The cheat sheet lists the reader keys only on the reader surface.
+  - [ ] Overriding `j` on the reader does not change the task list.
+- **Test plan:** Tests (core and web): `reader_surface_added_with_defaults`, `final_key_pattern_accepts_square_brackets`, `conflict_check_per_surface`, `task_list_j_unchanged`, `reader_j_scrolls_one_line`, `space_scrolls_screen_minus_40`, `next_heading_announces_text`, `next_annotation_announces_quote_80_chars`, `keys_ignored_in_text_field`, `ctrl_c_not_intercepted`, `go_to_out_of_range_message`, `cheat_sheet_lists_reader_keys_on_reader_surface`, `override_on_reader_leaves_task_list`, `no_reader_key_handler_today` (documents, by search), `reader_region_is_focusable_and_named` (fails today).
+- **Sources:** `packages/core/src/tasks/shortcuts.ts` (lines 1 to 80 read: the binding type with two surfaces, the seven defaults, the combo grammar and its final key pattern), `apps/web/app/reading/page.tsx` (a search for key handlers, tab stops and labels; the fragment is drawn by the markdown component at lines 749, 950 and 1018) and `apps/web/src/components/settings/ShortcutsSection.tsx` (header read: per device overrides and conflict flags); by reading and search, not run.
+- **Baseline:** `[~]` a configurable shortcut map with per surface bindings, conflict detection, per device overrides, a global cheat sheet and a settings section exist (read); the reader surface, reader bindings, a focusable named reader region, live announcements and the go to box are `[ ]`; by search the reading page has one key handler (Enter in the question box).
+- **Arabic and RTL:** In right to left documents the same keys apply and scroll direction is vertical, so no key is mirrored; heading and annotation announcements are read in the document's language; the go to box accepts Arabic-Indic digits.
 
 ### RAX-002 Focus management across reader panes
 
