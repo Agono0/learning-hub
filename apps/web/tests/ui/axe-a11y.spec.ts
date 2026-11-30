@@ -26,6 +26,24 @@ async function settle(page: Page, theme: 'light' | 'dark') {
   // Measure the resting page, not a frame of the page fade or a list entrance.
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.waitForLoadState('networkidle')
+  // Watch <html> while the page settles: a class, style or data attribute written after the toggle
+  // is what restarts colour transitions, and the log names it instead of leaving a guess.
+  await page.evaluate(() => {
+    const log: string[] = []
+    ;(window as unknown as { __settleLog: string[] }).__settleLog = log
+    const started = performance.now()
+    new MutationObserver((records) => {
+      for (const r of records) {
+        const at = Math.round(performance.now() - started)
+        log.push(
+          `${at}ms ${r.attributeName}=${String((r.target as Element).getAttribute(r.attributeName ?? ''))}`,
+        )
+      }
+    }).observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['class', 'style', 'data-theme'],
+    })
+  })
   await page.evaluate((t) => document.documentElement.classList.toggle('dark', t === 'dark'), theme)
   // The page fade and the shapes finish in well under this.
   await page.waitForTimeout(400)
@@ -54,15 +72,23 @@ async function settle(page: Page, theme: 'light' | 'dark') {
         .join('.')
       return `${el.tagName.toLowerCase()}${el.id ? `#${el.id}` : ''}${cls ? `.${cls}` : ''}`
     }
-    return finite()
+    const running = finite()
       .filter((a) => a.playState === 'running' || a.pending)
       .map((a) => {
         const transition = a as CSSTransition
         const target = (transition.effect as KeyframeEffect | null)?.target ?? null
         return `${transition.transitionProperty ?? a.id ?? 'animation'} on ${describe(target)}`
       })
+    return { running, log: (window as unknown as { __settleLog?: string[] }).__settleLog ?? [] }
   })
-  expect(stillRunning, 'animations still running after 3s, page not at rest').toEqual([])
+  const detail = [
+    ...stillRunning.running,
+    `html mutations: ${stillRunning.log.join(', ') || 'none'}`,
+  ].join('\n')
+  expect(
+    stillRunning.running,
+    `animations still running after 3s, page not at rest\n${detail}`,
+  ).toEqual([])
 }
 
 for (const [name, path] of PAGES) {
