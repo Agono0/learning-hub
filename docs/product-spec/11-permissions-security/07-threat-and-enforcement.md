@@ -284,13 +284,13 @@ These are the rules a handler must satisfy, written as acceptance criteria. They
 - **Repo placement:** core `packages/core/src/permissions/guard.ts` (new), server `apps/web/src/server/handlers/guard.ts` (new), test `apps/web/tests/route-access.test.ts` (new).
 - **Dependencies:** PRM-003, PRM-005, PRM-087.
 - **Acceptance:**
-  - [ ] Every route declares a capability.
-  - [ ] An undeclared route fails at startup.
-  - [ ] Anonymous access is refused on every route.
+  - [~] Every route declares a capability: not yet. 423 routes are in an explicit, counted backlog and the test fails if a new one arrives undeclared.
+  - [~] An undeclared route fails the route-access test (`apps/web/tests/route-access.test.ts`), not startup.
+  - [~] Anonymous access is refused by `decideAccess`; the handlers do not call it yet, so this is the rule, not the wiring.
   - [ ] A foreign workspace id in the body is ignored.
 - **Test plan:** unit (guard decisions), route matrix test, handler (anonymous request), manual script (add a route without a declaration and watch the test fail).
 - **Sources:** our design; research `../research/gap1-permissions-roles-audit-logs.md` section 13 (`[proposal]` deny-by-default and locking honesty) as an idea.
-- **Baseline:** `[ ]` no guard; `apps/web/src/server/handlers/` routes are unauthenticated.
+- **Baseline:** AS-BUILT: `packages/core/src/permissions/guard.ts` holds the decision (`decideAccess`, `resolveWorkspace`), the public-route list (the three public form routes) and the route-access test with its counted backlog of 423 undeclared routes. The guard is not wired into the handlers yet, which is the remaining work on this item.
 - **Arabic and RTL:** The denied body is a translated sentence with no page title, so the wording cannot differ between languages in a way that leaks existence.
 
 ### PRM-081 Every check runs on the server
