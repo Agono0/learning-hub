@@ -75,6 +75,7 @@ import { CommunityItemsPanel } from '@/components/CommunityItemsPanel'
 import { GroupMessagesPanel } from '@/components/GroupMessagesPanel'
 import { PresencePanel } from '@/components/PresencePanel'
 import { CourseAssignmentPanel } from '@/components/CourseAssignmentPanel'
+import { CourseGradingPanel } from '@/components/CourseGradingPanel'
 import { CourseSubmissionPanel } from '@/components/CourseSubmissionPanel'
 import { CourseTeacherSubmissionsPanel } from '@/components/CourseTeacherSubmissionsPanel'
 import { CourseEnrolmentPanel } from '@/components/CourseEnrolmentPanel'
@@ -1329,6 +1330,7 @@ function GuildsSection({ identity }: { identity?: IdentityResponse['identity'] }
       <CourseAssignmentPanel courseId={null} />
       <CourseSubmissionPanel assignmentId={null} />
       <CourseTeacherSubmissionsPanel assignmentId={null} courseId={null} />
+      <CourseGradingPanel submissionId={null} courseId={null} />
       <GuildLeavePanel
         guildId={selectedGuildId}
         alias={identity?.alias || 'Learner'}
