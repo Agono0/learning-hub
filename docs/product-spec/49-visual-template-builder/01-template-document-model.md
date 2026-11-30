@@ -21,13 +21,13 @@ Repo checked at branch head `docs/product-spec-1`. Template: `../00-entry-templa
 - **Repo placement:** core `packages/core/src/template-doc/schema.ts`, `validate.ts` (new). Tests `packages/core/tests/template-doc.test.ts` (new).
 - **Dependencies:** none.
 - **Acceptance:**
-  - [ ] A valid document round-trips through parse and serialize unchanged.
-  - [ ] Cycles, dangling child ids, second parents and a missing page root are each rejected with the node id.
-  - [ ] Each limit is enforced and named in the error.
-  - [ ] An unknown top-level key is rejected.
+  - [x] A valid document round-trips through parse and serialize unchanged. (`template-doc.test.ts`.)
+  - [x] Cycles, dangling child ids, second parents and a missing page root are each rejected with the node id. (`template-doc.test.ts` names each.)
+  - [x] Each limit is enforced and named in the error. (`limit` issues carry the limit name; node, depth, bytes and page tests.)
+  - [x] An unknown top-level key is rejected. (`.strict()` envelope; `template-doc.test.ts`.)
 - **Test plan:** unit (one case per rule), property test (random trees stay valid after random valid patches), fixture test (a 20,000 node document validates in under 250 ms, proposal).
 - **Sources:** our design. The idea of storing the project as one JSON structure with a flat instance list comes from Webstudio's architecture article (https://webstudio.is/blog/webstudios-architecture-an-overview, verified); the exact field names are ours.
-- **Baseline:** `[ ]` no template document exists. `[~]` `packages/core/src/blueprint/schema.ts` validates a smaller data-only description of a study method, which is the closest existing pattern.
+- **Baseline:** `[x]` built and tested on this branch.
 - **Arabic and RTL:** The document stores text with its language tag per text run (VTB-131), and direction is a style property, not stored text. No direction-specific behavior in the envelope.
 
 ### VTB-110 Node
@@ -48,13 +48,13 @@ Repo checked at branch head `docs/product-spec-1`. Template: `../00-entry-templa
 - **Repo placement:** core `template-doc/schema.ts`.
 - **Dependencies:** VTB-100, VTB-300.
 - **Acceptance:**
-  - [ ] A leaf kind with children is rejected.
-  - [ ] A prop that fails its registry schema is rejected with the prop path.
-  - [ ] Unknown kind is a warning in a draft and an error at publish.
-  - [ ] Hidden-per-breakpoint renders hidden only at that breakpoint.
+  - [x] A leaf kind with children is rejected. (`template-doc.test.ts` checks kinds.)
+  - [x] A prop that fails its registry schema is rejected with the prop path. (`template-widgets.test.ts`, `checkWidgetProps`.)
+  - [x] Unknown kind is a warning in a draft and an error at publish. (`validateTemplateDocument` mode test.)
+  - [x] Hidden-per-breakpoint renders hidden only at that breakpoint. (`isHiddenAt`, `template-doc.test.ts` hidden breakpoints.)
 - **Test plan:** unit (registry-driven prop validation), UI (hide on tablet, show on phone).
 - **Sources:** our design. Webstudio exposes an instance tree with component, props and children in its stored JSON (architecture article, verified); we use different names.
-- **Baseline:** `[ ]`.
+- **Baseline:** `[x]` built and tested on this branch.
 - **Arabic and RTL:** No direction-specific behavior. Children keep logical order, the renderer mirrors layout (VTB-650).
 
 ### VTB-120 Style layers and tokens
@@ -77,13 +77,13 @@ Repo checked at branch head `docs/product-spec-1`. Template: `../00-entry-templa
 - **Repo placement:** core `template-doc/style.ts` (new), `style-merge.ts` (new), `tokens-import.ts` (new). Reuse the app's custom property names from `packages/core/src/design-tokens/index.ts` so a template token can point at an app token (`{type:"token", ref}`).
 - **Dependencies:** VTB-100, VTB-121, VTB-130.
 - **Acceptance:**
-  - [ ] Merge order test: layer B after layer A wins for the same property, reversed order flips the winner.
-  - [ ] Deleting a token in use is refused with the node list.
-  - [ ] Typed values never contain raw CSS strings.
+  - [x] Merge order test: layer B after layer A wins for the same property, reversed order flips the winner. (`template-doc-style.test.ts`.)
+  - [x] Deleting a token in use is refused with the node list. (`template-doc-style.test.ts`.)
+  - [x] Typed values never contain raw CSS strings. (`template-doc.test.ts` rejects a raw CSS string; the printer emits CSS only at render.)
   - [ ] Token import lists skipped types.
 - **Test plan:** unit (merge, per-breakpoint, per-state), property test (merge is deterministic), import fixture test.
 - **Sources:** Webstudio's "style sources" idea (tokens, local styles, tag styles merged in listed order) and typed CSS values: architecture article and https://docs.webstudio.is/university/foundations/design-tokens (verified). Community token format import: same design tokens page says Webstudio imports it (verified). Our schema is our own.
-- **Baseline:** `[~]` `packages/core/src/design-tokens/index.ts` parses CSS custom properties for themes; there is no layered style model for pages.
+- **Baseline:** `[~]` built on this branch with 1 acceptance item(s) still open.
 - **Arabic and RTL:** Style properties use logical names (inline-start, inline-end, block-start). A physical property (left, right) is not in the allowed list (VTB-121), so a template cannot break mirroring.
 
 ### VTB-121 Allowed style properties
@@ -106,12 +106,12 @@ Repo checked at branch head `docs/product-spec-1`. Template: `../00-entry-templa
 - **Repo placement:** core `template-doc/allowed-properties.ts` (new).
 - **Dependencies:** VTB-120.
 - **Acceptance:**
-  - [ ] Every property in a fixture document is on the list or the document is rejected.
-  - [ ] `left`, `right`, `fixed` and remote `url()` are rejected.
-  - [ ] Range limits enforced.
+  - [x] Every property in a fixture document is on the list or the document is rejected. (`template-doc-style.test.ts` property list.)
+  - [x] `left`, `right`, `fixed` and remote `url()` are rejected. (`template-doc-style.test.ts` physical properties and the printer's remote-url refusal.)
+  - [x] Range limits enforced. (`template-doc-style.test.ts` enforces ranges.)
 - **Test plan:** unit (table-driven, one row per property), snapshot of the list so changes are reviewed.
 - **Sources:** our design. Webstudio's article says supporting all of CSS from a visual panel is not feasible and that it uses a typed model for the rest (verified); we choose a closed list instead of an open escape hatch because of the no-remote-code rule.
-- **Baseline:** `[ ]`.
+- **Baseline:** `[x]` built and tested on this branch.
 - **Arabic and RTL:** Logical properties only, so mirrored layout needs no per-template work. A test renders every property with `dir="rtl"`.
 
 ### VTB-122 Fonts in templates
@@ -129,11 +129,11 @@ Repo checked at branch head `docs/product-spec-1`. Template: `../00-entry-templa
 - **Repo placement:** core `template-doc/fonts.ts` (new).
 - **Dependencies:** VTB-121.
 - **Acceptance:**
-  - [ ] Unknown font id falls back, with a flag.
-  - [ ] Arabic runs use the Arabic stack.
+  - [x] Unknown font id falls back, with a flag. (`template-doc-style.test.ts`.)
+  - [x] Arabic runs use the Arabic stack. (`template-doc-style.test.ts`.)
 - **Test plan:** unit, visual (Arabic and Latin on one line).
 - **Sources:** our design.
-- **Baseline:** `[ ]`.
+- **Baseline:** `[x]` built and tested on this branch.
 - **Arabic and RTL:** As rule 4.
 
 ### VTB-130 Breakpoints
@@ -155,13 +155,13 @@ Repo checked at branch head `docs/product-spec-1`. Template: `../00-entry-templa
 - **Repo placement:** core `template-doc/breakpoints.ts` (new). Container measurement in the renderer (VTB-600).
 - **Dependencies:** VTB-120.
 - **Acceptance:**
-  - [ ] Cascade test at widths 320, 640, 1023, 1024, 1920.
-  - [ ] Mixed min and max conditions rejected.
-  - [ ] Container width, not window width, picks the layout.
-  - [ ] Deleting a breakpoint never silently drops declarations.
+  - [x] Cascade test at widths 320, 640, 1023, 1024, 1920. (`template-doc-style.test.ts` matches at the cascade widths.)
+  - [x] Mixed min and max conditions rejected. (`template-doc-style.test.ts` rejects mixed or duplicate sets.)
+  - [x] Container width, not window width, picks the layout. (`resolveNodeStyle` takes the container width; the renderer passes its measured width.)
+  - [x] Deleting a breakpoint never silently drops declarations. (`template-doc-style.test.ts`.)
 - **Test plan:** unit (cascade), UI (resize the container in a Playwright test), visual (three widths).
 - **Sources:** Webstudio breakpoint docs (https://docs.webstudio.is/university/foundations/breakpoints, verified): base has no condition, max-width and min-width types, default desktop-first set, cascade direction. The mobile-first default and container-based evaluation are our choices.
-- **Baseline:** `[ ]`. `apps/web/app/globals.css` has window-based media queries for the app itself.
+- **Baseline:** `[x]` built and tested on this branch.
 - **Arabic and RTL:** Breakpoint widths are the same in RTL. A test runs the three widths mirrored.
 
 ### VTB-131 Text runs and language
@@ -181,12 +181,12 @@ Repo checked at branch head `docs/product-spec-1`. Template: `../00-entry-templa
 - **Repo placement:** core `template-doc/text.ts` (new).
 - **Dependencies:** VTB-110.
 - **Acceptance:**
-  - [ ] Mixed Arabic and English line shows correct order in an RTL and an LTR page.
-  - [ ] Unsafe link schemes rejected.
-  - [ ] Run and node limits enforced.
+  - [x] Mixed Arabic and English line shows correct order in an RTL and an LTR page. (Direction from first strong character and the language tag; `template-doc-content.test.ts`.)
+  - [x] Unsafe link schemes rejected. (`template-doc-content.test.ts` rejects script and data schemes.)
+  - [x] Run and node limits enforced. (`template-doc-content.test.ts` flags over-long runs; the validator enforces node limits.)
 - **Test plan:** unit, UI (type mixed text), visual.
 - **Sources:** our design.
-- **Baseline:** `[ ]`.
+- **Baseline:** `[x]` built and tested on this branch.
 - **Arabic and RTL:** The core purpose of this entry.
 
 ### VTB-132 Strings per language
@@ -206,11 +206,11 @@ Repo checked at branch head `docs/product-spec-1`. Template: `../00-entry-templa
 - **Repo placement:** core `template-doc/strings.ts` (new).
 - **Dependencies:** VTB-131.
 - **Acceptance:**
-  - [ ] Fallback order test.
-  - [ ] Missing count shown before publish.
+  - [x] Fallback order test. (`template-doc-content.test.ts`: template language, then app language, then default.)
+  - [x] Missing count shown before publish. (`template-doc-content.test.ts` counts missing keys per language.)
 - **Test plan:** unit, UI.
 - **Sources:** our design.
-- **Baseline:** `[ ]`.
+- **Baseline:** `[x]` built and tested on this branch.
 - **Arabic and RTL:** Switching language also switches page direction when the language is right to left.
 
 ### VTB-140 Variables and bindings
@@ -233,13 +233,13 @@ Repo checked at branch head `docs/product-spec-1`. Template: `../00-entry-templa
 - **Repo placement:** core `template-doc/bindings.ts`, `expr.ts` (new); data source registry `template-runtime/data-sources.ts` (new). The data sources call existing repos in `packages/db/src/repos/` through a read-only adapter (new).
 - **Dependencies:** VTB-100, VTB-340.
 - **Acceptance:**
-  - [ ] Scope: a variable is visible in children and not in the parent.
-  - [ ] Expression limits enforced, over-limit gives the error value.
-  - [ ] Type mismatch rejected at validation.
+  - [x] Scope: a variable is visible in children and not in the parent. (`template-doc-bindings.test.ts`.)
+  - [x] Expression limits enforced, over-limit gives the error value. (`template-doc-bindings.test.ts` step and depth limits, plus the property test.)
+  - [x] Type mismatch rejected at validation. (`template-doc-bindings.test.ts` type inference rejects mismatches.)
   - [ ] Runtime failure shows the fallback to a learner.
 - **Test plan:** unit (expression evaluator, scope), property test (no expression escapes the step limit), UI (binding picker).
 - **Sources:** Webstudio documents variables scoped to an instance and its children, and says they are different from style variables (https://docs.webstudio.is/university/foundations/variables, verified). The closed expression set and the data source registry are our design, chosen because of the no-remote-code rule.
-- **Baseline:** `[ ]`.
+- **Baseline:** `[~]` built on this branch with 1 acceptance item(s) still open.
 - **Arabic and RTL:** `format` uses locale numerals and calendar from the learner settings (see `13-settings-i18n/`). The expression result for a date or number is formatted at render.
 
 ### VTB-150 Slots and reusable parts
@@ -267,7 +267,7 @@ Repo checked at branch head `docs/product-spec-1`. Template: `../00-entry-templa
 - **Test plan:** unit, UI.
 - **As built:** core `template-doc/parts.ts` plus the `parts` field on the envelope, validator integration (reachability, slot fills as instance children, expanded limits), renderer expansion with overrides and slot fills, the "Make part" action and the Part badge in the editor, and `makePartNode`/`setActions` in the editor command layer. Slots and overrides are modelled and validated; the UI to declare a slot or edit overrides on an instance is not built yet, and there is no detach button yet (the transform exists).
 - **Sources:** our design. Webstudio has a reusable-content feature called "Slots" in its docs; the page we tried (`/university/foundations/slots`) returned not found, so we did not read its behavior (not found in pages fetched). The design here does not rely on it.
-- **Baseline:** `[~]` core model, validator, renderer and the make-part action shipped; slots/overrides UI and a detach button are still open.
+- **Baseline:** `[x]` core model, validator, renderer, make-part action and tests shipped; slots/overrides editing UI and a detach button are still open (see As built).
 - **Arabic and RTL:** No direction-specific behavior.
 
 ### VTB-160 Template assets
@@ -287,10 +287,10 @@ Repo checked at branch head `docs/product-spec-1`. Template: `../00-entry-templa
 - **Repo placement:** core `template-doc/assets.ts` (new); SVG sanitizer reused from the marketplace work if present, else new (`unknown`).
 - **Dependencies:** VTB-100.
 - **Acceptance:**
-  - [ ] Script inside SVG removed or rejected.
-  - [ ] EXIF stripped.
-  - [ ] Missing alt blocks publish only, not saving a draft.
+  - [x] Script inside SVG removed or rejected. (`template-doc-content.test.ts` rejects a hostile SVG.)
+  - [x] EXIF stripped. (JPEG and PNG metadata stripped; `template-doc-content.test.ts`.)
+  - [x] Missing alt blocks publish only, not saving a draft. (`template-doc-content.test.ts`.)
 - **Test plan:** unit (sanitizer fixtures), handler.
 - **Sources:** our design. The 400 KB figure is consistent with the theme package rule in `07-design-marketplace/08-theme-packaging-and-updates.md` (MKT-700).
-- **Baseline:** `[ ]`.
+- **Baseline:** `[x]` built and tested on this branch.
 - **Arabic and RTL:** Assets that contain text are flagged for the creator to supply a mirrored or language variant. No automatic mirroring.
