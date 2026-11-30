@@ -4730,6 +4730,23 @@ export const stepUpFailures = table(
   (t) => [index('step_up_failures_session_idx').on(t.sessionId, t.action, t.at)],
 )
 export type StepUpFailureRow = typeof stepUpFailures.$inferSelect
+/** Snoozed notifications (migration 079). `redeliveredAt` set once the item came back. */
+export const notificationSnoozes = table(
+  'notification_snoozes',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    channel: text('channel').notNull(),
+    title: text('title').notNull(),
+    body: text('body').notNull().default(''),
+    actionUrl: text('action_url'),
+    until: text('until').notNull(),
+    redeliveredAt: text('redelivered_at'),
+    createdAt: text('created_at').notNull(),
+    cancelledAt: text('cancelled_at'),
+  },
+  (t) => [index('notification_snoozes_due_idx').on(t.redeliveredAt, t.cancelledAt, t.until)],
+)
+export type NotificationSnoozeRow = typeof notificationSnoozes.$inferSelect
 // ─── Template builder (spec 49, migration 136) ──────────────────────────────
 
 /** One working template document. Device-local (sync.ts SKIP_TABLES). */

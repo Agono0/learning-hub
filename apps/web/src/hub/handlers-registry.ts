@@ -459,6 +459,8 @@ import * as l7AutomationIndex from '../server/handlers/automation-index/route'
 import * as l7AutomationNotices from '../server/handlers/automation-notices/route'
 import * as streakPausesRoute from '../server/handlers/streak-pauses/route'
 import * as calendarFeedsRoute from '../server/handlers/calendar-feeds/route'
+import * as notificationsSnoozeRoute from '../server/handlers/notifications/snooze/route'
+import * as calendarFeedsRefreshRoute from '../server/handlers/calendar-feeds/refresh/route'
 
 /** Request→Response function as produced by `withRoute` (context optional). */
 export type HubHandler = (req: Request, context?: unknown) => Promise<Response>
@@ -974,6 +976,8 @@ import * as tasksPaste from '../server/handlers/tasks/paste/route'
 add('tasks/paste', tasksPaste)
 add('streak-pauses', streakPausesRoute)
 add('calendar-feeds', calendarFeedsRoute)
+add('notifications/snooze', notificationsSnoozeRoute)
+add('calendar-feeds/refresh', calendarFeedsRefreshRoute)
 
 // L5 personal API tokens (spec 11.10)
 add('workspace/tokens', l5WorkspaceTokensRoute)
