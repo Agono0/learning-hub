@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { and, desc, eq } from 'drizzle-orm'
+import { and, desc, eq, like } from 'drizzle-orm'
 import {
   ChannelProposalSchema,
   applyProposalOperations,
@@ -69,6 +69,32 @@ export function createChannelProposal(
     })
     .run()
   return { ok: true, proposal }
+}
+
+export type ResolvedProposalId = { ok: true; id: string } | { ok: false; error: string }
+
+/**
+ * Resolve a full proposal id or a unique prefix of one. Listings print only the first 8
+ * characters, so decisions made from a listing must be able to use them. A prefix that matches
+ * more than one proposal is refused rather than guessed.
+ */
+export function resolveProposalId(input: string, db: Db = getDb()): ResolvedProposalId {
+  const raw = input.trim()
+  if (!raw) return { ok: false, error: 'proposal id is empty' }
+  // `%` and `_` are LIKE wildcards: ids are uuid-like, so anything else cannot match.
+  if (!/^[A-Za-z0-9-]+$/.test(raw)) return { ok: false, error: 'proposal not found' }
+  const exact = db.select().from(channelProposals).where(eq(channelProposals.id, raw)).get()
+  if (exact) return { ok: true, id: exact.id }
+  if (raw.length < 6) return { ok: false, error: 'proposal id prefix must be at least 6 characters' }
+  const rows = db
+    .select({ id: channelProposals.id })
+    .from(channelProposals)
+    .where(like(channelProposals.id, `${raw}%`))
+    .limit(2)
+    .all()
+  if (rows.length === 0) return { ok: false, error: 'proposal not found' }
+  if (rows.length > 1) return { ok: false, error: 'proposal id prefix is ambiguous' }
+  return { ok: true, id: rows[0]!.id }
 }
 
 export function listChannelProposals(

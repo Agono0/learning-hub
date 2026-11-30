@@ -15,6 +15,7 @@ import {
   unhostChannel,
   createChannelProposal,
   listChannelProposals,
+  resolveProposalId,
 } from '../src/repos'
 
 function freshDb(): LearningHubDB {
@@ -132,5 +133,27 @@ describe('channel proposals', () => {
         db,
       ).ok,
     ).toBe(false)
+  })
+
+  it('resolves a full proposal id or a unique prefix, and refuses unsafe input', () => {
+    const db = freshDb()
+    hostChannel(hostedManifest(), db)
+    const created = createChannelProposal(
+      {
+        channelId: 'ch-host',
+        authorHandle: 'learner',
+        title: 'remove a',
+        operations: [{ kind: 'remove', itemId: 'a' }],
+      },
+      db,
+    )
+    const id = created.proposal!.id
+    expect(resolveProposalId(id, db)).toEqual({ ok: true, id })
+    expect(resolveProposalId(id.slice(0, 8), db)).toEqual({ ok: true, id })
+    expect(resolveProposalId(`  ${id.slice(0, 8)} `, db)).toEqual({ ok: true, id })
+    expect(resolveProposalId(id.slice(0, 3), db).ok).toBe(false)
+    expect(resolveProposalId('%', db).ok).toBe(false)
+    expect(resolveProposalId('zzzzzzzz', db).ok).toBe(false)
+    expect(resolveProposalId('', db).ok).toBe(false)
   })
 })
