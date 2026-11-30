@@ -119,3 +119,43 @@ describe('OnlineSocket lifecycle (fake WebSocket, no network)', () => {
     expect(c.n).toBe(0)
   })
 })
+
+describe('OnlineSocket give-up and retry (COL-1850, COL-1851)', () => {
+  it('reports each retry, gives up after the budget, and retry() starts over', () => {
+    vi.useFakeTimers()
+    vi.stubGlobal('WebSocket', FakeWS)
+    const statuses: string[] = []
+    const attempts: number[] = []
+    const s = new OnlineSocket({
+      url: 'ws://test.invalid/x',
+      onState: () => {},
+      onStatusChange: (st) => statuses.push(st),
+      onReconnecting: (n, max) => attempts.push(n * 100 + max),
+    })
+    s.connect()
+    for (let i = 0; i < 6; i++) {
+      FakeWS.instances[FakeWS.instances.length - 1]!.drop()
+      vi.advanceTimersByTime(20_000)
+    }
+    expect(attempts).toEqual([105, 205, 305, 405, 505])
+    expect(statuses.at(-1)).toBe('gave_up')
+    const before = FakeWS.instances.length
+    vi.advanceTimersByTime(60_000)
+    expect(FakeWS.instances.length).toBe(before)
+
+    s.retry()
+    expect(FakeWS.instances.length).toBe(before + 1)
+    FakeWS.instances.at(-1)!.open()
+    expect(statuses.at(-1)).toBe('connected')
+  })
+
+  it('retry() does nothing after an intentional close', () => {
+    vi.stubGlobal('WebSocket', FakeWS)
+    const s = new OnlineSocket({ url: 'ws://test.invalid/x', onState: () => {} })
+    s.connect()
+    s.close()
+    const n = FakeWS.instances.length
+    s.retry()
+    expect(FakeWS.instances.length).toBe(n)
+  })
+})
