@@ -6,7 +6,7 @@
  * exclusion list for webhooks), so one list guards both features.
  */
 import type { HubEventMap } from '../events'
-import { AutomationError, type Schedule, type Trigger } from './model'
+import { AutomationError, type DateFieldTrigger, type Schedule, type Trigger } from './model'
 
 /** Event names present in the platform catalog. Typed so a rename breaks the build. */
 export const CATALOG_EVENTS = [
@@ -50,7 +50,32 @@ export function assertValidTrigger(trigger: Trigger): void {
       throw new AutomationError('trigger_unknown', `Unknown event: ${trigger.event}`)
   } else if (trigger.type === 'schedule') {
     assertValidSchedule(trigger.schedule)
+  } else if (trigger.type === 'date_field') {
+    assertValidDateTrigger(trigger)
   }
+}
+
+/** Largest offset a date watcher may state, in whole days (ADT-001 rule 6). */
+export const MAX_DATE_OFFSET_DAYS = 365
+
+/** Check a date-answer trigger: a form, a field, a whole-day offset in bounds, a real hour. */
+export function assertValidDateTrigger(t: DateFieldTrigger): void {
+  if (
+    typeof t.formId !== 'string' ||
+    t.formId === '' ||
+    typeof t.field !== 'string' ||
+    t.field === ''
+  )
+    throw new AutomationError('trigger_date', 'A date trigger names a form and a date field')
+  if (!Number.isInteger(t.offsetDays) || t.offsetDays < 0 || t.offsetDays > MAX_DATE_OFFSET_DAYS)
+    throw new AutomationError(
+      'trigger_date',
+      `The offset is whole days from 0 to ${MAX_DATE_OFFSET_DAYS}`,
+    )
+  if (t.direction !== 'before' && t.direction !== 'after')
+    throw new AutomationError('trigger_date', 'The direction is before or after')
+  if (!Number.isInteger(t.hour) || t.hour < 0 || t.hour > 23)
+    throw new AutomationError('trigger_date', 'The hour is 0 to 23')
 }
 
 const TIME_RE = /^([01]\d|2[0-3]):([0-5]\d)$/
@@ -106,7 +131,14 @@ function wallParts(ms: number, timeZone: string): Wall {
 }
 
 /** The UTC instant at which `zone` shows the given wall time (two-pass offset fix, DST safe). */
-function zonedToUtc(y: number, m: number, d: number, hh: number, mm: number, zone: string): number {
+export function zonedToUtc(
+  y: number,
+  m: number,
+  d: number,
+  hh: number,
+  mm: number,
+  zone: string,
+): number {
   const guess = Date.UTC(y, m - 1, d, hh, mm)
   const w = wallParts(guess, zone)
   const shown = Date.UTC(w.y, w.m - 1, w.d, w.hh, w.mm)
