@@ -35,17 +35,11 @@ export function SyncActivityCard() {
   const groups = groupConflicts(conflicts.data?.conflicts ?? [])
   const total = groups.reduce((n, g) => n + g.total, 0)
   return (
-    <section
-      className="panel space-y-3"
-      aria-labelledby="sync-activity-title"
-      data-testid="sync-activity"
-    >
-      <div id="sync-activity-title">
-        <SectionHeader
-          title="Sync activity"
-          subtitle="What recent merges changed on this device. Counts and field names only, never your content."
-        />
-      </div>
+    <section className="panel space-y-3" aria-label="Sync activity" data-testid="sync-activity">
+      <SectionHeader title="Sync activity" />
+      <p className="text-secondary text-sm">
+        What recent merges changed on this device. Counts and field names only, never your content.
+      </p>
 
       {reports.isPending && (
         <div className="space-y-2" aria-busy="true" aria-label="Loading sync activity">
