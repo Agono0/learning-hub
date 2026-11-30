@@ -5,8 +5,11 @@
  */
 import { and, asc, eq, isNull } from 'drizzle-orm'
 import {
+  actionsForState,
+  cancelPendingNotice,
   checkSlugChange,
   importTarget,
+  learnerRetirementView,
   planCopy,
   retire,
   trackCompletion,
@@ -16,12 +19,27 @@ import {
   validateRetire,
   type CourseLifecycle,
   type CopyPlan,
+  type CourseState,
+  type LearnerRetirementView,
   type SlugHolder,
+  type TeacherCourseRow,
   type RetireReason,
   type TrackCourse,
 } from '@learning-hub/core/courses'
 import { getDb, type LearningHubDB } from '../index'
-import { cards, courses, decks, lessons, trackCourseSkips, tracks, units } from '../schema'
+import {
+  cards,
+  certificates,
+  courseAccessNotices,
+  courses,
+  decks,
+  enrollments,
+  extensions as extensionsTable,
+  lessons,
+  trackCourseSkips,
+  tracks,
+  units,
+} from '../schema'
 
 export interface LifecycleFailure {
   code: 'not_found' | 'reason_required' | 'already_retired' | 'not_retired' | 'note_too_long'
@@ -354,4 +372,112 @@ export function importTargetFor(
   return target.action === 'update'
     ? { action: 'update', courseId: Number(target.courseId) }
     : { action: 'create' }
+}
+
+function stateOf(row: typeof courses.$inferSelect): CourseState {
+  if (row.retiredAt !== null) return 'retired'
+  return row.publishedAt === null ? 'draft' : 'active'
+}
+
+function parseDate(value: string | null | undefined): number {
+  const parsed = value ? Date.parse(value) : Number.NaN
+  return Number.isFinite(parsed) ? parsed : 0
+}
+
+/**
+ * A teacher's list with honest counts (LMS-182): grouped by state, learners per course, copies of
+ * each course, who retired it, and when it last changed.
+ */
+export function teacherCourseList(
+  db: LearningHubDB = getDb(),
+): (TeacherCourseRow & { actions: string[] })[] {
+  const rows = db.select().from(courses).all()
+  const learners = db.select().from(enrollments).all()
+  return rows.map((row) => {
+    const state = stateOf(row)
+    return {
+      courseId: String(row.id),
+      title: row.title,
+      state,
+      learnerCount: learners.filter(
+        (learner) => learner.courseId === row.id && learner.state === 'active',
+      ).length,
+      copies: rows.filter((other) => other.copiedFromId === row.id).length,
+      retiredAt: row.retiredAt ?? null,
+      retiredBy: row.retiredBy ?? null,
+      lastChangeAt: Math.max(parseDate(row.updatedAt), parseDate(row.createdAt)),
+      actions: actionsForState(state),
+    }
+  })
+}
+
+/** What one learner keeps when the course is retired, from the stored facts rather than a guess. */
+export function learnerRetirement(
+  courseId: number,
+  userId: string,
+  db: LearningHubDB = getDb(),
+): LearnerRetirementView | null {
+  const course = db.select().from(courses).where(eq(courses.id, courseId)).all()[0]
+  if (!course) return null
+  const extension = db
+    .select()
+    .from(extensionsTable)
+    .where(eq(extensionsTable.userId, userId))
+    .all()
+    .filter((row) => row.withdrawnAt === null && row.assignmentId !== null)
+    .sort((a, b) => b.newDueAt - a.newDueAt)[0]
+  const certificate = db
+    .select()
+    .from(certificates)
+    .where(eq(certificates.courseId, courseId))
+    .all()[0]
+  return learnerRetirementView({
+    retiredAt: course.retiredAt ?? null,
+    extensionDueAt: extension?.newDueAt ?? null,
+    finished: certificate !== undefined,
+    hasCertificate: certificate !== undefined,
+  })
+}
+
+/** A pending notice for a retired course is cancelled and the cancellation is logged with its reason. */
+export function cancelNoticesFor(
+  courseId: number,
+  now: number = Date.now(),
+  db: LearningHubDB = getDb(),
+): { cancelled: number; reason: string } {
+  const course = db.select().from(courses).where(eq(courses.id, courseId)).all()[0]
+  if (!course) return { cancelled: 0, reason: '' }
+  const decision = cancelPendingNotice(course.retiredAt ?? null)
+  if (!decision.cancel) return { cancelled: 0, reason: '' }
+  const learners = db
+    .select()
+    .from(enrollments)
+    .where(eq(enrollments.courseId, courseId))
+    .all()
+    .filter((row) => row.state === 'active')
+  for (const learner of learners) {
+    db.insert(courseAccessNotices)
+      .values({
+        courseId,
+        userId: learner.userId,
+        kind: 'cancelled',
+        reason: decision.reason,
+        createdAt: now,
+      })
+      .run()
+  }
+  return { cancelled: learners.length, reason: decision.reason }
+}
+
+export function noticesFor(
+  courseId: number,
+  userId: string,
+  db: LearningHubDB = getDb(),
+): { kind: string; reason: string; createdAt: number }[] {
+  return db
+    .select()
+    .from(courseAccessNotices)
+    .where(and(eq(courseAccessNotices.courseId, courseId), eq(courseAccessNotices.userId, userId)))
+    .all()
+    .map((row) => ({ kind: row.kind, reason: row.reason, createdAt: row.createdAt }))
 }

@@ -5782,3 +5782,20 @@ export const trackCourseSkips = table(
   (t) => [uniqueIndex('track_course_skips_idx').on(t.trackId, t.courseId, t.userId)],
 )
 export type TrackCourseSkipRow = typeof trackCourseSkips.$inferSelect
+
+/** A notice to a learner about what a retirement changes, and a cancellation when one is dropped (LMS-180, LMS-181). */
+export const courseAccessNotices = table(
+  'course_access_notices',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    courseId: integer('course_id')
+      .notNull()
+      .references(() => courses.id, { onDelete: 'cascade' }),
+    userId: text('user_id').notNull(),
+    kind: text('kind').$type<'retirement' | 'cancelled'>().notNull(),
+    reason: text('reason').notNull().default(''),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [index('course_access_notices_course_idx').on(t.courseId, t.userId)],
+)
+export type CourseAccessNoticeRow = typeof courseAccessNotices.$inferSelect

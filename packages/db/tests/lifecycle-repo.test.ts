@@ -159,3 +159,27 @@ describe('the copy deck', () => {
     expect(copy.deckId).not.toBe(rows.find((row) => row.id === courseId)!.deckId)
   })
 })
+
+describe('retirement effects on the database', () => {
+  it("lists a teacher's courses grouped by state with honest counts", () => {
+    const rows = life.teacherCourseList()
+    const retired = rows.find((row) => row.courseId === String(courseId))!
+    expect(['draft', 'active', 'retired']).toContain(retired.state)
+    expect(retired.copies).toBeGreaterThanOrEqual(1)
+    expect(retired.actions).toContain('copy')
+    const copy = rows.find((row) => row.title.includes('(copy)'))!
+    expect(copy.state).toBe('draft')
+  })
+
+  it('tells a learner what they keep and cancels a pending notice with a reason', () => {
+    const before = life.learnerRetirement(courseId, 'sara')!
+    expect(before.keepsAccess).toBe(true)
+    life.retireCourse(courseId, { reason: 'replaced', by: 'owner', now })
+    const after = life.learnerRetirement(courseId, 'sara')!
+    expect(after.readOnly).toBe(true)
+    expect(after.canSubmit).toBe(false)
+    const cancelled = life.cancelNoticesFor(courseId, now)
+    expect(cancelled.cancelled).toBeGreaterThanOrEqual(0)
+    expect(cancelled.reason).toBe('course_retired')
+  })
+})

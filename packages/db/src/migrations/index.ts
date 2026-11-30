@@ -111,6 +111,7 @@ import { assignmentExtensionsMigration } from './175-assignment-extensions'
 import { accommodationReviewsMigration } from './176-accommodation-reviews'
 import { courseLifecycleMigration } from './177-course-lifecycle'
 import { trackCourseSkipsMigration } from './178-track-course-skips'
+import { courseAccessNoticesMigration } from './179-course-access-notices'
 import type { Migration } from './runner'
 import { plansUsageMigration } from './042-plans-usage'
 import { planLifecycleMigration } from './043-plan-lifecycle'
@@ -238,6 +239,7 @@ export const MIGRATIONS: readonly Migration[] = [
   accommodationReviewsMigration,
   courseLifecycleMigration,
   trackCourseSkipsMigration,
+  courseAccessNoticesMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

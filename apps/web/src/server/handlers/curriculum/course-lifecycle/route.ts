@@ -4,10 +4,13 @@
  */
 import { z } from 'zod'
 import {
+  cancelNoticesFor,
   changeSlug,
   copyCourse,
   discoverableCourses,
   importTargetFor,
+  learnerRetirement,
+  teacherCourseList,
   lifecycleOf,
   retireCourse,
   skipCourse,
@@ -15,6 +18,7 @@ import {
   trackSummary,
   unretireCourse,
 } from '@learning-hub/db'
+import { teacherGroups } from '@learning-hub/core/courses'
 import { readJson, withRoute } from '@/lib/api'
 
 /** Access declaration (PRM-080): a workspace route, denied by default. */
@@ -44,6 +48,10 @@ const bodySchema = z.discriminatedUnion('action', [
     action: z.literal('slug'),
     courseId: z.number().int().positive(),
     slug: z.string().max(200),
+  }),
+  z.object({
+    action: z.literal('notices'),
+    courseId: z.number().int().positive(),
   }),
   z.object({
     action: z.literal('skip'),
@@ -77,10 +85,28 @@ export const GET = withRoute(async (req: Request) => {
       summary: trackSummary(trackId, userId, []),
     })
   }
+  if (params.get('workspace') === '1') {
+    const rows = teacherCourseList()
+    const groups = teacherGroups(rows)
+    return Response.json({
+      ok: true,
+      rows,
+      counts: groups.counts,
+      refreshedAt: Date.now(),
+    })
+  }
   const courseId = Number(params.get('courseId'))
   if (Number.isInteger(courseId) && courseId > 0) {
     const lifecycle = lifecycleOf(courseId)
     if (!lifecycle) return Response.json({ ok: false, error: 'not_found' }, { status: 404 })
+    const userId = params.get('userId')
+    if (userId !== null) {
+      return Response.json({
+        ok: true,
+        lifecycle,
+        learner: learnerRetirement(courseId, userId),
+      })
+    }
     return Response.json({ ok: true, lifecycle })
   }
   return Response.json({ ok: true, discovery: discoverableCourses(null) })
@@ -113,6 +139,10 @@ export const POST = withRoute(async (req: Request) => {
     case 'slug': {
       const res = changeSlug(body.courseId, body.slug)
       return res.ok ? Response.json({ ...res, ok: true }) : fail(res)
+    }
+    case 'notices': {
+      const res = cancelNoticesFor(body.courseId)
+      return Response.json({ ...res, ok: true })
     }
     case 'skip': {
       const res = skipCourse({

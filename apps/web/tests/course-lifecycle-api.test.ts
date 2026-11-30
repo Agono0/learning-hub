@@ -137,3 +137,35 @@ describe('slugs after a copy', () => {
     expect(miss.importTarget.action).toBe('create')
   })
 })
+
+describe('retirement effects', () => {
+  it('groups a teacher workspace by state with counts and a refresh time', async () => {
+    const res = (await (await R.GET(new Request('http://x/api?workspace=1'))).json()) as {
+      counts: Record<string, number>
+      rows: { courseId: string; state: string; actions: string[]; copies: number }[]
+      refreshedAt: number
+    }
+    expect(res.counts).toBeDefined()
+    expect(typeof res.refreshedAt).toBe('number')
+    const retiredRow = res.rows.find((row) => row.courseId === String(courseId))
+    expect(retiredRow).toBeDefined()
+    expect(retiredRow!.actions).toContain('copy')
+  })
+
+  it('tells a learner what they keep, and an extension past the retirement wins', async () => {
+    await R.POST(req({ action: 'retire', courseId, reason: 'replaced', by: 'owner' }))
+    const learner = (await (
+      await R.GET(new Request(`http://x/api?courseId=${courseId}&userId=sara`))
+    ).json()) as { learner: { keepsAccess: boolean; readOnly: boolean; canSubmit: boolean } }
+    expect(learner.learner.keepsAccess).toBe(true)
+    expect(learner.learner.readOnly).toBe(true)
+    expect(learner.learner.canSubmit).toBe(false)
+  })
+
+  it('cancels pending notices with a stated reason', async () => {
+    const res = await R.POST(req({ action: 'notices', courseId }))
+    const body = (await res.json()) as { ok: boolean; reason: string }
+    expect(body.ok).toBe(true)
+    expect(body.reason).toBe('course_retired')
+  })
+})

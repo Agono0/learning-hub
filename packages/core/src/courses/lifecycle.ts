@@ -198,3 +198,117 @@ export function importTarget(
   const owner = slugOwner(holders, slug)
   return owner ? { action: 'update', courseId: owner.courseId } : { action: 'create' }
 }
+
+export interface LearnerRetirementView {
+  /** Access to every lesson the learner had is kept. */
+  keepsAccess: boolean
+  /** Read access survives the retirement date; submission and exam attempts do not. */
+  readOnly: boolean
+  canSubmit: boolean
+  /** An extension granted before the retirement keeps its own date and wins over it. */
+  extensionWins: boolean
+  /** A certificate already issued stays valid and verifiable. */
+  certificateValid: boolean
+  lineKey: string
+  noticeKey: string
+}
+
+/**
+ * What one learner keeps when a course is retired (LMS-180). Access is kept, the date is stated, an
+ * extension wins over the retirement date, a finished learner keeps a valid certificate, and an
+ * unfinished learner keeps read access while submission and exam attempts stop.
+ */
+export function learnerRetirementView(input: {
+  retiredAt: number | null
+  extensionDueAt: number | null
+  finished: boolean
+  hasCertificate: boolean
+}): LearnerRetirementView {
+  const retired = input.retiredAt !== null
+  const extensionWins = retired && input.extensionDueAt !== null && input.extensionDueAt > input.retiredAt!
+  return {
+    keepsAccess: true,
+    readOnly: retired && !input.finished && !extensionWins,
+    canSubmit: !retired || extensionWins,
+    extensionWins,
+    certificateValid: input.hasCertificate,
+    lineKey: retired ? 'l9.life.learnerLine' : 'l9.life.learnerLive',
+    noticeKey: retired ? 'l9.life.learnerNotice' : 'l9.life.learnerLive',
+  }
+}
+
+/** A learner who had not started is not enrolled by the retirement and is not counted as started. */
+export function enrolledByRetirement(started: boolean): boolean {
+  return started
+}
+
+export type CourseState = 'draft' | 'active' | 'retired'
+
+export interface TeacherCourseRow {
+  courseId: string
+  title: string
+  state: CourseState
+  learnerCount: number
+  copies: number
+  retiredAt: number | null
+  retiredBy: string | null
+  lastChangeAt: number
+}
+
+export interface TeacherGroups {
+  draft: TeacherCourseRow[]
+  active: TeacherCourseRow[]
+  retired: TeacherCourseRow[]
+  counts: { draft: number; active: number; retired: number }
+  total: number
+}
+
+/** A teacher's list groups courses by state, each group with its count (LMS-182). */
+export function teacherGroups(rows: TeacherCourseRow[]): TeacherGroups {
+  const draft = rows.filter((row) => row.state === 'draft')
+  const active = rows.filter((row) => row.state === 'active')
+  const retired = rows.filter((row) => row.state === 'retired')
+  return {
+    draft,
+    active,
+    retired,
+    counts: { draft: draft.length, active: active.length, retired: retired.length },
+    total: rows.length,
+  }
+}
+
+/** A retired row offers un-retire and copy, and no action that needs an active course. */
+export function actionsForState(state: CourseState): ('retire' | 'unretire' | 'copy' | 'publish')[] {
+  if (state === 'retired') return ['unretire', 'copy']
+  if (state === 'draft') return ['publish', 'copy']
+  return ['retire', 'copy']
+}
+
+export type TeacherSort = 'last_change' | 'learners' | 'retirement'
+
+export function sortTeacherRows(rows: TeacherCourseRow[], sort: TeacherSort): TeacherCourseRow[] {
+  const copy = [...rows]
+  if (sort === 'learners') return copy.sort((a, b) => b.learnerCount - a.learnerCount)
+  if (sort === 'retirement') {
+    return copy.sort((a, b) => (b.retiredAt ?? -1) - (a.retiredAt ?? -1))
+  }
+  return copy.sort((a, b) => b.lastChangeAt - a.lastChangeAt)
+}
+
+/** A report on a retired course states the period it covers rather than implying it still runs. */
+export function reportPeriod(retiredAt: number | null, lastActivityAt: number): string {
+  if (retiredAt === null) return 'This report covers the course so far.'
+  return `This report covers the course up to its retirement on ${new Date(retiredAt).toISOString().slice(0, 10)}; the last activity was ${new Date(lastActivityAt).toISOString().slice(0, 10)}.`
+}
+
+/** A pending notice for a retired course is cancelled with a stated reason, not sent. */
+export function cancelPendingNotice(retiredAt: number | null): { cancel: boolean; reason: string } {
+  return retiredAt === null
+    ? { cancel: false, reason: '' }
+    : { cancel: true, reason: 'course_retired' }
+}
+
+/** The list states when it was last refreshed, so a stale count is not read as current. */
+export function refreshLine(refreshedAt: number): string {
+  return `Refreshed ${new Date(refreshedAt).toISOString().slice(0, 16).replace('T', ' ')} UTC.`
+}

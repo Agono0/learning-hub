@@ -28,6 +28,28 @@ export interface CopyPlan {
   line: string
 }
 
+export interface WorkspaceRow {
+  courseId: string
+  title: string
+  state: 'draft' | 'active' | 'retired'
+  learnerCount: number
+  copies: number
+  retiredAt: number | null
+  retiredBy: string | null
+  lastChangeAt: number
+  actions: string[]
+}
+
+export interface LearnerView {
+  keepsAccess: boolean
+  readOnly: boolean
+  canSubmit: boolean
+  extensionWins: boolean
+  certificateValid: boolean
+  lineKey: string
+  noticeKey: string
+}
+
 export interface TrackCourseRow {
   courseId: string
   title: string
@@ -85,6 +107,12 @@ export function CourseLifecyclePanel({
   const [lifecycle, setLifecycle] = useState<Lifecycle | null>(null)
   const [plan, setPlan] = useState<CopyPlan | null>(null)
   const [courses, setCourses] = useState<TrackCourseRow[]>([])
+  const [workspace, setWorkspace] = useState<{
+    rows: WorkspaceRow[]
+    counts: Record<string, number>
+    refreshedAt: number
+  } | null>(null)
+  const [learner, setLearner] = useState<LearnerView | null>(null)
   const [summary, setSummary] = useState<{ line: string; retired: boolean } | null>(null)
   const [reason, setReason] = useState<string>('replaced')
   const [slug, setSlug] = useState('')
@@ -97,10 +125,13 @@ export function CourseLifecyclePanel({
   const refresh = useCallback(async () => {
     try {
       if (courseId !== null) {
-        const res = await apiGet<{ lifecycle: Lifecycle }>(
-          `/api/curriculum/course-lifecycle?courseId=${courseId}`,
+        const res = await apiGet<{ lifecycle: Lifecycle; learner?: LearnerView | null }>(
+          `/api/curriculum/course-lifecycle?courseId=${courseId}${
+            userId === null ? '' : `&userId=${userId}`
+          }`,
         )
         setLifecycle(res.lifecycle)
+        setLearner(res.learner ?? null)
       }
       if (trackId !== null) {
         const res = await apiGet<{
@@ -110,11 +141,19 @@ export function CourseLifecyclePanel({
         setCourses(res.courses)
         setSummary(res.summary)
       }
+      if (role === 'teacher') {
+        const res = await apiGet<{
+          rows: WorkspaceRow[]
+          counts: Record<string, number>
+          refreshedAt: number
+        }>('/api/curriculum/course-lifecycle?workspace=1')
+        setWorkspace(res)
+      }
       setLoad('ok')
     } catch {
       setLoad('error')
     }
-  }, [courseId, trackId, userId])
+  }, [courseId, trackId, userId, role])
 
   useEffect(() => {
     setLoad('loading')
@@ -156,6 +195,21 @@ export function CourseLifecyclePanel({
         </p>
       ) : (
         <>
+          {lifecycle && role === 'learner' && learner ? (
+            <section className="space-y-1">
+              <p className="text-sm">{t.t(learner.noticeKey)}</p>
+              <p className="text-xs text-faint">{t.t('l9.life.keepsAccess')}</p>
+              {learner.readOnly ? (
+                <p className="text-xs text-faint">{t.t('l9.life.readOnly')}</p>
+              ) : null}
+              {learner.extensionWins ? (
+                <p className="text-xs text-faint">{t.t('l9.life.extensionWins')}</p>
+              ) : null}
+              {learner.certificateValid ? (
+                <p className="text-xs text-faint">{t.t('l9.life.certificateKept')}</p>
+              ) : null}
+            </section>
+          ) : null}
           {lifecycle ? (
             <section className="space-y-2">
               <RetiredLine lifecycle={lifecycle} locale={locale} />
@@ -298,6 +352,36 @@ export function CourseLifecyclePanel({
                   ) : null}
                 </div>
               ) : null}
+            </section>
+          ) : null}
+          {workspace && role === 'teacher' ? (
+            <section className="space-y-2">
+              <h3 className="text-sm font-medium">{t.t('l9.life.ws.title')}</h3>
+              <p className="text-xs text-faint">
+                {t.t('l9.life.ws.counts')}: {workspace.counts.draft ?? 0} /{' '}
+                {workspace.counts.active ?? 0} / {workspace.counts.retired ?? 0}
+              </p>
+              <p className="text-xs text-faint">
+                {t.t('l9.life.ws.refreshed')}{' '}
+                {new Date(workspace.refreshedAt).toISOString().slice(0, 16).replace('T', ' ')} UTC
+              </p>
+              <ul className="space-y-1">
+                {workspace.rows.map((row) => (
+                  <li
+                    key={row.courseId}
+                    className="flex flex-wrap items-center gap-2 rounded-2xl border border-white/10 bg-white/5 px-4 py-2 text-xs"
+                  >
+                    <span className="min-w-0 flex-1">
+                      {row.title} · {t.t(`l9.life.state.${row.state}`)} · {row.learnerCount}{' '}
+                      {t.t('l9.life.ws.learners')} · {row.copies} {t.t('l9.life.ws.copies')}
+                      {row.retiredBy ? ` · ${row.retiredBy}` : ''}
+                    </span>
+                    <span className="text-faint">
+                      {row.actions.map((action) => t.t(`l9.life.action.${action}`)).join(', ')}
+                    </span>
+                  </li>
+                ))}
+              </ul>
             </section>
           ) : null}
           {courses.length > 0 ? (
