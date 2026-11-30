@@ -4741,3 +4741,26 @@ export const pageAuditLog = table(
   ],
 )
 export type PageAuditLogRow = typeof pageAuditLog.$inferSelect
+
+/** A link's type and context line (spec 05, migration 088), kept apart from the rebuildable index. */
+export const pageLinkAnnotations = table(
+  'page_link_annotations',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id').notNull(),
+    pageId: text('page_id').notNull(),
+    sourceBlockId: text('source_block_id').notNull(),
+    occurrence: integer('occurrence').notNull(),
+    targetPageId: text('target_page_id'),
+    type: text('type').notNull().default('related'),
+    context: text('context'),
+    createdAt: integer('created_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (t) => [
+    uniqueIndex('page_link_annotations_link_idx').on(t.pageId, t.sourceBlockId, t.occurrence),
+    index('page_link_annotations_workspace_idx').on(t.workspaceId),
+    index('page_link_annotations_target_idx').on(t.targetPageId),
+  ],
+)
+export type PageLinkAnnotationRow = typeof pageLinkAnnotations.$inferSelect

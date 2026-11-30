@@ -251,6 +251,7 @@ import * as pagesGraphMetrics from '../server/handlers/pages/graph/metrics/route
 import * as pagesIdSlug from '../server/handlers/pages/[id]/slug/route'
 import * as pagesIdAudit from '../server/handlers/pages/[id]/audit/route'
 import * as auditRoute from '../server/handlers/audit/route'
+import * as pagesIdLinkAnnotations from '../server/handlers/pages/[id]/link-annotations/route'
 import * as pagesSlugs from '../server/handlers/pages/slugs/route'
 import * as homeRoute from '../server/handlers/home/route'
 import * as pagesGraphBridges from '../server/handlers/pages/graph/bridges/route'
@@ -985,6 +986,7 @@ add('pages/graph/metrics', pagesGraphMetrics)
 add('pages/[id]/slug', pagesIdSlug)
 add('pages/[id]/audit', pagesIdAudit)
 add('audit', auditRoute)
+add('pages/[id]/link-annotations', pagesIdLinkAnnotations)
 add('pages/slugs', pagesSlugs)
 add('home', homeRoute)
 add('pages/graph/bridges', pagesGraphBridges)

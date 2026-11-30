@@ -78,6 +78,7 @@ import { pageLearningPlansMigration } from './084-page-learning-plans'
 import { pageLearningPlanItemsMigration } from './085-page-learning-plan-items'
 import { pageSlugsMigration } from './086-page-slugs'
 import { pageAuditLogMigration } from './087-page-audit-log'
+import { pageLinkAnnotationsMigration } from './088-page-link-annotations'
 import { spatialAttemptsMigration } from './130-spatial-attempts'
 import { dualCodingSketchesMigration } from './131-dual-coding-sketches'
 import type { Migration } from './runner'
@@ -169,6 +170,7 @@ export const MIGRATIONS: readonly Migration[] = [
   pageLearningPlanItemsMigration,
   pageSlugsMigration,
   pageAuditLogMigration,
+  pageLinkAnnotationsMigration,
   automationsMigration,
   webhooksMigration,
   apiKeysMigration,
