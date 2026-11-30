@@ -259,3 +259,42 @@ describe('getDecorPlacements (spec 07/MKT-40303)', () => {
     )
   })
 })
+
+describe('focus claim ceilings (spec 07/MKT-39200)', () => {
+  it('refuses a claim of 100000 minutes', () => {
+    const r = verifyFocusSessionForCoins({
+      plannedMinutes: 100000,
+      actualSeconds: 6_000_000,
+      heartbeatsCount: 100000,
+      completedWithoutExit: true,
+    })
+    expect(r.valid).toBe(false)
+    expect(r.coinsAwarded).toBe(0)
+  })
+  it('refuses time far past the plan and heartbeats the clock cannot hold', () => {
+    const long = verifyFocusSessionForCoins({
+      plannedMinutes: 25,
+      actualSeconds: 25 * 60 * 3,
+      heartbeatsCount: 75,
+      completedWithoutExit: true,
+    })
+    expect(long.valid).toBe(false)
+    const hb = verifyFocusSessionForCoins({
+      plannedMinutes: 25,
+      actualSeconds: 1500,
+      heartbeatsCount: 500,
+      completedWithoutExit: true,
+    })
+    expect(hb.valid).toBe(false)
+  })
+  it('still pays an honest 25 minute block with the page heartbeat of one per minute', () => {
+    const r = verifyFocusSessionForCoins({
+      plannedMinutes: 25,
+      actualSeconds: 1500,
+      heartbeatsCount: 24,
+      completedWithoutExit: true,
+    })
+    expect(r.valid).toBe(true)
+    expect(r.coinsAwarded).toBe(30)
+  })
+})

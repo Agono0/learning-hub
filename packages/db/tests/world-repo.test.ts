@@ -3,12 +3,14 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { initDb, setDb, type LearningHubDB } from '../src/index'
+import { revlog } from '../src/schema'
 import {
   addForestPlot,
   getCoinBalance,
   getCoinTransactions,
   getForestPlots,
   PURCHASABLE_CATEGORIES,
+  resolvePayableReview,
   getMarketCatalog,
   getUserAvatar,
   getWorldSettings,
@@ -176,6 +178,45 @@ describe('3D World & Economy Repositories', () => {
       expect(Number.isInteger(item.priceCoins)).toBe(true)
       expect(item.priceCoins).toBeGreaterThan(0)
     }
+  })
+
+  it('pays a review coin only for a real, recent, unpaid review (spec 07/MKT-39201)', () => {
+    const userId = 'review-user-' + Math.random().toString(36).slice(2)
+    const now = Date.now()
+    const cardId = 9001 + Math.floor(Math.random() * 1000)
+    const base = {
+      cardId,
+      rating: 3,
+      state: 2,
+      elapsedDays: 1,
+      scheduledDays: 3,
+      timeMs: 4200,
+      reviewedAt: new Date(now).toISOString(),
+    }
+    activeDb
+      .insert(revlog)
+      .values({ id: now, ...base })
+      .run()
+    activeDb
+      .insert(revlog)
+      .values({ id: now - 3_600_000, ...base, reviewedAt: new Date(now - 3_600_000).toISOString() })
+      .run()
+
+    expect(resolvePayableReview(undefined, cardId, userId, now).ok).toBe(false)
+    expect(resolvePayableReview(now, cardId + 1, userId, now).ok).toBe(false) // wrong card
+    expect(resolvePayableReview(123, cardId, userId, now).ok).toBe(false) // no such row
+    expect(resolvePayableReview(now - 3_600_000, cardId, userId, now).ok).toBe(false) // too old
+
+    const ok = resolvePayableReview(now, cardId, userId, now)
+    expect(ok).toEqual({ ok: true, rating: 3, timeMs: 4200, referenceId: `review_${now}` })
+    recordCoinTransaction({
+      userId,
+      amount: 2,
+      reason: 'verified_review',
+      referenceId: `review_${now}`,
+    })
+    const again = resolvePayableReview(now, cardId, userId, now)
+    expect(again).toEqual({ ok: false, reason: 'That review already paid' })
   })
 
   it('persists and updates world and timer view settings', () => {
