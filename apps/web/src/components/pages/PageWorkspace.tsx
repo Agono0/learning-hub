@@ -469,7 +469,7 @@ export function PageWorkspace() {
         </p>
       )}
       {notice && (
-        <p role="status" className="mb-4 rounded-xl border p-3 text-sm">
+        <p role="status" data-testid="page-notice" className="mb-4 rounded-xl border p-3 text-sm">
           {notice}
         </p>
       )}
