@@ -61,14 +61,16 @@ export const POST = withRoute(async (req: Request) => {
       { status: STATUS[error.code] ?? 400 },
     )
 
+  // A suspension blocks every write here: joining, accepting a place and setting the limit.
+  const blocked = suspensionRefusal(body.guildId, body.alias, now)
+  if (blocked) {
+    return Response.json(
+      { ok: false, error: blocked.error, detail: blocked.detail },
+      { status: blocked.status },
+    )
+  }
+
   if (body.action === 'join') {
-    const blocked = suspensionRefusal(body.guildId, body.alias, now)
-    if (blocked) {
-      return Response.json(
-        { ok: false, error: blocked.error, detail: blocked.detail },
-        { status: blocked.status },
-      )
-    }
     const over = limitRefusal(body.alias, 'join_request', now)
     if (over) {
       return Response.json(
