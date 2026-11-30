@@ -20,16 +20,16 @@ A vault left open is a risk. These entries say when it closes and what stays ope
 - **Repo placement:** `packages/core/src/vault/relock.ts` (new).
 - **Dependencies:** ENC-560, ENC-1053, ENC-1054, ENC-1055, ENC-1059
 - **Acceptance:**
-  - [ ] The default is 2 minutes.
-  - [ ] Input is defined.
-  - [ ] The clear test exists.
-  - [ ] Views clear first.
-  - [ ] Sync continues.
-  - [ ] Drafts are saved.
-  - [ ] The balance limit is stated.
+  - [x] The default is 2 minutes.
+  - [x] Input is defined.
+  - [x] The clear test exists.
+  - [x] Views clear first.
+  - [x] Sync continues.
+  - [x] Drafts are saved.
+  - [x] The balance limit is stated.
 - **Test plan:** an idle test, a view test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[~]` `packages/core/src/sync-crypto.ts` has DEFAULT_PBKDF2_ITERATIONS at 210,000 and AES-256-GCM, and nothing else here exists.
+- **Baseline:** AS-BUILT as rules in `packages/core/src/vault/relock.ts`: `IDLE_DEFAULT_MS` (two minutes) with the six choices from thirty seconds to thirty minutes, `normaliseRelock` falling back to the default for a value that is not a choice, `shouldLockIdle` measuring from the last input, and `performLock` running draft ciphertext, then views, then the key, in that order (a test asserts the order). `syncContinuesDuringLock()` states that a sync needing no plaintext survives a lock. `GET /api/vault/relock-policy` and `/settings/vault-lock` present the choices and save the device-local setting, en and ar. Still open: nothing consumes `shouldLockIdle` yet, because the vault view that would be cleared does not exist in this app, so the timer is not armed anywhere.
 - **Arabic and RTL:** The setting is Arabic.
 
 ### ENC-1053 Leaving the app locks sooner
@@ -57,7 +57,7 @@ A vault left open is a risk. These entries say when it closes and what stays ope
   - [ ] The cost limit is stated.
 - **Test plan:** a background test, a picker test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** AS-BUILT as rules in `packages/core/src/vault/relock.ts`: `BACKGROUND_DEFAULT_MS` fifteen seconds, `shouldLockBackground` honouring a deferral but never past the two-minute ceiling, and a zero period accepted and saved from the settings screen. The zero-period cost is stated on the same screen. Still open: no visibility listener calls `shouldLockBackground` yet, for the same reason as above.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1054 Locking on demand
