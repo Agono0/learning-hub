@@ -4,6 +4,7 @@
  * things that would otherwise be MISSED — due reviews, exams approaching, a
  * streak at risk, unfinished lessons. Pure module.
  */
+import { AGENDA_HREFS, lessonHref } from './agenda'
 
 export type NotificationTone = 'info' | 'warning' | 'danger'
 
@@ -59,7 +60,7 @@ export function buildNotifications(input: NotificationsInput): NotificationItem[
         ? { detailKey: 'notifications.exam.today' }
         : { detailKey: 'notifications.exam.inDays', detailParams: { n: exam.daysLeft } }),
       dismissible: exam.daysLeft > 1,
-      href: exam.courseId ? `/courses/exam?id=${exam.courseId}` : '/courses',
+      href: exam.courseId ? `/courses/exam?id=${exam.courseId}` : AGENDA_HREFS.exam,
     })
   }
 
@@ -72,7 +73,7 @@ export function buildNotifications(input: NotificationsInput): NotificationItem[
       titleKey: 'notifications.due.title',
       titleParams: { n: input.dueCount },
       detailKey: 'notifications.due.detail',
-      href: '/review',
+      href: AGENDA_HREFS.review,
     })
   }
 
@@ -89,7 +90,7 @@ export function buildNotifications(input: NotificationsInput): NotificationItem[
       titleKey: 'notifications.streak.title',
       titleParams: { n: input.streak.current },
       detailKey: 'notifications.streak.detail',
-      href: '/review',
+      href: AGENDA_HREFS.review,
     })
   }
 
@@ -102,7 +103,7 @@ export function buildNotifications(input: NotificationsInput): NotificationItem[
       titleKey: 'notifications.lesson.title',
       titleParams: { title: lesson.title },
       detailKey: 'notifications.lesson.detail',
-      href: `/courses/lesson?id=${lesson.lessonId}`,
+      href: lessonHref(lesson.lessonId),
     })
   }
 
