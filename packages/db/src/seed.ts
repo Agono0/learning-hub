@@ -12,7 +12,7 @@
 import { db } from './index'
 import { achievements, distractionApps, mnemonicTables, quotes, userSettings } from './schema'
 import { ACHIEVEMENTS } from '@learning-hub/core'
-import { DEFAULT_MNEMONICS } from './starter-catalog'
+import { ARABIC_CURATED_QUOTES, DEFAULT_MNEMONICS } from './starter-catalog'
 import { computeRecordNaturalKey } from './sync'
 import { listTombstones } from './repos/sync-meta'
 
@@ -766,19 +766,22 @@ function main() {
   )
   // A curated quote the user deleted stays deleted: its natural key is in sync_tombstones.
   const deletedKeys = new Set(listTombstones({ tableName: 'quotes' }).map((t) => t.recordKey))
-  const missingQuotes = CURATED_QUOTES.filter(
-    ([text, author]) =>
-      !existingTexts.has(text) &&
-      !deletedKeys.has(computeRecordNaturalKey('quotes', { text, author }) ?? ''),
-  )
+  const isMissing = ([text, author]: QuoteTuple) =>
+    !existingTexts.has(text) &&
+    !deletedKeys.has(computeRecordNaturalKey('quotes', { text, author }) ?? '')
+  const missingQuotes = [
+    ...CURATED_QUOTES.filter(isMissing).map((t) => ({ t, language: 'en' })),
+    ...ARABIC_CURATED_QUOTES.filter(isMissing).map((t) => ({ t, language: 'ar' })),
+  ]
   if (missingQuotes.length > 0) {
     db.insert(quotes)
       .values(
-        missingQuotes.map(([text, author, context, tags]) => ({
+        missingQuotes.map(({ t: [text, author, context, tags], language }) => ({
           text,
           author,
           context,
           tags,
+          language,
           isUserAdded: false,
           favorite: false,
         })),

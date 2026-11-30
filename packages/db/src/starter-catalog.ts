@@ -25,6 +25,34 @@ import { listTombstones } from './repos/sync-meta'
 
 export type QuoteTuple = [text: string, author: string, context: string, tags: string[]]
 
+/**
+ * Arabic curated quotes (QTS-603). Every entry is a documented text, a Qur'anic verse or a hadith
+ * with its reference in the context line, so none relies on a loose attribution. The tag words
+ * stay the six English library tags so the chips and milestone picks work for both languages.
+ */
+export const ARABIC_CURATED_QUOTES: readonly QuoteTuple[] = [
+  ['إِنَّ مَعَ الْعُسْرِ يُسْرًا', 'القرآن الكريم', 'سورة الشرح، الآية 6', ['persistence']],
+  [
+    'وَأَن لَّيْسَ لِلْإِنسَانِ إِلَّا مَا سَعَىٰ',
+    'القرآن الكريم',
+    'سورة النجم، الآية 39',
+    ['discipline', 'persistence'],
+  ],
+  ['وَقُل رَّبِّ زِدْنِي عِلْمًا', 'القرآن الكريم', 'سورة طه، الآية 114', ['learning', 'curiosity']],
+  [
+    'هَلْ يَسْتَوِي الَّذِينَ يَعْلَمُونَ وَالَّذِينَ لَا يَعْلَمُونَ',
+    'القرآن الكريم',
+    'سورة الزمر، الآية 9',
+    ['learning', 'mastery'],
+  ],
+  [
+    'إِنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ',
+    'النبي محمد ﷺ',
+    'حديث رواه البخاري (1) ومسلم (1907)',
+    ['discipline', 'focus'],
+  ],
+]
+
 export const CURATED_QUOTES: readonly QuoteTuple[] = [
   // Learning science
   [
@@ -1260,19 +1288,22 @@ export function seedCuratedData(database?: LearningHubDB): SeedCuratedReport {
       !database || database === getDb()
         ? new Set(listTombstones({ tableName: 'quotes' }).map((t) => t.recordKey))
         : new Set<string>()
-    const missingQuotes = CURATED_QUOTES.filter(
-      ([text, author]) =>
-        !existingTexts.has(text) &&
-        !deletedKeys.has(computeRecordNaturalKey('quotes', { text, author }) ?? ''),
-    )
+    const isMissing = ([text, author]: QuoteTuple) =>
+      !existingTexts.has(text) &&
+      !deletedKeys.has(computeRecordNaturalKey('quotes', { text, author }) ?? '')
+    const missingQuotes = [
+      ...CURATED_QUOTES.filter(isMissing).map((t) => ({ t, language: 'en' })),
+      ...ARABIC_CURATED_QUOTES.filter(isMissing).map((t) => ({ t, language: 'ar' })),
+    ]
     if (missingQuotes.length > 0) {
       tx.insert(quotes)
         .values(
-          missingQuotes.map(([text, author, context, tags]) => ({
+          missingQuotes.map(({ t: [text, author, context, tags], language }) => ({
             text,
             author,
             context,
             tags,
+            language,
             isUserAdded: false,
             favorite: false,
           })),
