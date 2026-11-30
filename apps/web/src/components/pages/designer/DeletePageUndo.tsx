@@ -46,7 +46,10 @@ export function DeletePageUndo({
         >
           {t('designer.delete.undoAction')}
         </button>
-        <span aria-hidden className="h-1 flex-1 overflow-hidden rounded-full bg-neutral-900/25 dark:bg-white/25">
+        <span
+          aria-hidden
+          className="h-1 flex-1 overflow-hidden rounded-full bg-neutral-900/25 dark:bg-white/25"
+        >
           <span
             className="block h-full rounded-full bg-(--ac-strong) transition-[width] duration-200 ease-linear"
             style={{ width: `${Math.round(left * 100)}%` }}
