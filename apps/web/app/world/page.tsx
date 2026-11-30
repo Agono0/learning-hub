@@ -26,6 +26,7 @@ import { sessionOutcome } from '@/lib/world-session'
 import { usePalette } from '@/components/ThemeSync'
 import {
   Badge,
+  Button,
   Callout,
   EmptyState,
   IconButton,
@@ -134,6 +135,8 @@ export default function WorldPage() {
   const [catalog, setCatalog] = useState<MarketItem[]>([])
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState(false)
+  const [marketError, setMarketError] = useState(false)
+  const [reloadKey, setReloadKey] = useState(0)
   const [categoryFilter, setCategoryFilter] =
     useState<(typeof CATEGORY_FILTERS)[number]['key']>('all')
   const [previewItem, setPreviewItem] = useState<MarketItem | null>(null)
@@ -166,30 +169,38 @@ export default function WorldPage() {
   useEffect(() => {
     let mounted = true
     async function loadData() {
-      try {
-        const stateRes = await apiGet<WorldState & { ok: boolean }>('/api/world/state')
-        const marketRes = await apiGet<{ catalog: MarketItem[]; ok: boolean }>('/api/world/market')
-        if (mounted && stateRes && stateRes.ok) {
-          setWorldState(stateRes)
-          setSelectedTheme(stateRes.settings.timerTheme)
-          setViewMode(stateRes.settings.viewMode)
-          setSoundscape(stateRes.settings.soundscape)
-        }
-        if (mounted && marketRes && marketRes.ok) {
-          setCatalog(marketRes.catalog)
-        }
-      } catch (err) {
-        console.error('Failed to load world data:', err)
-        if (mounted) setLoadError(true)
-      } finally {
-        if (mounted) setLoading(false)
+      setLoadError(false)
+      setMarketError(false)
+      // Two independent reads (spec 07/MKT-39802): a shop failure no longer
+      // drops a good forest state, and each failure is named on its own.
+      const [stateOutcome, marketOutcome] = await Promise.allSettled([
+        apiGet<WorldState & { ok: boolean }>('/api/world/state'),
+        apiGet<{ catalog: MarketItem[]; ok: boolean }>('/api/world/market'),
+      ])
+      if (!mounted) return
+      if (stateOutcome.status === 'fulfilled' && stateOutcome.value?.ok) {
+        const stateRes = stateOutcome.value
+        setWorldState(stateRes)
+        setSelectedTheme(stateRes.settings.timerTheme)
+        setViewMode(stateRes.settings.viewMode)
+        setSoundscape(stateRes.settings.soundscape)
+      } else {
+        console.error('Failed to load world state:', stateOutcome)
+        setLoadError(true)
       }
+      if (marketOutcome.status === 'fulfilled' && marketOutcome.value?.ok) {
+        setCatalog(marketOutcome.value.catalog)
+      } else {
+        console.error('Failed to load marketplace:', marketOutcome)
+        setMarketError(true)
+      }
+      if (mounted) setLoading(false)
     }
     loadData()
     return () => {
       mounted = false
     }
-  }, [])
+  }, [reloadKey])
 
   // Timer ticker
   useEffect(() => {
@@ -489,10 +500,20 @@ export default function WorldPage() {
         </div>
       </div>
 
-      {loadError && (
+      {(loadError || marketError) && (
         <Callout tone="danger" title="World data unavailable">
-          The forest state and marketplace could not be loaded. Controls below still work and sync
-          once the backend is reachable.
+          <div className="space-y-2">
+            <p>
+              {loadError && marketError
+                ? 'The forest state and the marketplace could not be loaded.'
+                : loadError
+                  ? 'The forest state could not be loaded. The marketplace loaded.'
+                  : 'The marketplace could not be loaded. Your forest state loaded.'}
+            </p>
+            <Button variant="secondary" onClick={() => setReloadKey((k) => k + 1)}>
+              Try again
+            </Button>
+          </div>
         </Callout>
       )}
 
