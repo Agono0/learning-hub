@@ -1726,8 +1726,19 @@ html[data-lh-contrast='more'] :focus-visible {
 }
 
 @media print {
+  /* The sheet's own margins, so the address line has a foot to stand in and the
+     words never run under it. The print dialog still decides paper and range. */
+  @page {
+    margin: 14mm 14mm 20mm;
+  }
   body:has(> [data-designer-print-sheet]) > *:not([data-designer-print-sheet]) {
     display: none !important;
+  }
+  /* Paper has no dark mode: the page behind the sheet is white whatever the screen shows. */
+  html:has([data-designer-print-sheet]),
+  body:has(> [data-designer-print-sheet]) {
+    background: #fff !important;
+    color: #111 !important;
   }
   [data-designer-print-sheet] {
     display: block;
@@ -1799,7 +1810,8 @@ html[data-lh-contrast='more'] :focus-visible {
     position: fixed;
     inset-block-end: 0;
     inset-inline: 0;
-    padding-block-start: 2pt;
+    padding-block: 2pt 0;
+    line-height: 1.2;
     border-block-start: 0.5pt solid #cccccc;
     font-size: 8pt;
     color: #555 !important;
