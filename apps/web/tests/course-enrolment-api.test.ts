@@ -22,7 +22,7 @@ const view = async (id: number) =>
 
 beforeAll(async () => {
   const { getDb } = await import('@learning-hub/db')
-  const { courses, enrollments, tracks } = await import('@learning-hub/db/schema')
+  const { courses, enrollments, tracks } = await import('@learning-hub/db')
   const db = getDb()
   db.delete(enrollments).run()
   db.delete(courses).run()
