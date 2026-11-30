@@ -1,4 +1,10 @@
-/** /api/social/moderation-log through the handler: the guild log, the owner view, snapshot reads. */
+/**
+ * /api/social/moderation-log through the handler: both directions refuse without a verified caller.
+ *
+ * The log is other people's moderation record and the alias in the query is not an identity, so this
+ * build refuses the read and the snapshot read alike (see @/server/authority). The append path itself
+ * is unchanged and stays tested in packages/db.
+ */
 import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -14,12 +20,6 @@ const req = (body: unknown) =>
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify(body),
   })
-const view = async (alias: string) =>
-  (await (await R.GET(new Request(`http://x/api?guildId=${gid}&alias=${alias}`))).json()) as {
-    canRead: boolean
-    log: { kind: string }[] | null
-    mine: { kind: string }[]
-  }
 
 beforeAll(async () => {
   R = await import('../src/server/handlers/social/moderation-log/route')
@@ -29,15 +29,28 @@ beforeAll(async () => {
   await G.POST(req({ action: 'join', guildId: gid, alias: 'ann' }))
 })
 
-describe('moderation log API', () => {
-  it('shows the log to a leader and hides it from a plain member', async () => {
-    expect((await view('lea')).canRead).toBe(true)
-    expect((await view('lea')).log).toEqual([])
-    expect((await view('ann')).canRead).toBe(false)
-    expect((await view('ann')).log).toBeNull()
+describe('the moderation log read', () => {
+  it('refuses the guild log even for a leader alias', async () => {
+    const res = await R.GET(new Request(`http://x/api?guildId=${gid}&alias=lea`))
+    expect(res.status).toBe(403)
+    const body = (await res.json()) as { error: string; detail: { code: string; line: string } }
+    expect(body.error).toBe('authority_unavailable')
+    expect(body.detail.code).toBe('authority_unavailable')
+    expect(body.detail.line.length).toBeGreaterThan(0)
   })
 
-  it('writes a row when a moderator reads a reported snapshot', async () => {
+  it('refuses the same way for a plain member and for no alias at all', async () => {
+    for (const query of [`guildId=${gid}&alias=ann`, '', '?guildId=1&alias=x']) {
+      const res = await R.GET(new Request(`http://x/api${query ? `?${query}` : ''}`))
+      expect(res.status).toBe(403)
+    }
+  })
+})
+
+describe('the snapshot read', () => {
+  it('refuses and writes no row', async () => {
+    const db = await import('@learning-hub/db')
+    const before = db.getDb().select().from(db.moderationLog).all().length
     const res = await R.POST(
       req({
         action: 'read_snapshot',
@@ -47,11 +60,12 @@ describe('moderation log API', () => {
         targetId: 'msg-1',
       }),
     )
-    expect(res.status).toBe(200)
-    expect((await view('lea')).log!.map((r) => r.kind)).toContain('snapshot_read')
+    expect(res.status).toBe(403)
+    expect(((await res.json()) as { error: string }).error).toBe('authority_unavailable')
+    expect(db.getDb().select().from(db.moderationLog).all().length).toBe(before)
   })
 
-  it('refuses a snapshot read by a plain member', async () => {
+  it('refuses a member alias the same way, not with a role answer', async () => {
     const res = await R.POST(
       req({
         action: 'read_snapshot',
@@ -62,30 +76,6 @@ describe('moderation log API', () => {
       }),
     )
     expect(res.status).toBe(403)
-    expect(((await res.json()) as { error: string }).error).toBe('not_moderator')
-  })
-
-  it('gives the account owner the rows about them, with no actor id', async () => {
-    const { appendLog } = await import('@learning-hub/db')
-    appendLog(
-      {
-        id: 'ml_api_1',
-        guildId: gid,
-        actorId: 'lea',
-        actorRole: 'senior_moderator',
-        targetKind: 'member',
-        targetId: 'ann',
-        kind: 'warn',
-        reason: 'off topic',
-      },
-      Date.now(),
-    )
-    const mine = (await view('ann')).mine
-    expect(mine.map((r) => r.kind)).toEqual(['warn'])
-    expect(Object.keys(mine[0]!)).not.toContain('actorId')
-  })
-
-  it('needs a guild and an alias to read', async () => {
-    expect((await R.GET(new Request('http://x/api'))).status).toBe(400)
+    expect(((await res.json()) as { error: string }).error).toBe('authority_unavailable')
   })
 })

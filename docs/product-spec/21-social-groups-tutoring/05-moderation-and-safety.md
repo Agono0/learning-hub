@@ -2,6 +2,8 @@
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Prefix `SOC`, range 5xx. The app has one word-list filter (`filterContentSafety` in `packages/core/src/online/index.ts`) and no report queue, no block model and no moderator role. Everything here is new. The moderation rules are stated as our own decisions, not as any platform's policy.
 
+**As-built boundary (this build).** The moderation log, its append path and the reduced owner view are implemented and unit-tested in `packages/core/src/moderation` and `packages/db/src/repos/moderation-log.ts`, but `/api/social/moderation-log` refuses reads and the snapshot read with `403 authority_unavailable` (`apps/web/src/server/authority.ts`): an alias from the client is not an identity, and the log is other people's private record. The panel is turned off and says so. The boxes below are unticked for the app; the rules hold in the modules.
+
 ### SOC-501 Reports and the moderation queue
 
 - **Parent / sub-features:** area 21 safety. Children SOC-505 (enforcement), SOC-506 (audit).
@@ -161,10 +163,10 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Pre
 - **Repo placement:** `packages/core/src/moderation/log.ts` (`new`), handler under `apps/web/src/server/handlers/moderation` (`new`).
 - **Dependencies:** SOC-501, SOC-505, area 11 permissions.
 - **Acceptance:**
-  - [x] An action without a log row cannot be saved.
-  - [x] A moderator cannot act on their own report.
-  - [x] An account owner sees rows about themselves with a reduced actor id.
-  - [x] Reading a snapshot writes a log row.
+  - [ ] An action without a log row cannot be saved.
+  - [ ] A moderator cannot act on their own report.
+  - [ ] An account owner sees rows about themselves with a reduced actor id.
+  - [ ] Reading a snapshot writes a log row.
 - **Test plan:** db test for the append-only constraint; handler tests for the conflict rules; UI test for the account history view.
 - **Sources:** our design.
 - **Baseline:** `[ ]` no moderator role and no log.

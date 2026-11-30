@@ -360,6 +360,8 @@ export const en: Record<string, string> = {
   'l9.ask.err.badRange': 'The end has to be after the start and not in the past.',
   'l9.ask.err.generic': 'That did not work. Try again.',
   'l9.modlog.title': 'Moderation log',
+  'l9.modlog.noAuthority':
+    'The moderation log needs a signed-in group leader. This build has no accounts, so the log is turned off here.',
   'l9.modlog.intro':
     'Every moderator action is written down: who, what, why and when. Nothing is edited or removed, and you can read the rows about your own account.',
   'l9.modlog.loading': 'Loading the log',
@@ -1499,6 +1501,8 @@ export const ar: Record<string, string> = {
   'l9.ask.err.badRange': 'النهاية يجب أن تكون بعد البداية وألا تكون في الماضي.',
   'l9.ask.err.generic': 'لم تنجح العملية. حاول مرة أخرى.',
   'l9.modlog.title': 'سجل الإشراف',
+  'l9.modlog.noAuthority':
+    'سجل الإشراف يحتاج قائد مجموعة مسجل الدخول. هذه النسخة بلا حسابات، لذا السجل متوقف هنا.',
   'l9.modlog.intro':
     'كل إجراء إشرافي يُكتب: من، وماذا، ولماذا، ومتى. لا يُعدّل شيء ولا يُحذف، ويمكنك قراءة الصفوف الخاصة بحسابك.',
   'l9.modlog.loading': 'جارٍ تحميل السجل',

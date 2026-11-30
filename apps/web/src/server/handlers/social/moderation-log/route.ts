@@ -1,11 +1,14 @@
 /**
  * /api/social/moderation-log: the guild's moderation log and the account owner's own history
  * (spec SOC-506). The log is append-only, reading a reported snapshot is itself logged, and the
- * owner sees the actor reduced to a role and a short id.
+ * owner sees the actor reduced to a role and a short id. Both directions refuse until the server can
+ * verify who is asking (see @/server/authority): an alias from the client is not an identity, and the
+ * log is other people's private record.
  */
 import { z } from 'zod'
 import { canReadLog, logForAccount, logForGuild, readSnapshot } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { authorityRefusal, callerVerified } from '@/server/authority'
 
 const alias = z.string().trim().min(1).max(60)
 const guildId = z.number().int().positive()
@@ -35,6 +38,8 @@ function newId(): string {
 }
 
 export const GET = withRoute(async (req: Request) => {
+  // The log carries other people's moderation records, and the alias is not a verified identity.
+  if (!callerVerified()) return authorityRefusal('Reading the moderation log')
   const url = new URL(req.url)
   const gid = Number(url.searchParams.get('guildId'))
   const who = (url.searchParams.get('alias') ?? '').trim()
@@ -52,6 +57,7 @@ export const GET = withRoute(async (req: Request) => {
 
 export const POST = withRoute(async (req: Request) => {
   const body = await readJson(req, bodySchema)
+  if (!callerVerified()) return authorityRefusal('Reading a reported snapshot')
   const res = readSnapshot({ ...body, id: newId(), actorId: body.alias }, Date.now())
   return res.ok
     ? Response.json({ ok: true })

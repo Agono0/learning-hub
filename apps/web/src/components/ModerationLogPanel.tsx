@@ -67,6 +67,11 @@ export function ModerationLogPanel({
   locale?: string
 }) {
   const t = createTranslator(locale)
+  /**
+   * The log needs a verified reader. This build has no account flow, so the server refuses both
+   * directions (see the route) and the panel offers nothing rather than an alias field.
+   */
+  const canRead = false
   const [view, setView] = useState<LogView | null>(null)
   const [state, setState] = useState<'loading' | 'error' | 'ok'>('loading')
   const [targetId, setTargetId] = useState('')
@@ -87,6 +92,7 @@ export function ModerationLogPanel({
   }, [guildId, alias])
 
   useEffect(() => {
+    if (!canRead) return
     setState('loading')
     void load()
   }, [load])
@@ -113,6 +119,19 @@ export function ModerationLogPanel({
   }
 
   if (guildId === null) return null
+
+  // Other people's moderation records stay hidden until the server can verify who is reading.
+  if (!canRead) {
+    return (
+      <Panel className="space-y-2 rounded-3xl" dir={t.dir}>
+        <h2 className="text-base font-semibold">{t.t('l9.modlog.title')}</h2>
+        <p role="status" className="text-xs text-faint">
+          {t.t('l9.modlog.noAuthority')}
+        </p>
+      </Panel>
+    )
+  }
+
   return (
     <Panel className="space-y-4 rounded-3xl" dir={t.dir}>
       <div className="space-y-1">
