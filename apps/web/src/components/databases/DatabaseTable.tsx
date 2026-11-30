@@ -15,6 +15,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { DatabaseList } from './DatabaseList'
 import { DatabaseCellEditor } from './DatabaseCellEditor'
 import { useGridEdit } from './useGridEdit'
+import { nextGridCell } from './grid-navigation'
 import type { GridAnchor } from '@/lib/database-grid-ui'
 
 const control =
@@ -126,6 +127,55 @@ export function DatabaseTable({
         {!result.groups.length && <p className="p-4">No matching rows.</p>}
       </div>
     )
+  // Keyboard grid: one Tab stop enters the table, arrows move between cells, and
+  // text editors keep their own arrow keys so the caret still works.
+  const activeCell =
+    anchor ??
+    (columns.length && result.rows[start]
+      ? { rowId: result.rows[start].id, propertyId: columns[0].property.id }
+      : null)
+  const focusCell = (rowId: string, propertyId: string) => {
+    const cell = viewport.current?.querySelector<HTMLElement>(
+      `[data-cell][data-row-id="${rowId}"][data-property-id="${propertyId}"]`,
+    )
+    if (!cell) return
+    const inner = cell.querySelector<HTMLElement>(
+      'a[href], button, select, textarea, input:not([type="hidden"])',
+    )
+    ;(inner ?? cell).focus()
+  }
+  const moveCell = (from: HTMLElement, rowStep: number, colStep: number) => {
+    const cell = from.closest<HTMLElement>('[data-cell]')
+    if (!cell?.dataset.rowId || !cell.dataset.propertyId) return
+    const next = nextGridCell(
+      result.rows.map((r) => r.id),
+      columns.map((c) => c.property.id),
+      { rowId: cell.dataset.rowId, propertyId: cell.dataset.propertyId },
+      rowStep,
+      colStep,
+    )
+    if (next) focusCell(next.rowId, next.propertyId)
+  }
+  const onGridKeyDown = (e: React.KeyboardEvent) => {
+    if (e.altKey || e.metaKey || e.ctrlKey) return
+    const target = e.target as HTMLElement
+    // The fill handle has its own arrow handling.
+    if (target.closest('[data-testid="fill-handle"]')) return
+    if (target.closest('textarea, select, input:not([type="checkbox"]):not([type="radio"])')) return
+    const step = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[
+      e.key
+    ] as [number, number] | undefined
+    if (!step) return
+    const cell = target.closest<HTMLElement>('[data-cell]')
+    if (!cell) return
+    e.preventDefault()
+    moveCell(cell, step[0], step[1])
+  }
+  const sortOf = (propertyId: string) => view.config.sorts.find((s) => s.propertyId === propertyId)
+  const ariaSort = (propertyId: string) => {
+    const sort = sortOf(propertyId)
+    return sort ? (sort.direction === 'asc' ? 'ascending' : 'descending') : 'none'
+  }
   const columnStyle = (column: (typeof columns)[number]) => ({
     width: column.width,
     minWidth: column.width,
@@ -145,18 +195,26 @@ export function DatabaseTable({
         onPaste={(e) => grid.onPaste(e, anchor)}
       >
         <table
+          role="grid"
+          aria-rowcount={result.rows.length + 1}
+          aria-colcount={columns.length + 1}
+          aria-multiselectable={selectWindow ? true : undefined}
           className="table-fixed border-separate border-spacing-0 text-start text-sm"
           style={{ width: columns.reduce((n, c) => n + c.width, 0) + 160 }}
+          onKeyDown={onGridKeyDown}
         >
           <caption className="sr-only">
             {database.title} {t('database.presentation.rows')}
           </caption>
           <thead className="sticky top-0 z-30 bg-neutral-100 dark:bg-neutral-900">
-            <tr>
-              {columns.map((column) => (
+            <tr role="row" aria-rowindex={1}>
+              {columns.map((column, index) => (
                 <th
                   key={column.property.id}
                   scope="col"
+                  role="columnheader"
+                  aria-colindex={index + 1}
+                  aria-sort={ariaSort(column.property.id)}
                   style={columnStyle(column)}
                   className={`${column.pinned ? 'z-20 md:sticky ' : ''}h-[52px] overflow-hidden border-b bg-neutral-100 px-2 text-start dark:bg-neutral-900`}
                 >
@@ -174,7 +232,9 @@ export function DatabaseTable({
                   <bdi>{column.property.name}</bdi>
                 </th>
               ))}
-              <th className="min-w-40 px-2">{t('database.presentation.actions')}</th>
+              <th role="columnheader" aria-colindex={columns.length + 1} className="min-w-40 px-2">
+                {t('database.presentation.actions')}
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -186,13 +246,24 @@ export function DatabaseTable({
                 />
               </tr>
             )}
-            {result.rows.slice(start, end).map((row) => (
-              <tr key={row.id} data-row-id={row.id} style={{ height: rowHeight }}>
-                {columns.map((column) => {
+            {result.rows.slice(start, end).map((row, index) => (
+              <tr
+                key={row.id}
+                role="row"
+                aria-rowindex={start + index + 2}
+                data-row-id={row.id}
+                style={{ height: rowHeight }}
+              >
+                {columns.map((column, columnIndex) => {
                   const p = column.property
                   return (
                     <td
                       key={p.id}
+                      role="gridcell"
+                      aria-colindex={columnIndex + 1}
+                      tabIndex={
+                        activeCell?.rowId === row.id && activeCell.propertyId === p.id ? 0 : -1
+                      }
                       data-cell=""
                       data-row-id={row.id}
                       data-property-id={p.id}
@@ -319,8 +390,8 @@ export function DatabaseTable({
               </tr>
             )}
             {!result.rows.length && (
-              <tr>
-                <td colSpan={columns.length + 1} className="p-6">
+              <tr role="row" aria-rowindex={2}>
+                <td role="gridcell" aria-colindex={1} colSpan={columns.length + 1} className="p-6">
                   {t('database.presentation.empty')}
                 </td>
               </tr>
