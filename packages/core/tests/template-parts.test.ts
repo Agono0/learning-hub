@@ -15,6 +15,7 @@ import {
 } from '../src/template-doc'
 import { parseTemplateDocument, type TemplateDocument } from '../src/template-doc'
 import { validateTemplateDocument } from '../src/template-doc/validate'
+import { createHistory, execute, makePartNode } from '../src/template-editor'
 import { TEMPLATE_LIMITS } from '../src/template-doc/schema'
 
 const id = (c: string) => c.repeat(21)
@@ -66,6 +67,36 @@ function withPart(): TemplateDocument {
   nodes[PAGE2] = page2
   return { ...doc, nodes }
 }
+
+describe('make-part editor command', () => {
+  it('turns the selected subtree into a part through the command path', () => {
+    const doc = base()
+    const cmd = makePartNode(doc, {
+      id: HEADER,
+      partId: 'header',
+      instanceId: INST1,
+      name: 'Header',
+    })
+    const r = execute(createHistory(doc), cmd, { now: 1, validate: {} })
+    expect(r.ok).toBe(true)
+    if (!r.ok) return
+    const out = r.state.doc
+    expect(out.parts.header.root).toBe(HEADER)
+    expect(out.nodes[INST1].kind).toBe('part')
+    expect(out.nodes[PAGE1].children).toEqual([INST1])
+    expect(validateTemplateDocument(out).errors).toEqual([])
+  })
+
+  it('refuses a page root and an existing instance', () => {
+    expect(() => makePartNode(base(), { id: PAGE1, partId: 'x', instanceId: INST1 })).toThrow(
+      'page root',
+    )
+    const doc = withPart()
+    expect(() => makePartNode(doc, { id: INST1, partId: 'y', instanceId: INST2 })).toThrow(
+      'instance cannot become a part',
+    )
+  })
+})
 
 describe('parts (VTB-150)', () => {
   it('making a part keeps one stored subtree and puts an instance in its place', () => {

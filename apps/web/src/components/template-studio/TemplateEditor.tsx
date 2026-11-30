@@ -17,6 +17,7 @@ import {
   createHistory,
   execute,
   flattenPage,
+  makePartNode,
   moveSibling,
   redo,
   removeNode,
@@ -41,7 +42,17 @@ import {
   type WidgetGroup,
   type WidgetProp,
 } from '@learning-hub/core/template-runtime'
-import { Button, Callout, IconButton, Panel, SelectField, Tabs, TextArea, TextField } from '@/ui'
+import {
+  Badge,
+  Button,
+  Callout,
+  IconButton,
+  Panel,
+  SelectField,
+  Tabs,
+  TextArea,
+  TextField,
+} from '@/ui'
 import { ReleasePanel } from './ReleasePanel'
 import { StyleSection } from './StyleSection'
 import { TemplateRender } from '../template-runtime/TemplateRender'
@@ -270,6 +281,17 @@ export function TemplateEditor({
     )
       setSelected(id)
   }
+  const canMakePart =
+    selected !== null &&
+    selected !== rootId &&
+    state.doc.nodes[selected] !== undefined &&
+    state.doc.nodes[selected].kind !== 'part' &&
+    !state.doc.pages.some((p) => p.root === selected)
+  const makePart = () => {
+    if (!selected) return
+    run((d) => makePartNode(d, { id: selected }))
+  }
+
   const remove = (id: string) => {
     const rows0 = flattenPage(stateRef.current.doc)
     const at = rows0.findIndex((r) => r.id === id)
@@ -331,6 +353,11 @@ export function TemplateEditor({
               <span dir="auto" className="min-w-0 flex-1 truncate">
                 {n?.label || (w ? t(w.labelKey) : r.kind)}
               </span>
+              {r.kind === 'part' && (
+                <Badge tone="cyan" className="!px-1.5 !py-0 !text-[10px]">
+                  {t('template.part.badge')}
+                </Badge>
+              )}
               {isHiddenAt(state.doc, r.id, width) && (
                 <span className="text-xs text-tertiary">{t('template.nav.hiddenHere')}</span>
               )}
@@ -339,6 +366,17 @@ export function TemplateEditor({
         })}
       </div>
       <p className="text-xs text-tertiary">{t('template.nav.hint')}</p>
+      <div className="flex flex-wrap items-center gap-2">
+        <Button
+          variant="secondary"
+          className="!px-3 !py-1 !text-xs"
+          disabled={!canMakePart}
+          onClick={makePart}
+        >
+          {t('template.part.make')}
+        </Button>
+        <span className="text-xs text-tertiary">{t('template.part.makeHint')}</span>
+      </div>
       <div className="space-y-3 pt-1">
         <h3 className="text-xs font-semibold uppercase tracking-wide text-tertiary">
           {t('template.add.title')}

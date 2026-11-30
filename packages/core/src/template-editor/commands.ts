@@ -89,6 +89,55 @@ export function addNode(
   }
 }
 
+export interface MakePartInput {
+  /** The node whose subtree becomes a part. */
+  id: string
+  name?: string
+  partId?: string
+  instanceId?: string
+  random?: () => number
+}
+
+/**
+ * Make the selected subtree a reusable part (VTB-150): one part record points at the existing
+ * nodes, and the node's parent now lists an instance of it.
+ */
+export function makePartNode(doc: TemplateDocument, input: MakePartInput): CommandResult {
+  const node = need(doc, input.id)
+  if (node.kind === 'part') throw new CommandError('a part instance cannot become a part')
+  if (doc.pages.some((p) => p.root === input.id))
+    throw new CommandError('a page root cannot become a part')
+  const parent = parentOf(doc, input.id)
+  if (!parent) throw new CommandError(`node ${input.id} has no parent`)
+  const partId = input.partId ?? newNodeId(input.random)
+  const instanceId = input.instanceId ?? newNodeId(input.random)
+  if (doc.parts[partId]) throw new CommandError(`part ${partId} is already used`)
+  if (doc.nodes[instanceId]) throw new CommandError(`node id ${instanceId} is already used`)
+  const index = doc.nodes[parent].children.indexOf(input.id)
+  const name = (input.name ?? node.label ?? node.kind).slice(0, 80)
+  const instance: TemplateNode = {
+    id: instanceId,
+    kind: 'part',
+    props: { ref: partId, overrides: {}, slotFill: {} },
+    children: [],
+    styleRefs: [],
+    lock: 'locked',
+    hidden: {},
+  }
+  return {
+    name: `Make part ${name}`,
+    patch: [
+      {
+        op: 'add',
+        path: ['parts', partId],
+        value: { id: partId, name, root: input.id, slots: {}, overridable: {} },
+      },
+      { op: 'add', path: ['nodes', instanceId], value: instance },
+      { op: 'replace', path: ['nodes', parent, 'children', index], value: instanceId },
+    ],
+  }
+}
+
 /** Remove a node and its subtree, with everything that belonged only to it. */
 export function removeNode(doc: TemplateDocument, id: string): CommandResult {
   const node = need(doc, id)
