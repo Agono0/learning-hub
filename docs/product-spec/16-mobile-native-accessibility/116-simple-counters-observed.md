@@ -4,7 +4,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 
 ### CNW-001 Counter streak math: what the pure function returns for real logs
 
-- **Parent / sub-features:** CNW-000 simple counters. Children CNW-002, CNW-003.
+- **Parent / sub-features:** CNW-000 simple counters. Child CNW-002.
 - **What it does:** The streak, best run and total days for a counter, checked on 19 cases.
 - **Rules and edge cases:**
   1. Observed: an empty log gives current 0, best 0, total days 0; taps on 30 Nov, 29 Nov and 28 Nov with today 30 Nov give current 3, best 3, total 3; with today untapped (29 and 28 Nov only) the streak stays 2, because today is still open; with only 28 Nov tapped it is current 0, best 1.
@@ -22,7 +22,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **API and events:** `counterStreak(logs, today)`, `counterTotalTaps(logs)`, `counterTotal(logs)` (exist in core).
 - **UI:** The counter card shows a streak badge when current is above 0, and a tapped today badge; a note 'N rows skipped' under the card when rows were ignored.
 - **Repo placement:** packages/core/src/tasks/counters.ts (exists)
-- **Dependencies:** CNW-002, CNW-003
+- **Dependencies:** CNW-002
 - **Acceptance:**
   - [ ] Taps on 28, 29 and 30 Nov with today 30 Nov give current 3, best 3, total days 3.
   - [ ] With 30 Nov untapped the streak of 29 and 28 Nov stays 2.
