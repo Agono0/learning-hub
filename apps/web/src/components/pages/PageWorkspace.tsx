@@ -22,6 +22,7 @@ import { GuestPanel } from './GuestPanel'
 import { ShortcutHelpOverlay } from './ShortcutHelpOverlay'
 import { BackupPlanPanel } from './BackupPlanPanel'
 import { GraphInsightsPanel } from './GraphInsightsPanel'
+import { HistoryPanel } from './HistoryPanel'
 import { LearningPathPanel } from './LearningPathPanel'
 import { LivePreviewEditor } from './editor/LivePreviewEditor'
 import type { LivePreviewEditorHandle } from './editor/contract'
@@ -1020,6 +1021,11 @@ export function PageWorkspace() {
                     open={helpOpen}
                     onClose={() => setHelpOpen(false)}
                     t={(key) => translator.t(key)}
+                  />
+                  <HistoryPanel
+                    workspaceId={workspaceId}
+                    pageId={detail.page.id}
+                    t={(key, params) => translator.t(key, params)}
                   />
                   <LearningPathPanel
                     workspaceId={workspaceId}
