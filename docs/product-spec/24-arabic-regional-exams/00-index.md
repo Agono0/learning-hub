@@ -1166,5 +1166,14 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-7068..ARE-7073 exam overflow sitting timer rule depth (`1151-exam-overflow-sitting-timer-rule-depth.md`)
 - ARE-7074..ARE-7079 exam overflow sitting print rule depth (`1152-exam-overflow-sitting-print-rule-depth.md`)
 - ARE-7080..ARE-7085 exam overflow sitting log rule depth (`1153-exam-overflow-sitting-log-rule-depth.md`)
+- ARE-7086..ARE-7091 exam quarantine sitting supervisor rule depth (`1154-exam-quarantine-sitting-supervisor-rule-depth.md`)
+- ARE-7092..ARE-7097 exam quarantine sitting wording rule depth (`1155-exam-quarantine-sitting-wording-rule-depth.md`)
+- ARE-7098..ARE-7103 exam quarantine sitting language rule depth (`1156-exam-quarantine-sitting-language-rule-depth.md`)
+- ARE-7104..ARE-7109 exam quarantine sitting equipment rule depth (`1157-exam-quarantine-sitting-equipment-rule-depth.md`)
+- ARE-7110..ARE-7115 exam quarantine sitting access rule depth (`1158-exam-quarantine-sitting-access-rule-depth.md`)
+- ARE-7116..ARE-7121 exam quarantine sitting safety rule depth (`1159-exam-quarantine-sitting-safety-rule-depth.md`)
+- ARE-7122..ARE-7127 exam quarantine sitting timer rule depth (`1160-exam-quarantine-sitting-timer-rule-depth.md`)
+- ARE-7128..ARE-7133 exam quarantine sitting print rule depth (`1161-exam-quarantine-sitting-print-rule-depth.md`)
+- ARE-7134..ARE-7139 exam quarantine sitting log rule depth (`1162-exam-quarantine-sitting-log-rule-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
