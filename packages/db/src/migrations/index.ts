@@ -81,6 +81,7 @@ import { tutorSessionsMigration } from './143-tutor-sessions'
 import { groupReportsMigration } from './144-group-reports'
 import { tutorRequestsMigration } from './145-tutor-requests'
 import { moderationLogMigration } from './146-moderation-log'
+import { enforcementMigration } from './147-enforcement'
 import type { Migration } from './runner'
 import { plansUsageMigration } from './042-plans-usage'
 import { planLifecycleMigration } from './043-plan-lifecycle'
@@ -176,6 +177,7 @@ export const MIGRATIONS: readonly Migration[] = [
   groupReportsMigration,
   tutorRequestsMigration,
   moderationLogMigration,
+  enforcementMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
