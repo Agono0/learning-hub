@@ -24,6 +24,7 @@
  *
  * SSR-safe: all native work lives in effects; `renderToString` yields null.
  */
+import { updateFailureText, type UpdateFailureKind } from '@/platform/update-errors'
 import React, { useEffect, useRef, useState } from 'react'
 import { pickAndroidPackage, pickPatch, type UpdateManifest } from '@learning-hub/core/update'
 import { isTauri } from '@/lib/transport'
@@ -247,7 +248,13 @@ export function UpdateController(): React.ReactElement | null {
   async function applyWindows(): Promise<void> {
     try {
       setWinProgress(null)
-      const result = await installWindowsUpdate((p) => setWinProgress(p))
+      let failure: UpdateFailureKind = 'other'
+      const result = await installWindowsUpdate(
+        (p) => setWinProgress(p),
+        (kind) => {
+          failure = kind
+        },
+      )
       if (result === 'no-update') {
         setOffer(null)
         setNotice({ tone: 'info', text: 'This device is already on the latest build.' })
@@ -256,10 +263,7 @@ export function UpdateController(): React.ReactElement | null {
           component: 'UpdateController',
           action: 'applyWindows',
         })
-        setNotice({
-          tone: 'warning',
-          text: 'The update could not be installed — please try again.',
-        })
+        setNotice({ tone: 'warning', text: updateFailureText(failure) })
       } else if (result === 'unsupported') {
         setNotice({ tone: 'warning', text: 'Updates are not available on this device.' })
       }
