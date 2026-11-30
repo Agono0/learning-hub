@@ -9,7 +9,7 @@ const FALLBACK: Record<string, string> = {
   'a11y.panel.clean': 'No accessibility problems found on this page.',
   'a11y.panel.total': '{count} findings',
   'a11y.panel.truncated': 'Showing the first {shown} of {total}.',
-  'a11y.panel.jump': 'Go to line {line}',
+  'a11y.panel.jump-block': 'Go to the block {block}',
   'a11y.rule.image-alt': 'Image without alt text',
   'a11y.rule.heading-jump': 'Heading level jumps',
   'a11y.rule.contrast': 'Text contrast too low',
@@ -28,7 +28,8 @@ const t0: Translate = (key, params) => {
 
 export interface A11yViewProps {
   report?: A11yReport | null
-  onJump?: (line: number) => void
+  /** Jump to a block by its id. A finding with no block id has no jump. */
+  onJump?: (blockId: string) => void
   t?: Translate
 }
 
@@ -62,13 +63,15 @@ export function A11yView({ report = null, onJump, t = t0 }: A11yViewProps) {
                 <ul className="ms-4 list-disc text-xs">
                   {group.findings.map((finding) => (
                     <li key={`${finding.rule}-${finding.line}`}>
-                      <button
-                        type="button"
-                        className="underline"
-                        onClick={() => onJump?.(finding.line)}
-                      >
-                        {t('a11y.panel.jump', { line: finding.line })}
-                      </button>
+                      {finding.blockId && onJump ? (
+                        <button
+                          type="button"
+                          className="underline"
+                          onClick={() => onJump(finding.blockId as string)}
+                        >
+                          {t('a11y.panel.jump-block', { block: finding.blockId })}
+                        </button>
+                      ) : null}
                       {finding.text ? ` ${finding.text}` : ''}
                     </li>
                   ))}
@@ -89,7 +92,7 @@ export function A11yPanel({
   t,
 }: {
   markdown?: string
-  onJump?: (line: number) => void
+  onJump?: (blockId: string) => void
   t?: Translate
 }) {
   const report = useMemo(() => checkPageA11y({ markdown }), [markdown])

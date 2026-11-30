@@ -68,6 +68,29 @@ describe('contrast', () => {
   })
 })
 
+describe('block ids', () => {
+  it('a finding carries the id of the block that closes with its token', () => {
+    // Block ids normalize to upper case, which is how the editor stores them.
+    const first = 'A1'.repeat(13)
+    const second = 'B2'.repeat(13)
+    const report = checkPageA11y({
+      markdown: `![](cat.png) ^${first}\n\n![](dog.png) ^${second}`,
+    })
+    expect(report.groups[0].findings.map((f) => f.blockId)).toEqual([first, second])
+  })
+
+  it('a block with no token has no id, so it has no jump', () => {
+    const report = checkPageA11y({ markdown: '![](cat.png)' })
+    expect(report.groups[0].findings[0].blockId).toBeNull()
+  })
+
+  it('reads the token above the text as well as below', () => {
+    const id = 'C3'.repeat(13)
+    const report = checkPageA11y({ markdown: `^${id}\n![](cat.png)` })
+    expect(report.groups[0].findings[0].blockId).toBe(id)
+  })
+})
+
 describe('what the checker ignores', () => {
   it('never reads inside a fenced code block', () => {
     expect(checkPageA11y({ markdown: '```\n![](x.png)\n[click here](a)\n```' }).total).toBe(0)

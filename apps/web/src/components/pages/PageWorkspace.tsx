@@ -1081,7 +1081,14 @@ export function PageWorkspace() {
                     workspaceId={workspaceId}
                     t={(key, params) => translator.t(key, params)}
                   />
-                  <A11yPanel markdown={markdown} t={(key, params) => translator.t(key, params)} />
+                  <A11yPanel
+                    markdown={markdown}
+                    onJump={(blockId) => {
+                      const at = scrollTargetOffset(markdown, { blockId })
+                      if (at !== null) editorRef.current?.scrollToOffset(at)
+                    }}
+                    t={(key, params) => translator.t(key, params)}
+                  />
                   <PageIdentityPanel
                     workspaceId={workspaceId}
                     page={detail.page}

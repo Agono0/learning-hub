@@ -9,6 +9,7 @@
  * AS-BUILT: `./wcag.ts` already owns the app-level contrast thresholds (`CONTRAST_THRESHOLDS`,
  * `checkWcagContrast`). This module reuses that check for page colours rather than restating it.
  */
+import { takeBlockIdToken } from '../blocks/index'
 import { checkWcagContrast } from './wcag'
 
 export const A11Y_RULES = [
@@ -26,8 +27,13 @@ export const A11Y_LARGE_PAGE_FINDINGS = 500
 
 export interface A11yFinding {
   rule: A11yRuleId
-  /** 1-based line in the body, which is also the jump target. */
+  /** 1-based line in the body, for the reader to place the finding. */
   line: number
+  /**
+   * The block the finding belongs to, taken from the `^id` token that closes that block, or null
+   * when the block has no id. A jump uses the block id, never the line number.
+   */
+  blockId: string | null
   /** The text the finding is about, trimmed so a panel row stays one line. */
   text: string
   /** What is wrong, as a value the message text fills in. */
@@ -66,6 +72,8 @@ const VAGUE_LINK_TEXT = new Set([
 /** A custom colour pair the caller found on a block, innermost background last in `backgrounds`. */
 export interface A11yColorBlock {
   line: number
+  /** The block the colours were read from, so a jump can land on it. */
+  blockId?: string | null
   text: string
   foreground: string
   /** The background stack from the outermost to the innermost; a callout inside a callout adds one. */
@@ -123,6 +131,27 @@ export function effectiveBackground(backgrounds: string[]): string | null {
   return null
 }
 
+/**
+ * The block id for a 1-based line: a block closes with its `^id` token, so the token is usually on
+ * a later line of the same block. Look forward to the end of the block first (a blank line ends it),
+ * then backward, which covers a token written above its text.
+ */
+function blockIdFor(lines: string[], line: number): string | null {
+  for (let i = line - 1; i < lines.length; i += 1) {
+    const current = lines[i] ?? ''
+    if (i > line - 1 && current.trim() === '') break
+    const id = takeBlockIdToken(current).id
+    if (id) return id
+  }
+  for (let i = line - 2; i >= 0; i -= 1) {
+    const current = lines[i] ?? ''
+    if (current.trim() === '') break
+    const id = takeBlockIdToken(current).id
+    if (id) return id
+  }
+  return null
+}
+
 /** Fenced code is not prose, so a rule never fires inside it. */
 function fencedLines(markdown: string): boolean[] {
   const lines = markdown.split('\n')
@@ -161,6 +190,7 @@ export function checkPageA11y(input: { markdown: string; colors?: A11yColorBlock
         findings.push({
           rule: 'heading-jump',
           line: at,
+          blockId: blockIdFor(lines, at),
           text: heading[2].trim(),
           detail: `${lastHeadingLevel} to ${level}`,
         })
@@ -170,14 +200,26 @@ export function checkPageA11y(input: { markdown: string; colors?: A11yColorBlock
 
     for (const image of line.matchAll(/!\[([^\]]*)\]\(([^)]*)\)/g)) {
       if (image[1].trim() === '') {
-        findings.push({ rule: 'image-alt', line: at, text: image[2].trim(), detail: 'empty' })
+        findings.push({
+          rule: 'image-alt',
+          line: at,
+          blockId: blockIdFor(lines, at),
+          text: image[2].trim(),
+          detail: 'empty',
+        })
       }
     }
 
     for (const link of line.matchAll(/(^|[^!])\[([^\]]+)\]\(([^)]*)\)/g)) {
       const text = link[2].trim()
       if (VAGUE_LINK_TEXT.has(text.toLowerCase())) {
-        findings.push({ rule: 'link-text', line: at, text, detail: link[3].trim() })
+        findings.push({
+          rule: 'link-text',
+          line: at,
+          blockId: blockIdFor(lines, at),
+          text,
+          detail: link[3].trim(),
+        })
       }
     }
 
@@ -188,6 +230,7 @@ export function checkPageA11y(input: { markdown: string; colors?: A11yColorBlock
         findings.push({
           rule: 'table-header',
           line: at,
+          blockId: blockIdFor(lines, at),
           text: line.trim().slice(0, 80),
           detail: 'no-header-row',
         })
@@ -205,6 +248,7 @@ export function checkPageA11y(input: { markdown: string; colors?: A11yColorBlock
       findings.push({
         rule: 'contrast',
         line: block.line,
+        blockId: block.blockId ?? blockIdFor(lines, block.line),
         text: block.text.trim().slice(0, 80),
         detail: ratio.toFixed(2),
       })
