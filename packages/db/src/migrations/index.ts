@@ -68,6 +68,8 @@ import { pageHistoryMigration } from './060-page-history'
 import { linkFragmentsMigration } from './061-link-fragments'
 import { noteSystemMigration } from './062-note-system'
 import { vaultFilesCanvasesMigration } from './063-vault-files-canvases'
+import { syncMergeReportsMigration } from './082-sync-merge-reports'
+import { syncMergeConflictsMigration } from './083-sync-merge-conflicts'
 import { deckOptionsMigration } from './094-deck-options'
 import { spatialAttemptsMigration } from './130-spatial-attempts'
 import { dualCodingSketchesMigration } from './131-dual-coding-sketches'
@@ -150,6 +152,8 @@ export const MIGRATIONS: readonly Migration[] = [
   vaultFilesCanvasesMigration,
   streakPausesMigration,
   calendarFeedsMigration,
+  syncMergeReportsMigration,
+  syncMergeConflictsMigration,
   deckOptionsMigration,
   automationsMigration,
   webhooksMigration,
