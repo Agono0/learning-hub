@@ -1,7 +1,11 @@
 /**
  * GET /api/auth/sessions?actorId=&currentSessionId= — the signed-in sessions of one person
  * (PRM-353). Newest use first, stale sessions last, the current one marked by id, capped at 50
- * with a note when there are more. Only the owner reads this list: the actor id is the person.
+ * with a note when there are more.
+ *
+ * There is no sign-in yet, so `actorId` is whatever the client sends: this route reads and writes
+ * the rows for that id and enforces nothing. It is not proof of who is asking, and it is not a
+ * hosted-isolation boundary. When a sign-in lands, the actor comes from the session, not the query.
  *
  * POST /api/auth/sessions — start a session row (PRM-350). The app has no sign-in yet, so this is the
  * write a sign-in will make; the absolute expiry is fixed here and never moves.
