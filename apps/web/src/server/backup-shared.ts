@@ -3,7 +3,7 @@
  * imports another route file and each route module exports only its HTTP methods.
  */
 import { LATEST_MIGRATION_ID, resolveDbPath } from '@learning-hub/db'
-import { validateDestinationPath } from '@learning-hub/core/pages/backup-plan'
+import { validateDestinationPath } from '@learning-hub/core/pages/index'
 import { ApiError } from '@/lib/api'
 
 /** Highest applied migration id; a restore compares it with the manifest's. */

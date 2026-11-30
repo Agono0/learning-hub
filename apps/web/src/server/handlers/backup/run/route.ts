@@ -18,7 +18,7 @@ import {
   verifyBackup,
   verifyReportText,
   type BackupManifest,
-} from '@learning-hub/core/pages/backup-plan'
+} from '@learning-hub/core/pages/index'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { APP_VERSION } from '@/lib/updates'
 import { pageScope } from '../../pages/_collab'

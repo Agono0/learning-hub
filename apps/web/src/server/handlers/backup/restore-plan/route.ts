@@ -12,7 +12,7 @@ import {
   checkBackupSchema,
   planRestore,
   type BackupManifest,
-} from '@learning-hub/core/pages/backup-plan'
+} from '@learning-hub/core/pages/index'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { pageScope } from '../../pages/_collab'
 import {
