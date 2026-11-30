@@ -9,12 +9,15 @@ import {
   db,
   executeCloudSync,
   getFsrsStatus,
+  deleteQuote,
+  getQuote,
   getRandomQuote,
   getStarterCatalogStatus,
   getSyncConfig,
   installStarterPack,
   optimizeAndPersistFsrs,
   searchAll,
+  updateQuote,
 } from '@learning-hub/db'
 import { networkFetch } from '@learning-hub/ai-adapters'
 import { json, tool, type RegisteredTool } from '../tool-kit'
@@ -89,4 +92,43 @@ export const systemTools: RegisteredTool[] = [
     const quote = getRandomQuote()
     return json({ quote: quote ?? null })
   }),
+  tool(
+    'quote_update',
+    'Edit one of your own quotes, or hide or unhide any quote from the daily and random picks. Curated quotes accept only hidden.',
+    {
+      id: z.number().int().min(1),
+      text: z.string().trim().min(3).optional(),
+      author: z.string().trim().min(2).optional(),
+      context: z.string().max(280).nullable().optional(),
+      tags: z.array(z.string()).max(6).optional(),
+      hidden: z.boolean().optional(),
+    },
+    ({ id, ...patch }) => {
+      const existing = getQuote(id)
+      if (!existing) return json({ ok: false, error: 'Quote not found' })
+      const edits = [patch.text, patch.author, patch.context, patch.tags].some(
+        (v) => v !== undefined,
+      )
+      if (!existing.isUserAdded && edits) {
+        return json({ ok: false, error: 'Curated quotes cannot be edited. Hide them instead.' })
+      }
+      if (Object.values(patch).every((v) => v === undefined)) {
+        return json({ ok: false, error: 'Nothing to change.' })
+      }
+      return json({ ok: true, quote: updateQuote(id, patch) })
+    },
+  ),
+  tool(
+    'quote_delete',
+    'Delete one of your own quotes with its goal pins. Curated quotes cannot be deleted; hide them with quote_update.',
+    { id: z.number().int().min(1) },
+    ({ id }) => {
+      const existing = getQuote(id)
+      if (!existing) return json({ ok: false, error: 'Quote not found' })
+      if (!existing.isUserAdded) {
+        return json({ ok: false, error: 'Curated quotes cannot be deleted. Hide them instead.' })
+      }
+      return json({ ok: deleteQuote(id) })
+    },
+  ),
 ]

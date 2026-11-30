@@ -74,10 +74,15 @@ import { treeTintMigration } from './078-tree-tint'
 import { syncMergeReportsMigration } from './082-sync-merge-reports'
 import { syncMergeConflictsMigration } from './083-sync-merge-conflicts'
 import { deckOptionsMigration } from './094-deck-options'
+import { automationMessagesMigration } from './105-automation-messages'
 import { pageWidthMigration } from './109-page-width'
+import { quoteLanguageHiddenMigration } from './118-quote-language-hidden'
+import { agendaSkipsMigration } from './119-agenda-skips'
+import { focusPinAttemptsMigration } from './124-focus-pin-attempts'
 import { spatialAttemptsMigration } from './130-spatial-attempts'
 import { dualCodingSketchesMigration } from './131-dual-coding-sketches'
 import { templateBuilderMigration } from './136-template-builder'
+import { studyDaysMigration } from './186-study-days'
 import type { Migration } from './runner'
 import { plansUsageMigration } from './042-plans-usage'
 import { planLifecycleMigration } from './043-plan-lifecycle'
@@ -172,10 +177,15 @@ export const MIGRATIONS: readonly Migration[] = [
   apiKeysMigration,
   automationHealthMigration,
   automationDateFiresMigration,
+  automationMessagesMigration,
   pageWidthMigration,
+  quoteLanguageHiddenMigration,
+  agendaSkipsMigration,
+  focusPinAttemptsMigration,
   spatialAttemptsMigration,
   dualCodingSketchesMigration,
   templateBuilderMigration,
+  studyDaysMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

@@ -545,6 +545,9 @@ export const en: Record<string, string> = {
     'A quiet notification when you have not exported a backup for a while.',
   'settings.backup.interval.label': 'Remind me every (days)',
   'settings.backup.interval.description': 'From 7 to 180 days.',
+  'settings.calendar.feeds.error.too-large': 'The feed is larger than the 5 MB limit.',
+  'settings.calendar.feeds.error.unavailable':
+    'Feeds cannot be refreshed in this build on this device, because it cannot check the address it connects to.',
 }
 
 export const ar: Record<string, string> = {
@@ -1075,4 +1078,7 @@ export const ar: Record<string, string> = {
   'settings.backup.reminder.description': 'إشعار هادئ عندما لا تصدّر نسخة احتياطية منذ فترة.',
   'settings.backup.interval.label': 'ذكّرني كل (يوم)',
   'settings.backup.interval.description': 'من 7 إلى 180 يومًا.',
+  'settings.calendar.feeds.error.too-large': 'الخلاصة أكبر من الحد المسموح (5 ميغابايت).',
+  'settings.calendar.feeds.error.unavailable':
+    'لا يمكن تحديث الخلاصات في هذا الإصدار على هذا الجهاز لأنه لا يستطيع التحقق من العنوان المتصل به.',
 }

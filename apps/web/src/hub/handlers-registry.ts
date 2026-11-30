@@ -93,6 +93,7 @@ import * as curriculumSkills from '../server/handlers/curriculum/skills/route'
 import * as curriculumGlossary from '../server/handlers/curriculum/glossary/route'
 import * as curriculum from '../server/handlers/curriculum/route'
 import * as dashboard from '../server/handlers/dashboard/route'
+import * as dashboardAgendaSkip from '../server/handlers/dashboard/agenda-skip/route'
 import * as decksId from '../server/handlers/decks/[id]/route'
 import * as decksDoctor from '../server/handlers/decks/doctor/route'
 import * as decks from '../server/handlers/decks/route'
@@ -125,6 +126,7 @@ import * as pluginContributions from '../server/handlers/plugins/contributions/r
 import * as calendar from '../server/handlers/calendar/route'
 import * as push from '../server/handlers/push/route'
 import * as goalsId from '../server/handlers/goals/[id]/route'
+import * as goalsIdQuotes from '../server/handlers/goals/[id]/quotes/route'
 import * as goals from '../server/handlers/goals/route'
 import * as tasksId from '../server/handlers/tasks/[id]/route'
 import * as tasksAttachmentsId from '../server/handlers/tasks-attachments/[id]/route'
@@ -189,6 +191,7 @@ import * as ideasBrainwrite from '../server/handlers/ideas/brainwrite/route'
 import * as ideasCouncil from '../server/handlers/ideas/council/route'
 import * as ideasEvolve from '../server/handlers/ideas/evolve/route'
 import * as ideasId from '../server/handlers/ideas/[id]/route'
+import * as ideasResurface from '../server/handlers/ideas/resurface/route'
 import * as ideas from '../server/handlers/ideas/route'
 import * as imagesId from '../server/handlers/images/[id]/route'
 import * as images from '../server/handlers/images/route'
@@ -263,6 +266,7 @@ import * as palace from '../server/handlers/palace/route'
 import * as physio from '../server/handlers/physio/route'
 import * as quests from '../server/handlers/quests/route'
 import * as quotes from '../server/handlers/quotes/route'
+import * as quotesId from '../server/handlers/quotes/[id]/route'
 import * as highlightsList from '../server/handlers/highlights/route'
 import * as highlightsBulk from '../server/handlers/highlights/bulk/route'
 import * as highlightsCards from '../server/handlers/highlights/cards/route'
@@ -437,6 +441,7 @@ import * as l7AdminExportContext from '../server/handlers/admin/export-context/r
 import * as l7AdminMembersExport from '../server/handlers/admin/members-export/route'
 import * as l7AdminAuditExport from '../server/handlers/admin/audit-export/route'
 import * as l7AutomationIndex from '../server/handlers/automation-index/route'
+import * as l7AutomationMessages from '../server/handlers/automation-messages/route'
 import * as l7AutomationNotices from '../server/handlers/automation-notices/route'
 import * as streakPausesRoute from '../server/handlers/streak-pauses/route'
 import * as calendarFeedsRoute from '../server/handlers/calendar-feeds/route'
@@ -536,6 +541,7 @@ add('curriculum/graph/dependencies', curriculumGraphDependencies)
 add('curriculum/graph/remedial', curriculumGraphRemedial)
 add('curriculum/skills', curriculumSkills)
 add('dashboard', dashboard)
+add('dashboard/agenda-skip', dashboardAgendaSkip)
 add('decks', decks)
 add('decks/[id]', decksId)
 add('decks/doctor', decksDoctor)
@@ -558,6 +564,7 @@ add('games', games)
 add('games/boss', gamesBoss)
 add('goals', goals)
 add('goals/[id]', goalsId)
+add('goals/[id]/quotes', goalsIdQuotes)
 add('tasks', tasks)
 add('tasks/[id]', tasksId)
 add('tasks/[id]/attachments', tasksAttachments)
@@ -622,6 +629,7 @@ add('ideas/[id]', ideasId)
 add('ideas/brainwrite', ideasBrainwrite)
 add('ideas/council', ideasCouncil)
 add('ideas/evolve', ideasEvolve)
+add('ideas/resurface', ideasResurface)
 add('images', images)
 add('images/[id]', imagesId)
 add('import', importRoute)
@@ -696,6 +704,7 @@ add('api-keys/scopes', l7ApiKeysScopes)
 add('admin/export-context', l7AdminExportContext)
 add('automation-index', l7AutomationIndex)
 add('automation-notices', l7AutomationNotices)
+add('automation-messages', l7AutomationMessages)
 add('admin/members-export', l7AdminMembersExport)
 add('admin/audit-export', l7AdminAuditExport)
 add('pages/daily', pagesDaily)
@@ -726,6 +735,7 @@ add('palace/[id]', palaceId)
 add('physio', physio)
 add('quests', quests)
 add('quotes', quotes)
+add('quotes/[id]', quotesId)
 add('reading', reading)
 add('reading/[id]', readingId)
 add('reading/highlights', readingHighlights)
@@ -965,3 +975,7 @@ add('calendar-feeds/refresh', calendarFeedsRefreshRoute)
 // L6: syllabus coverage pace (spec 19, PLN-120/121).
 import * as curriculumPace from '../server/handlers/curriculum/pace/route'
 add('curriculum/pace', curriculumPace)
+
+// L6: per study day focus and review totals in the learner zone (spec 19.4).
+import * as studyDays from '../server/handlers/study-days/route'
+add('study-days', studyDays)

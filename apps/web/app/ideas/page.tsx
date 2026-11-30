@@ -8,7 +8,7 @@
  */
 import { useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { GitMerge, Gavel, ListPlus, RefreshCcw, Rocket, Users } from 'lucide-react'
+import { GitMerge, Gavel, ListPlus, RefreshCcw, Rocket, Trash2, Users } from 'lucide-react'
 // subpath import (NOT the barrel) — keeps the client bundle free of the AI/db graph
 import {
   brainwritingMerge,
@@ -18,6 +18,8 @@ import {
   scamperPrompt,
 } from '@learning-hub/core/ideas'
 import type { IdeaStage } from '@learning-hub/core/types'
+import { createTranslator } from '@learning-hub/core/i18n/index'
+import { useStoredSetting } from '@/lib/settings-store'
 import { TransportPanel, useAiStatus } from '@/components/TransportPanel'
 import { apiGet, apiSend } from '@/lib/transport'
 import { Callout, EmptyState, PageHeader, Skeleton, useToast } from '@/ui'
@@ -56,13 +58,42 @@ const STAGE_LABEL: Record<IdeaStage, string> = {
 export default function IdeasPage() {
   const qc = useQueryClient()
   const { toast } = useToast()
+  // The board's own copy goes through the lane catalog so an Arabic interface
+  // reads Arabic here too (AGD-115 pattern, spec folder 32).
+  const locale = useStoredSetting<string>('language.locale')
+  const { t: tr } = createTranslator(locale)
   const { data: aiStatus } = useAiStatus()
   const manual = aiStatus?.configured === false
-  const { data } = useQuery<{ ideas: Idea[]; links: IdeaLink[] }>({
-    queryKey: ['ideas'],
-    queryFn: () => apiGet<{ ideas: Idea[]; links: IdeaLink[] }>('/api/ideas'),
+  // The board pages: 200 rows at a time, and `total` says how many exist, so a
+  // long inbox is reachable instead of silently cut off (IDE-114 rule 1).
+  const [limit, setLimit] = useState(200)
+  // Tags are searchable, not just stored: a chip filters the board to that exact
+  // tag through the list query (IDE-112).
+  const [tag, setTag] = useState<string | null>(null)
+  const {
+    data,
+    isError,
+    error: queryError,
+    refetch,
+  } = useQuery<{
+    ideas: Idea[]
+    links: IdeaLink[]
+    total: number
+    hasMore: boolean
+  }>({
+    queryKey: ['ideas', limit, tag],
+    queryFn: () =>
+      apiGet<{ ideas: Idea[]; links: IdeaLink[]; total: number; hasMore: boolean }>(
+        `/api/ideas?limit=${limit}${tag ? `&tag=${encodeURIComponent(tag)}` : ''}`,
+      ),
   })
   const ideas = data?.ideas ?? []
+  const allTags = useMemo(() => {
+    const seen = new Set<string>()
+    for (const i of ideas) for (const t of i.tags ?? []) seen.add(t)
+    if (tag) seen.add(tag)
+    return [...seen].sort((a, b) => a.localeCompare(b))
+  }, [ideas, tag])
   const [title, setTitle] = useState('')
   const [selected, setSelected] = useState<number[]>([])
   const [councilIdea, setCouncilIdea] = useState<Idea | null>(null)
@@ -85,6 +116,18 @@ export default function IdeasPage() {
     onSuccess: () => {
       setTitle('')
       invalidate()
+    },
+    onError: (e) => setError(e.message),
+  })
+
+  // Delete lives on the card now; the API was the only way to remove an idea
+  // (IDE-119). The row is gone for good once the confirm passes.
+  const deleteIdea = useMutation({
+    mutationFn: (id: number) => apiSend(`/api/ideas/${id}`, 'DELETE'),
+    onSuccess: () => {
+      setSelected([])
+      invalidate()
+      toast({ title: 'Idea deleted', tone: 'success' })
     },
     onError: (e) => setError(e.message),
   })
@@ -249,7 +292,19 @@ export default function IdeasPage() {
         </span>
       </div>
 
-      {data === undefined ? (
+      {isError ? (
+        // A failed read is said out loud: without this the skeleton stayed on
+        // screen forever with no message and no way back.
+        <Callout tone="danger" title={tr('ideas.error.title')}>
+          <p>{tr('ideas.error.detail')}</p>
+          {queryError instanceof Error && queryError.message && (
+            <p className="mt-1 text-xs text-tertiary">{queryError.message}</p>
+          )}
+          <button type="button" className="btn-ghost mt-2 text-xs" onClick={() => void refetch()}>
+            {tr('ideas.error.retry')}
+          </button>
+        </Callout>
+      ) : data === undefined ? (
         <div className="grid gap-3 md:grid-cols-4" aria-hidden>
           <Skeleton className="h-40" />
           <Skeleton className="h-40" />
@@ -262,6 +317,25 @@ export default function IdeasPage() {
         </EmptyState>
       ) : (
         <div ref={boardRef} className="grid gap-3 md:grid-cols-4">
+          {allTags.length > 0 && (
+            <div className="flex flex-wrap items-center gap-1">
+              <span className="text-xs text-tertiary">Tags</span>
+              {allTags.map((t) => (
+                <button
+                  key={t}
+                  className={`btn-ghost text-xs ${tag === t ? 'border-indigo-500' : ''}`}
+                  onClick={() => setTag(tag === t ? null : t)}
+                >
+                  {t}
+                </button>
+              ))}
+              {tag && (
+                <button className="btn-ghost text-xs" onClick={() => setTag(null)}>
+                  Clear
+                </button>
+              )}
+            </div>
+          )}
           {STAGES.map((stage) => (
             <div key={stage} className="space-y-2">
               <SectionHeader
@@ -280,6 +354,22 @@ export default function IdeasPage() {
                     <div className="text-sm font-medium">{idea.title}</div>
                     {idea.content && (
                       <div className="mt-1 line-clamp-2 text-xs text-tertiary">{idea.content}</div>
+                    )}
+                    {(idea.tags ?? []).length > 0 && (
+                      <div className="mt-1 flex flex-wrap gap-1">
+                        {idea.tags.map((t) => (
+                          <button
+                            key={t}
+                            className="btn-ghost text-[10px]"
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              setTag(t)
+                            }}
+                          >
+                            {t}
+                          </button>
+                        ))}
+                      </div>
                     )}
                     <div className="mt-2 flex flex-wrap gap-1" onClick={(e) => e.stopPropagation()}>
                       <button className="btn-ghost text-xs" onClick={() => setCouncilIdea(idea)}>
@@ -304,11 +394,29 @@ export default function IdeasPage() {
                       >
                         <Rocket className="h-3 w-3" /> Project
                       </button>
+                      <button
+                        className="btn-ghost text-xs text-red-400"
+                        onClick={() => {
+                          if (confirm(`Delete "${idea.title}"? This cannot be undone.`)) {
+                            deleteIdea.mutate(idea.id)
+                          }
+                        }}
+                      >
+                        <Trash2 className="h-3 w-3" /> Delete
+                      </button>
                     </div>
                   </div>
                 ))}
             </div>
           ))}
+        </div>
+      )}
+
+      {(data?.hasMore ?? false) && (
+        <div className="flex items-center justify-center">
+          <button className="btn-ghost text-xs" onClick={() => setLimit((n) => n + 200)}>
+            Load more ({data?.ideas.length ?? 0} of {data?.total ?? 0})
+          </button>
         </div>
       )}
 
