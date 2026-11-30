@@ -9,7 +9,7 @@
  *   - a rule and its pause reason are written in one statement, so "paused for failures"
  *     can never be seen without the rule being disabled.
  */
-import { and, asc, desc, eq, isNull, lte, sql } from 'drizzle-orm'
+import { and, asc, desc, eq, gte, isNull, lte, sql } from 'drizzle-orm'
 import {
   AUTOMATION_LIMITS,
   AutomationError,
@@ -60,6 +60,7 @@ export function createRule(
   const now = input.now ?? Date.now()
   const row: AutomationRuleRow = {
     id: newId('auto'),
+    streakResetAt: null,
     workspaceId: input.workspaceId,
     ownerId: input.ownerId,
     name: d.name,
@@ -172,7 +173,13 @@ export function setEnabled(
   const cur = getRule(id, db)
   if (!cur) return null
   db.update(automationRules)
-    .set({ enabled, pausedReason: enabled ? null : cur.pausedReason, updatedAt: now })
+    .set({
+      enabled,
+      pausedReason: enabled ? null : cur.pausedReason,
+      // Turning on is a re-arm: the failure streak starts again from zero (AFN-002 rule 3).
+      ...(enabled ? { streakResetAt: now } : {}),
+      updatedAt: now,
+    })
     .where(eq(automationRules.id, id))
     .run()
   return getRule(id, db)
@@ -349,10 +356,13 @@ export function listRuns(
  * ends the streak. The caller pauses the rule when it passes the threshold.
  */
 export function consecutiveFailures(ruleId: string, db: LearningHubDB = getDb()): number {
+  // Runs from before the last re-arm do not count (AFN-002 rule 3): turning a paused rule
+  // back on starts its streak at zero instead of re-pausing it on the next failure.
+  const since = getRule(ruleId, db)?.streakResetAt ?? 0
   const recent = db
     .select({ status: automationRuns.status })
     .from(automationRuns)
-    .where(eq(automationRuns.ruleId, ruleId))
+    .where(and(eq(automationRuns.ruleId, ruleId), gte(automationRuns.startedAt, since)))
     .orderBy(desc(automationRuns.startedAt))
     .limit(50)
     .all()
