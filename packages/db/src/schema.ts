@@ -5814,6 +5814,23 @@ export const courseAccessNotices = table(
   (t) => [index('course_access_notices_course_idx').on(t.courseId, t.userId)],
 )
 export type CourseAccessNoticeRow = typeof courseAccessNotices.$inferSelect
+/** Snoozed notifications (migration 079). `redeliveredAt` set once the item came back. */
+export const notificationSnoozes = table(
+  'notification_snoozes',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    channel: text('channel').notNull(),
+    title: text('title').notNull(),
+    body: text('body').notNull().default(''),
+    actionUrl: text('action_url'),
+    until: text('until').notNull(),
+    redeliveredAt: text('redelivered_at'),
+    createdAt: text('created_at').notNull(),
+    cancelledAt: text('cancelled_at'),
+  },
+  (t) => [index('notification_snoozes_due_idx').on(t.redeliveredAt, t.cancelledAt, t.until)],
+)
+export type NotificationSnoozeRow = typeof notificationSnoozes.$inferSelect
 // ─── Template builder (spec 49, migration 136) ──────────────────────────────
 
 /** One working template document. Device-local (sync.ts SKIP_TABLES). */
