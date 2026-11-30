@@ -1,22 +1,29 @@
 'use client'
 
 /**
- * A widget's settings panel, drawn from its own schema (DSG-600..DSG-603). One row per field in
- * declaration order, the control chosen from the field's type, sections as headings and one
- * advanced group that starts closed. A value outside its bounds is said in one line rather than
- * written, and a field that has left its default offers a reset arrow.
+ * A widget's settings panel, drawn from its own schema (DSG-600..DSG-603).
+ *
+ * One row per field in declaration order, the control chosen from the field's type, sections as
+ * headings and one advanced group that starts closed. A value that does not fit its field is said
+ * under that field with the sentence its code carries (DSG-602), a save with any problem is
+ * blocked and carries the count, and the person's typed value is never cleared. A field that has
+ * left its default offers a reset arrow.
  */
-import React, { useMemo, useState } from 'react'
+import React, { useMemo, useRef, useState } from 'react'
 import { ChevronDown, RotateCcw } from 'lucide-react'
 import { createTranslator } from '@learning-hub/core/i18n/index'
 import {
   isChangedFromDefault,
   resetValue,
   settingGroups,
-  validateSetting,
   type SettingField,
   type SettingFieldSpec,
 } from '@learning-hub/core/designer/forms'
+import {
+  saveBlockedReason,
+  validateSettings,
+  type SettingError,
+} from '@learning-hub/core/designer/validation'
 import { useStoredSetting } from '@/lib/settings-store'
 import { cx } from '@/ui/cx'
 
@@ -25,18 +32,48 @@ export function SettingsForm({
   value,
   onChange,
   onReset,
+  onSave,
 }: {
   schema: readonly SettingFieldSpec[]
   value: Record<string, unknown>
   onChange: (key: string, next: unknown) => void
   onReset?: (key: string, next: unknown) => void
+  onSave?: () => void
 }) {
   const locale = useStoredSetting<string>('language.locale')
   const { t, dir } = useMemo(() => createTranslator(locale), [locale])
   const [openAdvanced, setOpenAdvanced] = useState(false)
+  const [afterSave, setAfterSave] = useState(false)
+  const formRef = useRef<HTMLElement>(null)
   const groups = useMemo(() => settingGroups(schema), [schema])
+  const report = useMemo(() => validateSettings(schema, value), [schema, value])
+  const blocked = saveBlockedReason(report)
+
+  const focusFirst = () => {
+    const path = report.firstPath
+    if (!path) return
+    const control = formRef.current?.querySelector<HTMLElement>(`#setting-${cssId(path)}`)
+    control?.focus()
+  }
+  const save = () => {
+    setAfterSave(true)
+    if (report.blocked) {
+      focusFirst()
+      return
+    }
+    onSave?.()
+  }
+
   return (
-    <section dir={dir} className="panel w-full rounded-2xl p-3 sm:p-4">
+    <section ref={formRef} dir={dir} className="panel w-full rounded-2xl p-3 sm:p-4">
+      {afterSave && blocked && (
+        <p
+          role="alert"
+          className="mb-2 rounded-xl bg-danger-soft px-3 py-2 text-xs text-danger-text"
+        >
+          {t(blocked.key, { count: String(blocked.count) })}
+        </p>
+      )}
       {groups.map((group, index) => {
         const collapsed = group.advanced && !openAdvanced
         return (
@@ -68,6 +105,7 @@ export function SettingsForm({
                     key={row.spec.key}
                     row={row}
                     value={value[row.spec.key]}
+                    error={report.errors.find((found) => found.path === row.spec.key)}
                     onChange={onChange}
                     onReset={onReset}
                     t={t}
@@ -78,41 +116,83 @@ export function SettingsForm({
           </div>
         )
       })}
+      {onSave && (
+        <div className="mt-3 flex justify-end">
+          <button
+            type="button"
+            onClick={save}
+            aria-disabled={report.blocked}
+            aria-describedby={blocked ? 'settings-blocked-reason' : undefined}
+            className={cx(
+              'rounded-xl px-3 py-1.5 text-sm font-medium',
+              report.blocked
+                ? 'cursor-not-allowed bg-neutral-900/5 text-tertiary dark:bg-white/10'
+                : 'bg-(--ac-mid) text-white hover:brightness-105',
+            )}
+          >
+            {t('designer.settings.save')}
+          </button>
+          {blocked && (
+            <span id="settings-blocked-reason" className="sr-only">
+              {t(blocked.key, { count: String(blocked.count) })}
+            </span>
+          )}
+        </div>
+      )}
     </section>
   )
+}
+
+function cssId(path: string): string {
+  return path.replace(/[^a-zA-Z0-9_-]/g, '-')
 }
 
 function SettingRow({
   row,
   value,
+  error,
   onChange,
   onReset,
   t,
 }: {
   row: SettingField
   value: unknown
+  error?: SettingError
   onChange: (key: string, next: unknown) => void
   onReset?: (key: string, next: unknown) => void
   t: ReturnType<typeof createTranslator>['t']
 }) {
-  const [said, setSaid] = useState(false)
+  // Rule 1: a field speaks up on blur, and on every change after its first error.
+  const [touched, setTouched] = useState(false)
+  const [typed, setTyped] = useState(false)
   const spec = row.spec
+  const id = `setting-${cssId(spec.key)}`
+  const describedBy = error ? `${id}-error` : undefined
+  const showing = error && (touched || typed) ? error : undefined
   const send = (next: unknown) => {
-    const check = validateSetting(spec, next)
-    setSaid(!check.ok)
-    if (check.ok) onChange(spec.key, check.value)
+    if (!typed) setTyped(true)
+    onChange(spec.key, next)
   }
   const changed = isChangedFromDefault(spec, value)
   return (
     <div className="flex flex-wrap items-center gap-2 rounded-xl px-2 py-1.5 hover:bg-neutral-900/[0.03] dark:hover:bg-white/[0.04]">
       <label
-        htmlFor={`setting-${spec.key}`}
+        htmlFor={id}
         className="min-w-0 flex-1 text-sm text-body"
         title={spec.help ? t(spec.help) : undefined}
       >
         {t(spec.label)}
       </label>
-      <Control id={`setting-${spec.key}`} row={row} value={value} send={send} t={t} />
+      <Control
+        id={id}
+        row={row}
+        value={value}
+        send={send}
+        describedBy={describedBy}
+        invalid={showing !== undefined}
+        onBlur={() => setTouched(true)}
+        t={t}
+      />
       {changed && (
         <button
           type="button"
@@ -123,13 +203,19 @@ function SettingRow({
           <RotateCcw className="h-4 w-4" aria-hidden />
         </button>
       )}
-      {said && (
-        <p role="alert" className="w-full text-xs text-danger-text">
-          {t('designer.settings.invalid')}
+      {showing && (
+        <p id={`${id}-error`} role="alert" className="w-full text-xs text-danger-text">
+          {t(showing.messageKey, paramsFor(showing))}
         </p>
       )}
     </div>
   )
+}
+
+function paramsFor(found: SettingError): Record<string, string> {
+  const out: Record<string, string> = {}
+  for (const [key, value] of Object.entries(found.params ?? {})) out[key] = String(value)
+  return out
 }
 
 function Control({
@@ -137,17 +223,26 @@ function Control({
   row,
   value,
   send,
+  describedBy,
+  invalid,
+  onBlur,
   t,
 }: {
   id: string
   row: SettingField
   value: unknown
   send: (next: unknown) => void
+  describedBy?: string
+  invalid: boolean
+  onBlur: () => void
   t: ReturnType<typeof createTranslator>['t']
 }) {
   const spec = row.spec
-  const shared =
-    'min-w-0 rounded-xl px-2 py-1.5 text-sm text-body outline-none focus-visible:ring-2 focus-visible:ring-(--ac-mid)'
+  const shared = cx(
+    'min-w-0 rounded-xl px-2 py-1.5 text-sm text-body outline-none focus-visible:ring-2 focus-visible:ring-(--ac-mid)',
+    invalid && 'ring-1 ring-danger-text',
+  )
+  const a11y = { 'aria-describedby': describedBy, 'aria-invalid': invalid || undefined }
   if (row.control === 'switch')
     return (
       <button
@@ -155,10 +250,12 @@ function Control({
         type="button"
         role="switch"
         aria-checked={value === true}
+        {...a11y}
         onClick={() => send(value !== true)}
         className={cx(
           'h-6 w-11 shrink-0 rounded-full transition-colors duration-200',
           value === true ? 'bg-(--ac-mid)' : 'bg-neutral-300 dark:bg-(--hub-border)',
+          invalid && 'ring-1 ring-danger-text',
         )}
       >
         <span
@@ -175,6 +272,8 @@ function Control({
       <select
         id={id}
         value={typeof value === 'string' ? value : ''}
+        {...a11y}
+        onBlur={onBlur}
         onChange={(event) => send(event.target.value)}
         className={cx(shared, 'max-w-40 bg-neutral-900/5 dark:bg-white/10')}
       >
@@ -194,6 +293,8 @@ function Control({
         min={spec.min}
         max={spec.max}
         step={spec.step ?? 1}
+        {...a11y}
+        onBlur={onBlur}
         onChange={(event) => send(Number(event.target.value))}
         className={cx(shared, 'w-24 bg-neutral-900/5 text-end dark:bg-white/10')}
       />
@@ -204,6 +305,8 @@ function Control({
         id={id}
         type="date"
         value={typeof value === 'string' ? value : ''}
+        {...a11y}
+        onBlur={onBlur}
         onChange={(event) => send(event.target.value)}
         className={cx(shared, 'bg-neutral-900/5 dark:bg-white/10')}
       />
@@ -215,6 +318,8 @@ function Control({
         type="text"
         value={typeof value === 'string' ? value : ''}
         aria-label={t('designer.settings.token')}
+        {...a11y}
+        onBlur={onBlur}
         onChange={(event) => send(event.target.value)}
         className={cx(shared, 'w-32 bg-neutral-900/5 font-mono text-xs dark:bg-white/10')}
       />
@@ -224,6 +329,8 @@ function Control({
       id={id}
       type="text"
       value={typeof value === 'string' ? value : ''}
+      {...a11y}
+      onBlur={onBlur}
       onChange={(event) => send(event.target.value)}
       className={cx(shared, 'w-40 bg-neutral-900/5 dark:bg-white/10')}
     />
