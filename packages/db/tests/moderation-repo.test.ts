@@ -168,10 +168,20 @@ describe('a correction', () => {
     expect(history[0]).toMatchObject({ oldValue: 14, newValue: 6, reason: 'arithmetic_error' })
     expect(history[0]!.oldReleasedAt).toBeGreaterThan(0)
     expect(
-      mod.correctMark(submissionId, { newValue: 6, reason: 'other', note: 'same', actorId: 'teacher' }),
+      mod.correctMark(submissionId, {
+        newValue: 6,
+        reason: 'other',
+        note: 'same',
+        actorId: 'teacher',
+      }),
     ).toMatchObject({ ok: false, code: 'same_value' })
     expect(
-      mod.correctMark(submissionId, { newValue: 5, reason: 'nonsense', note: 'x', actorId: 'teacher' }),
+      mod.correctMark(submissionId, {
+        newValue: 5,
+        reason: 'nonsense',
+        note: 'x',
+        actorId: 'teacher',
+      }),
     ).toMatchObject({ ok: false, code: 'reason_required' })
   })
 })
