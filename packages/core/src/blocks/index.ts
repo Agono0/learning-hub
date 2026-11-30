@@ -25,6 +25,7 @@ export {
 export * from './markdown'
 export * from './live-preview'
 export * from './document-history'
+export * from './checklist'
 
 function buildDefaultRegistry(): BlockRegistry {
   const registry = createRegistry()

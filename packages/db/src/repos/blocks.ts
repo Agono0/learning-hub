@@ -11,6 +11,8 @@
 import { eq, sql } from 'drizzle-orm'
 import {
   BlockOpError,
+  appendChecklistItem,
+  checklistEnter,
   childrenOf,
   checkIntegrity,
   convertBlock,
@@ -21,8 +23,10 @@ import {
   parseBlock,
   restoreBlock,
   serializeBlock,
+  setChecklistItemChecked,
   sortSiblings,
   toBlockMap,
+  toggleChecklistItem,
   updateBlock,
   type Block,
   type BlockMap,
@@ -30,6 +34,7 @@ import {
   type InsertInput,
   type OpResult,
   type Runs,
+  textToRuns,
 } from '@learning-hub/core/blocks/index'
 import { getDb, type LearningHubDB } from '../index'
 import { workspaceBlocks, workspacePageBodies, workspacePages } from '../schema'
@@ -397,4 +402,73 @@ export function reuseBlockIds(previous: readonly Block[], next: readonly Block[]
   }
   walk(null, null)
   return out
+}
+
+/**
+ * Checklist blocks (spec 06.97). A checklist is one `checklist` block whose children are `to_do`
+ * items, so these three calls are the whole write path a tick needs and each one writes only the
+ * blocks it changed: one press is one row update, which is one undo step.
+ */
+
+/** Append one item at the end of the checklist. Refused with `checklist-full` at 100 items. */
+export function appendChecklistPageItem(
+  pageId: string,
+  input: { id: string; checklistId: string; text?: string },
+  opts: { db?: LearningHubDB; now?: number } = {},
+): Block[] {
+  return applyOp(pageId, opts.db, (blocks) =>
+    appendChecklistItem(defaultRegistry, blocks, {
+      id: input.id,
+      pageId,
+      checklistId: input.checklistId,
+      text: input.text === undefined ? undefined : textToRuns(input.text),
+      now: opts.now,
+    }),
+  )
+}
+
+/** Tick or untick one item. */
+export function setChecklistPageItemChecked(
+  pageId: string,
+  itemId: string,
+  checked: boolean,
+  opts: { db?: LearningHubDB; now?: number } = {},
+): Block[] {
+  return applyOp(pageId, opts.db, (blocks) =>
+    setChecklistItemChecked(defaultRegistry, blocks, itemId, checked, opts.now),
+  )
+}
+
+/** Flip one item's tick, which is what a press on its box does. */
+export function toggleChecklistPageItem(
+  pageId: string,
+  itemId: string,
+  opts: { db?: LearningHubDB; now?: number } = {},
+): Block[] {
+  return applyOp(pageId, opts.db, (blocks) =>
+    toggleChecklistItem(defaultRegistry, blocks, itemId, opts.now),
+  )
+}
+
+/**
+ * Return in an item: the next item is inserted directly after it, and an empty item ends the list
+ * with nothing written. The outcome carries the new item's id so the caller can put the cursor in it.
+ */
+export function enterChecklistPageItem(
+  pageId: string,
+  input: { itemId: string; id: string },
+  opts: { db?: LearningHubDB; now?: number } = {},
+): { changed: Block[]; nextItemId: string | null } {
+  let nextItemId: string | null = null
+  const changed = applyOp(pageId, opts.db, (blocks) => {
+    const outcome = checklistEnter(defaultRegistry, blocks, {
+      itemId: input.itemId,
+      newItemId: input.id,
+      now: opts.now,
+    })
+    if (outcome.kind === 'end') return { blocks: new Map(blocks), changed: [] }
+    nextItemId = outcome.itemId
+    return outcome.result
+  })
+  return { changed, nextItemId }
 }

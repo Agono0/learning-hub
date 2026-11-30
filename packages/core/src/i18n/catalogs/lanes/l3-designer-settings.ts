@@ -193,6 +193,16 @@ export const en: Record<string, string> = {
   'settings.calendar.feeds.name': 'Name',
   'settings.calendar.feeds.on': 'On',
   'settings.calendar.feeds.off': 'Off',
+  'designer.checklist.label': 'Checklist',
+  'designer.checklist.empty': 'Nothing on this list yet.',
+  'designer.checklist.addItem': 'Add an item',
+  'designer.checklist.itemPlaceholder': 'Item',
+  'designer.checklist.itemLabel': 'Item {n}',
+  'designer.checklist.toggleLabel': 'Tick item {n}',
+  'designer.checklist.full': 'A checklist holds at most {max} items.',
+  'designer.checklist.readOnly': 'This page is read only, so the boxes do not respond.',
+  'designer.checklist.loadFailed': 'The list did not load.',
+  'designer.checklist.writeFailed': 'That change did not save.',
 }
 
 export const ar: Record<string, string> = {
@@ -379,4 +389,14 @@ export const ar: Record<string, string> = {
   'settings.calendar.feeds.name': 'الاسم',
   'settings.calendar.feeds.on': 'مفعّل',
   'settings.calendar.feeds.off': 'متوقف',
+  'designer.checklist.label': 'قائمة تحقق',
+  'designer.checklist.empty': 'لا شيء في هذه القائمة بعد.',
+  'designer.checklist.addItem': 'إضافة عنصر',
+  'designer.checklist.itemPlaceholder': 'عنصر',
+  'designer.checklist.itemLabel': 'العنصر {n}',
+  'designer.checklist.toggleLabel': 'تأشير العنصر {n}',
+  'designer.checklist.full': 'تحتوي قائمة التحقق على {max} عنصرًا كحد أقصى.',
+  'designer.checklist.readOnly': 'هذه الصفحة للقراءة فقط، لذا لا تستجيب المربعات.',
+  'designer.checklist.loadFailed': 'لم يتم تحميل القائمة.',
+  'designer.checklist.writeFailed': 'لم يُحفظ هذا التغيير.',
 }

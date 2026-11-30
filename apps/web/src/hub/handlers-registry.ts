@@ -237,6 +237,7 @@ import * as pagesIdGraph from '../server/handlers/pages/[id]/graph/route'
 import * as pagesIdMentions from '../server/handlers/pages/[id]/mentions/route'
 import * as pagesIdLinks from '../server/handlers/pages/[id]/links/route'
 import * as pagesIdAnchors from '../server/handlers/pages/[id]/anchors/route'
+import * as pagesIdBlocks from '../server/handlers/pages/[id]/blocks/route'
 import * as pagesMove from '../server/handlers/pages/[id]/move/route'
 import * as pagesRestore from '../server/handlers/pages/[id]/restore/route'
 import * as pagesHistory from '../server/handlers/pages/[id]/history/route'
@@ -626,6 +627,7 @@ add('pages/[id]/graph', pagesIdGraph)
 add('pages/[id]/mentions', pagesIdMentions)
 add('pages/[id]/links', pagesIdLinks)
 add('pages/[id]/anchors', pagesIdAnchors)
+add('pages/[id]/blocks', pagesIdBlocks)
 add('pages/[id]/move', pagesMove)
 add('pages/[id]/restore', pagesRestore)
 // The literal `diff` segment is registered before `[version]`: both are dynamic routes, so the

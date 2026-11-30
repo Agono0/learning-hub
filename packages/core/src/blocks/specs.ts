@@ -175,6 +175,19 @@ export const BUILTIN_SPECS: readonly BlockSpec[] = [
     toPlainText: (b) => (typeof b.props.tex === 'string' ? b.props.tex : ''),
   },
   {
+    type: 'checklist',
+    label: 'Checklist',
+    icon: 'list-checks',
+    keywords: ['checklist', 'items', 'boxes', 'tick', 'check'],
+    // Items live as `to_do` children, so an item holds words and one tick and nothing else (DSG-9704).
+    propsSchema: z.object({}),
+    defaultProps: {},
+    holdsText: false,
+    allowsChildren: true,
+    allowedChildren: ['to_do'],
+    markdown: { carrierOnly: true },
+  },
+  {
     type: 'image',
     label: 'Image',
     icon: 'image',
