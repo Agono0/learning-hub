@@ -12,6 +12,7 @@ import {
   normalizeTag,
   pagesWithTag,
   renameTagInText,
+  renameTagInProperty,
   suggestTags,
   tagAncestors,
   tagLeaf,
@@ -222,6 +223,29 @@ describe('tag suggestions and rename', () => {
     })
     it('still reads a tag right next to a link', () => {
       expect(keys('[[#Intro]] #one [[#Two]] #two')).toEqual(['one', 'two'])
+    })
+  })
+
+  describe('renameTagInProperty', () => {
+    it('renames a tag and the tags below it in a list, keeping the hash', () => {
+      const r = renameTagInProperty(['a', '#a/b', 'other'], 'a', 'x/y')
+      expect(r.value).toEqual(['x/y', '#x/y/b', 'other'])
+      expect(r.changed).toBe(2)
+    })
+    it('keeps a string a string', () => {
+      expect(renameTagInProperty('a, b', 'a', 'c')).toEqual({ value: 'c, b', changed: 1 })
+    })
+    it('merges when the new name already exists', () => {
+      expect(renameTagInProperty(['a', 'b'], 'a', 'b')).toEqual({ value: ['b'], changed: 1 })
+    })
+    it('leaves other values alone and ignores a bad target', () => {
+      const list = ['z']
+      expect(renameTagInProperty(list, 'a', 'c').value).toBe(list)
+      expect(renameTagInProperty(7, 'a', 'c')).toEqual({ value: 7, changed: 0 })
+      expect(renameTagInProperty(['a'], 'a', '123').changed).toBe(0)
+    })
+    it('does not touch a tag that only shares a prefix', () => {
+      expect(renameTagInProperty(['ab'], 'a', 'c').changed).toBe(0)
     })
   })
 })

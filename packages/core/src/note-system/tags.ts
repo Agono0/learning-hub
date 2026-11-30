@@ -406,3 +406,43 @@ export function renameTagInText(
   }
   return { text: out, changed }
 }
+
+/**
+ * Renames a tag, and every tag below it, inside the `tags` property of a page. A list stays a
+ * list and a comma or space separated string stays a string. An entry keeps a leading `#` when
+ * it had one. Two entries that end up the same tag (a rename onto a tag the page already has, a
+ * merge) collapse into one. Returns the new value and how many entries changed; the value is the
+ * input itself when nothing changed.
+ */
+export function renameTagInProperty(
+  value: unknown,
+  from: string,
+  to: string,
+): { value: unknown; changed: number } {
+  const f = normalizeTag(from)
+  const t = to.replace(/^#+/, '').trim()
+  if (!f || !isValidTag(t)) return { value, changed: 0 }
+  const isList = Array.isArray(value)
+  if (!isList && typeof value !== 'string') return { value, changed: 0 }
+  const items: string[] = isList
+    ? (value as unknown[]).filter((v): v is string => typeof v === 'string')
+    : (value as string).split(/[\s,]+/).filter(Boolean)
+  let changed = 0
+  const renamed = items.map((raw) => {
+    const hash = raw.trim().startsWith('#') ? '#' : ''
+    const cleaned = raw.trim().replace(/^#+/, '')
+    if (!cleaned || !isValidTag(cleaned) || !isTagWithin(normalizeTag(cleaned), f)) return raw
+    const rest = cleaned.split('/').slice(f.split('/').length).join('/')
+    changed += 1
+    return hash + (rest ? `${t}/${rest}` : t)
+  })
+  if (changed === 0) return { value, changed: 0 }
+  const seen = new Set<string>()
+  const unique = renamed.filter((raw) => {
+    const key = normalizeTag(raw.replace(/^#+/, '')) || raw
+    if (seen.has(key)) return false
+    seen.add(key)
+    return true
+  })
+  return { value: isList ? unique : unique.join(', '), changed }
+}
