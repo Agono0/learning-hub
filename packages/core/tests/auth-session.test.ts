@@ -11,7 +11,7 @@ import {
   SESSION_STALE_DAYS,
   SESSION_WARN_MINUTES,
   canEndSession,
-  isStale,
+  isSessionStale,
   listSessions,
   requestDecision,
   revokedByMembershipRemoval,
@@ -174,8 +174,8 @@ describe('the list', () => {
 
   it('treats no activity for thirty days as stale', () => {
     const quiet = session({ lastSeenAt: new Date(NOW - SESSION_STALE_DAYS * DAY).toISOString() })
-    expect(isStale(quiet, NOW)).toBe(true)
-    expect(isStale(session(), NOW)).toBe(false)
+    expect(isSessionStale(quiet, NOW)).toBe(true)
+    expect(isSessionStale(session(), NOW)).toBe(false)
   })
 })
 

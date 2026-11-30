@@ -132,7 +132,7 @@ export function requestDecision(
 }
 
 /** PRM-353 rule 3: no activity for 30 days. */
-export function isStale(session: AuthSession, nowMs: number): boolean {
+export function isSessionStale(session: AuthSession, nowMs: number): boolean {
   const seen = Date.parse(session.lastSeenAt)
   if (!Number.isFinite(seen)) return false
   return nowMs - seen >= SESSION_STALE_DAYS * DAY_MS
@@ -168,7 +168,7 @@ export function listSessions(
     ...s,
     current: currentId !== null && s.id === currentId,
     state: sessionState(s, nowMs),
-    stale: isStale(s, nowMs),
+    stale: isSessionStale(s, nowMs),
     minutesLeft: warnMinutesLeft(s, nowMs),
   }))
   const rank = (row: AuthSessionRow) => (row.stale || row.state !== 'active' ? 1 : 0)
