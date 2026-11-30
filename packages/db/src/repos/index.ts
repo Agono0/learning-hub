@@ -129,3 +129,4 @@ export { applyStoredPageRetention, planStoredPageRetention } from './page-histor
 export * from './page-slugs'
 export * from './page-audit'
 export * from './page-link-annotations'
+export * from './backup-schedule'

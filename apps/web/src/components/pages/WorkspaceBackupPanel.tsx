@@ -1,6 +1,6 @@
 'use client'
-import React, { useState } from 'react'
-import { apiSend } from '@/lib/transport'
+import React, { useCallback, useEffect, useState } from 'react'
+import { apiGet, apiSend } from '@/lib/transport'
 import type { Translate } from './SuggestionPanel'
 
 const FALLBACK: Record<string, string> = {
@@ -22,6 +22,21 @@ const FALLBACK: Record<string, string> = {
   'backup.workspace.reason-no-manifest': 'the file is not a backup',
   'backup.workspace.reason-unverified': 'the file does not match its manifest',
   'backup.workspace.reason-empty': 'the file has no pages',
+  'backup.workspace.schedule': 'Scheduled backups',
+  'backup.workspace.schedule-on': 'Back up on a schedule',
+  'backup.workspace.frequency': 'How often',
+  'backup.workspace.frequency-daily': 'Every day',
+  'backup.workspace.frequency-weekly': 'Every week',
+  'backup.workspace.frequency-monthly': 'Every month',
+  'backup.workspace.hour': 'At hour',
+  'backup.workspace.keep': 'Files to keep',
+  'backup.workspace.destination': 'Folder',
+  'backup.workspace.destination-hint':
+    'Where the files go. Leave empty to keep them on this machine.',
+  'backup.workspace.next-run': 'Next run: {when}',
+  'backup.workspace.schedule-saved': 'Schedule saved.',
+  'backup.workspace.schedule-failed': 'The schedule did not save.',
+  'backup.workspace.destination-problem': 'That folder cannot be used: {problem}.',
 }
 
 const t0: Translate = (key, params) => {
@@ -41,6 +56,15 @@ export interface VerifyReportRow {
   problems: { path: string; problem: 'missing' | 'corrupt' }[]
 }
 
+export interface BackupScheduleRow {
+  enabled: boolean
+  frequency: 'daily' | 'weekly' | 'monthly'
+  hour: number
+  keep: number
+  destination: string
+  nextRunAt: number | null
+}
+
 export interface WorkspaceBackupViewProps {
   report?: VerifyReportRow | null
   restored?: number | null
@@ -49,6 +73,10 @@ export interface WorkspaceBackupViewProps {
   error?: string | null
   onVerify?: (file: File) => void
   onRestore?: (file: File) => void
+  schedule?: BackupScheduleRow | null
+  scheduleSaved?: string | null
+  scheduleError?: string | null
+  onSchedule?: (patch: Partial<BackupScheduleRow>) => void
   t?: Translate
 }
 
@@ -61,6 +89,10 @@ export function WorkspaceBackupView({
   error = null,
   onVerify,
   onRestore,
+  schedule = null,
+  scheduleSaved = null,
+  scheduleError = null,
+  onSchedule,
   t = t0,
 }: WorkspaceBackupViewProps) {
   return (
@@ -120,6 +152,89 @@ export function WorkspaceBackupView({
           })}
         </p>
       ) : null}
+      {schedule ? (
+        <div className="space-y-2 border-t pt-3" data-testid="backup-schedule">
+          <h3 className="text-sm font-medium">{t('backup.workspace.schedule')}</h3>
+          {scheduleSaved ? (
+            <p role="status" className="text-xs text-emerald-700">
+              {scheduleSaved}
+            </p>
+          ) : null}
+          {scheduleError ? (
+            <p role="alert" className="text-xs text-rose-600">
+              {scheduleError}
+            </p>
+          ) : null}
+          <label className="flex items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={schedule.enabled}
+              onChange={(e) => onSchedule?.({ enabled: e.target.checked })}
+            />
+            {t('backup.workspace.schedule-on')}
+          </label>
+          <label className="block text-sm" htmlFor="backup-frequency">
+            {t('backup.workspace.frequency')}
+            <select
+              id="backup-frequency"
+              className="ms-2 min-h-11 rounded border px-2 text-sm"
+              value={schedule.frequency}
+              onChange={(e) =>
+                onSchedule?.({ frequency: e.target.value as BackupScheduleRow['frequency'] })
+              }
+            >
+              <option value="daily">{t('backup.workspace.frequency-daily')}</option>
+              <option value="weekly">{t('backup.workspace.frequency-weekly')}</option>
+              <option value="monthly">{t('backup.workspace.frequency-monthly')}</option>
+            </select>
+          </label>
+          <label className="block text-sm" htmlFor="backup-hour">
+            {t('backup.workspace.hour')}
+            <input
+              id="backup-hour"
+              type="number"
+              min={0}
+              max={23}
+              className="ms-2 min-h-11 w-20 rounded border px-2 text-sm"
+              value={schedule.hour}
+              onChange={(e) => onSchedule?.({ hour: Number(e.target.value) })}
+            />
+          </label>
+          <label className="block text-sm" htmlFor="backup-keep">
+            {t('backup.workspace.keep')}
+            <input
+              id="backup-keep"
+              type="number"
+              className="ms-2 min-h-11 w-20 rounded border px-2 text-sm"
+              value={schedule.keep}
+              onChange={(e) => onSchedule?.({ keep: Number(e.target.value) })}
+            />
+          </label>
+          <label className="block text-sm" htmlFor="backup-destination">
+            {t('backup.workspace.destination')}
+            <input
+              id="backup-destination"
+              className="mt-1 min-h-11 w-full rounded border px-2 text-sm"
+              value={schedule.destination}
+              onChange={(e) => onSchedule?.({ destination: e.target.value })}
+              aria-describedby="backup-destination-hint"
+            />
+            <span id="backup-destination-hint" className="block text-xs opacity-60">
+              {t('backup.workspace.destination-hint')}
+            </span>
+          </label>
+          <p className="text-xs opacity-70">
+            {schedule.nextRunAt
+              ? t('backup.workspace.next-run', {
+                  when: new Date(schedule.nextRunAt).toLocaleString('en', {
+                    dateStyle: 'medium',
+                    timeStyle: 'short',
+                  }),
+                })
+              : null}
+          </p>
+        </div>
+      ) : null}
       {busy ? (
         <p role="status" className="text-xs opacity-70">
           {t('backup.workspace.verifying')}
@@ -158,6 +273,43 @@ export function WorkspaceBackupPanel({
   const [refused, setRefused] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [schedule, setSchedule] = useState<BackupScheduleRow | null>(null)
+  const [scheduleSaved, setScheduleSaved] = useState<string | null>(null)
+  const [scheduleError, setScheduleError] = useState<string | null>(null)
+
+  const loadSchedule = useCallback(async () => {
+    if (!workspaceId) return
+    try {
+      const body = await apiGet<{ schedule: BackupScheduleRow }>(
+        `/api/backup/schedule?workspaceId=${encodeURIComponent(workspaceId)}`,
+      )
+      setSchedule(body.schedule)
+    } catch {
+      setScheduleError(translate('backup.workspace.schedule-failed'))
+    }
+  }, [workspaceId, translate])
+
+  useEffect(() => {
+    void loadSchedule()
+  }, [loadSchedule])
+
+  // A field change saves at once: the schedule is one small row, so a Save button adds a step and a way
+  // to lose the edit by navigating away.
+  const saveSchedule = async (patch: Partial<BackupScheduleRow>) => {
+    setScheduleSaved(null)
+    setScheduleError(null)
+    try {
+      const body = await apiSend<{ schedule: BackupScheduleRow; problem?: string }>(
+        `/api/backup/schedule?workspaceId=${encodeURIComponent(workspaceId)}`,
+        'PUT',
+        patch,
+      )
+      setSchedule(body.schedule)
+      setScheduleSaved(translate('backup.workspace.schedule-saved'))
+    } catch {
+      setScheduleError(translate('backup.workspace.schedule-failed'))
+    }
+  }
 
   const verify = async (file: File) => {
     setBusy(true)
@@ -212,6 +364,10 @@ export function WorkspaceBackupPanel({
       error={error}
       onVerify={(file) => void verify(file)}
       onRestore={(file) => void restore(file)}
+      schedule={schedule}
+      scheduleSaved={scheduleSaved}
+      scheduleError={scheduleError}
+      onSchedule={(patch) => void saveSchedule(patch)}
       t={translate}
     />
   )

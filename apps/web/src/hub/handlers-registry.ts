@@ -246,6 +246,7 @@ import * as pagesIdGrants from '../server/handlers/pages/[id]/grants/route'
 import * as linkIndexDiagnostics from '../server/handlers/link-index/diagnostics/route'
 import * as backupRun from '../server/handlers/backup/run/route'
 import * as backupWorkspace from '../server/handlers/backup/workspace/route'
+import * as backupSchedule from '../server/handlers/backup/schedule/route'
 import * as backupRestorePlan from '../server/handlers/backup/restore-plan/route'
 import * as pagesGraphInsights from '../server/handlers/pages/graph/insights/route'
 import * as pagesGraphMetrics from '../server/handlers/pages/graph/metrics/route'
@@ -981,6 +982,7 @@ add('link-index/diagnostics', linkIndexDiagnostics)
 
 add('backup/run', backupRun)
 add('backup/workspace', backupWorkspace)
+add('backup/schedule', backupSchedule)
 add('backup/restore-plan', backupRestorePlan)
 
 add('pages/graph/insights', pagesGraphInsights)

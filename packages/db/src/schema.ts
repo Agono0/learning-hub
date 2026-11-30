@@ -4764,3 +4764,17 @@ export const pageLinkAnnotations = table(
   ],
 )
 export type PageLinkAnnotationRow = typeof pageLinkAnnotations.$inferSelect
+
+/** One backup schedule per workspace (spec 04, migration 089). */
+export const backupSchedules = table('backup_schedules', {
+  workspaceId: text('workspace_id').primaryKey(),
+  enabled: integer('enabled', { mode: 'boolean' }).notNull().default(false),
+  frequency: text('frequency').notNull().default('weekly'),
+  hour: integer('hour').notNull().default(3),
+  keep: integer('keep').notNull().default(7),
+  destination: text('destination').notNull().default(''),
+  lastRunAt: integer('last_run_at'),
+  nextRunAt: integer('next_run_at'),
+  updatedAt: integer('updated_at').notNull(),
+})
+export type BackupScheduleRow = typeof backupSchedules.$inferSelect

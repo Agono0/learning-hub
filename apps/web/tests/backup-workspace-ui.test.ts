@@ -75,3 +75,41 @@ describe('restoring from a backup file', () => {
     expect(html).toContain('the file does not match its manifest')
   })
 })
+
+describe('backup schedule', () => {
+  const schedule = {
+    enabled: true,
+    frequency: 'weekly' as const,
+    hour: 3,
+    keep: 7,
+    destination: '/backups',
+    nextRunAt: Date.UTC(2026, 11, 6, 3),
+  }
+
+  it('shows the schedule fields when there is a schedule', () => {
+    const html = renderToStaticMarkup(
+      React.createElement(WorkspaceBackupView, { schedule, onSchedule: () => {} }),
+    )
+    expect(html).toContain('Scheduled backups')
+    expect(html).toContain('Every week')
+    expect(html).toContain('/backups')
+  })
+
+  it('marks the schedule as on when it is enabled', () => {
+    const html = renderToStaticMarkup(
+      React.createElement(WorkspaceBackupView, { schedule, onSchedule: () => {} }),
+    )
+    expect(html).toMatch(/type="checkbox" checked=""/)
+  })
+
+  it('shows when the next run is', () => {
+    const html = renderToStaticMarkup(
+      React.createElement(WorkspaceBackupView, { schedule, onSchedule: () => {} }),
+    )
+    expect(html).toContain('Next run:')
+  })
+
+  it('shows no schedule block at all when none is loaded', () => {
+    expect(render()).not.toContain('Scheduled backups')
+  })
+})
