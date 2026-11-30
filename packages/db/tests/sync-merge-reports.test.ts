@@ -5,9 +5,12 @@ import { MIGRATIONS, runMigrations } from '../src/migrations'
 import type { RawSqliteHandle } from '../src/index'
 import { backupAll } from '../src/backup'
 import {
+  listMergeConflicts,
   listMergeReports,
   mergeBackupLogged,
+  MERGE_CONFLICT_KEEP,
   MERGE_REPORT_KEEP,
+  recordMergeConflicts,
   recordMergeReport,
 } from '../src/sync-report'
 
@@ -107,5 +110,65 @@ describe('sync merge report log (migration 082)', () => {
     expect(ids).not.toContain('foreign-1')
     expect(ids).toHaveLength(1)
     sqlite.close()
+  })
+})
+
+describe('merge conflict log (migration 083)', () => {
+  function seedSettings(raw: RawSqliteHandle, theme: string, updatedAt: string) {
+    raw.prepare(`DELETE FROM "user_settings"`).run()
+    raw
+      .prepare(
+        `INSERT INTO "user_settings" ("id","session_minutes","updated_at") VALUES ('default',?,?)`,
+      )
+      .run(theme === 'a' ? 11 : 37, updatedAt)
+  }
+
+  it('records who won and which columns differed, without values', async () => {
+    const a = createDb()
+    const b = createDb()
+    seedSettings(a.raw, 'a', '2026-01-01T00:00:00.000Z')
+    seedSettings(b.raw, 'b', '2026-02-01T00:00:00.000Z')
+    const olderSnapshot = backupAll(a.raw)
+    // b is newer: merging b into a, the incoming side wins.
+    await mergeBackupLogged(backupAll(b.raw), 'cloud-pull', a.raw)
+    const [c] = listMergeConflicts(10, a.raw)
+    expect(c).toMatchObject({
+      table: 'user_settings',
+      winner: 'incoming',
+      incomingAt: '2026-02-01T00:00:00.000Z',
+      localAt: '2026-01-01T00:00:00.000Z',
+    })
+    expect(c!.columns).toContain('session_minutes')
+    expect(Object.values({ ...c, id: '', reportId: '' }).join('|')).not.toMatch(/\b37\b/)
+    // Merging the older a into b: the local side wins.
+    await mergeBackupLogged(olderSnapshot, 'cloud-pull', b.raw)
+    expect(listMergeConflicts(10, b.raw)[0]).toMatchObject({ winner: 'local' })
+    a.sqlite.close()
+    b.sqlite.close()
+  })
+
+  it('logs nothing when both devices already agree', async () => {
+    const a = createDb()
+    seedSettings(a.raw, 'a', '2026-01-01T00:00:00.000Z')
+    await mergeBackupLogged(backupAll(a.raw), 'restore-merge', a.raw)
+    expect(listMergeConflicts(10, a.raw)).toHaveLength(0)
+    a.sqlite.close()
+  })
+
+  it('prunes to the newest MERGE_CONFLICT_KEEP rows', () => {
+    const a = createDb()
+    const rows = Array.from({ length: MERGE_CONFLICT_KEEP + 3 }, (_, i) => ({
+      table: 't',
+      winner: 'local' as const,
+      columns: ['x'],
+      incomingAt: String(i),
+      localAt: '0',
+    }))
+    recordMergeConflicts(rows.slice(0, 400), null, a.raw, 1)
+    recordMergeConflicts(rows.slice(0, 400), 'r', a.raw, 2)
+    const all = listMergeConflicts(10_000, a.raw)
+    expect(all).toHaveLength(MERGE_CONFLICT_KEEP)
+    expect(all[0]!.at).toBe(2)
+    a.sqlite.close()
   })
 })

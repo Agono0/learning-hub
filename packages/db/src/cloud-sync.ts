@@ -709,6 +709,7 @@ export async function executeCloudSync(opts: {
       'db_values',
       'db_views',
       'sync_merge_reports',
+      'sync_merge_conflicts',
     ]) {
       delete snapshot.tables[table]
     }

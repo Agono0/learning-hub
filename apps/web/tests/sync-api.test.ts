@@ -124,4 +124,15 @@ describe('Sync API Handler (/api/sync)', () => {
     expect(data.reports).toHaveLength(1)
     expect(data.reports[0]).toMatchObject({ at: 20, ok: false })
   })
+
+  it('GET /api/sync?view=merge-conflicts lists LWW decisions, metadata only', async () => {
+    M.db.recordMergeConflicts(
+      [{ table: 'quotes', winner: 'local', columns: ['text'], incomingAt: '1', localAt: '2' }],
+      null,
+    )
+    const res = await M.sync.GET(new Request('http://localhost/api/sync?view=merge-conflicts'))
+    expect(res.status).toBe(200)
+    const data = (await res.json()) as { conflicts: { table: string; columns: string[] }[] }
+    expect(data.conflicts[0]).toMatchObject({ table: 'quotes', columns: ['text'] })
+  })
 })

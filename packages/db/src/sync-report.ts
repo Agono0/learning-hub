@@ -7,7 +7,7 @@
  */
 import { randomUUID } from 'node:crypto'
 import { getRawDb, type RawSqliteHandle } from './index'
-import { mergeBackup, type MergeResult } from './sync'
+import { mergeBackup, type MergeConflict, type MergeResult } from './sync'
 
 export type MergeReportSource = 'restore-merge' | 'cloud-pull' | 'cloud-sync'
 
@@ -118,6 +118,78 @@ export function listMergeReports(limit = 50, raw: RawSqliteHandle = getRawDb()):
   return rows.map(toReport)
 }
 
+export interface StoredMergeConflict extends MergeConflict {
+  id: string
+  reportId: string | null
+  at: number
+}
+
+/** Newest conflict rows kept. */
+export const MERGE_CONFLICT_KEEP = 500
+
+export function recordMergeConflicts(
+  conflicts: readonly MergeConflict[],
+  reportId: string | null,
+  raw: RawSqliteHandle = getRawDb(),
+  at: number = Date.now(),
+): number {
+  if (conflicts.length === 0) return 0
+  const ins = raw.prepare(
+    `INSERT INTO "sync_merge_conflicts"
+     ("id","report_id","at","table_name","winner","columns","incoming_at","local_at")
+     VALUES (?,?,?,?,?,?,?,?)`,
+  )
+  for (const c of conflicts.slice(0, MERGE_CONFLICT_KEEP)) {
+    ins.run(
+      randomUUID(),
+      reportId,
+      at,
+      c.table,
+      c.winner,
+      JSON.stringify(c.columns),
+      c.incomingAt,
+      c.localAt,
+    )
+  }
+  raw
+    .prepare(
+      `DELETE FROM "sync_merge_conflicts" WHERE "id" NOT IN
+       (SELECT "id" FROM "sync_merge_conflicts" ORDER BY "at" DESC, "rowid" DESC LIMIT ?)`,
+    )
+    .run(MERGE_CONFLICT_KEEP)
+  return Math.min(conflicts.length, MERGE_CONFLICT_KEEP)
+}
+
+/** Newest first. The limit is clamped to 1..MERGE_CONFLICT_KEEP. */
+export function listMergeConflicts(
+  limit = 100,
+  raw: RawSqliteHandle = getRawDb(),
+): StoredMergeConflict[] {
+  const n = Math.min(MERGE_CONFLICT_KEEP, Math.max(1, Math.floor(limit) || 1))
+  const rows = raw
+    .prepare(`SELECT * FROM "sync_merge_conflicts" ORDER BY "at" DESC, "rowid" DESC LIMIT ?`)
+    .all(n) as {
+    id: string
+    report_id: string | null
+    at: number
+    table_name: string
+    winner: string
+    columns: string
+    incoming_at: string
+    local_at: string
+  }[]
+  return rows.map((r) => ({
+    id: r.id,
+    reportId: r.report_id,
+    at: r.at,
+    table: r.table_name,
+    winner: r.winner === 'incoming' ? 'incoming' : 'local',
+    columns: JSON.parse(r.columns) as string[],
+    incomingAt: r.incoming_at,
+    localAt: r.local_at,
+  }))
+}
+
 /** Runs mergeBackup and logs the outcome. The original result or error is returned or rethrown. */
 export async function mergeBackupLogged(
   data: unknown,
@@ -125,8 +197,13 @@ export async function mergeBackupLogged(
   raw: RawSqliteHandle = getRawDb(),
 ): Promise<MergeResult & { reportId: string | null }> {
   let result: MergeResult
+  const conflicts: MergeConflict[] = []
   try {
-    result = await mergeBackup(data, raw)
+    result = await mergeBackup(data, raw, {
+      onConflict: (c) => {
+        if (conflicts.length < MERGE_CONFLICT_KEEP) conflicts.push(c)
+      },
+    })
   } catch (err) {
     try {
       recordMergeReport({ source, error: err instanceof Error ? err.message : String(err) }, raw)
@@ -138,6 +215,7 @@ export async function mergeBackupLogged(
   let reportId: string | null = null
   try {
     reportId = recordMergeReport({ source, result }, raw).id
+    recordMergeConflicts(conflicts, reportId, raw)
   } catch {
     // A failed log write does not undo a merge that already committed.
   }

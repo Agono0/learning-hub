@@ -4226,3 +4226,20 @@ export const syncMergeReports = table('sync_merge_reports', {
   error: text('error'),
 })
 export type SyncMergeReportRow = typeof syncMergeReports.$inferSelect
+
+/**
+ * One row per last-write-wins decision where two devices held different content for the same
+ * record. Metadata only: the table, which side won, the differing column names (never values) and
+ * both timestamps. Device-local (sync.ts SKIP_TABLES). Pruned to the newest 500.
+ */
+export const syncMergeConflicts = table('sync_merge_conflicts', {
+  id: text('id').primaryKey(),
+  reportId: text('report_id'),
+  at: integer('at').notNull(),
+  tableName: text('table_name').notNull(),
+  winner: text('winner').notNull(),
+  columns: text('columns', { mode: 'json' }).$type<string[]>().notNull(),
+  incomingAt: text('incoming_at').notNull(),
+  localAt: text('local_at').notNull(),
+})
+export type SyncMergeConflictRow = typeof syncMergeConflicts.$inferSelect

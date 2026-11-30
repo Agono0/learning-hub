@@ -12,6 +12,7 @@ import { networkFetch } from '@learning-hub/ai-adapters'
 import {
   executeCloudSync,
   getSyncConfig,
+  listMergeConflicts,
   listMergeReports,
   listSyncDevices,
   saveSyncConfig,
@@ -47,6 +48,14 @@ export const GET = withRoute(async (req: Request) => {
     const limit = Number(params.get('limit') ?? 50)
     return Response.json(
       { ok: true, reports: listMergeReports(Number.isFinite(limit) ? limit : 50) },
+      { headers: { 'cache-control': 'no-store' } },
+    )
+  }
+  // ?view=merge-conflicts: last-write-wins decisions with differing content (metadata only).
+  if (params.get('view') === 'merge-conflicts') {
+    const limit = Number(params.get('limit') ?? 100)
+    return Response.json(
+      { ok: true, conflicts: listMergeConflicts(Number.isFinite(limit) ? limit : 100) },
       { headers: { 'cache-control': 'no-store' } },
     )
   }
