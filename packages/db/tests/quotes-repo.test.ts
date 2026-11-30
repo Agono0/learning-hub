@@ -9,9 +9,14 @@ import {
   createGoal,
   createQuote,
   deleteQuote,
+  findDuplicateQuote,
   getDailyQuote,
+  getRandomQuote,
   linkGoalQuote,
   listGoalQuotes,
+  listQuotes,
+  listQuotesForGoal,
+  updateQuote,
 } from '../src/index'
 
 function device() {
@@ -115,5 +120,71 @@ describe('getDailyQuote filtered flag', () => {
     const a = getDailyQuote({ date: '2026-11-09' })
     const b = getDailyQuote({ date: '2026-11-09' })
     expect(a.quote?.id).toBe(b.quote?.id)
+  })
+})
+
+describe('hidden quotes, language and duplicates', () => {
+  it('keeps hidden quotes out of the daily and random picks but in the list', () => {
+    const d = device()
+    setDb(d.db)
+    const keep = createQuote({ text: 'Visible quote', author: 'Author One' })
+    const gone = createQuote({ text: 'Hidden quote', author: 'Author Two' })
+    updateQuote(gone.id, { hidden: true })
+    for (let i = 1; i <= 30; i++) {
+      const day = `2026-04-${String(i).padStart(2, '0')}`
+      expect(getDailyQuote({ date: day }).quote?.id).toBe(keep.id)
+      expect(getRandomQuote()?.id).toBe(keep.id)
+    }
+    expect(
+      listQuotes()
+        .quotes.map((q) => q.id)
+        .sort(),
+    ).toEqual([keep.id, gone.id].sort())
+    expect(listQuotes({ includeHidden: false }).quotes.map((q) => q.id)).toEqual([keep.id])
+  })
+
+  it('returns no daily quote when every quote is hidden', () => {
+    const d = device()
+    setDb(d.db)
+    const q = createQuote({ text: 'Only quote', author: 'Author' })
+    updateQuote(q.id, { hidden: true })
+    expect(getDailyQuote({ date: '2026-04-01' })).toEqual({
+      quote: null,
+      date: '2026-04-01',
+      filtered: false,
+    })
+  })
+
+  it('filters by language and falls back when none match', () => {
+    const d = device()
+    setDb(d.db)
+    const en = createQuote({ text: 'English quote', author: 'Author One' })
+    const ar = createQuote({ text: 'اصبر على ما تريد', author: 'مؤلف', language: 'AR' })
+    expect(listQuotes({ language: 'ar' }).quotes.map((q) => q.id)).toEqual([ar.id])
+    expect(getDailyQuote({ date: '2026-04-01', language: 'ar' })).toMatchObject({
+      quote: { id: ar.id },
+      filtered: true,
+    })
+    expect(getDailyQuote({ date: '2026-04-01', language: 'fr' }).quote).not.toBeNull()
+    expect(en.language).toBe('en')
+  })
+
+  it('finds a duplicate by text and author and skips the row being edited', () => {
+    const d = device()
+    setDb(d.db)
+    const q = createQuote({ text: 'Same words', author: 'Same Person' })
+    expect(findDuplicateQuote(' same  WORDS', 'same person')?.id).toBe(q.id)
+    expect(findDuplicateQuote('Same words', 'Same Person', { exceptId: q.id })).toBeNull()
+    expect(findDuplicateQuote('Same words', 'Other Person')).toBeNull()
+  })
+
+  it('lists goal pins as quote rows and drops a pin whose quote is gone', () => {
+    const d = device()
+    setDb(d.db)
+    const q1 = createQuote({ text: 'Pinned one', author: 'A One' })
+    const g = createGoal({ wish: 'Goal' })
+    linkGoalQuote(g.id, q1.id)
+    linkGoalQuote(g.id, 4242)
+    expect(listQuotesForGoal(g.id).map((q) => q.id)).toEqual([q1.id])
   })
 })

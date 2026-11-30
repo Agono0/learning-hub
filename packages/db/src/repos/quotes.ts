@@ -2,8 +2,14 @@
  * Quotes repository — motivational quotes (seeded or user-added) with historical context,
  * daily deterministic selection (Ryan & Deci's SDT autonomy/motivation), and favorites.
  */
-import { desc, eq } from 'drizzle-orm'
-import { dailyQuote, dayKey, type QuoteLike } from '@learning-hub/core'
+import { desc, eq, inArray } from 'drizzle-orm'
+import {
+  dailyQuote,
+  dayKey,
+  normaliseQuoteTags,
+  quoteDuplicateKey,
+  type QuoteLike,
+} from '@learning-hub/core'
 import { pendingTombstone } from '../sync'
 import { getDb, type LearningHubDB } from '../index'
 import { goals, goalsQuotes, quotes } from '../schema'
@@ -19,6 +25,8 @@ export interface CreateQuoteInput {
   tags?: string[]
   isUserAdded?: boolean
   favorite?: boolean
+  language?: string
+  hidden?: boolean
   createdAt?: string
 }
 
@@ -28,6 +36,8 @@ export interface PatchQuoteInput {
   author?: string
   context?: string | null
   tags?: string[]
+  hidden?: boolean
+  language?: string
 }
 
 /**
@@ -38,6 +48,10 @@ export function listQuotes(
     tag?: string | null
     search?: string | null
     limit?: number
+    /** Only quotes in this language (QTS-603). */
+    language?: string | null
+    /** Hidden quotes are listed by default so the library can unhide them; picks pass false. */
+    includeHidden?: boolean
     db?: LearningHubDB
   } = {},
 ): { quotes: QuoteRow[]; total: number } {
@@ -47,7 +61,12 @@ export function listQuotes(
   const tag = opts.tag?.trim()
   const q = opts.search?.toLowerCase().trim()
 
+  const language = opts.language?.trim().toLowerCase()
+  const includeHidden = opts.includeHidden ?? true
+
   const filtered = rows.filter((r) => {
+    if (!includeHidden && r.hidden) return false
+    if (language && r.language !== language) return false
     if (tag && !(r.tags ?? []).includes(tag)) return false
     if (q && !`${r.text} ${r.author}`.toLowerCase().includes(q)) return false
     return true
@@ -79,21 +98,25 @@ export function getDailyQuote(
     date?: string
     tag?: string | null
     search?: string | null
+    language?: string | null
     db?: LearningHubDB
   } = {},
 ): { quote: QuoteRow | null; date: string; filtered: boolean } {
   const db = opts.db ?? getDb()
   const date = opts.date ?? dayKey(new Date())
   const requested = Boolean(opts.tag?.trim() || opts.search?.trim())
-  const { quotes: filtered, total } = listQuotes({
+  // Hidden quotes never enter the daily pool (QTS-603). A language that matches nothing falls
+  // back to the whole visible library, the same way a tag or search with no match does.
+  const { quotes: filtered } = listQuotes({
     tag: opts.tag,
     search: opts.search,
+    language: opts.language,
+    includeHidden: false,
     db,
   })
 
-  if (total === 0) return { quote: null, date, filtered: false }
-  const matched = requested && filtered.length > 0
-  const pool = filtered.length > 0 ? filtered : listQuotes({ db }).quotes
+  const matched = (requested || Boolean(opts.language?.trim())) && filtered.length > 0
+  const pool = filtered.length > 0 ? filtered : listQuotes({ includeHidden: false, db }).quotes
   if (pool.length === 0) return { quote: null, date, filtered: false }
 
   try {
@@ -111,12 +134,30 @@ export function getRandomQuote(
   opts: {
     tag?: string | null
     search?: string | null
+    language?: string | null
     db?: LearningHubDB
   } = {},
 ): QuoteRow | null {
-  const { quotes: filtered } = listQuotes(opts)
+  const { quotes: filtered } = listQuotes({ ...opts, includeHidden: false })
   if (filtered.length === 0) return null
   return filtered[Math.floor(Math.random() * filtered.length)] ?? null
+}
+
+/**
+ * The stored quote with the same text and author, ignoring case, spacing at the edges and runs
+ * of white space (QTS-302). `exceptId` skips the row being edited.
+ */
+export function findDuplicateQuote(
+  text: string,
+  author: string,
+  opts: { exceptId?: number; db?: LearningHubDB } = {},
+): QuoteRow | null {
+  const db = opts.db ?? getDb()
+  const key = quoteDuplicateKey(text, author)
+  const rows = db.select().from(quotes).all()
+  return (
+    rows.find((r) => r.id !== opts.exceptId && quoteDuplicateKey(r.text, r.author) === key) ?? null
+  )
 }
 
 /**
@@ -130,9 +171,11 @@ export function createQuote(input: CreateQuoteInput, opts: { db?: LearningHubDB 
       text: input.text.trim(),
       author: input.author.trim(),
       context: input.context?.trim() || null,
-      tags: input.tags ?? [],
+      tags: normaliseQuoteTags(input.tags),
       isUserAdded: input.isUserAdded ?? true,
       favorite: input.favorite ?? false,
+      language: input.language?.trim().toLowerCase() || 'en',
+      hidden: input.hidden ?? false,
       createdAt: input.createdAt ?? new Date().toISOString(),
     })
     .returning()
@@ -156,7 +199,9 @@ export function updateQuote(
   if (patch.text !== undefined) values.text = patch.text.trim()
   if (patch.author !== undefined) values.author = patch.author.trim()
   if (patch.context !== undefined) values.context = patch.context?.trim() || null
-  if (patch.tags !== undefined) values.tags = patch.tags
+  if (patch.tags !== undefined) values.tags = normaliseQuoteTags(patch.tags)
+  if (patch.hidden !== undefined) values.hidden = patch.hidden
+  if (patch.language !== undefined) values.language = patch.language.trim().toLowerCase() || 'en'
 
   const [updated] = db.update(quotes).set(values).where(eq(quotes.id, id)).returning().all()
   return updated ?? null
@@ -176,4 +221,23 @@ export function deleteQuote(id: number, opts: { db?: LearningHubDB } = {}): bool
   }, opts.db)
   if (ok) commit()
   return ok
+}
+
+/**
+ * The quotes pinned to a goal (QTS-401), newest pin last. Pins whose quote no longer exists are
+ * left out, so a caller never sees a missing row. The featured `goals.quote_id` is not included;
+ * the goal screen decides precedence (pins first, then the featured quote, then the daily quote).
+ */
+export function listQuotesForGoal(goalId: number, opts: { db?: LearningHubDB } = {}): QuoteRow[] {
+  const db = opts.db ?? getDb()
+  const pins = db
+    .select({ quoteId: goalsQuotes.quoteId })
+    .from(goalsQuotes)
+    .where(eq(goalsQuotes.goalId, goalId))
+    .all()
+  if (pins.length === 0) return []
+  const ids = pins.map((p) => p.quoteId)
+  const rows = db.select().from(quotes).where(inArray(quotes.id, ids)).all()
+  const byId = new Map(rows.map((r) => [r.id, r]))
+  return ids.map((id) => byId.get(id)).filter((r): r is QuoteRow => r !== undefined)
 }

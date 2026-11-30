@@ -6,6 +6,41 @@
 import { dateKeyOf } from './streaks'
 import { hashString } from './motivation'
 
+/** The six tag words the curated library uses and the library page offers as default chips. */
+export const QUOTE_TAGS = [
+  'discipline',
+  'learning',
+  'persistence',
+  'focus',
+  'mastery',
+  'curiosity',
+] as const
+
+/** Longest context line a quote accepts (QTS-201). Proposal value from the spec, not measured. */
+export const QUOTE_CONTEXT_MAX = 280
+
+/** Most tags one quote may carry (QTS-202). */
+export const QUOTE_TAGS_MAX = 6
+
+/**
+ * Normalise tags for storage and filtering: trim, lowercase, drop empty segments and repeats,
+ * keep first-seen order (QTS-202). Arabic letters have no case, so they pass through unchanged.
+ */
+export function normaliseQuoteTags(tags: readonly string[] | null | undefined): string[] {
+  const out: string[] = []
+  for (const raw of tags ?? []) {
+    const t = raw.trim().toLowerCase()
+    if (t && !out.includes(t)) out.push(t)
+  }
+  return out
+}
+
+/** Duplicate key for a quote: trimmed, case-folded text and author (QTS-302). */
+export function quoteDuplicateKey(text: string, author: string): string {
+  const fold = (v: string) => v.trim().replace(/\s+/g, ' ').toLowerCase()
+  return `${fold(text)}|${fold(author)}`
+}
+
 /** Minimal quote shape the pickers work on (DB rows satisfy it). */
 export interface QuoteLike {
   id?: number

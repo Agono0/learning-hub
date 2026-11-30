@@ -126,6 +126,7 @@ import * as pluginContributions from '../server/handlers/plugins/contributions/r
 import * as calendar from '../server/handlers/calendar/route'
 import * as push from '../server/handlers/push/route'
 import * as goalsId from '../server/handlers/goals/[id]/route'
+import * as goalsIdQuotes from '../server/handlers/goals/[id]/quotes/route'
 import * as goals from '../server/handlers/goals/route'
 import * as tasksId from '../server/handlers/tasks/[id]/route'
 import * as tasksAttachmentsId from '../server/handlers/tasks-attachments/[id]/route'
@@ -262,6 +263,7 @@ import * as palace from '../server/handlers/palace/route'
 import * as physio from '../server/handlers/physio/route'
 import * as quests from '../server/handlers/quests/route'
 import * as quotes from '../server/handlers/quotes/route'
+import * as quotesId from '../server/handlers/quotes/[id]/route'
 import * as highlightsList from '../server/handlers/highlights/route'
 import * as highlightsBulk from '../server/handlers/highlights/bulk/route'
 import * as highlightsCards from '../server/handlers/highlights/cards/route'
@@ -522,6 +524,7 @@ add('games', games)
 add('games/boss', gamesBoss)
 add('goals', goals)
 add('goals/[id]', goalsId)
+add('goals/[id]/quotes', goalsIdQuotes)
 add('tasks', tasks)
 add('tasks/[id]', tasksId)
 add('tasks/[id]/attachments', tasksAttachments)
@@ -667,6 +670,7 @@ add('palace/[id]', palaceId)
 add('physio', physio)
 add('quests', quests)
 add('quotes', quotes)
+add('quotes/[id]', quotesId)
 add('reading', reading)
 add('reading/[id]', readingId)
 add('reading/highlights', readingHighlights)
