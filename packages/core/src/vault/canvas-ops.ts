@@ -11,6 +11,7 @@ import {
   MAX_COORD,
   MAX_NODE_SIZE,
   MIN_NODE_SIZE,
+  normalizeColor,
   type Side,
 } from './jsoncanvas'
 import {
@@ -166,6 +167,115 @@ export function setEdgeLabel(doc: CanvasDoc, id: string, label: string): CanvasD
       return label.trim() ? { ...rest, label: label.slice(0, 1000) } : rest
     }),
   }
+}
+
+/** Change a group's label. Other card types ignore it. An empty label removes it. */
+export function setGroupLabel(doc: CanvasDoc, id: string, label: string): CanvasDoc {
+  return {
+    ...doc,
+    nodes: doc.nodes.map((n) => {
+      if (n.id !== id || n.type !== 'group') return n
+      const { label: _old, ...rest } = n
+      return (label.trim() ? { ...rest, label: label.slice(0, 500) } : rest) as CanvasNode
+    }),
+  }
+}
+
+/** Change an edge's color (a preset digit 1-6 or a hex color). Anything else clears it. */
+export function setEdgeColor(doc: CanvasDoc, id: string, color: string | undefined): CanvasDoc {
+  const clean = normalizeColor(color)
+  return {
+    ...doc,
+    edges: doc.edges.map((e) => {
+      if (e.id !== id) return e
+      const { color: _old, ...rest } = e
+      return clean ? { ...rest, color: clean } : rest
+    }),
+  }
+}
+
+/** Show or hide the arrow at one end of an edge. The default (to end arrow) is explicit here. */
+export function setEdgeArrow(
+  doc: CanvasDoc,
+  id: string,
+  end: 'from' | 'to',
+  arrow: boolean,
+): CanvasDoc {
+  return {
+    ...doc,
+    edges: doc.edges.map((e) =>
+      e.id !== id
+        ? e
+        : end === 'from'
+          ? { ...e, fromEnd: arrow ? 'arrow' : 'none' }
+          : { ...e, toEnd: arrow ? 'arrow' : 'none' },
+    ),
+  }
+}
+
+/** Offset in canvas units between a card and its copy. */
+export const DUPLICATE_OFFSET = 30
+
+/**
+ * Copy a card next to the original. The copy has a new id and no edges. A copy of a group
+ * does not take the cards inside it. Returns the same document when the id is unknown or
+ * the card limit is reached.
+ */
+export function duplicateCard(
+  doc: CanvasDoc,
+  id: string,
+  newId: string = newCanvasId(),
+): CanvasDoc {
+  const src = doc.nodes.find((n) => n.id === id)
+  if (!src || doc.nodes.length >= MAX_CANVAS_NODES) return doc
+  const copy = {
+    ...src,
+    id: newId,
+    x: clampCoord(src.x + DUPLICATE_OFFSET),
+    y: clampCoord(src.y + DUPLICATE_OFFSET),
+  } as CanvasNode
+  // A group stays behind the cards it holds, so its copy goes first like any new group.
+  return { ...doc, nodes: src.type === 'group' ? [copy, ...doc.nodes] : [...doc.nodes, copy] }
+}
+
+/** The six preset colors as CSS colors (Obsidian's order: red, orange, yellow, green, cyan, purple). */
+export const CANVAS_PRESET_COLORS: Record<string, string> = {
+  '1': '#e03131',
+  '2': '#e8590c',
+  '3': '#f59f00',
+  '4': '#2f9e44',
+  '5': '#1098ad',
+  '6': '#7048e8',
+}
+
+/** CSS color for a stored canvas color (a preset digit or hex), or undefined for none. */
+export function canvasCssColor(color: string | undefined): string | undefined {
+  if (!color) return undefined
+  return CANVAS_PRESET_COLORS[color] ?? (/^#[0-9a-f]{6}$/i.test(color) ? color : undefined)
+}
+
+export const MIN_ZOOM = 0.1
+export const MAX_ZOOM = 4
+
+/** Clamp a zoom factor to the supported range; non-finite values give 1. */
+export function clampZoom(z: number): number {
+  return Number.isFinite(z) ? Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, z)) : 1
+}
+
+/**
+ * The zoom that makes `bounds` (plus a margin) fit a viewport, never above 1: a small
+ * canvas is not blown up, a large one shrinks to be seen whole.
+ */
+export function fitZoom(
+  bounds: { width: number; height: number },
+  viewportWidth: number,
+  viewportHeight: number,
+  margin = 80,
+): number {
+  const w = bounds.width + margin * 2
+  const h = bounds.height + margin * 2
+  if (w <= 0 || h <= 0 || viewportWidth <= 0 || viewportHeight <= 0) return 1
+  return clampZoom(Math.min(1, viewportWidth / w, viewportHeight / h))
 }
 
 // ─── Geometry ────────────────────────────────────────────────────────────────
