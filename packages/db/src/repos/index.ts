@@ -128,3 +128,5 @@ export { exportRoster, exportAuditLog, listAuditExports, listExportContext } fro
 export * as automationHealthRepo from './automation-health'
 
 export * from './template-builder'
+
+export * as studyDaysRepo from './study-days'
