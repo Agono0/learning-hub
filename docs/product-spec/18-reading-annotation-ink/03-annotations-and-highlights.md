@@ -206,6 +206,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. `pa
 - **Arabic and RTL:** a cloze on Arabic text places the deletion without breaking the word's joined letters, checked in a fixture.
 
 ### ANN-009 Annotation export and citation line
+
 - **Parent / sub-features:** ANN-001, area 15.
 - **What it does:** Export of highlights and notes. Nothing exports highlights today. The stored data is thin: a highlight has text, a note, a triage state, a card link, a strength and two dates, and its source has only a kind, a title, an address and dates. The columns the entry promises (author, page, color) have nothing behind them.
 - **Rules and edge cases:**

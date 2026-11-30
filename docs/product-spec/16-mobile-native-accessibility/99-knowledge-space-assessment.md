@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover the knowledge space assessment engine and its card generator. Outputs were observed by running copies on the shipped algebra and graph algorithm spaces, not the repo test runner. Observed defects: an assessment of 6 items can end open with no next item, a learner who matches a state exactly is never certified above 0.71, the step limit cannot be reached in small domains, and the card cap cuts the new learning cards first.
 
 ### KSA-001 Knowledge state belief: prior, update and stopping rule
+
 - **Parent / sub-features:** KSA-000 knowledge space assessment. Children KSA-002, KSA-003.
 - **What it does:** How the engine keeps a probability over the possible knowledge states and updates it after each answer, with numbers observed on the shipped spaces.
 - **Rules and edge cases:**
@@ -38,6 +39,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Item titles and prompts in the shipped spaces are English; the report and the progress line need Arabic text and the user's digit set.
 
 ### KSA-002 Choosing the next question and a stall at the end
+
 - **Parent / sub-features:** KSA-001, KSA-003.
 - **What it does:** How the next item is picked and what happens when items run out. One defect is a stall that ends in an error.
 - **Rules and edge cases:**
@@ -70,6 +72,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Prompts are authored English; Arabic items need their own prompts; the skip control label needs Arabic.
 
 ### KSA-003 Cards from a knowledge state: types, numbers and a size cap
+
 - **Parent / sub-features:** KSA-001, KSA-002.
 - **What it does:** How `generateKSTCalibratedDeck` turns a diagnosed state into review cards, with observed counts.
 - **Rules and edge cases:**

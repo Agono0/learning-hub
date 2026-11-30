@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover the exemplar category model and its attention weight fit. Outputs were observed by running a copy of the module on constructed data, not the repo test runner. Observed defects: weights are not normalized, a far item or an empty model gives a tie, the fit reports a selective attention shift with zero trials, one trial or all A answers, the search runs to the edge of its range, and the report text states a research result as an observed fact.
 
 ### GCM-001 Exemplar model: distance, similarity and class probability
+
 - **Parent / sub-features:** GCM-000 attention fit for category learning. Children GCM-002, GCM-003.
 - **What it does:** The pure functions that score how like a stored example a new item is and turn that into a probability for each category. Values below are observed.
 - **Rules and edge cases:**
@@ -37,6 +38,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** The functions take numbers only; feature names and any report text need Arabic labels.
 
 ### GCM-002 Fitting the attention weights: grid search and its limits
+
 - **Parent / sub-features:** GCM-001, GCM-003.
 - **What it does:** How the module estimates which feature a learner attends to from their choices, and the results on constructed data.
 - **Rules and edge cases:**
@@ -72,6 +74,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Feature names in reports come from the item's feature labels and need Arabic labels.
 
 ### GCM-003 What the report says and what it can claim
+
 - **Parent / sub-features:** GCM-001, GCM-002.
 - **What it does:** The text the fit returns for the learner and the limits of what it can honestly say.
 - **Rules and edge cases:**

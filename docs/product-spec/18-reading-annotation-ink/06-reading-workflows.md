@@ -103,6 +103,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. `pa
 - **Arabic and RTL:** Arabic author names and titles render with their own direction in the panel and in exports.
 
 ### RWF-005 Citation styles for export
+
 - **Parent / sub-features:** RWF-004.
 - **What it does:** Citation styles for export. There is no citation code and no author or year data: a source row holds a kind, a title, an address and dates. The styles can be built only after those fields exist, and the first version can produce the title and address line honestly.
 - **Rules and edge cases:**

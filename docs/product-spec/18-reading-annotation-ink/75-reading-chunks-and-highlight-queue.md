@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover the daily reading chunk, the highlight resurfacing queue and the highlight candidate extractor. Outputs were observed by running a copy of the module on a fixed clock, not the repo test runner. Observed defects: NaN inputs give NaN chunks, a bad review date gives a NaN weight, a weak new highlight outranks a recently kept one, a highlight just seen returns the same day, and the extractor does not split Arabic or lowercase text.
 
 ### HRS-001 Daily reading chunk: words per day and position
+
 - **Parent / sub-features:** HRS-000 incremental reading and highlight resurfacing. Children HRS-002, HRS-003.
 - **What it does:** The pure function that cuts a long text into a chunk for today and records how far the learner has read.
 - **Rules and edge cases:**
@@ -37,6 +38,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Arabic splits on spaces correctly (observed); the chunk card mirrors in right to left and shows counts in the user's digit set.
 
 ### HRS-002 Resurfacing queue: weights and a few surprises
+
 - **Parent / sub-features:** HRS-001, HRS-003.
 - **What it does:** How saved highlights are ranked for the daily list, with observed weights.
 - **Rules and edge cases:**
@@ -72,6 +74,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Highlight text is shown as stored with its own direction; the control labels and the strength label need Arabic.
 
 ### HRS-003 Highlight candidates from text: what the heuristic finds
+
 - **Parent / sub-features:** HRS-001, HRS-002.
 - **What it does:** The rule based extractor that proposes highlights from a source without any model call. Observed on real sentences.
 - **Rules and edge cases:**
