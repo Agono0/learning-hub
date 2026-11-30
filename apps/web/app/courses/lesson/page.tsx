@@ -29,6 +29,7 @@ import { curriculumApi, curriculumKeys, type LessonView } from '@/lib/curriculum
 import { useIdParam } from '@/lib/use-id-param'
 import { Badge, Button, Callout, EmptyState, Markdown, Panel, Skeleton } from '@/ui'
 import { ExercisePractice } from '@/ui/exercises'
+import { ContentBlock, ContentText } from '@/components/ContentText'
 import { ClayIn, staggerDelay } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 
@@ -363,8 +364,14 @@ function Lesson() {
           the original semantic tag and classes. */}
       {(content.theory ?? []).map((section, i) => (
         <ClayIn key={i} as="section" className="space-y-2" delayS={staggerDelay(1 + i)}>
-          {section.heading && <h2 className="text-lg font-semibold">{section.heading}</h2>}
-          <Markdown>{section.body}</Markdown>
+          {section.heading && (
+            <h2 className="text-lg font-semibold">
+              <ContentText text={section.heading} testId="theory-heading" />
+            </h2>
+          )}
+          <ContentBlock text={section.body} testId="theory-body">
+            <Markdown>{section.body}</Markdown>
+          </ContentBlock>
         </ClayIn>
       ))}
 
