@@ -10,7 +10,8 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { CalendarClock } from 'lucide-react'
-import { createTranslator } from '@learning-hub/core'
+import { createTranslator, detectDeviceZone } from '@learning-hub/core'
+import { dayKeyInZone, dayLengthHours, isValidZone } from '@learning-hub/core/planning-zones/index'
 import { apiGet } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button, Skeleton, TextField } from '@/ui'
@@ -38,20 +39,22 @@ interface PaceResponse {
   pace?: Pace
 }
 
-/** The caller's local calendar date as YYYY-MM-DD. */
-function localDay(): string {
-  const d = new Date()
-  const pad = (n: number) => String(n).padStart(2, '0')
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
-}
-
 export function CoveragePaceCard({ courseId }: { courseId: number }) {
   const locale = useStoredSetting<string>('language.locale')
   const { t, dir } = useMemo(() => createTranslator(locale), [locale])
   // Read in an effect so server and first client render match (no hydration mismatch).
+  const savedZone = useStoredSetting<string>('calendar.timezone')
   const [today, setToday] = useState<string | null>(null)
+  const [zone, setZone] = useState<string | null>(null)
   const [capacity, setCapacity] = useState('60')
-  useEffect(() => setToday(localDay()), [])
+  // The planning day is the learner's calendar day in their planning zone (the saved zone, or this device's
+  // when none is saved), so a trip or a late night never moves the exam countdown by a day.
+  useEffect(() => {
+    const z = savedZone && isValidZone(savedZone) ? savedZone : detectDeviceZone()
+    setZone(z)
+    setToday(dayKeyInZone(new Date(), z))
+  }, [savedZone])
+  const dayHours = today && zone ? dayLengthHours(today, zone) : 24
 
   const cap = /^\d{1,4}$/.test(capacity.trim()) ? Number(capacity.trim()) : null
   const q = useQuery({
@@ -125,6 +128,13 @@ export function CoveragePaceCard({ courseId }: { courseId: number }) {
           onChange={(e) => setCapacity(e.target.value)}
         />
       </div>
+      {zone && (
+        <p className="mb-2 text-xs text-tertiary">
+          {t('l6.pace.zone', { zone })}
+          {dayHours !== 24 &&
+            ` ${t('l6.pace.dayLength', { h: Number.isInteger(dayHours) ? dayHours : dayHours.toFixed(1), zone })}`}
+        </p>
+      )}
       {q.isError ? (
         <div className="flex items-center gap-3 text-sm text-danger-text">
           <span>{t('l6.pace.error')}</span>

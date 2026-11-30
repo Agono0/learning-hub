@@ -4,6 +4,8 @@
  * catalog. Keys must be unique across the whole catalog (tests/i18n-lanes.test.ts).
  */
 export const en: Record<string, string> = {
+  'l6.pace.zone': 'Days are counted in {zone}.',
+  'l6.pace.dayLength': 'Today is {h} hours long.',
   'l6.pace.title': 'Pace to your exam',
   'l6.pace.capacity': 'Minutes you can study per day',
   'l6.pace.capacityError': 'Enter whole minutes from 0 to 1440.',
@@ -84,6 +86,8 @@ export const en: Record<string, string> = {
 }
 
 export const ar: Record<string, string> = {
+  'l6.pace.zone': 'تُحسب الأيام وفق {zone}.',
+  'l6.pace.dayLength': 'طول اليوم {h} ساعة.',
   'l6.pace.title': 'الوتيرة حتى امتحانك',
   'l6.pace.capacity': 'الدقائق التي يمكنك الدراسة بها يومياً',
   'l6.pace.capacityError': 'أدخل دقائق صحيحة من 0 إلى 1440.',
