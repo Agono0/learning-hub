@@ -108,6 +108,7 @@ import { databasesMigration } from './047-databases'
 import { automationsMigration } from './100-automations'
 import { webhooksMigration } from './101-webhooks'
 import { apiKeysMigration } from './102-api-keys'
+import { automationHealthMigration } from './103-automation-health'
 import { streakPausesMigration } from './080-streak-pauses'
 import { calendarFeedsMigration } from './081-calendar-feeds'
 
@@ -186,6 +187,7 @@ export const MIGRATIONS: readonly Migration[] = [
   automationsMigration,
   webhooksMigration,
   apiKeysMigration,
+  automationHealthMigration,
   courseDependenciesMigration,
   guildInvitesMigration,
   studyBuddiesMigration,
@@ -210,6 +212,7 @@ export const MIGRATIONS: readonly Migration[] = [
   subjectReportsMigration,
   guildLeavingMigration,
   courseEnrolmentMigration,
+
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
