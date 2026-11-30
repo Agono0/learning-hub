@@ -427,6 +427,7 @@ import * as l7ApiKeysScopes from '../server/handlers/api-keys/scopes/route'
 import * as streakPausesRoute from '../server/handlers/streak-pauses/route'
 import * as calendarFeedsRoute from '../server/handlers/calendar-feeds/route'
 import * as notificationsSnoozeRoute from '../server/handlers/notifications/snooze/route'
+import * as calendarFeedsRefreshRoute from '../server/handlers/calendar-feeds/refresh/route'
 
 /** Request→Response function as produced by `withRoute` (context optional). */
 export type HubHandler = (req: Request, context?: unknown) => Promise<Response>
@@ -927,3 +928,4 @@ add('databases/[id]/chart', databaseChartRoute)
 add('streak-pauses', streakPausesRoute)
 add('calendar-feeds', calendarFeedsRoute)
 add('notifications/snooze', notificationsSnoozeRoute)
+add('calendar-feeds/refresh', calendarFeedsRefreshRoute)

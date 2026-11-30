@@ -16,6 +16,7 @@ import {
   MAX_PAUSES,
   MAX_PAUSE_DAYS,
   feedHealth,
+  type FeedImportReport,
   type FeedHealth,
 } from '@learning-hub/core'
 import { Badge, Button, Skeleton, TextField } from '@/ui'
@@ -37,7 +38,10 @@ interface Feed {
   lastOkAt: string | null
   lastError: string | null
   failCount: number
+  lastAttemptAt?: string | null
 }
+
+type RefreshResult = { ok: true; report: FeedImportReport } | { ok: false; error: string }
 
 const errorCode = (e: unknown): string => (e instanceof Error ? e.message : 'unknown')
 
@@ -192,6 +196,18 @@ export function FeedsPanel({ t }: { t: T }) {
       apiSend('/api/calendar-feeds', 'PATCH', { id: f.id, enabled: !f.enabled }),
     onSuccess: done,
   })
+  const [results, setResults] = useState<Record<string, RefreshResult>>({})
+  const refresh = useMutation({
+    mutationFn: async (id: string) => ({
+      id,
+      res: await apiSend<RefreshResult>('/api/calendar-feeds/refresh', 'POST', { id }),
+    }),
+    onSuccess: ({ id, res }) => {
+      setResults((r) => ({ ...r, [id]: res }))
+      done()
+    },
+    onError: (_e, id) => setResults((r) => ({ ...r, [id]: { ok: false, error: 'network' } })),
+  })
   const remove = useMutation({
     mutationFn: (id: string) =>
       apiSend(`/api/calendar-feeds?id=${encodeURIComponent(id)}`, 'DELETE'),
@@ -245,9 +261,31 @@ export function FeedsPanel({ t }: { t: T }) {
                   >
                     {f.enabled ? t('settings.calendar.feeds.on') : t('settings.calendar.feeds.off')}
                   </Button>
+                  <Button
+                    variant="secondary"
+                    disabled={!f.enabled || (refresh.isPending && refresh.variables === f.id)}
+                    onClick={() => refresh.mutate(f.id)}
+                  >
+                    {refresh.isPending && refresh.variables === f.id
+                      ? t('settings.calendar.feeds.refreshing')
+                      : t('settings.calendar.feeds.refresh')}
+                  </Button>
                   <Button variant="ghost" onClick={() => remove.mutate(f.id)}>
                     {t('settings.calendar.feeds.remove')}
                   </Button>
+                </div>
+                <div className="basis-full space-y-1 text-xs text-tertiary" aria-live="polite">
+                  <p>
+                    {f.lastOkAt
+                      ? t('settings.calendar.feeds.lastOk', {
+                          time: new Date(f.lastOkAt).toLocaleString(undefined, {
+                            dateStyle: 'medium',
+                            timeStyle: 'short',
+                          }),
+                        })
+                      : t('settings.calendar.feeds.never')}
+                  </p>
+                  <FeedResult t={t} result={results[f.id]} lastError={f.lastError} />
                 </div>
               </li>
             )
@@ -287,4 +325,56 @@ export function FeedsPanel({ t }: { t: T }) {
       ) : null}
     </div>
   )
+}
+
+function errorText(t: T, code: string): string {
+  if (code.startsWith('http-'))
+    return t('settings.calendar.feeds.error.http', { code: code.slice(5) })
+  const known = [
+    'timeout',
+    'network',
+    'not-a-calendar',
+    'too-many-redirects',
+    'private-host',
+    'bad-redirect',
+  ]
+  return t(
+    known.includes(code)
+      ? `settings.calendar.feeds.error.${code}`
+      : 'settings.calendar.feeds.error.generic',
+  )
+}
+
+/** What the last refresh did: counts, what was left out, or why it failed. */
+function FeedResult({
+  t,
+  result,
+  lastError,
+}: {
+  t: T
+  result: RefreshResult | undefined
+  lastError: string | null
+}) {
+  if (result && !result.ok)
+    return (
+      <p role="alert" className="text-danger-text">
+        {errorText(t, result.error)}
+      </p>
+    )
+  if (result?.ok) {
+    const { report } = result
+    const features = report.unsupported
+      .map((u) => `${t(`settings.calendar.feeds.feature.${u.feature}`)} (${u.count})`)
+      .join(', ')
+    return (
+      <>
+        <p>
+          {t('settings.calendar.feeds.refreshed', { events: report.events, todos: report.todos })}
+        </p>
+        {features ? <p>{t('settings.calendar.feeds.unsupported', { features })}</p> : null}
+        {report.truncated ? <p>{t('settings.calendar.feeds.truncated')}</p> : null}
+      </>
+    )
+  }
+  return lastError ? <p>{errorText(t, lastError)}</p> : null
 }
