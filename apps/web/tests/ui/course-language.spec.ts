@@ -1,0 +1,119 @@
+import { mkdirSync } from 'node:fs'
+import { expect, test, type Page } from '@playwright/test'
+
+/**
+ * Course lifecycle and language, against the real server and real Chromium (LMS-184).
+ *
+ * The seeded courses come from the LHCF import path, which is how a course really arrives: one
+ * declares Arabic, one declares English, and one deliberately leaves the language out. The run
+ * proves the activation path refuses that last one with the field named, accepts it once the
+ * language is set, and then captures the course page in English and Arabic at desktop and phone
+ * sizes so the language line and its direction are seen, not assumed.
+ */
+
+const shotDir = 'test-results/shots/course-language'
+mkdirSync(shotDir, { recursive: true })
+
+const courseDoc = (slug: string, title: string, language?: string) => ({
+  lhcf: 1,
+  slug,
+  title,
+  subtitle: 'A short course used to check the language line',
+  track: 'Language checks',
+  ...(language ? { language } : {}),
+  estHours: 1,
+  outcomes: ['Say what the course is about'],
+  modules: [
+    {
+      slug: `${slug}-module`,
+      title: 'One module',
+      lessons: [
+        {
+          slug: `${slug}-lesson`,
+          title: 'One lesson',
+          objective: 'Read one short lesson',
+          type: 'concept',
+          estMinutes: 10,
+          summary: 'A short summary.',
+          theory: [{ heading: 'The idea', body: 'One paragraph of theory.' }],
+          exercises: [],
+        },
+      ],
+    },
+  ],
+})
+
+const importCourse = async (page: Page, doc: unknown) => {
+  const res = await page.request.post('/api/curriculum/import', {
+    data: { text: JSON.stringify(doc), format: 'json' },
+  })
+  expect(res.ok()).toBeTruthy()
+  const body = (await res.json()) as { ok: boolean; preview: { slug: string } }
+  expect(body.ok).toBe(true)
+  return body
+}
+
+const courseIdBySlug = async (page: Page, slug: string) => {
+  const res = await page.request.get('/api/curriculum/courses')
+  const body = (await res.json()) as { courses: { id: number; slug: string | null }[] }
+  return body.courses.find((course) => course.slug === slug)?.id ?? null
+}
+
+const publish = (page: Page, courseId: number) =>
+  page.request.post('/api/curriculum/enrolments', { data: { action: 'publish', courseId } })
+
+const setLanguage = (page: Page, courseId: number, language: string) =>
+  page.request.post('/api/curriculum/course-lifecycle', {
+    data: { action: 'language', courseId, language },
+  })
+
+const openCourse = async (page: Page, courseId: number, locale: 'en' | 'ar') => {
+  await page.addInitScript((lang) => {
+    window.localStorage.setItem('language.locale', JSON.stringify(lang))
+    window.localStorage.setItem('lh-onboarding-dismissed', '1')
+  }, locale)
+  await page.goto(`/courses/course?id=${courseId}`)
+  await expect(page.getByTestId('course-language').first()).toBeVisible({ timeout: 60_000 })
+}
+
+test.describe('course language and publishing', () => {
+  test('refuses publish before a language, publishes after it, and shows the line in both languages', async ({
+    page,
+  }) => {
+    await importCourse(page, courseDoc('ui-lang-en', 'English course', 'en'))
+    await importCourse(page, courseDoc('ui-lang-ar', 'دورة عربية', 'ar'))
+    await importCourse(page, courseDoc('ui-lang-none', 'Course without a language'))
+
+    const unstated = await courseIdBySlug(page, 'ui-lang-none')
+    expect(unstated).not.toBeNull()
+
+    const refused = await publish(page, unstated!)
+    expect(refused.status()).toBe(400)
+    const refusal = (await refused.json()) as { error: string; detail: { field: string } }
+    expect(refusal.error).toBe('language_required')
+    expect(refusal.detail.field).toBe('language')
+
+    const set = await setLanguage(page, unstated!, 'en')
+    expect(set.ok()).toBeTruthy()
+    expect((await publish(page, unstated!)).ok()).toBeTruthy()
+
+    const arabic = await courseIdBySlug(page, 'ui-lang-ar')
+    expect(arabic).not.toBeNull()
+    expect((await publish(page, arabic!)).ok()).toBeTruthy()
+
+    // English interface, desktop then phone.
+    await page.setViewportSize({ width: 1280, height: 900 })
+    await openCourse(page, arabic!, 'en')
+    await page.screenshot({ path: `${shotDir}/en-desktop.png`, fullPage: true })
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.screenshot({ path: `${shotDir}/en-phone.png`, fullPage: true })
+
+    // Arabic interface, desktop then phone: the interface mirrors and the line is Arabic.
+    await page.setViewportSize({ width: 1280, height: 900 })
+    await openCourse(page, arabic!, 'ar')
+    await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
+    await page.screenshot({ path: `${shotDir}/ar-desktop.png`, fullPage: true })
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.screenshot({ path: `${shotDir}/ar-phone.png`, fullPage: true })
+  })
+})
