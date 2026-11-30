@@ -433,3 +433,4 @@ export function emptySnapshot(): PermissionSnapshot {
   return snapshot
 }
 export * from './network-inventory'
+export * from './redact'
