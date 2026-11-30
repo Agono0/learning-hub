@@ -10,6 +10,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import {
   ACCESS_LOG_KEY,
+  WATERMARK_OPACITY,
+  captureLimitKeys,
+  watermarkText,
   SecretClipboard,
   appendAccessRow,
   createTranslator,
@@ -81,6 +84,7 @@ export function PrivateVaultStudio() {
   const [unreadable, setUnreadable] = useState(false)
   const [tickWait, setTickWait] = useState(0)
   const [lockNote, setLockNote] = useState<string | null>(null)
+  const [noteOpen, setNoteOpen] = useState(false)
   const [unlockNotice, setUnlockNotice] = useState<string | null>(null)
   const [wiped, setWiped] = useState(false)
 
@@ -151,16 +155,27 @@ export function PrivateVaultStudio() {
         icon={<KeyRound className="h-7 w-7 text-ac-text" aria-hidden />}
         actions={
           status === 'unlocked' ? (
-            <Button
-              variant="secondary"
-              icon={<Lock className="h-4 w-4" aria-hidden />}
-              onClick={() => {
-                setLockNote('privatevault.lock.manual')
-                ctl.lock('manual')
-              }}
-            >
-              {t('privatevault.toolbar.lock')}
-            </Button>
+            <div className="flex flex-wrap gap-2">
+              <Button
+                variant="ghost"
+                data-testid="pv-capture-toggle"
+                icon={<ShieldAlert className="h-4 w-4" aria-hidden />}
+                aria-expanded={noteOpen}
+                onClick={() => setNoteOpen((o) => !o)}
+              >
+                {t('privatevault.capture.action')}
+              </Button>
+              <Button
+                variant="secondary"
+                icon={<Lock className="h-4 w-4" aria-hidden />}
+                onClick={() => {
+                  setLockNote('privatevault.lock.manual')
+                  ctl.lock('manual')
+                }}
+              >
+                {t('privatevault.toolbar.lock')}
+              </Button>
+            </div>
           ) : undefined
         }
       />
@@ -170,6 +185,7 @@ export function PrivateVaultStudio() {
         <Callout tone="warning">{t('privatevault.unlock.unreadable')}</Callout>
       )}
 
+      {status === 'unlocked' && noteOpen && <CaptureNote t={t} />}
       {status === 'none' && !unreadable && (
         <CreateForm ctl={ctl} t={t} onCreated={() => setWiped(false)} />
       )}
@@ -256,6 +272,7 @@ function CreateForm({
       </div>
       <TextField
         label={t('privatevault.field.passphrase')}
+        data-testid="pv-passphrase"
         hint={t('privatevault.field.passphraseHint', { n: MIN_PASSPHRASE_LENGTH })}
         type="password"
         autoComplete="new-password"
@@ -265,6 +282,7 @@ function CreateForm({
       />
       <TextField
         label={t('privatevault.field.confirm')}
+        data-testid="pv-confirm"
         type="password"
         autoComplete="new-password"
         value={confirm}
@@ -274,7 +292,12 @@ function CreateForm({
       <div aria-live="polite" className="sr-only">
         {error}
       </div>
-      <Button type="submit" loading={busy} disabled={pw === '' || confirm === ''}>
+      <Button
+        type="submit"
+        data-testid="pv-create"
+        loading={busy}
+        disabled={pw === '' || confirm === ''}
+      >
         {t('privatevault.create.action')}
       </Button>
     </form>
@@ -406,13 +429,18 @@ function Unlocked({
         <div className="flex gap-2">
           <Button
             variant="ghost"
+            data-testid="pv-settings-toggle"
             icon={<Settings2 className="h-4 w-4" aria-hidden />}
             aria-expanded={showSettings}
             onClick={() => setShowSettings((s) => !s)}
           >
             {t('privatevault.toolbar.settings')}
           </Button>
-          <Button icon={<Plus className="h-4 w-4" aria-hidden />} onClick={() => setEditing('new')}>
+          <Button
+            data-testid="pv-new"
+            icon={<Plus className="h-4 w-4" aria-hidden />}
+            onClick={() => setEditing('new')}
+          >
             {t('privatevault.toolbar.new')}
           </Button>
         </div>
@@ -442,6 +470,7 @@ function Unlocked({
             <li key={it.id}>
               <button
                 type="button"
+                data-testid="pv-item"
                 onClick={() => setEditing(it)}
                 className="panel-inset flex w-full items-center justify-between gap-3 rounded-2xl px-4 py-3 text-start transition-all hover:-translate-y-px focus-visible:outline-2"
               >
@@ -494,6 +523,8 @@ function Editor({
   // An existing note opens masked (ENC-096). The body is not in the tree until the person
   // asks for it, and it leaves the tree again on close, lock or blur.
   const [revealed, setRevealed] = useState(item === null)
+  const [revealedAt, setRevealedAt] = useState(() => Date.now())
+  const { watermarkEnabled: markOn, watermarkHandle: markHandle } = ctl.settings()
   const [revealError, setRevealError] = useState<string | null>(null)
   const [copyState, setCopyState] = useState<'idle' | 'done' | 'failed'>('idle')
   const [copyNote, setCopyNote] = useState(false)
@@ -505,6 +536,7 @@ function Editor({
     if (r.ok) {
       setTitle(r.item.title)
       setBody(r.item.body)
+      setRevealedAt(Date.now())
       setRevealed(true)
       return
     }
@@ -586,6 +618,7 @@ function Editor({
       </div>
       <TextField
         label={t('privatevault.editor.title')}
+        data-testid="pv-title"
         value={title}
         maxLength={MAX_TITLE_LENGTH}
         autoFocus
@@ -596,50 +629,72 @@ function Editor({
         error={error ?? undefined}
       />
       {revealed ? (
-        <TextArea
-          label={t('privatevault.editor.body')}
-          value={body}
-          rows={8}
-          maxLength={MAX_BODY_LENGTH}
-          onChange={(e) => {
-            setBody(e.target.value)
-            setSaved(false)
-          }}
-        />
+        <div className="relative">
+          {markOn && (
+            <span
+              aria-hidden
+              className="pointer-events-none absolute inset-0 z-0 select-none whitespace-pre-line px-3 py-2 text-2xl font-semibold leading-tight"
+              style={{ opacity: WATERMARK_OPACITY }}
+              data-testid="pv-watermark"
+            >
+              {watermarkText({ handle: markHandle, atMs: revealedAt, locale: fmt.locale })}
+            </span>
+          )}
+          <div className="relative z-10">
+            <TextArea
+              label={t('privatevault.editor.body')}
+              data-testid="pv-body"
+              data-vault-secret=""
+              value={body}
+              rows={8}
+              maxLength={MAX_BODY_LENGTH}
+              onChange={(e) => {
+                setBody(e.target.value)
+                setSaved(false)
+              }}
+            />
+          </div>
+        </div>
       ) : (
         <div className="space-y-2" data-testid="pv-masked">
           <span className="label">{t('privatevault.editor.body')}</span>
           <p className="panel-inset rounded-2xl px-4 py-6 text-center text-sm text-secondary">
             {t('privatevault.reveal.hidden')}
           </p>
-          <Button type="button" variant="secondary" onClick={() => void reveal()}>
+          <Button
+            type="button"
+            variant="secondary"
+            data-testid="pv-reveal"
+            onClick={() => void reveal()}
+          >
             {t('privatevault.reveal.action')}
           </Button>
           {revealError && <p className="text-sm text-[var(--danger-text)]">{revealError}</p>}
         </div>
       )}
       <div aria-live="polite" className="min-h-5 space-y-1 text-sm text-secondary">
-        <div>{saved ? t('privatevault.editor.saved') : ''}</div>
+        <div data-testid="pv-saved">{saved ? t('privatevault.editor.saved') : ''}</div>
         {copyState === 'done' && <div>{t('privatevault.copy.done')}</div>}
         {copyState === 'done' && copyNote && <div>{t('privatevault.copy.note')}</div>}
         {copyState === 'failed' && <div>{t('privatevault.copy.failed')}</div>}
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex gap-2">
-          <Button type="submit" loading={busy}>
+          <Button type="submit" data-testid="pv-save" loading={busy}>
             {busy ? t('privatevault.editor.saving') : t('privatevault.editor.save')}
           </Button>
           {id && revealed && (
             <Button
               type="button"
               variant="ghost"
+              data-testid="pv-copy"
               icon={<Copy className="h-4 w-4" aria-hidden />}
               onClick={() => void copy()}
             >
               {t('privatevault.copy.action')}
             </Button>
           )}
-          <Button type="button" variant="ghost" onClick={onClose}>
+          <Button type="button" variant="ghost" data-testid="pv-close" onClick={onClose}>
             {t('privatevault.editor.cancel')}
           </Button>
         </div>
@@ -688,6 +743,8 @@ function SettingsPanel({ ctl, t }: { ctl: PrivateVaultController; t: T }) {
   const [confirmPw, setConfirmPw] = useState('')
   const [msg, setMsg] = useState<{ tone: 'ok' | 'err'; text: string } | null>(null)
   const [ack, setAck] = useState(false)
+  const { watermarkEnabled: watermarkOn, watermarkHandle: storedHandle } = ctl.settings()
+  const [handle, setHandle] = useState(storedHandle)
 
   const label = useMemo(
     () => (ms: number) =>
@@ -814,7 +871,55 @@ function SettingsPanel({ ctl, t }: { ctl: PrivateVaultController; t: T }) {
           {t('privatevault.settings.destroyAction')}
         </Button>
       </div>
+      <section className="space-y-2" aria-labelledby="pv-mark-h">
+        <h4 id="pv-mark-h" className="text-sm font-semibold text-strong">
+          {t('privatevault.mark.heading')}
+        </h4>
+        <Toggle
+          label={t('privatevault.mark.toggle')}
+          checked={watermarkOn}
+          onChange={(on) => {
+            ctl.setWatermarkEnabled(on)
+            force((n) => n + 1)
+          }}
+        />
+        {watermarkOn && (
+          <TextField
+            label={t('privatevault.mark.handle')}
+            value={handle}
+            maxLength={40}
+            onChange={(e) => {
+              setHandle(e.target.value)
+              ctl.setWatermarkHandle(e.target.value)
+            }}
+          />
+        )}
+        <p className="text-xs text-tertiary">{t('privatevault.mark.hint')}</p>
+      </section>
       <VaultActivity ctl={ctl} t={t} />
+    </section>
+  )
+}
+
+/** What capture protection does not cover (ENC-093), one tap from the vault header. */
+function CaptureNote({ t }: { t: T }) {
+  return (
+    <section
+      className="panel-inset space-y-2 rounded-2xl px-4 py-4"
+      aria-labelledby="pv-capture-h"
+      data-testid="pv-capture-note"
+    >
+      <h2 id="pv-capture-h" className="label">
+        {t('privatevault.capture.action')}
+      </h2>
+      <p className="text-sm text-secondary">{t('privatevault.capture.intro')}</p>
+      <ul className="list-disc space-y-1 ps-5 text-sm text-secondary">
+        {captureLimitKeys().map((key) => (
+          <li key={key}>{t(key)}</li>
+        ))}
+      </ul>
+      <p className="text-sm text-secondary">{t('privatevault.capture.clipboard')}</p>
+      <p className="text-sm text-secondary">{t('privatevault.capture.print')}</p>
     </section>
   )
 }

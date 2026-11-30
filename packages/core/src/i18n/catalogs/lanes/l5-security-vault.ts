@@ -411,6 +411,62 @@ export const en: Record<string, string> = {
   'health.scope.note':
     'As built: the check runs here, the fingerprints live in memory for one run, and the report is cleared when you clear it or leave. Only an accepted group is stored, and it holds item names and no value.',
   'health.nav': 'Secrets health',
+  'privatevault.capture.action': 'What this cannot stop',
+  'privatevault.capture.intro':
+    'Screen capture blocking covers the app window on a normal device. These still get the value out:',
+  'privatevault.capture.limit.1': 'A photograph of the screen, or a second camera pointed at it.',
+  'privatevault.capture.limit.2': 'An accessibility service that reads the screen.',
+  'privatevault.capture.limit.3': 'A rooted or jailbroken device.',
+  'privatevault.capture.limit.4': 'A debugger attached to the app.',
+  'privatevault.capture.limit.5': 'A browser extension that captures the page.',
+  'privatevault.capture.limit.6': 'Anything that can see the screen while the vault is open.',
+  'privatevault.capture.clipboard':
+    'Copying a note is covered by the clipboard rule: it clears after 30 seconds when it still holds the note.',
+  'privatevault.capture.print':
+    'Printing a vault page shows dots where a note was. A copy you can keep comes from the reveal and the copy button.',
+  'privatevault.mark.heading': 'Watermark a shown note',
+  'privatevault.mark.toggle': 'Show the handle and time behind a note I reveal',
+  'privatevault.mark.handle': 'Handle to show',
+  'privatevault.mark.hint':
+    'Off by default. This is not protection: a photo of the screen still has the note. It only makes a photo traceable to this device and this minute, and it never appears in a copy.',
+  'privacy.title': 'Privacy',
+  'privacy.subtitle': 'What leaves this device, what starts it, and how to turn it off.',
+  'privacy.network.heading': 'Network',
+  'privacy.network.intro':
+    'Every third-party domain this app can contact. Turning a category off stops the call itself, not only the button that offers it.',
+  'privacy.network.category.ai': 'AI providers',
+  'privacy.network.category.previews': 'Link previews',
+  'privacy.network.category.media': 'Embedded media',
+  'privacy.network.category.code-hosting': 'Code hosting',
+  'privacy.network.col.domain': 'Domain',
+  'privacy.network.col.purpose': 'Purpose',
+  'privacy.network.col.fields': 'Fields sent',
+  'privacy.network.col.state': 'State',
+  'privacy.network.on': 'On',
+  'privacy.network.off': 'Off in settings',
+  'privacy.network.required': 'Needed',
+  'privacy.network.blocked': 'Off in settings',
+  'privacy.network.blocked.ai':
+    'AI features are off in settings. Turn them on under Privacy, Network.',
+  'privacy.network.blocked.previews': 'Link previews are off in settings.',
+  'privacy.network.blocked.media': 'Embedded media is off in settings.',
+  'privacy.network.blocked.code-hosting': 'Code hosting calls are off in settings.',
+  'privacy.network.footnote':
+    'A blocked category is refused before anything is sent. Domains not listed here are never contacted.',
+  'privacy.network.trigger.onRequest': 'When you ask for an answer',
+  'privacy.network.trigger.onLink': 'When you open a link',
+  'privacy.network.trigger.onEmbed': 'When a note embeds it',
+  'privacy.network.openai.purpose': 'OpenAI model calls',
+  'privacy.network.anthropic.purpose': 'Anthropic model calls',
+  'privacy.network.google.purpose': 'Google model calls',
+  'privacy.network.github.purpose': 'Reading a repository file you linked',
+  'privacy.network.githubRaw.purpose': 'Reading a raw file you linked',
+  'privacy.network.youtube.purpose': 'A YouTube embed in a note',
+  'privacy.network.youtubeNoCookie.purpose': 'A privacy-mode YouTube embed',
+  'privacy.network.custom.purpose': 'Your own AI endpoint',
+  'settings.privacy.networkBlocked.label': 'Blocked network categories',
+  'settings.privacy.networkBlocked.description':
+    'Categories turned off in Privacy, Network. The call is refused before it is sent.',
 }
 
 export const ar: Record<string, string> = {
@@ -803,4 +859,60 @@ export const ar: Record<string, string> = {
   'health.scope.note':
     'كما بُني: الفحص يعمل هنا، والبصمات تبقى في الذاكرة لفحص واحد، والتقرير يُمسح عند المسح أو مغادرة الصفحة. يُحفظ القبول فقط، ويحمل أسماء العناصر ولا يحمل قيمة.',
   'health.nav': 'صحة الأسرار',
+  'privatevault.capture.action': 'ما لا يستطيع منعه',
+  'privatevault.capture.intro':
+    'حجب التقاط الشاشة يغطي نافذة التطبيق على جهاز عادي. ما يلي يُخرج القيمة رغم ذلك:',
+  'privatevault.capture.limit.1': 'صورة فوتوغرافية للشاشة، أو كاميرا ثانية موجهة إليها.',
+  'privatevault.capture.limit.2': 'خدمة وصول تقرأ الشاشة.',
+  'privatevault.capture.limit.3': 'جهاز مروّت أو مفتوح الحماية.',
+  'privatevault.capture.limit.4': 'مصحّح أخطاء متصل بالتطبيق.',
+  'privatevault.capture.limit.5': 'إضافة متصفح تلتقط الصفحة.',
+  'privatevault.capture.limit.6': 'أي شيء يرى الشاشة والخزان مفتوح.',
+  'privatevault.capture.clipboard':
+    'نسخ الملاحظة تحكمه قاعدة الحافظة: تُمسح بعد 30 ثانية إذا بقيت تحمل الملاحظة.',
+  'privatevault.capture.print':
+    'طباعة صفحة الخزان تُظهر نقاطًا مكان الملاحظة. النسخة التي تحتفظ بها تأتي من الإظهار ثم زر النسخ.',
+  'privatevault.mark.heading': 'علامة مائية على الملاحظة المعروضة',
+  'privatevault.mark.toggle': 'إظهار المعرّف والوقت خلف الملاحظة التي أعرضها',
+  'privatevault.mark.handle': 'المعرّف الذي يظهر',
+  'privatevault.mark.hint':
+    'متوقفة افتراضيًا. هذه ليست حماية: صورة الشاشة تحتفظ بالملاحظة. إنها تجعل الصورة قابلة للتتبع إلى هذا الجهاز وهذه الدقيقة، ولا تظهر أبدًا في النسخ.',
+  'privacy.title': 'الخصوصية',
+  'privacy.subtitle': 'ما يخرج من هذا الجهاز، وما يبدأه، وكيف توقفه.',
+  'privacy.network.heading': 'الشبكة',
+  'privacy.network.intro':
+    'كل نطاق خارجي يمكن أن يتصل به هذا التطبيق. إيقاف فئة يوقف الاتصال نفسه، لا الزر الذي يعرضه فقط.',
+  'privacy.network.category.ai': 'مزودو الذكاء الاصطناعي',
+  'privacy.network.category.previews': 'معاينات الروابط',
+  'privacy.network.category.media': 'وسائط مدمجة',
+  'privacy.network.category.code-hosting': 'استضافة الشيفرة',
+  'privacy.network.col.domain': 'النطاق',
+  'privacy.network.col.purpose': 'الغرض',
+  'privacy.network.col.fields': 'الحقول المرسلة',
+  'privacy.network.col.state': 'الحالة',
+  'privacy.network.on': 'مفعّل',
+  'privacy.network.off': 'موقوف في الإعدادات',
+  'privacy.network.required': 'مطلوب',
+  'privacy.network.blocked': 'موقوف في الإعدادات',
+  'privacy.network.blocked.ai':
+    'ميزات الذكاء الاصطناعي موقوفة في الإعدادات. شغّلها من الخصوصية، الشبكة.',
+  'privacy.network.blocked.previews': 'معاينات الروابط موقوفة في الإعدادات.',
+  'privacy.network.blocked.media': 'الوسائط المدمجة موقوفة في الإعدادات.',
+  'privacy.network.blocked.code-hosting': 'اتصالات استضافة الشيفرة موقوفة في الإعدادات.',
+  'privacy.network.footnote':
+    'الفئة الموقوفة تُرفض قبل إرسال أي شيء. النطاقات غير المذكورة هنا لا تُتصل أبدًا.',
+  'privacy.network.trigger.onRequest': 'عندما تطلب إجابة',
+  'privacy.network.trigger.onLink': 'عندما تفتح رابطًا',
+  'privacy.network.trigger.onEmbed': 'عندما تتضمنه ملاحظة',
+  'privacy.network.openai.purpose': 'نداءات نماذج OpenAI',
+  'privacy.network.anthropic.purpose': 'نداءات نماذج Anthropic',
+  'privacy.network.google.purpose': 'نداءات نماذج Google',
+  'privacy.network.github.purpose': 'قراءة ملف مستودع ربطته',
+  'privacy.network.githubRaw.purpose': 'قراءة ملف خام ربطته',
+  'privacy.network.youtube.purpose': 'تضمين يوتيوب في ملاحظة',
+  'privacy.network.youtubeNoCookie.purpose': 'تضمين يوتيوب بوضع الخصوصية',
+  'privacy.network.custom.purpose': 'نقطة نهايتك للذكاء الاصطناعي',
+  'settings.privacy.networkBlocked.label': 'فئات الشبكة الموقوفة',
+  'settings.privacy.networkBlocked.description':
+    'الفئات الموقوفة من الخصوصية، الشبكة. يُرفض الاتصال قبل إرساله.',
 }

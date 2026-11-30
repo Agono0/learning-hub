@@ -12,6 +12,7 @@
  * - `Unknown tag ids: …` → 400;
  * - anything else rethrows (withRoute sanitizes to a 500).
  */
+import { errorJson, safeMessage } from '../errors'
 import { z } from 'zod'
 import { TaskDomainError } from '@learning-hub/core'
 
@@ -30,7 +31,7 @@ export async function routeId(ctx: IdContext): Promise<number | null> {
  */
 export function taskErrorResponse(err: unknown): Response {
   if (err instanceof TaskDomainError) {
-    return Response.json({ error: err.message, code: err.code }, { status: 400 })
+    return errorJson({ error: safeMessage(err), code: err.code }, 400)
   }
   if (err instanceof z.ZodError) {
     return Response.json(
@@ -46,13 +47,13 @@ export function taskErrorResponse(err: unknown): Response {
   }
   if (err instanceof Error) {
     if (/not found$/i.test(err.message)) {
-      return Response.json({ error: err.message }, { status: 404 })
+      return Response.json({ error: safeMessage(err) }, { status: 404 })
     }
     if (/already exists/i.test(err.message)) {
-      return Response.json({ error: err.message }, { status: 409 })
+      return Response.json({ error: safeMessage(err) }, { status: 409 })
     }
     if (/Unknown tag ids/i.test(err.message)) {
-      return Response.json({ error: err.message }, { status: 400 })
+      return Response.json({ error: safeMessage(err) }, { status: 400 })
     }
   }
   throw err

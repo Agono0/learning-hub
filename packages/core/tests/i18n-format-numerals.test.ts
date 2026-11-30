@@ -40,6 +40,14 @@ describe('numeral preference (LAN-006)', () => {
     expect(spaced(formatTime(d, 'ar'))).toBe('09:30 ص')
   })
 
+  it('accepts the dateStyle and timeStyle presets next to the calendar', () => {
+    // Intl refuses a style preset beside year/month/day, so the style must replace them.
+    expect(formatDate(d, 'en', { dateStyle: 'medium' })).toBe('Jan 15, 2026')
+    expect(formatDate(d, 'en', { dateStyle: 'medium', calendar: 'gregory' })).toBe('Jan 15, 2026')
+    expect(spaced(formatTime(d, 'en', { timeStyle: 'short' }))).toBe('9:30 AM')
+    expect(spaced(formatTime(d, 'en', { timeStyle: 'short', calendar: 'gregory' }))).toBe('9:30 AM')
+  })
+
   it('auto and latn match the no-preference output', () => {
     for (const pref of ['auto', 'latn']) {
       expect(formatNumber(12345.6, 'ar', undefined, pref)).toBe(formatNumber(12345.6, 'ar'))

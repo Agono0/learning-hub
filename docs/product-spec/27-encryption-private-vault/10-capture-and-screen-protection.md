@@ -94,16 +94,16 @@ An unlocked secret on a screen can be photographed. These entries set what the a
 - **Data:** no table.
 - **API and events:** none.
 - **UI:** A security note reachable from the vault header.
-- **Repo placement:** i18n catalogs under `apps/web/src/i18n/`, vault screen (existing).
+- **Repo placement:** `packages/core/src/private-vault/capture-note.ts` (new) and the vault screen.
 - **Dependencies:** ENC-089, ENC-035, ENC-047.
 - **Acceptance:**
-  - [ ] Six limits are listed.
-  - [ ] The list matches across languages.
-  - [ ] Clipboard is linked, not repeated.
-  - [ ] No promise of impossibility.
+  - [x] Six limits are listed.
+  - [x] The list matches across languages (a test compares both catalogs key by key).
+  - [x] Clipboard is linked, not repeated.
+  - [x] No promise of impossibility (a test refuses those words).
 - **Test plan:** review checklist, catalog diff test for the list length in both languages.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no such note.
+- **Baseline:** AS-BUILT: the note opens from the vault header in one tap and lists the six limits, with the clipboard rule linked and no claim that capture is impossible.
 - **Arabic and RTL:** The Arabic list keeps the same six items in the same order as the English list.
 
 ### ENC-094 Clipboard handling for secrets
@@ -146,16 +146,16 @@ An unlocked secret on a screen can be photographed. These entries set what the a
 - **Data:** no table.
 - **API and events:** none.
 - **UI:** No print button; a masked print view.
-- **Repo placement:** `apps/web/src/app/(app)/vault/`, stylesheet with the print rule.
+- **Repo placement:** `apps/web/app/globals.css` (print rule) and the vault screen.
 - **Dependencies:** ENC-036, ENC-094, ENC-017.
 - **Acceptance:**
-  - [ ] No print action on vault surfaces.
-  - [ ] Print renders masked values.
-  - [ ] Export is encrypted only.
-  - [ ] No decrypted temp file.
+  - [x] No print action on vault surfaces.
+  - [x] Print renders masked values (print rule on `data-vault-secret`).
+  - [x] Export is encrypted only: the vault offers no export at all, since the encrypted archive (ENC-036) has no screen yet.
+  - [x] No decrypted temp file.
 - **Test plan:** manual script (print preview the unlocked vault), test asserting the stylesheet rule.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no print rule.
+- **Baseline:** AS-BUILT: `canPrintVaultValue` is false, a revealed value carries `data-vault-secret`, and the print stylesheet draws dots in its place. A test asserts the rule is in the stylesheet.
 - **Arabic and RTL:** The export dialog sentence is Arabic and does not name the passphrase value.
 
 ### ENC-096 Overlay and accessibility risks
@@ -201,13 +201,13 @@ An unlocked secret on a screen can be photographed. These entries set what the a
 - **Repo placement:** `apps/web/src/app/(app)/vault/`, `apps/web/src/app/(settings)/vault/`.
 - **Dependencies:** ENC-096, ENC-093.
 - **Acceptance:**
-  - [ ] Off by default.
-  - [ ] Contents are the handle and the minute.
-  - [ ] The text says it is not protection.
-  - [ ] No watermark in copy or export.
+  - [x] Off by default (`WATERMARK_DEFAULT_ENABLED`, a toggle in vault settings).
+  - [x] Contents are the handle and the minute, set per install.
+  - [x] The text says it is not protection.
+  - [x] No watermark in copy or export (`watermarkInCopy` is false; the copy path never reads the mark).
 - **Test plan:** manual script at the smallest text size, visual check of contrast.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no watermark.
+- **Baseline:** AS-BUILT: `packages/core/src/private-vault/watermark.ts` and the settings section in `PrivateVaultStudio.tsx`. The mark is drawn behind a revealed value only, at 8% opacity so the value stays readable, and the settings text says a photo of the screen still has the note.
 - **Arabic and RTL:** The watermark text follows the interface direction and is rendered with the app font.
 
 ### ENC-098 Reveal requires the vault to be unlocked
