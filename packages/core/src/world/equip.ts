@@ -29,7 +29,7 @@ export function slotOf(item: EquipCatalogItem): EquipSlot | null {
 export function equipSlotError(
   slot: EquipSlot,
   itemId: string | null | undefined,
-  catalog: EquipCatalogItem[],
+  catalog: readonly EquipCatalogItem[],
 ): string | null {
   if (!itemId) return null
   const item = catalog.find((i) => i.id === itemId)
