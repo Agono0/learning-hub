@@ -92,3 +92,18 @@ export function offsetLabel(seconds: number): string {
   const s = Math.max(0, Math.round(seconds))
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
 }
+
+/** How close a note is to its character limit: quiet, a gentle warning from 90%, or full. */
+export function noteLimitState(length: number, max: number): 'ok' | 'near' | 'at' {
+  if (length >= max) return 'at'
+  return length >= Math.floor(max * 0.9) ? 'near' : 'ok'
+}
+
+/**
+ * Catalog key for a failed note save. A 400 means the server refused the text (too long),
+ * anything else is a connection or server problem where the text is kept and can be retried.
+ */
+export function noteSaveErrorKey(err: unknown): 'studios.notes.tooLong' | 'studios.notes.failed' {
+  const status = (err as { status?: unknown } | null)?.status
+  return status === 400 ? 'studios.notes.tooLong' : 'studios.notes.failed'
+}
