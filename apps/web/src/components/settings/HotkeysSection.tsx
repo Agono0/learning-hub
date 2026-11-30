@@ -195,6 +195,14 @@ export function HotkeysSection() {
           const isCustom = pruneOverrides(defs, overrides)[d.id] !== undefined
           const available = commandBus.isAvailable(d.id)
           const p = problem?.id === d.id ? problem.key : null
+          // The record button's visible text, reused in its accessible name (WCAG 2.5.3).
+          const visibleKeys = isRecording
+            ? recorder.steps.length > 0
+              ? recorder.steps.map((s) => formatHotkey(s, platform)).join(' ')
+              : t('hotkeys.recording')
+            : key
+              ? formatHotkey(key, platform)
+              : t('hotkeys.none')
           return (
             <li key={d.id} className="flex items-center justify-between gap-2 py-2">
               <div className="min-w-0">
@@ -227,10 +235,13 @@ export function HotkeysSection() {
                 )}
               </div>
               <div className="flex shrink-0 items-center gap-1">
+                {/* visibleKeys mirrors the button text below exactly */}
                 <Button
                   variant={isRecording ? 'primary' : 'secondary'}
                   className="px-2 py-1 font-mono text-xs"
-                  aria-label={`${title}: ${t('hotkeys.record')}`}
+                  // WCAG 2.5.3: the accessible name must start with the visible text (the key
+                  // combo), so voice control can say what it sees; the command title follows.
+                  aria-label={`${visibleKeys} ${title}: ${t('hotkeys.record')}`}
                   onClick={() => {
                     setProblem(null)
                     if (isRecording) stopRecording()
@@ -242,13 +253,7 @@ export function HotkeysSection() {
                   onKeyDown={isRecording ? (e) => onRecordKey(d.id, e) : undefined}
                   onBlur={isRecording ? stopRecording : undefined}
                 >
-                  {isRecording
-                    ? recorder.steps.length > 0
-                      ? recorder.steps.map((s) => formatHotkey(s, platform)).join(' ')
-                      : t('hotkeys.recording')
-                    : key
-                      ? formatHotkey(key, platform)
-                      : t('hotkeys.none')}
+                  {visibleKeys}
                 </Button>
                 {isRecording && recorder.steps.length > 0 && (
                   <Button
