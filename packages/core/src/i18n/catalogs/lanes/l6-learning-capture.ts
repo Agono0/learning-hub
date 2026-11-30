@@ -4,6 +4,40 @@
  * catalog. Keys must be unique across the whole catalog (tests/i18n-lanes.test.ts).
  */
 export const en: Record<string, string> = {
+  'l6.reviewCap.title': 'Daily limit reached',
+  'l6.reviewCap.body':
+    'Reviews waiting for tomorrow: {n}. They stay due and nothing about them changed.',
+  'l6.deckOptions.title': 'Deck options',
+  'l6.deckOptions.close': 'Close',
+  'l6.deckOptions.cancel': 'Cancel',
+  'l6.deckOptions.save': 'Save options',
+  'l6.deckOptions.intro':
+    'These change how future cards are scheduled. Cards you already have are not rewritten.',
+  'l6.deckOptions.cap': 'Daily review limit',
+  'l6.deckOptions.capHint':
+    'The most reviews to show per day. Leave empty for no limit. Learning steps never count.',
+  'l6.deckOptions.noLimit': 'No limit',
+  'l6.deckOptions.ignoreCap': 'Keep showing new cards after the limit',
+  'l6.deckOptions.ignoreCapHint':
+    'Off by default: new cards wait until tomorrow once the limit is reached.',
+  'l6.deckOptions.maxInterval': 'Longest gap between reviews (days)',
+  'l6.deckOptions.maxIntervalHint':
+    'Caps how far a card can be pushed out. At least 4 days, or empty for no ceiling.',
+  'l6.deckOptions.order': 'New card order',
+  'l6.deckOptions.orderAdded': 'In the order they were added',
+  'l6.deckOptions.orderRandom': 'Random',
+  'l6.deckOptions.hold': 'Hold back sibling cards (days)',
+  'l6.deckOptions.holdHint':
+    'After you see one card from a note, its siblings wait this long. 0 turns it off.',
+  'l6.deckOptions.easyDays': 'Easy days',
+  'l6.deckOptions.easyDaysHint':
+    'Reviews that would land on these days move to a nearby normal day when possible.',
+  'l6.deckOptions.errCap': 'Enter a whole number from 1 to 9999, or leave it empty.',
+  'l6.deckOptions.errInterval': 'Enter at least 4 days, or leave it empty.',
+  'l6.deckOptions.errHold': 'Enter a whole number from 0 to {max}.',
+  'l6.deckOptions.errEasy': 'Keep at least one weekday normal.',
+  'l6.deckOptions.saveFailed': 'Could not save the options. Try again.',
+  'l6.deckOptions.button': 'Options',
   'l6.ink.title': 'Ink',
   'l6.ink.subtitle':
     'Write or sketch with a pen. Strokes stay editable, and everything saves on this device.',
@@ -35,6 +69,38 @@ export const en: Record<string, string> = {
 }
 
 export const ar: Record<string, string> = {
+  'l6.reviewCap.title': 'تم بلوغ الحد اليومي',
+  'l6.reviewCap.body': 'مراجعات تنتظر الغد: {n}. تبقى مستحقة ولم يتغير شيء فيها.',
+  'l6.deckOptions.title': 'خيارات المجموعة',
+  'l6.deckOptions.close': 'إغلاق',
+  'l6.deckOptions.cancel': 'إلغاء',
+  'l6.deckOptions.save': 'حفظ الخيارات',
+  'l6.deckOptions.intro':
+    'تغيّر هذه الخيارات جدولة البطاقات القادمة فقط. لا تتغير البطاقات الحالية.',
+  'l6.deckOptions.cap': 'حد المراجعة اليومي',
+  'l6.deckOptions.capHint':
+    'أقصى عدد من المراجعات في اليوم. اتركه فارغاً لعدم وجود حد. خطوات التعلّم لا تُحسب.',
+  'l6.deckOptions.noLimit': 'بلا حد',
+  'l6.deckOptions.ignoreCap': 'واصل عرض البطاقات الجديدة بعد الوصول إلى الحد',
+  'l6.deckOptions.ignoreCapHint': 'متوقف افتراضياً: تنتظر البطاقات الجديدة إلى الغد عند بلوغ الحد.',
+  'l6.deckOptions.maxInterval': 'أطول فترة بين المراجعات (بالأيام)',
+  'l6.deckOptions.maxIntervalHint':
+    'يحدد أقصى مدة لتأجيل البطاقة. 4 أيام على الأقل، أو اتركه فارغاً.',
+  'l6.deckOptions.order': 'ترتيب البطاقات الجديدة',
+  'l6.deckOptions.orderAdded': 'حسب ترتيب الإضافة',
+  'l6.deckOptions.orderRandom': 'عشوائي',
+  'l6.deckOptions.hold': 'تأجيل البطاقات الشقيقة (بالأيام)',
+  'l6.deckOptions.holdHint':
+    'بعد رؤية بطاقة من ملاحظة، تنتظر شقيقاتها هذه المدة. القيمة 0 تعطّل الميزة.',
+  'l6.deckOptions.easyDays': 'أيام الراحة',
+  'l6.deckOptions.easyDaysHint':
+    'المراجعات التي تقع في هذه الأيام تنتقل إلى يوم عادي قريب متى أمكن.',
+  'l6.deckOptions.errCap': 'أدخل عدداً صحيحاً من 1 إلى 9999، أو اتركه فارغاً.',
+  'l6.deckOptions.errInterval': 'أدخل 4 أيام على الأقل، أو اتركه فارغاً.',
+  'l6.deckOptions.errHold': 'أدخل عدداً صحيحاً من 0 إلى {max}.',
+  'l6.deckOptions.errEasy': 'أبقِ يوماً واحداً على الأقل في الأسبوع عادياً.',
+  'l6.deckOptions.saveFailed': 'تعذّر حفظ الخيارات. حاول مرة أخرى.',
+  'l6.deckOptions.button': 'الخيارات',
   'l6.ink.title': 'الحبر',
   'l6.ink.subtitle': 'اكتب أو ارسم بالقلم. تبقى الخطوط قابلة للتعديل ويُحفظ كل شيء على هذا الجهاز.',
   'l6.ink.download': 'تنزيل SVG',
