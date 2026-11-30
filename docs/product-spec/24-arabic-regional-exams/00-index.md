@@ -1022,5 +1022,14 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-6204..ARE-6209 exam data booklet notice rule depth (`1007-exam-data-booklet-notice-rule-depth.md`)
 - ARE-6210..ARE-6215 exam data booklet print rule depth (`1008-exam-data-booklet-print-rule-depth.md`)
 - ARE-6216..ARE-6221 exam data booklet log rule depth (`1009-exam-data-booklet-log-rule-depth.md`)
+- ARE-6222..ARE-6227 exam open book sitting rule depth (`1010-exam-open-book-sitting-rule-depth.md`)
+- ARE-6228..ARE-6233 exam open book wording rule depth (`1011-exam-open-book-wording-rule-depth.md`)
+- ARE-6234..ARE-6239 exam open book language rule depth (`1012-exam-open-book-language-rule-depth.md`)
+- ARE-6240..ARE-6245 exam open book materials rule depth (`1013-exam-open-book-materials-rule-depth.md`)
+- ARE-6246..ARE-6251 exam open book access rule depth (`1014-exam-open-book-access-rule-depth.md`)
+- ARE-6252..ARE-6257 exam open book remote rule depth (`1015-exam-open-book-remote-rule-depth.md`)
+- ARE-6258..ARE-6263 exam open book notice rule depth (`1016-exam-open-book-notice-rule-depth.md`)
+- ARE-6264..ARE-6269 exam open book print rule depth (`1017-exam-open-book-print-rule-depth.md`)
+- ARE-6270..ARE-6275 exam open book log rule depth (`1018-exam-open-book-log-rule-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
