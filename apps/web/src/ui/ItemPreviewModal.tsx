@@ -49,13 +49,19 @@ export function ItemPreviewModal({
 }: ItemPreviewModalProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
   const stageRef = useRef<ItemPreviewStage | null>(null)
+  // The latest close handler, read at key-press time: a parent that re-renders
+  // with a new `onClose` must not tear down and rebuild the WebGL stage.
+  const onCloseRef = useRef(onClose)
+  onCloseRef.current = onClose
+  const itemId = item?.id
+  const itemRarity = item?.rarity
 
   useEffect(() => {
-    if (!item || !canvasRef.current) return
+    if (!itemId || !canvasRef.current) return
     const stage = new ItemPreviewStage({
       canvas: canvasRef.current,
-      itemId: item.id,
-      rarity: item.rarity,
+      itemId,
+      rarity: itemRarity,
     })
     stageRef.current = stage
 
@@ -63,7 +69,7 @@ export function ItemPreviewModal({
     resizeObserver.observe(canvasRef.current)
 
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
+      if (e.key === 'Escape') onCloseRef.current()
     }
     window.addEventListener('keydown', onKey)
 
@@ -73,7 +79,7 @@ export function ItemPreviewModal({
       stage.dispose()
       stageRef.current = null
     }
-  }, [item, onClose])
+  }, [itemId, itemRarity])
 
   if (!item) return null
 
