@@ -29,6 +29,7 @@ import { z } from 'zod'
 
 import { computeEnvelopeChecksum } from '../share/index'
 import { constantTimeEqual, hmacSha256, toBase64Url, utf8 } from '../crypto-sync'
+import { TemplateItemPayloadSchema } from '../template-package/channel-items'
 import {
   MAX_CHANNEL_ID_LENGTH,
   MAX_CONTENT_DEPTH,
@@ -50,7 +51,7 @@ const contentBytes = new WeakMap<object, number>()
 export const ChannelVisibilitySchema = z.enum(['link', 'invite'])
 export type ChannelVisibility = z.infer<typeof ChannelVisibilitySchema>
 
-export const ChannelContentTypeSchema = z.enum(['deck', 'course'])
+export const ChannelContentTypeSchema = z.enum(['deck', 'course', 'template'])
 export type ChannelContentType = z.infer<typeof ChannelContentTypeSchema>
 
 /** One published item inside a channel payload (card, lesson, ...). */
@@ -601,7 +602,12 @@ export function validateVersionPayloads(
   type: ChannelContentType,
   version: ChannelVersion,
 ): PayloadIssue[] {
-  const schema = type === 'deck' ? DeckCardPayloadSchema : CourseLessonPayloadSchema
+  const schema =
+    type === 'deck'
+      ? DeckCardPayloadSchema
+      : type === 'course'
+        ? CourseLessonPayloadSchema
+        : TemplateItemPayloadSchema
   const issues: PayloadIssue[] = []
   for (const item of version.items) {
     const parsed = schema.safeParse(item.content)

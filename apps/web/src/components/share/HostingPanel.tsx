@@ -213,6 +213,9 @@ export function HostingPanel() {
             >
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-sm font-medium">{channel.title}</span>
+                <Badge tone={channel.type === 'template' ? 'cyan' : 'neutral'}>
+                  {channel.type}
+                </Badge>
                 <Badge tone="neutral">v{channel.currentVersion}</Badge>
                 <span className="text-xs text-tertiary">
                   updated {channel.updatedAt.slice(0, 16).replace('T', ' ')}
