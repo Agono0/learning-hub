@@ -366,16 +366,24 @@ export function reuseBlockIds(previous: readonly Block[], next: readonly Block[]
     if (!oldOrdered.has(b.parentId)) oldOrdered.set(b.parentId, childrenOf(oldMap, b.parentId))
   const nextMap = toBlockMap(next)
   const taken = new Set<string>()
+  // A `^ID` token in the Markdown names a block by id. A new block whose id is already a live id of
+  // the previous body is that block (an adopted id), so it keeps the id whatever its text became, and
+  // the id is not offered to any other block by the type, text and ordinal rule.
+  const adopted = new Set<string>()
+  for (const b of next) if (oldMap.has(b.id)) adopted.add(b.id)
   const out: Block[] = []
   const walk = (parentNew: string | null, parentFinal: string | null) => {
     const siblings = childrenOf(nextMap, parentNew)
     siblings.forEach((block, ordinal) => {
-      const candidate = oldOrdered.get(parentFinal)?.[ordinal]
+      const explicit = adopted.has(block.id) && !taken.has(block.id)
+      const candidate = explicit ? oldMap.get(block.id) : oldOrdered.get(parentFinal)?.[ordinal]
       const keep =
         candidate !== undefined &&
         !taken.has(candidate.id) &&
-        candidate.type === block.type &&
-        sameRuns(candidate.text, block.text)
+        (explicit ||
+          (!adopted.has(candidate.id) &&
+            candidate.type === block.type &&
+            sameRuns(candidate.text, block.text)))
       const id = keep ? candidate.id : block.id
       if (keep) taken.add(id)
       out.push({

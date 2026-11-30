@@ -11,6 +11,7 @@ import { BUILTIN_SPECS } from './specs'
 
 export * from './ids'
 export * from './order'
+export * from './refs'
 export * from './text'
 export * from './registry'
 export * from './specs'
@@ -22,6 +23,7 @@ export {
   textToMarkdownLines,
 } from './markdown-inline'
 export * from './markdown'
+export * from './live-preview'
 
 function buildDefaultRegistry(): BlockRegistry {
   const registry = createRegistry()
@@ -32,3 +34,4 @@ function buildDefaultRegistry(): BlockRegistry {
 
 /** The shared registry: built-ins registered, then frozen. */
 export const defaultRegistry: BlockRegistry = buildDefaultRegistry()
+export { activeOutlineIndex, extractOutline, type OutlineItem } from './outline'
