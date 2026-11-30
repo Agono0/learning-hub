@@ -8,7 +8,7 @@
  * keep the two in sync). Shows the named archetype plus one line per knob
  * change ("sessionMinutes 25 → 15 — …") and offers Undo, which PUTs the
  * captured pre-apply values back (sessionMinutes / desiredRetention — the two
- * settings-writable knobs), then clears the record and hides itself.
+ * settings-writable knobs, plus the profile as it was when the record holds it), then clears the record and hides itself.
  *
  * Honest empty state: when the key is absent (never applied, already undone,
  * or dismissed) this renders nothing. Hydration-safe: the localStorage read
@@ -17,37 +17,21 @@
 import { useEffect, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { X } from 'lucide-react'
-import { describeChanges, type ProfileKnobChange } from '@learning-hub/core/learner-profile'
+import { describeChanges } from '@learning-hub/core/learner-profile'
+import {
+  PROFILE_APPLIED_KEY,
+  parseAppliedRecord,
+  undoPayload,
+  type ProfileAppliedRecord,
+} from '@/lib/profile-applied'
 import { apiSend } from '@/lib/transport'
 import { Button, Callout, IconButton, useToast } from '@/ui'
 import { queryKeys } from '@/lib/query-keys'
 
-/** Shape written by OnboardingWizard (finish) and the Settings preset switch. */
-interface ProfileAppliedRecord {
-  changes: ProfileKnobChange[]
-  archetypeLabel: string
-  previous: { sessionMinutes: number; desiredRetention: number }
-}
-
-const PROFILE_APPLIED_KEY = 'lh-profile-applied'
-
 /** Parse + validate the stored record; anything malformed counts as absent. */
 function readAppliedRecord(): ProfileAppliedRecord | null {
   try {
-    const raw = window.localStorage.getItem(PROFILE_APPLIED_KEY)
-    if (!raw) return null
-    const parsed: unknown = JSON.parse(raw)
-    if (!parsed || typeof parsed !== 'object') return null
-    const r = parsed as Partial<ProfileAppliedRecord>
-    if (!Array.isArray(r.changes) || typeof r.archetypeLabel !== 'string') return null
-    if (
-      !r.previous ||
-      typeof r.previous.sessionMinutes !== 'number' ||
-      typeof r.previous.desiredRetention !== 'number'
-    ) {
-      return null
-    }
-    return { changes: r.changes, archetypeLabel: r.archetypeLabel, previous: r.previous }
+    return parseAppliedRecord(window.localStorage.getItem(PROFILE_APPLIED_KEY))
   } catch {
     return null
   }
@@ -72,11 +56,7 @@ export function ProfileTunedBanner() {
   }
 
   const undoMutation = useMutation({
-    mutationFn: (prev: ProfileAppliedRecord) =>
-      apiSend('/api/settings', 'PUT', {
-        sessionMinutes: prev.previous.sessionMinutes,
-        desiredRetention: prev.previous.desiredRetention,
-      }),
+    mutationFn: (prev: ProfileAppliedRecord) => apiSend('/api/settings', 'PUT', undoPayload(prev)),
     onSuccess: () => {
       clearRecord()
       void qc.invalidateQueries({ queryKey: queryKeys.settings })
@@ -116,7 +96,7 @@ export function ProfileTunedBanner() {
       <IconButton
         label="Dismiss tuning summary"
         size="sm"
-        className="absolute right-1 top-1"
+        className="absolute end-1 top-1"
         onClick={clearRecord}
       >
         <X className="h-4 w-4" />

@@ -16,6 +16,7 @@
  * No page owns the timer; pages consume it via {@link useGlobalTimer}.
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { cancelSettlement } from './timer-settle'
 import {
   advance,
   cancelTimer,
@@ -250,15 +251,10 @@ export function GlobalTimerProvider({ children }: { children: React.ReactNode })
   const resume = useCallback(() => setState((prev) => resumeTimer(prev, new Date())), [])
   const cancel = useCallback(() => {
     const prev = stateRef.current
-    if (
-      prev.serverSessionId &&
-      (prev.phase === 'focusing' || prev.phase === 'paused' || prev.phase === 'breaking')
-    ) {
-      void apiSend(`/api/focus/${prev.serverSessionId}`, 'PATCH', {
-        actualMinutes: Math.max(
-          0,
-          prev.plannedMinutes - Math.round(remainingSeconds(prev, new Date()) / 60),
-        ),
+    const owed = cancelSettlement(prev, new Date())
+    if (owed) {
+      void apiSend(`/api/focus/${owed.sessionId}`, 'PATCH', {
+        actualMinutes: owed.actualMinutes,
         leaks: 0,
         completed: false,
       }).catch(() => {})

@@ -22,6 +22,28 @@ interface Props {
   label: string
   /** Called on every crash (telemetry/log seam; never throws). */
   onError?: (error: AppError, info: ErrorInfo) => void
+  /**
+   * When this value changes while the boundary shows a crash, the boundary
+   * clears the error and tries the subtree again (new data may render fine).
+   * It does not touch the retry counter, so a payload that keeps crashing
+   * cannot loop faster than the owner changes the key.
+   */
+  resetKey?: unknown
+}
+
+/** Retries offered before the boundary asks for a page reload. */
+export const MAX_QUICK_RESETS = 2
+/** A subtree that renders cleanly this long earns its retries back. */
+export const RESET_DECAY_MS = 60_000
+
+/** Whether the "Try again" button may be shown. */
+export function canOfferRetry(attempts: number, canRetry: boolean): boolean {
+  return canRetry && attempts < MAX_QUICK_RESETS
+}
+
+/** True when the boundary should clear its error because the owner's key moved. */
+export function shouldResetOnKeyChange(prev: unknown, next: unknown, hasError: boolean): boolean {
+  return hasError && !Object.is(prev, next)
 }
 
 interface State {
@@ -32,6 +54,29 @@ interface State {
 
 export class ErrorBoundary extends Component<Props, State> {
   state: State = { error: null, attempts: 0 }
+  private decayTimer: ReturnType<typeof setTimeout> | null = null
+
+  componentDidUpdate(prev: Props, prevState: State) {
+    if (shouldResetOnKeyChange(prev.resetKey, this.props.resetKey, this.state.error !== null)) {
+      this.setState({ error: null })
+      return
+    }
+    // Back to rendering cleanly after a retry: start the decay clock.
+    if (prevState.error !== null && this.state.error === null && this.state.attempts > 0) {
+      this.clearDecay()
+      this.decayTimer = setTimeout(() => this.setState({ attempts: 0 }), RESET_DECAY_MS)
+    }
+    if (this.state.error !== null) this.clearDecay()
+  }
+
+  componentWillUnmount() {
+    this.clearDecay()
+  }
+
+  private clearDecay() {
+    if (this.decayTimer) clearTimeout(this.decayTimer)
+    this.decayTimer = null
+  }
 
   static getDerivedStateFromError(err: unknown): Partial<State> {
     return {
@@ -57,7 +102,7 @@ export class ErrorBoundary extends Component<Props, State> {
   private reset = () => {
     // After 2 quick resets of the SAME subtree, stop offering retry — a
     // persistent crash needs a reload, not a loop.
-    if (this.state.attempts >= 2) return
+    if (this.state.attempts >= MAX_QUICK_RESETS) return
     this.setState((s) => ({ error: null, attempts: s.attempts + 1 }))
   }
 
@@ -70,7 +115,7 @@ export class ErrorBoundary extends Component<Props, State> {
         <Callout tone="danger" title={`${this.props.label}: ${error.title}`}>
           {error.recovery}
         </Callout>
-        {error.canRetry && attempts < 2 && (
+        {canOfferRetry(attempts, error.canRetry) && (
           <Button
             variant="secondary"
             icon={<RefreshCw className="h-3.5 w-3.5" aria-hidden />}
@@ -79,7 +124,7 @@ export class ErrorBoundary extends Component<Props, State> {
             Try again
           </Button>
         )}
-        {attempts >= 2 && (
+        {attempts >= MAX_QUICK_RESETS && (
           <Button
             variant="ghost"
             icon={<RefreshCw className="h-3.5 w-3.5" aria-hidden />}

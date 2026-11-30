@@ -1672,12 +1672,27 @@ describe('max focus mode (milestone 6)', () => {
     expect(stateBody.ok).toBe(true)
     expect(stateBody.avatar.characterId).toBeDefined()
 
-    // 2. Verified Review study coin minting
+    // 2. Verified Review study coin minting (a coin pays for a real review row)
+    const reviewLogId = Date.now() - 3000
+    M.db.db
+      .insert(M.db.revlog)
+      .values({
+        id: reviewLogId,
+        cardId: 101,
+        rating: 3,
+        state: 2,
+        elapsedDays: 0,
+        scheduledDays: 1,
+        timeMs: 2500,
+        reviewedAt: new Date(reviewLogId).toISOString(),
+      })
+      .run()
     const reviewRes = await M.worldVerifyReview.POST(
       post('/api/world/verify/review', {
         cardId: 101,
         elapsedMs: 2500,
         rating: 3,
+        revlogId: reviewLogId,
       }),
     )
     expect(reviewRes.status).toBe(200)

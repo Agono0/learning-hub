@@ -73,6 +73,7 @@ import {
 import { deliverNotification } from '@/platform/reminders'
 import { usePermissionSnapshot } from '@/lib/use-permissions'
 import { permissionSummaryLine } from '@learning-hub/core/permissions'
+import { effectiveIntegrationMode } from '@learning-hub/core/world'
 import Link from 'next/link'
 import { SemanticIndexPanel } from '@/components/SemanticIndexPanel'
 import { PushSettingsPanel } from '@/components/PushSettingsPanel'
@@ -347,6 +348,7 @@ interface SettingsRow {
   fsrsWeights: number[] | null
   hasCustomWeights?: boolean
   sessionMinutes: number
+  reviewTarget?: number
   theme: string
   hapticsEnabled?: boolean
   remindersEnabled?: boolean
@@ -403,6 +405,7 @@ export default function SettingsPage() {
   const [headers, setHeaders] = useState('')
   const [retention, setRetention] = useState(0.9)
   const [sessionMinutes, setSessionMinutes] = useState(25)
+  const [reviewTarget, setReviewTarget] = useState(20)
   const [theme, setTheme] = useState<ThemePreference>('dark')
   const [hapticsOn, setHapticsOn] = useState(true)
   const palette = usePalette()
@@ -437,6 +440,7 @@ export default function SettingsPage() {
     setBaseUrl(s.aiBaseUrl ?? '')
     setRetention(s.desiredRetention)
     setSessionMinutes(s.sessionMinutes)
+    if (s.reviewTarget) setReviewTarget(s.reviewTarget)
     setTheme(normalizeThemePreference(s.theme))
     if (s.hapticsEnabled !== undefined) setHapticsOn(s.hapticsEnabled)
     setWeightsDraft(
@@ -518,6 +522,7 @@ export default function SettingsPage() {
         aiHeaders: headers,
         desiredRetention: retention,
         sessionMinutes,
+        reviewTarget,
         theme: overrideTheme ?? theme,
         hapticsEnabled: hapticsOn,
         remindersEnabled,
@@ -761,6 +766,18 @@ export default function SettingsPage() {
             onChange={setSessionMinutes}
             format={(v) => `${v} min`}
           />
+          <Slider
+            label="Daily review target"
+            min={5}
+            max={100}
+            step={5}
+            value={reviewTarget}
+            onChange={setReviewTarget}
+            format={(v) => `${v} reviews`}
+          />
+          <p className="mt-1 text-xs text-tertiary">
+            The Today review ring fills to this many reviews. Default 20.
+          </p>
         </section>
       </Reveal>
 
@@ -1215,6 +1232,7 @@ interface ProfileAppliedRecord {
   changes: ProfileKnobChange[]
   archetypeLabel: string
   previous: { sessionMinutes: number; desiredRetention: number }
+  previousProfile?: LearnerProfile | null
 }
 
 const PROFILE_APPLIED_KEY = 'lh-profile-applied'
@@ -1287,6 +1305,8 @@ function LearnerProfileSection() {
         changes,
         archetypeLabel: applied.archetypeLabel,
         previous: { sessionMinutes: s.sessionMinutes, desiredRetention: s.desiredRetention },
+        // Undo puts the profile back as it was (or clears it when there was none).
+        previousProfile: s.learnerProfile ?? null,
       }
       try {
         window.localStorage.setItem(PROFILE_APPLIED_KEY, JSON.stringify(bannerRecord))
@@ -1876,6 +1896,8 @@ function WorldSettingsSection() {
   const [timerTheme, setTimerTheme] = useState<WorldTimerTheme>('tree')
   const [integrationMode, setIntegrationMode] = useState<WorldIntegrationMode>('dedicated')
   const [soundscape, setSoundscape] = useState<WorldSoundscape>('none')
+  const [quality, setQuality] = useState<'high' | 'medium' | 'low'>('high')
+  const [calmSky, setCalmSky] = useState(false)
 
   const settingsQuery = useQuery<{
     ok: boolean
@@ -1884,6 +1906,8 @@ function WorldSettingsSection() {
       timerTheme: WorldTimerTheme
       integrationMode: WorldIntegrationMode
       soundscape: WorldSoundscape
+      lowPolyQuality?: 'high' | 'medium' | 'low'
+      calmSky?: boolean
     }
   }>({
     queryKey: ['world-settings'],
@@ -1897,10 +1921,12 @@ function WorldSettingsSection() {
       setTimerTheme(s.timerTheme)
       setIntegrationMode(s.integrationMode)
       setSoundscape(s.soundscape)
+      if (s.lowPolyQuality) setQuality(s.lowPolyQuality)
+      setCalmSky(Boolean(s.calmSky))
     }
   }, [settingsQuery.data])
 
-  const saveSettings = async (patch: Record<string, string>) => {
+  const saveSettings = async (patch: Record<string, string | boolean>) => {
     try {
       await apiSend('/api/world/settings', 'POST', patch)
       toast({ title: '3D world preference saved', tone: 'success' })
@@ -1986,7 +2012,7 @@ function WorldSettingsSection() {
               <div className="label mb-1.5 block">Integration Surface</div>
               <ChipPicker<WorldIntegrationMode>
                 label="Integration Surface"
-                value={integrationMode}
+                value={effectiveIntegrationMode(integrationMode)}
                 onChange={(next) => {
                   setIntegrationMode(next)
                   void saveSettings({ integrationMode: next })
@@ -2000,13 +2026,48 @@ function WorldSettingsSection() {
                   {
                     value: 'focus_embedded',
                     label: 'Embedded in /focus',
-                    hint: 'Embeds 3D timer directly inside the focus timer page.',
+                    hint: 'Coming soon. Embeds the 3D timer inside the focus timer page.',
+                    disabled: true,
                   },
                   {
                     value: 'hud_modal',
                     label: 'Global HUD Launcher',
-                    hint: 'Available as a floating popup modal across all screens.',
+                    hint: 'Coming soon. A floating popup launcher on every screen.',
+                    disabled: true,
                   },
+                ]}
+              />
+            </div>
+
+            <div>
+              <div className="label mb-1.5 block">3D Quality</div>
+              <ChipPicker<'high' | 'medium' | 'low'>
+                label="3D Quality"
+                value={quality}
+                onChange={(next) => {
+                  setQuality(next)
+                  void saveSettings({ lowPolyQuality: next })
+                }}
+                items={[
+                  { value: 'high', label: 'High', hint: 'Full detail.' },
+                  { value: 'medium', label: 'Medium', hint: 'Fewer effects.' },
+                  { value: 'low', label: 'Low', hint: 'Helps older machines.' },
+                ]}
+              />
+            </div>
+
+            <div>
+              <div className="label mb-1.5 block">Sky</div>
+              <ChipPicker<'lively' | 'calm'>
+                label="Sky"
+                value={calmSky ? 'calm' : 'lively'}
+                onChange={(next) => {
+                  setCalmSky(next === 'calm')
+                  void saveSettings({ calmSky: next === 'calm' })
+                }}
+                items={[
+                  { value: 'lively', label: 'Lively', hint: 'Clouds drift, fireflies glow.' },
+                  { value: 'calm', label: 'Calm', hint: 'No clouds or fireflies moving.' },
                 ]}
               />
             </div>
