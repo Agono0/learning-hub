@@ -8,6 +8,14 @@
  * there is one, the node id.
  */
 import {
+  expandedNodeCount,
+  expandedPartSize,
+  isPartInstance,
+  readPartInstanceProps,
+  subtreeIds,
+  validateParts,
+} from './parts'
+import {
   NODE_ID_PATTERN,
   TEMPLATE_LIMITS,
   TEMPLATE_SCHEMA_VERSION,
@@ -36,6 +44,12 @@ export type ValidationCode =
   | 'token-target-missing'
   | 'unknown-variable-scope'
   | 'unknown-binding-node'
+  | 'part-ref-missing'
+  | 'part-cycle'
+  | 'part-root-missing'
+  | 'part-slot-unknown'
+  | 'part-override-undeclared'
+  | 'part-props-invalid'
 
 export interface ValidationIssue {
   code: ValidationCode
@@ -92,8 +106,11 @@ export function validateTemplateDocument(
 
   const ids = Object.keys(doc.nodes)
   if (doc.pages.length > TEMPLATE_LIMITS.maxPages) limit('maxPages', 'pages', 'too many pages')
-  if (ids.length > TEMPLATE_LIMITS.maxNodesPerDocument) {
-    limit('maxNodesPerDocument', 'nodes', `${ids.length} nodes`)
+  // Rule VTB-150.7: reuse cannot bypass the size limits, so instances count expanded.
+  const expanded = expandedNodeCount(doc)
+  const nodeTotal = expanded ?? ids.length
+  if (nodeTotal > TEMPLATE_LIMITS.maxNodesPerDocument) {
+    limit('maxNodesPerDocument', 'nodes', `${nodeTotal} nodes`)
   }
   const bytes = new TextEncoder().encode(serializeTemplateDocument(doc)).length
   if (bytes > TEMPLATE_LIMITS.maxJsonBytes) limit('maxJsonBytes', '', `${bytes} bytes`)
@@ -110,11 +127,20 @@ export function validateTemplateDocument(
     }
   }
 
+  // Slot fills are page-side nodes rendered inside the instance's slots: they count as the
+  // instance's children for parenting, reachability and cycle checks (VTB-150 rule 3).
+  const childrenOf = (n: (typeof doc.nodes)[string]): string[] => {
+    if (!isPartInstance(n)) return n.children
+    const props = readPartInstanceProps(n)
+    if (!props) return n.children
+    return [...n.children, ...Object.values(props.slotFill).flat()]
+  }
+
   // Parent map and dangling children.
   const parent = new Map<string, string>()
   for (const id of ids) {
     const n = doc.nodes[id]
-    for (const c of n.children) {
+    for (const c of childrenOf(n)) {
       if (!doc.nodes[c]) {
         err({
           code: 'dangling-child',
@@ -186,12 +212,13 @@ export function validateTemplateDocument(
     while (stack.length) {
       const top = stack[stack.length - 1]
       const node = doc.nodes[top.id]
-      if (top.i >= node.children.length) {
+      const walkChildren = childrenOf(node)
+      if (top.i >= walkChildren.length) {
         colour.set(top.id, 2)
         stack.pop()
         continue
       }
-      const c = node.children[top.i++]
+      const c = walkChildren[top.i++]
       if (!doc.nodes[c]) continue
       const col = colour.get(c)
       if (col === 1) {
@@ -207,6 +234,12 @@ export function validateTemplateDocument(
       colour.set(c, 1)
       reachable.add(c)
       count++
+      // A part instance counts its whole expanded subtree on the page (VTB-150 rule 7).
+      const child = doc.nodes[c]
+      if (child && isPartInstance(child)) {
+        const props = readPartInstanceProps(child)
+        if (props && doc.parts[props.ref]) count += expandedPartSize(doc, props.ref)
+      }
       const depth = top.depth + 1
       if (depth > TEMPLATE_LIMITS.maxDepth && !depthReported) {
         depthReported = true
@@ -218,6 +251,10 @@ export function validateTemplateDocument(
       limit('maxNodesPerPage', `pages.${page.id}`, `${count} nodes on page ${page.id}`)
     }
   }
+  // Part subtrees are reachable through their parts, not through pages (VTB-150).
+  for (const part of Object.values(doc.parts)) {
+    for (const id of subtreeIds(doc.nodes, part.root)) reachable.add(id)
+  }
   for (const id of ids) {
     if (!reachable.has(id) && !parent.has(id)) {
       warnings.push({
@@ -227,6 +264,10 @@ export function validateTemplateDocument(
         message: `node ${id} is not on any page`,
       })
     }
+  }
+
+  for (const issue of validateParts(doc)) {
+    err({ code: issue.code, path: issue.path, nodeId: issue.nodeId, message: issue.message })
   }
 
   // Registry checks.

@@ -43,6 +43,13 @@ export const WIDGETS: readonly WidgetEntry[] = [
     },
   },
   {
+    kind: 'part',
+    group: 'layout',
+    labelKey: 'template.widget.part',
+    acceptsChildren: true,
+    props: {},
+  },
+  {
     kind: 'divider',
     group: 'layout',
     labelKey: 'template.widget.divider',

@@ -51,14 +51,31 @@ export type TemplateToItemsResult =
   | { ok: true; items: ChannelItem[] }
   | { ok: false; code: 'page-too-large' | 'broken-ref'; message: string }
 
-/** Map a document to channel items. The shell carries everything but pages and nodes. */
+/**
+ * Map a document to channel items. The shell carries everything but pages and nodes, plus the
+ * nodes that only parts reach: a part subtree is not reachable from any page root, so dropping
+ * it from the shell would lose it on rebuild (VTB-150 + VTB-410).
+ */
 export function templateToChannelItems(doc: TemplateDocument): TemplateToItemsResult {
-  const { pages, nodes, ...rest } = doc
-  void nodes
+  const { pages, nodes: _nodes, ...rest } = doc
+  const partNodes: Record<string, TemplateNode> = {}
+  for (const part of Object.values(doc.parts)) {
+    const collected = pageNodes(doc, part.root)
+    if (!collected.ok)
+      return {
+        ok: false,
+        code: 'broken-ref',
+        message: `part ${part.name} points at missing node ${collected.missing}`,
+      }
+    Object.assign(partNodes, collected.nodes)
+  }
   const items: ChannelItem[] = [
     {
       id: TEMPLATE_DOCUMENT_ITEM_ID,
-      content: { group: 'document', data: { ...rest, pageOrder: pages.map((p) => p.id) } },
+      content: {
+        group: 'document',
+        data: { ...rest, pageOrder: pages.map((p) => p.id), partNodes },
+      },
     },
   ]
   for (const page of pages) {
@@ -123,8 +140,9 @@ export function templateFromChannelItems(items: readonly ChannelItem[]): Templat
     return i === -1 ? order.length : i
   }
   const pages = [...collected].sort((a, b) => rank(a.id) - rank(b.id)).map((c) => c.page)
-  const { pageOrder: _drop, ...shell } = shellPayload.data.data
-  const parsed = parseTemplateDocument({ ...shell, pages, nodes })
+  const { pageOrder: _drop, partNodes, ...shell } = shellPayload.data.data
+  const shared = (partNodes ?? {}) as TemplateDocument['nodes']
+  const parsed = parseTemplateDocument({ ...shell, pages, nodes: { ...shared, ...nodes } })
   if (!parsed.ok)
     return { ok: false, code: 'invalid', message: parsed.issues[0]?.message ?? 'invalid document' }
   return { ok: true, doc: parsed.doc }

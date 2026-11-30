@@ -231,6 +231,20 @@ export const templateMetaSchema = z
   .strict()
 export type TemplateMeta = z.infer<typeof templateMetaSchema>
 
+/** A reusable subtree with named slots (VTB-150). Its nodes live in the flat node map. */
+export const partSchema = z
+  .object({
+    id: recordId,
+    name: z.string().min(1).max(80),
+    root: nodeId,
+    /** Slot name to its placeholder node inside the part subtree. */
+    slots: z.record(z.string(), nodeId).default({}),
+    /** Node id to the prop keys an instance may override. */
+    overridable: z.record(z.string(), z.array(z.string().min(1).max(60))).default({}),
+  })
+  .strict()
+export type TemplatePart = z.infer<typeof partSchema>
+
 /** The envelope. `.strict()` rejects unknown top-level keys (VTB-100 rule 7). */
 export const templateDocumentSchema = z
   .object({
@@ -244,6 +258,7 @@ export const templateDocumentSchema = z
     breakpoints: z.array(breakpointSchema).min(1).max(TEMPLATE_LIMITS.maxBreakpoints),
     variables: z.record(z.string(), variableSchema).default({}),
     bindings: z.record(z.string(), bindingRecordSchema).default({}),
+    parts: z.record(z.string(), partSchema).default({}),
     assets: z.record(z.string(), assetSchema).default({}),
     strings: z.record(z.string(), z.record(z.string(), z.string())).default({}),
     meta: templateMetaSchema.default({ language: 'en', languages: [] }),

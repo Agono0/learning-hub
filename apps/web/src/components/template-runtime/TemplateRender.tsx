@@ -1,5 +1,7 @@
 import React, { type CSSProperties, type ReactNode } from 'react'
 import {
+  isPartInstance,
+  readPartInstanceProps,
   resolveNodeStyle,
   resolvedToCss,
   type TemplateDocument,
@@ -148,10 +150,17 @@ export function TemplateRender({
   const page = doc.pages.find((p) => p.id === pageId) ?? doc.pages[0]
   if (!page) return null
   const seen = new Set<string>()
-  const draw = (id: string): ReactNode => {
+  /** Instance overrides and slot fills in force while drawing inside a part (VTB-150). */
+  interface PartScope {
+    overrides: Record<string, Record<string, unknown>>
+    slots: Record<string, string[]>
+    depth: number
+  }
+  const draw = (id: string, scope?: PartScope): ReactNode => {
     const node = doc.nodes[id]
     if (!node || seen.has(id) || isHiddenAt(doc, id, width)) return null
     seen.add(id)
+    const props = scope?.overrides[id] ? { ...node.props, ...scope.overrides[id] } : node.props
     const style = cssToStyle(resolvedToCss(resolveNodeStyle(doc, id, { width })))
     const selected = selectedId === id
     return (
@@ -178,9 +187,32 @@ export function TemplateRender({
             : undefined
         }
       >
-        <Widget node={node} t={t}>
-          {node.children.map(draw)}
-        </Widget>
+        {(() => {
+          // A slot placeholder draws the page-side nodes the instance put in its slot.
+          const fill = scope?.slots[id]
+          if (fill && fill.length > 0) return <>{fill.map((f) => draw(f, scope))}</>
+          if (isPartInstance(node)) {
+            const props = readPartInstanceProps(node)
+            const part = props ? doc.parts[props.ref] : undefined
+            // Cycles are rejected on save; a depth guard keeps a bad document from hanging here.
+            if (!props || !part || (scope?.depth ?? 0) > 16)
+              return (
+                <div className="rounded-xl border border-dashed border-(--hub-border) px-3 py-2 text-xs text-tertiary">
+                  {t('template.part.missing')}
+                </div>
+              )
+            return draw(part.root, {
+              overrides: props.overrides,
+              slots: props.slotFill,
+              depth: (scope?.depth ?? 0) + 1,
+            })
+          }
+          return (
+            <Widget node={{ ...node, props }} t={t}>
+              {node.children.map((c) => draw(c, scope))}
+            </Widget>
+          )
+        })()}
       </div>
     )
   }
