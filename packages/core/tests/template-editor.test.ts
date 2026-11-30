@@ -4,6 +4,18 @@ import {
   MERGE_WINDOW_MS,
   PatchError,
   addNode,
+  STYLE_FIELDS,
+  clearStyleField,
+  colorToHex,
+  getStyleField,
+  hexToColor,
+  readStyleField,
+  setStyleField,
+  styleValueFromInput,
+  addWidgetNear,
+  flattenPage,
+  moveSibling,
+  parentIdOf,
   applyPatch,
   canRedo,
   canUndo,
@@ -28,6 +40,7 @@ import {
   type HistoryState,
 } from '../src/template-editor'
 import {
+  ALLOWED_PROPERTIES,
   parseTemplateDocument,
   validateTemplateDocument,
   type TemplateDocument,
@@ -357,4 +370,91 @@ describe('property test: undo all returns the start', () => {
       expect(s.doc).toEqual(final)
     })
   }
+})
+
+describe('tree helpers', () => {
+  it('adds inside a container, after a leaf, and at the root with no selection', () => {
+    let s = createHistory(start())
+    const a = addWidgetNear(s.doc, null, 'box')
+    s = run(s, a)
+    const inside = addWidgetNear(s.doc, a.id, 'text')
+    s = run(s, inside)
+    expect(s.doc.nodes[a.id].children).toEqual([inside.id])
+    const after = addWidgetNear(s.doc, inside.id, 'heading')
+    s = run(s, after)
+    expect(s.doc.nodes[a.id].children).toEqual([inside.id, after.id])
+    expect(() => addWidgetNear(s.doc, null, 'nope')).toThrow(CommandError)
+    expect(flattenPage(s.doc).map((r) => [r.kind, r.depth])).toEqual([
+      ['container', 0],
+      ['box', 1],
+      ['text', 2],
+      ['heading', 2],
+    ])
+  })
+  it('moves a sibling one place and returns null at the ends', () => {
+    let s = createHistory(start())
+    const a = addWidgetNear(s.doc, null, 'text')
+    s = run(s, a)
+    const b = addWidgetNear(s.doc, R, 'heading')
+    s = run(s, b)
+    expect(moveSibling(s.doc, a.id, -1)).toBeNull()
+    s = run(s, moveSibling(s.doc, a.id, 1) as CommandResult)
+    expect(s.doc.nodes[R].children).toEqual([b.id, a.id])
+    expect(moveSibling(s.doc, a.id, 1)).toBeNull()
+    expect(parentIdOf(s.doc, a.id)).toBe(R)
+    expect(moveSibling(s.doc, R, 1)).toBeNull()
+  })
+})
+
+describe('style fields', () => {
+  const field = (p: string) => getStyleField(p) as NonNullable<ReturnType<typeof getStyleField>>
+  it('every field maps to an allowed property and a usable default input', () => {
+    for (const f of STYLE_FIELDS) {
+      expect(ALLOWED_PROPERTIES[f.property], f.property).toBeDefined()
+    }
+  })
+  it('sets, clamps, reads and clears a value at the base and a breakpoint', () => {
+    let s = createHistory(start())
+    const a = addWidgetNear(s.doc, null, 'text')
+    s = run(s, a)
+    s = run(s, setStyleField(s.doc, a.id, field('gap'), 500))
+    expect(readStyleField(s.doc, a.id, 'gap', 390).effective).toEqual({
+      type: 'length',
+      unit: 'px',
+      number: 400,
+    })
+    s = run(s, setStyleField(s.doc, a.id, field('gap'), 8, 'tab'))
+    expect(readStyleField(s.doc, a.id, 'gap', 820, 'tab')).toMatchObject({ source: 'local' })
+    expect(readStyleField(s.doc, a.id, 'gap', 820, 'base')).toMatchObject({ source: 'local' })
+    expect((readStyleField(s.doc, a.id, 'gap', 820).effective as { number: number }).number).toBe(8)
+    expect((readStyleField(s.doc, a.id, 'gap', 390).effective as { number: number }).number).toBe(
+      400,
+    )
+    s = run(s, clearStyleField(s.doc, a.id, 'gap', 'tab'))
+    expect((readStyleField(s.doc, a.id, 'gap', 820).effective as { number: number }).number).toBe(
+      400,
+    )
+    expect(readStyleField(s.doc, a.id, 'gap', 820, 'tab').source).toBe('inherited')
+    expect(() => clearStyleField(s.doc, a.id, 'gap', 'tab')).toThrow(CommandError)
+    expect(() => setStyleField(s.doc, a.id, field('gap'), Number.NaN)).toThrow(CommandError)
+    expect(validateTemplateDocument(s.doc).ok).toBe(true)
+  })
+  it('converts colors both ways and rejects bad hex', () => {
+    expect(hexToColor('#ff8000')).toEqual({
+      type: 'color',
+      space: 'srgb',
+      channels: [255, 128, 0],
+      alpha: 1,
+    })
+    expect(colorToHex(hexToColor('#0a0b0c') ?? undefined)).toBe('#0a0b0c')
+    expect(colorToHex({ type: 'color', space: 'hsl', channels: [0, 100, 50], alpha: 1 })).toBe(
+      '#ff0000',
+    )
+    expect(hexToColor('red')).toBeNull()
+    expect(styleValueFromInput(field('text-align'), 'left')).toBeNull()
+    expect(styleValueFromInput(field('text-align'), 'center')).toEqual({
+      type: 'keyword',
+      name: 'center',
+    })
+  })
 })
