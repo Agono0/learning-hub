@@ -2,12 +2,15 @@
 import { describe, expect, it } from 'vitest'
 import {
   addCard,
+  arrowHeadPoints,
   canvasCssColor,
   CANVAS_PRESET_COLORS,
   clampZoom,
   connectCards,
   DUPLICATE_OFFSET,
   duplicateCard,
+  edgeArrows,
+  edgeMidpoint,
   fitZoom,
   MAX_ZOOM,
   MIN_ZOOM,
@@ -113,5 +116,29 @@ describe('zoom', () => {
     expect(fitZoom({ width: 4000, height: 1000 }, 1000, 800)).toBeCloseTo(1000 / 4160)
     expect(fitZoom({ width: 100, height: 100 }, 1000, 800)).toBe(1)
     expect(fitZoom({ width: 100, height: 100 }, 0, 0)).toBe(1)
+  })
+})
+
+describe('edge geometry', () => {
+  const a = { x: 0, y: 0 }
+  it('puts the midpoint of a straight run halfway', () => {
+    const m = edgeMidpoint(a, 'right', { x: 400, y: 0 }, 'left')
+    expect(m.x).toBeCloseTo(200)
+    expect(m.y).toBeCloseTo(0)
+  })
+  it('puts the midpoint of a symmetric S curve at the centre', () => {
+    const m = edgeMidpoint(a, 'bottom', { x: 100, y: 300 }, 'top')
+    expect(m.x).toBeCloseTo(50)
+    expect(m.y).toBeCloseTo(150)
+  })
+  it('draws the head pointing into the card on every side', () => {
+    expect(arrowHeadPoints({ x: 10, y: 10 }, 'right', 10)).toBe('10,10 20,5 20,15')
+    expect(arrowHeadPoints({ x: 10, y: 10 }, 'left', 10)).toBe('10,10 0,5 0,15')
+    expect(arrowHeadPoints({ x: 10, y: 10 }, 'top', 10)).toBe('10,10 5,0 15,0')
+    expect(arrowHeadPoints({ x: 10, y: 10 }, 'bottom', 10)).toBe('10,10 5,20 15,20')
+  })
+  it('shows the end arrow by default and the start arrow only when set', () => {
+    expect(edgeArrows({})).toEqual({ from: false, to: true })
+    expect(edgeArrows({ fromEnd: 'arrow', toEnd: 'none' })).toEqual({ from: true, to: false })
   })
 })

@@ -347,6 +347,12 @@ export function canvasBounds(doc: CanvasDoc): Rect {
 
 /** Cubic path between two anchors, for drawing an edge as an SVG `d` string. */
 export function edgePath(a: Point, aSide: Side, b: Point, bSide: Side): string {
+  const [c1, c2] = edgeControls(a, aSide, b, bSide)
+  return `M ${a.x} ${a.y} C ${c1.x} ${c1.y}, ${c2.x} ${c2.y}, ${b.x} ${b.y}`
+}
+
+/** The control points `edgePath` uses, so geometry helpers agree with the drawn curve. */
+function edgeControls(a: Point, aSide: Side, b: Point, bSide: Side): [Point, Point] {
   const reach = Math.max(40, Math.min(200, Math.hypot(b.x - a.x, b.y - a.y) / 2))
   const push = (p: Point, side: Side): Point =>
     side === 'right'
@@ -356,9 +362,42 @@ export function edgePath(a: Point, aSide: Side, b: Point, bSide: Side): string {
         : side === 'top'
           ? { x: p.x, y: p.y - reach }
           : { x: p.x, y: p.y + reach }
-  const c1 = push(a, aSide)
-  const c2 = push(b, bSide)
-  return `M ${a.x} ${a.y} C ${c1.x} ${c1.y}, ${c2.x} ${c2.y}, ${b.x} ${b.y}`
+  return [push(a, aSide), push(b, bSide)]
+}
+
+/** The point halfway along the curve `edgePath` draws: where an edge label sits. */
+export function edgeMidpoint(a: Point, aSide: Side, b: Point, bSide: Side): Point {
+  const [c1, c2] = edgeControls(a, aSide, b, bSide)
+  // Cubic Bezier at t = 0.5: (P0 + 3 P1 + 3 P2 + P3) / 8.
+  return {
+    x: (a.x + 3 * c1.x + 3 * c2.x + b.x) / 8,
+    y: (a.y + 3 * c1.y + 3 * c2.y + b.y) / 8,
+  }
+}
+
+/**
+ * Triangle points ("x,y x,y x,y") for an arrow head whose tip is at `tip` on a card's
+ * `side`. The head points into the card, so on the right side it points left.
+ */
+export function arrowHeadPoints(tip: Point, side: Side, size = 12): string {
+  const half = size / 2
+  const pts: Point[] =
+    side === 'right'
+      ? [tip, { x: tip.x + size, y: tip.y - half }, { x: tip.x + size, y: tip.y + half }]
+      : side === 'left'
+        ? [tip, { x: tip.x - size, y: tip.y - half }, { x: tip.x - size, y: tip.y + half }]
+        : side === 'top'
+          ? [tip, { x: tip.x - half, y: tip.y - size }, { x: tip.x + half, y: tip.y - size }]
+          : [tip, { x: tip.x - half, y: tip.y + size }, { x: tip.x + half, y: tip.y + size }]
+  return pts.map((p) => `${p.x},${p.y}`).join(' ')
+}
+
+/** Which ends of an edge show an arrow. JSON Canvas draws one at the end by default. */
+export function edgeArrows(e: { fromEnd?: 'none' | 'arrow'; toEnd?: 'none' | 'arrow' }): {
+  from: boolean
+  to: boolean
+} {
+  return { from: e.fromEnd === 'arrow', to: e.toEnd !== 'none' }
 }
 
 /**

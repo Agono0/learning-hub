@@ -1292,4 +1292,5 @@ export const ar: Record<string, string> = {
   'vault.export.links': 'نمط الروابط',
   'vault.export.linksMarkdown': 'روابط ماركداون (نص)',
   'vault.export.linksWiki': 'روابط ويكي ([[ملاحظة]])',
+  'vault.canvas.edgeEndArrow': 'سهم عند نهاية الرابط مع {name}',
 }

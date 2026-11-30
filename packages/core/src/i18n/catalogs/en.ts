@@ -1315,4 +1315,5 @@ export const en: Record<string, string> = {
   'vault.export.links': 'Link style',
   'vault.export.linksMarkdown': 'Markdown links (text)',
   'vault.export.linksWiki': 'Wikilinks ([[Note]])',
+  'vault.canvas.edgeEndArrow': 'Arrow at the end of the link to {name}',
 }

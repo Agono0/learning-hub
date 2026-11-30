@@ -14,12 +14,15 @@ import type { Page } from '@learning-hub/core/pages/index'
 import {
   addCard,
   anchorPoint,
+  arrowHeadPoints,
   canvasBounds,
   canvasCssColor,
   CANVAS_PRESET_COLORS,
   clampZoom,
   connectCards,
   duplicateCard,
+  edgeArrows,
+  edgeMidpoint,
   edgePath,
   fitZoom,
   moveCard,
@@ -513,6 +516,14 @@ export function CanvasWorkspace() {
                           }
                         />
                       </label>
+                      <label className="flex min-h-11 items-center gap-1 text-xs">
+                        <input
+                          type="checkbox"
+                          checked={edgeArrows(e).to}
+                          aria-label={t('vault.canvas.edgeEndArrow', { name })}
+                          onChange={(ev) => edit(setEdgeArrow(doc, e.id, 'to', ev.target.checked))}
+                        />
+                      </label>
                       <button
                         type="button"
                         className={btn}
@@ -588,15 +599,43 @@ export function CanvasWorkspace() {
                       { x: p2.x - origin.x, y: p2.y - origin.y },
                       ts,
                     )
+                    const q1 = { x: p1.x - origin.x, y: p1.y - origin.y }
+                    const q2 = { x: p2.x - origin.x, y: p2.y - origin.y }
+                    const mid = edgeMidpoint(q1, fs, q2, ts)
+                    const arrows = edgeArrows(e)
+                    const stroke = canvasCssColor(e.color) ?? 'currentColor'
+                    const opacity = e.color ? 1 : 0.6
                     return (
-                      <path
-                        key={e.id}
-                        d={d}
-                        fill="none"
-                        stroke={canvasCssColor(e.color) ?? 'currentColor'}
-                        strokeWidth={2}
-                        opacity={e.color ? 1 : 0.6}
-                      />
+                      <g key={e.id} data-testid="canvas-edge">
+                        <path d={d} fill="none" stroke={stroke} strokeWidth={2} opacity={opacity} />
+                        {arrows.to && (
+                          <polygon
+                            points={arrowHeadPoints(q2, ts)}
+                            fill={stroke}
+                            opacity={opacity}
+                          />
+                        )}
+                        {arrows.from && (
+                          <polygon
+                            points={arrowHeadPoints(q1, fs)}
+                            fill={stroke}
+                            opacity={opacity}
+                          />
+                        )}
+                        {e.label && (
+                          <text
+                            x={mid.x}
+                            y={mid.y}
+                            textAnchor="middle"
+                            dominantBaseline="middle"
+                            className="fill-current stroke-white text-xs dark:stroke-neutral-900"
+                            strokeWidth={4}
+                            paintOrder="stroke"
+                          >
+                            {e.label}
+                          </text>
+                        )}
+                      </g>
                     )
                   })}
                 </svg>
