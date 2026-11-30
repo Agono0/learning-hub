@@ -117,6 +117,7 @@ import { KeyMetricRow } from '@/components/ui/key-metric-row'
 import { SectionHeader } from '@/components/ui/section-header'
 import { AmbientSection } from './sections/AmbientSection'
 import { LanguageSection } from './sections/LanguageSection'
+import { HotkeysSection } from '@/components/settings/HotkeysSection'
 import { PracticeSection } from './sections/PracticeSection'
 import { PlaybackSection } from './sections/PlaybackSection'
 import { DetoxWizard } from '@/components/DetoxWizard'
@@ -851,6 +852,11 @@ export default function SettingsPage() {
 
       <Reveal>
         <LanguageSection />
+      </Reveal>
+
+      {/* Command hotkeys: remap, chords, conflicts, import/export (PR E). */}
+      <Reveal>
+        <HotkeysSection />
       </Reveal>
 
       {/* Sensory — haptics opt-out (F-06): vibration feedback stays calm by default. */}

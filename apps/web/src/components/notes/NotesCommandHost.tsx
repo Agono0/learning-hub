@@ -1,0 +1,62 @@
+'use client'
+
+/**
+ * Mounted once in the AppShell. It (1) starts the global hotkey listener,
+ * (2) renders the quick switcher, and (3) registers the notes commands the
+ * app shell itself can serve (create, daily note, graph, vault search,
+ * back/forward). Editor-bound commands (rename, fold, split...) are
+ * registered by the editor lanes through `commandBus.register`.
+ */
+import { useEffect } from 'react'
+import { useRouter } from 'next/navigation'
+import { commandBus } from '@/lib/command-bus'
+import { useHotkeys } from '@/lib/use-hotkeys'
+import { pagesRequest } from '@/lib/pages-api'
+import { createPageLink, openDailyLink, resolveWorkspaceId } from '@/lib/notes-actions'
+import { openCommandPalette } from '../CommandPalette'
+import { QuickSwitcher } from './QuickSwitcher'
+import { ChordIndicator } from './ChordIndicator'
+
+const WORKSPACE_KEY = 'pages-active-workspace'
+
+export function NotesCommandHost() {
+  const router = useRouter()
+  useHotkeys()
+
+  useEffect(() => {
+    const workspace = () =>
+      resolveWorkspaceId(pagesRequest, window.localStorage.getItem(WORKSPACE_KEY))
+    const offs = [
+      commandBus.register('notes.create', async () => {
+        const link = await createPageLink(pagesRequest, await workspace(), '')
+        if (link) router.push(link)
+        else return false
+      }),
+      commandBus.register('notes.daily.open', async () => {
+        const link = await openDailyLink(
+          pagesRequest,
+          await workspace(),
+          new Date(),
+          navigator.language,
+        )
+        if (link) router.push(link)
+        else return false
+      }),
+      commandBus.register('notes.graph.open', () => router.push('/graph')),
+      commandBus.register('notes.search.vault', () => openCommandPalette()),
+      commandBus.register('notes.hotkeys.open', () => router.push('/settings#hotkeys')),
+      commandBus.register('notes.back', () => window.history.back()),
+      commandBus.register('notes.forward', () => window.history.forward()),
+    ]
+    return () => offs.forEach((off) => off())
+  }, [router])
+
+  return (
+    <>
+      <QuickSwitcher />
+      <ChordIndicator />
+    </>
+  )
+}
+
+export default NotesCommandHost

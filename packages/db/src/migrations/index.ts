@@ -66,6 +66,7 @@ import { habitSessionLinkMigration } from './058-habit-session-link'
 import { databaseImportMappingsMigration } from './059-database-import-mappings'
 import { pageHistoryMigration } from './060-page-history'
 import { linkFragmentsMigration } from './061-link-fragments'
+import { noteSystemMigration } from './062-note-system'
 import { vaultFilesCanvasesMigration } from './063-vault-files-canvases'
 import type { Migration } from './runner'
 import { plansUsageMigration } from './042-plans-usage'
@@ -137,6 +138,7 @@ export const MIGRATIONS: readonly Migration[] = [
   databaseImportMappingsMigration,
   pageHistoryMigration,
   linkFragmentsMigration,
+  noteSystemMigration,
   vaultFilesCanvasesMigration,
 ]
 
