@@ -18,6 +18,7 @@ import {
 } from '@learning-hub/core/courses'
 import { getDb, type LearningHubDB } from '../index'
 import { courseRecords } from './lifecycle'
+import { deleteCourse } from './curriculum'
 import {
   courseNoticesSent,
   coursePrerequisiteExceptions,
@@ -188,8 +189,9 @@ export function deleteCourseGuarded(
   const decision = canDeleteCourse(String(courseId), listCoursePrerequisites(db))
   if (!decision.allowed) return decision
   const records = courseRecords(courseId, db)
-  const recorded = records.certificates + records.submissions + records.examAttempts
+  const recorded =
+    records.certificates + records.submissions + records.examAttempts + records.learners
   if (recorded > 0) return { allowed: false, dependents: [], records }
-  db.delete(courses).where(eq(courses.id, courseId)).run()
+  deleteCourse(courseId, db)
   return decision
 }

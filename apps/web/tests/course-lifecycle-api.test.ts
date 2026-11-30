@@ -212,7 +212,7 @@ describe('the guarded delete (LMS-183)', () => {
     expect(res.status).toBe(200)
     const body = (await res.json()) as { ok: boolean; line: string; summary: { learners: number } }
     expect(body.ok).toBe(true)
-    expect(body.line).toContain('Nothing is attached')
+    expect(body.line).toContain('Enrolments: 0')
     expect(body.summary.learners).toBe(0)
     const gone = await R.GET(
       new Request(`http://x/api/curriculum/course-lifecycle?courseId=${emptyId}`),
@@ -246,5 +246,93 @@ describe('the guarded delete (LMS-183)', () => {
     walk(root)
     const bulk = paths.filter((path) => /bulk/i.test(path) && /course|curriculum/i.test(path))
     expect(bulk).toEqual([])
+  })
+})
+
+describe('the documented path /api/courses/:id (LMS-183)', () => {
+  it('reaches the same guarded delete as the curriculum path', async () => {
+    const db = await import('@learning-hub/db')
+    const client = db.getDb()
+    const guarded = client
+      .insert(db.courses)
+      .values({ trackId, title: 'Guarded', slug: 'guarded-path', order: 3 })
+      .returning({ id: db.courses.id })
+      .all()[0]!.id
+    client
+      .insert(db.courseExamAttempts)
+      .values({ courseId: guarded, score: 0.5, passed: false, results: [0], takenAt: '2026-03-01' })
+      .run()
+    const R2 = await import('../src/server/handlers/curriculum/courses/[id]/route')
+    const ctx = { params: Promise.resolve({ id: String(guarded) }) }
+    const refused = await R2.DELETE(
+      new Request('http://x/api/courses/1', { method: 'DELETE' }),
+      ctx,
+    )
+    expect(refused.status).toBe(409)
+    const body = (await refused.json()) as { error: string; detail: { reasons: string[] } }
+    expect(body.error).toBe('course_has_records')
+    expect(body.detail.reasons).toEqual(['exam_attempts'])
+    const empty = client
+      .insert(db.courses)
+      .values({ trackId, title: 'Empty two', slug: 'empty-two', order: 4 })
+      .returning({ id: db.courses.id })
+      .all()[0]!.id
+    const ok = await R2.DELETE(new Request('http://x/api/courses/2', { method: 'DELETE' }), {
+      params: Promise.resolve({ id: String(empty) }),
+    })
+    expect(ok.status).toBe(200)
+  })
+})
+
+describe('deletion limits are enforced, not inferred from the date', () => {
+  it.each(['certificate', 'learner'] as const)('refuses a course with a %s', async (kind) => {
+    const db = await import('@learning-hub/db')
+    const client = db.getDb()
+    const id = client
+      .insert(db.courses)
+      .values({ trackId, title: kind, slug: `delete-${kind}`, order: 5 })
+      .returning()
+      .get()!.id
+    if (kind === 'certificate')
+      client
+        .insert(db.certificates)
+        .values({
+          courseId: id,
+          code: `code-${id}`,
+          issuedAt: '2026-01-01',
+          snapshot: { title: kind },
+        })
+        .run()
+    else
+      client
+        .insert(db.enrollments)
+        .values({ courseId: id, userId: 'one', state: 'active', enrolledAt: 1, updatedAt: 1 })
+        .run()
+    const res = await R.DELETE(new Request(`http://x/api?courseId=${id}`, { method: 'DELETE' }))
+    expect(res.status).toBe(409)
+    expect((await res.json()).detail.reasons).toContain(
+      kind === 'certificate' ? 'certificates' : 'learners',
+    )
+  })
+
+  it('does not retire a course after its end date passes', async () => {
+    const db = await import('@learning-hub/db')
+    const client = db.getDb()
+    const id = client
+      .insert(db.courses)
+      .values({ trackId, title: 'Ended', slug: 'ended-not-retired', order: 6, endsAt: 1 })
+      .returning()
+      .get()!.id
+    const res = await R.GET(new Request(`http://x/api?courseId=${id}`))
+    expect((await res.json()).lifecycle.retiredAt).toBeNull()
+  })
+
+  it('rejects bulk input on both mutation forms', async () => {
+    expect(
+      (await R.POST(req([{ action: 'retire', courseId, reason: 'other', by: 'teacher' }]))).status,
+    ).toBe(400)
+    expect(
+      (await R.DELETE(new Request('http://x/api?courseId=1,2', { method: 'DELETE' }))).status,
+    ).toBe(400)
   })
 })

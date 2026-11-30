@@ -6,7 +6,6 @@
 import { and, asc, eq, isNull } from 'drizzle-orm'
 import {
   actionsForState,
-  acceptsBulkCourseIds,
   cancelPendingNotice,
   checkSlugChange,
   importTarget,
@@ -29,6 +28,7 @@ import {
   type TrackCourse,
 } from '@learning-hub/core/courses'
 import { getDb, type LearningHubDB } from '../index'
+import type { Transaction } from '../transaction'
 import {
   assignments,
   cards,
@@ -488,9 +488,25 @@ export function noticesFor(
 }
 
 /** What is attached to a course, counted so a delete can refuse by name or say what goes (LMS-183). */
-export function courseRecords(courseId: number, db: LearningHubDB = getDb()): CourseRecords {
+export function courseRecords(
+  courseId: number,
+  db: LearningHubDB | Transaction = getDb(),
+): CourseRecords {
   const count = (rows: unknown[]) => rows.length
+  const course = db.select().from(courses).where(eq(courses.id, courseId)).get()
   return {
+    units: db.select({ id: units.id }).from(units).where(eq(units.courseId, courseId)).all().length,
+    lessons: db
+      .select({ id: lessons.id })
+      .from(lessons)
+      .innerJoin(units, eq(units.id, lessons.unitId))
+      .where(eq(units.courseId, courseId))
+      .all().length,
+    cards:
+      course?.deckId == null
+        ? 0
+        : db.select({ id: cards.id }).from(cards).where(eq(cards.deckId, course.deckId)).all()
+            .length,
     certificates: count(
       db.select().from(certificates).where(eq(certificates.courseId, courseId)).all(),
     ),
@@ -507,9 +523,4 @@ export function courseRecords(courseId: number, db: LearningHubDB = getDb()): Co
     ),
     learners: count(db.select().from(enrollments).where(eq(enrollments.courseId, courseId)).all()),
   }
-}
-
-/** No route accepts a list of course ids; this is the single place that says so. */
-export function rejectsBulkIds(body: unknown): boolean {
-  return !acceptsBulkCourseIds(body)
 }

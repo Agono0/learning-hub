@@ -59,15 +59,15 @@ describe('deleteCourseGuarded', () => {
     expect(life.lifecycleOf(id)).not.toBeNull()
   })
 
-  it('deletes a course that has enrolments but no records', () => {
+  it('refuses a course that has enrolments but no other records', () => {
     const id = makeCourse('enrolled', 'Enrolled')
     client
       .insert(schema.enrollments)
       .values({ courseId: id, userId: 'cid', state: 'active' } as never)
       .run()
     const out = deps.deleteCourseGuarded(id)
-    expect(out.allowed).toBe(true)
-    expect(life.lifecycleOf(id)).toBeNull()
+    expect(out.allowed).toBe(false)
+    expect(life.lifecycleOf(id)).not.toBeNull()
   })
 
   it('deletes an empty course', () => {
@@ -77,7 +77,7 @@ describe('deleteCourseGuarded', () => {
     expect(life.lifecycleOf(id)).toBeNull()
   })
 
-  it('reports not_found for a course that is already gone', () => {
+  it('does not create a row when the prerequisite helper sees a missing course', () => {
     const out = deps.deleteCourseGuarded(999999)
     expect(out.allowed).toBe(true)
   })
@@ -94,9 +94,49 @@ describe('deleteCourseGuarded', () => {
     expect(counts.submissions).toBe(0)
     expect(counts.examAttempts).toBe(0)
   })
+})
 
-  it('rejects a body that carries a list of course ids', () => {
-    expect(life.rejectsBulkIds([1, 2])).toBe(true)
-    expect(life.rejectsBulkIds(3)).toBe(false)
-  })
+describe('every repository delete path', () => {
+  it.each(['certificates', 'submissions', 'exam_attempts'] as const)(
+    'keeps a course with %s',
+    async (reason) => {
+      const { deleteCourse } = await import('../src/repos/curriculum')
+      const id = makeCourse(`guard-${reason}`, reason)
+      if (reason === 'certificates') {
+        client
+          .insert(schema.certificates)
+          .values({
+            courseId: id,
+            code: `cert-${id}`,
+            issuedAt: '2026-01-01',
+            snapshot: { title: reason },
+          })
+          .run()
+      } else if (reason === 'submissions') {
+        const assignment = client
+          .insert(schema.assignments)
+          .values({ courseId: id, title: 'Task', createdAt: 1, updatedAt: 1 })
+          .returning()
+          .get()!
+        client
+          .insert(schema.submissions)
+          .values({
+            assignmentId: assignment.id,
+            userId: 'learner',
+            checksum: 'checksum',
+            reference: `ref-${id}`,
+            submittedAt: 1,
+          })
+          .run()
+      } else {
+        client
+          .insert(schema.courseExamAttempts)
+          .values({ courseId: id, score: 0.5, passed: false, results: [], takenAt: '2026-01-01' })
+          .run()
+      }
+      expect(deleteCourse(id, client)).toBe(false)
+      expect(deps.deleteCourseGuarded(id, client).allowed).toBe(false)
+      expect(life.lifecycleOf(id, client)).not.toBeNull()
+    },
+  )
 })

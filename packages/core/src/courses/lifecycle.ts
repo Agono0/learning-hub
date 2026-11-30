@@ -333,6 +333,9 @@ export function noOperationsArePaired(): boolean {
 }
 
 export interface CourseRecords {
+  units?: number
+  lessons?: number
+  cards?: number
   certificates: number
   submissions: number
   examAttempts: number
@@ -353,20 +356,13 @@ export function deleteGuard(records: CourseRecords): RecordsDeleteDecision {
   if (records.certificates > 0) reasons.push('certificates')
   if (records.submissions > 0) reasons.push('submissions')
   if (records.examAttempts > 0) reasons.push('exam_attempts')
+  if (records.learners > 0) reasons.push('learners')
   if (reasons.length > 0) {
     return { ok: false, code: 'course_has_records', reasons, summary: records }
   }
   return {
     ok: true,
     summary: records,
-    line:
-      records.learners > 0
-        ? `This deletes the course and its ${records.learners} enrolments. Nothing else is attached to it.`
-        : 'This deletes the course. Nothing is attached to it.',
+    line: `This deletes 1 course, ${records.units ?? 0} units, ${records.lessons ?? 0} lessons and ${records.cards ?? 0} cards. Enrolments: 0; certificates: 0; submissions: 0; exam attempts: 0.`,
   }
-}
-
-/** There is no path that takes a list of course ids, and this says so in one place. */
-export function acceptsBulkCourseIds(input: unknown): boolean {
-  return !Array.isArray(input)
 }

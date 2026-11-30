@@ -41,6 +41,9 @@ export interface WorkspaceRow {
 }
 
 export interface CourseRecordCounts {
+  units?: number
+  lessons?: number
+  cards?: number
   certificates: number
   submissions: number
   examAttempts: number
@@ -159,6 +162,7 @@ export function CourseLifecyclePanel({
   const [records, setRecords] = useState<CourseRecordCounts | null>(null)
   const [operations, setOperations] = useState<LimitLine[]>([])
   const [deleteStage, setDeleteStage] = useState<'idle' | 'confirm'>('idle')
+  const [deleted, setDeleted] = useState(false)
   const [deleteMessage, setDeleteMessage] = useState<string | null>(null)
   const [summary, setSummary] = useState<{ line: string; retired: boolean } | null>(null)
   const [reason, setReason] = useState<string>('replaced')
@@ -236,11 +240,13 @@ export function CourseLifecyclePanel({
   const removeCourse = async () => {
     setBusy(true)
     try {
-      const res = await apiSend<{ line: string }>(
+      await apiSend<{ line: string }>(
         `/api/curriculum/course-lifecycle?courseId=${courseId}`,
         'DELETE',
       )
-      setDeleteMessage(res.line)
+      setDeleteMessage(t.t('l9.del.deleted'))
+      setDeleted(true)
+      setLifecycle(null)
       setDeleteStage('idle')
     } catch (err) {
       const detail = (
@@ -444,9 +450,11 @@ export function CourseLifecyclePanel({
               <p className="text-xs text-faint">{t.t('l9.del.intro')}</p>
               {records ? (
                 <p className="text-xs text-faint">
-                  {t.t('l9.del.attached')}: {records.certificates} {t.t('l9.del.certificates')} ·{' '}
-                  {records.submissions} {t.t('l9.del.submissions')} · {records.examAttempts}{' '}
-                  {t.t('l9.del.exams')} · {records.learners} {t.t('l9.del.learners')}
+                  {t.t('l9.del.content')}: 1 / {records.units ?? 0} / {records.lessons ?? 0} /{' '}
+                  {records.cards ?? 0}. {t.t('l9.del.attached')}: {records.certificates}{' '}
+                  {t.t('l9.del.certificates')} · {records.submissions} {t.t('l9.del.submissions')} ·{' '}
+                  {records.examAttempts} {t.t('l9.del.exams')} · {records.learners}{' '}
+                  {t.t('l9.del.learners')}
                 </p>
               ) : null}
               {deleteMessage ? (
@@ -454,7 +462,7 @@ export function CourseLifecyclePanel({
                   {deleteMessage}
                 </p>
               ) : null}
-              {deleteStage === 'confirm' ? (
+              {deleted ? null : deleteStage === 'confirm' ? (
                 <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-white/10 bg-white/5 px-4 py-3">
                   <p className="min-w-0 flex-1 text-xs">{t.t('l9.del.confirm')}</p>
                   <Button type="button" disabled={busy} onClick={() => void removeCourse()}>

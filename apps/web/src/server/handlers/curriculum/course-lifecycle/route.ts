@@ -7,7 +7,6 @@ import { z } from 'zod'
 import {
   cancelNoticesFor,
   courseRecords,
-  deleteCourseGuarded,
   changeSlug,
   copyCourse,
   discoverableCourses,
@@ -21,8 +20,9 @@ import {
   trackSummary,
   unretireCourse,
 } from '@learning-hub/db'
-import { NO_COURSE_OPERATIONS, deleteGuard, teacherGroups } from '@learning-hub/core/courses'
+import { NO_COURSE_OPERATIONS, teacherGroups } from '@learning-hub/core/courses'
 import { readJson, withRoute } from '@/lib/api'
+import { courseDeleteResponse } from '@/server/course-delete'
 
 /** Access declaration (PRM-080): a workspace route, denied by default. */
 export const access = {
@@ -170,36 +170,8 @@ export const POST = withRoute(async (req: Request) => {
  * The one delete path (LMS-183). It takes a single course id, refuses when the course has a
  * certificate, a submission or an exam attempt, and names every reason in the refusal.
  */
-export const DELETE = withRoute(async (req: Request) => {
-  const courseId = Number(new URL(req.url).searchParams.get('courseId'))
-  if (!Number.isInteger(courseId) || courseId <= 0) {
-    return Response.json({ ok: false, error: 'bad_request' }, { status: 400 })
-  }
-  if (lifecycleOf(courseId) === null) {
-    return Response.json({ ok: false, error: 'not_found' }, { status: 404 })
-  }
-  const records = courseRecords(courseId)
-  const guard = deleteGuard(records)
-  if (!guard.ok) {
-    return Response.json(
-      {
-        ok: false,
-        error: guard.code,
-        detail: { code: guard.code, reasons: guard.reasons, summary: records },
-      },
-      { status: 409 },
-    )
-  }
-  const res = deleteCourseGuarded(courseId)
-  if (!res.allowed) {
-    return Response.json(
-      {
-        ok: false,
-        error: 'course_has_dependents',
-        detail: { code: 'course_has_dependents', dependents: res.dependents },
-      },
-      { status: 409 },
-    )
-  }
-  return Response.json({ ok: true, summary: records, line: guard.line })
+export const DELETE = withRoute(async (req: Request, ctx?: { params?: { id?: string } }) => {
+  const fromPath = ctx?.params?.id
+  const courseId = Number(new URL(req.url).searchParams.get('courseId') ?? fromPath ?? Number.NaN)
+  return courseDeleteResponse(courseId)
 })
