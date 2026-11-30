@@ -1,0 +1,386 @@
+/**
+ * Automation storage (lane L7, spec 14.5): rules, runs, retries and pausing.
+ *
+ * Decisions (is a rule valid, does a run happen, how long to back off) are made by the
+ * pure code in `@learning-hub/core/automations`. This repo only stores outcomes. Two
+ * guarantees live here because only the database can give them:
+ *   - a run is recorded by inserting a row with a UNIQUE `run_key`; if the insert finds the
+ *     key already present the run is a duplicate and nothing executes (AUE-003 rule 2);
+ *   - a rule and its pause reason are written in one statement, so "paused for failures"
+ *     can never be seen without the rule being disabled.
+ */
+import { and, asc, desc, eq, isNull, lte, sql } from 'drizzle-orm'
+import {
+  AUTOMATION_LIMITS,
+  AutomationError,
+  assertValidAction,
+  assertValidTrigger,
+  runKey,
+  validateRule,
+  type PausedReason,
+  type RuleDraft,
+  type RunResult,
+} from '@learning-hub/core/automations'
+import { randomUUID } from 'node:crypto'
+import { getDb, type LearningHubDB } from '../index'
+import {
+  automationRules,
+  automationRuns,
+  type AutomationRuleRow,
+  type AutomationRunRow,
+} from '../schema'
+
+const newId = (p: string) => `${p}_${randomUUID().replace(/-/g, '').slice(0, 20)}`
+
+/** Validate fully (shape, catalog, action params) and return the cleaned draft. */
+export function checkDraft(input: unknown): RuleDraft {
+  const draft = validateRule(input)
+  assertValidTrigger(draft.trigger)
+  for (const a of draft.actions) assertValidAction(a)
+  return draft
+}
+
+export function createRule(
+  input: { workspaceId: string; ownerId: string; draft: unknown; now?: number },
+  db: LearningHubDB = getDb(),
+): AutomationRuleRow {
+  const d = checkDraft(input.draft)
+  const count = db
+    .select({ n: sql<number>`count(*)` })
+    .from(automationRules)
+    .where(
+      and(eq(automationRules.workspaceId, input.workspaceId), isNull(automationRules.deletedAt)),
+    )
+    .get()?.n
+  if ((count ?? 0) >= AUTOMATION_LIMITS.rulesPerWorkspace)
+    throw new AutomationError(
+      'rule_limit',
+      `A workspace holds at most ${AUTOMATION_LIMITS.rulesPerWorkspace} rules`,
+    )
+  const now = input.now ?? Date.now()
+  const row: AutomationRuleRow = {
+    id: newId('auto'),
+    workspaceId: input.workspaceId,
+    ownerId: input.ownerId,
+    name: d.name,
+    description: d.description,
+    // A new rule starts disabled: the author tests it with a dry run first (AUE-009 rule 1).
+    enabled: false,
+    pausedReason: null,
+    autoPause: d.autoPause ?? true,
+    triggerKind: d.trigger.type,
+    triggerEvent: d.trigger.type === 'event' ? d.trigger.event : '',
+    trigger: d.trigger as unknown as Record<string, unknown>,
+    conditions: d.conditions as unknown as Record<string, unknown>[],
+    actions: d.actions as unknown as Record<string, unknown>[],
+    lastSlotAt: null,
+    createdAt: now,
+    updatedAt: now,
+    deletedAt: null,
+  }
+  db.insert(automationRules).values(row).run()
+  return row
+}
+
+export function getRule(id: string, db: LearningHubDB = getDb()): AutomationRuleRow | null {
+  return (
+    db
+      .select()
+      .from(automationRules)
+      .where(and(eq(automationRules.id, id), isNull(automationRules.deletedAt)))
+      .get() ?? null
+  )
+}
+
+export function listRules(workspaceId: string, db: LearningHubDB = getDb()): AutomationRuleRow[] {
+  return db
+    .select()
+    .from(automationRules)
+    .where(and(eq(automationRules.workspaceId, workspaceId), isNull(automationRules.deletedAt)))
+    .orderBy(asc(automationRules.createdAt))
+    .all()
+}
+
+/** Enabled, unpaused event rules for one event: the dispatcher's hot path (indexed). */
+export function listRulesForEvent(event: string, db: LearningHubDB = getDb()): AutomationRuleRow[] {
+  return db
+    .select()
+    .from(automationRules)
+    .where(
+      and(
+        eq(automationRules.triggerKind, 'event'),
+        eq(automationRules.triggerEvent, event),
+        eq(automationRules.enabled, true),
+        isNull(automationRules.pausedReason),
+        isNull(automationRules.deletedAt),
+      ),
+    )
+    .all()
+}
+
+/** Enabled schedule rules, for the scheduler tick. */
+export function listScheduleRules(db: LearningHubDB = getDb()): AutomationRuleRow[] {
+  return db
+    .select()
+    .from(automationRules)
+    .where(
+      and(
+        eq(automationRules.triggerKind, 'schedule'),
+        eq(automationRules.enabled, true),
+        isNull(automationRules.pausedReason),
+        isNull(automationRules.deletedAt),
+      ),
+    )
+    .all()
+}
+
+/** Replace a rule's definition. Editing clears a failure pause: the author fixed it. */
+export function updateRule(
+  id: string,
+  draft: unknown,
+  db: LearningHubDB = getDb(),
+  now = Date.now(),
+): AutomationRuleRow | null {
+  const cur = getRule(id, db)
+  if (!cur) return null
+  const d = checkDraft(draft)
+  db.update(automationRules)
+    .set({
+      name: d.name,
+      description: d.description,
+      triggerKind: d.trigger.type,
+      triggerEvent: d.trigger.type === 'event' ? d.trigger.event : '',
+      trigger: d.trigger as unknown as Record<string, unknown>,
+      conditions: d.conditions as unknown as Record<string, unknown>[],
+      actions: d.actions as unknown as Record<string, unknown>[],
+      autoPause: d.autoPause ?? cur.autoPause,
+      pausedReason: cur.pausedReason === 'failures' ? null : cur.pausedReason,
+      updatedAt: now,
+    })
+    .where(eq(automationRules.id, id))
+    .run()
+  return getRule(id, db)
+}
+
+/** A person turns a rule on or off. Turning on clears any system pause (they chose to). */
+export function setEnabled(
+  id: string,
+  enabled: boolean,
+  db: LearningHubDB = getDb(),
+  now = Date.now(),
+): AutomationRuleRow | null {
+  const cur = getRule(id, db)
+  if (!cur) return null
+  db.update(automationRules)
+    .set({ enabled, pausedReason: enabled ? null : cur.pausedReason, updatedAt: now })
+    .where(eq(automationRules.id, id))
+    .run()
+  return getRule(id, db)
+}
+
+/** The system pauses a rule with a named reason. One statement: disabled and reasoned. */
+export function pauseRule(
+  id: string,
+  reason: PausedReason,
+  db: LearningHubDB = getDb(),
+  now = Date.now(),
+): void {
+  db.update(automationRules)
+    .set({ enabled: false, pausedReason: reason, updatedAt: now })
+    .where(eq(automationRules.id, id))
+    .run()
+}
+
+export function deleteRule(id: string, db: LearningHubDB = getDb(), now = Date.now()): boolean {
+  const r = db
+    .update(automationRules)
+    .set({ deletedAt: now, enabled: false, updatedAt: now })
+    .where(and(eq(automationRules.id, id), isNull(automationRules.deletedAt)))
+    .run()
+  return r.changes > 0
+}
+
+/** Pause every rule a leaving member owns, and report how many (AUE-001 rule 5). */
+export function pauseRulesOfOwner(
+  workspaceId: string,
+  ownerId: string,
+  db: LearningHubDB = getDb(),
+  now = Date.now(),
+): number {
+  const r = db
+    .update(automationRules)
+    .set({ enabled: false, pausedReason: 'owner-left', updatedAt: now })
+    .where(
+      and(
+        eq(automationRules.workspaceId, workspaceId),
+        eq(automationRules.ownerId, ownerId),
+        isNull(automationRules.deletedAt),
+      ),
+    )
+    .run()
+  return r.changes
+}
+
+/** Give a rule to a new owner. It stays paused until that person turns it on. */
+export function reassignRule(
+  id: string,
+  ownerId: string,
+  db: LearningHubDB = getDb(),
+  now = Date.now(),
+): AutomationRuleRow | null {
+  const cur = getRule(id, db)
+  if (!cur) return null
+  db.update(automationRules)
+    .set({
+      ownerId,
+      enabled: false,
+      pausedReason: cur.pausedReason === 'owner-left' ? null : cur.pausedReason,
+      updatedAt: now,
+    })
+    .where(eq(automationRules.id, id))
+    .run()
+  return getRule(id, db)
+}
+
+export function setLastSlot(id: string, slotAt: number, db: LearningHubDB = getDb()): void {
+  db.update(automationRules).set({ lastSlotAt: slotAt }).where(eq(automationRules.id, id)).run()
+}
+
+// ─── Runs ────────────────────────────────────────────────────────────────────
+
+/**
+ * Claim a run. Returns the new row, or null when this (rule, source) already ran. The
+ * unique index decides, so two workers racing on one event cannot both win.
+ */
+export function claimRun(
+  input: { ruleId: string; workspaceId: string; sourceId: string; depth?: number; now?: number },
+  db: LearningHubDB = getDb(),
+): AutomationRunRow | null {
+  const row: AutomationRunRow = {
+    id: newId('run'),
+    ruleId: input.ruleId,
+    workspaceId: input.workspaceId,
+    runKey: runKey(input.ruleId, input.sourceId),
+    sourceId: input.sourceId,
+    status: 'running',
+    depth: input.depth ?? 0,
+    attempt: 1,
+    nextAttemptAt: null,
+    steps: [],
+    plan: [],
+    error: null,
+    startedAt: input.now ?? Date.now(),
+    finishedAt: null,
+  }
+  const r = db.insert(automationRuns).values(row).onConflictDoNothing().run()
+  return r.changes > 0 ? row : null
+}
+
+/** Keep the rendered actions on the run so a retry replays exactly what was planned. */
+export function setRunPlan(runId: string, plan: unknown[], db: LearningHubDB = getDb()): void {
+  db.update(automationRuns)
+    .set({ plan: plan as Record<string, unknown>[] })
+    .where(eq(automationRuns.id, runId))
+    .run()
+}
+
+export function hasRun(ruleId: string, sourceId: string, db: LearningHubDB = getDb()): boolean {
+  return (
+    db
+      .select({ id: automationRuns.id })
+      .from(automationRuns)
+      .where(eq(automationRuns.runKey, runKey(ruleId, sourceId)))
+      .get() !== undefined
+  )
+}
+
+/**
+ * Record how a run ended. A retryable failure keeps the run open with `next_attempt_at`;
+ * anything else closes it. `retryAt` null with a failed result is final.
+ */
+export function finishRun(
+  runId: string,
+  result: RunResult,
+  opts: { retryAt?: number | null; now?: number } = {},
+  db: LearningHubDB = getDb(),
+): void {
+  const now = opts.now ?? Date.now()
+  const retrying = result.outcome !== 'success' && result.retryable && opts.retryAt != null
+  const failedStep = result.steps.find((s) => s.outcome === 'failed')
+  db.update(automationRuns)
+    .set({
+      status: retrying ? 'retrying' : result.outcome,
+      steps: result.steps as unknown as Record<string, unknown>[],
+      error: failedStep?.message ?? null,
+      nextAttemptAt: retrying ? (opts.retryAt ?? null) : null,
+      finishedAt: retrying ? null : now,
+      attempt: sql`${automationRuns.attempt} + ${retrying ? 1 : 0}`,
+    })
+    .where(eq(automationRuns.id, runId))
+    .run()
+}
+
+/** Runs due for a retry attempt. */
+export function dueRetries(now: number, db: LearningHubDB = getDb()): AutomationRunRow[] {
+  return db
+    .select()
+    .from(automationRuns)
+    .where(and(eq(automationRuns.status, 'retrying'), lte(automationRuns.nextAttemptAt, now)))
+    .orderBy(asc(automationRuns.nextAttemptAt))
+    .all()
+}
+
+export function listRuns(
+  ruleId: string,
+  limit = 50,
+  db: LearningHubDB = getDb(),
+): AutomationRunRow[] {
+  return db
+    .select()
+    .from(automationRuns)
+    .where(eq(automationRuns.ruleId, ruleId))
+    .orderBy(desc(automationRuns.startedAt))
+    .limit(Math.min(200, Math.max(1, limit)))
+    .all()
+}
+
+/**
+ * Consecutive failed runs at the head of a rule's history (AUE-005 rule 9). A success
+ * ends the streak. The caller pauses the rule when it passes the threshold.
+ */
+export function consecutiveFailures(ruleId: string, db: LearningHubDB = getDb()): number {
+  const recent = db
+    .select({ status: automationRuns.status })
+    .from(automationRuns)
+    .where(eq(automationRuns.ruleId, ruleId))
+    .orderBy(desc(automationRuns.startedAt))
+    .limit(50)
+    .all()
+  let n = 0
+  for (const r of recent) {
+    if (r.status === 'failed') n += 1
+    else if (r.status === 'running' || r.status === 'retrying') continue
+    else break
+  }
+  return n
+}
+
+/** Runs counted for the plan meter: this calendar month, started (not skipped). */
+export function countRunsSince(
+  workspaceId: string,
+  since: number,
+  db: LearningHubDB = getDb(),
+): number {
+  return (
+    db
+      .select({ n: sql<number>`count(*)` })
+      .from(automationRuns)
+      .where(
+        and(
+          eq(automationRuns.workspaceId, workspaceId),
+          sql`${automationRuns.startedAt} >= ${since}`,
+        ),
+      )
+      .get()?.n ?? 0
+  )
+}

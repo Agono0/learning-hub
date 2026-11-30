@@ -81,6 +81,9 @@ import { fileScanStatesMigration } from './089-file-scan-states'
 import { pagesWorkspacesMigration } from './044-pages-workspaces'
 
 import { databasesMigration } from './047-databases'
+import { automationsMigration } from './100-automations'
+import { webhooksMigration } from './101-webhooks'
+import { apiKeysMigration } from './102-api-keys'
 import { streakPausesMigration } from './080-streak-pauses'
 import { calendarFeedsMigration } from './081-calendar-feeds'
 
@@ -154,6 +157,9 @@ export const MIGRATIONS: readonly Migration[] = [
   fileScanStatesMigration,
   stepUpMigration,
   sessionWorkspaceMigration,
+  automationsMigration,
+  webhooksMigration,
+  apiKeysMigration,
   spatialAttemptsMigration,
   dualCodingSketchesMigration,
 ]

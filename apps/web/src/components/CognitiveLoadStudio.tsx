@@ -19,6 +19,7 @@ import {
   type ElementScaffoldStage,
 } from '@learning-hub/core/cognitive-load'
 import { Badge, Button, CognitiveLoadFlowHUD, Panel, ProgressBar, Tabs } from '@/ui'
+import { CognitiveLoadBannerCheck } from './CognitiveLoadBannerCheck'
 import {
   Activity,
   Brain,
@@ -511,6 +512,15 @@ export function CognitiveLoadStudio() {
                   </p>
                 </div>
               </Panel>
+              <CognitiveLoadBannerCheck
+                input={{
+                  responseLatencyMs: latencyMs,
+                  baselineLatencyMs: baselineMs,
+                  backspaceCount: backspaces,
+                  recentErrorCount: recentErrors,
+                  keystrokeTimestamps: syntheticTimestamps,
+                }}
+              />
             </div>
           </div>
         </div>
