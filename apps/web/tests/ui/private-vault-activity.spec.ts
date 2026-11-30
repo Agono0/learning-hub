@@ -126,3 +126,16 @@ test('a saved note opens masked and shows only when asked', async ({ page }) => 
   await expect(page.getByRole('button', { name: /copy note|نسخ الملاحظة/i })).toBeVisible()
   await page.screenshot({ path: 'ui-screenshots/private-vault-revealed-light.png', fullPage: true })
 })
+
+test('the capture note opens from the vault header and lists six limits', async ({ page }) => {
+  await openVault(page)
+  await makeVault(page)
+  await page.getByRole('button', { name: /what this cannot stop|ما لا يستطيع منعه/i }).click()
+  const note = page.getByTestId('pv-capture-note')
+  await expect(note).toBeVisible()
+  await expect(note.locator('li')).toHaveCount(6)
+  await page.screenshot({
+    path: 'ui-screenshots/private-vault-capture-note-light.png',
+    fullPage: true,
+  })
+})

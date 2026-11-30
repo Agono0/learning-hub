@@ -94,16 +94,16 @@ An unlocked secret on a screen can be photographed. These entries set what the a
 - **Data:** no table.
 - **API and events:** none.
 - **UI:** A security note reachable from the vault header.
-- **Repo placement:** i18n catalogs under `apps/web/src/i18n/`, vault screen (existing).
+- **Repo placement:** `packages/core/src/private-vault/capture-note.ts` (new) and the vault screen.
 - **Dependencies:** ENC-089, ENC-035, ENC-047.
 - **Acceptance:**
-  - [ ] Six limits are listed.
-  - [ ] The list matches across languages.
-  - [ ] Clipboard is linked, not repeated.
-  - [ ] No promise of impossibility.
+  - [x] Six limits are listed.
+  - [x] The list matches across languages (a test compares both catalogs key by key).
+  - [x] Clipboard is linked, not repeated.
+  - [x] No promise of impossibility (a test refuses those words).
 - **Test plan:** review checklist, catalog diff test for the list length in both languages.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no such note.
+- **Baseline:** AS-BUILT: the note opens from the vault header in one tap and lists the six limits, with the clipboard rule linked and no claim that capture is impossible.
 - **Arabic and RTL:** The Arabic list keeps the same six items in the same order as the English list.
 
 ### ENC-094 Clipboard handling for secrets
@@ -146,16 +146,16 @@ An unlocked secret on a screen can be photographed. These entries set what the a
 - **Data:** no table.
 - **API and events:** none.
 - **UI:** No print button; a masked print view.
-- **Repo placement:** `apps/web/src/app/(app)/vault/`, stylesheet with the print rule.
+- **Repo placement:** `apps/web/app/globals.css` (print rule) and the vault screen.
 - **Dependencies:** ENC-036, ENC-094, ENC-017.
 - **Acceptance:**
-  - [ ] No print action on vault surfaces.
-  - [ ] Print renders masked values.
-  - [ ] Export is encrypted only.
-  - [ ] No decrypted temp file.
+  - [x] No print action on vault surfaces.
+  - [x] Print renders masked values (print rule on `data-vault-secret`).
+  - [x] Export is encrypted only: the vault offers no export at all, since the encrypted archive (ENC-036) has no screen yet.
+  - [x] No decrypted temp file.
 - **Test plan:** manual script (print preview the unlocked vault), test asserting the stylesheet rule.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no print rule.
+- **Baseline:** AS-BUILT: `canPrintVaultValue` is false, a revealed value carries `data-vault-secret`, and the print stylesheet draws dots in its place. A test asserts the rule is in the stylesheet.
 - **Arabic and RTL:** The export dialog sentence is Arabic and does not name the passphrase value.
 
 ### ENC-096 Overlay and accessibility risks

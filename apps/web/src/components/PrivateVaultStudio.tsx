@@ -10,6 +10,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import {
   ACCESS_LOG_KEY,
+  captureLimitKeys,
   SecretClipboard,
   appendAccessRow,
   createTranslator,
@@ -81,6 +82,7 @@ export function PrivateVaultStudio() {
   const [unreadable, setUnreadable] = useState(false)
   const [tickWait, setTickWait] = useState(0)
   const [lockNote, setLockNote] = useState<string | null>(null)
+  const [noteOpen, setNoteOpen] = useState(false)
   const [unlockNotice, setUnlockNotice] = useState<string | null>(null)
   const [wiped, setWiped] = useState(false)
 
@@ -151,16 +153,26 @@ export function PrivateVaultStudio() {
         icon={<KeyRound className="h-7 w-7 text-ac-text" aria-hidden />}
         actions={
           status === 'unlocked' ? (
-            <Button
-              variant="secondary"
-              icon={<Lock className="h-4 w-4" aria-hidden />}
-              onClick={() => {
-                setLockNote('privatevault.lock.manual')
-                ctl.lock('manual')
-              }}
-            >
-              {t('privatevault.toolbar.lock')}
-            </Button>
+            <div className="flex flex-wrap gap-2">
+              <Button
+                variant="ghost"
+                icon={<ShieldAlert className="h-4 w-4" aria-hidden />}
+                aria-expanded={noteOpen}
+                onClick={() => setNoteOpen((o) => !o)}
+              >
+                {t('privatevault.capture.action')}
+              </Button>
+              <Button
+                variant="secondary"
+                icon={<Lock className="h-4 w-4" aria-hidden />}
+                onClick={() => {
+                  setLockNote('privatevault.lock.manual')
+                  ctl.lock('manual')
+                }}
+              >
+                {t('privatevault.toolbar.lock')}
+              </Button>
+            </div>
           ) : undefined
         }
       />
@@ -170,6 +182,7 @@ export function PrivateVaultStudio() {
         <Callout tone="warning">{t('privatevault.unlock.unreadable')}</Callout>
       )}
 
+      {status === 'unlocked' && noteOpen && <CaptureNote t={t} />}
       {status === 'none' && !unreadable && (
         <CreateForm ctl={ctl} t={t} onCreated={() => setWiped(false)} />
       )}
@@ -598,6 +611,7 @@ function Editor({
       {revealed ? (
         <TextArea
           label={t('privatevault.editor.body')}
+          data-vault-secret=""
           value={body}
           rows={8}
           maxLength={MAX_BODY_LENGTH}
@@ -815,6 +829,29 @@ function SettingsPanel({ ctl, t }: { ctl: PrivateVaultController; t: T }) {
         </Button>
       </div>
       <VaultActivity ctl={ctl} t={t} />
+    </section>
+  )
+}
+
+/** What capture protection does not cover (ENC-093), one tap from the vault header. */
+function CaptureNote({ t }: { t: T }) {
+  return (
+    <section
+      className="panel-inset space-y-2 rounded-2xl px-4 py-4"
+      aria-labelledby="pv-capture-h"
+      data-testid="pv-capture-note"
+    >
+      <h2 id="pv-capture-h" className="label">
+        {t('privatevault.capture.action')}
+      </h2>
+      <p className="text-sm text-secondary">{t('privatevault.capture.intro')}</p>
+      <ul className="list-disc space-y-1 ps-5 text-sm text-secondary">
+        {captureLimitKeys().map((key) => (
+          <li key={key}>{t(key)}</li>
+        ))}
+      </ul>
+      <p className="text-sm text-secondary">{t('privatevault.capture.clipboard')}</p>
+      <p className="text-sm text-secondary">{t('privatevault.capture.print')}</p>
     </section>
   )
 }

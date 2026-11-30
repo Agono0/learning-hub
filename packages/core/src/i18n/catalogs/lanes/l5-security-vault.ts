@@ -346,6 +346,19 @@ export const en: Record<string, string> = {
   'privatevault.activity.reveal': 'Note shown',
   'privatevault.reveal.action': 'Show note',
   'privatevault.reveal.hidden': 'Hidden. It is only shown when you ask for it.',
+  'privatevault.capture.action': 'What this cannot stop',
+  'privatevault.capture.intro':
+    'Screen capture blocking covers the app window on a normal device. These still get the value out:',
+  'privatevault.capture.limit.1': 'A photograph of the screen, or a second camera pointed at it.',
+  'privatevault.capture.limit.2': 'An accessibility service that reads the screen.',
+  'privatevault.capture.limit.3': 'A rooted or jailbroken device.',
+  'privatevault.capture.limit.4': 'A debugger attached to the app.',
+  'privatevault.capture.limit.5': 'A browser extension that captures the page.',
+  'privatevault.capture.limit.6': 'Anything that can see the screen while the vault is open.',
+  'privatevault.capture.clipboard':
+    'Copying a note is covered by the clipboard rule: it clears after 30 seconds when it still holds the note.',
+  'privatevault.capture.print':
+    'Printing a vault page shows dots where a note was. A copy you can keep comes from the reveal and the copy button.',
 }
 
 export const ar: Record<string, string> = {
@@ -676,4 +689,17 @@ export const ar: Record<string, string> = {
   'privatevault.activity.reveal': 'عُرضت ملاحظة',
   'privatevault.reveal.action': 'إظهار الملاحظة',
   'privatevault.reveal.hidden': 'مخفية. لا تظهر إلا عندما تطلبها.',
+  'privatevault.capture.action': 'ما لا يستطيع منعه',
+  'privatevault.capture.intro':
+    'حجب التقاط الشاشة يغطي نافذة التطبيق على جهاز عادي. ما يلي يُخرج القيمة رغم ذلك:',
+  'privatevault.capture.limit.1': 'صورة فوتوغرافية للشاشة، أو كاميرا ثانية موجهة إليها.',
+  'privatevault.capture.limit.2': 'خدمة وصول تقرأ الشاشة.',
+  'privatevault.capture.limit.3': 'جهاز مروّت أو مفتوح الحماية.',
+  'privatevault.capture.limit.4': 'مصحّح أخطاء متصل بالتطبيق.',
+  'privatevault.capture.limit.5': 'إضافة متصفح تلتقط الصفحة.',
+  'privatevault.capture.limit.6': 'أي شيء يرى الشاشة والخزان مفتوح.',
+  'privatevault.capture.clipboard':
+    'نسخ الملاحظة تحكمه قاعدة الحافظة: تُمسح بعد 30 ثانية إذا بقيت تحمل الملاحظة.',
+  'privatevault.capture.print':
+    'طباعة صفحة الخزان تُظهر نقاطًا مكان الملاحظة. النسخة التي تحتفظ بها تأتي من الإظهار ثم زر النسخ.',
 }
