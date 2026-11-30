@@ -4742,7 +4742,7 @@ export const pageAuditLog = table(
 )
 export type PageAuditLogRow = typeof pageAuditLog.$inferSelect
 
-/** A link's type and context line (spec 05, migration 088), kept apart from the rebuildable index. */
+/** A link's type and context line (spec 05, migration 098), kept apart from the rebuildable index. */
 export const pageLinkAnnotations = table(
   'page_link_annotations',
   {
@@ -4765,7 +4765,7 @@ export const pageLinkAnnotations = table(
 )
 export type PageLinkAnnotationRow = typeof pageLinkAnnotations.$inferSelect
 
-/** One backup schedule per workspace (spec 04, migration 089). */
+/** One backup schedule per workspace (spec 04, migration 099). */
 export const backupSchedules = table('backup_schedules', {
   workspaceId: text('workspace_id').primaryKey(),
   enabled: integer('enabled', { mode: 'boolean' }).notNull().default(false),
@@ -4775,6 +4775,10 @@ export const backupSchedules = table('backup_schedules', {
   destination: text('destination').notNull().default(''),
   lastRunAt: integer('last_run_at'),
   nextRunAt: integer('next_run_at'),
+  lastBytes: integer('last_bytes'),
+  lastVerify: text('last_verify'),
+  snoozedUntil: integer('snoozed_until'),
+  restoredAt: integer('restored_at'),
   updatedAt: integer('updated_at').notNull(),
 })
 export type BackupScheduleRow = typeof backupSchedules.$inferSelect

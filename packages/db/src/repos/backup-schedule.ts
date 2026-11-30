@@ -1,7 +1,8 @@
 /**
- * The backup schedule of a workspace (spec 04 PGS-341, PGS-342). One row per workspace: frequency,
- * hour, how many files to keep, the destination and the next run. The rules live in
- * `core/pages/backup-plan.ts`; this only stores the answer.
+ * The backup schedule of a workspace (spec 04 PGS-341, PGS-342) and the facts its health line and
+ * reminder read (PGS-345). One row per workspace: frequency, hour, how many files to keep, the
+ * destination, the next run, what the last run wrote, and when the banner was dismissed or the
+ * workspace restored. The rules live in `core/pages/backup-plan.ts`; this only stores the answer.
  */
 import { eq } from 'drizzle-orm'
 import { getDb, type LearningHubDB } from '../index'
@@ -16,9 +17,17 @@ export interface BackupSchedule {
   destination: string
   lastRunAt: number | null
   nextRunAt: number | null
+  /** What the last finished run wrote, so the health line can name a size and a verify state. */
+  lastBytes: number | null
+  lastVerify: 'verified' | 'failed' | 'unverified' | null
+  /** A dismissed banner stays hidden until this time. */
+  snoozedUntil: number | null
+  /** A restore restarts the 14 day timer, so it counts as the newest healthy point. */
+  restoredAt: number | null
 }
 
 const FREQUENCIES = new Set(['daily', 'weekly', 'monthly'])
+const VERIFY_STATES = new Set(['verified', 'failed', 'unverified'])
 
 const toSchedule = (r: typeof backupSchedules.$inferSelect): BackupSchedule => ({
   workspaceId: r.workspaceId,
@@ -29,6 +38,12 @@ const toSchedule = (r: typeof backupSchedules.$inferSelect): BackupSchedule => (
   destination: r.destination,
   lastRunAt: r.lastRunAt,
   nextRunAt: r.nextRunAt,
+  lastBytes: r.lastBytes,
+  lastVerify: (VERIFY_STATES.has(r.lastVerify ?? '')
+    ? r.lastVerify
+    : null) as BackupSchedule['lastVerify'],
+  snoozedUntil: r.snoozedUntil,
+  restoredAt: r.restoredAt,
 })
 
 const DEFAULT_SCHEDULE = (workspaceId: string): BackupSchedule => ({
@@ -40,6 +55,10 @@ const DEFAULT_SCHEDULE = (workspaceId: string): BackupSchedule => ({
   destination: '',
   lastRunAt: null,
   nextRunAt: null,
+  lastBytes: null,
+  lastVerify: null,
+  snoozedUntil: null,
+  restoredAt: null,
 })
 
 export function getBackupSchedule(
@@ -71,6 +90,10 @@ export function setBackupSchedule(
     destination: input.destination ?? current.destination,
     lastRunAt: input.lastRunAt === undefined ? current.lastRunAt : input.lastRunAt,
     nextRunAt: input.nextRunAt === undefined ? current.nextRunAt : input.nextRunAt,
+    lastBytes: input.lastBytes === undefined ? current.lastBytes : input.lastBytes,
+    lastVerify: input.lastVerify === undefined ? current.lastVerify : input.lastVerify,
+    snoozedUntil: input.snoozedUntil === undefined ? current.snoozedUntil : input.snoozedUntil,
+    restoredAt: input.restoredAt === undefined ? current.restoredAt : input.restoredAt,
   }
   db.insert(backupSchedules)
     .values({ ...next, updatedAt: now })
@@ -84,9 +107,43 @@ export function setBackupSchedule(
         destination: next.destination,
         lastRunAt: next.lastRunAt,
         nextRunAt: next.nextRunAt,
+        lastBytes: next.lastBytes,
+        lastVerify: next.lastVerify,
+        snoozedUntil: next.snoozedUntil,
+        restoredAt: next.restoredAt,
         updatedAt: now,
       },
     })
     .run()
   return next
+}
+
+/** A finished run records what it wrote, so the health line reads real facts, not a guess. */
+export function recordBackupRun(
+  workspaceId: string,
+  run: { at: number; bytes: number; verify: 'verified' | 'failed' | 'unverified' },
+  opts: { db?: LearningHubDB; now?: number } = {},
+): BackupSchedule {
+  return setBackupSchedule(
+    { workspaceId, lastRunAt: run.at, lastBytes: run.bytes, lastVerify: run.verify },
+    opts,
+  )
+}
+
+/** Dismiss the reminder until `until`; the rules decide how far ahead that is. */
+export function snoozeBackupBanner(
+  workspaceId: string,
+  until: number,
+  opts: { db?: LearningHubDB; now?: number } = {},
+): BackupSchedule {
+  return setBackupSchedule({ workspaceId, snoozedUntil: until }, opts)
+}
+
+/** A restore counts as a healthy point: it restarts the reminder timer. */
+export function markBackupRestored(
+  workspaceId: string,
+  at: number,
+  opts: { db?: LearningHubDB; now?: number } = {},
+): BackupSchedule {
+  return setBackupSchedule({ workspaceId, restoredAt: at }, opts)
 }

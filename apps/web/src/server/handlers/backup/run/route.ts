@@ -14,6 +14,7 @@ import {
   MIGRATIONS,
   getStoredPage,
   listStoredPages,
+  recordBackupRun,
   resolveDbPath,
   storedOutgoingLinks,
 } from '@learning-hub/db'
@@ -172,6 +173,12 @@ export const POST = withRoute(async (req: Request) => {
     }
   }
   const verify = verifyBackup(manifest, written)
+  // A finished run is what the health line and the reminder read, so the facts are stored here.
+  recordBackupRun(workspaceId, {
+    at: manifest.createdAt,
+    bytes: totalBytes(entries),
+    verify: verify.verdict === 'verified' ? 'verified' : 'failed',
+  })
   return Response.json({
     dir,
     manifest: summarise(manifest, parts),

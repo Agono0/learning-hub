@@ -15,7 +15,13 @@ import {
   verifyReportText,
   verifyWorkspaceArchive,
 } from '@learning-hub/core/pages/index'
-import { createStoredPage, getStoredPage, listStoredPages, storedLinkGraph } from '@learning-hub/db'
+import {
+  createStoredPage,
+  getStoredPage,
+  listStoredPages,
+  markBackupRestored,
+  storedLinkGraph,
+} from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
 import { pageScope } from '../../pages/_collab'
 
@@ -79,6 +85,8 @@ export const POST = withRoute(async (req: Request) => {
     const created = plan.pages.map(
       (page) => createStoredPage({ workspaceId, title: page.title, markdown: page.markdown }).id,
     )
+    // A restore restarts the 14 day reminder timer, so it counts as the newest healthy point.
+    markBackupRestored(workspaceId, Date.now())
     return Response.json({
       created: created.length,
       titles: plan.pages.map((page) => page.title),

@@ -31,6 +31,7 @@ import { AuditLogPanel } from './AuditLogPanel'
 import { LinkTypesPanel } from './LinkTypesPanel'
 import { PageIdentityPanel } from './PageIdentityPanel'
 import { WorkspaceBackupPanel } from './WorkspaceBackupPanel'
+import { BackupHealthPanel } from './BackupHealth'
 import { HistoryPanel } from './HistoryPanel'
 import { SyncStatusBar } from './SyncStatusBar'
 import { LearningPathPanel } from './LearningPathPanel'
@@ -1072,6 +1073,10 @@ export function PageWorkspace() {
                     t={(key, params) => translator.t(key, params)}
                   />
                   <WorkspaceBackupPanel
+                    workspaceId={workspaceId}
+                    t={(key, params) => translator.t(key, params)}
+                  />
+                  <BackupHealthPanel
                     workspaceId={workspaceId}
                     t={(key, params) => translator.t(key, params)}
                   />
