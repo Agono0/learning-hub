@@ -299,6 +299,7 @@ import * as socialTutorRequests from '../server/handlers/social/tutor-requests/r
 import * as socialModerationLog from '../server/handlers/social/moderation-log/route'
 import * as socialEnforcement from '../server/handlers/social/enforcement/route'
 import * as socialLimits from '../server/handlers/social/limits/route'
+import * as socialCopyright from '../server/handlers/social/copyright/route'
 import * as socialLeaderboard from '../server/handlers/social/leaderboard/route'
 import * as socialSeasons from '../server/handlers/social/seasons/route'
 import * as starter from '../server/handlers/starter/route'
@@ -763,6 +764,7 @@ add('social/tutor-requests', socialTutorRequests)
 add('social/moderation-log', socialModerationLog)
 add('social/enforcement', socialEnforcement)
 add('social/limits', socialLimits)
+add('social/copyright', socialCopyright)
 add('social/leaderboard', socialLeaderboard)
 add('social/seasons', socialSeasons)
 add('starter', starter)
