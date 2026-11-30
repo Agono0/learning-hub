@@ -24,7 +24,8 @@ import { contentWords, eiFactSchema, type EiFact } from '../elaborative-interrog
 const ARABIC_WORD = /[\p{Script=Arabic}\p{M}\u0640]+/gu
 const ARABIC_MARKS = /[\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed\u0640]/g
 
-function foldArabic(w: string): string {
+/** Folds Arabic marks, tatweel and alef forms. Leaves other text unchanged. */
+export function foldArabic(w: string): string {
   return w
     .replace(ARABIC_MARKS, '')
     .replace(/[\u0622\u0623\u0625\u0671]/g, '\u0627')
