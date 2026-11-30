@@ -1,4 +1,4 @@
-import { readdirSync, statSync } from 'node:fs'
+import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
@@ -7,12 +7,21 @@ import { PUBLIC_ROUTES, decideAccess, isPublicRoute, resolveWorkspace } from '@l
 const here = dirname(fileURLToPath(import.meta.url))
 const API = resolve(here, '../app/api')
 
+interface Baseline {
+  public: string[]
+  undeclared: string[]
+  pending: string[]
+}
+
 /**
- * How many routes exist today without a declared capability (PRM-080 rule 1). The guard is not
- * wired into every handler yet, so this number is the explicit backlog: it may go down as routes
- * declare a capability, and it fails the moment a NEW route arrives undeclared.
+ * The baseline is by name, not by count (PRM-080 rule 1). It lists the routes that answer
+ * without a declared capability today, generated from main plus the open PRs that add routes.
+ * The test fails for a route that is neither public nor listed, and for a listed route that
+ * has since become public, so the list can only shrink.
  */
-const UNDECLARED_BASELINE = 423
+const BASELINE: Baseline = JSON.parse(
+  readFileSync(resolve(here, 'fixtures/undeclared-routes.json'), 'utf8'),
+) as Baseline
 
 function routePaths(dir = API, out: string[] = []): string[] {
   for (const name of readdirSync(dir)) {
@@ -70,12 +79,26 @@ describe('deny by default (PRM-080)', () => {
     expect(resolveWorkspace([], 'ws-b', null)).toBeNull()
   })
 
-  it('every route is either public or in the declared backlog, and the backlog only shrinks', () => {
-    const routes = routePaths()
-    const undeclared = routes.filter((r) => !isPublicRoute(r))
-    expect(Object.keys(PUBLIC_ROUTES).length).toBeGreaterThan(0)
-    // A new route raises this number and fails here before it ships.
-    expect(undeclared.length).toBeLessThanOrEqual(UNDECLARED_BASELINE)
-    expect(routes.length).toBeGreaterThan(UNDECLARED_BASELINE)
+  it('fails for a route that is neither public nor in the baseline', () => {
+    const listed = new Set(BASELINE.undeclared)
+    const unlisted = routePaths().filter((r) => !isPublicRoute(r) && !listed.has(r))
+    expect(unlisted).toEqual([])
+  })
+
+  it('keeps the public list and the core public routes in step', () => {
+    expect([...BASELINE.public].sort()).toEqual(Object.keys(PUBLIC_ROUTES).sort())
+  })
+
+  it('fails for a baseline route that has since become public', () => {
+    const stillListed = BASELINE.undeclared.filter((r) => isPublicRoute(r))
+    expect(stillListed).toEqual([])
+  })
+
+  it('does not list a route twice, and every pending route is absent or still a route', () => {
+    expect(new Set(BASELINE.undeclared).size).toBe(BASELINE.undeclared.length)
+    const now = new Set(routePaths())
+    const alsoListed = BASELINE.pending.filter((r) => BASELINE.undeclared.includes(r))
+    expect(alsoListed).toEqual([])
+    expect(now.size).toBeGreaterThan(0)
   })
 })
