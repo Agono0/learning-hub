@@ -4278,3 +4278,35 @@ export const dualCodingSketches = table(
   (t) => [index('dual_coding_sketches_card_idx').on(t.cardId)],
 )
 export type DualCodingSketchRow = typeof dualCodingSketches.$inferSelect
+
+// ─── Personal API tokens (spec 11.10, migration 097) ────────────────────────
+
+/**
+ * One personal API token (PRM-125). The secret is returned once at creation and only its salted
+ * SHA-256 is stored, so a database read never yields a usable token.
+ */
+export const apiTokens = table(
+  'api_tokens',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id').notNull(),
+    creatorId: text('creator_id').notNull(),
+    label: text('label').notNull(),
+    salt: text('salt').notNull(),
+    secretHash: text('secret_hash').notNull(),
+    capabilities: text('capabilities', { mode: 'json' }).$type<string[]>().notNull(),
+    createdAt: text('created_at').notNull(),
+    expiresAt: text('expires_at').notNull(),
+    revokedAt: text('revoked_at'),
+    /** The token this one replaced, during a rotation (PRM-126 rule 1). */
+    rotatedFrom: text('rotated_from'),
+    /** While this is in the future the old token still works (rule 2). */
+    overlapEndsAt: text('overlap_ends_at'),
+    lastUsedAt: text('last_used_at'),
+  },
+  (t) => [
+    index('api_tokens_ws_idx').on(t.workspaceId, t.createdAt),
+    index('api_tokens_creator_idx').on(t.creatorId),
+  ],
+)
+export type ApiTokenRow = typeof apiTokens.$inferSelect
