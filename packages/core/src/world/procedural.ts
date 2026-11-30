@@ -46,8 +46,30 @@ export interface CharacterMeshSpec {
 export function parseHexColor(colorStr: string, fallback: number): number {
   if (!colorStr) return fallback
   const clean = colorStr.replace('#', '')
-  const num = parseInt(clean, 16)
-  return isNaN(num) ? fallback : num
+  // Six hex digits only: parseInt alone reads "12zz" as 0x12 (spec 07/MKT-40202).
+  if (!/^[0-9a-fA-F]{6}$/.test(clean)) return fallback
+  return parseInt(clean, 16)
+}
+
+/** Multiplies each channel of a 0xRRGGBB color, so a young tree reads a little darker. */
+export function tintHex(color: number, multiplier: number): number {
+  const m = Math.min(1, Math.max(0, multiplier))
+  const ch = (shift: number) => Math.round(((color >> shift) & 255) * m)
+  return (ch(16) << 16) | (ch(8) << 8) | ch(0)
+}
+
+/** Foliage tints a reader can pick for planted trees. The empty one keeps each species' own color. */
+export const TREE_TINTS = [
+  { id: 'natural', label: 'Natural', hex: '' },
+  { id: 'rose', label: 'Rose', hex: '#e8909c' },
+  { id: 'gold', label: 'Gold', hex: '#e0b04a' },
+  { id: 'teal', label: 'Teal', hex: '#4fb3a6' },
+  { id: 'violet', label: 'Violet', hex: '#9a86d8' },
+] as const
+
+/** A saved tint if it is one of the list, else '' (natural). */
+export function normalizeTreeTint(value: string | null | undefined): string {
+  return TREE_TINTS.find((t) => t.hex === (value ?? ''))?.hex ?? ''
 }
 
 export interface TreeGrowthSpec {

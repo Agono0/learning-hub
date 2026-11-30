@@ -11,6 +11,10 @@ import {
   getDecorPlacements,
   plotSpiralPosition,
   inPlotKeepOut,
+  normalizeTreeTint,
+  parseHexColor,
+  tintHex,
+  TREE_TINTS,
   marketItemSchema,
   sha256Hex,
   verifyFocusSessionForCoins,
@@ -346,5 +350,24 @@ describe('tree species agree (spec 07/MKT-40203 rule 7)', () => {
     for (const item of DEFAULT_MARKET_CATALOG.filter((i) => i.category === 'tree')) {
       expect(src.includes(`'${item.id}'`)).toBe(true)
     }
+  })
+})
+
+describe('tree tint (spec 07/MKT-40202)', () => {
+  it('reads six hex digits only and falls back otherwise', () => {
+    expect(parseHexColor('#e8909c', 1)).toBe(0xe8909c)
+    expect(parseHexColor('12zz', 1)).toBe(1)
+    expect(parseHexColor('#fff', 1)).toBe(1)
+    expect(parseHexColor('', 1)).toBe(1)
+  })
+  it('tints by a multiplier and clamps it', () => {
+    expect(tintHex(0xffffff, 1)).toBe(0xffffff)
+    expect(tintHex(0xffffff, 0.5)).toBe(0x808080)
+    expect(tintHex(0x102030, 2)).toBe(0x102030)
+  })
+  it('keeps a listed tint and turns anything else into natural', () => {
+    expect(normalizeTreeTint(TREE_TINTS[1].hex)).toBe(TREE_TINTS[1].hex)
+    expect(normalizeTreeTint('#123456')).toBe('')
+    expect(normalizeTreeTint(undefined)).toBe('')
   })
 })

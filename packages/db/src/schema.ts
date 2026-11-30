@@ -2014,6 +2014,7 @@ export const userWorldSettings = table('user_world_settings', {
   soundscape: text('soundscape').notNull().default('none'),
   lowPolyQuality: text('low_poly_quality').notNull().default('high'),
   calmSky: integer('calm_sky', { mode: 'boolean' }).notNull().default(false),
+  treeTint: text('tree_tint').notNull().default(''),
   updatedAt: text('updated_at')
     .notNull()
     .$defaultFn(() => new Date().toISOString()),

@@ -271,4 +271,10 @@ describe('3D World & Economy Repositories', () => {
     expect(updateWorldSettings(userId, { calmSky: true }).calmSky).toBe(true)
     expect(getWorldSettings(userId).calmSky).toBe(true)
   })
+
+  it('tree tint defaults to natural and saves (spec 07/MKT-40202)', () => {
+    const userId = 'tint-user-' + Math.random().toString(36).slice(2)
+    expect(getWorldSettings(userId).treeTint).toBe('')
+    expect(updateWorldSettings(userId, { treeTint: '#e8909c' }).treeTint).toBe('#e8909c')
+  })
 })

@@ -433,6 +433,7 @@ export interface WorldSettingsRow {
   soundscape: string
   lowPolyQuality: string
   calmSky: boolean
+  treeTint: string
   updatedAt: string
 }
 

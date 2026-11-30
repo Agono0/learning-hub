@@ -2,6 +2,7 @@
  * /api/world/settings — User preferences for 3D world, camera mode, timer theme, and integration.
  */
 import { z } from 'zod'
+import { normalizeTreeTint } from '@learning-hub/core/world'
 import { getWorldSettings, updateWorldSettings } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
 
@@ -12,6 +13,10 @@ const settingsPatchSchema = z.object({
   soundscape: z.enum(['none', 'birds', 'rain', 'fire', 'wind']).optional(),
   lowPolyQuality: z.enum(['high', 'medium', 'low']).optional(),
   calmSky: z.boolean().optional(),
+  treeTint: z
+    .string()
+    .refine((v) => normalizeTreeTint(v) === v, 'Pick one of the listed tints')
+    .optional(),
 })
 
 export const GET = withRoute(async () => {

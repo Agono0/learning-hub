@@ -70,6 +70,7 @@ import { noteSystemMigration } from './062-note-system'
 import { vaultFilesCanvasesMigration } from './063-vault-files-canvases'
 import { reviewTargetMigration } from './076-review-target'
 import { calmSkyMigration } from './077-calm-sky'
+import { treeTintMigration } from './078-tree-tint'
 import { spatialAttemptsMigration } from './130-spatial-attempts'
 import { dualCodingSketchesMigration } from './131-dual-coding-sketches'
 import type { Migration } from './runner'
@@ -146,6 +147,7 @@ export const MIGRATIONS: readonly Migration[] = [
   vaultFilesCanvasesMigration,
   reviewTargetMigration,
   calmSkyMigration,
+  treeTintMigration,
   spatialAttemptsMigration,
   dualCodingSketchesMigration,
 ]
