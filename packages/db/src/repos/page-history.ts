@@ -492,3 +492,45 @@ export function recordPageRestore(
   applyRetention(handle, input.pageId, input.now)
   return version
 }
+
+/**
+ * Which stored versions the retention rules would delete, and what would stay. Pinned versions,
+ * version 1, a baseline and the newest version are never in the list (core/history/retention).
+ */
+export function planStoredPageRetention(
+  pageId: string,
+  workspaceId: string,
+  now: number = Date.now(),
+  db: LearningHubDB = getDb(),
+): { remove: number[]; kept: number; total: number } {
+  assertHistoryPage(db, pageId, workspaceId)
+  const rows = db.select().from(pageSnapshots).where(eq(pageSnapshots.pageId, pageId)).all()
+  const remove = planRetention(
+    rows.map((r) => ({
+      version: r.version,
+      createdAt: r.createdAt,
+      pinned: r.pinned === 1,
+      reason: r.reason,
+    })),
+    now,
+  )
+  return { remove, kept: rows.length - remove.length, total: rows.length }
+}
+
+/** Delete the versions the retention rules name, in one transaction. Returns what went. */
+export function applyStoredPageRetention(
+  pageId: string,
+  workspaceId: string,
+  now: number = Date.now(),
+  db: LearningHubDB = getDb(),
+): { removed: number[]; kept: number } {
+  const plan = planStoredPageRetention(pageId, workspaceId, now, db)
+  if (plan.remove.length > 0)
+    withTransaction((tx) => {
+      for (const version of plan.remove)
+        tx.delete(pageSnapshots)
+          .where(and(eq(pageSnapshots.pageId, pageId), eq(pageSnapshots.version, version)))
+          .run()
+    }, db)
+  return { removed: plan.remove, kept: plan.kept }
+}
