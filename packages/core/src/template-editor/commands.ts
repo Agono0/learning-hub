@@ -12,8 +12,10 @@ import {
   type TemplateNode,
 } from '../template-doc/schema'
 import { validateDeclaration } from '../template-doc/allowed-properties'
+import { MOTION_PRESETS, clampMotionDuration } from '../template-runtime/motion'
+import { readPartInstanceProps, subtreeIds as partSubtreeIds } from '../template-doc/parts'
 import type { CommandResult } from './history'
-import type { PatchOp } from './patch'
+import { applyPatch, type PatchOp } from './patch'
 
 export class CommandError extends Error {
   constructor(message: string) {
@@ -89,6 +91,55 @@ export function addNode(
   }
 }
 
+export interface MakePartInput {
+  /** The node whose subtree becomes a part. */
+  id: string
+  name?: string
+  partId?: string
+  instanceId?: string
+  random?: () => number
+}
+
+/**
+ * Make the selected subtree a reusable part (VTB-150): one part record points at the existing
+ * nodes, and the node's parent now lists an instance of it.
+ */
+export function makePartNode(doc: TemplateDocument, input: MakePartInput): CommandResult {
+  const node = need(doc, input.id)
+  if (node.kind === 'part') throw new CommandError('a part instance cannot become a part')
+  if (doc.pages.some((p) => p.root === input.id))
+    throw new CommandError('a page root cannot become a part')
+  const parent = parentOf(doc, input.id)
+  if (!parent) throw new CommandError(`node ${input.id} has no parent`)
+  const partId = input.partId ?? newNodeId(input.random)
+  const instanceId = input.instanceId ?? newNodeId(input.random)
+  if (doc.parts[partId]) throw new CommandError(`part ${partId} is already used`)
+  if (doc.nodes[instanceId]) throw new CommandError(`node id ${instanceId} is already used`)
+  const index = doc.nodes[parent].children.indexOf(input.id)
+  const name = (input.name ?? node.label ?? node.kind).slice(0, 80)
+  const instance: TemplateNode = {
+    id: instanceId,
+    kind: 'part',
+    props: { ref: partId, overrides: {}, slotFill: {} },
+    children: [],
+    styleRefs: [],
+    lock: 'locked',
+    hidden: {},
+  }
+  return {
+    name: `Make part ${name}`,
+    patch: [
+      {
+        op: 'add',
+        path: ['parts', partId],
+        value: { id: partId, name, root: input.id, slots: {}, overridable: {} },
+      },
+      { op: 'add', path: ['nodes', instanceId], value: instance },
+      { op: 'replace', path: ['nodes', parent, 'children', index], value: instanceId },
+    ],
+  }
+}
+
 /** Remove a node and its subtree, with everything that belonged only to it. */
 export function removeNode(doc: TemplateDocument, id: string): CommandResult {
   const node = need(doc, id)
@@ -160,6 +211,195 @@ export function setProp(
     name: `Set ${prop}`,
     mergeKey: mergeKey ?? undefined,
     patch: [{ op: has ? 'replace' : 'add', path: ['nodes', id, 'props', prop], value }],
+  }
+}
+
+/** Replace a node's action list (VTB-320); null clears it. Validation runs on execute. */
+export function setActions(
+  doc: TemplateDocument,
+  id: string,
+  actions: { event: string; action: string; args: Record<string, unknown> }[] | null,
+): CommandResult {
+  const node = need(doc, id)
+  const has = node.actions !== undefined
+  if (!actions || actions.length === 0) {
+    if (!has) return { name: 'Clear actions', patch: [] }
+    return { name: 'Clear actions', patch: [{ op: 'remove', path: ['nodes', id, 'actions'] }] }
+  }
+  if (actions.length > 6) throw new CommandError('a node takes at most 6 actions')
+  return {
+    name: actions.length === 1 ? 'Set action' : 'Set actions',
+    patch: [{ op: has ? 'replace' : 'add', path: ['nodes', id, 'actions'], value: actions }],
+  }
+}
+
+/** Connect a prop to a data source (VTB-140). The current prop value becomes the fallback. */
+export function bindProp(
+  doc: TemplateDocument,
+  nodeId: string,
+  prop: string,
+  sourceId: string,
+): CommandResult {
+  const node = need(doc, nodeId)
+  const existing = Object.entries(doc.bindings).find(
+    (e) => e[1].nodeId === nodeId && e[1].prop === prop,
+  )
+  const id = existing ? existing[0] : newNodeId()
+  const fallback =
+    typeof node.props[prop] === 'string' ||
+    typeof node.props[prop] === 'number' ||
+    typeof node.props[prop] === 'boolean'
+      ? (node.props[prop] as string | number | boolean)
+      : null
+  const value = { id, nodeId, prop, expr: { op: 'src', id: sourceId }, fallback }
+  return {
+    name: `${existing ? 'Rebind' : 'Bind'} ${prop}`,
+    patch: [{ op: existing ? 'replace' : 'add', path: ['bindings', id], value }],
+  }
+}
+
+/** Remove the binding on a prop, keeping the value it last showed (VTB-140). */
+export function unbindProp(doc: TemplateDocument, nodeId: string, prop: string): CommandResult {
+  const existing = Object.entries(doc.bindings).find(
+    (e) => e[1].nodeId === nodeId && e[1].prop === prop,
+  )
+  if (!existing) return { name: 'Unbind', patch: [] }
+  return { name: `Unbind ${prop}`, patch: [{ op: 'remove', path: ['bindings', existing[0]] }] }
+}
+
+/** Add or update document tokens in one step (VTB-120 rule 9 token import). */
+export function setTokens(doc: TemplateDocument, tokens: Record<string, string>): CommandResult {
+  const ops: PatchOp[] = []
+  for (const [name, value] of Object.entries(tokens)) {
+    const has = Object.prototype.hasOwnProperty.call(doc.tokens, name)
+    ops.push({ op: has ? 'replace' : 'add', path: ['tokens', name], value })
+  }
+  return { name: `Import ${ops.length} token(s)`, patch: ops }
+}
+
+/**
+ * Detach a part instance (VTB-150 rule 6): the part's subtree is copied into the page with fresh
+ * ids, declared overrides are applied to the copies, slot fills take their placeholder's place,
+ * and the instance node is replaced by the copied root.
+ */
+export function detachPartNode(
+  doc: TemplateDocument,
+  instanceId: string,
+  random?: () => number,
+): CommandResult {
+  const instance = need(doc, instanceId)
+  if (instance.kind !== 'part') throw new CommandError('that node is not a part instance')
+  const props = readPartInstanceProps(instance)
+  const part = props ? doc.parts[props.ref] : undefined
+  if (!props || !part) throw new CommandError('the part is missing')
+  const parent = parentOf(doc, instanceId)
+  if (!parent) throw new CommandError('the instance has no parent')
+  const ids = partSubtreeIds(doc.nodes, part.root)
+  // The copied root keeps the instance's own id, so the selection and its place survive.
+  const remap = new Map<string, string>()
+  remap.set(part.root, instanceId)
+  for (const old of ids) if (old !== part.root) remap.set(old, newNodeId(random))
+  const ops: PatchOp[] = []
+  const copies = new Map<string, TemplateNode>()
+  for (const old of ids) {
+    const node = doc.nodes[old]
+    const overrides = props.overrides[old]
+    copies.set(remap.get(old) as string, {
+      ...node,
+      id: remap.get(old) as string,
+      props: overrides ? { ...node.props, ...overrides } : node.props,
+      children: node.children.map((c) => remap.get(c) ?? c),
+    })
+  }
+  // Slot fills replace the placeholder copies inside the copy.
+  for (const [slot, placeholder] of Object.entries(part.slots)) {
+    const fill = props.slotFill[slot]
+    if (!fill || fill.length === 0) continue
+    const copiedPlaceholder = remap.get(placeholder)
+    if (!copiedPlaceholder) continue
+    for (const copy of copies.values()) {
+      const at = copy.children.indexOf(copiedPlaceholder)
+      if (at === -1) continue
+      const children = [...copy.children]
+      children.splice(at, 1, ...fill)
+      copies.set(copy.id, { ...copy, children })
+    }
+    copies.delete(copiedPlaceholder)
+  }
+  for (const copy of copies.values())
+    ops.push({
+      op: copy.id === instanceId ? 'replace' : 'add',
+      path: ['nodes', copy.id],
+      value: copy,
+    })
+  void parent
+  return { name: `Detach ${part.name}`, patch: ops }
+}
+
+/**
+ * Multi-select edits (VTB-240 rule 2): one command, one undo step, whatever the selection size.
+ * Each command composes the single-node command and merges their patches.
+ */
+export function setHiddenMany(
+  doc: TemplateDocument,
+  ids: readonly string[],
+  breakpointId: string,
+  hidden: boolean,
+): CommandResult {
+  const ops: PatchOp[] = []
+  for (const id of ids) ops.push(...setHidden(doc, id, breakpointId, hidden).patch)
+  return {
+    name: hidden ? `Hide ${ids.length}` : `Show ${ids.length}`,
+    mergeKey: `hidden-many:${ids.join(',')}`,
+    patch: ops,
+  }
+}
+
+export function setLockMany(
+  doc: TemplateDocument,
+  ids: readonly string[],
+  lock: NodeLock,
+): CommandResult {
+  const ops: PatchOp[] = []
+  for (const id of ids) ops.push(...setLock(doc, id, lock).patch)
+  return { name: `Mark ${ids.length} ${lock}`, mergeKey: `lock-many:${ids.join(',')}`, patch: ops }
+}
+
+export function removeMany(doc: TemplateDocument, ids: readonly string[]): CommandResult {
+  const removable = ids.filter((id) => !doc.pages.some((p) => p.root === id))
+  if (removable.length === 0) throw new CommandError('a page root cannot be removed')
+  const ops: PatchOp[] = []
+  // Build each removal against the document as it will be, so child indices stay correct.
+  let working = doc
+  for (const id of removable) {
+    if (!working.nodes[id]) continue
+    // removeNode drops the subtree, its local layers, variables and bindings.
+    const step = removeNode(working, id).patch
+    ops.push(...step)
+    working = applyPatch(working, step).doc
+  }
+  return { name: `Delete ${removable.length}`, patch: ops }
+}
+
+/** Set or clear a node's motion preset (VTB-330); the duration is clamped here. */
+export function setMotion(
+  doc: TemplateDocument,
+  id: string,
+  motion: { preset: string; duration?: number } | null,
+): CommandResult {
+  const node = need(doc, id)
+  const has = node.motion !== undefined
+  if (!motion) {
+    if (!has) return { name: 'Clear motion', patch: [] }
+    return { name: 'Clear motion', patch: [{ op: 'remove', path: ['nodes', id, 'motion'] }] }
+  }
+  if (!(MOTION_PRESETS as readonly string[]).includes(motion.preset))
+    throw new CommandError(`unknown motion preset ${motion.preset}`)
+  const value = { preset: motion.preset, duration: clampMotionDuration(motion.duration) }
+  return {
+    name: `Motion ${motion.preset}`,
+    mergeKey: `motion:${id}`,
+    patch: [{ op: has ? 'replace' : 'add', path: ['nodes', id, 'motion'], value }],
   }
 }
 

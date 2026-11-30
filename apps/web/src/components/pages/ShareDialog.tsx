@@ -98,7 +98,7 @@ export function ShareDialogView({
         aria-label="Share this page"
         tabIndex={-1}
         data-testid="share-dialog"
-        className="w-full max-w-lg rounded-2xl border border-white/60 bg-white/90 p-5 shadow-xl outline-none backdrop-blur dark:border-neutral-700/60 dark:bg-neutral-900/90"
+        className="w-full max-w-lg rounded-2xl border border-white/60 bg-white/90 p-5 shadow-xl outline-none focus-visible:ring-2 focus-visible:ring-neutral-900/30 dark:focus-visible:ring-white/30 backdrop-blur dark:border-neutral-700/60 dark:bg-neutral-900/90"
       >
         <div className="flex items-start justify-between gap-3">
           <div>

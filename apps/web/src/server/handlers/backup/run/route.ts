@@ -11,11 +11,9 @@
  */
 import { z } from 'zod'
 import {
-  LATEST_MIGRATION_ID,
   getStoredPage,
   listStoredPages,
   recordBackupRun,
-  resolveDbPath,
   storedOutgoingLinks,
 } from '@learning-hub/db'
 import {
@@ -26,35 +24,19 @@ import {
   verifyReportText,
   type BackupManifest,
 } from '@learning-hub/core/pages/backup-plan'
-import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
+import { readJson, readQuery, withRoute } from '@/lib/api'
 import { APP_VERSION } from '@/lib/updates'
 import { pageScope } from '../../pages/_collab'
-
-/** Highest applied migration id; a restore compares it with the manifest's. */
-export const SCHEMA_VERSION = LATEST_MIGRATION_ID
-
-export interface BackupIndexPage {
-  id: string
-  parentId: string | null
-  title: string
-  path: string
-  links: string[]
-}
+import {
+  SCHEMA_VERSION,
+  appDataDir,
+  checkDestination,
+  nodeFs,
+  nodePath as loadPath,
+  type BackupIndexPage,
+} from '../../../backup-shared'
 
 const encoder = new TextEncoder()
-
-/** Node file work loads lazily: the native webview runs the same handler without node builtins. */
-async function fs() {
-  return import('node:fs/promises')
-}
-async function path() {
-  return import('node:path')
-}
-
-export async function appDataDir(): Promise<string> {
-  const { dirname } = await path()
-  return dirname(resolveDbPath())
-}
 
 /** Every live page as `pages/<id>.md` plus `index.json` with the tree and resolved links. */
 function collectEntries(workspaceId: string) {
@@ -97,16 +79,6 @@ function summarise(manifest: BackupManifest, parts: number[]) {
   }
 }
 
-/** A destination problem is a 400 naming the core problem, so the screen shows the same text. */
-export async function checkDestination(destination: string) {
-  const check = validateDestinationPath(destination, await appDataDir())
-  if (!check.ok) {
-    throw new ApiError(400, `Destination refused: ${check.problem}`, {
-      messageId: `backup.plan.destination.${check.problem}`,
-    })
-  }
-}
-
 const querySchema = z
   .object({ workspaceId: z.string().optional(), destination: z.string() })
   .strict()
@@ -146,8 +118,8 @@ export const POST = withRoute(async (req: Request) => {
     entries,
   })
   const parts = planParts(totalBytes(entries))
-  const { mkdir, readFile, writeFile } = await fs()
-  const nodePath = await path()
+  const { mkdir, readFile, writeFile } = await nodeFs()
+  const nodePath = await loadPath()
   const dir = nodePath.resolve(destination)
   await mkdir(dir, { recursive: true })
   for (const [entryPath, bytes] of entries) {

@@ -86,6 +86,8 @@ const SKIP_TABLES = new Set([
   'webhook_deliveries',
   'install_secrets',
   'api_keys',
+  // Date watcher fire ledger (lane L7): server-local, composite key, no id column to merge on.
+  'automation_date_fires',
   // Local page projection is not enrolled in synchronization (bundle 2b).
   'page_workspaces',
   'workspace_pages',
@@ -136,11 +138,18 @@ const SKIP_TABLES = new Set([
   // Streak pauses and subscribed calendar feeds (L3 B, migrations 080/081): device-local. A feed
   // address can hold a secret token and must never leave the device; pauses follow until a merge rule exists.
   'streak_pauses',
+  // Notification snoozes (migration 079): a snooze fires on the device that set it.
+  'notification_snoozes',
   'calendar_feeds',
   // Mental rotation attempts (spec 45, migration 130): a per-device practice log.
   'spatial_attempts',
   // Dual coding sketches (spec 45, migration 131): the card syncs, the drawing stays local.
   'dual_coding_sketches',
+  // Template builder (spec 49, migration 136): drafts, releases and installed copies stay on the device.
+  'template_drafts',
+  'template_releases',
+  'template_installs',
+  'template_install_updates',
   // Plans and usage (bundle 9 slice 9e): hosted state mirrored locally; merging
   // from another device would double-count usage or resurrect an expired grant.
   // Workspace tenancy and admin (bundle 9 slice 9g): membership and invite

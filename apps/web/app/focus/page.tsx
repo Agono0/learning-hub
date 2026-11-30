@@ -71,6 +71,7 @@ import { MaxFocusExitGate } from '@/components/MaxFocusExitGate'
 import { FocusModePicker } from '@/components/tasks/FocusModePicker'
 import { MaxFocusPrecheck } from '@/components/MaxFocusPrecheck'
 import { MaxFocusAllowlistEditor } from '@/components/MaxFocusAllowlistEditor'
+import { copyToClipboard } from '@/lib/share-links'
 import { MaxFocusSessionHistory } from '@/components/MaxFocusSessionHistory'
 import { MaxFocusReportCard } from '@/components/MaxFocusReportCard'
 import {
@@ -689,9 +690,10 @@ export default function FocusPage() {
     setNewApp('')
   }
 
-  const copyToken = () => {
+  const copyToken = async () => {
     if (!bridge.data?.pairingToken) return
-    void navigator.clipboard.writeText(bridge.data.pairingToken)
+    // Say "copied" only when it really was (spec 25/12 PLAT-173 rule 2).
+    if (!(await copyToClipboard(bridge.data.pairingToken))) return
     setCopiedToken(true)
     setTimeout(() => setCopiedToken(false), 2000)
   }
