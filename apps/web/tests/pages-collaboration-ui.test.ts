@@ -20,6 +20,8 @@ import {
   type AccessRequestRow,
 } from '../src/components/pages/AccessRequestPanel'
 import { GuestPanelView, guestExpiryLabel, type GuestRow } from '../src/components/pages/GuestPanel'
+import { ShortcutHelpOverlayView, scopeHeading } from '../src/components/pages/ShortcutHelpOverlay'
+import type { HelpEntry, HelpOverlay } from '@learning-hub/core/pages/shortcut-help'
 
 const noop = () => undefined
 
@@ -469,5 +471,85 @@ describe('guest panel', () => {
     const html = render({ error: 'The guests could not be loaded.' })
     expect(html).toContain('role="alert"')
     expect(html).not.toContain('No guests on this page yet.')
+  })
+})
+
+describe('shortcut help overlay', () => {
+  const entry = (
+    over: Partial<HelpEntry> & Pick<HelpEntry, 'id' | 'titleKey' | 'scope'>,
+  ): HelpEntry => ({
+    chord: null,
+    keycaps: [],
+    display: '',
+    bound: false,
+    disabled: false,
+    disabledReason: null,
+    active: true,
+    menuPath: null,
+    keywords: [],
+    ...over,
+  })
+  const overlay: HelpOverlay = {
+    scopeOrder: ['global', 'note'],
+    entries: [
+      entry({
+        id: 'page.search',
+        titleKey: 'Search pages',
+        scope: 'global',
+        chord: 'mod+k',
+        keycaps: [['Command', 'K']],
+        display: 'Command K',
+        bound: true,
+      }),
+      entry({ id: 'page.export', titleKey: 'Export page', scope: 'note' }),
+    ],
+    skipped: [],
+    noMatch: null,
+  }
+
+  const render = (over: { overlay?: typeof overlay; query?: string }) =>
+    renderToStaticMarkup(
+      React.createElement(ShortcutHelpOverlayView, {
+        overlay: over.overlay ?? overlay,
+        query: over.query ?? '',
+        onQueryChange: noop,
+        onClose: noop,
+      }),
+    )
+
+  it('names a scope from the catalog', () => {
+    expect(scopeHeading('note')).toBe('On a page')
+    expect(scopeHeading('global')).toBe('Anywhere')
+  })
+
+  it('groups entries by scope and draws the keycaps', () => {
+    const html = render({})
+    expect(html).toContain('Anywhere')
+    expect(html).toContain('On a page')
+    expect(html).toContain('Search pages')
+    expect(html).toContain('<kbd')
+    expect(html).toContain('Command')
+    expect(html).toContain('Export page')
+  })
+
+  it('marks an action with nothing bound instead of an empty chip', () => {
+    expect(render({})).toContain('Not set')
+  })
+
+  it('says when a search matches nothing', () => {
+    const html = render({
+      overlay: {
+        ...overlay,
+        entries: [],
+        noMatch: { key: 'help.no-match', query: 'zzz' },
+      },
+    })
+    expect(html).toContain('No shortcut matches that search.')
+  })
+
+  it('is a modal dialog that says how to close it', () => {
+    const html = render({})
+    expect(html).toContain('aria-modal="true"')
+    expect(html).toContain('Press Escape to close')
   })
 })
