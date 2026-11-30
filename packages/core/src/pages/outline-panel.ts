@@ -11,15 +11,15 @@
 import { toPlainText } from '../blocks/text'
 import type { Block } from '../blocks/tree'
 
-export const OUTLINE_LABEL_KEY = 'designer.outline.label'
+export const OUTLINE_LABEL_KEY = 'designer.headings.label'
 
-export const OUTLINE_JUMP_KEY = 'designer.outline.jump'
+export const OUTLINE_JUMP_KEY = 'designer.headings.jump'
 
-export const OUTLINE_COLLAPSE_KEY = 'designer.outline.collapse'
+export const OUTLINE_COLLAPSE_KEY = 'designer.headings.collapse'
 
-export const OUTLINE_EXPAND_KEY = 'designer.outline.expand'
+export const OUTLINE_EXPAND_KEY = 'designer.headings.expand'
 
-export const OUTLINE_HELP_KEY = 'designer.outline.help'
+export const OUTLINE_HELP_KEY = 'designer.headings.help'
 
 /** The deepest level the panel indents to; a deeper heading shows at this level (DSG-14503.3). */
 export const OUTLINE_MAX_DEPTH = 4
