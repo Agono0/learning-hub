@@ -93,6 +93,10 @@ test('block editor filled and empty, light and dark', async ({ page }) => {
     await shot(page, `l1-block-editor-filled-${theme}`)
   }
 
+  // The typed title is an unsaved page change, and leaving it asks to discard it. Save first.
+  await page.getByRole('button', { name: 'Save page', exact: true }).click()
+  await expect(page.getByText('Page saved.', { exact: true })).toBeVisible({ timeout: 25000 })
+
   // A fresh page has no blocks: the first row is where writing starts.
   await page.getByRole('button', { name: 'New page', exact: true }).click()
   await expect(page.getByLabel('Title', { exact: true })).toHaveValue('Untitled page', {

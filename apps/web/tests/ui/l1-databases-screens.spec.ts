@@ -43,9 +43,9 @@ const AR = {
   showTimelineList: 'عرض قائمة المخطط',
 }
 
-/** The view names are data, so they stay the same in both locales. */
+/** The view names are data, so they stay the same in both locales. The first view is "Table". */
 const VIEWS = {
-  table: 'Table view',
+  table: 'Table',
   board: 'Board view',
   calendar: 'Calendar view',
   timeline: 'Timeline view',
