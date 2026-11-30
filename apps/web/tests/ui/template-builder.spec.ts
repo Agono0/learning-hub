@@ -11,10 +11,16 @@ import { LOOKS, applyLook, prepare, shotPath } from './studios-shots-helpers'
 /** Open the builder with the review dashboard starter and wait for the canvas. */
 async function openEditor(page: Page) {
   await page.goto('/templates')
-  await page
-    .getByRole('button', { name: /Review dashboard|لوحة المراجعة/i })
-    .first()
-    .click()
+  // The starter list only appears after "New template", so that step comes first.
+  const picker = page.getByTestId('starter-picker')
+  if (!(await picker.isVisible().catch(() => false))) {
+    await page
+      .getByRole('button', { name: /New template|قالب جديد/i })
+      .first()
+      .click()
+  }
+  await expect(picker).toBeVisible()
+  await picker.getByRole('button', { name: /Review dashboard|لوحة المراجعة/i }).click()
   await expect(page.getByTestId('template-canvas')).toBeVisible()
 }
 
@@ -79,10 +85,13 @@ for (const look of LOOKS) {
     await expect(page.getByRole('tab', { name: /Preview|المعاينة/i })).toBeVisible()
     await expect(canvas(page)).toBeVisible()
 
-    // Touch targets: the tree rows and the insert buttons are at least 44px tall.
-    const row = page.getByRole('treeitem').first()
-    const box = await row.boundingBox()
+    // Touch targets: the tree rows are at least 44px tall. The tree lives in the
+    // Structure pane on a phone, so open that pane to measure a real row.
+    await page.getByRole('tab', { name: /Structure|البنية/i }).click()
+    const box = await page.getByRole('treeitem').first().boundingBox()
     expect(box?.height ?? 0).toBeGreaterThanOrEqual(44)
+    await page.getByRole('tab', { name: /Preview|المعاينة/i }).click()
+    await expect(canvas(page)).toBeVisible()
 
     await page.screenshot({ path: shotPath('template-editor', 'phone', look), fullPage: true })
   })
