@@ -325,10 +325,19 @@ export const en: Record<string, string> = {
   'diagnostics.rebuild-failed': 'The rebuild did not finish.',
   'history.day': '{date} ({count})',
   'history.load-more': 'Load more',
-  'history.name': 'Name this version',
   'history.name-placeholder': 'For example: before the rewrite',
   'history.name-save': 'Save name',
   'history.name-cancel': 'Cancel',
+  'backup.workspace.title': 'Workspace backup',
+  'backup.workspace.download': 'Download a backup file',
+  'backup.workspace.hint':
+    'A zip with a manifest, one Markdown file per page and the page structure.',
+  'backup.workspace.verify': 'Check a backup file',
+  'backup.workspace.verifying': 'Checking the file',
+  'backup.workspace.verified': 'Verified: {ok} files match the manifest.',
+  'backup.workspace.failed': '{missing} missing, {corrupt} corrupt.',
+  'backup.workspace.no-manifest': 'That file has no manifest, so it is not a backup.',
+  'backup.workspace.error': 'The file could not be read.',
 }
 
 export const ar: Record<string, string> = {
@@ -651,8 +660,16 @@ export const ar: Record<string, string> = {
   'diagnostics.rebuild-failed': 'لم يكتمل إعادة البناء.',
   'history.day': '{date} ({count})',
   'history.load-more': 'حمّل المزيد',
-  'history.name': 'سمِّ هذه النسخة',
   'history.name-placeholder': 'مثلًا: قبل إعادة الكتابة',
   'history.name-save': 'احفظ الاسم',
   'history.name-cancel': 'إلغاء',
+  'backup.workspace.title': 'نسخة احتياطية للمساحة',
+  'backup.workspace.download': 'نزّل ملف نسخة احتياطية',
+  'backup.workspace.hint': 'ملف مضغوط فيه بيان وملف ماركداون لكل صفحة وبنية الصفحات.',
+  'backup.workspace.verify': 'افحص ملف نسخة احتياطية',
+  'backup.workspace.verifying': 'جارٍ فحص الملف',
+  'backup.workspace.verified': 'تم التحقق: {ok} ملفًا يطابق البيان.',
+  'backup.workspace.failed': '{missing} مفقود، {corrupt} تالف.',
+  'backup.workspace.no-manifest': 'هذا الملف بلا بيان، فليس نسخة احتياطية.',
+  'backup.workspace.error': 'تعذر قراءة الملف.',
 }
