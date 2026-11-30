@@ -79,4 +79,11 @@ describe('APT-502 teach-back grade runs its rewards once per session', () => {
     expect(res.status).toBe(400)
     expect(generateCalls).toBe(before)
   })
+
+  it('APT-503: an unknown deckId is a 404 before any model call', async () => {
+    const before = generateCalls
+    const res = await post({ sessionId, deckId: 99999 })
+    expect(res.status).toBe(404)
+    expect(generateCalls).toBe(before)
+  })
 })

@@ -39,6 +39,16 @@ export const POST = withRoute(async (req: Request) => {
     return Response.json({ error: 'session has nothing to grade' }, { status: 400 })
   }
 
+  // A supplied deck must exist: fail before the paid model call, not at insert time (APT-503 rule 2).
+  if (body.deckId !== undefined) {
+    const [deck] = await db
+      .select({ id: decks.id })
+      .from(decks)
+      .where(eq(decks.id, body.deckId))
+      .limit(1)
+    if (!deck) return Response.json({ error: 'deck not found' }, { status: 404 })
+  }
+
   let ai
   try {
     ai = await requireAI()
