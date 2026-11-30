@@ -13,6 +13,8 @@ interface Props {
   markdown: string
   /** Caret offset in the body (reported by the editor), so the template lands at the cursor. */
   caret: number
+  /** Counts up each time the insert-template command runs; the picker opens on every change. */
+  openSignal?: number
   /** The new body and where the cursor goes; the parent marks the page as changed. */
   onInsert: (markdown: string, cursor: number, properties: Record<string, unknown>) => void
   onError: (message: string) => void
@@ -31,6 +33,7 @@ export function TemplatePicker({
   title,
   markdown,
   caret,
+  openSignal = 0,
   onInsert,
   onError,
 }: Props) {
@@ -45,6 +48,10 @@ export function TemplatePicker({
   const [editing, setEditing] = useState<{ id?: string; title: string; markdown: string } | null>(
     null,
   )
+
+  useEffect(() => {
+    if (openSignal > 0) setOpen(true)
+  }, [openSignal])
 
   useEffect(() => {
     if (!open || !workspaceId) return

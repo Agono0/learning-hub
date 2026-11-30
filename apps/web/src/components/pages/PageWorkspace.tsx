@@ -9,6 +9,7 @@ import { NoteSearch } from './NoteSearch'
 import { PeriodicNotes } from './PeriodicNotes'
 import { PropertiesPanel } from './PropertiesPanel'
 import { TemplatePicker } from './TemplatePicker'
+import { commandBus } from '@/lib/command-bus'
 import { LinksPanel } from './LinksPanel'
 import { LivePreviewEditor } from './editor/LivePreviewEditor'
 import type { LivePreviewEditorHandle } from './editor/contract'
@@ -93,7 +94,32 @@ export function PageWorkspace() {
   // panel or tag pane hands to the search box.
   const [tagVersion, setTagVersion] = useState(0)
   const [searchSeed, setSearchSeed] = useState<{ query: string; n: number } | null>(null)
+  const [templateSignal, setTemplateSignal] = useState(0)
   const seedSearch = (query: string) => setSearchSeed((s) => ({ query, n: (s?.n ?? 0) + 1 }))
+  // Note system commands from the shared command catalog. They only apply while a page is open
+  // (template insert, properties); a handler that returns false tells the palette "not here".
+  const hasPageRef = useRef(false)
+  hasPageRef.current = Boolean(detail && !detail.legacyNoteId)
+  useEffect(() => {
+    const reveal = (selector: string, focus: boolean) => {
+      const el = document.querySelector<HTMLElement>(selector)
+      if (!el) return false
+      el.scrollIntoView({ block: 'center' })
+      if (focus) el.querySelector<HTMLElement>('input, button, select')?.focus()
+      return true
+    }
+    const offs = [
+      commandBus.register('notes.template.insert', () => {
+        if (!hasPageRef.current) return false
+        setTemplateSignal((n) => n + 1)
+      }),
+      commandBus.register('notes.tags.open', () => reveal('[data-testid="tag-pane"]', true)),
+      commandBus.register('notes.properties.toggle', () =>
+        hasPageRef.current ? reveal('[data-testid="properties-panel"]', true) : false,
+      ),
+    ]
+    return () => offs.forEach((off) => off())
+  }, [])
   const [caret, setCaret] = useState(0)
   const editorRef = useRef<LivePreviewEditorHandle | null>(null)
   const [tabsState, setTabsState] = useState<TabsState>(EMPTY_TABS)
@@ -687,6 +713,7 @@ export function PageWorkspace() {
                       title={title}
                       markdown={markdown}
                       caret={caret}
+                      openSignal={templateSignal}
                       onError={setError}
                       onInsert={(next, cursor) => {
                         setMarkdown(next)
