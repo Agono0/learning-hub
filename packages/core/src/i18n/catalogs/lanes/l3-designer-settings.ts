@@ -184,6 +184,11 @@ export const en: Record<string, string> = {
   'notifications.channel.form_responses.maxFrequency': 'At most once an hour per form',
   'notifications.channel.form_responses.offConsequence':
     'You will not hear about new form responses',
+  'ambient.import.reason.embed': 'Plays an online video. Off until you turn it on.',
+  'ambient.import.reason.volume': 'Volume is above your limit, so it is lowered.',
+  'ambient.import.reason.motion': 'Motion is removed because you asked for reduced motion.',
+  'ambient.import.reason.links': 'Contains a link. Shown as text, never opened.',
+  'ambient.import.reason.pack': 'Needs a sound you do not have. That sound stays off.',
 }
 
 export const ar: Record<string, string> = {
@@ -361,4 +366,9 @@ export const ar: Record<string, string> = {
   'notifications.channel.form_responses.description': 'يخبرك بوصول ردود جديدة على نموذج',
   'notifications.channel.form_responses.maxFrequency': 'مرة كل ساعة لكل نموذج كحد أقصى',
   'notifications.channel.form_responses.offConsequence': 'لن تعرف بوصول ردود جديدة',
+  'ambient.import.reason.embed': 'يشغّل فيديو عبر الإنترنت. يبقى متوقفًا حتى تفعّله.',
+  'ambient.import.reason.volume': 'مستوى الصوت أعلى من حدّك، لذلك تم خفضه.',
+  'ambient.import.reason.motion': 'أُزيلت الحركة لأنك طلبت تقليلها.',
+  'ambient.import.reason.links': 'يحتوي على رابط. يظهر كنص ولا يُفتح.',
+  'ambient.import.reason.pack': 'يحتاج صوتًا غير متوفر لديك. يبقى هذا الصوت متوقفًا.',
 }
