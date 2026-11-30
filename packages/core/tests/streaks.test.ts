@@ -63,18 +63,45 @@ describe('recordActivity with offset', () => {
     expect(s.current).toBe(2) // UTC buckets them as two consecutive days
   })
 
-  it('weekend amulet follows the local weekday when an offset is given', () => {
+  it('weekend amulet covers a missed weekend day, not the day of return (ECO-904 fix)', () => {
     const amulet = {
+      ...base,
+      current: 3,
+      best: 3,
+      lastActiveDate: '2026-11-07', // a Saturday
+      weekendAmulet: true,
+    }
+    // Return Monday Nov 9: the missed day is Sunday Nov 8, so the amulet saves
+    // the streak. The old rule tested the day of return (Monday) and broke it.
+    const saved = recordActivity(amulet, new Date('2026-11-09T12:00:00Z'), -120)
+    expect(saved.current).toBe(4)
+    expect(saved.lastActiveDate).toBe('2026-11-09')
+
+    // Return Saturday Nov 7 after missing Wednesday Nov 4 (last active Nov 3):
+    // the missed day is a weekday, so the amulet does not apply. The old rule
+    // tested the day of return (Saturday) and wrongly saved the streak.
+    const midweek = {
+      ...base,
+      current: 3,
+      best: 3,
+      lastActiveDate: '2026-11-03', // a Tuesday
+      weekendAmulet: true,
+    }
+    const broken = recordActivity(midweek, new Date('2026-11-05T22:30:00Z'), -120)
+    expect(broken.current).toBe(1)
+
+    // The missed day's weekday is read in the learner's own offset: UTC+2,
+    // activity Friday 22:30Z is local Saturday Nov 7; last active Thursday
+    // Nov 5 local, so the missed local day is Friday Nov 6 - no amulet.
+    const offset = {
       ...base,
       current: 3,
       best: 3,
       lastActiveDate: '2026-11-05',
       weekendAmulet: true,
     }
-    // 2026-11-06 is a Friday in UTC, but the UTC+2 local day is Saturday Nov 7.
-    const s = recordActivity(amulet, new Date('2026-11-06T22:30:00Z'), -120)
-    expect(s.current).toBe(4) // amulet saved the streak on the local Saturday
-    expect(s.lastActiveDate).toBe('2026-11-07')
+    const notSaved = recordActivity(offset, new Date('2026-11-06T22:30:00Z'), -120)
+    expect(notSaved.current).toBe(1)
   })
 })
 

@@ -1,5 +1,7 @@
 import { z } from 'zod'
 
+import { arabicContentWords, foldArabic } from '../free-recall'
+
 /**
  * @file Pretesting & Errorful Generation Engine — the "guess before you
  * study" protocol that converted one of learning science's most counter-
@@ -145,11 +147,12 @@ const STOP_WORDS = new Set([
 ])
 
 function keywordsOf(text: string): string[] {
-  return text
+  const latin = text
     .toLowerCase()
     .replace(/[^a-z0-9\s]/g, ' ')
     .split(/\s+/)
     .filter((w) => w.length > 3 && !STOP_WORDS.has(w))
+  return [...latin, ...arabicContentWords(text)]
 }
 
 /**
@@ -256,7 +259,7 @@ export function buildPretestQuestion(
 export function gradeGuess(guess: string, target: string): boolean {
   // Forgiving normalization: case, whitespace, and leading articles.
   const norm = (s: string) =>
-    s
+    foldArabic(s)
       .toLowerCase()
       .replace(/\s+/g, ' ')
       .trim()

@@ -68,6 +68,8 @@ import { pageHistoryMigration } from './060-page-history'
 import { linkFragmentsMigration } from './061-link-fragments'
 import { noteSystemMigration } from './062-note-system'
 import { vaultFilesCanvasesMigration } from './063-vault-files-canvases'
+import { spatialAttemptsMigration } from './130-spatial-attempts'
+import { dualCodingSketchesMigration } from './131-dual-coding-sketches'
 import type { Migration } from './runner'
 import { plansUsageMigration } from './042-plans-usage'
 import { planLifecycleMigration } from './043-plan-lifecycle'
@@ -75,6 +77,11 @@ import { workspaceAdminMigration } from './048-workspace-admin'
 import { pagesWorkspacesMigration } from './044-pages-workspaces'
 
 import { databasesMigration } from './047-databases'
+import { automationsMigration } from './100-automations'
+import { webhooksMigration } from './101-webhooks'
+import { apiKeysMigration } from './102-api-keys'
+import { streakPausesMigration } from './080-streak-pauses'
+import { calendarFeedsMigration } from './081-calendar-feeds'
 
 export const MIGRATIONS: readonly Migration[] = [
   baseline,
@@ -140,6 +147,13 @@ export const MIGRATIONS: readonly Migration[] = [
   linkFragmentsMigration,
   noteSystemMigration,
   vaultFilesCanvasesMigration,
+  streakPausesMigration,
+  calendarFeedsMigration,
+  automationsMigration,
+  webhooksMigration,
+  apiKeysMigration,
+  spatialAttemptsMigration,
+  dualCodingSketchesMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

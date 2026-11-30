@@ -300,6 +300,7 @@ import * as worldPlots from '../server/handlers/world/plots/route'
 import * as worldVerifyReview from '../server/handlers/world/verify/review/route'
 import * as worldVerifyFocus from '../server/handlers/world/verify/focus/route'
 import * as worldSettings from '../server/handlers/world/settings/route'
+import * as worldLedger from '../server/handlers/world/ledger/route'
 import * as curriculumImport from '../server/handlers/curriculum/import/route'
 import * as curriculumPrompt from '../server/handlers/curriculum/prompt/route'
 import * as curriculumCourses from '../server/handlers/curriculum/courses/route'
@@ -327,7 +328,12 @@ import * as cognitiveHypercorrection from '../server/handlers/cognitive/hypercor
 import * as cognitiveDifficultyAudit from '../server/handlers/cognitive/difficulty-audit/route'
 import * as cognitivePretesting from '../server/handlers/cognitive/pretesting/route'
 import * as spatialPalace3d from '../server/handlers/spatial/palace-3d/route'
+import * as spatialAttempts from '../server/handlers/spatial/attempts/route'
+import * as representationsTranslationDeck from '../server/handlers/representations/translation-deck/route'
+import * as dualCodingSketches from '../server/handlers/dual-coding/sketches/route'
+import * as dualCodingCards from '../server/handlers/dual-coding/cards/route'
 import * as dialecticArena from '../server/handlers/dialectic/arena/route'
+import * as dialecticArenaExport from '../server/handlers/dialectic/arena/export/route'
 import * as ingestMultimodal from '../server/handlers/ingest/multimodal/route'
 import * as curriculumSkillsWeaknessV2 from '../server/handlers/curriculum/skills/weakness-v2/route'
 import * as tutorVoiceSession from '../server/handlers/tutor/voice-session/route'
@@ -405,6 +411,22 @@ import * as freeRecallRoute from '../server/handlers/free-recall/route'
 import * as retrievalForgettingRoute from '../server/handlers/retrieval-forgetting/route'
 import * as interferenceRoute from '../server/handlers/interference/route'
 import * as contextVariabilityRoute from '../server/handlers/context-variability/route'
+import * as l7Automations from '../server/handlers/automations/route'
+import * as l7AutomationsId from '../server/handlers/automations/[id]/route'
+import * as l7AutomationsIdEnable from '../server/handlers/automations/[id]/enable/route'
+import * as l7AutomationsIdRuns from '../server/handlers/automations/[id]/runs/route'
+import * as l7AutomationsDryRun from '../server/handlers/automations/dry-run/route'
+import * as l7Webhooks from '../server/handlers/webhooks/route'
+import * as l7WebhooksId from '../server/handlers/webhooks/[id]/route'
+import * as l7WebhooksIdRotate from '../server/handlers/webhooks/[id]/rotate/route'
+import * as l7WebhooksIdDeliveries from '../server/handlers/webhooks/[id]/deliveries/route'
+import * as l7WebhooksCatalog from '../server/handlers/webhooks/catalog/route'
+import * as l7WebhooksEvents from '../server/handlers/webhooks/events/route'
+import * as l7ApiKeys from '../server/handlers/api-keys/route'
+import * as l7ApiKeysId from '../server/handlers/api-keys/[id]/route'
+import * as l7ApiKeysScopes from '../server/handlers/api-keys/scopes/route'
+import * as streakPausesRoute from '../server/handlers/streak-pauses/route'
+import * as calendarFeedsRoute from '../server/handlers/calendar-feeds/route'
 
 /** Request→Response function as produced by `withRoute` (context optional). */
 export type HubHandler = (req: Request, context?: unknown) => Promise<Response>
@@ -639,6 +661,20 @@ add('vault/canvases', vaultCanvases)
 add('vault/canvases/import', vaultCanvasesImport)
 add('vault/canvases/[id]', vaultCanvasesId)
 add('vault/canvases/[id]/export', vaultCanvasesIdExport)
+add('automations', l7Automations)
+add('automations/[id]', l7AutomationsId)
+add('automations/[id]/enable', l7AutomationsIdEnable)
+add('automations/[id]/runs', l7AutomationsIdRuns)
+add('automations/dry-run', l7AutomationsDryRun)
+add('webhooks', l7Webhooks)
+add('webhooks/[id]', l7WebhooksId)
+add('webhooks/[id]/rotate', l7WebhooksIdRotate)
+add('webhooks/[id]/deliveries', l7WebhooksIdDeliveries)
+add('webhooks/catalog', l7WebhooksCatalog)
+add('webhooks/events', l7WebhooksEvents)
+add('api-keys', l7ApiKeys)
+add('api-keys/[id]', l7ApiKeysId)
+add('api-keys/scopes', l7ApiKeysScopes)
 add('pages/daily', pagesDaily)
 add('pages/daily/template', pagesDailyTemplate)
 add('note-tags', noteSystemNoteTags)
@@ -725,6 +761,7 @@ add('world/plots', worldPlots)
 add('world/verify/review', worldVerifyReview)
 add('world/verify/focus', worldVerifyFocus)
 add('world/settings', worldSettings)
+add('world/ledger', worldLedger)
 add('audio/circadian/commute', audioCircadianCommute)
 add('audio/tmr/cues', audioTmrCues)
 add('cognitive/dual-coding', cognitiveDualCoding)
@@ -742,7 +779,12 @@ add('cognitive-load', cognitiveLoadStudio)
 add('cognitive/difficulty-audit', cognitiveDifficultyAudit)
 add('cognitive/pretesting', cognitivePretesting)
 add('spatial/palace-3d', spatialPalace3d)
+add('spatial/attempts', spatialAttempts)
+add('representations/translation-deck', representationsTranslationDeck)
+add('dual-coding/sketches', dualCodingSketches)
+add('dual-coding/cards', dualCodingCards)
 add('dialectic/arena', dialecticArena)
+add('dialectic/arena/export', dialecticArenaExport)
 add('ingest/multimodal', ingestMultimodal)
 add('curriculum/skills/weakness-v2', curriculumSkillsWeaknessV2)
 add('tutor/voice-session', tutorVoiceSession)
@@ -883,3 +925,5 @@ add('databases/[id]/bulk', databaseBulkRoute)
 add('databases/[id]/cells', databaseCellsRoute)
 
 add('databases/[id]/chart', databaseChartRoute)
+add('streak-pauses', streakPausesRoute)
+add('calendar-feeds', calendarFeedsRoute)

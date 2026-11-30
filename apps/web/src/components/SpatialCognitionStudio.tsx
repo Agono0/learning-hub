@@ -27,6 +27,9 @@ import {
   type ShepardMetzlerTrial,
 } from '@learning-hub/core/spatial'
 import { Badge, Button, Panel, SpatialCognitionHUD, Tabs } from '@/ui'
+import { createTranslator } from '@learning-hub/core/i18n/index'
+import { useStoredSetting } from '@/lib/settings-store'
+import { apiGet, apiSend } from '@/lib/transport'
 import {
   Activity,
   Award,
@@ -57,6 +60,25 @@ export function SpatialCognitionStudio() {
   useEffect(() => {
     setTrial((t) => t ?? generateShepardMetzlerTrial('sm_canonical_alpha', 60, false))
   }, [])
+  // Load the saved practice log once, so the history survives a reload.
+  useEffect(() => {
+    let live = true
+    apiGet<{ attempts: RotationPerformanceAttempt[] }>('/api/spatial/attempts?limit=50').then(
+      (res) => {
+        if (live && res.attempts.length > 0)
+          setAttemptsHistory((prev) => (prev.length > 0 ? prev : res.attempts))
+      },
+      () => {
+        if (live) setLogNote('studios.spatial.historyFailed')
+      },
+    )
+    return () => {
+      live = false
+    }
+  }, [])
+  const locale = useStoredSetting<string>('language.locale')
+  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const [logNote, setLogNote] = useState<string | null>(null)
   const [trialStartTime, setTrialStartTime] = useState<number | null>(null)
   const [lastAttempt, setLastAttempt] = useState<RotationPerformanceAttempt | null>(null)
   const [attemptsHistory, setAttemptsHistory] = useState<RotationPerformanceAttempt[]>([])
@@ -156,10 +178,29 @@ export function SpatialCognitionStudio() {
     setLastAttempt(attempt)
     setAttemptsHistory((prev) => [attempt, ...prev.slice(0, 49)])
     setTrialStartTime(null)
+    // Keep the practice log. A failed save never blocks the next trial.
+    void apiSend('/api/spatial/attempts', 'POST', {
+      trialId: attempt.trialId,
+      userResponseCongruent: attempt.userResponseCongruent,
+      isCorrect: attempt.isCorrect,
+      reactionTimeMs: attempt.reactionTimeMs,
+      angularDisparityDeg: attempt.angularDisparityDeg,
+    }).then(
+      () => setLogNote(null),
+      () => setLogNote('studios.spatial.saveFailed'),
+    )
   }
 
   return (
     <div className="space-y-6">
+      {logNote && (
+        <p
+          role="status"
+          className="rounded-xl border border-amber-300/60 bg-amber-50/60 px-3 py-2 text-xs text-amber-900 dark:border-amber-400/30 dark:bg-amber-950/20 dark:text-amber-200"
+        >
+          {t(logNote)}
+        </p>
+      )}
       {/* HUD Telemetry Banner */}
       <SpatialCognitionHUD
         metrics={metrics}
@@ -253,7 +294,7 @@ export function SpatialCognitionStudio() {
 
             {/* Trial Disparity Generator Buttons */}
             <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-neutral-200 dark:border-(--hub-border)">
-              <span className="text-xs font-medium text-secondary mr-1">New Disparity Trial:</span>
+              <span className="text-xs font-medium text-secondary me-1">New Disparity Trial:</span>
               {[20, 45, 60, 90, 120, 150, 180].map((deg) => (
                 <Button
                   key={deg}
@@ -266,7 +307,7 @@ export function SpatialCognitionStudio() {
               ))}
               <Button
                 variant="primary"
-                className="text-xs px-3 py-1 h-7 ml-auto flex items-center gap-1.5"
+                className="text-xs px-3 py-1 h-7 ms-auto flex items-center gap-1.5"
                 onClick={() => startNewTrial(Math.floor(Math.random() * 5 + 1) * 30)}
               >
                 <Sparkles className="w-3.5 h-3.5" /> Random Trial
@@ -511,7 +552,7 @@ export function SpatialCognitionStudio() {
 
                 <Button
                   variant="ghost"
-                  className="text-xs px-2.5 py-1.5 h-8 ml-auto text-secondary"
+                  className="text-xs px-2.5 py-1.5 h-8 ms-auto text-secondary"
                   onClick={() => {
                     setKinematicStepIndex(0)
                     setUserKinematicGuesses({})
@@ -523,7 +564,7 @@ export function SpatialCognitionStudio() {
 
               {/* Node Telemetry Table */}
               <div className="overflow-x-auto pt-2">
-                <table className="w-full text-left text-xs border-collapse">
+                <table className="w-full text-start text-xs border-collapse">
                   <thead>
                     <tr className="border-b border-neutral-200 dark:border-(--hub-border) text-secondary text-[11px]">
                       <th className="py-1 px-2 font-medium">Kinematic Node</th>
@@ -704,7 +745,7 @@ export function SpatialCognitionStudio() {
                             onClick={() =>
                               setSelectedAnswers((prev) => ({ ...prev, [q.id]: optIdx }))
                             }
-                            className={`w-full text-left p-2.5 rounded-lg border text-xs transition-all flex items-start gap-2.5 ${
+                            className={`w-full text-start p-2.5 rounded-lg border text-xs transition-all flex items-start gap-2.5 ${
                               isSelected
                                 ? isCorrect
                                   ? 'bg-emerald-500/10 border-emerald-500/40 text-strong font-medium'
@@ -803,7 +844,7 @@ export function SpatialCognitionStudio() {
                           setCardSelection(idx)
                           setCardRevealed(true)
                         }}
-                        className={`w-full text-left p-2.5 rounded-lg border text-xs transition-all flex items-center justify-between ${
+                        className={`w-full text-start p-2.5 rounded-lg border text-xs transition-all flex items-center justify-between ${
                           cardRevealed
                             ? isCorrectAnswer
                               ? 'bg-emerald-500/15 border-emerald-500/40 text-strong font-medium'

@@ -45,7 +45,7 @@ import {
 
 export interface DualCodingStudioProps {
   initialSchemata?: Record<string, DualCodingSchemaItem>
-  onExportCards?: (cards: FSRSDualCodedCard[]) => void
+  onExportCards?: (cards: FSRSDualCodedCard[]) => void | Promise<void>
 }
 
 type StudioTab = 'schematizer' | 'mayer_audit' | 'segmented_tour' | 'fsrs_deck'
@@ -208,12 +208,14 @@ export function DualCodingStudio({
   }
 
   // Export to Review Engine
-  const handleExportDeck = () => {
+  const handleExportDeck = async () => {
     hapticHeavy()
-    if (onExportCards) {
-      onExportCards(fsrsCards)
+    try {
+      if (onExportCards) await onExportCards(fsrsCards)
+      setCopyStatus(`Exported ${fsrsCards.length} dual-coded cards to review engine!`)
+    } catch {
+      setCopyStatus('Could not export the cards. Try again.')
     }
-    setCopyStatus(`Exported ${fsrsCards.length} dual-coded cards to review engine!`)
     setTimeout(() => setCopyStatus(null), 3500)
   }
 
@@ -239,7 +241,7 @@ export function DualCodingStudio({
               setActiveTab('schematizer')
             }}
           >
-            <Layers className="mr-1.5 h-4 w-4 text-ac-text" /> Visual Schematizer
+            <Layers className="me-1.5 h-4 w-4 text-ac-text" /> Visual Schematizer
           </Button>
 
           <Button
@@ -249,7 +251,7 @@ export function DualCodingStudio({
               setActiveTab('mayer_audit')
             }}
           >
-            <Zap className="mr-1.5 h-4 w-4 text-status-warning-text" /> Mayer CTML Audit
+            <Zap className="me-1.5 h-4 w-4 text-status-warning-text" /> Mayer CTML Audit
           </Button>
 
           <Button
@@ -259,7 +261,7 @@ export function DualCodingStudio({
               setActiveTab('segmented_tour')
             }}
           >
-            <Compass className="mr-1.5 h-4 w-4 text-status-success-text" /> Segmented Tour
+            <Compass className="me-1.5 h-4 w-4 text-status-success-text" /> Segmented Tour
           </Button>
 
           <Button
@@ -269,7 +271,7 @@ export function DualCodingStudio({
               setActiveTab('fsrs_deck')
             }}
           >
-            <Sparkles className="mr-1.5 h-4 w-4 text-ac-text" /> FSRS Cards ({fsrsCards.length})
+            <Sparkles className="me-1.5 h-4 w-4 text-ac-text" /> FSRS Cards ({fsrsCards.length})
           </Button>
         </div>
 
@@ -376,7 +378,7 @@ export function DualCodingStudio({
                 <div className="flex items-center gap-2">
                   {selectedLogogenId && selectedImagenId && (
                     <Button variant="primary" onClick={() => setIsLinking(true)}>
-                      <LinkIcon className="mr-1.5 h-3.5 w-3.5" /> Bind Referential Link
+                      <LinkIcon className="me-1.5 h-3.5 w-3.5" /> Bind Referential Link
                     </Button>
                   )}
                   <Button
@@ -700,7 +702,7 @@ export function DualCodingStudio({
               {/* Stepper Navigation Buttons */}
               <div className="flex items-center justify-between gap-3 pt-2">
                 <Button variant="ghost" disabled={currentStepIdx === 0} onClick={handlePrevStep}>
-                  <ChevronLeft className="mr-1.5 h-4 w-4" /> Previous Step
+                  <ChevronLeft className="me-1.5 h-4 w-4" /> Previous Step
                 </Button>
 
                 <div className="flex items-center gap-1">
@@ -726,7 +728,7 @@ export function DualCodingStudio({
                   disabled={currentStepIdx === currentSchema.stageSteps.length - 1}
                   onClick={handleNextStep}
                 >
-                  Next Step <ChevronRight className="ml-1.5 h-4 w-4" />
+                  Next Step <ChevronRight className="ms-1.5 h-4 w-4 rtl:-scale-x-100" />
                 </Button>
               </div>
             </Panel>
@@ -777,14 +779,14 @@ export function DualCodingStudio({
 
               <div className="flex items-center gap-2">
                 <Button variant="ghost" onClick={handleCopyCards} disabled={fsrsCards.length === 0}>
-                  <Copy className="mr-1.5 h-3.5 w-3.5" /> Copy JSON
+                  <Copy className="me-1.5 h-3.5 w-3.5" /> Copy JSON
                 </Button>
                 <Button
                   variant="primary"
                   onClick={handleExportDeck}
                   disabled={fsrsCards.length === 0}
                 >
-                  <Download className="mr-1.5 h-3.5 w-3.5" /> Export to Review Engine
+                  <Download className="me-1.5 h-3.5 w-3.5" /> Export to Review Engine
                 </Button>
               </div>
             </div>

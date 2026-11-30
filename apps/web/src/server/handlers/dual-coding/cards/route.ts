@@ -1,0 +1,74 @@
+/**
+ * /api/dual-coding/cards: "Export to Review Engine" from the dual coding studio (SPR-504).
+ *
+ * POST { cards: [{ id, front, back, tags }] } files the cards in the "Dual Coding"
+ * deck (created on first use). Each card carries `sourceKey` = `dualcoding:<id>`,
+ * so exporting the same schema twice adds nothing and reports `skipped`.
+ */
+import { eq, inArray } from 'drizzle-orm'
+import { z } from 'zod'
+import { db, cards, decks, withTransaction } from '@learning-hub/db'
+import { eventBus, validateCardContent } from '@learning-hub/core'
+import { ApiError, readJson, withRoute } from '@/lib/api'
+
+const DECK_NAME = 'Dual Coding'
+
+const bodySchema = z.object({
+  cards: z
+    .array(
+      z.object({
+        id: z.string().min(1).max(200),
+        front: z.string().min(1).max(4000),
+        back: z.string().min(1).max(8000),
+        tags: z.array(z.string().max(80)).max(20).default([]),
+      }),
+    )
+    .min(1)
+    .max(200),
+})
+
+export const POST = withRoute(async (req: Request) => {
+  const body = await readJson(req, bodySchema)
+  const keys = body.cards.map((c) => `dualcoding:${c.id}`)
+  const existing = new Set(
+    db
+      .select({ k: cards.sourceKey })
+      .from(cards)
+      .where(inArray(cards.sourceKey, keys))
+      .all()
+      .map((r) => r.k),
+  )
+  const fresh = body.cards.filter((c) => !existing.has(`dualcoding:${c.id}`))
+  const due = new Date().toISOString()
+  let deckId = 0
+  let created = 0
+
+  withTransaction((tx) => {
+    const found = tx.select().from(decks).where(eq(decks.name, DECK_NAME)).get()
+    deckId = found
+      ? found.id
+      : tx.insert(decks).values({ name: DECK_NAME, emoji: '🧠' }).returning().get().id
+    for (const c of fresh) {
+      const validated = validateCardContent('basic', { basic: { front: c.front, back: c.back } })
+      if (!validated.ok) throw new ApiError(400, `invalid card ${c.id}`)
+      tx.insert(cards)
+        .values({
+          deckId,
+          type: 'basic',
+          content: validated.data,
+          tags: ['dual-coded', ...c.tags],
+          source: 'dual-coding',
+          sourceKey: `dualcoding:${c.id}`,
+          due,
+        })
+        .run()
+      created++
+    }
+  })
+
+  if (created > 0) eventBus.emit('card.created', { deckId, count: created })
+  return Response.json(
+    { ok: true, deckId, created, skipped: body.cards.length - created },
+    { status: 201 },
+  )
+})

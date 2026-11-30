@@ -128,3 +128,28 @@ describe('edit window (AMB-900 rule 4)', () => {
     expect(applySessionEdit(rec, { rating: null }, new Date()).record.rating).toBeUndefined()
   })
 })
+
+describe('endedAt edit (SPR-801)', () => {
+  const rec = buildSessionRecord({
+    id: 's2',
+    segments: [SEG(0, 25)],
+    plannedMinutes: 25,
+    breaks: 0,
+    localDate: '2026-11-20',
+  })!
+  const now = new Date('2026-11-21T12:00:00Z')
+
+  it('rejects an end before the start', () => {
+    expect(() => applySessionEdit(rec, { endedAt: '2026-11-20T09:59:59Z' }, now)).toThrow(
+      'endedAt must not be before startedAt',
+    )
+  })
+  it('accepts an end equal to or after the start', () => {
+    expect(applySessionEdit(rec, { endedAt: rec.startedAt }, now).record.endedAt).toBe(
+      rec.startedAt,
+    )
+    expect(applySessionEdit(rec, { endedAt: '2026-11-20T11:00:00Z' }, now).record.endedAt).toBe(
+      '2026-11-20T11:00:00Z',
+    )
+  })
+})

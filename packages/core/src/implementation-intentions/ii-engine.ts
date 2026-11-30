@@ -293,7 +293,7 @@ export function projectAutomaticity(
       ? 0
       : Math.ceil(-Math.log(1 - targetStrength / asymptote) / k) - performed
   // Convert needed performed days into calendar days at current adherence.
-  const effectiveRate = Math.max(0.05, adherenceRate || 0.5)
+  const effectiveRate = Math.max(0.05, days.length === 0 ? 0.5 : adherenceRate)
   const daysToAutomaticity = Math.max(0, Math.ceil(neededPerformedDays / effectiveRate))
 
   let currentStreak = 0

@@ -42,6 +42,7 @@ import {
 } from '@learning-hub/core'
 import {
   countSessions,
+  exportSessions,
   getLastSession,
   listSessions,
   saveSession,
@@ -79,6 +80,9 @@ const postPrototypeExemplarBodySchema = z.discriminatedUnion('action', [
   z.object({
     action: z.literal('listSessions'),
     limit: z.number().int().min(1).max(100).default(10),
+  }),
+  z.object({
+    action: z.literal('exportSessions'),
   }),
 ])
 
@@ -154,6 +158,16 @@ export const POST = withRoute(async (req) => {
       ok: true,
       sessions,
       total: countSessions(),
+    })
+  }
+
+  if (body.action === 'exportSessions') {
+    // CAT-909: the full session ledger, oldest first, full trials + metrics.
+    const sessions = exportSessions()
+    return Response.json({
+      ok: true,
+      count: sessions.length,
+      sessions,
     })
   }
 
