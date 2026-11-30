@@ -52,6 +52,19 @@ describe('what the learner reads', () => {
   })
 })
 
+describe('the edit screen', () => {
+  it('offers an edit action per assignment and states the lock', () => {
+    const list = html(
+      React.createElement(AssignmentList, { assignments: [assignment], t, onEdit: () => {} }),
+    )
+    expect(list).toContain(t.t('l9.asg.edit'))
+    expect(list).toContain('Essay')
+    const form = html(React.createElement(CourseAssignmentPanel, { courseId: 3 }))
+    expect(form).toContain(t.t('l9.asg.points'))
+    expect(form).toContain(t.t('l9.asg.zone'))
+  })
+})
+
 describe('CourseAssignmentPanel', () => {
   it('renders nothing without a course, and shows the form and loading state with one', () => {
     expect(html(React.createElement(CourseAssignmentPanel, { courseId: null }))).toBe('')
