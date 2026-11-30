@@ -12,7 +12,8 @@
  *
  * All three render from src/components/nav.ts.
  */
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { createSyncBatcher, type SyncBatcher } from '@/lib/sync-batcher'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -85,10 +86,40 @@ function useQuickCloudSync() {
     staleTime: 30_000,
   })
 
+  // Spec 27.17, ENC-162: a sync request goes through the batcher, so a burst of triggers becomes one
+  // request no more often than the interval, with jitter. The mutation waits for the send it caused.
+  const batcher = useRef<SyncBatcher | null>(null)
+  if (batcher.current === null) {
+    batcher.current = createSyncBatcher({
+      send: () => {
+        const waiting = waiters.current
+        waiters.current = []
+        return Promise.resolve(
+          apiSend<{ ok: boolean; error?: string; provider?: string }>('/api/sync', 'POST', {
+            action: 'sync',
+          }),
+        )
+          .then((res) => {
+            for (const resolve of waiting) resolve(res)
+            return res
+          })
+          .catch((err: Error) => {
+            for (const reject of rejecters.current) reject(err)
+            rejecters.current = []
+            throw err
+          })
+      },
+    })
+  }
+  const waiters = useRef<((res: { ok: boolean; error?: string; provider?: string }) => void)[]>([])
+  const rejecters = useRef<((err: Error) => void)[]>([])
+
   const syncNow = useMutation({
     mutationFn: () =>
-      apiSend<{ ok: boolean; error?: string; provider?: string }>('/api/sync', 'POST', {
-        action: 'sync',
+      new Promise<{ ok: boolean; error?: string; provider?: string }>((resolve, reject) => {
+        waiters.current.push(resolve)
+        rejecters.current.push(reject)
+        batcher.current?.request()
       }),
     onSuccess: (res) => {
       if (!res.ok) {

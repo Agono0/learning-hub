@@ -83,7 +83,7 @@ Encryption hides content. These entries deal with what the ciphertext itself sti
   - [x] The interval is not reset per keystroke.
 - **Test plan:** unit tests on the batching timer, manual script (type and watch request times).
 - **Sources:** our design.
-- **Baseline:** AS-BUILT as rules in `packages/core/src/vault/sync.ts`: `shouldSendBatch` (interval from the last send, idle flush, no reset on a keystroke), `jitterMs`, `onReconnect`, and the two sentences `REMAINING_INFERENCE_KEY` and `NO_COVER_TRAFFIC_KEY`, all unit tested and shown on `/settings/vault-metadata`. Still open: the sync client does not call `shouldSendBatch` yet, so changes are still sent as they happen until it does.
+- **Baseline:** AS-BUILT as rules in `packages/core/src/vault/sync.ts`: `shouldSendBatch` (interval from the last send, idle flush, no reset on a keystroke), `jitterMs`, `onReconnect`, and the two sentences `REMAINING_INFERENCE_KEY` and `NO_COVER_TRAFFIC_KEY`, all unit tested and shown on `/settings/vault-metadata`. It is wired: `apps/web/src/lib/sync-batcher.ts` sends through `shouldSendBatch` with jitter, and the cloud sync action in `AppShell` requests through it, so a burst of triggers becomes one request no more often than the interval (two tests, including the interval and coalescing cases). Still open: autosave writes still go straight to their own route; only the sync action is batched.
 - **Arabic and RTL:** No interface text.
 
 ### ENC-163 Device and item identifiers
@@ -111,7 +111,7 @@ Encryption hides content. These entries deal with what the ciphertext itself sti
   - [x] The 10,000 id test exists.
 - **Test plan:** the id test in CI, manual script (restore a backup twice).
 - **Sources:** our design.
-- **Baseline:** AS-BUILT in `packages/core/src/vault/ids.ts`: `newItemId` (16 random bytes, base64url, 22 characters, no timestamp or sequence), `deviceFingerprint` (two groups of four, uppercase, never the raw id) and `assertNoCollisions` (a hard error). The 10,000-id test asserts no duplicates, the charset and that the generated order is not sorted. Stability across sync and restore follows from the id being random and stored, not derived. Still open: nothing calls `newItemId` yet, so existing rows keep their time-ordered ids until the vault writer switches.
+- **Baseline:** AS-BUILT in `packages/core/src/vault/ids.ts`: `newItemId` (16 random bytes, base64url, 22 characters, no timestamp or sequence), `deviceFingerprint` (two groups of four, uppercase, never the raw id) and `assertNoCollisions` (a hard error). The 10,000-id test asserts no duplicates, the charset and that the generated order is not sorted. Stability across sync and restore follows from the id being random and stored, not derived. It is wired: `packages/db/src/repos/vault.ts` creates vault files and canvases with `newItemId`, so a new item's id carries no creation time (the vault repo tests pass on the 22-character base64url ids). Still open: pages, blocks and other tables keep their existing ids until their writers switch.
 - **Arabic and RTL:** The fingerprint is Latin characters shown in a fixed-width style.
 
 ### ENC-164 No plaintext in error and telemetry paths

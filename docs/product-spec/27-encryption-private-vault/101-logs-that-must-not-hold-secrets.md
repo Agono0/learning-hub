@@ -29,7 +29,7 @@ The product keeps logs. These entries say what a log may contain and how a secre
   - [x] The review value limit is stated.
 - **Test plan:** a log scan test, a signature test, a copy review.
 - **Sources:** our design.
-- **Baseline:** AS-BUILT. `packages/core/src/vault/logs.ts` holds the five allowed fields, `logLine` (whose parameter is those five and nothing else, with extra keys dropped at runtime), `revealLogLine`, `errorCode` (a code, never a message), the debug line and its one hour, and `logPolicy()`. `GET /api/vault/log-policy` serves that policy and `/settings/log-redaction` renders it in en and ar. Tests: 7 core (including the `@ts-expect-error` signature test and the reveal line with no value) and 1 API. Still open: nothing writes a log line yet, so the first writer must call `logLine` rather than its own console call.
+- **Baseline:** AS-BUILT. `packages/core/src/vault/logs.ts` holds the five allowed fields, `logLine` (whose parameter is those five and nothing else, with extra keys dropped at runtime), `revealLogLine`, `errorCode` (a code, never a message), the debug line and its one hour, and `logPolicy()`. `GET /api/vault/log-policy` serves that policy and `/settings/log-redaction` renders it in en and ar. Tests: 7 core (including the `@ts-expect-error` signature test and the reveal line with no value) and 1 API. The server's route error path calls it: `withRoute` in `apps/web/src/lib/api.ts` logs the path, the action, the actor, the time and `errorCode(err)`, and a test proves the error message never reaches the log. Still open: other writers (background jobs, the vault worker) must use `logLine` rather than their own console calls.
 - **Arabic and RTL:** The help text is Arabic.
 
 ### ENC-1001 A debug log that a person turns on

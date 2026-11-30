@@ -12,6 +12,7 @@
  * `{ error: string, detail?: unknown }` JSON shape.
  */
 import { z } from 'zod'
+import { errorCode, logLine } from '@learning-hub/core/vault/logs'
 import { CardNotFoundError, ValidationError } from '@learning-hub/db'
 
 /**
@@ -230,7 +231,20 @@ export function withRoute<C = unknown>(
       if (err instanceof ApiError) return jsonError(err.status, err.message, err.detail)
       if (err instanceof CardNotFoundError) return jsonError(404, err.message)
       if (err instanceof ValidationError) return jsonError(400, err.message)
-      console.error('[api] unhandled route error:', err)
+      // Spec 27.101: a route failure is logged as the five fields and a result code, never as the
+      // error message, because a message can echo a request body.
+      console.error(
+        '[api] route error',
+        JSON.stringify(
+          logLine({
+            itemId: new URL(req.url).pathname,
+            action: 'api.route.error',
+            actorId: 'anonymous',
+            at: new Date().toISOString(),
+            resultCode: errorCode(err),
+          }),
+        ),
+      )
       return jsonError(500, 'Internal error')
     }
   }
