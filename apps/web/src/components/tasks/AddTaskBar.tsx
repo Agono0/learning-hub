@@ -14,8 +14,12 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { AlertTriangle, Plus } from 'lucide-react'
 import {
+  describePasteResult,
+  findNaturalPhrases,
+  stripPhrase,
+  type NaturalMatch,
   isMarkdownPaste,
-  markdownToTaskDrafts,
+  parseMarkdownPaste,
   parseShortSyntax,
   suggestAt,
   type ShortSyntaxSuggestion,
@@ -33,6 +37,14 @@ export interface ProjectRow {
   id: number
   title: string
   color: string | null
+}
+
+/** Reply of POST /api/tasks/paste. */
+interface PastedTasksResponse {
+  created: Array<{ id: number; subtaskIds: number[] }>
+  total: number
+  withSubtasks: number
+  skippedNoTitle: number
 }
 
 interface CreateTaskBody {
@@ -92,6 +104,11 @@ export function AddTaskBar({ todayIso, tags, projects, onCreated }: AddTaskBarPr
   const [caret, setCaret] = useState(0)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [notice, setNotice] = useState<string | null>(null)
+  // A date or repeat phrase the user accepted from the suggestions (PLN-102): used when the line
+  // carries no `@` date of its own. Phrases are only ever offered, never applied silently.
+  const [accepted, setAccepted] = useState<NaturalMatch | null>(null)
+  const [keepDone, setKeepDone] = useState(false)
 
   const suggestion: ShortSyntaxSuggestion | null = todayIso ? suggestAt(input, caret) : null
   const suggestionOptions = useMemo(
@@ -111,6 +128,25 @@ export function AddTaskBar({ todayIso, tags, projects, onCreated }: AddTaskBarPr
   useEffect(() => {
     setError(null)
   }, [input])
+
+  // Plain-language dates in the title ("tomorrow", "next friday", "غدا", "كل جمعة"). Only repeats the
+  // task model can store (every day, week, month, year, or every N of them) are offered.
+  const phrases = useMemo(
+    () =>
+      todayIso && input.trim().length > 0 && !accepted
+        ? findNaturalPhrases(input, `${todayIso}T12:00:00.000Z`).filter(
+            (m) =>
+              m.kind === 'date' ||
+              (m.repeat !== null && m.repeat.weekday === null && !m.repeat.weekdaysOnly),
+          )
+        : [],
+    [input, todayIso, accepted],
+  )
+
+  function acceptPhrase(m: NaturalMatch): void {
+    setInput(stripPhrase(input, m))
+    setAccepted(m)
+  }
 
   /** Apply a suggestion: replace the trailing token text with the chosen option. */
   function applySuggestion(option: string): void {
@@ -166,19 +202,25 @@ export function AddTaskBar({ todayIso, tags, projects, onCreated }: AddTaskBarPr
       const tagIds: number[] = []
       for (const name of parsed.tags) tagIds.push(await ensureTag(name))
       const projectId = parsed.project ? await ensureProject(parsed.project) : null
-      const repeatCfgId = await ensureRepeat(parsed.repeat)
+      const repeatCfgId = await ensureRepeat(
+        parsed.repeat ??
+          (accepted?.kind === 'repeat' && accepted.repeat
+            ? { cycle: accepted.repeat.cycle, interval: accepted.repeat.interval }
+            : null),
+      )
       const body: CreateTaskBody = {
         title: parsed.title.trim(),
         tagIds,
         projectId,
         estimateMs: parsed.estimateMs,
-        due: parsed.due?.day ?? null,
+        due: parsed.due?.day ?? accepted?.day ?? null,
         deadline: parsed.deadline?.day ?? null,
         priority: parsed.priority ?? 'none',
         repeatCfgId,
       }
       await apiSend('/api/tasks', 'POST', body)
       setInput('')
+      setAccepted(null)
       onCreated()
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not add the task — try again.')
@@ -188,57 +230,46 @@ export function AddTaskBar({ todayIso, tags, projects, onCreated }: AddTaskBarPr
   }
 
   /**
-   * S3-36: create one task from a pasted markdown line, running the SAME
-   * short-syntax pipeline as typed input (`#tag +project @due p1` in pasted
-   * lines behave identically). `parentId` nests subtasks (one level, S3-04).
-   */
-  async function createFromLine(line: string, parentId: number | null): Promise<void> {
-    const p = todayIso ? parseShortSyntax(line, `${todayIso}T12:00:00.000Z`) : null
-    const title = (p?.title ?? line).trim()
-    if (title.length === 0) return
-    const tagIds: number[] = []
-    for (const name of p?.tags ?? []) tagIds.push(await ensureTag(name))
-    const projectId = p?.project ? await ensureProject(p.project) : null
-    const repeatCfgId = await ensureRepeat(p?.repeat ?? null)
-    await apiSend('/api/tasks', 'POST', {
-      title,
-      tagIds,
-      projectId,
-      estimateMs: p?.estimateMs ?? null,
-      due: p?.due?.day ?? null,
-      deadline: p?.deadline?.day ?? null,
-      priority: p?.priority ?? 'none',
-      repeatCfgId,
-      parentId,
-    } satisfies CreateTaskBody & { parentId: number | null })
-  }
-
-  /**
-   * Markdown paste (S3-36): a pasted list becomes tasks — top-level drafts
-   * first, then their subtasks nested via `parentId`. Drafts always create
-   * OPEN tasks (a paste never silently checks work off, even for `[x]`
-   * lines). Capped by the core parser (200 tasks).
+   * Markdown paste (S3-36, MDQ-002): a pasted list becomes tasks through ONE bulk request that
+   * creates parents first and nests subtasks under the new parent id, in one transaction. The
+   * short syntax pipeline runs per line on the server (`#tag +project @due p1` behave as typed),
+   * tags and projects are looked up once per name, and a failure rolls everything back so the
+   * pasted text stays and a retry never doubles tasks. Checked lines make open tasks unless the
+   * "keep as done" box is on (a paste never silently checks work off).
    */
   async function pasteTasks(text: string): Promise<void> {
     if (!todayIso || busy) return
-    const drafts = markdownToTaskDrafts(text)
-    if (drafts.length === 0) return
+    const parsedPaste = parseMarkdownPaste(text)
+    if (parsedPaste.drafts.length === 0) return
     setBusy(true)
     setError(null)
+    setNotice(null)
     try {
-      for (const draft of drafts) {
-        const parentId = await createFromLine(draft.title, null)
-        for (const sub of draft.subtasks) {
-          await createFromLine(sub.title, parentId ?? null)
-        }
-      }
+      const result = await apiSend<PastedTasksResponse>('/api/tasks/paste', 'POST', {
+        drafts: parsedPaste.drafts,
+        keepDone,
+        today: todayIso.slice(0, 10),
+      })
       setInput('')
+      setNotice(
+        describePasteResult({
+          total: result.total,
+          withSubtasks: result.withSubtasks,
+          candidateLines: parsedPaste.candidateLines,
+          truncated: parsedPaste.truncated,
+          checkedLines: parsedPaste.checkedLines,
+          keepDone,
+          unclosedFence: parsedPaste.unclosedFence,
+          skippedNoTitle: result.skippedNoTitle,
+        }),
+      )
       onCreated()
     } catch (e) {
+      // The whole paste rolled back, so nothing was made and the text is still in the box.
       setError(
         e instanceof Error
-          ? `Paste created some tasks, then failed: ${e.message}`
-          : 'Paste created some tasks, then failed — try again.',
+          ? `Paste failed and nothing was created: ${e.message}`
+          : 'Paste failed and nothing was created, try again.',
       )
     } finally {
       setBusy(false)
@@ -349,6 +380,41 @@ export function AddTaskBar({ todayIso, tags, projects, onCreated }: AddTaskBarPr
             </p>
           ))}
         </div>
+      )}
+
+      {accepted && (
+        <p className="flex items-center gap-2 text-sm">
+          <Badge tone="neutral">{accepted.kind === 'repeat' ? 'Repeat' : 'Due'}</Badge>
+          <bdi>{accepted.raw}</bdi> ({accepted.day})
+          <button type="button" className="min-h-11 underline" onClick={() => setAccepted(null)}>
+            Remove
+          </button>
+        </p>
+      )}
+      {phrases.length > 0 && (
+        <div role="group" aria-label="Date suggestions" className="flex flex-wrap gap-2 text-sm">
+          {phrases.map((m) => (
+            <button
+              key={`${m.start}-${m.end}`}
+              type="button"
+              className="min-h-11 rounded border px-2"
+              onClick={() => acceptPhrase(m)}
+            >
+              Use <bdi>{m.raw}</bdi> as {m.kind === 'repeat' ? 'repeat' : 'due'} ({m.day})
+            </button>
+          ))}
+        </div>
+      )}
+
+      <label className="flex items-center gap-2 text-sm text-neutral-600 dark:text-neutral-300">
+        <input type="checkbox" checked={keepDone} onChange={(e) => setKeepDone(e.target.checked)} />
+        Keep checked items as done when pasting a list
+      </label>
+
+      {notice && (
+        <p role="status" className="text-sm">
+          {notice}
+        </p>
       )}
 
       {error && (

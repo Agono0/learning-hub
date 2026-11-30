@@ -29,6 +29,12 @@ describe('ShortcutsSection rendering', () => {
   })
 
   it('keeps rows calm until a conflict exists (no conflict copy on defaults)', () => {
-    expect(section()).not.toContain('Duplicate combo')
+    expect(section()).not.toContain('Same key as')
+  })
+})
+
+describe('ShortcutsSection turn off', () => {
+  it('offers a turn off button per row on defaults', () => {
+    expect(section()).toContain('Turn off Move the cursor down')
   })
 })
