@@ -1121,5 +1121,14 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-6798..ARE-6803 exam deferred sitting timer rule depth (`1106-exam-deferred-sitting-timer-rule-depth.md`)
 - ARE-6804..ARE-6809 exam deferred sitting print rule depth (`1107-exam-deferred-sitting-print-rule-depth.md`)
 - ARE-6810..ARE-6815 exam deferred sitting log rule depth (`1108-exam-deferred-sitting-log-rule-depth.md`)
+- ARE-6816..ARE-6821 exam rescheduled sitting supervisor rule depth (`1109-exam-rescheduled-sitting-supervisor-rule-depth.md`)
+- ARE-6822..ARE-6827 exam rescheduled sitting wording rule depth (`1110-exam-rescheduled-sitting-wording-rule-depth.md`)
+- ARE-6828..ARE-6833 exam rescheduled sitting language rule depth (`1111-exam-rescheduled-sitting-language-rule-depth.md`)
+- ARE-6834..ARE-6839 exam rescheduled sitting equipment rule depth (`1112-exam-rescheduled-sitting-equipment-rule-depth.md`)
+- ARE-6840..ARE-6845 exam rescheduled sitting access rule depth (`1113-exam-rescheduled-sitting-access-rule-depth.md`)
+- ARE-6846..ARE-6851 exam rescheduled sitting safety rule depth (`1114-exam-rescheduled-sitting-safety-rule-depth.md`)
+- ARE-6852..ARE-6857 exam rescheduled sitting timer rule depth (`1115-exam-rescheduled-sitting-timer-rule-depth.md`)
+- ARE-6858..ARE-6863 exam rescheduled sitting print rule depth (`1116-exam-rescheduled-sitting-print-rule-depth.md`)
+- ARE-6864..ARE-6869 exam rescheduled sitting log rule depth (`1117-exam-rescheduled-sitting-log-rule-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
