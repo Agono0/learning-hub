@@ -104,7 +104,7 @@ Fill one line per item in the PR that adds it, or ask the integrator to add it w
 | Migration `054-habit-plans`                                                                              | schema, migration                                           | #263 | Merged; see the PR description for the invariant and sync decision.                                                                                                                     |
 | Migration `055-database-import-audit`                                                                    | schema, migration                                           | #267 | Merged; see the PR description for the invariant and sync decision.                                                                                                                     |
 
-Next free migration number on main: 058 (056 blocks, 057 capture triage). Numbers follow merge order; check main before merging.
+Next free migration number on main: 064 (060 page history, 061 link fragments, 062 note system, 063 vault files and canvases). Numbers follow merge order; check main before merging. For the spec implementation wave, lanes L1 to L11 reserve blocks of six from 064 (see "Implementation lanes"); gaps are fine, the index only has to stay strictly increasing.
 
 ## Merged since the last tracker update
 
@@ -121,6 +121,27 @@ Squash merges on main, oldest first, all with green CI on the exact head.
 - Exam coverage pace (PLN-121, no migration): remaining lesson minutes over the study days left before the nearest exam, rest day skipped, deficit as minutes and percent, estimated lessons counted. `GET /api/study-plan` returns `paces`; shown on /planner. Gap: the previous pace is not stored, so movement only shows when a caller passes it.
 - Daily study target (PLN-130, no migration): today's lesson minutes from the weekly template plus review minutes (0.5 min per due card, an assumption), capped at the day's capacity, with rest and review-over-capacity states. `GET /api/study-plan` returns `todayTarget`; shown on /planner. Recomputed on every read, nothing stored. Gaps: no progress ring fill from tracked time yet (needs PLN-113), English text only.
 - Test hygiene: journal history fixtures isolated from reminders (#260).
+- Notes system (Obsidian parity, lanes A to E and bundle B): history and restore (#318, migration 060), links with Page#Heading, Page#^ID and embeds, link graph, unlinked mentions, rename refactor (#319, migration 061; heading order fix #325), live-preview editor with outline, tabs and split pane (#324), tags, typed properties, templates and periodic notes (#326, migration 062), vault zip, attachments and JSON Canvas (#322, migration 063), command registry, quick switcher and remappable hotkeys (#323), tag rename and merge, saved searches (#327), Notion import (#316), accessibility pass (#315), locale direction init (#317).
+
+## Implementation lanes
+
+One big PR per lane, disjoint code areas, separate commits per problem. Migration blocks are reservations of six; a lane renumbers at merge if the list order on main requires it. New i18n keys go in the lane's own file under `packages/core/src/i18n/catalogs/lanes/` (English and Arabic in the same file), never in en.ts or ar.ts, so lanes do not conflict on the catalog or its count.
+
+| Lane | Spec folders                           | Area                                                                     | Migrations |
+| ---- | -------------------------------------- | ------------------------------------------------------------------------ | ---------- |
+| L1   | 02, 03                                 | editor and databases follow-ups                                          | 064 to 069 |
+| L2   | 04, 05                                 | pages, workspace search, canvas, graph                                   | 070 to 075 |
+| L3   | 06, 07, 08, 13                         | page designer, marketplace, ambient focus, settings                      | 076 to 081 |
+| L4   | 09, 12, 26                             | collaboration, history, sync, local sync (owns the sync engine files)    | 082 to 087 |
+| L5   | 11, 27                                 | permissions, security, private vault                                     | 088 to 093 |
+| L6   | 10, 17, 18, 19                         | learning integration, capture, reading, planning                         | 094 to 099 |
+| L7   | 14, 15                                 | forms, sites, automations, plans, export                                 | 100 to 105 |
+| L8   | 16, 22, 24, 25                         | platform, mobile, accessibility, Arabic exams, observability             | 106 to 111 |
+| L9   | 20, 21                                 | courses and social                                                       | 112 to 117 |
+| L10  | 28 to 31, 47 / 32 to 38 / 39 to 46, 48 | learning-science folders, three PRs, after their writers mark them final | 118 to 135 |
+| L11  | 49                                     | visual template builder                                                  | 136 to 141 |
+
+Shared hotspots (migrations index, sync SKIP_TABLES and cloud-sync strip list, handlers registry, AppShell nav, PageWorkspace, command catalog) are edited only at the tail, and merged in migration order.
 
 ## Spec progress
 

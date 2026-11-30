@@ -4,6 +4,8 @@
  * The tonal disclosure is worded to avoid implying treatment in Arabic too
  * (AMB-105 Arabic note).
  */
+import { LANE_AR } from './lanes'
+
 export const ar: Record<string, string> = {
   'database.timeline.title': 'المخطط الزمني',
   'database.timeline.property': 'خاصية تاريخ المخطط',
@@ -1320,4 +1322,6 @@ export const ar: Record<string, string> = {
   'notes.props.chipAdd': 'أضف عنصرًا',
   'notes.props.chipRemove': 'احذف العنصر',
   'notes.props.today': 'اليوم',
+  // Per-lane keys (catalogs/lanes): new work adds keys there, not above.
+  ...LANE_AR,
 }
