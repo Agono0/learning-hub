@@ -3,7 +3,7 @@
  * and in the native webview worker. Logic lives in @learning-hub/core/free-recall.
  */
 import { z } from 'zod'
-import { readJson, withRoute } from '@/lib/api'
+import { jsonError, readJson, withRoute } from '@/lib/api'
 import {
   gapList,
   gapsToEiFacts,
@@ -33,11 +33,20 @@ const bodySchema = z.discriminatedUnion('action', [
   }),
 ])
 
-/** POST /api/free-recall { action: units | score }: pure computation, nothing stored. */
+/**
+ * POST /api/free-recall { action: units | score }: pure computation, nothing stored.
+ * `score` answers 422 when the passage yields no idea units.
+ */
 export const POST = withRoute(async (req: Request) => {
   const body = await readJson(req, bodySchema)
   const units = splitIdeaUnits(body.passage.text)
   if (body.action === 'units') return Response.json({ units })
+  // A passage with no idea units cannot be scored: a 0 would read as "you recalled nothing".
+  if (units.length === 0)
+    return jsonError(
+      422,
+      'This passage has no sentences long enough to score. Use a longer passage with full sentences.',
+    )
   const report = scoreRecall(units, body.recall)
   const rounds = [...body.history, report.recallScore].map((recallScore, i) => ({
     round: i + 1,

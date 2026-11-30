@@ -81,6 +81,7 @@ export function DualCodingCanvasStudio({
   const [isDrawing, setIsDrawing] = useState(false)
   const [currentPoints, setCurrentPoints] = useState<Point[]>([])
   const [isSaving, setIsSaving] = useState(false)
+  const [saveError, setSaveError] = useState<string | null>(null)
   const [selectedDeckId, setSelectedDeckId] = useState<number | ''>(propDeckId ?? '')
 
   const svgRef = useRef<SVGSVGElement | null>(null)
@@ -457,10 +458,11 @@ export function DualCodingCanvasStudio({
   const handleSaveCard = async () => {
     if (isSaving || !concept.trim()) return
     setIsSaving(true)
+    setSaveError(null)
     hapticMedium()
 
     try {
-      await apiSend('/api/cards', 'POST', {
+      const saved = await apiSend<{ card?: { id: number } }>('/api/cards', 'POST', {
         deckId: effectiveDeckId,
         type: 'basic',
         content: {
@@ -476,10 +478,25 @@ export function DualCodingCanvasStudio({
         ],
       })
 
+      // Keep the drawing with the card. If this part fails the card is still saved.
+      let sketchSaved = true
+      try {
+        await apiSend('/api/dual-coding/sketches', 'POST', {
+          cardId: saved.card?.id,
+          concept: concept.trim(),
+          elements,
+        })
+      } catch {
+        sketchSaved = false
+      }
+      if (!sketchSaved) {
+        setSaveError('The card was saved, but the drawing could not be stored.')
+      }
+
       if (onCardSaved) onCardSaved()
-      if (onClose) onClose()
+      if (sketchSaved && onClose) onClose()
     } catch {
-      // fallback
+      setSaveError('Could not save the flashcard. Check the deck and try again.')
     } finally {
       setIsSaving(false)
     }
@@ -827,6 +844,11 @@ export function DualCodingCanvasStudio({
         </div>
 
         <div className="flex items-center gap-2">
+          {saveError && (
+            <span role="alert" className="text-xs text-rose-600">
+              {saveError}
+            </span>
+          )}
           <button
             type="button"
             onClick={handleSaveCard}

@@ -15,6 +15,87 @@
 import { z } from 'zod'
 import { contentWords, eiFactSchema, type EiFact } from '../elaborative-interrogation'
 
+// ─── Arabic words ───────────────────────────────────────────────────────────
+// The shared English word reader skips every non-Latin letter, so an Arabic passage would give no
+// idea units at all. These helpers read Arabic words here, in this module only. Matching stays
+// lexical: marks and tatweel are dropped, alef forms and alef maqsura are folded, a leading "ال" is
+// removed. Nothing deeper (no root or verb-form analysis).
+
+const ARABIC_WORD = /[\p{Script=Arabic}\p{M}\u0640]+/gu
+const ARABIC_MARKS = /[\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed\u0640]/g
+
+/** Folds Arabic marks, tatweel and alef forms. Leaves other text unchanged. */
+export function foldArabic(w: string): string {
+  return w
+    .replace(ARABIC_MARKS, '')
+    .replace(/[\u0622\u0623\u0625\u0671]/g, '\u0627')
+    .replace(/\u0649/g, '\u064A')
+}
+
+const ARABIC_STOPWORDS = new Set(
+  [
+    'في',
+    'من',
+    'على',
+    'إلى',
+    'عن',
+    'مع',
+    'هذا',
+    'هذه',
+    'ذلك',
+    'تلك',
+    'التي',
+    'الذي',
+    'الذين',
+    'أن',
+    'إن',
+    'كان',
+    'كانت',
+    'يكون',
+    'هو',
+    'هي',
+    'هم',
+    'ما',
+    'لا',
+    'قد',
+    'ثم',
+    'أو',
+    'لكن',
+    'كما',
+    'عند',
+    'بعد',
+    'قبل',
+    'حتى',
+    'إذا',
+    'لأن',
+    'أيضا',
+    'كل',
+    'بين',
+    'منذ',
+    'فقط',
+  ].map(foldArabic),
+)
+
+function arabicStem(w: string): string {
+  if (w.length > 5 && w.startsWith('\u0648\u0627\u0644')) return w.slice(3)
+  if (w.length > 4 && w.startsWith('\u0627\u0644')) return w.slice(2)
+  return w
+}
+
+/** Content words of the Arabic text in `text` (folded, stop words dropped, light stem). */
+export function arabicContentWords(text: string): string[] {
+  return (text.match(ARABIC_WORD) ?? [])
+    .map(foldArabic)
+    .filter((w) => w.length > 2 && !ARABIC_STOPWORDS.has(w))
+    .map(arabicStem)
+    .filter((w) => w.length > 2)
+}
+
+/** Content words of mixed English and Arabic text. */
+function recallWords(text: string): string[] {
+  return [...contentWords(text), ...arabicContentWords(text)]
+}
+
 export const MIN_UNIT_WORDS = 4
 export const RECALLED_AT = 0.6
 export const PARTIAL_AT = 0.3
@@ -39,11 +120,11 @@ export interface IdeaUnit {
 export function splitIdeaUnits(text: string): IdeaUnit[] {
   const raw = text
     .replace(/\s+/g, ' ')
-    .split(/(?<=[.!?])\s+(?=[A-Z0-9"'(])|;\s+/)
+    .split(/(?<=[.!?\u061f\u06d4])\s+(?=[A-Z0-9"'(\p{Script=Arabic}])|[;\u061b]\s+/u)
     .map((s) => s.trim())
     .filter(Boolean)
   const kept = raw
-    .map((t) => ({ t, terms: [...new Set(contentWords(t))] }))
+    .map((t) => ({ t, terms: [...new Set(recallWords(t))] }))
     .filter((u) => u.terms.length >= MIN_UNIT_WORDS)
   const df = new Map<string, number>()
   for (const u of kept) for (const w of u.terms) df.set(w, (df.get(w) ?? 0) + 1)
@@ -95,9 +176,9 @@ export interface RecallReport {
 function sentencesOf(text: string): string[] {
   return text
     .replace(/\s+/g, ' ')
-    .split(/(?<=[.!?])\s+|\n+|;\s+/)
+    .split(/(?<=[.!?\u061f\u06d4])\s+|\n+|[;\u061b]\s+/u)
     .map((s) => s.trim())
-    .filter((s) => contentWords(s).length >= 2)
+    .filter((s) => recallWords(s).length >= 2)
 }
 
 function lisLength(xs: number[]): number {
@@ -118,8 +199,8 @@ function lisLength(xs: number[]): number {
 /** Score a recall attempt against a passage's idea units. */
 export function scoreRecall(units: IdeaUnit[], recall: string): RecallReport {
   const sents = sentencesOf(recall)
-  const recallSet = new Set(contentWords(recall))
-  const sentSets = sents.map((s) => new Set(contentWords(s)))
+  const recallSet = new Set(recallWords(recall))
+  const sentSets = sents.map((s) => new Set(recallWords(s)))
   const results: UnitResult[] = units.map((unit) => {
     const hits = unit.terms.filter((t) => recallSet.has(t)).length
     const coverage = unit.terms.length === 0 ? 0 : hits / unit.terms.length

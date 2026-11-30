@@ -624,7 +624,7 @@ export class WorkedExampleSession {
     let isCorrect = false
     if (step.correctOptionIndex !== undefined && step.scaffoldOptions) {
       // Multiple-choice mode
-      const selectedIndex = parseInt(userAnswer, 10)
+      const selectedIndex = /^\s*\d+\s*$/.test(userAnswer) ? parseInt(userAnswer, 10) : NaN
       isCorrect = selectedIndex === step.correctOptionIndex
     } else if (step.clozeTarget) {
       // Cloze completion mode
@@ -646,8 +646,11 @@ export class WorkedExampleSession {
       // Check if all steps done
       if (this.state.currentStepIndex >= this.problem.steps.length) {
         this.state.isCompleted = true
-        // Expertise adaptation: if solved in Stage 2/3 with 100% accuracy, boost expertise
-        this.state.learnerExpertise = Math.min(2.0, this.state.learnerExpertise + 0.3)
+        // Expertise adaptation: finishing with every attempt correct, from Stage 2 up (the
+        // learner did real work, not a read-through at Stage 1), boosts expertise.
+        if (this.state.stage >= 2 && this.state.successfulAttempts === this.state.totalAttempts) {
+          this.state.learnerExpertise = Math.min(2.0, this.state.learnerExpertise + 0.3)
+        }
       } else {
         this.state.currentStepIndex++
       }
@@ -659,7 +662,7 @@ export class WorkedExampleSession {
         score: 1.0,
         feedback: `Correct! ${step.governingPrinciple} applied successfully.`,
         revealedExplanation: step.explanation,
-        hintsRemaining: 2 - this.state.hintsUsed,
+        hintsRemaining: Math.max(0, 2 - this.state.hintsUsed),
       }
     }
 
