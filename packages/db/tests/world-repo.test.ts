@@ -5,6 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { initDb, setDb, type LearningHubDB } from '../src/index'
 import {
   addForestPlot,
+  countForestPlots,
   getCoinBalance,
   getCoinTransactions,
   getForestPlots,
@@ -84,6 +85,24 @@ describe('3D World & Economy Repositories', () => {
     })
     expect(updated.equippedHead).toBe('head_straw_hat')
     expect(updated.equippedSkin).toBe('forest_ranger')
+  })
+
+  it('counts forest plots for the placement index (ECO-605)', () => {
+    const userId = 'count-user-' + Math.random().toString(36).slice(2)
+    expect(countForestPlots(userId)).toBe(0)
+    for (let i = 0; i < 51; i++) {
+      addForestPlot({
+        userId,
+        treeType: 'tree_oak',
+        posX: i,
+        posY: 0,
+        posZ: 0,
+        durationMinutes: 25,
+      })
+    }
+    expect(countForestPlots(userId)).toBe(51)
+    // The capped list read used before returned at most 50 here.
+    expect(getForestPlots(userId, 50)).toHaveLength(50)
   })
 
   it('records planted forest trees from focus sessions', () => {

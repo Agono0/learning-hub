@@ -105,6 +105,21 @@ export function getForestPlots(userId = 'default', limit = 50): ForestPlotRow[] 
     .all()
 }
 
+/**
+ * Total plots for a user. The spiral placement route derives its index from
+ * this count: reading the capped list instead made every tree past the
+ * fiftieth reuse one index and overlap (ECO-605).
+ */
+export function countForestPlots(userId = 'default'): number {
+  const db = getDb()
+  const [row] = db
+    .select({ count: sql<number>`count(*)` })
+    .from(forestPlots)
+    .where(eq(forestPlots.userId, userId))
+    .all()
+  return Number(row?.count ?? 0)
+}
+
 export function addForestPlot(data: {
   userId?: string
   treeType: string
