@@ -67,6 +67,8 @@ export function enrolmentOf(
 export interface CourseEnrolmentView {
   courseId: number
   title: string
+  /** The language the lessons are written in, so the enrol screen can state a mismatch (LMS-185). */
+  language: string | null
   availability: EnrolmentAvailability
   record: EnrolmentRecord | null
   /** The sentence the course page states about leaving, before the learner acts. */
@@ -89,6 +91,7 @@ export function courseEnrolmentView(
   return {
     courseId,
     title: row.title,
+    language: row.language ?? null,
     availability: availability(facts, record),
     record,
     leaveStatement: leaveStatement(),

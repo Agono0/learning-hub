@@ -4,6 +4,8 @@ import {
   COURSE_LANGUAGE_TAGS,
   MACHINE_TRANSLATION,
   courseLanguageLine,
+  filterByLanguage,
+  filterKeepsOrder,
   isCourseLanguageTag,
   languageChangeNotice,
   languageState,
@@ -78,5 +80,26 @@ describe('the app does not translate lesson text', () => {
     expect(MACHINE_TRANSLATION.applied).toBe(false)
     expect(MACHINE_TRANSLATION.browserTranslationBlocked).toBe(false)
     expect(MACHINE_TRANSLATION.statementKey).toBe('l9.lang.noTranslate')
+  })
+})
+
+describe('the catalogue filter', () => {
+  const courses = [
+    { id: 1, language: 'ar' },
+    { id: 2, language: 'en' },
+    { id: 3, language: null },
+    { id: 4, language: 'ar' },
+  ]
+
+  it('shows one language and states how many it hid', () => {
+    const { shown, excluded } = filterByLanguage(courses, 'ar')
+    expect(shown.map((c) => c.id)).toEqual([1, 4])
+    expect(excluded).toBe(2)
+    expect(filterByLanguage(courses, null)).toMatchObject({ excluded: 0 })
+  })
+
+  it('never reorders what it keeps', () => {
+    expect(filterKeepsOrder(courses, 'ar')).toBe(true)
+    expect(filterKeepsOrder(courses, 'en')).toBe(true)
   })
 })

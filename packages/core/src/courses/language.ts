@@ -107,3 +107,24 @@ export const MACHINE_TRANSLATION = {
   statementKey: 'l9.lang.noTranslate',
   browserTranslationBlocked: false,
 } as const
+
+/** The catalogue filter: a chosen tag shows those courses and states how many it hid. */
+export function filterByLanguage<T extends { language?: unknown }>(
+  courses: readonly T[],
+  wanted: string | null,
+): { shown: T[]; excluded: number } {
+  const tag = normalizeCourseLanguage(wanted)
+  if (tag === null) return { shown: [...courses], excluded: 0 }
+  const shown = courses.filter((course) => normalizeCourseLanguage(course.language) === tag)
+  return { shown, excluded: courses.length - shown.length }
+}
+
+/** A filter never reorders: the same courses keep their order and only the hidden ones leave. */
+export function filterKeepsOrder<T extends { language?: unknown }>(
+  courses: readonly T[],
+  wanted: string | null,
+): boolean {
+  const { shown } = filterByLanguage(courses, wanted)
+  const order = courses.filter((course) => shown.includes(course))
+  return shown.every((course, index) => order[index] === course)
+}

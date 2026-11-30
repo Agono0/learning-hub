@@ -130,3 +130,18 @@ describe('leaving and archiving', () => {
     expect((await R.POST(req({ action: 'enrol', courseId: 999_999 }))).status).toBe(404)
   })
 })
+
+describe('the enrol screen knows the course language (LMS-185)', () => {
+  it('reports the language so the panel can state a mismatch above the action', async () => {
+    const id = mkCourse()
+    await R.POST(req({ action: 'publish', courseId: id }))
+    const res = await R.GET(
+      new Request(`http://x/api/curriculum/enrolments?courseId=${id}&userId=u1`),
+    )
+    const body = (await res.json()) as {
+      view: { language: string | null; availability: { kind: string } }
+    }
+    expect(body.view.language).toBe('en')
+    expect(body.view.availability.kind).toBe('open')
+  })
+})

@@ -7,6 +7,7 @@
  */
 import React, { useCallback, useEffect, useState } from 'react'
 import { createTranslator, type Translator } from '@learning-hub/core/i18n/index'
+import { CourseLanguageLine } from '@/components/CourseLanguageLine'
 import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 
@@ -29,6 +30,7 @@ export interface EnrolmentRecordView {
 export interface CourseEnrolmentView {
   courseId: number
   title: string
+  language?: string | null
   availability: EnrolmentAvailability
   record: EnrolmentRecordView | null
   leaveStatement: string
@@ -175,38 +177,46 @@ export function CourseEnrolmentPanel({
       <div className="space-y-3">
         <p className="text-sm">{t.t(availabilityKey(view.availability))}</p>
         {canEnrol ? (
-          <form
-            onSubmit={(e) => {
-              e.preventDefault()
-              void post(
-                {
-                  action: 'enrol',
-                  courseId: view.courseId,
-                  invited: inviteCode.trim() ? true : undefined,
-                },
-                view.availability.kind === 'by_approval'
-                  ? 'l9.enrol.requestedNote'
-                  : 'l9.enrol.enrolledNote',
-              )
-            }}
-            className="flex flex-wrap items-end gap-2"
-          >
-            {view.availability.kind === 'by_invite' ? (
-              <label className="min-w-0 flex-1 space-y-1 text-xs text-faint">
-                {t.t('l9.enrol.inviteCode')}
-                <input
-                  value={inviteCode}
-                  onChange={(e) => setInviteCode(e.target.value)}
-                  className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
-                />
-              </label>
-            ) : null}
-            <Button type="submit" disabled={busy}>
-              {t.t(
-                view.availability.kind === 'by_approval' ? 'l9.enrol.request' : 'l9.enrol.enrol',
-              )}
-            </Button>
-          </form>
+          <>
+            <CourseLanguageLine
+              language={view.language ?? null}
+              appLanguage={locale}
+              locale={locale}
+              showStance={false}
+            />
+            <form
+              onSubmit={(e) => {
+                e.preventDefault()
+                void post(
+                  {
+                    action: 'enrol',
+                    courseId: view.courseId,
+                    invited: inviteCode.trim() ? true : undefined,
+                  },
+                  view.availability.kind === 'by_approval'
+                    ? 'l9.enrol.requestedNote'
+                    : 'l9.enrol.enrolledNote',
+                )
+              }}
+              className="flex flex-wrap items-end gap-2"
+            >
+              {view.availability.kind === 'by_invite' ? (
+                <label className="min-w-0 flex-1 space-y-1 text-xs text-faint">
+                  {t.t('l9.enrol.inviteCode')}
+                  <input
+                    value={inviteCode}
+                    onChange={(e) => setInviteCode(e.target.value)}
+                    className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
+                  />
+                </label>
+              ) : null}
+              <Button type="submit" disabled={busy}>
+                {t.t(
+                  view.availability.kind === 'by_approval' ? 'l9.enrol.request' : 'l9.enrol.enrol',
+                )}
+              </Button>
+            </form>
+          </>
         ) : null}
         {record?.state === 'active' ? (
           <div className="space-y-1">
