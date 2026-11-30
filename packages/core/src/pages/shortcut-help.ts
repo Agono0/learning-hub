@@ -727,6 +727,8 @@ function keySpoken(step: HotkeyStep): string {
 
 /** Keyboard event fields the shortcut layer reads; modifiers come from the event, not from state. */
 export interface ShortcutKeyEvent extends CompositionEventLike {
+  /** The key that was pressed, so a handler can name the chord it matched. */
+  key?: string
   metaKey?: boolean
   ctrlKey?: boolean
   altKey?: boolean
