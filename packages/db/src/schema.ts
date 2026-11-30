@@ -4206,6 +4206,41 @@ export const vaultImportRuns = table('vault_import_runs', {
 })
 export type VaultImportRunRow = typeof vaultImportRuns.$inferSelect
 
+/** Streak pauses (migration 080). Whole day keys, inclusive; `habitId` null covers every streak. */
+export const streakPauses = table(
+  'streak_pauses',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    habitId: integer('habit_id'),
+    startDate: text('start_date').notNull(),
+    endDate: text('end_date').notNull(),
+    createdDate: text('created_date').notNull(),
+    createdAt: integer('created_at').notNull(),
+    deletedAt: integer('deleted_at'),
+  },
+  (t) => [index('streak_pauses_range_idx').on(t.deletedAt, t.startDate, t.endDate)],
+)
+export type StreakPauseRow = typeof streakPauses.$inferSelect
+
+/** Subscribed calendar feeds (migration 081). `url` may hold a secret; show `urlDisplay`. */
+export const calendarFeeds = table(
+  'calendar_feeds',
+  {
+    id: text('id').primaryKey(),
+    name: text('name').notNull(),
+    url: text('url').notNull(),
+    urlDisplay: text('url_display').notNull(),
+    enabled: integer('enabled', { mode: 'boolean' }).notNull().default(true),
+    lastOkAt: text('last_ok_at'),
+    lastError: text('last_error'),
+    failCount: integer('fail_count').notNull().default(0),
+    lastAttemptAt: text('last_attempt_at'),
+    createdAt: integer('created_at').notNull(),
+    deletedAt: integer('deleted_at'),
+  },
+  (t) => [index('calendar_feeds_active_idx').on(t.deletedAt, t.enabled)],
+)
+export type CalendarFeedRow = typeof calendarFeeds.$inferSelect
 // ─── Mental rotation attempts (spec 45, migration 130) ──────────────────────
 
 /** One answered mental rotation trial. Append only and device-local (sync.ts SKIP_TABLES). */
