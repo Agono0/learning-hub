@@ -6,19 +6,29 @@
 import { createHash, randomInt } from 'node:crypto'
 import { and, desc, eq } from 'drizzle-orm'
 import {
+  applyLatePolicy,
+  canResubmit,
   checkSubmission,
-  isLate,
   receiptLine,
+  type LateOutcome,
+  type LatePolicy,
   type SubmissionError,
   type SubmissionFile,
+  type SubmissionVersion,
 } from '@learning-hub/core/courses'
 import { getDb, type LearningHubDB } from '../index'
-import { assignments, submissions } from '../schema'
+import { assignments, courses, extensions, submissionReopens, submissions } from '../schema'
 
 const REFERENCE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
 
 export type SubmissionFailure =
-  SubmissionError | { code: 'not_found' } | { code: 'unknown_reference' }
+  | SubmissionError
+  | { code: 'not_found' }
+  | { code: 'unknown_reference' }
+  | { code: 'cutoff'; cutoffAt: number }
+  | { code: 'not_allowed' }
+  | { code: 'limit_reached' }
+  | { code: 'grade_closed' }
 
 /** A reference is short, Latin and digits, unique, and encodes neither the user nor the assignment. */
 function makeReference(db: LearningHubDB): string {
@@ -57,6 +67,7 @@ export interface SubmissionOutcome {
   id: number
   reference: string
   submittedAt: number
+  versionNo: number
   late: boolean
   checksum: string
 }
@@ -71,7 +82,166 @@ export function countAssignmentSubmissions(assignmentId: number, database?: Lear
     .all().length
 }
 
-/** Handing work in: accepted after the due time too, and marked late rather than refused. */
+/** The course's late policy, which every assignment page states before any deadline. */
+export function latePolicyOf(courseId: number, database?: LearningHubDB): LatePolicy {
+  const db = database ?? getDb()
+  const row = db.select().from(courses).where(eq(courses.id, courseId)).all()[0]
+  return {
+    kind: (row?.latePolicyKind ?? 'none') as LatePolicy['kind'],
+    deductionPerDay: row?.lateDeductionPerDay ?? null,
+    cutoffAt: row?.lateCutoffAt ?? null,
+    rounding: row?.lateRounding ?? 'round',
+  }
+}
+
+export type LatePolicyOutcome =
+  { ok: true } | { ok: false; error: { code: 'unknown_course' } | { code: 'policy_locked' } }
+
+/** The policy belongs to the course and is fixed once the first submission exists. */
+export function setLatePolicy(
+  courseId: number,
+  policy: LatePolicy,
+  database?: LearningHubDB,
+): LatePolicyOutcome {
+  const db = database ?? getDb()
+  const course = db
+    .select({ id: courses.id })
+    .from(courses)
+    .where(eq(courses.id, courseId))
+    .all()[0]
+  if (!course) return { ok: false, error: { code: 'unknown_course' } }
+  const existing = db
+    .select({ id: submissions.id })
+    .from(submissions)
+    .innerJoin(assignments, eq(assignments.id, submissions.assignmentId))
+    .where(eq(assignments.courseId, courseId))
+    .all()
+  if (existing.length > 0) return { ok: false, error: { code: 'policy_locked' } }
+  db.update(courses)
+    .set({
+      latePolicyKind: policy.kind,
+      lateDeductionPerDay: policy.deductionPerDay ?? null,
+      lateCutoffAt: policy.cutoffAt ?? null,
+      lateRounding: policy.rounding ?? 'round',
+    })
+    .where(eq(courses.id, courseId))
+    .run()
+  return { ok: true }
+}
+
+/** The learner's versions for one assignment, oldest first. */
+export function versionsOf(
+  assignmentId: number,
+  userId: string,
+  database?: LearningHubDB,
+): SubmissionVersion[] {
+  const db = database ?? getDb()
+  return db
+    .select()
+    .from(submissions)
+    .where(and(eq(submissions.assignmentId, assignmentId), eq(submissions.userId, userId)))
+    .all()
+    .map((row) => ({
+      id: row.id,
+      versionNo: row.versionNo,
+      submittedAt: row.submittedAt,
+      graded: row.graded,
+      reference: row.reference,
+    }))
+}
+
+/** A later due time for one learner, recorded with who granted it. */
+export function grantExtension(
+  input: { assignmentId: number; userId: string; newDueAt: number; grantedBy: string },
+  now: number = Date.now(),
+  database?: LearningHubDB,
+): { ok: true } | { ok: false; error: { code: 'not_found' } } {
+  const db = database ?? getDb()
+  const assignment = db
+    .select({ id: assignments.id })
+    .from(assignments)
+    .where(eq(assignments.id, input.assignmentId))
+    .all()[0]
+  if (!assignment) return { ok: false, error: { code: 'not_found' } }
+  const existing = db
+    .select({ id: extensions.id })
+    .from(extensions)
+    .where(
+      and(eq(extensions.assignmentId, input.assignmentId), eq(extensions.userId, input.userId)),
+    )
+    .all()[0]
+  const values = {
+    newDueAt: input.newDueAt,
+    grantedBy: input.grantedBy,
+    createdAt: now,
+  }
+  if (existing) {
+    db.update(extensions).set(values).where(eq(extensions.id, existing.id)).run()
+  } else {
+    db.insert(extensions)
+      .values({ assignmentId: input.assignmentId, userId: input.userId, ...values })
+      .run()
+  }
+  return { ok: true }
+}
+
+export function extensionFor(
+  assignmentId: number,
+  userId: string,
+  database?: LearningHubDB,
+): { newDueAt: number; grantedBy: string; createdAt: number } | null {
+  const db = database ?? getDb()
+  const row = db
+    .select()
+    .from(extensions)
+    .where(and(eq(extensions.assignmentId, assignmentId), eq(extensions.userId, userId)))
+    .all()[0]
+  return row ? { newDueAt: row.newDueAt, grantedBy: row.grantedBy, createdAt: row.createdAt } : null
+}
+
+/** A reopen after a grade, recorded on the assignment and as its own row (LMS-093 rule 6). */
+export function reopenAssignment(
+  assignmentId: number,
+  reopenedBy: string,
+  now: number = Date.now(),
+  database?: LearningHubDB,
+): { ok: true } | { ok: false; error: { code: 'not_found' } } {
+  const db = database ?? getDb()
+  const row = db
+    .update(assignments)
+    .set({ reopenedAt: now })
+    .where(eq(assignments.id, assignmentId))
+    .returning({ id: assignments.id })
+    .all()[0]
+  if (!row) return { ok: false, error: { code: 'not_found' } }
+  db.insert(submissionReopens).values({ assignmentId, reopenedBy, createdAt: now }).run()
+  return { ok: true }
+}
+
+/** Grading one version: the teacher states which one, so no grade is attached by guesswork. */
+export function markGradedVersion(
+  input: { assignmentId: number; submissionId: number },
+  now: number = Date.now(),
+  database?: LearningHubDB,
+): { ok: true; versionNo: number } | { ok: false; error: { code: 'not_found' } } {
+  const db = database ?? getDb()
+  const row = db.select().from(submissions).where(eq(submissions.id, input.submissionId)).all()[0]
+  if (!row || row.assignmentId !== input.assignmentId) {
+    return { ok: false, error: { code: 'not_found' } }
+  }
+  db.update(submissions)
+    .set({ graded: false })
+    .where(eq(submissions.assignmentId, input.assignmentId))
+    .run()
+  db.update(submissions).set({ graded: true }).where(eq(submissions.id, input.submissionId)).run()
+  db.update(assignments)
+    .set({ gradedSubmissionId: input.submissionId, updatedAt: now })
+    .where(eq(assignments.id, input.assignmentId))
+    .run()
+  return { ok: true, versionNo: row.versionNo }
+}
+
+/** Handing work in: a new version, accepted after the due time under the course's stated policy. */
 export function createSubmission(
   input: {
     assignmentId: number
@@ -82,7 +252,13 @@ export function createSubmission(
   },
   now: number = Date.now(),
   database?: LearningHubDB,
-): { ok: true; submission: SubmissionOutcome } | { ok: false; error: SubmissionFailure } {
+):
+  | {
+      ok: true
+      submission: SubmissionOutcome
+      late: LateOutcome
+    }
+  | { ok: false; error: SubmissionFailure } {
   const db = database ?? getDb()
   const assignment = db
     .select()
@@ -92,6 +268,15 @@ export function createSubmission(
   if (!assignment || assignment.state !== 'published') {
     return { ok: false, error: { code: 'not_found' } }
   }
+  const versions = versionsOf(input.assignmentId, input.userId, db)
+  const decision = canResubmit({
+    allowed: assignment.resubmissionAllowed,
+    max: assignment.resubmissionMax,
+    versions,
+    graded: versions.some((version) => version.graded),
+    reopenedAt: assignment.reopenedAt,
+  })
+  if (!decision.ok) return { ok: false, error: { code: decision.reason } }
   const draft = {
     kind: input.kind ?? assignment.submissionKind,
     text: input.text ?? '',
@@ -99,9 +284,17 @@ export function createSubmission(
   }
   const error = checkSubmission(draft)
   if (error) return { ok: false, error }
+  const extension = extensionFor(input.assignmentId, input.userId, db)
+  const late = applyLatePolicy({
+    policy: latePolicyOf(assignment.courseId, db),
+    pointsMax: assignment.pointsMax ?? 0,
+    dueAt: assignment.dueAt,
+    submittedAt: now,
+    extensionDueAt: extension?.newDueAt ?? null,
+  })
+  if (!late.accepted) return { ok: false, error: { code: 'cutoff', cutoffAt: late.cutoffAt } }
   const checksum = submissionChecksum(draft)
   const reference = makeReference(db)
-  const late = isLate(now, assignment.dueAt)
   const row = db
     .insert(submissions)
     .values({
@@ -113,11 +306,24 @@ export function createSubmission(
       checksum,
       reference,
       submittedAt: now,
-      late,
+      versionNo: decision.versionNo,
+      graded: false,
+      late: late.late,
     })
     .returning({ id: submissions.id })
     .all()[0]!
-  return { ok: true, submission: { id: row.id, reference, submittedAt: now, late, checksum } }
+  return {
+    ok: true,
+    late,
+    submission: {
+      id: row.id,
+      reference,
+      submittedAt: now,
+      versionNo: decision.versionNo,
+      late: late.late,
+      checksum,
+    },
+  }
 }
 
 export interface SubmissionView {
@@ -131,6 +337,8 @@ export interface SubmissionView {
   checksum: string
   reference: string
   submittedAt: number
+  versionNo: number
+  graded: boolean
   late: boolean
   deletedAt: number | null
 }
@@ -147,6 +355,8 @@ function viewOf(row: typeof submissions.$inferSelect, assignmentTitle: string): 
     checksum: row.checksum,
     reference: row.reference,
     submittedAt: row.submittedAt,
+    versionNo: row.versionNo,
+    graded: row.graded,
     late: row.late,
     deletedAt: row.deletedAt,
   }

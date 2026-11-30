@@ -8,14 +8,17 @@ import { z } from 'zod'
 import {
   checksumShort,
   deletedReceipt,
+  gradedVersionId,
   receiptReadableBy,
   receiptLine,
+  versionLabel,
 } from '@learning-hub/core/courses'
 import {
   createSubmission,
   latestSubmission,
   receiptFor,
   submissionByReference,
+  versionsOf,
 } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
 
@@ -40,6 +43,10 @@ const STATUS: Record<string, number> = {
   too_long: 400,
   too_many_files: 400,
   too_large: 400,
+  cutoff: 409,
+  not_allowed: 409,
+  limit_reached: 409,
+  grade_closed: 409,
 }
 
 export const GET = withRoute(async (req: Request) => {
@@ -87,10 +94,17 @@ export const GET = withRoute(async (req: Request) => {
     return Response.json({ ok: false, error: 'pass assignmentId' }, { status: 400 })
   }
   const view = latestSubmission(assignmentId, LEARNER)
+  const versions = versionsOf(assignmentId, LEARNER)
+  const gradedId = gradedVersionId(versions)
   return Response.json({
     ok: true,
     submission: view,
     receipt: view ? { reference: view.reference, line: receiptFor(view) } : null,
+    versions: versions.map((version) => ({
+      ...version,
+      graded: version.id === gradedId,
+      label: versionLabel(version, gradedId),
+    })),
   })
 })
 
@@ -110,6 +124,7 @@ export const POST = withRoute(async (req: Request) => {
   }
   return Response.json({
     ok: true,
+    late: res.late,
     submission: {
       ...res.submission,
       checksumShort: checksumShort(res.submission.checksum),

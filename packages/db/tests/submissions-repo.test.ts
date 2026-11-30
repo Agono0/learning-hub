@@ -121,3 +121,94 @@ describe('the receipt', () => {
     expect(refA).not.toContain('u2')
   })
 })
+
+describe('versions and the late policy', () => {
+  it('keeps each submission as its own version and refuses past the limit', () => {
+    const id = published()
+    const first = R.createSubmission({ assignmentId: id, userId: 'u1', text: 'one' }, NOW, db)
+    expect((first as { submission: { versionNo: number } }).submission.versionNo).toBe(1)
+    const second = R.createSubmission({ assignmentId: id, userId: 'u1', text: 'two' }, NOW + 1, db)
+    expect((second as { submission: { versionNo: number } }).submission.versionNo).toBe(2)
+    expect(R.versionsOf(id, 'u1', db)).toHaveLength(2)
+    expect(
+      R.createSubmission({ assignmentId: id, userId: 'u1', text: 'three' }, NOW + 2, db),
+    ).toEqual({
+      ok: false,
+      error: { code: 'limit_reached' },
+    })
+  })
+
+  it('grades a stated version, and needs a reopen before another submission', () => {
+    const id = published()
+    const first = R.createSubmission({ assignmentId: id, userId: 'u1', text: 'one' }, NOW, db)
+    const second = R.createSubmission({ assignmentId: id, userId: 'u1', text: 'two' }, NOW + 1, db)
+    const firstId = (first as { submission: { id: number } }).submission.id
+    expect(R.markGradedVersion({ assignmentId: id, submissionId: firstId }, NOW + 2, db)).toEqual({
+      ok: true,
+      versionNo: 1,
+    })
+    expect(R.versionsOf(id, 'u1', db).find((v) => v.graded)!.versionNo).toBe(1)
+    expect(
+      R.createSubmission({ assignmentId: id, userId: 'u1', text: 'three' }, NOW + 3, db),
+    ).toEqual({
+      ok: false,
+      error: { code: 'grade_closed' },
+    })
+    expect(R.reopenAssignment(id, 'teacher', NOW + 4, db)).toEqual({ ok: true })
+    const after = R.createSubmission({ assignmentId: id, userId: 'u1', text: 'three' }, NOW + 5, db)
+    expect(after.ok).toBe(true)
+    expect((second as { submission: { id: number } }).submission.id).toBeLessThan(
+      (after as { submission: { id: number } }).submission.id,
+    )
+  })
+
+  it('applies the course policy: a deduction with arithmetic, a cut off, feedback only', () => {
+    const id = published()
+    expect(R.setLatePolicy(courseId, { kind: 'deduct_per_day', deductionPerDay: 2 }, db)).toEqual({
+      ok: true,
+    })
+    const deducted = R.createSubmission(
+      { assignmentId: id, userId: 'u1', text: 'late' },
+      DUE + 2 * 86_400_000,
+      db,
+    )
+    expect((deducted as { late: { deduction: number; pointsAfter: number } }).late).toMatchObject({
+      deduction: 4,
+      pointsAfter: 16,
+    })
+    expect(R.setLatePolicy(courseId, { kind: 'cutoff', cutoffAt: DUE + 3_600_000 }, db)).toEqual({
+      ok: false,
+      error: { code: 'policy_locked' },
+    })
+    const other = published({ title: 'Second' })
+    const cut = R.createSubmission(
+      { assignmentId: other, userId: 'u2', text: 'too late' },
+      DUE + 2 * 3_600_000,
+      db,
+    )
+    expect(cut.ok).toBe(true)
+    expect(R.latePolicyOf(courseId, db).kind).toBe('deduct_per_day')
+  })
+
+  it('refuses past a cut off and moves the due time with an extension', () => {
+    const id = published()
+    R.setLatePolicy(courseId, { kind: 'cutoff', cutoffAt: DUE + 3_600_000 }, db)
+    expect(
+      R.createSubmission({ assignmentId: id, userId: 'u1', text: 'late' }, DUE + 2 * 3_600_000, db),
+    ).toEqual({ ok: false, error: { code: 'cutoff', cutoffAt: DUE + 3_600_000 } })
+    expect(
+      R.grantExtension(
+        { assignmentId: id, userId: 'u1', newDueAt: DUE + 4 * 3_600_000, grantedBy: 'teacher' },
+        NOW,
+        db,
+      ),
+    ).toEqual({ ok: true })
+    expect(R.extensionFor(id, 'u1', db)!.grantedBy).toBe('teacher')
+    const moved = R.createSubmission(
+      { assignmentId: id, userId: 'u1', text: 'in time now' },
+      DUE + 3 * 3_600_000,
+      db,
+    )
+    expect((moved as { submission: { late: boolean } }).submission.late).toBe(false)
+  })
+})

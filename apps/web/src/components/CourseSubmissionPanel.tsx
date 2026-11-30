@@ -23,6 +23,14 @@ export interface SubmissionView {
   deletedAt: number | null
 }
 
+export interface VersionRow {
+  id: number
+  versionNo: number
+  submittedAt: number
+  graded: boolean
+  label: string
+}
+
 export interface ReceiptView {
   reference: string
   submittedAt?: number
@@ -37,6 +45,32 @@ export function submissionErrorKey(code: unknown): string {
   if (code === 'too_long') return 'l9.sub.err.long'
   if (code === 'too_many_files' || code === 'too_large') return 'l9.sub.err.files'
   return 'l9.sub.err.generic'
+}
+
+/** The version list: every submission with its time and which one is graded (LMS-093 rule 7). */
+export function VersionList({ versions, t }: { versions: VersionRow[]; t: Translator }) {
+  if (versions.length === 0) {
+    return (
+      <p className="text-xs text-faint" data-testid="version-list-empty">
+        {t.t('l9.ver.empty')}
+      </p>
+    )
+  }
+  return (
+    <ul className="space-y-1" data-testid="version-list">
+      {versions.map((version) => (
+        <li key={version.id} className="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span>
+            {t.t('l9.ver.version')} {version.versionNo}
+          </span>
+          <span className="text-faint">
+            {new Date(version.submittedAt).toISOString()}
+            {version.graded ? ` · ${t.t('l9.ver.graded')}` : ''}
+          </span>
+        </li>
+      ))}
+    </ul>
+  )
 }
 
 /** The receipt card: the same facts the learner saw at submit time. */
@@ -67,6 +101,7 @@ export function CourseSubmissionPanel({
   const t = createTranslator(locale)
   const [submission, setSubmission] = useState<SubmissionView | null>(null)
   const [receipt, setReceipt] = useState<ReceiptView | null>(null)
+  const [versions, setVersions] = useState<VersionRow[]>([])
   const [text, setText] = useState('')
   const [files, setFiles] = useState<{ name: string; bytes: number }[]>([])
   const [load, setLoad] = useState<'loading' | 'error' | 'ok'>('loading')
@@ -78,11 +113,14 @@ export function CourseSubmissionPanel({
   const refresh = useCallback(async () => {
     if (assignmentId === null) return
     try {
-      const res = await apiGet<{ submission: SubmissionView | null; receipt: ReceiptView | null }>(
-        `/api/curriculum/submissions?assignmentId=${assignmentId}`,
-      )
+      const res = await apiGet<{
+        submission: SubmissionView | null
+        receipt: ReceiptView | null
+        versions: VersionRow[]
+      }>(`/api/curriculum/submissions?assignmentId=${assignmentId}`)
       setSubmission(res.submission)
       setReceipt(res.receipt)
+      setVersions(res.versions ?? [])
       setLoad('ok')
     } catch {
       setLoad('error')

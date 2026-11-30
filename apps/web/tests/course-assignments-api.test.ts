@@ -18,7 +18,7 @@ const req = (body: unknown) =>
 
 beforeAll(async () => {
   const { getDb } = await import('@learning-hub/db')
-  const S = await import('@learning-hub/db/schema')
+  const S = await import('@learning-hub/db')
   const db = getDb()
   db.delete(S.assignments).run()
   db.delete(S.courses).run()
