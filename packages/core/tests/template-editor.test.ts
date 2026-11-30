@@ -4,6 +4,14 @@ import {
   MERGE_WINDOW_MS,
   PatchError,
   addNode,
+  STYLE_FIELDS,
+  clearStyleField,
+  colorToHex,
+  getStyleField,
+  hexToColor,
+  readStyleField,
+  setStyleField,
+  styleValueFromInput,
   addWidgetNear,
   flattenPage,
   moveSibling,
@@ -32,6 +40,7 @@ import {
   type HistoryState,
 } from '../src/template-editor'
 import {
+  ALLOWED_PROPERTIES,
   parseTemplateDocument,
   validateTemplateDocument,
   type TemplateDocument,
@@ -394,5 +403,58 @@ describe('tree helpers', () => {
     expect(moveSibling(s.doc, a.id, 1)).toBeNull()
     expect(parentIdOf(s.doc, a.id)).toBe(R)
     expect(moveSibling(s.doc, R, 1)).toBeNull()
+  })
+})
+
+describe('style fields', () => {
+  const field = (p: string) => getStyleField(p) as NonNullable<ReturnType<typeof getStyleField>>
+  it('every field maps to an allowed property and a usable default input', () => {
+    for (const f of STYLE_FIELDS) {
+      expect(ALLOWED_PROPERTIES[f.property], f.property).toBeDefined()
+    }
+  })
+  it('sets, clamps, reads and clears a value at the base and a breakpoint', () => {
+    let s = createHistory(start())
+    const a = addWidgetNear(s.doc, null, 'text')
+    s = run(s, a)
+    s = run(s, setStyleField(s.doc, a.id, field('gap'), 500))
+    expect(readStyleField(s.doc, a.id, 'gap', 390).effective).toEqual({
+      type: 'length',
+      unit: 'px',
+      number: 400,
+    })
+    s = run(s, setStyleField(s.doc, a.id, field('gap'), 8, 'tab'))
+    expect(readStyleField(s.doc, a.id, 'gap', 820, 'tab')).toMatchObject({ source: 'local' })
+    expect(readStyleField(s.doc, a.id, 'gap', 820, 'base')).toMatchObject({ source: 'local' })
+    expect((readStyleField(s.doc, a.id, 'gap', 820).effective as { number: number }).number).toBe(8)
+    expect((readStyleField(s.doc, a.id, 'gap', 390).effective as { number: number }).number).toBe(
+      400,
+    )
+    s = run(s, clearStyleField(s.doc, a.id, 'gap', 'tab'))
+    expect((readStyleField(s.doc, a.id, 'gap', 820).effective as { number: number }).number).toBe(
+      400,
+    )
+    expect(readStyleField(s.doc, a.id, 'gap', 820, 'tab').source).toBe('inherited')
+    expect(() => clearStyleField(s.doc, a.id, 'gap', 'tab')).toThrow(CommandError)
+    expect(() => setStyleField(s.doc, a.id, field('gap'), Number.NaN)).toThrow(CommandError)
+    expect(validateTemplateDocument(s.doc).ok).toBe(true)
+  })
+  it('converts colors both ways and rejects bad hex', () => {
+    expect(hexToColor('#ff8000')).toEqual({
+      type: 'color',
+      space: 'srgb',
+      channels: [255, 128, 0],
+      alpha: 1,
+    })
+    expect(colorToHex(hexToColor('#0a0b0c') ?? undefined)).toBe('#0a0b0c')
+    expect(colorToHex({ type: 'color', space: 'hsl', channels: [0, 100, 50], alpha: 1 })).toBe(
+      '#ff0000',
+    )
+    expect(hexToColor('red')).toBeNull()
+    expect(styleValueFromInput(field('text-align'), 'left')).toBeNull()
+    expect(styleValueFromInput(field('text-align'), 'center')).toEqual({
+      type: 'keyword',
+      name: 'center',
+    })
   })
 })
