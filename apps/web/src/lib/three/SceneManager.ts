@@ -18,6 +18,7 @@ import { createLowPolyTerrain } from './LowPolyTerrain'
 import { createLowPolyTree, updateTreeWind } from './LowPolyTree'
 import { createLowPolyCharacter, type CharacterInstance } from './LowPolyCharacter'
 import { createLowPolyCompanion, type CompanionInstance } from './LowPolyCompanion'
+import { decorPalette } from './decor-palette'
 import { createLowPolyDecor, type DecorInstance } from './LowPolyDecor'
 import { createAtmosphere, type Atmosphere } from './WorldAtmosphere'
 import { resolveWorldMood, type WorldMoodPreset } from './WorldMood'
@@ -320,7 +321,7 @@ export class WorldSceneManager {
     for (const itemId of itemIds) {
       if (!itemId.startsWith('decor_')) continue
       const placement = getDecorPlacement(itemId)
-      const decor = createLowPolyDecor(itemId)
+      const decor = createLowPolyDecor(itemId, decorPalette(itemId))
       decor.group.position.set(placement.x, 0.3, placement.z)
       decor.group.rotation.y = placement.rotationY
       this.decorGroup.add(decor.group)
