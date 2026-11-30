@@ -53,6 +53,8 @@ export interface VaultExportInput {
   blocks?: ReadonlyMap<string, readonly Block[]>
   files: readonly VaultFile[]
   canvases: readonly VaultExportCanvas[]
+  /** `folders` (default) mirrors the page tree as folders; `flat` puts every page in the root. */
+  layout?: 'folders' | 'flat'
   /** Export time; only written to the manifest and used as the file time in the zip. */
   now: Date
 }
@@ -74,6 +76,7 @@ export function pageFrontmatter(
   stem: string,
   issues: VaultIssue[],
   path: string,
+  parentId: string | null = null,
 ): string {
   const entries: [string, FrontmatterValue | undefined][] = [
     ['lh-id', page.id],
@@ -85,6 +88,7 @@ export function pageFrontmatter(
     ['updated', iso(page.updatedAt)],
     ['lh-kind', page.kind === 'doc' ? undefined : page.kind],
     ['lh-locked', page.locked ? true : undefined],
+    ['lh-parent', parentId ?? undefined],
   ]
   const { entries: props, dropped } = propertiesToFrontmatter(page.properties, RESERVED)
   if (dropped.length > 0)
@@ -122,7 +126,9 @@ export function markdownAttachmentLinks(
 
 export function buildVaultArchive(input: VaultExportInput): VaultExportResult {
   const issues: VaultIssue[] = []
-  const pagePaths = layoutPagePaths(input.pages)
+  const flat = input.layout === 'flat'
+  const pagePaths = layoutPagePaths(input.pages, { flat })
+  const exportedIds = new Set(input.pages.map((p) => p.id))
 
   // Attachments: a unique, safe name inside attachments/.
   const names = new NameAllocator()
@@ -156,7 +162,14 @@ export function buildVaultArchive(input: VaultExportInput): VaultExportResult {
       ? blocksToVaultMarkdown(defaultRegistry, blocks, ctx)
       : markdownAttachmentLinks(page.markdown, filePaths)
     const stem = stemOf(path)
-    const text = pageFrontmatter(page, stem, issues, path) + (body === '' ? '' : `${body}`)
+    const text =
+      pageFrontmatter(
+        page,
+        stem,
+        issues,
+        path,
+        flat && page.parentId && exportedIds.has(page.parentId) ? page.parentId : null,
+      ) + (body === '' ? '' : `${body}`)
     zip[path] = [
       strToU8(text.endsWith('\n') || text === '' ? text : `${text}\n`),
       { ...opts, level: 6 },

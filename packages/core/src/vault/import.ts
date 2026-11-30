@@ -282,9 +282,32 @@ export function planVaultImport(bytes: Uint8Array, opts: VaultImportOptions = {}
   // ── Tree: folders become parents ──────────────────────────────────────────
   const draftByPath = new Map(drafts.map((d) => [d.path.toLowerCase(), d]))
   const placeholders = new Map<string, PlannedPage>()
+  // Flat vaults keep the tree in `lh-parent`. It only applies to a note in the root folder, and
+  // only when it names another note of this archive without making a loop.
+  const idByPath = new Map(drafts.map((d) => [d.path.toLowerCase(), d.id]))
+  const declaredParent = new Map<string, string>()
+  const idsInArchive = new Set(drafts.map((d) => d.id))
+  for (const d of drafts) {
+    const raw = d.fm.properties['lh-parent']
+    if (raw && ULID.test(raw) && raw !== d.id && idsInArchive.has(raw) && !splitPath(d.path)[0])
+      declaredParent.set(d.id, raw)
+  }
+  // Decide on the loop members first, then drop them together; dropping one at a time would
+  // let the other half of a two-page loop look like a valid chain.
+  const looping = [...declaredParent.keys()].filter((id) => {
+    // Walk up; a chain longer than the page count can only be a loop.
+    let cur: string | undefined = id
+    for (let i = 0; cur !== undefined && i <= declaredParent.size; i++)
+      cur = declaredParent.get(cur)
+    return cur !== undefined
+  })
+  for (const id of looping) declaredParent.delete(id)
   const parentOf = (path: string): string | null => {
     const [folder] = splitPath(path)
-    if (folder === '') return opts.parentId ?? null
+    if (folder === '') {
+      const own = idByPath.get(path.toLowerCase())
+      return (own && declaredParent.get(own)) || (opts.parentId ?? null)
+    }
     const name = splitPath(folder)[1]
     const note = draftByPath.get(`${folder}.md`.toLowerCase())
     if (note && note.path.toLowerCase() !== path.toLowerCase()) return note.id

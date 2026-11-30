@@ -83,8 +83,14 @@ export interface TreePage {
  * position, then id) so the same tree always produces the same paths, which keeps
  * exports reproducible and diff-friendly. A page whose parent is missing from the
  * set (for example the parent was trashed) is treated as a root page.
+ *
+ * `flat: true` puts every page in the root folder (names stay unique), the way many
+ * Obsidian vaults are kept. The hierarchy is then written to frontmatter by the exporter.
  */
-export function layoutPagePaths(pages: readonly TreePage[]): Map<string, string> {
+export function layoutPagePaths(
+  pages: readonly TreePage[],
+  options: { flat?: boolean } = {},
+): Map<string, string> {
   const byParent = new Map<string | null, TreePage[]>()
   const ids = new Set(pages.map((p) => p.id))
   for (const page of pages) {
@@ -107,7 +113,11 @@ export function layoutPagePaths(pages: readonly TreePage[]): Map<string, string>
       const file = alloc.claim(folder, base, '.md')
       out.set(page.id, folder ? `${folder}/${file}` : file)
       const children = byParent.get(page.id)
-      if (children && children.length > 0) {
+      if (options.flat) {
+        // Flat layout: every page sits in the root folder, children follow their parent in
+        // tree order. The tree itself travels in the `lh-parent` frontmatter key.
+        if (children && children.length > 0) walk(page.id, folder, new Set(seen).add(page.id))
+      } else if (children && children.length > 0) {
         const stem = file.slice(0, -'.md'.length)
         // Reserve the folder name so a sibling file or folder cannot take it.
         alloc.claim(folder, stem, '')
