@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   DEFAULT_DECK_OPTIONS,
   addDays,
+  adjustScheduledInterval,
   applyEasyDays,
   capStateLine,
   clampInterval,
@@ -321,5 +322,55 @@ describe('new card pick (NIO-001, NIO-002)', () => {
     const unseen = [card(2, null, 2), card(1, null, 1), card(3, null, 3), card(4, null, 4)]
     expect(newQueuePreview(unseen, 'added', 2)).toEqual({ kind: 'preview', ids: [1, 2] })
     expect(newQueuePreview(unseen, 'random')).toEqual({ kind: 'count', count: 4 })
+  })
+})
+
+describe('adjustScheduledInterval', () => {
+  const now = '2026-11-30T10:00:00.000Z'
+  const base = { state: 2, scheduledDays: 90, due: '2027-02-28T10:00:00.000Z' }
+  it('does nothing without a policy', () => {
+    const r = adjustScheduledInterval({ maxIntervalDays: null, easyWeekdays: 0 }, base, now)
+    expect(r).toMatchObject({ scheduledDays: 90, due: base.due, clamped: false })
+  })
+  it('lands a long interval at the cap and moves due to match', () => {
+    const r = adjustScheduledInterval({ maxIntervalDays: 30, easyWeekdays: 0 }, base, now)
+    expect(r.scheduledDays).toBe(30)
+    expect(r.clamped).toBe(true)
+    expect(r.due).toBe('2026-12-30T10:00:00.000Z')
+  })
+  it('leaves learning steps and sub-day results alone', () => {
+    const o = { maxIntervalDays: 4, easyWeekdays: 1 << 3 }
+    expect(
+      adjustScheduledInterval(o, { ...base, state: 1, scheduledDays: 0 }, now).scheduledDays,
+    ).toBe(0)
+    expect(
+      adjustScheduledInterval(o, { ...base, state: 3, scheduledDays: 9 }, now).scheduledDays,
+    ).toBe(9)
+  })
+  it('moves off an easy day and never above the cap', () => {
+    // Monday + 5 is Saturday.
+    const r = adjustScheduledInterval(
+      { maxIntervalDays: 5, easyWeekdays: 1 << 6 },
+      { state: 2, scheduledDays: 5, due: '' },
+      now,
+    )
+    expect(r.scheduledDays).toBe(4)
+    expect(r.movedOffEasyDay).toBe(true)
+    const capped = adjustScheduledInterval(
+      { maxIntervalDays: 5, easyWeekdays: (1 << 6) | (1 << 5) },
+      { state: 2, scheduledDays: 5, due: '' },
+      now,
+    )
+    expect(capped.scheduledDays).toBeLessThanOrEqual(5)
+  })
+  it('uses the learner day key when given', () => {
+    // Learner day is Tuesday, so +4 is Saturday.
+    const r = adjustScheduledInterval(
+      { maxIntervalDays: null, easyWeekdays: 1 << 6 },
+      { state: 2, scheduledDays: 4, due: '' },
+      now,
+      '2026-12-01',
+    )
+    expect(r.scheduledDays).toBe(3)
   })
 })

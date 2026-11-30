@@ -436,3 +436,61 @@ export function newQueuePreview(
       .map((c) => c.id),
   }
 }
+
+// ─── Applying the interval policies to a scheduler result ───────────────────
+
+export interface IntervalPatch {
+  /** Card state after the review (2 = Review). Only review-state results are adjusted. */
+  state: number
+  scheduledDays: number
+  /** Due instant as ISO. */
+  due: string
+}
+
+export interface AdjustedInterval {
+  scheduledDays: number
+  due: string
+  clamped: boolean
+  movedOffEasyDay: boolean
+}
+
+/**
+ * Apply the deck's max interval and easy days to the interval the scheduler just
+ * returned. Order matters: clamp first, then move off an easy day, so an easy-day
+ * shift can never push a card past the ceiling (the final value is clamped again).
+ *
+ * Learning and relearning results (minutes-long steps, scheduledDays 0) are left
+ * exactly as the scheduler gave them. Stability and difficulty are not inputs and
+ * are never changed (MXI-001 rule 2). `nowIso` is the review instant; the day key
+ * is its UTC date, which the caller replaces with the learner's day key where it has one.
+ */
+export function adjustScheduledInterval(
+  opts: Pick<DeckOptions, 'maxIntervalDays' | 'easyWeekdays'>,
+  patch: IntervalPatch,
+  nowIso: string,
+  today: string = nowIso.slice(0, 10),
+): AdjustedInterval {
+  const unchanged: AdjustedInterval = {
+    scheduledDays: patch.scheduledDays,
+    due: patch.due,
+    clamped: false,
+    movedOffEasyDay: false,
+  }
+  if (patch.state !== CARD_REVIEW || patch.scheduledDays < 1) return unchanged
+  if (opts.maxIntervalDays == null && opts.easyWeekdays === 0) return unchanged
+
+  let days = patch.scheduledDays
+  const clamp = clampInterval(days, opts.maxIntervalDays)
+  days = clamp.days
+  const easy = applyEasyDays(today, days, opts.easyWeekdays)
+  days = easy.days
+  const final = clampInterval(days, opts.maxIntervalDays)
+  days = final.days
+  if (days === patch.scheduledDays) return unchanged
+  return {
+    scheduledDays: days,
+    due: new Date(Date.parse(nowIso) + days * DAY_MS).toISOString(),
+    clamped: clamp.clamped || final.clamped,
+    movedOffEasyDay: easy.moved,
+  }
+}
