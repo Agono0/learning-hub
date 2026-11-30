@@ -153,7 +153,7 @@ Evidence levels, kept apart:
 
 - **Merged**: squash on main, CI green at the exact head.
 - **UI spec ran**: a Playwright spec added or changed in that PR passed in the PR's own CI run. Only #355 (studios-cognitive-load-banner, studios-rtl-layout, studios-session-notes; run 141654550313), #361 (backup-inspection; 141664226552), #362 (world-coins; 141653871750) and #371 (accessibility-controls, studios-data-states; 141706178107) did this. The other 25 merged PRs passed the existing 4-shard Playwright smoke suite, which does not exercise their new screens.
-- **Manual visual, phone-viewport, RTL or screen-reader evidence**: none is recorded for any merged slice. Lane screenshots exist only for some open PRs and are listed as claims there.
+- **Manual visual, phone-viewport, RTL or screen-reader evidence**: not recorded in the repo for any merged slice. One narrow report exists: bro reported inspecting four RTL screenshots for #371 (studio screens only; not committed, not phone-viewport, not screen-reader). That is not complete UX verification. Lane screenshots for open PRs are claims by the lanes.
 
 1. Merged this wave: 29 PRs (#331 #336 #339 #343 #344 #345 #346 #347 #349 #352 #353 #354 #355 #357 #359 #361 #362 #366 #368 #371 #373 #374 #375 #380 #381 #383 #388 #389 #390). #383 and #390 are CI-only.
 2. Open, 13 PRs, slices of larger lanes (each lane has more slices to come):
@@ -163,9 +163,16 @@ Evidence levels, kept apart:
    - L3 (06, 07, 08, 13): #376 and #382.
    - L8 (16, 22, 24, 25): #393 static a11y rules and RTL ratchet.
    - L11 (49, 13): #394 starters and widgets.
-3. Named integration or evidence gaps: #382 page-lock and block-lock controls are not wired to block PATCH or the canvas and depend on bro #350. #385 publish-language guard is not wired (no publish route or state); its screenshots used a mock transport. #394 browser and phone-viewport checks are open.
+3. Owners' explicit gaps on open PRs:
+   - L3 #382: page-lock control is mounted in PageWorkspace; block-lock helpers and menu are not wired to block PATCH or the canvas, and block-canvas key handling, selection and cross-page copy depend on bro #350. Slice 150 is incomplete. Workspace EN/AR localization and a full-workspace browser run are still to do. Visual evidence so far is an isolated harness only.
+   - L9 #385: publish-language guard not wired (no publish route or state); screenshots used a mock transport; LMS-185 still in progress. #351 and #384 have no gap reported.
+   - L11 #394: browser, phone-viewport, EN/AR and light/dark checks open (no spec yet; see CI artifact path below).
+   - L8 #393: Arabic and RTL copy for idle dialog and counter card added; per-file physical-direction ratchet will fail new files that use physical classes until they use logical ones.
+   - L5 #358 #363 #377 #378: full typecheck and Playwright were still for CI at the refresh; no manual evidence reported.
+   - L7 #386 #387: no gap reported.
+   - L2, L1, L10 (other than #342, #371), L6 next slices: unknown, no current report.
 4. Blocked: L2 spec 04 and 05, #360 and stacked #370. Production build aborts with a Turbopack panic (dash_map_multi.rs:138); probes l2-a and l2-b panic too. Bro #350 (provisional timeout bump, root cause unproven) and #342 wait for his STABLE; both also fail the hour-8 analytics unit test fixed in #399.
-5. Lanes with merged work and no open PR right now: L6 (10, 17, 18, 19) merged #349 (capture paste and natural dates), #353 (ink model and editor), #381 (deck options UI) and #388 (saved searches); #340 was closed as superseded by #349; the lane has no open PR and no unmerged branch work I can see (feat/l6-learning-capture-3 only has a merge-main commit after #353); L4 (09, 12, 26) merged #361; L8 merged #368 #380 #389; L10 merged #371 only with #342 open (bro).
+5. Lanes with merged work and no open PR right now: L6 (10, 17, 18, 19) merged #349, #353, #381 and #388; #340 was closed as superseded. L6 was last working feat/l6-learning-capture-4 on folders 18 and 19; that branch head (829f6a30) is what #388 merged, and its current head is unknown until L6 answers. L4 (09, 12, 26) merged #361. L8 merged #368 #380 #389. L10 merged #371, with bro #342 open.
 6. Not yet seen in any PR from this wave: L1 (02, 03) follow-ups and L2 beyond #360 and #370. Folders 28 to 48 other than what #342 and #371 touch have no merged or open PR from this wave. Remaining slices inside folders that do have PRs (for example 06, 07, 13, 22, 24) are not enumerated here because no per-slice list exists yet.
 
 ## Spec progress
