@@ -31,6 +31,7 @@ import {
 } from '@/components/StudyPlannerMatrix'
 import type { DailyTarget } from '@learning-hub/core'
 import { DailyTargetCard } from '@/components/planner/DailyTargetCard'
+import { CloseOutCard } from '@/components/planner/CloseOutCard'
 import { ExamPaceLines, type CoursePaceView } from '@/components/planner/ExamPaceLines'
 import { CalendarSubscriptions } from '@/components/CalendarSubscriptions'
 import { TaskPlannerBoard } from '@/components/tasks/TaskPlannerBoard'
@@ -131,6 +132,8 @@ export default function PlannerPage() {
           </p>
         </ClayIn>
       )}
+
+      <CloseOutCard plannedMinutes={data?.todayTarget?.totalMinutes} />
 
       <DailyTargetCard target={data?.todayTarget} />
 

@@ -4,6 +4,22 @@
  * catalog. Keys must be unique across the whole catalog (tests/i18n-lanes.test.ts).
  */
 export const en: Record<string, string> = {
+  'l6.closeOut.title': 'Close out your study day',
+  'l6.closeOut.day': 'For {day}',
+  'l6.closeOut.planned': 'Minutes planned',
+  'l6.closeOut.done': 'Focus minutes done',
+  'l6.closeOut.reviews': 'Reviews done',
+  'l6.closeOut.left':
+    '{min} planned minutes were not finished. Your plan and review dates are unchanged.',
+  'l6.closeOut.optional': 'Optional. You can skip.',
+  'l6.closeOut.skip': 'Skip',
+  'l6.closeOut.done.button': 'Done',
+  'l6.closeOut.note': 'Saved on this device only.',
+  'l6.closeOut.prompt.went-well': 'What went well today?',
+  'l6.closeOut.prompt.got-in-the-way': 'What got in the way today?',
+  'l6.closeOut.prompt.tomorrow-first': 'What is the first thing you want to do tomorrow?',
+  'l6.closeOut.prompt.felt-today': 'How did studying feel today?',
+  'l6.closeOut.prompt.one-thing-learned': 'What is one thing you learned today?',
   'l6.savedSearch.saved': 'Saved searches',
   'l6.savedSearch.none': 'Save a search to find it again in one tap.',
   'l6.savedSearch.saveThis': 'Save this search',
@@ -109,6 +125,21 @@ export const en: Record<string, string> = {
 }
 
 export const ar: Record<string, string> = {
+  'l6.closeOut.title': 'أنهِ يومك الدراسي',
+  'l6.closeOut.day': 'ليوم {day}',
+  'l6.closeOut.planned': 'الدقائق المخططة',
+  'l6.closeOut.done': 'دقائق التركيز المنجزة',
+  'l6.closeOut.reviews': 'المراجعات المنجزة',
+  'l6.closeOut.left': 'لم تُنجز {min} دقيقة من المخطط. خطتك ومواعيد المراجعة لم تتغير.',
+  'l6.closeOut.optional': 'اختياري. يمكنك التخطي.',
+  'l6.closeOut.skip': 'تخطَّ',
+  'l6.closeOut.done.button': 'تم',
+  'l6.closeOut.note': 'يُحفظ على هذا الجهاز فقط.',
+  'l6.closeOut.prompt.went-well': 'ما الذي سار على ما يرام اليوم؟',
+  'l6.closeOut.prompt.got-in-the-way': 'ما الذي أعاقك اليوم؟',
+  'l6.closeOut.prompt.tomorrow-first': 'ما أول شيء تريد فعله غداً؟',
+  'l6.closeOut.prompt.felt-today': 'كيف كان شعورك بالدراسة اليوم؟',
+  'l6.closeOut.prompt.one-thing-learned': 'ما الشيء الذي تعلمته اليوم؟',
   'l6.savedSearch.saved': 'عمليات البحث المحفوظة',
   'l6.savedSearch.none': 'احفظ بحثاً لتجده مجدداً بنقرة واحدة.',
   'l6.savedSearch.saveThis': 'احفظ هذا البحث',
