@@ -246,6 +246,7 @@ import * as pagesIdGrants from '../server/handlers/pages/[id]/grants/route'
 import * as linkIndexDiagnostics from '../server/handlers/link-index/diagnostics/route'
 // L2: saved page templates (spec 04 PGS-006, PGS-123).
 import * as pagesNewSettings from '../server/handlers/pages/new-settings/route'
+import * as pagesGraphPath from '../server/handlers/pages/graph/shortest-path/route'
 import * as templatesRoute from '../server/handlers/templates/route'
 import * as templatesPackImport from '../server/handlers/templates/pack/import/route'
 import * as templatesPackExport from '../server/handlers/templates/pack/export/route'
@@ -996,6 +997,7 @@ add('pages/[id]/suggestions/[suggestionId]/reject', pagesIdSuggestionReject)
 add('pages/[id]/grants', pagesIdGrants)
 add('link-index/diagnostics', linkIndexDiagnostics)
 add('pages/new-settings', pagesNewSettings)
+add('pages/graph/path', pagesGraphPath)
 add('templates', templatesRoute)
 add('templates/pack/import', templatesPackImport)
 add('templates/pack/export', templatesPackExport)

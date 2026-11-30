@@ -24,6 +24,7 @@ import { ShortcutHelpOverlay } from './ShortcutHelpOverlay'
 import { BackupPlanPanel } from './BackupPlanPanel'
 import { GraphInsightsPanel } from './GraphInsightsPanel'
 import { GraphMetricsPanel } from './GraphMetricsPanel'
+import { PathFinderPanel } from './PathFinderPanel'
 import { StoragePressurePanel } from './StoragePressurePanel'
 import { PageSlugPanel } from './PageSlugPanel'
 import { WorkspaceHomePanel } from './WorkspaceHomePanel'
@@ -1061,6 +1062,11 @@ export function PageWorkspace() {
                   />
                   <GraphMetricsPanel
                     workspaceId={workspaceId}
+                    t={(key, params) => translator.t(key, params)}
+                  />
+                  <PathFinderPanel
+                    workspaceId={workspaceId}
+                    from={detail.page.id}
                     t={(key, params) => translator.t(key, params)}
                   />
                   <BackupPlanPanel t={(key, params) => translator.t(key, params)} />
