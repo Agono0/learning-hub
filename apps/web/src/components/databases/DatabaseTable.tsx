@@ -6,6 +6,7 @@ import {
   presentationWindow,
   presentationColumns,
   cellText,
+  gridCopyTsv,
   type DatabaseState,
   type QueryResult,
 } from '@learning-hub/core/databases/index'
@@ -177,6 +178,30 @@ export function DatabaseTable({
     e.preventDefault()
     moveCell(cell, step[0], step[1])
   }
+  // DBS-330: selected rows copy with their header; otherwise the focused cell.
+  const onCopy = (e: React.ClipboardEvent) => {
+    const target = e.target as HTMLElement
+    const editor = target.closest<HTMLInputElement | HTMLTextAreaElement>('input, textarea')
+    if (editor && editor.selectionStart !== editor.selectionEnd) return
+    const visible = columns.map((c) => c.property)
+    let text = ''
+    if (selected.length)
+      text = gridCopyTsv({
+        rows: result.rows.filter((r) => selected.includes(r.id)),
+        properties: visible,
+        header: true,
+        locale,
+      })
+    else {
+      const cell = target.closest<HTMLElement>('[data-cell]')
+      const row = result.rows.find((r) => r.id === cell?.dataset.rowId)
+      const property = visible.find((p) => p.id === cell?.dataset.propertyId)
+      if (row && property) text = gridCopyTsv({ rows: [row], properties: [property], locale })
+    }
+    if (!text) return
+    e.clipboardData.setData('text/plain', text)
+    e.preventDefault()
+  }
   const sortOf = (propertyId: string) => view.config.sorts.find((s) => s.propertyId === propertyId)
   const ariaSort = (propertyId: string) => {
     const sort = sortOf(propertyId)
@@ -199,6 +224,7 @@ export function DatabaseTable({
         className="max-h-[480px] max-w-full overflow-auto rounded-xl border border-neutral-300 dark:border-neutral-600"
         onScroll={(e) => setTop(e.currentTarget.scrollTop)}
         onPaste={(e) => grid.onPaste(e, anchor)}
+        onCopy={onCopy}
       >
         <table
           role="grid"
