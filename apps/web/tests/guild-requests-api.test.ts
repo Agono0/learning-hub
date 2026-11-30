@@ -102,7 +102,7 @@ describe('join requests', () => {
   it('reads an old pending request as expired and lets the person ask again', async () => {
     await R.POST(req({ action: 'request', guildId: gid, alias: 'tom' }))
     const { eq } = await import('drizzle-orm')
-    const schema = await import('@learning-hub/db/schema')
+    const schema = await import('@learning-hub/db')
     const row = db
       .getDb()
       .select()
