@@ -11,6 +11,7 @@ import { awardXp, cards, db, decks, getChatSession, gradeChatSession } from '@le
 import { FEYNMAN_GRADER, feynmanGradeSchema } from '@learning-hub/core'
 import { requireAI, AIUnavailableError } from '@/lib/ai'
 import { aiErrorResponse, readJson, withRoute } from '@/lib/api'
+import { buildFeynmanTranscript } from './transcript'
 
 const feynmanPostSchema = z.object({
   sessionId: z.number().int().positive('sessionId required'),
@@ -22,9 +23,13 @@ export const POST = withRoute(async (req: Request) => {
   const session = getChatSession(body.sessionId)
   if (!session) return Response.json({ error: 'session not found' }, { status: 404 })
 
-  const transcript = ((session.messages as { role: string; content: string }[]) ?? [])
-    .map((m) => `${m.role === 'user' ? 'Learner' : 'Student-questioner'}: ${m.content}`)
-    .join('\n')
+  const transcript = buildFeynmanTranscript(
+    (session.messages as { role: string; content: string }[]) ?? [],
+  )
+  // Nothing was said: do not spend a model call on an empty transcript.
+  if (transcript === '') {
+    return Response.json({ error: 'session has nothing to grade' }, { status: 400 })
+  }
 
   let ai
   try {
@@ -49,7 +54,7 @@ export const POST = withRoute(async (req: Request) => {
     const score = await ai.generateJSON({
       schema: feynmanGradeSchema,
       system: FEYNMAN_GRADER,
-      prompt: `Concept the learner was teaching: ${session.title ?? session.contextType ?? 'unknown'}\n\nTeach-back transcript:\n${transcript.slice(0, 16000)}`,
+      prompt: `Concept the learner was teaching: ${session.title ?? session.contextType ?? 'unknown'}\n\nTeach-back transcript:\n${transcript}`,
     })
 
     gradeChatSession(session.id, score as unknown as Record<string, unknown>)
