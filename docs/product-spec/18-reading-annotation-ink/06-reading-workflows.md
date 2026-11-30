@@ -103,29 +103,36 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. `pa
 - **Arabic and RTL:** Arabic author names and titles render with their own direction in the panel and in exports.
 
 ### RWF-005 Citation styles for export
-
 - **Parent / sub-features:** RWF-004.
-- **What it does:** A citation exports in a small set of styles, and the style list is explicit rather than pretending to cover every journal.
+- **What it does:** Citation styles for export. There is no citation code and no author or year data: a source row holds a kind, a title, an address and dates. The styles can be built only after those fields exist, and the first version can produce the title and address line honestly.
 - **Rules and edge cases:**
-  1. Styles offered: author-date (APA-like), numeric (IEEE-like), and a plain line with title, author, year and page.
-  2. A style that lacks a required field inserts a bracketed placeholder instead of dropping the field silently.
-  3. The style output is tested against fixed fixtures for 5 records per style.
-  4. A user can copy one citation or export all citations of a document.
-  5. Style names are described in plain words, not as official standards we do not fully implement.
-- **Data:** none.
-- **API and events:** `GET /api/sources/:id/citation?style=`.
-- **UI:** style picker with a preview line and a copy action.
+  1. Verified: the `sources` table has `title`, `url`, `kind` and `added_at` and nothing else that a citation needs (no author, year, publisher, page range or identifier); the page ingest reads a title from the page and the EPUB path reads a book title, but neither reads an author or a date (the page title reading and the EPUB metadata reading were read only for the title in earlier entries).
+  2. Verified: a highlight has no page, so a page in a citation cannot come from stored data.
+  3. Rule: the three styles stay as the entry says (author-date like, numeric like, plain line) and are named 'Author and year', 'Numbered' and 'Plain line' in the app, never with the name of an official standard.
+  4. Rule: required fields per style: Author and year needs author and year; Numbered needs author, title and year; Plain line needs a title only. A missing field is shown as `[author]`, `[year]` or `[page]` in the line, and the preview says 'N fields missing'.
+  5. Rule: a title only source (every source today) gives for the Plain line style: `Title. Address. Saved 2026-11-30.` The saved date is the `added_at` date in the user's time zone and is labeled 'Saved', never presented as a publication year.
+  6. Rule: fixed fixtures: 5 records per style in a core test file, with expected strings written by hand from the style's own rules in the spec (so the test checks the rule, not the code); the fixtures include a record with no author, a record with 7 authors (all names, never 'et al' unless the style says so), a title with a colon, a title in Arabic, and an address with a query string.
+  7. Rule: author names are stored as given and are not reformatted unless a 'given name, family name' split was stored; an unsplit name is printed as typed.
+  8. Rule: copy one citation copies the line as plain text; export all citations of a document writes a list in the chosen style, one per line, numbered for the Numbered style, in the order of first use in the notes (the order of highlight creation).
+  9. Rule: the style picker remembers the last style per user and shows the preview of the current source before copying.
+  10. Rule: the fields are edited on the source (author, year, publisher, page range) and an empty edit is allowed; nothing is fetched from a third party service to fill them (no new web fetching, no paid services).
+  11. Rule: citation text never includes the user's notes or highlights, only the source fields.
+- **Data:** Proposed columns on `sources` (migration 089 placeholder): `author` (text, the name as typed), `published_year` (integer 1 to 2100, nullable), `publisher` (text), `page_range` (text), `identifier` (text, a DOI or ISBN as typed, not checked).
+- **API and events:** Proposed pure `formatCitation(source, style)` and `formatCitationList(sources, style)` in core; `PATCH /api/reading/:id` accepts the new fields (the route exists; its schema was not read).
+- **UI:** Style picker, a preview line, copy button, export all button, an edit panel for the source fields, a missing fields count.
 - **Repo placement:** `packages/core/src/citations/styles.ts` (new), tests `packages/core/tests/citation-styles.test.ts` (new).
 - **Dependencies:** RWF-004.
 - **Acceptance:**
-  - [ ] Three styles are produced.
-  - [ ] A missing field shows a placeholder.
-  - [ ] Fixtures pass for 5 records per style.
-  - [ ] Copy and export both work.
-- **Test plan:** fixture comparison tests, manual copy.
-- **Sources:** our design; the styles are our own approximations and are described as such.
-- **Baseline:** `[ ]` no citation styles exist.
-- **Arabic and RTL:** an Arabic title inside an English style keeps its own direction with an isolation marker.
+  - [ ] Three styles are listed by plain names.
+  - [ ] A source with only a title gives the Plain line with the saved date and no invented author.
+  - [ ] A missing author shows `[author]` in the two author styles and a missing count in the preview.
+  - [ ] The 5 record fixtures per style pass.
+  - [ ] Export all numbers the Numbered style from 1 in highlight order.
+  - [ ] No field is filled from a web request.
+- **Test plan:** Tests (core, new; none exist): `plain_line_title_only_with_saved_date`, `author_year_missing_author_placeholder`, `author_year_missing_year_placeholder`, `numbered_missing_year_placeholder`, `style_fixture_1_to_5_author_year`, `style_fixture_1_to_5_numbered`, `style_fixture_1_to_5_plain`, `seven_authors_all_listed`, `title_with_colon_kept`, `arabic_title_kept_as_typed`, `address_with_query_string_kept`, `unsplit_author_printed_as_typed`, `export_all_numbered_from_1_in_highlight_order`, `saved_date_uses_user_time_zone`, `citation_never_contains_notes`; web: `preview_shows_missing_count`, `style_choice_remembered`.
+- **Sources:** `packages/db/src/schema.ts` (the `sources` table, lines 258 to 275, and the `highlights` table, lines 277 to 296), `packages/db/src/repos/reading.ts` (`listHighlights`, lines 215 to 226), `packages/core/src/reading.ts` (triage and `extractHighlightCandidates`, about lines 200 to 330), `apps/web/src/server/handlers/reading/highlights/route.ts` (all 88 lines) and `apps/web/src/server/handlers/export/route.ts` (lines 1 to 73, the deck export, the only export read); everything stated as stored is read from the schema, and no export of highlights or citations exists in the files read.
+- **Baseline:** `[ ]` no citation code and no author, year or page data exist (read); the source table holds a title, an address, a kind and dates; the first version can give the plain title line only.
+- **Arabic and RTL:** Author names and titles in Arabic are stored and printed as typed; the line keeps each name in its own direction by isolating each field (a bidi isolate around author and title is proposed and needs a visual test).
 
 ### RWF-006 Literature note from a source
 

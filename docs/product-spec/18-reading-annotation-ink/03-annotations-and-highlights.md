@@ -206,29 +206,37 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. `pa
 - **Arabic and RTL:** a cloze on Arabic text places the deletion without breaking the word's joined letters, checked in a fixture.
 
 ### ANN-009 Annotation export and citation line
-
 - **Parent / sub-features:** ANN-001, area 15.
-- **What it does:** Highlights and notes export as markdown, as a CSV of quotes, or as a citation list with page numbers, and each export records the source metadata.
+- **What it does:** Export of highlights and notes. Nothing exports highlights today. The stored data is thin: a highlight has text, a note, a triage state, a card link, a strength and two dates, and its source has only a kind, a title, an address and dates. The columns the entry promises (author, page, color) have nothing behind them.
 - **Rules and edge cases:**
-  1. Markdown export groups by document and puts the quote, note and a backlink on separate lines.
-  2. CSV columns are fixed: document, author, page, quote, note, color, created.
-  3. The citation line includes title, author, year and page when the metadata exists, and says "metadata incomplete" when it does not.
-  4. An export of a detached highlight includes the marker from ANN-002.
-  5. Export never includes highlights from documents the user cannot read.
-- **Data:** none.
-- **API and events:** `GET /api/highlights/export?format=`.
-- **UI:** export dialog with a format choice and a preview.
+  1. Verified `highlights` columns: `id`, `source_id`, `text` (required), `note` (optional), `triaged` (0 new, 1 kept, 2 discarded, by reading the triage function), `card_id`, `strength` (0 to 1, default 0.5), `last_reviewed_at`, `created_at`. There is no page, offset, color, document version or quote context column.
+  2. Verified `sources` columns: `id`, `kind` (pdf, epub, article, paste, youtube, markdown), `title`, `url`, `content` (the full extracted text), `priority`, `position` (reading position in percent), `status`, `added_at`, `last_read_at`. There is no author, year, publisher or page count column.
+  3. Verified: highlights are made by a heuristic that scores sentences of 30 to 400 characters by cue words and digits and keeps up to 8 by default (50 at most); a highlight is therefore a whole sentence copied as text, not a selected range with a location, so the page, and the detached marker of ANN-002, cannot be derived from what is stored (the text could be searched in the source content, which may match more than once).
+  4. Verified: `listHighlights` returns every row, or the rows of one source, with no user filter (the app is single user and local in the files read); the rule about unreadable documents has nothing to check today and stays as a test for when sharing exists.
+  5. Verified: the only export read is the deck export: `GET ?deckId=&format=txt|json` with a file name from the deck name; there is no export route that takes highlights.
+  6. Rule: the first export uses only stored fields. Markdown: `# <source title>` per document (kind and address on the next line), then per highlight a quote block with the text, the note on its own line prefixed `Note:`, and a line `Saved <date>`; highlights in `created_at` order; discarded ones (triage 2) are left out unless the user ticks 'include discarded'.
+  7. Rule: CSV columns are `source_title,source_kind,source_url,quote,note,state,saved_at` (the columns that exist); `author`, `page` and `color` are added only after the data exists (ANN-001 and RWF-005 add them); a blank column is never filled with a guess.
+  8. Rule: CSV quoting follows RFC 4180 (comma, quote, line feed, carriage return) and a cell that starts with `=`, `+`, `-`, `@` or a tab gets a leading single quote so a spreadsheet does not run it; the file is UTF-8 with a byte order mark so Arabic opens correctly in common spreadsheet tools (unverified here, needs a test).
+  9. Rule: the citation line uses the stored title and the address when the source has one, plus the saved date; it ends with the text 'metadata incomplete' while author and year are missing; it never invents an author from the page text.
+  10. Rule: a highlight whose text is not found in the source content any more (the source was edited or replaced) is exported with the note 'location not found'; the text is still exported.
+  11. Rule: an export of more than 500 highlights is built as a background job and the user is told when it is ready; below that it downloads at once.
+  12. Rule: the export header states the date, the filter (one source or all) and the count.
+- **Data:** No new column for the first version. Later fields (author, page, color) are added by ANN-001 and RWF-005 (migration 089 placeholder).
+- **API and events:** Proposed `GET /api/reading/highlights/export?format=md|csv&sourceId=&includeDiscarded=` (new; the list route exists).
+- **UI:** Export dialog with a format choice, a source filter, an include discarded box, a preview of the first 5 entries and a count.
 - **Repo placement:** `packages/core/src/annotations/export.ts` (new), tests `packages/core/tests/annotation-export.test.ts` (new).
 - **Dependencies:** ANN-002, area 15.
 - **Acceptance:**
-  - [ ] Markdown groups by document.
-  - [ ] CSV has the fixed columns.
-  - [ ] An incomplete citation says so.
-  - [ ] Denied documents are excluded.
-- **Test plan:** file comparison tests, manual export of 50 highlights.
-- **Sources:** our design; citation metadata is our own record, not a third party library. Citation research files for Zotero and Mendeley are quarantined and not used.
-- **Baseline:** `[ ]` no annotation export exists.
-- **Arabic and RTL:** markdown keeps Arabic text unescaped and the CSV is UTF-8 with a BOM for spreadsheet compatibility.
+  - [ ] The Markdown export of 3 sources puts each source's highlights under its own title.
+  - [ ] The CSV has exactly the 7 columns listed and quotes a quote that contains a comma and a line feed.
+  - [ ] A quote starting with `=` is written with a leading quote mark.
+  - [ ] A discarded highlight is left out unless the box is ticked.
+  - [ ] The citation line ends with 'metadata incomplete' for every source today.
+  - [ ] A highlight whose text left the source is exported with 'location not found'.
+- **Test plan:** Tests (core writer and route, new; none exist for highlights): `md_groups_by_source_title`, `md_note_line_prefixed`, `md_orders_by_created_at`, `md_leaves_out_discarded_by_default`, `md_includes_discarded_when_ticked`, `csv_seven_columns_exact`, `csv_quotes_comma_lf_cr`, `csv_formula_prefix`, `csv_utf8_bom_and_arabic_roundtrip`, `citation_line_metadata_incomplete_today`, `location_not_found_note`, `export_over_500_background_job`, `export_header_has_date_filter_count`; web: `dialog_preview_first_5`.
+- **Sources:** `packages/db/src/schema.ts` (the `sources` table, lines 258 to 275, and the `highlights` table, lines 277 to 296), `packages/db/src/repos/reading.ts` (`listHighlights`, lines 215 to 226), `packages/core/src/reading.ts` (triage and `extractHighlightCandidates`, about lines 200 to 330), `apps/web/src/server/handlers/reading/highlights/route.ts` (all 88 lines) and `apps/web/src/server/handlers/export/route.ts` (lines 1 to 73, the deck export, the only export read); everything stated as stored is read from the schema, and no export of highlights or citations exists in the files read.
+- **Baseline:** `[ ]` no export of highlights exists; the data has no author, page or color (read), highlights are whole sentences chosen by a heuristic, and the deck export is the only export route read; the claim in repo comments that this resurfacing copies another product is not used here.
+- **Arabic and RTL:** Arabic quotes are exported as stored; the Markdown keeps each quote as its own block so each takes its own direction when rendered (verified for blocks in the renderer); the CSV needs the byte order mark test.
 
 ### ANN-010 Shared annotations and permissions
 
