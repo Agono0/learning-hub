@@ -27,7 +27,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [x] The points maximum cannot be changed after the first submission.
 - **Test plan:** unit tests for the publish guard and the maximum rule; an access test for the draft link; a test that the maximum edit is refused after a submission.
 - **Sources:** our design; the rubric link restates LMS-074 and the project stage kind reads `courseProjectStages` from `packages/db/src/schema.ts`.
-- **Baseline:** `[x]` project stages and exam attempts existed; assignments as a record are `[x]` now.
+- **Baseline:** `[x]` project stages and exam attempts existed; assignments as a record did not.
 - **Arabic and RTL:** The assignment page reads right to left; instructions accept Arabic with mixed direction lines; the due time shows the zone label.
 
 ### LMS-091 Submitting work and knowing it arrived
@@ -49,13 +49,13 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Repo placement:** `packages/core/src/courses/submissions.ts` (`new`), storage via the media adapter from LMS-072.
 - **Dependencies:** LMS-090, LMS-072, REL-104.
 - **Acceptance:**
-  - [ ] The success screen shows the time and a receipt reference.
-  - [ ] A failed upload keeps the text.
-  - [ ] The stored submission has a checksum.
-  - [ ] A late submission is marked late and shown to the learner.
+  - [x] The success screen shows the time and a receipt reference.
+  - [x] A failed upload keeps the text.
+  - [x] The stored submission has a checksum.
+  - [x] A late submission is marked late and shown to the learner.
 - **Test plan:** unit tests for the caps and the checksum; a test with a failed upload asserting the draft survives; a test that a late submission sets the mark.
 - **Sources:** our design; the file rules restate LMS-072 and the storage adapter is marked unverified until chosen.
-- **Baseline:** `[ ]` no submission path exists.
+- **Baseline:** `[x]` no submission path existed; the path now exists.
 - **Arabic and RTL:** The composer reads right to left; file names in Arabic keep direction; the receipt reference is shown in Latin characters.
 
 ### LMS-092 A receipt a learner can quote
@@ -77,13 +77,13 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Repo placement:** `packages/core/src/courses/receipts.ts` (`new`).
 - **Dependencies:** LMS-091, SOC-605, REL-601.
 - **Acceptance:**
-  - [ ] The reference is unique and encodes no ids.
-  - [ ] The receipt shows the fields the learner saw at submit time.
-  - [ ] Only the learner and the course teachers can open it.
-  - [ ] A deleted submission shows a deletion receipt with a date.
+  - [x] The reference is unique and encodes no ids.
+  - [x] The receipt shows the fields the learner saw at submit time.
+  - [x] Only the learner and the course teachers can open it.
+  - [x] A deleted submission shows a deletion receipt with a date.
 - **Test plan:** a uniqueness test over generated references; a test that the reference does not decode to ids; an access test across three users.
 - **Sources:** our design; the retention rule restates REL-601.
-- **Baseline:** `[ ]` no receipt exists.
+- **Baseline:** `[x]` no receipt existed; the receipt now exists.
 - **Arabic and RTL:** The receipt page reads right to left; the reference is shown left to right; times use locale digits.
 
 ### LMS-093 Resubmission and which version counts
