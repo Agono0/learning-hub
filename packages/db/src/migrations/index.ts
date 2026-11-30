@@ -75,6 +75,7 @@ import { plansUsageMigration } from './042-plans-usage'
 import { planLifecycleMigration } from './043-plan-lifecycle'
 import { workspaceAdminMigration } from './048-workspace-admin'
 import { userSessionsMigration } from './088-user-sessions'
+import { fileScanStatesMigration } from './089-file-scan-states'
 import { pagesWorkspacesMigration } from './044-pages-workspaces'
 
 import { databasesMigration } from './047-databases'
@@ -144,6 +145,7 @@ export const MIGRATIONS: readonly Migration[] = [
   noteSystemMigration,
   vaultFilesCanvasesMigration,
   userSessionsMigration,
+  fileScanStatesMigration,
   spatialAttemptsMigration,
   dualCodingSketchesMigration,
 ]
