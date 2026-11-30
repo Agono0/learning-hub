@@ -74,6 +74,16 @@ export const en: Record<string, string> = {
   'threads.panel.reply': 'Reply',
   'threads.panel.reply-failed': 'That reply did not send. Your text is still here.',
   'threads.panel.action-failed': 'That change did not save.',
+  'access.panel.title': 'People asking for access',
+  'access.panel.empty': 'Nobody is waiting for access.',
+  'access.panel.loading': 'Loading access requests',
+  'access.panel.failed': 'The access requests could not be loaded.',
+  'access.panel.approve': 'Approve',
+  'access.panel.deny': 'Deny',
+  'access.panel.approved': 'Approved',
+  'access.panel.denied': 'Denied',
+  'access.panel.action-failed': 'That decision did not save.',
+  'access.panel.note': 'Why they are asking',
 }
 
 export const ar: Record<string, string> = {
@@ -146,4 +156,14 @@ export const ar: Record<string, string> = {
   'threads.panel.reply': 'رد',
   'threads.panel.reply-failed': 'لم يرسل الرد. نصك ما زال هنا.',
   'threads.panel.action-failed': 'لم يحفظ هذا التغيير.',
+  'access.panel.title': 'أشخاص يطلبون الوصول',
+  'access.panel.empty': 'لا أحد ينتظر الوصول.',
+  'access.panel.loading': 'جار تحميل طلبات الوصول',
+  'access.panel.failed': 'تعذر تحميل طلبات الوصول.',
+  'access.panel.approve': 'وافق',
+  'access.panel.deny': 'ارفض',
+  'access.panel.approved': 'موافق عليه',
+  'access.panel.denied': 'مرفوض',
+  'access.panel.action-failed': 'لم يحفظ هذا القرار.',
+  'access.panel.note': 'سبب الطلب',
 }

@@ -17,6 +17,7 @@ import { DiscussionFooter } from './DiscussionFooter'
 import { ShareDialog } from './ShareDialog'
 import { SuggestionPanel } from './SuggestionPanel'
 import { ThreadPanel } from './ThreadPanel'
+import { AccessRequestPanel } from './AccessRequestPanel'
 import { LivePreviewEditor } from './editor/LivePreviewEditor'
 import type { LivePreviewEditorHandle } from './editor/contract'
 import { editorRenderers } from './editor/renderers'
@@ -994,6 +995,11 @@ export function PageWorkspace() {
                     pageId={detail.page.id}
                     open={shareOpen}
                     onClose={() => setShareOpen(false)}
+                  />
+                  <AccessRequestPanel
+                    workspaceId={workspaceId}
+                    pageId={detail.page.id}
+                    t={(key, params) => translator.t(key, params)}
                   />
                   <ThreadPanel
                     workspaceId={workspaceId}

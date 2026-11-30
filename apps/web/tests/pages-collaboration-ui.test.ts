@@ -15,6 +15,10 @@ import {
 import { filterMentions, mentionQuery } from '../src/components/pages/MentionPicker'
 import { SuggestionPanelView, type SuggestionRow } from '../src/components/pages/SuggestionPanel'
 import { ThreadPanelView, type CommentThreadRow } from '../src/components/pages/ThreadPanel'
+import {
+  AccessRequestPanelView,
+  type AccessRequestRow,
+} from '../src/components/pages/AccessRequestPanel'
 
 const noop = () => undefined
 
@@ -336,5 +340,61 @@ describe('thread panel', () => {
     const html = render({ error: 'The comments on the text could not be loaded.' })
     expect(html).toContain('role="alert"')
     expect(html).not.toContain('No comments on the text yet.')
+  })
+})
+
+describe('access request panel', () => {
+  const request = (over: Partial<AccessRequestRow> = {}): AccessRequestRow => ({
+    id: 'r1',
+    pageId: 'p1',
+    userId: 'Sara',
+    level: 'comment',
+    note: 'I need to add the meeting notes.',
+    state: 'open',
+    createdAt: Date.now(),
+    decidedBy: null,
+    decidedAt: null,
+    ...over,
+  })
+
+  const render = (over: {
+    requests?: AccessRequestRow[]
+    loading?: boolean
+    error?: string | null
+  }) =>
+    renderToStaticMarkup(
+      React.createElement(AccessRequestPanelView, {
+        requests: over.requests ?? [],
+        loading: over.loading ?? false,
+        error: over.error ?? null,
+        busyId: null,
+        onDecide: noop,
+      }),
+    )
+
+  it('shows the empty state and the loading line', () => {
+    expect(render({})).toContain('Nobody is waiting for access.')
+    expect(render({ loading: true })).toContain('Loading access requests')
+  })
+
+  it('lists who is asking, what level and why, with both decisions', () => {
+    const html = render({ requests: [request()] })
+    expect(html).toContain('Sara')
+    expect(html).toContain('Can comment')
+    expect(html).toContain('I need to add the meeting notes.')
+    expect(html).toContain('Approve')
+    expect(html).toContain('Deny')
+  })
+
+  it('stops offering a decision once the request is decided', () => {
+    const html = render({ requests: [request({ state: 'approved' })] })
+    expect(html).toContain('Approved')
+    expect(html).not.toContain('Approve</button>')
+  })
+
+  it('shows a failed load instead of an empty list', () => {
+    const html = render({ error: 'The access requests could not be loaded.' })
+    expect(html).toContain('role="alert"')
+    expect(html).not.toContain('Nobody is waiting for access.')
   })
 })
