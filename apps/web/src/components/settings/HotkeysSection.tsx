@@ -165,7 +165,7 @@ export function HotkeysSection() {
             const preset = getPreset(e.target.value)
             if (preset) setOverrides(preset.build(defs))
           }}
-          className="rounded-lg border border-neutral-200 bg-transparent px-2 py-1 dark:border-(--hub-border)"
+          className="rounded-lg border border-neutral-200 bg-transparent px-2 py-1 [@media(pointer:coarse)]:min-h-11 dark:border-(--hub-border)"
         >
           {HOTKEY_PRESETS.map((p) => (
             <option key={p.id} value={p.id} title={t(p.descriptionKey)}>
@@ -183,7 +183,7 @@ export function HotkeysSection() {
         onChange={(e) => setFilter(e.target.value)}
         placeholder={t('hotkeys.search')}
         aria-label={t('hotkeys.search')}
-        className="w-full rounded-lg border border-neutral-200 bg-transparent px-3 py-2 text-sm dark:border-(--hub-border)"
+        className="w-full rounded-lg border border-neutral-200 bg-transparent px-3 py-2 text-sm [@media(pointer:coarse)]:min-h-11 dark:border-(--hub-border)"
       />
       {rows.length === 0 && <p className="text-sm text-tertiary">{t('hotkeys.noResults')}</p>}
       <ul className="divide-y divide-neutral-200 text-sm dark:divide-(--hub-border)">
