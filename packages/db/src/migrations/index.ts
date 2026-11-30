@@ -86,6 +86,7 @@ import { socialLimitsMigration } from './148-social-limits'
 import { copyrightMigration } from './149-copyright'
 import { communityItemsMigration } from './150-community-items'
 import { communityCopiesMigration } from './151-community-copies'
+import { communityReportsMigration } from './152-community-reports'
 import type { Migration } from './runner'
 import { plansUsageMigration } from './042-plans-usage'
 import { planLifecycleMigration } from './043-plan-lifecycle'
@@ -186,6 +187,7 @@ export const MIGRATIONS: readonly Migration[] = [
   copyrightMigration,
   communityItemsMigration,
   communityCopiesMigration,
+  communityReportsMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

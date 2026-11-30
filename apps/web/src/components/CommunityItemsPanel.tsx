@@ -41,12 +41,25 @@ export interface CopyView {
   createdAt: number
 }
 
+export interface ReportRowView {
+  id: string
+  itemId: string
+  reporter: string | null
+  reasonCode: string
+  note: string | null
+  state: 'open' | 'unfounded' | 'upheld'
+  createdAt: number
+  updatedAt: number
+}
+
 export interface CommunityItemsView {
   canReview: boolean
   listed: CommunityItemView[]
   item: CommunityItemView | null
   queue: CommunityItemView[] | null
   copies: CopyView[]
+  reportCount: number
+  reports: ReportRowView[] | null
 }
 
 /** One plain line for an API refusal. The server names the rule, the panel words it. */
@@ -67,6 +80,9 @@ export function communityErrorKey(code: unknown, detail?: { cardIndex?: number }
   if (code === 'not_listed') return 'l9.community.err.notListed'
   if (code === 'library_full') return 'l9.community.err.libraryFull'
   if (code === 'not_copier') return 'l9.community.err.notCopier'
+  if (code === 'note_required') return 'l9.community.err.note'
+  if (code === 'too_many_unfounded') return 'l9.community.err.unfounded'
+  if (code === 'already_closed') return 'l9.community.err.closed'
   if (code === 'suspended') return 'l9.community.err.suspended'
   return 'l9.community.err.generic'
 }
@@ -98,12 +114,14 @@ export function ItemRow({
   mine,
   onUnshare,
   onCopy,
+  onReport,
 }: {
   item: CommunityItemView
   t: Translator
   mine: boolean
   onUnshare: (id: string) => void
   onCopy?: (id: string) => void
+  onReport?: (id: string) => void
 }) {
   return (
     <li
@@ -132,6 +150,11 @@ export function ItemRow({
         {!mine && onCopy ? (
           <Button type="button" onClick={() => onCopy(item.id)}>
             {t.t('l9.community.copy')}
+          </Button>
+        ) : null}
+        {!mine && onReport ? (
+          <Button type="button" variant="secondary" onClick={() => onReport(item.id)}>
+            {t.t('l9.community.report')}
           </Button>
         ) : null}
       </div>
@@ -201,6 +224,9 @@ export function CommunityItemsPanel({
   const [rights, setRights] = useState(false)
   const [cardsText, setCardsText] = useState('')
   const [reason, setReason] = useState('other')
+  const [reportTarget, setReportTarget] = useState<string | null>(null)
+  const [reportReason, setReportReason] = useState('wrong_answers')
+  const [reportNote, setReportNote] = useState('')
   const [view, setView] = useState<CommunityItemsView | null>(null)
   const [state, setState] = useState<'loading' | 'error' | 'ok'>('loading')
   const [note, setNote] = useState<string | null>(null)
@@ -346,10 +372,67 @@ export function CommunityItemsPanel({
                   onCopy={(id) =>
                     void post({ action: 'copy', id, deckId: `deck_${id}` }, 'l9.community.copied')
                   }
+                  onReport={(id) => setReportTarget(id)}
                 />
               ))}
             </ul>
           )}
+
+          {reportTarget ? (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault()
+                void post(
+                  {
+                    action: 'report',
+                    id: reportTarget,
+                    reason: reportReason,
+                    note: reportNote,
+                  },
+                  'l9.community.reported',
+                )
+                setReportTarget(null)
+                setReportNote('')
+              }}
+              className="space-y-2 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 backdrop-blur"
+            >
+              <p className="text-sm font-medium">{t.t('l9.community.reportTitle')}</p>
+              <div className="flex flex-wrap items-end gap-2">
+                <label className="space-y-1 text-xs text-faint">
+                  {t.t('l9.community.reason')}
+                  <select
+                    value={reportReason}
+                    onChange={(e) => setReportReason(e.target.value)}
+                    className="rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
+                  >
+                    <option value="wrong_answers">{t.t('l9.community.reportReason.wrong')}</option>
+                    <option value="copied_content">
+                      {t.t('l9.community.reportReason.copied')}
+                    </option>
+                    <option value="offensive">{t.t('l9.community.reportReason.offensive')}</option>
+                    <option value="spam">{t.t('l9.community.reportReason.spam')}</option>
+                    <option value="other">{t.t('l9.community.reportReason.other')}</option>
+                  </select>
+                </label>
+                <label className="min-w-0 flex-1 space-y-1 text-xs text-faint">
+                  {t.t('l9.community.reportNote')}
+                  <input
+                    value={reportNote}
+                    onChange={(e) => setReportNote(e.target.value)}
+                    className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
+                    autoComplete="off"
+                  />
+                </label>
+                <Button type="submit" disabled={busy}>
+                  {t.t('l9.community.report')}
+                </Button>
+                <Button type="button" variant="secondary" onClick={() => setReportTarget(null)}>
+                  {t.t('l9.community.cancel')}
+                </Button>
+              </div>
+              <p className="text-xs text-faint">{t.t('l9.community.reportNote2')}</p>
+            </form>
+          ) : null}
 
           <CopiesSection
             copies={view.copies}
@@ -391,6 +474,24 @@ export function CommunityItemsPanel({
                         {item.author} · {item.language} ·{' '}
                         {t.t('l9.community.cards').replace('{n}', String(item.cards.length))}
                       </p>
+                      {item.id === view.item?.id && view.reportCount > 0 ? (
+                        <div className="space-y-1">
+                          <p className="text-xs text-faint">
+                            {t
+                              .t('l9.community.reportCount')
+                              .replace('{n}', String(view.reportCount))}
+                          </p>
+                          <ul className="space-y-1">
+                            {(view.reports ?? []).map((r) => (
+                              <li key={r.id} className="text-xs text-faint">
+                                {r.reporter ?? ''} ·{' '}
+                                {t.t(`l9.community.reportReason.${r.reasonCode}`)}
+                                {r.state === 'open' ? null : ` · ${r.state}`}
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      ) : null}
                       <div className="flex flex-wrap gap-2">
                         <Button
                           type="button"

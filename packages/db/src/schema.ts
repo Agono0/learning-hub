@@ -5040,3 +5040,22 @@ export const communityCopies = table(
   (t) => [index('community_copies_item_idx').on(t.itemId, t.copier)],
 )
 export type CommunityCopyRow = typeof communityCopies.$inferSelect
+
+/** One report of a listed item per person, kept for the life of the item (SOC-707). */
+export const communityReports = table(
+  'community_reports',
+  {
+    id: text('id').primaryKey(),
+    itemId: text('item_id').notNull(),
+    reporter: text('reporter').notNull(),
+    reasonCode: text('reason_code').notNull(),
+    note: text('note'),
+    state: text('state').$type<'open' | 'unfounded' | 'upheld'>().notNull(),
+    createdAt: integer('created_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+    decidedAt: integer('decided_at'),
+    decidedBy: text('decided_by'),
+  },
+  (t) => [index('community_reports_item_idx').on(t.itemId, t.state)],
+)
+export type CommunityReportRow = typeof communityReports.$inferSelect

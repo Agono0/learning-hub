@@ -153,6 +153,55 @@ describe('community items API', () => {
     ).toBe(200)
   })
 
+  it('files one report per person, hides the item at three, and keeps the reporter to reviewers', async () => {
+    const made = await R.POST(
+      req({
+        action: 'share',
+        guildId: gid,
+        alias: 'ann',
+        kind: 'deck',
+        language: 'en',
+        rightsConfirmed: true,
+        cards,
+      }),
+    )
+    const id = ((await made.json()) as { item: { id: string } }).item.id
+    await R.POST(
+      req({ action: 'review', guildId: gid, alias: 'lea', id, decision: 'list', reason: 'other' }),
+    )
+    expect(
+      (await R.POST(req({ action: 'report', guildId: gid, alias: 'sam', id, reason: 'other' })))
+        .status,
+    ).toBe(400)
+    const first = await R.POST(
+      req({ action: 'report', guildId: gid, alias: 'sam', id, reason: 'spam' }),
+    )
+    expect(first.status).toBe(200)
+    const second = await R.POST(
+      req({ action: 'report', guildId: gid, alias: 'sam', id, reason: 'offensive' }),
+    )
+    expect(((await second.json()) as { openCount: number }).openCount).toBe(1)
+    await R.POST(req({ action: 'report', guildId: gid, alias: 'kim', id, reason: 'spam' }))
+    const third = await R.POST(
+      req({ action: 'report', guildId: gid, alias: 'jo', id, reason: 'wrong_answers' }),
+    )
+    const body = (await third.json()) as { hidden: boolean; authorNotice: string | null }
+    expect(body.hidden).toBe(true)
+    expect(body.authorNotice).toBe('under_review')
+    const listed = (await (
+      await R.GET(new Request(`http://x/api?guildId=${gid}&alias=lea&language=en`))
+    ).json()) as { listed: { id: string }[] }
+    expect(listed.listed.map((i) => i.id)).not.toContain(id)
+    const mine = (await (
+      await R.GET(new Request(`http://x/api?guildId=${gid}&alias=ann&language=en&id=${id}`))
+    ).json()) as { reports: unknown }
+    expect(mine.reports).toBeNull()
+    const asReviewer = (await (
+      await R.GET(new Request(`http://x/api?guildId=${gid}&alias=lea&language=en&id=${id}`))
+    ).json()) as { reports: { reporter: string | null }[] }
+    expect(asReviewer.reports![0]!.reporter).not.toBeNull()
+  })
+
   it('refuses an update that drops an answer, and sends a pushed update back to review', async () => {
     const again = await R.POST(
       req({

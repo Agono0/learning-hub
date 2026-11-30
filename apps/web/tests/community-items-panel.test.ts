@@ -34,6 +34,8 @@ describe('communityErrorKey', () => {
     expect(communityErrorKey('blocked_card')).toBe('l9.community.err.blocked')
     expect(communityErrorKey('self_review')).toBe('l9.community.err.self')
     expect(communityErrorKey('not_reviewable')).toBe('l9.community.err.state')
+    expect(communityErrorKey('note_required')).toBe('l9.community.err.note')
+    expect(communityErrorKey('too_many_unfounded')).toBe('l9.community.err.unfounded')
     expect(communityErrorKey(undefined)).toBe('l9.community.err.generic')
   })
 })
@@ -55,6 +57,19 @@ describe('ItemRow', () => {
     expect(mine).toContain(t.t('l9.community.unshare'))
     const theirs = html(React.createElement(ItemRow, { item, t, mine: false, onUnshare: () => {} }))
     expect(theirs).not.toContain(t.t('l9.community.unshare'))
+  })
+
+  it('offers a report to anyone who is not the author', () => {
+    const theirs = html(
+      React.createElement(ItemRow, {
+        item,
+        t,
+        mine: false,
+        onUnshare: () => {},
+        onReport: () => {},
+      }),
+    )
+    expect(theirs).toContain(t.t('l9.community.report'))
   })
 
   it('offers a copy to anyone who is not the author', () => {

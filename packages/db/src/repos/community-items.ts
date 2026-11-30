@@ -20,6 +20,7 @@ import {
 } from '@learning-hub/core/community'
 import { getDb, type LearningHubDB } from '../index'
 import { communityItems, communityReviews } from '../schema'
+import { hiddenByReports } from './community-reports'
 
 export type CommunityError = ItemError | { code: 'not_found' } | { code: 'not_author' }
 
@@ -149,8 +150,9 @@ export function listedItems(language: string | null, database?: LearningHubDB): 
     .from(communityItems)
     .orderBy(desc(communityItems.updatedAt))
     .all()
-    .filter((r) => isListed(r.state))
+    .filter((r) => isListed(r.state as ItemState))
     .filter((r) => (language ? r.language === language : true))
+    .filter((r) => !hiddenByReports(r.id, db))
   return rows.map(toView)
 }
 

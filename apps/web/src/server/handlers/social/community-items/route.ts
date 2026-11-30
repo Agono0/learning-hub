@@ -8,8 +8,12 @@
 import { z } from 'zod'
 import {
   canReadLog,
+  closeReport,
   copyItem,
   copiesOf,
+  fileReport,
+  openReports,
+  reportsForItem,
   setCreditVisible,
   itemFor,
   listedItems,
@@ -60,6 +64,21 @@ const bodySchema = z.discriminatedUnion('action', [
   }),
   z.object({ action: z.literal('credit'), alias, id: itemId, visible: z.boolean() }),
   z.object({
+    action: z.literal('report'),
+    guildId,
+    alias,
+    id: itemId,
+    reason: z.string().trim().min(1).max(40),
+    note: z.string().max(400).optional(),
+  }),
+  z.object({
+    action: z.literal('report_outcome'),
+    guildId,
+    alias,
+    reportId: z.string().min(1).max(64),
+    outcome: z.enum(['unfounded', 'upheld']),
+  }),
+  z.object({
     action: z.literal('review'),
     guildId,
     alias,
@@ -88,6 +107,9 @@ const STATUS: Record<string, number> = {
   not_listed: 409,
   not_copier: 403,
   library_full: 409,
+  note_required: 400,
+  too_many_unfounded: 429,
+  already_closed: 409,
 }
 
 function newId(): string {
@@ -109,6 +131,8 @@ export const GET = withRoute(async (req: Request) => {
     listed: listedItems(language || null),
     item: id ? itemFor(id) : null,
     copies: who ? copiesOf(who) : [],
+    reportCount: id ? openReports(id) : 0,
+    reports: canReview && id ? reportsForItem(id, 'reviewer') : null,
     queue: canReview ? reviewQueue() : null,
   })
 })
@@ -145,7 +169,9 @@ export const POST = withRoute(async (req: Request) => {
     return res.ok ? Response.json({ ok: true, item: res.item }) : fail(res.error)
   }
   if (body.action === 'update') {
-    const blocked = guardWrite({ guildId: body.guildId, alias: body.alias, action: 'publish' })
+    // Pushing an update to an item already shared is not a new publish, so the hourly publish
+    // counter does not apply; a suspension still blocks it.
+    const blocked = suspensionRefusal(body.guildId, body.alias, now)
     if (blocked) return refuse(blocked)
     const res = pushUpdate({ id: body.id, author: body.alias, cards: body.cards }, now)
     return res.ok ? Response.json({ ok: true, item: res.item }) : fail(res.error)
@@ -167,8 +193,32 @@ export const POST = withRoute(async (req: Request) => {
     const res = setCreditVisible({ id: body.id, copier: body.alias, visible: body.visible })
     return res.ok ? Response.json({ ok: true }) : fail(res.error)
   }
+  if (body.action === 'report') {
+    const blocked = guardWrite({ guildId: body.guildId, alias: body.alias, action: 'report' })
+    if (blocked) return refuse(blocked)
+    const over = limitRefusal(body.alias, 'report', now)
+    if (over) return refuse(over)
+    const res = fileReport(
+      { itemId: body.id, reporter: body.alias, reason: body.reason, note: body.note },
+      now,
+    )
+    return res.ok
+      ? Response.json({
+          ok: true,
+          report: res.report,
+          updated: res.updated,
+          openCount: res.openCount,
+          hidden: res.hidden,
+          authorNotice: res.authorNotice,
+        })
+      : fail(res.error)
+  }
   if (!canReadLog(body.guildId, body.alias)) {
     return fail({ code: 'not_moderator' })
+  }
+  if (body.action === 'report_outcome') {
+    const res = closeReport({ id: body.reportId, reviewer: body.alias, outcome: body.outcome }, now)
+    return res.ok ? Response.json({ ok: true, report: res.report }) : fail(res.error)
   }
   const res = reviewItem(
     {
