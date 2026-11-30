@@ -20,6 +20,7 @@ import { createLowPolyCharacter, type CharacterInstance } from './LowPolyCharact
 import { createLowPolyCompanion, type CompanionInstance } from './LowPolyCompanion'
 import { decorPalette } from './decor-palette'
 import { capDecorLights } from './decor-lights'
+import { plotGrowth } from './plot-stage'
 import { createLowPolyDecor, type DecorInstance } from './LowPolyDecor'
 import { createAtmosphere, type Atmosphere } from './WorldAtmosphere'
 import { resolveWorldMood, type WorldMoodPreset } from './WorldMood'
@@ -337,13 +338,15 @@ export class WorldSceneManager {
     plots: Array<{ treeType: string; posX: number; posZ: number; growthStage?: string }>,
   ) {
     while (this.plantedTreesGroup.children.length > 0) {
-      this.plantedTreesGroup.remove(this.plantedTreesGroup.children[0]!)
+      const old = this.plantedTreesGroup.children[0]!
+      this.plantedTreesGroup.remove(old)
+      disposeObject3D(old)
     }
 
     plots.forEach((p) => {
       const tree = createLowPolyTree({
         type: p.treeType,
-        growthProgress: p.growthStage === 'sapling' ? 0.3 : 1.0,
+        growthProgress: plotGrowth(p.growthStage),
       })
       tree.position.set(p.posX, 0.3, p.posZ)
       this.plantedTreesGroup.add(tree)
@@ -772,6 +775,7 @@ export class WorldSceneManager {
       this.activeTimer.dispose()
     }
     for (const d of this.decorInstances) d.dispose()
+    for (const t of [...this.plantedTreesGroup.children]) disposeObject3D(t)
     this.atmosphere.dispose()
     if (this.companion) this.companion.dispose()
 
