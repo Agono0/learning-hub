@@ -15,8 +15,15 @@ const FALLBACK: Record<string, string> = {
   'metrics.pairs': '{count} pairs',
   'metrics.singletons': '{count} pages on their own',
   'metrics.bridges': 'Pages that hold the graph together',
-  'metrics.bridges-too-small': 'Too few pages to look for bridge pages yet.',
+  'metrics.bridges-definition':
+    'A bridge page is one whose removal splits the graph into more separate groups.',
+  'metrics.bridges-too-small': 'Bridge pages need at least {min} pages in the graph.',
   'metrics.bottlenecks': 'Pages most paths run through',
+  'metrics.bottlenecks-definition':
+    'Ranked by the share of shortest paths between other pages that run through the page.',
+  'metrics.bridge-row': 'removal adds {count} groups',
+  'metrics.bottleneck-row': 'rank {rank}, {share} of the shortest paths',
+  'metrics.open-page': 'Open',
   'metrics.orphans': 'Pages with no links',
   'metrics.broken': 'Pages with broken links',
   'metrics.cross': 'Pairs worth linking across topics',
@@ -138,12 +145,14 @@ export function GraphMetricsView({
   report = null,
   onOpenReport,
   onCloseReport,
+  onOpenPage,
   t = t0,
 }: {
   data: GraphMetricsPayload
   report?: GraphReport | null
   onOpenReport?: (kind: GraphReportKind) => void
   onCloseReport?: () => void
+  onOpenPage?: (pageId: string) => void
   t?: Translate
 }) {
   const { metrics } = data
@@ -188,25 +197,57 @@ export function GraphMetricsView({
       </p>
 
       <h3 className="mt-4 text-xs font-medium">{t('metrics.bridges')}</h3>
+      <p className="mt-1 text-xs opacity-60">{t('metrics.bridges-definition')}</p>
       {'tooSmall' in data.bridges ? (
-        <p className="mt-1 text-xs opacity-60">{t('metrics.bridges-too-small')}</p>
+        <p className="mt-1 text-xs opacity-60">
+          {t('metrics.bridges-too-small', { min: data.minPagesForBridges })}
+        </p>
       ) : data.bridges.length === 0 ? (
         <p className="mt-1 text-xs opacity-60">{t('metrics.none')}</p>
       ) : (
         <ul className="mt-1 space-y-1 text-xs">
           {data.bridges.slice(0, 10).map((b) => (
-            <li key={b.id}>{`${b.id}: +${b.componentsAdded}`}</li>
+            <li key={b.id} className="flex items-center gap-2">
+              <span>{b.id}</span>
+              <span className="opacity-70">
+                {t('metrics.bridge-row', { count: b.componentsAdded })}
+              </span>
+              {onOpenPage ? (
+                <button
+                  type="button"
+                  className="min-h-9 underline"
+                  onClick={() => onOpenPage(b.id)}
+                >
+                  {t('metrics.open-page')}
+                </button>
+              ) : null}
+            </li>
           ))}
         </ul>
       )}
 
       <h3 className="mt-4 text-xs font-medium">{t('metrics.bottlenecks')}</h3>
+      <p className="mt-1 text-xs opacity-60">{t('metrics.bottlenecks-definition')}</p>
       {data.bottlenecks.length === 0 ? (
         <p className="mt-1 text-xs opacity-60">{t('metrics.none')}</p>
       ) : (
         <ul className="mt-1 space-y-1 text-xs">
           {data.bottlenecks.map((b) => (
-            <li key={b.id}>{`${b.title || b.id}: ${pct(b.share)}`}</li>
+            <li key={b.id} className="flex items-center gap-2">
+              <span>{b.title || b.id}</span>
+              <span className="opacity-70">
+                {t('metrics.bottleneck-row', { rank: b.rank, share: pct(b.share) })}
+              </span>
+              {onOpenPage ? (
+                <button
+                  type="button"
+                  className="min-h-9 underline"
+                  onClick={() => onOpenPage(b.id)}
+                >
+                  {t('metrics.open-page')}
+                </button>
+              ) : null}
+            </li>
           ))}
         </ul>
       )}
@@ -264,9 +305,11 @@ export function GraphMetricsView({
 /** The panel as the app mounts it: one read of the metrics route. */
 export function GraphMetricsPanel({
   workspaceId = '',
+  onOpenPage,
   t,
 }: {
   workspaceId?: string
+  onOpenPage?: (pageId: string) => void
   t?: Translate
 }) {
   const translate = t ?? t0
@@ -314,6 +357,7 @@ export function GraphMetricsPanel({
       report={report}
       onOpenReport={(kind) => void openReport(kind)}
       onCloseReport={() => setReport(null)}
+      onOpenPage={onOpenPage}
       t={translate}
     />
   )

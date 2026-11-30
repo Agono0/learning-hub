@@ -56,15 +56,33 @@ describe('graph metrics panel', () => {
     expect(html).toContain('3 pages on their own')
   })
 
-  it('lists the bridge pages and the bottlenecks', () => {
+  it('states the bridge and bottleneck definitions in one line each', () => {
     const html = render()
-    expect(html).toContain('page-b: +2')
-    expect(html).toContain('Paths: 42%')
+    expect(html).toContain(
+      'A bridge page is one whose removal splits the graph into more separate groups.',
+    )
+    expect(html).toContain(
+      'Ranked by the share of shortest paths between other pages that run through the page.',
+    )
   })
 
-  it('says when the graph is too small for bridges', () => {
+  it('lists the bridge pages and the bottlenecks with the measure that placed each row', () => {
+    const html = render()
+    expect(html).toContain('page-b')
+    expect(html).toContain('removal adds 2 groups')
+    expect(html).toContain('rank 1, 42% of the shortest paths')
+  })
+
+  it('opens a row as a page when the panel can open pages', () => {
+    const html = renderToStaticMarkup(
+      React.createElement(GraphMetricsView, { data: base, onOpenPage: () => {} }),
+    )
+    expect(html).toContain('Open')
+  })
+
+  it('says when the graph is too small for bridges and names the size it needs', () => {
     expect(render({ ...base, bridges: { tooSmall: true } })).toContain(
-      'Too few pages to look for bridge pages yet.',
+      'Bridge pages need at least 10 pages in the graph.',
     )
   })
 

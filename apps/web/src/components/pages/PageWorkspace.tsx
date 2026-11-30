@@ -1063,6 +1063,7 @@ export function PageWorkspace() {
                   />
                   <GraphMetricsPanel
                     workspaceId={workspaceId}
+                    onOpenPage={(id) => void openPage(id)}
                     t={(key, params) => translator.t(key, params)}
                   />
                   <PathFinderPanel
