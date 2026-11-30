@@ -1,6 +1,7 @@
 import * as databaseChartRoute from '../server/handlers/databases/[id]/chart/route'
 import * as l5WorkspaceTokensRoute from '../server/handlers/workspace/tokens/route'
 import * as l5WorkspaceRegionRoute from '../server/handlers/workspace/region/route'
+import * as l5VaultLogPolicyRoute from '../server/handlers/vault/log-policy/route'
 import * as l5WorkspaceTokensRotateRoute from '../server/handlers/workspace/tokens/rotate/route'
 import * as l5WorkspaceTokensRevokeRoute from '../server/handlers/workspace/tokens/revoke/route'
 /**
@@ -909,3 +910,6 @@ add('workspace/tokens/revoke', l5WorkspaceTokensRevokeRoute)
 
 // L5 workspace region (spec 11.18)
 add('workspace/region', l5WorkspaceRegionRoute)
+
+// L5 log policy (spec 27.101)
+add('vault/log-policy', l5VaultLogPolicyRoute)

@@ -1,0 +1,107 @@
+'use client'
+
+/**
+ * The log redaction audit (spec 27.101, ENC-1000). One small screen that shows, from the core policy
+ * rather than a copy: the five fields a log line may carry, the five that are never written with the
+ * reason for each, what a debug log adds and that it lasts an hour on one device, and the sentence
+ * about what a log without values is still good for.
+ */
+import { useEffect, useState } from 'react'
+import { createTranslator } from '@learning-hub/core'
+import { EyeOff, FileText, ScrollText } from 'lucide-react'
+import { Badge, Callout, EmptyState, PageHeader, Skeleton } from '@/ui'
+import { apiGet } from '@/lib/transport'
+
+interface PolicyRow {
+  field: string
+  descriptionKey?: string
+  reasonKey?: string
+}
+
+interface PolicyBody {
+  allowed: PolicyRow[]
+  debug: PolicyRow[]
+  redacted: PolicyRow[]
+  debugTtlMinutes: number
+  reviewKey: string
+}
+
+export function LogRedactionAudit({ locale = 'en' }: { locale?: string }) {
+  const t = createTranslator(locale)
+  const [body, setBody] = useState<PolicyBody | null>(null)
+  const [failed, setFailed] = useState(false)
+
+  useEffect(() => {
+    apiGet<PolicyBody>('/api/vault/log-policy')
+      .then(setBody)
+      .catch(() => setFailed(true))
+  }, [])
+
+  return (
+    <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-6">
+      <PageHeader
+        title={t('logs.title')}
+        description={t('logs.subtitle')}
+        icon={<ScrollText className="h-5 w-5" />}
+      />
+
+      {failed ? (
+        <EmptyState title={t('logs.error.title')} description={t('logs.error.body')} />
+      ) : !body ? (
+        <Skeleton className="h-40 w-full rounded-2xl" />
+      ) : (
+        <>
+          <section className="rounded-2xl border border-white/10 bg-white/5 p-5 backdrop-blur">
+            <h2 className="flex items-center gap-2 text-sm font-medium text-white">
+              <FileText className="h-4 w-4 text-white/60" aria-hidden />
+              {t('logs.allowed.title')}
+            </h2>
+            <ul className="mt-3 flex flex-col gap-2">
+              {body.allowed.map((row) => (
+                <li key={row.field} className="rounded-xl border border-white/10 px-3 py-2 text-sm">
+                  <span className="font-mono text-white/80">{row.field}</span>
+                  <p className="mt-1 text-white/60">{t(row.descriptionKey ?? '')}</p>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <section className="rounded-2xl border border-white/10 bg-white/5 p-5 backdrop-blur">
+            <h2 className="flex items-center gap-2 text-sm font-medium text-white">
+              <EyeOff className="h-4 w-4 text-white/60" aria-hidden />
+              {t('logs.redacted.title')}
+            </h2>
+            <ul className="mt-3 flex flex-col gap-2">
+              {body.redacted.map((row) => (
+                <li
+                  key={row.field}
+                  className="flex flex-col gap-1 rounded-xl border border-white/10 px-3 py-2 text-sm sm:flex-row sm:items-center sm:justify-between"
+                >
+                  <span className="font-mono text-white/80">{row.field}</span>
+                  <span className="flex items-center gap-2">
+                    <Badge tone="warning">{t('logs.redacted.badge')}</Badge>
+                    <span className="text-white/60">{t(row.reasonKey ?? '')}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <section className="rounded-2xl border border-white/10 bg-white/5 p-5 backdrop-blur">
+            <h2 className="text-sm font-medium text-white">{t('logs.debug.title')}</h2>
+            <p className="mt-2 text-sm text-white/60">
+              {t('logs.debug.fields')}: {body.debug.map((d) => d.field).join(', ')}
+            </p>
+            <p className="mt-1 text-sm text-white/60">
+              {t('logs.debug.ttl').replace('{minutes}', String(body.debugTtlMinutes))}
+            </p>
+          </section>
+
+          <Callout tone="info" title={t('logs.review.title')}>
+            {t(body.reviewKey)}
+          </Callout>
+        </>
+      )}
+    </main>
+  )
+}

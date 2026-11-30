@@ -16,20 +16,20 @@ The product keeps logs. These entries say what a log may contain and how a secre
   - 7. The limits say that a log without values is still a record of who did what and when, which is what a review needs.
 - **Data:** none new.
 - **API and events:** none.
-- **UI:** none.
+- **UI:** A small audit screen at `/settings/log-redaction` showing which log fields are redacted and why.
 - **Repo placement:** `packages/core/src/vault/logs.ts` (new).
 - **Dependencies:** ENC-560, ENC-700, ENC-1001.
 - **Acceptance:**
-  - [ ] Five fields are allowed.
-  - [ ] Values and names are not logged.
-  - [ ] The reveal test exists.
-  - [ ] The signature prevents free text.
-  - [ ] The signature test exists.
-  - [ ] Service errors log a code.
-  - [ ] The review value limit is stated.
+  - [x] Five fields are allowed.
+  - [x] Values and names are not logged.
+  - [x] The reveal test exists.
+  - [x] The signature prevents free text.
+  - [x] The signature test exists.
+  - [x] Service errors log a code.
+  - [x] The review value limit is stated.
 - **Test plan:** a log scan test, a signature test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[~]` `packages/core/src/sync-crypto.ts` has no logging module.
+- **Baseline:** AS-BUILT. `packages/core/src/vault/logs.ts` holds the five allowed fields, `logLine` (whose parameter is those five and nothing else, with extra keys dropped at runtime), `revealLogLine`, `errorCode` (a code, never a message), the debug line and its one hour, and `logPolicy()`. `GET /api/vault/log-policy` serves that policy and `/settings/log-redaction` renders it in en and ar. Tests: 7 core (including the `@ts-expect-error` signature test and the reveal line with no value) and 1 API. Still open: nothing writes a log line yet, so the first writer must call `logLine` rather than its own console call.
 - **Arabic and RTL:** The help text is Arabic.
 
 ### ENC-1001 A debug log that a person turns on
