@@ -3,6 +3,7 @@
 import React from 'react'
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { timerView } from '@learning-hub/core'
 import type { ReactNode } from 'react'
 import Link from 'next/link'
 import { useMutation, useQuery } from '@tanstack/react-query'
@@ -119,6 +120,7 @@ export default function ExamSimulatorPage() {
   const [answers, setAnswers] = useState<Record<number, string>>({})
   const [flagged, setFlagged] = useState<Set<number>>(new Set())
   const [secondsRemaining, setSecondsRemaining] = useState<number>(0)
+  const endsAtRef = useRef<number | null>(null)
   const [timerActive, setTimerActive] = useState<boolean>(false)
 
   // Graded report state
@@ -161,6 +163,7 @@ export default function ExamSimulatorPage() {
       setAnswers({})
       setFlagged(new Set())
       setSecondsRemaining(data.durationMinutes * 60)
+      endsAtRef.current = Date.now() + data.durationMinutes * 60_000
       setTimerActive(true)
       setInExam(true)
       setGradedReport(null)
@@ -248,8 +251,13 @@ export default function ExamSimulatorPage() {
   // Timer countdown: interval updates seconds without re-creating interval every second
   useEffect(() => {
     if (!timerActive) return
+    // Read the wall clock every tick so a throttled or sleeping tab cannot
+    // make the countdown run long (spec 24/03 ARE-024).
     const interval = setInterval(() => {
-      setSecondsRemaining((s) => Math.max(0, s - 1))
+      const end = endsAtRef.current
+      if (end === null) return
+      const view = timerView({ endsAtMs: end, skewMs: 0 }, Date.now())
+      setSecondsRemaining(Math.ceil(view.remainingMs / 1000))
     }, 1000)
     return () => clearInterval(interval)
   }, [timerActive])
