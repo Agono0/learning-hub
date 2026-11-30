@@ -17,7 +17,7 @@ A vault left open is a risk. These entries say when it closes and what stays ope
 - **Data:** the idle setting.
 - **API and events:** vault locked event with the reason.
 - **UI:** The idle setting.
-- **Repo placement:** `packages/core/src/vault/relock.ts` (new).
+- **Repo placement:** `packages/core/src/private-vault/relock.ts`.
 - **Dependencies:** ENC-560, ENC-1053, ENC-1054, ENC-1055, ENC-1059
 - **Acceptance:**
   - [x] The default is 2 minutes.
@@ -29,7 +29,7 @@ A vault left open is a risk. These entries say when it closes and what stays ope
   - [x] The balance limit is stated.
 - **Test plan:** an idle test, a view test, a copy review.
 - **Sources:** our design.
-- **Baseline:** AS-BUILT as rules in `packages/core/src/private-vault/relock.ts` (shipped with #347): `IDLE_DEFAULT_MS` (two minutes) with the six choices from thirty seconds to thirty minutes, `normalizeRelock` clamping a stored value into the allowed range so a bad value cannot disable locking, and `relockReason` returning `idle` from the last input. The screens read those rules: `GET /api/vault/relock-policy` answers with the six pauses filtered by `IDLE_MIN_MS` and `IDLE_MAX_MS`, and `/settings/vault-lock` saves the choice through `normalizeRelock`. Still open: no listener arms `relockReason` yet, because the vault view a lock would clear does not exist in this app.
+- **Baseline:** AS-BUILT, shipped with #347. `packages/core/src/private-vault/relock.ts` holds the two minute idle default with `IDLE_MIN_MS` and `IDLE_MAX_MS`, `BACKGROUND_DEFAULT_MS`, `PICKER_HOLD_MS`, `normalizeRelock` and `relockReason`. `apps/web/src/lib/private-vault-controller.ts` owns the timers and clears the key, and `/private-vault` arms them: pointer and key input update the last input reading, `visibilitychange` marks the background, and the settings section on that screen saves the periods.
 - **Arabic and RTL:** The setting is Arabic.
 
 ### ENC-1053 Leaving the app locks sooner
@@ -46,7 +46,7 @@ A vault left open is a risk. These entries say when it closes and what stays ope
 - **Data:** the background setting.
 - **API and events:** background lock event.
 - **UI:** The background setting.
-- **Repo placement:** `packages/core/src/vault/relock.ts` (new).
+- **Repo placement:** `packages/core/src/private-vault/relock.ts`.
 - **Dependencies:** ENC-1052
 - **Acceptance:**
   - [ ] The default is 15 seconds.
@@ -57,7 +57,7 @@ A vault left open is a risk. These entries say when it closes and what stays ope
   - [ ] The cost limit is stated.
 - **Test plan:** a background test, a picker test, a copy review.
 - **Sources:** our design.
-- **Baseline:** AS-BUILT as rules in `packages/core/src/private-vault/relock.ts` (shipped with #347): `BACKGROUND_DEFAULT_MS` fifteen seconds, `shouldLockBackground` honouring a deferral but never past the two-minute ceiling, and a zero period accepted and saved from the settings screen. The zero-period cost is stated on the same screen. Still open: no visibility listener calls `shouldLockBackground` yet, for the same reason as above.
+- **Baseline:** AS-BUILT, shipped with #347: `BACKGROUND_DEFAULT_MS` fifteen seconds, `PICKER_HOLD_MS` two minutes, `relockReason` honouring a held picker but never past that ceiling, and a zero background period accepted by `normalizeRelock` and saved from the `/private-vault` settings section. The zero-period cost is stated on that screen.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1054 Locking on demand
@@ -74,7 +74,7 @@ A vault left open is a risk. These entries say when it closes and what stays ope
 - **Data:** none.
 - **API and events:** manual lock event.
 - **UI:** The lock button.
-- **Repo placement:** `packages/core/src/vault/relock.ts` (new).
+- **Repo placement:** `packages/core/src/private-vault/relock.ts`.
 - **Dependencies:** ENC-1052
 - **Acceptance:**
   - [ ] The key is cleared on return.
@@ -102,7 +102,7 @@ A vault left open is a risk. These entries say when it closes and what stays ope
 - **Data:** a task state in memory.
 - **API and events:** task paused event.
 - **UI:** The task list.
-- **Repo placement:** `packages/core/src/vault/relock.ts` (new).
+- **Repo placement:** `packages/core/src/private-vault/relock.ts`.
 - **Dependencies:** ENC-1052, ENC-1053
 - **Acceptance:**
   - [ ] Tasks take keys per step.
@@ -130,7 +130,7 @@ A vault left open is a risk. These entries say when it closes and what stays ope
 - **Data:** none.
 - **API and events:** device lock event.
 - **UI:** The event list.
-- **Repo placement:** `packages/core/src/vault/relock.ts` (new).
+- **Repo placement:** `packages/core/src/private-vault/relock.ts`.
 - **Dependencies:** ENC-1052
 - **Acceptance:**
   - [ ] Sleep locks at once.
@@ -158,7 +158,7 @@ A vault left open is a risk. These entries say when it closes and what stays ope
 - **Data:** none.
 - **API and events:** none.
 - **UI:** The mark.
-- **Repo placement:** `packages/core/src/vault/relock.ts` (new).
+- **Repo placement:** `packages/core/src/private-vault/relock.ts`.
 - **Dependencies:** ENC-1052
 - **Acceptance:**
   - [ ] The mark is on every screen.
@@ -186,7 +186,7 @@ A vault left open is a risk. These entries say when it closes and what stays ope
 - **Data:** the workspace maximum.
 - **API and events:** maximum changed event.
 - **UI:** The workspace setting.
-- **Repo placement:** `packages/core/src/vault/relock.ts` (new).
+- **Repo placement:** `packages/core/src/private-vault/relock.ts`.
 - **Dependencies:** ENC-1052, PRM-1030
 - **Acceptance:**
   - [ ] The lower value wins.
@@ -215,7 +215,7 @@ A vault left open is a risk. These entries say when it closes and what stays ope
 - **Data:** none.
 - **API and events:** none.
 - **UI:** The settings screen.
-- **Repo placement:** `packages/core/src/vault/relock.ts` (new).
+- **Repo placement:** `packages/core/src/private-vault/relock.ts`.
 - **Dependencies:** ENC-1052
 - **Acceptance:**
   - [ ] The limits are stated.
