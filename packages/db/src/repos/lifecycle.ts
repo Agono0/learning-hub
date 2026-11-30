@@ -6,6 +6,8 @@
 import { and, asc, eq, isNull } from 'drizzle-orm'
 import {
   actionsForState,
+  languageChangeNotice,
+  normalizeCourseLanguage,
   cancelPendingNotice,
   checkSlugChange,
   importTarget,
@@ -523,4 +525,58 @@ export function courseRecords(
     ),
     learners: count(db.select().from(enrollments).where(eq(enrollments.courseId, courseId)).all()),
   }
+}
+
+/** The language a course declares, or null when it has never been stated (LMS-184). */
+export function courseLanguage(
+  courseId: number,
+  db: LearningHubDB = getDb(),
+): string | null | undefined {
+  const row = db
+    .select({ language: courses.language })
+    .from(courses)
+    .where(eq(courses.id, courseId))
+    .get()
+  return row === undefined ? undefined : (row.language ?? null)
+}
+
+export type SetLanguageResult =
+  | { ok: true; language: string; notice: string | null; changed: boolean }
+  | { ok: false; code: 'course_not_found' | 'invalid_language'; field?: 'language' }
+
+/**
+ * Sets the language tag on a course. A course people are already enrolled in is treated as
+ * published, so changing its language carries the usual change notice (LMS-184 rule 5).
+ */
+export function setCourseLanguage(
+  courseId: number,
+  language: unknown,
+  db: LearningHubDB = getDb(),
+): SetLanguageResult {
+  const tag = normalizeCourseLanguage(language)
+  if (tag === null) return { ok: false, code: 'invalid_language', field: 'language' }
+  const row = db
+    .select({ language: courses.language })
+    .from(courses)
+    .where(eq(courses.id, courseId))
+    .get()
+  if (row === undefined) return { ok: false, code: 'course_not_found' }
+  const learners = db
+    .select({ id: enrollments.id })
+    .from(enrollments)
+    .where(eq(enrollments.courseId, courseId))
+    .all().length
+  const notice = languageChangeNotice(learners > 0, row.language, tag)
+  db.update(courses).set({ language: tag }).where(eq(courses.id, courseId)).run()
+  return { ok: true, language: tag, notice, changed: normalizeCourseLanguage(row.language) !== tag }
+}
+
+/** Every course in a track with its language, for the track's own line (LMS-184 rule 7). */
+export function trackLanguages(trackId: number, db: LearningHubDB = getDb()): string[] {
+  return db
+    .select({ language: courses.language })
+    .from(courses)
+    .where(eq(courses.trackId, trackId))
+    .all()
+    .map((row) => row.language ?? '')
 }

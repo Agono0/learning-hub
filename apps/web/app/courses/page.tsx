@@ -1,5 +1,8 @@
 'use client'
 
+import { useStoredSetting } from '@/lib/settings-store'
+import { createTranslator } from '@learning-hub/core/i18n/index'
+import { trackLanguageState } from '@learning-hub/core/courses'
 import React from 'react'
 
 /**
@@ -244,6 +247,8 @@ function CatalogSkeleton() {
 }
 
 export default function CoursesPage() {
+  const locale = useStoredSetting<string>('language.locale')
+  const t = createTranslator(locale)
   const qc = useQueryClient()
   const [starterOpen, setStarterOpen] = useState(false)
 
@@ -396,6 +401,9 @@ export default function CoursesPage() {
       {[...byTrack.entries()].map(([track, list], i) => (
         <ClayIn key={track} as="section" className="space-y-2" delayS={staggerDelay(i)}>
           <SectionHeader title={track} count={list.length} />
+          {trackLanguageState(list.map((c) => c.language)) === 'mixed' ? (
+            <p className="text-xs text-tertiary">{t.t('l9.lang.trackMixed')}</p>
+          ) : null}
           <Stagger className="grid gap-2 md:grid-cols-2">
             {list.map((c, ci) => (
               <StaggerItem key={c.id} index={ci} className="grid">

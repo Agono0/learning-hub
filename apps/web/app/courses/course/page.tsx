@@ -29,8 +29,11 @@ import {
 } from 'lucide-react'
 import { curriculumApi, curriculumKeys, type CourseOverview } from '@/lib/curriculum-api'
 import { useIdParam } from '@/lib/use-id-param'
+import { CourseLanguageLine } from '@/components/CourseLanguageLine'
 import { CourseLifecyclePanel } from '@/components/CourseLifecyclePanel'
 import { useStoredSetting } from '@/lib/settings-store'
+import { createTranslator } from '@learning-hub/core/i18n/index'
+import { languageState } from '@learning-hub/core/courses'
 import { CoveragePaceCard } from '@/components/CoveragePaceCard'
 import { apiDownload, apiGet } from '@/lib/transport'
 import {
@@ -159,6 +162,7 @@ function ImproveSheet({
 function Course() {
   const id = useIdParam()
   const locale = useStoredSetting<string>('language.locale')
+  const t = createTranslator(locale)
   const qc = useQueryClient()
   const [improveOpen, setImproveOpen] = useState(false)
   const { data, isLoading, error } = useQuery({
@@ -235,6 +239,7 @@ function Course() {
               </div>
               <div className="flex flex-wrap gap-1">
                 {course.level && <Badge>{course.level}</Badge>}
+                <Badge>{t.t(languageState(course.language).key)}</Badge>
                 <Badge>{course.track.title}</Badge>
                 {course.certified && (
                   <Badge tone="success">
@@ -250,6 +255,7 @@ function Course() {
               {next.title}
             </Link>
           )}
+          <CourseLanguageLine language={course.language} appLanguage={locale} locale={locale} />
           <Link
             href={`/review?courseId=${course.id}`}
             className="btn-ghost mt-2 w-full justify-center"

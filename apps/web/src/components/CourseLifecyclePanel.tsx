@@ -6,6 +6,7 @@
  * A learner sees the retired line on a direct link and can skip a retired course in a track.
  */
 import React, { useCallback, useEffect, useState } from 'react'
+import { COURSE_LANGUAGE_TAGS as LANGUAGE_TAGS } from '@learning-hub/core/courses'
 import { createTranslator } from '@learning-hub/core/i18n/index'
 import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
@@ -163,6 +164,8 @@ export function CourseLifecyclePanel({
   const [operations, setOperations] = useState<LimitLine[]>([])
   const [deleteStage, setDeleteStage] = useState<'idle' | 'confirm'>('idle')
   const [deleted, setDeleted] = useState(false)
+  const [language, setLanguage] = useState('')
+  const [languageMessage, setLanguageMessage] = useState<string | null>(null)
   const [deleteMessage, setDeleteMessage] = useState<string | null>(null)
   const [summary, setSummary] = useState<{ line: string; retired: boolean } | null>(null)
   const [reason, setReason] = useState<string>('replaced')
@@ -191,6 +194,12 @@ export function CourseLifecyclePanel({
         }>(`/api/curriculum/course-lifecycle?trackId=${trackId}&userId=${userId ?? 'learner'}`)
         setCourses(res.courses)
         setSummary(res.summary)
+      }
+      if (courseId !== null) {
+        const lang = await apiGet<{ language: string | null }>(
+          `/api/curriculum/course-lifecycle?courseId=${courseId}`,
+        )
+        setLanguage(lang.language ?? '')
       }
       if (courseId !== null && role === 'teacher') {
         const res = await apiGet<{ records: CourseRecordCounts }>(
@@ -442,6 +451,48 @@ export function CourseLifecyclePanel({
                   ) : null}
                 </div>
               ) : null}
+            </section>
+          ) : null}
+          {courseId !== null && role === 'teacher' ? (
+            <section className="space-y-2">
+              <h3 className="text-sm font-medium">{t.t('l9.lang.heading')}</h3>
+              <p className="text-xs text-faint">{t.t('l9.lang.intro')}</p>
+              <div className="flex flex-wrap items-end gap-2">
+                <label className="space-y-1 text-xs text-faint">
+                  {t.t('l9.lang.line')}
+                  <select
+                    value={language}
+                    onChange={(e) => setLanguage(e.target.value)}
+                    className={field}
+                  >
+                    <option value="">{t.t('l9.lang.notStated')}</option>
+                    {LANGUAGE_TAGS.map((tag) => (
+                      <option key={tag} value={tag}>
+                        {t.t(`l9.lang.${tag}`)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <Button
+                  type="button"
+                  disabled={busy || language === ''}
+                  onClick={() =>
+                    void act(async () => {
+                      const res = await apiSend<{ notice: string | null }>(
+                        '/api/curriculum/course-lifecycle',
+                        'POST',
+                        { action: 'language', courseId, language },
+                      )
+                      setLanguageMessage(res.notice ? t.t(res.notice) : t.t('l9.lang.saved'))
+                    }, 'l9.lang.saved')
+                  }
+                >
+                  {t.t('l9.lang.save')}
+                </Button>
+              </div>
+              <p role="status" aria-live="polite" className="min-h-4 text-xs text-faint">
+                {languageMessage}
+              </p>
             </section>
           ) : null}
           {courseId !== null && role === 'teacher' ? (

@@ -153,6 +153,8 @@ export interface CatalogCourse {
   subtitle: string | null
   emoji: string | null
   level: string | null
+  /** The language the course is written in; null reads as "not stated" (LMS-184). */
+  language: string | null
   estHours: number | null
   track: { id: number; title: string; emoji: string | null }
   progress: { completed: number; total: number; fraction: number }
@@ -190,6 +192,7 @@ export function listCourses(database?: LearningHubDB): CatalogCourse[] {
       subtitle: course.subtitle,
       emoji: course.emoji,
       level: course.level,
+      language: course.language,
       estHours: course.estHours,
       track: { id: track.id, title: track.title, emoji: track.emoji },
       progress: courseProgress(ls),

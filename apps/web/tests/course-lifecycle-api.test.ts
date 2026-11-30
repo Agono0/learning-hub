@@ -336,3 +336,65 @@ describe('deletion limits are enforced, not inferred from the date', () => {
     ).toBe(400)
   })
 })
+
+describe('the course language (LMS-184)', () => {
+  it('refuses free text with the field named and stores a tag', async () => {
+    const db = await import('@learning-hub/db')
+    const id = db
+      .getDb()
+      .insert(db.courses)
+      .values({ trackId, title: 'Lang', slug: 'lang-course', order: 7 })
+      .returning()
+      .get()!.id
+    const bad = await R.POST(req({ action: 'language', courseId: id, language: 'English' }))
+    expect(bad.status).toBe(400)
+    const badBody = (await bad.json()) as { error: string; detail: { field: string } }
+    expect(badBody.error).toBe('invalid_language')
+    expect(badBody.detail.field).toBe('language')
+    const ok = await R.POST(req({ action: 'language', courseId: id, language: ' AR ' }))
+    expect(ok.status).toBe(200)
+    expect((await ok.json()) as object).toMatchObject({
+      language: 'ar',
+      state: { key: 'l9.lang.ar' },
+    })
+  })
+
+  it('reads a legacy course as not stated', async () => {
+    const db = await import('@learning-hub/db')
+    const id = db
+      .getDb()
+      .insert(db.courses)
+      .values({ trackId, title: 'Legacy', slug: 'legacy-lang', order: 8 })
+      .returning()
+      .get()!.id
+    const res = await R.GET(new Request(`http://x/api?courseId=${id}`))
+    const body = (await res.json()) as {
+      language: string | null
+      languageState: { stated: boolean; key: string }
+    }
+    expect(body.language).toBeNull()
+    expect(body.languageState).toEqual({ stated: false, tag: null, key: 'l9.lang.notStated' })
+  })
+
+  it('states a mixed-language track instead of borrowing one language', async () => {
+    const db = await import('@learning-hub/db')
+    const client = db.getDb()
+    const mixedTrack = client
+      .insert(db.tracks)
+      .values({ title: 'Mixed', slug: 'mixed-track' })
+      .returning()
+      .get()!.id
+    client
+      .insert(db.courses)
+      .values({ trackId: mixedTrack, title: 'A', slug: 'mixed-a', order: 1, language: 'ar' })
+      .run()
+    client
+      .insert(db.courses)
+      .values({ trackId: mixedTrack, title: 'B', slug: 'mixed-b', order: 2, language: 'en' })
+      .run()
+    const res = await R.GET(new Request(`http://x/api?trackId=${mixedTrack}&userId=learner`))
+    const body = (await res.json()) as { languageLine: string; languages: string[] }
+    expect(body.languageLine).toBe('l9.lang.trackMixed')
+    expect(body.languages.sort()).toEqual(['ar', 'en'])
+  })
+})

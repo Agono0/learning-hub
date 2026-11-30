@@ -6,7 +6,10 @@
 import { z } from 'zod'
 import {
   cancelNoticesFor,
+  courseLanguage,
   courseRecords,
+  setCourseLanguage,
+  trackLanguages,
   changeSlug,
   copyCourse,
   discoverableCourses,
@@ -20,7 +23,12 @@ import {
   trackSummary,
   unretireCourse,
 } from '@learning-hub/db'
-import { NO_COURSE_OPERATIONS, teacherGroups } from '@learning-hub/core/courses'
+import {
+  NO_COURSE_OPERATIONS,
+  languageState,
+  teacherGroups,
+  trackLanguageLine,
+} from '@learning-hub/core/courses'
 import { readJson, withRoute } from '@/lib/api'
 import { courseDeleteResponse } from '@/server/course-delete'
 
@@ -57,6 +65,11 @@ const bodySchema = z.discriminatedUnion('action', [
     courseId: z.number().int().positive(),
   }),
   z.object({
+    action: z.literal('language'),
+    courseId: z.number().int().positive(),
+    language: z.string().max(35),
+  }),
+  z.object({
     action: z.literal('skip'),
     trackId: z.number().int().positive(),
     courseId: z.number().int().positive(),
@@ -72,6 +85,7 @@ const STATUS: Record<string, number> = {
   reason_required: 400,
   course_has_records: 409,
   course_has_dependents: 409,
+  invalid_language: 400,
   note_too_long: 400,
 }
 
@@ -91,6 +105,8 @@ export const GET = withRoute(async (req: Request) => {
       ok: true,
       courses: trackCourses(trackId, userId),
       summary: trackSummary(trackId, userId, []),
+      languages: trackLanguages(trackId),
+      languageLine: trackLanguageLine(trackLanguages(trackId)),
     })
   }
   if (params.get('workspace') === '1') {
@@ -116,9 +132,16 @@ export const GET = withRoute(async (req: Request) => {
         ok: true,
         lifecycle,
         learner: learnerRetirement(courseId, userId),
+        language: courseLanguage(courseId),
+        languageState: languageState(courseLanguage(courseId)),
       })
     }
-    return Response.json({ ok: true, lifecycle })
+    return Response.json({
+      ok: true,
+      lifecycle,
+      language: courseLanguage(courseId),
+      languageState: languageState(courseLanguage(courseId)),
+    })
   }
   return Response.json({ ok: true, discovery: discoverableCourses(null) })
 })
@@ -150,6 +173,12 @@ export const POST = withRoute(async (req: Request) => {
     case 'slug': {
       const res = changeSlug(body.courseId, body.slug)
       return res.ok ? Response.json({ ...res, ok: true }) : fail(res)
+    }
+    case 'language': {
+      const res = setCourseLanguage(body.courseId, body.language)
+      return res.ok
+        ? Response.json({ ...res, ok: true, state: languageState(res.language) })
+        : fail(res as never)
     }
     case 'notices': {
       const res = cancelNoticesFor(body.courseId)
