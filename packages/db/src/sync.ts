@@ -28,10 +28,29 @@ import {
   normalizeBackupValue,
   presentTables,
   topologicalOrder,
+  assertBackupChecksum,
 } from './backup'
 import { getRawDb, type RawSqliteHandle } from './index'
 import { ValidationError } from './review-service'
 import { recordDeletionTombstone } from './repos/sync-meta'
+
+/**
+ * One last-write-wins decision where both devices held different content for the same record.
+ * Metadata only: table, which side won, the column names that differed and both timestamps.
+ * No row values and no record keys.
+ */
+export interface MergeConflict {
+  table: string
+  winner: 'incoming' | 'local'
+  columns: string[]
+  incomingAt: string
+  localAt: string
+}
+
+export interface MergeOptions {
+  /** Called once per LWW decision with differing content, inside the merge. Must not throw. */
+  onConflict?: (conflict: MergeConflict) => void
+}
 
 export interface MergeResult {
   tablesProcessed: number
@@ -57,7 +76,7 @@ const APPEND_ONLY_TABLES = new Set([
   'rif_audits',
 ])
 
-const SKIP_TABLES = new Set([
+export const SKIP_TABLES = new Set([
   // Automations, webhooks and API keys (lane L7): server-local, and secrets never sync.
   'automation_rules',
   'automation_runs',
@@ -110,6 +129,9 @@ const SKIP_TABLES = new Set([
   'workspace_files',
   'workspace_canvases',
   'vault_import_runs',
+  // Device-local merge report log (migration 082): what happened on this device.
+  'sync_merge_reports',
+  'sync_merge_conflicts',
   // Streak pauses and subscribed calendar feeds (L3 B, migrations 080/081): device-local. A feed
   // address can hold a secret token and must never leave the device; pauses follow until a merge rule exists.
   'streak_pauses',
@@ -118,6 +140,9 @@ const SKIP_TABLES = new Set([
   'spatial_attempts',
   // Dual coding sketches (spec 45, migration 131): the card syncs, the drawing stays local.
   'dual_coding_sketches',
+  // Sessions (spec 11.31, migration 088): a session belongs to the device that holds it, and
+  // merging another device's row would resurrect an ended session.
+  'user_sessions',
   // Plans and usage (bundle 9 slice 9e): hosted state mirrored locally; merging
   // from another device would double-count usage or resurrect an expired grant.
   // Workspace tenancy and admin (bundle 9 slice 9g): membership and invite
@@ -161,6 +186,18 @@ const SKIP_TABLES = new Set([
   'form_deletion_requests',
   'form_audit_log',
   'form_upload_blobs',
+  // Permissions and security (lane L5, migrations 089/090): a file scan describes this
+  // device's files, and a step-up proof or failure belongs to the session on this device.
+  // Merging either from another device would carry a proof that was never given here.
+  'file_scan_states',
+  'step_up_proofs',
+  'step_up_failures',
+  // Region challenges (migration 092): a challenge is issued to the session on this device
+  // and dies with it, and the last region row is this device's own reading (PRM-352).
+  'session_regions',
+  'session_region_challenges',
+  // Secrets health marks (migration 093): they describe the secrets this device holds.
+  'vault_health_marks',
 ])
 
 function str(val: unknown): string {
@@ -579,7 +616,37 @@ function mergeTableOrder(database: RawSqliteHandle, tables: string[]): string[] 
 export async function mergeBackup(
   data: unknown,
   database: RawSqliteHandle = getRawDb(),
+  options: MergeOptions = {},
 ): Promise<MergeResult> {
+  const differingColumns = (
+    cols: readonly string[],
+    a: Record<string, unknown>,
+    b: Record<string, unknown>,
+  ): string[] =>
+    cols.filter(
+      (c) =>
+        c !== 'id' &&
+        c !== 'updated_at' &&
+        normalizeBackupValue(a[c] as never) !== normalizeBackupValue(b[c] as never),
+    )
+  const noteConflict = (
+    table: string,
+    cols: readonly string[],
+    incoming: Record<string, unknown>,
+    local: Record<string, unknown>,
+    incomingWins: boolean,
+  ): void => {
+    if (!options.onConflict) return
+    const columns = differingColumns(cols, incoming, local)
+    if (columns.length === 0) return
+    options.onConflict({
+      table,
+      winner: incomingWins ? 'incoming' : 'local',
+      columns,
+      incomingAt: rowTimestamp(incoming),
+      localAt: rowTimestamp(local),
+    })
+  }
   const parsed = backupFileSchema.safeParse(data)
   if (!parsed.success) {
     const issue = parsed.error.issues[0]
@@ -589,6 +656,7 @@ export async function mergeBackup(
     )
   }
 
+  assertBackupChecksum(parsed.data)
   const incomingTables = parsed.data.tables
   const unknownTables = Object.keys(incomingTables).filter((name) => !KNOWN_TABLES.has(name))
   if (unknownTables.length > 0) {
@@ -704,6 +772,7 @@ export async function mergeBackup(
           insertStmt.run(...columns.map((c) => normalizeBackupValue(fresh[c] as never)))
           inserted += 1
         } else if (str(inc['updated_at']) > str(local['updated_at'])) {
+          noteConflict(table, columns, inc, local, true)
           // Snapshot AI key/headers are ignored; a local key pins its endpoint (see aiSettingsOverlay).
           const merged: Record<string, unknown> = {
             ...inc,
@@ -721,6 +790,8 @@ export async function mergeBackup(
               local['id'] as string,
             )
           updated += 1
+        } else {
+          noteConflict(table, columns, inc, local, false)
         }
         continue
       }
@@ -1136,6 +1207,7 @@ export async function mergeBackup(
 
           const incTs = rowTimestamp(remapped)
           const locTs = rowTimestamp(matchedLocal)
+          if (incTs) noteConflict(table, nonIdCols, remapped, matchedLocal, incTs > locTs)
           if (incTs && incTs > locTs && updateById) {
             updateById.run(
               ...nonIdCols.map((c) => normalizeBackupValue(remapped[c] as never)),

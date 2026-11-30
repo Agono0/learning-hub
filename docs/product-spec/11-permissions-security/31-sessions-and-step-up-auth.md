@@ -19,15 +19,15 @@ A signed-in session is the unit every permission check starts from. These entrie
 - **Repo placement:** `packages/core/src/auth/session.ts` (new), `apps/web/src/middleware.ts` (verified area).
 - **Dependencies:** PRM-060, PRM-280, PRM-353.
 - **Acceptance:**
-  - [ ] The absolute limit is 30 days by proposal.
-  - [ ] Two idle limits exist by kind.
-  - [ ] A warning appears 5 minutes before.
+  - [x] The absolute limit is 30 days by proposal.
+  - [x] Two idle limits exist by kind.
+  - [x] A warning appears 5 minutes before.
   - [ ] Workspaces may shorten only.
   - [ ] Drafts survive expiry.
-  - [ ] The timer tests exist.
+  - [x] The timer tests exist.
 - **Test plan:** unit tests with a fake clock, handler test for the return path.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no session table exists.
+- **Baseline:** `[~]` `user_sessions` shipped in migration 088 (this slice); sign-in itself does not exist yet, so nothing issues sessions on its own.
 - **Arabic and RTL:** The warning is Arabic and names the minutes left in words and digits.
 
 ### PRM-351 Asking for proof again before a sensitive action
@@ -47,15 +47,15 @@ A signed-in session is the unit every permission check starts from. These entrie
 - **Repo placement:** `packages/core/src/auth/step-up.ts` (new).
 - **Dependencies:** PRM-350, PRM-357, PRM-070.
 - **Acceptance:**
-  - [ ] Six actions are listed.
-  - [ ] Proof lasts 5 minutes by proposal.
-  - [ ] Failures lock the action, not the session.
-  - [ ] The list is one constant.
-  - [ ] The requirement is stated up front.
-  - [ ] The expiry test exists.
+  - [x] Six actions are listed.
+  - [x] Proof lasts 5 minutes by proposal.
+  - [x] Failures lock the action, not the session.
+  - [x] The list is one constant.
+  - [x] The requirement is stated up front.
+  - [x] The expiry test exists.
 - **Test plan:** handler tests per route, unit test for the lockout.
 - **Sources:** our design; `research/webauthn-passkeys-21.md` for passkey behavior, cited as an idea only and marked unverified by its own banner.
-- **Baseline:** `[ ]` no step-up exists.
+- **Baseline:** `[x]` `step_up_proofs` and `step_up_failures` (migration 090), the constant and the decision in `packages/core/src/auth/step-up.ts`, `GET/POST /api/auth/step-up`, and the `/step-up` screen. As built: the rules, the lock and the record are live and tested; no route calls the check yet, so a sensitive route must call `checkStepUp` before doing its work, and no audit event is emitted because there is no audit writer for auth events.
 - **Arabic and RTL:** The dialog names the action in Arabic and the proof field follows the interface direction.
 
 ### PRM-352 Binding a session to something
@@ -83,7 +83,7 @@ A signed-in session is the unit every permission check starts from. These entrie
   - [x] The challenge test exists.
 - **Test plan:** unit test with synthetic requests, handler test for the revoke path.
 - **Sources:** our design.
-- **Baseline:** `[x]` `packages/core/src/auth/region-challenge.ts` (coarse label, distance, verdict, challenge state, the 30 day keep), migration 092 (`session_regions`, `session_region_challenges`), `packages/db/src/repos/session-regions.ts`, `GET/POST /api/auth/session-region` and `POST /api/auth/session-region/confirm`, and the `/session-regions` screen. As built: the check, the answer and the keep window are live and tested; nothing reports a request's region yet, so a middleware calls `noteSessionRegion`, and a refusal reports `sessionEnds` with the reason `suspicious` rather than revoking a row, because the session table is on the sessions lane branch (PR #358). No audit event is emitted, since there is no auth audit writer.
+- **Baseline:** `[x]` `packages/core/src/auth/region-challenge.ts` (coarse label, distance, verdict, challenge state, the 30 day keep), migration 092 (`session_regions`, `session_region_challenges`), `packages/db/src/repos/session-regions.ts`, `GET/POST /api/auth/session-region` and `POST /api/auth/session-region/confirm`, and the `/session-regions` screen. As built: the check, the answer and the keep window are live and tested; nothing reports a request's region yet, so a middleware calls `noteSessionRegion`, and a refusal reports `sessionEnds` with the reason `suspicious` rather than revoking the row. No audit event is emitted, since there is no auth audit writer.
 - **Arabic and RTL:** Region names are Arabic where a name exists, and the device label is whatever the person typed.
 
 ### PRM-353 The list of signed-in sessions
@@ -103,15 +103,15 @@ A signed-in session is the unit every permission check starts from. These entrie
 - **Repo placement:** `apps/web/src/server/handlers/sessions/route.ts` (new), `apps/web/src/app/(settings)/security/sessions/page.tsx` (new).
 - **Dependencies:** PRM-350, PRM-352, PRM-110.
 - **Acceptance:**
-  - [ ] Five fields per row.
-  - [ ] The current session is marked by id.
-  - [ ] Stale sessions sort last.
-  - [ ] Admins cannot read another person's list.
-  - [ ] The list caps at 50 with a note.
-  - [ ] The marking test exists.
+  - [x] Five fields per row.
+  - [x] The current session is marked by id.
+  - [x] Stale sessions sort last.
+  - [x] Admins cannot read another person's list.
+  - [x] The list caps at 50 with a note.
+  - [x] The marking test exists.
 - **Test plan:** handler test for the list, UI test for the mark.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` `user_sessions` shipped in migration 088 (this slice); sign-in itself does not exist yet, so nothing issues sessions on its own.
 - **Arabic and RTL:** Times are shown in the interface calendar and direction, with Western digits.
 
 ### PRM-354 Ending a session
@@ -131,15 +131,15 @@ A signed-in session is the unit every permission check starts from. These entrie
 - **Repo placement:** `packages/core/src/auth/session.ts` (new).
 - **Dependencies:** PRM-353, PRM-110.
 - **Acceptance:**
-  - [ ] One session can be ended.
-  - [ ] End-all keeps the current one.
+  - [x] One session can be ended.
+  - [x] End-all keeps the current one.
   - [ ] Revocation is checked per request.
-  - [ ] Nothing is restorable.
-  - [ ] Only the owner can end a session.
-  - [ ] The immediate-failure test exists.
+  - [x] Nothing is restorable.
+  - [x] Only the owner can end a session.
+  - [x] The immediate-failure test exists.
 - **Test plan:** handler tests for both actions, unit test for the per-request check.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` `user_sessions` shipped in migration 088 (this slice); sign-in itself does not exist yet, so nothing issues sessions on its own.
 - **Arabic and RTL:** The confirm text names the count in Arabic with Western digits.
 
 ### PRM-355 When a role changes under a session
@@ -159,15 +159,15 @@ A signed-in session is the unit every permission check starts from. These entrie
 - **Repo placement:** `packages/core/src/auth/session.ts` (new), `packages/core/src/permissions/index.ts` (verified).
 - **Dependencies:** PRM-354, PRM-313, PRM-009.
 - **Acceptance:**
-  - [ ] A downgrade keeps the session.
-  - [ ] A removal revokes workspace sessions.
-  - [ ] Other workspaces are untouched.
-  - [ ] A promotion needs no sign-in.
-  - [ ] An owner transfer keeps the old session.
-  - [ ] The removal test exists.
+  - [x] A downgrade keeps the session.
+  - [x] A removal revokes workspace sessions.
+  - [x] Other workspaces are untouched.
+  - [x] A promotion needs no sign-in.
+  - [x] An owner transfer keeps the old session.
+  - [x] The removal test exists.
 - **Test plan:** handler tests for each case, unit test for the workspace scope.
 - **Sources:** our design.
-- **Baseline:** `[~]` permissions resolve per request in `packages/core/src/permissions/index.ts`; no session revocation exists (verified).
+- **Baseline:** `[x]` `membershipEffect` and `sessionsEndedByRemoval` in `packages/core/src/auth/session.ts`, `applyMembershipChangeToSessions` in `packages/db/src/repos/auth-sessions.ts`, migration 091 adding `workspace_id` and `revoked_note` to `user_sessions`, the member-removal route calling it, and the sessions screen showing "Ended: you were removed from <workspace>". As built: the removal path is live and tested; the role-change route does not call the same function yet, so a downgrade or promotion is a no-op by rule rather than by call, and `session.revoked_membership_removed` is not emitted because there is no auth audit writer.
 - **Arabic and RTL:** The sign-out message is Arabic and names the workspace as written.
 
 ### PRM-356 Staying signed in
@@ -187,15 +187,15 @@ A signed-in session is the unit every permission check starts from. These entrie
 - **Repo placement:** `packages/core/src/auth/session.ts` (new).
 - **Dependencies:** PRM-350, PRM-353, PRM-280.
 - **Acceptance:**
-  - [ ] The idle window is longer.
-  - [ ] The absolute limit is unchanged.
-  - [ ] The choice is visible in the list.
+  - [x] The idle window is longer.
+  - [x] The absolute limit is unchanged.
+  - [x] The choice is visible in the list.
   - [ ] A workspace can forbid it.
   - [ ] Step-up is unaffected.
-  - [ ] The window test exists.
+  - [x] The window test exists.
 - **Test plan:** unit tests with a fake clock, UI test for the forbidden case.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` `user_sessions` shipped in migration 088 (this slice); sign-in itself does not exist yet, so nothing issues sessions on its own.
 - **Arabic and RTL:** The checkbox label is Arabic and states the window in days.
 
 ### PRM-357 A second factor on a new device
@@ -279,5 +279,5 @@ A signed-in session is the unit every permission check starts from. These entrie
   - [ ] The limits test exists.
 - **Test plan:** unit test on the constant, manual read with a reviewer.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` the session table and its two clocks exist (migration 088); nothing reads a session on a request yet, so none of these limits is enforced in the app.
 - **Arabic and RTL:** The five points are Arabic sentences, each naming the case.

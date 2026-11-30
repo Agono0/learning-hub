@@ -26,7 +26,7 @@ The audit log answers who changed what, when and from which surface. It is appen
   - [ ] Client metadata is off by default.
 - **Test plan:** unit (event payload per type), handler (change plus event in one transaction), migration test (trigger refuses update and delete), UI (table and diff).
 - **Sources:** our design; research `../research/gap1-permissions-roles-audit-logs.md` section 2 (`[V]` audit CSV column list, admin-only access) as an idea for fields, with no vendor limit adopted.
-- **Baseline:** `[ ]` no audit table.
+- **Baseline:** `[~]` `workspace_audit_log` exists (migration 048); the read, filter and export rules are new here.
 - **Arabic and RTL:** The table mirrors, timestamps render in the workspace timezone with locale digits, and the before and after columns swap sides in RTL without changing which is before.
 
 ### PRM-041 Audit export and retention
@@ -46,14 +46,14 @@ The audit log answers who changed what, when and from which surface. It is appen
 - **Repo placement:** core `packages/core/src/permissions/audit-export.ts` (new), handler `apps/web/src/server/handlers/workspace/audit/export/route.ts` (new), worker job `apps/worker/src/audit-retention.ts` (new).
 - **Dependencies:** PRM-040, PRM-035, 15.
 - **Acceptance:**
-  - [ ] CSV and JSON carry identical fields.
-  - [ ] Export is audited.
+  - [x] CSV and JSON carry identical fields.
+  - [x] Export is audited.
   - [ ] Retention deletes whole days and records the count.
-  - [ ] Over-cap ranges are refused with the maximum.
-  - [ ] JSON carries a schema version.
+  - [x] Over-cap ranges are refused with the maximum.
+  - [x] JSON carries a schema version.
 - **Test plan:** unit (row mapping, cap), handler (export, over-cap), worker test (retention deletes whole days), UI (retention line).
 - **Sources:** our design; retention numbers are our `proposal` values, no vendor retention is adopted.
-- **Baseline:** `[ ]` no audit table and no retention setting.
+- **Baseline:** `[~]` `workspace_audit_log` shipped in migration 048 with `workspace_settings`; there is no retention job and no retention setting yet.
 - **Arabic and RTL:** Exported JSON keeps field names in English; CSV headers are English with a translated display name in the UI only, so a script that reads the export does not break per locale.
 
 ### PRM-042 Deleting a page keeps the audit trail
@@ -79,7 +79,7 @@ The audit log answers who changed what, when and from which surface. It is appen
   - [ ] Events never store content.
 - **Test plan:** unit (snapshot cap), handler (delete then read the log), UI (deleted chip), manual script (delete a page, inspect the event).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no audit table.
+- **Baseline:** `[~]` `workspace_audit_log` exists (migration 048); the read, filter and export rules are new here.
 - **Arabic and RTL:** The title snapshot keeps its original script and is wrapped in a bidi isolate inside the Arabic row.
 
 ### PRM-043 Event immutability and hash chaining
@@ -131,7 +131,7 @@ The audit log answers who changed what, when and from which surface. It is appen
   - [ ] A missing actor is rejected.
 - **Test plan:** unit (actor shapes), handler (token action event), UI (actor rendering), manual script (CLI token makes a change).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no audit table.
+- **Baseline:** `[~]` `workspace_audit_log` exists (migration 048); the read, filter and export rules are new here.
 - **Arabic and RTL:** Actor strings combine a translated role word with a name, so the Arabic template puts the name first and the role in parentheses.
 
 ### PRM-045 Filtering and searching the log
@@ -151,13 +151,13 @@ The audit log answers who changed what, when and from which surface. It is appen
 - **Repo placement:** core `packages/core/src/permissions/audit-query.ts` (new), handler `apps/web/src/server/handlers/workspace/audit/route.ts`, component `apps/web/src/components/AuditFilters.tsx` (new).
 - **Dependencies:** PRM-040, PRM-041.
 - **Acceptance:**
-  - [ ] Keyset pagination is used.
-  - [ ] Range clamping is visible.
+  - [x] Keyset pagination is used.
+  - [x] Range clamping is visible.
   - [ ] Saved filters store no results.
-  - [ ] Empty states are distinguished.
+  - [x] Empty states are distinguished.
 - **Test plan:** unit (cursor encoding), handler (paging with inserts between pages), UI (chips, save), manual script (page through 500 events while another session writes).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no audit table.
+- **Baseline:** `[~]` `workspace_audit_log` exists (migration 048); the read, filter and export rules are new here.
 - **Arabic and RTL:** Filter chips mirror and the date range picker opens the calendar at the correct reading edge in RTL.
 
 ### PRM-046 Who may read the log
@@ -177,13 +177,13 @@ The audit log answers who changed what, when and from which surface. It is appen
 - **Repo placement:** core `packages/core/src/permissions/audit.ts`, handler `apps/web/src/server/handlers/workspace/audit/route.ts`, page `apps/web/app/settings/security/page.tsx`.
 - **Dependencies:** PRM-003, PRM-040, PRM-039.
 - **Acceptance:**
-  - [ ] The full log requires `audit.read`.
-  - [ ] The self view is filtered, not denied.
+  - [x] The full log requires `audit.read`.
+  - [x] The self view is filtered, not denied.
   - [ ] Guests see no audit entry point.
   - [ ] The self view hides client metadata.
 - **Test plan:** unit (row filter for self view), handler (403 for editor, empty for viewer), UI (visibility), manual script (member opens the account menu).
 - **Sources:** our design; research `../research/gap1-permissions-roles-audit-logs.md` section 2 (`[V]` audit logs are admin-only) as an idea.
-- **Baseline:** `[ ]` no audit table.
+- **Baseline:** `[~]` `workspace_audit_log` exists (migration 048); the read, filter and export rules are new here.
 - **Arabic and RTL:** `Your activity` is translated and the table in the account menu reuses the same row component, mirrored.
 
 ### PRM-047 Audit events for denied attempts
@@ -209,5 +209,5 @@ The audit log answers who changed what, when and from which surface. It is appen
   - [ ] No request bodies are stored.
 - **Test plan:** unit (sampling window), handler (denied export writes one event), UI (preset and banner), manual script (ten denied exports, one banner).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no audit table.
+- **Baseline:** `[~]` `workspace_audit_log` exists (migration 048); the read, filter and export rules are new here.
 - **Arabic and RTL:** The banner text is translated and names the capability in an LTR key inside the Arabic sentence.

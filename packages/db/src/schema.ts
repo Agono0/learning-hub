@@ -4206,6 +4206,43 @@ export const vaultImportRuns = table('vault_import_runs', {
 })
 export type VaultImportRunRow = typeof vaultImportRuns.$inferSelect
 
+/**
+ * One row per merge of a backup or sync snapshot into this device. Counts only, never row
+ * content. Device-local: it describes what happened on this device, so it is skipped by sync and
+ * never leaves it.
+ */
+export const syncMergeReports = table('sync_merge_reports', {
+  id: text('id').primaryKey(),
+  at: integer('at').notNull(),
+  /** restore-merge (file), cloud-pull or cloud-sync. */
+  source: text('source').notNull(),
+  ok: integer('ok', { mode: 'boolean' }).notNull(),
+  tablesProcessed: integer('tables_processed').notNull().default(0),
+  inserted: integer('inserted').notNull().default(0),
+  updated: integer('updated').notNull().default(0),
+  tombstoned: integer('tombstoned').notNull().default(0),
+  rescheduledCards: integer('rescheduled_cards').notNull().default(0),
+  /** The refusal or failure message when ok is false. Never row content. */
+  error: text('error'),
+})
+export type SyncMergeReportRow = typeof syncMergeReports.$inferSelect
+
+/**
+ * One row per last-write-wins decision where two devices held different content for the same
+ * record. Metadata only: the table, which side won, the differing column names (never values) and
+ * both timestamps. Device-local (sync.ts SKIP_TABLES). Pruned to the newest 500.
+ */
+export const syncMergeConflicts = table('sync_merge_conflicts', {
+  id: text('id').primaryKey(),
+  reportId: text('report_id'),
+  at: integer('at').notNull(),
+  tableName: text('table_name').notNull(),
+  winner: text('winner').notNull(),
+  columns: text('columns', { mode: 'json' }).$type<string[]>().notNull(),
+  incomingAt: text('incoming_at').notNull(),
+  localAt: text('local_at').notNull(),
+})
+export type SyncMergeConflictRow = typeof syncMergeConflicts.$inferSelect
 // ─── Automations, webhooks and API keys (lane L7, migrations 100-102) ────────
 // All of these are device-local (sync.ts SKIP_TABLES): rules and runs belong to the
 // server that runs them, and secrets and key hashes must never travel in a sync bundle.
@@ -4499,3 +4536,104 @@ export const vaultHealthMarks = table(
   (t) => [index('vault_health_marks_ws_idx').on(t.workspaceId, t.groupKey)],
 )
 export type VaultHealthMarkRow = typeof vaultHealthMarks.$inferSelect
+
+// ─── Sessions (spec 11.31, migration 088) ───────────────────────────────────
+
+/**
+ * One signed-in session (PRM-350, PRM-353, PRM-354, PRM-356). Device-local
+ * (sync.ts SKIP_TABLES): a session id is meaningful on the device that holds it,
+ * and merging another device's row would resurrect an ended session.
+ */
+export const userSessions = table(
+  'user_sessions',
+  {
+    id: text('id').primaryKey(),
+    actorId: text('actor_id').notNull(),
+    /** 'browser' | 'mobile' (PRM-350 rule 2). */
+    kind: text('kind').$type<'browser' | 'mobile'>().notNull(),
+    /** What the person recognizes in the list: "Chrome on Windows". */
+    deviceLabel: text('device_label').notNull(),
+    /** Coarse region only, never a full address (PRM-352 rule 1). */
+    region: text('region'),
+    createdAt: text('created_at').notNull(),
+    lastSeenAt: text('last_seen_at').notNull(),
+    /** First sign-in plus the absolute lifetime; it never moves (PRM-350 rule 1). */
+    absoluteExpiresAt: text('absolute_expires_at').notNull(),
+    revokedAt: text('revoked_at'),
+    /** 'ended' | 'all_others' | 'membership_removed' | 'suspicious' (PRM-354, PRM-355). */
+    revokedReason: text('revoked_reason'),
+    /** The workspace name shown when a removal ended the session (PRM-355 rule 2). */
+    revokedNote: text('revoked_note'),
+    /** The workspace the session started in, when one was known (PRM-355 rule 3). */
+    workspaceId: text('workspace_id'),
+    /** Staying signed in (PRM-356): stored, not a cookie flag. */
+    persistent: integer('persistent', { mode: 'boolean' }).notNull().default(false),
+  },
+  (t) => [
+    index('user_sessions_actor_seen_idx').on(t.actorId, t.lastSeenAt),
+    index('user_sessions_actor_idx').on(t.actorId),
+  ],
+)
+export type UserSessionRow = typeof userSessions.$inferSelect
+
+// ─── Upload quarantine (spec 11.55, migration 089) ──────────────────────────
+
+/**
+ * The scan state of one uploaded file (PRM-590 to PRM-593). Every upload starts pending and only
+ * a clean result lets it be served; the transitions array is the recorded history.
+ */
+export const fileScanStates = table(
+  'file_scan_states',
+  {
+    fileId: text('file_id').primaryKey(),
+    workspaceId: text('workspace_id'),
+    /** 'pending' | 'clean' | 'blocked' | 'unscannable'. */
+    state: text('state').$type<'pending' | 'clean' | 'blocked' | 'unscannable'>().notNull(),
+    queuedAt: text('queued_at').notNull(),
+    updatedAt: text('updated_at').notNull(),
+    /** Oldest first: the queue entry, then each result (PRM-590 rule 7). */
+    transitions: text('transitions', { mode: 'json' }).$type<unknown[]>().notNull(),
+    reason: text('reason'),
+  },
+  (t) => [
+    index('file_scan_states_state_idx').on(t.state, t.queuedAt),
+    index('file_scan_states_ws_idx').on(t.workspaceId),
+  ],
+)
+export type FileScanStateRow = typeof fileScanStates.$inferSelect
+
+// ─── Step-up proofs (spec 11.31, migration 090) ─────────────────────────────
+
+/**
+ * One fresh proof for a sensitive action (PRM-351). A proof stands five minutes and only for the
+ * action it was given for, so the row carries the action rather than a boolean on the session.
+ */
+export const stepUpProofs = table(
+  'step_up_proofs',
+  {
+    id: text('id').primaryKey(),
+    sessionId: text('session_id').notNull(),
+    action: text('action').notNull(),
+    /** 'password' | 'passkey' | 'second-factor'. */
+    method: text('method').notNull(),
+    at: text('at').notNull(),
+  },
+  (t) => [index('step_up_proofs_session_idx').on(t.sessionId, t.at)],
+)
+export type StepUpProofRow = typeof stepUpProofs.$inferSelect
+
+/**
+ * One failed proof attempt (PRM-351 rule 3). Three inside ten minutes lock the action for thirty
+ * minutes; the session stays signed in.
+ */
+export const stepUpFailures = table(
+  'step_up_failures',
+  {
+    id: text('id').primaryKey(),
+    sessionId: text('session_id').notNull(),
+    action: text('action').notNull(),
+    at: text('at').notNull(),
+  },
+  (t) => [index('step_up_failures_session_idx').on(t.sessionId, t.action, t.at)],
+)
+export type StepUpFailureRow = typeof stepUpFailures.$inferSelect

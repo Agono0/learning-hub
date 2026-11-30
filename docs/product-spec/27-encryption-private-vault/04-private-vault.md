@@ -224,16 +224,16 @@ The vault stores secrets the learner needs for study: exam portal logins, a scho
 - **Data:** `vault_access_log` from ENC-035, migration `079`.
 - **API and events:** local only.
 - **UI:** Vault settings, `Recent activity` list with time and action; no values.
-- **Repo placement:** core `packages/core/src/vault/access-log.ts` (new), component `apps/web/src/components/VaultActivity.tsx` (new).
+- **Repo placement:** core `packages/core/src/private-vault/access-log.ts` (new; `core/src/vault/` is the notes vault, so the private vault module is the honest home), component `apps/web/src/components/VaultActivity.tsx` (new).
 - **Dependencies:** ENC-035, ENC-031.
 - **Acceptance:**
-  - [ ] The log has the nine actions.
-  - [ ] No entry carries a value.
-  - [ ] Retention is 90 days.
-  - [ ] The log is readable only when unlocked.
+  - [x] The log has the nine actions (plus `clipboard_clear` and `reveal`, which ENC-094 rule 6 and ENC-098 rule 5 require).
+  - [x] No entry carries a value (`sanitizeRow` keeps only action, time, item id and field).
+  - [x] Retention is 90 days.
+  - [x] The log is readable only when unlocked.
 - **Test plan:** unit (entry shapes, retention), UI (activity list), manual script (unlock, copy, delete an item, read the log).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no vault.
+- **Baseline:** AS-BUILT: the rules live in `packages/core/src/private-vault/access-log.ts`, rows are written by `apps/web/src/lib/private-vault-controller.ts`, and the list is `VaultActivity.tsx` inside the vault settings. Still to do: the `export` and `import` rows wait on the encrypted export path (ENC-036), which has no screen yet.
 - **Arabic and RTL:** Action names are translated verbs in the past tense; times use the relative format from 13.
 
 ### ENC-039 Deleting a vault item and shredding the key

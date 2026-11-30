@@ -2,6 +2,17 @@ import * as databaseChartRoute from '../server/handlers/databases/[id]/chart/rou
 import * as l5SessionRegionRoute from '../server/handlers/auth/session-region/route'
 import * as l5SessionRegionConfirmRoute from '../server/handlers/auth/session-region/confirm/route'
 import * as l5VaultHealthMarksRoute from '../server/handlers/vault/health/marks/route'
+import * as l5AdminAuditRoute from '../server/handlers/admin/audit/route'
+import * as l5AdminAuditExportRoute from '../server/handlers/admin/audit/export/route'
+import * as l5AdminWorkspacesRoute from '../server/handlers/admin/workspaces/route'
+import * as l5AuthSessionsRoute from '../server/handlers/auth/sessions/route'
+import * as l5AuthSessionsRevokeRoute from '../server/handlers/auth/sessions/revoke/route'
+import * as l5AuthSessionsRevokeOthersRoute from '../server/handlers/auth/sessions/revoke-others/route'
+import * as l5AuthSessionsTouchRoute from '../server/handlers/auth/sessions/touch/route'
+import * as l5AuthSessionsPersistentRoute from '../server/handlers/auth/sessions/persistent/route'
+import * as l5SecurityQuarantineRoute from '../server/handlers/security/quarantine/route'
+import * as l5SecurityQuarantineQueueRoute from '../server/handlers/security/quarantine/queue/route'
+import * as l5StepUpRoute from '../server/handlers/auth/step-up/route'
 /**
  * Static handler registry for the hub worker — every runtime-neutral handler
  * under `src/server/handlers/**`, imported EAGERLY so the worker bundle is
@@ -933,3 +944,15 @@ add('calendar-feeds', calendarFeedsRoute)
 add('auth/session-region', l5SessionRegionRoute)
 add('auth/session-region/confirm', l5SessionRegionConfirmRoute)
 add('vault/health/marks', l5VaultHealthMarksRoute)
+// L5 security and vault lane (spec 11 and 27)
+add('admin/audit', l5AdminAuditRoute)
+add('admin/audit/export', l5AdminAuditExportRoute)
+add('admin/workspaces', l5AdminWorkspacesRoute)
+add('auth/sessions', l5AuthSessionsRoute)
+add('auth/sessions/revoke', l5AuthSessionsRevokeRoute)
+add('auth/sessions/revoke-others', l5AuthSessionsRevokeOthersRoute)
+add('auth/sessions/touch', l5AuthSessionsTouchRoute)
+add('auth/sessions/persistent', l5AuthSessionsPersistentRoute)
+add('security/quarantine', l5SecurityQuarantineRoute)
+add('security/quarantine/queue', l5SecurityQuarantineQueueRoute)
+add('auth/step-up', l5StepUpRoute)

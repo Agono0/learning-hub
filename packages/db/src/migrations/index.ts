@@ -68,6 +68,8 @@ import { pageHistoryMigration } from './060-page-history'
 import { linkFragmentsMigration } from './061-link-fragments'
 import { noteSystemMigration } from './062-note-system'
 import { vaultFilesCanvasesMigration } from './063-vault-files-canvases'
+import { syncMergeReportsMigration } from './082-sync-merge-reports'
+import { syncMergeConflictsMigration } from './083-sync-merge-conflicts'
 import { sessionRegionsMigration } from './092-session-regions'
 import { vaultHealthMarksMigration } from './093-vault-health-marks'
 import { spatialAttemptsMigration } from './130-spatial-attempts'
@@ -76,6 +78,10 @@ import type { Migration } from './runner'
 import { plansUsageMigration } from './042-plans-usage'
 import { planLifecycleMigration } from './043-plan-lifecycle'
 import { workspaceAdminMigration } from './048-workspace-admin'
+import { userSessionsMigration } from './088-user-sessions'
+import { stepUpMigration } from './090-step-up'
+import { sessionWorkspaceMigration } from './091-session-workspace'
+import { fileScanStatesMigration } from './089-file-scan-states'
 import { pagesWorkspacesMigration } from './044-pages-workspaces'
 
 import { databasesMigration } from './047-databases'
@@ -151,6 +157,12 @@ export const MIGRATIONS: readonly Migration[] = [
   vaultFilesCanvasesMigration,
   streakPausesMigration,
   calendarFeedsMigration,
+  syncMergeReportsMigration,
+  syncMergeConflictsMigration,
+  userSessionsMigration,
+  fileScanStatesMigration,
+  stepUpMigration,
+  sessionWorkspaceMigration,
   sessionRegionsMigration,
   vaultHealthMarksMigration,
   automationsMigration,
