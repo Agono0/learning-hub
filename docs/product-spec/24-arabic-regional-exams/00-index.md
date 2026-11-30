@@ -1195,3 +1195,5 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-7242..ARE-7247 exam evening sitting log rule depth (`1180-exam-evening-sitting-log-rule-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
+
+FINAL: spec batch 1 closed at batch 164. Folder 24 has 1172 files (including this index), 167724 lines and 7109 ARE entries (ARE-0001..ARE-7247; ids 2496-2549 unused, harmless gap).
