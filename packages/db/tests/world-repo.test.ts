@@ -11,6 +11,7 @@ import {
   getForestPlots,
   PURCHASABLE_CATEGORIES,
   resolvePayableReview,
+  countForestPlots,
   getMarketCatalog,
   getUserAvatar,
   getWorldSettings,
@@ -157,6 +158,23 @@ describe('3D World & Economy Repositories', () => {
 
     // Insufficient balance blocks further purchases
     expect(() => purchaseMarketItem('comp_dragonling', userId)).toThrow('Insufficient study coins')
+  })
+
+  it('counts every plot, not just the newest 50 (spec 07/MKT-39403)', () => {
+    const userId = 'count-user-' + Math.random().toString(36).slice(2)
+    for (let i = 0; i < 55; i++) {
+      addForestPlot({
+        userId,
+        treeType: 'tree_oak',
+        growthStage: 'mature',
+        posX: i,
+        posY: 0,
+        posZ: 0,
+        durationMinutes: 25,
+      })
+    }
+    expect(getForestPlots(userId, 50)).toHaveLength(50)
+    expect(countForestPlots(userId)).toBe(55)
   })
 
   it('refuses a default item before any ledger row is written (spec 07/MKT-38703)', () => {
