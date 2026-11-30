@@ -76,6 +76,7 @@ import { sharedDecksMigration } from './116-shared-decks'
 import { tutorAvailabilityMigration } from './117-tutor-availability'
 import { syncMergeReportsMigration } from './082-sync-merge-reports'
 import { syncMergeConflictsMigration } from './083-sync-merge-conflicts'
+import { deckOptionsMigration } from './094-deck-options'
 import { spatialAttemptsMigration } from './130-spatial-attempts'
 import { dualCodingSketchesMigration } from './131-dual-coding-sketches'
 import { safeguardingMigration } from './142-safeguarding'
@@ -177,6 +178,7 @@ export const MIGRATIONS: readonly Migration[] = [
   calendarFeedsMigration,
   syncMergeReportsMigration,
   syncMergeConflictsMigration,
+  deckOptionsMigration,
   automationsMigration,
   webhooksMigration,
   apiKeysMigration,

@@ -7,13 +7,35 @@
  * Focus on mobile.
  */
 
-export function registerServiceWorker(): void {
-  if (typeof window === 'undefined') return
-  if (process.env.NODE_ENV !== 'production') return
-  if (!('serviceWorker' in navigator)) return
-  navigator.serviceWorker.register('/sw.js').catch((err) => {
-    console.warn('[pwa] service worker registration failed:', err)
-  })
+import { appLog } from '@/lib/log'
+
+export interface SwRegisterDeps {
+  /** Test seam; defaults to the real navigator.serviceWorker. */
+  register?: (url: string) => Promise<unknown>
+  production?: boolean
+}
+
+/**
+ * A failed register or update keeps whatever worker is already running and
+ * tries again on the next visit; it is a quiet warning in the local log, never
+ * a red screen (spec 25/10 PLAT-154 rule 3, 4). Resolves to whether it registered.
+ */
+export async function registerServiceWorker(deps: SwRegisterDeps = {}): Promise<boolean> {
+  if (typeof window === 'undefined') return false
+  if (!(deps.production ?? process.env.NODE_ENV === 'production')) return false
+  const register =
+    deps.register ??
+    ('serviceWorker' in navigator ? (url: string) => navigator.serviceWorker.register(url) : null)
+  if (!register) return false
+  try {
+    await register('/sw.js')
+    return true
+  } catch (err) {
+    appLog.warn('sw.register', 'log.sw_register_failed', {
+      name: err instanceof Error ? err.name : 'UnknownError',
+    })
+    return false
+  }
 }
 
 function urlBase64ToUint8Array(base64String: string): Uint8Array<ArrayBuffer> {
