@@ -66,6 +66,7 @@ import { SafeguardingPanel } from '@/components/SafeguardingPanel'
 import { TutorSessionsPanel } from '@/components/TutorSessionsPanel'
 import { GuildReportsPanel } from '@/components/GuildReportsPanel'
 import { TutorRequestsPanel } from '@/components/TutorRequestsPanel'
+import { ModerationLogPanel } from '@/components/ModerationLogPanel'
 import { queryKeys } from '@/lib/query-keys'
 
 type OnlineTab = 'rooms' | 'raids' | 'guilds' | 'library' | 'buddies'
@@ -1260,6 +1261,8 @@ function GuildsSection({ identity }: { identity?: IdentityResponse['identity'] }
       <SafeguardingPanel alias={identity?.alias || 'Learner'} />
 
       <TutorRequestsPanel alias={identity?.alias || 'Learner'} />
+
+      <ModerationLogPanel guildId={selectedGuildId} alias={identity?.alias || 'Learner'} />
 
       <GuildReportsPanel
         guildId={selectedGuildId}
