@@ -18,7 +18,8 @@ export interface TaskKeyEvent {
   metaKey?: boolean
   repeat?: boolean
   isComposing?: boolean
-  target?: { tagName?: string; isContentEditable?: boolean } | null
+  /** A DOM event target or a plain stand-in; only tagName and isContentEditable are read. */
+  target?: EventTarget | { tagName?: string; isContentEditable?: boolean } | null
 }
 
 const ACTION_OF: Record<string, TaskKeyAction> = {
@@ -36,10 +37,9 @@ const REPEATABLE: ReadonlySet<TaskKeyAction> = new Set(['cursor-down', 'cursor-u
 
 /** Typing targets: a shortcut never fires while the learner is typing or picking. */
 export function isTypingTarget(target: TaskKeyEvent['target']): boolean {
-  const tag = (target?.tagName ?? '').toUpperCase()
-  return (
-    tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target?.isContentEditable === true
-  )
+  const t = target as { tagName?: string; isContentEditable?: boolean } | null | undefined
+  const tag = (typeof t?.tagName === 'string' ? t.tagName : '').toUpperCase()
+  return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || t?.isContentEditable === true
 }
 
 /** The task list action for a keydown, or null when nothing should happen. */
