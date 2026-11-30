@@ -98,3 +98,32 @@ describe('TemplateEditor', () => {
     expect(html).toContain('أضف عنصرًا لتراه هنا.')
   })
 })
+
+describe('StyleSection', () => {
+  it('lists every style group with the translated source state', async () => {
+    const { StyleSection } = await import('../src/components/template-studio/StyleSection')
+    const doc = createStarter('review-dashboard', 'S')
+    const id = Object.values(doc.nodes).find((n) => n.kind === 'text')!.id
+    const html = renderToString(
+      React.createElement(StyleSection, {
+        doc,
+        nodeId: id,
+        width: 390,
+        breakpointId: 'base',
+        sizeLabel: 'Phone',
+        run: () => false,
+        t: en,
+      }),
+    )
+    for (const s of [
+      'Spacing',
+      'Text',
+      'Color',
+      'Look',
+      'Not set',
+      'Editing for Phone',
+      'Text size',
+    ])
+      expect(html).toContain(s)
+  })
+})

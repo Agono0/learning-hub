@@ -41,6 +41,7 @@ import {
   type WidgetProp,
 } from '@learning-hub/core/template-runtime'
 import { Button, Callout, IconButton, Panel, SelectField, Tabs, TextArea, TextField } from '@/ui'
+import { StyleSection } from './StyleSection'
 import { TemplateRender } from '../template-runtime/TemplateRender'
 
 type Pane = 'structure' | 'preview' | 'settings'
@@ -438,6 +439,15 @@ export function TemplateEditor({ doc, onChange, onBack, t, now = Date.now }: Tem
               {t('template.inspector.hideHere')}
             </label>
           )}
+          <StyleSection
+            doc={state.doc}
+            nodeId={node.id}
+            width={width}
+            breakpointId={bpId}
+            sizeLabel={t(`template.canvas.${size}`)}
+            run={run}
+            t={t}
+          />
           {isRoot ? (
             <p className="text-xs text-tertiary">{t('template.inspector.rootNote')}</p>
           ) : (
