@@ -10,6 +10,7 @@ import {
   getDecorPlacement,
   getDecorPlacements,
   plotSpiralPosition,
+  inPlotKeepOut,
   marketItemSchema,
   sha256Hex,
   verifyFocusSessionForCoins,
@@ -311,6 +312,15 @@ describe('plotSpiralPosition (spec 07/MKT-39403)', () => {
     }
     expect(seen.size).toBe(60)
   })
+  it('60 trees stand clear of the pond and the posts and of each other (MKT-40204)', () => {
+    const pts = Array.from({ length: 60 }, (_, i) => plotSpiralPosition(i))
+    for (const p of pts) expect(inPlotKeepOut(p.x, p.z)).toBe(false)
+    let nearest = Infinity
+    for (let i = 0; i < pts.length; i++)
+      for (let j = i + 1; j < pts.length; j++)
+        nearest = Math.min(nearest, Math.hypot(pts[i].x - pts[j].x, pts[i].z - pts[j].z))
+    expect(nearest).toBeGreaterThan(1.5)
+  })
   it('keeps the first spots as the route had them', () => {
     expect(plotSpiralPosition(0)).toEqual({ x: 4, z: 0 })
   })
@@ -322,5 +332,19 @@ describe('integration surface (spec 07/MKT-39300)', () => {
     expect(effectiveIntegrationMode('focus_embedded')).toBe('dedicated')
     expect(effectiveIntegrationMode('dedicated')).toBe('dedicated')
     expect(effectiveIntegrationMode(undefined)).toBe('dedicated')
+  })
+})
+
+describe('tree species agree (spec 07/MKT-40203 rule 7)', () => {
+  it('every catalog tree has a case in the scene switch', async () => {
+    const { readFileSync } = await import('node:fs')
+    const { join } = await import('node:path')
+    const src = readFileSync(
+      join(__dirname, '../../../apps/web/src/lib/three/LowPolyTree.ts'),
+      'utf8',
+    )
+    for (const item of DEFAULT_MARKET_CATALOG.filter((i) => i.category === 'tree')) {
+      expect(src.includes(`'${item.id}'`)).toBe(true)
+    }
   })
 })

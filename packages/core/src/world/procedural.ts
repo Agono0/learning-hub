@@ -214,8 +214,37 @@ export function getDecorPlacements(
  * on no longer share the 50th tree's spot.
  */
 export function plotSpiralPosition(index: number): { x: number; z: number } {
-  const i = Math.max(0, Math.floor(index))
+  const want = Math.max(0, Math.floor(index))
+  let allowed = 0
+  for (let k = 0; k < want + 200; k++) {
+    const p = rawSpiral(k)
+    if (inPlotKeepOut(p.x, p.z)) continue
+    if (allowed === want) return p
+    allowed++
+  }
+  return rawSpiral(want)
+}
+
+function rawSpiral(i: number): { x: number; z: number } {
   const angle = (i * 137.5 * Math.PI) / 180
   const radius = Math.min(18.5, 4 + Math.sqrt(i) * 2.5)
   return { x: Math.cos(angle) * radius, z: Math.sin(angle) * radius }
+}
+
+/**
+ * Places a tree must not stand (spec 07/MKT-40204): the pond square and the two lantern
+ * posts. Keep in step with `terrain-spots.ts` (pond) and the posts in LowPolyTerrain.
+ */
+export const PLOT_KEEP_OUT = {
+  pond: { x: -10.5, z: 7.5, half: 5 },
+  posts: [
+    { x: -3.4, z: 8.6, radius: 1.5 },
+    { x: 6.2, z: -7.4, radius: 1.5 },
+  ],
+} as const
+
+export function inPlotKeepOut(x: number, z: number): boolean {
+  const { pond, posts } = PLOT_KEEP_OUT
+  if (Math.abs(x - pond.x) < pond.half && Math.abs(z - pond.z) < pond.half) return true
+  return posts.some((p) => Math.hypot(x - p.x, z - p.z) < p.radius)
 }
