@@ -57,3 +57,19 @@ describe('PATCH /api/session-notes/:id', () => {
     expect((await patch(notes, 'missing-note', { text: 'a'.repeat(2000) })).status).toBe(404)
   })
 })
+
+describe('POST /api/session-notes', () => {
+  it('answers 400 over 2000 characters and 201 at exactly 2000', async () => {
+    const route = await import('../src/server/handlers/session-notes/route')
+    const post = (text: string) =>
+      route.POST(
+        new Request('http://localhost/api/session-notes', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ text, offsetSeconds: 0 }),
+        }),
+      )
+    expect((await post('a'.repeat(2001))).status).toBe(400)
+    expect((await post('a'.repeat(2000))).status).toBe(201)
+  })
+})
