@@ -81,7 +81,7 @@ export interface A11yColorBlock {
 }
 
 /** `#rgb` or `#rrggbb` to 0..255 channels, or null when the value is not a hex colour. */
-export function parseHexColor(value: string): [number, number, number] | null {
+export function pageParseHexColor(value: string): [number, number, number] | null {
   const hex = value.trim().replace(/^#/, '')
   if (hex.length === 3) {
     const [r, g, b] = hex.split('')
@@ -102,17 +102,17 @@ function channelLuminance(channel: number): number {
   return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
 }
 
-export function relativeLuminance([r, g, b]: [number, number, number]): number {
+export function pageRelativeLuminance([r, g, b]: [number, number, number]): number {
   return 0.2126 * channelLuminance(r) + 0.7152 * channelLuminance(g) + 0.0722 * channelLuminance(b)
 }
 
 /** The contrast ratio between two colours, 1 to 21, or null when either is not a hex colour. */
 export function pageContrastRatio(foreground: string, background: string): number | null {
-  const fg = parseHexColor(foreground)
-  const bg = parseHexColor(background)
+  const fg = pageParseHexColor(foreground)
+  const bg = pageParseHexColor(background)
   if (!fg || !bg) return null
-  const a = relativeLuminance(fg)
-  const b = relativeLuminance(bg)
+  const a = pageRelativeLuminance(fg)
+  const b = pageRelativeLuminance(bg)
   const [light, dark] = a > b ? [a, b] : [b, a]
   return (light + 0.05) / (dark + 0.05)
 }
@@ -126,7 +126,7 @@ export function effectiveBackground(backgrounds: string[]): string | null {
   for (let i = backgrounds.length - 1; i >= 0; i -= 1) {
     const value = backgrounds[i]?.trim() ?? ''
     if (value === '' || value === 'transparent' || value === 'inherit') continue
-    if (parseHexColor(value)) return value
+    if (pageParseHexColor(value)) return value
   }
   return null
 }
