@@ -16,7 +16,7 @@ Header: code read at origin/main `ada9df660bd5523b1b1ab20bf23e788acc38651b`. Tem
 - **Data:** none.
 - **API and events:** none.
 - **UI:** every textarea and text or search input in the app, including the task composer, the search field and settings text fields.
-- **Repo placement:** `apps/web/app/globals.css` lines 1628 to 1636.
+- **Repo placement:** `apps/web/app/globals.css` lines 1630 to 1636.
 - **Dependencies:** none.
 - **Acceptance:**
   - [ ] An Arabic value in a text input on an English page renders right to left and aligns right without any `dir` attribute.
@@ -43,7 +43,7 @@ Header: code read at origin/main `ada9df660bd5523b1b1ab20bf23e788acc38651b`. Tem
 - **Data:** none.
 - **API and events:** none.
 - **UI:** the desktop sidebar of `AppShell`. The tablet rail and the phone bar use a tint instead (rule 6).
-- **Repo placement:** `apps/web/app/globals.css` lines 1599 to 1615; `apps/web/src/components/AppShell.tsx` line 226 (`aria-current`), line 229 (`nav-active`), helper lines 220 to 235.
+- **Repo placement:** `apps/web/app/globals.css` lines 1600 to 1616; `apps/web/src/components/AppShell.tsx` line 226 (`aria-current`), line 229 (`nav-active`), the `renderItem` closure at lines 219 to 237. On `main` `1db8b51b1e086bbe087b8551c52a36b1514de84a` the AppShell refs are 227, 230 and 220 to 238, and the two `globals.css` blocks have not moved.
 - **Dependencies:** the accent token `--ac-mid`.
 - **Acceptance:**
   - [ ] In RTL the bar renders on the right edge of the active row.
@@ -62,11 +62,11 @@ Header: code read at origin/main `ada9df660bd5523b1b1ab20bf23e788acc38651b`. Tem
   1. The class sets `padding-inline-start: 2.25rem` and `padding-inline-end: 2.25rem`, so the field is symmetric in both directions and no text can run under an icon on either side.
   2. The search field positions its icon with `absolute left-3`, a physical utility, so in RTL the icon stays on the left while the text starts on the right. The left padding is then wasted and the icon sits in the trailing gutter.
   3. The field carries `aria-label="Search query"` and `autoFocus`. The icon is a bare `svg` with no accessible name and no `aria-hidden`, so it is not announced as an image but it is also not explicitly hidden.
-  4. The pull request template (line 42) asks every UI change to use `ms-`, `me-`, `ps-`, `pe-`, `text-start` and `text-end` and to pass `npm run check:direction`. `package.json` has no such script and `eslint.config.mjs` has no direction rule, so the requirement is stated and enforced by nothing.
+  4. The pull request template (line 42) asks every UI change to use `ms-`, `me-`, `ps-`, `pe-`, `text-start` and `text-end` and to pass `npm run check:direction`. That script exists: `package.json` line 45 runs `scripts/check-logical-direction.mjs` (72 lines), with `scripts/check-logical-direction.test.mjs` and `scripts/logical-direction-baseline.json` (190 lines). It is a per-file ratchet over `apps/web` (`.tsx`, `.ts` and `.css`, `tests` skipped): it counts `ml-`, `mr-`, `pl-`, `pr-`, `left-`, `right-`, `text-left`, `text-right`, `border-l`, `border-r`, `rounded-l` and `rounded-r`, fails when a file rises above its baseline entry, and `--update` rewrites the baseline. Its header cites I18N-003, so the requirement comes from folder 13's contract. `eslint.config.mjs` has no direction rule. Nothing runs the ratchet: `npm run check` (line 23) does not call it and no workflow file mentions it, so a developer who runs it by hand is the only enforcement.
 - **Data:** none.
 - **API and events:** none.
 - **UI:** the search field on the search page.
-- **Repo placement:** `apps/web/app/globals.css` lines 695 to 699; `apps/web/app/search/page.tsx` lines 177 to 182; `.github/pull_request_template.md` line 42; `package.json` scripts (no `check:direction`).
+- **Repo placement:** `apps/web/app/globals.css` lines 696 to 699; `apps/web/app/search/page.tsx` lines 177 to 182; `.github/pull_request_template.md` line 42; `package.json` line 45 (`check:direction`) and line 23 (`check`, which does not call it); `scripts/check-logical-direction.mjs` (72 lines); `scripts/logical-direction-baseline.json` (190 lines).
 - **Dependencies:** none.
 - **Acceptance:**
   - [ ] In RTL the search icon renders on the reading start side.
@@ -74,7 +74,7 @@ Header: code read at origin/main `ada9df660bd5523b1b1ab20bf23e788acc38651b`. Tem
   - [ ] Target: a direction check runs in CI so a physical `left` or `right` in a new component fails the build.
 - **Test plan:** none. Add one visual case in each direction and one lint test over the class list.
 - **Sources:** the files above (read).
-- **Baseline:** [x] the utility ships; [ ] the check it is paired with does not exist.
+- **Baseline:** [x] the utility ships; [ ] the ratchet exists and nothing runs it.
 - **Arabic and RTL:** the padding mirrors and the icon does not. The two are only visibly wrong together in RTL, which is why the pair is recorded as one entry.
 
 ### DRU-104 One formatter layer, one consumer

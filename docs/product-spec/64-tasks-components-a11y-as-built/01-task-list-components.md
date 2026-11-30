@@ -89,12 +89,12 @@ Header: code read at origin/main `ada9df660bd5523b1b1ab20bf23e788acc38651b`. Tem
 - **What it does:** the Tasks page keeps a cursor index over the display order. `J` and `K` move it, `X` toggles selection of the cursor task and `?` opens a shortcut sheet. `TaskRow` receives `cursor` and tints the row. Focus never moves.
 - **Rules and edge cases:**
   1. The listener is on `window` (`apps/web/app/tasks/page.tsx` lines 244 to 271), so it works whatever has focus, as long as the event target is not `INPUT`, `TEXTAREA` or `SELECT`, no meta, ctrl or alt key is held, and the detail sheet is closed.
-  2. It does not check `isContentEditable` and does not check `role="textbox"`, so typing `j` or `k` inside a rich text editor that is not one of those three tags moves the cursor and swallows the letter.
+  2. It does not check `isContentEditable` and does not check `role="textbox"`, so an editable element that is none of those three tags passes the guard and swallows the letter. No rich text editor exists at this commit: the page body is a `textarea` with `dir="auto"` (`apps/web/src/components/pages/PageWorkspace.tsx` line 479). Two other key handlers in the app do guard for it, `apps/web/app/palace-3d/page.tsx` line 292 and `apps/web/src/lib/three/WorldLandmarkModel.ts` lines 74 to 80, whose selector list includes `[contenteditable]` and `[role="textbox"]`; this listener is the one that does not. Since this read, `main` `1db8b51b1e086bbe087b8551c52a36b1514de84a` adds that guard as a shared helper, `isTypingTarget` in `apps/web/src/lib/use-hotkeys.ts` lines 31 to 37, and this listener still does not call it.
   3. It does not check whether a button or a link has focus, so pressing `j` on a focused button still moves the cursor and prevents the default.
   4. The cursor is a prop that adds a background tint (line 155 of `TaskRow.tsx`), not DOM focus and not `aria-activedescendant`. No element is marked selected or current, so a screen reader is told nothing when the cursor moves.
   5. The cursor is not scrolled into view. With `WindowedTaskList` the cursor can move onto a row that is outside the rendered window, so the visual tint disappears and nothing else signals the move.
   6. `X` calls the same `toggleSelect` the row's toggle button calls, so `aria-pressed` stays in sync with the cursor selection.
-  7. `?` opens the shortcut sheet, whose rows are laid out with `text-right` labels (page line 501), a physical utility that stays right in both directions.
+  7. `?` opens the shortcut sheet, whose rows are laid out with `text-right` labels (page lines 500, 506 and 514), a physical utility that stays right in both directions.
   8. The cursor index is clamped when it is read, not when it is written, so a list that shrinks leaves a stale index that the next read corrects.
 - **Data:** `cursorIndex`, the derived display order (unsectioned tasks, then each section).
 - **API and events:** none.

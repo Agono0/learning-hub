@@ -28,7 +28,7 @@ Header: code read at origin/main `f3ce0e6cfb76f317fc0b0686caec3c748345e9ae` (PR 
   - [ ] Target: the sweep covers an overlay state and an RTL run, not only the resting LTR page.
 - **Test plan:** the sweep is the test. Add a deliberate violation on a scratch route and confirm the failure text names the node, then confirm the artifact appears under `ui-screenshots/a11y/`.
 - **Sources:** the spec file and the CI job above (read).
-- **Baseline:** [x] ships at `f3ce0e6`; [ ] 8 of 127 routes (`find apps/web/app -name page.tsx`), one viewport, no overlay state, no RTL run.
+- **Baseline:** [x] ships at `f3ce0e6`; [ ] 8 of 127 routes at that commit (128 at `main` `1db8b51b1e086bbe087b8551c52a36b1514de84a`; `find apps/web/app -name page.tsx`), one viewport, no overlay state, no RTL run.
 - **Arabic and RTL:** no direction-specific behavior. The sweep never sets a direction, so an RTL-only contrast or name failure is not covered.
 
 ### AXS-102 The keyboard pass: fourteen tab stops on the dashboard
