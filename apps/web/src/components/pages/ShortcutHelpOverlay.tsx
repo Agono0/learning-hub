@@ -9,7 +9,10 @@ import {
   type HelpScope,
 } from '@learning-hub/core/pages/shortcut-help'
 import type { CommandContext } from '@learning-hub/core/commands/registry'
+import type { HotkeyPlatform } from '@learning-hub/core'
 import type { Translate } from './SuggestionPanel'
+import { detectPlatform } from '@/lib/platform'
+import { chordWords } from '@learning-hub/core/pages/index'
 
 const FALLBACK: Record<string, string> = {
   'help.overlay.title': 'Keyboard shortcuts',
@@ -67,6 +70,7 @@ export function ShortcutHelpOverlayView({
   onQueryChange,
   onClose,
   onSaveSheet,
+  platform = 'other',
   t = t0,
 }: {
   overlay: HelpOverlay
@@ -74,6 +78,8 @@ export function ShortcutHelpOverlayView({
   onQueryChange: (value: string) => void
   onClose: () => void
   onSaveSheet?: () => void
+  /** The platform the chords are spoken for, so a screen reader hears Command or Control. */
+  platform?: HotkeyPlatform
   t?: Translate
 }) {
   const panel = useRef<HTMLDivElement | null>(null)
@@ -162,7 +168,12 @@ export function ShortcutHelpOverlayView({
                     <dt className="min-w-0 truncate text-sm text-start text-neutral-800 dark:text-neutral-200">
                       {t(entry.titleKey)}
                     </dt>
-                    <dd className="flex shrink-0 items-center gap-1">
+                    <dd
+                      className="flex shrink-0 items-center gap-1"
+                      aria-label={
+                        entry.bound && entry.chord ? chordWords(entry.chord, platform) : undefined
+                      }
+                    >
                       {entry.bound ? (
                         entry.keycaps.map((step, index) => (
                           <span key={index} className="flex items-center gap-1">
@@ -213,6 +224,11 @@ export function ShortcutHelpOverlay({
 }) {
   const translate = t ?? t0
   const [query, setQuery] = useState('')
+  // SSR has no navigator, so the first render is 'other' and the mount reads the real platform.
+  const [platform, setPlatform] = useState<HotkeyPlatform>('other')
+  useEffect(() => {
+    setPlatform(detectPlatform())
+  }, [])
 
   useEffect(() => {
     if (!open) setQuery('')
@@ -222,12 +238,12 @@ export function ShortcutHelpOverlay({
     () =>
       buildHelpOverlay({
         definitions: NOTES_COMMANDS,
-        platform: 'mac',
+        platform,
         scope,
         query,
         translate: (key) => translate(key),
       }),
-    [scope, query, translate],
+    [scope, query, translate, platform],
   )
 
   if (!open) return null
@@ -238,6 +254,7 @@ export function ShortcutHelpOverlay({
       onQueryChange={setQuery}
       onClose={onClose}
       onSaveSheet={() => downloadShortcutSheet(shortcutSheetText(overlay, translate))}
+      platform={platform}
       t={translate}
     />
   )

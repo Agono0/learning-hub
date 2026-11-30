@@ -18,13 +18,55 @@ import {
   type ShortcutOverrides,
 } from '@learning-hub/core'
 import { loadShortcutOverrides, saveShortcutOverrides } from '@/lib/shortcut-overrides'
+import { apiGet, apiSend } from '@/lib/transport'
 import { Button } from '@/ui'
 
 /** The combo currently being captured (the settings row awaiting a key). */
 type Capturing = string | null
 
+/** The Single key shortcuts switch (spec 04 PGS-305 rule 1). */
+export function SingleKeySwitch({
+  enabled,
+  busy = false,
+  error = null,
+  onChange,
+}: {
+  enabled: boolean
+  busy?: boolean
+  error?: string | null
+  onChange: (next: boolean) => void
+}) {
+  return (
+    <div className="rounded-xl border border-neutral-200 p-3 text-sm dark:border-(--hub-border)">
+      <label className="flex items-center justify-between gap-3">
+        <span>
+          Single key shortcuts
+          <span className="block text-xs text-tertiary">
+            A bare letter acts only with a selection or a list focused, never while typing.
+          </span>
+        </span>
+        <input
+          type="checkbox"
+          data-testid="single-key-shortcuts"
+          checked={enabled}
+          disabled={busy}
+          onChange={(e) => onChange(e.target.checked)}
+        />
+      </label>
+      {error ? (
+        <p role="alert" className="mt-1 text-xs text-status-warning-text">
+          {error}
+        </p>
+      ) : null}
+    </div>
+  )
+}
+
 export function ShortcutsSection() {
   const [overrides, setOverrides] = useState<ShortcutOverrides>({})
+  const [singleKey, setSingleKey] = useState(true)
+  const [singleKeyBusy, setSingleKeyBusy] = useState(false)
+  const [singleKeyError, setSingleKeyError] = useState<string | null>(null)
   const [capturing, setCapturing] = useState<Capturing>(null)
   const captureRef = useRef<Capturing>(null)
 
@@ -32,6 +74,39 @@ export function ShortcutsSection() {
   useEffect(() => {
     setOverrides(loadShortcutOverrides())
   }, [])
+
+  // The setting lives on the account, not the device, so it is read and written through the API.
+  useEffect(() => {
+    let live = true
+    apiGet<{ settings?: { singleKeyShortcuts?: boolean } }>('/api/settings')
+      .then((body) => {
+        if (live && body.settings?.singleKeyShortcuts !== undefined) {
+          setSingleKey(body.settings.singleKeyShortcuts)
+        }
+      })
+      .catch(() => {
+        /* the switch keeps its default; the row below reports a failed save */
+      })
+    return () => {
+      live = false
+    }
+  }, [])
+
+  const saveSingleKey = async (next: boolean) => {
+    setSingleKey(next)
+    setSingleKeyBusy(true)
+    setSingleKeyError(null)
+    try {
+      await apiSend<{ settings?: { singleKeyShortcuts?: boolean } }>('/api/settings', 'PUT', {
+        singleKeyShortcuts: next,
+      })
+    } catch {
+      setSingleKey(!next)
+      setSingleKeyError('The setting did not save.')
+    } finally {
+      setSingleKeyBusy(false)
+    }
+  }
 
   const conflicts = new Set(detectConflicts(overrides))
   const effective = effectiveShortcuts(overrides)
@@ -61,6 +136,12 @@ export function ShortcutsSection() {
 
   return (
     <div className="space-y-3">
+      <SingleKeySwitch
+        enabled={singleKey}
+        busy={singleKeyBusy}
+        error={singleKeyError}
+        onChange={(next) => void saveSingleKey(next)}
+      />
       <p className="label">Keyboard shortcuts (this device)</p>
       <p className="text-xs text-tertiary">
         Click a row's combo to capture a replacement; Escape cancels. Conflicts flag both rows.
