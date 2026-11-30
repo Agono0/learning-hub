@@ -1112,5 +1112,14 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-6744..ARE-6749 exam makeup sitting timer rule depth (`1097-exam-makeup-sitting-timer-rule-depth.md`)
 - ARE-6750..ARE-6755 exam makeup sitting print rule depth (`1098-exam-makeup-sitting-print-rule-depth.md`)
 - ARE-6756..ARE-6761 exam makeup sitting log rule depth (`1099-exam-makeup-sitting-log-rule-depth.md`)
+- ARE-6762..ARE-6767 exam deferred sitting supervisor rule depth (`1100-exam-deferred-sitting-supervisor-rule-depth.md`)
+- ARE-6768..ARE-6773 exam deferred sitting wording rule depth (`1101-exam-deferred-sitting-wording-rule-depth.md`)
+- ARE-6774..ARE-6779 exam deferred sitting language rule depth (`1102-exam-deferred-sitting-language-rule-depth.md`)
+- ARE-6780..ARE-6785 exam deferred sitting equipment rule depth (`1103-exam-deferred-sitting-equipment-rule-depth.md`)
+- ARE-6786..ARE-6791 exam deferred sitting access rule depth (`1104-exam-deferred-sitting-access-rule-depth.md`)
+- ARE-6792..ARE-6797 exam deferred sitting safety rule depth (`1105-exam-deferred-sitting-safety-rule-depth.md`)
+- ARE-6798..ARE-6803 exam deferred sitting timer rule depth (`1106-exam-deferred-sitting-timer-rule-depth.md`)
+- ARE-6804..ARE-6809 exam deferred sitting print rule depth (`1107-exam-deferred-sitting-print-rule-depth.md`)
+- ARE-6810..ARE-6815 exam deferred sitting log rule depth (`1108-exam-deferred-sitting-log-rule-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
