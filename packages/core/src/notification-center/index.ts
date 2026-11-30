@@ -224,6 +224,11 @@ export const notificationPrefsSchema = z.object({
     // NOTE: the default spells out every field — a bare `.default({})` in zod 3
     // bypasses the inner defaults and would yield `{}` (found by tests).
     .default({ enabled: true, start: '22:00', end: '08:00' }),
+  /**
+   * Optional allowed-hours window per channel (NTF-006). It only narrows the
+   * day: the global quiet hours still apply on top of it.
+   */
+  channelHours: z.record(z.string(), z.object({ start: HHMM, end: HHMM })).default({}),
   /** Max OS notifications per calendar day, across all channels. */
   dailyCap: z.number().int().min(1).max(30).default(8),
   /** ISO timestamp: while now < until, suppress everything (one-click silence). */
@@ -291,6 +296,7 @@ export const DELIVERY_DECISIONS = [
   'suppress_dnd',
   'suppress_quiet_hours',
   'suppress_channel',
+  'suppress_channel_hours',
   'suppress_cap',
 ] as const
 
@@ -303,6 +309,7 @@ export const DELIVERY_DECISION_REASON: Record<DeliveryDecision, string> = {
   suppress_dnd: 'Do not disturb was active',
   suppress_quiet_hours: 'Quiet hours (sleep protected)',
   suppress_channel: 'You turned this channel off',
+  suppress_channel_hours: "Outside this channel's allowed hours",
   suppress_cap: 'Daily notification cap reached',
 }
 
@@ -325,6 +332,9 @@ export function evaluateDelivery(
     const until = new Date(prefs.doNotDisturbUntil)
     if (Number.isFinite(until.getTime()) && now < until) return 'suppress_dnd'
   }
+  // Order: master, do-not-disturb, channel, quiet hours, cap. NTF-001 rule 1 lists quiet hours
+  // before the channel switch, but the shipped order (pinned by a test) reports "you turned this
+  // channel off" when both apply, which is the honest reason. Kept; see docs/notification-gate.md.
   const pref = channelPref(prefs, channelId)
   if (!pref.enabled) return 'suppress_channel'
   if (prefs.quietHours.enabled) {

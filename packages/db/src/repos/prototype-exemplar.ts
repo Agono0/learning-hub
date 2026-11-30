@@ -9,8 +9,8 @@
  * no update, no delete and no resume path. "Start new" is the only forward
  * action, exactly like the engine's own session model.
  */
-import { rowLimit } from '../limits'
-import { desc, sql } from 'drizzle-orm'
+import { MAX_ROW_LIMIT, rowLimit } from '../limits'
+import { asc, desc, sql } from 'drizzle-orm'
 import {
   categorizationEvaluationSchema,
   categorizationSubmissionSchema,
@@ -121,6 +121,22 @@ export function listSessions(
 /** Newest stored session, or null when the learner has never completed one. */
 export function getLastSession(database?: LearningHubDB): StoredPrototypeExemplarSession | null {
   return listSessions({ limit: 1, database })[0] ?? null
+}
+
+/**
+ * Every stored session, oldest first, for the export path (CAT-909): the
+ * session ledger previously had no export action. Same corrupt-row skip as
+ * listSessions, so a bad row never reaches the export.
+ */
+export function exportSessions(database?: LearningHubDB): StoredPrototypeExemplarSession[] {
+  const conn = database ?? getDb()
+  const rows = conn
+    .select()
+    .from(prototypeExemplarSessions)
+    .orderBy(asc(prototypeExemplarSessions.id))
+    .limit(rowLimit(MAX_ROW_LIMIT))
+    .all()
+  return rows.map(parseStoredRow).filter((s): s is StoredPrototypeExemplarSession => s !== null)
 }
 
 /** Per-UTC-day aggregates over the last `days` day buckets (0-filled). */
