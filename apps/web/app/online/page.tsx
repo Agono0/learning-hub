@@ -55,6 +55,7 @@ import {
 } from '@/ui'
 import { ChipPicker } from '@/components/ui/chip-picker'
 import { useGsapCountUp } from '@/lib/useGsapCountUp'
+import { GuildInvitesPanel } from '@/components/GuildInvitesPanel'
 import { queryKeys } from '@/lib/query-keys'
 
 type OnlineTab = 'rooms' | 'raids' | 'guilds' | 'library' | 'buddies'
@@ -1197,6 +1198,16 @@ function GuildsSection({ identity }: { identity?: IdentityResponse['identity'] }
           </div>
         )}
       </Panel>
+
+      <GuildInvitesPanel
+        guildId={selectedGuildId}
+        alias={identity?.alias || 'Learner'}
+        canManage={(guildDetailQuery.data?.members ?? []).some(
+          (m) =>
+            m.alias === (identity?.alias || 'Learner') &&
+            (m.role === 'leader' || m.role === 'officer'),
+        )}
+      />
 
       {/* Selected Guild Detail Modal / Banner */}
       {selectedGuildId && guildDetailQuery.data?.guild && (
