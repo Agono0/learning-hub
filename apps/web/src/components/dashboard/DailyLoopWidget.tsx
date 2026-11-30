@@ -21,10 +21,7 @@ import { SectionHeader } from '@/components/ui/section-header'
 import { motionOK, Stagger, StaggerItem } from '@/lib/motion'
 import { useGsapCountUp } from '@/lib/useGsapCountUp'
 import type { WidgetProps } from './widgets'
-import { countLabel, focusBadgeLabel } from './momentum-model'
-
-/** Soft daily review target the reviews ring saturates at (profile-configurable later). */
-const REVIEW_TARGET = 20
+import { countLabel, focusBadgeLabel, reviewTargetOf } from './momentum-model'
 
 /** Due-queue size the "due now" ring saturates at — any real queue reads as "ready". */
 const DUE_SATURATION = 20
@@ -113,7 +110,8 @@ function LoopTileView({ tile }: { tile: LoopTile }): ReactElement {
 export function DailyLoopWidget({ data: d }: WidgetProps) {
   const dueFraction =
     d.dueCount > 0 ? Math.min(1, d.dueCount / Math.max(d.dueCount, DUE_SATURATION)) : 0
-  const reviewFraction = Math.min(1, d.reviewsToday / REVIEW_TARGET)
+  const target = reviewTargetOf(d.reviewTarget)
+  const reviewFraction = Math.min(1, d.reviewsToday / target)
 
   const tiles: LoopTile[] = [
     {
@@ -130,10 +128,14 @@ export function DailyLoopWidget({ data: d }: WidgetProps) {
     {
       key: 'reviews',
       value: d.reviewsToday,
-      target: REVIEW_TARGET,
+      // Past the target the number stands alone: "60 / 20" reads as a ratio over one.
+      target: d.reviewsToday > target ? null : target,
       label: 'Reviews today',
       fraction: reviewFraction,
-      ringLabel: `${d.reviewsToday} of ${REVIEW_TARGET} reviews today`,
+      ringLabel:
+        d.reviewsToday > target
+          ? `${d.reviewsToday} reviews today, past the target of ${target}`
+          : `${d.reviewsToday} of ${target} reviews today`,
     },
   ]
 
