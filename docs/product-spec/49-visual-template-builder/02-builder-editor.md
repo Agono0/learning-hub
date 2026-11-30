@@ -77,11 +77,12 @@ Repo checked at branch head `docs/product-spec-1`. Template: `../00-entry-templa
 - **Dependencies:** VTB-130, VTB-200, VTB-600.
 - **Acceptance:**
   - [ ] Changing breakpoint changes canvas width and edit target.
-  - [ ] Sample profile changes bound values.
+  - [x] Sample profile changes bound values. (`sampleSource` fixtures in `template-runtime/sample-profiles.ts`; the preview has a sample data control and `apps/web/tests/template-render-bindings.test.ts` shows the same bound prop reading 3 and then 120. The empty profile answers `empty`, so a widget shows its empty state instead of a zero.)
   - [x] RTL preview mirrors the page. (`TemplateRender` takes dir from the template language via `languageDirection`.)
 - **Test plan:** UI, visual (three widths, two profiles).
 - **Sources:** Webstudio's breakpoint bar at the top of the canvas is described on its breakpoints page (https://docs.webstudio.is/university/foundations/breakpoints, verified). Sample profiles are our design.
-- **Baseline:** `[ ]`.
+- **As built:** the canvas header has a sample data control (none, empty learner, new learner with 10 due, heavy learner with 500 due) wired to the renderer's data env; profiles are fixed fixtures. Breakpoint width presets, zoom, preview mode and the direction toggle are still open.
+- **Baseline:** `[~]` sample profiles shipped; breakpoint width presets, zoom and preview mode are still open.
 - **Arabic and RTL:** Rule 5.
 
 ### VTB-230 Navigator

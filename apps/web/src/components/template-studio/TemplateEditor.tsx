@@ -58,8 +58,11 @@ import {
   getWidget,
   isHiddenAt,
   propValue,
+  SAMPLE_PROFILES,
   readNodeActions,
   recordsStudyActivity,
+  sampleSource,
+  type SampleProfileId,
   widgetKinds,
   type ValueType,
   type WidgetGroup,
@@ -298,6 +301,8 @@ export function TemplateEditor({
   const [selected, setSelected] = useState<string | null>(null)
   const [moreSelected, setMoreSelected] = useState<string[]>([])
   const [size, setSize] = useState<Size>('phone')
+  /** Sample learner data for the preview; fixtures only, never the creator's own data (VTB-220 rule 4). */
+  const [sample, setSample] = useState<SampleProfileId | 'none'>('none')
   const [pane, setPane] = useState<Pane>('preview')
   const [notice, setNotice] = useState<string | null>(null)
   const [labelDraft, setLabelDraft] = useState('')
@@ -597,15 +602,33 @@ export function TemplateEditor({
     <Panel
       title={t('template.canvas.title')}
       actions={
-        <Tabs
-          label={t('template.canvas.size')}
-          value={size}
-          onChange={setSize}
-          items={[
-            { key: 'phone', label: t('template.canvas.phone') },
-            { key: 'tablet', label: t('template.canvas.tablet') },
-          ]}
-        />
+        <div className="flex flex-wrap items-center gap-2">
+          <label className="flex items-center gap-1.5 text-xs text-tertiary">
+            <span>{t('template.sample.label')}</span>
+            <select
+              className="rounded-lg border border-(--hub-border) bg-transparent px-1.5 py-0.5 text-xs"
+              value={sample}
+              onChange={(e) => setSample(e.target.value as SampleProfileId | 'none')}
+              data-testid="sample-profile"
+            >
+              <option value="none">{t('template.sample.none')}</option>
+              {SAMPLE_PROFILES.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {t(p.labelKey)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <Tabs
+            label={t('template.canvas.size')}
+            value={size}
+            onChange={setSize}
+            items={[
+              { key: 'phone', label: t('template.canvas.phone') },
+              { key: 'tablet', label: t('template.canvas.tablet') },
+            ]}
+          />
+        </div>
       }
       className="min-w-0"
     >
@@ -627,6 +650,7 @@ export function TemplateEditor({
             t={t}
             reducedMotion={reducedMotion}
             showBindingErrors
+            data={sample === 'none' ? undefined : { source: sampleSource(sample) }}
           />
         </div>
       </div>
