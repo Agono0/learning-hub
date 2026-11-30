@@ -82,6 +82,12 @@ import { pageSlugsMigration } from './086-page-slugs'
 import { pageAuditLogMigration } from './087-page-audit-log'
 import { pageLinkAnnotationsMigration } from './098-page-link-annotations'
 import { backupSchedulesMigration } from './099-backup-schedules'
+import { reviewTargetMigration } from './076-review-target'
+import { calmSkyMigration } from './077-calm-sky'
+import { treeTintMigration } from './078-tree-tint'
+import { syncMergeReportsMigration } from './082-sync-merge-reports'
+import { syncMergeConflictsMigration } from './083-sync-merge-conflicts'
+import { deckOptionsMigration } from './094-deck-options'
 import { spatialAttemptsMigration } from './130-spatial-attempts'
 import { dualCodingSketchesMigration } from './131-dual-coding-sketches'
 import { indexResolutionMigration } from './158-index-resolution'
@@ -169,6 +175,9 @@ export const MIGRATIONS: readonly Migration[] = [
   pageGuestsMigration,
   linkIndexMigration,
   pagePermissionSettingsMigration,
+  reviewTargetMigration,
+  calmSkyMigration,
+  treeTintMigration,
   streakPausesMigration,
   calendarFeedsMigration,
   syncMergeReportsMigration,
@@ -177,6 +186,7 @@ export const MIGRATIONS: readonly Migration[] = [
   pageLearningPlanItemsMigration,
   pageSlugsMigration,
   pageAuditLogMigration,
+  deckOptionsMigration,
   pageLinkAnnotationsMigration,
   backupSchedulesMigration,
   automationsMigration,

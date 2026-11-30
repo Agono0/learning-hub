@@ -4,6 +4,7 @@ import {
   calibrationCurve,
   focusLeakTrend,
   forecastHistogram,
+  overdueCount,
   heatmapData,
   hourOfDayAccuracy,
   learningScore,
@@ -295,5 +296,22 @@ describe('focusLeakTrend', () => {
   })
   it('empty input → empty trend', () => {
     expect(focusLeakTrend([])).toEqual([])
+  })
+})
+
+describe('overdueCount (spec 06/DSG-39901)', () => {
+  it('counts 5 overdue and ignores today, suspended and unparseable cards', () => {
+    const cards = [
+      ...Array.from({ length: 5 }, () => ({ due: '2026-11-01T10:00:00Z' })),
+      { due: '2026-11-04T09:00:00Z' },
+      { due: '2026-11-04T23:00:00Z' },
+      { due: '2026-10-01T00:00:00Z', suspended: true },
+      { due: 'not a date' },
+      { due: '2026-11-09T00:00:00Z' },
+    ]
+    expect(overdueCount(cards, '2026-11-04')).toBe(5)
+  })
+  it('is 0 for an empty deck', () => {
+    expect(overdueCount([], '2026-11-04')).toBe(0)
   })
 })

@@ -51,6 +51,8 @@ const putSettingsSchema = z.object({
     .regex(/^([01]\d|2[0-3]):[0-5]\d$/)
     .optional(),
   remindersDailyCap: z.number().int().min(1).max(10).optional(),
+  /** Daily review target for the Today ring (spec 06/DSG-40302); default 20. */
+  reviewTarget: z.number().int().min(1).max(500).optional(),
   remindersKinds: z.array(z.string()).optional(),
   /** Learner profile from onboarding (packages/core/src/learner-profile); null clears it. */
   learnerProfile: learnerProfileSchema.nullable().optional(),
@@ -166,6 +168,7 @@ export const PUT = withRoute(async (req: Request) => {
   if (body.remindersQuietStart !== undefined) patch.remindersQuietStart = body.remindersQuietStart
   if (body.remindersQuietEnd !== undefined) patch.remindersQuietEnd = body.remindersQuietEnd
   if (body.remindersDailyCap !== undefined) patch.remindersDailyCap = body.remindersDailyCap
+  if (body.reviewTarget !== undefined) patch.reviewTarget = body.reviewTarget
   if (body.remindersKinds !== undefined) patch.remindersKinds = body.remindersKinds
   if (body.learnerProfile !== undefined) patch.learnerProfile = body.learnerProfile
   await db.update(userSettings).set(patch).where(eq(userSettings.id, row.id))
