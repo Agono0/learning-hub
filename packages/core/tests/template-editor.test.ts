@@ -4,6 +4,10 @@ import {
   MERGE_WINDOW_MS,
   PatchError,
   addNode,
+  addWidgetNear,
+  flattenPage,
+  moveSibling,
+  parentIdOf,
   applyPatch,
   canRedo,
   canUndo,
@@ -357,4 +361,38 @@ describe('property test: undo all returns the start', () => {
       expect(s.doc).toEqual(final)
     })
   }
+})
+
+describe('tree helpers', () => {
+  it('adds inside a container, after a leaf, and at the root with no selection', () => {
+    let s = createHistory(start())
+    const a = addWidgetNear(s.doc, null, 'box')
+    s = run(s, a)
+    const inside = addWidgetNear(s.doc, a.id, 'text')
+    s = run(s, inside)
+    expect(s.doc.nodes[a.id].children).toEqual([inside.id])
+    const after = addWidgetNear(s.doc, inside.id, 'heading')
+    s = run(s, after)
+    expect(s.doc.nodes[a.id].children).toEqual([inside.id, after.id])
+    expect(() => addWidgetNear(s.doc, null, 'nope')).toThrow(CommandError)
+    expect(flattenPage(s.doc).map((r) => [r.kind, r.depth])).toEqual([
+      ['container', 0],
+      ['box', 1],
+      ['text', 2],
+      ['heading', 2],
+    ])
+  })
+  it('moves a sibling one place and returns null at the ends', () => {
+    let s = createHistory(start())
+    const a = addWidgetNear(s.doc, null, 'text')
+    s = run(s, a)
+    const b = addWidgetNear(s.doc, R, 'heading')
+    s = run(s, b)
+    expect(moveSibling(s.doc, a.id, -1)).toBeNull()
+    s = run(s, moveSibling(s.doc, a.id, 1) as CommandResult)
+    expect(s.doc.nodes[R].children).toEqual([b.id, a.id])
+    expect(moveSibling(s.doc, a.id, 1)).toBeNull()
+    expect(parentIdOf(s.doc, a.id)).toBe(R)
+    expect(moveSibling(s.doc, R, 1)).toBeNull()
+  })
 })
