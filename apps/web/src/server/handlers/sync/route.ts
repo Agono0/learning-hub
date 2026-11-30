@@ -9,7 +9,13 @@
  */
 import { z } from 'zod'
 import { networkFetch } from '@learning-hub/ai-adapters'
-import { executeCloudSync, getSyncConfig, listSyncDevices, saveSyncConfig } from '@learning-hub/db'
+import {
+  executeCloudSync,
+  getSyncConfig,
+  listMergeReports,
+  listSyncDevices,
+  saveSyncConfig,
+} from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
 
 const syncProviderSchema = z.enum(['none', 'dropbox', 'github', 'gdrive', 'webdav'])
@@ -35,7 +41,16 @@ const syncActionSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  const thisDeviceId = new URL(req.url).searchParams.get('deviceId')
+  const params = new URL(req.url).searchParams
+  // ?view=merge-reports: the device-local merge report log (counts only), newest first.
+  if (params.get('view') === 'merge-reports') {
+    const limit = Number(params.get('limit') ?? 50)
+    return Response.json(
+      { ok: true, reports: listMergeReports(Number.isFinite(limit) ? limit : 50) },
+      { headers: { 'cache-control': 'no-store' } },
+    )
+  }
+  const thisDeviceId = params.get('deviceId')
   return Response.json({
     ok: true,
     sync: getSyncConfig({ maskSecrets: true }),

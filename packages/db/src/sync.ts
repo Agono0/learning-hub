@@ -102,6 +102,8 @@ const SKIP_TABLES = new Set([
   'workspace_files',
   'workspace_canvases',
   'vault_import_runs',
+  // Device-local merge report log (migration 082): what happened on this device.
+  'sync_merge_reports',
   // Plans and usage (bundle 9 slice 9e): hosted state mirrored locally; merging
   // from another device would double-count usage or resurrect an expired grant.
   // Workspace tenancy and admin (bundle 9 slice 9g): membership and invite
