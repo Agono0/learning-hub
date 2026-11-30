@@ -13,6 +13,7 @@ const inspection = {
   incomingRows: 1,
   omittedLocalTables: ['cards'],
   unavailableTables: [],
+  integrity: { status: 'absent', checked: 0, mismatched: [] },
   tables: [
     {
       name: 'decks',

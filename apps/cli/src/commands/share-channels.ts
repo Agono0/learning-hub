@@ -49,6 +49,7 @@ import {
   createChannelProposal,
   listChannelProposals,
   decideChannelProposal,
+  resolveProposalId,
   saveCollection,
   getCollection,
   listCollections,
@@ -603,7 +604,14 @@ function shareChannelsCommand(args: string[]): void {
         process.exitCode = 1
         return
       }
-      const result = decideChannelProposal(proposalId, decision)
+      // The list prints 8 character ids, so accept a unique prefix of an open proposal id.
+      const resolvedId = resolveProposalId(proposalId)
+      if (!resolvedId.ok) {
+        console.error(resolvedId.error)
+        process.exitCode = 1
+        return
+      }
+      const result = decideChannelProposal(resolvedId.id, decision)
       if (!result.ok) {
         console.error(result.error ?? 'decision failed')
         process.exitCode = 1
@@ -735,12 +743,14 @@ async function shareChannelsSyncCommand(args: string[]): Promise<void> {
             : `\nSync failed for ${channelId}: ${record.errorMessage}`,
       )
     }
+    // A script must be able to see a failed sync from the exit code alone.
+    if (record.outcome === 'failed') process.exitCode = 1
     return
   }
   if (sub === 'sync-all') {
     const summary = await syncAllSubscriptions(store, listChannelSubscriptions(), shareChannelFetch)
     if (asJson) {
-      console.log(JSON.stringify({ ok: true, summary, records: summary.records }))
+      console.log(JSON.stringify({ ok: summary.failed === 0, summary, records: summary.records }))
     } else {
       console.log(
         `\nSync complete: ${summary.checked} checked, ${summary.updated} updated, ${summary.alreadyCurrent} current, ${summary.failed} failed`,
@@ -749,6 +759,7 @@ async function shareChannelsSyncCommand(args: string[]): Promise<void> {
         console.log(`  ${r.channelId}: ${r.outcome}`)
       }
     }
+    if (summary.failed > 0) process.exitCode = 1
     return
   }
   console.error(`unknown subcommand: ${sub}`)
