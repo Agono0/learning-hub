@@ -26,8 +26,8 @@ import { listTombstones } from './repos/sync-meta'
 export type QuoteTuple = [text: string, author: string, context: string, tags: string[]]
 
 /**
- * Arabic curated quotes (QTS-603). Every entry is a documented text, a Qur'anic verse or a hadith
- * with its reference in the context line, so none relies on a loose attribution. The tag words
+ * Arabic curated quotes (QTS-603). Every entry is a documented text, a Qur'anic verse (or a quoted part of one) or a hadith
+ * with its reference in the context line. Texts were checked against quran.com and alquran.cloud (verses) and sunnah.com (Bukhari 1), so none relies on a loose attribution. The tag words
  * stay the six English library tags so the chips and milestone picks work for both languages.
  */
 export const ARABIC_CURATED_QUOTES: readonly QuoteTuple[] = [
@@ -38,17 +38,17 @@ export const ARABIC_CURATED_QUOTES: readonly QuoteTuple[] = [
     'سورة النجم، الآية 39',
     ['discipline', 'persistence'],
   ],
-  ['وَقُل رَّبِّ زِدْنِي عِلْمًا', 'القرآن الكريم', 'سورة طه، الآية 114', ['learning', 'curiosity']],
+  ['وَقُل رَّبِّ زِدْنِي عِلْمًا', 'القرآن الكريم', 'جزء من الآية 114 من سورة طه', ['learning', 'curiosity']],
   [
     'هَلْ يَسْتَوِي الَّذِينَ يَعْلَمُونَ وَالَّذِينَ لَا يَعْلَمُونَ',
     'القرآن الكريم',
-    'سورة الزمر، الآية 9',
+    'جزء من الآية 9 من سورة الزمر',
     ['learning', 'mastery'],
   ],
   [
     'إِنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ',
     'النبي محمد ﷺ',
-    'حديث رواه البخاري (1) ومسلم (1907)',
+    'حديث رواه البخاري (1) عن عمر بن الخطاب',
     ['discipline', 'focus'],
   ],
 ]
