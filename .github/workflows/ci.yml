@@ -188,6 +188,11 @@ jobs:
       - name: Install dependencies
         run: npm ci --prefer-offline --no-audit --no-fund
 
+      # routes-smoke.test.ts copies the DDL of data/learning-hub.db, so a change to that file
+      # needs the schema in this job too (the e2e job creates it the same way).
+      - name: Create database schema
+        run: npm run db:push
+
       # Full runs and workspaces without vitest run their whole suite; the rest
       # run only the test files whose import graph touches the changed files.
       - name: Unit tests
