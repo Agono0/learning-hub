@@ -31,12 +31,35 @@ const LIBRARY = {
   ],
 }
 
+const STREAKS = {
+  streak: { current: 4, best: 9, lastActiveDate: null, freezes: 1, weekendAmulet: false },
+  xp: { total: 240, level: 2, progress: 0.4, xpForNextLevel: 60 },
+  freshStart: { fresh: false, reason: null },
+  todayDone: false,
+}
+const QUESTS = { date: '2026-11-30', items: [], allDone: false, completed: false, xpReward: 50 }
+
 type Mode = 'populated' | 'empty' | 'error' | 'loading'
 
 async function open(page: Page, mode: Mode) {
   await page.addInitScript(() => localStorage.setItem('lh-onboarding-dismissed', '1'))
   await page.route('**/api/**', (route) => route.fulfill({ json: {} }))
   await page.route('**/api/goals', (route) => route.fulfill({ json: { goals: [GOAL] } }))
+  // The Motivation page reads these with property access, so the empty catch-all body would crash it.
+  await page.route('**/api/streaks', (route) => route.fulfill({ json: STREAKS }))
+  await page.route('**/api/quests**', (route) => route.fulfill({ json: QUESTS }))
+  await page.route('**/api/achievements', (route) => route.fulfill({ json: { catalog: [] } }))
+  await page.route('**/api/commitments**', (route) =>
+    route.fulfill({ json: { commitments: [], report: [] } }),
+  )
+  await page.route('**/api/social/seasons', (route) =>
+    route.fulfill({
+      json: {
+        progress: { currentTier: 1, seasonXp: 40, percentToNext: 0.4, claimedRewards: [] },
+        tiers: [],
+      },
+    }),
+  )
   await page.route('**/api/quotes**', (route) => route.fulfill({ json: LIBRARY }))
   let release = () => {}
   const gate = new Promise<void>((resolve) => (release = resolve))

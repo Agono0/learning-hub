@@ -21,6 +21,10 @@ const idea = (id: number, title: string, stage: string, tags: string[]) => ({
   updatedAt: '2026-11-20T09:00:00.000Z',
 })
 
+// The idea title also shows in the incubator panel, so take the first match (the board card).
+const firstIdea = (page: Page) =>
+  page.getByText('A spaced-repetition deck for Arabic verbs', { exact: true }).first()
+
 const IDEAS = [
   idea(1, 'A spaced-repetition deck for Arabic verbs', 'seed', ['arabic', 'memory']),
   idea(2, 'Weekly review ritual with a paper notebook', 'growing', ['habits']),
@@ -71,7 +75,7 @@ const rtl = (page: Page) =>
 
 test('populated: stage columns, tags and card actions, light and dark', async ({ page }) => {
   await open(page, 'populated')
-  await expect(page.getByText('A spaced-repetition deck for Arabic verbs')).toBeVisible({
+  await expect(firstIdea(page)).toBeVisible({
     timeout: 30000,
   })
   await expect(page.getByText('Seeds', { exact: true })).toBeVisible()
@@ -96,7 +100,7 @@ test('populated: a tag chip filters the board', async ({ page }) => {
 
 test('populated: Arabic RTL', async ({ page }) => {
   await open(page, 'populated')
-  await expect(page.getByText('A spaced-repetition deck for Arabic verbs')).toBeVisible({
+  await expect(firstIdea(page)).toBeVisible({
     timeout: 30000,
   })
   await rtl(page)
@@ -108,7 +112,7 @@ test('populated: Arabic RTL', async ({ page }) => {
 test('populated: reduced motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await open(page, 'populated')
-  await expect(page.getByText('A spaced-repetition deck for Arabic verbs')).toBeVisible({
+  await expect(firstIdea(page)).toBeVisible({
     timeout: 30000,
   })
   await shot(page, 'ideas-populated-light-reduced-motion')
@@ -152,7 +156,7 @@ test('error: the board says the read failed, retries, and recovers', async ({ pa
   // Retry really refetches: the second read succeeds and the cards appear.
   fixture.recover()
   await arabicAlert.getByRole('button', { name: 'حاول مرة أخرى' }).click()
-  await expect(page.getByText('A spaced-repetition deck for Arabic verbs')).toBeVisible({
+  await expect(firstIdea(page)).toBeVisible({
     timeout: 30000,
   })
   await expect(page.locator('[role="alert"]')).toHaveCount(0)
@@ -166,7 +170,7 @@ test('loading: skeletons, then the cards', async ({ page }) => {
   await theme(page, 'dark')
   await shot(page, 'ideas-loading-dark')
   fixture.release()
-  await expect(page.getByText('A spaced-repetition deck for Arabic verbs')).toBeVisible({
+  await expect(firstIdea(page)).toBeVisible({
     timeout: 30000,
   })
 })

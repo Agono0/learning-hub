@@ -12,13 +12,14 @@ const item = (
   title: string,
   href: string,
   priority: number,
+  titleParams: Record<string, string | number>,
 ) => ({
   kind,
   priority,
   title,
   href,
   titleKey: `agenda.row.${kind}`,
-  titleParams: { title },
+  titleParams,
 })
 
 const DASHBOARD = {
@@ -32,9 +33,11 @@ const DASHBOARD = {
   dateKey: '2026-11-30',
   openLoops: [],
   agenda: [
-    item('review', 'Review 12 due cards', '/review', 10),
-    item('lesson', 'Arabic verbs: past tense', '/courses', 20),
-    item('focus', '25 minutes of focus', '/focus', 30),
+    item('review', 'Review 12 due cards', '/review', 10, { count: 12 }),
+    item('lesson', 'Arabic verbs: past tense', '/courses', 20, {
+      title: 'Arabic verbs: past tense',
+    }),
+    item('focus', 'One focus block (25 min)', '/focus', 30, { minutes: 25 }),
   ],
   notifications: [],
   focusMinutesToday: 0,
@@ -93,7 +96,7 @@ test('populated: focal row collapsed, then the rest of the day expanded', async 
 
   await summary.click()
   await expect(card(page).getByText('Arabic verbs: past tense')).toBeVisible()
-  await expect(card(page).getByText('25 minutes of focus')).toBeVisible()
+  await expect(card(page).getByText('One focus block (25 min)')).toBeVisible()
   await theme(page, 'light')
   await shot(page, 'next-up-show-the-rest-light')
   await theme(page, 'dark')
