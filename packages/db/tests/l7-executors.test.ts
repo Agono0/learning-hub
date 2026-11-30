@@ -97,6 +97,30 @@ describe('through the engine', () => {
     expect(msgs.listMessages('me', 50, db)).toHaveLength(1)
   })
 
+  it('refuses a rule asserting a shared workspace and leaves the page untouched', async () => {
+    const db = await setup()
+    // The same page id, reached through a rule that claims a shared workspace id.
+    const p = createStoredPage({ workspaceId: PERSONAL_PAGE_WORKSPACE, title: 'S' }, db)
+    const exec = createStoredExecutor(db)
+    const tag = { type: 'add_tag', params: { objectId: p.id, tag: 'x' } } as never
+    const refused = await exec(tag, {
+      ruleId: 'r',
+      workspaceId: 'shared-team',
+      ownerId: 'me',
+    } as never)
+    expect(refused.ok).toBe(false)
+    expect(refused.error).toMatchObject({ status: 403, code: 'workspace_not_supported' })
+    expect(tagsOf(db as never, p.id)).toBeFalsy()
+    // The local workspace still works.
+    const ok = await exec(tag, {
+      ruleId: 'r',
+      workspaceId: 'local',
+      ownerId: 'me',
+    } as never)
+    expect(ok.ok).toBe(true)
+    expect(tagsOf(db as never, p.id)).toEqual(['x'])
+  })
+
   it('a wrong page id fails the run permanently and names the code in the log', async () => {
     const db = await setup()
     const r = auto.createRule(

@@ -2,6 +2,10 @@
  * /api/automation-messages: the owner's open in-app messages from rules that use the
  * send_notification action. GET lists them (newest first); POST dismisses one. Only the
  * message's owner can dismiss it.
+ *
+ * Known limit: the owner id arrives from the client and is not tied to a verified session
+ * here, so this route is a single-user, local feature. It makes no claim of isolation between
+ * people on a hosted server; that needs session-bound identity, which is not built in this lane.
  */
 import { z } from 'zod'
 import { automationMessagesRepo } from '@learning-hub/db'

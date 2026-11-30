@@ -1,8 +1,9 @@
 /**
  * The actions a rule can carry out on stored data (spec 14.5), as an `ActionExecutor`.
  *
- * Every executor gets the rule's workspace and owner from the engine and can touch nothing
- * outside that workspace. Failures carry an HTTP-like status so core classifies them: a 4xx
+ * Every executor gets the rule's workspace and owner from the engine. Page writes (add_tag)
+ * are limited to the local workspace; any other workspace id is refused with
+ * `workspace_not_supported` (see pageWorkspaceFor). Failures carry an HTTP-like status so core classifies them: a 4xx
  * is the rule's own fault (a wrong page id, a locked page) and is NOT retried; a 5xx is.
  *
  * - `add_tag`: adds a tag to a page's `tags` property through the normal page write, so
@@ -22,9 +23,15 @@ import { addMessage } from './repos/automation-messages'
 
 const MAX_WAIT_MS = 60_000
 
-/** The single-user server stores rules under 'local' and pages in the personal workspace. */
-export function pageWorkspaceFor(ruleWorkspaceId: string): string {
-  return ruleWorkspaceId === 'local' ? PERSONAL_PAGE_WORKSPACE : ruleWorkspaceId
+/**
+ * The only rule workspace that can write pages is the local one: the single-user server stores
+ * its rules under 'local' and its pages in the personal workspace. A rule's workspace id is
+ * asserted by the caller and nothing here proves the owner is a member of any shared
+ * workspace, so every other id is refused instead of being trusted (fail closed). Letting
+ * rules write into shared workspaces needs verified membership, which is not built here.
+ */
+export function pageWorkspaceFor(ruleWorkspaceId: string): string | null {
+  return ruleWorkspaceId === 'local' ? PERSONAL_PAGE_WORKSPACE : null
 }
 
 const fail = (status: number, code: string, message: string): ActionResult => ({
@@ -89,8 +96,16 @@ export function createStoredExecutor(db?: LearningHubDB): ActionExecutor {
     }
     if (action.type === 'add_tag') {
       if (!ctx) return fail(400, 'no_context', 'A tag needs the rule that adds it')
+      const pageWorkspace = pageWorkspaceFor(ctx.workspaceId)
+      // A permanent refusal (403 is never retried), named so the run log says why.
+      if (pageWorkspace === null)
+        return fail(
+          403,
+          'workspace_not_supported',
+          'Rules can only change pages in the local workspace for now',
+        )
       return addTagToPage(
-        pageWorkspaceFor(ctx.workspaceId),
+        pageWorkspace,
         String(action.params['objectId'] ?? ''),
         String(action.params['tag'] ?? ''),
         db,
