@@ -130,27 +130,33 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 ### CAP-006 Privacy of captured content at rest
 
 - **Parent / sub-features:** CAP-001, area 27.
-- **What it does:** Captured content is encrypted at rest like any other document, and the capture cache in the extension holds no content after a successful save.
+- **What it does:** What the extension keeps on the device and what it must never keep. Correction from reading: the first rule assumes a queue of captured items in extension storage; none exists. The extension stores exactly three keys (`pairingToken`, `loopbackPort`, `lastKnownLock`) and sends a capture straight to the first host that answers; a capture made while no host answers is lost, not queued, so there is no body to clear. The real privacy surface today is the pairing token kept in plain extension storage, the cached lock, and the broad host permission. The queue rules below apply only once an offline queue (CAP-004) exists.
 - **Rules and edge cases:**
-  1. Extension storage keeps only queued items and clears an item's body after the server confirms.
-  2. The native share container clears after handoff.
-  3. Temporary files from OCR and audio are deleted after processing within 60 seconds.
-  4. A crash leaves at most one item body in the extension store, and it is cleared on next start after a successful save.
-  5. No capture content is written to logs.
-- **Data:** none beyond the queues.
-- **API and events:** none.
-- **UI:** no new screen; the privacy page in settings states the rules.
+  1. Verified: `STATE_KEYS` is `pairingToken`, `loopbackPort` and `lastKnownLock`; nothing else is written by the popup or the worker (the only `chrome.storage` calls are get and set of these keys), and no capture text, title or URL is stored.
+  2. Verified: the captured selection (up to 1000 characters after whitespace collapse) and the page title (up to 300) are held in memory for one request and sent to `http://127.0.0.1:<port>` first, then `http://localhost:3000`; a failure on both returns nothing and the content is dropped.
+  3. Verified: a search of the extension source finds no `console.` call, so no capture content is logged today; keep it that way with a test.
+  4. Verified: the pairing token is stored as a plain string in local extension storage and sent as a bearer header; the local storage area is readable by the extension only, but is not encrypted and is included in a browser profile copy. It must be shown as a secret (never echoed back in full in the popup) and a 'Forget pairing' action should remove it.
+  5. Verified: the manifest asks for the `tabs`, `webNavigation` and `contextMenus` permissions and the host permission `<all_urls>`; the capture path needs the context menu and the two local hosts, so `<all_urls>` is wider than capture needs (it serves the focus lock blocking, area 06); the privacy page must list it plainly.
+  6. Rule (applies once CAP-004 adds a queue): a queued item holds the body, the kind and a created time; the body is deleted in the same storage write that records the server's confirmation; a failed item is kept up to 24 hours (proposal), then dropped with a visible 'Not saved' note; the queue holds at most 20 items and 256 KB in total (proposal), a further capture shows 'Queue full' and is not stored.
+  7. Rule: the native share container and OCR or audio temporary files are deleted after handoff, within 60 seconds (proposal); a crash is cleaned on next start by deleting every file in the temporary folder older than 60 seconds.
+  8. Rule: the settings privacy page lists what is kept on the device (the token, the port, the lock, the queue if any) and what leaves it (the selection and title to the local app only), and offers 'Forget pairing' and 'Clear queue'.
+- **Data:** Today: three storage keys as above. Proposed (with CAP-004): a `captureQueue` key of at most 20 items, each with `id`, `kind` (`selection` or `page`), `body` (cleared on confirm), `createdAt` and `attempts`.
+- **API and events:** No route. Core and extension: a `privacy.ts` helper that purges confirmed and expired queue items; no change to the existing request builders.
+- **UI:** A privacy page in settings: a table of kept data, a 'Forget pairing' button that clears the token, and a 'Clear queue' button; the popup shows the token masked after saving.
 - **Repo placement:** `apps/extension/src/state.ts` (existing), `packages/core/src/capture/privacy.ts` (new), tests `apps/extension/tests/capture-privacy.test.ts` (new).
 - **Dependencies:** area 27, CAP-004.
 - **Acceptance:**
-  - [ ] A saved item's body is cleared from extension storage.
-  - [ ] Temporary OCR files are deleted within 60 seconds.
-  - [ ] No content appears in logs.
-  - [ ] The settings page states the rules.
-- **Test plan:** storage inspection test, log inspection, manual.
-- **Sources:** our design; the existing extension state module is verified code.
-- **Baseline:** `[~]` `state.ts` exists; the clearing rules are `[ ]`.
-- **Arabic and RTL:** the privacy page is translated.
+  - [ ] After a successful save the extension storage holds no selection or page text.
+  - [ ] A failed capture is not logged anywhere (a test over the source finds no `console.` call).
+  - [ ] 'Forget pairing' removes the token and the next capture shows 'Not paired'.
+  - [ ] The popup shows the saved token masked.
+  - [ ] With the queue, the 21st item shows 'Queue full' and is not stored.
+  - [ ] An item older than 24 hours is removed on start with a note.
+  - [ ] The privacy page names the host permission and why it is wide.
+- **Test plan:** Tests (extension): `storage_keys_are_three_today` (documents), `no_capture_text_in_storage_after_save`, `no_console_calls_in_src` (source scan), `selection_1000_chars_cap`, `title_300_chars_cap`, `capture_dropped_when_both_hosts_fail_today` (documents), `capture_queued_when_hosts_fail` (fails today), `queue_cap_20_items`, `queue_body_cleared_on_confirm`, `queue_item_expires_after_24_hours`, `forget_pairing_clears_token` (fails today), `popup_masks_token` (fails today), `temp_files_older_than_60s_removed_on_start`, `manifest_lists_all_urls_on_privacy_page` (manual).
+- **Sources:** `apps/extension/src/state.ts` (read in full: three storage keys, `parseStoredState`), `apps/extension/src/capture.ts` (lines 1 to 60 read: the two request builders, the 1000 character front limit, the two candidate hosts), `apps/extension/src/manifest.json` (permissions) and a search of `apps/extension/src` for `console.` and `chrome.storage`; by reading and search, not run.
+- **Baseline:** `[~]` `state.ts` validated storage with three keys, the capture request builders with a 1000 and 300 character cap, local host priority and no logging exist (read, searched); the queue and its clearing, the token masking, 'Forget pairing', temporary file cleanup and the privacy page are `[ ]`; correction from reading: no queue exists today, so rules 1 and 4 of the original text had nothing to apply to.
+- **Arabic and RTL:** The privacy page and the notes are translated; masked tokens and ports stay left to right; a captured Arabic selection is stored and sent unchanged.
 
 ### CAP-007 Capturing from a shared device
 
