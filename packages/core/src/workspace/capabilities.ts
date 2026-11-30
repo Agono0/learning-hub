@@ -66,6 +66,7 @@ export const CAPABILITIES: readonly CapabilityDef[] = [
   { id: 'settings.workspace', area: 'settings', label: 'Change workspace settings' },
   { id: 'settings.roles', area: 'settings', label: 'Create and edit custom roles' },
   { id: 'settings.domains', area: 'settings', label: 'Manage join domains' },
+  { id: 'audit.read', area: 'settings', label: 'Read and export the audit log' },
   { id: 'billing.view', area: 'billing', label: 'See plan and usage' },
   { id: 'billing.manage', area: 'billing', label: 'Change the plan and billing details' },
   { id: 'danger.transfer-ownership', area: 'danger', label: 'Transfer workspace ownership' },
