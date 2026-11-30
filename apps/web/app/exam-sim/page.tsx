@@ -9,6 +9,7 @@ import Link from 'next/link'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import {
   Award,
+  Check,
   CheckCircle2,
   Clock,
   Flag,
@@ -518,8 +519,27 @@ export default function ExamSimulatorPage() {
                   role="tab"
                   aria-selected={isCur}
                   aria-label={`Question ${idx + 1}${hasAns ? ', answered' : ', unanswered'}${isFlg ? ', flagged' : ''}`}
+                  tabIndex={isCur ? 0 : -1}
                   onClick={() => setCurrentIndex(idx)}
-                  className={`h-8 w-8 min-h-[36px] min-w-[36px] rounded text-xs font-medium transition-colors ${
+                  onKeyDown={(e) => {
+                    // Arrow keys move along the map; in Arabic (rtl) left goes forward.
+                    const rtl = document.documentElement.dir === 'rtl'
+                    const fwd = rtl ? 'ArrowLeft' : 'ArrowRight'
+                    const back = rtl ? 'ArrowRight' : 'ArrowLeft'
+                    const last = examData.questions.length - 1
+                    let next: number | null = null
+                    if (e.key === fwd) next = Math.min(last, idx + 1)
+                    else if (e.key === back) next = Math.max(0, idx - 1)
+                    else if (e.key === 'Home') next = 0
+                    else if (e.key === 'End') next = last
+                    if (next === null) return
+                    e.preventDefault()
+                    setCurrentIndex(next)
+                    const tabs =
+                      e.currentTarget.parentElement?.querySelectorAll<HTMLElement>('[role="tab"]')
+                    tabs?.[next]?.focus()
+                  }}
+                  className={`relative h-9 w-9 min-h-[36px] min-w-[36px] rounded-xl text-xs font-medium transition-colors ${
                     isCur
                       ? 'ring-2 ring-indigo-500 font-bold bg-indigo-50 text-ac-text dark:bg-indigo-950/80 dark:text-indigo-300'
                       : isFlg
@@ -530,6 +550,11 @@ export default function ExamSimulatorPage() {
                   }`}
                 >
                   {idx + 1}
+                  {isFlg ? (
+                    <Flag className="absolute -top-1 end-0 size-3" aria-hidden />
+                  ) : hasAns ? (
+                    <Check className="absolute -top-1 end-0 size-3" aria-hidden />
+                  ) : null}
                 </button>
               )
             })}
