@@ -26,7 +26,7 @@ interface Props {
 }
 
 export function WorkspaceRegionDialog({ locale = 'en', onCreated, onClose }: Props) {
-  const t = createTranslator(locale)
+  const { t } = createTranslator(locale)
   const [name, setName] = useState('')
   const [region, setRegion] = useState<string>(DEFAULT_REGION)
   const [busy, setBusy] = useState(false)

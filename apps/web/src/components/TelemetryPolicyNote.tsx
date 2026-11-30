@@ -18,7 +18,7 @@ interface PolicyBody {
 }
 
 export function TelemetryPolicyNote({ locale = 'en' }: { locale?: string }) {
-  const t = createTranslator(locale)
+  const { t } = createTranslator(locale)
   const [body, setBody] = useState<PolicyBody | null>(null)
   const [failed, setFailed] = useState(false)
 
