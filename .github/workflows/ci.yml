@@ -289,6 +289,9 @@ jobs:
 
       - name: Build
         run: npm run build
+        env:
+          # next build aborts with exit 134 (heap OOM) on the 7 GB runner as the app grows.
+          NODE_OPTIONS: --max-old-space-size=6144
 
       - name: Save Next.js build cache (main only)
         if: github.ref == 'refs/heads/main'
@@ -611,6 +614,9 @@ jobs:
 
       - name: Build native web bundle
         run: npm run web:tauri
+        env:
+          # next build aborts with exit 134 (heap OOM) on the 7 GB runner as the app grows.
+          NODE_OPTIONS: --max-old-space-size=6144
 
   # Single required check. Green only when nothing that was supposed to run failed:
   # a job skipped because the planner said "not affected" is a pass; a failed or
