@@ -73,6 +73,7 @@ import {
 import { deliverNotification } from '@/platform/reminders'
 import { usePermissionSnapshot } from '@/lib/use-permissions'
 import { permissionSummaryLine } from '@learning-hub/core/permissions'
+import { effectiveIntegrationMode } from '@learning-hub/core/world'
 import Link from 'next/link'
 import { SemanticIndexPanel } from '@/components/SemanticIndexPanel'
 import { PushSettingsPanel } from '@/components/PushSettingsPanel'
@@ -1993,7 +1994,7 @@ function WorldSettingsSection() {
               <div className="label mb-1.5 block">Integration Surface</div>
               <ChipPicker<WorldIntegrationMode>
                 label="Integration Surface"
-                value={integrationMode}
+                value={effectiveIntegrationMode(integrationMode)}
                 onChange={(next) => {
                   setIntegrationMode(next)
                   void saveSettings({ integrationMode: next })
@@ -2007,12 +2008,14 @@ function WorldSettingsSection() {
                   {
                     value: 'focus_embedded',
                     label: 'Embedded in /focus',
-                    hint: 'Embeds 3D timer directly inside the focus timer page.',
+                    hint: 'Coming soon. Embeds the 3D timer inside the focus timer page.',
+                    disabled: true,
                   },
                   {
                     value: 'hud_modal',
                     label: 'Global HUD Launcher',
-                    hint: 'Available as a floating popup modal across all screens.',
+                    hint: 'Coming soon. A floating popup launcher on every screen.',
+                    disabled: true,
                   },
                 ]}
               />

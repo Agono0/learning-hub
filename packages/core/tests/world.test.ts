@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   DEFAULT_MARKET_CATALOG,
+  effectiveIntegrationMode,
   GENESIS_LEDGER_HASH,
   calculateHourglassProgress,
   calculateTreeGrowth,
@@ -312,5 +313,14 @@ describe('plotSpiralPosition (spec 07/MKT-39403)', () => {
   })
   it('keeps the first spots as the route had them', () => {
     expect(plotSpiralPosition(0)).toEqual({ x: 4, z: 0 })
+  })
+})
+
+describe('integration surface (spec 07/MKT-39300)', () => {
+  it('falls back to the dedicated page for a choice that is not built', () => {
+    expect(effectiveIntegrationMode('hud_modal')).toBe('dedicated')
+    expect(effectiveIntegrationMode('focus_embedded')).toBe('dedicated')
+    expect(effectiveIntegrationMode('dedicated')).toBe('dedicated')
+    expect(effectiveIntegrationMode(undefined)).toBe('dedicated')
   })
 })
