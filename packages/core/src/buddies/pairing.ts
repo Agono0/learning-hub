@@ -160,7 +160,7 @@ export function buddyView(
   const out: BuddyView = { someHidden: false }
   for (const key of BUDDY_VIEW_KEYS) {
     if (settings[key]) {
-      ;(out as Record<string, unknown>)[key] = source[key]
+      ;(out as unknown as Record<string, unknown>)[key] = source[key]
     } else {
       out.someHidden = true
     }
