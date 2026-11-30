@@ -4,7 +4,7 @@ import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js'
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js'
-import { getDecorPlacement } from '@learning-hub/core/world'
+import { getDecorPlacements } from '@learning-hub/core/world'
 import { createWorldLandmarks, type LandmarkLayer } from './WorldLandmarks'
 import {
   allowsWorldMovement,
@@ -318,9 +318,11 @@ export class WorldSceneManager {
     }
     this.decorInstances = []
 
-    for (const itemId of itemIds) {
-      if (!itemId.startsWith('decor_')) continue
-      const placement = getDecorPlacement(itemId)
+    const decorIds = itemIds.filter((id) => id.startsWith('decor_'))
+    const placements = getDecorPlacements(decorIds)
+    for (const itemId of decorIds) {
+      const placement = placements.get(itemId)
+      if (!placement) continue
       const decor = createLowPolyDecor(itemId, decorPalette(itemId))
       decor.group.position.set(placement.x, 0.3, placement.z)
       decor.group.rotation.y = placement.rotationY

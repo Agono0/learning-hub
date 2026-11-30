@@ -160,3 +160,49 @@ export function getDecorPlacement(itemId: string): DecorPlacement {
     rotationY: Math.round(rotationY * 1000) / 1000,
   }
 }
+
+/** Minimum centre-to-centre distance between two decor structures (spec 07/MKT-40303). */
+export const DECOR_MIN_GAP = 3.2
+
+/**
+ * Places a set of decor items so no two overlap. Each id keeps its own
+ * deterministic spot unless another item already holds it; then it is rotated
+ * around the island until it clears. Ids are resolved in sorted order, so the
+ * result depends on the set of unlocked items and not on unlock order.
+ */
+export function getDecorPlacements(
+  itemIds: string[],
+  minGap = DECOR_MIN_GAP,
+): Map<string, DecorPlacement> {
+  const out = new Map<string, DecorPlacement>()
+  const protectedZone = (px: number, pz: number): boolean =>
+    Math.sqrt(px * px + pz * pz) < 6 || (Math.abs(px) < 2.5 && pz > 0)
+  const clear = (x: number, z: number): boolean => {
+    if (protectedZone(x, z)) return false
+    for (const p of out.values()) {
+      if (Math.hypot(p.x - x, p.z - z) < minGap) return false
+    }
+    return true
+  }
+  for (const id of [...new Set(itemIds)].sort()) {
+    const base = getDecorPlacement(id)
+    let chosen = base
+    if (!clear(base.x, base.z)) {
+      const r = Math.hypot(base.x, base.z)
+      const a0 = Math.atan2(base.z, base.x)
+      for (let step = 1; step <= 40; step++) {
+        const a = a0 + step * 0.3
+        // Alternate between the ring radius and a slightly wider/narrower one.
+        const rr = Math.min(19, Math.max(8.5, r + ((step % 3) - 1) * 1.5))
+        const x = Math.round(Math.cos(a) * rr * 100) / 100
+        const z = Math.round(Math.sin(a) * rr * 100) / 100
+        if (clear(x, z)) {
+          chosen = { x, z, rotationY: Math.round(Math.atan2(-x, -z) * 1000) / 1000 }
+          break
+        }
+      }
+    }
+    out.set(id, chosen)
+  }
+  return out
+}

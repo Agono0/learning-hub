@@ -5,7 +5,9 @@ import {
   calculateHourglassProgress,
   calculateTreeGrowth,
   computeLedgerSignature,
+  DECOR_MIN_GAP,
   getDecorPlacement,
+  getDecorPlacements,
   marketItemSchema,
   sha256Hex,
   verifyFocusSessionForCoins,
@@ -222,5 +224,38 @@ describe('Core World & Economy Engine', () => {
         }
       }
     })
+  })
+})
+
+describe('getDecorPlacements (spec 07/MKT-40303)', () => {
+  const ids = [
+    'decor_lantern_post',
+    'decor_bench',
+    'decor_well',
+    'decor_gazebo',
+    'decor_fountain',
+    'decor_campfire',
+    'decor_banner',
+    'decor_statue',
+    'decor_garden',
+    'decor_arch',
+  ]
+  it('never overlaps and is independent of input order', () => {
+    const a = getDecorPlacements(ids)
+    const b = getDecorPlacements([...ids].reverse())
+    const pts = [...a.entries()]
+    for (let i = 0; i < pts.length; i++) {
+      expect(b.get(pts[i][0])).toEqual(pts[i][1])
+      for (let j = i + 1; j < pts.length; j++) {
+        expect(
+          Math.hypot(pts[i][1].x - pts[j][1].x, pts[i][1].z - pts[j][1].z),
+        ).toBeGreaterThanOrEqual(DECOR_MIN_GAP)
+      }
+    }
+  })
+  it('keeps a lone item on its own deterministic spot', () => {
+    expect(getDecorPlacements(['decor_bench']).get('decor_bench')).toEqual(
+      getDecorPlacement('decor_bench'),
+    )
   })
 })
