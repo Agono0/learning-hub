@@ -13,7 +13,7 @@
  * Ctrl/Cmd+Z undo, Ctrl/Cmd+Shift+Z redo, Delete removes the selection, Escape
  * clears it. The toolbar uses logical (start/end) spacing so it mirrors in RTL.
  */
-import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import {
   Copy,
   Eraser,
