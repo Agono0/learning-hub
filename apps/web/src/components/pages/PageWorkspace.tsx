@@ -846,7 +846,7 @@ export function PageWorkspace() {
                       <PageLockEntry
                         locked={detail.page.locked}
                         locale={uiLocale}
-                        role="switch"
+                        role="button"
                         className={`${classes} inline-flex items-center gap-1.5`}
                         disabled={busy}
                         saving={busy}

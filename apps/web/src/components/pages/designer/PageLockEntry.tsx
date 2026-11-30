@@ -28,8 +28,8 @@ export function PageLockEntry({
   onChange: (patch: { locked: boolean }) => void
   saving?: boolean
   disabled?: boolean
-  /** `switch` when the entry sits in a button row rather than a menu. */
-  role?: 'menuitemcheckbox' | 'switch'
+  /** `button` (a plain button whose label names the action) when the entry sits in a button row rather than a menu. */
+  role?: 'menuitemcheckbox' | 'switch' | 'button'
   /** Replaces the menu look when the host row has its own button style. */
   className?: string
 }) {
@@ -38,9 +38,9 @@ export function PageLockEntry({
     <button
       type="button"
       dir={dir}
-      role={role}
+      role={role === 'button' ? undefined : role}
       disabled={disabled}
-      aria-checked={locked}
+      aria-checked={role === 'button' ? undefined : locked}
       aria-busy={saving}
       onClick={() => onChange(lockPatch(locked))}
       data-page-lock={locked ? 'locked' : 'unlocked'}
