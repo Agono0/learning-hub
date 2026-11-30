@@ -89,9 +89,10 @@ describe('the lifecycle route', () => {
     expect(body.ok).toBe(true)
     expect(body.lessons).toBe(1)
     expect(body.plan.state).toBe('draft')
-    expect(body.plan.slug).toBe('drawing-copy')
+    expect(body.plan.slug).toBe('drawing-2')
     expect(body.plan.leaves).toContain('learnerProgress')
     expect(body.plan.line).toContain('never do')
+    expect(body.cards).toBeGreaterThanOrEqual(0)
   })
 
   it('records a skip for a retired course and states it in the track', async () => {
@@ -112,5 +113,27 @@ describe('the lifecycle route', () => {
       discovery: { id: number }[]
     }
     expect(discovery.discovery.map((course) => course.id)).toContain(courseId)
+  })
+})
+
+describe('slugs after a copy', () => {
+  it('refuses a collision and names the holder', async () => {
+    const taken = await R.POST(req({ action: 'slug', courseId, slug: 'drawing-2' }))
+    expect(taken.status).toBe(409)
+    const body = (await taken.json()) as { error: string; detail: { holderTitle: string } }
+    expect(body.error).toBe('slug_taken')
+    expect(body.detail.holderTitle).toContain('Drawing')
+  })
+
+  it('updates the course an import matches, retired or not', async () => {
+    const hit = (await (await R.GET(new Request('http://x/api?slug=drawing'))).json()) as {
+      importTarget: { action: string; courseId?: number }
+    }
+    expect(hit.importTarget.action).toBe('update')
+    expect(hit.importTarget.courseId).toBe(courseId)
+    const miss = (await (await R.GET(new Request('http://x/api?slug=never-used'))).json()) as {
+      importTarget: { action: string }
+    }
+    expect(miss.importTarget.action).toBe('create')
   })
 })

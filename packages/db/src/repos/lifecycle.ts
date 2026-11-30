@@ -5,6 +5,8 @@
  */
 import { and, asc, eq, isNull } from 'drizzle-orm'
 import {
+  checkSlugChange,
+  importTarget,
   planCopy,
   retire,
   trackCompletion,
@@ -14,11 +16,12 @@ import {
   validateRetire,
   type CourseLifecycle,
   type CopyPlan,
+  type SlugHolder,
   type RetireReason,
   type TrackCourse,
 } from '@learning-hub/core/courses'
 import { getDb, type LearningHubDB } from '../index'
-import { courses, decks, lessons, trackCourseSkips, tracks, units } from '../schema'
+import { cards, courses, decks, lessons, trackCourseSkips, tracks, units } from '../schema'
 
 export interface LifecycleFailure {
   code: 'not_found' | 'reason_required' | 'already_retired' | 'not_retired' | 'note_too_long'
@@ -104,6 +107,7 @@ export interface CopyResult {
   plan: CopyPlan
   units: number
   lessons: number
+  cards: number
 }
 
 /**
@@ -159,6 +163,25 @@ export function copyCourse(
     })
     .returning({ id: courses.id })
     .all()[0]!
+  let cardCount = 0
+  if (source.deckId !== null) {
+    const sourceCards = db.select().from(cards).where(eq(cards.deckId, source.deckId)).all()
+    for (const card of sourceCards) {
+      db.insert(cards)
+        .values({
+          deckId: deck.id,
+          type: card.type,
+          content: card.content,
+          tags: card.tags,
+          source: card.source,
+          skillId: card.skillId,
+          sourceKey: card.sourceKey,
+          due: new Date().toISOString(),
+        })
+        .run()
+      cardCount += 1
+    }
+  }
   let lessonCount = 0
   for (const unit of sourceUnits) {
     const newUnit = db
@@ -198,6 +221,7 @@ export function copyCourse(
     plan,
     units: sourceUnits.length,
     lessons: lessonCount,
+    cards: cardCount,
   }
 }
 
@@ -286,4 +310,48 @@ export function trackRetired(trackId: number, db: LearningHubDB = getDb()): bool
 
 export function trackExists(trackId: number, db: LearningHubDB = getDb()): boolean {
   return db.select().from(tracks).where(eq(tracks.id, trackId)).all().length > 0
+}
+
+/** Every course that holds a slug, live or retired, so a collision can name the holder. */
+export function slugHolders(db: LearningHubDB = getDb()): SlugHolder[] {
+  return db
+    .select()
+    .from(courses)
+    .all()
+    .map((row) => ({
+      courseId: String(row.id),
+      slug: row.slug ?? '',
+      title: row.title,
+      retired: row.retiredAt !== null,
+    }))
+}
+
+/**
+ * A slug change is refused when the value is held by another course, and the refusal names it. A
+ * retired course keeps its slug, so a link that worked yesterday keeps pointing at the same course.
+ */
+export function changeSlug(
+  courseId: number,
+  wanted: string,
+  db: LearningHubDB = getDb(),
+):
+  | { ok: true; slug: string }
+  | { ok: false; code: 'slug_taken' | 'not_found'; holderCourseId?: string; holderTitle?: string } {
+  const row = db.select().from(courses).where(eq(courses.id, courseId)).all()[0]
+  if (!row) return { ok: false, code: 'not_found' }
+  const result = checkSlugChange(slugHolders(db), wanted, String(courseId))
+  if (!result.ok) return result
+  db.update(courses).set({ slug: result.slug }).where(eq(courses.id, courseId)).run()
+  return { ok: true, slug: result.slug }
+}
+
+/** An import by slug updates the course that holds it, retired or not, rather than duplicating it. */
+export function importTargetFor(
+  slug: string,
+  db: LearningHubDB = getDb(),
+): { action: 'update'; courseId: number } | { action: 'create' } {
+  const target = importTarget(slugHolders(db), slug)
+  return target.action === 'update'
+    ? { action: 'update', courseId: Number(target.courseId) }
+    : { action: 'create' }
 }

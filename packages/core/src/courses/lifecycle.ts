@@ -147,3 +147,54 @@ export function certificateSnapshotUnchanged(
 ): boolean {
   return JSON.stringify(before) === JSON.stringify(after)
 }
+
+/** One course's slug as the collision rules see it. A retired course keeps its slug (LMS-179 rule 3). */
+export interface SlugHolder {
+  courseId: string
+  slug: string
+  title: string
+  retired: boolean
+}
+
+/** Who holds a slug, live or retired. Retiring never frees it, so this looks at every course. */
+export function slugOwner(holders: SlugHolder[], slug: string): SlugHolder | null {
+  const wanted = slug.trim().toLowerCase()
+  return holders.find((holder) => (holder.slug ?? '').toLowerCase() === wanted) ?? null
+}
+
+export type SlugChangeResult =
+  | { ok: true; slug: string }
+  | { ok: false; code: 'slug_taken'; holderCourseId: string; holderTitle: string }
+
+/** A slug change is refused when the new value collides, and the refusal names the course that holds it. */
+export function checkSlugChange(
+  holders: SlugHolder[],
+  wanted: string,
+  forCourseId: string,
+): SlugChangeResult {
+  const slug = wanted.trim().toLowerCase()
+  if (slug.length === 0)
+    return { ok: false, code: 'slug_taken', holderCourseId: '', holderTitle: '' }
+  const owner = slugOwner(holders, slug)
+  if (owner && owner.courseId !== forCourseId) {
+    return {
+      ok: false,
+      code: 'slug_taken',
+      holderCourseId: owner.courseId,
+      holderTitle: owner.title,
+    }
+  }
+  return { ok: true, slug }
+}
+
+/**
+ * An import by slug that matches a retired course updates that course rather than creating a second
+ * one, so a link that worked yesterday keeps pointing at the same course.
+ */
+export function importTarget(
+  holders: SlugHolder[],
+  slug: string,
+): { action: 'update'; courseId: string } | { action: 'create' } {
+  const owner = slugOwner(holders, slug)
+  return owner ? { action: 'update', courseId: owner.courseId } : { action: 'create' }
+}

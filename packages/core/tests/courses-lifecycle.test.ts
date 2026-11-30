@@ -16,6 +16,7 @@ import {
   type TrackCourse,
 } from '../src/courses/lifecycle'
 import { copyManifest, copySlug, planCopy, type CopySource } from '../src/courses/copy'
+import { checkSlugChange, importTarget, slugOwner, type SlugHolder } from '../src/courses/lifecycle'
 
 const now = Date.UTC(2026, 0, 10, 9, 0, 0)
 const live: CourseLifecycle = {
@@ -127,12 +128,12 @@ describe('copying a course', () => {
 
   it('gets its own slug, its own deck and starts as a draft with no learners', () => {
     const plan = planCopy(source, ['drawing'])
-    expect(plan.slug).toBe('drawing-copy')
+    expect(plan.slug).toBe('drawing-2')
     expect(plan.deck).toBe('new')
     expect(plan.state).toBe('draft')
     expect(plan.learnerCount).toBe(0)
     expect(plan.copiedFromId).toBe('c1')
-    expect(copySlug('drawing', ['drawing', 'drawing-copy'], 'x')).toBe('drawing-copy-2')
+    expect(copySlug('drawing', ['drawing', 'drawing-2'], 'x')).toBe('drawing-3')
   })
 
   it('copies a retired source into an active draft', () => {
@@ -140,5 +141,33 @@ describe('copying a course', () => {
     expect(source.retired).toBe(true)
     expect(plan.state).toBe('draft')
     expect(plan.copiesOfSource).toBeUndefined()
+  })
+})
+
+describe('slugs after a copy or a retirement (LMS-179)', () => {
+  const holders: SlugHolder[] = [
+    { courseId: 'c1', slug: 'drawing', title: 'Drawing', retired: false },
+    { courseId: 'c2', slug: 'old-drawing', title: 'Old drawing', retired: true },
+  ]
+
+  it('keeps a retired slug held, so a working link never points at another course', () => {
+    expect(slugOwner(holders, 'old-drawing')?.courseId).toBe('c2')
+    expect(slugOwner(holders, 'nothing')).toBeNull()
+  })
+
+  it('refuses a collision and names the holder', () => {
+    expect(checkSlugChange(holders, 'drawing', 'c9')).toEqual({
+      ok: false,
+      code: 'slug_taken',
+      holderCourseId: 'c1',
+      holderTitle: 'Drawing',
+    })
+    expect(checkSlugChange(holders, 'drawing', 'c1')).toEqual({ ok: true, slug: 'drawing' })
+    expect(checkSlugChange(holders, 'fresh', 'c9')).toEqual({ ok: true, slug: 'fresh' })
+  })
+
+  it('updates a retired course on an import rather than creating a second one', () => {
+    expect(importTarget(holders, 'old-drawing')).toEqual({ action: 'update', courseId: 'c2' })
+    expect(importTarget(holders, 'new-course')).toEqual({ action: 'create' })
   })
 })

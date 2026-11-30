@@ -31,9 +31,24 @@ beforeAll(async () => {
     .values({ title: 'Art', slug: 'art' })
     .returning({ id: schema.tracks.id })
     .all()[0]!.id
+  const deck = db
+    .insert(schema.decks)
+    .values({ name: 'Drawing cards' })
+    .returning({ id: schema.decks.id })
+    .all()[0]!
+  for (const index of [1, 2]) {
+    db.insert(schema.cards)
+      .values({
+        deckId: deck.id,
+        type: 'basic',
+        content: { front: `Q${index}`, back: `A${index}` } as never,
+        due: new Date().toISOString(),
+      })
+      .run()
+  }
   courseId = db
     .insert(schema.courses)
-    .values({ trackId, title: 'Drawing', slug: 'drawing', order: 1 })
+    .values({ trackId, title: 'Drawing', slug: 'drawing', order: 1, deckId: deck.id })
     .returning({ id: schema.courses.id })
     .all()[0]!.id
   const unit = db
@@ -75,6 +90,7 @@ describe('the lifecycle repo', () => {
     expect('ok' in copied && copied.ok).toBe(true)
     if (!('ok' in copied) || !copied.ok) return
     expect(copied.lessons).toBe(3)
+    expect(copied.cards).toBe(2)
     expect(copied.plan.state).toBe('draft')
     expect(copied.plan.copiedFromId).toBe(String(courseId))
     const row = db
@@ -85,7 +101,7 @@ describe('the lifecycle repo', () => {
     expect(row.retiredAt).toBeNull()
     expect(row.copiedFromId).toBe(courseId)
     expect(row.deckId).toBe(copied.deckId)
-    expect(row.slug).toBe('drawing-copy')
+    expect(row.slug).toBe('drawing-2')
   })
 
   it('records a skip for a retired course and states it in the track summary', () => {
@@ -104,5 +120,42 @@ describe('the lifecycle repo', () => {
     expect(back.ok).toBe(true)
     expect(life.discoverableCourses(trackId).map((course) => course.id)).toContain(courseId)
     expect(life.unretireCourse(courseId)).toMatchObject({ ok: false, code: 'not_retired' })
+  })
+})
+
+describe('slugs and imports on the database', () => {
+  it('keeps a retired slug held and names the holder on a collision', () => {
+    expect(life.lifecycleOf(courseId)).not.toBeNull()
+    const holders = life.slugHolders()
+    expect(holders.some((holder) => holder.slug === 'drawing')).toBe(true)
+    const taken = life.changeSlug(courseId, 'drawing-2')
+    expect(taken).toMatchObject({ ok: false, code: 'slug_taken', holderTitle: 'Drawing (copy)' })
+    const free = life.changeSlug(courseId, 'drawing-main')
+    expect(free).toEqual({ ok: true, slug: 'drawing-main' })
+  })
+
+  it('updates the course an import matches rather than creating a second one', () => {
+    expect(life.importTargetFor('drawing-main')).toEqual({ action: 'update', courseId })
+    expect(life.importTargetFor('never-used')).toEqual({ action: 'create' })
+  })
+})
+
+describe('the copy deck', () => {
+  it('gets its own cards and leaves the source deck alone', () => {
+    const rows = db.select().from(schema.courses).all()
+    const copy = rows.find((row) => row.copiedFromId === courseId)!
+    const sourceCards = db
+      .select()
+      .from(schema.cards)
+      .all()
+      .filter((card) => card.deckId !== copy.deckId)
+    const copyCards = db
+      .select()
+      .from(schema.cards)
+      .all()
+      .filter((card) => card.deckId === copy.deckId)
+    expect(copyCards).toHaveLength(2)
+    expect(sourceCards.length).toBeGreaterThanOrEqual(2)
+    expect(copy.deckId).not.toBe(rows.find((row) => row.id === courseId)!.deckId)
   })
 })

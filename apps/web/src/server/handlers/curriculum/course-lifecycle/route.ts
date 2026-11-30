@@ -4,8 +4,10 @@
  */
 import { z } from 'zod'
 import {
+  changeSlug,
   copyCourse,
   discoverableCourses,
+  importTargetFor,
   lifecycleOf,
   retireCourse,
   skipCourse,
@@ -39,6 +41,11 @@ const bodySchema = z.discriminatedUnion('action', [
     by: z.string().trim().min(1),
   }),
   z.object({
+    action: z.literal('slug'),
+    courseId: z.number().int().positive(),
+    slug: z.string().max(200),
+  }),
+  z.object({
     action: z.literal('skip'),
     trackId: z.number().int().positive(),
     courseId: z.number().int().positive(),
@@ -48,6 +55,7 @@ const bodySchema = z.discriminatedUnion('action', [
 
 const STATUS: Record<string, number> = {
   not_found: 404,
+  slug_taken: 409,
   already_retired: 409,
   not_retired: 409,
   reason_required: 400,
@@ -56,6 +64,10 @@ const STATUS: Record<string, number> = {
 
 export const GET = withRoute(async (req: Request) => {
   const params = new URL(req.url).searchParams
+  const slug = params.get('slug')
+  if (slug !== null) {
+    return Response.json({ ok: true, importTarget: importTargetFor(slug) })
+  }
   const trackId = Number(params.get('trackId'))
   if (Number.isInteger(trackId) && trackId > 0) {
     const userId = params.get('userId') ?? 'learner'
@@ -97,6 +109,10 @@ export const POST = withRoute(async (req: Request) => {
     case 'copy': {
       const res = copyCourse(body.courseId, { by: body.by })
       return 'ok' in res && res.ok ? Response.json({ ...res, ok: true }) : fail(res as never)
+    }
+    case 'slug': {
+      const res = changeSlug(body.courseId, body.slug)
+      return res.ok ? Response.json({ ...res, ok: true }) : fail(res)
     }
     case 'skip': {
       const res = skipCourse({

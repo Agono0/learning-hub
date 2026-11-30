@@ -87,6 +87,8 @@ export function CourseLifecyclePanel({
   const [courses, setCourses] = useState<TrackCourseRow[]>([])
   const [summary, setSummary] = useState<{ line: string; retired: boolean } | null>(null)
   const [reason, setReason] = useState<string>('replaced')
+  const [slug, setSlug] = useState('')
+  const [slugMessage, setSlugMessage] = useState<string | null>(null)
   const [note, setNote] = useState('')
   const [load, setLoad] = useState<'loading' | 'error' | 'ok'>('loading')
   const [message, setMessage] = useState<string | null>(null)
@@ -223,6 +225,47 @@ export function CourseLifecyclePanel({
               ) : null}
               {role === 'teacher' ? (
                 <div className="space-y-2">
+                  <div className="flex flex-wrap items-end gap-2">
+                    <label className="min-w-0 flex-1 space-y-1 text-xs text-faint">
+                      {t.t('l9.life.slug')}
+                      <input
+                        value={slug}
+                        onChange={(e) => setSlug(e.target.value)}
+                        className={field}
+                      />
+                    </label>
+                    <Button
+                      type="button"
+                      disabled={busy || slug.trim().length === 0}
+                      onClick={() =>
+                        void act(async () => {
+                          try {
+                            await apiSend('/api/curriculum/course-lifecycle', 'POST', {
+                              action: 'slug',
+                              courseId,
+                              slug,
+                            })
+                            setSlugMessage(t.t('l9.life.slugSaved'))
+                          } catch (err) {
+                            const detail = (
+                              err as { detail?: { holderTitle?: string; code?: string } }
+                            )?.detail
+                            setSlugMessage(
+                              detail?.code === 'slug_taken'
+                                ? `${t.t('l9.life.slugTaken')} ${detail.holderTitle ?? ''}`.trim()
+                                : t.t('l9.life.err.generic'),
+                            )
+                            throw err
+                          }
+                        }, 'l9.life.slugSaved')
+                      }
+                    >
+                      {t.t('l9.life.slugSave')}
+                    </Button>
+                  </div>
+                  <p role="status" aria-live="polite" className="min-h-4 text-xs text-faint">
+                    {slugMessage}
+                  </p>
                   <Button
                     type="button"
                     disabled={busy}
@@ -247,6 +290,9 @@ export function CourseLifecyclePanel({
                       </p>
                       <p className="text-faint">
                         {t.t('l9.life.leaves')}: {plan.leaves.join(', ')}
+                      </p>
+                      <p className="text-faint">
+                        {t.t('l9.life.slug')}: {plan.slug}
                       </p>
                     </div>
                   ) : null}

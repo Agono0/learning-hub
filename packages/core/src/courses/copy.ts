@@ -53,15 +53,17 @@ export function copyLine(): string {
   return 'Structure and cards come across as they stood. Learner progress, submissions, marks, attempts and certificates never do.'
 }
 
-/** A slug is unique across all courses, so a copy gets its own rather than the source's. */
+/**
+ * A slug is unique across all courses, so a copy gets its own from its title plus a stated suffix
+ * (-2, -3, and so on) rather than the source's, and the teacher can edit it before publishing.
+ */
 export function copySlug(sourceSlug: string | null, existing: string[], fallback: string): string {
   const base = (sourceSlug ?? fallback)
     .trim()
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')
-  const stem = base.length > 0 ? `${base}-copy` : 'course-copy'
-  if (!existing.includes(stem)) return stem
+  const stem = base.length > 0 ? base : 'course'
   let index = 2
   while (existing.includes(`${stem}-${index}`)) index += 1
   return `${stem}-${index}`
