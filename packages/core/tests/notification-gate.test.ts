@@ -158,3 +158,16 @@ describe('snooze, feed, links', () => {
     expect(resolveDeepLink('review_due', null, () => false).kind).toBe('open')
   })
 })
+
+import { en as laneEn, ar as laneAr } from '../src/i18n/catalogs/lanes/l3-designer-settings'
+describe('transparency rows', () => {
+  it('every channel has description, frequency and off consequence in both locales', () => {
+    for (const id of NOTIFICATION_CHANNEL_IDS) {
+      const p = CHANNEL_POLICY[id]
+      for (const k of [p.descriptionKey, p.maxFrequencyKey, p.offConsequenceKey]) {
+        expect(laneEn[k], k).toBeTruthy()
+        expect(laneAr[k], k).toBeTruthy()
+      }
+    }
+  })
+})
