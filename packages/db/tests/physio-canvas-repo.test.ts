@@ -149,6 +149,22 @@ describe('Physiology repository: clear, delete and merge rules', () => {
     ).toThrow(RangeError)
   })
 
+  it('two first saves for one date merge into one row (created only once)', () => {
+    const first = upsertPhysioLog({ date: '2026-03-01', sleepHours: 7 })
+    const second = upsertPhysioLog({ date: '2026-03-01', exerciseMinutes: 30 })
+    expect([first.created, second.created]).toEqual([true, false])
+    expect(listPhysioLogs()).toHaveLength(1)
+    expect(second.log).toMatchObject({ sleepHours: 7, exerciseMinutes: 30 })
+  })
+
+  it('a refused clear leaves the stored row untouched', () => {
+    upsertPhysioLog({ date: '2026-03-02', sleepHours: 6 })
+    expect(() =>
+      upsertPhysioLog({ date: '2026-03-02', sleepHours: 8, clear: ['sleepHours'] }),
+    ).toThrow(RangeError)
+    expect(getPhysioLog('2026-03-02')?.sleepHours).toBe(6)
+  })
+
   it('deletePhysioLog removes the row and reports whether one existed', () => {
     upsertPhysioLog({ date: '2026-11-08', sleepHours: 7 }, { db: testDb })
     expect(deletePhysioLog('2026-11-08', { db: testDb })).toBe(true)

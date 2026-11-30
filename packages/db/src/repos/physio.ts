@@ -18,6 +18,7 @@ import {
 import { getDb, type LearningHubDB } from '../index'
 import { physioLog } from '../schema'
 import { pendingTombstone } from '../sync'
+import { withTransaction } from '../transaction'
 
 export type PhysioLogRow = typeof physioLog.$inferSelect
 
@@ -127,41 +128,46 @@ export function upsertPhysioLog(
     }
   }
 
-  const existing = getPhysioLog(date, { db })
-  if (existing) {
-    const [row] = db
-      .update(physioLog)
-      .set({
-        sleepHours: cleared.has('sleepHours') ? null : (values.sleepHours ?? existing.sleepHours),
-        sleepQuality: cleared.has('sleepQuality')
-          ? null
-          : (values.sleepQuality ?? existing.sleepQuality),
-        exerciseMinutes: cleared.has('exerciseMinutes')
-          ? null
-          : (values.exerciseMinutes ?? existing.exerciseMinutes),
-        exerciseHoursAfterLearning: cleared.has('exerciseHoursAfterLearning')
-          ? null
-          : (values.exerciseHoursAfterLearning ?? existing.exerciseHoursAfterLearning),
-        caffeineCutoffHour: cleared.has('caffeineCutoffHour')
-          ? null
-          : (values.caffeineCutoffHour ?? existing.caffeineCutoffHour),
-        arousal: cleared.has('arousal') ? null : (values.arousal ?? existing.arousal),
-        notes: cleared.has('notes') ? null : (values.notes ?? existing.notes),
-      })
-      .where(eq(physioLog.date, date))
+  // Read and write in one immediate transaction, so two first saves for a date merge instead of
+  // the second one failing on the unique date index.
+  return withTransaction((tx) => {
+    const handle = tx as unknown as LearningHubDB
+    const existing = getPhysioLog(date, { db: handle })
+    if (existing) {
+      const [row] = handle
+        .update(physioLog)
+        .set({
+          sleepHours: cleared.has('sleepHours') ? null : (values.sleepHours ?? existing.sleepHours),
+          sleepQuality: cleared.has('sleepQuality')
+            ? null
+            : (values.sleepQuality ?? existing.sleepQuality),
+          exerciseMinutes: cleared.has('exerciseMinutes')
+            ? null
+            : (values.exerciseMinutes ?? existing.exerciseMinutes),
+          exerciseHoursAfterLearning: cleared.has('exerciseHoursAfterLearning')
+            ? null
+            : (values.exerciseHoursAfterLearning ?? existing.exerciseHoursAfterLearning),
+          caffeineCutoffHour: cleared.has('caffeineCutoffHour')
+            ? null
+            : (values.caffeineCutoffHour ?? existing.caffeineCutoffHour),
+          arousal: cleared.has('arousal') ? null : (values.arousal ?? existing.arousal),
+          notes: cleared.has('notes') ? null : (values.notes ?? existing.notes),
+        })
+        .where(eq(physioLog.date, date))
+        .returning()
+        .all()
+
+      return { log: row!, created: false }
+    }
+
+    const [row] = handle
+      .insert(physioLog)
+      .values({ date, ...values })
       .returning()
       .all()
 
-    return { log: row!, created: false }
-  }
-
-  const [row] = db
-    .insert(physioLog)
-    .values({ date, ...values })
-    .returning()
-    .all()
-
-  return { log: row!, created: true }
+    return { log: row!, created: true }
+  }, db)
 }
 
 /**
