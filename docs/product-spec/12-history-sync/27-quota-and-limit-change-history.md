@@ -1,0 +1,163 @@
+# 12.27 History of quota and limit changes
+
+Repo facts checked at commit 37105ab against `packages/core/src/share-channels/bounded-body.ts` (`MAX_ITEM_CONTENT_BYTES`, `MAX_VERSIONS_PER_MANIFEST`, `MAX_ITEMS_PER_VERSION`, `MAX_CONTENT_DEPTH`, `MAX_CONTENT_NODES`), `apps/worker/src/validation.ts` (`ROOM_MAX_PARTICIPANTS`, `WS_MAX_MESSAGE_CHARS`), HIS-220 (every workspace setting change is recorded), COL-242 (quotas per workspace and per member), COL-244 (changing a limit without breaking what exists). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
+
+A limit that moves is a change to what the app will accept. Today a limit is a constant in code, so a change ships with a release and leaves no record in the account that it affected. These entries state how limit changes are recorded, explained and reconciled with content that was accepted under the old value.
+
+### HIS-330 A limit change is recorded
+
+- **Parent / sub-features:** parent HIS-000 (history and sync epic), children HIS-330.1 to HIS-330.3
+- **What it does:** Writes one record per limit change with the old value, the new value, the scope and the actor, whether the change came from a release or from a workspace owner.
+- **Rules and edge cases:**
+  1. A record holds the limit key, the old value, the new value, the unit, the scope and the actor.
+  2. A release-driven change records actor `system` with the app version, so it can be traced to a deploy.
+  3. A workspace-owner change records the member and the workspace.
+  4. A change that sets the same value writes nothing.
+  5. Records are kept with the settings history and follow its retention (HIS-220).
+  6. A record is written in the same transaction as the value change.
+  7. A test asserts one record per change and none for a no-op.
+- **Data:** `limit_changes` (id, key, value_before, value_after, unit, scope, actor, app_version, at); migration: new migration, number assigned at implementation.
+- **API and events:** written by the limit write path; event `limit.changed`.
+- **UI:** a limit section in the workspace activity log for owner-driven changes.
+- **Repo placement:** `packages/core/src/limits/history.ts` (new); `packages/db/src/schema.ts`.
+- **Dependencies:** HIS-220, COL-240, COL-244.
+- **Acceptance:**
+  - [ ] One record per change with both values.
+  - [ ] A release change records the app version.
+  - [ ] A no-op writes nothing.
+  - [ ] The record is written in the same transaction.
+- **Test plan:** unit tests over the write path; a no-op test; a transaction test.
+- **Sources:** none external.
+- **Baseline:** [ ] Limits are constants with no change record.
+- **Arabic and RTL:** Values and units use Western digits; the record sentence is Arabic-ready.
+
+### HIS-331 Content accepted under an older limit
+
+- **Parent / sub-features:** parent HIS-330, children HIS-331.1 to HIS-331.2
+- **What it does:** States that a lowered limit never invalidates content already accepted, and records the limit value each object was accepted under.
+- **Rules and edge cases:**
+  1. Each object records the limit value in force when it was written, for the limits that applied to it.
+  2. A lowered limit marks objects above the new value as over-limit and keeps them readable and exportable.
+  3. An over-limit object cannot be edited in a way that increases its size, but can be edited to reduce it.
+  4. A raised limit clears the over-limit mark on the next read, with no migration.
+  5. The over-limit list is per workspace and sorted by size, and the count is exact.
+  6. A test asserts a lowered limit leaves content readable and blocks only an enlarging edit.
+- **Data:** `accepted_limit_value` per object per key; no new table.
+- **API and events:** written at object creation; no new event.
+- **UI:** an over-limit label and the sorted list on the workspace settings screen.
+- **Repo placement:** `packages/core/src/limits/over.ts` (new).
+- **Dependencies:** HIS-330, COL-244, COL-242.
+- **Acceptance:**
+  - [ ] Content stays readable after a lower limit.
+  - [ ] An enlarging edit is refused, a reducing one is allowed.
+  - [ ] A raised limit clears the mark on the next read.
+  - [ ] The over-limit count is exact.
+- **Test plan:** unit tests per direction; an edit test; a list-count test.
+- **Sources:** none external.
+- **Baseline:** [ ] No object records the limit it was accepted under.
+- **Arabic and RTL:** The over-limit label is one Arabic-ready word; sizes use Western digits with a localized unit.
+
+### HIS-332 Explaining a limit change to a member
+
+- **Parent / sub-features:** parent HIS-330, children HIS-332.1 to HIS-332.2
+- **What it does:** Gives a member one sentence about a change that affects their content, with the old value, the new value and what it means for them.
+- **Rules and edge cases:**
+  1. A member is told once when a change makes any of their objects over-limit.
+  2. The sentence names the limit, both values and the count of their affected objects.
+  3. The sentence offers one action: open the over-limit list filtered to their objects.
+  4. A member whose content is unaffected is not told.
+  5. A release-driven change that affects nobody writes no message.
+  6. The message is sent at most once per change per member.
+  7. A test asserts the count and that an unaffected member gets nothing.
+- **Data:** notification of class limit; no new table.
+- **API and events:** written after the change is applied; event `limit.notified`.
+- **UI:** in-app message with the filtered list link.
+- **Repo placement:** `packages/core/src/limits/notify.ts` (new).
+- **Dependencies:** HIS-330, HIS-331, COL-091.
+- **Acceptance:**
+  - [ ] One message per change per affected member.
+  - [ ] Both values and the count are named.
+  - [ ] An unaffected member gets nothing.
+  - [ ] The action opens the filtered list.
+- **Test plan:** notification-count tests; an unaffected-member test; a link test.
+- **Sources:** none external.
+- **Baseline:** [ ] No message is sent for a limit change.
+- **Arabic and RTL:** The sentence is one Arabic-ready string with Western digits.
+
+### HIS-333 Undoing a limit change
+
+- **Parent / sub-features:** parent HIS-330, children HIS-333.1 to HIS-333.2
+- **What it does:** Lets an owner put a limit back to its previous value and states what that does and does not restore.
+- **Rules and edge cases:**
+  1. An owner can restore a limit to the value in the previous record, within 30 days (proposal).
+  2. The restore writes a new record rather than deleting the earlier one.
+  3. Restoring a limit clears over-limit marks created by that change and does not restore content deleted under it.
+  4. A restore cannot go below the platform's own floor for that limit.
+  5. A restore is refused when a later change already moved the same limit, with the later change shown.
+  6. A test asserts a new record, cleared marks and refusal after a later change.
+- **Data:** `limit_changes`; no new table.
+- **API and events:** `POST /api/limits/:key/restore`; event `limit.restored`.
+- **UI:** a restore action on the change record with the window stated.
+- **Repo placement:** `packages/core/src/limits/restore.ts` (new).
+- **Dependencies:** HIS-330, HIS-331, COL-244.
+- **Acceptance:**
+  - [ ] The restore writes a new record.
+  - [ ] Over-limit marks from that change clear.
+  - [ ] Deleted content is not restored.
+  - [ ] A later change blocks the restore with a reason.
+- **Test plan:** unit tests with fixed clocks; a mark-clearing test; a refusal test.
+- **Sources:** none external; the 30-day window is our proposal.
+- **Baseline:** [ ] No limit can be changed by an owner, so no restore path exists.
+- **Arabic and RTL:** The restore sentence is Arabic-ready; values use Western digits.
+
+### HIS-334 Limit changes in export and backup
+
+- **Parent / sub-features:** parent HIS-330, children HIS-334.1 to HIS-334.2
+- **What it does:** Includes the limit change record in a workspace export and in a backup, so the account's history of what it would accept is portable.
+- **Rules and edge cases:**
+  1. A backup includes limit changes with keys, values and actors.
+  2. A workspace export includes owner-driven changes and release changes that affected that workspace.
+  3. A restore keeps limit changes and never reapplies an old limit value.
+  4. An export states the count of records and caps at 5,000 (proposal).
+  5. A restored backup whose limit records reference an unknown key keeps the record and marks it unknown.
+  6. A test asserts a restore does not change any live limit.
+- **Data:** backup manifest section `limit_changes`.
+- **API and events:** backup and export routes carry the section.
+- **UI:** export options list the section with a count.
+- **Repo placement:** `packages/db/src/backup.ts`; export module in `apps/web/src/server/handlers/`.
+- **Dependencies:** HIS-330, HIS-050, HIS-051.
+- **Acceptance:**
+  - [ ] A backup carries limit changes.
+  - [ ] A restore changes no live limit.
+  - [ ] An unknown key is marked, not dropped.
+  - [ ] The cap is stated with its count.
+- **Test plan:** unit tests over backup and restore; an unknown-key test; a cap test.
+- **Sources:** none external; the 5,000 cap is our proposal.
+- **Baseline:** [ ] Limit changes are absent from export and backup because they are not recorded.
+- **Arabic and RTL:** Section headings are Arabic-ready; keys stay Latin.
+
+### HIS-335 What a limit change never rewrites
+
+- **Parent / sub-features:** parent HIS-330, children HIS-335.1 to HIS-335.2
+- **What it does:** Fixes the boundaries: a limit change never edits content, never changes a published version and never rewrites an activity entry.
+- **Rules and edge cases:**
+  1. A limit change never modifies stored content, only the acceptance rule.
+  2. A published channel version stays valid after a limit drop and is still served to subscribers (COL-245).
+  3. An activity entry written before the change keeps its text and its numbers.
+  4. A quota count is recomputed from live rows and never adjusted by a limit change.
+  5. A limit change does not alter a page's review date or its version numbering.
+  6. A test asserts an over-limit page keeps its version numbers and its activity entries.
+- **Data:** none.
+- **API and events:** none.
+- **UI:** none.
+- **Repo placement:** `packages/core/src/limits/index.ts` (new).
+- **Dependencies:** HIS-330, COL-245, HIS-029.
+- **Acceptance:**
+  - [ ] Content is never edited by a limit change.
+  - [ ] A published version stays valid.
+  - [ ] Old activity entries keep their numbers.
+  - [ ] Quota counts are recomputed, not adjusted.
+- **Test plan:** unit tests asserting no write outside the limit record; a published-version test; an activity test.
+- **Sources:** none external.
+- **Baseline:** [ ] The boundary is undecided today because limits are constants.
+- **Arabic and RTL:** Copy is Arabic-ready; the rule is direction-neutral.
