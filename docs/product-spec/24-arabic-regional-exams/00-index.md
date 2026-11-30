@@ -1139,5 +1139,14 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-6906..ARE-6911 exam absence sitting timer rule depth (`1124-exam-absence-sitting-timer-rule-depth.md`)
 - ARE-6912..ARE-6917 exam absence sitting print rule depth (`1125-exam-absence-sitting-print-rule-depth.md`)
 - ARE-6918..ARE-6923 exam absence sitting log rule depth (`1126-exam-absence-sitting-log-rule-depth.md`)
+- ARE-6924..ARE-6929 exam illness sitting supervisor rule depth (`1127-exam-illness-sitting-supervisor-rule-depth.md`)
+- ARE-6930..ARE-6935 exam illness sitting wording rule depth (`1128-exam-illness-sitting-wording-rule-depth.md`)
+- ARE-6936..ARE-6941 exam illness sitting language rule depth (`1129-exam-illness-sitting-language-rule-depth.md`)
+- ARE-6942..ARE-6947 exam illness sitting equipment rule depth (`1130-exam-illness-sitting-equipment-rule-depth.md`)
+- ARE-6948..ARE-6953 exam illness sitting access rule depth (`1131-exam-illness-sitting-access-rule-depth.md`)
+- ARE-6954..ARE-6959 exam illness sitting safety rule depth (`1132-exam-illness-sitting-safety-rule-depth.md`)
+- ARE-6960..ARE-6965 exam illness sitting timer rule depth (`1133-exam-illness-sitting-timer-rule-depth.md`)
+- ARE-6966..ARE-6971 exam illness sitting print rule depth (`1134-exam-illness-sitting-print-rule-depth.md`)
+- ARE-6972..ARE-6977 exam illness sitting log rule depth (`1135-exam-illness-sitting-log-rule-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
