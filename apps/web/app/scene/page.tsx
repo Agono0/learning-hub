@@ -10,10 +10,11 @@
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useQuery } from '@tanstack/react-query'
-import type { Scene } from '@learning-hub/core'
+import { createTranslator, type Scene } from '@learning-hub/core'
 import { apiGet } from '@/lib/transport'
 import { SceneScreen } from '@/components/ambient/SceneScreen'
 import { SceneSwitcher } from '@/components/ambient/SceneSwitcher'
+import { SceneShareSheet } from '@/components/ambient/SceneShareSheet'
 import { useStoredSetting } from '@/lib/settings-store'
 
 const CURRENT_SCENE_KEY = 'ambient.current-scene'
@@ -29,9 +30,11 @@ export default function ScenePage() {
   const router = useRouter()
   const [current, setCurrent] = useState<Scene | null>(null)
   const [switching, setSwitching] = useState(false)
+  const [sharing, setSharing] = useState(false)
   // Privacy gate (AMB-046): network backgrounds only load when the user
   // has explicitly enabled online scenes in settings.
   const onlineScenesEnabled = useStoredSetting<boolean>('ambient.online-scenes')
+  const { t } = createTranslator(useStoredSetting<string>('language.locale'))
 
   const list = useQuery({
     queryKey: ['scenes'],
@@ -77,6 +80,14 @@ export default function ScenePage() {
       >
         Scenes
       </button>
+      <button
+        type="button"
+        onClick={() => setSharing(true)}
+        className="fixed right-24 top-4 z-[60] min-h-11 rounded-full bg-black/50 px-4 py-2 text-xs font-medium text-white/90 backdrop-blur transition-colors hover:bg-black/70"
+      >
+        {t('ambient.share.open')}
+      </button>
+      <SceneShareSheet scene={current} open={sharing} onClose={() => setSharing(false)} />
       {switching && (
         <div className="fixed inset-x-4 top-16 z-[60] mx-auto max-w-2xl rounded-2xl bg-white/90 p-4 shadow-xl backdrop-blur dark:bg-neutral-900/90">
           <SceneSwitcher currentId={current.id} onSelect={select} />
