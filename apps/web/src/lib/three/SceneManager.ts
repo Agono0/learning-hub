@@ -30,7 +30,8 @@ import {
   type Timer3DInstance,
 } from './Timer3DEngine'
 
-export type WorldQuality = 'high' | 'medium' | 'low'
+import { QUALITY_PROFILES, diffQuality, type WorldQuality } from './world-quality'
+export type { WorldQuality } from './world-quality'
 
 export interface SceneConfig {
   enableLandmarks?: boolean
@@ -55,20 +56,6 @@ export interface SceneConfig {
   }>
   /** Unlocked decor item ids — each adorns a deterministic spot on the island. */
   unlockedDecor?: string[]
-}
-
-interface QualityProfile {
-  pixelRatio: number
-  shadowMapSize: number
-  bloom: boolean
-  clouds: number
-  fireflies: number
-}
-
-const QUALITY_PROFILES: Record<WorldQuality, QualityProfile> = {
-  high: { pixelRatio: 2, shadowMapSize: 2048, bloom: true, clouds: 7, fireflies: 44 },
-  medium: { pixelRatio: 1.5, shadowMapSize: 1024, bloom: false, clouds: 4, fireflies: 24 },
-  low: { pixelRatio: 1, shadowMapSize: 512, bloom: false, clouds: 2, fireflies: 0 },
 }
 
 export class WorldSceneManager {
@@ -233,20 +220,7 @@ export class WorldSceneManager {
 
     // 11. Post-processing: gentle bloom so emissive things (fireflies, runes,
     // crystals, campfire) actually glow. Disabled below high quality.
-    if (profile.bloom) {
-      this.composer = new EffectComposer(this.renderer)
-      this.composer.addPass(new RenderPass(this.scene, this.camera))
-      this.bloomPass = new UnrealBloomPass(
-        new THREE.Vector2(config.canvas.clientWidth, config.canvas.clientHeight),
-        0.32, // strength — subtle, never blurry
-        0.55, // radius
-        0.82, // threshold — only bright emissives bloom
-      )
-      this.composer.addPass(this.bloomPass)
-      this.composer.addPass(new OutputPass())
-      this.composer.setSize(config.canvas.clientWidth, config.canvas.clientHeight)
-      this.composer.setPixelRatio(this.renderer.getPixelRatio())
-    }
+    if (profile.bloom) this.buildComposer(config.canvas.clientWidth, config.canvas.clientHeight)
 
     // 12. Input, audio, loop
     this.clock = new THREE.Clock()
@@ -427,18 +401,50 @@ export class WorldSceneManager {
     this.renderer.toneMappingExposure = m.exposure
   }
 
+  /** Gentle bloom so emissive things glow; only built at high quality. */
+  private buildComposer(width: number, height: number) {
+    this.composer = new EffectComposer(this.renderer)
+    this.composer.addPass(new RenderPass(this.scene, this.camera))
+    this.bloomPass = new UnrealBloomPass(
+      new THREE.Vector2(width, height),
+      0.32, // strength: subtle, never blurry
+      0.55, // radius
+      0.82, // threshold: only bright emissives bloom
+    )
+    this.composer.addPass(this.bloomPass)
+    this.composer.addPass(new OutputPass())
+    this.composer.setSize(width, height)
+    this.composer.setPixelRatio(this.renderer.getPixelRatio())
+  }
+
   public setQuality(quality: WorldQuality) {
+    const change = diffQuality(this.quality, quality)
     this.quality = quality
     const profile = QUALITY_PROFILES[quality]
     this.landmarks?.setQuality(quality)
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, profile.pixelRatio))
-    this.composer?.setPixelRatio(this.renderer.getPixelRatio())
-    this.sunLight.castShadow = quality !== 'low'
+    this.sunLight.castShadow = change.castShadow
     if (this.sunLight.shadow.mapSize.width !== profile.shadowMapSize) {
       this.sunLight.shadow.mapSize.set(profile.shadowMapSize, profile.shadowMapSize)
       this.sunLight.shadow.map?.dispose()
       this.sunLight.shadow.map = null
     }
+    if (change.rebuildAtmosphere) {
+      this.scene.remove(this.atmosphere.group)
+      this.atmosphere.dispose()
+      this.atmosphere = createAtmosphere(profile.clouds, profile.fireflies)
+      this.atmosphere.applyMood(this.mood)
+      this.scene.add(this.atmosphere.group)
+    }
+    if (change.disableBloom) {
+      this.composer?.dispose()
+      this.composer = null
+      this.bloomPass = null
+    } else if (change.enableBloom && !this.composer) {
+      const el = this.renderer.domElement
+      this.buildComposer(el.clientWidth, el.clientHeight)
+    }
+    this.composer?.setPixelRatio(this.renderer.getPixelRatio())
   }
 
   private updateCameraTarget() {
