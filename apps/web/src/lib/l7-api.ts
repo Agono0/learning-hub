@@ -132,7 +132,42 @@ async function download(
   return Number(res.headers.get('x-row-count') ?? 0)
 }
 
+export interface IndexRuleView {
+  id: string
+  name: string
+  enabled: boolean
+  pausedReason: string | null
+  state: 'failing' | 'paused' | 'disabled' | 'active'
+  flags: ('no_runs_yet' | 'destination_gone')[]
+  consecutiveFailures: number
+  runCount: number
+  lastRunAt: number | null
+  lastRunStatus: string | null
+  triggerKind: string
+  triggerEvent: string
+  missedTriggers: number
+  noticeOpen: boolean
+}
+
+export interface NoticeView {
+  id: string
+  ruleId: string
+  kind: 'failing' | 'paused'
+  errorClass: string
+  actionType: string
+  failures: number
+  createdAt: number
+}
+
 export const l7 = {
+  automationIndex: () =>
+    call<{ rules: IndexRuleView[] }>(`automation-index?${ws}`).then((r) => r.rules),
+  notices: () =>
+    call<{ notices: NoticeView[] }>(`automation-notices?ownerId=${ACTOR_ID}`).then(
+      (r) => r.notices,
+    ),
+  dismissNotice: (id: string) =>
+    call<{ dismissed: boolean }>('automation-notices', 'POST', { id, ownerId: ACTOR_ID }),
   exportContext: () =>
     call<{ workspaces: ExportContext[] }>('admin/export-context').then((r) => r.workspaces),
   auditExports: (workspaceId: string) =>
