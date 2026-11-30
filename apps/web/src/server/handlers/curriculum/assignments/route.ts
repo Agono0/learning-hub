@@ -5,13 +5,27 @@
  */
 import { z } from 'zod'
 import {
+  countAssignmentSubmissions,
   createAssignment,
+  getAssignment,
+  listAssignmentSubmissions,
   deleteAssignment,
+  extensionFor,
   getAssignmentForLearner,
+  grantExtension,
+  latePolicyOf,
   listAssignments,
+  markGradedVersion,
   publishAssignment,
+  reopenAssignment,
+  setLatePolicy,
   updateAssignment,
 } from '@learning-hub/db'
+import {
+  latePolicyLine,
+  policyChangeAllowed,
+  policyLockedStatement,
+} from '@learning-hub/core/courses'
 import { readJson, withRoute } from '@/lib/api'
 
 const id = z.number().int().positive()
@@ -43,6 +57,23 @@ const bodySchema = z.discriminatedUnion('action', [
   }),
   z.object({ action: z.literal('publish'), id }),
   z.object({ action: z.literal('delete'), id }),
+  z.object({ action: z.literal('grade'), assignmentId: id, submissionId: id }),
+  z.object({ action: z.literal('reopen'), assignmentId: id, reopenedBy: z.string().trim().min(1) }),
+  z.object({
+    action: z.literal('extension'),
+    assignmentId: id,
+    userId: z.string().trim().min(1),
+    newDueAt: z.number().int(),
+    grantedBy: z.string().trim().min(1),
+  }),
+  z.object({
+    action: z.literal('latePolicy'),
+    courseId: id,
+    kind: z.enum(['none', 'deduct_per_day', 'cutoff', 'feedback_only']),
+    deductionPerDay: z.number().int().min(0).optional(),
+    cutoffAt: z.number().int().optional(),
+    rounding: z.enum(['round', 'floor', 'ceil']).optional(),
+  }),
 ])
 
 const STATUS: Record<string, number> = {
@@ -52,6 +83,7 @@ const STATUS: Record<string, number> = {
   bad_points: 400,
   bad_kind: 400,
   points_locked: 409,
+  policy_locked: 409,
 }
 
 export const GET = withRoute(async (req: Request) => {
@@ -63,9 +95,42 @@ export const GET = withRoute(async (req: Request) => {
       return Response.json({ ok: false, error: 'pass id' }, { status: 400 })
     }
     const assignment = getAssignmentForLearner(numeric)
-    return assignment
-      ? Response.json({ ok: true, assignment })
-      : Response.json({ ok: false, error: 'not_found' }, { status: 404 })
+    if (!assignment) return Response.json({ ok: false, error: 'not_found' }, { status: 404 })
+    const policy = latePolicyOf(assignment.courseId)
+    const submissionCount = countAssignmentSubmissions(numeric)
+    return Response.json({
+      ok: true,
+      assignment,
+      latePolicy: {
+        kind: policy.kind,
+        line: latePolicyLine(policy, assignment.zone ?? 'UTC'),
+        locked: !policyChangeAllowed(submissionCount),
+        lockedStatement: policyLockedStatement(),
+      },
+      extension: extensionFor(numeric, 'default'),
+    })
+  }
+  const submissionsFor = url.searchParams.get('submissionsFor')
+  if (submissionsFor !== null) {
+    const assignmentId = Number(submissionsFor)
+    if (!Number.isInteger(assignmentId) || assignmentId <= 0) {
+      return Response.json({ ok: false, error: 'pass submissionsFor' }, { status: 400 })
+    }
+    const assignment = getAssignment(assignmentId)
+    if (!assignment) return Response.json({ ok: false, error: 'not_found' }, { status: 404 })
+    const rows = listAssignmentSubmissions(assignmentId)
+    const policy = latePolicyOf(assignment.courseId)
+    return Response.json({
+      ok: true,
+      submissions: rows,
+      gradedId: rows.find((row) => row.graded)?.id ?? null,
+      latePolicy: {
+        kind: policy.kind,
+        line: latePolicyLine(policy, assignment.zone ?? 'UTC'),
+        locked: !policyChangeAllowed(rows.length),
+        lockedStatement: policyLockedStatement(),
+      },
+    })
   }
   const courseId = Number(url.searchParams.get('courseId'))
   if (!Number.isInteger(courseId) || courseId <= 0) {
@@ -111,5 +176,37 @@ export const POST = withRoute(async (req: Request) => {
     }
     case 'delete':
       return deleteAssignment(body.id) ? Response.json({ ok: true }) : fail({ code: 'not_found' })
+    case 'grade': {
+      const res = markGradedVersion(
+        { assignmentId: body.assignmentId, submissionId: body.submissionId },
+        now,
+      )
+      return res.ok ? Response.json({ ok: true, versionNo: res.versionNo }) : fail(res.error)
+    }
+    case 'reopen': {
+      const res = reopenAssignment(body.assignmentId, body.reopenedBy, now)
+      return res.ok ? Response.json({ ok: true, reopenedAt: now }) : fail(res.error)
+    }
+    case 'extension': {
+      const res = grantExtension(
+        {
+          assignmentId: body.assignmentId,
+          userId: body.userId,
+          newDueAt: body.newDueAt,
+          grantedBy: body.grantedBy,
+        },
+        now,
+      )
+      return res.ok ? Response.json({ ok: true }) : fail(res.error)
+    }
+    case 'latePolicy': {
+      const res = setLatePolicy(body.courseId, {
+        kind: body.kind,
+        deductionPerDay: body.deductionPerDay ?? null,
+        cutoffAt: body.cutoffAt ?? null,
+        rounding: body.rounding ?? 'round',
+      })
+      return res.ok ? Response.json({ ok: true }) : fail(res.error)
+    }
   }
 })

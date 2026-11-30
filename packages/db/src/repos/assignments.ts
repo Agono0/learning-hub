@@ -9,6 +9,7 @@ import {
   judgingBasis,
   learnerVisible,
   publishGuard,
+  resubmissionStatement,
   type AssignmentDraft,
   type AssignmentState,
   type PublishError,
@@ -181,6 +182,8 @@ export interface AssignmentView {
   state: AssignmentState
   /** The one line that says how the work is judged, rubric link included. */
   judgingBasis: string
+  /** What the page states about another version, before the learner starts. */
+  resubmissionStatement: string
 }
 
 function viewOf(row: typeof assignments.$inferSelect): AssignmentView {
@@ -196,6 +199,7 @@ function viewOf(row: typeof assignments.$inferSelect): AssignmentView {
     rubricId: row.rubricId,
     state: row.state,
     judgingBasis: judgingBasis({ pointsMax: row.pointsMax ?? 0, rubricId: row.rubricId }),
+    resubmissionStatement: resubmissionStatement(row.resubmissionAllowed, row.resubmissionMax),
   }
 }
 
@@ -208,6 +212,13 @@ export function getAssignmentForLearner(
   const row = db.select().from(assignments).where(eq(assignments.id, id)).all()[0]
   if (!row || !learnerVisible(row)) return null
   return viewOf(row)
+}
+
+/** One assignment as the teacher sees it, drafts included. */
+export function getAssignment(id: number, database?: LearningHubDB): AssignmentView | null {
+  const db = database ?? getDb()
+  const row = db.select().from(assignments).where(eq(assignments.id, id)).all()[0]
+  return row ? viewOf(row) : null
 }
 
 /** The authoring list: drafts included, because this is the teacher's side. */

@@ -121,7 +121,7 @@ describe('guild waitlist', () => {
     const other = ((await c.json()) as { guild: { id: number } }).guild.id
     // The approval switch lives on the guild row; set it the way the guild handler would.
     const { eq } = await import('drizzle-orm')
-    const schema = await import('@learning-hub/db/schema')
+    const schema = await import('@learning-hub/db')
     db.getDb()
       .update(schema.guilds)
       .set({ joinApproval: true })

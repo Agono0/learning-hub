@@ -394,6 +394,17 @@ export const courses = table(
     publishedAt: integer('published_at'),
     /** Archived after enrolment: progress stays readable, new lessons do not open. */
     archivedAt: integer('archived_at'),
+    /** The course's late policy, stated on every assignment page before any deadline (LMS-094). */
+    latePolicyKind: text('late_policy_kind')
+      .$type<'none' | 'deduct_per_day' | 'cutoff' | 'feedback_only'>()
+      .notNull()
+      .default('none'),
+    lateDeductionPerDay: integer('late_deduction_per_day'),
+    lateCutoffAt: integer('late_cutoff_at'),
+    lateRounding: text('late_rounding')
+      .$type<'round' | 'floor' | 'ceil'>()
+      .notNull()
+      .default('round'),
     updatedAt: text('updated_at'),
     createdAt: text('created_at')
       .notNull()
@@ -5282,6 +5293,15 @@ export const assignments = table(
       .default('text'),
     rubricId: text('rubric_id'),
     state: text('state').$type<'draft' | 'published'>().notNull().default('draft'),
+    /** Another version is allowed, and how many (LMS-093 rule 1: one by default). */
+    resubmissionAllowed: integer('resubmission_allowed', { mode: 'boolean' })
+      .notNull()
+      .default(true),
+    resubmissionMax: integer('resubmission_max').notNull().default(1),
+    /** The version being graded: the latest unless a teacher marked an earlier one. */
+    gradedSubmissionId: integer('graded_submission_id'),
+    /** Set when a teacher reopened an assignment after a grade (LMS-093 rule 6). */
+    reopenedAt: integer('reopened_at'),
     createdAt: integer('created_at').notNull(),
     updatedAt: integer('updated_at').notNull(),
     publishedAt: integer('published_at'),
@@ -5314,6 +5334,10 @@ export const submissions = table(
     /** Short, Latin and digits, unique, and carrying no ids (LMS-092 rule 1 and 5). */
     reference: text('reference').notNull(),
     submittedAt: integer('submitted_at').notNull(),
+    /** Each submission is its own version with its own time and receipt; none is overwritten. */
+    versionNo: integer('version_no').notNull().default(1),
+    /** True on the version being graded, so the learner sees which one counts. */
+    graded: integer('graded', { mode: 'boolean' }).notNull().default(false),
     late: integer('late', { mode: 'boolean' }).notNull().default(false),
     deletedAt: integer('deleted_at'),
   },
@@ -5323,3 +5347,35 @@ export const submissions = table(
   ],
 )
 export type SubmissionRow = typeof submissions.$inferSelect
+
+/** A later due time for one learner, recorded with who granted it (LMS-094 rule 8). */
+export const extensions = table(
+  'extensions',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    assignmentId: integer('assignment_id')
+      .notNull()
+      .references(() => assignments.id, { onDelete: 'cascade' }),
+    userId: text('user_id').notNull(),
+    newDueAt: integer('new_due_at').notNull(),
+    grantedBy: text('granted_by').notNull(),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [uniqueIndex('extensions_assignment_user_idx').on(t.assignmentId, t.userId)],
+)
+export type ExtensionRow = typeof extensions.$inferSelect
+
+/** A reopen after a grade, recorded so resubmitting is never silent (LMS-093 rule 6). */
+export const submissionReopens = table(
+  'submission_reopens',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    assignmentId: integer('assignment_id')
+      .notNull()
+      .references(() => assignments.id, { onDelete: 'cascade' }),
+    reopenedBy: text('reopened_by').notNull(),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [index('submission_reopens_assignment_idx').on(t.assignmentId, t.createdAt)],
+)
+export type SubmissionReopenRow = typeof submissionReopens.$inferSelect

@@ -1,0 +1,264 @@
+'use client'
+
+/**
+ * The teacher's side of handing in (spec LMS-093, LMS-094). Every version is listed with its time,
+ * its late mark and whether it is the graded one; grading states the version, reopening is recorded,
+ * an extension is given with a new time, and the course's late policy is edited in one place that
+ * states when it stops changing. Logical CSS mirrors the panel in Arabic.
+ */
+import React, { useCallback, useEffect, useState } from 'react'
+import { createTranslator, type Translator } from '@learning-hub/core/i18n/index'
+import { Button, Panel } from '@/ui'
+import { apiGet, apiSend } from '@/lib/transport'
+
+export interface TeacherSubmissionRow {
+  id: number
+  userId: string
+  submittedAt: number
+  versionNo: number
+  graded: boolean
+  late: boolean
+  reference: string
+}
+
+export interface LatePolicyView {
+  kind: 'none' | 'deduct_per_day' | 'cutoff' | 'feedback_only'
+  line: string
+  locked: boolean
+  lockedStatement: string
+}
+
+/** One plain line for a refusal. */
+export function teacherErrorKey(code: unknown): string {
+  if (code === 'policy_locked') return 'l9.late.err.locked'
+  return 'l9.tch.err.generic'
+}
+
+/** The policy line and its lock, from the server, never re-worded here. */
+export function LatePolicyLine({ policy }: { policy: LatePolicyView }) {
+  return (
+    <div className="space-y-1" data-testid="late-policy">
+      <p className="text-sm">{policy.line}</p>
+      {policy.locked ? <p className="text-xs text-faint">{policy.lockedStatement}</p> : null}
+    </div>
+  )
+}
+
+export function TeacherSubmissionList({
+  rows,
+  gradedId,
+  onGrade,
+  t,
+}: {
+  rows: TeacherSubmissionRow[]
+  gradedId: number | null
+  onGrade?: (row: TeacherSubmissionRow) => void
+  t: Translator
+}) {
+  if (rows.length === 0) {
+    return (
+      <p role="status" className="text-sm text-faint">
+        {t.t('l9.tch.empty')}
+      </p>
+    )
+  }
+  return (
+    <ul className="space-y-2" data-testid="teacher-submissions">
+      {rows.map((row) => (
+        <li
+          key={row.id}
+          className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 backdrop-blur"
+        >
+          <span className="text-sm font-medium">
+            {row.userId} · {t.t('l9.ver.version')} {row.versionNo}
+          </span>
+          <span className="text-xs text-faint">
+            {new Date(row.submittedAt).toISOString()} ·{' '}
+            {row.late ? t.t('l9.tch.late') : t.t('l9.tch.onTime')}
+            {row.id === gradedId ? ` · ${t.t('l9.tch.graded')}` : ''}
+          </span>
+          {onGrade && row.id !== gradedId ? (
+            <Button type="button" variant="secondary" onClick={() => onGrade(row)}>
+              {t.t('l9.tch.grade')}
+            </Button>
+          ) : null}
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+export function CourseTeacherSubmissionsPanel({
+  assignmentId,
+  courseId,
+  locale = 'en',
+}: {
+  assignmentId: number | null
+  courseId: number | null
+  locale?: string
+}) {
+  const t = createTranslator(locale)
+  const [rows, setRows] = useState<TeacherSubmissionRow[]>([])
+  const [policy, setPolicy] = useState<LatePolicyView | null>(null)
+  const [gradedId, setGradedId] = useState<number | null>(null)
+  const [kind, setKind] = useState<LatePolicyView['kind']>('none')
+  const [perDay, setPerDay] = useState('2')
+  const [newDue, setNewDue] = useState('')
+  const [load, setLoad] = useState<'loading' | 'error' | 'ok'>('loading')
+  const [note, setNote] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+
+  const refresh = useCallback(async () => {
+    if (assignmentId === null) return
+    try {
+      const res = await apiGet<{
+        submissions: TeacherSubmissionRow[]
+        gradedId: number | null
+        latePolicy: LatePolicyView
+      }>(`/api/curriculum/assignments?submissionsFor=${assignmentId}`)
+      setRows(res.submissions ?? [])
+      setGradedId(res.gradedId ?? null)
+      setPolicy(res.latePolicy)
+      setKind(res.latePolicy.kind)
+      setLoad('ok')
+    } catch {
+      setLoad('error')
+    }
+  }, [assignmentId])
+
+  useEffect(() => {
+    setLoad('loading')
+    void refresh()
+  }, [refresh])
+
+  const act = async (payload: Record<string, unknown>, done: string) => {
+    setBusy(true)
+    try {
+      await apiSend('/api/curriculum/assignments', 'POST', payload)
+      setNote(t.t(done))
+      await refresh()
+    } catch (err) {
+      setNote(t.t(teacherErrorKey((err as { detail?: { code?: string } })?.detail?.code)))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  if (assignmentId === null) return null
+  return (
+    <Panel className="space-y-4 rounded-3xl" dir={t.dir}>
+      <div className="space-y-1">
+        <h2 className="text-base font-semibold">{t.t('l9.tch.title')}</h2>
+        <p className="text-xs text-faint">{t.t('l9.tch.intro')}</p>
+      </div>
+      <p role="status" aria-live="polite" className="min-h-5 text-sm text-faint">
+        {note}
+      </p>
+      {load === 'loading' ? (
+        <p role="status" className="text-sm text-faint">
+          {t.t('l9.tch.loading')}
+        </p>
+      ) : load === 'error' ? (
+        <p role="alert" className="text-sm text-faint">
+          {t.t('l9.tch.error')}
+        </p>
+      ) : (
+        <>
+          <TeacherSubmissionList
+            rows={rows}
+            gradedId={gradedId}
+            t={t}
+            onGrade={(row) =>
+              void act({ action: 'grade', assignmentId, submissionId: row.id }, 'l9.tch.graded')
+            }
+          />
+          <Button
+            type="button"
+            variant="secondary"
+            disabled={busy}
+            onClick={() =>
+              void act({ action: 'reopen', assignmentId, reopenedBy: 'teacher' }, 'l9.tch.reopened')
+            }
+          >
+            {t.t('l9.tch.reopen')}
+          </Button>
+          {policy ? <LatePolicyLine policy={policy} /> : null}
+          <form
+            onSubmit={(e) => {
+              e.preventDefault()
+              void act(
+                {
+                  action: 'extension',
+                  assignmentId,
+                  userId: 'default',
+                  newDueAt: newDue ? new Date(newDue).getTime() : Date.now(),
+                  grantedBy: 'teacher',
+                },
+                'l9.tch.granted',
+              )
+            }}
+            className="flex flex-wrap items-end gap-2"
+          >
+            <label className="min-w-0 flex-1 space-y-1 text-xs text-faint">
+              {t.t('l9.tch.extension')} · {t.t('l9.tch.newDue')}
+              <input
+                type="datetime-local"
+                value={newDue}
+                onChange={(e) => setNewDue(e.target.value)}
+                className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
+              />
+            </label>
+            <Button type="submit" variant="secondary" disabled={busy || !newDue}>
+              {t.t('l9.tch.grant')}
+            </Button>
+          </form>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault()
+              void act(
+                {
+                  action: 'latePolicy',
+                  courseId,
+                  kind,
+                  deductionPerDay: Number(perDay) || 0,
+                },
+                'l9.late.saved',
+              )
+            }}
+            className="space-y-2"
+          >
+            <label className="block space-y-1 text-xs text-faint">
+              {t.t('l9.late.title')}
+              <select
+                value={kind}
+                onChange={(e) => setKind(e.target.value as LatePolicyView['kind'])}
+                className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
+              >
+                {(['none', 'deduct_per_day', 'cutoff', 'feedback_only'] as const).map((option) => (
+                  <option key={option} value={option}>
+                    {t.t(`l9.late.${option === 'deduct_per_day' ? 'deduct' : option}`)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {kind === 'deduct_per_day' ? (
+              <label className="block space-y-1 text-xs text-faint">
+                {t.t('l9.late.perDay')}
+                <input
+                  type="number"
+                  min={0}
+                  value={perDay}
+                  onChange={(e) => setPerDay(e.target.value)}
+                  className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
+                />
+              </label>
+            ) : null}
+            <Button type="submit" variant="secondary" disabled={busy || policy?.locked}>
+              {t.t('l9.late.save')}
+            </Button>
+          </form>
+        </>
+      )}
+    </Panel>
+  )
+}
