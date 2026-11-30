@@ -161,10 +161,10 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Repo placement:** `packages/core/src/grading/result.ts` (`new`).
 - **Dependencies:** LMS-154, LMS-053.
 - **Acceptance:**
-  - [ ] The page shows the mark, band, criteria and release date.
-  - [ ] No average, distribution or rank appears.
-  - [ ] A held mark reveals no value.
-  - [ ] Another learner's mark returns not-found.
+  - [x] The page shows the mark, band, criteria and release date.
+  - [x] No average, distribution or rank appears.
+  - [x] A held mark reveals no value.
+  - [x] Another learner's mark returns not-found.
 - **Test plan:** a payload test asserting no aggregate fields; an access test across accounts; a held-mark test.
 - **Sources:** our design; what a teacher may see is LMS-053 and the export precedent is LMS-054.
 - **Baseline:** `[ ]` no result page.
