@@ -1,4 +1,11 @@
 import * as databaseChartRoute from '../server/handlers/databases/[id]/chart/route'
+import * as l5WorkspaceTokensRoute from '../server/handlers/workspace/tokens/route'
+import * as l5WorkspaceRegionRoute from '../server/handlers/workspace/region/route'
+import * as l5VaultLogPolicyRoute from '../server/handlers/vault/log-policy/route'
+import * as l5VaultMetadataPolicyRoute from '../server/handlers/vault/metadata-policy/route'
+import * as l5TelemetryPolicyRoute from '../server/handlers/telemetry/policy/route'
+import * as l5WorkspaceTokensRotateRoute from '../server/handlers/workspace/tokens/rotate/route'
+import * as l5WorkspaceTokensRevokeRoute from '../server/handlers/workspace/tokens/revoke/route'
 import * as l5SessionRegionRoute from '../server/handlers/auth/session-region/route'
 import * as l5SessionRegionConfirmRoute from '../server/handlers/auth/session-region/confirm/route'
 import * as l5VaultHealthMarksRoute from '../server/handlers/vault/health/marks/route'
@@ -986,6 +993,22 @@ add('calendar-feeds', calendarFeedsRoute)
 add('notifications/snooze', notificationsSnoozeRoute)
 add('calendar-feeds/refresh', calendarFeedsRefreshRoute)
 
+// L5 personal API tokens (spec 11.10)
+add('workspace/tokens', l5WorkspaceTokensRoute)
+add('workspace/tokens/rotate', l5WorkspaceTokensRotateRoute)
+add('workspace/tokens/revoke', l5WorkspaceTokensRevokeRoute)
+
+// L5 workspace region (spec 11.18)
+add('workspace/region', l5WorkspaceRegionRoute)
+
+// L5 log policy (spec 27.101)
+add('vault/log-policy', l5VaultLogPolicyRoute)
+
+// L5 metadata policy (spec 27.17)
+add('vault/metadata-policy', l5VaultMetadataPolicyRoute)
+
+// L5 telemetry policy (spec 27.17, ENC-164)
+add('telemetry/policy', l5TelemetryPolicyRoute)
 // L5 region challenge and vault health (spec 11.31 and 27.129)
 add('auth/session-region', l5SessionRegionRoute)
 add('auth/session-region/confirm', l5SessionRegionConfirmRoute)
