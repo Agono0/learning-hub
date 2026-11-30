@@ -109,8 +109,13 @@ describe('SecretClipboard (ENC-094)', () => {
       setItem: (k: string, v: string) => void m.set(k, v),
     }
     const day = 24 * 3600 * 1000
-    appendAccessRow(s, { action: 'copy', itemId: 'old', field: 'body', at: 0 })
-    const rows = appendAccessRow(s, { action: 'copy', itemId: 'new', field: 'body', at: 91 * day })
+    appendAccessRow(s, ACCESS_LOG_KEY, { action: 'copy', itemId: 'old', field: 'body', at: 0 })
+    const rows = appendAccessRow(s, ACCESS_LOG_KEY, {
+      action: 'copy',
+      itemId: 'new',
+      field: 'body',
+      at: 91 * day,
+    })
     expect(rows.map((r) => r.itemId)).toEqual(['new'])
     expect(m.has(ACCESS_LOG_KEY)).toBe(true)
   })

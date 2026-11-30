@@ -12,20 +12,11 @@
  * The hash is kept in memory only and is dropped once the timer has run.
  */
 import { sha256Hex } from '../crypto-sync'
+import type { AccessRow } from './access-log'
 
 export const CLIPBOARD_CLEAR_MS = 30_000
+/** Rows land in the local vault log (ENC-038); this is where it lives on the device. */
 export const ACCESS_LOG_KEY = 'lh.private-vault.access-log.v1'
-export const ACCESS_LOG_RETENTION_MS = 90 * 24 * 3600 * 1000
-export const ACCESS_LOG_MAX_ROWS = 500
-
-export type AccessAction = 'copy' | 'clipboard_clear'
-
-export interface AccessRow {
-  action: AccessAction
-  itemId: string
-  field: string
-  at: number
-}
 
 export type ClearOutcome = 'cleared' | 'changed' | 'unreadable' | 'failed'
 
@@ -104,25 +95,4 @@ export class SecretClipboard {
     this.hash = null
     this.itemId = ''
   }
-}
-
-interface LogStore {
-  getItem(key: string): string | null
-  setItem(key: string, value: string): void
-}
-
-/** Appends a row to the device local log, drops rows past 90 days and caps the length. */
-export function appendAccessRow(store: LogStore, row: AccessRow): AccessRow[] {
-  let rows: AccessRow[] = []
-  try {
-    const parsed = JSON.parse(store.getItem(ACCESS_LOG_KEY) ?? '[]')
-    if (Array.isArray(parsed)) rows = parsed as AccessRow[]
-  } catch {
-    rows = []
-  }
-  rows.push({ action: row.action, itemId: row.itemId, field: row.field, at: row.at })
-  const cutoff = row.at - ACCESS_LOG_RETENTION_MS
-  rows = rows.filter((r) => r.at >= cutoff).slice(-ACCESS_LOG_MAX_ROWS)
-  store.setItem(ACCESS_LOG_KEY, JSON.stringify(rows))
-  return rows
 }

@@ -9,6 +9,7 @@
  */
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import {
+  ACCESS_LOG_KEY,
   SecretClipboard,
   appendAccessRow,
   createTranslator,
@@ -26,6 +27,7 @@ import {
   Toggle,
 } from '@/ui'
 import { useStoredSetting } from '@/lib/settings-store'
+import { VaultActivity } from '@/components/VaultActivity'
 import { useAppFormatters } from '@/lib/format'
 import {
   MAX_BODY_LENGTH,
@@ -52,7 +54,7 @@ function getSecretClipboard(): SecretClipboard {
       clearTimer: (h) => window.clearTimeout(h as number),
       now: () => Date.now(),
       log: (row: AccessRow) => {
-        appendAccessRow(window.localStorage, row)
+        appendAccessRow(window.localStorage, ACCESS_LOG_KEY, row)
       },
     })
   }
@@ -764,6 +766,7 @@ function SettingsPanel({ ctl, t }: { ctl: PrivateVaultController; t: T }) {
           {t('privatevault.settings.destroyAction')}
         </Button>
       </div>
+      <VaultActivity ctl={ctl} t={t} />
     </section>
   )
 }

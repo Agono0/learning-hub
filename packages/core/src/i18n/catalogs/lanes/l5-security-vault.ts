@@ -329,6 +329,21 @@ export const en: Record<string, string> = {
     'Copied. The clipboard is cleared in 30 seconds if it still holds this note.',
   'privatevault.copy.note': 'Your clipboard history may keep a copy of this note.',
   'privatevault.copy.failed': 'The note could not be copied.',
+  'privatevault.activity.heading': 'Recent activity',
+  'privatevault.activity.retention':
+    'Kept on this device for 90 days. It is never synced or exported, and it holds no note contents.',
+  'privatevault.activity.empty': 'Nothing yet on this device.',
+  'privatevault.activity.unlock': 'Vault unlocked',
+  'privatevault.activity.unlockFailed': 'Wrong passphrase',
+  'privatevault.activity.lock': 'Vault locked',
+  'privatevault.activity.copy': 'Note copied',
+  'privatevault.activity.clipboardClear': 'Clipboard cleared',
+  'privatevault.activity.itemCreated': 'Note added',
+  'privatevault.activity.itemUpdated': 'Note changed',
+  'privatevault.activity.itemDeleted': 'Note deleted',
+  'privatevault.activity.export': 'Exported',
+  'privatevault.activity.import': 'Imported',
+  'privatevault.activity.reveal': 'Note shown',
 }
 
 export const ar: Record<string, string> = {
@@ -642,4 +657,19 @@ export const ar: Record<string, string> = {
   'privatevault.copy.done': 'تم النسخ. تُمسح الحافظة بعد 30 ثانية إذا بقيت تحمل هذه الملاحظة.',
   'privatevault.copy.note': 'قد يحتفظ سجل الحافظة بنسخة من هذه الملاحظة.',
   'privatevault.copy.failed': 'تعذر نسخ الملاحظة.',
+  'privatevault.activity.heading': 'النشاط الأخير',
+  'privatevault.activity.retention':
+    'يُحفظ على هذا الجهاز 90 يومًا. لا يُزامن ولا يُصدَّر، ولا يحتوي على أي محتوى من الملاحظات.',
+  'privatevault.activity.empty': 'لا شيء على هذا الجهاز بعد.',
+  'privatevault.activity.unlock': 'فُتح الخزان',
+  'privatevault.activity.unlockFailed': 'عبارة مرور خاطئة',
+  'privatevault.activity.lock': 'أُغلق الخزان',
+  'privatevault.activity.copy': 'نُسخت ملاحظة',
+  'privatevault.activity.clipboardClear': 'مُسحت الحافظة',
+  'privatevault.activity.itemCreated': 'أُضيفت ملاحظة',
+  'privatevault.activity.itemUpdated': 'تغيّرت ملاحظة',
+  'privatevault.activity.itemDeleted': 'حُذفت ملاحظة',
+  'privatevault.activity.export': 'صُدِّر',
+  'privatevault.activity.import': 'استُورد',
+  'privatevault.activity.reveal': 'عُرضت ملاحظة',
 }

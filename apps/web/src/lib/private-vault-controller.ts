@@ -18,7 +18,12 @@
  * and it cannot protect against malware on the device while the vault is open.
  */
 import {
+  ACCESS_LOG_KEY,
   DEFAULT_RELOCK,
+  appendAccessRow,
+  readAccessLog,
+  type AccessAction,
+  type AccessRow,
   VaultCryptoError,
   createVaultKey,
   gateAttempt,
@@ -202,6 +207,7 @@ export class PrivateVaultController {
         this.deps.now(),
         { wipeEnabled: v.wipeEnabled },
       )
+      this.log('unlock_failed')
       if (wrong.wipe) {
         // The option the person chose beforehand: erase the local copy.
         this.deps.storage.removeItem(VAULT_STORAGE_KEY)
@@ -215,6 +221,7 @@ export class PrivateVaultController {
     }
     const ok = recordSuccess(v.attempts, now)
     this.write({ ...v, attempts: ok.state })
+    this.log('unlock')
     this.lastLockReason = null
     this.touch()
     this.emit()
@@ -223,6 +230,7 @@ export class PrivateVaultController {
 
   lock(reason: LockReason = 'manual') {
     if (!this.key) return
+    this.log('lock')
     this.key = null
     this.lastLockReason = reason
     this.emit()
@@ -303,6 +311,7 @@ export class PrivateVaultController {
     )
     const updatedAt = this.deps.now()
     this.write({ ...v, items: { ...v.items, [id]: { sealed, updatedAt } } })
+    this.log(input.id ? 'item_updated' : 'item_created', { itemId: id })
     this.touch()
     this.emit()
     return { ok: true, item: { id, title, body: input.body, updatedAt } }
@@ -314,6 +323,7 @@ export class PrivateVaultController {
     const items = { ...v.items }
     delete items[id]
     this.write({ ...v, items })
+    this.log('item_deleted', { itemId: id })
     this.touch()
     this.emit()
     return true
@@ -357,9 +367,28 @@ export class PrivateVaultController {
     this.emit()
   }
 
+  /**
+   * Recent activity (ENC-038). Device local, newest last, and readable only while the
+   * vault is unlocked: a locked vault answers with nothing at all.
+   */
+  activity(): AccessRow[] {
+    if (!this.key) return []
+    return readAccessLog(this.deps.storage, ACCESS_LOG_KEY, this.deps.now())
+  }
+
+  /** Writes one local row. Rows carry an id and a field, never a value. */
+  private log(action: AccessAction, extra: { itemId?: string; field?: string } = {}) {
+    appendAccessRow(this.deps.storage, ACCESS_LOG_KEY, {
+      action,
+      at: this.deps.now(),
+      ...extra,
+    })
+  }
+
   /** Delete the whole local vault. The screen asks for a typed confirmation first. */
   destroy() {
     this.deps.storage.removeItem(VAULT_STORAGE_KEY)
+    this.deps.storage.removeItem(ACCESS_LOG_KEY)
     this.key = null
     this.emit()
   }
