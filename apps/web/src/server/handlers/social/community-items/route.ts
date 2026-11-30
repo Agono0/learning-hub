@@ -1,0 +1,153 @@
+/**
+ * /api/social/community-items: the shared library (spec SOC-701, SOC-702). Sharing is opt in and
+ * needs the rights line, the item keeps a snapshot so a later edit to the author's copy changes
+ * nothing until an update is pushed, unsharing takes the item out of search and leaves copies
+ * already taken alone. Only a listed item appears in the library, and a review records its
+ * decision, its path and a reason. There is no price anywhere.
+ */
+import { z } from 'zod'
+import {
+  canReadLog,
+  itemFor,
+  listedItems,
+  pushUpdate,
+  reviewItem,
+  reviewQueue,
+  shareItem,
+  unshareItem,
+} from '@learning-hub/db'
+import { readJson, withRoute } from '@/lib/api'
+import { guardWrite, limitRefusal } from '@/server/social/write-guard'
+
+const alias = z.string().trim().min(1).max(60)
+const itemId = z.string().trim().min(1).max(120)
+const guildId = z.number().int().positive()
+const card = z.object({
+  prompt: z.string().max(400),
+  answer: z.string().max(400),
+  note: z.string().max(400).optional(),
+})
+
+const bodySchema = z.discriminatedUnion('action', [
+  z.object({
+    action: z.literal('share'),
+    guildId,
+    alias,
+    kind: z.string().trim().min(1).max(20),
+    language: z.string().trim().min(1).max(20),
+    licenceLine: z.string().max(200).nullish(),
+    rightsConfirmed: z.boolean(),
+    cards: z.array(card).min(1).max(200),
+    authorIsNew: z.boolean().optional(),
+  }),
+  z.object({
+    action: z.literal('update'),
+    guildId,
+    alias,
+    id: itemId,
+    cards: z.array(card).min(1),
+  }),
+  z.object({ action: z.literal('unshare'), alias, id: itemId }),
+  z.object({
+    action: z.literal('review'),
+    guildId,
+    alias,
+    id: itemId,
+    decision: z.enum(['list', 'changes', 'reject']),
+    reason: z.string().trim().min(1).max(40),
+    note: z.string().max(400).optional(),
+  }),
+])
+
+const STATUS: Record<string, number> = {
+  not_found: 404,
+  not_author: 403,
+  not_moderator: 403,
+  self_review: 403,
+  rights_required: 400,
+  bad_kind: 400,
+  bad_reason: 400,
+  no_cards: 400,
+  no_answer: 400,
+  blocked_card: 422,
+  not_reviewable: 409,
+}
+
+function newId(): string {
+  const b = new Uint8Array(9)
+  globalThis.crypto.getRandomValues(b)
+  return `ci_${Array.from(b, (x) => x.toString(16).padStart(2, '0')).join('')}`
+}
+
+export const GET = withRoute(async (req: Request) => {
+  const url = new URL(req.url)
+  const gid = Number(url.searchParams.get('guildId'))
+  const who = (url.searchParams.get('alias') ?? '').trim()
+  const id = (url.searchParams.get('id') ?? '').trim()
+  const language = (url.searchParams.get('language') ?? '').trim()
+  const canReview = Number.isInteger(gid) && gid > 0 && who ? canReadLog(gid, who) : false
+  return Response.json({
+    ok: true,
+    canReview,
+    listed: listedItems(language || null),
+    item: id ? itemFor(id) : null,
+    queue: canReview ? reviewQueue() : null,
+  })
+})
+
+export const POST = withRoute(async (req: Request) => {
+  const body = await readJson(req, bodySchema)
+  const now = Date.now()
+  const fail = (error: { code: string }) =>
+    Response.json(
+      { ok: false, error: error.code, detail: error },
+      { status: STATUS[error.code] ?? 400 },
+    )
+  const refuse = (r: { status: number; error: string; detail: Record<string, unknown> }) =>
+    Response.json({ ok: false, error: r.error, detail: r.detail }, { status: r.status })
+
+  if (body.action === 'share') {
+    const blocked = guardWrite({ guildId: body.guildId, alias: body.alias, action: 'publish' })
+    if (blocked) return refuse(blocked)
+    const over = limitRefusal(body.alias, 'publish', now)
+    if (over) return refuse(over)
+    const res = shareItem(
+      {
+        id: newId(),
+        author: body.alias,
+        kind: body.kind,
+        language: body.language,
+        licenceLine: body.licenceLine ?? null,
+        rightsConfirmed: body.rightsConfirmed,
+        cards: body.cards,
+        authorIsNew: body.authorIsNew,
+      },
+      now,
+    )
+    return res.ok ? Response.json({ ok: true, item: res.item }) : fail(res.error)
+  }
+  if (body.action === 'update') {
+    const blocked = guardWrite({ guildId: body.guildId, alias: body.alias, action: 'publish' })
+    if (blocked) return refuse(blocked)
+    const res = pushUpdate({ id: body.id, author: body.alias, cards: body.cards }, now)
+    return res.ok ? Response.json({ ok: true, item: res.item }) : fail(res.error)
+  }
+  if (body.action === 'unshare') {
+    const res = unshareItem({ id: body.id, author: body.alias }, now)
+    return res.ok ? Response.json({ ok: true, item: res.item }) : fail(res.error)
+  }
+  if (!canReadLog(body.guildId, body.alias)) {
+    return fail({ code: 'not_moderator' })
+  }
+  const res = reviewItem(
+    {
+      id: body.id,
+      reviewer: body.alias,
+      decision: body.decision,
+      reason: body.reason,
+      note: body.note,
+    },
+    now,
+  )
+  return res.ok ? Response.json({ ok: true, item: res.item }) : fail(res.error)
+})

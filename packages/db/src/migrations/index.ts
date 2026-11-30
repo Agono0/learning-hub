@@ -84,6 +84,7 @@ import { moderationLogMigration } from './146-moderation-log'
 import { enforcementMigration } from './147-enforcement'
 import { socialLimitsMigration } from './148-social-limits'
 import { copyrightMigration } from './149-copyright'
+import { communityItemsMigration } from './150-community-items'
 import type { Migration } from './runner'
 import { plansUsageMigration } from './042-plans-usage'
 import { planLifecycleMigration } from './043-plan-lifecycle'
@@ -182,6 +183,7 @@ export const MIGRATIONS: readonly Migration[] = [
   enforcementMigration,
   socialLimitsMigration,
   copyrightMigration,
+  communityItemsMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

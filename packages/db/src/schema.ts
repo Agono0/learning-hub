@@ -4983,3 +4983,44 @@ export const libraryTakedowns = table(
   ],
 )
 export type LibraryTakedownRow = typeof libraryTakedowns.$inferSelect
+
+// ─── Community library items (lane L9, migration 150) ───────────────────────
+
+/** A shared snapshot of a deck, card set or quiz, with its licence line and listing state (SOC-701). */
+export const communityItems = table(
+  'community_items',
+  {
+    id: text('id').primaryKey(),
+    kind: text('kind').$type<'deck' | 'card_set' | 'quiz'>().notNull(),
+    author: text('author').notNull(),
+    language: text('language').notNull(),
+    licenceLine: text('licence_line'),
+    snapshot: text('snapshot').notNull(),
+    copyCount: integer('copy_count').notNull().default(0),
+    state: text('state')
+      .$type<'pending' | 'listed' | 'changes_requested' | 'rejected' | 'unshared'>()
+      .notNull(),
+    createdAt: integer('created_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (t) => [index('community_items_state_idx').on(t.state, t.language)],
+)
+export type CommunityItemRow = typeof communityItems.$inferSelect
+
+/** One recorded listing decision with the automated results that preceded it (SOC-702). */
+export const communityReviews = table(
+  'community_reviews',
+  {
+    id: text('id').primaryKey(),
+    itemId: text('item_id').notNull(),
+    automatedResults: text('automated_results').notNull(),
+    path: text('path').$type<'automated_only' | 'human'>().notNull(),
+    decision: text('decision').$type<'list' | 'changes' | 'reject'>(),
+    reasonCode: text('reason_code'),
+    note: text('note'),
+    reviewer: text('reviewer'),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [index('community_reviews_item_idx').on(t.itemId, t.createdAt)],
+)
+export type CommunityReviewRow = typeof communityReviews.$inferSelect
