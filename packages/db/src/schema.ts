@@ -112,6 +112,15 @@ export const decks = table(
     delayedFeedback: integer('delayed_feedback', { mode: 'boolean' }).notNull().default(false),
     /** Optional per-deck 21-parameter FSRS-6 weight vector; null inherits global weights. */
     fsrsWeights: text('fsrs_weights', { mode: 'json' }).$type<number[]>(),
+    /** Deck options (spec 10, migration 094). See core deck-options for each rule. */
+    maxReviewsPerDay: integer('max_reviews_per_day'),
+    newCardsIgnoreReviewCap: integer('new_cards_ignore_review_cap', { mode: 'boolean' })
+      .notNull()
+      .default(false),
+    maxIntervalDays: integer('max_interval_days'),
+    newCardOrder: text('new_card_order').notNull().default('added'),
+    siblingHoldDays: integer('sibling_hold_days').notNull().default(1),
+    easyWeekdays: integer('easy_weekdays').notNull().default(0),
     createdAt: text('created_at')
       .notNull()
       .$defaultFn(() => new Date().toISOString()),
