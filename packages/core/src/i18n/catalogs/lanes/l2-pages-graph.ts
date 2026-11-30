@@ -53,6 +53,17 @@ export const en: Record<string, string> = {
   'guest.level-not-allowed':
     'A guest can view, comment or edit when the plan allows it, never more.',
   'guest.email-required': 'Enter an email address for the guest.',
+  'suggestions.panel.title': 'Suggested edits',
+  'suggestions.panel.empty': 'No suggested edits on this page.',
+  'suggestions.panel.loading': 'Loading suggested edits',
+  'suggestions.panel.failed': 'The suggested edits could not be loaded.',
+  'suggestions.panel.accept': 'Accept',
+  'suggestions.panel.reject': 'Reject',
+  'suggestions.panel.accept-failed': 'That edit did not apply. The page is unchanged.',
+  'suggestions.panel.needs-editor': 'Open the block in the editor to accept this edit.',
+  'suggestions.panel.adds': 'Adds',
+  'suggestions.panel.removes': 'Removes',
+  'suggestions.panel.stale': 'Out of date, needs a rebase',
 }
 
 export const ar: Record<string, string> = {
@@ -104,4 +115,15 @@ export const ar: Record<string, string> = {
   'guest.badge': 'ضيف، {count} صفحة',
   'guest.level-not-allowed': 'الضيف يعرض أو يعلّق أو يحرّر إذا سمحت الخطة، ولا يزيد على ذلك.',
   'guest.email-required': 'أدخل بريدا إلكترونيا للضيف.',
+  'suggestions.panel.title': 'تعديلات مقترحة',
+  'suggestions.panel.empty': 'لا توجد تعديلات مقترحة على هذه الصفحة.',
+  'suggestions.panel.loading': 'جار تحميل التعديلات المقترحة',
+  'suggestions.panel.failed': 'تعذر تحميل التعديلات المقترحة.',
+  'suggestions.panel.accept': 'اقبل',
+  'suggestions.panel.reject': 'ارفض',
+  'suggestions.panel.accept-failed': 'لم يطبق هذا التعديل. الصفحة كما هي.',
+  'suggestions.panel.needs-editor': 'افتح المقطع في المحرر لقبول هذا التعديل.',
+  'suggestions.panel.adds': 'يضيف',
+  'suggestions.panel.removes': 'يحذف',
+  'suggestions.panel.stale': 'قديم، يحتاج إعادة تأسيس',
 }

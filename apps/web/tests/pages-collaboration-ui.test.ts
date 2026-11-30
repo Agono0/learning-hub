@@ -13,6 +13,7 @@ import {
   type DiscussionComment,
 } from '../src/components/pages/DiscussionFooter'
 import { filterMentions, mentionQuery } from '../src/components/pages/MentionPicker'
+import { SuggestionPanelView, type SuggestionRow } from '../src/components/pages/SuggestionPanel'
 
 const noop = () => undefined
 
@@ -193,5 +194,69 @@ describe('share dialog', () => {
     expect(html).toContain('Loading who can open this page')
     expect(html).toContain('could not be loaded')
     expect(html).not.toContain('share-people')
+  })
+})
+
+describe('suggestion panel', () => {
+  const row = (over: Partial<SuggestionRow> = {}): SuggestionRow => ({
+    id: 's1',
+    pageId: 'p1',
+    blockId: 'b1',
+    kind: 'delete',
+    payload: { startOffset: 0, endOffset: 5, text: 'Hello' },
+    createdBy: 'Ag',
+    state: 'open',
+    ...over,
+  })
+
+  const render = (over: {
+    suggestions?: SuggestionRow[]
+    loading?: boolean
+    error?: string | null
+    busyId?: string | null
+    canAcceptFromPanel?: boolean
+  }) =>
+    renderToStaticMarkup(
+      React.createElement(SuggestionPanelView, {
+        suggestions: over.suggestions ?? [],
+        loading: over.loading ?? false,
+        error: over.error ?? null,
+        busyId: over.busyId ?? null,
+        canAcceptFromPanel: over.canAcceptFromPanel ?? true,
+        onAccept: noop,
+        onReject: noop,
+      }),
+    )
+
+  it('shows the empty state and the loading line', () => {
+    expect(render({})).toContain('No suggested edits on this page.')
+    expect(render({ loading: true })).toContain('Loading suggested edits')
+  })
+
+  it('lists a proposal with its action and both buttons', () => {
+    const html = render({ suggestions: [row()] })
+    expect(html).toContain('Removes')
+    expect(html).toContain('Hello')
+    expect(html).toContain('Accept')
+    expect(html).toContain('Reject')
+    expect(html).not.toContain('disabled=""')
+  })
+
+  it('marks a stale proposal and refuses accept on it', () => {
+    const html = render({ suggestions: [row({ state: 'stale' })] })
+    expect(html).toContain('Out of date, needs a rebase')
+    expect(html).toContain('disabled=""')
+  })
+
+  it('asks for the editor before accepting an insert from the panel', () => {
+    const html = render({ suggestions: [row({ kind: 'insert' })], canAcceptFromPanel: false })
+    expect(html).toContain('Open the block in the editor to accept this edit.')
+  })
+
+  it('shows a failed load instead of an empty list', () => {
+    const html = render({ error: 'The suggested edits could not be loaded.' })
+    expect(html).toContain('role="alert"')
+    expect(html).toContain('could not be loaded')
+    expect(html).not.toContain('No suggested edits on this page.')
   })
 })
