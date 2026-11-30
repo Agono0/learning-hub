@@ -37,6 +37,7 @@ import {
   type TabsState,
 } from '@/lib/page-tabs'
 import { createTranslator } from '@learning-hub/core/i18n/index'
+import { PageLockEntry } from './designer/PageLockEntry'
 import { useStoredSetting } from '@/lib/settings-store'
 import { VersionList } from '@/components/history/VersionList'
 import { pageLink, readRecentPages, recordRecentPage, type RecentPage } from '@/lib/page-navigation'
@@ -843,24 +844,26 @@ export function PageWorkspace() {
                       Save page
                     </button>
                     {!detail.legacyNoteId && (
-                      <button
-                        className={classes}
+                      <PageLockEntry
+                        locked={detail.page.locked}
+                        locale={uiLocale}
+                        role="switch"
+                        className={`${classes} inline-flex items-center gap-1.5`}
                         disabled={busy}
-                        onClick={() =>
+                        saving={busy}
+                        onChange={(patch) =>
                           void action(async () => {
                             const r = await pagesRequest<{ page: Page }>(
                               `pages/${detail.page.id}`,
                               workspaceId,
                               'PATCH',
-                              { locked: !detail.page.locked },
+                              patch,
                             )
                             setDetail({ ...detail, page: r.page })
                             await refresh(workspaceId)
                           })
                         }
-                      >
-                        {detail.page.locked ? 'Unlock page' : 'Lock page'}
-                      </button>
+                      />
                     )}
                     <button
                       className={classes}

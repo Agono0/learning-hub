@@ -19,25 +19,37 @@ export function PageLockEntry({
   locale,
   onChange,
   saving = false,
+  disabled = false,
+  role = 'menuitemcheckbox',
+  className,
 }: {
   locked: boolean
   locale: string
   onChange: (patch: { locked: boolean }) => void
   saving?: boolean
+  disabled?: boolean
+  /** `switch` when the entry sits in a button row rather than a menu. */
+  role?: 'menuitemcheckbox' | 'switch'
+  /** Replaces the menu look when the host row has its own button style. */
+  className?: string
 }) {
   const { t, dir } = useMemo(() => createTranslator(locale), [locale])
   return (
     <button
       type="button"
       dir={dir}
-      role="menuitemcheckbox"
+      role={role}
+      disabled={disabled}
       aria-checked={locked}
       aria-busy={saving}
       onClick={() => onChange(lockPatch(locked))}
       data-page-lock={locked ? 'locked' : 'unlocked'}
       className={cx(
-        'flex w-full items-center gap-2 rounded-xl px-2.5 py-1.5 text-start text-sm text-secondary',
-        'hover:bg-neutral-900/5 focus-visible:ring-2 focus-visible:ring-(--ac-mid) focus-visible:outline-none dark:hover:bg-white/5',
+        className ??
+          [
+            'flex w-full items-center gap-2 rounded-xl px-2.5 py-1.5 text-start text-sm text-secondary',
+            'hover:bg-neutral-900/5 focus-visible:ring-2 focus-visible:ring-(--ac-mid) focus-visible:outline-none dark:hover:bg-white/5',
+          ].join(' '),
         saving && 'opacity-70',
       )}
     >
