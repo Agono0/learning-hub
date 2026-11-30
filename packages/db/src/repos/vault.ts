@@ -401,6 +401,8 @@ export interface VaultExportOptions {
   layout?: 'folders' | 'flat'
   /** Export only this page and its descendants. Canvases and files follow what they use. */
   rootPageId?: string
+  /** With `rootPageId`: false exports that one page only, without its descendants (default true). */
+  descendants?: boolean
 }
 
 /** Ids of stored files used by image blocks (`lh-file:<id>`). Blocks are stored flat. */
@@ -434,7 +436,7 @@ export function exportStoredVault(
     for (const p of pages)
       if (p.parentId) kids.set(p.parentId, [...(kids.get(p.parentId) ?? []), p.id])
     const keep = new Set<string>([subtree])
-    for (const queue = [subtree]; queue.length > 0;) {
+    for (const queue = options.descendants === false ? [] : [subtree]; queue.length > 0;) {
       for (const k of kids.get(queue.shift() as string) ?? [])
         if (!keep.has(k)) {
           keep.add(k)

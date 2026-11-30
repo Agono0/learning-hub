@@ -90,6 +90,13 @@ describe('subtree export', () => {
     expect(strFromU8(zip['Child.md']!)).toContain('![[attachments/used.png]]')
   })
 
+  it('can export the page alone, without its descendants', async () => {
+    const { db, workspaceId, v, child } = await seed()
+    const out = v.exportStoredVault(workspaceId, db, { rootPageId: child.id, descendants: false })
+    expect(Object.keys(unzipSync(out.bytes)).filter((n) => n.endsWith('.md'))).toEqual(['Child.md'])
+    expect(out.manifest.counts.pages).toBe(1)
+  })
+
   it('refuses a page that is not in the workspace', async () => {
     const { db, workspaceId, v } = await seed()
     expect(() => v.exportStoredVault(workspaceId, db, { rootPageId: 'NOPE' })).toThrow(

@@ -19,9 +19,13 @@ export const GET = withRoute(async (req: Request) =>
     const rootPageId = params.get('rootPageId') ?? undefined
     if (rootPageId !== undefined && !/^[0-9A-HJKMNP-TV-Z]{26}$/.test(rootPageId))
       throw new ApiError(400, 'rootPageId must be a page id')
+    const descendants = params.get('descendants')
+    if (descendants !== null && descendants !== '0' && descendants !== '1')
+      throw new ApiError(400, 'descendants must be 0 or 1')
     const out = exportStoredVault(pageScope(req), undefined, {
       layout: layout === 'flat' ? 'flat' : 'folders',
       rootPageId,
+      descendants: descendants !== '0',
     })
     // `encoding=base64` is for hosts whose request tunnel carries JSON only (worker and native).
     if (new URL(req.url).searchParams.get('encoding') === 'base64')

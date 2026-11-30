@@ -59,6 +59,8 @@ export interface VaultExportChoice {
   layout?: 'folders' | 'flat'
   /** Export only this page and its descendants. */
   rootPageId?: string
+  /** With rootPageId: false exports the page alone, without its descendants. */
+  descendants?: boolean
 }
 export const downloadVault = (workspaceId: string, choice: VaultExportChoice = {}) =>
   apiDownload(
@@ -67,7 +69,7 @@ export const downloadVault = (workspaceId: string, choice: VaultExportChoice = {
       workspaceId,
       `${choice.layout === 'flat' ? '&layout=flat' : ''}${
         choice.rootPageId ? `&rootPageId=${encodeURIComponent(choice.rootPageId)}` : ''
-      }`,
+      }${choice.rootPageId && choice.descendants === false ? '&descendants=0' : ''}`,
     ),
     'vault.zip',
   )

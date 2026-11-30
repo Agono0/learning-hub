@@ -1311,4 +1311,5 @@ export const en: Record<string, string> = {
   'vault.canvas.zoomIn': 'Zoom in',
   'vault.canvas.zoomLevel': 'Zoom {percent}%',
   'vault.canvas.zoomOut': 'Zoom out',
+  'vault.export.withDescendants': 'Include the sub-pages',
 }

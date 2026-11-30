@@ -29,6 +29,7 @@ export function VaultExportOptions({
   const { t } = createTranslator(useStoredSetting<string>('language.locale'))
   const [layout, setLayout] = useState<'folders' | 'flat'>('folders')
   const [root, setRoot] = useState('')
+  const [withKids, setWithKids] = useState(true)
   return (
     <div className="space-y-2" data-testid="vault-export">
       <label className="grid gap-1">
@@ -61,13 +62,27 @@ export function VaultExportOptions({
             ))}
         </select>
       </label>
+      {root && (
+        <label className="flex min-h-11 items-center gap-2">
+          <input
+            type="checkbox"
+            checked={withKids}
+            onChange={(e) => setWithKids(e.target.checked)}
+          />
+          {t('vault.export.withDescendants')}
+        </label>
+      )}
       <button
         type="button"
         className={btn}
         disabled={busy || !workspaceId}
         onClick={() =>
           run(async () => {
-            await downloadVault(workspaceId, { layout, rootPageId: root || undefined })
+            await downloadVault(workspaceId, {
+              layout,
+              rootPageId: root || undefined,
+              descendants: withKids,
+            })
           })
         }
       >

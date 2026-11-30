@@ -1288,4 +1288,5 @@ export const ar: Record<string, string> = {
   'vault.canvas.zoomIn': 'تكبير',
   'vault.canvas.zoomLevel': 'التكبير {percent}%',
   'vault.canvas.zoomOut': 'تصغير',
+  'vault.export.withDescendants': 'تضمين الصفحات الفرعية',
 }
