@@ -285,6 +285,7 @@ import * as shareExport from '../server/handlers/share/export/route'
 import * as shareImport from '../server/handlers/share/import/route'
 import * as socialDuels from '../server/handlers/social/duels/route'
 import * as socialGuilds from '../server/handlers/social/guilds/route'
+import * as socialGuildInvites from '../server/handlers/social/guild-invites/route'
 import * as socialLeaderboard from '../server/handlers/social/leaderboard/route'
 import * as socialSeasons from '../server/handlers/social/seasons/route'
 import * as starter from '../server/handlers/starter/route'
@@ -699,6 +700,7 @@ add('share/export', shareExport)
 add('share/import', shareImport)
 add('social/duels', socialDuels)
 add('social/guilds', socialGuilds)
+add('social/guild-invites', socialGuildInvites)
 add('social/leaderboard', socialLeaderboard)
 add('social/seasons', socialSeasons)
 add('starter', starter)
