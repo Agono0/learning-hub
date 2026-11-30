@@ -5,6 +5,7 @@
  */
 import {
   Activity,
+  LayoutTemplate,
   Anchor,
   FolderKanban,
   BookOpen,
@@ -62,7 +63,6 @@ import {
   FlaskConical,
   Quote,
   Radar,
-  ScrollText,
   UserCog,
   Repeat,
   Repeat2,
@@ -530,6 +530,12 @@ export const NAV: NavGroup[] = [
       { href: '/settings/vault-metadata', label: 'Vault metadata', icon: Eye },
       { href: '/settings/telemetry', label: 'Telemetry', icon: Radio },
       { href: '/feedback-studio', label: 'Feedback Studio', icon: Sparkles },
+      {
+        href: '/templates',
+        label: 'Template Builder',
+        icon: LayoutTemplate,
+        shortLabel: 'Templates',
+      },
     ],
   },
 ]

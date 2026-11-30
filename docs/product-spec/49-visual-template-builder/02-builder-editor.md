@@ -49,14 +49,14 @@ Repo checked at branch head `docs/product-spec-1`. Template: `../00-entry-templa
 - **Repo placement:** core `template-editor/commands.ts`, `patch.ts`, `history.ts` (new); db repo `packages/db/src/repos/template-drafts.ts` (new); schema and migration (new, placeholder number).
 - **Dependencies:** VTB-100.
 - **Acceptance:**
-  - [ ] Apply then undo returns the document to an identical value (deep equal) for every command.
-  - [ ] A move is one undo step.
-  - [ ] An invalid patch changes nothing.
-  - [ ] Autosave survives a reload.
-  - [ ] The inverse of every inverse equals the original patch.
+  - [x] Apply then undo returns the document to an identical value (deep equal) for every command. (`template-editor.test.ts` add/undo/redo and the property test over seeds.)
+  - [x] A move is one undo step. (`template-editor.test.ts`.)
+  - [x] An invalid patch changes nothing. (`template-editor.test.ts` rejects bad paths atomically.)
+  - [x] Autosave survives a reload. (Drafts store on the device: `template-widgets.test.ts` round trip and unreadable-data handling; the studio loads them on mount.)
+  - [x] The inverse of every inverse equals the original patch. (`template-editor.test.ts` normalizes add onto an existing key and checks the double inverse.)
 - **Test plan:** unit (property test: random command sequences, undo all returns the start), handler (draft save, revision conflict), UI.
 - **Sources:** Webstudio's article describes JSON patches for sync and an undo layer on top of Immer and Nanostores that groups changes into transactions (https://webstudio.is/blog/webstudios-architecture-an-overview, verified). We use patches and transactions as ideas; the implementation is ours and uses no part of their libraries' code beyond what a normal dependency would be. Whether to adopt the open source Immer library as a dependency is a decision for the implementer and is checked against the repo's dependency rules (`unknown`).
-- **Baseline:** `[ ]`.
+- **Baseline:** `[x]` commands, patches, undo, autosave and the property test shipped on this branch.
 - **Arabic and RTL:** Shortcut keys are the same in RTL. Undo and redo button order mirrors.
 
 ### VTB-220 Canvas, breakpoint bar and preview
@@ -78,7 +78,7 @@ Repo checked at branch head `docs/product-spec-1`. Template: `../00-entry-templa
 - **Acceptance:**
   - [ ] Changing breakpoint changes canvas width and edit target.
   - [ ] Sample profile changes bound values.
-  - [ ] RTL preview mirrors the page.
+  - [x] RTL preview mirrors the page. (`TemplateRender` takes dir from the template language via `languageDirection`.)
 - **Test plan:** UI, visual (three widths, two profiles).
 - **Sources:** Webstudio's breakpoint bar at the top of the canvas is described on its breakpoints page (https://docs.webstudio.is/university/foundations/breakpoints, verified). Sample profiles are our design.
 - **Baseline:** `[ ]`.
@@ -125,9 +125,9 @@ Repo checked at branch head `docs/product-spec-1`. Template: `../00-entry-templa
 - **Repo placement:** `template-studio/Inspector.tsx`, `SettingsTab.tsx`, `BindingsTab.tsx` (new).
 - **Dependencies:** VTB-300, VTB-140.
 - **Acceptance:**
-  - [ ] Controls come from registry schema, not hand written per widget.
-  - [ ] Multi-select edit is one undo step.
-  - [ ] Locked node is read-only.
+  - [x] Controls come from registry schema, not hand written per widget. (`PropControl` builds every control from `entry.props`; `template-widgets.test.ts` checks every default passes its own check.)
+  - [x] Multi-select edit is one undo step. (Shift/⌘ click in the navigator; `setHiddenMany`/`setLockMany`/`removeMany` merge the single-node patches into one command, `template-multi-select.test.ts`.)
+  - [x] Locked node is read-only. (A part instance is read-only in the inspector with its reason shown; its contents are edited once in the part, and Detach copies them into the page.)
 - **Test plan:** unit (schema to controls), UI.
 - **Sources:** Webstudio's component metadata lets the builder generate its settings from a declaration (architecture article, "Native extensibility", verified, API described as unstable). Our registry format is ours.
 - **Baseline:** `[ ]`.
@@ -243,8 +243,8 @@ Repo checked at branch head `docs/product-spec-1`. Template: `../00-entry-templa
 - **Repo placement:** core `template-editor/problems.ts` (new).
 - **Dependencies:** VTB-100, VTB-640.
 - **Acceptance:**
-  - [ ] Each listed error blocks publish.
-  - [ ] Each problem has a working go-to.
+  - [x] Each listed error blocks publish. (The editor lists publish-mode errors and disables release creation while any exist.)
+  - [x] Each problem has a working go-to. (Clicking a readiness row selects the offending node and opens settings.)
 - **Test plan:** unit (problem finders), UI.
 - **Sources:** our design.
 - **Baseline:** `[ ]`.

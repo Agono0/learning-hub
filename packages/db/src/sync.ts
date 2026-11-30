@@ -146,6 +146,11 @@ export const SKIP_TABLES = new Set([
   // Sessions (spec 11.31, migration 088): a session belongs to the device that holds it, and
   // merging another device's row would resurrect an ended session.
   'user_sessions',
+  // Template builder (spec 49, migration 136): drafts, releases and installed copies stay on the device.
+  'template_drafts',
+  'template_releases',
+  'template_installs',
+  'template_install_updates',
   // Plans and usage (bundle 9 slice 9e): hosted state mirrored locally; merging
   // from another device would double-count usage or resurrect an expired grant.
   // Workspace tenancy and admin (bundle 9 slice 9g): membership and invite

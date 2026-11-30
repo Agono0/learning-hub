@@ -129,3 +129,5 @@ export * from './api-tokens'
 export * as adminExportRepo from './admin-export'
 export { exportRoster, exportAuditLog, listAuditExports, listExportContext } from './admin-export'
 export * as automationHealthRepo from './automation-health'
+
+export * from './template-builder'
