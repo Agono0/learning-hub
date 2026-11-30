@@ -40,6 +40,8 @@ export function TemplatePicker({
   const [choices, setChoices] = useState<StoredTemplateChoice[]>([])
   const [variables, setVariables] = useState<string[]>([])
   const [message, setMessage] = useState('')
+  // Bumped after a save so the list loads again (the query text alone does not change).
+  const [reload, setReload] = useState(0)
   const [editing, setEditing] = useState<{ id?: string; title: string; markdown: string } | null>(
     null,
   )
@@ -58,7 +60,7 @@ export function TemplatePicker({
     return () => {
       live = false
     }
-  }, [open, workspaceId, query, onError])
+  }, [open, workspaceId, query, reload, onError])
 
   async function insert(choice: StoredTemplateChoice) {
     try {
@@ -141,7 +143,7 @@ export function TemplatePicker({
                   .then(() => {
                     setEditing(null)
                     setMessage(t('notes.templates.saved'))
-                    setQuery((q) => q + '')
+                    setReload((n) => n + 1)
                   })
                   .catch((err) => onError(err instanceof Error ? err.message : String(err)))
               }}
