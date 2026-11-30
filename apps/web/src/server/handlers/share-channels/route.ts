@@ -140,7 +140,8 @@ const postSchema = z.discriminatedUnion('action', [
   z.object({
     action: z.literal('migrate-v1'),
     envelope: z.object({
-      type: ChannelContentTypeSchema,
+      // V1 envelopes predate template channels.
+      type: z.enum(['deck', 'course']),
       metadata: z.object({
         title: z.string().min(1),
         author: z.string().optional(),
