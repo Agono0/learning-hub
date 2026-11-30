@@ -3621,6 +3621,8 @@ export const workspaces = table(
     name: text('name').notNull(),
     /** Public URL-facing name; unique across the service (WCR-002 rule 2). */
     slug: text('slug').notNull(),
+    /** The one region this workspace's content lives in (PRM-220). Fixed at creation. */
+    region: text('region').notNull().default('us'),
     /** Plan at creation is always free (WCR-001 rule 2); upgrades go through billing. */
     planId: text('plan_id').notNull().default('free'),
     createdBy: text('created_by').notNull(),

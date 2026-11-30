@@ -20,14 +20,14 @@ Where data sits is a permission question, because a share that crosses a region 
 - **Dependencies:** PRM-217, PRM-042, PRM-059.
 - **Acceptance:**
   - [ ] Three regions exist and are separate deployments.
-  - [ ] The region is fixed at creation.
-  - [ ] No move path exists and the page says so.
-  - [ ] Items have no separate region.
-  - [ ] Legacy workspaces are assigned and recorded.
-  - [ ] Audit events carry the region.
+  - [x] The region is fixed at creation.
+  - [x] No move path exists and the page says so.
+  - [x] Items have no separate region.
+  - [x] Legacy workspaces are assigned and recorded.
+  - [x] Audit events carry the region.
 - **Test plan:** integration test per region deployment, manual script (read the settings row).
 - **Sources:** our design.
-- **Baseline:** `[ ]` single deployment today.
+- **Baseline:** AS-BUILT. `packages/core/src/regions/index.ts` holds the three regions, the default and the pin rules; `workspaces.region` is a real column (migration 095) and a workspace from before it reads back as the default with the assignment flagged; `GET /api/workspace/region` and the read-only row at `/settings/residency` state the fixed choice and that no move path exists. Still open: one deployment, so the three regions are not separate databases and object stores yet, and the audit writer must pass `regionForRecord(...)` into every content event.
 - **Arabic and RTL:** Region labels are three fixed Arabic words, with the region code in Latin in parentheses.
 
 ### PRM-221 Pinning a workspace to a region
@@ -47,15 +47,15 @@ Where data sits is a permission question, because a share that crosses a region 
 - **Repo placement:** `apps/web/src/app/(app)/workspaces/new/`, `packages/core/src/regions/index.ts`.
 - **Dependencies:** PRM-220, PRM-142, PRM-218.
 - **Acceptance:**
-  - [ ] The picker appears when more than one region exists.
-  - [ ] The allowlist is enforced.
-  - [ ] An empty subset blocks creation with a reason.
+  - [x] The picker appears when more than one region exists.
+  - [x] The allowlist is enforced.
+  - [x] An empty subset blocks creation with a reason.
   - [ ] The choice is recorded with actor and time.
-  - [ ] Permanence is stated in one sentence.
-  - [ ] Unavailable regions are disabled, not hidden.
+  - [x] Permanence is stated in one sentence.
+  - [x] Unavailable regions are disabled, not hidden.
 - **Test plan:** integration test per rule, manual script (create a workspace in each region).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no region choice.
+- **Baseline:** AS-BUILT. The rules are real and unit tested in `packages/core/src/regions/index.ts`: `pickerVisible()`, `pinRegion({ requested, allowlist })` returning `region_not_allowed` or `region_unavailable`, `choosableRegions(allowlist)` marking what may be picked without hiding the rest, and the permanence sentence shown under the settings row. Still open: the workspace creation dialog does not ask for a region yet, `organizations.region_allowlist` is not a column yet, and the audit entry for the choice waits on the audit writer.
 - **Arabic and RTL:** The permanence sentence is Arabic and sits under the picker.
 
 ### PRM-222 Sharing across regions

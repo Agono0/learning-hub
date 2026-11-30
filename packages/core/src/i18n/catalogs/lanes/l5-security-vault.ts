@@ -66,6 +66,28 @@ export const en: Record<string, string> = {
   'tokens.scope.note':
     'As built: the scope, the expiry, the one-time secret, rotation with a 24 hour overlap and last use are live and tested. Nothing checks a presented token yet, so a middleware has to call the verify step.',
   'tokens.nav': 'API tokens',
+  'residency.title': 'Data residency',
+  'residency.subtitle': "Where this workspace's content lives, and what cannot change.",
+  'residency.row.label': 'Region',
+  'residency.row.assigned':
+    'This workspace was created before regions existed, so it was assigned the default region and the assignment is recorded.',
+  'residency.row.chosen': 'Chosen when this workspace was created.',
+  'residency.list.title': 'Regions in this release',
+  'residency.list.current': 'Current',
+  'residency.status.available': 'Available',
+  'residency.status.unavailable': 'Unavailable',
+  'residency.fixed.title': 'Fixed for the life of the workspace',
+  'residency.fixed.body':
+    'The region is chosen once, at creation, and every item in the workspace belongs to it.',
+  'residency.move.title': 'No move path',
+  'residency.move.body':
+    'A workspace cannot be moved between regions in this release. Nothing here hides a move button: there is no move to make.',
+  'residency.region.eu': 'Europe',
+  'residency.region.us': 'United States',
+  'residency.region.mena': 'Middle East and North Africa',
+  'residency.nav': 'Data residency',
+  'residency.error.title': 'The region could not be read',
+  'residency.error.body': 'Try again in a moment. Nothing about the workspace changed.',
 }
 
 export const ar: Record<string, string> = {
@@ -126,4 +148,25 @@ export const ar: Record<string, string> = {
   'tokens.scope.note':
     'كما بُني: القدرات والانتهاء والسر لمرة واحدة والاستبدال بتداخل ٢٤ ساعة وآخر استخدام تعمل ومُختبرة. لا شيء يتحقق من رمز مقدَّم بعد، فعلى أي وسيط أن يستدعي خطوة التحقق.',
   'tokens.nav': 'رموز الواجهة',
+  'residency.title': 'مكان البيانات',
+  'residency.subtitle': 'أين يعيش محتوى هذه المساحة، وما لا يمكن تغييره.',
+  'residency.row.label': 'المنطقة',
+  'residency.row.assigned':
+    'أُنشئت هذه المساحة قبل وجود المناطق، فأُسندت إليها المنطقة الافتراضية وسُجّل الإسناد.',
+  'residency.row.chosen': 'اختيرت عند إنشاء هذه المساحة.',
+  'residency.list.title': 'المناطق في هذا الإصدار',
+  'residency.list.current': 'الحالية',
+  'residency.status.available': 'متاحة',
+  'residency.status.unavailable': 'غير متاحة',
+  'residency.fixed.title': 'ثابتة طوال عمر المساحة',
+  'residency.fixed.body': 'تُختار المنطقة مرة واحدة عند الإنشاء، وكل عنصر في المساحة ينتمي إليها.',
+  'residency.move.title': 'لا يوجد مسار للنقل',
+  'residency.move.body':
+    'لا يمكن نقل مساحة بين المناطق في هذا الإصدار. لا شيء هنا يخفي زر نقل: لا يوجد نقل أصلاً.',
+  'residency.region.eu': 'أوروبا',
+  'residency.region.us': 'الولايات المتحدة',
+  'residency.region.mena': 'الشرق الأوسط وشمال أفريقيا',
+  'residency.nav': 'مكان البيانات',
+  'residency.error.title': 'تعذّرت قراءة المنطقة',
+  'residency.error.body': 'أعد المحاولة بعد قليل. لم يتغير شيء في المساحة.',
 }

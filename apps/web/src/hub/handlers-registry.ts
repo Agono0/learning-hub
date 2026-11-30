@@ -1,5 +1,6 @@
 import * as databaseChartRoute from '../server/handlers/databases/[id]/chart/route'
 import * as l5WorkspaceTokensRoute from '../server/handlers/workspace/tokens/route'
+import * as l5WorkspaceRegionRoute from '../server/handlers/workspace/region/route'
 import * as l5WorkspaceTokensRotateRoute from '../server/handlers/workspace/tokens/rotate/route'
 import * as l5WorkspaceTokensRevokeRoute from '../server/handlers/workspace/tokens/revoke/route'
 /**
@@ -905,3 +906,6 @@ add('calendar-feeds', calendarFeedsRoute)
 add('workspace/tokens', l5WorkspaceTokensRoute)
 add('workspace/tokens/rotate', l5WorkspaceTokensRotateRoute)
 add('workspace/tokens/revoke', l5WorkspaceTokensRevokeRoute)
+
+// L5 workspace region (spec 11.18)
+add('workspace/region', l5WorkspaceRegionRoute)

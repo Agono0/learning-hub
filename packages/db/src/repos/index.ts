@@ -86,6 +86,7 @@ export * from './workspace-admin'
 
 export * from './pages'
 export * from './workspaces'
+export * from './workspace-region'
 export * from './page-links'
 export * from './page-graph'
 export * from './blocks'
