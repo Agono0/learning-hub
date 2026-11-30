@@ -245,6 +245,16 @@ export function getCoinTransactions(userId = 'default', limit = 20, offset = 0):
     .all()
 }
 
+/** The closed list of ledger reasons (spec 07/MKT-39203). A test keeps it equal to the core schema. */
+export const COIN_REASONS = [
+  'verified_review',
+  'verified_focus_block',
+  'market_purchase',
+  'daily_study_goal',
+  'welcome_bonus',
+  'arena_session',
+] as const
+
 export function recordCoinTransaction(data: {
   userId?: string
   amount: number
@@ -268,6 +278,9 @@ export function recordCoinTransactionInTx(
     referenceId?: string | null
   },
 ): CoinLedgerRow {
+  if (!(COIN_REASONS as readonly string[]).includes(data.reason)) {
+    throw new Error(`Unknown coin reason ${data.reason}`)
+  }
   const userId = data.userId ?? 'default'
   {
     const latest = db
