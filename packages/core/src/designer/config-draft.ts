@@ -118,9 +118,16 @@ export function draftReducer(state: DraftState, action: DraftAction): DraftState
         deferredFetch: state.deferredFetch,
         history: [],
       }
-    case 'preview-due':
+    case 'preview-due': {
       if (!state.pendingPreview) return state
-      return { ...state, previewed: { ...state.draft }, pendingPreview: false }
+      // The delay that just ran out belongs to a text edit; a binding still waits for Save.
+      const next = { ...state.draft }
+      for (const key of state.deferredFetch) {
+        if (key in state.previewed) next[key] = state.previewed[key]
+        else delete next[key]
+      }
+      return { ...state, previewed: next, pendingPreview: false }
+    }
   }
 }
 

@@ -60,6 +60,16 @@ describe('a config draft while the panel is open (DSG-603)', () => {
     expect(state.saved.source).toBe('tasks-db')
   })
 
+  it('keeps a binding out of the preview when a text edit settles', () => {
+    let state = createDraft(saved, { deferredKeys: ['source'] })
+    state = set(state, 'title', 'Read later', PREVIEW_DELAY_MS)
+    state = set(state, 'source', 'tasks-db', PREVIEW_DELAY_MS)
+    state = draftReducer(state, { kind: 'preview-due' })
+    expect(state.previewed.title).toBe('Read later')
+    expect(state.previewed.source).toBe('none')
+    expect(state.draft.source).toBe('tasks-db')
+  })
+
   it('restores the saved config exactly on cancel, after a preview', () => {
     let state = createDraft(saved)
     state = set(state, 'columns', 6)
