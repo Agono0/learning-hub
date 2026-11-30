@@ -302,3 +302,88 @@ describe('compatibility with the current note bullets (BLK-009)', () => {
     expect(blocks).toHaveLength(old.length)
   })
 })
+
+describe('block id tokens (^ID)', () => {
+  const ID = '01HZX3K9M2Q4R5T6V7W8X9Y0ZA'
+  const ID2 = '01HZX3K9M2Q4R5T6V7W8X9Y0ZB'
+  const run = (md: string) => {
+    counter = 0
+    return importMarkdown(reg, md, { pageId: 'p', newId: idFactory })
+  }
+
+  it('adopts a trailing token on paragraphs, headings, list items, tasks and quotes', () => {
+    const lower = ID2.toLowerCase()
+    const { blocks, warnings } = run(
+      `para ^${ID}\n\n# Head ^${lower}\n\n- item ^01HZX3K9M2Q4R5T6V7W8X9Y0ZC\n- [ ] task ^01HZX3K9M2Q4R5T6V7W8X9Y0ZD\n\n> quoted\n> more ^01HZX3K9M2Q4R5T6V7W8X9Y0ZE\n`,
+    )
+    expect(warnings).toEqual([])
+    expect(blocks.map((b) => b.id)).toEqual([
+      ID,
+      ID2,
+      '01HZX3K9M2Q4R5T6V7W8X9Y0ZC',
+      '01HZX3K9M2Q4R5T6V7W8X9Y0ZD',
+      '01HZX3K9M2Q4R5T6V7W8X9Y0ZE',
+    ])
+    expect(blocks.map((b) => toPlainText(b.text))).toEqual([
+      'para',
+      'Head',
+      'item',
+      'task',
+      'quoted\nmore',
+    ])
+  })
+
+  it('adopts an own-line token for the block above it, including fences', () => {
+    const { blocks } = run(`text\n^${ID}\n\n\`\`\`js\ncode\n\`\`\`\n^${ID2}\n`)
+    expect(blocks.map((b) => [b.type, b.id])).toEqual([
+      ['paragraph', ID],
+      ['code', ID2],
+    ])
+    expect(toPlainText(blocks[0].text)).toBe('text')
+  })
+
+  it('keeps the first of two equal ids and warns about the repeat', () => {
+    const { blocks, warnings } = run(`one ^${ID}\n\ntwo ^${ID}\n`)
+    expect(blocks[0].id).toBe(ID)
+    expect(blocks[1].id).not.toBe(ID)
+    expect(warnings.some((w) => w.includes('repeated block id'))).toBe(true)
+  })
+
+  it('leaves malformed, escaped and mid-line tokens as text', () => {
+    const { blocks } = run(`a ^short\n\nb \\^${ID}\n\nc ^${ID} d\n`)
+    expect(blocks.map((b) => b.id)).toEqual(['b000001', 'b000002', 'b000003'])
+    expect(toPlainText(blocks[1].text)).toBe(`b ^${ID}`)
+  })
+
+  it('exports no tokens by default and tokens on request', () => {
+    const { blocks } = run(`para ^${ID}\n\n# Head ^${ID2}\n\n---\n^01HZX3K9M2Q4R5T6V7W8X9Y0ZC\n`)
+    const map: BlockMap = new Map(blocks.map((b) => [b.id, b]))
+    expect(exportMarkdown(reg, map)).not.toContain('^')
+    const md = exportMarkdown(reg, map, { blockIds: true })
+    expect(md).toBe(`para ^${ID}\n\n# Head ^${ID2}\n\n---\n^01HZX3K9M2Q4R5T6V7W8X9Y0ZC\n`)
+    const only = exportMarkdown(reg, map, { blockIds: new Set([ID2]) })
+    expect(only).toContain(`# Head ^${ID2}`)
+    expect(only).not.toContain(ID)
+  })
+
+  it('round trips ids through export and import, including nested items', () => {
+    const md = `- parent ^${ID}\n  - child ^${ID2}\n`
+    const first = run(md)
+    const map: BlockMap = new Map(first.blocks.map((b) => [b.id, b]))
+    expect(exportMarkdown(reg, map, { blockIds: true })).toBe(md)
+  })
+
+  it('escapes text that only looks like a token so a plain export never invents an id', () => {
+    const block = parseBlock(
+      reg,
+      { id: 'x1', type: 'paragraph', text: textToRuns(`talk about ^${ID}`), position: 'a' },
+      'p',
+    )
+    const map: BlockMap = new Map([[block.id, block]])
+    const md = exportMarkdown(reg, map)
+    counter = 0
+    const back = importMarkdown(reg, md, { pageId: 'p', newId: idFactory })
+    expect(back.blocks[0].id).toBe('b000001')
+    expect(toPlainText(back.blocks[0].text)).toBe(`talk about ^${ID}`)
+  })
+})

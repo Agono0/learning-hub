@@ -18,7 +18,7 @@ test('tags, properties, templates and periodic notes work together', async ({ pa
   await expect(page.getByLabel('Title', { exact: true })).toBeVisible({ timeout: 25000 })
   await page.getByLabel('Title', { exact: true }).fill('Alpha plan')
   await page
-    .getByLabel('Markdown body', { exact: true })
+    .getByRole('textbox', { name: 'Markdown body', exact: true })
     .fill('Kickoff for #project/alpha and #home\n')
   await page.getByRole('button', { name: 'Save page', exact: true }).click()
   await expect(page.locator('p[role=status]').first()).toHaveText('Page saved.', {
@@ -72,9 +72,10 @@ test('tags, properties, templates and periodic notes work together', async ({ pa
   await picker.getByRole('button', { name: 'Save template' }).click()
   await expect(picker.getByRole('button', { name: /Meeting/ })).toBeVisible({ timeout: 25000 })
   await picker.getByRole('button', { name: /Meeting/ }).click()
-  await expect(page.getByLabel('Markdown body', { exact: true })).toHaveValue(/## Alpha plan/, {
-    timeout: 25000,
-  })
+  await expect(page.getByRole('group', { name: 'Markdown body', exact: true })).toContainText(
+    '## Alpha plan',
+    { timeout: 25000 },
+  )
 
   // Periodic notes: monthly opens once and the second open reuses the page.
   const periodic = page.getByTestId('periodic-notes')

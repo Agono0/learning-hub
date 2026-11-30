@@ -1,0 +1,18 @@
+/**
+ * Lane IDE's renderer set for the live-preview block editor (PR-A). The
+ * editor core (lane 34) receives this map through LivePreviewEditorProps.
+ */
+import type { BlockRenderers } from '../contract'
+import { CalloutBlock } from './CalloutBlock'
+import { FootnoteBlock } from './FootnoteBlock'
+import { MathBlock } from './MathBlock'
+import { MermaidBlock } from './MermaidBlock'
+
+export const editorRenderers: BlockRenderers = {
+  callout: CalloutBlock,
+  math: MathBlock,
+  footnote: FootnoteBlock,
+  mermaid: MermaidBlock,
+}
+
+export { CalloutBlock, FootnoteBlock, MathBlock, MermaidBlock }

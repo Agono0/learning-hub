@@ -11,8 +11,8 @@ interface Props {
   classes: string
   title: string
   markdown: string
-  /** The body textarea, so the template lands at the cursor or replaces the selection. */
-  bodyRef: React.RefObject<HTMLTextAreaElement | null>
+  /** Caret offset in the body (reported by the editor), so the template lands at the cursor. */
+  caret: number
   /** The new body and where the cursor goes; the parent marks the page as changed. */
   onInsert: (markdown: string, cursor: number, properties: Record<string, unknown>) => void
   onError: (message: string) => void
@@ -30,7 +30,7 @@ export function TemplatePicker({
   classes,
   title,
   markdown,
-  bodyRef,
+  caret,
   onInsert,
   onError,
 }: Props) {
@@ -70,25 +70,12 @@ export function TemplatePicker({
         locale: locale || navigator.language,
         title,
       })
-      const area = bodyRef.current
-      const start = area ? area.selectionStart : null
-      const end = area ? area.selectionEnd : null
-      const result = insertTemplateText(
-        markdown,
-        r,
-        start,
-        start !== null && end !== null && end > start ? { start, end } : undefined,
-      )
+      const result = insertTemplateText(markdown, r, caret)
       onInsert(result.markdown, result.cursor, r.properties)
       setMessage(
         t('notes.templates.inserted') +
           (r.unknown.length ? ` ${t('notes.templates.unknown')} ${r.unknown.join(', ')}` : ''),
       )
-      // The cursor moves after React has put the new text in the textarea.
-      requestAnimationFrame(() => {
-        bodyRef.current?.focus()
-        bodyRef.current?.setSelectionRange(result.cursor, result.cursor)
-      })
     } catch (e) {
       onError(e instanceof Error ? e.message : String(e))
     }

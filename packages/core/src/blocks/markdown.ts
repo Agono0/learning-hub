@@ -38,6 +38,8 @@ import {
   urlForLink,
 } from './markdown-inline'
 import { positionsBetween } from './order'
+import { endsWithBlockIdToken, takeBlockIdToken } from './refs'
+import { isBlockId } from './ids'
 import { childrenOf, parseBlock, type Block, type BlockMap } from './tree'
 import { textToRuns, toPlainText, type Runs } from './text'
 
@@ -75,6 +77,12 @@ export interface MarkdownExportOptions {
   rootId?: string | null
   /** The page whose blocks to export when `blocks` holds several pages. */
   pageId?: string
+  /**
+   * Write `^ID` tokens (at the end of a block's last text line, or on its own line for blocks with
+   * no text line). `true` writes one for every block, a set writes one for the listed block ids
+   * only. Off by default: ids appear in the file only when something asks for them.
+   */
+  blockIds?: boolean | ReadonlySet<string>
 }
 
 /** Export live blocks as Markdown. Deleted blocks are skipped with their subtrees. */
@@ -93,18 +101,55 @@ export function exportMarkdown(
     let run = 0
     siblings.forEach((block) => {
       run = block.type === 'numbered_list_item' ? run + 1 : 0
-      writeBlock(registry, block, depth, run, out)
+      writeBlockWithToken(registry, block, depth, run, out, wantsToken(opts, block))
       walk(block.id, depth + 1)
     })
   }
   if (opts.rootId) {
     const root = visible.get(opts.rootId)
     if (root) {
-      writeBlock(registry, root, 0, 1, out)
+      writeBlockWithToken(registry, root, 0, 1, out, wantsToken(opts, root))
       walk(root.id, 1)
     }
   } else walk(null, 0)
   return out.join('\n').replace(/\n+$/, '') + (out.length > 0 ? '\n' : '')
+}
+
+function wantsToken(opts: MarkdownExportOptions, block: Block): boolean {
+  if (!isBlockId(block.id)) return false
+  const want = opts.blockIds
+  return want === true || (want instanceof Set && want.has(block.id))
+}
+
+const OWN_LINE_TYPES = new Set(['code', 'equation', 'divider', 'image'])
+
+/**
+ * Write one block, then add its `^ID` token when asked. A text that itself ends in something that
+ * reads like a token gets its `^` escaped, so a plain export never invents an id on re-import.
+ */
+function writeBlockWithToken(
+  registry: BlockRegistry,
+  block: Block,
+  depth: number,
+  ordinal: number,
+  out: string[],
+  token: boolean,
+): void {
+  const start = out.length
+  writeBlock(registry, block, depth, ordinal, out)
+  let last = out.length - 1
+  while (last > start && out[last] === '') last--
+  const ownLine = OWN_LINE_TYPES.has(block.type) || block.text.length === 0
+  if (!ownLine && last >= start && endsWithBlockIdToken(out[last])) {
+    out[last] = out[last].replace(/(^|[ \t])\^(?=[0-9A-Za-z]{26}[ \t]*$)/, '$1\\^')
+  }
+  if (!token) return
+  const id = block.id
+  if (ownLine || last < start) {
+    out.splice(last + 1, 0, `${'  '.repeat(depth)}^${id}`)
+  } else {
+    out[last] = `${out[last]} ^${id}`
+  }
 }
 
 function writeBlock(
@@ -278,6 +323,7 @@ export interface MarkdownImportResult {
 
 interface Draft {
   depth: number
+  refId: string | null
   raw: { type: string; props?: unknown; text?: Runs }
 }
 
@@ -329,6 +375,7 @@ export function importMarkdown(
     props: Record<string, unknown>,
     text: Runs,
     carrier: Record<string, unknown> | null,
+    refId: string | null = null,
   ) => {
     const useCarrier = carrier && typeof carrier.type === 'string'
     const raw = useCarrier
@@ -338,7 +385,7 @@ export function importMarkdown(
           text: Array.isArray(carrier.text) ? (carrier.text as Runs) : text,
         }
       : { type, props, text }
-    drafts.push({ depth, raw })
+    drafts.push({ depth, raw, refId })
   }
 
   for (let i = 0; i < lines.length; i++) {
@@ -366,6 +413,14 @@ export function importMarkdown(
         }
         continue
       }
+    }
+
+    // A line that is only `^ID` names the block just above it (blocks with no text line, or by choice).
+    const ownToken = /^\^([0-9A-Za-z]{26})\s*$/.exec(content)
+    const ownId = ownToken ? takeBlockIdToken(content).id : null
+    if (ownId && drafts.length > 0 && drafts[drafts.length - 1].refId === null) {
+      drafts[drafts.length - 1].refId = ownId
+      continue
     }
 
     // Fenced code.
@@ -423,6 +478,8 @@ export function importMarkdown(
         j++
       }
       i = j - 1
+      const quoteTail = takeBlockIdToken(group[group.length - 1])
+      group[group.length - 1] = quoteTail.text
       let first = group[0]
       const callout = /^\[!(\w+)\] ?/.exec(first)
       const { carrier, rest } = parseCarrier(callout ? first.slice(callout[0].length) : first)
@@ -430,8 +487,8 @@ export function importMarkdown(
       const text = markdownToRuns([first, ...group.slice(1)].join('\n'))
       const kind = callout?.[1]?.toLowerCase()
       if (callout && kind && CALLOUT_KINDS.includes(kind as never)) {
-        add(depth, 'callout', { kind }, text, carrier ?? pendingCarrier)
-      } else add(depth, 'quote', {}, text, carrier ?? pendingCarrier)
+        add(depth, 'callout', { kind }, text, carrier ?? pendingCarrier, quoteTail.id)
+      } else add(depth, 'quote', {}, text, carrier ?? pendingCarrier, quoteTail.id)
       pendingCarrier = null
       lastWasParagraph = false
       continue
@@ -454,39 +511,47 @@ export function importMarkdown(
 
     if (heading) {
       const { carrier, rest } = parseCarrier(heading[2])
+      const tk = takeBlockIdToken(readLogical(rest))
       add(
         depth,
         'heading',
         { level: heading[1].length },
-        markdownToRuns(readLogical(rest)),
+        markdownToRuns(tk.text),
         carrier ?? pendingCarrier,
+        tk.id,
       )
     } else if (task) {
       const { carrier, rest } = parseCarrier(task[2])
+      const tk = takeBlockIdToken(readLogical(rest))
       add(
         depth,
         'to_do',
         { checked: task[1] !== ' ' },
-        markdownToRuns(readLogical(rest)),
+        markdownToRuns(tk.text),
         carrier ?? pendingCarrier,
+        tk.id,
       )
     } else if (bullet) {
       const { carrier, rest } = parseCarrier(bullet[1])
+      const tk = takeBlockIdToken(readLogical(rest))
       add(
         depth,
         'bulleted_list_item',
         {},
-        markdownToRuns(readLogical(rest)),
+        markdownToRuns(tk.text),
         carrier ?? pendingCarrier,
+        tk.id,
       )
     } else if (numbered) {
       const { carrier, rest } = parseCarrier(numbered[1])
+      const tk = takeBlockIdToken(readLogical(rest))
       add(
         depth,
         'numbered_list_item',
         {},
-        markdownToRuns(readLogical(rest)),
+        markdownToRuns(tk.text),
         carrier ?? pendingCarrier,
+        tk.id,
       )
     } else {
       const { carrier, rest } = parseCarrier(content)
@@ -506,13 +571,17 @@ export function importMarkdown(
         drafts[drafts.length - 1].depth === depth
       ) {
         // A plain line right after a paragraph line is a soft break: same paragraph.
-        const prev = drafts[drafts.length - 1].raw
+        const prevDraft = drafts[drafts.length - 1]
+        const prev = prevDraft.raw
         if (prev.type === 'paragraph' && prev.text) {
-          prev.text = markdownToRuns(`${runsToMarkdown(prev.text)} ${readLogical(content)}`)
+          const tk = takeBlockIdToken(readLogical(content))
+          prev.text = markdownToRuns(`${runsToMarkdown(prev.text)} ${tk.text}`)
+          if (tk.id && prevDraft.refId === null) prevDraft.refId = tk.id
         }
         continue
       } else {
-        add(depth, 'paragraph', {}, markdownToRuns(readLogical(content)), carrier ?? pendingCarrier)
+        const tk = takeBlockIdToken(readLogical(content))
+        add(depth, 'paragraph', {}, markdownToRuns(tk.text), carrier ?? pendingCarrier, tk.id)
         lastWasParagraph = true
         pendingCarrier = null
         continue
@@ -523,6 +592,17 @@ export function importMarkdown(
   }
 
   return { blocks: assemble(registry, drafts, opts, cap, warnings), warnings }
+}
+
+/** The id a `^ID` token asks for, when it is the first use on the page; counts a repeat. */
+function adoptId(refId: string | null, used: Set<string>, onDuplicate: () => void): string | null {
+  if (refId === null) return null
+  if (used.has(refId)) {
+    onDuplicate()
+    return null
+  }
+  used.add(refId)
+  return refId
 }
 
 /** Turn drafts with indent depths into a block tree with fresh ids and ordered positions. */
@@ -539,6 +619,8 @@ function assemble(
   const stack: Block[] = []
   const kids = new Map<string | null, Block[]>()
   let flattened = 0
+  const usedIds = new Set<string>()
+  let duplicateIds = 0
   for (const d of drafts) {
     let depth = Math.min(d.depth, stack.length)
     if (depth > cap - 1) {
@@ -564,7 +646,7 @@ function assemble(
       registry,
       {
         ...d.raw,
-        id: opts.newId(),
+        id: adoptId(d.refId, usedIds, () => (duplicateIds += 1)) ?? opts.newId(),
         pageId: opts.pageId,
         parentId: parent?.id ?? null,
         createdAt: now,
@@ -579,6 +661,10 @@ function assemble(
     stack.length = depth
     stack[depth] = block
   }
+  if (duplicateIds > 0)
+    warnings.push(
+      `${duplicateIds} repeated block id(s) were replaced with new ids (first one kept)`,
+    )
   if (flattened > 0)
     warnings.push(
       `${flattened} block(s) nested deeper than ${cap} levels were moved up to level ${cap}`,
