@@ -1,0 +1,74 @@
+/**
+ * /api/social/tutor-requests: a learner asks a tutor for help and the tutor answers (spec SOC-1102,
+ * SOC-1103). A decline carries a reason from the fixed list, an unanswered ask expires at 72 hours
+ * instead of reading as a refusal, and there is no price, rating or score anywhere.
+ */
+import { z } from 'zod'
+import { answerRequest, askForTutor, requestsFor } from '@learning-hub/db'
+import { DECLINE_REASONS } from '@learning-hub/core/tutoring'
+import { readJson, withRoute } from '@/lib/api'
+
+const alias = z.string().trim().min(1).max(60)
+
+const bodySchema = z.discriminatedUnion('action', [
+  z.object({
+    action: z.literal('ask'),
+    learner: alias,
+    tutor: alias,
+    course: z.string().trim().min(1).max(120),
+    topic: z.string().trim().max(200).optional(),
+    rangeStart: z.number().int().positive(),
+    rangeEnd: z.number().int().positive(),
+    mode: z.enum(['single', 'open']).default('single'),
+  }),
+  z.object({
+    action: z.literal('answer'),
+    alias,
+    requestId: z.string().min(1).max(64),
+    answer: z.enum(['accept', 'decline']),
+    reason: z.enum(DECLINE_REASONS).nullish(),
+  }),
+])
+
+const STATUS: Record<string, number> = {
+  not_found: 404,
+  not_tutor: 403,
+  not_learner: 403,
+  same_person: 400,
+  bad_range: 400,
+  already_answered: 409,
+  expired: 409,
+  bad_reason: 400,
+  declined_twice: 409,
+}
+
+function newId(): string {
+  const b = new Uint8Array(9)
+  globalThis.crypto.getRandomValues(b)
+  return `tr_${Array.from(b, (x) => x.toString(16).padStart(2, '0')).join('')}`
+}
+
+export const GET = withRoute(async (req: Request) => {
+  const url = new URL(req.url)
+  const who = (url.searchParams.get('alias') ?? '').trim()
+  if (!who) return Response.json({ ok: false, error: 'pass alias' }, { status: 400 })
+  const now = Date.now()
+  return Response.json({ ok: true, ...requestsFor(who, now) })
+})
+
+export const POST = withRoute(async (req: Request) => {
+  const body = await readJson(req, bodySchema)
+  const now = Date.now()
+  const fail = (error: { code: string }) =>
+    Response.json(
+      { ok: false, error: error.code, detail: error },
+      { status: STATUS[error.code] ?? 400 },
+    )
+
+  if (body.action === 'ask') {
+    const res = askForTutor({ ...body, id: newId() }, now)
+    return res.ok ? Response.json({ ok: true, request: res.request }) : fail(res.error)
+  }
+  const res = answerRequest(body.requestId, body.alias, body.answer, body.reason ?? null, now)
+  return res.ok ? Response.json({ ok: true, request: res.request }) : fail(res.error)
+})
