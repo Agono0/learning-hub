@@ -22,6 +22,9 @@ const MAX_BYTES_EXCEPTIONS = [
   'f/[publicId]/upload/route.ts', // a form file as base64, capped at 15 MiB of payload (10 MiB file)
   'notes/import/route.ts', // a Markdown/Obsidian folder, CSV or archive as base64, capped at 32 MiB of payload
   'databases/import/route.ts', // a whole-database JSON file or Trello board export, capped at 4M characters
+  'vault/import/route.ts', // a zipped Markdown vault as base64, capped at 32 MiB of payload
+  'vault/files/route.ts', // one attachment as base64, capped at 12 MiB of file bytes
+  'vault/canvases/import/route.ts', // one JSON Canvas file, capped at 8 MiB of text
   'databases/[id]/import/markdown/route.ts', // Markdown files for a database, capped at 4M characters of text
 ]
 

@@ -57,7 +57,7 @@ describe('i18n core (I18N-001, LAN-002)', () => {
     )
     for (const locale of SUPPORTED_LOCALES) {
       for (const key of keys) expect(CATALOGS[locale][key], `${locale}:${key}`).toBeTruthy()
-      expect(Object.keys(CATALOGS[locale]).length).toBe(1108)
+      expect(Object.keys(CATALOGS[locale]).length).toBe(1195)
     }
   })
 
