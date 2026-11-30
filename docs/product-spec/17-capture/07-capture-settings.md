@@ -230,24 +230,32 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Set
 ### CST-010 Capture settings import and export
 
 - **Parent / sub-features:** CST-001, area 15.
-- **What it does:** Capture settings, templates and destination preferences export as one JSON file and import on another device, with secrets excluded.
+- **What it does:** Capture settings import and export. Correction from reading: a whole database backup route already exists and is the model for this entry. It exports a sanitized file with secrets stripped, accepts the file back in a replace mode (the default) or a non-destructive merge mode, and enforces a 64 MiB limit on streamed bytes. The capture settings file should reuse its pieces and use a far smaller limit.
 - **Rules and edge cases:**
-  1. The file never contains the capture address, tokens or sender lists.
-  2. Import validates the schema version and refuses a newer file with a message.
-  3. Import merges by key and asks before replacing a differing value.
-  4. The file is at most 256 KB and refused above that.
-  5. Export states what is excluded.
-- **Data:** none.
-- **API and events:** `GET/POST /api/settings/capture/transfer`.
-- **UI:** export and import rows with a summary of what will change.
+  1. Verified: `GET /api/backup` returns the sanitized backup as a download named `learning-hub-backup-YYYY-MM-DD.json` (the date is the UTC date, so late evening in Cairo can name the file with the next day's date, which is a cosmetic gap), with `no-store` caching.
+  2. Verified: `POST /api/backup` without a mode runs a full replace (all data) inside one transaction after schema validation, and with `?mode=merge` runs a union merge of append only logs; there is no confirmation step on the server, so a client that omits the mode replaces everything; a capture settings import must never default to replace.
+  3. Verified: the route accepts a plain file, an encrypted envelope, or a wrapper with the envelope and a passphrase; an encrypted file without a passphrase (body or stored sync passphrase) is refused with 'Backup file is encrypted - enter its passphrase to restore', and a wrong passphrase returns the decryption error as a 400.
+  4. Verified: the body is read by counting the bytes that arrive, cancelled as soon as the count passes the limit (413, 'backup payload exceeds the 64MB limit') before any parse; the header is only a quick refusal; non JSON gives 400 'Request body must be valid JSON'; the retained text can be about twice the body size for non ASCII text, so Arabic content costs more memory than its size suggests.
+  5. Rule: the capture settings file is a separate small export: `GET /api/settings/capture/transfer` returns the capture section only (preferences, templates, destination defaults, shortcut choices) and never the capture address, tokens, sender lists, pairing token or sync passphrase; the file name is `learning-hub-capture-settings-YYYY-MM-DD.json` with the learner's local date.
+  6. Rule: the limit is 256 KB and is enforced with the same streamed byte count (`readBoundedJson` with a smaller limit; the helper already takes the limit as a parameter), and the message names the limit: 'capture settings file exceeds 256 KB'.
+  7. Rule: import has two modes and no default: the request must say `mode=preview` or `mode=apply`; preview returns the list of keys that would change (key, current value, new value) and changes nothing; apply takes the same file plus a list of keys the learner accepted, and replaces only those.
+  8. Rule: a file with a schema version newer than the app's is refused with 'This file was made by a newer version of Learning HUB (file 3, app 2). Update the app to import it.'; an older version is migrated by a named step per version, and unknown keys are ignored and listed in the preview.
+  9. Rule: the file may be encrypted with a passphrase using the same envelope as the backup (`isEncryptedSyncEnvelope`); a plain file is allowed because it holds no secrets; the passphrase is never stored by the transfer.
+  10. Rule: the preview and apply steps write one audit line (time, mode, number of keys changed, no values) so a surprising change can be traced.
+- **Data:** File fields: `schemaVersion` (integer), `exportedAt` (ISO time), `app` (version text), `settings` (object keyed by setting name), `templates` (array), `excludes` (array of the names left out, so the export can state what is missing). No new stored field except the audit line (proposed migration 091 placeholder).
+- **API and events:** Proposed `GET /api/settings/capture/transfer` and `POST /api/settings/capture/transfer?mode=preview|apply`; reuses `isEncryptedSyncEnvelope`, `decryptSyncPayload` and `readBoundedJson` from the backup route's imports.
+- **UI:** An Export row stating what is left out, an Import row that opens a file picker, a preview list of changes with a checkbox per key and 'Apply selected', and the named refusal messages.
 - **Repo placement:** `packages/core/src/capture/settings-file.ts` (new), tests `packages/core/tests/capture-settings-file.test.ts` (new).
 - **Dependencies:** CST-001, TPL-008.
 - **Acceptance:**
-  - [ ] No address or token appears in the file.
-  - [ ] A newer schema is refused with a message.
-  - [ ] Import asks before replacing.
-  - [ ] The size cap is enforced.
-- **Test plan:** round trip test, file inspection, manual.
-- **Sources:** our design.
-- **Baseline:** `[ ]` no settings transfer exists.
-- **Arabic and RTL:** the file keeps Arabic strings as UTF-8 and the UI mirrors.
+  - [ ] The exported file contains no key named address, token, sender, pairing or passphrase (checked by a test that scans key names and values for the stored secrets).
+  - [ ] A 300 KB file is refused with the message naming 256 KB before it is parsed.
+  - [ ] A request with no mode is refused with 400.
+  - [ ] A file with schema version 3 on an app at version 2 is refused with both numbers.
+  - [ ] Preview changes nothing; apply changes only the checked keys.
+  - [ ] The file name uses the local date.
+  - [ ] An encrypted file with the wrong passphrase gives the decryption error and changes nothing.
+- **Test plan:** Tests (route and core; the backup route has its own tests with a small limit parameter, not read): `export_has_no_secret_keys`, `export_lists_excluded_names`, `export_file_name_local_date` (fails today for the backup route: UTC date), `import_over_256kb_refused_before_parse`, `import_without_mode_400`, `preview_changes_nothing`, `apply_only_checked_keys`, `newer_schema_refused_with_numbers`, `older_schema_migrated`, `unknown_keys_listed_and_ignored`, `encrypted_file_wrong_passphrase_400_no_change`, `encrypted_file_without_passphrase_400`, `audit_line_has_no_values`, `backup_post_defaults_to_replace_today` (documents, by reading), `arabic_template_names_round_trip_utf8`.
+- **Sources:** `apps/web/src/server/handlers/backup/route.ts` (read in full: export, replace and merge modes, encrypted envelopes) and `apps/web/src/server/handlers/backup/bounded-json.ts` (read in full: the streamed byte limit); by reading, not run.
+- **Baseline:** `[~]` a whole backup with secret stripping, replace and merge modes, encrypted envelopes and a streamed byte limit exist (read); a capture only file, a 256 KB limit, a mandatory mode, a preview with per key choice, version messages and an audit line are `[ ]`; the earlier note that no transfer exists is true for capture settings only.
+- **Arabic and RTL:** Arabic template names and strings stay as UTF-8; the byte count is by bytes, so Arabic text reaches 256 KB at about half the character count of English text; the preview mirrors in right to left and shows each value in its own direction.
