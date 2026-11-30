@@ -86,7 +86,6 @@ export type Checked<T> = { ok: true; value: T } | { ok: false; problem: Property
 export function cleanPropertyName(raw: string): Checked<string> {
   const trimmed = raw.normalize('NFC').trim()
   // Control characters are refused before spaces are collapsed (a newline is one).
-  // eslint-disable-next-line no-control-regex
   if (/[\u0000-\u001f\u007f]/.test(trimmed)) return { ok: false, problem: 'name_chars' }
   const name = trimmed.replace(/\s+/g, ' ')
   if (name.length === 0) return { ok: false, problem: 'name_empty' }

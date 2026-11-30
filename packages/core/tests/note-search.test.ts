@@ -160,9 +160,7 @@ describe('matching', () => {
 
 describe('ordering and snippets', () => {
   it('puts title hits first, then the newest', () => {
-    expect(searchNotes(notes, 'roadmap').map((h) => h.id)).toEqual(
-      ['n3', 'n1'].sort((a, b) => (a === 'n3' ? -1 : 1)),
-    )
+    expect(searchNotes(notes, 'roadmap').map((h) => h.id)).toEqual(['n3', 'n1'])
     expect(searchNotes(notes, '[status:open]').map((h) => h.id)).toEqual(['n1', 'n3'])
   })
   it('limits the list', () => {
