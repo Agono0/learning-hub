@@ -11,7 +11,7 @@
  */
 import { z } from 'zod'
 import {
-  MIGRATIONS,
+  LATEST_MIGRATION_ID,
   getStoredPage,
   listStoredPages,
   resolveDbPath,
@@ -30,7 +30,7 @@ import { APP_VERSION } from '@/lib/updates'
 import { pageScope } from '../../pages/_collab'
 
 /** Highest applied migration id; a restore compares it with the manifest's. */
-export const SCHEMA_VERSION = Math.max(...MIGRATIONS.map((m) => m.id))
+export const SCHEMA_VERSION = LATEST_MIGRATION_ID
 
 export interface BackupIndexPage {
   id: string
