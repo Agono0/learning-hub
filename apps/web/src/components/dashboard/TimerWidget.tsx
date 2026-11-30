@@ -23,6 +23,7 @@ import { Button } from '@/ui/Button'
 import { Badge } from '@/ui/Feedback'
 import { motionOK, Stagger, StaggerItem } from '@/lib/motion'
 import { useGlobalTimer } from '@/lib/use-global-timer'
+import { progress01 } from '@learning-hub/core/focus-timer'
 import type { WidgetDef } from './widgets'
 
 const QUICK_MINUTES = [15, 25, 45, 60]
@@ -88,7 +89,9 @@ export function TimerWidget() {
   const { state } = timer
   const running =
     state.phase === 'focusing' || state.phase === 'breaking' || state.phase === 'paused'
-  const progress = running ? 1 - timer.remaining / Math.max(1, state.plannedMinutes * 60) : 0
+  // The engine's own fraction: a break's ring is measured against the break, not the focus length.
+  const progress = running ? progress01(state) : 0
+  const awaitingBreak = state.phase === 'awaiting_break'
 
   return (
     <section className="panel space-y-3" aria-label="Focus timer">
@@ -147,6 +150,20 @@ export function TimerWidget() {
                 Open Focus
               </Link>
             </div>
+          </div>
+        </div>
+      ) : awaitingBreak ? (
+        <div className="space-y-3">
+          <p className="text-sm font-medium">
+            Focus block done{state.task ? `: ${state.task}` : ''}. Take a break?
+          </p>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button variant="primary" onClick={timer.continueToBreak}>
+              Start break
+            </Button>
+            <Button variant="ghost" onClick={timer.cancel}>
+              Skip break
+            </Button>
           </div>
         </div>
       ) : (

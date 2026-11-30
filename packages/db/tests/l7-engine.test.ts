@@ -110,7 +110,7 @@ describe('dispatcher', () => {
     const db = await setup()
     const mk = (autoPause: boolean) => {
       const r = auto.createRule({ workspaceId: 'w', ownerId: 'u', draft: draft({ autoPause }) }, db)
-      auto.setEnabled(r.id, true, db)
+      auto.setEnabled(r.id, true, db, 0)
       return r
     }
     const on = mk(true)

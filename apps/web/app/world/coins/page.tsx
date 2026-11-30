@@ -44,6 +44,10 @@ export function ledgerReasonLabel(reason: string): string {
       return 'Daily study goal'
     case 'welcome_bonus':
       return 'Welcome bonus'
+    case 'arena_session':
+      return 'Arena session'
+    case 'study_quest_reward':
+      return 'Study quest reward'
     default:
       return reason
   }
