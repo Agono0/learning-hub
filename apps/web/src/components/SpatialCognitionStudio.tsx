@@ -27,6 +27,7 @@ import {
   type ShepardMetzlerTrial,
 } from '@learning-hub/core/spatial'
 import { Badge, Button, Panel, SpatialCognitionHUD, Tabs } from '@/ui'
+import { apiGet, apiSend } from '@/lib/transport'
 import {
   Activity,
   Award,
@@ -56,6 +57,20 @@ export function SpatialCognitionStudio() {
   const [trial, setTrial] = useState<ShepardMetzlerTrial | null>(null)
   useEffect(() => {
     setTrial((t) => t ?? generateShepardMetzlerTrial('sm_canonical_alpha', 60, false))
+  }, [])
+  // Load the saved practice log once, so the history survives a reload.
+  useEffect(() => {
+    let live = true
+    apiGet<{ attempts: RotationPerformanceAttempt[] }>('/api/spatial/attempts?limit=50').then(
+      (res) => {
+        if (live && res.attempts.length > 0)
+          setAttemptsHistory((prev) => (prev.length > 0 ? prev : res.attempts))
+      },
+      () => undefined,
+    )
+    return () => {
+      live = false
+    }
   }, [])
   const [trialStartTime, setTrialStartTime] = useState<number | null>(null)
   const [lastAttempt, setLastAttempt] = useState<RotationPerformanceAttempt | null>(null)
@@ -156,6 +171,14 @@ export function SpatialCognitionStudio() {
     setLastAttempt(attempt)
     setAttemptsHistory((prev) => [attempt, ...prev.slice(0, 49)])
     setTrialStartTime(null)
+    // Keep the practice log. A failed save never blocks the next trial.
+    void apiSend('/api/spatial/attempts', 'POST', {
+      trialId: attempt.trialId,
+      userResponseCongruent: attempt.userResponseCongruent,
+      isCorrect: attempt.isCorrect,
+      reactionTimeMs: attempt.reactionTimeMs,
+      angularDisparityDeg: attempt.angularDisparityDeg,
+    }).catch(() => undefined)
   }
 
   return (

@@ -169,6 +169,34 @@ describe('Complex Problem Solving (CPS) & Micro-World Engine (Dörner 1996)', ()
     expect(evaluation.tier).toBe('ballistic_reactive')
   })
 
+  it('ignores non-observable ids in FMR and names encapsulation for a one-domain run', () => {
+    const state: MicroWorldState = {
+      currentCycle: 4,
+      variableValues: {
+        cattle_population: 60,
+        groundwater_table: 60,
+        pasture_vegetation_biomass: 60,
+        tsetse_fly_density: 10,
+        soil_erosion_rate: 10,
+      },
+      activeDelays: [],
+      inspectedVariables: ['tsetse_fly_density', 'soil_erosion_rate', 'no_such_variable'],
+      executedPolicyIds: ['drill_deep_boreholes', 'drill_deep_boreholes', 'drill_deep_boreholes'],
+      systemCollapsed: false,
+    }
+    const scenario = getMicroWorldScenario('tanaland_desert_ecosystem')!
+    const hidden = scenario.variables.filter((v) => !v.isObservable).map((v) => v.id)
+    const fmrHiddenOnly = calculateFeedbackMonitoringRatio(scenario, [
+      ...hidden,
+      'no_such_variable',
+    ])
+    expect(fmrHiddenOnly).toBe(20)
+    const ev = evaluateCPSSession('tanaland_desert_ecosystem', state)
+    const names = ev.detectedPathologies.map((p) => p.pathology)
+    expect(names).toContain('encapsulation')
+    expect(names).not.toContain('thematic_vagabonding')
+  })
+
   it('generates calibrated FSRS-6 spaced repetition cards including pathology reviews', () => {
     const cards = generateCPSFSRSDeck('pandemic_hospital_surge')
     expect(cards.length).toBeGreaterThanOrEqual(2)

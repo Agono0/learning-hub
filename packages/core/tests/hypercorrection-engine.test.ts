@@ -267,3 +267,12 @@ describe('Dynamic Metacognitive Calibration & Hypercorrection Engine', () => {
     })
   })
 })
+
+describe('MTC-203 empty history', () => {
+  it('reports no evidence instead of expert calibration', () => {
+    const profile = evaluateMetacognitiveCalibrationProfile([])
+    expect(profile.sampleSize).toBe(0)
+    expect(profile.status).toBe('no_evidence')
+    expect(profile.metacognitiveCalibrationIndex).toBe(0)
+  })
+})

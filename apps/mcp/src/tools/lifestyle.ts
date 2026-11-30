@@ -252,6 +252,8 @@ export const lifestyleTools: RegisteredTool[] = [
           caffeineCutoffHour: args.caffeineCutoffHour,
           arousal: args.arousal,
           notes: args.notes,
+          // With no date given, file the log under the caller's own calendar day.
+          tzOffset: new Date().getTimezoneOffset(),
         })
       }
 

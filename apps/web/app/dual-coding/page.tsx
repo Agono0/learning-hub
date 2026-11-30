@@ -17,6 +17,7 @@ import { Badge, PageHeader } from '@/ui'
 import { ClayIn } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { DualCodingStudio } from '@/components/DualCodingStudio'
+import { apiSend } from '@/lib/transport'
 
 export default function DualCodingPage() {
   // GSAP moment: the evidence section rises in on scroll (framer owns the
@@ -45,7 +46,13 @@ export default function DualCodingPage() {
       />
 
       {/* Main Interactive Studio Workbench */}
-      <DualCodingStudio />
+      <DualCodingStudio
+        onExportCards={async (cards) => {
+          await apiSend('/api/dual-coding/cards', 'POST', {
+            cards: cards.map((c) => ({ id: c.id, front: c.front, back: c.back, tags: c.tags })),
+          })
+        }}
+      />
 
       {/* Learning Science Foundations Card */}
       <div

@@ -308,6 +308,51 @@ export function calculateKeystrokeJitter(timestamps: readonly number[]): number 
   return Math.sqrt(variance)
 }
 
+export interface CognitiveLoadIndexParts {
+  readonly cli: number // 0.0 to 1.0, two decimals
+  readonly latencyRatio: number
+  readonly jitter: number
+  readonly latencyComp: number
+  readonly jitterComp: number
+  readonly churnComp: number
+  readonly errorComp: number
+}
+
+/**
+ * The one Cognitive Load Index formula. Both `evaluateComprehensiveCognitiveLoad` and the
+ * review-time `evaluateCognitiveLoad` call it, so one trace gives one index (CLO-103). Invalid
+ * latencies and baselines fall back instead of producing NaN or Infinity.
+ */
+export function computeCognitiveLoadIndex(input: {
+  responseLatencyMs: number
+  baselineLatencyMs?: number
+  keystrokeTimestamps?: readonly number[]
+  backspaceCount?: number
+  recentErrors?: number
+}): CognitiveLoadIndexParts {
+  const rawBaseline = input.baselineLatencyMs
+  const baseline =
+    rawBaseline !== undefined && Number.isFinite(rawBaseline) && rawBaseline > 0
+      ? rawBaseline
+      : 4000
+  const latency = Number.isFinite(input.responseLatencyMs)
+    ? Math.max(0, input.responseLatencyMs)
+    : 0
+  const latencyRatio = latency / baseline
+  const jitter = input.keystrokeTimestamps ? calculateKeystrokeJitter(input.keystrokeTimestamps) : 0
+  const backspaces = input.backspaceCount ?? 0
+  const recentErrors = input.recentErrors ?? 0
+
+  const latencyComp = Math.min(0.35, (latencyRatio / 2.5) * 0.35)
+  const jitterComp = Math.min(0.25, (jitter / 500) * 0.25)
+  const churnComp = Math.min(0.25, (backspaces / 6) * 0.25)
+  const errorComp = Math.min(0.15, (recentErrors / 3) * 0.15)
+
+  const rawCli = latencyComp + jitterComp + churnComp + errorComp
+  const cli = Math.round(Math.min(1.0, Math.max(0.0, rawCli)) * 100) / 100
+  return { cli, latencyRatio, jitter, latencyComp, jitterComp, churnComp, errorComp }
+}
+
 /**
  * Computes Sweller's Tripartite Cognitive Load chunks:
  * Intrinsic Load + Extraneous Load + Germane Load bounded by Cowan's capacity (4 chunks).
@@ -473,27 +518,18 @@ export function evaluateFlowChannel(
 export function evaluateComprehensiveCognitiveLoad(
   telemetry: CognitiveLoadTelemetryInput,
 ): ComprehensiveCognitiveLoadEvaluation {
-  const baseline =
-    telemetry.baselineLatencyMs && telemetry.baselineLatencyMs > 0
-      ? telemetry.baselineLatencyMs
-      : 4000
-  const latency = Math.max(0, telemetry.responseLatencyMs)
-  const latencyRatio = latency / baseline
-
-  const jitter = telemetry.keystrokeTimestamps
-    ? calculateKeystrokeJitter(telemetry.keystrokeTimestamps)
-    : 0
-  const backspaces = telemetry.backspaceCount ?? 0
   const recentErrors = telemetry.recentErrorsInLast5Cards ?? 0
+  const backspaces = telemetry.backspaceCount ?? 0
 
-  // 1. Compute multi-component Cognitive Load Index (0.0 to 1.0)
-  const latencyComp = Math.min(0.35, (latencyRatio / 2.5) * 0.35)
-  const jitterComp = Math.min(0.25, (jitter / 500) * 0.25)
-  const churnComp = Math.min(0.25, (backspaces / 6) * 0.25)
-  const errorComp = Math.min(0.15, (recentErrors / 3) * 0.15)
-
-  const rawCli = latencyComp + jitterComp + churnComp + errorComp
-  const cli = Math.round(Math.min(1.0, Math.max(0.0, rawCli)) * 100) / 100
+  // 1. Cognitive Load Index (0.0 to 1.0) from the shared formula
+  const parts = computeCognitiveLoadIndex({
+    responseLatencyMs: telemetry.responseLatencyMs,
+    baselineLatencyMs: telemetry.baselineLatencyMs,
+    keystrokeTimestamps: telemetry.keystrokeTimestamps,
+    backspaceCount: backspaces,
+    recentErrors,
+  })
+  const { cli, jitter, jitterComp, churnComp } = parts
 
   // 2. Tripartite Load Decomposition
   const taskElements = telemetry.taskElementCount ?? Math.max(2, Math.round(cli * 7) + 1)
