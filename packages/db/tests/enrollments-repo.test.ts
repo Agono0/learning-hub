@@ -27,7 +27,7 @@ beforeEach(async () => {
     n += 1
     return db
       .insert(courses)
-      .values({ trackId: track.id, title: `Course ${n}`, enrollmentMode: mode })
+      .values({ trackId: track.id, title: `Course ${n}`, enrollmentMode: mode, language: 'en' })
       .returning({ id: courses.id })
       .all()[0]!.id
   }
@@ -40,7 +40,7 @@ describe('who may enrol', () => {
       ok: false,
       error: { code: 'not_published' },
     })
-    expect(R.publishCourse(id, NOW, db)).toBe(true)
+    expect(R.publishCourse(id, NOW, db).ok).toBe(true)
     expect(R.enrolInCourse({ courseId: id, userId: 'u1' }, NOW, db)).toEqual({
       ok: true,
       state: 'active',

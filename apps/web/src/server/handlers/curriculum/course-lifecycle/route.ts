@@ -7,6 +7,7 @@ import { z } from 'zod'
 import {
   cancelNoticesFor,
   courseLanguage,
+  courseState,
   courseRecords,
   setCourseLanguage,
   trackLanguages,
@@ -134,6 +135,7 @@ export const GET = withRoute(async (req: Request) => {
         learner: learnerRetirement(courseId, userId),
         language: courseLanguage(courseId),
         languageState: languageState(courseLanguage(courseId)),
+        state: courseState(courseId),
       })
     }
     return Response.json({
@@ -141,6 +143,7 @@ export const GET = withRoute(async (req: Request) => {
       lifecycle,
       language: courseLanguage(courseId),
       languageState: languageState(courseLanguage(courseId)),
+      state: courseState(courseId),
     })
   }
   return Response.json({ ok: true, discovery: discoverableCourses(null) })

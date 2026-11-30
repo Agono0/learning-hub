@@ -21,6 +21,7 @@ import {
   type EnrolmentState,
   type LessonAccess,
 } from '@learning-hub/core/courses'
+import { publishLanguageProblem } from '@learning-hub/core/courses'
 import { getDb, type LearningHubDB } from '../index'
 import { courses, enrollments } from '../schema'
 
@@ -312,20 +313,36 @@ export function setCourseEnrolmentMode(
   return Boolean(row)
 }
 
-/** Publishing is what makes a course listed and enrolable. */
+export type PublishResult =
+  | { ok: true; publishedAt: number }
+  | { ok: false; code: 'unknown_course' | 'language_required'; field?: 'language' }
+
+/**
+ * Publishing is what makes a course listed and enrolable, so it is also where the language is
+ * required: a course that never stated the language its lessons are written in cannot be published,
+ * and the refusal names the field rather than the screen (LMS-184 rule 4).
+ */
 export function publishCourse(
   courseId: number,
   now: number = Date.now(),
   database?: LearningHubDB,
-): boolean {
+): PublishResult {
   const db = database ?? getDb()
+  const existing = db
+    .select({ language: courses.language })
+    .from(courses)
+    .where(eq(courses.id, courseId))
+    .get()
+  if (existing === undefined) return { ok: false, code: 'unknown_course' }
+  const problem = publishLanguageProblem(existing.language)
+  if (problem !== null) return { ok: false, code: problem.code, field: problem.field }
   const row = db
     .update(courses)
     .set({ publishedAt: now })
     .where(eq(courses.id, courseId))
     .returning({ id: courses.id })
     .all()[0]
-  return Boolean(row)
+  return row ? { ok: true, publishedAt: now } : { ok: false, code: 'unknown_course' }
 }
 
 /** Archiving keeps enrolled learners' progress readable and opens no new lesson. */

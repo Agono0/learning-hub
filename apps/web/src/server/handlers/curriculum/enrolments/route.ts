@@ -87,10 +87,14 @@ export const POST = withRoute(async (req: Request) => {
       return setCourseEnrolmentMode(body.courseId, body.mode)
         ? Response.json({ ok: true, mode: body.mode })
         : fail('unknown_course')
-    case 'publish':
-      return publishCourse(body.courseId, now)
-        ? Response.json({ ok: true, publishedAt: now })
-        : fail('unknown_course')
+    case 'publish': {
+      const res = publishCourse(body.courseId, now)
+      if (res.ok) return Response.json({ ok: true, publishedAt: res.publishedAt })
+      return Response.json(
+        { ok: false, error: res.code, detail: { code: res.code, field: res.field } },
+        { status: res.code === 'unknown_course' ? 404 : 400 },
+      )
+    }
     case 'archive':
       return archiveCourse(body.courseId, now)
         ? Response.json({ ok: true, archivedAt: now })

@@ -84,3 +84,27 @@ describe('course language', () => {
     expect(life.courseLanguage(999999)).toBeUndefined()
   })
 })
+
+describe('publishing needs a stated language', () => {
+  it('refuses a course with no language, naming the field, and publishes once it has one', async () => {
+    const { publishCourse } = await import('../src/repos/enrollments')
+    const id = make('publish-guard')
+    expect(publishCourse(id, 1000)).toMatchObject({
+      ok: false,
+      code: 'language_required',
+      field: 'language',
+    })
+    life.setCourseLanguage(id, 'ar')
+    expect(publishCourse(id, 1000)).toMatchObject({ ok: true, publishedAt: 1000 })
+    expect(publishCourse(999999, 1000)).toMatchObject({ ok: false, code: 'unknown_course' })
+  })
+
+  it('carries the language into a copy so a same-language copy can publish', () => {
+    const id = make('copy-source')
+    life.setCourseLanguage(id, 'es')
+    const copy = life.copyCourse(id, { by: 'teacher' })
+    expect(copy).toMatchObject({ ok: true })
+    const copyId = Number((copy as { courseId: string }).courseId)
+    expect(life.courseLanguage(copyId)).toBe('es')
+  })
+})

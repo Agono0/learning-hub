@@ -20,6 +20,8 @@ const view = async (id: number) =>
     learners: unknown[]
   }
 
+let trackId = 0
+
 beforeAll(async () => {
   const { getDb } = await import('@learning-hub/db')
   const { courses, enrollments, tracks } = await import('@learning-hub/db')
@@ -33,11 +35,17 @@ beforeAll(async () => {
     .returning({ id: tracks.id })
     .all()[0]!
   let n = 0
+  trackId = track.id
   mkCourse = (mode = 'open') => {
     n += 1
     return db
       .insert(courses)
-      .values({ trackId: track.id, title: `Enrol Course ${n}`, enrollmentMode: mode })
+      .values({
+        trackId: track.id,
+        title: `Enrol Course ${n}`,
+        enrollmentMode: mode,
+        language: 'en',
+      })
       .returning({ id: courses.id })
       .all()[0]!.id
   }
@@ -45,6 +53,24 @@ beforeAll(async () => {
 })
 
 describe('a draft course', () => {
+  it('refuses to publish a course that never stated its language, naming the field', async () => {
+    const db = await import('@learning-hub/db')
+    const client = db.getDb()
+    const id = client
+      .insert(db.courses)
+      .values({ trackId, title: 'No language', order: 90 })
+      .returning({ id: db.courses.id })
+      .all()[0]!.id
+    const res = await R.POST(req({ action: 'publish', courseId: id }))
+    expect(res.status).toBe(400)
+    const body = (await res.json()) as { error: string; detail: { field: string } }
+    expect(body.error).toBe('language_required')
+    expect(body.detail.field).toBe('language')
+    expect(
+      ((await view(id)).view as { availability: { reason: string } }).availability.reason,
+    ).toBe('not_published')
+  })
+
   it('refuses enrolment until it is published, then enrols in one action', async () => {
     const id = mkCourse()
     expect((await view(id)).view.availability).toEqual({

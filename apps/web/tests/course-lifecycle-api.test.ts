@@ -398,3 +398,43 @@ describe('the course language (LMS-184)', () => {
     expect(body.languages.sort()).toEqual(['ar', 'en'])
   })
 })
+
+describe('publishing and the language guard (LMS-184 rule 4)', () => {
+  it('reports the course state so the panel knows a draft from an active course', async () => {
+    const db = await import('@learning-hub/db')
+    const id = db
+      .getDb()
+      .insert(db.courses)
+      .values({ trackId, title: 'Draft', slug: 'draft-state', order: 9 })
+      .returning()
+      .get()!.id
+    const res = await R.GET(new Request(`http://x/api?courseId=${id}`))
+    expect(((await res.json()) as { state: string }).state).toBe('draft')
+  })
+
+  it('refuses publish without a language through the enrolments route and accepts it after', async () => {
+    const db = await import('@learning-hub/db')
+    const id = db
+      .getDb()
+      .insert(db.courses)
+      .values({ trackId, title: 'To publish', slug: 'to-publish', order: 10 })
+      .returning()
+      .get()!.id
+    const enrol = await import('../src/server/handlers/curriculum/enrolments/route')
+    const post = (body: unknown) =>
+      enrol.POST(
+        new Request('http://x/api', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify(body),
+        }),
+      )
+    const refused = await post({ action: 'publish', courseId: id })
+    expect(refused.status).toBe(400)
+    expect(((await refused.json()) as { error: string }).error).toBe('language_required')
+    await R.POST(req({ action: 'language', courseId: id, language: 'en' }))
+    expect((await post({ action: 'publish', courseId: id })).status).toBe(200)
+    const after = await R.GET(new Request(`http://x/api?courseId=${id}`))
+    expect(((await after.json()) as { state: string }).state).toBe('active')
+  })
+})

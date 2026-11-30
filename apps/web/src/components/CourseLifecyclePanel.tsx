@@ -166,6 +166,8 @@ export function CourseLifecyclePanel({
   const [deleted, setDeleted] = useState(false)
   const [language, setLanguage] = useState('')
   const [languageMessage, setLanguageMessage] = useState<string | null>(null)
+  const [state, setState] = useState<'draft' | 'active' | 'retired' | null>(null)
+  const [publishMessage, setPublishMessage] = useState<string | null>(null)
   const [deleteMessage, setDeleteMessage] = useState<string | null>(null)
   const [summary, setSummary] = useState<{ line: string; retired: boolean } | null>(null)
   const [reason, setReason] = useState<string>('replaced')
@@ -196,10 +198,12 @@ export function CourseLifecyclePanel({
         setSummary(res.summary)
       }
       if (courseId !== null) {
-        const lang = await apiGet<{ language: string | null }>(
-          `/api/curriculum/course-lifecycle?courseId=${courseId}`,
-        )
+        const lang = await apiGet<{
+          language: string | null
+          state: 'draft' | 'active' | 'retired'
+        }>(`/api/curriculum/course-lifecycle?courseId=${courseId}`)
         setLanguage(lang.language ?? '')
+        setState(lang.state)
       }
       if (courseId !== null && role === 'teacher') {
         const res = await apiGet<{ records: CourseRecordCounts }>(
@@ -493,6 +497,39 @@ export function CourseLifecyclePanel({
               <p role="status" aria-live="polite" className="min-h-4 text-xs text-faint">
                 {languageMessage}
               </p>
+              {state === 'draft' ? (
+                <div className="space-y-1">
+                  <Button
+                    type="button"
+                    disabled={busy}
+                    onClick={() =>
+                      void act(async () => {
+                        try {
+                          await apiSend('/api/curriculum/enrolments', 'POST', {
+                            action: 'publish',
+                            courseId,
+                          })
+                          setPublishMessage(t.t('l9.lang.published'))
+                          setState('active')
+                        } catch (err) {
+                          const code = (err as { detail?: { code?: string } })?.detail?.code
+                          setPublishMessage(
+                            code === 'language_required'
+                              ? t.t('l9.lang.publishNeed')
+                              : t.t('l9.life.err.generic'),
+                          )
+                          throw err
+                        }
+                      }, 'l9.lang.published')
+                    }
+                  >
+                    {t.t('l9.lang.publish')}
+                  </Button>
+                  <p role="status" aria-live="polite" className="min-h-4 text-xs text-faint">
+                    {publishMessage}
+                  </p>
+                </div>
+              ) : null}
             </section>
           ) : null}
           {courseId !== null && role === 'teacher' ? (

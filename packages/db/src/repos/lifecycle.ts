@@ -185,6 +185,9 @@ export function copyCourse(
       order: source.order,
       deckId: deck.id,
       copiedFromId: sourceId,
+      // A copy is the same text, so it starts in the source's language; a translation changes
+      // that one field afterwards (LMS-187).
+      language: source.language,
     })
     .returning({ id: courses.id })
     .all()[0]!
@@ -381,7 +384,7 @@ export function importTargetFor(
     : { action: 'create' }
 }
 
-function stateOf(row: typeof courses.$inferSelect): CourseState {
+export function stateOf(row: typeof courses.$inferSelect): CourseState {
   if (row.retiredAt !== null) return 'retired'
   return row.publishedAt === null ? 'draft' : 'active'
 }
@@ -525,6 +528,15 @@ export function courseRecords(
     ),
     learners: count(db.select().from(enrollments).where(eq(enrollments.courseId, courseId)).all()),
   }
+}
+
+/** Whether a course is a draft, active or retired, from the row itself (LMS-182). */
+export function courseState(
+  courseId: number,
+  db: LearningHubDB = getDb(),
+): CourseState | undefined {
+  const row = db.select().from(courses).where(eq(courses.id, courseId)).get()
+  return row === undefined ? undefined : stateOf(row)
 }
 
 /** The language a course declares, or null when it has never been stated (LMS-184). */
