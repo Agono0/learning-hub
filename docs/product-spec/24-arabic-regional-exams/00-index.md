@@ -1103,5 +1103,14 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-6690..ARE-6695 exam retake sitting timer rule depth (`1088-exam-retake-sitting-timer-rule-depth.md`)
 - ARE-6696..ARE-6701 exam retake sitting print rule depth (`1089-exam-retake-sitting-print-rule-depth.md`)
 - ARE-6702..ARE-6707 exam retake sitting log rule depth (`1090-exam-retake-sitting-log-rule-depth.md`)
+- ARE-6708..ARE-6713 exam makeup sitting supervisor rule depth (`1091-exam-makeup-sitting-supervisor-rule-depth.md`)
+- ARE-6714..ARE-6719 exam makeup sitting wording rule depth (`1092-exam-makeup-sitting-wording-rule-depth.md`)
+- ARE-6720..ARE-6725 exam makeup sitting language rule depth (`1093-exam-makeup-sitting-language-rule-depth.md`)
+- ARE-6726..ARE-6731 exam makeup sitting equipment rule depth (`1094-exam-makeup-sitting-equipment-rule-depth.md`)
+- ARE-6732..ARE-6737 exam makeup sitting access rule depth (`1095-exam-makeup-sitting-access-rule-depth.md`)
+- ARE-6738..ARE-6743 exam makeup sitting safety rule depth (`1096-exam-makeup-sitting-safety-rule-depth.md`)
+- ARE-6744..ARE-6749 exam makeup sitting timer rule depth (`1097-exam-makeup-sitting-timer-rule-depth.md`)
+- ARE-6750..ARE-6755 exam makeup sitting print rule depth (`1098-exam-makeup-sitting-print-rule-depth.md`)
+- ARE-6756..ARE-6761 exam makeup sitting log rule depth (`1099-exam-makeup-sitting-log-rule-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
