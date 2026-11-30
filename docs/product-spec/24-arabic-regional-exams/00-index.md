@@ -1040,5 +1040,14 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-6312..ARE-6317 exam question paper notice rule depth (`1025-exam-question-paper-notice-rule-depth.md`)
 - ARE-6318..ARE-6323 exam question paper print rule depth (`1026-exam-question-paper-print-rule-depth.md`)
 - ARE-6324..ARE-6329 exam question paper log rule depth (`1027-exam-question-paper-log-rule-depth.md`)
+- ARE-6330..ARE-6335 exam answer booklet return rule depth (`1028-exam-answer-booklet-return-rule-depth.md`)
+- ARE-6336..ARE-6341 exam answer booklet wording rule depth (`1029-exam-answer-booklet-wording-rule-depth.md`)
+- ARE-6342..ARE-6347 exam answer booklet language rule depth (`1030-exam-answer-booklet-language-rule-depth.md`)
+- ARE-6348..ARE-6353 exam answer booklet extra sheet rule depth (`1031-exam-answer-booklet-extra-sheet-rule-depth.md`)
+- ARE-6354..ARE-6359 exam answer booklet access rule depth (`1032-exam-answer-booklet-access-rule-depth.md`)
+- ARE-6360..ARE-6365 exam answer booklet onscreen rule depth (`1033-exam-answer-booklet-onscreen-rule-depth.md`)
+- ARE-6366..ARE-6371 exam answer booklet notice rule depth (`1034-exam-answer-booklet-notice-rule-depth.md`)
+- ARE-6372..ARE-6377 exam answer booklet print rule depth (`1035-exam-answer-booklet-print-rule-depth.md`)
+- ARE-6378..ARE-6383 exam answer booklet log rule depth (`1036-exam-answer-booklet-log-rule-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
