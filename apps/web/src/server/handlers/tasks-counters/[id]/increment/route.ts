@@ -12,7 +12,14 @@ import { routeId, taskErrorResponse, type IdContext } from '../../../tasks/_shar
 
 const bodySchema = z.object({
   day: calendarDay.optional(),
-  by: z.number().int().min(1).max(1000).default(1),
+  // Negative values undo taps (spec 16/116 CNW-002); zero changes nothing and is refused.
+  by: z
+    .number()
+    .int()
+    .min(-1000)
+    .max(1000)
+    .refine((n) => n !== 0, 'by cannot be 0')
+    .default(1),
 })
 
 export const POST = withRoute(async (req: Request, ctx: IdContext) => {

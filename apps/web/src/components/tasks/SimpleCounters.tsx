@@ -16,8 +16,8 @@
  */
 import React, { useEffect, useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Archive, Plus, RotateCcw, Trash2 } from 'lucide-react'
-import { counterStreak } from '@learning-hub/core'
+import { Archive, Plus, RotateCcw, Trash2, Undo2 } from 'lucide-react'
+import { counterStreak, countSkippedLogs } from '@learning-hub/core'
 import { apiGet, apiSend } from '@/lib/transport'
 import { Badge, Button, EmptyState, Skeleton, TextField } from '@/ui'
 import { cx } from '@/ui/cx'
@@ -70,6 +70,11 @@ function CounterCard({
       apiSend(`/api/tasks-counters/${counter.id}/increment`, 'POST', { day: today }),
     onSuccess: onChanged,
   })
+  const undoM = useMutation({
+    mutationFn: () =>
+      apiSend(`/api/tasks-counters/${counter.id}/increment`, 'POST', { day: today, by: -1 }),
+    onSuccess: onChanged,
+  })
   const archiveM = useMutation({
     mutationFn: () => apiSend(`/api/tasks-counters/${counter.id}`, 'PATCH', { archived: true }),
     onSuccess: onChanged,
@@ -82,6 +87,8 @@ function CounterCard({
   const logs = detail.data?.logs ?? []
   const streak = counterStreak(logs, today)
   const total = logs.reduce((sum, l) => sum + l.count, 0)
+  const skipped = countSkippedLogs(logs)
+  const todayCount = logs.find((l) => l.day === today)?.count ?? 0
 
   return (
     <li className="panel flex flex-col gap-2 rounded-xl px-3 py-2.5">
@@ -98,13 +105,35 @@ function CounterCard({
         >
           <Plus className="size-4" aria-hidden />1
         </Button>
+        {todayCount > 0 && (
+          <Button
+            variant="ghost"
+            className="min-h-[44px] px-2"
+            onClick={() => undoM.mutate()}
+            loading={undoM.isPending}
+            aria-label={`Undo the last tap on ${counter.label}`}
+          >
+            <Undo2 className="size-4" aria-hidden />
+          </Button>
+        )}
       </div>
       <div className="flex flex-wrap items-center gap-1">
         {streak.current > 0 && <Badge tone="success">{streak.current}-day streak</Badge>}
         {streak.best > streak.current && <Badge tone="neutral">best {streak.best}</Badge>}
         {total > 0 && <Badge tone="neutral">{total} total</Badge>}
-        {logs.some((l) => l.day === today) && <Badge tone="accent">tapped today</Badge>}
+        {todayCount > 0 && <Badge tone="accent">tapped today</Badge>}
       </div>
+      {(tapM.isError || undoM.isError) && (
+        <p role="alert" className="text-xs text-status-warning-text">
+          That did not save. Try again.
+        </p>
+      )}
+      {skipped > 0 && (
+        <p className="text-xs text-tertiary">
+          {skipped} {skipped === 1 ? 'entry was' : 'entries were'} skipped in the totals because the
+          data looked wrong.
+        </p>
+      )}
       <div className="flex gap-1.5">
         {counter.archived && (
           <Button
