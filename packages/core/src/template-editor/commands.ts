@@ -1,0 +1,288 @@
+/**
+ * Editor commands (VTB-210). Each command reads the document and returns a
+ * named patch; none mutates. The builder runs a command through `execute`
+ * in ./history, so every edit takes the same validated, undoable path.
+ */
+import {
+  newNodeId,
+  NODE_LOCKS,
+  type Declaration,
+  type NodeLock,
+  type TemplateDocument,
+  type TemplateNode,
+} from '../template-doc/schema'
+import { validateDeclaration } from '../template-doc/allowed-properties'
+import type { CommandResult } from './history'
+import type { PatchOp } from './patch'
+
+export class CommandError extends Error {
+  constructor(message: string) {
+    super(message)
+    this.name = 'CommandError'
+  }
+}
+
+function need(doc: TemplateDocument, id: string): TemplateNode {
+  const n = doc.nodes[id]
+  if (!n) throw new CommandError(`node ${id} does not exist`)
+  return n
+}
+
+function parentOf(doc: TemplateDocument, id: string): string | undefined {
+  for (const n of Object.values(doc.nodes)) if (n.children.includes(id)) return n.id
+  return undefined
+}
+
+/** Ids of a node and all its descendants, parents before children. */
+export function subtreeIds(doc: TemplateDocument, id: string): string[] {
+  const out: string[] = []
+  const seen = new Set<string>()
+  const stack = [id]
+  while (stack.length) {
+    const cur = stack.pop() as string
+    if (seen.has(cur) || !doc.nodes[cur]) continue
+    seen.add(cur)
+    out.push(cur)
+    for (const c of [...doc.nodes[cur].children].reverse()) stack.push(c)
+  }
+  return out
+}
+
+export interface AddNodeInput {
+  parentId: string
+  kind: string
+  index?: number
+  props?: Record<string, unknown>
+  lock?: NodeLock
+  label?: string
+  /** Fixed id for tests and imports; random when omitted. */
+  id?: string
+  random?: () => number
+}
+
+export function addNode(
+  doc: TemplateDocument,
+  input: AddNodeInput,
+): CommandResult & { id: string } {
+  const parent = need(doc, input.parentId)
+  const id = input.id ?? newNodeId(input.random)
+  if (doc.nodes[id]) throw new CommandError(`node id ${id} is already used`)
+  const index = input.index ?? parent.children.length
+  if (index < 0 || index > parent.children.length) throw new CommandError('index out of range')
+  const node: TemplateNode = {
+    id,
+    kind: input.kind,
+    props: input.props ?? {},
+    children: [],
+    styleRefs: [],
+    lock: input.lock ?? 'locked',
+    hidden: {},
+    ...(input.label ? { label: input.label } : {}),
+  }
+  return {
+    id,
+    name: `Add ${input.kind}`,
+    patch: [
+      { op: 'add', path: ['nodes', id], value: node },
+      { op: 'add', path: ['nodes', input.parentId, 'children', index], value: id },
+    ],
+  }
+}
+
+/** Remove a node and its subtree, with everything that belonged only to it. */
+export function removeNode(doc: TemplateDocument, id: string): CommandResult {
+  const node = need(doc, id)
+  if (doc.pages.some((p) => p.root === id)) throw new CommandError('a page root cannot be removed')
+  const parent = parentOf(doc, id)
+  const ops: PatchOp[] = []
+  if (parent) {
+    ops.push({
+      op: 'remove',
+      path: ['nodes', parent, 'children', doc.nodes[parent].children.indexOf(id)],
+    })
+  }
+  const ids = new Set(subtreeIds(doc, id))
+  for (const nid of ids) ops.push({ op: 'remove', path: ['nodes', nid] })
+  // Local style layers, variables and bindings owned by removed nodes go too.
+  for (const [lid, layer] of Object.entries(doc.styleLayers)) {
+    if (layer.type === 'local' && layer.nodeId && ids.has(layer.nodeId)) {
+      ops.push({ op: 'remove', path: ['styleLayers', lid] })
+    }
+  }
+  for (const [vid, v] of Object.entries(doc.variables)) {
+    if (ids.has(v.scope)) ops.push({ op: 'remove', path: ['variables', vid] })
+  }
+  for (const [bid, b] of Object.entries(doc.bindings)) {
+    if (ids.has(b.nodeId)) ops.push({ op: 'remove', path: ['bindings', bid] })
+  }
+  return { name: `Delete ${node.label ?? node.kind}`, patch: ops }
+}
+
+/** Move a node: one transaction touching the old parent, the new parent. */
+export function moveNode(
+  doc: TemplateDocument,
+  id: string,
+  newParentId: string,
+  index: number,
+): CommandResult {
+  const node = need(doc, id)
+  need(doc, newParentId)
+  if (doc.pages.some((p) => p.root === id)) throw new CommandError('a page root cannot be moved')
+  if (new Set(subtreeIds(doc, id)).has(newParentId))
+    throw new CommandError('a node cannot move into itself')
+  const oldParent = parentOf(doc, id)
+  if (!oldParent) throw new CommandError(`node ${id} is not on a page`)
+  const oldIndex = doc.nodes[oldParent].children.indexOf(id)
+  const target = doc.nodes[newParentId].children
+  const maxIndex = oldParent === newParentId ? target.length - 1 : target.length
+  if (index < 0 || index > maxIndex) throw new CommandError('index out of range')
+  if (oldParent === newParentId && oldIndex === index)
+    return { name: `Move ${node.label ?? node.kind}`, patch: [] }
+  return {
+    name: `Move ${node.label ?? node.kind}`,
+    patch: [
+      { op: 'remove', path: ['nodes', oldParent, 'children', oldIndex] },
+      { op: 'add', path: ['nodes', newParentId, 'children', index], value: id },
+    ],
+  }
+}
+
+export function setProp(
+  doc: TemplateDocument,
+  id: string,
+  prop: string,
+  value: unknown,
+  mergeKey?: string,
+): CommandResult {
+  const node = need(doc, id)
+  const has = Object.prototype.hasOwnProperty.call(node.props, prop)
+  return {
+    name: `Set ${prop}`,
+    mergeKey: mergeKey ?? undefined,
+    patch: [{ op: has ? 'replace' : 'add', path: ['nodes', id, 'props', prop], value }],
+  }
+}
+
+export function removeProp(doc: TemplateDocument, id: string, prop: string): CommandResult {
+  const node = need(doc, id)
+  if (!Object.prototype.hasOwnProperty.call(node.props, prop))
+    throw new CommandError(`prop ${prop} is not set`)
+  return { name: `Reset ${prop}`, patch: [{ op: 'remove', path: ['nodes', id, 'props', prop] }] }
+}
+
+export function setLock(doc: TemplateDocument, id: string, lock: NodeLock): CommandResult {
+  need(doc, id)
+  if (!NODE_LOCKS.includes(lock)) throw new CommandError(`unknown lock ${lock}`)
+  return {
+    name: `Mark ${lock}`,
+    patch: [{ op: 'replace', path: ['nodes', id, 'lock'], value: lock }],
+  }
+}
+
+export function setLabel(doc: TemplateDocument, id: string, label: string): CommandResult {
+  const node = need(doc, id)
+  const clean = label.trim()
+  const path = ['nodes', id, 'label']
+  return {
+    name: 'Rename',
+    mergeKey: `label:${id}`,
+    patch: clean
+      ? [{ op: node.label === undefined ? 'add' : 'replace', path, value: clean }]
+      : node.label === undefined
+        ? []
+        : [{ op: 'remove', path }],
+  }
+}
+
+export function setHidden(
+  doc: TemplateDocument,
+  id: string,
+  breakpointId: string,
+  hidden: boolean,
+): CommandResult {
+  need(doc, id)
+  if (!doc.breakpoints.some((b) => b.id === breakpointId))
+    throw new CommandError(`unknown breakpoint ${breakpointId}`)
+  const has = breakpointId in doc.nodes[id].hidden
+  const path = ['nodes', id, 'hidden', breakpointId]
+  if (!hidden) {
+    return { name: 'Show', patch: has ? [{ op: 'remove', path }] : [] }
+  }
+  return { name: 'Hide', patch: [{ op: has ? 'replace' : 'add', path, value: true }] }
+}
+
+/** Add or replace one declaration on a node's local layer, creating the layer when needed. */
+export function setDeclaration(
+  doc: TemplateDocument,
+  id: string,
+  decl: Declaration,
+): CommandResult {
+  const node = need(doc, id)
+  const problem = validateDeclaration(decl)
+  if (problem) throw new CommandError(problem)
+  if (decl.breakpoint && !doc.breakpoints.some((b) => b.id === decl.breakpoint)) {
+    throw new CommandError(`unknown breakpoint ${decl.breakpoint}`)
+  }
+  const existing = node.styleRefs.map((r) => doc.styleLayers[r]).find((l) => l?.type === 'local')
+  if (!existing) {
+    const lid = `local-${id.slice(0, 12)}`
+    if (doc.styleLayers[lid]) throw new CommandError(`style layer ${lid} already exists`)
+    return {
+      name: `Style ${decl.property}`,
+      patch: [
+        {
+          op: 'add',
+          path: ['styleLayers', lid],
+          value: { id: lid, type: 'local', nodeId: id, declarations: [decl] },
+        },
+        { op: 'add', path: ['nodes', id, 'styleRefs', node.styleRefs.length], value: lid },
+      ],
+    }
+  }
+  const i = existing.declarations.findIndex(
+    (d) =>
+      d.property === decl.property &&
+      d.breakpoint === decl.breakpoint &&
+      (d.state ?? 'default') === (decl.state ?? 'default'),
+  )
+  const base = ['styleLayers', existing.id, 'declarations']
+  return {
+    name: `Style ${decl.property}`,
+    mergeKey: `style:${id}:${decl.property}:${decl.breakpoint ?? ''}:${decl.state ?? 'default'}`,
+    patch:
+      i >= 0
+        ? [{ op: 'replace', path: [...base, i], value: decl }]
+        : [{ op: 'add', path: [...base, existing.declarations.length], value: decl }],
+  }
+}
+
+/** Reorder a node's style layers; the list shown is exactly the merge order. */
+export function reorderStyleRefs(
+  doc: TemplateDocument,
+  id: string,
+  from: number,
+  to: number,
+): CommandResult {
+  const node = need(doc, id)
+  const n = node.styleRefs.length
+  if (from < 0 || from >= n || to < 0 || to >= n) throw new CommandError('index out of range')
+  if (from === to) return { name: 'Reorder styles', patch: [] }
+  const ref = node.styleRefs[from]
+  return {
+    name: 'Reorder styles',
+    patch: [
+      { op: 'remove', path: ['nodes', id, 'styleRefs', from] },
+      { op: 'add', path: ['nodes', id, 'styleRefs', to], value: ref },
+    ],
+  }
+}
+
+export function setTemplateTitle(doc: TemplateDocument, title: string): CommandResult {
+  const clean = title.trim()
+  if (!clean) throw new CommandError('title cannot be empty')
+  return {
+    name: 'Rename template',
+    mergeKey: 'title',
+    patch: [{ op: 'replace', path: ['title'], value: clean }],
+  }
+}

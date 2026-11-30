@@ -23,6 +23,7 @@ export type SegmentKind =
   | 'mermaid'
   | 'math'
   | 'footnote'
+  | 'table'
   | 'paragraph'
 
 export interface Segment {
@@ -42,9 +43,21 @@ const HEADING_RE = /^(#{1,6})\s+\S/
 const HR_RE = /^\s{0,3}([-*_])(?:\s*\1){2,}\s*$/
 const LIST_RE = /^(\s*)([-*+]|\d{1,9}[.)])\s+(\[[ xX]\]\s+)?(.*)$/
 const FOOTNOTE_RE = /^\[\^([^\]\s]+)\]:\s?(.*)$/
+/** The row under a table header: dashes with optional colons, split by pipes. */
+const TABLE_DELIM_RE = /^\s{0,3}\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$/
 
 function normalize(md: string): string {
   return md.replace(/\r\n?/g, '\n')
+}
+
+/** True when `lines[j]` is a header row and `lines[j + 1]` is the delimiter row under it. */
+function isTableStart(lines: readonly string[], j: number): boolean {
+  const head = lines[j]
+  const delim = lines[j + 1]
+  if (head === undefined || delim === undefined) return false
+  if (!head.includes('|') || !delim.includes('|')) return false
+  if (!delim.includes('-')) return false
+  return TABLE_DELIM_RE.test(delim)
 }
 
 function isSpecialStart(line: string): boolean {
@@ -133,8 +146,14 @@ export function splitSegments(md: string): Segment[] {
       push(1, list[3] ? 'task' : 'list')
       continue
     }
+    if (isTableStart(lines, i)) {
+      let j = i + 1
+      while (j < lines.length && lines[j]!.includes('|') && lines[j]!.trim() !== '') j++
+      push(j - i, 'table')
+      continue
+    }
     let j = i + 1
-    while (j < lines.length && !isSpecialStart(lines[j]!)) j++
+    while (j < lines.length && !isSpecialStart(lines[j]!) && !isTableStart(lines, j)) j++
     push(j - i, 'paragraph')
   }
   return out
@@ -225,6 +244,71 @@ export function parseFence(source: string): { info: string; code: string } {
   const last = rest[rest.length - 1]?.trim() ?? ''
   if (rest.length > 0 && /^[`~]{3,}$/.test(last)) rest.pop()
   return { info, code: rest.join('\n') }
+}
+
+/** Column alignment as written in the delimiter row; null when the column has no colon. */
+export type TableAlign = 'start' | 'center' | 'end' | null
+
+export interface TableParts {
+  header: string[]
+  align: TableAlign[]
+  rows: string[][]
+}
+
+/** Split one table line into cells, dropping the outer pipes and keeping escaped ones. */
+function tableCells(line: string): string[] {
+  const trimmed = line.trim().replace(/^\|/, '').replace(/\|$/, '')
+  const cells: string[] = []
+  let cell = ''
+  for (let k = 0; k < trimmed.length; k++) {
+    const ch = trimmed[k]!
+    if (ch === '\\' && trimmed[k + 1] === '|') {
+      cell += '|'
+      k++
+      continue
+    }
+    if (ch === '|') {
+      cells.push(cell.trim())
+      cell = ''
+      continue
+    }
+    cell += ch
+  }
+  cells.push(cell.trim())
+  return cells
+}
+
+/**
+ * Header, alignment and body rows of a Markdown table segment. Null when the segment is not a table
+ * (no delimiter row). Rows shorter than the header are padded, longer rows are cut, so the drawing
+ * never shifts a column.
+ */
+export function parseTable(source: string): TableParts | null {
+  const lines = normalize(source)
+    .split('\n')
+    .filter((l) => l.trim() !== '')
+  if (lines.length < 2) return null
+  const delim = lines[1]!
+  if (!TABLE_DELIM_RE.test(delim) || !delim.includes('-')) return null
+  const header = tableCells(lines[0]!)
+  const align = tableCells(delim).map((c): TableAlign => {
+    const start = c.startsWith(':')
+    const end = c.endsWith(':')
+    if (start && end) return 'center'
+    if (end) return 'end'
+    if (start) return 'start'
+    return null
+  })
+  const width = Math.max(header.length, align.length)
+  const rows = lines.slice(2).map((l) => {
+    const cells = tableCells(l)
+    return Array.from({ length: width }, (_, k) => cells[k] ?? '')
+  })
+  return {
+    header: Array.from({ length: width }, (_, k) => header[k] ?? ''),
+    align: Array.from({ length: width }, (_, k) => align[k] ?? null),
+    rows,
+  }
 }
 
 // ─── Triggers ───────────────────────────────────────────────────────────────

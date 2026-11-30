@@ -13,7 +13,9 @@ import { Bold, FileText, Heading, Link2, List, Pickaxe, Save } from 'lucide-reac
 // subpath import (NOT the barrel) — keeps the client bundle free of the AI/db graph
 import { SUPERTAG_TEMPLATES, cornellLayout } from '@learning-hub/core/notes'
 import type { SupertagKey } from '@learning-hub/core/notes'
+import { createTranslator } from '@learning-hub/core'
 import { apiGet, apiSend } from '@/lib/transport'
+import { useStoredSetting } from '@/lib/settings-store'
 import { Callout, EmptyState, IconButton, PageHeader, RelatedPanel, Skeleton } from '@/ui'
 import {
   AlertDialog,
@@ -187,6 +189,8 @@ export default function NotesPage() {
   }
 
   const bullets = useMemo(() => detail?.bullets ?? [], [detail])
+  const locale = useStoredSetting<string>('language.locale')
+  const { t } = createTranslator(locale)
   const backlinks = useMemo(() => detail?.backlinks ?? [], [detail])
 
   return (
@@ -196,10 +200,7 @@ export default function NotesPage() {
           foundation). SSR-safe — the motion components render the final state
           server-side and animate client-side only when motionOK() allows. */}
       <ClayIn>
-        <PageHeader
-          title="Notes"
-          subtitle="Markdown notes with supertags, Cornell layouts, and backlinks."
-        />
+        <PageHeader title={t('editor.notes.title')} subtitle={t('editor.notes.subtitle')} />
       </ClayIn>
       <Reveal>
         <div className="grid gap-4 lg:grid-cols-[240px_1fr_220px]">
@@ -209,10 +210,10 @@ export default function NotesPage() {
               disabled={createNote.isPending}
               onClick={() => editor.requestNavigation({ kind: 'new' })}
             >
-              New note
+              {t('editor.notes.new')}
             </button>
             {listFailed ? (
-              <Callout tone="danger" title="Couldn't load notes">
+              <Callout tone="danger" title={t('editor.notes.loadFailed')}>
                 <button className="underline underline-offset-2" onClick={() => void refetchList()}>
                   Retry
                 </button>
@@ -224,8 +225,11 @@ export default function NotesPage() {
                 <Skeleton className="h-9 w-3/5" />
               </div>
             ) : (list?.notes ?? []).length === 0 ? (
-              <EmptyState icon={<FileText className="h-7 w-7" />} title="No notes yet">
-                Create your first note with the button above.
+              <EmptyState
+                icon={<FileText className="h-7 w-7" />}
+                title={t('editor.notes.emptyTitle')}
+              >
+                {t('editor.notes.emptyBody')}
               </EmptyState>
             ) : (
               <Stagger className="space-y-1">
@@ -246,14 +250,17 @@ export default function NotesPage() {
 
           <section className="space-y-3">
             {activeId == null ? (
-              <EmptyState icon={<FileText className="h-8 w-8" />} title="No note selected">
-                Pick a note from the list, or create a new one.
+              <EmptyState
+                icon={<FileText className="h-8 w-8" />}
+                title={t('editor.notes.noneTitle')}
+              >
+                {t('editor.notes.noneBody')}
               </EmptyState>
             ) : detailFailed ? (
-              <Callout tone="danger" title="Could not load this note">
-                <p>The saved note could not be loaded. Unsaved edits, if any, stay in this page.</p>
+              <Callout tone="danger" title={t('editor.notes.detailFailed')}>
+                <p>{t('editor.notes.detailFailedBody')}</p>
                 <button className="btn-ghost" onClick={() => void refetchDetail()}>
-                  Retry note
+                  {t('editor.notes.retry')}
                 </button>
                 <button
                   className="btn-ghost"
@@ -273,71 +280,73 @@ export default function NotesPage() {
                 <div className="panel space-y-3">
                   <p role="status" aria-live="polite">
                     {editor.state.saving
-                      ? 'Saving…'
+                      ? t('editor.notes.statusSaving')
                       : editor.dirty
-                        ? 'Unsaved changes'
+                        ? t('editor.notes.statusUnsaved')
                         : editor.state.saved
-                          ? 'Saved'
-                          : 'No unsaved changes'}
+                          ? t('editor.notes.statusSaved')
+                          : t('editor.notes.statusClean')}
                   </p>
                   {editor.state.error && (
                     <p role="alert">
-                      Save failed: {editor.state.error}. Your edits are still here. Use Save to
-                      retry.
+                      {t('editor.notes.saveFailed', { error: editor.state.error })}
                     </p>
                   )}
                   {editor.state.remote && (
                     <div className="rounded-lg border border-amber-500 p-3">
-                      <p>
-                        Newer saved content was loaded in the background. Your unsaved edits were
-                        kept. Saving will overwrite the saved note without a server revision check.
-                      </p>
+                      <p>{t('editor.notes.conflict')}</p>
                       <button
                         className="btn-ghost"
                         onClick={() => editor.dispatch({ type: 'reload' })}
                       >
-                        Discard edits and load saved content
+                        {t('editor.notes.conflictReload')}
                       </button>
                     </div>
                   )}
                   <input
                     ref={titleInput}
-                    aria-label="Note title"
+                    aria-label={t('editor.notes.titleLabel')}
                     className="input text-lg font-semibold"
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
                   />
                   <div className="flex flex-wrap items-center gap-1">
-                    <IconButton label="Bold" onClick={() => wrapSelection('**')}>
+                    <IconButton label={t('editor.notes.bold')} onClick={() => wrapSelection('**')}>
                       <Bold className="h-4 w-4" />
                     </IconButton>
-                    <IconButton label="Heading" onClick={() => setContent((c) => `${c}\n## `)}>
+                    <IconButton
+                      label={t('editor.notes.heading')}
+                      onClick={() => setContent((c) => `${c}\n## `)}
+                    >
                       <Heading className="h-4 w-4" />
                     </IconButton>
-                    <IconButton label="Wikilink" onClick={() => setContent((c) => `${c}[[title]]`)}>
+                    <IconButton
+                      label={t('editor.notes.wikilink')}
+                      onClick={() => setContent((c) => `${c}[[title]]`)}
+                    >
                       <Link2 className="h-4 w-4" />
                     </IconButton>
-                    <IconButton label="Bullet" onClick={() => setContent((c) => `${c}\n- `)}>
+                    <IconButton
+                      label={t('editor.notes.bullet')}
+                      onClick={() => setContent((c) => `${c}\n- `)}
+                    >
                       <List className="h-4 w-4" />
                     </IconButton>
-                    <IconButton
-                      label="Mine cards from this note"
-                      onClick={() => setMineText(content)}
-                    >
+                    <IconButton label={t('editor.notes.mine')} onClick={() => setMineText(content)}>
                       <Pickaxe className="h-4 w-4" />
                     </IconButton>
-                    <IconButton label="Paste text and mine cards" onClick={() => setMineText('')}>
+                    <IconButton label={t('editor.notes.paste')} onClick={() => setMineText('')}>
                       <Pickaxe className="h-4 w-4 opacity-50" />
                     </IconButton>
                     <select
                       className="input ml-auto w-40 text-xs"
-                      aria-label="Note supertag"
+                      aria-label={t('editor.notes.supertagLabel')}
                       value={supertag}
                       onChange={(e) =>
                         e.target.value && applySupertag(e.target.value as SupertagKey)
                       }
                     >
-                      <option value="">Supertag…</option>
+                      <option value="">{t('editor.notes.supertagPlaceholder')}</option>
                       {Object.values(SUPERTAG_TEMPLATES).map((t) => (
                         <option key={t.key} value={t.key}>
                           {t.emoji} {t.name}
@@ -349,18 +358,18 @@ export default function NotesPage() {
                       onClick={() => void editor.saveNow()}
                       disabled={!!editor.state.saving}
                     >
-                      <Save className="h-4 w-4" /> Save
+                      <Save className="h-4 w-4" /> {t('editor.notes.save')}
                     </button>
                     <button
                       className="btn-ghost text-xs text-danger-text"
                       disabled={!!editor.state.saving}
                       onClick={() => setDeleteId(activeId)}
                     >
-                      Delete
+                      {t('editor.notes.delete')}
                     </button>
                   </div>
                   <textarea
-                    aria-label="Note content"
+                    aria-label={t('editor.notes.contentLabel')}
                     className="input min-h-[40vh] font-mono text-sm"
                     value={content}
                     onChange={(e) => setContent(e.target.value)}
@@ -370,7 +379,8 @@ export default function NotesPage() {
                 {supertag && SUPERTAG_TEMPLATES[supertag as SupertagKey] && (
                   <div className="panel space-y-2">
                     <div className="label">
-                      Supertag fields — {SUPERTAG_TEMPLATES[supertag as SupertagKey].name}
+                      {t('editor.notes.supertagFields')} —{' '}
+                      {SUPERTAG_TEMPLATES[supertag as SupertagKey].name}
                     </div>
                     {Object.entries(SUPERTAG_TEMPLATES[supertag as SupertagKey].fields).map(
                       ([field, placeholder]) => (
@@ -378,7 +388,7 @@ export default function NotesPage() {
                           <span className="w-28 shrink-0 text-xs text-tertiary">{field}</span>
                           <input
                             className="input text-sm"
-                            aria-label={`Note field ${field}`}
+                            aria-label={t('editor.notes.fieldLabel', { field })}
                             placeholder={placeholder}
                             value={fields[field] ?? ''}
                             onChange={(e) => setFields((f) => ({ ...f, [field]: e.target.value }))}
@@ -390,11 +400,9 @@ export default function NotesPage() {
                 )}
 
                 <div className="panel space-y-2">
-                  <div className="label">Bullets — any bullet can BE a card</div>
+                  <div className="label">{t('editor.notes.bullets')}</div>
                   {bullets.length === 0 && (
-                    <p className="text-sm text-tertiary">
-                      No bullets yet — write "- something" and save.
-                    </p>
+                    <p className="text-sm text-tertiary">{t('editor.notes.bulletsEmpty')}</p>
                   )}
                   {bullets.map((b) => (
                     <div key={b.id} className="flex items-center gap-2 text-sm">
@@ -407,14 +415,14 @@ export default function NotesPage() {
                           onClick={() => bulletToCard.mutate(b)}
                           disabled={bulletToCard.isPending}
                         >
-                          → card
+                          {t('editor.notes.toCard')}
                         </button>
                       )}
                     </div>
                   ))}
                   {bulletToCard.isError && (
                     <p className="text-xs text-status-warning-text">
-                      Card service not reachable (/api/cards/bullet may not be deployed yet).
+                      {t('editor.notes.cardService')}
                     </p>
                   )}
                 </div>
@@ -424,9 +432,9 @@ export default function NotesPage() {
 
           <aside className="space-y-3">
             <div className="panel">
-              <div className="label mb-2">Backlinks</div>
+              <div className="label mb-2">{t('editor.notes.backlinks')}</div>
               {backlinks.length === 0 && (
-                <p className="text-xs text-tertiary">Nothing links here yet.</p>
+                <p className="text-xs text-tertiary">{t('editor.notes.backlinksEmpty')}</p>
               )}
               {backlinks.map((b) => (
                 <button
@@ -456,7 +464,7 @@ export default function NotesPage() {
           />
         </div>
       </Reveal>
-      {createNote.isError && <p role="alert">Could not create note. Try New note again.</p>}
+      {createNote.isError && <p role="alert">{t('editor.notes.createFailed')}</p>}
       <UnsavedNoteDialog
         open={editor.state.pending !== null}
         saving={!!editor.state.saving}
@@ -474,21 +482,18 @@ export default function NotesPage() {
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete note?</AlertDialogTitle>
-            <AlertDialogDescription>
-              Permanently removes “{active?.title ?? 'this note'}” and its bullets. Backlinks
-              pointing here will disappear.
-            </AlertDialogDescription>
+            <AlertDialogTitle>{t('editor.notes.deleteTitle')}</AlertDialogTitle>
+            <AlertDialogDescription>{t('editor.notes.deleteBody')}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Keep it</AlertDialogCancel>
+            <AlertDialogCancel>{t('editor.notes.deleteCancel')}</AlertDialogCancel>
             <AlertDialogAction
               variant="destructive"
               onClick={() => {
                 if (deleteId !== null) deleteNote.mutate(deleteId)
               }}
             >
-              Delete note
+              {t('editor.notes.deleteConfirm')}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

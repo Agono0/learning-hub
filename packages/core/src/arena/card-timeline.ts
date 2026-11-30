@@ -7,6 +7,14 @@
  */
 import { analyzeCardPerformance, type CardArenaStats, type NemesisGradeEntry } from './nemesis'
 
+/**
+ * The settled grade-log window every arena insight route reads (ARN-302).
+ * The nemesis ranking and the per-card timeline MUST read the same window:
+ * the header above promises the two views can never disagree, and they can
+ * only keep that promise over one shared slice of the log.
+ */
+export const ARENA_GRADE_LOG_WINDOW = 200
+
 export interface CardTimelineAttempt {
   /** 1-based index of the settled run (oldest = 1) this attempt happened in. */
   run: number
