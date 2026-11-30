@@ -237,13 +237,8 @@ import * as pagesIdGraph from '../server/handlers/pages/[id]/graph/route'
 import * as pagesIdMentions from '../server/handlers/pages/[id]/mentions/route'
 import * as pagesIdLinks from '../server/handlers/pages/[id]/links/route'
 import * as pagesIdAnchors from '../server/handlers/pages/[id]/anchors/route'
-import * as linkIndexDiagnostics from '../server/handlers/link-index/diagnostics/route'
 import * as backupRun from '../server/handlers/backup/run/route'
 import * as backupRestorePlan from '../server/handlers/backup/restore-plan/route'
-import * as pagesGraphInsights from '../server/handlers/pages/graph/insights/route'
-import * as pagesGraphExport from '../server/handlers/pages/graph/export/route'
-import * as pagesLearningPath from '../server/handlers/pages/learning-path/route'
-import * as pagesBottlenecks from '../server/handlers/pages/learning-path/bottlenecks/route'
 import * as pagesMove from '../server/handlers/pages/[id]/move/route'
 import * as pagesRestore from '../server/handlers/pages/[id]/restore/route'
 import * as pagesHistory from '../server/handlers/pages/[id]/history/route'
@@ -941,17 +936,12 @@ add('databases/[id]/cells', databaseCellsRoute)
 
 add('databases/[id]/chart', databaseChartRoute)
 
-add('link-index/diagnostics', linkIndexDiagnostics)
 
 add('backup/run', backupRun)
 add('backup/restore-plan', backupRestorePlan)
 
-add('pages/graph/insights', pagesGraphInsights)
 
-add('pages/graph/export', pagesGraphExport)
 
-add('pages/learning-path', pagesLearningPath)
-add('pages/learning-path/bottlenecks', pagesBottlenecks)
 // L6: pasted markdown list bulk create (spec 17.76).
 import * as tasksPaste from '../server/handlers/tasks/paste/route'
 add('tasks/paste', tasksPaste)
