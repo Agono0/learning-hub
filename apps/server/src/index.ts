@@ -25,6 +25,7 @@ import { loadConfig } from './config'
 import { isLoopbackBind, readGuardConfig, withGuard } from './guard'
 import { dispatch, routes } from './routes'
 import { setupWebhooks } from './webhooks'
+import { setupAutomations } from './automation-runtime'
 
 /** Boot the server: load plugins, wire webhooks, then listen. */
 async function main(): Promise<void> {
@@ -40,6 +41,8 @@ async function main(): Promise<void> {
   await loadPlugins(['plugins'])
 
   const webhooks = setupWebhooks(process.env.LEARNING_HUB_WEBHOOKS)
+  // Stored webhooks, automation rules and their sweeps (lane L7).
+  const automations = setupAutomations()
 
   const guard = { ...readGuardConfig(process.env), exposed: !isLoopbackBind(config.host) }
   if (guard.exposed && !guard.token) {
@@ -71,7 +74,7 @@ async function main(): Promise<void> {
 
   server.listen(config.port, config.host, () => {
     console.log(
-      `[server] learning-hub REST API on http://${config.host}:${config.port} (${routes.length} routes, ${webhooks.subscribed} webhook(s))`,
+      `[server] learning-hub REST API on http://${config.host}:${config.port} (${routes.length} routes, ${webhooks.subscribed} webhook(s), ${automations.subscribed} automation event(s))`,
     )
   })
 
