@@ -506,6 +506,7 @@ export function TemplateEditor({
             onSelect={setSelected}
             t={t}
             reducedMotion={reducedMotion}
+            showBindingErrors
           />
         </div>
       </div>

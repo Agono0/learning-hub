@@ -83,7 +83,7 @@ Repo checked at branch head `docs/product-spec-1`. Template: `../00-entry-templa
   - [x] Token import lists skipped types. (AS-BUILT: `packages/core/tests/template-token-import.test.ts`; UI in the editor header shows skipped paths and types.)
 - **Test plan:** unit (merge, per-breakpoint, per-state), property test (merge is deterministic), import fixture test.
 - **Sources:** Webstudio's "style sources" idea (tokens, local styles, tag styles merged in listed order) and typed CSS values: architecture article and https://docs.webstudio.is/university/foundations/design-tokens (verified). Community token format import: same design tokens page says Webstudio imports it (verified). Our schema is our own.
-- **Baseline:** `[~]` built on this branch with 1 acceptance item(s) still open.
+- **Baseline:** `[~]` built on this branch; binding picker UI still open.
 - **Arabic and RTL:** Style properties use logical names (inline-start, inline-end, block-start). A physical property (left, right) is not in the allowed list (VTB-121), so a template cannot break mirroring.
 
 ### VTB-121 Allowed style properties
@@ -236,10 +236,10 @@ Repo checked at branch head `docs/product-spec-1`. Template: `../00-entry-templa
   - [x] Scope: a variable is visible in children and not in the parent. (`template-doc-bindings.test.ts`.)
   - [x] Expression limits enforced, over-limit gives the error value. (`template-doc-bindings.test.ts` step and depth limits, plus the property test.)
   - [x] Type mismatch rejected at validation. (`template-doc-bindings.test.ts` type inference rejects mismatches.)
-  - [ ] Runtime failure shows the fallback to a learner.
+  - [x] Runtime failure shows the fallback to a learner. (AS-BUILT: `resolveNodeBindings` + `TemplateRender` data env; learner sees only the fallback, the builder gets a dashed amber mark with the error code. `apps/web/tests/template-render-bindings.test.ts`.)
 - **Test plan:** unit (expression evaluator, scope), property test (no expression escapes the step limit), UI (binding picker).
 - **Sources:** Webstudio documents variables scoped to an instance and its children, and says they are different from style variables (https://docs.webstudio.is/university/foundations/variables, verified). The closed expression set and the data source registry are our design, chosen because of the no-remote-code rule.
-- **Baseline:** `[~]` built on this branch with 1 acceptance item(s) still open.
+- **Baseline:** `[~]` built on this branch; binding picker UI still open.
 - **Arabic and RTL:** `format` uses locale numerals and calendar from the learner settings (see `13-settings-i18n/`). The expression result for a date or number is formatted at render.
 
 ### VTB-150 Slots and reusable parts

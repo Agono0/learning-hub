@@ -2,11 +2,13 @@ import React, { type CSSProperties, type ReactNode } from 'react'
 import {
   isPartInstance,
   readPartInstanceProps,
+  resolveNodeBindings,
   resolveNodeStyle,
   resolvedToCss,
   type TemplateDocument,
   languageDirection,
   type TemplateNode,
+  type Value,
 } from '@learning-hub/core/template-doc'
 import {
   isHiddenAt,
@@ -16,6 +18,7 @@ import {
   readNodeActions,
   readNodeMotion,
   type NodeAction,
+  type SourceResult,
 } from '@learning-hub/core/template-runtime'
 
 /** kebab-case declaration names become React style keys. Custom properties are never produced. */
@@ -42,6 +45,15 @@ export interface TemplateRenderProps {
   reducedMotion?: boolean
   /** Learner mode: run a node's tap action (VTB-320). Absent in the builder preview. */
   onRunAction?: (nodeId: string, action: NodeAction) => void
+  /** Data a learner's page may read; bindings evaluate against it (VTB-140). */
+  data?: {
+    variables?: Record<string, Value>
+    source?: (id: string, args: Record<string, string | number | boolean>) => SourceResult
+    formatNumber?: (n: number, kind: 'number' | 'percent') => string
+    formatDate?: (iso: string) => string
+  }
+  /** Builder only: mark nodes whose binding fell back, with the error code (rule 6). */
+  showBindingErrors?: boolean
 }
 
 const TONE: Record<string, string> = {
@@ -53,13 +65,17 @@ const TONE: Record<string, string> = {
 function Widget({
   node,
   t,
+  bound,
   children,
 }: {
   node: TemplateNode
   t: TemplateRenderProps['t']
+  /** Bound props win over the node's own values (VTB-140). */
+  bound?: Record<string, unknown>
   children: ReactNode
 }) {
-  const p = (name: string) => propValue(node.kind, node.props, name)
+  const p = (name: string) =>
+    bound && name in bound ? bound[name] : propValue(node.kind, node.props, name)
   switch (node.kind) {
     case 'box':
       return (
@@ -161,11 +177,19 @@ export function TemplateRender({
   t,
   reducedMotion = false,
   onRunAction,
+  data,
+  showBindingErrors = false,
 }: TemplateRenderProps) {
   const page = doc.pages.find((p) => p.id === pageId) ?? doc.pages[0]
   if (!page) return null
   // The template's own language picks the page direction, so an Arabic template previews
   // mirrored in the builder and for the learner (VTB-220).
+  const env = {
+    variables: data?.variables ?? {},
+    source: data?.source ?? (() => ({ status: 'error' }) as SourceResult),
+    formatNumber: data?.formatNumber,
+    formatDate: data?.formatDate,
+  }
   const seen = new Set<string>()
   /** Instance overrides and slot fills in force while drawing inside a part (VTB-150). */
   interface PartScope {
@@ -186,11 +210,20 @@ export function TemplateRender({
     const motionClasses = motionClass(motion, reducedMotion)
     const motionInline = motionStyle(motion, reducedMotion)
     const selected = selectedId === id
+    // A failed binding draws its fallback; only the builder is told why (VTB-140 rule 6).
+    const bound = resolveNodeBindings(doc, id, env)
     return (
       <div
         key={id}
         data-node-id={id}
         data-selected={selected || undefined}
+        data-binding-error={
+          showBindingErrors && Object.keys(bound.errors).length > 0
+            ? Object.entries(bound.errors)
+                .map(([prop, code]) => `${prop}:${code}`)
+                .join(',')
+            : undefined
+        }
         style={{ ...style, ...motionInline }}
         onClick={
           onSelect
@@ -226,6 +259,9 @@ export function TemplateRender({
                     : 'outline-transparent hover:outline-(--hub-border-strong)'
                 }`
               : undefined,
+            showBindingErrors && Object.keys(bound.errors).length > 0
+              ? 'outline-2 outline-dashed outline-amber-500/70'
+              : undefined,
             motionClasses,
           ]
             .filter(Boolean)
@@ -254,7 +290,7 @@ export function TemplateRender({
             })
           }
           return (
-            <Widget node={{ ...node, props }} t={t}>
+            <Widget node={{ ...node, props }} t={t} bound={bound.values}>
               {node.children.map((c) => draw(c, scope))}
             </Widget>
           )

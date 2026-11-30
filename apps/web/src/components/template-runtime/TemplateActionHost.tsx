@@ -12,7 +12,7 @@ import {
 } from '@learning-hub/core/template-runtime/actions'
 import type { TemplateDocument } from '@learning-hub/core/template-doc'
 import { Button, Callout } from '@/ui'
-import { TemplateRender } from './TemplateRender'
+import { TemplateRender, type TemplateRenderProps } from './TemplateRender'
 import { rememberConfirmedLink, runAction, type ActionContext } from './action-runner'
 
 export interface TemplateActionHostProps {
@@ -27,6 +27,8 @@ export interface TemplateActionHostProps {
     tags?: readonly string[]
     blueprints?: readonly string[]
   }
+  /** Data a learner's page may read; bindings fall back when a source fails (VTB-140). */
+  data?: TemplateRenderProps['data']
 }
 
 export function TemplateActionHost({
@@ -36,6 +38,7 @@ export function TemplateActionHost({
   pageId,
   reducedMotion = false,
   dependencies,
+  data,
 }: TemplateActionHostProps) {
   const [current, setCurrent] = useState<string | undefined>(pageId)
   const [pending, setPending] = useState<{ url: string } | null>(null)
@@ -101,6 +104,7 @@ export function TemplateActionHost({
         pageId={current}
         t={t}
         reducedMotion={reducedMotion}
+        data={data}
         onRunAction={run}
       />
     </div>
