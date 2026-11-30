@@ -165,6 +165,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** the marks follow interface direction.
 
 ### CPS-007 Reset one layer, not everything
+
 - **Parent / sub-features:** CPS-001.
 - **What it does:** Reset one layer. The only settings store today is one row for the account with flat columns, so reset has a clear meaning only for the account row; the other layers wait for CPS-001 storage.
 - **Rules and edge cases:**
@@ -192,6 +193,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** The confirmation follows interface direction and keeps setting names and numbers in left to right runs inside Arabic text (needs a visual test).
 
 ### CPS-008 When two layers disagree about a tag
+
 - **Parent / sub-features:** CPS-001.
 - **What it does:** Tag union across settings layers. Today a card has a plain list of tag strings with no uniqueness, no folding and no tag table; the layers do not exist yet (one settings row holds account values). The union rule is built on that list.
 - **Rules and edge cases:**
@@ -220,4 +222,3 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Sources:** `packages/db/src/schema.ts` (`cards.tags` at line 131, `userSettings` at line 1274, `taskTags` at line 2227) and `apps/web/src/server/handlers/cards/route.ts` (the `tags` filter, lines 55 to 78, and the create body, lines 32 to 97); everything stated as stored is read from these files, none of it was run; the fold per ARS-001 is our design.
 - **Baseline:** `[ ]` no union exists; card tags are an unconstrained string list filtered by exact match (read), the layers have no storage, and there is no card tag registry.
 - **Arabic and RTL:** The exact match filter means an Arabic tag typed with and without diacritics is two tags today (by reading, not run); the fold fixes the union but the filter needs the same fold to find the cards.
-
