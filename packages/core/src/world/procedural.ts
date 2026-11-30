@@ -206,3 +206,16 @@ export function getDecorPlacements(
   }
   return out
 }
+
+/**
+ * Where the `index`th planted tree stands when the caller gives no position
+ * (spec 07/MKT-39403): a golden angle spiral, radius 4 + sqrt(index) * 2.5, kept
+ * inside the grass radius. The index is the count of ALL plots, so tree 51 and
+ * on no longer share the 50th tree's spot.
+ */
+export function plotSpiralPosition(index: number): { x: number; z: number } {
+  const i = Math.max(0, Math.floor(index))
+  const angle = (i * 137.5 * Math.PI) / 180
+  const radius = Math.min(18.5, 4 + Math.sqrt(i) * 2.5)
+  return { x: Math.cos(angle) * radius, z: Math.sin(angle) * radius }
+}

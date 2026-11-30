@@ -8,6 +8,7 @@ import {
   DECOR_MIN_GAP,
   getDecorPlacement,
   getDecorPlacements,
+  plotSpiralPosition,
   marketItemSchema,
   sha256Hex,
   verifyFocusSessionForCoins,
@@ -296,5 +297,20 @@ describe('focus claim ceilings (spec 07/MKT-39200)', () => {
     })
     expect(r.valid).toBe(true)
     expect(r.coinsAwarded).toBe(30)
+  })
+})
+
+describe('plotSpiralPosition (spec 07/MKT-39403)', () => {
+  it('gives 60 trees 60 different spots, none past the grass', () => {
+    const seen = new Set<string>()
+    for (let i = 0; i < 60; i++) {
+      const p = plotSpiralPosition(i)
+      seen.add(`${p.x.toFixed(3)},${p.z.toFixed(3)}`)
+      expect(Math.hypot(p.x, p.z)).toBeLessThanOrEqual(19)
+    }
+    expect(seen.size).toBe(60)
+  })
+  it('keeps the first spots as the route had them', () => {
+    expect(plotSpiralPosition(0)).toEqual({ x: 4, z: 0 })
   })
 })

@@ -3,7 +3,8 @@
  */
 import { queryLimit } from '@/lib/query-params'
 import { z } from 'zod'
-import { addForestPlot, getForestPlots, getUserAvatar } from '@learning-hub/db'
+import { addForestPlot, countForestPlots, getForestPlots, getUserAvatar } from '@learning-hub/db'
+import { plotSpiralPosition } from '@learning-hub/core/world'
 import { readJson, withRoute } from '@/lib/api'
 
 const addPlotSchema = z.object({
@@ -40,12 +41,7 @@ export const POST = withRoute(async (req: Request) => {
   }
 
   // If coordinates not specified, place procedurally around diorama circle
-  const existing = getForestPlots('default', 50)
-  const index = existing.length
-  const angle = (index * 137.5 * Math.PI) / 180 // Golden angle distribution
-  const radius = 4 + Math.sqrt(index) * 2.5
-  const defaultX = Math.cos(angle) * radius
-  const defaultZ = Math.sin(angle) * radius
+  const { x: defaultX, z: defaultZ } = plotSpiralPosition(countForestPlots('default'))
 
   const plot = addForestPlot({
     userId: 'default',
