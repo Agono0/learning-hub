@@ -17,6 +17,7 @@ import {
   getDailyQuote,
   getDueCardCount,
   getOpenFocusSession,
+  getAgendaSkippedKinds,
   getStreakRow,
   getTodayReviewTallies,
   getXpTotals,
@@ -33,7 +34,10 @@ import {
   buildNotifications,
   dayKey,
   examDaysLeft,
+  AGENDA_HREFS,
   FOCUS_TARGET_MINUTES,
+  guardSection,
+  lessonHref,
   questAgendaLabel,
   type AgendaItem,
   type NotificationItem,
@@ -87,6 +91,12 @@ export interface DashboardData {
     startedAt: string
     plannedMinutes: number
   } | null
+  /**
+   * Names of sections that failed to load (AGD-113). Absent when everything
+   * loaded. The agenda leaves out rows whose facts could not be read, so a
+   * missing row never claims the work is done.
+   */
+  degraded?: string[]
 }
 
 function isFreshStartMoment(d: Date): boolean {
@@ -97,57 +107,88 @@ function isFreshStartMoment(d: Date): boolean {
 export const GET = withRoute(async (): Promise<Response> => {
   const now = new Date()
   const today = dayKey(now)
+  // Each section is read on its own (AGD-113): one failure is named in
+  // `degraded` and its rows are left out, instead of failing the whole page.
+  const failed: string[] = []
 
-  // Shared stats repo — the same aggregations MCP/CLI/the headless server serve.
-  const dueCount = getDueCardCount({ now })
-  const streakRow = getStreakRow({ now })
-  const { total: xpTotal, today: xpToday } = getXpTotals({ now })
+  // Shared stats repo: the same aggregations MCP/CLI/the headless server serve.
+  const dueCount = await guardSection('reviews', () => getDueCardCount({ now }), 0, failed)
+  const streakRow = await guardSection('streak', () => getStreakRow({ now }), null, failed)
+  const { total: xpTotal, today: xpToday } = await guardSection(
+    'xp',
+    () => getXpTotals({ now }),
+    { total: 0, today: 0 },
+    failed,
+  )
+  const quote = await guardSection(
+    'quote',
+    () => getDailyQuote({ date: today }).quote ?? null,
+    null,
+    failed,
+  )
+  const todayQuest = await guardSection('quest', () => getDailyQuest(today) ?? null, null, failed)
 
-  const { quote } = getDailyQuote({ date: today })
-
-  const todayQuest = getDailyQuest(today)
+  // Rows the learner skipped for today (AGD-114). Device-local.
+  const skippedKinds = await guardSection(
+    'skips',
+    () => getAgendaSkippedKinds(today),
+    [] as string[],
+    failed,
+  )
 
   // Zeigarnik open loops: unfinished lessons (most recently started first)
-  // and upcoming exams — surfaced so the learner can close the loop.
-  const inProgress = await db
-    .select({
-      lessonId: lessons.id,
-      lessonTitle: lessons.title,
-      courseTitle: courses.title,
-      courseId: courses.id,
-      startedAt: lessonProgress.startedAt,
-    })
-    .from(lessonProgress)
-    .innerJoin(lessons, eq(lessonProgress.lessonId, lessons.id))
-    .innerJoin(units, eq(lessons.unitId, units.id))
-    .innerJoin(courses, eq(units.courseId, courses.id))
-    .where(eq(lessonProgress.status, 'in_progress'))
-    .orderBy(sql`${lessonProgress.startedAt} desc`)
-    .limit(3)
+  // and upcoming exams, surfaced so the learner can close the loop.
+  const inProgress = await guardSection(
+    'lessons',
+    () =>
+      db
+        .select({
+          lessonId: lessons.id,
+          lessonTitle: lessons.title,
+          courseTitle: courses.title,
+          courseId: courses.id,
+          startedAt: lessonProgress.startedAt,
+        })
+        .from(lessonProgress)
+        .innerJoin(lessons, eq(lessonProgress.lessonId, lessons.id))
+        .innerJoin(units, eq(lessons.unitId, units.id))
+        .innerJoin(courses, eq(units.courseId, courses.id))
+        .where(eq(lessonProgress.status, 'in_progress'))
+        .orderBy(sql`${lessonProgress.startedAt} desc`)
+        .limit(3),
+    [],
+    failed,
+  )
 
-  const upcomingExams = await db
-    .select({
-      id: examDates.id,
-      title: examDates.title,
-      date: examDates.date,
-      courseId: examDates.courseId,
-    })
-    .from(examDates)
-    .where(gte(examDates.date, today))
-    .orderBy(asc(examDates.date))
-    .limit(2)
+  const upcomingExams = await guardSection(
+    'exams',
+    () =>
+      db
+        .select({
+          id: examDates.id,
+          title: examDates.title,
+          date: examDates.date,
+          courseId: examDates.courseId,
+        })
+        .from(examDates)
+        .where(gte(examDates.date, today))
+        .orderBy(asc(examDates.date))
+        .limit(2),
+    [],
+    failed,
+  )
 
   const openLoops: OpenLoop[] = [
     ...inProgress.map((l): OpenLoop => ({
       kind: 'lesson',
-      href: `/courses/lesson?id=${l.lessonId}`,
+      href: lessonHref(l.lessonId),
       title: l.lessonTitle,
       context: l.courseTitle,
       at: l.startedAt,
     })),
     ...upcomingExams.map((e): OpenLoop => ({
       kind: 'exam',
-      href: e.courseId != null ? `/courses/exam?id=${e.courseId}` : '/courses',
+      href: e.courseId != null ? `/courses/exam?id=${e.courseId}` : AGENDA_HREFS.exam,
       title: e.title,
       context: e.date,
       at: e.date,
@@ -155,38 +196,68 @@ export const GET = withRoute(async (): Promise<Response> => {
   ]
 
   // Today agenda facts beyond the loops above: focus minutes and the journal.
-  const [focusRow] = await db
-    .select({ minutes: sql<number>`coalesce(sum(${focusSessions.actualMinutes}), 0)` })
-    .from(focusSessions)
-    .where(
-      and(
-        gte(focusSessions.startedAt, `${today}T00:00:00.000Z`),
-        eq(focusSessions.completed, true),
-      ),
-    )
-  const focusMinutesToday = Math.round(Number(focusRow?.minutes ?? 0))
+  const focusMinutesRead = await guardSection(
+    'focus',
+    async () => {
+      const [focusRow] = await db
+        .select({ minutes: sql<number>`coalesce(sum(${focusSessions.actualMinutes}), 0)` })
+        .from(focusSessions)
+        .where(
+          and(
+            gte(focusSessions.startedAt, `${today}T00:00:00.000Z`),
+            eq(focusSessions.completed, true),
+          ),
+        )
+      return Math.round(Number(focusRow?.minutes ?? 0))
+    },
+    null,
+    failed,
+  )
+  const focusMinutesToday = focusMinutesRead ?? 0
 
-  // Reviews committed today — the shared stats repo (undone reviews excluded,
+  // Reviews committed today: the shared stats repo (undone reviews excluded,
   // ADR 0004) over the same UTC day key the agenda and XP totals use.
-  const reviewsToday = getTodayReviewTallies({ now }).reviews
+  const reviewsToday = await guardSection(
+    'reviewsToday',
+    () => getTodayReviewTallies({ now }).reviews,
+    0,
+    failed,
+  )
 
-  // The live focus session (not completed, not ended) — same repo call the
+  // The live focus session (not completed, not ended): same repo call the
   // focus handler uses, so the dashboard ring and /focus always agree.
-  const openFocus = getOpenFocusSession()
-  const runningFocus = openFocus
-    ? {
-        id: openFocus.id,
-        startedAt: openFocus.startedAt,
-        plannedMinutes: openFocus.plannedMinutes,
-      }
-    : null
+  const runningFocus = await guardSection(
+    'runningFocus',
+    () => {
+      const openFocus = getOpenFocusSession()
+      return openFocus
+        ? {
+            id: openFocus.id,
+            startedAt: openFocus.startedAt,
+            plannedMinutes: openFocus.plannedMinutes,
+          }
+        : null
+    },
+    null,
+    failed,
+  )
 
-  const [journalRow] = await db
-    .select({ id: journalEntries.id })
-    .from(journalEntries)
-    .where(eq(journalEntries.date, today))
-    .limit(1)
+  const journalDone = await guardSection(
+    'journal',
+    async () => {
+      const [journalRow] = await db
+        .select({ id: journalEntries.id })
+        .from(journalEntries)
+        .where(eq(journalEntries.date, today))
+        .limit(1)
+      return journalRow != null
+    },
+    null,
+    failed,
+  )
 
+  // A section that could not be read never produces a row that claims work is
+  // pending: focus, journal and quest rows are left out when their facts failed.
   const agenda: AgendaItem[] = buildAgenda({
     dueCount,
     exams: upcomingExams.map((e) => ({ title: e.title, daysLeft: examDaysLeft(e.date, today) })),
@@ -195,12 +266,13 @@ export const GET = withRoute(async (): Promise<Response> => {
       title: l.lessonTitle,
       courseTitle: l.courseTitle,
     })),
-    focusMinutesToday,
+    focusMinutesToday: focusMinutesRead === null ? FOCUS_TARGET_MINUTES : focusMinutesToday,
     focusTargetMinutes: FOCUS_TARGET_MINUTES,
     quest: todayQuest
       ? { title: questAgendaLabel(todayQuest.items), completed: todayQuest.completed }
       : null,
-    journalDoneToday: journalRow != null,
+    journalDoneToday: journalDone === null ? true : journalDone,
+    skippedKinds,
   })
 
   const streakState = {
@@ -236,6 +308,7 @@ export const GET = withRoute(async (): Promise<Response> => {
     focusMinutesToday,
     reviewsToday,
     runningFocus,
+    ...(failed.length > 0 ? { degraded: failed } : {}),
   }
   return Response.json(payload)
 })

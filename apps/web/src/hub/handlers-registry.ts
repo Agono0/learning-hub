@@ -93,6 +93,7 @@ import * as curriculumSkills from '../server/handlers/curriculum/skills/route'
 import * as curriculumGlossary from '../server/handlers/curriculum/glossary/route'
 import * as curriculum from '../server/handlers/curriculum/route'
 import * as dashboard from '../server/handlers/dashboard/route'
+import * as dashboardAgendaSkip from '../server/handlers/dashboard/agenda-skip/route'
 import * as decksId from '../server/handlers/decks/[id]/route'
 import * as decksDoctor from '../server/handlers/decks/doctor/route'
 import * as decks from '../server/handlers/decks/route'
@@ -498,6 +499,7 @@ add('curriculum/graph/dependencies', curriculumGraphDependencies)
 add('curriculum/graph/remedial', curriculumGraphRemedial)
 add('curriculum/skills', curriculumSkills)
 add('dashboard', dashboard)
+add('dashboard/agenda-skip', dashboardAgendaSkip)
 add('decks', decks)
 add('decks/[id]', decksId)
 add('decks/doctor', decksDoctor)
