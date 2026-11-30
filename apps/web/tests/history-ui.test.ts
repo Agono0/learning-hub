@@ -30,7 +30,6 @@ const render = (props: Partial<React.ComponentProps<typeof HistoryPanelView>> = 
       versions: [row(), row({ version: 2, createdAt: Date.UTC(2027, 1, 28, 9, 0, 0) })],
       newest: 3,
       onCompare: noop,
-      onPin: noop,
       onUnpin: noop,
       onAskRestore: noop,
       onRestore: noop,

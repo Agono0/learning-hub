@@ -6,21 +6,25 @@ import { describe, expect, it } from 'vitest'
 import type { Block } from '../src/blocks/index'
 import { parsePageIndex } from '../src/link-index/parse'
 import { repairReport, resolutionCounts } from '../src/link-index/resolve'
-import type { Page, PageAlias } from '../src/pages/types'
+import type { Page } from '../src/pages/types'
+import type { PageAlias } from '../src/pages/links'
 
-const page = (id: string, title: string): Page =>
-  ({
-    id,
-    workspaceId: 'w',
-    parentId: null,
-    title,
-    icon: null,
-    cover: null,
-    position: 0,
-    createdAt: 1,
-    updatedAt: 1,
-    deletedAt: null,
-  }) as Page
+const page = (id: string, title: string): Page => ({
+  id,
+  workspaceId: 'w',
+  parentId: null,
+  kind: 'doc',
+  title,
+  icon: null,
+  cover: null,
+  properties: {},
+  position: 'a0',
+  locked: false,
+  createdAt: 1,
+  updatedAt: 1,
+  deletedAt: null,
+  deletedRootId: null,
+})
 
 const refBlock = (id: string, ref: Record<string, unknown>): Block =>
   ({

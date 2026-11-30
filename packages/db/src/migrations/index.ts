@@ -96,6 +96,7 @@ import { newPageSettingsMigration } from './161-new-page-settings'
 import { synthesisDismissalsMigration } from './162-synthesis-dismissals'
 import { indexVersionMigration } from './163-index-version'
 import { indexQuarantineMigration } from './164-index-quarantine'
+import { studyDaysMigration } from './186-study-days'
 import type { Migration } from './runner'
 import { plansUsageMigration } from './042-plans-usage'
 import { planLifecycleMigration } from './043-plan-lifecycle'
@@ -212,6 +213,7 @@ export const MIGRATIONS: readonly Migration[] = [
   synthesisDismissalsMigration,
   indexVersionMigration,
   indexQuarantineMigration,
+  studyDaysMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

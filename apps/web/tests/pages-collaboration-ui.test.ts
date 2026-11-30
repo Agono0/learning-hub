@@ -579,6 +579,7 @@ describe('link index diagnostics', () => {
         notice: over.notice ?? null,
         busy: false,
         onPrune: noop,
+        onRebuild: noop,
       }),
     )
 

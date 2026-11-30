@@ -23,7 +23,7 @@ beforeAll(async () => {
 })
 
 it('starts on and can be turned off', async () => {
-  const before = await (await settings.GET(req())).json()
+  const before = await (await settings.GET()).json()
   expect(before.settings.singleKeyShortcuts).toBe(true)
   const after = await (await settings.PUT(req('PUT', { singleKeyShortcuts: false }))).json()
   expect(after.settings.singleKeyShortcuts).toBe(false)
