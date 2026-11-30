@@ -68,6 +68,12 @@ import { pageHistoryMigration } from './060-page-history'
 import { linkFragmentsMigration } from './061-link-fragments'
 import { noteSystemMigration } from './062-note-system'
 import { vaultFilesCanvasesMigration } from './063-vault-files-canvases'
+import { commentsMigration } from './070-comments'
+import { pageSuggestionsMigration } from './071-page-suggestions'
+import { accessRequestsMigration } from './072-access-requests'
+import { pageGuestsMigration } from './073-page-guests'
+import { linkIndexMigration } from './074-link-index'
+import { pagePermissionSettingsMigration } from './075-page-permission-settings'
 import { spatialAttemptsMigration } from './130-spatial-attempts'
 import { dualCodingSketchesMigration } from './131-dual-coding-sketches'
 import type { Migration } from './runner'
@@ -142,6 +148,12 @@ export const MIGRATIONS: readonly Migration[] = [
   linkFragmentsMigration,
   noteSystemMigration,
   vaultFilesCanvasesMigration,
+  commentsMigration,
+  pageSuggestionsMigration,
+  accessRequestsMigration,
+  pageGuestsMigration,
+  linkIndexMigration,
+  pagePermissionSettingsMigration,
   spatialAttemptsMigration,
   dualCodingSketchesMigration,
 ]

@@ -237,6 +237,29 @@ import * as pagesIdGraph from '../server/handlers/pages/[id]/graph/route'
 import * as pagesIdMentions from '../server/handlers/pages/[id]/mentions/route'
 import * as pagesIdLinks from '../server/handlers/pages/[id]/links/route'
 import * as pagesIdAnchors from '../server/handlers/pages/[id]/anchors/route'
+import * as pagesIdComments from '../server/handlers/pages/[id]/comments/route'
+import * as pagesIdThreads from '../server/handlers/pages/[id]/threads/route'
+import * as threadsIdResolve from '../server/handlers/threads/[id]/resolve/route'
+import * as threadsIdReopen from '../server/handlers/threads/[id]/reopen/route'
+import * as pagesIdPermissions from '../server/handlers/pages/[id]/permissions/route'
+import * as pagesIdGrants from '../server/handlers/pages/[id]/grants/route'
+import * as linkIndexDiagnostics from '../server/handlers/link-index/diagnostics/route'
+import * as backupRun from '../server/handlers/backup/run/route'
+import * as backupRestorePlan from '../server/handlers/backup/restore-plan/route'
+import * as pagesGraphInsights from '../server/handlers/pages/graph/insights/route'
+import * as pagesGraphExport from '../server/handlers/pages/graph/export/route'
+import * as pagesLearningPath from '../server/handlers/pages/learning-path/route'
+import * as pagesBottlenecks from '../server/handlers/pages/learning-path/bottlenecks/route'
+import * as pagesIdLinkAccess from '../server/handlers/pages/[id]/link-access/route'
+import * as pagesIdLinkAccessRevoke from '../server/handlers/pages/[id]/link-access/revoke/route'
+import * as pagesIdAccessRequests from '../server/handlers/pages/[id]/access-requests/route'
+import * as pagesIdAccessRequestDecide from '../server/handlers/pages/[id]/access-requests/[requestId]/decide/route'
+import * as pagesIdGuests from '../server/handlers/pages/[id]/guests/route'
+import * as pagesIdGuest from '../server/handlers/pages/[id]/guests/[guestId]/route'
+import * as pagesIdGuestResend from '../server/handlers/pages/[id]/guests/[guestId]/resend/route'
+import * as pagesIdSuggestions from '../server/handlers/pages/[id]/suggestions/route'
+import * as pagesIdSuggestionAccept from '../server/handlers/pages/[id]/suggestions/[suggestionId]/accept/route'
+import * as pagesIdSuggestionReject from '../server/handlers/pages/[id]/suggestions/[suggestionId]/reject/route'
 import * as pagesMove from '../server/handlers/pages/[id]/move/route'
 import * as pagesRestore from '../server/handlers/pages/[id]/restore/route'
 import * as pagesHistory from '../server/handlers/pages/[id]/history/route'
@@ -893,3 +916,31 @@ add('databases/[id]/bulk', databaseBulkRoute)
 add('databases/[id]/cells', databaseCellsRoute)
 
 add('databases/[id]/chart', databaseChartRoute)
+
+add('pages/[id]/comments', pagesIdComments)
+add('pages/[id]/threads', pagesIdThreads)
+add('threads/[id]/resolve', threadsIdResolve)
+add('threads/[id]/reopen', threadsIdReopen)
+add('pages/[id]/permissions', pagesIdPermissions)
+add('pages/[id]/link-access', pagesIdLinkAccess)
+add('pages/[id]/link-access/revoke', pagesIdLinkAccessRevoke)
+add('pages/[id]/access-requests', pagesIdAccessRequests)
+add('pages/[id]/access-requests/[requestId]/decide', pagesIdAccessRequestDecide)
+add('pages/[id]/guests', pagesIdGuests)
+add('pages/[id]/guests/[guestId]', pagesIdGuest)
+add('pages/[id]/guests/[guestId]/resend', pagesIdGuestResend)
+add('pages/[id]/suggestions', pagesIdSuggestions)
+add('pages/[id]/suggestions/[suggestionId]/accept', pagesIdSuggestionAccept)
+add('pages/[id]/suggestions/[suggestionId]/reject', pagesIdSuggestionReject)
+add('pages/[id]/grants', pagesIdGrants)
+add('link-index/diagnostics', linkIndexDiagnostics)
+
+add('backup/run', backupRun)
+add('backup/restore-plan', backupRestorePlan)
+
+add('pages/graph/insights', pagesGraphInsights)
+
+add('pages/graph/export', pagesGraphExport)
+
+add('pages/learning-path', pagesLearningPath)
+add('pages/learning-path/bottlenecks', pagesBottlenecks)

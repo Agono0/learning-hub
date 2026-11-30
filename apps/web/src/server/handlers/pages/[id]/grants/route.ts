@@ -1,0 +1,57 @@
+/**
+ * Direct share rows of a page (spec 04 PGS-320, PGS-322).
+ *
+ * POST   /api/pages/[id]/grants?workspaceId=  { principalId, level }
+ * DELETE /api/pages/[id]/grants?workspaceId=&principalId=
+ *   Adding someone or changing their level is one upsert; removing the owner's own row is refused,
+ *   so a page can never end up with nobody able to manage it.
+ */
+import { z } from 'zod'
+import { listPageGrants, removePageGrant, setPageGrant } from '@learning-hub/db'
+import { readJson, readQuery, withRoute } from '@/lib/api'
+import {
+  conflict,
+  pageAction,
+  pageScope,
+  refuse,
+  routeId,
+  scopedPage,
+  type IdContext,
+} from '../../_collab'
+
+const bodySchema = z
+  .object({
+    principalId: z.string().min(1).max(128),
+    level: z.enum(['full', 'edit', 'comment', 'view']),
+  })
+  .strict()
+
+export const POST = withRoute(async (req: Request, ctx: IdContext) => {
+  const pageId = await routeId(ctx)
+  const workspaceId = pageScope(req)
+  const input = await readJson(req, bodySchema)
+  return pageAction(() => {
+    scopedPage(pageId, workspaceId)
+    const grant = setPageGrant({
+      pageId,
+      principalId: input.principalId,
+      level: input.level,
+    })
+    return Response.json({ grant, people: listPageGrants(pageId) }, { status: 201 })
+  })
+})
+
+const querySchema = z.object({ workspaceId: z.string().optional(), principalId: z.string().min(1) }).strict()
+
+export const DELETE = withRoute(async (req: Request, ctx: IdContext) => {
+  const pageId = await routeId(ctx)
+  const workspaceId = pageScope(req)
+  const query = readQuery(req, querySchema)
+  return pageAction(() => {
+    scopedPage(pageId, workspaceId)
+    const owner = listPageGrants(pageId).find((grant) => grant.level === 'full')
+    if (owner && owner.principalId === query.principalId) refuse('share.grant.owner-required')
+    if (!removePageGrant({ pageId, principalId: query.principalId })) conflict('share.grant.missing', 404)
+    return Response.json({ people: listPageGrants(pageId) })
+  })
+})

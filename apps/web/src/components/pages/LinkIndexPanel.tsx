@@ -1,0 +1,177 @@
+'use client'
+import React, { useCallback, useEffect, useState } from 'react'
+import { pagesRequest } from '@/lib/pages-api'
+import type { Translate } from './SuggestionPanel'
+
+interface DiagnosticsValue {
+  key: string
+  value: number | null
+  unavailable: boolean
+  measuredAt: number
+}
+
+const FALLBACK: Record<string, string> = {
+  'diagnostics.title': 'Link index',
+  'diagnostics.loading': 'Reading the link index',
+  'diagnostics.failed': 'The link index numbers could not be read.',
+  'diagnostics.prune': 'Remove rows for deleted pages',
+  'diagnostics.pruned': 'Removed {count} rows.',
+  'diagnostics.unavailable': 'Not measured',
+  'diagnostics.rows': 'Link rows',
+  'diagnostics.pages': 'Pages indexed',
+  'diagnostics.avgRows': 'Links per page',
+  'diagnostics.lastBuildAt': 'Last full build',
+}
+
+const t0: Translate = (key, params) => {
+  const text = FALLBACK[key] ?? key
+  if (!params) return text
+  return Object.entries(params).reduce(
+    (acc, [name, value]) => acc.replace(`{${name}}`, String(value)),
+    text,
+  )
+}
+
+/** A timestamp in a short readable form, or the unavailable word when there is none. */
+export function diagnosticsStamp(value: number | null, t: Translate = t0): string {
+  if (value === null) return t('diagnostics.unavailable')
+  return new Date(value).toLocaleString('en', { dateStyle: 'medium', timeStyle: 'short' })
+}
+
+/**
+ * The link index diagnostics page (spec 05 KNW-249, KNW-250): the numbers the core lists, each with
+ * when it was read, and the prune action. A value this build cannot measure says so instead of
+ * showing a zero.
+ */
+export function LinkIndexPanelView({
+  values,
+  loading,
+  error,
+  notice,
+  busy,
+  onPrune,
+  t = t0,
+}: {
+  values: readonly DiagnosticsValue[]
+  loading: boolean
+  error: string | null
+  notice: string | null
+  busy: boolean
+  onPrune: () => void
+  t?: Translate
+}) {
+  return (
+    <section
+      data-testid="link-index-panel"
+      aria-label={t('diagnostics.title')}
+      className="mt-6 rounded-2xl border border-neutral-200/70 bg-white/60 p-4 backdrop-blur dark:border-neutral-700/60 dark:bg-neutral-900/50"
+    >
+      <h2 className="text-sm font-medium text-neutral-800 dark:text-neutral-200">
+        {t('diagnostics.title')}
+      </h2>
+      {error ? (
+        <p role="alert" className="mt-3 text-sm text-rose-600 dark:text-rose-400">
+          {error}
+        </p>
+      ) : null}
+      {loading ? (
+        <p role="status" className="mt-3 text-sm text-neutral-500 dark:text-neutral-400">
+          {t('diagnostics.loading')}
+        </p>
+      ) : null}
+      {notice ? (
+        <p role="status" className="mt-3 text-sm text-neutral-600 dark:text-neutral-300">
+          {notice}
+        </p>
+      ) : null}
+      <dl className="mt-3 grid grid-cols-2 gap-2">
+        {values.map((value) => (
+          <div
+            key={value.key}
+            className="rounded-xl bg-neutral-900/[0.03] px-3 py-2 dark:bg-white/5"
+          >
+            <dt className="text-xs text-neutral-500 dark:text-neutral-400">{t(value.key)}</dt>
+            <dd className="text-sm text-neutral-800 dark:text-neutral-200">
+              {value.unavailable || value.value === null
+                ? t('diagnostics.unavailable')
+                : value.key === 'diagnostics.lastBuildAt'
+                  ? diagnosticsStamp(value.value, t)
+                  : String(value.value)}
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <div className="mt-4 flex justify-end">
+        <button
+          type="button"
+          disabled={busy}
+          onClick={onPrune}
+          className="min-h-11 rounded-xl border border-neutral-300/80 px-3 text-sm text-neutral-800 disabled:opacity-40 dark:border-neutral-600/80 dark:text-neutral-200"
+        >
+          {t('diagnostics.prune')}
+        </button>
+      </div>
+    </section>
+  )
+}
+
+/** The panel wired to the diagnostics route. */
+export function LinkIndexPanel({ workspaceId, t }: { workspaceId: string; t?: Translate }) {
+  const translate = t ?? t0
+  const [values, setValues] = useState<DiagnosticsValue[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+  const [notice, setNotice] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+
+  const load = useCallback(async () => {
+    setLoading(true)
+    try {
+      const body = await pagesRequest<{ values: DiagnosticsValue[] }>(
+        'link-index/diagnostics',
+        workspaceId,
+      )
+      setValues(body.values)
+      setError(null)
+    } catch {
+      setError(translate('diagnostics.failed'))
+    } finally {
+      setLoading(false)
+    }
+  }, [workspaceId, translate])
+
+  useEffect(() => {
+    void load()
+  }, [load])
+
+  const prune = useCallback(async () => {
+    setBusy(true)
+    setError(null)
+    try {
+      const body = await pagesRequest<{ removed: number }>(
+        'link-index/diagnostics',
+        workspaceId,
+        'POST',
+        { action: 'prune-orphans' },
+      )
+      setNotice(translate('diagnostics.pruned', { count: body.removed }))
+      await load()
+    } catch {
+      setError(translate('diagnostics.failed'))
+    } finally {
+      setBusy(false)
+    }
+  }, [workspaceId, load, translate])
+
+  return (
+    <LinkIndexPanelView
+      values={values}
+      loading={loading}
+      error={error}
+      notice={notice}
+      busy={busy}
+      onPrune={() => void prune()}
+      t={translate}
+    />
+  )
+}
