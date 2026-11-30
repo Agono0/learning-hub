@@ -8,7 +8,7 @@
  */
 import { useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { GitMerge, Gavel, ListPlus, RefreshCcw, Rocket, Users } from 'lucide-react'
+import { GitMerge, Gavel, ListPlus, RefreshCcw, Rocket, Trash2, Users } from 'lucide-react'
 // subpath import (NOT the barrel) — keeps the client bundle free of the AI/db graph
 import {
   brainwritingMerge,
@@ -61,19 +61,28 @@ export default function IdeasPage() {
   // The board pages: 200 rows at a time, and `total` says how many exist, so a
   // long inbox is reachable instead of silently cut off (IDE-114 rule 1).
   const [limit, setLimit] = useState(200)
+  // Tags are searchable, not just stored: a chip filters the board to that exact
+  // tag through the list query (IDE-112).
+  const [tag, setTag] = useState<string | null>(null)
   const { data } = useQuery<{
     ideas: Idea[]
     links: IdeaLink[]
     total: number
     hasMore: boolean
   }>({
-    queryKey: ['ideas', limit],
+    queryKey: ['ideas', limit, tag],
     queryFn: () =>
       apiGet<{ ideas: Idea[]; links: IdeaLink[]; total: number; hasMore: boolean }>(
-        `/api/ideas?limit=${limit}`,
+        `/api/ideas?limit=${limit}${tag ? `&tag=${encodeURIComponent(tag)}` : ''}`,
       ),
   })
   const ideas = data?.ideas ?? []
+  const allTags = useMemo(() => {
+    const seen = new Set<string>()
+    for (const i of ideas) for (const t of i.tags ?? []) seen.add(t)
+    if (tag) seen.add(tag)
+    return [...seen].sort((a, b) => a.localeCompare(b))
+  }, [ideas, tag])
   const [title, setTitle] = useState('')
   const [selected, setSelected] = useState<number[]>([])
   const [councilIdea, setCouncilIdea] = useState<Idea | null>(null)
@@ -96,6 +105,18 @@ export default function IdeasPage() {
     onSuccess: () => {
       setTitle('')
       invalidate()
+    },
+    onError: (e) => setError(e.message),
+  })
+
+  // Delete lives on the card now; the API was the only way to remove an idea
+  // (IDE-119). The row is gone for good once the confirm passes.
+  const deleteIdea = useMutation({
+    mutationFn: (id: number) => apiSend(`/api/ideas/${id}`, 'DELETE'),
+    onSuccess: () => {
+      setSelected([])
+      invalidate()
+      toast({ title: 'Idea deleted', tone: 'success' })
     },
     onError: (e) => setError(e.message),
   })
@@ -273,6 +294,25 @@ export default function IdeasPage() {
         </EmptyState>
       ) : (
         <div ref={boardRef} className="grid gap-3 md:grid-cols-4">
+          {allTags.length > 0 && (
+            <div className="flex flex-wrap items-center gap-1">
+              <span className="text-xs text-tertiary">Tags</span>
+              {allTags.map((t) => (
+                <button
+                  key={t}
+                  className={`btn-ghost text-xs ${tag === t ? 'border-indigo-500' : ''}`}
+                  onClick={() => setTag(tag === t ? null : t)}
+                >
+                  {t}
+                </button>
+              ))}
+              {tag && (
+                <button className="btn-ghost text-xs" onClick={() => setTag(null)}>
+                  Clear
+                </button>
+              )}
+            </div>
+          )}
           {STAGES.map((stage) => (
             <div key={stage} className="space-y-2">
               <SectionHeader
@@ -291,6 +331,22 @@ export default function IdeasPage() {
                     <div className="text-sm font-medium">{idea.title}</div>
                     {idea.content && (
                       <div className="mt-1 line-clamp-2 text-xs text-tertiary">{idea.content}</div>
+                    )}
+                    {(idea.tags ?? []).length > 0 && (
+                      <div className="mt-1 flex flex-wrap gap-1">
+                        {idea.tags.map((t) => (
+                          <button
+                            key={t}
+                            className="btn-ghost text-[10px]"
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              setTag(t)
+                            }}
+                          >
+                            {t}
+                          </button>
+                        ))}
+                      </div>
                     )}
                     <div className="mt-2 flex flex-wrap gap-1" onClick={(e) => e.stopPropagation()}>
                       <button className="btn-ghost text-xs" onClick={() => setCouncilIdea(idea)}>
@@ -314,6 +370,16 @@ export default function IdeasPage() {
                         onClick={() => patchIdea.mutate({ id: idea.id, patch: { promote: true } })}
                       >
                         <Rocket className="h-3 w-3" /> Project
+                      </button>
+                      <button
+                        className="btn-ghost text-xs text-red-400"
+                        onClick={() => {
+                          if (confirm(`Delete "${idea.title}"? This cannot be undone.`)) {
+                            deleteIdea.mutate(idea.id)
+                          }
+                        }}
+                      >
+                        <Trash2 className="h-3 w-3" /> Delete
                       </button>
                     </div>
                   </div>

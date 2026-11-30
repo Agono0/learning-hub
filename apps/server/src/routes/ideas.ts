@@ -50,6 +50,7 @@ const createIdeaSchema = z.object({
 const listIdeasQuerySchema = z.object({
   stage: z.enum(IDEA_STAGES).optional(),
   status: z.enum(IDEA_STAGES).optional(),
+  tag: z.string().trim().min(1).max(IDEA_LIMITS.tagMax).optional(),
   limit: z.coerce.number().int().min(1).max(500).optional(),
   offset: z.coerce.number().int().min(0).optional(),
 })
@@ -111,6 +112,7 @@ async function listIdeaRows(req: IncomingMessage, res: ServerResponse, url: URL)
   // Shared list repo — same ordering and stage filter as the web inbox and MCP idea_list_inbox.
   const { ideas, links, total } = listIdeas({
     stage: q.stage ?? q.status ?? null,
+    tag: q.tag ?? null,
     limit: q.limit,
     offset: q.offset,
   })

@@ -4,7 +4,8 @@
  *
  * The list pages: `limit` (1-200, default 200) and `offset` walk the board and
  * `total` reports the full count, so the page can offer "Load more" instead of
- * silently stopping at 200 (IDE-114 rule 1). The create schema uses the shared
+ * silently stopping at 200 (IDE-114 rule 1). `tag` filters the board to ideas
+ * carrying that exact tag, so tags are searchable and not only stored (IDE-112). The create schema uses the shared
  * IDEA_LIMITS, so the web host accepts exactly what the headless server and MCP
  * accept (IDE-114 rule 3).
  */
@@ -18,6 +19,7 @@ const IDEA_LINK_TYPES = ['related', 'supports', 'contradicts', 'refines', 'paren
 
 const listIdeasQuerySchema = z.object({
   stage: z.enum(IDEA_STAGES).optional(),
+  tag: z.string().trim().min(1).max(IDEA_LIMITS.tagMax).optional(),
   limit: z.coerce.number().int().min(1).max(200).optional(),
   offset: z.coerce.number().int().min(0).optional(),
 })
@@ -44,7 +46,8 @@ export const GET = withRoute(async (req: Request) => {
   const stage = (q.stage ?? null) as IdeaStage | null
   const limit = q.limit ?? 200
   const offset = q.offset ?? 0
-  const { ideas: rows, links, total } = listIdeas({ stage, limit, offset })
+  const tag = q.tag ?? null
+  const { ideas: rows, links, total } = listIdeas({ stage, tag, limit, offset })
   return Response.json({
     ideas: rows,
     links,

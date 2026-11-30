@@ -3,7 +3,7 @@
  * (seed -> growing -> validated -> project), and hybrid offspring evolutionary synthesis.
  */
 import { rowLimit } from '../limits'
-import { count, desc, eq, like, ne, or } from 'drizzle-orm'
+import { and, count, desc, eq, like, ne, or, sql } from 'drizzle-orm'
 import {
   ideasToResurface,
   incubatorScore,
@@ -69,6 +69,8 @@ export interface HybridOffspringResult {
 export function listIdeas(
   opts: {
     stage?: IdeaStage | null
+    /** Exact tag match over the stored tag array (IDE-112). */
+    tag?: string | null
     limit?: number
     offset?: number
     db?: LearningHubDB
@@ -77,7 +79,16 @@ export function listIdeas(
   const db = opts.db ?? getDb()
   const limit = rowLimit(opts.limit ?? 200)
   const offset = Math.max(0, Math.trunc(opts.offset ?? 0))
-  const where = opts.stage ? eq(ideas.stage, opts.stage) : undefined
+  const filters = []
+  if (opts.stage) filters.push(eq(ideas.stage, opts.stage))
+  const tag = opts.tag?.trim()
+  // Exact membership, not a substring of the JSON text: json_each walks the array
+  // so a tag called "ai" never matches "ai-agents" and a quote in a tag is safe.
+  if (tag)
+    filters.push(
+      sql`exists (select 1 from json_each(${ideas.tags}) where json_each.value = ${tag})`,
+    )
+  const where = filters.length ? and(...filters) : undefined
 
   const rows = db
     .select()
