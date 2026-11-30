@@ -16,6 +16,8 @@ export interface Page {
   properties: Record<string, unknown>
   position: string
   locked: boolean
+  /** Chosen width in px, 480 to 1200; null means the default (DSG-13500). */
+  width: number | null
   createdAt: number
   updatedAt: number
   deletedAt: number | null
