@@ -1,6 +1,8 @@
 import { inPondKeepOut, mushroomSpots } from './terrain-spots'
 import * as THREE from 'three'
 import { LOW_POLY_PALETTE } from '@learning-hub/core/world'
+import { seeded } from './terrain-hash'
+import { disposeObject3D } from './dispose-object'
 
 /**
  * Procedural low-poly floating forest island, v2.
@@ -10,12 +12,6 @@ import { LOW_POLY_PALETTE } from '@learning-hub/core/world'
  * flowers/grass tufts/mushrooms for volume without extra draw calls, and a
  * subtle rune ring around the study pedestal.
  */
-
-/** Deterministic pseudo-random in [0, 1) from an integer seed (stable per session). */
-function seeded(n: number): number {
-  const x = Math.sin(n * 127.1 + 311.7) * 43758.5453
-  return x - Math.floor(x)
-}
 
 function grassColorAt(x: number, z: number): THREE.Color {
   // Blend two greens with a slow noise field; sprinkle dry patches on hills.
@@ -394,5 +390,9 @@ export function createLowPolyTerrain(options: TerrainOptions = {}): {
     runeMat.emissiveIntensity = 0.55 + Math.sin(elapsed * 1.6) * 0.25
   }
 
-  return { group: terrainGroup, update }
+  function dispose() {
+    disposeObject3D(terrainGroup)
+  }
+
+  return { group: terrainGroup, update, dispose }
 }

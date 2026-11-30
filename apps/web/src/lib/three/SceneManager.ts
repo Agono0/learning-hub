@@ -187,6 +187,7 @@ export class WorldSceneManager {
     const terrain = createLowPolyTerrain({ quality: this.quality })
     this.scene.add(terrain.group)
     this.terrainUpdate = terrain.update
+    this.terrainDispose = terrain.dispose
 
     if (config.enableLandmarks) {
       this.landmarks = createWorldLandmarks(this.quality)
@@ -241,6 +242,7 @@ export class WorldSceneManager {
   }
 
   private terrainUpdate: (elapsed: number) => void = () => {}
+  private terrainDispose: () => void = () => {}
 
   /** Last progress the page set, so a theme swap mid-block starts at the real fraction. */
   private timerProgress = 0
@@ -811,6 +813,7 @@ export class WorldSceneManager {
     }
     for (const d of this.decorInstances) d.dispose()
     for (const t of [...this.plantedTreesGroup.children]) disposeObject3D(t)
+    this.terrainDispose()
     this.atmosphere.dispose()
     if (this.companion) this.companion.dispose()
 
