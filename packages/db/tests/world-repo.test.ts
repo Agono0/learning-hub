@@ -6,6 +6,7 @@ import { initDb, setDb, type LearningHubDB } from '../src/index'
 import { revlog } from '../src/schema'
 import {
   addForestPlot,
+  countForestPlots,
   getCoinBalance,
   getCoinTransactions,
   getForestPlots,
@@ -44,6 +45,38 @@ afterAll(() => {
 })
 
 describe('3D World & Economy Repositories', () => {
+  it('pages the coin transaction list with limit and offset (ECO-309)', () => {
+    const userId = 'paging-user-' + Math.random().toString(36).slice(2)
+    for (let i = 0; i < 25; i++) {
+      recordCoinTransaction({ userId, amount: 1, reason: 'verified_review', referenceId: `r${i}` })
+    }
+
+    const page1 = getCoinTransactions(userId, 20)
+    const page2 = getCoinTransactions(userId, 20, 20)
+
+    // Newest first: page 1 holds the 20 newest rows, page 2 the 5 oldest.
+    expect(page1).toHaveLength(20)
+    expect(page2).toHaveLength(5)
+    expect(page1[0]!.referenceId).toBe('r24')
+    expect(page2[4]!.referenceId).toBe('r0')
+
+    // Pages do not overlap and together cover the history in order.
+    const ids = new Set(page1.map((r) => r.id))
+    expect(page2.every((r) => !ids.has(r.id))).toBe(true)
+    expect([...page1, ...page2].map((r) => r.referenceId)).toEqual(
+      Array.from({ length: 25 }, (_, i) => `r${24 - i}`),
+    )
+  })
+
+  it('clamps an invalid paging offset to zero', () => {
+    const userId = 'paging-clamp-user-' + Math.random().toString(36).slice(2)
+    recordCoinTransaction({ userId, amount: 5, reason: 'verified_review' })
+
+    expect(getCoinTransactions(userId, 20, Number.NaN)).toHaveLength(1)
+    expect(getCoinTransactions(userId, 20, -3)).toHaveLength(1)
+    expect(getCoinTransactions(userId, 20, 2.7)).toHaveLength(0)
+  })
+
   it('manages user avatar customizations, equipped gear, and unlocked items', () => {
     const userId = 'avatar-user-' + Math.random().toString(36).slice(2)
     const avatar = getUserAvatar(userId)
@@ -56,6 +89,24 @@ describe('3D World & Economy Repositories', () => {
     })
     expect(updated.equippedHead).toBe('head_straw_hat')
     expect(updated.equippedSkin).toBe('forest_ranger')
+  })
+
+  it('counts forest plots for the placement index (ECO-605)', () => {
+    const userId = 'count-user-' + Math.random().toString(36).slice(2)
+    expect(countForestPlots(userId)).toBe(0)
+    for (let i = 0; i < 51; i++) {
+      addForestPlot({
+        userId,
+        treeType: 'tree_oak',
+        posX: i,
+        posY: 0,
+        posZ: 0,
+        durationMinutes: 25,
+      })
+    }
+    expect(countForestPlots(userId)).toBe(51)
+    // The capped list read used before returned at most 50 here.
+    expect(getForestPlots(userId, 50)).toHaveLength(50)
   })
 
   it('records planted forest trees from focus sessions', () => {
