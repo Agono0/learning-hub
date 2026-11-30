@@ -107,6 +107,7 @@ describe('SecretClipboard (ENC-094)', () => {
     const s = {
       getItem: (k: string) => m.get(k) ?? null,
       setItem: (k: string, v: string) => void m.set(k, v),
+      removeItem: (k: string) => void m.delete(k),
     }
     const day = 24 * 3600 * 1000
     appendAccessRow(s, ACCESS_LOG_KEY, { action: 'copy', itemId: 'old', field: 'body', at: 0 })

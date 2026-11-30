@@ -1,12 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import {
-  ACCESS_LOG_KEY,
-  canReveal,
-  nextRevealState,
-  revealOutcome,
-  type StorageLike,
-} from '@learning-hub/core'
-import { PrivateVaultController } from '../src/lib/private-vault-controller'
+import { ACCESS_LOG_KEY, canReveal, nextRevealState, revealOutcome } from '@learning-hub/core'
+import { PrivateVaultController, type StorageLike } from '../src/lib/private-vault-controller'
 
 class MemStorage implements StorageLike {
   data = new Map<string, string>()
