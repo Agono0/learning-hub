@@ -1,10 +1,15 @@
 import { describe, expect, it } from 'vitest'
 import { createStarter } from '../src/template-editor'
 import { applyPatch } from '../src/template-editor/patch'
+import { bindingsBrokenByDelete } from '../src/template-doc'
 import { bindProp, unbindProp } from '../src/template-editor/commands'
 import { bindableProps } from '../src/template-runtime'
 
-const starter = () => createStarter('review-dashboard', 'Bound', () => 0.42)
+const seq = () => {
+  let i = 0
+  return () => ((i++ * 37) % 100) / 100 + 0.001
+}
+const starter = () => createStarter('review-dashboard', 'Bound', seq())
 const textNode = (doc: ReturnType<typeof starter>) =>
   Object.values(doc.nodes).find((n) => n.kind === 'text')!
 
@@ -52,5 +57,62 @@ describe('binding picker commands (VTB-140)', () => {
     expect(bindableProps('callout')).toEqual({ text: 'text' })
     expect(bindableProps('dueCount')).toEqual({ caption: 'text' })
     expect(bindableProps('box')).toEqual({ gap: 'number' })
+  })
+})
+
+describe('bindings broken by a delete (VTB-230 rule 6)', () => {
+  const docWithScope = () => {
+    const doc = starter()
+    // A variable scoped to the text node, and a binding elsewhere that reads it.
+    const text = textNode(doc)
+    const root = doc.pages[0].root
+    const variables = { v1: { id: 'v1', name: 'n', type: 'number', scope: text.id, initial: 0 } }
+    const bound = applyPatch(doc, [
+      { op: 'add', path: ['variables', 'v1'], value: variables.v1 },
+      {
+        op: 'add',
+        path: ['bindings', 'b1'],
+        value: {
+          id: 'b1',
+          nodeId: root,
+          prop: 'gap',
+          expr: { op: 'var', id: 'v1' },
+          fallback: 12,
+        },
+      },
+    ]).doc
+    return { doc: bound, textId: text.id, root }
+  }
+
+  it('reports a binding that reads a variable scoped inside the deleted subtree', () => {
+    const { doc, textId } = docWithScope()
+    const problems = bindingsBrokenByDelete(doc, textId)
+    expect(problems).toHaveLength(1)
+    expect(problems[0].message).toContain('reads a variable')
+  })
+
+  it('reports bindings that live on the deleted subtree', () => {
+    const { doc, textId } = docWithScope()
+    const bound = applyPatch(doc, [
+      {
+        op: 'add',
+        path: ['bindings', 'b2'],
+        value: {
+          id: 'b2',
+          nodeId: textId,
+          prop: 'text',
+          expr: { op: 'lit', value: 'x' },
+          fallback: null,
+        },
+      },
+    ]).doc
+    const problems = bindingsBrokenByDelete(bound, textId)
+    expect(problems.map((p) => p.bindingId).sort()).toEqual(['b1', 'b2'])
+  })
+
+  it('says nothing when the delete breaks no binding', () => {
+    const { doc } = docWithScope()
+    const callout = Object.values(doc.nodes).find((n) => n.kind === 'callout')!
+    expect(bindingsBrokenByDelete(doc, callout.id)).toEqual([])
   })
 })

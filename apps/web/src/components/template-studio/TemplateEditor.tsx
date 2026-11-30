@@ -5,7 +5,9 @@ import { ArrowLeft, ArrowDown, ArrowUp, Redo2, Trash2, Undo2 } from 'lucide-reac
 import { importDesignTokens } from '@learning-hub/core/template-doc'
 import {
   DEVICE_PREVIEW_WIDTHS,
+  bindingsBrokenByDelete,
   validateTemplateDocument,
+  type BindingProblem,
   type BindingRecord,
   type NodeLock,
   type TemplateDocument,
@@ -78,6 +80,7 @@ import { useReducedMotion } from '@/lib/useReducedMotion'
 import { ReleasePanel } from './ReleasePanel'
 import { StyleSection } from './StyleSection'
 import { TemplateRender } from '../template-runtime/TemplateRender'
+import { useWindowedList } from '@/lib/use-windowed-list'
 
 type Pane = 'structure' | 'preview' | 'settings'
 type Size = 'phone' | 'tablet'
@@ -313,6 +316,20 @@ export function TemplateEditor({
   const width = DEVICE_PREVIEW_WIDTHS[size]
   const bpId = activeBreakpointId(state.doc, width)
   const rows = useMemo(() => flattenPage(state.doc), [state.doc])
+  // A big page renders only the visible slice of the tree (VTB-230 rule 5).
+  const ROW_H = 32
+  const windowed = rows.length > 300
+  const wind = useWindowedList({ itemCount: rows.length, rowHeight: ROW_H, height: 480 })
+  useEffect(() => {
+    if (!windowed || !selected) return
+    const index = rows.findIndex((r) => r.id === selected)
+    if (index < 0) return
+    const el = wind.viewportRef.current
+    if (!el) return
+    if (index < wind.startIndex || index >= wind.endIndex) {
+      el.scrollTop = Math.max(0, index * ROW_H - ROW_H * 3)
+    }
+  }, [windowed, selected, rows, wind.viewportRef, wind.startIndex, wind.endIndex])
   const issues = useMemo(
     () => validateTemplateDocument(state.doc, { kinds: widgetKinds, mode: 'publish' }),
     [state.doc],
@@ -396,10 +413,25 @@ export function TemplateEditor({
     run((d) => makePartNode(d, { id: selected }))
   }
 
-  const remove = (id: string) => {
+  const [deleteConfirm, setDeleteConfirm] = useState<{
+    id: string
+    problems: BindingProblem[]
+  } | null>(null)
+
+  const reallyRemove = (id: string) => {
     const rows0 = flattenPage(stateRef.current.doc)
     const at = rows0.findIndex((r) => r.id === id)
     if (run((d) => removeNode(d, id))) setSelected(rows0[at - 1]?.id ?? null)
+  }
+
+  /** Deleting a node other bindings depend on asks first and lists what breaks (VTB-230 rule 6). */
+  const remove = (id: string) => {
+    const problems = bindingsBrokenByDelete(stateRef.current.doc, id)
+    if (problems.length > 0) {
+      setDeleteConfirm({ id, problems })
+      return
+    }
+    reallyRemove(id)
   }
 
   const onTreeKey = (e: React.KeyboardEvent) => {
@@ -436,51 +468,69 @@ export function TemplateEditor({
         className="space-y-0.5"
         onKeyDown={onTreeKey}
       >
-        {rows.map((r) => {
-          const n = state.doc.nodes[r.id]
-          const w = getWidget(r.kind)
-          const sel = r.id === selected
+        {(() => {
+          const shown = windowed ? rows.slice(wind.startIndex, wind.endIndex) : rows
+          const list = shown.map((r) => {
+            const n = state.doc.nodes[r.id]
+            const w = getWidget(r.kind)
+            const sel = r.id === selected
+            return (
+              <button
+                key={r.id}
+                type="button"
+                role="treeitem"
+                aria-selected={sel}
+                aria-level={r.depth + 1}
+                tabIndex={sel || (!selected && r.depth === 0) ? 0 : -1}
+                onClick={(e) => {
+                  if (e.shiftKey || e.metaKey || e.ctrlKey) {
+                    e.preventDefault()
+                    setMoreSelected((cur) =>
+                      cur.includes(r.id) ? cur.filter((x) => x !== r.id) : [...cur, r.id],
+                    )
+                    return
+                  }
+                  setSelected(r.id)
+                  setMoreSelected([])
+                }}
+                style={{ paddingInlineStart: 8 + r.depth * 14 }}
+                className={`flex w-full items-center gap-2 rounded-xl py-1.5 pe-2 text-start text-sm transition-colors duration-150 motion-reduce:transition-none ${
+                  sel ? 'bg-(--ac-deep)/30 text-strong' : 'hover:bg-(--hub-panel-2)'
+                }`}
+              >
+                <span dir="auto" className="min-w-0 flex-1 truncate">
+                  {n?.label || (w ? t(w.labelKey) : r.kind)}
+                </span>
+                {n?.lock === 'locked' && (
+                  <span className="text-xs text-tertiary">{t('template.nav.locked')}</span>
+                )}
+                {r.kind === 'part' && (
+                  <Badge tone="cyan" className="!px-1.5 !py-0 !text-[10px]">
+                    {t('template.part.badge')}
+                  </Badge>
+                )}
+                {isHiddenAt(state.doc, r.id, width) && (
+                  <span className="text-xs text-tertiary">{t('template.nav.hiddenHere')}</span>
+                )}
+              </button>
+            )
+          })
+          if (!windowed) return list
           return (
-            <button
-              key={r.id}
-              type="button"
-              role="treeitem"
-              aria-selected={sel}
-              aria-level={r.depth + 1}
-              tabIndex={sel || (!selected && r.depth === 0) ? 0 : -1}
-              onClick={(e) => {
-                if (e.shiftKey || e.metaKey || e.ctrlKey) {
-                  e.preventDefault()
-                  setMoreSelected((cur) =>
-                    cur.includes(r.id) ? cur.filter((x) => x !== r.id) : [...cur, r.id],
-                  )
-                  return
-                }
-                setSelected(r.id)
-                setMoreSelected([])
-              }}
-              style={{ paddingInlineStart: 8 + r.depth * 14 }}
-              className={`flex w-full items-center gap-2 rounded-xl py-1.5 pe-2 text-start text-sm transition-colors duration-150 motion-reduce:transition-none ${
-                sel ? 'bg-(--ac-deep)/30 text-strong' : 'hover:bg-(--hub-panel-2)'
-              }`}
+            <div
+              ref={wind.viewportRef as React.RefObject<HTMLDivElement>}
+              onScroll={wind.onScroll}
+              className="max-h-[70vh] overflow-y-auto"
+              data-testid="nav-window"
             >
-              <span dir="auto" className="min-w-0 flex-1 truncate">
-                {n?.label || (w ? t(w.labelKey) : r.kind)}
-              </span>
-              {n?.lock === 'locked' && (
-                <span className="text-xs text-tertiary">{t('template.nav.locked')}</span>
-              )}
-              {r.kind === 'part' && (
-                <Badge tone="cyan" className="!px-1.5 !py-0 !text-[10px]">
-                  {t('template.part.badge')}
-                </Badge>
-              )}
-              {isHiddenAt(state.doc, r.id, width) && (
-                <span className="text-xs text-tertiary">{t('template.nav.hiddenHere')}</span>
-              )}
-            </button>
+              <div style={{ height: wind.totalHeight, position: 'relative' }}>
+                <div style={{ transform: `translateY(${wind.offsetY}px)` }} className="space-y-0.5">
+                  {list}
+                </div>
+              </div>
+            </div>
           )
-        })}
+        })()}
       </div>
       <p className="text-xs text-tertiary">{t('template.nav.hint')}</p>
       <div className="space-y-1">
@@ -987,6 +1037,37 @@ export function TemplateEditor({
       <div aria-live="polite" role="status">
         {notice && <Callout tone="warning">{notice}</Callout>}
       </div>
+      {deleteConfirm && (
+        <div data-testid="delete-confirm">
+          <Callout tone="warning">
+            <div dir="auto" className="space-y-1">
+              <div>{t('template.nav.deleteBreaks', { count: deleteConfirm.problems.length })}</div>
+              <ul className="list-disc ps-4 text-xs">
+                {deleteConfirm.problems.map((p) => (
+                  <li key={p.bindingId} dir="auto">
+                    {p.message}
+                  </li>
+                ))}
+              </ul>
+              <div className="flex gap-2 pt-1">
+                <Button
+                  variant="danger"
+                  onClick={() => {
+                    const id = deleteConfirm.id
+                    setDeleteConfirm(null)
+                    reallyRemove(id)
+                  }}
+                >
+                  {t('template.nav.deleteAnyway')}
+                </Button>
+                <Button variant="secondary" onClick={() => setDeleteConfirm(null)}>
+                  {t('template.nav.deleteCancel')}
+                </Button>
+              </div>
+            </div>
+          </Callout>
+        </div>
+      )}
       {!recordsStudyActivity(state.doc) && (
         <div data-testid="notes-only-warning">
           <Callout tone="warning">{t('template.warn.notesOnly')}</Callout>
