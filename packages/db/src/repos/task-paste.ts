@@ -88,6 +88,7 @@ export function createPastedTasks(
               cycle: p.repeat.cycle,
               interval: p.repeat.interval,
               startDate: opts.today,
+              endDate: null,
               skipDates: [],
               reAnchor: 'completion',
             },

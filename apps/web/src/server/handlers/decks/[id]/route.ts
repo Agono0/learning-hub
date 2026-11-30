@@ -54,11 +54,11 @@ export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id:
   if (body.options) {
     const current: DeckOptions = {
       maxReviewsPerDay: existing.maxReviewsPerDay,
-      newCardsIgnoreReviewCap: existing.newCardsIgnoreReviewCap,
+      newCardsIgnoreReviewCap: existing.newCardsIgnoreReviewCap ?? false,
       maxIntervalDays: existing.maxIntervalDays,
       newCardOrder: existing.newCardOrder === 'random' ? 'random' : 'added',
-      siblingHoldDays: existing.siblingHoldDays,
-      easyWeekdays: existing.easyWeekdays,
+      siblingHoldDays: existing.siblingHoldDays ?? 1,
+      easyWeekdays: existing.easyWeekdays ?? 0,
     }
     const merged = mergeDeckOptions(current, body.options)
     if (!merged.ok)
