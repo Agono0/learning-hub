@@ -502,6 +502,7 @@ export const NAV: NavGroup[] = [
       { href: '/backup', label: 'Backup', icon: DatabaseBackup },
       { href: '/notifications', label: 'Notifications', icon: BellRing },
       { href: '/permissions', label: 'Permissions', icon: LockKeyhole },
+      { href: '/private-vault', label: 'Private vault', icon: KeyRound },
       { href: '/settings', label: 'Settings', icon: Settings },
       { href: '/feedback-studio', label: 'Feedback Studio', icon: Sparkles },
     ],

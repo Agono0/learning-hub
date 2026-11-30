@@ -1,0 +1,733 @@
+'use client'
+
+/**
+ * Private vault screen (spec 27). Three states: no vault yet, locked, unlocked.
+ * All crypto and rules live in `@/lib/private-vault-controller`; this file only
+ * draws the state and forwards input. Calm by design: one primary action per
+ * state, plain wording, an honest limits panel, keyboard and screen reader paths,
+ * and mirrored layout in Arabic (logical spacing only, no left/right classes).
+ */
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { createTranslator } from '@learning-hub/core'
+import { KeyRound, Lock, LockOpen, Plus, Settings2, ShieldAlert, Trash2 } from 'lucide-react'
+import {
+  Button,
+  Callout,
+  EmptyState,
+  PageHeader,
+  Skeleton,
+  TextArea,
+  TextField,
+  Toggle,
+} from '@/ui'
+import { useStoredSetting } from '@/lib/settings-store'
+import { useAppFormatters } from '@/lib/format'
+import {
+  MAX_BODY_LENGTH,
+  MAX_TITLE_LENGTH,
+  MIN_PASSPHRASE_LENGTH,
+  PrivateVaultController,
+  waitParts,
+  type VaultItem,
+  type VaultStatus,
+} from '@/lib/private-vault-controller'
+
+const IDLE_CHOICES = [30_000, 60_000, 120_000, 300_000, 900_000, 1_800_000]
+const BACKGROUND_CHOICES = [0, 15_000, 60_000, 300_000]
+
+function makeController(): PrivateVaultController {
+  return new PrivateVaultController({
+    storage: window.localStorage,
+    now: () => Date.now(),
+    mono: () => performance.now(),
+    // A reload restarts the monotonic clock, so each page load is a new boot id and a saved wait applies in full.
+    bootId: crypto.randomUUID(),
+    newId: () => crypto.randomUUID(),
+  })
+}
+
+export function PrivateVaultStudio() {
+  const locale = useStoredSetting<string>('language.locale')
+  const { t } = createTranslator(locale)
+  const fmt = useAppFormatters()
+  const [ctl, setCtl] = useState<PrivateVaultController | null>(null)
+  const [status, setStatus] = useState<VaultStatus>('none')
+  const [unreadable, setUnreadable] = useState(false)
+  const [tickWait, setTickWait] = useState(0)
+  const [lockNote, setLockNote] = useState<string | null>(null)
+  const [unlockNotice, setUnlockNotice] = useState<string | null>(null)
+  const [wiped, setWiped] = useState(false)
+
+  useEffect(() => {
+    let c: PrivateVaultController
+    try {
+      c = makeController()
+    } catch {
+      // Storage blocked (private mode): the screen explains instead of failing silently.
+      setUnreadable(true)
+      return
+    }
+    setCtl(c)
+    const sync = () => {
+      setStatus(c.status())
+      setUnreadable(c.isUnreadable())
+      setTickWait(c.waitMs())
+    }
+    sync()
+    const off = c.subscribe(sync)
+    const touch = () => c.touch()
+    const onVis = () => c.setBackground(document.visibilityState === 'hidden')
+    window.addEventListener('pointerdown', touch)
+    window.addEventListener('keydown', touch)
+    document.addEventListener('visibilitychange', onVis)
+    const timer = window.setInterval(() => {
+      const reason = c.tick()
+      if (reason) {
+        setLockNote(
+          reason === 'idle'
+            ? 'privatevault.lock.idle'
+            : reason === 'background'
+              ? 'privatevault.lock.background'
+              : 'privatevault.lock.manual',
+        )
+      }
+      setTickWait(c.waitMs())
+    }, 1000)
+    return () => {
+      off()
+      window.removeEventListener('pointerdown', touch)
+      window.removeEventListener('keydown', touch)
+      document.removeEventListener('visibilitychange', onVis)
+      window.clearInterval(timer)
+      // Leaving the page locks the vault: the key never outlives the screen.
+      c.lock('manual')
+    }
+  }, [])
+
+  if (!ctl) {
+    return (
+      <div className="space-y-6">
+        <PageHeader title={t('privatevault.title')} subtitle={t('privatevault.subtitle')} />
+        {unreadable ? (
+          <Callout tone="warning">{t('privatevault.unlock.unreadable')}</Callout>
+        ) : (
+          <Skeleton className="h-48 w-full" />
+        )}
+      </div>
+    )
+  }
+
+  return (
+    <div className="mx-auto w-full max-w-3xl space-y-6">
+      <PageHeader
+        title={t('privatevault.title')}
+        subtitle={t('privatevault.subtitle')}
+        icon={<KeyRound className="h-7 w-7 text-ac-text" aria-hidden />}
+        actions={
+          status === 'unlocked' ? (
+            <Button
+              variant="secondary"
+              icon={<Lock className="h-4 w-4" aria-hidden />}
+              onClick={() => {
+                setLockNote('privatevault.lock.manual')
+                ctl.lock('manual')
+              }}
+            >
+              {t('privatevault.toolbar.lock')}
+            </Button>
+          ) : undefined
+        }
+      />
+
+      {wiped && <Callout tone="warning">{t('privatevault.unlock.wiped')}</Callout>}
+      {unreadable && status !== 'unlocked' && (
+        <Callout tone="warning">{t('privatevault.unlock.unreadable')}</Callout>
+      )}
+
+      {status === 'none' && !unreadable && (
+        <CreateForm ctl={ctl} t={t} onCreated={() => setWiped(false)} />
+      )}
+      {status === 'locked' && (
+        <UnlockForm
+          ctl={ctl}
+          t={t}
+          fmtTime={(d) => fmt.time(d)}
+          wait={tickWait}
+          lockNote={lockNote}
+          onNotice={setUnlockNotice}
+          onWiped={() => setWiped(true)}
+        />
+      )}
+      {status === 'unlocked' && (
+        <Unlocked
+          ctl={ctl}
+          t={t}
+          fmt={fmt}
+          notice={unlockNotice}
+          onDismissNotice={() => setUnlockNotice(null)}
+        />
+      )}
+
+      <LimitsPanel t={t} />
+    </div>
+  )
+}
+
+type T = (k: string, p?: Record<string, string | number>) => string
+
+function waitText(t: T, ms: number): string {
+  const p = waitParts(ms)
+  return t(
+    p.unit === 'seconds' ? 'privatevault.settings.seconds' : 'privatevault.settings.minutes',
+    {
+      n: p.n,
+    },
+  )
+}
+
+function CreateForm({
+  ctl,
+  t,
+  onCreated,
+}: {
+  ctl: PrivateVaultController
+  t: T
+  onCreated: () => void
+}) {
+  const [pw, setPw] = useState('')
+  const [confirm, setConfirm] = useState('')
+  const [error, setError] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setBusy(true)
+    setError(null)
+    const r = await ctl.create(pw, confirm)
+    setBusy(false)
+    if (r.ok) {
+      setPw('')
+      setConfirm('')
+      onCreated()
+      return
+    }
+    setError(
+      r.error === 'passphrase_short'
+        ? t('privatevault.error.short', { n: MIN_PASSPHRASE_LENGTH })
+        : r.error === 'passphrase_mismatch'
+          ? t('privatevault.error.mismatch')
+          : t('privatevault.error.exists'),
+    )
+  }
+
+  return (
+    <form onSubmit={submit} className="panel space-y-4" aria-labelledby="pv-create-h">
+      <div>
+        <h2 id="pv-create-h" className="text-lg font-semibold text-strong">
+          {t('privatevault.create.heading')}
+        </h2>
+        <p className="mt-1 text-sm text-secondary">{t('privatevault.create.intro')}</p>
+      </div>
+      <TextField
+        label={t('privatevault.field.passphrase')}
+        hint={t('privatevault.field.passphraseHint', { n: MIN_PASSPHRASE_LENGTH })}
+        type="password"
+        autoComplete="new-password"
+        autoFocus
+        value={pw}
+        onChange={(e) => setPw(e.target.value)}
+      />
+      <TextField
+        label={t('privatevault.field.confirm')}
+        type="password"
+        autoComplete="new-password"
+        value={confirm}
+        onChange={(e) => setConfirm(e.target.value)}
+        error={error ?? undefined}
+      />
+      <div aria-live="polite" className="sr-only">
+        {error}
+      </div>
+      <Button type="submit" loading={busy} disabled={pw === '' || confirm === ''}>
+        {t('privatevault.create.action')}
+      </Button>
+    </form>
+  )
+}
+
+function UnlockForm({
+  ctl,
+  t,
+  fmtTime,
+  wait,
+  lockNote,
+  onNotice,
+  onWiped,
+}: {
+  ctl: PrivateVaultController
+  t: T
+  fmtTime: (d: Date) => string
+  wait: number
+  lockNote: string | null
+  onNotice: (s: string | null) => void
+  onWiped: () => void
+}) {
+  const [pw, setPw] = useState('')
+  const [error, setError] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (wait > 0 || pw === '') return
+    setBusy(true)
+    setError(null)
+    const r = await ctl.unlock(pw)
+    setBusy(false)
+    setPw('')
+    if (r.ok) {
+      onNotice(
+        r.notice
+          ? t('privatevault.unlock.notice', {
+              count: r.notice.wrongCount,
+              time: fmtTime(new Date(r.notice.lastWrongWallMs)),
+            })
+          : null,
+      )
+      return
+    }
+    if (r.error === 'wrong') {
+      if (r.wiped) onWiped()
+      else setError(t('privatevault.unlock.wrong'))
+    } else if (r.error === 'wait') setError(null)
+    else if (r.error === 'unreadable') setError(t('privatevault.unlock.unreadable'))
+  }
+
+  return (
+    <form onSubmit={submit} className="panel space-y-4" aria-labelledby="pv-unlock-h">
+      <h2 id="pv-unlock-h" className="flex items-center gap-2 text-lg font-semibold text-strong">
+        <Lock className="h-5 w-5 text-tertiary" aria-hidden />
+        {t('privatevault.unlock.heading')}
+      </h2>
+      {lockNote && <p className="text-sm text-secondary">{t(lockNote)}</p>}
+      <TextField
+        autoFocus
+        label={t('privatevault.field.passphrase')}
+        type="password"
+        autoComplete="current-password"
+        value={pw}
+        disabled={wait > 0}
+        onChange={(e) => setPw(e.target.value)}
+        error={error ?? undefined}
+      />
+      <div aria-live="polite" className="text-sm text-secondary">
+        {wait > 0 ? t('privatevault.unlock.wait', { time: waitText(t, wait) }) : ''}
+      </div>
+      <Button
+        type="submit"
+        loading={busy}
+        disabled={wait > 0 || pw === ''}
+        icon={<LockOpen className="h-4 w-4" aria-hidden />}
+      >
+        {wait > 0
+          ? t('privatevault.unlock.waitShort', { time: waitText(t, wait) })
+          : t('privatevault.unlock.action')}
+      </Button>
+    </form>
+  )
+}
+
+function Unlocked({
+  ctl,
+  t,
+  fmt,
+  notice,
+  onDismissNotice,
+}: {
+  ctl: PrivateVaultController
+  t: T
+  fmt: ReturnType<typeof useAppFormatters>
+  notice: string | null
+  onDismissNotice: () => void
+}) {
+  const [items, setItems] = useState<VaultItem[] | null>(null)
+  const [damaged, setDamaged] = useState(0)
+  const [editing, setEditing] = useState<VaultItem | 'new' | null>(null)
+  const [showSettings, setShowSettings] = useState(false)
+
+  const refresh = useCallback(async () => {
+    setItems(await ctl.list())
+    setDamaged(await ctl.damagedCount())
+  }, [ctl])
+
+  useEffect(() => {
+    void refresh()
+    return ctl.subscribe(() => void refresh())
+  }, [ctl, refresh])
+
+  return (
+    <div className="space-y-4">
+      {notice && (
+        <Callout tone="warning">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span>{notice}</span>
+            <Button variant="ghost" onClick={onDismissNotice}>
+              {t('privatevault.editor.cancel')}
+            </Button>
+          </div>
+        </Callout>
+      )}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-lg font-semibold text-strong">{t('privatevault.list.heading')}</h2>
+        <div className="flex gap-2">
+          <Button
+            variant="ghost"
+            icon={<Settings2 className="h-4 w-4" aria-hidden />}
+            aria-expanded={showSettings}
+            onClick={() => setShowSettings((s) => !s)}
+          >
+            {t('privatevault.toolbar.settings')}
+          </Button>
+          <Button icon={<Plus className="h-4 w-4" aria-hidden />} onClick={() => setEditing('new')}>
+            {t('privatevault.toolbar.new')}
+          </Button>
+        </div>
+      </div>
+
+      {showSettings && <SettingsPanel ctl={ctl} t={t} />}
+
+      {damaged > 0 && (
+        <Callout tone="warning">{t('privatevault.list.damaged', { count: damaged })}</Callout>
+      )}
+
+      {items === null ? (
+        <Skeleton className="h-24 w-full" />
+      ) : items.length === 0 ? (
+        <EmptyState
+          icon={<ShieldAlert className="h-8 w-8" aria-hidden />}
+          title={t('privatevault.list.emptyTitle')}
+          action={
+            <Button onClick={() => setEditing('new')}>{t('privatevault.toolbar.new')}</Button>
+          }
+        >
+          {t('privatevault.list.emptyBody')}
+        </EmptyState>
+      ) : (
+        <ul className="space-y-2">
+          {items.map((it) => (
+            <li key={it.id}>
+              <button
+                type="button"
+                onClick={() => setEditing(it)}
+                className="panel-inset flex w-full items-center justify-between gap-3 rounded-2xl px-4 py-3 text-start transition-all hover:-translate-y-px focus-visible:outline-2"
+              >
+                <span className="min-w-0 truncate font-medium text-strong" dir="auto">
+                  {it.title || t('privatevault.list.untitled')}
+                </span>
+                <span className="shrink-0 text-xs text-tertiary">
+                  {fmt.date(new Date(it.updatedAt), { dateStyle: 'medium' })}
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {editing && (
+        <Editor
+          key={editing === 'new' ? 'new' : editing.id}
+          ctl={ctl}
+          t={t}
+          fmt={fmt}
+          item={editing === 'new' ? null : editing}
+          onClose={() => setEditing(null)}
+        />
+      )}
+    </div>
+  )
+}
+
+function Editor({
+  ctl,
+  t,
+  fmt,
+  item,
+  onClose,
+}: {
+  ctl: PrivateVaultController
+  t: T
+  fmt: ReturnType<typeof useAppFormatters>
+  item: VaultItem | null
+  onClose: () => void
+}) {
+  const [title, setTitle] = useState(item?.title ?? '')
+  const [body, setBody] = useState(item?.body ?? '')
+  const [error, setError] = useState<string | null>(null)
+  const [saved, setSaved] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [confirmDelete, setConfirmDelete] = useState(false)
+  const [id, setId] = useState<string | undefined>(item?.id)
+
+  const save = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setBusy(true)
+    setError(null)
+    setSaved(false)
+    const r = await ctl.save({ id, title, body })
+    setBusy(false)
+    if (r.ok) {
+      setId(r.item.id)
+      setSaved(true)
+      return
+    }
+    const map: Record<string, string> = {
+      title_empty: 'privatevault.error.titleEmpty',
+      too_long: 'privatevault.error.tooLong',
+      too_many: 'privatevault.error.tooMany',
+      not_found: 'privatevault.error.notFound',
+      locked: 'privatevault.error.locked',
+    }
+    setError(t(map[r.error] ?? 'privatevault.error.locked'))
+  }
+
+  return (
+    <form
+      onSubmit={save}
+      onKeyDown={(e) => {
+        if (e.key === 'Escape') onClose()
+      }}
+      className="panel space-y-4"
+      aria-labelledby="pv-editor-h"
+    >
+      <div className="flex items-center justify-between gap-2">
+        <h3 id="pv-editor-h" className="text-base font-semibold text-strong">
+          {item ? t('privatevault.editor.heading.edit') : t('privatevault.editor.heading.new')}
+        </h3>
+        {item && (
+          <span className="text-xs text-tertiary">
+            {t('privatevault.editor.updated', {
+              time: fmt.date(new Date(item.updatedAt), { dateStyle: 'medium' }),
+            })}
+          </span>
+        )}
+      </div>
+      <TextField
+        label={t('privatevault.editor.title')}
+        value={title}
+        maxLength={MAX_TITLE_LENGTH}
+        autoFocus
+        onChange={(e) => {
+          setTitle(e.target.value)
+          setSaved(false)
+        }}
+        error={error ?? undefined}
+      />
+      <TextArea
+        label={t('privatevault.editor.body')}
+        value={body}
+        rows={8}
+        maxLength={MAX_BODY_LENGTH}
+        onChange={(e) => {
+          setBody(e.target.value)
+          setSaved(false)
+        }}
+      />
+      <div aria-live="polite" className="min-h-5 text-sm text-secondary">
+        {saved ? t('privatevault.editor.saved') : ''}
+      </div>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex gap-2">
+          <Button type="submit" loading={busy}>
+            {busy ? t('privatevault.editor.saving') : t('privatevault.editor.save')}
+          </Button>
+          <Button type="button" variant="ghost" onClick={onClose}>
+            {t('privatevault.editor.cancel')}
+          </Button>
+        </div>
+        {id && !confirmDelete && (
+          <Button
+            type="button"
+            variant="ghost"
+            icon={<Trash2 className="h-4 w-4" aria-hidden />}
+            onClick={() => setConfirmDelete(true)}
+          >
+            {t('privatevault.editor.delete')}
+          </Button>
+        )}
+        {id && confirmDelete && (
+          <div
+            className="flex items-center gap-2"
+            role="alertdialog"
+            aria-label={t('privatevault.editor.deleteConfirm')}
+          >
+            <span className="text-sm text-secondary">{t('privatevault.editor.deleteConfirm')}</span>
+            <Button
+              type="button"
+              variant="danger"
+              onClick={() => {
+                ctl.remove(id)
+                onClose()
+              }}
+            >
+              {t('privatevault.editor.deleteYes')}
+            </Button>
+            <Button type="button" variant="ghost" autoFocus onClick={() => setConfirmDelete(false)}>
+              {t('privatevault.editor.deleteNo')}
+            </Button>
+          </div>
+        )}
+      </div>
+    </form>
+  )
+}
+
+function SettingsPanel({ ctl, t }: { ctl: PrivateVaultController; t: T }) {
+  const [, force] = useState(0)
+  const { relock, wipeEnabled } = ctl.settings()
+  const [oldPw, setOldPw] = useState('')
+  const [newPw, setNewPw] = useState('')
+  const [confirmPw, setConfirmPw] = useState('')
+  const [msg, setMsg] = useState<{ tone: 'ok' | 'err'; text: string } | null>(null)
+  const [ack, setAck] = useState(false)
+
+  const label = useMemo(
+    () => (ms: number) =>
+      ms === 0
+        ? t('privatevault.settings.immediately')
+        : ms < 60_000
+          ? t('privatevault.settings.seconds', { n: ms / 1000 })
+          : t('privatevault.settings.minutes', { n: ms / 60_000 }),
+    [t],
+  )
+
+  const change = async (e: React.FormEvent) => {
+    e.preventDefault()
+    const r = await ctl.changePassphrase(oldPw, newPw, confirmPw)
+    if (r.ok) {
+      setOldPw('')
+      setNewPw('')
+      setConfirmPw('')
+      setMsg({ tone: 'ok', text: t('privatevault.settings.changed') })
+      return
+    }
+    setMsg({
+      tone: 'err',
+      text:
+        r.error === 'passphrase_short'
+          ? t('privatevault.error.short', { n: MIN_PASSPHRASE_LENGTH })
+          : r.error === 'passphrase_mismatch'
+            ? t('privatevault.error.mismatch')
+            : t('privatevault.settings.changeWrong'),
+    })
+  }
+
+  return (
+    <section className="panel space-y-5" aria-labelledby="pv-settings-h">
+      <h3 id="pv-settings-h" className="text-base font-semibold text-strong">
+        {t('privatevault.settings.heading')}
+      </h3>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <label className="space-y-1">
+          <span className="label block">{t('privatevault.settings.idle')}</span>
+          <select
+            className="w-full rounded-xl border border-neutral-200 bg-white px-3 py-2 text-sm dark:border-(--hub-border) dark:bg-(--hub-sunken)"
+            value={relock.idleMs}
+            onChange={(e) => {
+              ctl.setRelock({ idleMs: Number(e.target.value) })
+              force((n) => n + 1)
+            }}
+          >
+            {IDLE_CHOICES.map((ms) => (
+              <option key={ms} value={ms}>
+                {label(ms)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="space-y-1">
+          <span className="label block">{t('privatevault.settings.background')}</span>
+          <select
+            className="w-full rounded-xl border border-neutral-200 bg-white px-3 py-2 text-sm dark:border-(--hub-border) dark:bg-(--hub-sunken)"
+            value={relock.backgroundMs}
+            onChange={(e) => {
+              ctl.setRelock({ backgroundMs: Number(e.target.value) })
+              force((n) => n + 1)
+            }}
+          >
+            {BACKGROUND_CHOICES.map((ms) => (
+              <option key={ms} value={ms}>
+                {label(ms)}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+
+      <Toggle
+        checked={wipeEnabled}
+        label={t('privatevault.settings.wipe')}
+        description={t('privatevault.settings.wipeHint')}
+        onChange={(v: boolean) => {
+          ctl.setWipeEnabled(v)
+          force((n) => n + 1)
+        }}
+      />
+
+      <form onSubmit={change} className="space-y-3">
+        <h4 className="label">{t('privatevault.settings.change')}</h4>
+        <TextField
+          label={t('privatevault.settings.current')}
+          type="password"
+          autoComplete="current-password"
+          value={oldPw}
+          onChange={(e) => setOldPw(e.target.value)}
+        />
+        <TextField
+          label={t('privatevault.settings.new')}
+          type="password"
+          autoComplete="new-password"
+          value={newPw}
+          onChange={(e) => setNewPw(e.target.value)}
+        />
+        <TextField
+          label={t('privatevault.field.confirm')}
+          type="password"
+          autoComplete="new-password"
+          value={confirmPw}
+          onChange={(e) => setConfirmPw(e.target.value)}
+        />
+        <div aria-live="polite" className="min-h-5 text-sm text-secondary">
+          {msg?.text}
+        </div>
+        <Button type="submit" variant="secondary" disabled={oldPw === '' || newPw === ''}>
+          {t('privatevault.settings.changeAction')}
+        </Button>
+      </form>
+
+      <div className="space-y-2 border-t border-neutral-200/70 pt-4 dark:border-(--hub-border)">
+        <h4 className="label">{t('privatevault.settings.destroy')}</h4>
+        <p className="text-sm text-tertiary">{t('privatevault.settings.destroyHint')}</p>
+        <label className="flex items-center gap-2 text-sm">
+          <input type="checkbox" checked={ack} onChange={(e) => setAck(e.target.checked)} />
+          {t('privatevault.settings.destroyAck')}
+        </label>
+        <Button variant="danger" disabled={!ack} onClick={() => ctl.destroy()}>
+          {t('privatevault.settings.destroyAction')}
+        </Button>
+      </div>
+    </section>
+  )
+}
+
+function LimitsPanel({ t }: { t: T }) {
+  return (
+    <section className="panel-inset rounded-2xl px-4 py-4" aria-labelledby="pv-limits-h">
+      <h2 id="pv-limits-h" className="label">
+        {t('privatevault.limits.heading')}
+      </h2>
+      <ul className="mt-2 list-disc space-y-1 ps-5 text-sm text-secondary">
+        {[1, 2, 3, 4, 5].map((n) => (
+          <li key={n}>{t(`privatevault.limits.${n}`)}</li>
+        ))}
+      </ul>
+    </section>
+  )
+}
