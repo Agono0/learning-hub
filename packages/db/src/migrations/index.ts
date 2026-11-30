@@ -78,6 +78,7 @@ import { spatialAttemptsMigration } from './130-spatial-attempts'
 import { dualCodingSketchesMigration } from './131-dual-coding-sketches'
 import { safeguardingMigration } from './142-safeguarding'
 import { tutorSessionsMigration } from './143-tutor-sessions'
+import { groupReportsMigration } from './144-group-reports'
 import type { Migration } from './runner'
 import { plansUsageMigration } from './042-plans-usage'
 import { planLifecycleMigration } from './043-plan-lifecycle'
@@ -164,6 +165,7 @@ export const MIGRATIONS: readonly Migration[] = [
   dualCodingSketchesMigration,
   safeguardingMigration,
   tutorSessionsMigration,
+  groupReportsMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

@@ -4647,3 +4647,27 @@ export const tutorSessions = table(
     index('tutor_sessions_learner_idx').on(t.learner, t.startsAt),
   ],
 )
+
+/** A report of group content (SOC-501). The snapshot is the item as it was at report time. */
+export const guildReports = table(
+  'guild_reports',
+  {
+    id: text('id').primaryKey(),
+    guildId: integer('guild_id')
+      .notNull()
+      .references(() => guilds.id, { onDelete: 'cascade' }),
+    reporter: text('reporter').notNull(),
+    itemKey: text('item_key').notNull(),
+    reason: text('reason').notNull(),
+    snapshot: text('snapshot').notNull(),
+    createdAt: integer('created_at').notNull(),
+    reviewer: text('reviewer'),
+    resolution: text('resolution'),
+    resolutionNote: text('resolution_note'),
+    decidedAt: integer('decided_at'),
+  },
+  (t) => [
+    index('guild_reports_queue_idx').on(t.guildId, t.resolution, t.createdAt),
+    index('guild_reports_reporter_idx').on(t.reporter, t.itemKey),
+  ],
+)

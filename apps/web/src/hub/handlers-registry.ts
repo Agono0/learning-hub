@@ -294,6 +294,7 @@ import * as socialGuildWaitlist from '../server/handlers/social/guild-waitlist/r
 import * as socialGuildRequests from '../server/handlers/social/guild-requests/route'
 import * as socialSafeguarding from '../server/handlers/social/safeguarding/route'
 import * as socialTutorSessions from '../server/handlers/social/tutor-sessions/route'
+import * as socialGuildReports from '../server/handlers/social/guild-reports/route'
 import * as socialLeaderboard from '../server/handlers/social/leaderboard/route'
 import * as socialSeasons from '../server/handlers/social/seasons/route'
 import * as starter from '../server/handlers/starter/route'
@@ -725,6 +726,7 @@ add('social/guild-waitlist', socialGuildWaitlist)
 add('social/guild-requests', socialGuildRequests)
 add('social/safeguarding', socialSafeguarding)
 add('social/tutor-sessions', socialTutorSessions)
+add('social/guild-reports', socialGuildReports)
 add('social/leaderboard', socialLeaderboard)
 add('social/seasons', socialSeasons)
 add('starter', starter)
