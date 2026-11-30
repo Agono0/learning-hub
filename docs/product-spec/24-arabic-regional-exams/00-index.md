@@ -968,5 +968,14 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-5880..ARE-5885 exam water bottle notice rule depth (`953-exam-water-bottle-notice-rule-depth.md`)
 - ARE-5886..ARE-5891 exam water bottle privacy rule depth (`954-exam-water-bottle-privacy-rule-depth.md`)
 - ARE-5892..ARE-5897 exam water bottle log rule depth (`955-exam-water-bottle-log-rule-depth.md`)
+- ARE-5898..ARE-5903 exam pen colour allowed rule depth (`956-exam-pen-colour-allowed-rule-depth.md`)
+- ARE-5904..ARE-5909 exam pen colour wording rule depth (`957-exam-pen-colour-wording-rule-depth.md`)
+- ARE-5910..ARE-5915 exam pen colour language rule depth (`958-exam-pen-colour-language-rule-depth.md`)
+- ARE-5916..ARE-5921 exam pen colour access rule depth (`959-exam-pen-colour-access-rule-depth.md`)
+- ARE-5922..ARE-5927 exam pen colour remote rule depth (`960-exam-pen-colour-remote-rule-depth.md`)
+- ARE-5928..ARE-5933 exam pen colour notice rule depth (`961-exam-pen-colour-notice-rule-depth.md`)
+- ARE-5934..ARE-5939 exam pen colour marking rule depth (`962-exam-pen-colour-marking-rule-depth.md`)
+- ARE-5940..ARE-5945 exam pen colour print rule depth (`963-exam-pen-colour-print-rule-depth.md`)
+- ARE-5946..ARE-5951 exam pen colour log rule depth (`964-exam-pen-colour-log-rule-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
