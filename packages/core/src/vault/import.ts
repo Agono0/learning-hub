@@ -112,6 +112,8 @@ export interface VaultPlan {
   pages: PlannedPage[]
   files: PlannedFile[]
   canvases: PlannedCanvas[]
+  /** Files dropped because another file in the archive has the same bytes. */
+  dedupedFiles: number
   issues: VaultIssue[]
   skipped: { path: string; reason: string }[]
   /** Counts of links by outcome, for the preview. */
@@ -625,6 +627,19 @@ export function planVaultImport(bytes: Uint8Array, opts: VaultImportOptions = {}
     canvases.push({ id: newId(), path: s.path, title: stemOf(s.path) || 'Canvas', doc })
   }
 
+  // ── Attachments: identical bytes are stored once ───────────────────────────
+  // Vaults often hold the same screenshot under two names (`Pasted image 1.png` pasted twice).
+  // Keep one file, prefer one that is referenced, then the shortest path, and point every
+  // page image and canvas card at it. Equal size and fingerprint are only a hint; the bytes
+  // are compared before two files are merged, so a hash collision cannot lose a file.
+  const dedupedFiles = dedupeFiles(files, ordered, canvases)
+  if (dedupedFiles > 0)
+    issues.push({
+      severity: 'info',
+      path: '',
+      message: `${dedupedFiles} attachment(s) had the same content as another file and are stored once`,
+    })
+
   const links = { ...stats }
   // Generated ids differ on every run, so the fingerprint is taken from the inputs: the
   // archive bytes, the policy and the existing page set. Same inputs, same plan.
@@ -638,7 +653,17 @@ export function planVaultImport(bytes: Uint8Array, opts: VaultImportOptions = {}
       size: bytes.length,
     }),
   )
-  return { pages: ordered, files, canvases, issues, skipped, links, fingerprint, totalBytes }
+  return {
+    pages: ordered,
+    files,
+    canvases,
+    issues,
+    skipped,
+    links,
+    dedupedFiles,
+    fingerprint,
+    totalBytes,
+  }
 }
 
 /** One-line summary for the preview header. */
@@ -672,4 +697,61 @@ export function unresolvedLinks(plan: VaultPlan): { path: string; target: string
     }
   }
   return out
+}
+
+/**
+ * Merge files with identical bytes, in place. Returns how many were dropped. References in
+ * page Markdown (`lh-file:<id>`) and in canvas file cards are moved to the kept file.
+ */
+function dedupeFiles(
+  files: PlannedFile[],
+  pages: { markdown: string }[],
+  canvases: PlannedCanvas[],
+): number {
+  const groups = new Map<string, PlannedFile[]>()
+  for (const f of files) {
+    const key = `${f.bytes.length}:${bytesFingerprint(f.bytes)}`
+    groups.set(key, [...(groups.get(key) ?? []), f])
+  }
+  const sameBytes = (a: Uint8Array, b: Uint8Array) => {
+    if (a.length !== b.length) return false
+    for (let i = 0; i < a.length; i += 1) if (a[i] !== b[i]) return false
+    return true
+  }
+  const remap = new Map<string, string>()
+  const dropped = new Set<PlannedFile>()
+  for (const group of groups.values()) {
+    if (group.length < 2) continue
+    const ranked = [...group].sort(
+      (x, y) => Number(y.referenced) - Number(x.referenced) || x.path.length - y.path.length,
+    )
+    const kept: PlannedFile[] = []
+    for (const f of ranked) {
+      const twin = kept.find((k) => sameBytes(k.bytes, f.bytes))
+      if (!twin) {
+        kept.push(f)
+        continue
+      }
+      remap.set(f.id, twin.id)
+      dropped.add(f)
+      twin.referenced = twin.referenced || f.referenced
+    }
+  }
+  if (dropped.size === 0) return 0
+  for (const p of pages)
+    p.markdown = p.markdown.replace(/lh-file:([^)\s"']+)/g, (m, id: string) =>
+      remap.has(id) ? `lh-file:${remap.get(id)}` : m,
+    )
+  for (const c of canvases)
+    c.doc = {
+      ...c.doc,
+      nodes: c.doc.nodes.map((n) =>
+        n.type === 'file' && remap.has(n.fileId)
+          ? { ...n, fileId: remap.get(n.fileId) as string }
+          : n,
+      ),
+    }
+  for (let i = files.length - 1; i >= 0; i -= 1)
+    if (dropped.has(files[i] as PlannedFile)) files.splice(i, 1)
+  return dropped.size
 }
