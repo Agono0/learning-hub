@@ -4525,6 +4525,8 @@ export const automationRules = table(
     actions: text('actions', { mode: 'json' }).$type<Record<string, unknown>[]>().notNull(),
     /** Last schedule slot handled, so an outage yields one catch-up fire (AUE-002 rule 5). */
     lastSlotAt: integer('last_slot_at'),
+    /** When a person last re-armed the rule; older failed runs no longer count (AFN-002 rule 3). */
+    streakResetAt: integer('streak_reset_at'),
     createdAt: integer('created_at').notNull(),
     updatedAt: integer('updated_at').notNull(),
     deletedAt: integer('deleted_at'),
@@ -4565,6 +4567,34 @@ export const automationRuns = table(
   ],
 )
 export type AutomationRunRow = typeof automationRuns.$inferSelect
+
+/**
+ * A notice to a rule's owner (AFN-001): the rule keeps failing, or the engine paused it.
+ * One per rule, kind and failing streak (unique index), carrying an error CLASS and the
+ * action type, never a response body or an action payload.
+ */
+export const automationNotices = table(
+  'automation_notices',
+  {
+    id: text('id').primaryKey(),
+    ruleId: text('rule_id').notNull(),
+    workspaceId: text('workspace_id').notNull(),
+    ownerId: text('owner_id').notNull(),
+    /** 'failing' at the notice threshold, 'paused' when the engine pauses the rule. */
+    kind: text('kind').$type<'failing' | 'paused'>().notNull(),
+    streakKey: text('streak_key').notNull(),
+    errorClass: text('error_class').notNull(),
+    actionType: text('action_type').notNull(),
+    failures: integer('failures').notNull(),
+    createdAt: integer('created_at').notNull(),
+    dismissedAt: integer('dismissed_at'),
+  },
+  (t) => [
+    uniqueIndex('automation_notices_streak_idx').on(t.ruleId, t.kind, t.streakKey),
+    index('automation_notices_owner_idx').on(t.ownerId, t.dismissedAt),
+  ],
+)
+export type AutomationNoticeRow = typeof automationNotices.$inferSelect
 
 /** Pull-side event stream (WHK-005): every webhook-visible event, with a retention window. */
 export const hubEvents = table(
