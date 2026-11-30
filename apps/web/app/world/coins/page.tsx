@@ -1,0 +1,196 @@
+'use client'
+
+/**
+ * /world/coins — the signed study-coin history, newest first, paged calmly
+ * with a load-more button. The ledger is append-only and signed; this page
+ * only reads it (ECO-309 paging wired to the product surface).
+ */
+import React, { useCallback, useEffect, useState } from 'react'
+import Link from 'next/link'
+import { ArrowLeft, Coins } from 'lucide-react'
+import { apiGet } from '@/lib/transport'
+import { Button, Callout, EmptyState, PageHeader, Skeleton, useToast } from '@/ui'
+
+interface LedgerRow {
+  id: number
+  amount: number
+  balanceAfter: number
+  reason: string
+  referenceId: string | null
+  signature: string
+  createdAt: string
+}
+
+interface LedgerPage {
+  ok: boolean
+  count: number
+  offset: number
+  hasMore: boolean
+  transactions: LedgerRow[]
+}
+
+export const COINS_PAGE_SIZE = 20
+
+/** Human label for a ledger reason; unknown reasons show as stored. */
+export function ledgerReasonLabel(reason: string): string {
+  switch (reason) {
+    case 'verified_review':
+      return 'Verified review'
+    case 'verified_focus_block':
+      return 'Verified focus block'
+    case 'market_purchase':
+      return 'Marketplace purchase'
+    case 'daily_study_goal':
+      return 'Daily study goal'
+    case 'welcome_bonus':
+      return 'Welcome bonus'
+    default:
+      return reason
+  }
+}
+
+/** Signed coin amount, e.g. +50 or -30. */
+export function formatSignedCoins(amount: number): string {
+  return `${amount > 0 ? '+' : ''}${amount}`
+}
+
+export default function WorldCoinsPage() {
+  const [rows, setRows] = useState<LedgerRow[]>([])
+  const [hasMore, setHasMore] = useState(false)
+  const [status, setStatus] = useState<'pending' | 'success' | 'error'>('pending')
+  const [loadingMore, setLoadingMore] = useState(false)
+  const { toast } = useToast()
+
+  const loadPage = useCallback(
+    async (offset: number, append: boolean) => {
+      if (append) setLoadingMore(true)
+      else setStatus('pending')
+      try {
+        const res = await apiGet<LedgerPage>('/api/world/ledger', {
+          limit: COINS_PAGE_SIZE,
+          offset,
+        })
+        setRows((prev) => (append ? [...prev, ...res.transactions] : res.transactions))
+        setHasMore(res.hasMore)
+        setStatus('success')
+      } catch {
+        if (append) {
+          // A failed load-more keeps the rows already on screen.
+          toast({
+            tone: 'danger',
+            title: 'Could not load more',
+            description: 'The loaded history is still here — try again in a moment.',
+          })
+        } else {
+          setStatus('error')
+        }
+      } finally {
+        setLoadingMore(false)
+      }
+    },
+    [toast],
+  )
+
+  useEffect(() => {
+    void loadPage(0, false)
+  }, [loadPage])
+
+  return (
+    <div className="space-y-6" data-testid="world-coins">
+      <PageHeader
+        icon={<Coins className="h-6 w-6 text-status-warning-text" aria-hidden />}
+        title="Coin history"
+        subtitle="Every signed study-coin movement, newest first."
+        actions={
+          <Link
+            href="/world"
+            className="inline-flex items-center gap-2 rounded-lg border border-neutral-200 px-2.5 py-1 text-xs font-medium text-tertiary transition-colors hover:bg-neutral-100 dark:border-(--hub-border) dark:hover:bg-(--hub-panel-2) [@media(pointer:coarse)]:min-h-11"
+          >
+            <ArrowLeft className="h-3.5 w-3.5 rtl:-scale-x-100" aria-hidden />
+            Back to world
+          </Link>
+        }
+      />
+
+      {status === 'pending' && (
+        <div className="space-y-2" data-testid="world-coins-loading" aria-busy="true">
+          <Skeleton className="h-14 w-full" />
+          <Skeleton className="h-14 w-full" />
+          <Skeleton className="h-14 w-full" />
+        </div>
+      )}
+
+      {status === 'error' && (
+        <div data-testid="world-coins-error">
+          <Callout tone="danger" title="Coin history unavailable">
+            <div className="space-y-2">
+              <p>The signed ledger could not be loaded. Check the connection and try again.</p>
+              <Button variant="secondary" onClick={() => void loadPage(0, false)}>
+                Retry
+              </Button>
+            </div>
+          </Callout>
+        </div>
+      )}
+
+      {status === 'success' && rows.length === 0 && (
+        <EmptyState icon={<Coins className="h-5 w-5" aria-hidden />} title="No coin movements yet">
+          <span data-testid="world-coins-empty">
+            Verified reviews and focus sessions earn study coins — they will show up here, signed
+            and in order.
+          </span>
+        </EmptyState>
+      )}
+
+      {rows.length > 0 && (
+        <>
+          <ul className="space-y-2" data-testid="world-coins-list">
+            {rows.map((row) => (
+              <li
+                key={row.id}
+                data-testid="world-coins-row"
+                className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-xl border border-neutral-200 bg-white/60 p-3 text-sm dark:border-(--hub-border) dark:bg-white/5"
+              >
+                <div className="min-w-0">
+                  <div className="font-medium text-strong">{ledgerReasonLabel(row.reason)}</div>
+                  <div className="text-xs text-tertiary">
+                    {new Date(row.createdAt).toLocaleString(undefined, {
+                      year: 'numeric',
+                      month: 'short',
+                      day: 'numeric',
+                      hour: '2-digit',
+                      minute: '2-digit',
+                    })}
+                  </div>
+                </div>
+                <div className="text-end">
+                  <div
+                    className={`tabular-nums font-semibold ${
+                      row.amount >= 0 ? 'text-status-success-text' : 'text-danger-text'
+                    }`}
+                  >
+                    {formatSignedCoins(row.amount)}
+                  </div>
+                  <div className="text-xs tabular-nums text-faint">Balance: {row.balanceAfter}</div>
+                </div>
+              </li>
+            ))}
+          </ul>
+
+          {hasMore && (
+            <div className="flex justify-center pt-1">
+              <Button
+                variant="secondary"
+                data-testid="world-coins-load-more"
+                disabled={loadingMore}
+                onClick={() => void loadPage(rows.length, true)}
+              >
+                {loadingMore ? 'Loading…' : 'Load more'}
+              </Button>
+            </div>
+          )}
+        </>
+      )}
+    </div>
+  )
+}

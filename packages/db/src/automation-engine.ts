@@ -1,0 +1,252 @@
+/**
+ * Automation dispatcher (lane L7, spec 14.5): turns an event or a schedule slot into runs.
+ *
+ * The decisions are core's (`planRun`, `executeRun`, the guards); this file adds the stored
+ * half: look up the rules, claim each run through the unique run key, execute through a
+ * host-supplied executor, record the result, schedule a transient retry, and pause a rule
+ * that keeps failing. The executor is injected on purpose: the closed action list is
+ * declared in core, but how "create a row" is carried out belongs to the host that owns
+ * the services (and their permission checks as the rule owner).
+ *
+ * Writes made by a run carry `depth + 1` in the subject they raise, which is how a rule
+ * that triggers itself through its own write is stopped at depth 5 (AUE-004).
+ */
+import {
+  MAX_ATTEMPTS,
+  RunGuard,
+  backoffMs,
+  runKey as runKeyOf,
+  executeRun,
+  nextFireAfter,
+  missedFire,
+  planRun,
+  type ActionExecutor,
+  type PlannedAction,
+  type RunResult,
+  type AutomationRule,
+  type RuleAction,
+  type RuleCondition,
+  type Schedule,
+  type Trigger,
+  type TriggerSubject,
+} from '@learning-hub/core/automations'
+import { getDb, type LearningHubDB } from './index'
+import type { AutomationRuleRow } from './schema'
+import * as repo from './repos/automations'
+
+/** Consecutive failed runs before a rule with auto-pause on is paused (AUE-005 rule 9). */
+export const FAILURE_PAUSE_THRESHOLD = 5
+
+/** One process-wide guard; counters are in memory by design (restart forgives, never loops). */
+export const defaultGuard = new RunGuard()
+
+/** Stored row to the core shape. */
+export function toRule(r: AutomationRuleRow): AutomationRule {
+  return {
+    id: r.id,
+    workspaceId: r.workspaceId,
+    ownerId: r.ownerId,
+    name: r.name,
+    description: r.description,
+    enabled: r.enabled,
+    trigger: r.trigger as unknown as Trigger,
+    conditions: r.conditions as unknown as RuleCondition[],
+    actions: r.actions as unknown as RuleAction[],
+    ...(r.pausedReason ? { pausedReason: r.pausedReason as AutomationRule['pausedReason'] } : {}),
+    autoPause: r.autoPause,
+    createdAt: r.createdAt,
+    updatedAt: r.updatedAt,
+  }
+}
+
+export interface DispatchOptions {
+  executor: ActionExecutor
+  guard?: RunGuard
+  now?: number
+  random?: () => number
+}
+
+export interface DispatchSummary {
+  ran: number
+  skipped: number
+  refused: number
+  failed: number
+}
+
+/** Run one rule against one subject. Returns the outcome word for the summary. */
+async function runOne(
+  row: AutomationRuleRow,
+  subject: TriggerSubject,
+  o: DispatchOptions,
+  db: LearningHubDB,
+): Promise<'ran' | 'skipped' | 'refused' | 'failed'> {
+  const now = o.now ?? Date.now()
+  const rule = toRule(row)
+  const plan = planRun(rule, subject, {
+    now,
+    guard: o.guard ?? defaultGuard,
+    seen: repo.hasRun(rule.id, subject.sourceId, db)
+      ? new Set([runKeyOf(rule.id, subject.sourceId)])
+      : new Set(),
+  })
+  if (plan.status === 'skipped') return 'skipped'
+  if (plan.status === 'refused') {
+    // The rule is paused with the named reason, so the owner sees why (AUE-004 rule 4).
+    repo.pauseRule(rule.id, plan.reason, db, now)
+    return 'refused'
+  }
+  const run = repo.claimRun(
+    {
+      ruleId: rule.id,
+      workspaceId: rule.workspaceId,
+      sourceId: subject.sourceId,
+      depth: subject.depth ?? 0,
+      now,
+    },
+    db,
+  )
+  if (!run) return 'skipped'
+  repo.setRunPlan(run.id, plan.actions, db)
+  const result = await executeRun(plan.actions, o.executor)
+  const next = result.retryable ? backoffMs(run.attempt + 1, o.random) : null
+  const retryAt = next === null || run.attempt >= MAX_ATTEMPTS ? null : now + next
+  repo.finishRun(run.id, result, { retryAt, now }, db)
+  if (result.outcome === 'success') return 'ran'
+  if (
+    retryAt === null &&
+    rule.autoPause !== false &&
+    repo.consecutiveFailures(rule.id, db) >= FAILURE_PAUSE_THRESHOLD
+  )
+    repo.pauseRule(rule.id, 'failures', db, now)
+  return 'failed'
+}
+
+/**
+ * An event happened in a workspace. Runs every enabled rule for it, one after another so a
+ * rule's runs stay serialised, and returns counts for logs and tests.
+ */
+export async function dispatchEvent(
+  event: {
+    type: string
+    workspaceId: string
+    sourceId: string
+    payload: Record<string, unknown>
+    objectKey?: string
+    depth?: number
+  },
+  o: DispatchOptions,
+  db: LearningHubDB = getDb(),
+): Promise<DispatchSummary> {
+  const out: DispatchSummary = { ran: 0, skipped: 0, refused: 0, failed: 0 }
+  const subject: TriggerSubject = {
+    sourceId: event.sourceId,
+    data: { event: event.type, payload: event.payload },
+    ...(event.objectKey ? { objectKey: event.objectKey } : {}),
+    ...(event.depth !== undefined ? { depth: event.depth } : {}),
+  }
+  for (const row of repo.listRulesForEvent(event.type, db)) {
+    if (row.workspaceId !== event.workspaceId) continue
+    const r = await runOne(row, subject, o, db)
+    out[r] += 1
+  }
+  return out
+}
+
+/**
+ * Scheduler tick. For each enabled schedule rule: if a slot fell due since the last one
+ * handled, fire ONE run for the latest slot (a long outage never produces a burst,
+ * AUE-002 rule 5) and remember it. A rule seen for the first time starts from `now`, so
+ * enabling a rule never fires for the past.
+ */
+export async function tickSchedules(
+  o: DispatchOptions,
+  db: LearningHubDB = getDb(),
+): Promise<DispatchSummary> {
+  const now = o.now ?? Date.now()
+  const out: DispatchSummary = { ran: 0, skipped: 0, refused: 0, failed: 0 }
+  for (const row of repo.listScheduleRules(db)) {
+    const schedule = (row.trigger as unknown as { schedule: Schedule }).schedule
+    const since = row.lastSlotAt ?? row.updatedAt
+    const slot = missedFire(schedule, since, now)
+    if (slot === null) continue
+    repo.setLastSlot(row.id, slot, db)
+    const r = await runOne(
+      row,
+      { sourceId: `slot:${slot}`, data: { schedule: { slot, at: new Date(slot).toISOString() } } },
+      o,
+      db,
+    )
+    out[r] += 1
+  }
+  return out
+}
+
+/** Next time a schedule rule will fire, for the "next run" label in the list. */
+export function nextRunAt(row: AutomationRuleRow, now = Date.now()): number | null {
+  if (row.triggerKind !== 'schedule' || !row.enabled || row.pausedReason) return null
+  return nextFireAfter((row.trigger as unknown as { schedule: Schedule }).schedule, now)
+}
+
+/** Manual run: the owner presses Run on a rule. The source id is unique per press. */
+export async function runManually(
+  ruleId: string,
+  sample: Record<string, unknown>,
+  o: DispatchOptions,
+  db: LearningHubDB = getDb(),
+): Promise<DispatchSummary | null> {
+  const row = repo.getRule(ruleId, db)
+  if (!row || row.triggerKind !== 'manual') return null
+  const now = o.now ?? Date.now()
+  const out: DispatchSummary = { ran: 0, skipped: 0, refused: 0, failed: 0 }
+  const r = await runOne(
+    row,
+    { sourceId: `manual:${now}:${Math.random().toString(36).slice(2, 8)}`, data: sample },
+    o,
+    db,
+  )
+  out[r] += 1
+  return out
+}
+
+/** Retry runs that are due. Re-plans from the stored rule; the run row is reused. */
+export async function retryDueRuns(
+  o: DispatchOptions,
+  db: LearningHubDB = getDb(),
+): Promise<number> {
+  const now = o.now ?? Date.now()
+  let n = 0
+  for (const run of repo.dueRetries(now, db)) {
+    const row = repo.getRule(run.ruleId, db)
+    if (!row || !row.enabled || row.pausedReason) {
+      // The rule was turned off or paused in the meantime: drop the retry (stale-drop).
+      repo.finishRun(
+        run.id,
+        { outcome: 'failed', retryable: false, steps: run.steps as never },
+        { now },
+        db,
+      )
+      continue
+    }
+    // Replay from the first failed step, with the parameters rendered when the run was planned.
+    const planned = run.plan as unknown as PlannedAction[]
+    const steps = run.steps as unknown as { outcome: string }[]
+    // The halting failure is the LAST failed step: earlier ones had continueOnError set.
+    const from = Math.max(0, steps.map((s) => s.outcome).lastIndexOf('failed'))
+    const actions = planned.slice(from)
+    const replay = await executeRun(actions, o.executor)
+    // Keep the log of the steps before the replay and re-index the replayed ones.
+    const result = {
+      ...replay,
+      outcome: from > 0 && replay.outcome === 'failed' ? ('partial' as const) : replay.outcome,
+      steps: [
+        ...(run.steps as unknown as RunResult['steps']).slice(0, from),
+        ...replay.steps.map((st) => ({ ...st, index: st.index + from })),
+      ],
+    }
+    const next = result.retryable ? backoffMs(run.attempt + 1, o.random) : null
+    const retryAt = next === null || run.attempt >= MAX_ATTEMPTS ? null : now + next
+    repo.finishRun(run.id, result, { retryAt, now }, db)
+    n += 1
+  }
+  return n
+}
