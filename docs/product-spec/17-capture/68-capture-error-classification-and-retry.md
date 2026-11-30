@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover how failed capture uploads are classified and retried, grounded in `packages/core/src/errors/index.ts`, `packages/core/tests/errors.test.ts` and `apps/web/src/lib/transport-retry.ts` (read). Offline capture is 17.41.
 
 ### RTY-001 Error classification for capture
+
 - **Parent / sub-features:** RTY-000 retry. Children RTY-002, RTY-003.
 - **What it does:** Every failed capture request is classified once into the shared taxonomy so the toast, the status list and the retry button speak with one voice.
 - **Rules and edge cases:**
@@ -30,6 +31,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** All titles and recovery lines exist in Arabic.
 
 ### RTY-002 Retry policy and its real limit
+
 - **Parent / sub-features:** RTY-001, RTY-000.
 - **What it does:** The retry policy is a single function; this entry states what it really does and what a capture upload needs on top.
 - **Rules and edge cases:**
@@ -57,6 +59,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** No direction handling.
 
 ### RTY-003 Retry user experience
+
 - **Parent / sub-features:** RTY-001, RTY-002.
 - **What it does:** What the user sees while a capture retries, and what stays safe in the meantime.
 - **Rules and edge cases:**

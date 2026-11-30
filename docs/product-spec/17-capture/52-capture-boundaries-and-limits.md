@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover size, rate and type limits so capture stays reliable. Core capture is 17.1 to 17.16.
 
 ### BDY-001 Limits table
+
 - **Parent / sub-features:** BDY-000 limits. Children BDY-002 to BDY-008.
 - **What it does:** One table lists size, count and rate limits for every capture type.
 - **Rules and edge cases:**
@@ -24,6 +25,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### BDY-002 Large file handling
+
 - **Parent / sub-features:** BDY-001.
 - **What it does:** Files over the cap are refused early with the size and the cap.
 - **Rules and edge cases:**
@@ -45,6 +47,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### BDY-003 Rate limits and bursts
+
 - **Parent / sub-features:** BDY-001.
 - **What it does:** Bursts of captures are queued locally and sent at a safe rate.
 - **Rules and edge cases:**
@@ -66,6 +69,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### BDY-004 Unsupported types
+
 - **Parent / sub-features:** BDY-001.
 - **What it does:** Unsupported types are kept as raw files with a note when safe.
 - **Rules and edge cases:**
@@ -87,6 +91,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### BDY-005 Text length limits
+
 - **Parent / sub-features:** BDY-001.
 - **What it does:** Long text is accepted up to a cap and split with notice if over.
 - **Rules and edge cases:**
@@ -108,6 +113,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### BDY-006 Quota awareness on device
+
 - **Parent / sub-features:** BDY-001.
 - **What it does:** Storage nearly full states are detected and explained.
 - **Rules and edge cases:**
@@ -129,6 +135,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### BDY-007 Server side validation
+
 - **Parent / sub-features:** BDY-001.
 - **What it does:** The server rechecks every limit and type.
 - **Rules and edge cases:**
@@ -150,6 +157,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### BDY-008 Limits tests
+
 - **Parent / sub-features:** BDY-001.
 - **What it does:** Boundary tests at, just below and just above each limit, starting from the limits that already exist in code.
 - **Rules and edge cases:**
@@ -175,4 +183,3 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Sources:** our design
 - **Baseline:** `[~]` the 1 MiB JSON cap and the HTML caps exist (`apps/web/src/lib/api.ts`, `packages/core/src/html-scan.ts`, `apps/web/src/lib/html-limit.ts`, read). Per type capture limits and the limits table are `[ ]`.
 - **Arabic and RTL:** no direction-specific behavior.
-

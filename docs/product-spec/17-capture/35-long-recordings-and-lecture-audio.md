@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover long recordings, marks, playback, transcripts, trimming, consent, storage and sharing. Core capture is 17.1 to 17.16.
 
 ### LEC-001 Long recording capture
+
 - **Parent / sub-features:** LEC-000 long audio. Children LEC-002 to LEC-008.
 - **What it does:** A recorder handles recordings of two hours and more with safe storage and clear state.
 - **Rules and edge cases:**
@@ -28,6 +29,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### LEC-002 Bookmarks while recording
+
 - **Parent / sub-features:** LEC-001.
 - **What it does:** Taps add time marks with an optional note during recording.
 - **Rules and edge cases:**
@@ -53,6 +55,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### LEC-003 Playback with speed and skip silence
+
 - **Parent / sub-features:** LEC-001.
 - **What it does:** Playback offers speeds from 0.75 to 3 times and an optional skip of silence.
 - **Rules and edge cases:**
@@ -78,6 +81,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### LEC-004 Transcripts for long audio
+
 - **Parent / sub-features:** LEC-001.
 - **What it does:** An optional on device transcript is built in the background with progress and can be cancelled.
 - **Rules and edge cases:**
@@ -103,6 +107,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Arabic recognition quality unverified.
 
 ### LEC-005 Trim and split recordings
+
 - **Parent / sub-features:** LEC-001.
 - **What it does:** A recording can be trimmed or split without losing the original.
 - **Rules and edge cases:**
@@ -128,6 +133,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### LEC-006 Recording consent notice
+
 - **Parent / sub-features:** LEC-001.
 - **What it does:** A reminder to follow local rules before recording other people appears the first time.
 - **Rules and edge cases:**
@@ -153,6 +159,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### LEC-007 Audio storage and compression
+
 - **Parent / sub-features:** LEC-001.
 - **What it does:** Recordings use a compressed format with a quality setting and size estimate.
 - **Rules and edge cases:**
@@ -178,6 +185,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### LEC-008 Sharing audio and transcripts
+
 - **Parent / sub-features:** LEC-001.
 - **What it does:** Audio and transcripts share only by explicit action with named people.
 - **Rules and edge cases:**

@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover date formats, calendar, time zones, durations, numbers, plurals, collation and translation. Core RTL work is 16.5.
 
 ### TZN-001 Dates, times and zones display
+
 - **Parent / sub-features:** TZN-000 dates. Children TZN-002 to TZN-008.
 - **What it does:** Dates and times show in the user's zone and format, with the zone named when it differs from the device.
 - **Rules and edge cases:**
@@ -28,6 +29,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Arabic dates use the chosen digit set; Hijri display is optional and unverified.
 
 ### TZN-002 Week start and calendar views
+
 - **Parent / sub-features:** TZN-001.
 - **What it does:** Calendar like views respect the first day of the week and show week numbers as an option.
 - **Rules and edge cases:**
@@ -53,6 +55,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** grids mirror in RTL and the first day may be Saturday.
 
 ### TZN-003 Time zone change handling
+
 - **Parent / sub-features:** TZN-001.
 - **What it does:** Traveling across zones keeps study schedules sensible, with a prompt before moving reminders.
 - **Rules and edge cases:**
@@ -78,6 +81,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TZN-004 Durations and countdowns
+
 - **Parent / sub-features:** TZN-001.
 - **What it does:** Durations show in words and countdowns do not rely on color or motion.
 - **Rules and edge cases:**
@@ -103,6 +107,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TZN-005 Numbers and units
+
 - **Parent / sub-features:** TZN-001.
 - **What it does:** Numbers, percentages and sizes format by locale with a fixed rounding rule.
 - **Rules and edge cases:**
@@ -128,6 +133,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Arabic Indic digits as an option; separators checked.
 
 ### TZN-006 Pluralization and messages
+
 - **Parent / sub-features:** TZN-001.
 - **What it does:** Messages use plural rules per language, including Arabic's six forms.
 - **Rules and edge cases:**
@@ -153,6 +159,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** all six forms are required for counts in Arabic.
 
 ### TZN-007 Sorting and collation
+
 - **Parent / sub-features:** TZN-001.
 - **What it does:** Lists sort by language rules, with Arabic and Latin names ordered predictably.
 - **Rules and edge cases:**
@@ -178,6 +185,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Arabic collation ignores diacritics for order.
 
 ### TZN-008 Translation workflow and gaps
+
 - **Parent / sub-features:** TZN-001.
 - **What it does:** Strings live in files with keys, and a report lists untranslated or stale strings.
 - **Rules and edge cases:**

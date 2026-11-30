@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover importing a backup into the device with the existing merge, grounded in `packages/db/src/sync.ts` (read). Export is 17.47.
 
 ### IMQ-001 Importing a capture backup with merge
+
 - **Parent / sub-features:** IMQ-000 capture import. Children IMQ-002, IMQ-003.
 - **What it does:** Importing a backup of captures uses the existing non destructive merge, so nothing local is lost and nothing is imported twice.
 - **Rules and edge cases:**
@@ -29,6 +30,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Result wording exists in Arabic; counts use the same digits as the rest of the UI.
 
 ### IMQ-002 Import preview before writing
+
 - **Parent / sub-features:** IMQ-001.
 - **What it does:** Before merging, the user sees what the file contains and what it will touch, without any write.
 - **Rules and edge cases:**
@@ -53,6 +55,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Table names are shown with Arabic labels when the UI is Arabic.
 
 ### IMQ-003 Import conflicts shown in words
+
 - **Parent / sub-features:** IMQ-001.
 - **What it does:** When local and incoming copies of the same capture differ, the rule is stated plainly, and the user can see what was kept.
 - **Rules and edge cases:**

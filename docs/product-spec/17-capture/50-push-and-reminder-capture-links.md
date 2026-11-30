@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover reminders and notifications that open a capture quickly. Core capture is 17.1 to 17.16.
 
 ### PSH-001 Capture reminder notification
+
 - **Parent / sub-features:** PSH-000 capture notifications. Children PSH-002 to PSH-008.
 - **What it does:** A reminder opens the composer with a chosen template.
 - **Rules and edge cases:**
@@ -24,6 +25,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### PSH-002 Quick reply capture
+
 - **Parent / sub-features:** PSH-001.
 - **What it does:** A notification action lets the user type a quick note.
 - **Rules and edge cases:**
@@ -45,6 +47,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### PSH-003 Notification permission flow
+
 - **Parent / sub-features:** PSH-001.
 - **What it does:** The app asks for permission at a useful moment with a reason.
 - **Rules and edge cases:**
@@ -66,6 +69,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### PSH-004 Notification grouping and limits
+
 - **Parent / sub-features:** PSH-001.
 - **What it does:** Capture notifications go through the existing delivery gate, which already applies master switch, do not disturb, channel choice, quiet hours and a daily cap in a fixed order and gives a reason for every suppression.
 - **Rules and edge cases:**
@@ -94,6 +98,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### PSH-005 Local notifications only
+
 - **Parent / sub-features:** PSH-001.
 - **What it does:** Notifications are local with no server push required for capture.
 - **Rules and edge cases:**
@@ -115,6 +120,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### PSH-006 Notification content privacy
+
 - **Parent / sub-features:** PSH-001.
 - **What it does:** Lock screen text can be hidden or generic.
 - **Rules and edge cases:**
@@ -136,6 +142,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### PSH-007 Notification history in app
+
 - **Parent / sub-features:** PSH-001.
 - **What it does:** A list shows past capture notifications and their results.
 - **Rules and edge cases:**
@@ -157,6 +164,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### PSH-008 Notification tests
+
 - **Parent / sub-features:** PSH-001.
 - **What it does:** Tests pin the delivery gate order, quiet hour edges and DND math for capture notifications, with fixed clocks.
 - **Rules and edge cases:**
@@ -180,4 +188,3 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Sources:** our design
 - **Baseline:** `[~]` the test file exists (verified); the boundary and timezone cases are `[ ]` unless already present.
 - **Arabic and RTL:** no direction-specific behavior.
-

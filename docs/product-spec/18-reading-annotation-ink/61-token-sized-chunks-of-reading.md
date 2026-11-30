@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover splitting long readings into chunks with progress and rest. Core reading is 18.4.
 
 ### TKN-001 Split a long reading into parts
+
 - **Parent / sub-features:** TKN-000 chunking. Children TKN-002 to TKN-008.
 - **What it does:** Users split a document into named parts by page ranges or headings.
 - **Rules and edge cases:**
@@ -24,6 +25,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TKN-002 Part goals and scheduling
+
 - **Parent / sub-features:** TKN-001.
 - **What it does:** Parts can have target dates spread across days.
 - **Rules and edge cases:**
@@ -45,6 +47,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TKN-003 Part completion
+
 - **Parent / sub-features:** TKN-001.
 - **What it does:** Marking a part done updates the list progress.
 - **Rules and edge cases:**
@@ -66,6 +69,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TKN-004 Part notes summary
+
 - **Parent / sub-features:** TKN-001.
 - **What it does:** Each part has a short summary note with a prompt.
 - **Rules and edge cases:**
@@ -87,6 +91,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TKN-005 Reading in the order of parts
+
 - **Parent / sub-features:** TKN-001.
 - **What it does:** Next part opens at the next start.
 - **Rules and edge cases:**
@@ -108,6 +113,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TKN-006 Part level highlights view
+
 - **Parent / sub-features:** TKN-001.
 - **What it does:** A view of highlights by part.
 - **Rules and edge cases:**
@@ -129,6 +135,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TKN-007 Shared reading parts
+
 - **Parent / sub-features:** TKN-001.
 - **What it does:** Parts export as a plan text for others, no accounts shared.
 - **Rules and edge cases:**
@@ -150,6 +157,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TKN-008 Chunk tests
+
 - **Parent / sub-features:** TKN-001.
 - **What it does:** Named tests for splitting a reading into parts: range edits, overlaps, gaps, progress and sync, with exact page ranges.
 - **Rules and edge cases:**
@@ -176,4 +184,3 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Sources:** our design
 - **Baseline:** `[ ]` splitting does not exist; the chunk by day logic in `nextFragment` (`packages/core/src/reading.ts`, read) works on words and not on pages.
 - **Arabic and RTL:** no direction-specific behavior.
-

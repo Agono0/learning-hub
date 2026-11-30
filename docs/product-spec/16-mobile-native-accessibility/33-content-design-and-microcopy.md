@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover copy rules, glossary, empty states, dialogs, tone, help links, names and review. Core accessibility is 16.1.
 
 ### LBL-001 Microcopy rules
+
 - **Parent / sub-features:** LBL-000 content design. Children LBL-002 to LBL-008.
 - **What it does:** A short rule set governs button labels, errors and empty states in English and Arabic.
 - **Rules and edge cases:**
@@ -28,6 +29,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Arabic copy follows its own rules written by a native reviewer.
 
 ### LBL-002 Product glossary
+
 - **Parent / sub-features:** LBL-001.
 - **What it does:** A glossary fixes names for core objects such as capture, deck, note, session and prompt.
 - **Rules and edge cases:**
@@ -53,6 +55,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### LBL-003 Empty state library
+
 - **Parent / sub-features:** LBL-001.
 - **What it does:** A catalog of empty states with the copy and next action for each screen.
 - **Rules and edge cases:**
@@ -78,6 +81,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### LBL-004 Confirmation dialogs
+
 - **Parent / sub-features:** LBL-001.
 - **What it does:** Dialogs name the action and its effect, and use specific button labels.
 - **Rules and edge cases:**
@@ -103,6 +107,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### LBL-005 Tone for study pressure
+
 - **Parent / sub-features:** LBL-001.
 - **What it does:** Copy avoids pressure: no streak loss, no shame, no countdown threats.
 - **Rules and edge cases:**
@@ -128,6 +133,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### LBL-006 Onboarding copy and help links
+
 - **Parent / sub-features:** LBL-001.
 - **What it does:** Onboarding copy is short and every screen has a help link to a page that works offline.
 - **Rules and edge cases:**
@@ -153,6 +159,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### LBL-007 Accessible names and tooltips
+
 - **Parent / sub-features:** LBL-001.
 - **What it does:** Names and tooltips are written to be heard, not only seen.
 - **Rules and edge cases:**
@@ -178,6 +185,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### LBL-008 Copy review process
+
 - **Parent / sub-features:** LBL-001.
 - **What it does:** New strings are reviewed for tone, glossary and translation before release.
 - **Rules and edge cases:**

@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover capturing without a mouse, without sight, and without motion, on the extension, the web inbox and the mobile sheet. Shared accessibility rules live in folder 16; this file covers only what is specific to capture. Research: `research/gap7-platform-accessibility-performance.md` (verified), `research/obsidian-inventory-14-web-clipper.md` (verified).
 
 ### CAX-001 Capture with the keyboard only
+
 - **Parent / sub-features:** CAX-000 capture a11y. Children CAX-002 announcement, CAX-003 focus return, CAX-004 preview editor, CAX-005 alt text, CAX-006 contrast and motion, CAX-007 mobile sheet, CAX-008 error wording.
 - **What it does:** Capture with the keyboard only. In the extension today the only capture entry is the browser context menu, and the popup holds only pairing settings.
 - **Rules and edge cases:**
@@ -31,6 +32,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Shortcut names and hint need Arabic; in right to left the popup mirrors (set `dir` from the browser language).
 
 ### CAX-002 Announce the capture result to a screen reader
+
 - **Parent / sub-features:** CAX-001.
 - **What it does:** Announcing the capture result. Today the extension has no result message for captures, and the popup's one message is a false claim and not a live region.
 - **Rules and edge cases:**
@@ -60,6 +62,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Texts need Arabic; the time and port numbers use the chosen digits; titles are shown in their own direction.
 
 ### CAX-003 Focus returns where the user left it
+
 - **Parent / sub-features:** CAX-001.
 - **What it does:** Focus handling in the extension, corrected: the extension has no clip panel, capture sheet or preview. Capture is two context menu items that run in the service worker, and the only page is the pairing popup.
 - **Rules and edge cases:**
@@ -85,6 +88,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Popup language is fixed to `lang=en` (verified); the badge and notification texts need Arabic and the popup needs `dir` handling.
 
 ### CAX-004 The clip preview is editable without a pointer
+
 - **Parent / sub-features:** CAX-001.
 - **What it does:** Editing what is captured, corrected: the extension has no preview. What the user can set today is a pairing token and a port; the title, deck and tags are chosen by code.
 - **Rules and edge cases:**
@@ -139,6 +143,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Arabic alt text is stored and read as given; the field follows interface direction.
 
 ### CAX-006 Contrast, zoom and reduced motion in capture surfaces
+
 - **Parent / sub-features:** CAX-001.
 - **What it does:** Contrast, zoom and motion in the extension pages, with real numbers. The only surfaces are the popup and the blocked page; there is no clip panel or mobile sheet in the extension.
 - **Rules and edge cases:**
@@ -195,6 +200,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** the sheet follows the device language and direction; Arabic folder names are read as given.
 
 ### CAX-008 Capture errors say what to do next
+
 - **Parent / sub-features:** CAX-001.
 - **What it does:** Capture error wording and the next step, using the real failure points in the extension.
 - **Rules and edge cases:**
@@ -220,4 +226,3 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Sources:** `apps/extension/src/popup.html` and `apps/extension/src/popup.ts` (all lines read), `apps/extension/src/state.ts` (`normalizePort`, lines 40 to 43), `apps/extension/src/capture.ts` and `apps/extension/src/service-worker.ts` (read).
 - **Baseline:** `[~]` the failure points exist as null returns and silent fallbacks (verified by reading, not run); messages, codes and the local log are `[ ]`.
 - **Arabic and RTL:** Each sentence needs Arabic text; ports and sizes use the chosen digits.
-

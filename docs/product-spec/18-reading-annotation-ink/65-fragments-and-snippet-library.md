@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover a personal library of excerpts, formulas and diagrams reused across notes. Core reading is 18.4.
 
 ### FRG-001 Save a fragment
+
 - **Parent / sub-features:** FRG-000 fragments. Children FRG-002 to FRG-008.
 - **What it does:** Save a selection or ink region as a reusable fragment with source.
 - **Rules and edge cases:**
@@ -24,6 +25,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### FRG-002 Fragment library view
+
 - **Parent / sub-features:** FRG-001.
 - **What it does:** A searchable library with filters and previews.
 - **Rules and edge cases:**
@@ -45,6 +47,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### FRG-003 Insert a fragment into notes
+
 - **Parent / sub-features:** FRG-001.
 - **What it does:** Insert with source link and attribution line.
 - **Rules and edge cases:**
@@ -66,6 +69,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### FRG-004 Formula fragments
+
 - **Parent / sub-features:** FRG-001.
 - **What it does:** Formulas saved as text with a readable description.
 - **Rules and edge cases:**
@@ -87,6 +91,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### FRG-005 Diagram fragments
+
 - **Parent / sub-features:** FRG-001.
 - **What it does:** Ink diagrams saved with alt text and zoom.
 - **Rules and edge cases:**
@@ -108,6 +113,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### FRG-006 Fragment sync and export
+
 - **Parent / sub-features:** FRG-001.
 - **What it does:** Fragments sync and export as files.
 - **Rules and edge cases:**
@@ -129,6 +135,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### FRG-007 Fragment usage tracking
+
 - **Parent / sub-features:** FRG-001.
 - **What it does:** Show where a fragment is used, locally.
 - **Rules and edge cases:**
@@ -150,6 +157,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### FRG-008 Fragment tests
+
 - **Parent / sub-features:** FRG-001.
 - **What it does:** Named tests for saving a fragment, inserting it, deleting it with a warning, and syncing it.
 - **Rules and edge cases:**
@@ -175,4 +183,3 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Sources:** our design
 - **Baseline:** `[ ]` fragment functions do not exist; the tombstone behavior they rely on is in `packages/db/src/sync.ts` (read).
 - **Arabic and RTL:** no direction-specific behavior.
-

@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover dictation for notes and answers, grounded in `apps/web/src/lib/stt-client.ts` (read in full). Related: 18.69 speech language, 25.108 for the platform view of the same file (that entry says the model download is consent gated; this read found no consent check in the file).
 
 ### WHS-001 Dictated notes: what the speech client really does
+
 - **Parent / sub-features:** WHS-000 dictation. Children WHS-002, WHS-003.
 - **What it does:** Spoken notes and spoken answers (18.69) depend on `stt-client.ts`; this entry records its exact behavior and defects found by reading it, so the reading features do not assume more than exists.
 - **Rules and edge cases:**
@@ -30,6 +31,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Arabic dictation must not use the English only engine.
 
 ### WHS-002 Microphone recording defects
+
 - **Parent / sub-features:** WHS-001.
 - **What it does:** The recorder has a real bug that would make dictation hang; the spec states the fix and the limits.
 - **Rules and edge cases:**
@@ -58,6 +60,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** No direction handling; the permission help exists in Arabic.
 
 ### WHS-003 Dictation into annotations
+
 - **Parent / sub-features:** WHS-001, WHS-002.
 - **What it does:** How a spoken note becomes an annotation without losing the user's words.
 - **Rules and edge cases:**

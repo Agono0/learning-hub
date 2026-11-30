@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover shaping and bidi, RTL selection, diacritics, fonts, mixed language, RTL ink pages and dates. Core RTL work is 16.5.
 
 ### VRT-001 Arabic shaping and bidi in the reader
+
 - **Parent / sub-features:** VRT-000 complex scripts. Children VRT-002 to VRT-008.
 - **What it does:** Arabic text in reflowable documents shapes correctly with mixed Latin numbers and punctuation.
 - **Rules and edge cases:**
@@ -28,6 +29,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** this entry is Arabic specific in substance.
 
 ### VRT-002 Selection handles in RTL
+
 - **Parent / sub-features:** VRT-001.
 - **What it does:** Selection handles and highlight ends are correct on bidirectional lines.
 - **Rules and edge cases:**
@@ -53,6 +55,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** anchors store logical offsets, not visual positions.
 
 ### VRT-003 Diacritics and tatweel handling
+
 - **Parent / sub-features:** VRT-001.
 - **What it does:** Search, highlight and copy treat diacritics and tatweel correctly.
 - **Rules and edge cases:**
@@ -78,6 +81,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** fold rule shared with 17.19 search.
 
 ### VRT-004 Fonts for Arabic reading
+
 - **Parent / sub-features:** VRT-001.
 - **What it does:** The reader offers fonts that suit Arabic, with sizes and line spacing set separately.
 - **Rules and edge cases:**
@@ -103,6 +107,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Arabic specific.
 
 ### VRT-005 Mixed language documents
+
 - **Parent / sub-features:** VRT-001.
 - **What it does:** Documents with several languages get per span language tags for voice and search.
 - **Rules and edge cases:**
@@ -128,6 +133,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** mixed Arabic and English tested.
 
 ### VRT-006 Ink on RTL pages
+
 - **Parent / sub-features:** VRT-001.
 - **What it does:** RTL notebooks mirror page binding, margins and default page order.
 - **Rules and edge cases:**
@@ -153,6 +159,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Arabic specific.
 
 ### VRT-007 Hijri and Gregorian dates in notes
+
 - **Parent / sub-features:** VRT-001.
 - **What it does:** Notes show dates in the chosen calendar and keep one stored instant.
 - **Rules and edge cases:**
@@ -178,6 +185,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Hijri display optional.
 
 ### VRT-008 Complex script test record
+
 - **Parent / sub-features:** VRT-001.
 - **What it does:** A record of scripts and fixtures tested with state.
 - **Rules and edge cases:**

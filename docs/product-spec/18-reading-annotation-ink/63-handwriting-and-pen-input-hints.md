@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover pen settings, hover, shape help and handwriting search. Core reading is 18.4.
 
 ### HNG-001 Pen pressure and tilt settings
+
 - **Parent / sub-features:** HNG-000 pen hints. Children HNG-002 to HNG-008.
 - **What it does:** Pen pressure and tilt can shape strokes, but the current pad draws constant width, so this entry states the real baseline and the steps to add pressure with a test pad.
 - **Rules and edge cases:**
@@ -29,6 +30,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### HNG-002 Hover preview
+
 - **Parent / sub-features:** HNG-001.
 - **What it does:** Pen hover shows the tool size and color where supported.
 - **Rules and edge cases:**
@@ -50,6 +52,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### HNG-003 Shape snapping
+
 - **Parent / sub-features:** HNG-001.
 - **What it does:** Hold to snap lines and basic shapes with undo.
 - **Rules and edge cases:**
@@ -71,6 +74,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### HNG-004 Handwriting search
+
 - **Parent / sub-features:** HNG-001.
 - **What it does:** Handwritten notes are searchable through OCR where available.
 - **Rules and edge cases:**
@@ -92,6 +96,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### HNG-005 Palm rejection and tilt
+
 - **Parent / sub-features:** HNG-001.
 - **What it does:** Palm rejection modes with a test.
 - **Rules and edge cases:**
@@ -113,6 +118,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### HNG-006 Double tap and squeeze actions
+
 - **Parent / sub-features:** HNG-001.
 - **What it does:** Pen button actions are mapped with defaults.
 - **Rules and edge cases:**
@@ -134,6 +140,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### HNG-007 Ruler and grid aids
+
 - **Parent / sub-features:** HNG-001.
 - **What it does:** Ruler, grid and ruled paper options for ink pages.
 - **Rules and edge cases:**
@@ -155,6 +162,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### HNG-008 Pen hint tests
+
 - **Parent / sub-features:** HNG-001.
 - **What it does:** Tests for pen settings storage and the width and snap math, with fixed numbers.
 - **Rules and edge cases:**
@@ -178,4 +186,3 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Sources:** our design
 - **Baseline:** `[ ]` there is no `InkPad` test file yet (only `notes-project-linking.test.ts` matched an ink search, verified). The palette and widths to pin exist in `apps/web/src/ui/InkPad.tsx`.
 - **Arabic and RTL:** no direction-specific behavior.
-

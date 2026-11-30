@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover the page that replaces a blocked site and the friction record, read from `blocked.html`, `friction.ts` and the redirect in the service worker. Contrast values were computed from the page's hex colors. The route `/api/friction` was not read.
 
 ### XBP-001 Blocked page content and its fixed link
+
 - **Parent / sub-features:** XBP-000 extension blocked page. Children XBP-002, XBP-003.
 - **What it does:** What the page a blocked site is replaced by says and does today, and what is hard coded.
 - **Rules and edge cases:**
@@ -31,6 +32,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Add Arabic strings and set `dir=rtl` for Arabic; the domain stays left to right inside an isolate.
 
 ### XBP-002 Contrast, size and touch on the blocked page
+
 - **Parent / sub-features:** XBP-001.
 - **What it does:** The page's own colors measured against the 4.5 to 1 text rule.
 - **Rules and edge cases:**
@@ -59,6 +61,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Arabic text is longer and may wrap; the button stays full width; colors are the same.
 
 ### XBP-003 Friction record of a blocked attempt
+
 - **Parent / sub-features:** XBP-001, XBP-002.
 - **What it does:** What the extension records when a site is blocked, and what the user is never told.
 - **Rules and edge cases:**

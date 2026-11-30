@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover capture flows with several steps such as photographing a multi page handout. Core capture is 17.1 to 17.16.
 
 ### SEQ-001 Multi page scan session
+
 - **Parent / sub-features:** SEQ-000 guided capture. Children SEQ-002 to SEQ-008.
 - **What it does:** A session collects several photos into one document with reorder.
 - **Rules and edge cases:**
@@ -24,6 +25,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### SEQ-002 Edge detection and crop
+
 - **Parent / sub-features:** SEQ-001.
 - **What it does:** Pages are cropped to edges with manual adjust.
 - **Rules and edge cases:**
@@ -45,6 +47,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### SEQ-003 Whiteboard capture
+
 - **Parent / sub-features:** SEQ-001.
 - **What it does:** A mode for whiteboard photos with glare reduction.
 - **Rules and edge cases:**
@@ -66,6 +69,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### SEQ-004 Voice then photo then note
+
 - **Parent / sub-features:** SEQ-001.
 - **What it does:** A guided flow records audio, adds photos and a note in one capture.
 - **Rules and edge cases:**
@@ -87,6 +91,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### SEQ-005 Camera permission flow
+
 - **Parent / sub-features:** SEQ-001.
 - **What it does:** The app explains camera use before asking.
 - **Rules and edge cases:**
@@ -108,6 +113,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### SEQ-006 Batch photo import
+
 - **Parent / sub-features:** SEQ-001.
 - **What it does:** Pick many photos from the library and group them.
 - **Rules and edge cases:**
@@ -129,6 +135,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### SEQ-007 Capture session recovery
+
 - **Parent / sub-features:** SEQ-001.
 - **What it does:** An interrupted session resumes with pages kept.
 - **Rules and edge cases:**
@@ -150,6 +157,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### SEQ-008 Guided capture tests
+
 - **Parent / sub-features:** SEQ-001.
 - **What it does:** Named test cases for page ordering, crop geometry and session recovery in multi page capture, with real numbers.
 - **Rules and edge cases:**
@@ -174,4 +182,3 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Sources:** our design
 - **Baseline:** `[ ]` none of these functions exist (no scan code under `packages/core/src` was found).
 - **Arabic and RTL:** no direction-specific behavior.
-

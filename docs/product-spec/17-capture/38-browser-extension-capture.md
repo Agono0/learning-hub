@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover extension permissions, popup, context menu, offline queue, private windows, token auth, scope and releases. Core capture is 17.1 to 17.16.
 
 ### EXN-001 Extension permissions and scope
+
 - **Parent / sub-features:** EXN-000 browser extension. Children EXN-002 to EXN-008.
 - **What it does:** The extension asks for the least access that capture needs and explains each permission.
 - **Rules and edge cases:**
@@ -28,6 +29,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### EXN-002 Capture from the toolbar popup
+
 - **Parent / sub-features:** EXN-001.
 - **What it does:** The toolbar popup exists today as a pairing and lock status page. This entry keeps that and adds a capture section so the popup can save the current page.
 - **Rules and edge cases:**
@@ -55,6 +57,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### EXN-003 Context menu capture
+
 - **Parent / sub-features:** EXN-001.
 - **What it does:** The extension already has two context menu items, and this entry specifies them exactly and adds the missing result feedback and a private window rule.
 - **Rules and edge cases:**
@@ -84,6 +87,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### EXN-004 Offline and retry in the extension
+
 - **Parent / sub-features:** EXN-001.
 - **What it does:** Today a capture made while the app is not running is lost silently, because `sendToFirst` swallows each network error. This entry adds a small retry queue in extension storage.
 - **Rules and edge cases:**
@@ -112,6 +116,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### EXN-005 Private windows and sensitive sites
+
 - **Parent / sub-features:** EXN-001.
 - **What it does:** The extension does nothing in private windows by default and offers a never capture list.
 - **Rules and edge cases:**
@@ -137,6 +142,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### EXN-006 Sign in and session for the extension
+
 - **Parent / sub-features:** EXN-001.
 - **What it does:** The extension uses a limited token created from the web app, which can be revoked.
 - **Rules and edge cases:**
@@ -162,6 +168,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### EXN-007 Reader integration and annotations on web pages
+
 - **Parent / sub-features:** EXN-001.
 - **What it does:** Annotations on live pages are not part of this scope; the spec states that capture creates a reader copy for annotation.
 - **Rules and edge cases:**
@@ -187,6 +194,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### EXN-008 Extension update and store rules
+
 - **Parent / sub-features:** EXN-001.
 - **What it does:** Extension releases follow store review rules and keep manifest changes small and documented.
 - **Rules and edge cases:**

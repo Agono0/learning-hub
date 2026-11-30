@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover alt text for images, ink pages and attachments the user adds. Core accessibility is 16.1.
 
 ### ALT-001 Alt text prompt on image add
+
 - **Parent / sub-features:** ALT-000 alt text. Children ALT-002 to ALT-008.
 - **What it does:** Adding an image asks for a short description, which can be skipped.
 - **Rules and edge cases:**
@@ -25,6 +26,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### ALT-002 Missing alt list
+
 - **Parent / sub-features:** ALT-001.
 - **What it does:** A list shows images without alt text so users can fill them in.
 - **Rules and edge cases:**
@@ -46,6 +48,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### ALT-003 Local suggestions for alt text
+
 - **Parent / sub-features:** ALT-001.
 - **What it does:** Optional on device suggestion for alt text, never sent out.
 - **Rules and edge cases:**
@@ -67,6 +70,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### ALT-004 Alt text for ink pages
+
 - **Parent / sub-features:** ALT-001.
 - **What it does:** Ink pages carry a short text description and OCR text when available.
 - **Rules and edge cases:**
@@ -88,6 +92,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### ALT-005 Alt text for audio and video
+
 - **Parent / sub-features:** ALT-001.
 - **What it does:** Audio and video have title, transcript link and description.
 - **Rules and edge cases:**
@@ -109,6 +114,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### ALT-006 Alt text in exports
+
 - **Parent / sub-features:** ALT-001.
 - **What it does:** Exports carry alt text in html and markdown.
 - **Rules and edge cases:**
@@ -130,6 +136,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### ALT-007 Charts and diagrams descriptions
+
 - **Parent / sub-features:** ALT-001.
 - **What it does:** Charts created or saved have a text summary field.
 - **Rules and edge cases:**
@@ -151,6 +158,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### ALT-008 Alt text tests
+
 - **Parent / sub-features:** ALT-001.
 - **What it does:** Named tests for alt text storage, export, the missing list and accessibility tree output.
 - **Rules and edge cases:**
@@ -177,4 +185,3 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Sources:** our design
 - **Baseline:** `[ ]` alt text fields and functions do not exist; the web attachment flow where it would attach is not yet read.
 - **Arabic and RTL:** no direction-specific behavior.
-

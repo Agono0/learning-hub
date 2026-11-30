@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries record the quick capture table, route, merge behavior and lifecycle that already exist, grounded in `packages/db/src/repos/power-tools.ts`, `apps/web/src/server/handlers/hud/capture/route.ts` and `packages/db/src/sync.ts` (read). Core capture is 17.1 to 17.16.
 
 ### QIB-001 Quick capture table and repo functions
+
 - **Parent / sub-features:** QIB-000 quick capture inbox. Children QIB-002 to QIB-004.
 - **What it does:** The quick capture inbox already has a table and five repo functions; this entry records exactly what they do so new capture work builds on them and does not duplicate them.
 - **Rules and edge cases:**
@@ -30,6 +31,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Text is stored as given; direction is decided when shown, not stored.
 
 ### QIB-002 The HUD capture route contract
+
 - **Parent / sub-features:** QIB-001.
 - **What it does:** The existing web route for quick captures has a precise contract that the extension, native app and web inbox must all share.
 - **Rules and edge cases:**
@@ -57,6 +59,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** No direction handling; clients set `dir` from the text.
 
 ### QIB-003 Merge keys and duplicate risk for quick captures
+
 - **Parent / sub-features:** QIB-001.
 - **What it does:** How quick captures behave when two devices merge, including a real risk in the merge key.
 - **Rules and edge cases:**
@@ -83,6 +86,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** No direction handling.
 
 ### QIB-004 Inbox lifecycle: new, processed, deleted
+
 - **Parent / sub-features:** QIB-001, QIB-002.
 - **What it does:** One lifecycle with three states ties the existing fields to what the user sees, so triage (TGS) and the inbox list agree.
 - **Rules and edge cases:**

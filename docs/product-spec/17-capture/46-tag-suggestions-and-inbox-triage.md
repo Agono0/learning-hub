@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover quick triage of the inbox with local suggestions. Core capture is 17.1 to 17.16.
 
 ### TGS-001 Inbox triage view
+
 - **Parent / sub-features:** TGS-000 triage. Children TGS-002 to TGS-008.
 - **What it does:** A focused view shows one capture at a time with keys to file it.
 - **Rules and edge cases:**
@@ -25,6 +26,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TGS-002 Local tag suggestions
+
 - **Parent / sub-features:** TGS-001.
 - **What it does:** Suggestions come from past tags and words in the capture, computed on device.
 - **Rules and edge cases:**
@@ -46,6 +48,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TGS-003 Course suggestion from schedule
+
 - **Parent / sub-features:** TGS-001.
 - **What it does:** The time of capture and the timetable suggest the course.
 - **Rules and edge cases:**
@@ -67,6 +70,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TGS-004 Batch triage
+
 - **Parent / sub-features:** TGS-001.
 - **What it does:** Select many and file together.
 - **Rules and edge cases:**
@@ -88,6 +92,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TGS-005 Snooze captures
+
 - **Parent / sub-features:** TGS-001.
 - **What it does:** Snoozed items hide until a chosen time.
 - **Rules and edge cases:**
@@ -109,6 +114,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TGS-006 Inbox zero state
+
 - **Parent / sub-features:** TGS-001.
 - **What it does:** An empty inbox shows a calm message and today's count.
 - **Rules and edge cases:**
@@ -130,6 +136,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TGS-007 Triage reminders
+
 - **Parent / sub-features:** TGS-001.
 - **What it does:** An optional daily reminder when the inbox is above a number.
 - **Rules and edge cases:**
@@ -151,6 +158,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TGS-008 Triage tests
+
 - **Parent / sub-features:** TGS-001.
 - **What it does:** Named tests for triage keys, suggestion ranking and undo, with fixed inbox contents and exact expected results.
 - **Rules and edge cases:**
@@ -176,4 +184,3 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Sources:** our design
 - **Baseline:** `[ ]` triage functions do not exist.
 - **Arabic and RTL:** no direction-specific behavior.
-

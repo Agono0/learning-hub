@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover document outlines, contents panes and navigation. Core reading is 18.4.
 
 ### OTL-001 Outline from document structure
+
 - **Parent / sub-features:** OTL-000 outline. Children OTL-002 to OTL-008.
 - **What it does:** The outline uses headings, bookmarks or the EPUB nav document.
 - **Rules and edge cases:**
@@ -24,6 +25,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### OTL-002 Contents pane behavior
+
 - **Parent / sub-features:** OTL-001.
 - **What it does:** A pane shows the outline with current position highlighted.
 - **Rules and edge cases:**
@@ -45,6 +47,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### OTL-003 Search within outline
+
 - **Parent / sub-features:** OTL-001.
 - **What it does:** Filter the outline by text.
 - **Rules and edge cases:**
@@ -66,6 +69,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### OTL-004 Generated outline when none exists
+
 - **Parent / sub-features:** OTL-001.
 - **What it does:** If a document has no outline, headings are guessed from font sizes with a note.
 - **Rules and edge cases:**
@@ -87,6 +91,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### OTL-005 Outline and notes together
+
 - **Parent / sub-features:** OTL-001.
 - **What it does:** Notes and highlights can show beside outline entries as counts.
 - **Rules and edge cases:**
@@ -108,6 +113,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### OTL-006 Section progress
+
 - **Parent / sub-features:** OTL-001.
 - **What it does:** Progress per section is shown as text and bar.
 - **Rules and edge cases:**
@@ -129,6 +135,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### OTL-007 Previous and next section
+
 - **Parent / sub-features:** OTL-001.
 - **What it does:** Buttons and shortcuts jump between sections.
 - **Rules and edge cases:**
@@ -150,6 +157,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### OTL-008 Outline tests
+
 - **Parent / sub-features:** OTL-001.
 - **What it does:** Tests for parsing and navigation across formats.
 - **Rules and edge cases:**

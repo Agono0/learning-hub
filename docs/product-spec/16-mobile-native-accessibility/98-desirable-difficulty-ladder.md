@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover the storage and retrieval strength model, the answer scoring and the card export of the generation ladder. Outputs were observed by running copies of the engine, not the repo test runner. Observed defects: any Arabic answer to an Arabic target scores 1, the export tags old attempts with the current challenge, card ids collide within one millisecond, answer time counts from page load, and the export button on the generation page creates nothing.
 
 ### DDF-001 Storage and retrieval strength model: numbers as built
+
 - **Parent / sub-features:** DDF-000 desirable difficulty ladder. Children DDF-002, DDF-003.
 - **What it does:** The memory model behind the generation ladder: two numbers per concept (storage strength 1 to 100, retrieval strength 0 to 1), a quadrant, a half-life and a gain per attempt. All values below are observed by running the functions.
 - **Rules and edge cases:**
@@ -34,6 +35,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** No text in these functions; the quadrant names in the UI need Arabic labels.
 
 ### DDF-002 Scoring a generated answer: the similarity function
+
 - **Parent / sub-features:** DDF-001, DDF-003.
 - **What it does:** How an attempt is judged right or wrong. The pass line is a similarity of 0.75 from a letters-and-digits edit distance. The function has a serious blind spot for non Latin text.
 - **Rules and edge cases:**
@@ -67,6 +69,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** This is the main Arabic risk in the ladder: the observed defect marks any Arabic answer correct. The fix is a precondition for shipping Arabic challenges.
 
 ### DDF-003 Session, export to cards and the studio wiring
+
 - **Parent / sub-features:** DDF-001, DDF-002.
 - **What it does:** What the studio does with the evaluation: it updates strengths, builds review cards from the attempt history, and offers an export button. Defects found by running the real functions.
 - **Rules and edge cases:**

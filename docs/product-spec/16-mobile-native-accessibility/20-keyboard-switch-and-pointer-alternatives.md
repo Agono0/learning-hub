@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover operating the app without fine touch or a mouse. Core accessibility is 16.1; shortcuts are 16.14.
 
 ### SWC-001 Full keyboard operation
+
 - **Parent / sub-features:** SWC-000 alternative input. Children SWC-002 to SWC-008.
 - **What it does:** Every function on web and desktop works with a keyboard alone, with no keyboard trap.
 - **Rules and edge cases:**
@@ -28,6 +29,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### SWC-002 Switch scanning mode
+
 - **Parent / sub-features:** SWC-001.
 - **What it does:** One or two switch scanning moves a highlight across controls in groups, so a person with one switch can use the app.
 - **Rules and edge cases:**
@@ -53,6 +55,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### SWC-003 Sticky and slow keys friendly input
+
 - **Parent / sub-features:** SWC-001.
 - **What it does:** The app never needs two keys held together and gives alternatives for chords.
 - **Rules and edge cases:**
@@ -78,6 +81,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior; arrow keys follow visual direction.
 
 ### SWC-004 Target size and spacing
+
 - **Parent / sub-features:** SWC-001.
 - **What it does:** Touch and pointer targets are at least 44 px by 44 px with spacing, with a larger option.
 - **Rules and edge cases:**
@@ -103,6 +107,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### SWC-005 Drag alternatives
+
 - **Parent / sub-features:** SWC-001.
 - **What it does:** Every drag action has a non drag path: reorder, move card, resize and ink transforms.
 - **Rules and edge cases:**
@@ -128,6 +133,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** move up and down are vertical and not mirrored.
 
 ### SWC-006 Timeouts and session warnings
+
 - **Parent / sub-features:** SWC-001.
 - **What it does:** Time limits can be extended, and warnings arrive in text and sound before a session ends.
 - **Rules and edge cases:**
@@ -153,6 +159,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### SWC-007 Pointer gestures with single pointer paths
+
 - **Parent / sub-features:** SWC-001.
 - **What it does:** Multi point and path gestures have single pointer alternatives, including on ink pages.
 - **Rules and edge cases:**
@@ -178,6 +185,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** swipe direction for next and previous follows reading direction; buttons are labeled in words.
 
 ### SWC-008 Dwell and assistive pointer support
+
 - **Parent / sub-features:** SWC-001.
 - **What it does:** The app works with OS dwell and head pointer tools by avoiding hover only controls and fast pop ups.
 - **Rules and edge cases:**

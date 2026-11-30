@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover shared UI pieces in `apps/web/src/ui` (Sheet, Menu, Button, IconButton, Field, SkipLink), read in full, with the gaps found. See 16.76 and 16.77 for other shared pieces.
 
 ### SHT-001 Sheet and Menu behavior
+
 - **Parent / sub-features:** SHT-000 overlays.
 - **What it does:** The bottom sheet and the overflow menu are real shared components; this entry records what they do and the gaps against the keyboard patterns.
 - **Rules and edge cases:**
@@ -31,6 +32,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** The menu aligns to the start edge in RTL and the Close button label exists in Arabic.
 
 ### CTL-001 Button and IconButton rules
+
 - **Parent / sub-features:** CTL-000 controls.
 - **What it does:** The two shared buttons carry the 44 px touch rule and the loading state; screens must use them instead of raw buttons.
 - **Rules and edge cases:**
@@ -58,6 +60,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Icons that show direction (arrows, chevrons) are mirrored in RTL.
 
 ### SKL-001 Field labels and skip link
+
 - **Parent / sub-features:** SKL-000 form chrome.
 - **What it does:** Form fields and the skip link are shared pieces; the app uses one of them directly and has an unused duplicate of the other.
 - **Rules and edge cases:**

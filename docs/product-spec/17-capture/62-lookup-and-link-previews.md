@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover previews of saved links made on device without tracking. Core capture is 17.1 to 17.16.
 
 ### LUP-001 Preview card for links
+
 - **Parent / sub-features:** LUP-000 link previews. Children LUP-002 to LUP-008.
 - **What it does:** Saved links show title, site name and a thumbnail when present.
 - **Rules and edge cases:**
@@ -24,6 +25,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### LUP-002 Fetch on save only
+
 - **Parent / sub-features:** LUP-001.
 - **What it does:** Preview data is fetched at save time with limits.
 - **Rules and edge cases:**
@@ -45,6 +47,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### LUP-003 Preview privacy
+
 - **Parent / sub-features:** LUP-001.
 - **What it does:** No third party preview services are used.
 - **Rules and edge cases:**
@@ -66,6 +69,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### LUP-004 Favicons and thumbnails storage
+
 - **Parent / sub-features:** LUP-001.
 - **What it does:** Icons stored locally with a size cap.
 - **Rules and edge cases:**
@@ -87,6 +91,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### LUP-005 Preview for files
+
 - **Parent / sub-features:** LUP-001.
 - **What it does:** Files show type icons and first page thumbnails.
 - **Rules and edge cases:**
@@ -108,6 +113,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### LUP-006 Preview refresh
+
 - **Parent / sub-features:** LUP-001.
 - **What it does:** User can refresh a preview.
 - **Rules and edge cases:**
@@ -129,6 +135,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### LUP-007 Preview in lists and digests
+
 - **Parent / sub-features:** LUP-001.
 - **What it does:** Lists use compact previews with truncation rules.
 - **Rules and edge cases:**
@@ -150,6 +157,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### LUP-008 Preview tests
+
 - **Parent / sub-features:** LUP-001.
 - **What it does:** Named tests for link previews against odd pages and failures, with fixed inputs and expected titles and states.
 - **Rules and edge cases:**
@@ -176,4 +184,3 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Sources:** our design
 - **Baseline:** `[~]` title extraction logic exists in `packages/core/src/ingest.ts` (read). Preview building, limits and fetch are `[ ]`.
 - **Arabic and RTL:** no direction-specific behavior.
-

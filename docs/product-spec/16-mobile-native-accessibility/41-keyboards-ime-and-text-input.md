@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover keyboard avoidance, composition, layouts, emoji, paste, drag and drop, spellcheck and an input test matrix. Core input is 16.7.
 
 ### KYB-001 Soft keyboard avoidance
+
 - **Parent / sub-features:** KYB-000 keyboards. Children KYB-002 to KYB-008.
 - **What it does:** When the on screen keyboard opens, the focused field and its action stay visible.
 - **Rules and edge cases:**
@@ -28,6 +29,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### KYB-002 Input method editors and composition
+
 - **Parent / sub-features:** KYB-001.
 - **What it does:** Text fields work with composition input for Arabic, Chinese, Japanese and predictive text.
 - **Rules and edge cases:**
@@ -53,6 +55,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Arabic IME and diacritic entry tested.
 
 ### KYB-003 Keyboard layout and language switching
+
 - **Parent / sub-features:** KYB-001.
 - **What it does:** The app does not fight the user's layout, and shows the active input language where it matters.
 - **Rules and edge cases:**
@@ -78,6 +81,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Ctrl shortcuts work on the Arabic layout via physical keys.
 
 ### KYB-004 Emoji and special characters
+
 - **Parent / sub-features:** KYB-001.
 - **What it does:** Emoji and symbols store and render correctly, and do not break search or limits.
 - **Rules and edge cases:**
@@ -103,6 +107,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### KYB-005 Copy and paste fidelity
+
 - **Parent / sub-features:** KYB-001.
 - **What it does:** Copy and paste keep structure inside the app and clean formatting from outside.
 - **Rules and edge cases:**
@@ -128,6 +133,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### KYB-006 Drag and drop between apps
+
 - **Parent / sub-features:** KYB-001.
 - **What it does:** Text, links and files can be dragged in from other apps and out to them where the OS allows.
 - **Rules and edge cases:**
@@ -153,6 +159,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### KYB-007 Spellcheck and autocorrect
+
 - **Parent / sub-features:** KYB-001.
 - **What it does:** Spellcheck follows the OS and can be turned off per field type, for example codes and URLs.
 - **Rules and edge cases:**
@@ -178,6 +185,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Arabic spellcheck availability varies by OS (unverified).
 
 ### KYB-008 Input testing matrix
+
 - **Parent / sub-features:** KYB-001.
 - **What it does:** A matrix of keyboards, layouts and IMEs with the flows tested.
 - **Rules and edge cases:**

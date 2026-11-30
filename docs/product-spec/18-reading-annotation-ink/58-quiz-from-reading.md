@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover writing and taking practice questions linked to passages, with no outside question banks. Core reading is 18.4.
 
 ### QZP-001 Write a question on a passage
+
 - **Parent / sub-features:** QZP-000 practice questions. Children QZP-002 to QZP-008.
 - **What it does:** Users write a question linked to a passage anchor.
 - **Rules and edge cases:**
@@ -24,6 +25,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### QZP-002 Practice session
+
 - **Parent / sub-features:** QZP-001.
 - **What it does:** A session draws questions by course, tag or document.
 - **Rules and edge cases:**
@@ -45,6 +47,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### QZP-003 Multiple choice editing
+
 - **Parent / sub-features:** QZP-001.
 - **What it does:** Choices are added and shuffled with one correct answer.
 - **Rules and edge cases:**
@@ -66,6 +69,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### QZP-004 Link back to the passage after answer
+
 - **Parent / sub-features:** QZP-001.
 - **What it does:** After an answer the passage is shown with context.
 - **Rules and edge cases:**
@@ -87,6 +91,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### QZP-005 Timed practice option
+
 - **Parent / sub-features:** QZP-001.
 - **What it does:** Optional timer with extended time setting.
 - **Rules and edge cases:**
@@ -108,6 +113,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### QZP-006 Question sets import and export
+
 - **Parent / sub-features:** QZP-001.
 - **What it does:** Sets move as csv or markdown.
 - **Rules and edge cases:**
@@ -129,6 +135,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### QZP-007 Practice history
+
 - **Parent / sub-features:** QZP-001.
 - **What it does:** History of attempts per question with plain stats.
 - **Rules and edge cases:**
@@ -150,6 +157,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### QZP-008 Link to recall decks
+
 - **Parent / sub-features:** QZP-001.
 - **What it does:** A question can also become a review card.
 - **Rules and edge cases:**

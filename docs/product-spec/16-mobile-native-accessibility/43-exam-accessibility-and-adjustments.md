@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover extra time, accessible exam players, breaks, alternative formats, privacy, offline exams, practice and results. The exam content itself belongs to the exams spec.
 
 ### EXA-001 Extra time and adjustments model
+
 - **Parent / sub-features:** EXA-000 exam accessibility. Children EXA-002 to EXA-008.
 - **What it does:** Exam sessions support per learner time extensions and adjustments set by the owner, shown to the learner as plain facts.
 - **Rules and edge cases:**
@@ -28,6 +29,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### EXA-002 Screen reader and keyboard exam mode
+
 - **Parent / sub-features:** EXA-001.
 - **What it does:** An exam player works with screen readers and keyboard only, with every question type reachable.
 - **Rules and edge cases:**
@@ -53,6 +55,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### EXA-003 Breaks and pauses
+
 - **Parent / sub-features:** EXA-001.
 - **What it does:** Approved rest breaks pause the timer and hide questions, with the pause logged.
 - **Rules and edge cases:**
@@ -78,6 +81,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### EXA-004 Alternative formats for questions
+
 - **Parent / sub-features:** EXA-001.
 - **What it does:** Questions can have text alternatives for images and diagrams, and large print mode.
 - **Rules and edge cases:**
@@ -103,6 +107,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### EXA-005 Privacy of adjustment data
+
 - **Parent / sub-features:** EXA-001.
 - **What it does:** Adjustment data is limited to need to know, kept out of exports by default and deleted with the learner record.
 - **Rules and edge cases:**
@@ -128,6 +133,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### EXA-006 Offline exams and connectivity loss
+
 - **Parent / sub-features:** EXA-001.
 - **What it does:** A started exam survives connection loss with local answers and a clear status.
 - **Rules and edge cases:**
@@ -153,6 +159,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### EXA-007 Practice mode for adjustments
+
 - **Parent / sub-features:** EXA-001.
 - **What it does:** Learners can try the exam player with their adjustments on a sample before the real exam.
 - **Rules and edge cases:**
@@ -178,6 +185,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** sample content exists in Arabic.
 
 ### EXA-008 Accessible results and feedback
+
 - **Parent / sub-features:** EXA-001.
 - **What it does:** Results pages are accessible and do not use color alone for pass or fail.
 - **Rules and edge cases:**

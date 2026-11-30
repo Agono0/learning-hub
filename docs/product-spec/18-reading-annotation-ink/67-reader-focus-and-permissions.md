@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover focus mode with fullscreen and wake lock, and the permission center, grounded in `apps/web/src/platform/pwa.ts` and `apps/web/src/platform/permissions.ts` (read). Core reading is 18.4.
 
 ### RCH-001 Focus presentation: full screen and wake lock
+
 - **Parent / sub-features:** RCH-000 reader presentation. Child RCH-002.
 - **What it does:** Reading focus mode uses the existing fullscreen and screen wake lock functions, with an always visible exit and no failure that breaks reading.
 - **Rules and edge cases:**
@@ -30,6 +31,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Focus mode labels are bilingual; the exit button sits at the inline end.
 
 ### RCH-002 Permission Center for reader features
+
 - **Parent / sub-features:** RCH-001.
 - **What it does:** One Permission Center screen shows each permission the reader and capture need, its true status and one action, using the adapter that already hides platform differences.
 - **Rules and edge cases:**

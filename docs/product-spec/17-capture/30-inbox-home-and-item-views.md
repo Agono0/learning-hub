@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover the inbox layout, views, composer shortcuts, refresh, empty state, item detail and keyboard use. Core capture is 17.1 to 17.16.
 
 ### HMS-001 Inbox home layout
+
 - **Parent / sub-features:** HMS-000 capture home. Children HMS-002 to HMS-008.
 - **What it does:** The capture home shows the inbox as a list with a composer on top and filters beside.
 - **Rules and edge cases:**
@@ -28,6 +29,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### HMS-002 Card and list views
+
 - **Parent / sub-features:** HMS-001.
 - **What it does:** Users switch between a compact list and a card view with previews.
 - **Rules and edge cases:**
@@ -53,6 +55,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### HMS-003 Capture composer shortcuts
+
 - **Parent / sub-features:** HMS-001.
 - **What it does:** Typing shortcuts add tags, set a course and pin from the composer.
 - **Rules and edge cases:**
@@ -78,6 +81,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** shortcut symbols work in RTL text and are tested.
 
 ### HMS-004 Pull to refresh and sync cues
+
 - **Parent / sub-features:** HMS-001.
 - **What it does:** A refresh action pulls changes and shows result text.
 - **Rules and edge cases:**
@@ -103,6 +107,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### HMS-005 Empty inbox state
+
 - **Parent / sub-features:** HMS-001.
 - **What it does:** An empty inbox says so and lists capture routes.
 - **Rules and edge cases:**
@@ -128,6 +133,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### HMS-006 Item detail view
+
 - **Parent / sub-features:** HMS-001.
 - **What it does:** An item page shows content, source, tags, links and history in tabs or sections.
 - **Rules and edge cases:**
@@ -153,6 +159,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### HMS-007 Keyboard navigation in the inbox
+
 - **Parent / sub-features:** HMS-001.
 - **What it does:** J and K move, Enter opens, E archives, with the shortcuts in the help overlay.
 - **Rules and edge cases:**
@@ -178,6 +185,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### HMS-008 Home evidence table
+
 - **Parent / sub-features:** HMS-001.
 - **What it does:** A table lists home features with state and test method.
 - **Rules and edge cases:**

@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover the wording rules that keep the interface readable. Core accessibility is 16.1.
 
 ### TRM-001 Glossary of product terms
+
 - **Parent / sub-features:** TRM-000 plain language. Children TRM-002 to TRM-008.
 - **What it does:** One glossary fixes the names for capture, inbox, course, note, highlight and review.
 - **Rules and edge cases:**
@@ -24,6 +25,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TRM-002 Reading level target
+
 - **Parent / sub-features:** TRM-001.
 - **What it does:** Interface text targets a plain reading level, about grade 8 (proposal).
 - **Rules and edge cases:**
@@ -45,6 +47,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TRM-003 Error message style
+
 - **Parent / sub-features:** TRM-001.
 - **What it does:** Errors say what happened, why and what to do.
 - **Rules and edge cases:**
@@ -66,6 +69,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TRM-004 Button and menu labels
+
 - **Parent / sub-features:** TRM-001.
 - **What it does:** Labels start with a verb and avoid vague words.
 - **Rules and edge cases:**
@@ -87,6 +91,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TRM-005 Dates, numbers and units in text
+
 - **Parent / sub-features:** TRM-001.
 - **What it does:** Text uses locale formats and avoids ambiguous short dates.
 - **Rules and edge cases:**
@@ -108,6 +113,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TRM-006 Inclusive wording
+
 - **Parent / sub-features:** TRM-001.
 - **What it does:** Wording avoids assumptions about ability, gender and background.
 - **Rules and edge cases:**
@@ -129,6 +135,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TRM-007 Translation workflow
+
 - **Parent / sub-features:** TRM-001.
 - **What it does:** Strings live in files with context notes and a missing key check.
 - **Rules and edge cases:**
@@ -150,6 +157,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TRM-008 Language tests
+
 - **Parent / sub-features:** TRM-001.
 - **What it does:** Tests with a pseudo locale and long strings.
 - **Rules and edge cases:**

@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover app zoom, pinch, text magnifier and screen magnifier compatibility. Core accessibility is 16.1.
 
 ### ZMX-001 Pinch zoom limits and reset
+
 - **Parent / sub-features:** ZMX-000 zoom. Children ZMX-002 to ZMX-008.
 - **What it does:** Pinch zoom on pages and documents. The app does not block it today; document specific zoom levels are new.
 - **Rules and edge cases:**
@@ -33,6 +34,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** The level text uses the chosen digits; pinch and double tap behave the same in right to left; fit width uses the document's own direction.
 
 ### ZMX-002 Zoom with text reflow
+
 - **Parent / sub-features:** ZMX-001.
 - **What it does:** At 200 percent text zoom reflowable pages reflow without horizontal scroll.
 - **Rules and edge cases:**
@@ -55,6 +57,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### ZMX-003 Screen magnifier compatibility
+
 - **Parent / sub-features:** ZMX-001.
 - **What it does:** The app works with the OS magnifier without hiding focus or popups.
 - **Rules and edge cases:**
@@ -77,6 +80,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### ZMX-004 Zoom gestures and ink conflicts
+
 - **Parent / sub-features:** ZMX-001.
 - **What it does:** In ink mode two finger gestures zoom and one finger or pen draws.
 - **Rules and edge cases:**
@@ -99,6 +103,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### ZMX-005 Large text and display zoom settings
+
 - **Parent / sub-features:** ZMX-001.
 - **What it does:** The app honors system text size and display zoom up to the largest steps.
 - **Rules and edge cases:**
@@ -121,6 +126,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### ZMX-006 Zoom state in split view and windows
+
 - **Parent / sub-features:** ZMX-001.
 - **What it does:** Zoom in split view and several windows. The app has no split view and no in app zoom today; this defines the state so both get it right.
 - **Rules and edge cases:**
@@ -149,6 +155,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Pane order follows the reading direction: the main pane is on the right in right to left; level text uses the chosen digits.
 
 ### ZMX-007 Reduced motion for zoom animations
+
 - **Parent / sub-features:** ZMX-001.
 - **What it does:** Reduced motion for zoom and scroll. A global CSS rule already exists; the gap is JavaScript animation and an in app switch.
 - **Rules and edge cases:**
@@ -178,6 +185,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Setting labels exist in Arabic; nothing is direction specific.
 
 ### ZMX-008 Zoom and magnification test plan
+
 - **Parent / sub-features:** ZMX-001.
 - **What it does:** The test plan for the whole zoom family, with named cases and the real facts the tests start from.
 - **Rules and edge cases:**
@@ -203,4 +211,3 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Sources:** `apps/web/app/layout.tsx`, `apps/web/app/globals.css`, `apps/web/src/ui/InkPad.tsx`, `apps/web/src/lib/motion.tsx` (read).
 - **Baseline:** `[~]` Group A facts were read in the sources (verified, not run); the tests themselves and Groups B to E are `[ ]`.
 - **Arabic and RTL:** Add Arabic cases: right to left page at 200 percent with no horizontal scroll, level text with Arabic digits, main pane on the right.
-

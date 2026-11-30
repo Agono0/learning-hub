@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries record how the shared web controls behave today and what is missing, grounded in `apps/web/src/ui/Toggle.tsx`, `Tabs.tsx`, `Slider.tsx` and `apps/web/src/lib/useReducedMotion.ts` (all read in full). Core accessibility is 16.1.
 
 ### UIK-001 Toggle switch
+
 - **Parent / sub-features:** UIK-000 shared form controls. Children UIK-002 to UIK-004.
 - **What it does:** The shared toggle is a labelled switch with a 44 pixel target; this entry records it and fixes the right to left thumb.
 - **Rules and edge cases:**
@@ -30,6 +31,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** The thumb direction is wrong in RTL today (physical translate), see Gap 2.
 
 ### UIK-002 Tabs
+
 - **Parent / sub-features:** UIK-000.
 - **What it does:** The shared tabs implement the tablist pattern partly; this entry lists what is missing against the ARIA validator in core.
 - **Rules and edge cases:**
@@ -57,6 +59,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Arrow direction is physical today; fix per Gap 3.
 
 ### UIK-003 Slider
+
 - **Parent / sub-features:** UIK-000.
 - **What it does:** The shared slider uses the native range input with a visible value; this entry records what it gives for free and what to add.
 - **Rules and edge cases:**
@@ -83,6 +86,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** The native range input mirrors by direction; this is browser behavior and not verified here.
 
 ### UIK-004 Reduced motion hook
+
 - **Parent / sub-features:** UIK-000.
 - **What it does:** One hook reads the reduced motion preference, and every animated component must use it.
 - **Rules and edge cases:**

@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover first run help, states, storage, trash, search and bulk actions for capture. Core capture is 17.1 to 17.16.
 
 ### CHR-001 First capture walkthrough
+
 - **Parent / sub-features:** CHR-000 capture help. Children CHR-002 to CHR-008.
 - **What it does:** A first run walkthrough guides a new user through one capture, one tag and one find.
 - **Rules and edge cases:**
@@ -28,6 +29,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CHR-002 Empty and error states
+
 - **Parent / sub-features:** CHR-001.
 - **What it does:** Every capture screen has an empty state that says what to do and an error state that says what failed.
 - **Rules and edge cases:**
@@ -53,6 +55,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CHR-003 Storage and quota view
+
 - **Parent / sub-features:** CHR-001.
 - **What it does:** A page shows how much space captures use and the largest items.
 - **Rules and edge cases:**
@@ -78,6 +81,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CHR-004 Undo and recover deleted captures
+
 - **Parent / sub-features:** CHR-001.
 - **What it does:** Deleted captures stay in a trash for 30 days and can be restored.
 - **Rules and edge cases:**
@@ -103,6 +107,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CHR-005 Search inside captures
+
 - **Parent / sub-features:** CHR-001.
 - **What it does:** Search finds text in captures, OCR and notes with highlights in results.
 - **Rules and edge cases:**
@@ -128,6 +133,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Arabic search ignores diacritics and normalizes alef and yeh forms by the shared fold.
 
 ### CHR-006 Tag and move many captures
+
 - **Parent / sub-features:** CHR-001.
 - **What it does:** Bulk select lets the user tag, move or delete many captures with a count in the confirm.
 - **Rules and edge cases:**
@@ -153,6 +159,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CHR-007 Capture privacy summary
+
 - **Parent / sub-features:** CHR-001.
 - **What it does:** A page states where each capture is stored, who can see it and what leaves the device.
 - **Rules and edge cases:**
@@ -178,6 +185,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CHR-008 Capture support bundle
+
 - **Parent / sub-features:** CHR-001.
 - **What it does:** A user can create a local text bundle of capture log lines, with no content, to send to support.
 - **Rules and edge cases:**

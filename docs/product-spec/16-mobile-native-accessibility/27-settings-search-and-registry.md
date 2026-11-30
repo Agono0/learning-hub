@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover settings search, registry, reset, scope, history and the accessibility hub. Core preferences are 16.4.
 
 ### STL-001 Settings search
+
 - **Parent / sub-features:** STL-000 settings. Children STL-002 to STL-008.
 - **What it does:** One search box finds any setting by name or keyword and jumps to it.
 - **Rules and edge cases:**
@@ -28,6 +29,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Arabic search uses the shared fold.
 
 ### STL-002 Settings registry
+
 - **Parent / sub-features:** STL-001.
 - **What it does:** All settings come from one typed registry with default, scope and sync flag.
 - **Rules and edge cases:**
@@ -53,6 +55,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### STL-003 Reset and export settings
+
 - **Parent / sub-features:** STL-001.
 - **What it does:** Users can reset one section or all settings and export them as a file.
 - **Rules and edge cases:**
@@ -78,6 +81,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### STL-004 Per device and per account settings
+
 - **Parent / sub-features:** STL-001.
 - **What it does:** The UI marks which settings apply to this device only and which sync.
 - **Rules and edge cases:**
@@ -103,6 +107,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### STL-005 Settings change history
+
 - **Parent / sub-features:** STL-001.
 - **What it does:** A local list shows the last 50 setting changes with undo for each.
 - **Rules and edge cases:**
@@ -128,6 +133,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### STL-006 Accessibility settings hub
+
 - **Parent / sub-features:** STL-001.
 - **What it does:** One page gathers all accessibility settings from 16.19 to 16.24.
 - **Rules and edge cases:**
@@ -153,6 +159,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### STL-007 Language and region settings
+
 - **Parent / sub-features:** STL-001.
 - **What it does:** Language, calendar, digits and first day of week are set apart from the OS when the user wants.
 - **Rules and edge cases:**
@@ -178,6 +185,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Arabic is a first class language; Hijri display needs a verified conversion library (unverified).
 
 ### STL-008 Settings help text and defaults rationale
+
 - **Parent / sub-features:** STL-001.
 - **What it does:** Every setting has one line of help and a stated default reason in the spec.
 - **Rules and edge cases:**

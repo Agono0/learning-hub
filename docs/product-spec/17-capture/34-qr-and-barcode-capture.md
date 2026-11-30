@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover code scanning, link safety, QR creation, contact text, barcode notes, history and fixtures. Core capture is 17.1 to 17.16.
 
 ### QRS-001 QR and barcode scanning
+
 - **Parent / sub-features:** QRS-000 codes. Children QRS-002 to QRS-008.
 - **What it does:** The camera scans QR and barcodes and offers a capture of the decoded content after a confirm.
 - **Rules and edge cases:**
@@ -28,6 +29,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### QRS-002 Safety of scanned links
+
 - **Parent / sub-features:** QRS-001.
 - **What it does:** Scanned links show the full host and a warning for lookalike or shortened links.
 - **Rules and edge cases:**
@@ -53,6 +55,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### QRS-003 Create QR codes for sharing
+
 - **Parent / sub-features:** QRS-001.
 - **What it does:** A share link or text can be shown as a QR code for in person sharing.
 - **Rules and edge cases:**
@@ -78,6 +81,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### QRS-004 Business card and contact text capture
+
 - **Parent / sub-features:** QRS-001.
 - **What it does:** Contact text from a scan saves as a note, not as a contact.
 - **Rules and edge cases:**
@@ -103,6 +107,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### QRS-005 Book and product barcode notes
+
 - **Parent / sub-features:** QRS-001.
 - **What it does:** A barcode can start a note on a book or product with the code stored as a reference.
 - **Rules and edge cases:**
@@ -128,6 +133,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### QRS-006 Scan history
+
 - **Parent / sub-features:** QRS-001.
 - **What it does:** Scans are listed locally for 30 days with delete.
 - **Rules and edge cases:**
@@ -153,6 +159,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### QRS-007 Accessibility of scanning
+
 - **Parent / sub-features:** QRS-001.
 - **What it does:** Scanning gives audio and haptic feedback and works with assistive tech.
 - **Rules and edge cases:**
@@ -178,6 +185,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### QRS-008 Scan test fixtures
+
 - **Parent / sub-features:** QRS-001.
 - **What it does:** Printed fixture codes cover QR, EAN, Code 128 and damaged codes.
 - **Rules and edge cases:**

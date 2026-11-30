@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover the Ausubel schema studio on the graph page, read from `SchemaDistillationStudio.tsx` and `schema-distillation.ts`. Test files exist by name. By reading, not run: the phrase check uses substring matches, the dominant mode is wrong for empty roles, and the export is a file only. Research citations in the code are unverified.
 
 ### SDS-001 Linking phrase precision and its blind spots
+
 - **Parent / sub-features:** SDS-000 schema distillation studio. Children SDS-002, SDS-003.
 - **What it does:** How a linking phrase is judged, with the cases where the check is wrong, found by reading the word lists.
 - **Rules and edge cases:**
@@ -33,6 +34,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Precision words and the English-only notice need Arabic.
 
 ### SDS-002 Schema scoring, anomalies and the learning index
+
 - **Parent / sub-features:** SDS-001.
 - **What it does:** The numbers behind the schema health display, with two places where code and comment disagree.
 - **Rules and edge cases:**
@@ -63,6 +65,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Mode names, the discard prompt and the formula text need Arabic.
 
 ### SDS-003 Card export: file only, and three card defects
+
 - **Parent / sub-features:** SDS-001, SDS-002.
 - **What it does:** What the export really does, and what is wrong with the cards it makes.
 - **Rules and edge cases:**

@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover links that open the app to a capture or item. Core capture is 17.1 to 17.16.
 
 ### DLK-001 Link scheme and routes
+
 - **Parent / sub-features:** DLK-000 deep links. Children DLK-002 to DLK-008.
 - **What it does:** A small scheme maps links to capture, item and inbox screens.
 - **Rules and edge cases:**
@@ -24,6 +25,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### DLK-002 Open item by link
+
 - **Parent / sub-features:** DLK-001.
 - **What it does:** A link to an item opens it if the user has access.
 - **Rules and edge cases:**
@@ -45,6 +47,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### DLK-003 Create capture by link
+
 - **Parent / sub-features:** DLK-001.
 - **What it does:** A link can prefill the composer but never saves by itself.
 - **Rules and edge cases:**
@@ -66,6 +69,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### DLK-004 Link safety
+
 - **Parent / sub-features:** DLK-001.
 - **What it does:** Links are validated to prevent abuse from other apps.
 - **Rules and edge cases:**
@@ -87,6 +91,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### DLK-005 Universal links on web
+
 - **Parent / sub-features:** DLK-001.
 - **What it does:** Web URLs open the app when installed and the web otherwise.
 - **Rules and edge cases:**
@@ -108,6 +113,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### DLK-006 Copy link to item
+
 - **Parent / sub-features:** DLK-001.
 - **What it does:** Items have a copy link action with a clear scope note.
 - **Rules and edge cases:**
@@ -129,6 +135,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### DLK-007 Link to reader position
+
 - **Parent / sub-features:** DLK-001.
 - **What it does:** Links can target a document position by anchor.
 - **Rules and edge cases:**
@@ -150,6 +157,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### DLK-008 Link tests
+
 - **Parent / sub-features:** DLK-001.
 - **What it does:** Named tests for the capture deep link scheme: route table, malformed input, fallbacks and authentication.
 - **Rules and edge cases:**
@@ -177,4 +185,3 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Sources:** our design
 - **Baseline:** `[ ]` link handling does not exist; the web push click already opens an `actionUrl` in `apps/web/public/sw.js` (read), which must use the same resolver.
 - **Arabic and RTL:** no direction-specific behavior.
-

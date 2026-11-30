@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover how destructive actions ask, warn and recover accessibly. Core accessibility is 16.1.
 
 ### CNF-001 Destructive action classes
+
 - **Parent / sub-features:** CNF-000 destructive actions. Children CNF-002 to CNF-008.
 - **What it does:** Actions are sorted into reversible, recoverable and permanent, each with a defined pattern.
 - **Rules and edge cases:**
@@ -24,6 +25,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CNF-002 Confirm dialog wording
+
 - **Parent / sub-features:** CNF-001.
 - **What it does:** Dialogs name the item and the effect with a verb on the button.
 - **Rules and edge cases:**
@@ -45,6 +47,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CNF-003 Bulk actions safety
+
 - **Parent / sub-features:** CNF-001.
 - **What it does:** Bulk delete or move shows a count and sample and has undo.
 - **Rules and edge cases:**
@@ -66,6 +69,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CNF-004 Account and data deletion
+
 - **Parent / sub-features:** CNF-001.
 - **What it does:** Deleting the account or all data needs a typed phrase and a recent sign in.
 - **Rules and edge cases:**
@@ -87,6 +91,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CNF-005 Overwrite and replace
+
 - **Parent / sub-features:** CNF-001.
 - **What it does:** Replacing a file or note shows a comparison or at least sizes and dates.
 - **Rules and edge cases:**
@@ -108,6 +113,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CNF-006 Accidental touch protection
+
 - **Parent / sub-features:** CNF-001.
 - **What it does:** Swipe delete needs a clear gesture and shows the action before commit.
 - **Rules and edge cases:**
@@ -129,6 +135,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CNF-007 Recovery paths list
+
 - **Parent / sub-features:** CNF-001.
 - **What it does:** Help lists where to recover each kind of item.
 - **Rules and edge cases:**
@@ -150,6 +157,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CNF-008 Destructive action tests
+
 - **Parent / sub-features:** CNF-001.
 - **What it does:** Table driven tests that fail when any delete or destructive action has no class pattern.
 - **Rules and edge cases:**
@@ -175,4 +183,3 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Sources:** our design
 - **Baseline:** `[ ]` action table and tests do not exist; delete tombstone behavior for sync is in `packages/db/src/sync.ts` (read).
 - **Arabic and RTL:** no direction-specific behavior.
-

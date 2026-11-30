@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover shapes, connectors, shape text, alignment, templates, grid and export. Ink basics are 18.1.
 
 ### DRW-001 Shape tools
+
 - **Parent / sub-features:** DRW-000 diagrams. Children DRW-002 to DRW-008.
 - **What it does:** A shape tool draws lines, rectangles, ellipses and arrows as editable objects.
 - **Rules and edge cases:**
@@ -28,6 +29,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### DRW-002 Connectors
+
 - **Parent / sub-features:** DRW-001.
 - **What it does:** Connectors link shapes and stay attached when shapes move.
 - **Rules and edge cases:**
@@ -53,6 +55,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### DRW-003 Text in shapes
+
 - **Parent / sub-features:** DRW-001.
 - **What it does:** Shapes can hold text that wraps and aligns, with direction per paragraph.
 - **Rules and edge cases:**
@@ -78,6 +81,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** alignment start follows direction.
 
 ### DRW-004 Alignment and distribution
+
 - **Parent / sub-features:** DRW-001.
 - **What it does:** Selected objects align and distribute with guides.
 - **Rules and edge cases:**
@@ -103,6 +107,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### DRW-005 Diagram templates
+
 - **Parent / sub-features:** DRW-001.
 - **What it does:** A few templates: flowchart, mind map and timeline, built from shapes.
 - **Rules and edge cases:**
@@ -128,6 +133,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** templates mirror for RTL pages.
 
 ### DRW-006 Grid and snapping
+
 - **Parent / sub-features:** DRW-001.
 - **What it does:** Optional grid and snapping help neat diagrams.
 - **Rules and edge cases:**
@@ -153,6 +159,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### DRW-007 Diagram export
+
 - **Parent / sub-features:** DRW-001.
 - **What it does:** Diagrams export as SVG and PNG with transparent background option.
 - **Rules and edge cases:**
@@ -178,6 +185,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### DRW-008 Diagram evidence table
+
 - **Parent / sub-features:** DRW-001.
 - **What it does:** A table lists diagram features with state and tests.
 - **Rules and edge cases:**

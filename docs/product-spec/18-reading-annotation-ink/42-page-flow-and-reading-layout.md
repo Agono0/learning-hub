@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover scroll and page modes, tap zones, scrubber, auto scroll, margins, markers, full screen and keep awake. Core reading is 18.4.
 
 ### PTN-001 Scroll and page turn modes
+
 - **Parent / sub-features:** PTN-000 page flow. Children PTN-002 to PTN-008.
 - **What it does:** The reader offers continuous scroll, single page and paged modes, each with a name and a preview.
 - **Rules and edge cases:**
@@ -28,6 +29,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** page turn direction follows document direction.
 
 ### PTN-002 Tap zones and swipe
+
 - **Parent / sub-features:** PTN-001.
 - **What it does:** Tap zones and swipes turn pages with configurable zones and a safe middle area.
 - **Rules and edge cases:**
@@ -53,6 +55,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** zones swap for RTL documents.
 
 ### PTN-003 Page jump and scrubber
+
 - **Parent / sub-features:** PTN-001.
 - **What it does:** A scrubber jumps through pages with a preview label and returns on release if canceled.
 - **Rules and edge cases:**
@@ -78,6 +81,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### PTN-004 Auto scroll
+
 - **Parent / sub-features:** PTN-001.
 - **What it does:** An optional auto scroll with speed control and pause on touch.
 - **Rules and edge cases:**
@@ -103,6 +107,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### PTN-005 Margins, columns and line width
+
 - **Parent / sub-features:** PTN-001.
 - **What it does:** Margin and column settings for reflowable text with a preview.
 - **Rules and edge cases:**
@@ -128,6 +133,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Arabic justification uses kashida only if the platform supports it (unverified).
 
 ### PTN-006 Reading position markers
+
 - **Parent / sub-features:** PTN-001.
 - **What it does:** A visible marker shows where the eyes left off after interruptions.
 - **Rules and edge cases:**
@@ -153,6 +159,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### PTN-007 Full screen and immersive mode
+
 - **Parent / sub-features:** PTN-001.
 - **What it does:** Full screen hides chrome with a visible exit and safe areas respected.
 - **Rules and edge cases:**
@@ -178,6 +185,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### PTN-008 Keep screen on while reading
+
 - **Parent / sub-features:** PTN-001.
 - **What it does:** An option keeps the screen awake only while the reader is in the foreground.
 - **Rules and edge cases:**

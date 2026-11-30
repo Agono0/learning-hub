@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover shared reading sessions, group marks, plans, questions, moderation, privacy and positions. Core reading is 18.4.
 
 ### RGR-001 Shared reading sessions
+
 - **Parent / sub-features:** RGR-000 reading groups. Children RGR-002 to RGR-008.
 - **What it does:** Named people can read the same document and see each other's position if they opt in.
 - **Rules and edge cases:**
@@ -28,6 +29,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### RGR-002 Group annotations and filters
+
 - **Parent / sub-features:** RGR-001.
 - **What it does:** Group members' annotations show with names and can be filtered by person.
 - **Rules and edge cases:**
@@ -53,6 +55,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### RGR-003 Group reading plan
+
 - **Parent / sub-features:** RGR-001.
 - **What it does:** A shared plan sets portions by date, and each member sees their own progress privately.
 - **Rules and edge cases:**
@@ -78,6 +81,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### RGR-004 Discussion questions per passage
+
 - **Parent / sub-features:** RGR-001.
 - **What it does:** Members can attach a question to a passage and others answer in a thread.
 - **Rules and edge cases:**
@@ -103,6 +107,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### RGR-005 Moderation and removal
+
 - **Parent / sub-features:** RGR-001.
 - **What it does:** The owner can remove members and hide content, with notices.
 - **Rules and edge cases:**
@@ -128,6 +133,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### RGR-006 Group privacy and data limits
+
 - **Parent / sub-features:** RGR-001.
 - **What it does:** A group sees only what each member shares, and leaving does not delete personal data.
 - **Rules and edge cases:**
@@ -153,6 +159,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### RGR-007 Sync of positions without presence
+
 - **Parent / sub-features:** RGR-001.
 - **What it does:** Positions update on page change only, not live cursors, to limit data and distraction.
 - **Rules and edge cases:**
@@ -178,6 +185,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### RGR-008 Group reading tests
+
 - **Parent / sub-features:** RGR-001.
 - **What it does:** Tests cover join, leave, share, unshare and removal with three users.
 - **Rules and edge cases:**

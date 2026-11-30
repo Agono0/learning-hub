@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover the task shortcut map and its per device overrides, grounded in `packages/core/src/tasks/shortcuts.ts`, `packages/core/tests/tasks-shortcuts.test.ts` and `apps/web/src/lib/shortcut-overrides.ts` (read). Global actions are 16.62.
 
 ### SCO-001 Shortcut grammar and defaults
+
 - **Parent / sub-features:** SCO-000 shortcuts. Children SCO-002, SCO-003.
 - **What it does:** The configurable shortcut map exists for the task list; this entry records its exact grammar and the cases it gets wrong, so the global shortcut work of 16.62 builds on it.
 - **Rules and edge cases:**
@@ -29,6 +30,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Shortcuts must not depend on a Latin layout; the cheat sheet labels exist in Arabic.
 
 ### SCO-002 Override storage and conflicts
+
 - **Parent / sub-features:** SCO-001.
 - **What it does:** User overrides are saved on the device and conflicts are shown before they cause a wrong action.
 - **Rules and edge cases:**
@@ -58,6 +60,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Key cap labels use Latin key names with Arabic descriptions.
 
 ### SCO-003 Global shortcuts on top of the map
+
 - **Parent / sub-features:** SCO-001, SCO-002, GLB-003.
 - **What it does:** The global capture shortcut of 16.62 should be one more binding in this map, not a second system.
 - **Rules and edge cases:**

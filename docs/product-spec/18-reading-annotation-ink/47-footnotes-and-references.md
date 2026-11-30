@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover footnotes, endnotes and cross references in documents. Core reading is 18.4.
 
 ### FTR-001 Footnote popovers
+
 - **Parent / sub-features:** FTR-000 footnotes. Children FTR-002 to FTR-008.
 - **What it does:** Tapping a footnote mark shows its text in a popover with a go to link.
 - **Rules and edge cases:**
@@ -25,6 +26,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### FTR-002 Endnotes and return links
+
 - **Parent / sub-features:** FTR-001.
 - **What it does:** Endnotes link back to their marker.
 - **Rules and edge cases:**
@@ -46,6 +48,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### FTR-003 Cross references inside documents
+
 - **Parent / sub-features:** FTR-001.
 - **What it does:** Internal links jump and keep a back stack.
 - **Rules and edge cases:**
@@ -67,6 +70,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### FTR-004 Reference lists and links to sources
+
 - **Parent / sub-features:** FTR-001.
 - **What it does:** Bibliography entries can be saved as source records.
 - **Rules and edge cases:**
@@ -88,6 +92,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### FTR-005 Footnotes in notes you write
+
 - **Parent / sub-features:** FTR-001.
 - **What it does:** Notes support footnotes with numbering and export.
 - **Rules and edge cases:**
@@ -109,6 +114,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### FTR-006 Search inside footnotes
+
 - **Parent / sub-features:** FTR-001.
 - **What it does:** Search covers footnote text and labels the hit.
 - **Rules and edge cases:**
@@ -130,6 +136,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### FTR-007 Footnotes in print and export
+
 - **Parent / sub-features:** FTR-001.
 - **What it does:** Exports place footnotes at page bottom or end by choice.
 - **Rules and edge cases:**
@@ -151,6 +158,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### FTR-008 Footnote tests
+
 - **Parent / sub-features:** FTR-001.
 - **What it does:** Tests across formats for marker and text matching.
 - **Rules and edge cases:**

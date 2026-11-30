@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover the shelf of documents: sorting, covers, metadata and storage. Core reading is 18.4.
 
 ### SHL-001 Shelf views
+
 - **Parent / sub-features:** SHL-000 shelf. Children SHL-002 to SHL-008.
 - **What it does:** Grid and list views with covers, titles, progress and last opened.
 - **Rules and edge cases:**
@@ -24,6 +25,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### SHL-002 Sorting and filtering documents
+
 - **Parent / sub-features:** SHL-001.
 - **What it does:** Sort by title, last opened, added, progress; filter by course, type, tag.
 - **Rules and edge cases:**
@@ -45,6 +47,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### SHL-003 Document metadata editing
+
 - **Parent / sub-features:** SHL-001.
 - **What it does:** Edit title, author, year and language.
 - **Rules and edge cases:**
@@ -66,6 +69,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### SHL-004 Covers and thumbnails
+
 - **Parent / sub-features:** SHL-001.
 - **What it does:** Covers from the file or generated placeholders with text.
 - **Rules and edge cases:**
@@ -87,6 +91,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### SHL-005 Storage management
+
 - **Parent / sub-features:** SHL-001.
 - **What it does:** See size per document and free space with removal choices.
 - **Rules and edge cases:**
@@ -108,6 +113,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### SHL-006 Duplicates on the shelf
+
 - **Parent / sub-features:** SHL-001.
 - **What it does:** Detect same files and offer merge.
 - **Rules and edge cases:**
@@ -129,6 +135,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### SHL-007 Shelf search
+
 - **Parent / sub-features:** SHL-001.
 - **What it does:** Search on the shelf matches titles, authors and tags locally, folding case and diacritics the way task search already does, with a plan for Arabic letter variants.
 - **Rules and edge cases:**
@@ -156,6 +163,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Search matches Arabic letter variants as stated; the field text direction follows the typed script.
 
 ### SHL-008 Shelf tests
+
 - **Parent / sub-features:** SHL-001.
 - **What it does:** Named test cases for shelf sorting, metadata and storage, with real inputs and expected orders.
 - **Rules and edge cases:**
@@ -180,4 +188,3 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Sources:** our design
 - **Baseline:** `[ ]` none of these functions exist; sorting and tie break style follows `packages/core/src/tasks/search.ts` (read).
 - **Arabic and RTL:** no direction-specific behavior.
-

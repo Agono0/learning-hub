@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover size limits for article and book import and what a refusal does, grounded in `apps/web/src/server/handlers/reading/ingest/route.ts`, `apps/web/src/lib/html-limit.ts`, `packages/core/src/html-scan.ts` and `apps/web/tests/reading-html-too-large.test.ts` (read). Web extraction is 17.42.
 
 ### HLM-001 Size limits on article and book import
+
 - **Parent / sub-features:** HLM-000 import limits. Children HLM-002, HLM-003.
 - **What it does:** Every import path refuses oversize input with a fixed, honest message and never a half result; capture entries that fetch pages use the same numbers.
 - **Rules and edge cases:**
@@ -31,6 +32,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Error texts exist in Arabic.
 
 ### HLM-002 Scan cost and safety of the HTML scanner
+
 - **Parent / sub-features:** HLM-001.
 - **What it does:** The scanner that extracts article parts is linear time; the spec records its exact semantics so later edits keep both speed and results.
 - **Rules and edge cases:**
@@ -58,6 +60,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** No direction handling.
 
 ### HLM-003 What a refused import leaves behind
+
 - **Parent / sub-features:** HLM-001, HLM-002.
 - **What it does:** A refusal must leave no partial data and give the user a way forward in one tap.
 - **Rules and edge cases:**

@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover small always available capture surfaces. Core capture is 17.1 to 17.16.
 
 ### OVR-001 Floating capture window
+
 - **Parent / sub-features:** OVR-000 floating capture. Children OVR-002 to OVR-008.
 - **What it does:** A small always on top window takes quick text and closes with Escape.
 - **Rules and edge cases:**
@@ -24,6 +25,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### OVR-002 Tablet split view capture
+
 - **Parent / sub-features:** OVR-001.
 - **What it does:** On tablets the composer can sit beside the reader.
 - **Rules and edge cases:**
@@ -45,6 +47,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### OVR-003 Capture while reading
+
 - **Parent / sub-features:** OVR-001.
 - **What it does:** A reader button captures text with the page anchor.
 - **Rules and edge cases:**
@@ -66,6 +69,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### OVR-004 Menu bar and tray capture
+
 - **Parent / sub-features:** OVR-001.
 - **What it does:** A tray icon opens quick capture and shows count.
 - **Rules and edge cases:**
@@ -87,6 +91,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### OVR-005 Screenshot capture on desktop
+
 - **Parent / sub-features:** OVR-001.
 - **What it does:** A screenshot region capture saves an image with source info.
 - **Rules and edge cases:**
@@ -108,6 +113,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### OVR-006 Capture from lock screen
+
 - **Parent / sub-features:** OVR-001.
 - **What it does:** Mobile lock screen capture limited to voice and text, no data reads.
 - **Rules and edge cases:**
@@ -129,6 +135,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### OVR-007 Floating capture privacy
+
 - **Parent / sub-features:** OVR-001.
 - **What it does:** The window never reads other apps content without user action.
 - **Rules and edge cases:**
@@ -150,6 +157,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### OVR-008 Floating capture tests
+
 - **Parent / sub-features:** OVR-001.
 - **What it does:** Named tests for the floating capture window: open, close, focus, position memory and shortcut conflicts, noting what the native shell has today.
 - **Rules and edge cases:**
@@ -176,4 +184,3 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Sources:** our design
 - **Baseline:** `[ ]` the floating window does not exist (`apps/native/src-tauri/src` read by file list and search); the route it posts to exists (`apps/web/src/server/handlers/hud/capture/route.ts`, read).
 - **Arabic and RTL:** no direction-specific behavior.
-

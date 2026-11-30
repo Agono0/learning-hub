@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover app lock, privacy screen, locked items, security statement, sessions, clipboard and permissions. Core settings are 16.4.
 
 ### LKS-001 App lock with device authentication
+
 - **Parent / sub-features:** LKS-000 privacy lock. Children LKS-002 to LKS-008.
 - **What it does:** An optional lock asks for device authentication after the app is in the background for a chosen time.
 - **Rules and edge cases:**
@@ -28,6 +29,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### LKS-002 Privacy screen and screenshots
+
 - **Parent / sub-features:** LKS-001.
 - **What it does:** Sensitive screens hide content in previews and can warn on screen recording where the platform allows.
 - **Rules and edge cases:**
@@ -53,6 +55,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### LKS-003 Locked folders
+
 - **Parent / sub-features:** LKS-001.
 - **What it does:** A folder or notebook can require authentication each time it opens.
 - **Rules and edge cases:**
@@ -78,6 +81,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### LKS-004 Data encryption statement
+
 - **Parent / sub-features:** LKS-001.
 - **What it does:** A page states plainly what is encrypted in transit and at rest and what is not.
 - **Rules and edge cases:**
@@ -103,6 +107,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### LKS-005 Session and device list
+
 - **Parent / sub-features:** LKS-001.
 - **What it does:** A list shows signed in devices with last use and a sign out button for each.
 - **Rules and edge cases:**
@@ -128,6 +133,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### LKS-006 Clipboard and paste privacy
+
 - **Parent / sub-features:** LKS-001.
 - **What it does:** The app reads the clipboard only on user action and never in the background.
 - **Rules and edge cases:**
@@ -153,6 +159,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### LKS-007 Permissions review page
+
 - **Parent / sub-features:** LKS-001.
 - **What it does:** A page lists permissions the app uses with state and a link to system settings.
 - **Rules and edge cases:**
@@ -178,6 +185,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### LKS-008 Privacy review checklist
+
 - **Parent / sub-features:** LKS-001.
 - **What it does:** Each release runs a ten item privacy checklist with recorded results.
 - **Rules and edge cases:**

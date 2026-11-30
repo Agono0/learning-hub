@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover the recoverable delete pattern, grounded in `packages/core/src/tasks/trash.ts`, `apps/web/src/lib/task-trash.ts` and `apps/web/tests/task-trash-view.test.ts` (read). Core accessibility is 16.1.
 
 ### TTH-001 Trash with 30 day restore
+
 - **Parent / sub-features:** TTH-000 recoverable deletes. Children TTH-002, TTH-003.
 - **What it does:** Deleted tasks go to a device local trash that can restore for 30 days; this is the real recoverable pattern behind CNF-001.
 - **Rules and edge cases:**
@@ -30,6 +31,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Days left text uses the language files and the digits setting.
 
 ### TTH-002 Expiry tones and wording
+
 - **Parent / sub-features:** TTH-001.
 - **What it does:** How close an entry is to expiry is shown in words and tone, using the existing tone rule.
 - **Rules and edge cases:**
@@ -56,6 +58,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** All wording exists in Arabic.
 
 ### TTH-003 Trash for captures
+
 - **Parent / sub-features:** TTH-001, QIB-004.
 - **What it does:** Captures need the same safety net; today quick captures delete permanently, so this entry sets the rule for a capture trash.
 - **Rules and edge cases:**

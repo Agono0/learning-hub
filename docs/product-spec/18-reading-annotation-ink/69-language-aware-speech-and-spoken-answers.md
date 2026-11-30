@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover voice language detection, spoken answer scoring and cue playback, grounded in `apps/web/src/lib/speech-text.ts` and `apps/web/tests/speech-text.test.ts` (read). Core reading is 18.4.
 
 ### LGV-001 Speech language detection
+
 - **Parent / sub-features:** LGV-000 language aware speech. Children LGV-002, LGV-003.
 - **What it does:** Read aloud and spoken answers pick the voice language from the text itself, using the helper that already exists.
 - **Rules and edge cases:**
@@ -30,6 +31,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Arabic gets the bare tag `ar`; region choice is the first gap.
 
 ### LGV-002 Spoken answer matching
+
 - **Parent / sub-features:** LGV-001.
 - **What it does:** Spoken answers are scored with a script aware match; this entry records it and a weakness in word matching.
 - **Rules and edge cases:**
@@ -57,6 +59,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Tatweel and diacritics are handled; Arabic letter variants (alef forms) are not unified here, a gap shared with SHL-007.
 
 ### LGV-003 Cue sequence playback
+
 - **Parent / sub-features:** LGV-001.
 - **What it does:** Hands free playback speaks cues in order with pauses and stops cleanly; the existing sequencer tests define the contract.
 - **Rules and edge cases:**

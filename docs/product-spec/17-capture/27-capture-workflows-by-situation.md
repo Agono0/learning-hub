@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover lecture, reading, group, field, reference, daily and exam situations for capture. Core capture is 17.1 to 17.16.
 
 ### WRK-001 Lecture capture workflow
+
 - **Parent / sub-features:** WRK-000 persona workflows. Children WRK-002 to WRK-008.
 - **What it does:** A guided flow for lectures: start a session, capture text, photos and audio under one title, and file afterwards.
 - **Rules and edge cases:**
@@ -28,6 +29,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** titles and notes take their own direction.
 
 ### WRK-002 Reading capture workflow
+
 - **Parent / sub-features:** WRK-001.
 - **What it does:** While reading, a quick note anchors to the source with page label and quote.
 - **Rules and edge cases:**
@@ -53,6 +55,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### WRK-003 Meeting and group study notes
+
 - **Parent / sub-features:** WRK-001.
 - **What it does:** A shared notes page for a study group with names on contributions.
 - **Rules and edge cases:**
@@ -78,6 +81,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### WRK-004 Field and photo capture workflow
+
 - **Parent / sub-features:** WRK-001.
 - **What it does:** A flow for whiteboards and book pages: photo, crop, OCR and file in three taps.
 - **Rules and edge cases:**
@@ -103,6 +107,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### WRK-005 Quick reference cards from captures
+
 - **Parent / sub-features:** WRK-001.
 - **What it does:** A capture can be pinned as a reference card and opened from any screen.
 - **Rules and edge cases:**
@@ -128,6 +133,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### WRK-006 Daily capture summary
+
 - **Parent / sub-features:** WRK-001.
 - **What it does:** An optional daily list shows what was captured today and what is unfiled.
 - **Rules and edge cases:**
@@ -153,6 +159,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### WRK-007 Capture for exams: allowed material only
+
 - **Parent / sub-features:** WRK-001.
 - **What it does:** During exam mode capture is limited to what the exam rules allow, with a visible state.
 - **Rules and edge cases:**
@@ -178,6 +185,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### WRK-008 Workflow evidence table
+
 - **Parent / sub-features:** WRK-001.
 - **What it does:** A table lists each workflow, its state and test method.
 - **Rules and edge cases:**

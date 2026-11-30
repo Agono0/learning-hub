@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover landmarks, headings, skip links and focus order rules. Core accessibility is 16.1.
 
 ### TRF-001 Landmarks per screen
+
 - **Parent / sub-features:** TRF-000 focus order. Children TRF-002 to TRF-008.
 - **What it does:** Landmarks per screen, from the real app shell. The shell is mostly right; the gaps are names and one shared header.
 - **Rules and edge cases:**
@@ -30,6 +31,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Landmark names ('Main', 'Primary', 'All sections') are English strings in the shell and need Arabic; in right to left the sidebar and rail sit on the right and the reading order stays main after navigation.
 
 ### TRF-002 Heading structure
+
 - **Parent / sub-features:** TRF-001.
 - **What it does:** Headings form a logical outline with no skipped levels.
 - **Rules and edge cases:**
@@ -52,6 +54,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TRF-003 Skip links and shortcuts to regions
+
 - **Parent / sub-features:** TRF-001.
 - **What it does:** Skip links and region shortcuts. One skip link exists; there is no skip to the page's own sections.
 - **Rules and edge cases:**
@@ -80,6 +83,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Skip link text needs Arabic; it uses a logical start position in right to left.
 
 ### TRF-004 Tab order rules
+
 - **Parent / sub-features:** TRF-001.
 - **What it does:** Composite widgets use one tab stop with arrow key movement (roving tabindex), no positive tabindex anywhere, and focus never gets trapped except in a modal.
 - **Rules and edge cases:**
@@ -108,6 +112,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TRF-005 Focus visibility
+
 - **Parent / sub-features:** TRF-001.
 - **What it does:** Focus visibility. One global rule draws the ring; the risk is the 112 places that remove outlines.
 - **Rules and edge cases:**
@@ -135,6 +140,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** No direction specific behavior; the ring is the same in right to left.
 
 ### TRF-006 Dialogs, sheets and popovers
+
 - **Parent / sub-features:** TRF-001.
 - **What it does:** Dialogs set the label, trap focus and return it on close.
 - **Rules and edge cases:**
@@ -157,6 +163,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TRF-007 Lists, tables and grids
+
 - **Parent / sub-features:** TRF-001.
 - **What it does:** Collections use the right roles and announce position and count.
 - **Rules and edge cases:**
@@ -179,6 +186,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TRF-008 Focus order test plan
+
 - **Parent / sub-features:** TRF-001.
 - **What it does:** A test plan covers each screen with a screen reader and keyboard.
 - **Rules and edge cases:**

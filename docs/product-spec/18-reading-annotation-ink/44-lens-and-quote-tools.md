@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover pulling quotes and excerpts from documents with sources attached. Core reading is 18.4.
 
 ### QTA-001 Create a quote from a selection
+
 - **Parent / sub-features:** QTA-000 quotes. Children QTA-002 to QTA-008.
 - **What it does:** Selecting text creates a quote card with source, page label and location.
 - **Rules and edge cases:**
@@ -25,6 +26,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### QTA-002 Quote collections
+
 - **Parent / sub-features:** QTA-001.
 - **What it does:** Quotes can be grouped into collections per course or topic.
 - **Rules and edge cases:**
@@ -47,6 +49,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### QTA-003 Quote with comment
+
 - **Parent / sub-features:** QTA-001.
 - **What it does:** Each quote can carry the user's comment kept apart from the quoted text.
 - **Rules and edge cases:**
@@ -69,6 +72,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### QTA-004 Fair use length warning
+
 - **Parent / sub-features:** QTA-001.
 - **What it does:** Long quotes show a gentle reminder to quote briefly when exporting.
 - **Rules and edge cases:**
@@ -91,6 +95,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### QTA-005 Quote to citation line
+
 - **Parent / sub-features:** QTA-001.
 - **What it does:** A quote exports with a citation in the chosen style.
 - **Rules and edge cases:**
@@ -113,6 +118,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### QTA-006 Detect moved or changed source text
+
 - **Parent / sub-features:** QTA-001.
 - **What it does:** If the source text changes, the quote is flagged as stale.
 - **Rules and edge cases:**
@@ -135,6 +141,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### QTA-007 Quote search and filters
+
 - **Parent / sub-features:** QTA-001.
 - **What it does:** Search quotes by text, source, tag and date.
 - **Rules and edge cases:**
@@ -157,6 +164,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### QTA-008 Quote export and share
+
 - **Parent / sub-features:** QTA-001.
 - **What it does:** Export quotes as text or markdown with sources.
 - **Rules and edge cases:**

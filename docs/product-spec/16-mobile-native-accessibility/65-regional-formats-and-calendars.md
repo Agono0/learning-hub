@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover regional formats, week starts and calendar systems in the interface. Core accessibility is 16.1.
 
 ### RGN-001 Locale format rules
+
 - **Parent / sub-features:** RGN-000 regional formats. Children RGN-002 to RGN-008.
 - **What it does:** Dates, numbers, currency free text and lists use the locale with an override.
 - **Rules and edge cases:**
@@ -24,6 +25,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### RGN-002 Week start and weekends
+
 - **Parent / sub-features:** RGN-001.
 - **What it does:** Week start and weekend days follow the region with a setting.
 - **Rules and edge cases:**
@@ -45,6 +47,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### RGN-003 Hijri and other calendars display
+
 - **Parent / sub-features:** RGN-001.
 - **What it does:** Optional Hijri date display beside Gregorian.
 - **Rules and edge cases:**
@@ -66,6 +69,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### RGN-004 Numeral systems
+
 - **Parent / sub-features:** RGN-001.
 - **What it does:** Latin and Arabic Indic digits are a setting and apply everywhere.
 - **Rules and edge cases:**
@@ -87,6 +91,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### RGN-005 Time formats and zones
+
 - **Parent / sub-features:** RGN-001.
 - **What it does:** 12 and 24 hour and zone abbreviations are consistent.
 - **Rules and edge cases:**
@@ -108,6 +113,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### RGN-006 Sorting and collation
+
 - **Parent / sub-features:** RGN-001.
 - **What it does:** Lists sort by locale rules including Arabic letters.
 - **Rules and edge cases:**
@@ -129,6 +135,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### RGN-007 Address, phone and name fields
+
 - **Parent / sub-features:** RGN-001.
 - **What it does:** Forms avoid assumptions about names and addresses.
 - **Rules and edge cases:**
@@ -150,6 +157,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### RGN-008 Regional text direction in numbers and mixed text
+
 - **Parent / sub-features:** RGN-001.
 - **What it does:** Numbers, URLs and Latin words inside Arabic text display in correct order.
 - **Rules and edge cases:**

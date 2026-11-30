@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover voice control, dictation, announcements and structure for assistive tech. Core accessibility is 16.1.
 
 ### VCT-001 Visible labels match spoken names
+
 - **Parent / sub-features:** VCT-000 voice control. Children VCT-002 to VCT-008.
 - **What it does:** Every control has a visible label that matches its accessible name, so speaking the label works.
 - **Rules and edge cases:**
@@ -28,6 +29,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### VCT-002 Dictation into every text field
+
 - **Parent / sub-features:** VCT-001.
 - **What it does:** Text fields accept OS dictation and the app does not block paste, composition or auto text events.
 - **Rules and edge cases:**
@@ -53,6 +55,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Arabic dictation inserts text with correct direction and cursor.
 
 ### VCT-003 In app voice commands
+
 - **Parent / sub-features:** VCT-001.
 - **What it does:** An optional on device command set handles open, next, previous, mark and save, using the OS recognizer only.
 - **Rules and edge cases:**
@@ -78,6 +81,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### VCT-004 Speech and sound alternatives
+
 - **Parent / sub-features:** VCT-001.
 - **What it does:** Any information given by sound is also given in text and vibration, and sounds can be turned off.
 - **Rules and edge cases:**
@@ -103,6 +107,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### VCT-005 Screen reader announcements for dynamic changes
+
 - **Parent / sub-features:** VCT-001.
 - **What it does:** Toasts, progress and sync status reach screen readers politely without stealing focus.
 - **Rules and edge cases:**
@@ -128,6 +133,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### VCT-006 Headings, landmarks and reading order
+
 - **Parent / sub-features:** VCT-001.
 - **What it does:** Pages use one h1, ordered headings and landmarks so screen reader users can jump.
 - **Rules and edge cases:**
@@ -153,6 +159,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### VCT-007 Forms and errors
+
 - **Parent / sub-features:** VCT-001.
 - **What it does:** Forms label every field, group related fields and explain errors in text next to the field.
 - **Rules and edge cases:**
@@ -178,6 +185,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### VCT-008 Math and charts for screen readers
+
 - **Parent / sub-features:** VCT-001.
 - **What it does:** Formulas and charts have text alternatives: spoken math and a data table behind each chart.
 - **Rules and edge cases:**

@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover how things stack on an ink page: ink, typed text, images, highlights and the page template, and how the user selects and arranges them. Strokes are 18.1, notebooks 18.18, rendering 18.20. Verified anchor: `apps/web/src/ui/InkPad.tsx` keeps a flat stroke history with no layers and no selection. Research: `research/audit-learning-ink.md` (verified).
 
 ### LYR-001 Fixed layer stack
+
 - **Parent / sub-features:** LYR-000 layers. Children LYR-002 object order, LYR-003 selection, LYR-004 lock, LYR-005 hide, LYR-006 group, LYR-007 transform, LYR-008 export of layers.
 - **What it does:** A page has a fixed stack from bottom to top: template, background image, images, highlights, ink, typed text. The user cannot break the stack but can reorder inside a kind.
 - **Rules and edge cases:**
@@ -29,6 +30,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** the panel follows interface direction; layer order is direction neutral.
 
 ### LYR-002 Order inside a kind
+
 - **Parent / sub-features:** LYR-001.
 - **What it does:** Objects of one kind can be brought forward or sent back, so an image can sit over another image.
 - **Rules and edge cases:**
@@ -55,6 +57,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### LYR-003 Selecting objects
+
 - **Parent / sub-features:** LYR-001.
 - **What it does:** A lasso or tap selects strokes, images and text, and the selection shows what it holds in words.
 - **Rules and edge cases:**
@@ -81,6 +84,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Tab order follows stack order, not direction; handles mirror only in chrome.
 
 ### LYR-004 Lock an object or a layer
+
 - **Parent / sub-features:** LYR-001.
 - **What it does:** A user can lock an object, a kind or the whole page against edits, so a scanned background is never dragged by accident.
 - **Rules and edge cases:**
@@ -107,6 +111,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### LYR-005 Hide a kind without deleting it
+
 - **Parent / sub-features:** LYR-001.
 - **What it does:** A user can hide highlights, ink or images to read what is under them, with a clear sign that something is hidden.
 - **Rules and edge cases:**
@@ -133,6 +138,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** the banner follows interface direction.
 
 ### LYR-006 Group and ungroup
+
 - **Parent / sub-features:** LYR-001.
 - **What it does:** Selected objects can be grouped so they move and scale together, and ungrouped without loss.
 - **Rules and edge cases:**
@@ -159,6 +165,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### LYR-007 Move, scale and rotate a selection
+
 - **Parent / sub-features:** LYR-001.
 - **What it does:** A selection can be moved, scaled and rotated, and strokes keep their shape and relative width unless the user chooses to scale width.
 - **Rules and edge cases:**
@@ -185,6 +192,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** handles mirror only in chrome; transforms are page space.
 
 ### LYR-008 Layers in export and in sync
+
 - **Parent / sub-features:** LYR-001.
 - **What it does:** Export and sync carry layer order, locks and groups so another device or file shows the same page.
 - **Rules and edge cases:**

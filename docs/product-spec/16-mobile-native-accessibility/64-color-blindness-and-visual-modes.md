@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover color vision needs, patterns and extra visual modes. Core accessibility is 16.1.
 
 ### CLB-001 Never color only
+
 - **Parent / sub-features:** CLB-000 color vision. Children CLB-002 to CLB-008.
 - **What it does:** Every color coded item also has a pattern, icon or text.
 - **Rules and edge cases:**
@@ -24,6 +25,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CLB-002 Course color palette
+
 - **Parent / sub-features:** CLB-001.
 - **What it does:** A palette that stays distinct under common color vision types.
 - **Rules and edge cases:**
@@ -45,6 +47,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CLB-003 Highlight colors in the reader
+
 - **Parent / sub-features:** CLB-001.
 - **What it does:** Highlight colors have names and patterns so they can be told apart.
 - **Rules and edge cases:**
@@ -66,6 +69,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CLB-004 Dark, sepia and high contrast themes
+
 - **Parent / sub-features:** CLB-001.
 - **What it does:** Themes tested for contrast per element.
 - **Rules and edge cases:**
@@ -87,6 +91,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CLB-005 Forced colors and system overrides
+
 - **Parent / sub-features:** CLB-001.
 - **What it does:** The app works in OS forced color modes.
 - **Rules and edge cases:**
@@ -108,6 +113,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CLB-006 Light sensitivity options
+
 - **Parent / sub-features:** CLB-001.
 - **What it does:** Options reduce brightness and flashing and avoid pure white.
 - **Rules and edge cases:**
@@ -129,6 +135,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CLB-007 Dyslexia friendly options
+
 - **Parent / sub-features:** CLB-001.
 - **What it does:** Spacing, font and line focus options in the reader.
 - **Rules and edge cases:**
@@ -150,6 +157,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CLB-008 Contrast checker for user colors
+
 - **Parent / sub-features:** CLB-001.
 - **What it does:** Custom colors show a live contrast result with a fix suggestion.
 - **Rules and edge cases:**

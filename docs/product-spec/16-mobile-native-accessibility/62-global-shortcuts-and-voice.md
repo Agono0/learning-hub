@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover system level actions, shortcuts and voice commands for the app. Core accessibility is 16.1.
 
 ### GLB-001 System shortcut actions
+
 - **Parent / sub-features:** GLB-000 global actions. Children GLB-002 to GLB-008.
 - **What it does:** The app exposes capture and search as system level actions.
 - **Rules and edge cases:**
@@ -24,6 +25,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### GLB-002 Voice control command names
+
 - **Parent / sub-features:** GLB-001.
 - **What it does:** Visible labels double as voice commands and duplicates get numbers.
 - **Rules and edge cases:**
@@ -45,6 +47,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### GLB-003 Global keyboard shortcuts on desktop
+
 - **Parent / sub-features:** GLB-001.
 - **What it does:** A global capture shortcut works when the app is in the tray.
 - **Rules and edge cases:**
@@ -66,6 +69,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### GLB-004 Shortcut cheat sheet
+
 - **Parent / sub-features:** GLB-001.
 - **What it does:** A searchable sheet lists every shortcut.
 - **Rules and edge cases:**
@@ -87,6 +91,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### GLB-005 Custom shortcut mapping
+
 - **Parent / sub-features:** GLB-001.
 - **What it does:** Users can remap shortcuts with conflict detection.
 - **Rules and edge cases:**
@@ -108,6 +113,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### GLB-006 Command palette parity
+
 - **Parent / sub-features:** GLB-001.
 - **What it does:** Everything reachable by shortcut is in the palette.
 - **Rules and edge cases:**
@@ -129,6 +135,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### GLB-007 Assistive tech compatibility list
+
 - **Parent / sub-features:** GLB-001.
 - **What it does:** A list of tested assistive tech with versions and gaps.
 - **Rules and edge cases:**
@@ -150,6 +157,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### GLB-008 Global action tests
+
 - **Parent / sub-features:** GLB-001.
 - **What it does:** Tests that every global action is registered once, has a localized name, appears in the palette and has no conflicting key.
 - **Rules and edge cases:**
@@ -174,4 +182,3 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Sources:** Read `apps/native/src-tauri/src` file list; our design.
 - **Baseline:** `[ ]` no global shortcut registry exists; the native shell has no global shortcut (verified by file list).
 - **Arabic and RTL:** no direction-specific behavior.
-

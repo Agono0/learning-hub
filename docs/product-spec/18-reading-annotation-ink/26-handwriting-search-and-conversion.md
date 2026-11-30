@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover finding, correcting and converting handwriting, shapes, math and text export. Ink basics are 18.1.
 
 ### HWR-001 Handwriting search
+
 - **Parent / sub-features:** HWR-000 handwriting find. Children HWR-002 to HWR-008.
 - **What it does:** Search finds recognized handwriting, with results marked as recognized text and linked to the stroke area.
 - **Rules and edge cases:**
@@ -28,6 +29,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Arabic handwriting recognition quality is unverified; the setting says so.
 
 ### HWR-002 Correct recognized text
+
 - **Parent / sub-features:** HWR-001.
 - **What it does:** A user can correct recognized text for search, without changing the ink.
 - **Rules and edge cases:**
@@ -53,6 +55,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** the field takes the text's own direction.
 
 ### HWR-003 Convert ink to text block
+
 - **Parent / sub-features:** HWR-001.
 - **What it does:** A selection of ink can be turned into a typed text block, keeping the ink as an option.
 - **Rules and edge cases:**
@@ -78,6 +81,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** converted Arabic text is right to left.
 
 ### HWR-004 Handwriting language settings
+
 - **Parent / sub-features:** HWR-001.
 - **What it does:** The user picks recognition languages, and the app says which ones work on device.
 - **Rules and edge cases:**
@@ -103,6 +107,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### HWR-005 Shape and diagram snap
+
 - **Parent / sub-features:** HWR-001.
 - **What it does:** Drawn shapes can snap to clean lines, circles and arrows on request.
 - **Rules and edge cases:**
@@ -128,6 +133,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### HWR-006 Math handwriting to formula
+
 - **Parent / sub-features:** HWR-001.
 - **What it does:** Handwritten math converts to a formula with a preview and a correction step.
 - **Rules and edge cases:**
@@ -153,6 +159,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Arabic math notation support is unverified and listed as open.
 
 ### HWR-007 Handwriting export as text
+
 - **Parent / sub-features:** HWR-001.
 - **What it does:** A page can be exported as text built from recognized handwriting, with a note about accuracy.
 - **Rules and edge cases:**
@@ -178,6 +185,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** line order is right to left within a line for Arabic.
 
 ### HWR-008 Recognition evidence and limits
+
 - **Parent / sub-features:** HWR-001.
 - **What it does:** The spec table lists what recognition features are verified, what is open, and a test set size.
 - **Rules and edge cases:**

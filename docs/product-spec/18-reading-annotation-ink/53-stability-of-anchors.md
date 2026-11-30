@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover how highlights and notes stay attached when documents change. Core reading is 18.4.
 
 ### STB-001 Anchor model
+
 - **Parent / sub-features:** STB-000 anchors. Children STB-002 to STB-008.
 - **What it does:** An anchor stores quote text, prefix, suffix, position and format specific location.
 - **Rules and edge cases:**
@@ -24,6 +25,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### STB-002 Re anchoring after reflow
+
 - **Parent / sub-features:** STB-001.
 - **What it does:** After font or layout change anchors resolve by text, not page.
 - **Rules and edge cases:**
@@ -45,6 +47,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### STB-003 Document edits and replaced files
+
 - **Parent / sub-features:** STB-001.
 - **What it does:** When a file is replaced, anchors are re matched and unmatched ones are listed.
 - **Rules and edge cases:**
@@ -66,6 +69,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### STB-004 Orphaned annotations
+
 - **Parent / sub-features:** STB-001.
 - **What it does:** Orphans show their quote and let the user re attach or keep.
 - **Rules and edge cases:**
@@ -87,6 +91,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### STB-005 PDF anchors
+
 - **Parent / sub-features:** STB-001.
 - **What it does:** PDF anchors use page and text positions with a text fallback.
 - **Rules and edge cases:**
@@ -108,6 +113,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### STB-006 EPUB and HTML anchors
+
 - **Parent / sub-features:** STB-001.
 - **What it does:** Reflowable anchors use structural path plus text.
 - **Rules and edge cases:**
@@ -129,6 +135,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### STB-007 Anchor performance
+
 - **Parent / sub-features:** STB-001.
 - **What it does:** Resolving many anchors stays fast.
 - **Rules and edge cases:**
@@ -150,6 +157,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### STB-008 Anchor tests
+
 - **Parent / sub-features:** STB-001.
 - **What it does:** Tests for anchors, written against what exists: a highlight row has no anchor at all today, so the first tests pin that fact and the rest use generated edits for the proposed anchor of STB-001.
 - **Rules and edge cases:**
@@ -176,4 +184,3 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Sources:** `packages/db/src/schema.ts` (highlights table, sync_tombstones), `packages/db/src/sync.ts` (natural key) and `packages/db/tests/sync-delete-tombstones.test.ts` (read) and our design.
 - **Baseline:** `[ ]` no anchor resolver exists; the highlight table has no anchor columns and its sync key is source id plus text (verified).
 - **Arabic and RTL:** no direction-specific behavior.
-

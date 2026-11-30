@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover the screen reader state of a flashcard, grounded in `packages/core/src/a11y/wcag.ts` and `packages/core/tests/a11y-wcag.test.ts` (read). Core accessibility is 16.1.
 
 ### FSR-001 Flashcard face state for screen readers
+
 - **Parent / sub-features:** FSR-000 flashcard accessibility. Children FSR-002, FSR-003.
 - **What it does:** One card is a region with a question face and an answer face; flipping updates a polite announcement and never moves focus.
 - **Rules and edge cases:**
@@ -30,6 +31,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Arabic card text needs its own `lang="ar"` and `dir="rtl"` on the face; the region labels exist in both languages.
 
 ### FSR-002 Card progress and deck position wording
+
 - **Parent / sub-features:** FSR-001.
 - **What it does:** The position phrase uses the real index and total and stays correct when the queue changes during a session.
 - **Rules and edge cases:**
@@ -55,6 +57,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Arabic digits are a proposal, unverified.
 
 ### FSR-003 Rating buttons after the flip
+
 - **Parent / sub-features:** FSR-001.
 - **What it does:** Rating buttons appear only on the answer face, have names that include the next interval, and keep one tab stop order.
 - **Rules and edge cases:**

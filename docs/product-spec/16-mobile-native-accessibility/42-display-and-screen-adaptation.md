@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover safe areas, dynamic type, density, gamut, refresh and e-ink, canvas accessibility and print. Core mobile is 16.2.
 
 ### DSP-001 Safe areas and cutouts
+
 - **Parent / sub-features:** DSP-000 display. Children DSP-002 to DSP-008.
 - **What it does:** Content respects safe areas, notches, rounded corners and system bars on every device.
 - **Rules and edge cases:**
@@ -28,6 +29,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### DSP-002 Dynamic type and text scaling on native
+
 - **Parent / sub-features:** DSP-001.
 - **What it does:** Native text scales with OS settings up to the largest accessibility size without clipping.
 - **Rules and edge cases:**
@@ -53,6 +55,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### DSP-003 Display zoom and density
+
 - **Parent / sub-features:** DSP-001.
 - **What it does:** Layouts adapt to OS display zoom and density settings.
 - **Rules and edge cases:**
@@ -78,6 +81,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### DSP-004 Color gamut and HDR content
+
 - **Parent / sub-features:** DSP-001.
 - **What it does:** Colors are defined in a standard space and images are not oversaturated on wide gamut screens.
 - **Rules and edge cases:**
@@ -103,6 +107,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### DSP-005 Refresh rate and e-ink screens
+
 - **Parent / sub-features:** DSP-001.
 - **What it does:** On high refresh screens drawing uses the full rate, and e-ink devices get a low motion mode.
 - **Rules and edge cases:**
@@ -128,6 +133,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### DSP-006 Screen reader focus on custom canvases
+
 - **Parent / sub-features:** DSP-001.
 - **What it does:** Canvas based surfaces expose an alternative list so assistive tech can reach content.
 - **Rules and edge cases:**
@@ -153,6 +159,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### DSP-007 Printing and large displays
+
 - **Parent / sub-features:** DSP-001.
 - **What it does:** Layouts at 4K and print stylesheets stay readable.
 - **Rules and edge cases:**
@@ -178,6 +185,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### DSP-008 Display test record
+
 - **Parent / sub-features:** DSP-001.
 - **What it does:** A record of devices and display settings tested.
 - **Rules and edge cases:**

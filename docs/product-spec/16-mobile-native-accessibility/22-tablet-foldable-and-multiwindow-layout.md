@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover layout classes, two panes, folds, split screen, rotation and wide screens. Core mobile is 16.2.
 
 ### TBF-001 Adaptive layout by width class
+
 - **Parent / sub-features:** TBF-000 tablets and foldables. Children TBF-002 to TBF-008.
 - **What it does:** The layout picks one of three width classes (compact under 600 px, medium 600 to 899, expanded 900 and up, proposal) and each screen defines its layout per class.
 - **Rules and edge cases:**
@@ -28,6 +29,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TBF-002 Two pane study layout
+
 - **Parent / sub-features:** TBF-001.
 - **What it does:** On medium and expanded widths, lists and detail show side by side, such as queue and card, or documents and notes.
 - **Rules and edge cases:**
@@ -53,6 +55,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** the list pane sits on the leading side and swaps for RTL.
 
 ### TBF-003 Foldable and posture aware layout
+
 - **Parent / sub-features:** TBF-001.
 - **What it does:** On folding devices, content avoids the hinge and uses a tabletop style with controls on the lower half when half folded.
 - **Rules and edge cases:**
@@ -78,6 +81,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TBF-004 Multi window and split screen
+
 - **Parent / sub-features:** TBF-001.
 - **What it does:** The app works in OS split screen and multiple windows, with state that does not clash between windows.
 - **Rules and edge cases:**
@@ -103,6 +107,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TBF-005 Orientation and rotation
+
 - **Parent / sub-features:** TBF-001.
 - **What it does:** Rotation keeps content, zoom and focus, and no screen is locked to one orientation unless it needs it.
 - **Rules and edge cases:**
@@ -128,6 +133,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TBF-006 Large screen and external display
+
 - **Parent / sub-features:** TBF-001.
 - **What it does:** On big monitors content has a maximum line width and does not stretch.
 - **Rules and edge cases:**
@@ -153,6 +159,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TBF-007 Keyboard and mouse on tablets
+
 - **Parent / sub-features:** TBF-001.
 - **What it does:** Tablets with keyboards and trackpads get shortcuts, hover hints and context menus.
 - **Rules and edge cases:**
@@ -178,6 +185,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TBF-008 Layout evidence per release
+
 - **Parent / sub-features:** TBF-001.
 - **What it does:** Each release saves screenshots at three widths for ten key screens and a notes file, checked by a person.
 - **Rules and edge cases:**

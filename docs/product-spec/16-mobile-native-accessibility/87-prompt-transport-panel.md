@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover the copy and paste AI panel, read from `apps/web/src/components/TransportPanel.tsx`, `packages/core/src/ai/transport.ts`, the transport route and `apps/web/src/lib/transport.ts`. The validation error defect in TRP-002 comes from reading the code and was not run.
 
 ### TRP-001 Prompt transport panel flow
+
 - **Parent / sub-features:** TRP-000 copy and paste AI flow. Children TRP-002, TRP-003.
 - **What it does:** The panel lets a user run any AI feature with their own chatbot: copy a prompt packet, paste the reply, and have it checked.
 - **Rules and edge cases:**
@@ -32,6 +33,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Prompt packets stay as written by the feature; the panel chrome is in Arabic and the packet preview stays left to right.
 
 ### TRP-002 Validation errors show as network error
+
 - **Parent / sub-features:** TRP-001.
 - **What it does:** A verified defect: a bad pasted reply is reported as a network error, hiding the helpful message the server sends.
 - **Rules and edge cases:**
@@ -60,6 +62,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Schema paths stay in English and left to right inside the Arabic sentence.
 
 ### TRP-003 Panel accessibility
+
 - **Parent / sub-features:** TRP-001, TRP-002.
 - **What it does:** Gaps in labels, status and keyboard use found in the panel code.
 - **Rules and edge cases:**

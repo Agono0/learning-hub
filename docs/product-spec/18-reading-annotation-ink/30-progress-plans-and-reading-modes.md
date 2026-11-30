@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover library progress, pace, plans, lists, skim and study modes, focus, minimap and export. Core reading is 18.4.
 
 ### PRG-001 Library progress view
+
 - **Parent / sub-features:** PRG-000 progress. Children PRG-002 to PRG-008.
 - **What it does:** A library view shows each document's progress as a bar with text, and sorts by it.
 - **Rules and edge cases:**
@@ -28,6 +29,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** bars fill from the leading side.
 
 ### PRG-002 Reading time estimates
+
 - **Parent / sub-features:** PRG-001.
 - **What it does:** Documents show an estimated time left based on the user's own pace.
 - **Rules and edge cases:**
@@ -53,6 +55,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### PRG-003 Reading plans for a document
+
 - **Parent / sub-features:** PRG-001.
 - **What it does:** A user can set a finish date and the app splits pages into daily portions.
 - **Rules and edge cases:**
@@ -78,6 +81,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### PRG-004 Series and reading lists
+
 - **Parent / sub-features:** PRG-001.
 - **What it does:** Documents can be put in ordered lists such as a syllabus and tracked together.
 - **Rules and edge cases:**
@@ -103,6 +107,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### PRG-005 Reading modes: skim and study
+
 - **Parent / sub-features:** PRG-001.
 - **What it does:** Skim and study modes change what the reader shows: skim shows headings and highlights, study shows notes beside text.
 - **Rules and edge cases:**
@@ -128,6 +133,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### PRG-006 Focus mode for reading
+
 - **Parent / sub-features:** PRG-001.
 - **What it does:** A focus mode hides chrome and notifications for the session and restores them after.
 - **Rules and edge cases:**
@@ -153,6 +159,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### PRG-007 Annotation counts and density view
+
 - **Parent / sub-features:** PRG-001.
 - **What it does:** A minimap shows where marks are dense in a document.
 - **Rules and edge cases:**
@@ -178,6 +185,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** the strip sits on the trailing side in RTL.
 
 ### PRG-008 Progress data export
+
 - **Parent / sub-features:** PRG-001.
 - **What it does:** Progress, plans and lists export as CSV and JSON.
 - **Rules and edge cases:**

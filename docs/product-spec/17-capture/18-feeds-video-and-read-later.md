@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover feeds, timestamped video notes, social posts and the read later queue. Core capture is 17.1 to 17.16.
 
 ### FDV-001 Subscribe to a feed
+
 - **Parent / sub-features:** FDV-000 feeds and video. Children FDV-002 to FDV-008.
 - **What it does:** A user can add an RSS or Atom feed and receive new items in a feed inbox, without any paid service.
 - **Rules and edge cases:**
@@ -28,6 +29,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### FDV-002 Feed item to capture
+
 - **Parent / sub-features:** FDV-001.
 - **What it does:** A feed item becomes a capture or a reading item in one tap.
 - **Rules and edge cases:**
@@ -53,6 +55,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### FDV-003 Video link capture with notes at a time
+
 - **Parent / sub-features:** FDV-001.
 - **What it does:** A video link is saved with timestamped notes, with no download of the video.
 - **Rules and edge cases:**
@@ -78,6 +81,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### FDV-004 Social post capture as text and link
+
 - **Parent / sub-features:** FDV-001.
 - **What it does:** A shared social post is stored as the shared text, author name text and link, without scraping.
 - **Rules and edge cases:**
@@ -103,6 +107,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### FDV-005 Read later queue
+
 - **Parent / sub-features:** FDV-001.
 - **What it does:** Saved links form a queue with estimated read time and a daily limit prompt.
 - **Rules and edge cases:**
@@ -128,6 +133,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** read time for Arabic uses its own words per minute proposal and is labeled proposal.
 
 ### FDV-006 Offline capture queue
+
 - **Parent / sub-features:** FDV-001.
 - **What it does:** Captures made offline wait on the device and send when online, in order.
 - **Rules and edge cases:**
@@ -153,6 +159,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### FDV-007 Import from other tools by file
+
 - **Parent / sub-features:** FDV-001.
 - **What it does:** Import of a bookmarks file or a plain list creates captures, with a preview.
 - **Rules and edge cases:**
@@ -178,6 +185,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### FDV-008 Export of captures
+
 - **Parent / sub-features:** FDV-001.
 - **What it does:** All captures export as JSON and Markdown, with their sources and dates.
 - **Rules and edge cases:**

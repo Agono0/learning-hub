@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover outlines, draft questions, paper marking, comparison, definitions, checklists and summaries. Core annotation is 18.3.
 
 ### TCH-001 Highlights to outline
+
 - **Parent / sub-features:** TCH-000 revision workflows. Children TCH-002 to TCH-008.
 - **What it does:** Highlights and notes of a document assemble into an outline the user can reorder and edit.
 - **Rules and edge cases:**
@@ -28,6 +29,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TCH-002 Question lists from highlights
+
 - **Parent / sub-features:** TCH-001.
 - **What it does:** Selected highlights can turn into draft questions with the passage as the answer.
 - **Rules and edge cases:**
@@ -53,6 +55,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TCH-003 Past paper marking
+
 - **Parent / sub-features:** TCH-001.
 - **What it does:** A PDF of a past paper can be marked with ticks, crosses and scores, with a total.
 - **Rules and edge cases:**
@@ -78,6 +81,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TCH-004 Compare two documents side by side
+
 - **Parent / sub-features:** TCH-001.
 - **What it does:** Two documents open in a split with linked scrolling as an option.
 - **Rules and edge cases:**
@@ -103,6 +107,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TCH-005 Definitions on tap
+
 - **Parent / sub-features:** TCH-001.
 - **What it does:** A tap on a glossary term shows its definition in a popover.
 - **Rules and edge cases:**
@@ -128,6 +133,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** matching uses the Arabic fold.
 
 ### TCH-006 Reading checklists per document
+
 - **Parent / sub-features:** TCH-001.
 - **What it does:** A checklist per document tracks sections read and tasks like summarize chapter.
 - **Rules and edge cases:**
@@ -153,6 +159,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TCH-007 Summary pages
+
 - **Parent / sub-features:** TCH-001.
 - **What it does:** A user written summary page per document sits next to the highlights.
 - **Rules and edge cases:**
@@ -178,6 +185,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TCH-008 Revision workflow evidence
+
 - **Parent / sub-features:** TCH-001.
 - **What it does:** A table lists revision workflows, state and what tests exist.
 - **Rules and edge cases:**

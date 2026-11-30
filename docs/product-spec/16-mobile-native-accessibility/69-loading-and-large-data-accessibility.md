@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover accessibility and speed on screens with thousands of items. Core accessibility is 16.1.
 
 ### LDG-001 Virtualized list accessibility
+
 - **Parent / sub-features:** LDG-000 large data. Children LDG-002 to LDG-008.
 - **What it does:** Virtual lists expose total count and position to assistive tech.
 - **Rules and edge cases:**
@@ -24,6 +25,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### LDG-002 Paging and load more
+
 - **Parent / sub-features:** LDG-001.
 - **What it does:** Load more buttons are real buttons with status text.
 - **Rules and edge cases:**
@@ -45,6 +47,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### LDG-003 Search results announcements
+
 - **Parent / sub-features:** LDG-001.
 - **What it does:** Result counts announce after typing pauses.
 - **Rules and edge cases:**
@@ -66,6 +69,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### LDG-004 Sort and filter state
+
 - **Parent / sub-features:** LDG-001.
 - **What it does:** Sort and filter state shows in text and is reachable.
 - **Rules and edge cases:**
@@ -87,6 +91,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### LDG-005 Heavy screen budgets
+
 - **Parent / sub-features:** LDG-001.
 - **What it does:** Budgets for first paint and input latency on low devices.
 - **Rules and edge cases:**
@@ -108,6 +113,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### LDG-006 Memory and image handling
+
 - **Parent / sub-features:** LDG-001.
 - **What it does:** Thumbnails are sized and released off screen.
 - **Rules and edge cases:**
@@ -129,6 +135,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### LDG-007 Selection in large lists
+
 - **Parent / sub-features:** LDG-001.
 - **What it does:** Select all means all matching items with a clear count.
 - **Rules and edge cases:**
@@ -150,6 +157,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### LDG-008 Large data tests
+
 - **Parent / sub-features:** LDG-001.
 - **What it does:** Tests for large lists built on the real windowing math, with the accessibility gaps pinned as expected failures.
 - **Rules and edge cases:**
@@ -176,4 +184,3 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Sources:** `apps/web/src/lib/use-windowed-list.ts`, `apps/web/src/components/tasks/WindowedTaskList.tsx` and `apps/web/tests/sp-windowed-list-integration.test.ts` (read).
 - **Baseline:** `[~]` fixed height windowing and six tests exist (verified); setsize and posinset, focus keeping, scroll throttling and the count line are `[ ]`.
 - **Arabic and RTL:** no direction-specific behavior.
-

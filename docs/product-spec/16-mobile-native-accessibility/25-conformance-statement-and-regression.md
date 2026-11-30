@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover the accessibility statement, CI checks, test matrix, feedback and review ownership. Core accessibility is 16.1.
 
 ### AXR-001 Accessibility conformance statement
+
 - **Parent / sub-features:** AXR-000 conformance. Children AXR-002 to AXR-008.
 - **What it does:** A public page states which accessibility checks were run, on which versions, and what is known to fail.
 - **Rules and edge cases:**
@@ -28,6 +29,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** the Arabic page is hand written.
 
 ### AXR-002 Automated accessibility tests in CI
+
 - **Parent / sub-features:** AXR-001.
 - **What it does:** A CI job runs automated checks on key routes and fails the job on new serious findings.
 - **Rules and edge cases:**
@@ -53,6 +55,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### AXR-003 Screen reader test matrix
+
 - **Parent / sub-features:** AXR-001.
 - **What it does:** A matrix lists each platform with its screen reader and the flows tested by hand.
 - **Rules and edge cases:**
@@ -78,6 +81,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### AXR-004 User feedback route for accessibility
+
 - **Parent / sub-features:** AXR-001.
 - **What it does:** A feedback form and email route lets users report barriers, with no account needed.
 - **Rules and edge cases:**
@@ -103,6 +107,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### AXR-005 Accessible authoring rules for content
+
 - **Parent / sub-features:** AXR-001.
 - **What it does:** Content authors follow rules: alt text, headings, link names and plain language.
 - **Rules and edge cases:**
@@ -128,6 +133,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### AXR-006 Color independence audit
+
 - **Parent / sub-features:** AXR-001.
 - **What it does:** A list of every place that uses color to carry meaning, each with a text or shape twin.
 - **Rules and edge cases:**
@@ -153,6 +159,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### AXR-007 Language and locale accessibility
+
 - **Parent / sub-features:** AXR-001.
 - **What it does:** Language is set on every page and on mixed language spans so screen readers pronounce correctly.
 - **Rules and edge cases:**
@@ -178,6 +185,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** this entry is Arabic specific in substance; Arabic Indic digits are an option, not the default.
 
 ### AXR-008 Accessibility ownership and review
+
 - **Parent / sub-features:** AXR-001.
 - **What it does:** Each feature entry names an accessibility reviewer role and a review date before it ships.
 - **Rules and edge cases:**

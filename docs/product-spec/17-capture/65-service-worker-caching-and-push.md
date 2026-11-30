@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover what the service worker caches, offline capture writes, push subscription and notification clicks, grounded in `apps/web/public/sw.js`, `apps/web/src/platform/pwa.ts` and `apps/web/src/platform/permissions.ts` (all read). Core capture is 17.1 to 17.16.
 
 ### SWK-001 Cache strategy table and limits
+
 - **Parent / sub-features:** SWK-000 service worker. Children SWK-002 to SWK-004.
 - **What it does:** One table states what the service worker caches, how, and what it must never cache, matching the code that exists and adding size limits that do not exist yet.
 - **Rules and edge cases:**
@@ -30,6 +31,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** The help page table is available in Arabic.
 
 ### SWK-002 Offline capture writes
+
 - **Parent / sub-features:** SWK-001.
 - **What it does:** Because the worker never caches or replays non GET requests, offline capture needs its own queue in the page, and this entry says exactly where it sits.
 - **Rules and edge cases:**
@@ -57,6 +59,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Labels exist in both languages.
 
 ### SWK-003 Push subscription flow
+
 - **Parent / sub-features:** SWK-001.
 - **What it does:** Turning on push follows the existing subscribe function and is only ever started by a user action.
 - **Rules and edge cases:**
@@ -84,6 +87,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Prompts are explained in both languages before the browser prompt.
 
 ### SWK-004 Notification click and tags
+
 - **Parent / sub-features:** SWK-001.
 - **What it does:** Clicking a notification opens the right screen in the existing window, records the click without blocking, and uses tags so related notifications do not stack.
 - **Rules and edge cases:**

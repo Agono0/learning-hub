@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover resuming documents and a local reading history list. Core reading is 18.4.
 
 ### RSM-001 Resume where you left off
+
 - **Parent / sub-features:** RSM-000 resume. Children RSM-002 to RSM-008.
 - **What it does:** Opening a document returns to the saved position, which today is a percentage, and the daily fragment logic already converts that percentage to a word range.
 - **Rules and edge cases:**
@@ -30,6 +31,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### RSM-002 Recently read list
+
 - **Parent / sub-features:** RSM-001.
 - **What it does:** A list of recent documents with progress and last opened time.
 - **Rules and edge cases:**
@@ -52,6 +54,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### RSM-003 Reading history log
+
 - **Parent / sub-features:** RSM-001.
 - **What it does:** A private log of opened documents by date.
 - **Rules and edge cases:**
@@ -74,6 +77,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### RSM-004 Continue reading card on home
+
 - **Parent / sub-features:** RSM-001.
 - **What it does:** Home shows one continue card with the document and place.
 - **Rules and edge cases:**
@@ -96,6 +100,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### RSM-005 Mark as finished and reopen
+
 - **Parent / sub-features:** RSM-001.
 - **What it does:** Documents can be marked finished or unfinished manually.
 - **Rules and edge cases:**
@@ -117,6 +122,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### RSM-006 Position conflicts across devices
+
 - **Parent / sub-features:** RSM-001.
 - **What it does:** Two devices reading the same document keep both positions and offer choice.
 - **Rules and edge cases:**
@@ -138,6 +144,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### RSM-007 Resume for ink and notebooks
+
 - **Parent / sub-features:** RSM-001.
 - **What it does:** Notebooks resume on the last page and view zoom.
 - **Rules and edge cases:**
@@ -159,6 +166,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### RSM-008 Resume tests
+
 - **Parent / sub-features:** RSM-001.
 - **What it does:** Named tests for resume position: the verified fragment math, anchor recovery after edits and reflow, sync order and offline queue.
 - **Rules and edge cases:**
@@ -185,4 +193,3 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Sources:** our design
 - **Baseline:** `[~]` `nextFragment` and clamping exist with tests (`packages/core/src/reading.ts`, `packages/core/tests/reading.test.ts`, read). Anchor resolve and merge are `[ ]`.
 - **Arabic and RTL:** no direction-specific behavior.
-

@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover history of annotations and restoring earlier states. Core reading is 18.4.
 
 ### VRS-001 Annotation change log
+
 - **Parent / sub-features:** VRS-000 annotation history. Children VRS-002 to VRS-008.
 - **What it does:** Each annotation keeps a short change log of edits with times.
 - **Rules and edge cases:**
@@ -24,6 +25,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### VRS-002 Restore a deleted annotation
+
 - **Parent / sub-features:** VRS-001.
 - **What it does:** Deleted annotations stay in a trash for 30 days.
 - **Rules and edge cases:**
@@ -45,6 +47,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### VRS-003 Version view for a document's notes
+
 - **Parent / sub-features:** VRS-001.
 - **What it does:** A view shows notes as they were on a chosen date.
 - **Rules and edge cases:**
@@ -66,6 +69,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### VRS-004 Ink page history
+
 - **Parent / sub-features:** VRS-001.
 - **What it does:** Ink pages keep snapshots at session ends.
 - **Rules and edge cases:**
@@ -87,6 +91,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### VRS-005 Conflict history
+
 - **Parent / sub-features:** VRS-001.
 - **What it does:** Resolved conflicts keep both sides for 14 days.
 - **Rules and edge cases:**
@@ -108,6 +113,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### VRS-006 Undo across sessions
+
 - **Parent / sub-features:** VRS-001.
 - **What it does:** Undo inside an ink session works on stroke snapshots as `InkPad` does today, and a longer history is kept separately so a closed session can still be rolled back.
 - **Rules and edge cases:**
@@ -135,6 +141,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### VRS-007 History storage limits
+
 - **Parent / sub-features:** VRS-001.
 - **What it does:** History is capped by size with oldest removal and a notice.
 - **Rules and edge cases:**
@@ -156,6 +163,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### VRS-008 History tests
+
 - **Parent / sub-features:** VRS-001.
 - **What it does:** Tests for change logs, restore and caps, starting from the real deletion model, which is a permanent sync tombstone and not a 30 day trash.
 - **Rules and edge cases:**
@@ -181,4 +189,3 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Sources:** `packages/db/src/schema.ts` (highlights table, sync_tombstones), `packages/db/src/sync.ts` (natural key) and `packages/db/tests/sync-delete-tombstones.test.ts` (read) and our design.
 - **Baseline:** `[~]` permanent deletion tombstones and a prune on merge exist (`packages/db/src/schema.ts`, `packages/db/src/sync.ts`, verified); trash table, logs, caps and restore are `[ ]`.
 - **Arabic and RTL:** no direction-specific behavior.
-

@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover release gates, dogfood, staged rollout, migrations, client compatibility, limits and backup. Core native work is 16.3.
 
 ### HLT-001 Release readiness checklist
+
 - **Parent / sub-features:** HLT-000 readiness. Children HLT-002 to HLT-008.
 - **What it does:** A single checklist gates a release across accessibility, privacy, offline and performance.
 - **Rules and edge cases:**
@@ -28,6 +29,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### HLT-002 Dogfood program
+
 - **Parent / sub-features:** HLT-001.
 - **What it does:** A small group uses pre release builds with a feedback form and a known issue list.
 - **Rules and edge cases:**
@@ -53,6 +55,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### HLT-003 Staged rollout
+
 - **Parent / sub-features:** HLT-001.
 - **What it does:** Releases roll out in stages with a stop rule.
 - **Rules and edge cases:**
@@ -78,6 +81,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### HLT-004 Data migration safety
+
 - **Parent / sub-features:** HLT-001.
 - **What it does:** Every migration is reversible or has a backup step, and is tested on copies.
 - **Rules and edge cases:**
@@ -103,6 +107,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### HLT-005 Compatibility window for old clients
+
 - **Parent / sub-features:** HLT-001.
 - **What it does:** The server accepts older client versions for a stated window and tells users to update.
 - **Rules and edge cases:**
@@ -128,6 +133,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### HLT-006 Known limits page
+
 - **Parent / sub-features:** HLT-001.
 - **What it does:** A page lists known limits openly: file sizes, counts and unsupported items.
 - **Rules and edge cases:**
@@ -153,6 +159,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### HLT-007 Backup and restore of user data
+
 - **Parent / sub-features:** HLT-001.
 - **What it does:** A user can back up all data to a file and restore it on a new install.
 - **Rules and edge cases:**
@@ -178,6 +185,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### HLT-008 Readiness evidence table
+
 - **Parent / sub-features:** HLT-001.
 - **What it does:** A table lists each readiness item, state, and where verified.
 - **Rules and edge cases:**

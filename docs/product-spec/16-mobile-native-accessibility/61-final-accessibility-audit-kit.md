@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover audit checklists and release gates for accessibility. Core accessibility is 16.1.
 
 ### FNL-001 Release gate checklist
+
 - **Parent / sub-features:** FNL-000 audit kit. Children FNL-002 to FNL-008.
 - **What it does:** A one page checklist must pass before each release.
 - **Rules and edge cases:**
@@ -24,6 +25,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### FNL-002 Automated audit in CI
+
 - **Parent / sub-features:** FNL-001.
 - **What it does:** Automated accessibility checks run in CI on the key screens and fail the build on any new violation, using the contrast and ARIA engine already in the repo plus an open source rule set.
 - **Rules and edge cases:**
@@ -51,6 +53,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### FNL-003 Manual audit scripts
+
 - **Parent / sub-features:** FNL-001.
 - **What it does:** Scripts walk core flows with a screen reader and keyboard.
 - **Rules and edge cases:**
@@ -72,6 +75,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### FNL-004 User testing with assistive tech users
+
 - **Parent / sub-features:** FNL-001.
 - **What it does:** A plan for sessions with real users who rely on assistive tech.
 - **Rules and edge cases:**
@@ -93,6 +97,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### FNL-005 Accessibility statement page
+
 - **Parent / sub-features:** FNL-001.
 - **What it does:** A public statement lists conformance goals, known gaps and contact.
 - **Rules and edge cases:**
@@ -114,6 +119,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### FNL-006 Defect severity and fix times
+
 - **Parent / sub-features:** FNL-001.
 - **What it does:** Severity classes with target fix times.
 - **Rules and edge cases:**
@@ -135,6 +141,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### FNL-007 Regression guard tests
+
 - **Parent / sub-features:** FNL-001.
 - **What it does:** Regression guard tests: one named test per fixed defect, following the pattern the repo already uses in its accessibility suites.
 - **Rules and edge cases:**
@@ -163,6 +170,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### FNL-008 Audit reporting
+
 - **Parent / sub-features:** FNL-001.
 - **What it does:** A short report per release lists results and open items.
 - **Rules and edge cases:**

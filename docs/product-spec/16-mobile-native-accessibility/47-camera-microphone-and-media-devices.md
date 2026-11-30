@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover device permissions, denied states, camera aids, screen capture, audio levels, routes and metadata. Core native work is 16.3.
 
 ### CAM-001 Camera and microphone device handling
+
 - **Parent / sub-features:** CAM-000 media devices. Children CAM-002 to CAM-008.
 - **What it does:** Camera and microphone choices, permissions and interruptions are handled the same way on every surface.
 - **Rules and edge cases:**
@@ -28,6 +29,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CAM-002 Denied and revoked permissions
+
 - **Parent / sub-features:** CAM-001.
 - **What it does:** A denied or revoked permission shows a clear state and a way to continue without it.
 - **Rules and edge cases:**
@@ -53,6 +55,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CAM-003 Camera quality and exposure aids
+
 - **Parent / sub-features:** CAM-001.
 - **What it does:** Capture aids help readable photos: focus tap, torch, steady hint and glare warning.
 - **Rules and edge cases:**
@@ -78,6 +81,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CAM-004 Screen and window capture
+
 - **Parent / sub-features:** CAM-001.
 - **What it does:** Where the platform allows, a screenshot or region can be captured into the inbox.
 - **Rules and edge cases:**
@@ -103,6 +107,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CAM-005 Audio level and noise hints
+
 - **Parent / sub-features:** CAM-001.
 - **What it does:** The recorder shows a level meter and a text hint when input is too quiet or clipped.
 - **Rules and edge cases:**
@@ -128,6 +133,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CAM-006 Headset and Bluetooth handling
+
 - **Parent / sub-features:** CAM-001.
 - **What it does:** Route changes (headset plug, Bluetooth) are handled without losing a recording.
 - **Rules and edge cases:**
@@ -153,6 +159,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CAM-007 Media files and metadata hygiene
+
 - **Parent / sub-features:** CAM-001.
 - **What it does:** Photos and audio strip location and device metadata on share, and keep it locally only if the user chooses.
 - **Rules and edge cases:**
@@ -178,6 +185,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CAM-008 Media handling test cases
+
 - **Parent / sub-features:** CAM-001.
 - **What it does:** A list of media cases: interruptions, permissions, routes, low storage.
 - **Rules and edge cases:**

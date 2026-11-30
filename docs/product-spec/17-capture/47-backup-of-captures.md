@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover exporting and backing up captures in open formats. No paid services. Core capture is 17.1 to 17.16.
 
 ### BCK-001 Full export of captures
+
 - **Parent / sub-features:** BCK-000 backup. Children BCK-002 to BCK-008.
 - **What it does:** Export all captures with media in a zip and a manifest file.
 - **Rules and edge cases:**
@@ -24,6 +25,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### BCK-002 Incremental export
+
 - **Parent / sub-features:** BCK-001.
 - **What it does:** Later exports include only changes since the last one.
 - **Rules and edge cases:**
@@ -45,6 +47,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### BCK-003 Restore from export
+
 - **Parent / sub-features:** BCK-001.
 - **What it does:** Restoring reads the manifest, checks files and imports with dedupe.
 - **Rules and edge cases:**
@@ -66,6 +69,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### BCK-004 Scheduled local backups
+
 - **Parent / sub-features:** BCK-001.
 - **What it does:** An optional schedule writes a backup to a user chosen folder.
 - **Rules and edge cases:**
@@ -87,6 +91,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### BCK-005 Backup encryption option
+
 - **Parent / sub-features:** BCK-001.
 - **What it does:** Backups can be protected by a user passphrase using standard libraries.
 - **Rules and edge cases:**
@@ -109,6 +114,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### BCK-006 Backup verification
+
 - **Parent / sub-features:** BCK-001.
 - **What it does:** A verify action opens an export and checks counts and checksums.
 - **Rules and edge cases:**
@@ -130,6 +136,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### BCK-007 Export of settings and rules
+
 - **Parent / sub-features:** BCK-001.
 - **What it does:** Settings, rules and snippets export separately.
 - **Rules and edge cases:**
@@ -151,6 +158,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### BCK-008 Backup tests
+
 - **Parent / sub-features:** BCK-001.
 - **What it does:** Round trip tests for the capture export and import with odd names, empty media and large counts, with exact expected checks.
 - **Rules and edge cases:**
@@ -177,4 +185,3 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Sources:** our design
 - **Baseline:** `[ ]` the export code does not exist; import side effects follow the sync merge rules in `packages/db/src/sync.ts` (read).
 - **Arabic and RTL:** no direction-specific behavior.
-

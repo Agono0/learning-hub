@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover captures that sit unfiled and gentle ways to clear them. Core capture is 17.1 to 17.16.
 
 ### RNW-001 Stale inbox detection
+
 - **Parent / sub-features:** RNW-000 stale captures. Children RNW-002 to RNW-008.
 - **What it does:** Items older than 14 days in the inbox are marked as stale (proposal).
 - **Rules and edge cases:**
@@ -24,6 +25,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### RNW-002 Weekly inbox review prompt
+
 - **Parent / sub-features:** RNW-001.
 - **What it does:** An optional weekly prompt opens triage with the stale items first.
 - **Rules and edge cases:**
@@ -45,6 +47,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### RNW-003 Archive and bulk clear
+
 - **Parent / sub-features:** RNW-001.
 - **What it does:** Bulk archive of stale items with a recovery list.
 - **Rules and edge cases:**
@@ -66,6 +69,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### RNW-004 Merge related captures
+
 - **Parent / sub-features:** RNW-001.
 - **What it does:** Related captures can be merged by the user into one note.
 - **Rules and edge cases:**
@@ -87,6 +91,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### RNW-005 Duplicate captures detection
+
 - **Parent / sub-features:** RNW-001.
 - **What it does:** Likely duplicates are listed for review.
 - **Rules and edge cases:**
@@ -108,6 +113,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### RNW-006 Link rot check for saved pages
+
 - **Parent / sub-features:** RNW-001.
 - **What it does:** Saved links can be checked for dead pages on request.
 - **Rules and edge cases:**
@@ -129,6 +135,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### RNW-007 Capture age views
+
 - **Parent / sub-features:** RNW-001.
 - **What it does:** Views of captures by age bucket.
 - **Rules and edge cases:**
@@ -150,6 +157,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### RNW-008 Stale capture tests
+
 - **Parent / sub-features:** RNW-001.
 - **What it does:** Named tests for stale inbox detection, time zones, archiving and undo with a fixed clock and exact day counts.
 - **Rules and edge cases:**
@@ -177,4 +185,3 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Sources:** our design
 - **Baseline:** `[ ]` stale detection does not exist; the processed flag and list functions it builds on are in `packages/db/src/repos/power-tools.ts` (read).
 - **Arabic and RTL:** no direction-specific behavior.
-

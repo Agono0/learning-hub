@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover permission requests for camera, microphone, files and notifications. Core capture is 17.1 to 17.16.
 
 ### GTE-001 Permission inventory
+
 - **Parent / sub-features:** GTE-000 permissions. Children GTE-002 to GTE-008.
 - **What it does:** A table lists each permission, why it is needed and when it is asked.
 - **Rules and edge cases:**
@@ -24,6 +25,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### GTE-002 Ask in context
+
 - **Parent / sub-features:** GTE-001.
 - **What it does:** Permissions are requested when the feature is first used.
 - **Rules and edge cases:**
@@ -45,6 +47,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### GTE-003 Denied state handling
+
 - **Parent / sub-features:** GTE-001.
 - **What it does:** If denied the feature explains and offers an alternative.
 - **Rules and edge cases:**
@@ -66,6 +69,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### GTE-004 Limited photo access
+
 - **Parent / sub-features:** GTE-001.
 - **What it does:** Limited library access is supported with a picker.
 - **Rules and edge cases:**
@@ -87,6 +91,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### GTE-005 Microphone indicator and consent
+
 - **Parent / sub-features:** GTE-001.
 - **What it does:** Recording shows an indicator and stops on leaving.
 - **Rules and edge cases:**
@@ -108,6 +113,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### GTE-006 Permission changes at runtime
+
 - **Parent / sub-features:** GTE-001.
 - **What it does:** Revoked permissions are detected and handled.
 - **Rules and edge cases:**
@@ -129,6 +135,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### GTE-007 Extension permission prompts
+
 - **Parent / sub-features:** GTE-001.
 - **What it does:** Extension host access prompts explain each request.
 - **Rules and edge cases:**
@@ -150,6 +157,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### GTE-008 Permission tests
+
 - **Parent / sub-features:** GTE-001.
 - **What it does:** Named permission tests that extend the nine existing permission center tests with the capture gate cases, using mocked states.
 - **Rules and edge cases:**
@@ -175,4 +183,3 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Sources:** our design
 - **Baseline:** `[~]` nine permission tests exist (`apps/web/tests/permission-center.test.ts`, read) and the adapter is in `apps/web/src/platform/permissions.ts`. The capture gate cases are `[ ]`.
 - **Arabic and RTL:** no direction-specific behavior.
-

@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover cleaning clipped pages, tables, images, gated pages, language, highlights and quality checks. Core capture is 17.1 to 17.16.
 
 ### TXD-001 Clean web clippings
+
 - **Parent / sub-features:** TXD-000 clipping cleanup. Children TXD-002 to TXD-008.
 - **What it does:** A clipped page is reduced to readable text with headings, lists and links, without scripts or trackers.
 - **Rules and edge cases:**
@@ -28,6 +29,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TXD-002 Tables and code in clippings
+
 - **Parent / sub-features:** TXD-001.
 - **What it does:** Tables and code in clippings, by the two real paths. The extension sends only the selected plain text (no html), so tables and code lose structure at capture; the page ingest converts html to Markdown with a small converter that also loses them. Display styles for tables and code already exist.
 - **Rules and edge cases:**
@@ -60,6 +62,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Table cell text keeps its direction by cell (`dir=auto` per block, verified for blocks in the renderer, not checked for cells); code stays left to right inside a right to left page.
 
 ### TXD-003 Images in clippings
+
 - **Parent / sub-features:** TXD-001.
 - **What it does:** Images save as files with alt text if present, under size limits.
 - **Rules and edge cases:**
@@ -85,6 +88,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TXD-004 Paywalled and login pages
+
 - **Parent / sub-features:** TXD-001.
 - **What it does:** Pages behind a login save only what the user selected, with a note.
 - **Rules and edge cases:**
@@ -110,6 +114,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TXD-005 Language detection of captured text
+
 - **Parent / sub-features:** TXD-001.
 - **What it does:** Captured text gets a language tag so search, direction and reading voice are right.
 - **Rules and edge cases:**
@@ -135,6 +140,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Arabic detection is tested on Modern Standard text and dialect samples; dialect accuracy unverified.
 
 ### TXD-006 Highlight inside a capture
+
 - **Parent / sub-features:** TXD-001.
 - **What it does:** A user can highlight text inside a capture, using the same annotation model as reading.
 - **Rules and edge cases:**
@@ -160,6 +166,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TXD-007 Summary field written by the user
+
 - **Parent / sub-features:** TXD-001.
 - **What it does:** Each capture has an optional summary line the user writes, shown in lists.
 - **Rules and edge cases:**
@@ -185,6 +192,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TXD-008 Capture quality checks
+
 - **Parent / sub-features:** TXD-001.
 - **What it does:** A page of known samples checks clipping quality, with results recorded as counts.
 - **Rules and edge cases:**

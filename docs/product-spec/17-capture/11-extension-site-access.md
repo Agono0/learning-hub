@@ -83,6 +83,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** rows follow interface direction; origins stay left to right.
 
 ### CPA-004 What still works without site access
+
 - **Parent / sub-features:** CPA-001.
 - **What it does:** What works without site access. Corrected for the real extension: capture needs no page access at all, because the server fetches the URL; the popup holds only pairing settings.
 - **Rules and edge cases:**
@@ -138,6 +139,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** the badge follows interface direction.
 
 ### CPA-006 Keyboard shortcuts for capture
+
 - **Parent / sub-features:** CPA-001.
 - **What it does:** Keyboard shortcuts for capture. None exist; the manifest has no `commands` key.
 - **Rules and edge cases:**
@@ -166,6 +168,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Descriptions need Arabic; the key text is shown as the browser gives it.
 
 ### CPA-007 Restricted pages and honest failure
+
 - **Parent / sub-features:** CPA-001.
 - **What it does:** Restricted pages and honest failure. Today a restricted page ends in a silent no-op; the check that exists is only a scheme test.
 - **Rules and edge cases:**

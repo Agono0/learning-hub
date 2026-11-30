@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover the prerequisite check on the curriculum page, read from `RemedialPanel.tsx`, the remedial route handler and the core engine. No test file for the engine or panel was found by name. Claims about learning benefit in code comments are unverified.
 
 ### RMP-001 Prerequisite verdict rules
+
 - **Parent / sub-features:** RMP-000 prerequisite check. Children RMP-002, RMP-003.
 - **What it does:** The exact rule that says 'pause' or 'clear', as the code does it today.
 - **Rules and edge cases:**
@@ -30,6 +31,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Reason texts need Arabic versions with the chosen digits; the concept titles are shown as stored.
 
 ### RMP-002 Check panel and its silent states
+
 - **Parent / sub-features:** RMP-001.
 - **What it does:** What the panel and route do, including three answers the panel drops.
 - **Rules and edge cases:**
@@ -59,6 +61,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Select label, states and messages need Arabic text; the prerequisite names are shown as stored; the icons do not mirror.
 
 ### RMP-003 Acting on a pause
+
 - **Parent / sub-features:** RMP-001, RMP-002.
 - **What it does:** What the learner can do after 'Pause recommended'; today the panel only reports.
 - **Rules and edge cases:**

@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover rules that route captures to courses, tags and tasks. Core capture is 17.1 to 17.16.
 
 ### KRN-001 Rule model
+
 - **Parent / sub-features:** KRN-000 routing rules. Children KRN-002 to KRN-008.
 - **What it does:** A rule has conditions, actions and an order, all stored as plain data.
 - **Rules and edge cases:**
@@ -25,6 +26,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### KRN-002 Rule editor
+
 - **Parent / sub-features:** KRN-001.
 - **What it does:** A simple editor builds rules from lists, with a text preview.
 - **Rules and edge cases:**
@@ -46,6 +48,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### KRN-003 Test a rule on past items
+
 - **Parent / sub-features:** KRN-001.
 - **What it does:** Dry run shows which existing captures would match.
 - **Rules and edge cases:**
@@ -67,6 +70,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### KRN-004 Rule conflicts and loops
+
 - **Parent / sub-features:** KRN-001.
 - **What it does:** Rules cannot trigger each other in loops and conflicts are shown.
 - **Rules and edge cases:**
@@ -89,6 +93,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### KRN-005 Rules sync and export
+
 - **Parent / sub-features:** KRN-001.
 - **What it does:** Rules sync and export. The repo already has a merge that does not undo deletions, which rules must use instead of inventing a new one.
 - **Rules and edge cases:**
@@ -117,6 +122,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** File names and format names stay in English; messages exist in Arabic.
 
 ### KRN-006 Rule suggestions from habits
+
 - **Parent / sub-features:** KRN-001.
 - **What it does:** The app may suggest a rule after repeated manual moves, computed locally.
 - **Rules and edge cases:**
@@ -138,6 +144,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### KRN-007 Rules on extension and share captures
+
 - **Parent / sub-features:** KRN-001.
 - **What it does:** Rules on browser captures. The extension already makes two kinds of capture from a context menu, so the rule engine must work on exactly what they send.
 - **Rules and edge cases:**
@@ -168,6 +175,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Menu titles are English only in the manifest and service worker (read); Arabic menu titles need the extension locale files, not present.
 
 ### KRN-008 Rule logs
+
 - **Parent / sub-features:** KRN-001.
 - **What it does:** Each applied rule is logged on the capture so users see why it moved.
 - **Rules and edge cases:**

@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover what works offline in each area and how the interface says so. Core accessibility is 16.1.
 
 ### OFS-001 Offline capability table
+
 - **Parent / sub-features:** OFS-000 offline use. Children OFS-002 to OFS-008.
 - **What it does:** A table lists each feature as full, limited or unavailable offline.
 - **Rules and edge cases:**
@@ -24,6 +25,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### OFS-002 Offline reader
+
 - **Parent / sub-features:** OFS-001.
 - **What it does:** Downloaded documents open and annotate offline.
 - **Rules and edge cases:**
@@ -45,6 +47,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### OFS-003 Offline search
+
 - **Parent / sub-features:** OFS-001.
 - **What it does:** Local search covers titles, notes and extracted text.
 - **Rules and edge cases:**
@@ -66,6 +69,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### OFS-004 Offline downloads manager
+
 - **Parent / sub-features:** OFS-001.
 - **What it does:** One screen shows downloaded items with sizes and actions.
 - **Rules and edge cases:**
@@ -87,6 +91,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### OFS-005 Stale data labels
+
 - **Parent / sub-features:** OFS-001.
 - **What it does:** Data last updated times show where it may be old.
 - **Rules and edge cases:**
@@ -108,6 +113,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### OFS-006 Offline errors
+
 - **Parent / sub-features:** OFS-001.
 - **What it does:** Actions needing a network explain and queue when possible.
 - **Rules and edge cases:**
@@ -129,6 +135,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### OFS-007 Reconnect behavior
+
 - **Parent / sub-features:** OFS-001.
 - **What it does:** On reconnect the app syncs in a calm order with a short summary.
 - **Rules and edge cases:**
@@ -150,6 +157,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### OFS-008 Offline tests
+
 - **Parent / sub-features:** OFS-001.
 - **What it does:** Offline tests that run each row of the offline table with the network off, using the real service worker behavior as the oracle.
 - **Rules and edge cases:**
@@ -174,4 +182,3 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Sources:** our design
 - **Baseline:** `[~]` the worker behavior used as oracle exists (`apps/web/public/sw.js`, read). The harness, notice and outbox are `[ ]`.
 - **Arabic and RTL:** no direction-specific behavior.
-

@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover the peer instruction studio, read from `PeerInstructionStudio.tsx` and the ConcepTest engine. Test files exist by name. Research names in comments are claims and are unverified. By reading, not run: the studio feeds fixed class numbers, so the gain and band do not reflect the learner, and the export button makes a false sync claim.
 
 ### PIS-001 Peer instruction scores and the simulated classroom
+
 - **Parent / sub-features:** PIS-000 peer instruction studio. Children PIS-002, PIS-003.
 - **What it does:** The formulas, and the fact that the 'classroom' numbers are fixed, not measured.
 - **Rules and edge cases:**
@@ -32,6 +33,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Band names, notes and the not answered text need Arabic; numbers use the chosen digits.
 
 ### PIS-002 Studio flow, state and the export button
+
 - **Parent / sub-features:** PIS-001.
 - **What it does:** What the five steps keep and what the export does.
 - **Rules and edge cases:**
@@ -61,6 +63,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** All text is English in the component and needs Arabic; scripted peer text is English (unverified for other languages).
 
 ### PIS-003 Use of the Mazur window in a solo study app
+
 - **Parent / sub-features:** PIS-001, PIS-002.
 - **What it does:** The 30 to 70 percent window assumes a class. This entry says what a single learner should see instead.
 - **Rules and edge cases:**

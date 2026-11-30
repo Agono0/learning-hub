@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover how the importer reads note types and card templates it does not know by name, grounded in `packages/core/src/anki-import/template.ts`, `notetype.ts`, `map.ts` and the test files under `packages/core/tests/anki-import/` (read).
 
 ### NTY-001 Card template subset and refusals
+
 - **Parent / sub-features:** NTY-000 imported note types. Children NTY-002, NTY-003.
 - **What it does:** Cards from note types the importer does not know by name are built from a small, safe subset of the Anki template language. Anything else is refused by code, never guessed.
 - **Rules and edge cases:**
@@ -31,6 +32,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Template text and field values in Arabic render with their own direction; the code is not shown in Arabic text, only the sentence.
 
 ### NTY-002 Reading a note type from the file
+
 - **Parent / sub-features:** NTY-001.
 - **What it does:** How the importer turns the file's note type JSON into something it can render.
 - **Rules and edge cases:**
@@ -60,6 +62,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Note type names in Arabic show right to left; field names stay as stored.
 
 ### NTY-003 Output budgets while mapping
+
 - **Parent / sub-features:** NTY-001, NTY-002.
 - **What it does:** Whole file limits that stop a hostile or huge file while cards are made.
 - **Rules and edge cases:**

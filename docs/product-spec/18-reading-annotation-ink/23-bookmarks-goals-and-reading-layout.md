@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover bookmarks, outline, resume, goals, statistics and page layout. Annotation review is 18.22.
 
 ### BMK-001 Bookmarks and reading marks
+
 - **Parent / sub-features:** BMK-000 bookmarks. Children BMK-002 to BMK-008.
 - **What it does:** A reader can bookmark a position with an optional name, and see all bookmarks of a document.
 - **Rules and edge cases:**
@@ -28,6 +29,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** the corner mark sits on the binding side and mirrors for RTL documents.
 
 ### BMK-002 Named bookmarks and colors
+
 - **Parent / sub-features:** BMK-001.
 - **What it does:** Bookmarks can have a name and one of five colors, with a text label for each color.
 - **Rules and edge cases:**
@@ -53,6 +55,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** names take their own direction.
 
 ### BMK-003 Chapter and heading outline
+
 - **Parent / sub-features:** BMK-001.
 - **What it does:** An outline panel lists headings with the current one marked and tap to jump.
 - **Rules and edge cases:**
@@ -78,6 +81,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** outline indentation mirrors for RTL.
 
 ### BMK-004 Reading position and resume
+
 - **Parent / sub-features:** BMK-001.
 - **What it does:** The app saves the last position per document and resumes with a clear note of where.
 - **Rules and edge cases:**
@@ -103,6 +107,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### BMK-005 Goals and gentle pacing
+
 - **Parent / sub-features:** BMK-001.
 - **What it does:** A user can set a reading goal in pages or minutes per week and sees progress without streak pressure.
 - **Rules and edge cases:**
@@ -128,6 +133,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### BMK-006 Reading statistics view
+
 - **Parent / sub-features:** BMK-001.
 - **What it does:** A private view shows time read, pages and documents finished per week, with no social comparison.
 - **Rules and edge cases:**
@@ -153,6 +159,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### BMK-007 Dual page and spread layout
+
 - **Parent / sub-features:** BMK-001.
 - **What it does:** Wide screens can show two pages side by side, with a cover offset option.
 - **Rules and edge cases:**
@@ -178,6 +185,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** RTL documents show the first page on the right.
 
 ### BMK-008 Split view reading and notes
+
 - **Parent / sub-features:** BMK-001.
 - **What it does:** A split view shows the document and a notes pane together, with notes linked to the visible page.
 - **Rules and edge cases:**

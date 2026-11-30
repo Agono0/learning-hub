@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover the keyboard bar, icon actions, reach, share drafts, floating capture, confirmation and templates. Core capture is 17.1 to 17.16.
 
 ### QKA-001 Quick add from the keyboard bar
+
 - **Parent / sub-features:** QKA-000 mobile capture speed. Children QKA-002 to QKA-008.
 - **What it does:** A bar above the mobile keyboard adds tag, photo, voice and checklist in one tap.
 - **Rules and edge cases:**
@@ -28,6 +29,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** bar order mirrors for RTL.
 
 ### QKA-002 Home screen quick actions
+
 - **Parent / sub-features:** QKA-001.
 - **What it does:** Long press on the app icon offers new note, scan and voice where supported.
 - **Rules and edge cases:**
@@ -53,6 +55,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### QKA-003 Single hand reachability
+
 - **Parent / sub-features:** QKA-001.
 - **What it does:** Main actions sit within thumb reach on large phones, with a setting to move them.
 - **Rules and edge cases:**
@@ -78,6 +81,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### QKA-004 Drafts from other apps via share
+
 - **Parent / sub-features:** QKA-001.
 - **What it does:** Shared text goes to a draft with the source app name when provided.
 - **Rules and edge cases:**
@@ -103,6 +107,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### QKA-005 Capture while another app is open
+
 - **Parent / sub-features:** QKA-001.
 - **What it does:** A floating capture panel on tablets and desktop opens over another app where the OS allows.
 - **Rules and edge cases:**
@@ -128,6 +133,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### QKA-006 Undo send and capture confirmation
+
 - **Parent / sub-features:** QKA-001.
 - **What it does:** Saving shows a confirmation with undo for 10 seconds.
 - **Rules and edge cases:**
@@ -153,6 +159,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### QKA-007 Templates in quick add
+
 - **Parent / sub-features:** QKA-001.
 - **What it does:** Quick add can start from a template with a long press.
 - **Rules and edge cases:**
@@ -178,6 +185,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### QKA-008 Quick capture evidence
+
 - **Parent / sub-features:** QKA-001.
 - **What it does:** A table lists quick capture features by platform with state.
 - **Rules and edge cases:**

@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries record the shared keyboard group, the permission gate and the visually hidden helper, grounded in `apps/web/src/ui/KeyboardNavGroup.tsx`, `PermissionGate.tsx`, `VisuallyHidden.tsx` and `packages/core/src/a11y/wcag.ts` (read). Core accessibility is 16.1.
 
 ### KNG-001 Keyboard navigation group
+
 - **Parent / sub-features:** KNG-000 composite widgets. Children KNG-002, KNG-003.
 - **What it does:** The shared group wraps the core roving tabindex helpers; this entry records exactly what they do, including two behaviors that differ from the toolbar rules in this spec.
 - **Rules and edge cases:**
@@ -30,6 +31,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Arrow direction is physical today; RTL swap is a proposal and the main Arabic gap of this entry.
 
 ### KNG-002 Permission gate component
+
 - **Parent / sub-features:** KNG-001.
 - **What it does:** The shared gate shows one calm line when a feature needs a permission; this entry records when it shows and what it does when status is unknown.
 - **Rules and edge cases:**
@@ -57,6 +59,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Text needs Arabic strings; the line mirrors in RTL.
 
 ### KNG-003 Visually hidden text rules
+
 - **Parent / sub-features:** KNG-001.
 - **What it does:** Hidden text is used for names and context that sighted users get from layout; this entry sets when it is allowed.
 - **Rules and edge cases:**

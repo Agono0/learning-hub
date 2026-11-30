@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover live regions, status messages and announcement rules. Core accessibility is 16.1.
 
 ### LNS-001 Live region policy
+
 - **Parent / sub-features:** LNS-000 announcements. Children LNS-002 to LNS-008.
 - **What it does:** One policy decides which messages are polite and which are assertive, and the app routes every announcement through the existing announcer queue in `packages/core/src/a11y/wcag.ts` so repeats and floods are controlled.
 - **Rules and edge cases:**
@@ -30,6 +31,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### LNS-002 Save and sync status messages
+
 - **Parent / sub-features:** LNS-001.
 - **What it does:** What a screen reader hears when something saves, fails or goes offline. Today saves are heard only if a toast shows; the announcer is used by one component.
 - **Rules and edge cases:**
@@ -61,6 +63,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Messages are translated with the item name in its own direction (wrap the name in an isolate so 'Saved' and an Arabic title do not reorder); counts use the chosen digits.
 
 ### LNS-003 Focus management after actions
+
 - **Parent / sub-features:** LNS-001.
 - **What it does:** After delete, add or navigate, focus lands on a stated element.
 - **Rules and edge cases:**
@@ -82,6 +85,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### LNS-004 Progress and loading announcements
+
 - **Parent / sub-features:** LNS-001.
 - **What it does:** Long tasks announce start, milestones and end.
 - **Rules and edge cases:**
@@ -103,6 +107,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### LNS-005 Form error announcements
+
 - **Parent / sub-features:** LNS-001.
 - **What it does:** Errors announce on submit with a summary and link to the first field.
 - **Rules and edge cases:**
@@ -125,6 +130,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### LNS-006 Reader page and position announcements
+
 - **Parent / sub-features:** LNS-001.
 - **What it does:** Page turns announce the page label and position in a gentle way.
 - **Rules and edge cases:**
@@ -147,6 +153,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### LNS-007 Ink and canvas alternative announcements
+
 - **Parent / sub-features:** LNS-001.
 - **What it does:** Canvas actions have text equivalents like stroke added or page cleared.
 - **Rules and edge cases:**
@@ -169,6 +176,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### LNS-008 Announcement test kit
+
 - **Parent / sub-features:** LNS-001.
 - **What it does:** A small test helper wraps the announcer queue so any UI test can assert what was announced, in what order and with what priority, without a real screen reader.
 - **Rules and edge cases:**
@@ -192,4 +200,3 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Sources:** our design
 - **Baseline:** `[~]` queue functions to build on exist (`packages/core/src/a11y/wcag.ts`, verified). The spy helper and the ten flow tests are `[ ]`.
 - **Arabic and RTL:** no direction-specific behavior.
-

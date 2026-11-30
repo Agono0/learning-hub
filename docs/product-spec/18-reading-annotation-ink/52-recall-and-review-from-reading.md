@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover turning highlights into review items with plain, original tools. Core reading is 18.4.
 
 ### RCV-001 Highlight to review item
+
 - **Parent / sub-features:** RCV-000 recall. Children RCV-002 to RCV-008.
 - **What it does:** A highlight can become a question and answer card in a local deck.
 - **Rules and edge cases:**
@@ -24,6 +25,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### RCV-002 Cloze from selection
+
 - **Parent / sub-features:** RCV-001.
 - **What it does:** A selection can become a fill in the blank card.
 - **Rules and edge cases:**
@@ -45,6 +47,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### RCV-003 Review scheduling rule
+
 - **Parent / sub-features:** RCV-001.
 - **What it does:** A simple spaced rule schedules reviews, documented in the spec.
 - **Rules and edge cases:**
@@ -66,6 +69,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### RCV-004 Review session screen
+
 - **Parent / sub-features:** RCV-001.
 - **What it does:** A calm session shows one card, reveal, and grade buttons.
 - **Rules and edge cases:**
@@ -87,6 +91,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### RCV-005 Review from the document
+
 - **Parent / sub-features:** RCV-001.
 - **What it does:** From a card, jump to the source passage.
 - **Rules and edge cases:**
@@ -108,6 +113,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### RCV-006 Review stats
+
 - **Parent / sub-features:** RCV-001.
 - **What it does:** Plain stats on reviews done and due.
 - **Rules and edge cases:**
@@ -129,6 +135,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### RCV-007 Deck export and import
+
 - **Parent / sub-features:** RCV-001.
 - **What it does:** Decks export as csv and import from csv.
 - **Rules and edge cases:**
@@ -150,6 +157,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### RCV-008 Recall tests
+
 - **Parent / sub-features:** RCV-001.
 - **What it does:** Tests pin the highlight review rules that already exist in code: which highlights resurface, how strength changes and how decay works, so the spec rules cannot drift.
 - **Rules and edge cases:**
@@ -175,4 +183,3 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Sources:** our design
 - **Baseline:** `[x]` the functions and six tests exist (`packages/core/src/reading.ts`, `packages/core/tests/reading.test.ts`, verified). The four new cases are `[ ]`.
 - **Arabic and RTL:** no direction-specific behavior.
-

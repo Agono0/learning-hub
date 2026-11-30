@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover system speech read aloud with highlighting and controls. No paid voices. Core reading is 18.4.
 
 ### ECH-001 Read aloud with system voices
+
 - **Parent / sub-features:** ECH-000 read aloud. Children ECH-002 to ECH-008.
 - **What it does:** The reader speaks text with the platform voices.
 - **Rules and edge cases:**
@@ -25,6 +26,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### ECH-002 Sentence highlighting while reading
+
 - **Parent / sub-features:** ECH-001.
 - **What it does:** The spoken sentence is highlighted and kept in view.
 - **Rules and edge cases:**
@@ -47,6 +49,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### ECH-003 Speed and pause controls
+
 - **Parent / sub-features:** ECH-001.
 - **What it does:** Speed from 0.5 to 3x with step buttons and keyboard.
 - **Rules and edge cases:**
@@ -69,6 +72,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### ECH-004 Skip rules for headers, footnotes and code
+
 - **Parent / sub-features:** ECH-001.
 - **What it does:** Settings skip page headers, footnotes or code blocks.
 - **Rules and edge cases:**
@@ -91,6 +95,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### ECH-005 Mixed Arabic and English reading
+
 - **Parent / sub-features:** ECH-001.
 - **What it does:** Language switches inside a page use the matching voice.
 - **Rules and edge cases:**
@@ -113,6 +118,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### ECH-006 Read aloud sleep timer
+
 - **Parent / sub-features:** ECH-001.
 - **What it does:** Reading stops after a set time or at chapter end.
 - **Rules and edge cases:**
@@ -135,6 +141,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### ECH-007 Read aloud in the background
+
 - **Parent / sub-features:** ECH-001.
 - **What it does:** Playback continues with the screen off where the system allows.
 - **Rules and edge cases:**
@@ -157,6 +164,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### ECH-008 Read aloud tests
+
 - **Parent / sub-features:** ECH-001.
 - **What it does:** Named tests for read aloud queueing, highlight order, pause and resume, and language switching with a fake speech engine.
 - **Rules and edge cases:**
@@ -183,4 +191,3 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Sources:** our design
 - **Baseline:** `[ ]` read aloud code does not exist; document text and sentence splitting would build on `packages/core/src/ingest.ts` (read).
 - **Arabic and RTL:** no direction-specific behavior.
-

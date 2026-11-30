@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover the Android device lock tiers, permission disclosures and emergency access, grounded in the files named in the first entry (read). Statements the repo makes about store policy are recorded as claims and are not verified here.
 
 ### MFD-001 Max Focus tiers on Android
+
 - **Parent / sub-features:** MFD-000 device lock. Children MFD-002, MFD-003.
 - **What it does:** The Android lock has two tiers; the screens must say which tier is active and never claim more than the device gives.
 - **Rules and edge cases:**
@@ -31,6 +32,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Wizard and labels exist in Arabic; the adb command stays left to right inside right to left text.
 
 ### MFD-002 Disclosure screens before permission jumps
+
 - **Parent / sub-features:** MFD-001.
 - **What it does:** Two disclosure screens exist; the spec records what they say and what must be checked against the platform's real rules, because the source comments claim compliance that has not been verified here.
 - **Rules and edge cases:**
@@ -59,6 +61,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Disclosure text exists in Arabic and is reviewed by a native reader.
 
 ### MFD-003 Emergency access and system allowlist
+
 - **Parent / sub-features:** MFD-001, FNL-001.
 - **What it does:** A lock must never block an emergency call; the core already guarantees it, and the spec records the exact behavior.
 - **Rules and edge cases:**

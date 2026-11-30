@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover haptics, sound, calm progress feedback, errors, loading and notification feedback. Core accessibility is 16.1.
 
 ### HFB-001 Haptic feedback map
+
 - **Parent / sub-features:** HFB-000 haptics. Children HFB-002 to HFB-008.
 - **What it does:** A table maps events to haptic patterns on devices that have them, and every haptic has a visual or text twin.
 - **Rules and edge cases:**
@@ -28,6 +29,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### HFB-002 Pencil and ink feedback
+
 - **Parent / sub-features:** HFB-001.
 - **What it does:** Ink gives optional subtle feedback for tool changes and erase, and none during writing.
 - **Rules and edge cases:**
@@ -53,6 +55,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### HFB-003 Sound design rules
+
 - **Parent / sub-features:** HFB-001.
 - **What it does:** Sounds are short, optional and quiet by default, and never play in exams or at night mode.
 - **Rules and edge cases:**
@@ -78,6 +81,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### HFB-004 Celebration and progress feedback rules
+
 - **Parent / sub-features:** HFB-001.
 - **What it does:** Progress feedback is calm: a short text and subtle mark, with no confetti by default.
 - **Rules and edge cases:**
@@ -103,6 +107,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### HFB-005 Error feedback rules
+
 - **Parent / sub-features:** HFB-001.
 - **What it does:** Errors say what happened, what is safe and what to do, in a fixed order.
 - **Rules and edge cases:**
@@ -128,6 +133,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### HFB-006 Loading and skeleton states
+
 - **Parent / sub-features:** HFB-001.
 - **What it does:** Loading shows structure fast, announces to screen readers once, and times out with a message.
 - **Rules and edge cases:**
@@ -153,6 +159,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### HFB-007 Notification sound and vibration
+
 - **Parent / sub-features:** HFB-001.
 - **What it does:** Reminder sounds and vibration follow the notification center categories and quiet hours.
 - **Rules and edge cases:**
@@ -178,6 +185,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### HFB-008 Feedback review checklist
+
 - **Parent / sub-features:** HFB-001.
 - **What it does:** A checklist per release confirms haptics, sounds and messages follow the rules and are optional.
 - **Rules and edge cases:**

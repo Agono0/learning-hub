@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover undo and redo, gestures, snapshots, erase modes, palm rejection, long sessions and merge. Ink basics are 18.1.
 
 ### UND-001 Undo and redo for ink and annotations
+
 - **Parent / sub-features:** UND-000 history. Children UND-002 to UND-008.
 - **What it does:** One history per page covers strokes, erases, transforms and annotation edits.
 - **Rules and edge cases:**
@@ -28,6 +29,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### UND-002 Two finger undo gestures
+
 - **Parent / sub-features:** UND-001.
 - **What it does:** Two finger tap undoes and three finger tap redoes where the platform allows, with a setting.
 - **Rules and edge cases:**
@@ -53,6 +55,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### UND-003 Version snapshots of a page
+
 - **Parent / sub-features:** UND-001.
 - **What it does:** A page keeps up to 10 snapshots the user can browse and restore.
 - **Rules and edge cases:**
@@ -78,6 +81,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### UND-004 Erase modes
+
 - **Parent / sub-features:** UND-001.
 - **What it does:** Eraser modes: whole stroke, part of a stroke, and only highlights, each visibly distinct.
 - **Rules and edge cases:**
@@ -103,6 +107,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### UND-005 Palm rejection and input handling
+
 - **Parent / sub-features:** UND-001.
 - **What it does:** Touch is ignored while the pencil is near, with a setting to write with a finger.
 - **Rules and edge cases:**
@@ -128,6 +133,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### UND-006 Ink performance during long sessions
+
 - **Parent / sub-features:** UND-001.
 - **What it does:** A page with 50,000 points stays smooth through chunked storage and culling.
 - **Rules and edge cases:**
@@ -153,6 +159,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### UND-007 Ink conflict handling
+
 - **Parent / sub-features:** UND-001.
 - **What it does:** Two devices drawing on one page keep both strokes in time order.
 - **Rules and edge cases:**
@@ -178,6 +185,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### UND-008 History evidence table
+
 - **Parent / sub-features:** UND-001.
 - **What it does:** A table lists each history feature with its verification state.
 - **Rules and edge cases:**

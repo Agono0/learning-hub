@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover reviewing everything marked in one document: a list of annotations, filters, notes with replies for a shared reading, and cleanup. Creating annotations is 18.3. Verified anchors: `packages/core/src/anchored/` (annotation rows) and `packages/core/src/reading.ts` (triage states). Research: `research/audit-learning-ink.md` (verified).
 
 ### ARV-001 The annotation list for a document
+
 - **Parent / sub-features:** ARV-000 review. Children ARV-002 filters, ARV-003 jump, ARV-004 edit in list, ARV-005 comment thread, ARV-006 resolve, ARV-007 cleanup, ARV-008 export notes.
 - **What it does:** A side list shows every highlight, note and ink mark in reading order, each with its page and a short excerpt.
 - **Rules and edge cases:**
@@ -29,6 +30,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** the panel sits on the leading edge; excerpts keep their own direction.
 
 ### ARV-002 Filters by kind, color, state and date
+
 - **Parent / sub-features:** ARV-001.
 - **What it does:** The list filters by kind, color, triage state and date range, and filters show as removable chips.
 - **Rules and edge cases:**
@@ -55,6 +57,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** chips follow interface direction.
 
 ### ARV-003 Jump and return
+
 - **Parent / sub-features:** ARV-001.
 - **What it does:** Choosing a row jumps to the mark and a return action goes back to where the user was.
 - **Rules and edge cases:**
@@ -81,6 +84,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### ARV-004 Edit a note from the list
+
 - **Parent / sub-features:** ARV-001.
 - **What it does:** A note's text, color and tags can be edited in the list without opening the page.
 - **Rules and edge cases:**
@@ -107,6 +111,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** the editor takes the text's own direction per paragraph.
 
 ### ARV-005 Comment threads on a shared reading
+
 - **Parent / sub-features:** ARV-001.
 - **What it does:** On a document shared with named people, an annotation can hold a short thread of replies.
 - **Rules and edge cases:**
@@ -133,6 +138,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** each reply takes its own direction.
 
 ### ARV-006 Resolve and reopen
+
 - **Parent / sub-features:** ARV-005.
 - **What it does:** A thread can be marked resolved, which collapses it without deleting it.
 - **Rules and edge cases:**
@@ -159,6 +165,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### ARV-007 Cleanup of stale annotations
+
 - **Parent / sub-features:** ARV-001.
 - **What it does:** A cleanup view lists unanchored, duplicate and empty annotations with a one tap fix for each kind.
 - **Rules and edge cases:**
@@ -185,6 +192,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** duplicate detection compares Arabic text after the shared fold.
 
 ### ARV-008 Export notes as text
+
 - **Parent / sub-features:** ARV-001.
 - **What it does:** All notes and highlights export as a Markdown file grouped by page, with citations.
 - **Rules and edge cases:**

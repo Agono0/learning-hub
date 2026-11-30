@@ -30,6 +30,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** the loss list and the badge text follow the interface direction; counts use Western digits in both locales per the numeral rule in ARS-003.
 
 ### CNV-002 Links keep their target
+
 - **Parent / sub-features:** CNV-001.
 - **What it does:** Links today: the converter drops every link target and keeps only the link text. Observed by running the function, not guessed.
 - **Rules and edge cases:**
@@ -85,12 +86,13 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** an image never flips; its caption paragraph follows the text direction.
 
 ### CNV-004 Tables
+
 - **Parent / sub-features:** CNV-001.
 - **What it does:** Tables today: the cells run together and the header is lost. Observed by running the function.
 - **Rules and edge cases:**
   1. Observed: input `<table><tr><th>Name</th><th>Age</th></tr><tr><td>Ann</td><td>31</td></tr></table>` gives `NameAge` then a blank line then `Ann31`; cells are joined with no separator and the header row is not marked, so the table cannot be read.
   2. Verified by reading: the converter turns `</tr>` and `</table>` into blank lines and strips every `td` and `th` tag with an empty replacement; there is no table rule.
-  3. Rule: a table with a header row (`th` cells in the first row, or a `thead`) becomes a Markdown table: a header line, a separator line with one `---` per column, then one line per row, cells joined with ` | `; a pipe inside a cell is written `\|`; a line break inside a cell becomes a space.
+  3. Rule: a table with a header row (`th` cells in the first row, or a `thead`) becomes a Markdown table: a header line, a separator line with one `---` per column, then one line per row, cells joined with `|`; a pipe inside a cell is written `\|`; a line break inside a cell becomes a space.
   4. Rule: a table without a header uses its first row as the header and records one loss of kind 'table header guessed'.
   5. Rule: a cell that spans columns or rows (`colspan`, `rowspan`) repeats its text in each covered cell and records a loss of kind 'table span'.
   6. Rule: a table wider than 12 columns or longer than 200 rows is kept as text lines `cell1 | cell2` with a loss 'table too large' (proposal limits).
@@ -114,6 +116,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Cell text direction is automatic per cell in the reader; column order in a right to left table is the source order and is not reversed by the converter.
 
 ### CNV-005 Ordered and nested lists
+
 - **Parent / sub-features:** CNV-001.
 - **What it does:** Lists today: every item becomes a dash bullet, numbers are lost and nesting is fused into the parent line. Observed by running the function.
 - **Rules and edge cases:**
@@ -143,6 +146,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** List numbers are written in ASCII digits in storage; the reader shows them with the chosen digit set (see the digit rules in area 16).
 
 ### CNV-006 Code blocks, inline code and language hints
+
 - **Parent / sub-features:** CNV-001.
 - **What it does:** Code today: line breaks survive but indentation and the language hint do not, and a code element inside a pre leaves stray backticks. Observed by running the function.
 - **Rules and edge cases:**

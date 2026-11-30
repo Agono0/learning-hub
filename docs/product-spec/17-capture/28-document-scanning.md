@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover scanning, enhancement, quality, OCR layers, sensitive scans, batch scanning and note insertion. Core capture is 17.1 to 17.16.
 
 ### SCA-001 Document scanner
+
 - **Parent / sub-features:** SCA-000 scanning. Children SCA-002 to SCA-008.
 - **What it does:** A scan flow captures pages with edge detection, perspective correction and a multi page result.
 - **Rules and edge cases:**
@@ -28,6 +29,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### SCA-002 Scan enhancement
+
 - **Parent / sub-features:** SCA-001.
 - **What it does:** Filters: original, grayscale, high contrast and shadow removal, applied non destructively.
 - **Rules and edge cases:**
@@ -53,6 +55,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### SCA-003 Scan size and quality
+
 - **Parent / sub-features:** SCA-001.
 - **What it does:** Quality presets keep files small: standard, high and archival.
 - **Rules and edge cases:**
@@ -78,6 +81,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### SCA-004 Text layer from scans
+
 - **Parent / sub-features:** SCA-001.
 - **What it does:** OCR adds a hidden text layer so scans are searchable and selectable.
 - **Rules and edge cases:**
@@ -103,6 +107,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Arabic OCR accuracy unverified; tested on a fixture set before claims.
 
 ### SCA-005 ID and receipts handling warning
+
 - **Parent / sub-features:** SCA-001.
 - **What it does:** Scans that look like IDs or cards get a local only suggestion.
 - **Rules and edge cases:**
@@ -128,6 +133,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### SCA-006 Batch scanning
+
 - **Parent / sub-features:** SCA-001.
 - **What it does:** Scanning many pages in a row with auto capture and a counter.
 - **Rules and edge cases:**
@@ -153,6 +159,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### SCA-007 Scan to note linking
+
 - **Parent / sub-features:** SCA-001.
 - **What it does:** A scan can be linked into a note as an image or as extracted text.
 - **Rules and edge cases:**
@@ -178,6 +185,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### SCA-008 Scanning evidence table
+
 - **Parent / sub-features:** SCA-001.
 - **What it does:** A table lists scan features with states and devices tested.
 - **Rules and edge cases:**

@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover ownership, design system rules and review habits that keep accessibility stable. Core accessibility is 16.1.
 
 ### MNT-001 Design system accessibility rules
+
 - **Parent / sub-features:** MNT-000 maintenance. Children MNT-002 to MNT-008.
 - **What it does:** Every shared component documents its keyboard, names, states and contrast.
 - **Rules and edge cases:**
@@ -24,6 +25,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### MNT-002 Definition of done
+
 - **Parent / sub-features:** MNT-001.
 - **What it does:** Features are done only when the accessibility rows pass.
 - **Rules and edge cases:**
@@ -45,6 +47,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### MNT-003 Pull request checklist
+
 - **Parent / sub-features:** MNT-001.
 - **What it does:** A short checklist in PR descriptions covers keyboard, names, contrast and motion.
 - **Rules and edge cases:**
@@ -66,6 +69,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### MNT-004 Component snapshot tests
+
 - **Parent / sub-features:** MNT-001.
 - **What it does:** Snapshot tests of the accessibility tree per shared component, added next to the guards that already render components in `a11y-compliance.test.ts`.
 - **Rules and edge cases:**
@@ -93,6 +97,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### MNT-005 Training notes for contributors
+
 - **Parent / sub-features:** MNT-001.
 - **What it does:** A short guide for new contributors on accessibility basics.
 - **Rules and edge cases:**
@@ -114,6 +119,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### MNT-006 Bug intake and triage
+
 - **Parent / sub-features:** MNT-001.
 - **What it does:** A label and a route for accessibility bugs with severity.
 - **Rules and edge cases:**
@@ -135,6 +141,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### MNT-007 Third party component review
+
 - **Parent / sub-features:** MNT-001.
 - **What it does:** New libraries are checked for accessibility before use.
 - **Rules and edge cases:**
@@ -156,6 +163,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### MNT-008 Dashboard of status
+
 - **Parent / sub-features:** MNT-001.
 - **What it does:** A simple page lists audit status per area.
 - **Rules and edge cases:**

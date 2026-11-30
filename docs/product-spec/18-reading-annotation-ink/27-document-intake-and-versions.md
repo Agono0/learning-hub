@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover import checks, thumbnails, large files, duplicates, versions, deletion and licence notes. Core reading is 18.4.
 
 ### DCT-001 Document import checks
+
 - **Parent / sub-features:** DCT-000 document intake. Children DCT-002 to DCT-008.
 - **What it does:** Uploaded documents are checked for type, size, page count and readability before ingest finishes.
 - **Rules and edge cases:**
@@ -28,6 +29,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### DCT-002 Page thumbnails and previews
+
 - **Parent / sub-features:** DCT-001.
 - **What it does:** Thumbnails render in the background and cache with a size cap.
 - **Rules and edge cases:**
@@ -53,6 +55,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** strip order follows document direction.
 
 ### DCT-003 Large document handling
+
 - **Parent / sub-features:** DCT-001.
 - **What it does:** Documents of 1000 pages or 100 MB open fast by loading pages on demand.
 - **Rules and edge cases:**
@@ -78,6 +81,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### DCT-004 Duplicate document detection
+
 - **Parent / sub-features:** DCT-001.
 - **What it does:** A file with the same hash as an existing document offers open existing or add anyway.
 - **Rules and edge cases:**
@@ -103,6 +107,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### DCT-005 Document versions
+
 - **Parent / sub-features:** DCT-001.
 - **What it does:** A new file version can replace a document and carry annotations by anchor matching.
 - **Rules and edge cases:**
@@ -128,6 +133,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### DCT-006 Document deletion and storage
+
 - **Parent / sub-features:** DCT-001.
 - **What it does:** Deleting a document asks what happens to its notes and removes files after the trash period.
 - **Rules and edge cases:**
@@ -153,6 +159,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### DCT-007 Document permissions and licence notes
+
 - **Parent / sub-features:** DCT-001.
 - **What it does:** Each document records where it came from and a user note on licence, with no checks claimed.
 - **Rules and edge cases:**
@@ -178,6 +185,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### DCT-008 Intake evidence table
+
 - **Parent / sub-features:** DCT-001.
 - **What it does:** A table lists each intake check, its state and the file it was verified in.
 - **Rules and edge cases:**

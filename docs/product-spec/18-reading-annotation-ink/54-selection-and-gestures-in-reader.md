@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover selecting text with touch, pen, mouse and keyboard. Core reading is 18.4.
 
 ### SLC-001 Selection by touch handles
+
 - **Parent / sub-features:** SLC-000 selection. Children SLC-002 to SLC-008.
 - **What it does:** Long press selects a word and handles extend it with a magnifier.
 - **Rules and edge cases:**
@@ -24,6 +25,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### SLC-002 Selection by keyboard
+
 - **Parent / sub-features:** SLC-001.
 - **What it does:** Shift with arrows extends selection and a shortcut opens actions.
 - **Rules and edge cases:**
@@ -45,6 +47,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### SLC-003 Selection across pages and columns
+
 - **Parent / sub-features:** SLC-001.
 - **What it does:** Selections can cross pages and respect column order.
 - **Rules and edge cases:**
@@ -66,6 +69,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### SLC-004 Selection in scanned text
+
 - **Parent / sub-features:** SLC-001.
 - **What it does:** Selecting OCR text works with region fallback.
 - **Rules and edge cases:**
@@ -87,6 +91,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### SLC-005 Selection with pen
+
 - **Parent / sub-features:** SLC-001.
 - **What it does:** Pen can select by tap and drag or by lasso in ink mode.
 - **Rules and edge cases:**
@@ -108,6 +113,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### SLC-006 Selection actions
+
 - **Parent / sub-features:** SLC-001.
 - **What it does:** Actions: copy, highlight, note, quote, look up, read aloud.
 - **Rules and edge cases:**
@@ -129,6 +135,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### SLC-007 Selection limits
+
 - **Parent / sub-features:** SLC-001.
 - **What it does:** Very large selections are capped for actions with a message.
 - **Rules and edge cases:**
@@ -150,6 +157,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### SLC-008 Selection tests
+
 - **Parent / sub-features:** SLC-001.
 - **What it does:** Tests for selection in the reader, written against the one real selection path: the reading page reads the browser selection on mouse up and uses it for highlights and AI helpers.
 - **Rules and edge cases:**
@@ -179,4 +187,3 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Sources:** `apps/web/app/reading/page.tsx` (read, lines about 89, 275, 387, 406, 476, 745 to 780).
 - **Baseline:** `[~]` mouse selection into highlights and AI helpers exists (verified in `apps/web/app/reading/page.tsx`); keyboard and touch selection, clearing on fragment change, the in box check, limits and the count line are `[ ]`.
 - **Arabic and RTL:** no direction-specific behavior.
-

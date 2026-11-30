@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover which formats the reader opens and how faithfully. Core reading is 18.4.
 
 ### VWR-001 Format support table
+
 - **Parent / sub-features:** VWR-000 viewer. Children VWR-002 to VWR-008.
 - **What it does:** One table lists supported formats and known limits: PDF, EPUB, HTML, markdown, images, text.
 - **Rules and edge cases:**
@@ -24,6 +25,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### VWR-002 PDF rendering fidelity
+
 - **Parent / sub-features:** VWR-001.
 - **What it does:** PDFs render with fonts embedded or fallback and a notice on problems.
 - **Rules and edge cases:**
@@ -45,6 +47,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### VWR-003 EPUB rendering
+
 - **Parent / sub-features:** VWR-001.
 - **What it does:** EPUB 2 and 3 render with the user's type settings.
 - **Rules and edge cases:**
@@ -66,6 +69,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### VWR-004 Markdown and text files
+
 - **Parent / sub-features:** VWR-001.
 - **What it does:** Markdown renders safely with no scripts.
 - **Rules and edge cases:**
@@ -87,6 +91,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### VWR-005 Image documents and scans
+
 - **Parent / sub-features:** VWR-001.
 - **What it does:** Images open as pages with OCR option.
 - **Rules and edge cases:**
@@ -108,6 +113,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### VWR-006 Large document performance
+
 - **Parent / sub-features:** VWR-001.
 - **What it does:** Documents of 1000 pages open and scroll smoothly.
 - **Rules and edge cases:**
@@ -129,6 +135,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### VWR-007 Damaged or odd files
+
 - **Parent / sub-features:** VWR-001.
 - **What it does:** Corrupt files fail with a clear message and offer raw access.
 - **Rules and edge cases:**
@@ -150,6 +157,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### VWR-008 Viewer tests
+
 - **Parent / sub-features:** VWR-001.
 - **What it does:** Fixture based viewer tests, starting with what exists: an EPUB is not displayed as an EPUB, it is unpacked into Markdown chapters, and the archive reader has a strict set of limits and refusals that these tests pin.
 - **Rules and edge cases:**
@@ -177,4 +185,3 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Sources:** `packages/core/src/ingest.ts`, `packages/core/src/archive-limits.ts`, `packages/core/tests/ingest.test.ts` and `packages/core/tests/archive-containment.test.ts` (read).
 - **Baseline:** `[~]` EPUB to Markdown extraction with bounded archive reading and about 8 tests exists (verified); the fixture folder, expected files, platform matrix and all PDF tests are `[ ]`.
 - **Arabic and RTL:** no direction-specific behavior.
-

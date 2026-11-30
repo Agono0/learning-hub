@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover pen settings, presets, smoothing, ruler, highlighter, hover, finger drawing and hardware records. Ink basics are 18.1.
 
 ### PEN-001 Pen and stylus settings
+
 - **Parent / sub-features:** PEN-000 stylus. Children PEN-002 to PEN-008.
 - **What it does:** A settings page sets pressure curve, tilt use, hand side and button actions for styluses.
 - **Rules and edge cases:**
@@ -28,6 +29,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### PEN-002 Pen presets
+
 - **Parent / sub-features:** PEN-001.
 - **What it does:** Users keep up to 8 presets of tool, color and width, with names.
 - **Rules and edge cases:**
@@ -53,6 +55,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### PEN-003 Stroke smoothing and stabilizer
+
 - **Parent / sub-features:** PEN-001.
 - **What it does:** A smoothing setting trades lag for steadiness, with a live preview.
 - **Rules and edge cases:**
@@ -78,6 +81,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### PEN-004 Straight lines and rulers
+
 - **Parent / sub-features:** PEN-001.
 - **What it does:** A ruler tool draws straight lines and measures angles with snap.
 - **Rules and edge cases:**
@@ -103,6 +107,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### PEN-005 Highlighter behavior
+
 - **Parent / sub-features:** PEN-001.
 - **What it does:** The highlighter draws under text and ink, with multiply look and a fixed opacity.
 - **Rules and edge cases:**
@@ -128,6 +133,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### PEN-006 Pen hover and cursor
+
 - **Parent / sub-features:** PEN-001.
 - **What it does:** Where the hardware reports hover the app shows a cursor and tool preview.
 - **Rules and edge cases:**
@@ -153,6 +159,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### PEN-007 Finger and mouse drawing
+
 - **Parent / sub-features:** PEN-001.
 - **What it does:** Finger and mouse draw with pressure faked from speed as an option.
 - **Rules and edge cases:**
@@ -178,6 +185,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### PEN-008 Pen hardware test record
+
 - **Parent / sub-features:** PEN-001.
 - **What it does:** A table of tested devices and styluses with results.
 - **Rules and edge cases:**

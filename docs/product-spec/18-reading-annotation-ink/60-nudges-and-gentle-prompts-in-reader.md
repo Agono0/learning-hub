@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover optional prompts that help reading without pressure. Core reading is 18.4.
 
 ### NDG-001 Prompt policy
+
 - **Parent / sub-features:** NDG-000 gentle prompts. Children NDG-002 to NDG-008.
 - **What it does:** A policy limits prompts: opt in, rare, dismissible and never during focus mode.
 - **Rules and edge cases:**
@@ -24,6 +25,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### NDG-002 Resume suggestion
+
 - **Parent / sub-features:** NDG-001.
 - **What it does:** After days away a card suggests resuming with the place.
 - **Rules and edge cases:**
@@ -45,6 +47,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### NDG-003 Review due suggestion
+
 - **Parent / sub-features:** NDG-001.
 - **What it does:** When reviews are due a quiet card shows the count.
 - **Rules and edge cases:**
@@ -66,6 +69,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### NDG-004 Annotation tidy suggestion
+
 - **Parent / sub-features:** NDG-001.
 - **What it does:** Suggests merging very short adjacent highlights.
 - **Rules and edge cases:**
@@ -87,6 +91,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### NDG-005 Accessibility suggestion
+
 - **Parent / sub-features:** NDG-001.
 - **What it does:** If text is tiny or contrast low for the user's system setting, suggest a setting once.
 - **Rules and edge cases:**
@@ -108,6 +113,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### NDG-006 Prompt wording rules
+
 - **Parent / sub-features:** NDG-001.
 - **What it does:** Wording is neutral, short and offers a choice.
 - **Rules and edge cases:**
@@ -129,6 +135,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### NDG-007 Prompt history and reset
+
 - **Parent / sub-features:** NDG-001.
 - **What it does:** Users see which prompts were dismissed and can reset them.
 - **Rules and edge cases:**
@@ -150,6 +157,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### NDG-008 Prompt tests
+
 - **Parent / sub-features:** NDG-001.
 - **What it does:** Named tests for reading prompt caps, quiet rules, focus mode and dismissal, with a fake clock and fixed prompts.
 - **Rules and edge cases:**
@@ -176,4 +184,3 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Sources:** our design
 - **Baseline:** `[ ]` prompt policy does not exist; the delivery order and quiet hours default it mirrors are in `packages/core/src/notification-center/index.ts` (read).
 - **Arabic and RTL:** no direction-specific behavior.
-

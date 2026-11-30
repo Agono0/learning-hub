@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover heavy keyboard use: navigation, selection and bulk work without a pointer. Core accessibility is 16.1.
 
 ### KLM-001 Full keyboard path for each core flow
+
 - **Parent / sub-features:** KLM-000 keyboard first. Children KLM-002 to KLM-008.
 - **What it does:** Capture, file, read, annotate and review all work with the keyboard only.
 - **Rules and edge cases:**
@@ -24,6 +25,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### KLM-002 List navigation and selection
+
 - **Parent / sub-features:** KLM-001.
 - **What it does:** Lists support arrows, space to select, shift ranges and select all.
 - **Rules and edge cases:**
@@ -45,6 +47,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### KLM-003 Quick switcher
+
 - **Parent / sub-features:** KLM-001.
 - **What it does:** A switcher jumps to documents, courses and notes by typing.
 - **Rules and edge cases:**
@@ -66,6 +69,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### KLM-004 Vim style optional keys
+
 - **Parent / sub-features:** KLM-001.
 - **What it does:** Optional single key navigation in lists and reader, off by default.
 - **Rules and edge cases:**
@@ -87,6 +91,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### KLM-005 Focus return and history
+
 - **Parent / sub-features:** KLM-001.
 - **What it does:** Back and forward keys move through visited views.
 - **Rules and edge cases:**
@@ -108,6 +113,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### KLM-006 Text editing shortcuts
+
 - **Parent / sub-features:** KLM-001.
 - **What it does:** Standard text shortcuts work in all text fields.
 - **Rules and edge cases:**
@@ -129,6 +135,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### KLM-007 Menus and dialogs by keyboard
+
 - **Parent / sub-features:** KLM-001.
 - **What it does:** Menus open with a key, dialogs have default and cancel keys.
 - **Rules and edge cases:**
@@ -150,6 +157,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### KLM-008 Keyboard usage telemetry off
+
 - **Parent / sub-features:** KLM-001.
 - **What it does:** No keystroke logging or analytics exist.
 - **Rules and edge cases:**

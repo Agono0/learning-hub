@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover startup, memory, bundle, battery, network, smoothness, low end devices and records. Core native work is 16.3.
 
 ### SPD-001 Startup time budget
+
 - **Parent / sub-features:** SPD-000 speed. Children SPD-002 to SPD-008.
 - **What it does:** Cold start reaches an interactive home in a budget on a mid range device, measured not guessed.
 - **Rules and edge cases:**
@@ -28,6 +29,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### SPD-002 Memory budget
+
 - **Parent / sub-features:** SPD-001.
 - **What it does:** Memory stays under a stated limit with large documents and long ink sessions.
 - **Rules and edge cases:**
@@ -53,6 +55,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### SPD-003 Bundle size budget for web
+
 - **Parent / sub-features:** SPD-001.
 - **What it does:** The web bundle has a size budget and large features load on demand.
 - **Rules and edge cases:**
@@ -78,6 +81,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### SPD-004 Battery budget
+
 - **Parent / sub-features:** SPD-001.
 - **What it does:** Background work and ink rendering stay within a stated battery budget, tested on real devices.
 - **Rules and edge cases:**
@@ -103,6 +107,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### SPD-005 Network use budget
+
 - **Parent / sub-features:** SPD-001.
 - **What it does:** Sync and downloads send only changes and compress payloads.
 - **Rules and edge cases:**
@@ -128,6 +133,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### SPD-006 Scroll and input smoothness
+
 - **Parent / sub-features:** SPD-001.
 - **What it does:** Lists and readers keep a frame budget and respond to input within a limit.
 - **Rules and edge cases:**
@@ -153,6 +159,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### SPD-007 Performance on low end devices
+
 - **Parent / sub-features:** SPD-001.
 - **What it does:** A low end profile reduces effects and keeps core flows usable.
 - **Rules and edge cases:**
@@ -178,6 +185,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### SPD-008 Performance evidence record
+
 - **Parent / sub-features:** SPD-001.
 - **What it does:** A file per release stores measured numbers with devices and dates.
 - **Rules and edge cases:**

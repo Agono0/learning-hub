@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover tokens, accents, ink palette, dark documents, tint, icons, type scale and visual tests. Core accessibility is 16.1.
 
 ### CLR-001 Theme system and tokens
+
 - **Parent / sub-features:** CLR-000 theming. Children CLR-002 to CLR-008.
 - **What it does:** Themes (light, dark, high contrast) come from one token set with checked contrast.
 - **Rules and edge cases:**
@@ -28,6 +29,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CLR-002 Accent colors and course colors
+
 - **Parent / sub-features:** CLR-001.
 - **What it does:** Courses and decks can have an accent from a fixed set, each with a name and a checked contrast.
 - **Rules and edge cases:**
@@ -53,6 +55,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CLR-003 Ink color palette
+
 - **Parent / sub-features:** CLR-001.
 - **What it does:** The ink palette has named colors that stay readable on light and dark pages.
 - **Rules and edge cases:**
@@ -78,6 +81,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CLR-004 Dark mode for documents
+
 - **Parent / sub-features:** CLR-001.
 - **What it does:** Documents can show in a dark reading mode that inverts safely without breaking images.
 - **Rules and edge cases:**
@@ -103,6 +107,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CLR-005 Night and warm tint
+
 - **Parent / sub-features:** CLR-001.
 - **What it does:** A warm tint option reduces blue light in the app and can follow a schedule.
 - **Rules and edge cases:**
@@ -128,6 +133,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CLR-006 Icon set and labels
+
 - **Parent / sub-features:** CLR-001.
 - **What it does:** One icon set with a name for each, and text labels for icons that mean actions.
 - **Rules and edge cases:**
@@ -153,6 +159,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CLR-007 Typography scale
+
 - **Parent / sub-features:** CLR-001.
 - **What it does:** A fixed type scale and line height rules apply to every surface.
 - **Rules and edge cases:**
@@ -178,6 +185,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Arabic line height is larger than Latin by a stated factor (proposal 1.7).
 
 ### CLR-008 Visual regression checks for themes
+
 - **Parent / sub-features:** CLR-001.
 - **What it does:** Screenshot checks compare ten screens in three themes and two languages.
 - **Rules and edge cases:**

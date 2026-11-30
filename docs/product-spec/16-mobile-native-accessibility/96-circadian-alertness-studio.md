@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover the circadian alertness studio on the physiology page, read from `alertness.ts`, the binaural presets and the studio. Test files exist by name. Numbers come from a Python port of the formulas, not the repo runner. By reading and calculation: the default curve has no peak zone, the wind down label is rarely reached, and the planner sync button ignores the peak window. The cited research is unverified.
 
 ### CAS-001 Alertness curve and cognitive windows: what it really outputs
+
 - **Parent / sub-features:** CAS-000 circadian alertness studio. Children CAS-002, CAS-003.
 - **What it does:** The 24 hour curve, the labels and the windows, with four mismatches found by calculation.
 - **Rules and edge cases:**
@@ -36,6 +37,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Activity texts and window descriptions are English with citations; hour labels need Arabic digits and the 12 or 24 hour choice.
 
 ### CAS-002 Caffeine decay model and the bedtime risk
+
 - **Parent / sub-features:** CAS-001.
 - **What it does:** The caffeine numbers, with the one day wrap that understates daily use.
 - **Rules and edge cases:**
@@ -67,6 +69,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Preset names, explanations and the disclaimer need Arabic; numbers use the chosen digits.
 
 ### CAS-003 Binaural audio and the planner sync that does not sync
+
 - **Parent / sub-features:** CAS-001, CAS-002.
 - **What it does:** What the audio part does, and what the 'Sync with Study Planner' button really does.
 - **Rules and edge cases:**

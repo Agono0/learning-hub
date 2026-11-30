@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover local logs, redaction, sharing logs, traces, error codes and cache diagnostics. Core native work is 16.3.
 
 ### LOG-001 Local diagnostic log
+
 - **Parent / sub-features:** LOG-000 diagnostics. Children LOG-002 to LOG-008.
 - **What it does:** The app keeps a bounded local log of events and errors with no user content.
 - **Rules and edge cases:**
@@ -28,6 +29,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### LOG-002 Redaction rules
+
 - **Parent / sub-features:** LOG-001.
 - **What it does:** A redaction layer strips known sensitive fields before anything is logged.
 - **Rules and edge cases:**
@@ -53,6 +55,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### LOG-003 Share logs with support
+
 - **Parent / sub-features:** LOG-001.
 - **What it does:** A user can export the redacted log and read it before sharing.
 - **Rules and edge cases:**
@@ -78,6 +81,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### LOG-004 Performance traces on request
+
 - **Parent / sub-features:** LOG-001.
 - **What it does:** A debug switch records timings for screens and sync for 10 minutes, then stops.
 - **Rules and edge cases:**
@@ -103,6 +107,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### LOG-005 Error codes catalog
+
 - **Parent / sub-features:** LOG-001.
 - **What it does:** Each error has a stable code, a plain message and a documented cause.
 - **Rules and edge cases:**
@@ -128,6 +133,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### LOG-006 Sync diagnostics
+
 - **Parent / sub-features:** LOG-001.
 - **What it does:** A sync page shows last success, pending count and last error code.
 - **Rules and edge cases:**
@@ -153,6 +159,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### LOG-007 Storage and cache diagnostics
+
 - **Parent / sub-features:** LOG-001.
 - **What it does:** A page lists cache sizes by area with a clear cache action that never touches user data.
 - **Rules and edge cases:**
@@ -178,6 +185,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### LOG-008 Diagnostics privacy test
+
 - **Parent / sub-features:** LOG-001.
 - **What it does:** Tests assert that logs and exports contain no user content across main flows.
 - **Rules and edge cases:**

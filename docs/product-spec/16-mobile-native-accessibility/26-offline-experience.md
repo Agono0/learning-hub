@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover offline status, pins, queue, storage, data saver, time and sessions. Core mobile is 16.2.
 
 ### ONM-001 Offline mode status
+
 - **Parent / sub-features:** ONM-000 offline UX. Children ONM-002 to ONM-008.
 - **What it does:** A clear status shows online, offline, syncing or error, with what still works.
 - **Rules and edge cases:**
@@ -28,6 +29,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### ONM-002 Offline availability per item
+
 - **Parent / sub-features:** ONM-001.
 - **What it does:** Each document and deck shows whether it is available offline and lets the user pin it.
 - **Rules and edge cases:**
@@ -53,6 +55,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### ONM-003 Pending changes queue
+
 - **Parent / sub-features:** ONM-001.
 - **What it does:** Edits made offline show as pending and send in order when online.
 - **Rules and edge cases:**
@@ -78,6 +81,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### ONM-004 Low storage behavior
+
 - **Parent / sub-features:** ONM-001.
 - **What it does:** When storage is low the app warns, frees cache first and never deletes user data.
 - **Rules and edge cases:**
@@ -103,6 +107,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### ONM-005 Slow and metered networks
+
 - **Parent / sub-features:** ONM-001.
 - **What it does:** A data saver setting limits downloads on metered or slow connections.
 - **Rules and edge cases:**
@@ -128,6 +133,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### ONM-006 Time and clock changes offline
+
 - **Parent / sub-features:** ONM-001.
 - **What it does:** Schedules and reminders handle clock changes, time zones and daylight changes while offline.
 - **Rules and edge cases:**
@@ -153,6 +159,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### ONM-007 Offline first sign in
+
 - **Parent / sub-features:** ONM-001.
 - **What it does:** A signed in user can open the app offline, and expired sessions lock only sync, not local reading.
 - **Rules and edge cases:**
@@ -178,6 +185,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### ONM-008 Offline test suite
+
 - **Parent / sub-features:** ONM-001.
 - **What it does:** A suite runs key flows with the network cut, mid flow and on return.
 - **Rules and edge cases:**

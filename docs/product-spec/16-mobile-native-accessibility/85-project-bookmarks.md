@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover device local project bookmarks, grounded in `apps/web/src/lib/project-bookmarks.ts`, the project detail page and `apps/web/tests/sp-project-bookmarks.test.ts` (read). Link safety items are proposals; the React behavior for unsafe href values was not checked.
 
 ### PJB-001 Project bookmark store
+
 - **Parent / sub-features:** PJB-000 project bookmarks. Children PJB-002, PJB-003.
 - **What it does:** Each project can pin links, files and commands; today they live only on this device.
 - **Rules and edge cases:**
@@ -30,6 +31,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Titles in Arabic keep their direction; the list is right aligned.
 
 ### PJB-002 Opening a bookmark safely
+
 - **Parent / sub-features:** PJB-001.
 - **What it does:** What happens when the user taps a bookmark of each type.
 - **Rules and edge cases:**
@@ -57,6 +59,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Commands and paths are left to right text inside an Arabic row (isolate the direction).
 
 ### PJB-003 Adding a bookmark form
+
 - **Parent / sub-features:** PJB-001, PJB-002.
 - **What it does:** The add row on the project page and what it should check.
 - **Rules and edge cases:**
@@ -78,7 +81,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Enter adds.
   - [ ] Focus stays in the field after adding.
   - [ ] A 201 character title is refused.
-- **Test plan:** Tests (new, component): `add_disabled_blank`, `add_disabled_spaces`, `bad_url_inline_error_no_add`, `enter_submits`, `escape_clears`, `focus_stays_after_add`, `title_201_refused`, `aria_invalid_set`, `value_trimmed_before_save` (input '  https://a.dev  ' expects 'https://a.dev').
+- **Test plan:** Tests (new, component): `add_disabled_blank`, `add_disabled_spaces`, `bad_url_inline_error_no_add`, `enter_submits`, `escape_clears`, `focus_stays_after_add`, `title_201_refused`, `aria_invalid_set`, `value_trimmed_before_save` (input ' https://a.dev ' expects 'https://a.dev').
 - **Sources:** `apps/web/src/lib/project-bookmarks.ts`, `apps/web/app/tasks/projects/detail/page.tsx` (lines 105 to 310) and `apps/web/tests/sp-project-bookmarks.test.ts` (read) and our design.
 - **Baseline:** `[~]` the select, input and disabled Add exist (verified); validation, title field and Enter handling are `[ ]`.
 - **Arabic and RTL:** Placeholders and errors exist in Arabic; a pasted URL stays left to right.

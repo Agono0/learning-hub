@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover dictionary lookup, translation, word speech, vocabulary, word notes, search, learning mode and privacy. Core reading is 18.4.
 
 ### LKP-001 Dictionary lookup
+
 - **Parent / sub-features:** LKP-000 lookup. Children LKP-002 to LKP-008.
 - **What it does:** A selected word opens a definition from a free offline dictionary or the user's glossary first.
 - **Rules and edge cases:**
@@ -28,6 +29,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Arabic root and form lookup quality unverified.
 
 ### LKP-002 Translate selection
+
 - **Parent / sub-features:** LKP-001.
 - **What it does:** A selection can be translated by an on device engine where available, with a label saying machine translation.
 - **Rules and edge cases:**
@@ -53,6 +55,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Arabic pairs support unverified.
 
 ### LKP-003 Pronunciation and read aloud for words
+
 - **Parent / sub-features:** LKP-001.
 - **What it does:** A word can be read aloud by the OS voice from the popover.
 - **Rules and edge cases:**
@@ -78,6 +81,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### LKP-004 Lookup history and vocabulary list
+
 - **Parent / sub-features:** LKP-001.
 - **What it does:** Looked up words collect in a vocabulary list with context sentences.
 - **Rules and edge cases:**
@@ -103,6 +107,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** dedupe uses the Arabic fold.
 
 ### LKP-005 Footnote-style notes on words
+
 - **Parent / sub-features:** LKP-001.
 - **What it does:** A short note can attach to a word, shown as a small mark.
 - **Rules and edge cases:**
@@ -128,6 +133,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### LKP-006 Search in the glossary and vocabulary
+
 - **Parent / sub-features:** LKP-001.
 - **What it does:** A single search covers glossary terms and vocabulary.
 - **Rules and edge cases:**
@@ -153,6 +159,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Arabic fold.
 
 ### LKP-007 Language learning mode
+
 - **Parent / sub-features:** LKP-001.
 - **What it does:** A mode shows unknown words differently and counts them per document.
 - **Rules and edge cases:**
@@ -178,6 +185,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### LKP-008 Lookup privacy
+
 - **Parent / sub-features:** LKP-001.
 - **What it does:** Lookups are local by default and any online step is explicit and documented.
 - **Rules and edge cases:**

@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover optional context saved with captures: place, time, course and source. Core capture is 17.1 to 17.16.
 
 ### CXT-001 Context fields
+
 - **Parent / sub-features:** CXT-000 context. Children CXT-002 to CXT-008.
 - **What it does:** Optional fields: time, course, document, page, source app.
 - **Rules and edge cases:**
@@ -24,6 +25,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CXT-002 Location context off by default
+
 - **Parent / sub-features:** CXT-001.
 - **What it does:** Place context is never collected unless the user turns it on per capture or setting.
 - **Rules and edge cases:**
@@ -45,6 +47,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CXT-003 Current course guess
+
 - **Parent / sub-features:** CXT-001.
 - **What it does:** Course guess from timetable and open document, shown as a suggestion.
 - **Rules and edge cases:**
@@ -66,6 +69,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CXT-004 Reading context
+
 - **Parent / sub-features:** CXT-001.
 - **What it does:** Captures from the reader carry document and anchor.
 - **Rules and edge cases:**
@@ -87,6 +91,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CXT-005 Web context
+
 - **Parent / sub-features:** CXT-001.
 - **What it does:** Web captures carry title, canonical URL and time.
 - **Rules and edge cases:**
@@ -108,6 +113,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CXT-006 Context privacy view
+
 - **Parent / sub-features:** CXT-001.
 - **What it does:** One screen lists what context is stored and lets users strip it.
 - **Rules and edge cases:**
@@ -129,6 +135,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CXT-007 Search by context
+
 - **Parent / sub-features:** CXT-001.
 - **What it does:** Filter by course, document, source and date.
 - **Rules and edge cases:**
@@ -150,6 +157,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CXT-008 Context in exports
+
 - **Parent / sub-features:** CXT-001.
 - **What it does:** Exports include context fields in a documented schema.
 - **Rules and edge cases:**

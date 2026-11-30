@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover page add, delete, reorder, insert, size, navigation, covers, search and export. Notebooks are 18.18.
 
 ### PGE-001 Add, delete and reorder pages
+
 - **Parent / sub-features:** PGE-000 page management. Children PGE-002 to PGE-008.
 - **What it does:** Notebook pages can be added, deleted, duplicated and reordered with undo.
 - **Rules and edge cases:**
@@ -28,6 +29,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### PGE-002 Insert pages from other sources
+
 - **Parent / sub-features:** PGE-001.
 - **What it does:** Pages from a PDF or images can be inserted into a notebook as backgrounds.
 - **Rules and edge cases:**
@@ -53,6 +55,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### PGE-003 Page size and orientation
+
 - **Parent / sub-features:** PGE-001.
 - **What it does:** A notebook has a page size from presets and custom, with orientation per page.
 - **Rules and edge cases:**
@@ -78,6 +81,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### PGE-004 Page navigation and thumbnails
+
 - **Parent / sub-features:** PGE-001.
 - **What it does:** A thumbnail strip and a go to page field move between pages quickly.
 - **Rules and edge cases:**
@@ -103,6 +107,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** RTL notebooks order pages right to left.
 
 ### PGE-005 Notebook covers and titles
+
 - **Parent / sub-features:** PGE-001.
 - **What it does:** Notebooks have a title, a cover color from the named set and an optional description.
 - **Rules and edge cases:**
@@ -128,6 +133,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### PGE-006 Notebook search and tags
+
 - **Parent / sub-features:** PGE-001.
 - **What it does:** Notebooks and pages can be tagged and found by recognized text and tags.
 - **Rules and edge cases:**
@@ -153,6 +159,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Arabic fold search.
 
 ### PGE-007 Notebook export and backup
+
 - **Parent / sub-features:** PGE-001.
 - **What it does:** A notebook exports as PDF, SVG pages or a native backup file with all layers.
 - **Rules and edge cases:**
@@ -178,6 +185,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### PGE-008 Page management evidence
+
 - **Parent / sub-features:** PGE-001.
 - **What it does:** A table lists page features with state and tests.
 - **Rules and edge cases:**

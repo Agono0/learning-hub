@@ -80,6 +80,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. `pa
 - **Arabic and RTL:** hyphenation is disabled for Arabic and the justification rule is stated for both directions.
 
 ### RDG-004 Saved web articles in reader mode
+
 - **Parent / sub-features:** RDG-000, CLP-002.
 - **What it does:** How saved articles are shown today. The reading page shows a source one fragment at a time through the shared Markdown component; the clean article view with a link back is not there yet.
 - **Rules and edge cases:**
@@ -111,6 +112,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. `pa
 - **Arabic and RTL:** Block direction is automatic (verified); the header texts need Arabic; the original address stays left to right in an isolate.
 
 ### RDG-005 Text to speech for reading
+
 - **Parent / sub-features:** RDG-000, A11-003.
 - **What it does:** Text to speech. The app has a small speak helper used on the review page; the reader has no speech, no sentence highlight and no speed control.
 - **Rules and edge cases:**
@@ -292,6 +294,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. `pa
 - **Arabic and RTL:** progress numbers use locale digits and the line mirrors.
 
 ### RDG-012 Text selection, copy and quote sharing
+
 - **Parent / sub-features:** RDG-000.
 - **What it does:** Text selection in the reader. Today selection is read only on mouse release and is used as input for highlights and the define, simplify and flashcard helpers; copy quote and share do not exist.
 - **Rules and edge cases:**
@@ -321,4 +324,3 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. `pa
 - **Sources:** `apps/web/app/reading/page.tsx` (lines 735 to 775 and greps over 1458 lines), `apps/web/src/ui/Markdown.tsx` (all 55 lines), `apps/web/src/lib/speech.ts` (all lines) and `apps/web/app/globals.css` (lines 860 to 870), read.
 - **Baseline:** `[~]` mouse selection is captured and feeds highlight extraction and the three helpers (verified by reading, not run); touch and keyboard selection, copy quote, share, offsets and the length rule are `[ ]`.
 - **Arabic and RTL:** Quotes use the right quotation marks for the language; the source line keeps its own direction in an isolate.
-

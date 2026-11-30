@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover EPUB reading, anchors, footnotes, fixed layout, book search, voice notes and shelves. Core reading is 18.4.
 
 ### EPB-001 EPUB import and reflow
+
 - **Parent / sub-features:** EPB-000 EPUB. Children EPB-002 to EPB-008.
 - **What it does:** EPUB files import and render as reflowable text with chapters, without DRM files.
 - **Rules and edge cases:**
@@ -28,6 +29,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### EPB-002 EPUB annotation anchors
+
 - **Parent / sub-features:** EPB-001.
 - **What it does:** Annotations on EPUB use a chapter and text offset anchor that survives font size changes.
 - **Rules and edge cases:**
@@ -53,6 +55,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### EPB-003 EPUB footnotes and links
+
 - **Parent / sub-features:** EPB-001.
 - **What it does:** Footnotes and links in EPUB today: the app converts each chapter to flat Markdown text at import, so footnote links and internal links do not survive. There is no EPUB viewer with a popover or back stack in the files read.
 - **Rules and edge cases:**
@@ -84,6 +87,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Footnote labels in Arabic books may use Arabic digits and are kept as written; the popover mirrors in a right to left layout.
 
 ### EPB-004 Fixed layout and comics in EPUB
+
 - **Parent / sub-features:** EPB-001.
 - **What it does:** Fixed layout and comics today: an EPUB made of page images is refused at import with an error, because only text is read.
 - **Rules and edge cases:**
@@ -117,6 +121,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Right to left comics (manga) use right to left page order; the spine's `page-progression-direction` attribute must be read to set the spread order (not read by the importer today, by reading).
 
 ### EPB-005 Search inside a book
+
 - **Parent / sub-features:** EPB-001.
 - **What it does:** Search finds text across chapters with hits listed by chapter.
 - **Rules and edge cases:**
@@ -142,6 +147,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Arabic fold per shared rule.
 
 ### EPB-006 Audio annotations
+
 - **Parent / sub-features:** EPB-001.
 - **What it does:** A user can attach a short voice note to a passage, stored on device and synced as a file.
 - **Rules and edge cases:**
@@ -167,6 +173,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### EPB-007 Collections and shelves
+
 - **Parent / sub-features:** EPB-001.
 - **What it does:** Documents can be grouped into shelves with a manual order.
 - **Rules and edge cases:**
@@ -192,6 +199,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### EPB-008 Reading import and export of data
+
 - **Parent / sub-features:** EPB-001.
 - **What it does:** Reading data (positions, bookmarks, notes) exports as JSON and imports back without duplicates.
 - **Rules and edge cases:**

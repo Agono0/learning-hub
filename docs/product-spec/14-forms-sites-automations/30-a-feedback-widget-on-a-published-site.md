@@ -29,7 +29,7 @@ Read in the tree before writing:
 - **Acceptance:**
   - [ ] Off by default; one stated control per page.
   - [ ] The first screen says who reads and what happens, before typing.
-  -  [ ] Only message and optional contact are asked.
+  - [ ] Only message and optional contact are asked.
   - [ ] The page is recorded with the message.
   - [ ] No third-party anything, stated.
 - **Test plan:** a placement test; a first-screen test; a page-record test; a no-third-party test.

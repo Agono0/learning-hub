@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover templates for repeated capture types like lecture notes and meeting notes. Core capture is 17.1 to 17.16.
 
 ### DRF-001 Template model
+
 - **Parent / sub-features:** DRF-000 templates. Children DRF-002 to DRF-008.
 - **What it does:** A template is a title pattern, body skeleton, default tags and course.
 - **Rules and edge cases:**
@@ -24,6 +25,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### DRF-002 Built in templates
+
 - **Parent / sub-features:** DRF-001.
 - **What it does:** A few built in templates: lecture, reading note, meeting, idea.
 - **Rules and edge cases:**
@@ -45,6 +47,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### DRF-003 Use a template from quick capture
+
 - **Parent / sub-features:** DRF-001.
 - **What it does:** Quick capture offers templates by name.
 - **Rules and edge cases:**
@@ -66,6 +69,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### DRF-004 Template from calendar events
+
 - **Parent / sub-features:** DRF-001.
 - **What it does:** When a class starts, a lecture template can be offered.
 - **Rules and edge cases:**
@@ -87,6 +91,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### DRF-005 Template sync and sharing
+
 - **Parent / sub-features:** DRF-001.
 - **What it does:** Templates sync and export as files.
 - **Rules and edge cases:**
@@ -108,6 +113,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### DRF-006 Template variables and prompts
+
 - **Parent / sub-features:** DRF-001.
 - **What it does:** Prompts ask for a value when the template is used.
 - **Rules and edge cases:**
@@ -129,6 +135,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### DRF-007 Recurring captures
+
 - **Parent / sub-features:** DRF-001.
 - **What it does:** A template can be set to create a capture on a schedule.
 - **Rules and edge cases:**
@@ -150,6 +157,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### DRF-008 Template tests
+
 - **Parent / sub-features:** DRF-001.
 - **What it does:** Named tests for capture templates: placeholder filling, locale dates, sync and Arabic text.
 - **Rules and edge cases:**
@@ -177,4 +185,3 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Sources:** our design
 - **Baseline:** `[ ]` template code does not exist; the date and locale formatting must use the platform `Intl` support (unverified in this repo).
 - **Arabic and RTL:** no direction-specific behavior.
-

@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover seeing the interface larger and clearer: zoom, text scale, magnifier, contrast and motion. Core accessibility is 16.1.
 
 ### MAG-001 Page zoom that never breaks layout
+
 - **Parent / sub-features:** MAG-000 zoom. Children MAG-002 to MAG-008.
 - **What it does:** Pinch, keyboard and menu zoom from 50 to 400 percent on reading and study pages, with reflow so no horizontal scroll appears at 200 percent.
 - **Rules and edge cases:**
@@ -28,6 +29,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### MAG-002 Text only enlargement
+
 - **Parent / sub-features:** MAG-001.
 - **What it does:** A setting scales text without scaling images or ink, up to 200 percent, for readers who want big text and a stable page.
 - **Rules and edge cases:**
@@ -53,6 +55,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### MAG-003 Pinch zoom on ink and images
+
 - **Parent / sub-features:** MAG-001.
 - **What it does:** Two finger pinch zooms around the pinch center on ink pages and images, with a floor and a ceiling and no drawing during a pinch.
 - **Rules and edge cases:**
@@ -78,6 +81,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** pan direction is physical, not reading direction.
 
 ### MAG-004 Magnifier lens for fine ink
+
 - **Parent / sub-features:** MAG-001.
 - **What it does:** A movable lens shows a 3x view under the pencil for precise writing without zooming the page.
 - **Rules and edge cases:**
@@ -103,6 +107,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** hand side follows the writing hand setting, not language.
 
 ### MAG-005 High contrast and forced colors
+
 - **Parent / sub-features:** MAG-001.
 - **What it does:** The app honors forced colors and offers its own high contrast theme with contrast of at least 7 to 1 for text.
 - **Rules and edge cases:**
@@ -128,6 +133,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### MAG-006 Reduce motion and transparency
+
 - **Parent / sub-features:** MAG-001.
 - **What it does:** One setting removes parallax, long animations and blur, and keeps state changes understandable without motion.
 - **Rules and edge cases:**
@@ -153,6 +159,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### MAG-007 Cursor and focus size
+
 - **Parent / sub-features:** MAG-001.
 - **What it does:** Focus rings and pointer size can be made larger for low vision, on web and desktop.
 - **Rules and edge cases:**
@@ -178,6 +185,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### MAG-008 Zoom and accessibility evidence in release checks
+
 - **Parent / sub-features:** MAG-001.
 - **What it does:** Every release runs a zoom, contrast and motion checklist and keeps the result as a file in the repo.
 - **Rules and edge cases:**

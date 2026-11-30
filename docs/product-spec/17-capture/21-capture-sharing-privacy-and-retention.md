@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover sharing, local only items, secrets guard, sync conflicts, retention and deletion. Core capture is 17.1 to 17.16.
 
 ### CLN-001 Sharing a capture
+
 - **Parent / sub-features:** CLN-000 sharing and privacy. Children CLN-002 to CLN-008.
 - **What it does:** A capture can be shared as a read only link to named people, never public by default.
 - **Rules and edge cases:**
@@ -28,6 +29,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** the share sheet follows interface direction.
 
 ### CLN-002 Private by default and local only items
+
 - **Parent / sub-features:** CLN-001.
 - **What it does:** A capture can be marked local only so it never syncs or shares.
 - **Rules and edge cases:**
@@ -53,6 +55,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CLN-003 Sensitive content guard
+
 - **Parent / sub-features:** CLN-001.
 - **What it does:** Captures that look like secrets get a warning before sync or share.
 - **Rules and edge cases:**
@@ -78,6 +81,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CLN-004 Capture sync and conflict rules
+
 - **Parent / sub-features:** CLN-001.
 - **What it does:** Captures sync with the same conflict rules as notes, with both versions kept when text differs.
 - **Rules and edge cases:**
@@ -103,6 +107,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CLN-005 Retention and auto cleanup
+
 - **Parent / sub-features:** CLN-001.
 - **What it does:** Optional rules remove old inbox items after a chosen time, with a trash step.
 - **Rules and edge cases:**
@@ -128,6 +133,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CLN-006 Account deletion and capture data
+
 - **Parent / sub-features:** CLN-001.
 - **What it does:** Deleting the account removes captures, files and shares, and says what remains in backups and for how long.
 - **Rules and edge cases:**
@@ -153,6 +159,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CLN-007 Permissions for capture sources
+
 - **Parent / sub-features:** CLN-001.
 - **What it does:** Each capture source asks for its OS permission at first use with a reason, and works without it where possible.
 - **Rules and edge cases:**
@@ -178,6 +185,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CLN-008 Capture privacy tests
+
 - **Parent / sub-features:** CLN-001.
 - **What it does:** Tests check that private captures never appear in shares, exports or logs of other users.
 - **Rules and edge cases:**

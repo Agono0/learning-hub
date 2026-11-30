@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover the in app composer for quick notes and mixed captures. Core capture is 17.1 to 17.16.
 
 ### CMP-001 Composer basics
+
 - **Parent / sub-features:** CMP-000 composer. Children CMP-002 to CMP-008.
 - **What it does:** One input accepts text, then adds attachments, tags and course.
 - **Rules and edge cases:**
@@ -24,6 +25,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CMP-002 Mixed content in one capture
+
 - **Parent / sub-features:** CMP-001.
 - **What it does:** A capture can hold text, images, audio and links as parts.
 - **Rules and edge cases:**
@@ -45,6 +47,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CMP-003 Inline formatting
+
 - **Parent / sub-features:** CMP-001.
 - **What it does:** Basic formatting: bold, italic, lists, links and code.
 - **Rules and edge cases:**
@@ -66,6 +69,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CMP-004 Mentions of courses and links to notes
+
 - **Parent / sub-features:** CMP-001.
 - **What it does:** Typing a trigger links courses, notes or sources.
 - **Rules and edge cases:**
@@ -87,6 +91,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CMP-005 Dictation in the composer
+
 - **Parent / sub-features:** CMP-001.
 - **What it does:** System dictation works and Arabic is supported where the OS allows.
 - **Rules and edge cases:**
@@ -108,6 +113,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CMP-006 Draft storage and recovery
+
 - **Parent / sub-features:** CMP-001.
 - **What it does:** Drafts are kept locally and shown as a list.
 - **Rules and edge cases:**
@@ -129,6 +135,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CMP-007 Composer on small screens
+
 - **Parent / sub-features:** CMP-001.
 - **What it does:** The composer works above the keyboard and respects safe areas.
 - **Rules and edge cases:**
@@ -150,12 +157,13 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CMP-008 Composer tests
+
 - **Parent / sub-features:** CMP-001.
 - **What it does:** Named tests for the capture composer: draft autosave, parts, shortcuts and accessibility, with fixed inputs and expected outcomes.
 - **Rules and edge cases:**
   1. Draft: typing 'hello' then waiting 1000 ms (proposal debounce) writes one draft with body 'hello'; typing again within 1000 ms resets the wait; closing the composer flushes the draft at once.
   2. Draft: reopening after a crash restores the body and the cursor position within 1 character.
-  3. Empty submit: body '' or '   ' (spaces only) is blocked with the message 'Write something first' and focus stays in the field; body 'a' submits.
+  3. Empty submit: body '' or ' ' (spaces only) is blocked with the message 'Write something first' and focus stays in the field; body 'a' submits.
   4. Parts: adding 3 attachments, 2 tags and 1 course gives a capture with `attachments.length` 3, `tags.length` 2 and one `courseId`; removing the second attachment leaves 2 in the original order.
   5. Part limit: the 21st attachment is refused with 'Up to 20 attachments' (proposal limit) and nothing is lost.
   6. Shortcut: Ctrl+Enter (Cmd+Enter on Apple) submits; plain Enter inserts a new line; a submit while a submit is running does nothing (single flight).
@@ -177,4 +185,3 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Sources:** our design
 - **Baseline:** `[ ]` composer code does not exist in the repo; the capture payload shape it targets is in `apps/extension/src/capture.ts` (`buildReaderIngest`, `buildCardCreate`, read).
 - **Arabic and RTL:** no direction-specific behavior.
-

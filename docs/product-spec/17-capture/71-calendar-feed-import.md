@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover the existing calendar parser, subscriptions and the capture mapping, grounded in `packages/core/src/ics.ts`, `packages/core/tests/ics-parse.test.ts`, `apps/web/src/lib/calendar-feeds.ts` and `apps/web/src/server/handlers/calendar/import/route.ts` (read). SPT-004 in 17.43 proposed a new parser file; this read shows a parser exists.
 
 ### ICL-001 Calendar feed parser behavior
+
 - **Parent / sub-features:** ICL-000 calendar import. Children ICL-002, ICL-003.
 - **What it does:** A calendar parser already exists; capture import of calendar files (SPT-004) reuses it and must not build a second one.
 - **Rules and edge cases:**
@@ -31,6 +32,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Event titles in Arabic keep their direction; dates show in the user's calendar setting.
 
 ### ICL-002 Subscriptions and the fetch route
+
 - **Parent / sub-features:** ICL-001.
 - **What it does:** Calendar subscriptions are a device local list with a safe server fetch; the limits matter for any capture feature that reads URLs.
 - **Rules and edge cases:**
@@ -60,6 +62,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** List and notices exist in Arabic.
 
 ### ICL-003 From calendar events to captured items
+
 - **Parent / sub-features:** ICL-001, ICL-002, SPT-004.
 - **What it does:** How one imported event becomes something in the capture inbox without duplicates.
 - **Rules and edge cases:**

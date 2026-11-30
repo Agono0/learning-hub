@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover every gesture and its non gesture alternative. Core accessibility is 16.1.
 
 ### GSM-001 Gesture inventory
+
 - **Parent / sub-features:** GSM-000 gestures. Children GSM-002 to GSM-008.
 - **What it does:** One table lists every gesture, where it works and its alternative.
 - **Rules and edge cases:**
@@ -24,6 +25,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### GSM-002 Drag and drop alternatives
+
 - **Parent / sub-features:** GSM-001.
 - **What it does:** Every drag has a move menu or keyboard way.
 - **Rules and edge cases:**
@@ -45,6 +47,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### GSM-003 Long press and context alternatives
+
 - **Parent / sub-features:** GSM-001.
 - **What it does:** Long press actions are also in a visible menu button.
 - **Rules and edge cases:**
@@ -66,6 +69,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### GSM-004 Pinch and multi finger alternatives
+
 - **Parent / sub-features:** GSM-001.
 - **What it does:** Zoom and rotate have buttons and fields.
 - **Rules and edge cases:**
@@ -87,6 +91,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### GSM-005 Swipe navigation conflicts
+
 - **Parent / sub-features:** GSM-001.
 - **What it does:** Edge swipes do not conflict with system back and reading page turns.
 - **Rules and edge cases:**
@@ -108,6 +113,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### GSM-006 Motion and tilt
+
 - **Parent / sub-features:** GSM-001.
 - **What it does:** No feature requires device motion or tilt.
 - **Rules and edge cases:**
@@ -129,6 +135,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### GSM-007 Switch control and voice control
+
 - **Parent / sub-features:** GSM-001.
 - **What it does:** Controls have names that voice control can say and work with switch scanning.
 - **Rules and edge cases:**
@@ -150,6 +157,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### GSM-008 Gesture tests
+
 - **Parent / sub-features:** GSM-001.
 - **What it does:** Table driven tests that fail when a gesture has no alternative, no keyboard path or no screen reader path.
 - **Rules and edge cases:**
@@ -175,4 +183,3 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Sources:** our design
 - **Baseline:** `[ ]` the table and checker do not exist; target size and roving helpers that other tests reuse exist in `packages/core/src/a11y/wcag.ts` (read).
 - **Arabic and RTL:** no direction-specific behavior.
-

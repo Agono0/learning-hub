@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover screen transitions and motion rules with a reduced motion path. Core accessibility is 16.1.
 
 ### TRN-001 Transition catalog
+
 - **Parent / sub-features:** TRN-000 transitions. Children TRN-002 to TRN-008.
 - **What it does:** A catalog lists each transition, duration and reduced motion version.
 - **Rules and edge cases:**
@@ -24,6 +25,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TRN-002 Screen change focus rules
+
 - **Parent / sub-features:** TRN-001.
 - **What it does:** After a transition focus lands on the new screen heading.
 - **Rules and edge cases:**
@@ -45,6 +47,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TRN-003 Page turn animation
+
 - **Parent / sub-features:** TRN-001.
 - **What it does:** Page turns animate with a setting and instant when reduced.
 - **Rules and edge cases:**
@@ -66,6 +69,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TRN-004 Modal and sheet motion
+
 - **Parent / sub-features:** TRN-001.
 - **What it does:** Sheets slide short distances and respect reduced motion.
 - **Rules and edge cases:**
@@ -87,6 +91,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TRN-005 Loading and progress motion
+
 - **Parent / sub-features:** TRN-001.
 - **What it does:** Spinners have text and stop under reduced motion with a static form.
 - **Rules and edge cases:**
@@ -108,6 +113,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TRN-006 List reorder and drag motion
+
 - **Parent / sub-features:** TRN-001.
 - **What it does:** Reorder shows position without heavy animation.
 - **Rules and edge cases:**
@@ -129,6 +135,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TRN-007 Haptic and motion pairing
+
 - **Parent / sub-features:** TRN-001.
 - **What it does:** Motion cues pair with haptics only when enabled.
 - **Rules and edge cases:**
@@ -150,6 +157,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TRN-008 Motion tests
+
 - **Parent / sub-features:** TRN-001.
 - **What it does:** Tests that motion obeys the real gates: the CSS reduced motion rule, the synchronous JS gate and the stagger limits.
 - **Rules and edge cases:**
@@ -176,4 +184,3 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Sources:** `apps/web/src/lib/motion.tsx`, `apps/web/src/lib/useReducedMotion.ts`, `apps/web/app/globals.css` (about lines 822 to 830) and `apps/web/src/ui/Toast.tsx` (read).
 - **Baseline:** `[~]` the JS gate, the CSS rule and stagger limits exist (verified); the catalog duration tests and focus tests are `[ ]`.
 - **Arabic and RTL:** no direction-specific behavior.
-

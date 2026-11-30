@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover timers, persistence, session log, breaks, timer chips, countdowns and time budgeting. Core mobile is 16.2.
 
 ### TMR-001 Study timer
+
 - **Parent / sub-features:** TMR-000 timers. Children TMR-002 to TMR-008.
 - **What it does:** A simple timer with focus and break lengths, usable by keyboard and screen reader, with no pressure language.
 - **Rules and edge cases:**
@@ -28,6 +29,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TMR-002 Timer survival across restarts
+
 - **Parent / sub-features:** TMR-001.
 - **What it does:** A running timer survives app restart and phone sleep by storing the end instant.
 - **Rules and edge cases:**
@@ -53,6 +55,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TMR-003 Session log
+
 - **Parent / sub-features:** TMR-001.
 - **What it does:** Finished sessions are logged with subject and length, private to the user.
 - **Rules and edge cases:**
@@ -78,6 +81,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TMR-004 Break suggestions
+
 - **Parent / sub-features:** TMR-001.
 - **What it does:** Breaks suggest stretching or water in plain text, never pushing more work.
 - **Rules and edge cases:**
@@ -103,6 +107,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TMR-005 Timer in reading and ink screens
+
 - **Parent / sub-features:** TMR-001.
 - **What it does:** A small timer chip shows in reading and ink screens when running, hidden otherwise.
 - **Rules and edge cases:**
@@ -128,6 +133,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TMR-006 Countdown to a date
+
 - **Parent / sub-features:** TMR-001.
 - **What it does:** A date countdown shows days left to an exam or deadline as a number with text.
 - **Rules and edge cases:**
@@ -153,6 +159,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TMR-007 Time budgeting view
+
 - **Parent / sub-features:** TMR-001.
 - **What it does:** A weekly view compares planned and logged study time per subject.
 - **Rules and edge cases:**
@@ -178,6 +185,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TMR-008 Timer evidence table
+
 - **Parent / sub-features:** TMR-001.
 - **What it does:** A table lists timer features with state and tests.
 - **Rules and edge cases:**

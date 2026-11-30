@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover the /zpd studio, read from `DynamicAssessmentStudio.tsx`, the ZPD engine in core and the page. One test file exists by name for the studio and API. Research names in code comments are claims and are unverified. By reading, not run: the export button makes a false sync claim.
 
 ### DAS-001 Scores the studio feeds the engine
+
 - **Parent / sub-features:** DAS-000 dynamic assessment studio (route /zpd). Children DAS-002, DAS-003.
 - **What it does:** The studio does not measure ability; it feeds fixed numbers to the engine. This entry records which.
 - **Rules and edge cases:**
@@ -31,6 +32,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Typology text, labels and the note need Arabic; numbers use the chosen digits.
 
 ### DAS-002 Studio flow, state and the export button
+
 - **Parent / sub-features:** DAS-001.
 - **What it does:** What the studio keeps, loses and claims.
 - **Rules and edge cases:**
@@ -59,6 +61,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** All studio text is English in the component; it needs Arabic text; scenario content is English (unverified for other languages).
 
 ### DAS-003 Keyboard and screen reader gaps in the studio
+
 - **Parent / sub-features:** DAS-002.
 - **What it does:** How the studio works without a mouse or screen, from a read of the file.
 - **Rules and edge cases:**

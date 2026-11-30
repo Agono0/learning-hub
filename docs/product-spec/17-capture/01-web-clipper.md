@@ -115,6 +115,7 @@ Baseline checked at commit 37105ab. `[x]` exists, `[~]` partial, `[ ]` not built
 - **Arabic and RTL:** tag chips mirror, the property label is translated, and a numeric value uses locale digits.
 
 ### CLP-005 Preview, parse failure and bookmark fallback
+
 - **Parent / sub-features:** CLP-001.
 - **What it does:** What the clipper does today when a page cannot be read, and the preview and fallback the spec wants. Today the extension never reads the page: it sends the URL and the server fetches it.
 - **Rules and edge cases:**
@@ -273,6 +274,7 @@ Baseline checked at commit 37105ab. `[x]` exists, `[~]` partial, `[ ]` not built
 - **Arabic and RTL:** queued Arabic titles render with their direction in the list.
 
 ### CLP-011 Minimum extension permissions and install disclosure
+
 - **Parent / sub-features:** CLP-009, area 11.
 - **What it does:** The real extension permissions today, which are broader than the old text assumed, and the plan to narrow them.
 - **Rules and edge cases:**

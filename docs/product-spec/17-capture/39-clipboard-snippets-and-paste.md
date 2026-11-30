@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover local clipboard history, paste capture, snippets, paste rules, copy as citation, drag in and clipboard tests. Core capture is 17.1 to 17.16.
 
 ### CBH-001 Local clipboard history for capture
+
 - **Parent / sub-features:** CBH-000 clipboard history. Children CBH-002 to CBH-008.
 - **What it does:** An opt in history keeps the last 20 items the user copied inside the app, never reading the system clipboard in the background.
 - **Rules and edge cases:**
@@ -28,6 +29,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CBH-002 Paste as capture
+
 - **Parent / sub-features:** CBH-001.
 - **What it does:** A paste action can turn clipboard text into a capture with a preview.
 - **Rules and edge cases:**
@@ -53,6 +55,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CBH-003 Snippets
+
 - **Parent / sub-features:** CBH-001.
 - **What it does:** Reusable text snippets insert by name or shortcut.
 - **Rules and edge cases:**
@@ -78,6 +81,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CBH-004 Paste formatting rules by field
+
 - **Parent / sub-features:** CBH-001.
 - **What it does:** Each field type defines what paste keeps: plain, basic rich or none.
 - **Rules and edge cases:**
@@ -103,6 +107,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CBH-005 Copy as citation
+
 - **Parent / sub-features:** CBH-001.
 - **What it does:** Copying from the reader can append a citation line by setting.
 - **Rules and edge cases:**
@@ -128,6 +133,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CBH-006 Drag text into the inbox
+
 - **Parent / sub-features:** CBH-001.
 - **What it does:** Text dragged into the composer or inbox creates a capture with its source if known.
 - **Rules and edge cases:**
@@ -153,6 +159,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CBH-007 Clipboard privacy statement
+
 - **Parent / sub-features:** CBH-001.
 - **What it does:** Help states exactly when the clipboard is read or written.
 - **Rules and edge cases:**
@@ -178,6 +185,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CBH-008 Clipboard tests
+
 - **Parent / sub-features:** CBH-001.
 - **What it does:** Tests assert the app never reads the clipboard without a user action.
 - **Rules and edge cases:**

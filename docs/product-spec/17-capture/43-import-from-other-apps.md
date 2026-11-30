@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover importing notes and bookmarks from open or exported formats, never from quarantined products. Core capture is 17.1 to 17.16.
 
 ### SPT-001 Import from plain files
+
 - **Parent / sub-features:** SPT-000 import. Children SPT-002 to SPT-008.
 - **What it does:** Import markdown, text and html files as captures with folders as tags.
 - **Rules and edge cases:**
@@ -25,6 +26,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### SPT-002 Import browser bookmarks
+
 - **Parent / sub-features:** SPT-001.
 - **What it does:** Bookmark exports in the standard html format become link captures.
 - **Rules and edge cases:**
@@ -47,6 +49,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### SPT-003 Import from CSV
+
 - **Parent / sub-features:** SPT-001.
 - **What it does:** CSV with a column mapping creates captures or tasks.
 - **Rules and edge cases:**
@@ -69,6 +72,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### SPT-004 Import calendar files
+
 - **Parent / sub-features:** SPT-001.
 - **What it does:** Standard calendar files create dated items.
 - **Rules and edge cases:**
@@ -91,6 +95,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### SPT-005 Import large archives safely
+
 - **Parent / sub-features:** SPT-001.
 - **What it does:** Large archives are read through a bounded ZIP reader with fixed limits. The earlier proposal of 2 GB and 20000 files is replaced by the limits already in code.
 - **Rules and edge cases:**
@@ -121,6 +126,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Error sentences exist in Arabic; file names stay left to right.
 
 ### SPT-006 Import undo
+
 - **Parent / sub-features:** SPT-001.
 - **What it does:** A whole import can be undone within 7 days.
 - **Rules and edge cases:**
@@ -143,6 +149,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### SPT-007 Import mapping presets
+
 - **Parent / sub-features:** SPT-001.
 - **What it does:** Reusable mappings. The real import already has a mapping layer for note types that lack a template, so presets build on it.
 - **Rules and edge cases:**
@@ -170,6 +177,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Preset names accept Arabic; field names keep their own direction.
 
 ### SPT-008 Import quarantine rule
+
 - **Parent / sub-features:** SPT-001.
 - **What it does:** Spec states that importers for quarantined products are not built here.
 - **Rules and edge cases:**

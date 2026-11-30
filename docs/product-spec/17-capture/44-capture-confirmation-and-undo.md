@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover what the user sees after capturing and how to undo. Core capture is 17.1 to 17.16.
 
 ### ORB-001 Confirmation toast and badge
+
 - **Parent / sub-features:** ORB-000 confirmation. Children ORB-002 to ORB-008.
 - **What it does:** After capture a short confirmation shows the destination and an undo action.
 - **Rules and edge cases:**
@@ -25,6 +26,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### ORB-002 Undo window
+
 - **Parent / sub-features:** ORB-001.
 - **What it does:** Undo deletes the capture and its media if nothing else uses it.
 - **Rules and edge cases:**
@@ -47,6 +49,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### ORB-003 Inbox trash and restore
+
 - **Parent / sub-features:** ORB-001.
 - **What it does:** Deleted captures stay 30 days in a trash list.
 - **Rules and edge cases:**
@@ -69,6 +72,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### ORB-004 Silent capture mode
+
 - **Parent / sub-features:** ORB-001.
 - **What it does:** A setting reduces confirmations for quick repeat capture.
 - **Rules and edge cases:**
@@ -90,6 +94,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### ORB-005 Capture receipts for long items
+
 - **Parent / sub-features:** ORB-001.
 - **What it does:** A receipt for long captures: progress while a big item saves and one final line with size, time and result. No upload progress exists in the app today, so the receipt is built from the timings the client already knows.
 - **Rules and edge cases:**
@@ -119,6 +124,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Receipt text exists in Arabic; sizes and seconds use the chosen digit set.
 
 ### ORB-006 Wrong destination fix
+
 - **Parent / sub-features:** ORB-001.
 - **What it does:** Fix a wrong destination right after capture. Real constraint: a note has one status (`inbox`, `project`, `area`, `resource`, `archive`) and an optional home deck; there is no tag list or course column on notes.
 - **Rules and edge cases:**
@@ -148,6 +154,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Status names exist in Arabic; the menu aligns to the start side.
 
 ### ORB-007 Accessibility of confirmations
+
 - **Parent / sub-features:** ORB-001.
 - **What it does:** The capture confirmation is a toast; this entry fixes what the real toast does and what must change so a confirmation with an Undo action is usable by keyboard and screen reader users.
 - **Rules and edge cases:**
@@ -177,6 +184,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### ORB-008 Confirmation copy list
+
 - **Parent / sub-features:** ORB-001.
 - **What it does:** One copy file holds every capture confirmation text in English and Arabic, with a test that no text is missing or reused for different meanings.
 - **Rules and edge cases:**
@@ -201,4 +209,3 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Sources:** `apps/web/src/ui/Toast.tsx` (read in full) and our design.
 - **Baseline:** `[ ]` no copy file exists; toast call sites use plain strings (verified in `apps/web/src/ui/Toast.tsx` API).
 - **Arabic and RTL:** no direction-specific behavior.
-

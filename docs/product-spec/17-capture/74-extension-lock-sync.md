@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover how the extension gets and keeps the focus lock, read from `sync.ts`, the service worker alarm and the sync test names. Security claims in code comments are the repo's own and the entries say where they were checked by test name only; nothing here was run.
 
 ### XSY-001 Where the focus lock comes from and how far to trust it
+
 - **Parent / sub-features:** XSY-000 extension lock sync. Children XSY-002, XSY-003.
 - **What it does:** The three sources of the lock, in order, and what each one proves.
 - **Rules and edge cases:**
@@ -32,6 +33,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Source phrases and the warning need Arabic.
 
 ### XSY-002 Cached locks, legacy entries and the 4 hour ceiling
+
 - **Parent / sub-features:** XSY-001.
 - **What it does:** How long a lock keeps blocking when no source answers.
 - **Rules and edge cases:**
@@ -61,6 +63,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Popup lines and the help text need Arabic; times use the browser locale and chosen digits.
 
 ### XSY-003 Sync timing, limits and what the user sees when it fails
+
 - **Parent / sub-features:** XSY-001, XSY-002.
 - **What it does:** The numbers that bound each sync, and the silent failures.
 - **Rules and edge cases:**

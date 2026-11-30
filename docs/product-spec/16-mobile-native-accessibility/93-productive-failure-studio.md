@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover the productive failure studio, read from `ProductiveFailureStudio.tsx` and the core engine. Test files exist by name. Research names in repo comments are claims and are unverified. By reading, not run: default inputs inflate the scores and the export button makes a false sync claim.
 
 ### PFS-001 Productive failure scores and their defaults
+
 - **Parent / sub-features:** PFS-000 productive failure studio. Children PFS-002, PFS-003.
 - **What it does:** The formulas, and how the studio's default inputs produce high scores before the learner does anything.
 - **Rules and edge cases:**
@@ -35,6 +36,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Band names, labels and the not started text need Arabic; numbers use the chosen digits.
 
 ### PFS-002 Studio flow, state and the export button
+
 - **Parent / sub-features:** PFS-001.
 - **What it does:** What the studio keeps and what its export button does.
 - **Rules and edge cases:**
@@ -65,6 +67,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** All studio text is English in the component and needs Arabic; typed representations keep their own direction.
 
 ### PFS-003 Two phase order and the learner's honesty
+
 - **Parent / sub-features:** PFS-001, PFS-002.
 - **What it does:** Rules so the screen follows the order that productive failure needs: try first, then see the canonical solution.
 - **Rules and edge cases:**

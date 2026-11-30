@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover checks on captured content so bad data does not enter the library. Core capture is 17.1 to 17.16.
 
 ### VLD-001 Text normalization
+
 - **Parent / sub-features:** VLD-000 validation. Children VLD-002 to VLD-008.
 - **What it does:** Captured text is normalized for whitespace, line endings and Unicode form.
 - **Rules and edge cases:**
@@ -24,6 +25,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### VLD-002 URL validation
+
 - **Parent / sub-features:** VLD-001.
 - **What it does:** Links are parsed, normalized and checked for allowed schemes.
 - **Rules and edge cases:**
@@ -45,6 +47,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### VLD-003 File type sniffing
+
 - **Parent / sub-features:** VLD-001.
 - **What it does:** Files are checked by content, not only name.
 - **Rules and edge cases:**
@@ -66,6 +69,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### VLD-004 Malware safe handling
+
 - **Parent / sub-features:** VLD-001.
 - **What it does:** Files are never executed and are opened by safe viewers only.
 - **Rules and edge cases:**
@@ -87,6 +91,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### VLD-005 Media validation
+
 - **Parent / sub-features:** VLD-001.
 - **What it does:** Audio and images are checked for decodability on capture.
 - **Rules and edge cases:**
@@ -108,6 +113,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### VLD-006 Tag and title rules
+
 - **Parent / sub-features:** VLD-001.
 - **What it does:** Tags and titles have length and character rules with clear messages.
 - **Rules and edge cases:**
@@ -129,6 +135,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### VLD-007 Server schema validation
+
 - **Parent / sub-features:** VLD-001.
 - **What it does:** Server validates every capture field with a schema.
 - **Rules and edge cases:**
@@ -150,10 +157,11 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### VLD-008 Validation tests
+
 - **Parent / sub-features:** VLD-001.
 - **What it does:** Property tests and fixed boundary cases for text normalization and file checks, with real inputs and exact expected outputs.
 - **Rules and edge cases:**
-  1. Fixed cases for VLD-001: '  hello  ' gives 'hello'; 'a\r\nb' and 'a\rb' both give 'a\nb'; 'e' followed by U+0301 gives the single character U+00E9 (NFC); the Arabic word 'مَكْتَبَة' with diacritics stays byte for byte unchanged except NFC (no mark is removed).
+  1. Fixed cases for VLD-001: ' hello ' gives 'hello'; 'a\r\nb' and 'a\rb' both give 'a\nb'; 'e' followed by U+0301 gives the single character U+00E9 (NFC); the Arabic word 'مَكْتَبَة' with diacritics stays byte for byte unchanged except NFC (no mark is removed).
   2. Property: for any random string s, `normalize(normalize(s)) === normalize(s)` (idempotent), checked over 1000 strings from a seeded generator (seed 11) covering Latin, Arabic, CJK, emoji with joiners and lone combining marks.
   3. Property: normalizing never changes the count of Arabic letters (characters in U+0621 to U+064A); the test counts before and after.
   4. Property: normalize never throws and never returns null for input up to 1 MB; a 1 MB string finishes under 100 ms (proposal target).
@@ -177,4 +185,3 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Sources:** our design
 - **Baseline:** `[ ]` normalization is not implemented as a shared function; the nearest existing text folding is `normalizeAnswer` in `packages/core/src/practice/text.ts` (read), which removes diacritics and so must not be reused for capture text.
 - **Arabic and RTL:** no direction-specific behavior.
-

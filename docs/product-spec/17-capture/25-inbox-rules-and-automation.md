@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover rules, conflicts, auto tags, weekly review, quotas, local hooks and folder import. Core capture is 17.1 to 17.16.
 
 ### RLS-001 Inbox rules
+
 - **Parent / sub-features:** RLS-000 rules. Children RLS-002 to RLS-008.
 - **What it does:** Simple rules file new captures by source, tag or words, with a preview before enabling.
 - **Rules and edge cases:**
@@ -28,6 +29,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### RLS-002 Rule conflicts and undo
+
 - **Parent / sub-features:** RLS-001.
 - **What it does:** The app flags rules that conflict and lets the user undo a rule's effect.
 - **Rules and edge cases:**
@@ -53,6 +55,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### RLS-003 Auto tags from patterns
+
 - **Parent / sub-features:** RLS-001.
 - **What it does:** Patterns such as a course code in text add a tag automatically.
 - **Rules and edge cases:**
@@ -78,6 +81,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** pattern matching uses the Arabic fold.
 
 ### RLS-004 Scheduled inbox review
+
 - **Parent / sub-features:** RLS-001.
 - **What it does:** A weekly review prompt lists unfiled items with one tap file.
 - **Rules and edge cases:**
@@ -103,6 +107,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### RLS-005 Capture quotas and fairness
+
 - **Parent / sub-features:** RLS-001.
 - **What it does:** Per user capture limits are stated, and hitting a limit explains what to do.
 - **Rules and edge cases:**
@@ -128,6 +133,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### RLS-006 Webhook free integration hooks
+
 - **Parent / sub-features:** RLS-001.
 - **What it does:** Local only shortcuts and share targets let other apps send captures with no cloud service.
 - **Rules and edge cases:**
@@ -153,6 +159,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### RLS-007 Import from plain folders
+
 - **Parent / sub-features:** RLS-001.
 - **What it does:** A chosen folder of text and Markdown files becomes captures, with a preview.
 - **Rules and edge cases:**
@@ -178,6 +185,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Arabic encodings such as Windows 1256 are detected and tested (unverified).
 
 ### RLS-008 Rule and automation tests
+
 - **Parent / sub-features:** RLS-001.
 - **What it does:** Rules have fixtures covering order, conflicts and undo.
 - **Rules and edge cases:**

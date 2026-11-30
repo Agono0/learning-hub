@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover offline copies of pages, link checks, storage, reader, feed archives, citation, integrity and tests. Core capture is 17.1 to 17.16.
 
 ### WBA-001 Offline copy of a web page
+
 - **Parent / sub-features:** WBA-000 web archive. Children WBA-002 to WBA-008.
 - **What it does:** A captured page can keep an offline copy of its text and images, stored as a single file on the device.
 - **Rules and edge cases:**
@@ -28,6 +29,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### WBA-002 Link rot checks
+
 - **Parent / sub-features:** WBA-001.
 - **What it does:** On request, saved links are checked and dead ones are marked, with the offline copy as backup.
 - **Rules and edge cases:**
@@ -53,6 +55,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### WBA-003 Archive storage management
+
 - **Parent / sub-features:** WBA-001.
 - **What it does:** Archived pages count in usage and can be removed in bulk.
 - **Rules and edge cases:**
@@ -78,6 +81,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### WBA-004 Reader view for archived pages
+
 - **Parent / sub-features:** WBA-001.
 - **What it does:** Archived pages open in the reader with annotations that survive.
 - **Rules and edge cases:**
@@ -103,6 +107,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### WBA-005 Archive of feeds items
+
 - **Parent / sub-features:** WBA-001.
 - **What it does:** Saved feed items can keep an offline copy by rule.
 - **Rules and edge cases:**
@@ -128,6 +133,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### WBA-006 Citation of archived pages
+
 - **Parent / sub-features:** WBA-001.
 - **What it does:** Archived pages cite the capture date as well as the page date.
 - **Rules and edge cases:**
@@ -153,6 +159,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### WBA-007 Archive integrity and size
+
 - **Parent / sub-features:** WBA-001.
 - **What it does:** Archives store a hash so changes or corruption are detected.
 - **Rules and edge cases:**
@@ -178,6 +185,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### WBA-008 Archive tests
+
 - **Parent / sub-features:** WBA-001.
 - **What it does:** Tests cover pages with scripts, large images and broken markup.
 - **Rules and edge cases:**

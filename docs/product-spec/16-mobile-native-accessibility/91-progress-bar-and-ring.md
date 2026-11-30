@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover `ProgressBar` and `ProgressRing`, read from `Progress.tsx` and their call sites. Five call sites pass a percent where a fraction is expected (by reading, not run). No test file was found by name.
 
 ### BRP-001 Progress bar contract and value scale
+
 - **Parent / sub-features:** BRP-000 progress display. Children BRP-002, BRP-003.
 - **What it does:** What `ProgressBar` takes and how its callers get the scale wrong in 5 places.
 - **Rules and edge cases:**
@@ -31,6 +32,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** The number beside the bar uses the chosen digits; the fill grows from the right in right to left (see BRP-003).
 
 ### BRP-002 Progress ring and its names
+
 - **Parent / sub-features:** BRP-001.
 - **What it does:** What `ProgressRing` shows and where it is named.
 - **Rules and edge cases:**
@@ -59,6 +61,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Percent text uses the chosen digits and a percent sign placed by locale; the ring starts at the top and runs clockwise in both directions (a ring is not mirrored).
 
 ### BRP-003 Direction, color and motion of progress
+
 - **Parent / sub-features:** BRP-001, BRP-002.
 - **What it does:** Visual rules that the bar and ring do not meet yet.
 - **Rules and edge cases:**

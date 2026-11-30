@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover ink regions: pages split into zones for writing, diagrams and text. Core reading is 18.4.
 
 ### ZNE-001 Region marking on ink pages
+
 - **Parent / sub-features:** ZNE-000 ink zones. Children ZNE-002 to ZNE-008.
 - **What it does:** Users mark rectangular regions with a label.
 - **Rules and edge cases:**
@@ -24,6 +25,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### ZNE-002 Region types
+
 - **Parent / sub-features:** ZNE-001.
 - **What it does:** Types: text, diagram, math, figure, margin note.
 - **Rules and edge cases:**
@@ -45,6 +47,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### ZNE-003 Region search and jump
+
 - **Parent / sub-features:** ZNE-001.
 - **What it does:** Search jumps to a region by label or recognized text.
 - **Rules and edge cases:**
@@ -66,6 +69,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### ZNE-004 Region export
+
 - **Parent / sub-features:** ZNE-001.
 - **What it does:** Regions export as images with captions.
 - **Rules and edge cases:**
@@ -87,6 +91,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### ZNE-005 Region links to notes
+
 - **Parent / sub-features:** ZNE-001.
 - **What it does:** A region can link to a typed note.
 - **Rules and edge cases:**
@@ -108,6 +113,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### ZNE-006 Auto region suggestions
+
 - **Parent / sub-features:** ZNE-001.
 - **What it does:** Suggested regions from ink spacing, on device and optional.
 - **Rules and edge cases:**
@@ -129,6 +135,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### ZNE-007 Regions on tablets and pen
+
 - **Parent / sub-features:** ZNE-001.
 - **What it does:** Pen friendly handles and snapping.
 - **Rules and edge cases:**
@@ -150,6 +157,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### ZNE-008 Region tests
+
 - **Parent / sub-features:** ZNE-001.
 - **What it does:** Named tests for region marks on ink pages: storage, search, export and undo, with exact coordinates and expected outputs.
 - **Rules and edge cases:**
@@ -175,4 +183,3 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Sources:** our design
 - **Baseline:** `[ ]` region functions do not exist; the ink canvas is `apps/web/src/ui/InkPad.tsx` (read) which has no region support.
 - **Arabic and RTL:** no direction-specific behavior.
-

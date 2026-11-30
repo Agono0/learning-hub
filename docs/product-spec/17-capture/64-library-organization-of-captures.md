@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover folders, tags and views used to keep filed captures tidy. Core capture is 17.1 to 17.16.
 
 ### LBR-001 Tags with hierarchy
+
 - **Parent / sub-features:** LBR-000 organization. Children LBR-002 to LBR-008.
 - **What it does:** Tags can nest with a path like course/topic.
 - **Rules and edge cases:**
@@ -24,6 +25,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### LBR-002 Collections
+
 - **Parent / sub-features:** LBR-001.
 - **What it does:** Manual collections hold captures independent of tags.
 - **Rules and edge cases:**
@@ -45,6 +47,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### LBR-003 Smart views
+
 - **Parent / sub-features:** LBR-001.
 - **What it does:** Saved filters appear as views in the sidebar.
 - **Rules and edge cases:**
@@ -66,6 +69,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### LBR-004 Pinning and favorites
+
 - **Parent / sub-features:** LBR-001.
 - **What it does:** Pin captures to the top of a view.
 - **Rules and edge cases:**
@@ -87,6 +91,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### LBR-005 Archive and restore
+
 - **Parent / sub-features:** LBR-001.
 - **What it does:** Archive hides captures from default views.
 - **Rules and edge cases:**
@@ -108,6 +113,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### LBR-006 Rename and merge tags safely
+
 - **Parent / sub-features:** LBR-001.
 - **What it does:** Preview before merging with counts.
 - **Rules and edge cases:**
@@ -129,6 +135,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### LBR-007 Library statistics
+
 - **Parent / sub-features:** LBR-001.
 - **What it does:** Plain counts by course, tag, type.
 - **Rules and edge cases:**
@@ -150,6 +157,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### LBR-008 Organization tests
+
 - **Parent / sub-features:** LBR-001.
 - **What it does:** Named test cases for the capture library hierarchy, merge, views and sync, with real inputs and expected results.
 - **Rules and edge cases:**
@@ -174,4 +182,3 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Sources:** our design
 - **Baseline:** `[ ]` none of these functions exist; the merge and sync model they rely on is in `packages/db/src/sync.ts` (read).
 - **Arabic and RTL:** no direction-specific behavior.
-

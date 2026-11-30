@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover first use of the reader: a sample, hints and defaults. Core reading is 18.4.
 
 ### WLC-001 Sample document
+
 - **Parent / sub-features:** WLC-000 first reading. Children WLC-002 to WLC-008.
 - **What it does:** A short bundled sample teaches the reader controls.
 - **Rules and edge cases:**
@@ -24,6 +25,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### WLC-002 Hints on first use
+
 - **Parent / sub-features:** WLC-001.
 - **What it does:** Short hints appear once per control with a way to turn them off.
 - **Rules and edge cases:**
@@ -45,6 +47,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### WLC-003 Default reading settings
+
 - **Parent / sub-features:** WLC-001.
 - **What it does:** Defaults follow system theme, text size and language.
 - **Rules and edge cases:**
@@ -66,6 +69,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### WLC-004 Open a first file
+
 - **Parent / sub-features:** WLC-001.
 - **What it does:** Clear paths for adding a first file: picker, share, capture.
 - **Rules and edge cases:**
@@ -87,6 +91,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### WLC-005 Accessibility setup at first reading
+
 - **Parent / sub-features:** WLC-001.
 - **What it does:** A screen offers contrast, text size and motion choices.
 - **Rules and edge cases:**
@@ -108,6 +113,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### WLC-006 Empty states in the reader
+
 - **Parent / sub-features:** WLC-001.
 - **What it does:** Empty libraries and empty notes have useful guidance.
 - **Rules and edge cases:**
@@ -129,6 +135,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### WLC-007 Reader tour on demand
+
 - **Parent / sub-features:** WLC-001.
 - **What it does:** A tour can be replayed from help.
 - **Rules and edge cases:**
@@ -150,6 +157,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### WLC-008 First reading tests
+
 - **Parent / sub-features:** WLC-001.
 - **What it does:** Tests for first use flows.
 - **Rules and edge cases:**

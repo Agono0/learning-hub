@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover local capture storage, quotas, conflict rules and cleanup. Core capture is 17.1 to 17.16.
 
 ### OFL-001 Local capture store
+
 - **Parent / sub-features:** OFL-000 offline capture. Children OFL-002 to OFL-008.
 - **What it does:** Captures are written to local storage first, then synced.
 - **Rules and edge cases:**
@@ -28,6 +29,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### OFL-002 Storage quota and warnings
+
 - **Parent / sub-features:** OFL-001.
 - **What it does:** The app tracks capture storage and warns at 80 percent of the quota.
 - **Rules and edge cases:**
@@ -53,6 +55,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### OFL-003 Upload order and retry
+
 - **Parent / sub-features:** OFL-001.
 - **What it does:** Uploads go oldest first with small items before large media.
 - **Rules and edge cases:**
@@ -78,6 +81,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### OFL-004 Duplicate detection on retry
+
 - **Parent / sub-features:** OFL-001.
 - **What it does:** A retried capture never creates a second record. Sync already collapses exact duplicates in `quick_captures`; this entry adds a client id so a retried upload is idempotent before sync runs.
 - **Rules and edge cases:**
@@ -105,6 +109,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### OFL-005 Conflicts on edited captures
+
 - **Parent / sub-features:** OFL-001.
 - **What it does:** When the same capture is edited on two devices, sync merges it without losing text, using the existing merge result counts and natural keys, and shows a conflict list for what it cannot merge.
 - **Rules and edge cases:**
@@ -132,6 +137,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### OFL-006 Cleanup of synced local media
+
 - **Parent / sub-features:** OFL-001.
 - **What it does:** Free space by removing local copies of media that are already synced, with the synced copy kept. Today the app has no local media store; the only local copies are service worker caches, so this entry fixes the rules for cleanup of those and of the future capture store.
 - **Rules and edge cases:**
@@ -161,6 +167,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Sizes and counts use the chosen digit set; the confirm text exists in Arabic.
 
 ### OFL-007 Airplane mode drills
+
 - **Parent / sub-features:** OFL-001.
 - **What it does:** Airplane mode drills: a scripted offline test of capture and review, with the exact results expected from the real service worker.
 - **Rules and edge cases:**
@@ -191,6 +198,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Run drills 1 and 2 with the Arabic UI and check the offline page text is right to left.
 
 ### OFL-008 Offline capture status screen
+
 - **Parent / sub-features:** OFL-001.
 - **What it does:** One screen lists every capture still on this device with its state, why it is waiting and what the user can do, built on the outbox of SWK-002 and the error taxonomy of RTY-001.
 - **Rules and edge cases:**
@@ -219,4 +227,3 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Sources:** `apps/web/public/sw.js` and `packages/core/src/errors/index.ts` (read); our design for the outbox.
 - **Baseline:** `[ ]` no outbox or status screen exists (`apps/web/public/sw.js` queues nothing, verified); the error copy it shows exists (verified).
 - **Arabic and RTL:** no direction-specific behavior.
-

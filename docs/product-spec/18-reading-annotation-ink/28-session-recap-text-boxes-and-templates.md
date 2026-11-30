@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover recaps, next steps, color sets, text boxes, stamps, page templates and merge. Core annotation is 18.3.
 
 ### TRK-001 Reading session recap
+
 - **Parent / sub-features:** TRK-000 session recap. Children TRK-002 to TRK-008.
 - **What it does:** At the end of a reading session a short recap lists what was read, marked and left open.
 - **Rules and edge cases:**
@@ -28,6 +29,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TRK-002 Next step suggestions
+
 - **Parent / sub-features:** TRK-001.
 - **What it does:** After a session the app offers one next step: turn highlights into prompts, or continue.
 - **Rules and edge cases:**
@@ -53,6 +55,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TRK-003 Annotation color and tag sets
+
 - **Parent / sub-features:** TRK-001.
 - **What it does:** Users define a small set of highlight colors with names and meanings.
 - **Rules and edge cases:**
@@ -78,6 +81,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** default names exist in both languages.
 
 ### TRK-004 Typed text boxes on pages
+
 - **Parent / sub-features:** TRK-001.
 - **What it does:** Text boxes can be placed on PDFs and ink pages with font size, color and alignment.
 - **Rules and edge cases:**
@@ -103,6 +107,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** text boxes take the paragraph direction; alignment start follows direction.
 
 ### TRK-005 Stamps and stickers
+
 - **Parent / sub-features:** TRK-001.
 - **What it does:** A small set of stamps (check, question, star, arrow) can be placed on pages.
 - **Rules and edge cases:**
@@ -128,6 +133,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TRK-006 Page templates for notes
+
 - **Parent / sub-features:** TRK-001.
 - **What it does:** Ink pages choose from blank, ruled, grid, dotted and Cornell layouts.
 - **Rules and edge cases:**
@@ -153,6 +159,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** margin lines for Cornell mirror on RTL pages.
 
 ### TRK-007 Annotation shortcuts for fast marking
+
 - **Parent / sub-features:** TRK-001.
 - **What it does:** Keys apply the last used color and kind to the selection in one action.
 - **Rules and edge cases:**
@@ -178,6 +185,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TRK-008 Annotation conflicts across devices
+
 - **Parent / sub-features:** TRK-001.
 - **What it does:** Two devices annotating the same text merge both, and duplicates are flagged for cleanup.
 - **Rules and edge cases:**

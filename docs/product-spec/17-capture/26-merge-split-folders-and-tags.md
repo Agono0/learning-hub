@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover merging, splitting, folders, tag management, archive, note links and bulk history. Core capture is 17.1 to 17.16.
 
 ### MSC-001 Merge captures
+
 - **Parent / sub-features:** MSC-000 organizing. Children MSC-002 to MSC-008.
 - **What it does:** Several captures can be merged into one note, with sources listed.
 - **Rules and edge cases:**
@@ -28,6 +29,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### MSC-002 Split a capture
+
 - **Parent / sub-features:** MSC-001.
 - **What it does:** A long capture can be split at chosen points into several.
 - **Rules and edge cases:**
@@ -53,6 +55,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** split points respect bidi runs.
 
 ### MSC-003 Folders and courses for captures
+
 - **Parent / sub-features:** MSC-001.
 - **What it does:** Captures file into courses and nested folders up to three levels.
 - **Rules and edge cases:**
@@ -78,6 +81,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** tree indentation mirrors.
 
 ### MSC-004 Tags management
+
 - **Parent / sub-features:** MSC-001.
 - **What it does:** Tags can be renamed, merged and deleted from one page with counts.
 - **Rules and edge cases:**
@@ -103,6 +107,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** tag matching uses the Arabic fold.
 
 ### MSC-005 Archive
+
 - **Parent / sub-features:** MSC-001.
 - **What it does:** Archived captures leave the inbox but stay searchable.
 - **Rules and edge cases:**
@@ -128,6 +133,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### MSC-006 Link between notes
+
 - **Parent / sub-features:** MSC-001.
 - **What it does:** Notes can link to other notes with a double bracket syntax and show backlinks.
 - **Rules and edge cases:**
@@ -153,6 +159,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** link titles keep their direction in the picker.
 
 ### MSC-007 Bulk edit history
+
 - **Parent / sub-features:** MSC-001.
 - **What it does:** Bulk operations log what changed and offer undo for 24 hours.
 - **Rules and edge cases:**
@@ -178,6 +185,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### MSC-008 Organizing evidence table
+
 - **Parent / sub-features:** MSC-001.
 - **What it does:** A table of organizing features with verification state and next step.
 - **Rules and edge cases:**

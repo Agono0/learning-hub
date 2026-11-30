@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover haptic and sound cues and their settings. Core accessibility is 16.1.
 
 ### HGT-001 Haptic cue set
+
 - **Parent / sub-features:** HGT-000 haptics. Children HGT-002 to HGT-008.
 - **What it does:** The haptic cue set that exists today, with its exact patterns, and the gaps in it.
 - **Rules and edge cases:**
@@ -31,6 +32,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Cues do not depend on language.
 
 ### HGT-002 Sound cue set
+
 - **Parent / sub-features:** HGT-001.
 - **What it does:** Optional sounds for capture and timer end.
 - **Rules and edge cases:**
@@ -52,6 +54,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### HGT-003 Haptics on ink and pen
+
 - **Parent / sub-features:** HGT-001.
 - **What it does:** Pen tools give light feedback on tool change and snapping.
 - **Rules and edge cases:**
@@ -73,6 +76,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### HGT-004 Haptics with screen readers
+
 - **Parent / sub-features:** HGT-001.
 - **What it does:** Cues avoid clashing with screen reader speech.
 - **Rules and edge cases:**
@@ -94,6 +98,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### HGT-005 Timer and reminder alerts
+
 - **Parent / sub-features:** HGT-001.
 - **What it does:** Alerts for timers and reminders let the user pick vibration, sound or banner, and always obey the same gate that decides quiet hours, do not disturb and the daily cap.
 - **Rules and edge cases:**
@@ -121,6 +126,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### HGT-006 Deaf and hard of hearing equivalents
+
 - **Parent / sub-features:** HGT-001.
 - **What it does:** Every sound has a visual or text twin.
 - **Rules and edge cases:**
@@ -142,6 +148,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### HGT-007 Settings page for feedback
+
 - **Parent / sub-features:** HGT-001.
 - **What it does:** The feedback settings page. Today only one switch exists, for haptics; sounds and alerts have no switch here.
 - **Rules and edge cases:**
@@ -170,6 +177,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Labels exist in Arabic; the switch mirrors in right to left with its description on the start side.
 
 ### HGT-008 Feedback tests
+
 - **Parent / sub-features:** HGT-001.
 - **What it does:** Named tests proving every haptic or sound cue has a text or visual twin and that the off setting is silent.
 - **Rules and edge cases:**
@@ -195,4 +203,3 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Sources:** our design
 - **Baseline:** `[ ]` cue functions do not exist; the permission style of detection that never throws is in `apps/web/src/platform/permissions.ts` (read).
 - **Arabic and RTL:** no direction-specific behavior.
-

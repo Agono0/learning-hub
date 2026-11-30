@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover how users find and understand accessibility settings. Core accessibility is 16.1.
 
 ### DPT-001 Accessibility settings home
+
 - **Parent / sub-features:** DPT-000 settings discoverability. Children DPT-002 to DPT-008.
 - **What it does:** One page groups all accessibility settings with a short intro.
 - **Rules and edge cases:**
@@ -24,6 +25,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### DPT-002 Settings search covers synonyms
+
 - **Parent / sub-features:** DPT-001.
 - **What it does:** Search finds settings by common words like big text or dark.
 - **Rules and edge cases:**
@@ -45,6 +47,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### DPT-003 Per setting explanation
+
 - **Parent / sub-features:** DPT-001.
 - **What it does:** Each setting has a one line effect and a preview where practical.
 - **Rules and edge cases:**
@@ -66,6 +69,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### DPT-004 Quick access panel
+
 - **Parent / sub-features:** DPT-001.
 - **What it does:** A quick panel in the reader toggles the five most used options.
 - **Rules and edge cases:**
@@ -87,6 +91,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### DPT-005 Profiles of settings
+
 - **Parent / sub-features:** DPT-001.
 - **What it does:** Save a set of settings as a profile and switch fast.
 - **Rules and edge cases:**
@@ -108,6 +113,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### DPT-006 Follow system settings
+
 - **Parent / sub-features:** DPT-001.
 - **What it does:** Settings can follow system values or override them with a clear label.
 - **Rules and edge cases:**
@@ -129,6 +135,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### DPT-007 Change summary
+
 - **Parent / sub-features:** DPT-001.
 - **What it does:** After changing settings a summary shows what changed with undo.
 - **Rules and edge cases:**
@@ -150,6 +157,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### DPT-008 Discoverability tests
+
 - **Parent / sub-features:** DPT-001.
 - **What it does:** Registry based tests that fail the build when a setting cannot be found by search or reached by keyboard.
 - **Rules and edge cases:**
@@ -174,4 +182,3 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Sources:** our design
 - **Baseline:** `[ ]` the settings registry and these tests do not exist yet.
 - **Arabic and RTL:** no direction-specific behavior.
-

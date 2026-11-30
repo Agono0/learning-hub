@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover how the interface shows busy, paused and offline states. Core accessibility is 16.1.
 
 ### HLD-001 State vocabulary
+
 - **Parent / sub-features:** HLD-000 busy states. Children HLD-002 to HLD-008.
 - **What it does:** A fixed set of states with names, icons and text: syncing, paused, offline, error, done.
 - **Rules and edge cases:**
@@ -24,6 +25,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### HLD-002 Offline banner
+
 - **Parent / sub-features:** HLD-001.
 - **What it does:** An offline banner states what still works and what waits.
 - **Rules and edge cases:**
@@ -45,6 +47,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### HLD-003 Paused sync state
+
 - **Parent / sub-features:** HLD-001.
 - **What it does:** Sync can be paused by the user with a visible state and a resume action.
 - **Rules and edge cases:**
@@ -66,6 +69,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### HLD-004 Skeletons and loading
+
 - **Parent / sub-features:** HLD-001.
 - **What it does:** Loading placeholders have text equivalents and time limits.
 - **Rules and edge cases:**
@@ -87,6 +91,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### HLD-005 Error states with recovery
+
 - **Parent / sub-features:** HLD-001.
 - **What it does:** Every error screen offers a next step.
 - **Rules and edge cases:**
@@ -108,6 +113,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### HLD-006 Read only and permission states
+
 - **Parent / sub-features:** HLD-001.
 - **What it does:** Read only states explain why and how to change.
 - **Rules and edge cases:**
@@ -129,6 +135,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### HLD-007 Low power and data saver
+
 - **Parent / sub-features:** HLD-001.
 - **What it does:** The app respects low power and data saver and says so.
 - **Rules and edge cases:**
@@ -150,6 +157,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### HLD-008 State tests
+
 - **Parent / sub-features:** HLD-001.
 - **What it does:** Render tests for each state in the HLD-001 vocabulary, starting with the offline banner that exists today.
 - **Rules and edge cases:**
@@ -174,4 +182,3 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Sources:** `apps/web/src/ui/Toast.tsx` and `apps/web/src/ui/OfflineBanner.tsx` (read).
 - **Baseline:** `[~]` offline banner exists (`apps/web/src/ui/OfflineBanner.tsx`, verified); the other states and tests are `[ ]`.
 - **Arabic and RTL:** no direction-specific behavior.
-

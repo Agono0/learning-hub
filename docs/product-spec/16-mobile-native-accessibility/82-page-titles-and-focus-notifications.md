@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover page titles (WCAG 2.4.2), the tracked tab title and Max Focus notifications, grounded in `apps/web/app/layout.tsx`, `apps/web/src/lib/use-tracked-title.ts`, `packages/core/src/tasks/work-context.ts` and `apps/web/src/lib/use-max-focus-notifier.tsx` (read).
 
 ### PGT-001 Page titles on every screen
+
 - **Parent / sub-features:** PGT-000 titles. Children PGT-002, PGT-003.
 - **What it does:** Each page needs its own title (WCAG 2.4.2); today almost all pages share one.
 - **Rules and edge cases:**
@@ -30,6 +31,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Arabic titles use the Arabic page name first and the app name last; direction follows the page language.
 
 ### PGT-002 The tracked tab title
+
 - **Parent / sub-features:** PGT-001.
 - **What it does:** The tab title can show tracked task time; the hook exists but no screen uses it, and its update rule would be stale.
 - **Rules and edge cases:**
@@ -58,6 +60,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Time units in the title follow the language setting.
 
 ### PGT-003 Max Focus notifications and accessibility
+
 - **Parent / sub-features:** PGT-001, FNL-001.
 - **What it does:** The Max Focus lock sends two notifications; they must be understandable without sight and honest about the exit rule.
 - **Rules and edge cases:**

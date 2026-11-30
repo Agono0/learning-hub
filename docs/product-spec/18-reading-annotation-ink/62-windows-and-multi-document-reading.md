@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover side by side reading, comparison and linked views. Core reading is 18.4.
 
 ### WDW-001 Side by side documents
+
 - **Parent / sub-features:** WDW-000 multi document. Children WDW-002 to WDW-008.
 - **What it does:** Two documents open side by side with independent scroll.
 - **Rules and edge cases:**
@@ -24,6 +25,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### WDW-002 Linked scrolling
+
 - **Parent / sub-features:** WDW-001.
 - **What it does:** An option links scroll positions by page or by heading.
 - **Rules and edge cases:**
@@ -45,6 +47,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### WDW-003 Compare two versions
+
 - **Parent / sub-features:** WDW-001.
 - **What it does:** Two versions of a text are compared with simple differences.
 - **Rules and edge cases:**
@@ -66,6 +69,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### WDW-004 Copy between documents
+
 - **Parent / sub-features:** WDW-001.
 - **What it does:** Quotes copy across panes with source kept.
 - **Rules and edge cases:**
@@ -87,6 +91,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### WDW-005 Tabs for documents
+
 - **Parent / sub-features:** WDW-001.
 - **What it does:** Tabs hold open documents with a limit.
 - **Rules and edge cases:**
@@ -108,6 +113,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### WDW-006 Window state restore
+
 - **Parent / sub-features:** WDW-001.
 - **What it does:** Window layout and positions restore after restart.
 - **Rules and edge cases:**
@@ -129,6 +135,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### WDW-007 Tablet multitasking
+
 - **Parent / sub-features:** WDW-001.
 - **What it does:** Support split screen and slide over on tablets.
 - **Rules and edge cases:**
@@ -150,6 +157,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### WDW-008 Multi document tests
+
 - **Parent / sub-features:** WDW-001.
 - **What it does:** Named tests for side by side reading: layout widths, linked scroll, restore and keyboard access, with exact numbers.
 - **Rules and edge cases:**
@@ -176,4 +184,3 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Sources:** our design
 - **Baseline:** `[ ]` side by side reading does not exist; no reader layout code was found under `apps/web/src/ui` in the component list read.
 - **Arabic and RTL:** no direction-specific behavior.
-

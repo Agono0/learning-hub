@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover the desktop menu, window state, tray, file open, hotkey and updates. Core desktop is 16.3.
 
 ### WNM-001 Desktop menu bar and commands
+
 - **Parent / sub-features:** WNM-000 desktop shell. Children WNM-002 to WNM-008.
 - **What it does:** The desktop app has a native menu bar with every main command and its shortcut.
 - **Rules and edge cases:**
@@ -28,6 +29,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### WNM-002 Window state and restore
+
 - **Parent / sub-features:** WNM-001.
 - **What it does:** Window size, position and open documents are restored on launch, and an off screen window is brought back.
 - **Rules and edge cases:**
@@ -53,6 +55,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### WNM-003 Tray and background behavior
+
 - **Parent / sub-features:** WNM-001.
 - **What it does:** Closing the window can hide the app to the tray for reminders, with a clear sign and a quit item.
 - **Rules and edge cases:**
@@ -78,6 +81,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### WNM-004 File associations and open with
+
 - **Parent / sub-features:** WNM-001.
 - **What it does:** The desktop app can open supported files from the OS and send them to ingest.
 - **Rules and edge cases:**
@@ -103,6 +107,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### WNM-005 Global quick capture hotkey
+
 - **Parent / sub-features:** WNM-001.
 - **What it does:** A system wide shortcut opens a small capture window from any app.
 - **Rules and edge cases:**
@@ -128,6 +133,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### WNM-006 Auto update on desktop
+
 - **Parent / sub-features:** WNM-001.
 - **What it does:** Updates are checked on launch and installed on user choice, with release notes and rollback.
 - **Rules and edge cases:**
@@ -153,6 +159,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### WNM-007 Accessibility on desktop
+
 - **Parent / sub-features:** WNM-001.
 - **What it does:** The desktop shell passes keyboard, screen reader and high contrast checks on its three platforms.
 - **Rules and edge cases:**
@@ -178,6 +185,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### WNM-008 Desktop crash and log handling
+
 - **Parent / sub-features:** WNM-001.
 - **What it does:** Crashes write a local report without content and offer to open the folder.
 - **Rules and edge cases:**

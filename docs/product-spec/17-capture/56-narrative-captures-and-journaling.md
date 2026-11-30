@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover a daily journal style capture and reflection prompts. Core capture is 17.1 to 17.16.
 
 ### NRT-001 Daily note
+
 - **Parent / sub-features:** NRT-000 journal. Children NRT-002 to NRT-008.
 - **What it does:** One note per day opens by default for quick writing.
 - **Rules and edge cases:**
@@ -24,6 +25,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### NRT-002 Prompts for reflection
+
 - **Parent / sub-features:** NRT-001.
 - **What it does:** Optional prompts such as what did I learn today.
 - **Rules and edge cases:**
@@ -45,6 +47,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### NRT-003 Mood and energy tags
+
 - **Parent / sub-features:** NRT-001.
 - **What it does:** Optional simple tags with text labels.
 - **Rules and edge cases:**
@@ -66,6 +69,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### NRT-004 Journal privacy lock
+
 - **Parent / sub-features:** NRT-001.
 - **What it does:** Journal can require device unlock to open.
 - **Rules and edge cases:**
@@ -87,6 +91,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### NRT-005 Calendar view of notes
+
 - **Parent / sub-features:** NRT-001.
 - **What it does:** A month view shows days with notes.
 - **Rules and edge cases:**
@@ -108,6 +113,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### NRT-006 Weekly reflection
+
 - **Parent / sub-features:** NRT-001.
 - **What it does:** A weekly page gathers daily notes for a short review.
 - **Rules and edge cases:**
@@ -129,6 +135,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### NRT-007 Journal export
+
 - **Parent / sub-features:** NRT-001.
 - **What it does:** Export journal as markdown files by date.
 - **Rules and edge cases:**
@@ -150,6 +157,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### NRT-008 On this day
+
 - **Parent / sub-features:** NRT-001.
 - **What it does:** A view shows past entries on the same date.
 - **Rules and edge cases:**

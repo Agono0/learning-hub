@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover handling many captures at once with clear limits. Core capture is 17.1 to 17.16.
 
 ### PWR-001 Bulk add from a list of links
+
 - **Parent / sub-features:** PWR-000 bulk. Children PWR-002 to PWR-008.
 - **What it does:** Paste many links to create captures in one step.
 - **Rules and edge cases:**
@@ -24,6 +25,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### PWR-002 Bulk tag and move
+
 - **Parent / sub-features:** PWR-001.
 - **What it does:** Apply tags or course to many captures.
 - **Rules and edge cases:**
@@ -45,6 +47,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### PWR-003 Bulk rename and retitle
+
 - **Parent / sub-features:** PWR-001.
 - **What it does:** Rename with patterns and a preview.
 - **Rules and edge cases:**
@@ -66,6 +69,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### PWR-004 Folder watch import
+
 - **Parent / sub-features:** PWR-001.
 - **What it does:** A watched folder imports new files on desktop.
 - **Rules and edge cases:**
@@ -87,6 +91,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### PWR-005 Email forward capture
+
 - **Parent / sub-features:** PWR-001.
 - **What it does:** Not built: capture by email is out of scope; the spec states why.
 - **Rules and edge cases:**
@@ -108,6 +113,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### PWR-006 Saved searches as bulk targets
+
 - **Parent / sub-features:** PWR-001.
 - **What it does:** Run an action over a saved search.
 - **Rules and edge cases:**
@@ -129,6 +135,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### PWR-007 Bulk export selection
+
 - **Parent / sub-features:** PWR-001.
 - **What it does:** Export the selected captures only.
 - **Rules and edge cases:**
@@ -150,6 +157,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### PWR-008 Bulk operation safety rules
+
 - **Parent / sub-features:** PWR-001.
 - **What it does:** All bulk ops show count, allow undo and cap size.
 - **Rules and edge cases:**

@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover the device local recent searches in the command palette, grounded in `apps/web/src/lib/recent-searches.ts`, `apps/web/src/components/CommandPalette.tsx` and `apps/web/tests/search-palette.test.ts` (read).
 
 ### RCN-001 Recent searches store
+
 - **Parent / sub-features:** RCN-000 command palette recents. Children RCN-002, RCN-003.
 - **What it does:** The palette remembers the last few queries on this device only.
 - **Rules and edge cases:**
@@ -30,6 +31,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Arabic queries are stored as typed; the length check counts characters, not bytes.
 
 ### RCN-002 Palette recents list behavior
+
 - **Parent / sub-features:** RCN-001.
 - **What it does:** How the recents show inside the command palette.
 - **Rules and edge cases:**
@@ -58,6 +60,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Section and row labels in Arabic; the list is right aligned and the clock icon sits on the start side.
 
 ### RCN-003 Search privacy and the empty states
+
 - **Parent / sub-features:** RCN-001, RCN-002.
 - **What it does:** What the palette says when there is nothing to show, and what stays private.
 - **Rules and edge cases:**

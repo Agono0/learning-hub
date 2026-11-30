@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover receiving shares, share targets, app intents and quick actions on mobile and desktop. Core capture is 17.1 to 17.16.
 
 ### SNB-001 Receive from the system share sheet
+
 - **Parent / sub-features:** SNB-000 share intake. Children SNB-002 to SNB-008.
 - **What it does:** The app appears in the share sheet for text, links, images, PDFs and audio.
 - **Rules and edge cases:**
@@ -28,6 +29,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### SNB-002 Share target choose course and tags
+
 - **Parent / sub-features:** SNB-001.
 - **What it does:** The share confirm screen lets the user pick course and tags quickly.
 - **Rules and edge cases:**
@@ -53,6 +55,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### SNB-003 Multiple items in one share
+
 - **Parent / sub-features:** SNB-001.
 - **What it does:** Sharing several items makes one capture each and one batch result.
 - **Rules and edge cases:**
@@ -78,6 +81,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### SNB-004 Quick actions and app intents
+
 - **Parent / sub-features:** SNB-001.
 - **What it does:** Home screen quick actions start a text, photo or voice capture.
 - **Rules and edge cases:**
@@ -103,6 +107,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### SNB-005 Share out from the app
+
 - **Parent / sub-features:** SNB-001.
 - **What it does:** Share out of the app: the only share-out today is the Arena run summary copied to the clipboard as plain text. A note, quote or citation share follows the same pattern first (copy text), then the system sheet where the browser supports it.
 - **Rules and edge cases:**
@@ -132,6 +137,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Shared text keeps its own direction; join with a newline, not a middle dot, in Arabic output (the verified Arena text uses a middle dot).
 
 ### SNB-006 Shared item errors and recovery
+
 - **Parent / sub-features:** SNB-001.
 - **What it does:** Shared items that fail to land must stay visible and recoverable. The share target itself does not exist yet, so this entry sets the failure list the target needs.
 - **Rules and edge cases:**
@@ -162,6 +168,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Reason sentences exist in Arabic; the badge uses Arabic-Indic digits when that setting is on.
 
 ### SNB-007 Desktop drag and drop and protocol links
+
 - **Parent / sub-features:** SNB-001.
 - **What it does:** Desktop accepts dropped files and links using a custom protocol for capture.
 - **Rules and edge cases:**
@@ -187,6 +194,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### SNB-008 Share intake tests
+
 - **Parent / sub-features:** SNB-001.
 - **What it does:** Named tests for share intake of six content types, batches, error paths and the signed out queue, with fixtures and expected captures.
 - **Rules and edge cases:**
@@ -214,4 +222,3 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Sources:** our design
 - **Baseline:** `[ ]` share intake does not exist; the capture payload builders it feeds are in `apps/extension/src/capture.ts` (read) and the quick capture table in `packages/db/src/repos/power-tools.ts` (read).
 - **Arabic and RTL:** no direction-specific behavior.
-

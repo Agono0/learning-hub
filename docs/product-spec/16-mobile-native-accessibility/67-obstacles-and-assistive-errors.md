@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover reducing steps, memory load and confusion in key flows. Core accessibility is 16.1.
 
 ### OBS-001 Steps per task budget
+
 - **Parent / sub-features:** OBS-000 cognitive load. Children OBS-002 to OBS-008.
 - **What it does:** Core tasks have a step budget: capture in 2 taps, file in 3 (proposal).
 - **Rules and edge cases:**
@@ -24,6 +25,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### OBS-002 Consistent placement
+
 - **Parent / sub-features:** OBS-001.
 - **What it does:** Primary actions sit in the same place on every screen.
 - **Rules and edge cases:**
@@ -45,6 +47,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### OBS-003 Progress in multi step flows
+
 - **Parent / sub-features:** OBS-001.
 - **What it does:** Multi step flows show step n of m and allow going back without loss.
 - **Rules and edge cases:**
@@ -66,6 +69,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### OBS-004 Defaults and recognition over recall
+
 - **Parent / sub-features:** OBS-001.
 - **What it does:** Forms prefill from past choices and show options instead of asking to type.
 - **Rules and edge cases:**
@@ -87,6 +91,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### OBS-005 Distraction control
+
 - **Parent / sub-features:** OBS-001.
 - **What it does:** Badges, toasts and banners follow a limit per screen.
 - **Rules and edge cases:**
@@ -108,6 +113,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### OBS-006 Undo and forgiving input
+
 - **Parent / sub-features:** OBS-001.
 - **What it does:** Input tolerates typos and offers undo broadly.
 - **Rules and edge cases:**
@@ -129,6 +135,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### OBS-007 Help in context
+
 - **Parent / sub-features:** OBS-001.
 - **What it does:** Short help links beside complex settings.
 - **Rules and edge cases:**
@@ -150,6 +157,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### OBS-008 Simple mode
+
 - **Parent / sub-features:** OBS-001.
 - **What it does:** A reduced interface with the core features only.
 - **Rules and edge cases:**

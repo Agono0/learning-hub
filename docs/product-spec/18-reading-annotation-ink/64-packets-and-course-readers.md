@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover course packets: sets of documents read together with shared structure. Core reading is 18.4.
 
 ### PKT-001 Packet as a set
+
 - **Parent / sub-features:** PKT-000 packets. Children PKT-002 to PKT-008.
 - **What it does:** A packet groups documents with an order, title and course.
 - **Rules and edge cases:**
@@ -24,6 +25,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### PKT-002 Packet table of contents
+
 - **Parent / sub-features:** PKT-001.
 - **What it does:** A combined contents view across documents.
 - **Rules and edge cases:**
@@ -45,6 +47,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### PKT-003 Packet search
+
 - **Parent / sub-features:** PKT-001.
 - **What it does:** Search across all documents of a packet.
 - **Rules and edge cases:**
@@ -66,6 +69,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### PKT-004 Packet annotations view
+
 - **Parent / sub-features:** PKT-001.
 - **What it does:** All annotations across the packet in order.
 - **Rules and edge cases:**
@@ -87,6 +91,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### PKT-005 Packet export
+
 - **Parent / sub-features:** PKT-001.
 - **What it does:** Export packet as a folder or combined PDF.
 - **Rules and edge cases:**
@@ -108,6 +113,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### PKT-006 Packet updates
+
 - **Parent / sub-features:** PKT-001.
 - **What it does:** Replace a document in a packet and keep anchors where possible.
 - **Rules and edge cases:**
@@ -129,6 +135,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### PKT-007 Packet progress
+
 - **Parent / sub-features:** PKT-001.
 - **What it does:** Progress over the whole packet in text and bar.
 - **Rules and edge cases:**
@@ -150,6 +157,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### PKT-008 Packet tests
+
 - **Parent / sub-features:** PKT-001.
 - **What it does:** Named tests for packet ordering, search scope, updates and export with fixed documents and expected orders.
 - **Rules and edge cases:**
@@ -175,4 +183,3 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Sources:** our design
 - **Baseline:** `[ ]` packet functions do not exist; anchoring model is in `packages/core/src/anchored` (directory present, partly read).
 - **Arabic and RTL:** no direction-specific behavior.
-

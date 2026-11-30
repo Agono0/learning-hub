@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover the permission catalog, the ask rules and the snapshot hooks, read from the core permissions module, `use-permissions.ts` and the nudge. Test files exist by name. By reading, not run: manual permissions can never count as granted, and 'later' behaves like 'never'. The cited research is unverified.
 
 ### PMH-001 Permission catalog, statuses and readiness numbers
+
 - **Parent / sub-features:** PMH-000 permission hooks and nudge. Children PMH-002, PMH-003.
 - **What it does:** The catalog of four permissions, five statuses and the readiness summary, with two cases where the summary can never reach all granted.
 - **Rules and edge cases:**
@@ -32,6 +33,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** All catalog texts are English (verified) and need Arabic; grant steps name OS menus that differ by device language.
 
 ### PMH-002 Ask rules: later, never and the 3 day throttle
+
 - **Parent / sub-features:** PMH-001, PMH-003.
 - **What it does:** When the app may ask. The code and the comments disagree about what 'later' means.
 - **Rules and edge cases:**
@@ -62,6 +64,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Banner and button texts need Arabic; the banner placement mirrors in a right to left layout.
 
 ### PMH-003 Snapshot refresh and the request flow
+
 - **Parent / sub-features:** PMH-001, PMH-002.
 - **What it does:** How the app learns the real status and updates it after a request.
 - **Rules and edge cases:**

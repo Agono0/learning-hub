@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover captures planned ahead like reading to do and study tasks created from captures. Core capture is 17.1 to 17.16.
 
 ### HRZ-001 Turn a capture into a task
+
 - **Parent / sub-features:** HRZ-000 planned captures. Children HRZ-002 to HRZ-008.
 - **What it does:** One action creates a task from a capture with due date.
 - **Rules and edge cases:**
@@ -24,6 +25,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### HRZ-002 Capture to reading list
+
 - **Parent / sub-features:** HRZ-001.
 - **What it does:** One action adds a web or file capture to a reading list.
 - **Rules and edge cases:**
@@ -45,6 +47,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### HRZ-003 Date detection in captured text
+
 - **Parent / sub-features:** HRZ-001.
 - **What it does:** Dates in text are suggested as due dates, never set automatically.
 - **Rules and edge cases:**
@@ -66,6 +69,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### HRZ-004 Capture follow up reminders
+
 - **Parent / sub-features:** HRZ-001.
 - **What it does:** A capture can have a follow up reminder.
 - **Rules and edge cases:**
@@ -87,6 +91,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### HRZ-005 Planned view
+
 - **Parent / sub-features:** HRZ-001.
 - **What it does:** A view of captures with follow ups by date.
 - **Rules and edge cases:**
@@ -108,6 +113,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### HRZ-006 Planning in the composer
+
 - **Parent / sub-features:** HRZ-001.
 - **What it does:** Composer shortcuts for due and reminder.
 - **Rules and edge cases:**
@@ -129,6 +135,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### HRZ-007 Recurring planned captures
+
 - **Parent / sub-features:** HRZ-001.
 - **What it does:** Weekly review items repeat.
 - **Rules and edge cases:**
@@ -150,6 +157,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### HRZ-008 Planned capture tests
+
 - **Parent / sub-features:** HRZ-001.
 - **What it does:** Named tests for date parsing, time zones, quiet hours and series of planned captures, with fixed dates and expected results.
 - **Rules and edge cases:**
@@ -177,4 +185,3 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Sources:** our design
 - **Baseline:** `[~]` delivery order, quiet hours default 22:00 to 08:00 and cap default 8 exist (`packages/core/src/notification-center/index.ts`, read). Parsing, series and undo are `[ ]`.
 - **Arabic and RTL:** no direction-specific behavior.
-

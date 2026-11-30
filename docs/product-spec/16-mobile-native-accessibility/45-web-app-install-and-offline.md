@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover installability, service worker updates, share target, storage persistence, background sync, web push and browser support. Core mobile is 16.2.
 
 ### PWA-001 Installable web app basics
+
 - **Parent / sub-features:** PWA-000 web install. Children PWA-002 to PWA-008.
 - **What it does:** The web app is installable with a manifest, icons and an offline shell, and says so plainly.
 - **Rules and edge cases:**
@@ -28,6 +29,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### PWA-002 Service worker update flow
+
 - **Parent / sub-features:** PWA-001.
 - **What it does:** A new service worker version updates without surprising the user or breaking an open session.
 - **Rules and edge cases:**
@@ -53,6 +55,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### PWA-003 Web share target
+
 - **Parent / sub-features:** PWA-001.
 - **What it does:** Installed web app receives shared text, links and files through the web share target where the browser allows.
 - **Rules and edge cases:**
@@ -78,6 +81,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### PWA-004 Storage persistence and eviction
+
 - **Parent / sub-features:** PWA-001.
 - **What it does:** The app asks for persistent storage and explains what happens if the browser clears data.
 - **Rules and edge cases:**
@@ -103,6 +107,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### PWA-005 Background sync on the web
+
 - **Parent / sub-features:** PWA-001.
 - **What it does:** Queued changes send when the browser allows background sync, and on next open otherwise.
 - **Rules and edge cases:**
@@ -128,6 +133,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### PWA-006 Web notifications
+
 - **Parent / sub-features:** PWA-001.
 - **What it does:** Web push is optional, asked in context, and follows categories and quiet hours.
 - **Rules and edge cases:**
@@ -153,6 +159,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### PWA-007 Browser support matrix
+
 - **Parent / sub-features:** PWA-001.
 - **What it does:** A matrix lists supported browsers and versions with known limits.
 - **Rules and edge cases:**
@@ -178,6 +185,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### PWA-008 Web performance hygiene
+
 - **Parent / sub-features:** PWA-001.
 - **What it does:** Images, fonts and scripts follow loading rules so the web app stays fast on weak connections.
 - **Rules and edge cases:**

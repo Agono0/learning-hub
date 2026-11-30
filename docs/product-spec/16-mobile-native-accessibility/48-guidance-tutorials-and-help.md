@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover hints, sandbox tutorials, help center, shortcut practice, accessibility onboarding, tours, samples and support. Core onboarding is 16.9.
 
 ### TUT-001 In app hints that can be dismissed for good
+
 - **Parent / sub-features:** TUT-000 guidance. Children TUT-002 to TUT-008.
 - **What it does:** Contextual hints appear once per feature, can be dismissed forever and are listed in help.
 - **Rules and edge cases:**
@@ -28,6 +29,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TUT-002 Interactive tutorials with sample data
+
 - **Parent / sub-features:** TUT-001.
 - **What it does:** Short tutorials run on sample data in a sandbox, leaving no trace.
 - **Rules and edge cases:**
@@ -53,6 +55,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** sample content in Arabic written natively.
 
 ### TUT-003 Help center structure
+
 - **Parent / sub-features:** TUT-001.
 - **What it does:** Help pages are organized by task with search and offline copies.
 - **Rules and edge cases:**
@@ -78,6 +81,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TUT-004 Keyboard shortcut learning
+
 - **Parent / sub-features:** TUT-001.
 - **What it does:** A practice view teaches the ten most useful shortcuts with feedback.
 - **Rules and edge cases:**
@@ -103,6 +107,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TUT-005 Accessibility onboarding
+
 - **Parent / sub-features:** TUT-001.
 - **What it does:** Setup asks about text size, contrast, motion and input needs in plain words, and applies them at once.
 - **Rules and edge cases:**
@@ -128,6 +133,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TUT-006 Release feature tours
+
 - **Parent / sub-features:** TUT-001.
 - **What it does:** A short tour for a major new feature, offered once and not forced.
 - **Rules and edge cases:**
@@ -153,6 +159,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TUT-007 Empty state teaching
+
 - **Parent / sub-features:** TUT-001.
 - **What it does:** Empty states teach one action with a sample button that loads sample content.
 - **Rules and edge cases:**
@@ -178,6 +185,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TUT-008 Support contact and feedback
+
 - **Parent / sub-features:** TUT-001.
 - **What it does:** A support route is in help with expected response time stated honestly.
 - **Rules and edge cases:**

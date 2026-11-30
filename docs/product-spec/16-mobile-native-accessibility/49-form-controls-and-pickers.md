@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover date and time pickers, relative dates, ranges, numbers, selects, toggles, file inputs and control states. Core accessibility is 16.1.
 
 ### DTP-001 Accessible date and time pickers
+
 - **Parent / sub-features:** DTP-000 pickers. Children DTP-002 to DTP-008.
 - **What it does:** Date and time inputs work by typing, by calendar grid and by screen reader, in the chosen calendar and zone.
 - **Rules and edge cases:**
@@ -28,6 +29,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** the grid mirrors in RTL and weeks may start on Saturday.
 
 ### DTP-002 Relative date entry
+
 - **Parent / sub-features:** DTP-001.
 - **What it does:** Words like tomorrow or next Friday parse in both languages with a preview of the resulting date.
 - **Rules and edge cases:**
@@ -53,6 +55,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Arabic phrases for day names and relative words are included.
 
 ### DTP-003 Time ranges and durations input
+
 - **Parent / sub-features:** DTP-001.
 - **What it does:** Range fields validate that end is after start and show the length in words.
 - **Rules and edge cases:**
@@ -78,6 +81,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### DTP-004 Numeric and unit inputs
+
 - **Parent / sub-features:** DTP-001.
 - **What it does:** Number fields accept locale input, show units and do not change value on scroll.
 - **Rules and edge cases:**
@@ -103,6 +107,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Arabic Indic digits are accepted on input.
 
 ### DTP-005 Select, combobox and multi select
+
 - **Parent / sub-features:** DTP-001.
 - **What it does:** Selection controls follow standard patterns and handle long lists with search.
 - **Rules and edge cases:**
@@ -128,6 +133,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### DTP-006 Toggles, sliders and steppers
+
 - **Parent / sub-features:** DTP-001.
 - **What it does:** Switches, sliders and steppers expose state as text and ARIA, with keyboard fine control, and the app checks their ARIA with the existing validator before a control ships.
 - **Rules and edge cases:**
@@ -155,6 +161,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** sliders mirror so minimum is at the right.
 
 ### DTP-007 File pickers and drop areas
+
 - **Parent / sub-features:** DTP-001.
 - **What it does:** File inputs show allowed types and limits, accept drag and drop and report each file's result.
 - **Rules and edge cases:**
@@ -180,6 +187,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### DTP-008 Form control inventory and states
+
 - **Parent / sub-features:** DTP-001.
 - **What it does:** One inventory lists every control with its states: default, focus, disabled, error, loading.
 - **Rules and edge cases:**

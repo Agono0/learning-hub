@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover settings that change state, how they confirm it and how they revert. Core accessibility is 16.1.
 
 ### BIN-001 State wording for toggles
+
 - **Parent / sub-features:** BIN-000 state settings. Children BIN-002 to BIN-008.
 - **What it does:** Toggle labels say what is on, not an action that could mean either.
 - **Rules and edge cases:**
@@ -24,6 +25,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### BIN-002 Immediate vs saved settings
+
 - **Parent / sub-features:** BIN-001.
 - **What it does:** Each setting page says if changes apply at once or need Save.
 - **Rules and edge cases:**
@@ -45,6 +47,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### BIN-003 Revert after risky change
+
 - **Parent / sub-features:** BIN-001.
 - **What it does:** Risky display changes revert in 15 seconds unless confirmed (proposal).
 - **Rules and edge cases:**
@@ -66,6 +69,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### BIN-004 Settings change announcements
+
 - **Parent / sub-features:** BIN-001.
 - **What it does:** Changes announce the new state once.
 - **Rules and edge cases:**
@@ -87,6 +91,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### BIN-005 Dependent settings
+
 - **Parent / sub-features:** BIN-001.
 - **What it does:** Settings that depend on others show why they are disabled.
 - **Rules and edge cases:**
@@ -108,6 +113,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### BIN-006 Settings sync state
+
 - **Parent / sub-features:** BIN-001.
 - **What it does:** Settings that sync show a sync note and per device overrides.
 - **Rules and edge cases:**
@@ -129,6 +135,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### BIN-007 Default restore
+
 - **Parent / sub-features:** BIN-001.
 - **What it does:** Restore defaults for a page or all with a count of changes.
 - **Rules and edge cases:**
@@ -150,6 +157,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### BIN-008 State tests
+
 - **Parent / sub-features:** BIN-001.
 - **What it does:** Named test cases for the state wording lint, revert timers, dependent toggles and sync of binary settings, runnable in core with no UI.
 - **Rules and edge cases:**
@@ -174,4 +182,3 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Sources:** our design
 - **Baseline:** `[ ]` none of these functions exist; the test style follows `packages/core/tests/notification-center.test.ts` (read), which already tests dependent switches in that order.
 - **Arabic and RTL:** no direction-specific behavior.
-

@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover the source library, notes, bibliography export, quote bank, status, links and import. Core capture is 17.1 to 17.16.
 
 ### REF-001 Source library
+
 - **Parent / sub-features:** REF-000 sources. Children REF-002 to REF-008.
 - **What it does:** A library lists every source with metadata, captures and notes attached.
 - **Rules and edge cases:**
@@ -28,6 +29,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### REF-002 Source notes
+
 - **Parent / sub-features:** REF-001.
 - **What it does:** A source can hold a note about its quality and relevance, separate from highlights.
 - **Rules and edge cases:**
@@ -53,6 +55,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### REF-003 Bibliography export
+
 - **Parent / sub-features:** REF-001.
 - **What it does:** Sources export as a bibliography in plain text and a simple structured file.
 - **Rules and edge cases:**
@@ -78,6 +81,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### REF-004 Quote bank
+
 - **Parent / sub-features:** REF-001.
 - **What it does:** All quotes from all sources list in one searchable view with their citations.
 - **Rules and edge cases:**
@@ -103,6 +107,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Arabic fold search.
 
 ### REF-005 Reading status of sources
+
 - **Parent / sub-features:** REF-001.
 - **What it does:** Sources carry a status: to read, reading, done, dropped.
 - **Rules and edge cases:**
@@ -128,6 +133,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### REF-006 Source links between items
+
 - **Parent / sub-features:** REF-001.
 - **What it does:** Two sources can be linked as related, with a note on why.
 - **Rules and edge cases:**
@@ -153,6 +159,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### REF-007 Import sources from a list file
+
 - **Parent / sub-features:** REF-001.
 - **What it does:** A file of references (plain text lines or BibTeX like) imports into the library with a preview.
 - **Rules and edge cases:**
@@ -178,6 +185,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### REF-008 Source evidence table
+
 - **Parent / sub-features:** REF-001.
 - **What it does:** A table lists source features with state and tests.
 - **Rules and edge cases:**

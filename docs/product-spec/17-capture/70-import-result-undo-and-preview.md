@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover the real deck import contract and how undo and preview should work on it, grounded in `apps/web/src/server/handlers/import/route.ts`, `apps/web/src/lib/import-summary.ts`, `apps/web/tests/import-summary.test.ts` and `apps/web/app/backup/page.tsx` (read). Capture imports are 17.43.
 
 ### IRS-001 Deck import contract and result summary
+
 - **Parent / sub-features:** IRS-000 import result. Children IRS-002, IRS-003.
 - **What it does:** The one real importer today is the deck import; capture import (17.43) reuses its contract and wording instead of inventing new ones.
 - **Rules and edge cases:**
@@ -31,6 +32,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** The summary sentences exist in Arabic with plural forms.
 
 ### IRS-002 Undo an import
+
 - **Parent / sub-features:** IRS-001, SPT-006.
 - **What it does:** Because every import makes one new deck, undo can be exact and cheap; the spec defines it on the real shape.
 - **Rules and edge cases:**
@@ -58,6 +60,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Dialog text exists in Arabic.
 
 ### IRS-003 Import preview before writing
+
 - **Parent / sub-features:** IRS-001.
 - **What it does:** A dry run lets the user see what an import will do before a deck exists.
 - **Rules and edge cases:**

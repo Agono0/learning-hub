@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover the palette, switcher, history, breadcrumbs, recents, shortcut help and deep links. Core shortcuts are 16.14.
 
 ### PAL-001 Command palette
+
 - **Parent / sub-features:** PAL-000 quick access. Children PAL-002 to PAL-008.
 - **What it does:** A palette opens with a shortcut and runs any command by name.
 - **Rules and edge cases:**
@@ -28,6 +29,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### PAL-002 Quick switcher
+
 - **Parent / sub-features:** PAL-001.
 - **What it does:** A switcher jumps to a document, deck, course or note by name.
 - **Rules and edge cases:**
@@ -53,6 +55,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Arabic fold applies.
 
 ### PAL-003 Navigation history
+
 - **Parent / sub-features:** PAL-001.
 - **What it does:** Back and forward work across the app with a history that survives restart.
 - **Rules and edge cases:**
@@ -78,6 +81,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** back and forward arrows mirror in RTL.
 
 ### PAL-004 Breadcrumbs and location
+
 - **Parent / sub-features:** PAL-001.
 - **What it does:** Deep screens show a breadcrumb path with links to each level.
 - **Rules and edge cases:**
@@ -103,6 +107,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** separators mirror.
 
 ### PAL-005 Recently opened and pinned items
+
 - **Parent / sub-features:** PAL-001.
 - **What it does:** A home list shows recent and pinned items with remove from list.
 - **Rules and edge cases:**
@@ -128,6 +133,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### PAL-006 Keyboard shortcut help overlay
+
 - **Parent / sub-features:** PAL-001.
 - **What it does:** A question mark key opens a searchable shortcut list from the registry.
 - **Rules and edge cases:**
@@ -153,6 +159,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### PAL-007 Deep links inside the app
+
 - **Parent / sub-features:** PAL-001.
 - **What it does:** Every item has a stable link that opens it on any device, with a sign in return.
 - **Rules and edge cases:**
@@ -178,6 +185,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### PAL-008 Navigation performance and evidence
+
 - **Parent / sub-features:** PAL-001.
 - **What it does:** Palette and switcher open in a budget on a large library and results are recorded from real runs.
 - **Rules and edge cases:**

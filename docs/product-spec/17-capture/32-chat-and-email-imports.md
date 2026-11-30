@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover chat exports, privacy, message picking, links, email files, voice imports and dates. Core capture is 17.1 to 17.16.
 
 ### CHT-001 Import a chat export as notes
+
 - **Parent / sub-features:** CHT-000 message imports. Children CHT-002 to CHT-008.
 - **What it does:** A chat export file (text) imports as dated notes, with names and times, nothing uploaded elsewhere.
 - **Rules and edge cases:**
@@ -28,6 +29,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Arabic names and mixed text lines keep direction.
 
 ### CHT-002 Privacy rules for imported chats
+
 - **Parent / sub-features:** CHT-001.
 - **What it does:** Imported chats are marked as containing other people's messages and default to local only.
 - **Rules and edge cases:**
@@ -53,6 +55,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CHT-003 Pick messages to keep
+
 - **Parent / sub-features:** CHT-001.
 - **What it does:** The user selects messages to keep rather than importing everything.
 - **Rules and edge cases:**
@@ -78,6 +81,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CHT-004 Links and files from chats
+
 - **Parent / sub-features:** CHT-001.
 - **What it does:** Links found in a chat can be pulled into captures with the date they were shared.
 - **Rules and edge cases:**
@@ -103,6 +107,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CHT-005 Email thread import
+
 - **Parent / sub-features:** CHT-001.
 - **What it does:** A saved email file (eml) imports as a note with headers and attachments listed.
 - **Rules and edge cases:**
@@ -128,6 +133,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CHT-006 Voice message imports
+
 - **Parent / sub-features:** CHT-001.
 - **What it does:** Audio files from chats import as voice notes with optional transcript on device.
 - **Rules and edge cases:**
@@ -153,6 +159,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CHT-007 Date and timezone handling in imports
+
 - **Parent / sub-features:** CHT-001.
 - **What it does:** Imported timestamps are interpreted with a user chosen zone and format, with a preview.
 - **Rules and edge cases:**
@@ -178,6 +185,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CHT-008 Import evidence table
+
 - **Parent / sub-features:** CHT-001.
 - **What it does:** A table of import formats with state and fixtures.
 - **Rules and edge cases:**

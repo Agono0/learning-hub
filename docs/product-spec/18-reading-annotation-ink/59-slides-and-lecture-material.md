@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover reading and annotating slide decks and lecture handouts. Core reading is 18.4.
 
 ### SLM-001 Slide as page
+
 - **Parent / sub-features:** SLM-000 slides. Children SLM-002 to SLM-008.
 - **What it does:** Slide decks open as pages with notes space beside each.
 - **Rules and edge cases:**
@@ -24,6 +25,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### SLM-002 Slide thumbnails strip
+
 - **Parent / sub-features:** SLM-001.
 - **What it does:** A strip of thumbnails with annotation markers.
 - **Rules and edge cases:**
@@ -45,6 +47,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### SLM-003 Lecture timeline link
+
 - **Parent / sub-features:** SLM-001.
 - **What it does:** Notes can store a lecture time to link with an audio recording.
 - **Rules and edge cases:**
@@ -66,6 +69,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### SLM-004 Slide text extraction
+
 - **Parent / sub-features:** SLM-001.
 - **What it does:** Text from slides is searchable.
 - **Rules and edge cases:**
@@ -87,6 +91,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### SLM-005 Annotate on slides with ink
+
 - **Parent / sub-features:** SLM-001.
 - **What it does:** Ink over slides keeps slide alignment at all zooms.
 - **Rules and edge cases:**
@@ -108,6 +113,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### SLM-006 Slide to notes outline
+
 - **Parent / sub-features:** SLM-001.
 - **What it does:** Slide titles produce an outline for notes.
 - **Rules and edge cases:**
@@ -129,6 +135,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### SLM-007 Presenting mode not included
+
 - **Parent / sub-features:** SLM-001.
 - **What it does:** Presenting slides is out of scope; the spec says capture and annotate only.
 - **Rules and edge cases:**
@@ -150,6 +157,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### SLM-008 Handout export
+
 - **Parent / sub-features:** SLM-001.
 - **What it does:** Export slides with notes as a PDF handout.
 - **Rules and edge cases:**

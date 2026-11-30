@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover `EmptyState`, `Callout`, `Skeleton`, `Badge` and `StatCard`, read from `apps/web/src/ui/Feedback.tsx` and `apps/web/src/ui/StatCard.tsx`. No dedicated test file was found by file name. Contrast values were not checked.
 
 ### FBK-001 EmptyState, Callout and Skeleton
+
 - **Parent / sub-features:** FBK-000 feedback blocks. Children FBK-002, FBK-003.
 - **What it does:** Three small blocks for nothing here, inline message and loading. Their real behavior sets what screens can rely on.
 - **Rules and edge cases:**
@@ -30,6 +31,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Blocks use logical padding and center text, so they mirror correctly.
 
 ### FBK-002 Badge tones and dot
+
 - **Parent / sub-features:** FBK-001.
 - **What it does:** The small status pill and what each tone means.
 - **Rules and edge cases:**
@@ -57,6 +59,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** The dot sits on the start side of the text in both directions (gap, not margin).
 
 ### FBK-003 StatCard
+
 - **Parent / sub-features:** FBK-001.
 - **What it does:** The metric tile used on dashboards: label, value, trend, progress and hint.
 - **Rules and edge cases:**

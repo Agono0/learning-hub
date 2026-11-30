@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover braille support, captions, sign in access, simple mode, error prevention and assistive tech records. Core accessibility is 16.1.
 
 ### BRL-001 Braille display support
+
 - **Parent / sub-features:** BRL-000 alternative output. Children BRL-002 to BRL-008.
 - **What it does:** The app works with OS braille display support by exposing correct names, roles, values and live changes.
 - **Rules and edge cases:**
@@ -28,6 +29,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### BRL-002 Captions and transcripts for audio
+
 - **Parent / sub-features:** BRL-001.
 - **What it does:** Audio notes and recordings offer a transcript or caption view where one exists, and say when none exists.
 - **Rules and edge cases:**
@@ -53,6 +55,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Arabic transcript quality is unverified.
 
 ### BRL-003 Sign in and recovery accessibility
+
 - **Parent / sub-features:** BRL-001.
 - **What it does:** Sign in, verification and recovery work with assistive tech and do not rely on timed codes alone.
 - **Rules and edge cases:**
@@ -78,6 +81,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### BRL-004 Cognitive accessibility options
+
 - **Parent / sub-features:** BRL-001.
 - **What it does:** Options reduce load: simple mode, fewer items per screen and plain language help.
 - **Rules and edge cases:**
@@ -103,6 +107,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### BRL-005 Error prevention for destructive actions
+
 - **Parent / sub-features:** BRL-001.
 - **What it does:** Destructive actions are reversible, confirmed or checked, as the level requires.
 - **Rules and edge cases:**
@@ -128,6 +133,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### BRL-006 Consistent help and contact
+
 - **Parent / sub-features:** BRL-001.
 - **What it does:** Help and contact are in the same place on every screen.
 - **Rules and edge cases:**
@@ -153,6 +159,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### BRL-007 Redundant entry avoidance
+
 - **Parent / sub-features:** BRL-001.
 - **What it does:** Information the user already gave is not asked again within a flow.
 - **Rules and edge cases:**
@@ -178,6 +185,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### BRL-008 Assistive technology compatibility record
+
 - **Parent / sub-features:** BRL-001.
 - **What it does:** A record of tested assistive tech with versions and findings.
 - **Rules and edge cases:**

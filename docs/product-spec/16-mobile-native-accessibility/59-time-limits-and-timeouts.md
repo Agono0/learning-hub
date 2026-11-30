@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover sessions, toasts and timers so users get enough time. Core accessibility is 16.1.
 
 ### TMP-001 Time limit inventory
+
 - **Parent / sub-features:** TMP-000 time limits. Children TMP-002 to TMP-008.
 - **What it does:** One table lists every timeout in the app with its value and extension rule.
 - **Rules and edge cases:**
@@ -24,6 +25,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TMP-002 Session expiry warnings
+
 - **Parent / sub-features:** TMP-001.
 - **What it does:** A warning shows before the session ends with a chance to continue.
 - **Rules and edge cases:**
@@ -45,6 +47,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TMP-003 Toast and banner timing
+
 - **Parent / sub-features:** TMP-001.
 - **What it does:** Toasts stay until read time passes and pause on focus or hover.
 - **Rules and edge cases:**
@@ -66,6 +69,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TMP-004 Auto lock and privacy timeout
+
 - **Parent / sub-features:** TMP-001.
 - **What it does:** App lock timeout is a user choice with clear options.
 - **Rules and edge cases:**
@@ -87,6 +91,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TMP-005 Timed one time codes
+
 - **Parent / sub-features:** TMP-001.
 - **What it does:** Codes show remaining time and allow resend without losing the form.
 - **Rules and edge cases:**
@@ -108,6 +113,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TMP-006 Timed exam and quiz modes
+
 - **Parent / sub-features:** TMP-001.
 - **What it does:** Timed study modes allow extra time settings per user.
 - **Rules and edge cases:**
@@ -129,6 +135,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TMP-007 Animations and auto advance
+
 - **Parent / sub-features:** TMP-001.
 - **What it does:** Carousels and auto advancing content can be paused.
 - **Rules and edge cases:**
@@ -150,6 +157,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TMP-008 Timeout tests
+
 - **Parent / sub-features:** TMP-001.
 - **What it does:** Fake clock tests for every row of the TMP-001 table, starting with the two real timers that exist today: the toast and the exit transition.
 - **Rules and edge cases:**
@@ -175,4 +183,3 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Sources:** `apps/web/src/ui/Toast.tsx` and `apps/web/src/ui/OfflineBanner.tsx` (read).
 - **Baseline:** `[~]` toast timing exists (4200 ms, 180 ms exit, cap 4, `apps/web/src/ui/Toast.tsx`, verified); no timeout tests exist; pause, session and lock rows are `[ ]`.
 - **Arabic and RTL:** no direction-specific behavior.
-

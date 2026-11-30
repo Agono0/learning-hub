@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover idle classification and its use in reading sessions, grounded in `packages/core/src/tasks/idle.ts`, `packages/core/tests/tasks-idle.test.ts` and `apps/native/src-tauri/src/idle.rs` (read). Core reading is 18.4.
 
 ### IDG-001 Idle gap classification
+
 - **Parent / sub-features:** IDG-000 idle handling. Children IDG-002, IDG-003.
 - **What it does:** The idle rules for task time tracking already exist as pure math; reading sessions reuse them instead of inventing a second timer rule.
 - **Rules and edge cases:**
@@ -30,6 +31,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Dialog wording exists in both languages.
 
 ### IDG-002 Where idle time comes from
+
 - **Parent / sub-features:** IDG-001.
 - **What it does:** Each platform supplies idle time differently; the reading session must work when no reader exists.
 - **Rules and edge cases:**
@@ -56,6 +58,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** No direction handling.
 
 ### IDG-003 Reading session idle rule
+
 - **Parent / sub-features:** IDG-001, IDG-002, FCL-001.
 - **What it does:** The reading session counts active time with the same two thresholds, so the numbers in the task timer and the reading timer agree.
 - **Rules and edge cases:**

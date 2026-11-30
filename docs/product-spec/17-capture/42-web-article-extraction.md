@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover turning a saved web page into a clean reader copy. Core capture is 17.1 to 17.16.
 
 ### WKM-001 Readable article extraction
+
 - **Parent / sub-features:** WKM-000 article extraction. Children WKM-002 to WKM-008.
 - **What it does:** A saved web page becomes a clean reader copy by calling the existing `extractArticleFromHtml(html, fallbackUrl)`, which returns `{title, content}` as Markdown, and the capture keeps the original URL.
 - **Rules and edge cases:**
@@ -30,6 +31,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### WKM-002 Metadata and canonical link
+
 - **Parent / sub-features:** WKM-001.
 - **What it does:** Metadata uses canonical URL, site name and published date when present.
 - **Rules and edge cases:**
@@ -52,6 +54,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### WKM-003 Images and figures in saved pages
+
 - **Parent / sub-features:** WKM-001.
 - **What it does:** Images are fetched with size limits and alt text kept.
 - **Rules and edge cases:**
@@ -74,6 +77,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### WKM-004 Paywall and login pages
+
 - **Parent / sub-features:** WKM-001.
 - **What it does:** Pages behind a login save only what the user's browser already shows.
 - **Rules and edge cases:**
@@ -96,6 +100,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### WKM-005 Reader copy styling
+
 - **Parent / sub-features:** WKM-001.
 - **What it does:** The reader copy is the extracted Markdown shown with the reader's own type settings. What survives extraction decides what styling can do, so this entry records exactly what `htmlFragmentToMarkdown` keeps and drops.
 - **Rules and edge cases:**
@@ -123,6 +128,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Arabic text and mixed code blocks keep their direction: code stays left to right inside a right to left page.
 
 ### WKM-006 Duplicate saves of the same page
+
 - **Parent / sub-features:** WKM-001.
 - **What it does:** Saving the same page twice. Today nothing detects it, so each save makes a new source row.
 - **Rules and edge cases:**
@@ -150,6 +156,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Dialog text exists in Arabic; the URL stays left to right.
 
 ### WKM-007 Extraction quality feedback
+
 - **Parent / sub-features:** WKM-001.
 - **What it does:** A 'Report a problem with this page' action keeps a local list that the user can export, to grow the test fixtures. The extractor has a clear set of known failure modes to offer as reasons.
 - **Rules and edge cases:**
@@ -177,6 +184,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Reason names exist in Arabic; the note field accepts Arabic and keeps its direction.
 
 ### WKM-008 Extraction limits and timeouts
+
 - **Parent / sub-features:** WKM-001.
 - **What it does:** Extraction has hard size and time limits with named messages, so a huge or slow page never freezes capture, and the limit that stopped it is always shown.
 - **Rules and edge cases:**
@@ -201,4 +209,3 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Sources:** our design
 - **Baseline:** `[~]` the size check exists (`assertHtmlWithinLimit` called from `extractArticleFromHtml`, verified). Timeout, status column, message and retry are `[ ]`.
 - **Arabic and RTL:** no direction-specific behavior.
-

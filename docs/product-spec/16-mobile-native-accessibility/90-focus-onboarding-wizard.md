@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover the dopamine detox checklist on the settings page, read from `DetoxWizard.tsx` and the onboarding detox route. No test file was found by name. Claims about attention and behavior in code text are unverified.
 
 ### DTW-001 Detox steps and their route
+
 - **Parent / sub-features:** DTW-000 focus onboarding wizard. Children DTW-002, DTW-003.
 - **What it does:** The 10 fixed steps and the two calls that read and write them.
 - **Rules and edge cases:**
@@ -31,6 +32,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** The labels and details are English in the route; they need Arabic versions chosen by the client from the step id.
 
 ### DTW-002 Wizard card on settings
+
 - **Parent / sub-features:** DTW-001.
 - **What it does:** How the collapsed card behaves and what it hides.
 - **Rules and edge cases:**
@@ -61,6 +63,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Header, hint and step texts need Arabic; the badge uses the chosen digits; the chevron flips for right to left; the check icon does not mirror.
 
 ### DTW-003 What the wizard can and cannot claim
+
 - **Parent / sub-features:** DTW-001, DTW-002.
 - **What it does:** Limits to state so the wizard does not promise more than a checklist does.
 - **Rules and edge cases:**

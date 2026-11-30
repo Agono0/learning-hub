@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover the hands-free review digest, read from `AudioDigestCard.tsx`, `cue-sequencer.ts`, the digest route and `generateAudioDigestScript`. Whether the speech engine reads the pause text aloud was not tested.
 
 ### ADC-001 Digest script from due cards
+
 - **Parent / sub-features:** ADC-000 hands-free digest. Children ADC-002, ADC-003.
 - **What it does:** How the spoken review script is built, with what is true today.
 - **Rules and edge cases:**
@@ -31,6 +32,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** The script text is in the card language; the intro and outro are English only in the code read (verified), so Arabic needs translated lines.
 
 ### ADC-002 Digest card and playback
+
 - **Parent / sub-features:** ADC-001.
 - **What it does:** The card on the commute page: generate, play, stop, follow along.
 - **Rules and edge cases:**
@@ -61,6 +63,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** The list is right to left for Arabic cards; phase labels exist in Arabic; the highlight uses a logical border.
 
 ### ADC-003 Digest does not record reviews
+
 - **Parent / sub-features:** ADC-001, ADC-002.
 - **What it does:** A verified limit: listening does not count as a review, and the intro asks for spoken answers that nothing hears.
 - **Rules and edge cases:**

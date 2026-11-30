@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover extra ways into the inbox: bookmarklet, deep links and a private email address. Core capture is 17.1 to 17.16.
 
 ### BKL-001 Bookmarklet capture
+
 - **Parent / sub-features:** BKL-000 web entry points. Children BKL-002 to BKL-008.
 - **What it does:** A bookmarklet captures the current page into the inbox from any desktop browser without installing the extension.
 - **Rules and edge cases:**
@@ -28,6 +29,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** selected Arabic text is saved with its direction.
 
 ### BKL-002 URL scheme and deep link capture
+
 - **Parent / sub-features:** BKL-001.
 - **What it does:** A scheme link such as the app's own scheme opens the app with a prefilled capture on mobile and desktop.
 - **Rules and edge cases:**
@@ -53,6 +55,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### BKL-003 Share to a quick note by email address
+
 - **Parent / sub-features:** BKL-001.
 - **What it does:** Each user has a private capture address that turns an email into a capture, with a way to rotate it.
 - **Rules and edge cases:**
@@ -78,6 +81,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### BKL-004 Capture from print and PDF viewers
+
 - **Parent / sub-features:** BKL-001.
 - **What it does:** A PDF opened in the browser can be captured with its URL and a named page range.
 - **Rules and edge cases:**
@@ -103,6 +107,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### BKL-005 Duplicate URL detection
+
 - **Parent / sub-features:** BKL-001.
 - **What it does:** Capturing a URL already saved shows the existing item and offers merge or save anyway.
 - **Rules and edge cases:**
@@ -128,6 +133,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### BKL-006 Capture settings and rules
+
 - **Parent / sub-features:** BKL-001.
 - **What it does:** A settings page sets the default inbox, tags and full text or link only per source.
 - **Rules and edge cases:**
@@ -153,6 +159,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### BKL-007 Capture log and failure recovery
+
 - **Parent / sub-features:** BKL-001.
 - **What it does:** A log lists the last 100 captures with status, and failed ones can be retried or discarded.
 - **Rules and edge cases:**
@@ -178,6 +185,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### BKL-008 Help and troubleshooting for capture
+
 - **Parent / sub-features:** BKL-001.
 - **What it does:** A help page explains each capture route and fixes common problems in plain steps.
 - **Rules and edge cases:**

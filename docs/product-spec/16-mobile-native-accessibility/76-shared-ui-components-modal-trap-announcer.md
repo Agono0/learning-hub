@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries record how the shared web components behave today and the gaps against the accessibility rules, grounded in `apps/web/src/ui/Modal.tsx`, `FocusTrap.tsx`, `LiveAnnouncer.tsx` and `OfflineBanner.tsx` (all read in full). Core accessibility is 16.1.
 
 ### UIC-001 Modal dialog behavior
+
 - **Parent / sub-features:** UIC-000 shared interface components. Children UIC-002, UIC-003.
 - **What it does:** The shared modal already has most dialog semantics; this entry records them and lists the gaps against the destructive action pattern.
 - **Rules and edge cases:**
@@ -31,6 +32,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** The panel mirrors in RTL; the Close button sits at the inline end (it uses `justify-between` and negative margin on the right side, which needs logical margins in RTL; unverified).
 
 ### UIC-002 Focus trap rules
+
 - **Parent / sub-features:** UIC-001.
 - **What it does:** The focus trap already wraps Tab at the edges and restores focus; this entry records its exact behavior and a few risks.
 - **Rules and edge cases:**
@@ -59,6 +61,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Tab order follows DOM order so it is the same in RTL.
 
 ### UIC-003 Live announcer and offline banner
+
 - **Parent / sub-features:** UIC-001.
 - **What it does:** Two existing shared pieces tell users about changes: the live announcer for spoken messages and the offline banner for connection state.
 - **Rules and edge cases:**

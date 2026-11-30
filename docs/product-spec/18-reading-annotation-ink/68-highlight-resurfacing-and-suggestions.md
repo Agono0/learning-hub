@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover the daily highlight queue, keep and discard, suggestion by rules and cloze prompts, grounded in `packages/core/src/reading.ts` and `packages/core/tests/reading.test.ts` (read). Core reading is 18.4.
 
 ### HLX-001 Daily highlight queue and its weights
+
 - **Parent / sub-features:** HLX-000 highlight resurfacing. Children HLX-002 to HLX-004.
 - **What it does:** The daily queue picks the highlights most worth seeing again, using a weight that the interface can explain in plain words.
 - **Rules and edge cases:**
@@ -30,6 +31,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Explanations exist in Arabic; the list mirrors in RTL.
 
 ### HLX-002 Keep, discard and passive seen
+
 - **Parent / sub-features:** HLX-001.
 - **What it does:** Each decision changes strength by a known amount, so the user can predict what keep and discard do.
 - **Rules and edge cases:**
@@ -57,6 +59,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Button names exist in Arabic.
 
 ### HLX-003 Suggesting highlights from a text
+
 - **Parent / sub-features:** HLX-001.
 - **What it does:** A local, no AI helper suggests up to 10 sentences worth highlighting, which the user accepts or ignores.
 - **Rules and edge cases:**
@@ -83,6 +86,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Arabic sentence splitting is a known gap stated above.
 
 ### HLX-004 Cloze cards from a reading excerpt
+
 - **Parent / sub-features:** HLX-001.
 - **What it does:** The cloze prompt is guardrailed so every answer is a phrase taken word for word from the excerpt.
 - **Rules and edge cases:**

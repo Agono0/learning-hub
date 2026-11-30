@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover the flow readiness card on the focus page, read from `FlowStatePanel.tsx`, the flow engine in core, the flow route, the focus page and `flow.test.ts`. Claims about research in code comments are repo text and were not verified.
 
 ### FLR-001 Flow zone rules
+
 - **Parent / sub-features:** FLR-000 flow readiness. Children FLR-002, FLR-003.
 - **What it does:** The exact rules that decide the zone, score and advice, so the screen and tests can use real numbers.
 - **Rules and edge cases:**
@@ -31,6 +32,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Advice text exists in Arabic; the rule line shows percentages with the chosen digits.
 
 ### FLR-002 Flow panel on the focus page
+
 - **Parent / sub-features:** FLR-001.
 - **What it does:** What the card shows and what it really sends.
 - **Rules and edge cases:**
@@ -61,6 +63,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Sliders and labels mirror in right to left; numbers use the chosen digits; `font-mono` numbers stay left to right.
 
 ### FLR-003 Honest use of the advice
+
 - **Parent / sub-features:** FLR-001, FLR-002.
 - **What it does:** Limits the screen must state, because the advice is a simple rule and not a measurement of the brain.
 - **Rules and edge cases:**

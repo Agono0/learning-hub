@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover how cards, lists and composite widgets are grouped for assistive tech. Core accessibility is 16.1.
 
 ### GRP-001 Card grouping rules
+
 - **Parent / sub-features:** GRP-000 grouping. Children GRP-002 to GRP-008.
 - **What it does:** A card is one focus stop with a clear label and inner actions reachable by arrows or tab inside.
 - **Rules and edge cases:**
@@ -24,6 +25,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### GRP-002 Status chips and badges
+
 - **Parent / sub-features:** GRP-001.
 - **What it does:** Chips carry text meaning, not only color.
 - **Rules and edge cases:**
@@ -45,6 +47,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### GRP-003 Composite widgets
+
 - **Parent / sub-features:** GRP-001.
 - **What it does:** Tabs, trees, menus and listboxes follow standard key models.
 - **Rules and edge cases:**
@@ -66,6 +69,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### GRP-004 Reading order for split layouts
+
 - **Parent / sub-features:** GRP-001.
 - **What it does:** Side panels and main areas keep a logical order in DOM and focus.
 - **Rules and edge cases:**
@@ -87,6 +91,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### GRP-005 Dynamic content insertion
+
 - **Parent / sub-features:** GRP-001.
 - **What it does:** New items inserted above or below do not move focus unexpectedly.
 - **Rules and edge cases:**
@@ -108,6 +113,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### GRP-006 Icon only and image content
+
 - **Parent / sub-features:** GRP-001.
 - **What it does:** Images have alt text or are marked decorative with rules.
 - **Rules and edge cases:**
@@ -129,6 +135,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### GRP-007 Truncation and expansion
+
 - **Parent / sub-features:** GRP-001.
 - **What it does:** Truncated text can be expanded and full text is available to assistive tech.
 - **Rules and edge cases:**
@@ -150,6 +157,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### GRP-008 Grouping tests
+
 - **Parent / sub-features:** GRP-001.
 - **What it does:** Automated checks for roles, accessible names, ids and reading order of grouped widgets, reusing the existing ARIA validator and naming its limits.
 - **Rules and edge cases:**
@@ -176,4 +184,3 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Sources:** our design
 - **Baseline:** `[~]` the validator for 6 roles exists (`packages/core/src/a11y/wcag.ts`, verified, tests in `packages/core/tests/a11y-wcag.test.ts`). New role rules, name and id checks are `[ ]`.
 - **Arabic and RTL:** no direction-specific behavior.
-

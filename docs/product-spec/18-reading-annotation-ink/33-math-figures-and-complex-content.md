@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover formulas, figures, tables, PDF notes, columns, code and embedded media. Core reading is 18.4.
 
 ### MTH-001 Formulas in documents
+
 - **Parent / sub-features:** MTH-000 math and figures. Children MTH-002 to MTH-008.
 - **What it does:** Formulas today. The reader renders Markdown with KaTeX for `$...$` and `$$...$$` text, but the importers do not produce that text: an imported formula in html loses its structure or arrives as a jumble. There is no copy source button or spoken text in the files read.
 - **Rules and edge cases:**
@@ -38,6 +39,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Formulas stay left to right inside a right to left paragraph; the surrounding block takes its direction from its first strong character (verified for paragraphs), and a paragraph that starts with a formula takes the direction of the first letter after it (a general bidi rule, unverified here).
 
 ### MTH-002 Figures and captions
+
 - **Parent / sub-features:** MTH-001.
 - **What it does:** Figures open full screen with their caption and alt text.
 - **Rules and edge cases:**
@@ -63,6 +65,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### MTH-003 Tables in documents
+
 - **Parent / sub-features:** MTH-001.
 - **What it does:** Tables in documents today. Markdown tables render with a scrolling box, but the importers fuse cells so imported tables do not arrive as tables, and there is no sticky header, row mode, copy or CSV.
 - **Rules and edge cases:**
@@ -95,6 +98,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Per cell `dir=auto` is verified for `td` and `th`; the column order of a table in a right to left document is not mirrored by the renderer (a table is laid out left to right unless the table has a direction; unverified, needs a visual test).
 
 ### MTH-004 Footnotes and endnotes in PDF
+
 - **Parent / sub-features:** MTH-001.
 - **What it does:** Footnotes in PDFs today. The PDF importer keeps only merged plain text, so there are no links, no page structure and nothing to open in a popover. This entry can only be met by a different importer step.
 - **Rules and edge cases:**
@@ -124,6 +128,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Arabic PDFs often have a broken text order from the text layer; footnote numbers in them may use Arabic digits; matching converts digits before comparing (proposal).
 
 ### MTH-005 Two column and complex layouts
+
 - **Parent / sub-features:** MTH-001.
 - **What it does:** Two column PDFs get a reading order that follows columns for selection and text to speech.
 - **Rules and edge cases:**
@@ -149,6 +154,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### MTH-006 Code blocks in documents
+
 - **Parent / sub-features:** MTH-001.
 - **What it does:** Code stays monospace with copy and line numbers optional.
 - **Rules and edge cases:**
@@ -174,6 +180,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### MTH-007 Embedded media in documents
+
 - **Parent / sub-features:** MTH-001.
 - **What it does:** Embedded audio and video in EPUB play on tap with controls and captions where present.
 - **Rules and edge cases:**
@@ -199,6 +206,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### MTH-008 Complex content evidence table
+
 - **Parent / sub-features:** MTH-001.
 - **What it does:** A table lists content types with render state and fixtures.
 - **Rules and edge cases:**

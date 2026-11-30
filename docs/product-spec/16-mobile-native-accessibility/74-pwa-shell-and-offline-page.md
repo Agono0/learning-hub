@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover the installed web app: offline page, manifest, update flow and offline responses, grounded in `apps/web/public/sw.js`, `apps/web/public/offline.html`, `apps/web/public/manifest.webmanifest` and `apps/web/src/platform/pwa.ts` (all read). Core accessibility is 16.1.
 
 ### PWS-001 Offline page accessibility
+
 - **Parent / sub-features:** PWS-000 PWA shell. Children PWS-002 to PWS-004.
 - **What it does:** The offline page the service worker serves when navigation fails is made readable, translatable and actionable, starting from the page that exists today.
 - **Rules and edge cases:**
@@ -30,6 +31,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Arabic text uses `dir="rtl"`; the retry button sits at the inline start of its block.
 
 ### PWS-002 Install and manifest rules
+
 - **Parent / sub-features:** PWS-001.
 - **What it does:** The web app manifest gets the fields that make install and launch accessible, keeping the current standalone setup.
 - **Rules and edge cases:**
@@ -56,6 +58,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Arabic launcher name is not set in v1; this is listed as a known gap.
 
 ### PWS-003 Service worker update without surprise
+
 - **Parent / sub-features:** PWS-001.
 - **What it does:** A new service worker version never swaps the app under a reader or a half typed capture; the user is told and chooses when.
 - **Rules and edge cases:**
@@ -82,6 +85,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Banner text is available in both languages and mirrors in RTL.
 
 ### PWS-004 Offline responses the interface can speak
+
 - **Parent / sub-features:** PWS-001.
 - **What it does:** Offline API answers are already a fixed JSON shape, and the UI turns them into one clear, announced state instead of a generic error.
 - **Rules and edge cases:**
@@ -107,4 +111,3 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Sources:** `apps/web/public/sw.js` (API fallback response, verified); `apps/web/src/platform/pwa.ts`.
 - **Baseline:** `[~]` the 503 offline response and cache fallback exist (`apps/web/public/sw.js`, verified), and `apps/web/src/ui/OfflineBanner.tsx` already shows an English only offline banner from `navigator.onLine` (verified, see UIC-003). The shared detector for failed requests, stale marking and translation are `[ ]`.
 - **Arabic and RTL:** Notice text exists in both languages.
-

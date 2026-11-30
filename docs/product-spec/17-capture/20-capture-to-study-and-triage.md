@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover turning captures into study items, triage, relations, reminders and templates. Core capture is 17.1 to 17.16.
 
 ### CXS-001 Turn a capture into study items
+
 - **Parent / sub-features:** CXS-000 capture to study. Children CXS-002 to CXS-008.
 - **What it does:** From a capture, the user can create flashcard drafts, a note or a task, with the source linked.
 - **Rules and edge cases:**
@@ -28,6 +29,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CXS-002 Suggest a destination
+
 - **Parent / sub-features:** CXS-001.
 - **What it does:** On capture, the app suggests a course or topic from words in the text, and the user confirms.
 - **Rules and edge cases:**
@@ -53,6 +55,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** matching uses the Arabic fold.
 
 ### CXS-003 Inbox zero flow
+
 - **Parent / sub-features:** CXS-001.
 - **What it does:** A triage mode walks through the inbox one item at a time with keep, file, convert and discard.
 - **Rules and edge cases:**
@@ -78,6 +81,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CXS-004 Related captures
+
 - **Parent / sub-features:** CXS-001.
 - **What it does:** A capture shows other captures with the same source or overlapping tags.
 - **Rules and edge cases:**
@@ -103,6 +107,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CXS-005 Quote and attribution
+
 - **Parent / sub-features:** CXS-001.
 - **What it does:** A captured quote keeps its source and author text, and shows an attribution line wherever used.
 - **Rules and edge cases:**
@@ -128,6 +133,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CXS-006 Capture reminders
+
 - **Parent / sub-features:** CXS-001.
 - **What it does:** A capture can have a reminder that returns it to the top at a chosen time.
 - **Rules and edge cases:**
@@ -153,6 +159,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CXS-007 Pin and favorite captures
+
 - **Parent / sub-features:** CXS-001.
 - **What it does:** Captures can be pinned to the top of the inbox, up to 20.
 - **Rules and edge cases:**
@@ -178,6 +185,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CXS-008 Capture templates for study
+
 - **Parent / sub-features:** CXS-001.
 - **What it does:** Templates prefill structure for lecture notes, book notes and meeting notes.
 - **Rules and edge cases:**

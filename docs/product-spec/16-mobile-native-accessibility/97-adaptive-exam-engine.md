@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover the computer adaptive test engine in core and its studio. Outputs were observed by running a copy of the engine, not the repo test runner. Observed defects: the engine never enforces the time limit, a 2 item bank can certify mastery at an error of 0.8, an out of range answer index is accepted as a wrong answer, the drill never rotates, and the export notice appears before the server answers.
 
 ### CTE-001 Adaptive exam engine: item model, estimate and stopping rule
+
 - **Parent / sub-features:** CTE-000 adaptive exam engine. Children CTE-002, CTE-003.
 - **What it does:** The computer adaptive test engine in core: a three parameter item model, an ability estimate after each answer, and a stopping rule. Facts below are verified by reading and by running a copy.
 - **Rules and edge cases:**
@@ -34,6 +35,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** No text in the engine; the explanation and prompt strings are bank content (see CTE-003).
 
 ### CTE-002 Exam length, time limit and the small bank problem
+
 - **Parent / sub-features:** CTE-001, CTE-003.
 - **What it does:** What really ends an exam in the studio, and three defects found by running the engine on the shipped banks.
 - **Rules and edge cases:**
@@ -68,6 +70,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Time shown with the user's digit set; the refusal and ending messages need Arabic.
 
 ### CTE-003 Diagnostic report, remediation cards and the relearning drill
+
 - **Parent / sub-features:** CTE-001, CTE-002.
 - **What it does:** What the studio does after the last answer: a mastery status, missed items, cards sent to the deck, and a drill that repeats missed items.
 - **Rules and edge cases:**

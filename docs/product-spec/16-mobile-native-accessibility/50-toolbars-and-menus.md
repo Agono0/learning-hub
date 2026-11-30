@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover toolbar layout, overflow menus, context menus and menu bars across devices. Core accessibility is 16.1.
 
 ### TBR-001 Toolbar roles and keyboard model
+
 - **Parent / sub-features:** TBR-000 toolbars. Children TBR-002 to TBR-008.
 - **What it does:** A toolbar is one tab stop with arrow key movement between buttons.
 - **Rules and edge cases:**
@@ -28,6 +29,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TBR-002 Overflow menu behavior
+
 - **Parent / sub-features:** TBR-001.
 - **What it does:** Items that do not fit move to an overflow menu in a fixed priority order.
 - **Rules and edge cases:**
@@ -53,6 +55,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TBR-003 Context menus by long press and right click
+
 - **Parent / sub-features:** TBR-001.
 - **What it does:** Context menus open by right click, long press and the menu key with the same items.
 - **Rules and edge cases:**
@@ -78,6 +81,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TBR-004 Menu bar on desktop
+
 - **Parent / sub-features:** TBR-001.
 - **What it does:** The desktop app has a standard menu bar with every command reachable.
 - **Rules and edge cases:**
@@ -103,6 +107,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TBR-005 Floating selection toolbar
+
 - **Parent / sub-features:** TBR-001.
 - **What it does:** Selecting text shows a small toolbar with copy, highlight and note.
 - **Rules and edge cases:**
@@ -128,6 +133,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TBR-006 Customizable toolbar
+
 - **Parent / sub-features:** TBR-001.
 - **What it does:** Users choose and order toolbar items from a list.
 - **Rules and edge cases:**
@@ -153,6 +159,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TBR-007 Tooltips and labels
+
 - **Parent / sub-features:** TBR-001.
 - **What it does:** Accessible names, tooltips and visible labels for icon buttons. Three kinds of tooltip already exist in the web app; the gap is consistent use and a text label setting.
 - **Rules and edge cases:**
@@ -182,6 +189,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Labels and tooltips are in Arabic where the catalog has them; the tooltip placement flips with direction; the Arabic label may be longer, so toolbars wrap or fall back to icons with tooltips.
 
 ### TBR-008 Toolbar tests
+
 - **Parent / sub-features:** TBR-001.
 - **What it does:** Named tests for toolbar keyboard model, overflow at four widths and mirrored layout, using the existing roving tabindex helpers as the keyboard oracle.
 - **Rules and edge cases:**
@@ -207,4 +215,3 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Sources:** our design
 - **Baseline:** `[~]` roving tabindex helpers and target size check exist (`packages/core/src/a11y/wcag.ts`, read, with tests in `packages/core/tests/a11y-wcag.test.ts`). Toolbar layout and these tests are `[ ]`.
 - **Arabic and RTL:** no direction-specific behavior.
-

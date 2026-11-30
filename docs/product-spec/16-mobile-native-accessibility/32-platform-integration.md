@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover share targets, tiles, handlers, OS settings sync, background work, notification channels and print. Core native work is 16.3.
 
 ### SYS-001 OS share target
+
 - **Parent / sub-features:** SYS-000 platform integration. Children SYS-002 to SYS-008.
 - **What it does:** The app appears in the share sheet for text, links, images, PDFs and audio and routes them to ingest or capture.
 - **Rules and edge cases:**
@@ -28,6 +29,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### SYS-002 Quick settings tile and shortcuts
+
 - **Parent / sub-features:** SYS-001.
 - **What it does:** Where the OS allows, a tile or shortcut opens quick capture or the review queue.
 - **Rules and edge cases:**
@@ -53,6 +55,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### SYS-003 Default handler and file types
+
 - **Parent / sub-features:** SYS-001.
 - **What it does:** The app can offer to open its file types, and says how to remove the setting.
 - **Rules and edge cases:**
@@ -78,6 +81,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### SYS-004 System dark mode, language and accessibility sync
+
 - **Parent / sub-features:** SYS-001.
 - **What it does:** The app reads OS settings for theme, language, text size and motion at launch and on change.
 - **Rules and edge cases:**
@@ -103,6 +107,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### SYS-005 Background tasks and limits
+
 - **Parent / sub-features:** SYS-001.
 - **What it does:** Sync, downloads and indexing run as background work within OS limits and resume cleanly.
 - **Rules and edge cases:**
@@ -128,6 +133,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### SYS-006 Notifications permission and channels
+
 - **Parent / sub-features:** SYS-001.
 - **What it does:** Notification channels map to categories and ask permission in context.
 - **Rules and edge cases:**
@@ -153,6 +159,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### SYS-007 Print and PDF output
+
 - **Parent / sub-features:** SYS-001.
 - **What it does:** Notes and annotated documents print or export to PDF with a layout preview.
 - **Rules and edge cases:**
@@ -178,6 +185,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** page order for RTL documents is right to left.
 
 ### SYS-008 Platform support matrix
+
 - **Parent / sub-features:** SYS-001.
 - **What it does:** A matrix lists each platform feature as verified, partial or untested.
 - **Rules and edge cases:**

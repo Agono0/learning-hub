@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover profiles on one device, guest mode, public computers, wipe, managed settings and session security. Core privacy is 16.28.
 
 ### PRO-001 Profiles on a shared device
+
 - **Parent / sub-features:** PRO-000 shared devices. Children PRO-002 to PRO-008.
 - **What it does:** Several people can use one device with separate local data, each behind their own sign in.
 - **Rules and edge cases:**
@@ -28,6 +29,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### PRO-002 Guest mode
+
 - **Parent / sub-features:** PRO-001.
 - **What it does:** A guest mode reads shared documents without storing data on the device afterwards.
 - **Rules and edge cases:**
@@ -53,6 +55,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### PRO-003 Public computer safety
+
 - **Parent / sub-features:** PRO-001.
 - **What it does:** A sign in on a public computer option avoids storing sessions and clears data on sign out.
 - **Rules and edge cases:**
@@ -78,6 +81,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### PRO-004 Device handoff and wipe
+
 - **Parent / sub-features:** PRO-001.
 - **What it does:** Signing out can wipe local data on request, and a remote sign out clears the cache on next open.
 - **Rules and edge cases:**
@@ -103,6 +107,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### PRO-005 Family and school device settings
+
 - **Parent / sub-features:** PRO-001.
 - **What it does:** Shared school or family devices can lock certain settings by an owner, with a visible note.
 - **Rules and edge cases:**
@@ -128,6 +133,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### PRO-006 Privacy of notifications on shared devices
+
 - **Parent / sub-features:** PRO-001.
 - **What it does:** Notifications on shared devices show no titles by default.
 - **Rules and edge cases:**
@@ -153,6 +159,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### PRO-007 Session security basics
+
 - **Parent / sub-features:** PRO-001.
 - **What it does:** Sessions use short lived tokens with refresh, and sensitive actions need a recent sign in.
 - **Rules and edge cases:**
@@ -178,6 +185,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### PRO-008 Shared device test cases
+
 - **Parent / sub-features:** PRO-001.
 - **What it does:** A test list covers profile switching, wipe and guest cases.
 - **Rules and edge cases:**

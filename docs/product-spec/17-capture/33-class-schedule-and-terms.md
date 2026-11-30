@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover class schedules, ics import, class reminders, terms, class logs, syllabus and sharing. Core capture is 17.1 to 17.16.
 
 ### CLS-001 Class schedule link
+
 - **Parent / sub-features:** CLS-000 schedule. Children CLS-002 to CLS-008.
 - **What it does:** Captures can be linked to a class from a schedule the user enters, so lecture notes file themselves.
 - **Rules and edge cases:**
@@ -28,6 +29,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CLS-002 Calendar import by file
+
 - **Parent / sub-features:** CLS-001.
 - **What it does:** A calendar file (ics) imports classes, with a preview.
 - **Rules and edge cases:**
@@ -53,6 +55,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CLS-003 Class based reminders
+
 - **Parent / sub-features:** CLS-001.
 - **What it does:** Optional reminders before class to bring materials or review last notes.
 - **Rules and edge cases:**
@@ -78,6 +81,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CLS-004 Class folders and archive by term
+
 - **Parent / sub-features:** CLS-001.
 - **What it does:** Classes group into terms that archive together at term end.
 - **Rules and edge cases:**
@@ -103,6 +107,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CLS-005 Attendance free class log
+
 - **Parent / sub-features:** CLS-001.
 - **What it does:** A class log lists captures per class meeting without tracking attendance.
 - **Rules and edge cases:**
@@ -128,6 +133,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CLS-006 Syllabus capture
+
 - **Parent / sub-features:** CLS-001.
 - **What it does:** A syllabus file or text is stored with the class and key dates can be added to reminders by the user.
 - **Rules and edge cases:**
@@ -153,6 +159,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CLS-007 Sharing class notes with named classmates
+
 - **Parent / sub-features:** CLS-001.
 - **What it does:** Notes for a class can be shared with named people read only, per CLN-001.
 - **Rules and edge cases:**
@@ -178,6 +185,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CLS-008 Schedule evidence table
+
 - **Parent / sub-features:** CLS-001.
 - **What it does:** A table lists schedule features with state and tests.
 - **Rules and edge cases:**

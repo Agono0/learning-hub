@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover what is new, changelog, breaking changes, flags, known issues, deprecation and accessible communication. Release readiness is 16.35.
 
 ### CHG-001 What is new notes
+
 - **Parent / sub-features:** CHG-000 release communication. Children CHG-002 to CHG-008.
 - **What it does:** After an update the app shows a short list of changes in plain language once.
 - **Rules and edge cases:**
@@ -28,6 +29,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CHG-002 Full changelog page
+
 - **Parent / sub-features:** CHG-001.
 - **What it does:** A page lists every release with date and changes, offline readable.
 - **Rules and edge cases:**
@@ -53,6 +55,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CHG-003 Breaking changes and migrations notice
+
 - **Parent / sub-features:** CHG-001.
 - **What it does:** Changes that move or remove things get an advance notice and a migration help.
 - **Rules and edge cases:**
@@ -78,6 +81,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CHG-004 Feature flags for staged features
+
 - **Parent / sub-features:** CHG-001.
 - **What it does:** Unfinished features sit behind flags that are off by default and never visible to screen readers when off.
 - **Rules and edge cases:**
@@ -103,6 +107,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CHG-005 Known issues list
+
 - **Parent / sub-features:** CHG-001.
 - **What it does:** A known issues list names problems and workarounds, linked from errors.
 - **Rules and edge cases:**
@@ -128,6 +133,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CHG-006 Deprecation of formats and APIs
+
 - **Parent / sub-features:** CHG-001.
 - **What it does:** Old file formats and API versions have a stated deprecation window.
 - **Rules and edge cases:**
@@ -153,6 +159,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CHG-007 Release notes for translators and support
+
 - **Parent / sub-features:** CHG-001.
 - **What it does:** Each release has notes for translators and support with strings changed and flows touched.
 - **Rules and edge cases:**
@@ -178,6 +185,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CHG-008 Accessibility of release communication
+
 - **Parent / sub-features:** CHG-001.
 - **What it does:** Notes, banners and changelog follow the same accessibility rules as the app.
 - **Rules and edge cases:**

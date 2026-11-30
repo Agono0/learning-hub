@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover user kept term lists and definitions linked to text. Core reading is 18.4.
 
 ### TXM-001 Term list per document
+
 - **Parent / sub-features:** TXM-000 terms. Children TXM-002 to TXM-008.
 - **What it does:** Users add terms with definitions and see them listed.
 - **Rules and edge cases:**
@@ -24,6 +25,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TXM-002 Term highlighting in text
+
 - **Parent / sub-features:** TXM-001.
 - **What it does:** Known terms are underlined lightly on request.
 - **Rules and edge cases:**
@@ -45,6 +47,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TXM-003 Look up in system dictionary
+
 - **Parent / sub-features:** TXM-001.
 - **What it does:** A look up action uses the platform dictionary.
 - **Rules and edge cases:**
@@ -66,6 +69,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TXM-004 Course glossary
+
 - **Parent / sub-features:** TXM-001.
 - **What it does:** A course level glossary merges terms from many documents.
 - **Rules and edge cases:**
@@ -87,6 +91,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TXM-005 Term cards for review
+
 - **Parent / sub-features:** TXM-001.
 - **What it does:** Terms can become review cards.
 - **Rules and edge cases:**
@@ -108,6 +113,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TXM-006 Term links between entries
+
 - **Parent / sub-features:** TXM-001.
 - **What it does:** Terms can link to other terms.
 - **Rules and edge cases:**
@@ -129,6 +135,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TXM-007 Import and export terms
+
 - **Parent / sub-features:** TXM-001.
 - **What it does:** Terms import and export as csv.
 - **Rules and edge cases:**
@@ -150,6 +157,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TXM-008 Term search and filters
+
 - **Parent / sub-features:** TXM-001.
 - **What it does:** Search and filter by course, tag and source.
 - **Rules and edge cases:**

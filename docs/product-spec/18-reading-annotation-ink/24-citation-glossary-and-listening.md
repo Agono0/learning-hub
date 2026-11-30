@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover citing passages, metadata, glossary, read aloud, display options and annotated export. Annotation review is 18.22.
 
 ### CIT-001 Cite a passage
+
 - **Parent / sub-features:** CIT-000 citation. Children CIT-002 to CIT-008.
 - **What it does:** A user can copy a passage with a formatted citation from the document's metadata.
 - **Rules and edge cases:**
@@ -28,6 +29,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Arabic names are not reordered; the format notes this is plain.
 
 ### CIT-002 Metadata editing
+
 - **Parent / sub-features:** CIT-001.
 - **What it does:** A document's title, author and year can be edited, with a note on where each value came from.
 - **Rules and edge cases:**
@@ -53,6 +55,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CIT-003 Reference list from a notebook
+
 - **Parent / sub-features:** CIT-001.
 - **What it does:** A notebook can list all sources cited in it as a reference list in one format.
 - **Rules and edge cases:**
@@ -78,6 +81,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Arabic and Latin sources sort in separate groups; the order rule is stated.
 
 ### CIT-004 Glossary of terms from highlights
+
 - **Parent / sub-features:** CIT-001.
 - **What it does:** Selected terms with their definitions form a glossary per document or course.
 - **Rules and edge cases:**
@@ -103,6 +107,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Arabic terms fold diacritics for uniqueness only.
 
 ### CIT-005 Text to speech reading
+
 - **Parent / sub-features:** CIT-001.
 - **What it does:** The OS voice reads the document aloud with a highlight following the words and basic controls.
 - **Rules and edge cases:**
@@ -128,6 +133,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Arabic voice depends on the installed OS voice; if missing the control says so.
 
 ### CIT-006 Dyslexia friendly reading display
+
 - **Parent / sub-features:** CIT-001.
 - **What it does:** Reading display options: font choice, line spacing, letter spacing and column width, with a warm background.
 - **Rules and edge cases:**
@@ -153,6 +159,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Arabic gets its own font and spacing options; no Latin only fonts are applied to Arabic.
 
 ### CIT-007 Annotation export to PDF and EPUB
+
 - **Parent / sub-features:** CIT-001.
 - **What it does:** A document can be exported with its annotations as a flattened PDF or as a notes only file.
 - **Rules and edge cases:**
@@ -178,6 +185,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CIT-008 Reading evidence and honesty notes
+
 - **Parent / sub-features:** CIT-001.
 - **What it does:** Each reading feature lists what is verified in the repo and what is still open, in one table in the folder index.
 - **Rules and edge cases:**

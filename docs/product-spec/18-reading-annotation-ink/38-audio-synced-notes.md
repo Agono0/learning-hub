@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover recording while writing, playback follow, editing, index, export, privacy, review and cost notices. Ink basics are 18.1.
 
 ### ASY-001 Record while writing
+
 - **Parent / sub-features:** ASY-000 audio notes sync. Children ASY-002 to ASY-008.
 - **What it does:** Audio recorded while handwriting is linked to strokes so tapping ink replays the audio at that moment.
 - **Rules and edge cases:**
@@ -28,6 +29,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### ASY-002 Playback highlight and follow
+
 - **Parent / sub-features:** ASY-001.
 - **What it does:** During playback strokes light up as they were written, with a speed control.
 - **Rules and edge cases:**
@@ -53,6 +55,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### ASY-003 Edit and delete linked audio
+
 - **Parent / sub-features:** ASY-001.
 - **What it does:** Trimming audio keeps strokes aligned, and deleting audio removes links, not ink.
 - **Rules and edge cases:**
@@ -78,6 +81,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### ASY-004 Page and time index
+
 - **Parent / sub-features:** ASY-001.
 - **What it does:** A list maps audio time ranges to pages so the user can jump by either.
 - **Rules and edge cases:**
@@ -103,6 +107,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### ASY-005 Export with audio
+
 - **Parent / sub-features:** ASY-001.
 - **What it does:** Export options include notes with audio as a bundle or without audio.
 - **Rules and edge cases:**
@@ -128,6 +133,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### ASY-006 Privacy of linked audio
+
 - **Parent / sub-features:** ASY-001.
 - **What it does:** Audio linked to notes inherits notebook privacy and shows a notice when sharing.
 - **Rules and edge cases:**
@@ -153,6 +159,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### ASY-007 Audio sync in review
+
 - **Parent / sub-features:** ASY-001.
 - **What it does:** In review mode the reviewer can play the audio at a comment pin.
 - **Rules and edge cases:**
@@ -178,6 +185,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### ASY-008 Battery and storage for audio notes
+
 - **Parent / sub-features:** ASY-001.
 - **What it does:** A notice shows estimated battery and storage cost before long audio notes start.
 - **Rules and edge cases:**

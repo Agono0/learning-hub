@@ -53,6 +53,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. `pa
 - **Arabic and RTL:** the Arabic transcript panel renders right to left with timecodes kept LTR.
 
 ### AUD-003 Playback controls and background play
+
 - **Parent / sub-features:** AUD-001.
 - **What it does:** Playback controls. The commute studio already has a speech rate choice and earbud media keys; this entry names what exists and what the audio player still lacks (the text to speech commute is not a podcast player).
 - **Rules and edge cases:**
@@ -108,6 +109,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. `pa
 - **Arabic and RTL:** an Arabic digest uses an Arabic voice and the card counter uses locale digits.
 
 ### AUD-005 Spoken answer practice with the existing grader
+
 - **Parent / sub-features:** AUD-000, area 10.
 - **What it does:** Spoken answers and the grader as it is. Corrected from the old text: the grader returns a grade, a confidence and the two normalized strings, but no differences, and the hands-free review path can grade a card without the learner confirming.
 - **Rules and edge cases:**

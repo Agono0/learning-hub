@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover mark styles, presets, overlaps, snapping, margin notes, visibility, restyling and print styling. Core annotation is 18.3.
 
 ### STY-001 Highlight and mark styles
+
 - **Parent / sub-features:** STY-000 mark styles. Children STY-002 to STY-008.
 - **What it does:** Marks come in highlight, underline, strikethrough, squiggle and box, each with a name.
 - **Rules and edge cases:**
@@ -28,6 +29,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### STY-002 Style presets per purpose
+
 - **Parent / sub-features:** STY-001.
 - **What it does:** Presets bind style and color to meaning, such as definition, question and key point.
 - **Rules and edge cases:**
@@ -53,6 +55,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### STY-003 Overlapping marks
+
 - **Parent / sub-features:** STY-001.
 - **What it does:** Marks can overlap and the display shows layers clearly.
 - **Rules and edge cases:**
@@ -78,6 +81,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### STY-004 Mark text snapping
+
 - **Parent / sub-features:** STY-001.
 - **What it does:** Selections snap to word boundaries and optionally to sentences.
 - **Rules and edge cases:**
@@ -103,6 +107,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** snapping follows Arabic word boundaries.
 
 ### STY-005 Margin notes display
+
 - **Parent / sub-features:** STY-001.
 - **What it does:** Notes can show in the margin, in a pane or as popovers, with a setting.
 - **Rules and edge cases:**
@@ -128,6 +133,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** margin on the trailing side in RTL.
 
 ### STY-006 Annotation visibility rules
+
 - **Parent / sub-features:** STY-001.
 - **What it does:** Users can hide annotation types and authors at once from a menu with a visible state.
 - **Rules and edge cases:**
@@ -153,6 +159,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### STY-007 Bulk restyle
+
 - **Parent / sub-features:** STY-001.
 - **What it does:** Selected marks can change color or style together.
 - **Rules and edge cases:**
@@ -178,6 +185,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### STY-008 Print and export styling
+
 - **Parent / sub-features:** STY-001.
 - **What it does:** Printed and exported marks keep style and add a legend of colors and styles.
 - **Rules and edge cases:**

@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover the HTML entity decoder and the YouTube address, track and transcript functions in `ingest.ts`. Outputs were observed by running copies of the functions, not the repo test runner. Observed defects: one oversize numeric entity throws, double encoded captions keep their entities, any 11 letter word is taken as a video id, and a non English caption track is used with no notice.
 
 ### YTV-001 HTML entity decoding: double encoding and a crash
+
 - **Parent / sub-features:** YTV-000 video and entity ingest. Children YTV-002, YTV-003.
 - **What it does:** How `decodeHtmlEntities` behaves on real inputs. It is used for page titles, EPUB attributes and caption text.
 - **Rules and edge cases:**
@@ -32,6 +33,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Arabic text arrives as raw characters or numeric entities and decodes correctly through the numeric path (checked only by the `&#x41;` style cases, not with an Arabic code point; add one test).
 
 ### YTV-002 YouTube address and id parsing
+
 - **Parent / sub-features:** YTV-001, YTV-003.
 - **What it does:** What counts as a valid video address, with observed results for real shapes.
 - **Rules and edge cases:**
@@ -63,6 +65,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Messages need Arabic; addresses stay left to right.
 
 ### YTV-003 Caption track choice and transcript sections
+
 - **Parent / sub-features:** YTV-001, YTV-002.
 - **What it does:** How a watch page becomes a transcript, with observed outputs.
 - **Rules and edge cases:**

@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover watch and lock screen glance data, voice from a watch, scope limits and data minimization. Widgets are 16.15.
 
 ### WTC-001 Glanceable summary for watches and widgets
+
 - **Parent / sub-features:** WTC-000 glance surfaces. Children WTC-002 to WTC-008.
 - **What it does:** If a watch or glance surface is built, it shows due count and next item only, with no content body.
 - **Rules and edge cases:**
@@ -28,6 +29,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### WTC-002 Voice capture from a watch
+
 - **Parent / sub-features:** WTC-001.
 - **What it does:** A one tap voice note from a watch saves to the inbox on the phone.
 - **Rules and edge cases:**
@@ -53,6 +55,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### WTC-003 Lock screen and always on surfaces
+
 - **Parent / sub-features:** WTC-001.
 - **What it does:** Lock screen widgets show counts only and follow the locked item rule.
 - **Rules and edge cases:**
@@ -78,6 +81,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### WTC-004 Car and voice assistant limits
+
 - **Parent / sub-features:** WTC-001.
 - **What it does:** The spec states that car and assistant surfaces are out of scope unless added, so no half features appear.
 - **Rules and edge cases:**
@@ -103,6 +107,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### WTC-005 Quick toggles for study sessions
+
 - **Parent / sub-features:** WTC-001.
 - **What it does:** A glance toggle starts or stops a study session timer and focus mode.
 - **Rules and edge cases:**
@@ -128,6 +133,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### WTC-006 Data minimization on glance surfaces
+
 - **Parent / sub-features:** WTC-001.
 - **What it does:** Only fields needed are sent to a glance surface, and none carry captured text.
 - **Rules and edge cases:**
@@ -153,6 +159,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### WTC-007 Complications and shortcuts naming
+
 - **Parent / sub-features:** WTC-001.
 - **What it does:** Names and descriptions on surfaces are short plain words in both languages.
 - **Rules and edge cases:**
@@ -178,6 +185,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### WTC-008 Glance surface evidence
+
 - **Parent / sub-features:** WTC-001.
 - **What it does:** A table lists each surface, its state and whether it was run on a device.
 - **Rules and edge cases:**

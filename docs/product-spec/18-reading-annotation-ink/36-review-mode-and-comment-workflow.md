@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover review mode, pins, reviewers, statuses, summaries, version comparison and due dates. Annotation review is 18.22.
 
 ### CMT-001 Review mode for PDFs
+
 - **Parent / sub-features:** CMT-000 review mode. Children CMT-002 to CMT-008.
 - **What it does:** A review mode limits tools to comments, highlights and stamps so a document can be marked without editing.
 - **Rules and edge cases:**
@@ -28,6 +29,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CMT-002 Comment pins on pages
+
 - **Parent / sub-features:** CMT-001.
 - **What it does:** A comment pin anchors a note at a point or region on a page.
 - **Rules and edge cases:**
@@ -53,6 +55,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CMT-003 Reviewer identity and colors
+
 - **Parent / sub-features:** CMT-001.
 - **What it does:** Each reviewer in a shared review has a name and a text label with a color.
 - **Rules and edge cases:**
@@ -78,6 +81,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CMT-004 Review status per comment
+
 - **Parent / sub-features:** CMT-001.
 - **What it does:** Comments have a status: open, accepted, rejected, done.
 - **Rules and edge cases:**
@@ -103,6 +107,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CMT-005 Summary of comments
+
 - **Parent / sub-features:** CMT-001.
 - **What it does:** A summary page lists all comments by page with status, for sending or printing.
 - **Rules and edge cases:**
@@ -128,6 +133,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CMT-006 Compare review versions
+
 - **Parent / sub-features:** CMT-001.
 - **What it does:** Two versions of a document can show which comments carried over.
 - **Rules and edge cases:**
@@ -153,6 +159,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CMT-007 Review deadlines
+
 - **Parent / sub-features:** CMT-001.
 - **What it does:** A review can have a due date with reminders to named reviewers who opt in.
 - **Rules and edge cases:**
@@ -178,6 +185,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CMT-008 Review evidence table
+
 - **Parent / sub-features:** CMT-001.
 - **What it does:** A table lists review features with state and tests.
 - **Rules and edge cases:**

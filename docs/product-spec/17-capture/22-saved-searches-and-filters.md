@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover saved searches, filter syntax, sort, history, snippets, global scope and performance. Core capture is 17.1 to 17.16.
 
 ### QRY-001 Saved searches for captures
+
 - **Parent / sub-features:** QRY-000 saved searches. Children QRY-002 to QRY-008.
 - **What it does:** A search with filters can be saved by name and shown as a smart list.
 - **Rules and edge cases:**
@@ -28,6 +29,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### QRY-002 Filter syntax
+
 - **Parent / sub-features:** QRY-001.
 - **What it does:** Filter syntax on top of the real search. Today `/api/search` has no filter syntax: a query is split on spaces into at most 6 prefix terms joined by OR, so `tag:` style words are searched as text. The entry adds filters in front of that.
 - **Rules and edge cases:**
@@ -59,6 +61,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Arabic terms pass through as prefix terms (observed); keys stay in Latin letters and the hint explains them in Arabic; the date value is typed in ASCII digits and Arabic digits are converted before parsing (proposal).
 
 ### QRY-003 Sort and group options
+
 - **Parent / sub-features:** QRY-001.
 - **What it does:** Lists sort by date, source or title and group by day, source or tag.
 - **Rules and edge cases:**
@@ -84,6 +87,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### QRY-004 Search history and suggestions
+
 - **Parent / sub-features:** QRY-001.
 - **What it does:** Recent searches are kept locally and can be cleared.
 - **Rules and edge cases:**
@@ -109,6 +113,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### QRY-005 Highlight matches and context
+
 - **Parent / sub-features:** QRY-001.
 - **What it does:** Matched words and context in results. Today the database returns an FTS5 snippet of up to 12 tokens per hit (no markers), and the /search page marks query words in the snippet in the browser.
 - **Rules and edge cases:**
@@ -141,6 +146,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Marks must stay inside bidi runs: wrapping a match in an inline mark is safe for a single run, but a mark that crosses a Latin word inside Arabic text is checked by a visual test (unverified).
 
 ### QRY-006 Search across captures and reading
+
 - **Parent / sub-features:** QRY-001.
 - **What it does:** Scopes for the single search box. Today one search covers 18 kinds at once; there is no scope selector, but the /search page already filters the loaded hits by kind with chips.
 - **Rules and edge cases:**
@@ -171,6 +177,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** Scope names and counts need Arabic labels; the segmented control mirrors in right to left, and counts use the user's digit set.
 
 ### QRY-007 Search performance budget
+
 - **Parent / sub-features:** QRY-001.
 - **What it does:** Search returns first results within a budget on a 10,000 item library.
 - **Rules and edge cases:**
@@ -196,6 +203,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### QRY-008 Export of search results
+
 - **Parent / sub-features:** QRY-001.
 - **What it does:** Export of search results. Nothing exists. A search hit has only five fields today (kind, id, title, snippet, href), so the title, source, date and tags the entry promises are not in the result and need a join or new columns.
 - **Rules and edge cases:**
@@ -226,4 +234,3 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Sources:** `packages/db/src/repos/search.ts` (lines 52 to 66, the hit shape), `apps/web/src/server/handlers/search/route.ts` (all 48 lines), `apps/web/src/server/handlers/tasks-worklog/export/route.ts` (lines 1 to 50, the one CSV export read) and `apps/web/app/search/page.tsx` (greps); nothing about search export exists, so this entry is grounded in the hit shape and in how the existing CSV export is written.
 - **Baseline:** `[ ]` no export of search results exists; a CSV writer for another export exists and lacks carriage return quoting and formula protection (read); the search returns at most 24 hits with five fields.
 - **Arabic and RTL:** Arabic titles are written as UTF-8; a spreadsheet may need a byte order mark to open them correctly (a test opens the file in one tool, unverified); the Markdown file keeps `dir=auto` friendly plain lines.
-

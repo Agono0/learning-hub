@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover grouping documents into reading lists with order and progress. Core reading is 18.4.
 
 ### RLE-001 Create a reading list
+
 - **Parent / sub-features:** RLE-000 reading lists. Children RLE-002 to RLE-008.
 - **What it does:** A reading list holds documents in an order with a title and notes.
 - **Rules and edge cases:**
@@ -24,6 +25,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### RLE-002 List progress
+
 - **Parent / sub-features:** RLE-001.
 - **What it does:** Progress is the share of documents finished and pages read.
 - **Rules and edge cases:**
@@ -45,6 +47,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### RLE-003 Due dates for readings
+
 - **Parent / sub-features:** RLE-001.
 - **What it does:** A list or doc can have a due date feeding reminders.
 - **Rules and edge cases:**
@@ -66,6 +69,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### RLE-004 Next up queue
+
 - **Parent / sub-features:** RLE-001.
 - **What it does:** A queue shows what to read next from lists.
 - **Rules and edge cases:**
@@ -87,6 +91,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### RLE-005 Course syllabus lists
+
 - **Parent / sub-features:** RLE-001.
 - **What it does:** A syllabus can be pasted as text and turned into a list with a preview.
 - **Rules and edge cases:**
@@ -108,6 +113,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### RLE-006 List export and share
+
 - **Parent / sub-features:** RLE-001.
 - **What it does:** Export a list as text or markdown.
 - **Rules and edge cases:**
@@ -129,6 +135,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### RLE-007 List views
+
 - **Parent / sub-features:** RLE-001.
 - **What it does:** Views by list, by course or by due date.
 - **Rules and edge cases:**
@@ -150,6 +157,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### RLE-008 Reading list tests
+
 - **Parent / sub-features:** RLE-001.
 - **What it does:** Tests for reading lists, written on the real reading queue that exists: sources with a status, a priority and a position percent, and the daily fragment function.
 - **Rules and edge cases:**
@@ -177,4 +185,3 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Sources:** `packages/db/src/schema.ts` (sources table) and `packages/core/src/reading.ts` (`nextFragment`), `packages/core/tests/reading.test.ts` (read).
 - **Baseline:** `[~]` sources with status, priority and position, plus the daily fragment function with 3 tests, exist (verified); lists, progress, next up and due days are `[ ]`.
 - **Arabic and RTL:** no direction-specific behavior.
-

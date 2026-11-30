@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover the sidebar, home, toolbars, tabs, search placement, context menus and notices. Core mobile is 16.2.
 
 ### SDB-001 Sidebar and primary navigation
+
 - **Parent / sub-features:** SDB-000 navigation chrome. Children SDB-002 to SDB-008.
 - **What it does:** The primary navigation is a sidebar on wide screens and a bottom bar on compact, with the same destinations.
 - **Rules and edge cases:**
@@ -28,6 +29,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** the sidebar sits on the right in RTL and the bar order mirrors.
 
 ### SDB-002 Home screen content
+
 - **Parent / sub-features:** SDB-001.
 - **What it does:** Home shows continue reading, due reviews and unfiled captures, each hidden when empty.
 - **Rules and edge cases:**
@@ -53,6 +55,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### SDB-003 Toolbar customization
+
 - **Parent / sub-features:** SDB-001.
 - **What it does:** Reading and ink toolbars can be rearranged and trimmed.
 - **Rules and edge cases:**
@@ -78,6 +81,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### SDB-004 Tabs and multi document
+
 - **Parent / sub-features:** SDB-001.
 - **What it does:** Several documents open in tabs on desktop and a switcher on mobile.
 - **Rules and edge cases:**
@@ -103,6 +107,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** tab strip direction mirrors.
 
 ### SDB-005 Search placement and scope
+
 - **Parent / sub-features:** SDB-001.
 - **What it does:** A search entry sits in the same place everywhere and shows its scope.
 - **Rules and edge cases:**
@@ -128,6 +133,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### SDB-006 Context menus
+
 - **Parent / sub-features:** SDB-001.
 - **What it does:** Right click and long press menus share one item set and order.
 - **Rules and edge cases:**
@@ -153,6 +159,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### SDB-007 Notices and announcements area
+
 - **Parent / sub-features:** SDB-001.
 - **What it does:** A single area shows system notices such as maintenance, with dismiss and history.
 - **Rules and edge cases:**
@@ -178,6 +185,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### SDB-008 Navigation evidence table
+
 - **Parent / sub-features:** SDB-001.
 - **What it does:** A table lists navigation features with states and test method.
 - **Rules and edge cases:**

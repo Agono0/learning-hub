@@ -3,6 +3,7 @@
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover autosaved drafts, the viewer, editor basics, checklists, voice, photos and limits. Core capture is 17.1 to 17.16.
 
 ### DFT-001 Autosave drafts
+
 - **Parent / sub-features:** DFT-000 drafts. Children DFT-002 to DFT-008.
 - **What it does:** Captures in progress save as drafts every few seconds and survive crashes.
 - **Rules and edge cases:**
@@ -28,6 +29,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### DFT-002 Attachments viewer
+
 - **Parent / sub-features:** DFT-001.
 - **What it does:** Attached images, PDFs and audio open in an in app viewer with zoom and share.
 - **Rules and edge cases:**
@@ -53,6 +55,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### DFT-003 Rich text basics in notes
+
 - **Parent / sub-features:** DFT-001.
 - **What it does:** Notes support headings, lists, bold, italic, links and quotes, with Markdown shortcuts.
 - **Rules and edge cases:**
@@ -78,6 +81,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** each paragraph sets its own direction automatically.
 
 ### DFT-004 Checklists in captures
+
 - **Parent / sub-features:** DFT-001.
 - **What it does:** A capture can hold a checklist with items that check off and sort.
 - **Rules and edge cases:**
@@ -103,6 +107,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### DFT-005 Voice note attach
+
 - **Parent / sub-features:** DFT-001.
 - **What it does:** A voice note can be attached to a capture with a recording indicator and a transcript on request.
 - **Rules and edge cases:**
@@ -128,6 +133,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### DFT-006 Photo attach and crop
+
 - **Parent / sub-features:** DFT-001.
 - **What it does:** A photo attached to a capture can be cropped and rotated before saving, with the original kept.
 - **Rules and edge cases:**
@@ -153,6 +159,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### DFT-007 Word count and limits
+
 - **Parent / sub-features:** DFT-001.
 - **What it does:** The editor shows counts and warns near limits for body size.
 - **Rules and edge cases:**
@@ -178,6 +185,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** word counting uses whitespace splitting; limits noted.
 
 ### DFT-008 Editor test suite
+
 - **Parent / sub-features:** DFT-001.
 - **What it does:** Editor behaviors are covered by tests including mixed direction text and paste cases.
 - **Rules and edge cases:**
