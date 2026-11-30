@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { validateTemplateDocument } from '../src/template-doc'
+import { parseTable } from '../src/template-runtime'
 import {
   WIDGETS,
   checkWidgetProps,
@@ -73,5 +74,27 @@ describe('starters and drafts storage', () => {
       }),
     )
     expect(mixed).toMatchObject({ status: 'loaded', dropped: 2, drafts: [] })
+  })
+})
+
+describe('table limits (VTB-310 rule 2)', () => {
+  it('splits cells on the pipe and takes the first row as the header', () => {
+    const t = parseTable('Term | Meaning\nSpacing | Review just in time', true)
+    expect(t.header).toEqual(['Term', 'Meaning'])
+    expect(t.rows).toEqual([['Spacing', 'Review just in time']])
+    expect(t.truncated).toBe(false)
+  })
+
+  it('stops at 12 columns and 200 rows and says it truncated', () => {
+    const wide = parseTable(Array.from({ length: 13 }, (_, i) => `c${i}`).join(' | '), false)
+    expect(wide.rows[0]).toHaveLength(12)
+    expect(wide.truncated).toBe(true)
+    const tall = parseTable(Array.from({ length: 205 }, (_, i) => `row ${i}`).join('\n'), false)
+    expect(tall.rows).toHaveLength(200)
+    expect(tall.truncated).toBe(true)
+  })
+
+  it('skips blank lines instead of drawing empty rows', () => {
+    expect(parseTable('a | b\n\n  \nc | d', false).rows).toHaveLength(2)
   })
 })
