@@ -69,6 +69,7 @@ import { linkFragmentsMigration } from './061-link-fragments'
 import { noteSystemMigration } from './062-note-system'
 import { vaultFilesCanvasesMigration } from './063-vault-files-canvases'
 import { courseDependenciesMigration } from './112-course-dependencies'
+import { guildInvitesMigration } from './113-guild-invites'
 import type { Migration } from './runner'
 import { plansUsageMigration } from './042-plans-usage'
 import { planLifecycleMigration } from './043-plan-lifecycle'
@@ -142,6 +143,7 @@ export const MIGRATIONS: readonly Migration[] = [
   noteSystemMigration,
   vaultFilesCanvasesMigration,
   courseDependenciesMigration,
+  guildInvitesMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
