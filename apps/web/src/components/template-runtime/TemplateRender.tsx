@@ -12,7 +12,9 @@ import {
   motionClass,
   motionStyle,
   propValue,
+  readNodeActions,
   readNodeMotion,
+  type NodeAction,
 } from '@learning-hub/core/template-runtime'
 
 /** kebab-case declaration names become React style keys. Custom properties are never produced. */
@@ -37,6 +39,8 @@ export interface TemplateRenderProps {
   t: (key: string) => string
   /** Set when the viewer asked for less motion; presets then draw their final state. */
   reducedMotion?: boolean
+  /** Learner mode: run a node's tap action (VTB-320). Absent in the builder preview. */
+  onRunAction?: (nodeId: string, action: NodeAction) => void
 }
 
 const TONE: Record<string, string> = {
@@ -155,6 +159,7 @@ export function TemplateRender({
   onSelect,
   t,
   reducedMotion = false,
+  onRunAction,
 }: TemplateRenderProps) {
   const page = doc.pages.find((p) => p.id === pageId) ?? doc.pages[0]
   if (!page) return null
@@ -171,6 +176,9 @@ export function TemplateRender({
     seen.add(id)
     const props = scope?.overrides[id] ? { ...node.props, ...scope.overrides[id] } : node.props
     const style = cssToStyle(resolvedToCss(resolveNodeStyle(doc, id, { width })))
+    const tapAction = onRunAction
+      ? readNodeActions(node.actions).find((a: NodeAction) => a.event === 'tap')
+      : undefined
     const motion = readNodeMotion(node.motion)
     const motionClasses = motionClass(motion, reducedMotion)
     const motionInline = motionStyle(motion, reducedMotion)
@@ -186,6 +194,23 @@ export function TemplateRender({
             ? (e) => {
                 e.stopPropagation()
                 onSelect(id)
+              }
+            : tapAction && onRunAction
+              ? (e) => {
+                  e.stopPropagation()
+                  onRunAction(id, tapAction)
+                }
+              : undefined
+        }
+        role={!onSelect && tapAction && onRunAction ? 'button' : undefined}
+        tabIndex={!onSelect && tapAction && onRunAction ? 0 : undefined}
+        onKeyDown={
+          !onSelect && tapAction && onRunAction
+            ? (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault()
+                  onRunAction(id, tapAction)
+                }
               }
             : undefined
         }
