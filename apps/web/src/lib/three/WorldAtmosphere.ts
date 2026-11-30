@@ -3,6 +3,7 @@
  * twinkling star dome and wandering fireflies. Everything is procedural and
  * cheap — no textures, no loaders — so it also runs inside the native webview.
  */
+import { fireflyDrift } from './firefly-step'
 import * as THREE from 'three'
 import type { WorldMoodPreset } from './WorldMood'
 
@@ -156,7 +157,7 @@ function createStars(): { points: THREE.Points; material: THREE.PointsMaterial }
 function createFireflies(count: number): {
   points: THREE.Points
   material: THREE.PointsMaterial
-  update: (elapsed: number) => void
+  update: (elapsed: number, delta?: number) => void
 } {
   const positions = new Float32Array(count * 3)
   const seeds = new Float32Array(count)
@@ -182,13 +183,14 @@ function createFireflies(count: number): {
   const points = new THREE.Points(geo, material)
   points.frustumCulled = false
 
-  function update(elapsed: number) {
+  function update(elapsed: number, delta = 1 / 60) {
     const attr = geo.attributes.position as THREE.BufferAttribute
     for (let i = 0; i < count; i++) {
       const t = elapsed * 0.5 + seeds[i]
-      attr.setX(i, attr.getX(i) + Math.sin(t * 0.9) * 0.004)
+      const drift = fireflyDrift(elapsed, seeds[i], delta)
+      attr.setX(i, attr.getX(i) + drift.dx)
       attr.setY(i, 0.8 + Math.max(0, Math.sin(t)) * 3.2 + Math.sin(t * 2.3) * 0.2)
-      attr.setZ(i, attr.getZ(i) + Math.cos(t * 0.7) * 0.004)
+      attr.setZ(i, attr.getZ(i) + drift.dz)
     }
     attr.needsUpdate = true
     material.opacity = 0.55 + Math.sin(elapsed * 2.1) * 0.2
@@ -223,7 +225,7 @@ export function createAtmosphere(cloudCount = 7, fireflyCount = 44): Atmosphere 
   function update(delta: number, elapsed: number) {
     clouds.update(delta)
     stars.points.rotation.y += delta * 0.004
-    if (fireflies.material.opacity > 0) fireflies.update(elapsed)
+    if (fireflies.material.opacity > 0) fireflies.update(elapsed, delta)
   }
 
   function dispose() {
