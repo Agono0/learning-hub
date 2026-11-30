@@ -7,19 +7,74 @@
  * fallback shows the content so nothing is hidden.
  */
 
-import React, { useContext } from 'react'
+import React, { createContext, useContext, useEffect, useState } from 'react'
 import {
   markdownToRuns,
   parseCallout,
   parseFence,
   parseFootnote,
   parseMath,
+  splitSegments,
   type Run,
   type Segment,
 } from '@learning-hub/core/blocks/index'
 import type { BlockMeta, BlockRenderers } from './contract'
 import { RefHandlersContext } from './RefHandlersContext'
-import { findRefSpans } from './refLinks'
+import { findRefSpans, type RefSpan } from './refLinks'
+
+/** How many embeds deep we are. An embed inside an embed draws once; past that it is only a link. */
+const EmbedDepthContext = createContext(0)
+const MAX_EMBED_DEPTH = 2
+
+/**
+ * The body of `![[Page]]`: the target read-only inside a bordered box, drawn with the same blocks as
+ * the page. A click on the box opens the target like the link does. While it loads, or when there
+ * is nothing to show, nothing extra is drawn and the link above stays the way in.
+ */
+function EmbedView({ span }: { span: RefSpan }) {
+  const refs = useContext(RefHandlersContext)
+  const depth = useContext(EmbedDepthContext)
+  const [excerpt, setExcerpt] = useState<{ markdown: string; truncated: boolean } | null>(null)
+  useEffect(() => {
+    let live = true
+    if (!refs?.embed || depth >= MAX_EMBED_DEPTH) return
+    refs
+      .embed(span)
+      .then((r) => live && setExcerpt(r))
+      .catch(() => live && setExcerpt(null))
+    return () => {
+      live = false
+    }
+    // Re-runs when the host renders again: its embed reader is cached, so this only re-reads text.
+  }, [span.raw, depth, refs?.embed])
+  if (!excerpt || !excerpt.markdown) return null
+  return (
+    <EmbedDepthContext.Provider value={depth + 1}>
+      <div
+        role="group"
+        aria-label={span.label}
+        data-testid="embed"
+        dir="auto"
+        className="my-2 rounded-lg border border-neutral-300 border-s-4 p-3 dark:border-neutral-600"
+        onMouseDown={(e) => e.stopPropagation()}
+      >
+        {splitSegments(excerpt.markdown).map((seg) => (
+          <SegmentView
+            key={seg.index}
+            segment={seg}
+            dir="ltr"
+            readOnly
+            placeholder=""
+            taskLabel=""
+            activate={() => {}}
+            setText={() => {}}
+          />
+        ))}
+        {excerpt.truncated && <p className="mt-1 text-xs opacity-60">&hellip;</p>}
+      </div>
+    </EmbedDepthContext.Provider>
+  )
+}
 
 function InlineRuns({ text }: { text: string }) {
   const refs = useContext(RefHandlersContext)
@@ -59,6 +114,7 @@ function InlineRuns({ text }: { text: string }) {
         {span.label}
       </a>,
     )
+    if (span.embed && status === 'resolved') out.push(<EmbedView key={`e${i}`} span={span} />)
     at = span.end
   })
   if (at < text.length) out.push(<PlainRuns key="tail" text={text.slice(at)} />)

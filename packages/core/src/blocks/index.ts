@@ -35,3 +35,4 @@ function buildDefaultRegistry(): BlockRegistry {
 /** The shared registry: built-ins registered, then frozen. */
 export const defaultRegistry: BlockRegistry = buildDefaultRegistry()
 export { activeOutlineIndex, extractOutline, type OutlineItem } from './outline'
+export * from './embed-extract'

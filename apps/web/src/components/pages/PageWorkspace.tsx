@@ -18,6 +18,7 @@ import type { LivePreviewEditorHandle } from './editor/contract'
 import { editorRenderers } from './editor/renderers'
 import { resolveRefSpan, type RefSpan } from './editor/refLinks'
 import { scrollTargetOffset } from './editor/refNavigation'
+import { extractEmbedMarkdown } from '@learning-hub/core/blocks/index'
 import { useEditorMenus } from './editor/menus/useEditorMenus'
 import { PageOutline } from './outline/PageOutline'
 import { PageTabs } from './PageTabs'
@@ -187,8 +188,38 @@ export function PageWorkspace() {
       currentPageId: detail?.page.id ?? '',
       blocks: [],
     })
+  // Embedded pages are read once per page id and kept until this page is saved or the workspace
+  // changes, so a long page with many embeds does not refetch on every keystroke.
+  const embedCache = useRef(new Map<string, Promise<string | null>>())
+  useEffect(() => {
+    embedCache.current.clear()
+  }, [workspaceId, detail?.page.id, dirty])
   const refHandlers = {
     status: (span: RefSpan) => resolveRef(span).status,
+    embed: async (span: RefSpan) => {
+      const r = resolveRef(span)
+      if (r.status !== 'resolved') return null
+      // A page that embeds itself would only show a copy of what is already on screen.
+      if (r.page.id === detail?.page.id && !span.parsed.heading && !span.parsed.blockId) return null
+      const id = r.page.id
+      let pending = embedCache.current.get(id)
+      if (!pending) {
+        pending =
+          id === detail?.page.id
+            ? Promise.resolve(markdown)
+            : pagesRequest<{ markdown: string }>(`pages/${id}`, workspaceId)
+                .then((p) => p.markdown)
+                .catch(() => null)
+        embedCache.current.set(id, pending)
+      }
+      const text = await pending
+      return text === null
+        ? null
+        : extractEmbedMarkdown(text, {
+            heading: span.parsed.heading,
+            blockId: span.parsed.blockId,
+          })
+    },
     open: async (span: RefSpan) => {
       const r = resolveRef(span)
       if (r.status !== 'resolved') return
