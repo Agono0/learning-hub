@@ -1788,6 +1788,8 @@ export const guilds = table(
     memberLimit: integer('member_limit'),
     /** When true a join by invite becomes a request that a leader or officer decides (SOC-1605). */
     joinApproval: integer('join_approval', { mode: 'boolean' }).notNull().default(false),
+    /** Set when the group closes; messages stop and history stays readable for 30 days (SOC-1805). */
+    closedAt: integer('closed_at'),
     createdAt: text('created_at')
       .notNull()
       .$defaultFn(() => new Date().toISOString()),
@@ -5207,3 +5209,12 @@ export const subjectReportReads = table(
   (t) => [index('subject_report_reads_report_idx').on(t.reportId, t.readAt)],
 )
 export type SubjectReportReadRow = typeof subjectReportReads.$inferSelect
+
+/** One closure per group: when it closed, when members were told, and how many there were (SOC-1805). */
+export const guildClosures = table('guild_closures', {
+  guildId: integer('guild_id').primaryKey(),
+  closedAt: integer('closed_at').notNull(),
+  noticeSentAt: integer('notice_sent_at'),
+  memberCount: integer('member_count').notNull().default(0),
+})
+export type GuildClosureRow = typeof guildClosures.$inferSelect
