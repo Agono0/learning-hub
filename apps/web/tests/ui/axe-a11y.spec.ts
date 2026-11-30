@@ -33,8 +33,19 @@ async function settle(page: Page, theme: 'light' | 'dark') {
   // busy runner they can still be mid-flight after the fixed wait, and axe then measures a blend
   // of the dark and light palettes that belongs to neither theme (seen as 1.1 to 1.25:1 on the
   // settings page). Waiting for every running animation to finish measures the resting page.
+  // Only finite animations are awaited: a looping one (a spinner) never finishes and would hang
+  // the wait. A delayed transition is still pending in getAnimations(), so it is covered. The
+  // race caps the wait at 3s so a stuck animation fails axe on real colours, not on a timeout.
   await page.evaluate(() =>
-    Promise.all(document.getAnimations().map((a) => a.finished.catch(() => undefined))),
+    Promise.race([
+      Promise.all(
+        document
+          .getAnimations()
+          .filter((a) => a.effect?.getComputedTiming().endTime !== Infinity)
+          .map((a) => a.finished.catch(() => undefined)),
+      ),
+      new Promise((resolve) => setTimeout(resolve, 3000)),
+    ]),
   )
 }
 
