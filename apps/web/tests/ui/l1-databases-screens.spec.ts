@@ -142,9 +142,7 @@ async function addView(page: Page, name: string, layout: string) {
 /** Configure every view once, in English, so the Arabic pass only has to switch tabs. */
 async function configureViews(page: Page) {
   await addView(page, VIEWS.board, 'board')
-  await openPanel(page)
-  await page.getByLabel(EN.groupBy, { exact: true }).selectOption({ label: 'Done' })
-  await closePanel(page)
+  await groupByDone(page)
   await expect(page.getByLabel(EN.board, { exact: true })).toBeVisible()
 
   await addView(page, VIEWS.calendar, 'calendar')
@@ -162,6 +160,20 @@ async function configureViews(page: Page) {
   await page.getByLabel(EN.timelineFocus, { exact: true }).fill('2026-12-01')
   await closePanel(page)
   await expect(page.getByLabel(EN.timelineList, { exact: true })).toBeVisible()
+}
+
+/**
+ * Group by lives in the View settings panel, a different disclosure from the property editor that
+ * openPanel opens. Waiting for it inside the closed panel never resolves.
+ */
+async function groupByDone(page: Page) {
+  const summary = page
+    .locator('summary')
+    .filter({ hasText: /^View settings/ })
+    .first()
+  await summary.click()
+  await page.getByLabel(EN.groupBy, { exact: true }).selectOption({ label: 'Done' })
+  await summary.click()
 }
 
 async function openView(page: Page, name: string) {
@@ -186,9 +198,7 @@ test('row views render in light and dark, and stay still under reduced motion', 
   }
 
   const plainRows = await page.getByRole('grid').getByRole('row').count()
-  await openPanel(page)
-  await page.getByLabel(EN.groupBy, { exact: true }).selectOption({ label: 'Done' })
-  await closePanel(page)
+  await groupByDone(page)
   // A grouped table adds a header row per group, so it is never shorter than the plain table.
   expect(await page.getByRole('grid').getByRole('row').count()).toBeGreaterThan(plainRows)
   for (const theme of ['light', 'dark'] as const) {

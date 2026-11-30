@@ -53,8 +53,17 @@ async function openPage(page: Page, workspace: string, title: string) {
 async function writeBody(page: Page, lines: string[], region: string) {
   const row = page.getByRole('textbox', { name: 'paragraph block', exact: true }).first()
   await row.fill(lines[0])
-  for (const line of lines.slice(1)) {
+  for (const [index, line] of lines.slice(1).entries()) {
+    // Enter saves the block through a request and only then moves focus to the new row, so typing
+    // straight away lands in the row that is about to be replaced. Wait for the save to settle.
+    const saved = page.waitForResponse(
+      (response) => response.request().method() === 'PATCH' && /\/blocks/.test(response.url()),
+    )
     await page.keyboard.press('Enter')
+    await saved
+    await expect(page.getByPlaceholder(EN.start, { exact: true })).toHaveCount(0)
+    // The first Enter turns the draft row into block one, which keeps its text; later ones split.
+    await expect(page.locator('textarea:focus')).toHaveValue(index === 0 ? lines[0] : '')
     await page.keyboard.type(line)
   }
   await expect(page.getByRole('region', { name: region, exact: true })).toContainText(
