@@ -20,16 +20,16 @@ A check can point out weak or reused secrets. These entries say how it runs with
 - **Repo placement:** `packages/core/src/vault/health.ts` (new).
 - **Dependencies:** ENC-560, ENC-1229, ENC-1230, ENC-1231, ENC-1235
 - **Acceptance:**
-  - [ ] The check runs while open.
-  - [ ] Hashes live in memory.
-  - [ ] The network test exists.
-  - [ ] Results hold no values.
-  - [ ] Results clear at lock.
-  - [ ] Cancel works.
-  - [ ] The share limit is stated.
+  - [x] The check runs while open.
+  - [x] Hashes live in memory.
+  - [x] The network test exists.
+  - [x] Results hold no values.
+  - [x] Results clear at lock.
+  - [x] Cancel works.
+  - [x] The share limit is stated.
 - **Test plan:** a network test, a clear test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[~]` `packages/core/src/sync-crypto.ts` has DEFAULT_PBKDF2_ITERATIONS at 210,000 and AES-256-GCM, and nothing else here exists.
+- **Baseline:** `[x]` `packages/core/src/vault/health.ts` (the run, the fingerprints, the clear, the cancel), `packages/db/src/repos/vault-health.ts` with migration 093 for accepted groups, `GET/POST /api/vault/health/marks`, and the `/vault-health` screen. As built: the check runs in the browser over values the person pastes in, because no vault item store exists on this branch, so nothing here reads the vault directly and the screen clears the report when it is left; the run event is not emitted, since there is no vault audit writer.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1229 Reused secrets
@@ -49,15 +49,15 @@ A check can point out weak or reused secrets. These entries say how it runs with
 - **Repo placement:** `packages/core/src/vault/health.ts` (new).
 - **Dependencies:** ENC-1228
 - **Acceptance:**
-  - [ ] Groups show names.
-  - [ ] Two or more form a group.
-  - [ ] The test exists.
-  - [ ] Near matches are not groups.
-  - [ ] Accepted marks exist.
-  - [ ] The one failure limit is stated.
+  - [x] Groups show names.
+  - [x] Two or more form a group.
+  - [x] The test exists.
+  - [x] Near matches are not groups.
+  - [x] Accepted marks exist.
+  - [x] The one failure limit is stated.
 - **Test plan:** a group test, a near test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[x]` groups of two or more from equal fingerprints, near matches left alone, accepted marks stored per workspace and group key, and the failure count counting a shared secret once.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1230 Weak secrets
@@ -77,15 +77,15 @@ A check can point out weak or reused secrets. These entries say how it runs with
 - **Repo placement:** `packages/core/src/vault/health.ts` (new).
 - **Dependencies:** ENC-1228
 - **Acceptance:**
-  - [ ] Reasons are three.
-  - [ ] Patterns include runs.
-  - [ ] The test exists.
-  - [ ] The list is bundled.
-  - [ ] Flags hide the value.
-  - [ ] The partial limit is stated.
+  - [x] Reasons are three.
+  - [x] Patterns include runs.
+  - [x] The test exists.
+  - [x] The list is bundled.
+  - [x] Flags hide the value.
+  - [x] The partial limit is stated.
 - **Test plan:** a flag test, a list test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[x]` three reasons (short, common, pattern) with a bundled list of 40 common values, runs of four and keyboard rows, and flags that carry a name and a reason and no value.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1231 Old secrets
@@ -105,15 +105,15 @@ A check can point out weak or reused secrets. These entries say how it runs with
 - **Repo placement:** `packages/core/src/vault/health.ts` (new).
 - **Dependencies:** ENC-1228
 - **Acceptance:**
-  - [ ] The default is 365 days.
-  - [ ] Ages are per item.
-  - [ ] The test exists.
-  - [ ] Exclusions exist.
-  - [ ] Flags hide values.
-  - [ ] The age limit is stated.
+  - [x] The default is 365 days.
+  - [x] Ages are per item.
+  - [x] The test exists.
+  - [x] Exclusions exist.
+  - [x] Flags hide values.
+  - [x] The age limit is stated.
 - **Test plan:** an age test, an exclude test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[x]` a 365 day default, an age per item, an exclusion for a fixed secret by design, and a flag with no value.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1232 Breach lookups

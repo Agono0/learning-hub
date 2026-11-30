@@ -78,6 +78,7 @@ import {
   Users,
   Zap,
   MapPin,
+  HeartPulse,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
@@ -504,6 +505,7 @@ export const NAV: NavGroup[] = [
       { href: '/notifications', label: 'Notifications', icon: BellRing },
       { href: '/permissions', label: 'Permissions', icon: LockKeyhole },
       { href: '/session-regions', label: 'Session regions', icon: MapPin },
+      { href: '/vault-health', label: 'Secrets health', icon: HeartPulse },
       { href: '/settings', label: 'Settings', icon: Settings },
       { href: '/feedback-studio', label: 'Feedback Studio', icon: Sparkles },
     ],
