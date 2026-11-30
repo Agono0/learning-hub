@@ -217,10 +217,10 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Repo placement:** `packages/core/src/grading/corrections.ts` (`new`).
 - **Dependencies:** LMS-155, LMS-156, LMS-132.
 - **Acceptance:**
-  - [ ] A correction requires a reason from the list.
-  - [ ] The earlier value and release time stay in history.
-  - [ ] A threshold crossing triggers the audit in the same action.
-  - [ ] A certificate is never revoked by a correction alone.
+  - [x] A correction requires a reason from the list.
+  - [x] The earlier value and release time stay in history.
+  - [x] A threshold crossing triggers the audit in the same action.
+  - [x] A certificate is never revoked by a correction alone.
 - **Test plan:** a history test after two corrections; a threshold-crossing audit test; a certificate-untouched test.
 - **Sources:** our design; revocation is LMS-132 and the audit log is LMS-136.
 - **Baseline:** `[ ]` no correction path for marks.
