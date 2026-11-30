@@ -82,6 +82,7 @@ import { syncMergeConflictsMigration } from './083-sync-merge-conflicts'
 import { deckOptionsMigration } from './094-deck-options'
 import { spatialAttemptsMigration } from './130-spatial-attempts'
 import { dualCodingSketchesMigration } from './131-dual-coding-sketches'
+import { templateBuilderMigration } from './136-template-builder'
 import type { Migration } from './runner'
 import { plansUsageMigration } from './042-plans-usage'
 import { planLifecycleMigration } from './043-plan-lifecycle'
@@ -182,6 +183,7 @@ export const MIGRATIONS: readonly Migration[] = [
   tutorAvailabilityMigration,
   spatialAttemptsMigration,
   dualCodingSketchesMigration,
+  templateBuilderMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
