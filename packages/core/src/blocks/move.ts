@@ -21,14 +21,13 @@ export interface MoveResult {
 }
 
 /** Rule 1: a held key repeats the event, and a repeat never moves a second place. */
-export function shouldIgnoreKey(event: {
-  repeat?: boolean
-  target?: { tagName?: string; isContentEditable?: boolean } | null
-}): boolean {
+export function shouldIgnoreKey(event: { repeat?: boolean; target?: unknown }): boolean {
   if (event.repeat === true) return true
-  const tag = event.target?.tagName?.toLowerCase()
+  const target = event.target as
+    { tagName?: string; isContentEditable?: boolean } | null | undefined
+  const tag = target?.tagName?.toLowerCase()
   if (tag === 'input' || tag === 'textarea' || tag === 'select') return true
-  return event.target?.isContentEditable === true
+  return target?.isContentEditable === true
 }
 
 /**
