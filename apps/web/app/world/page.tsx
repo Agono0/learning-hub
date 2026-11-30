@@ -22,6 +22,7 @@ import {
   VolumeX,
 } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
+import { sessionOutcome } from '@/lib/world-session'
 import { usePalette } from '@/components/ThemeSync'
 import {
   Badge,
@@ -247,12 +248,16 @@ export default function WorldPage() {
         completedWithoutExit: true,
       })
 
-      // 2. Plant a tree in the 3D forest
-      const treeSpecies = worldState?.avatar.unlockedTrees[0] || 'tree_oak'
-      await apiSend('/api/world/plots', 'POST', {
-        treeType: treeSpecies,
-        durationMinutes: plannedMinutes,
-      })
+      const outcome = sessionOutcome(res)
+
+      // 2. Plant a tree in the 3D forest, only for a verified block
+      if (outcome.plantTree) {
+        const treeSpecies = worldState?.avatar.unlockedTrees[0] || 'tree_oak'
+        await apiSend('/api/world/plots', 'POST', {
+          treeType: treeSpecies,
+          durationMinutes: plannedMinutes,
+        })
+      }
 
       // 3. Refresh world state
       const stateRes = await apiGet<WorldState & { ok: boolean }>('/api/world/state')
@@ -261,12 +266,17 @@ export default function WorldPage() {
       }
 
       toast({
-        title: 'Focus block complete',
-        description: `You earned +${res.coinsAwarded} Study Coins and planted a new tree in the Forest.`,
-        tone: 'success',
+        title: outcome.title,
+        description: outcome.description,
+        tone: outcome.tone,
       })
     } catch (err) {
       console.error('Session complete error:', err)
+      toast({
+        title: 'Could not save this focus block',
+        description: err instanceof Error ? err.message : 'Try again in a moment.',
+        tone: 'danger',
+      })
     }
   }
 
