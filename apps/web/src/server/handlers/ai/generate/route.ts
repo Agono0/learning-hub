@@ -5,6 +5,7 @@
  * (the UI shows the prompt-transport flow instead); provider failures return
  * a sanitized 502 (raw upstream messages never reach the client).
  */
+import { safeMessage } from '../../errors'
 import { z } from 'zod'
 import { cards, getSource, withTransaction } from '@learning-hub/db'
 import {
@@ -38,7 +39,7 @@ export const POST = withRoute(async (req: Request) => {
       return Response.json(
         {
           ok: false,
-          error: e.message,
+          error: safeMessage(e),
           needsSetup: true,
           manualHint:
             'No provider needed: use the prompt-transport flow (copy the envelope into any chatbot, paste the reply back) — GET /api/ai/transport?feature=cloze-generator. Hand-made cards work via the deck editor or Bulk paste.',

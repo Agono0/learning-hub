@@ -1,0 +1,37 @@
+/**
+ * GET /api/auth/sessions?actorId=&currentSessionId= — the signed-in sessions of one person
+ * (PRM-353). Newest use first, stale sessions last, the current one marked by id, capped at 50
+ * with a note when there are more. Only the owner reads this list: the actor id is the person.
+ *
+ * POST /api/auth/sessions — start a session row (PRM-350). The app has no sign-in yet, so this is the
+ * write a sign-in will make; the absolute expiry is fixed here and never moves.
+ */
+import { z } from 'zod'
+import { listSessions } from '@learning-hub/core/auth/index'
+import { listUserSessions, startSession } from '@learning-hub/db'
+import { readJson, readQuery, withRoute } from '@/lib/api'
+
+const querySchema = z.object({
+  actorId: z.string().trim().min(1).max(200),
+  currentSessionId: z.string().trim().max(200).optional(),
+})
+
+const bodySchema = z.object({
+  actorId: z.string().trim().min(1).max(200),
+  kind: z.enum(['browser', 'mobile']),
+  deviceLabel: z.string().trim().max(120).default(''),
+  region: z.string().trim().max(120).optional(),
+  persistent: z.boolean().optional(),
+})
+
+export const GET = withRoute(async (req: Request) => {
+  const { actorId, currentSessionId } = readQuery(req, querySchema)
+  const rows = listUserSessions(actorId)
+  const list = listSessions(rows, currentSessionId ?? null, Date.now())
+  return Response.json(list)
+})
+
+export const POST = withRoute(async (req: Request) => {
+  const body = await readJson(req, bodySchema)
+  return Response.json(startSession(body), { status: 201 })
+})

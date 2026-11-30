@@ -1,0 +1,40 @@
+/**
+ * GET /api/vault/health/marks?workspaceId= — the shared-secret groups the person accepted, so the
+ * device-side check stops listing them (ENC-1229 rule 5).
+ *
+ * POST /api/vault/health/marks — accept one group, or take the acceptance back with
+ * `{ forget: true }`. Nothing here receives a secret: the body is a group key and item ids.
+ */
+import { z } from 'zod'
+import { acceptHealthGroup, forgetHealthGroup, listHealthMarks } from '@learning-hub/db'
+import { readJson, readQuery, withRoute } from '@/lib/api'
+
+const querySchema = z.object({ workspaceId: z.string().trim().min(1).max(200) })
+
+const bodySchema = z.object({
+  workspaceId: z.string().trim().min(1).max(200),
+  groupKey: z.string().trim().min(1).max(2000),
+  itemIds: z.array(z.string().trim().min(1).max(200)).max(200).default([]),
+  forget: z.boolean().optional(),
+})
+
+export const GET = withRoute(async (req: Request) => {
+  const { workspaceId } = readQuery(req, querySchema)
+  return Response.json({ marks: listHealthMarks(workspaceId) })
+})
+
+export const POST = withRoute(async (req: Request) => {
+  const body = await readJson(req, bodySchema)
+  if (body.forget) {
+    return Response.json(
+      forgetHealthGroup({ workspaceId: body.workspaceId, groupKey: body.groupKey }),
+    )
+  }
+  return Response.json(
+    acceptHealthGroup({
+      workspaceId: body.workspaceId,
+      groupKey: body.groupKey,
+      itemIds: body.itemIds,
+    }),
+  )
+})

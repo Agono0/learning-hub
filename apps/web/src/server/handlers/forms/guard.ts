@@ -3,6 +3,7 @@
  * the 404 response every unknown id gets, and FormError → 400 mapping so a
  * core rule refusal reaches the client as a field-level error, never a 500.
  */
+import { safeMessage } from '../errors'
 import { createRateTracker, FormError, hashClient } from '@learning-hub/core/forms'
 
 export function formParams(req: Request): { id: string } {
@@ -38,7 +39,7 @@ export function guardFormError(run: () => Response): Response {
     return run()
   } catch (error) {
     if (error instanceof FormError)
-      return Response.json({ error: error.message, code: error.code }, { status: 400 })
+      return Response.json({ error: safeMessage(error), code: error.code }, { status: 400 })
     throw error
   }
 }

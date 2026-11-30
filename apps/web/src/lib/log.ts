@@ -4,6 +4,7 @@
  * user content or credentials. The sanitizer from telemetry runs on every
  * string field.
  */
+import { REDACTED, SECRET_KEYS } from '@learning-hub/core'
 import { sanitizeString } from './telemetry'
 
 export const LOG_LEVELS = ['debug', 'info', 'warn', 'error'] as const
@@ -65,6 +66,12 @@ export function createLog(opts: LogOptions = {}) {
     }
     const clean: Record<string, LogScalar> = {}
     for (const key of keys) {
+      // A secret-shaped field name is dropped before its value is even looked at (PRM-078).
+      const lower = key.toLowerCase()
+      if (SECRET_KEYS.some((needle) => lower.includes(needle))) {
+        clean[key] = REDACTED
+        continue
+      }
       if (CONTENT_FIELDS.has(key.toLowerCase())) {
         throw new LogFieldError(`Field "${key}" looks like content and is not allowed in the log`)
       }

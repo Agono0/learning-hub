@@ -126,31 +126,40 @@ export function formatMinutes(
   return `${formatNumber(h, locale, undefined, numerals)}:${mm}`
 }
 
-/** Formats a date for headers, Gregorian, locale month names. */
+/**
+ * Formats a date for headers, Gregorian, locale month names.
+ *
+ * `dateStyle` is a whole-date preset and Intl refuses it next to year/month/day, so a caller
+ * that passes a style replaces the defaults instead of being merged with them. Call sites use
+ * `dateStyle` for short dates; without this the constructor throws and takes the screen down.
+ */
 export function formatDate(
   date: Date,
   locale: string,
   options?: Intl.DateTimeFormatOptions,
   numerals?: NumeralPreference | string | null,
 ): string {
+  const base: Intl.DateTimeFormatOptions = options?.dateStyle
+    ? {}
+    : { year: 'numeric', month: 'long', day: 'numeric' }
   return new Intl.DateTimeFormat(withNumberingSystem(locale, numerals), {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
+    ...base,
     ...options,
   }).format(date)
 }
 
-/** Formats a wall-clock time (HH:MM by default). */
+/** Formats a wall-clock time (HH:MM by default); a `timeStyle` preset replaces the defaults. */
 export function formatTime(
   date: Date,
   locale: string,
   options?: Intl.DateTimeFormatOptions,
   numerals?: NumeralPreference | string | null,
 ): string {
+  const base: Intl.DateTimeFormatOptions = options?.timeStyle
+    ? {}
+    : { hour: '2-digit', minute: '2-digit' }
   return new Intl.DateTimeFormat(withNumberingSystem(locale, numerals), {
-    hour: '2-digit',
-    minute: '2-digit',
+    ...base,
     ...options,
   }).format(date)
 }

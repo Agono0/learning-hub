@@ -1,6 +1,7 @@
 /**
  * /api/curriculum/graph/dependencies — Manages concept prerequisite edges in the DAG.
  */
+import { safeMessage } from '../../../errors'
 import { queryId } from '@/lib/query-params'
 import { z } from 'zod'
 import {
@@ -37,7 +38,7 @@ export const POST = withRoute(async (req: Request) => {
     created = addConceptDependency(body)
   } catch (err) {
     if (err instanceof ConceptCycleError) {
-      return Response.json({ ok: false, error: err.message }, { status: 400 })
+      return Response.json({ ok: false, error: safeMessage(err) }, { status: 400 })
     }
     throw err
   }
