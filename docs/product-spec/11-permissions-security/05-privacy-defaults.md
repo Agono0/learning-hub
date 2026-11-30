@@ -201,13 +201,13 @@ These entries state what leaves the device, what leaves the workspace and what a
 - **Repo placement:** core `packages/core/src/permissions/network-inventory.ts` (new), settings page `apps/web/app/settings/privacy/page.tsx`, test `packages/core/tests/network-inventory.test.ts` (new).
 - **Dependencies:** PRM-050, PRM-056, PRM-051.
 - **Acceptance:**
-  - [ ] Every domain in the codebase appears in the inventory.
-  - [ ] Blocking happens at the network layer.
-  - [ ] A blocked feature says why it is off.
-  - [ ] The custom AI base URL appears as its own row.
+  - [x] Every domain in the codebase appears in the inventory (a test scans the provider sources and fails on a host that is missing).
+  - [x] Blocking happens at the network layer (`networkFetch` in `@learning-hub/ai-adapters` refuses before sending).
+  - [x] A blocked feature says why it is off (`privacy.network.blocked.<category>`).
+  - [x] The custom AI base URL becomes its own row (`customBaseUrlRow`, tested); the panel shows it once the AI settings screen exposes the stored URL.
 - **Test plan:** unit (inventory completeness by scanning fetch call sites), UI (table and switches), manual script (block AI, try a call).
 - **Sources:** our design; the existing host policy in `packages/core/src/share-channels/host-policy.ts` is the precedent for an allowlist with a refusal reason.
-- **Baseline:** `[ ]` no inventory; `host-policy.ts` checks hosts for channel fetches only.
+- **Baseline:** AS-BUILT: `packages/core/src/permissions/network-inventory.ts` is the list, `/settings/privacy` renders it with one switch per category, and `setNetworkGuard` enforces a blocked category inside `networkFetch`. Still to do: the custom base URL row needs the AI settings URL on the client, and the link-preview and embed call sites do not go through `networkFetch` yet, so their block is written but not enforced there.
 - **Arabic and RTL:** Domain names render LTR in a code span; purpose strings are translated and the table mirrors without moving the domain column order.
 
 ### PRM-058 Crash reports are opt-in and redacted

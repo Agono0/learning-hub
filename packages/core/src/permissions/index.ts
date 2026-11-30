@@ -432,3 +432,4 @@ export function emptySnapshot(): PermissionSnapshot {
   for (const id of PERMISSION_IDS) snapshot[id] = 'undetermined'
   return snapshot
 }
+export * from './network-inventory'
