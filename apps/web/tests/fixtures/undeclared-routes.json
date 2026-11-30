@@ -345,6 +345,7 @@
     "api/starter",
     "api/streak-pauses",
     "api/streaks",
+    "api/study-days",
     "api/study-plan",
     "api/study-session/preview",
     "api/sync",
