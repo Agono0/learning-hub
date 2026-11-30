@@ -1,0 +1,39 @@
+/**
+ * /api/api-keys?workspaceId= : GET lists keys (prefix, label, scopes, last use; never the
+ * value or hash), POST creates one and returns the value ONCE (PAPI-002).
+ *
+ * This route is the "interactive session" surface: it has no key authentication path at
+ * all, so a key cannot mint another key (rule 8).
+ */
+import { z } from 'zod'
+import { apiKeysRepo } from '@learning-hub/db'
+import { readJson, readQuery, withRoute } from '@/lib/api'
+import { l7Guard } from '../l7-errors'
+
+const querySchema = z.object({ workspaceId: z.string().trim().min(1).max(200) })
+const postSchema = z.object({
+  workspaceId: z.string().trim().min(1).max(200),
+  actorId: z.string().trim().min(1).max(200),
+  label: z.string().max(200),
+  scopes: z.array(z.string().max(50)).max(50),
+  expiresAt: z.number().int().positive().nullable().optional(),
+})
+
+export const GET = withRoute(async (req: Request) => {
+  const { workspaceId } = readQuery(req, querySchema)
+  return Response.json({ keys: apiKeysRepo.listApiKeys(workspaceId) })
+})
+
+export const POST = withRoute(async (req: Request) => {
+  const b = await readJson(req, postSchema)
+  const out = l7Guard(() =>
+    apiKeysRepo.createApiKey({
+      workspaceId: b.workspaceId,
+      principalId: b.actorId,
+      label: b.label,
+      scopes: b.scopes,
+      expiresAt: b.expiresAt ?? null,
+    }),
+  )
+  return Response.json(out, { status: 201 })
+})
