@@ -27,6 +27,7 @@ import { GraphMetricsPanel } from './GraphMetricsPanel'
 import { StoragePressurePanel } from './StoragePressurePanel'
 import { PageSlugPanel } from './PageSlugPanel'
 import { WorkspaceHomePanel } from './WorkspaceHomePanel'
+import { AuditLogPanel } from './AuditLogPanel'
 import { HistoryPanel } from './HistoryPanel'
 import { SyncStatusBar } from './SyncStatusBar'
 import { LearningPathPanel } from './LearningPathPanel'
@@ -1060,6 +1061,11 @@ export function PageWorkspace() {
                   <WorkspaceHomePanel
                     workspaceId={workspaceId}
                     onOpen={(id) => void openPage(id)}
+                    t={(key, params) => translator.t(key, params)}
+                  />
+                  <AuditLogPanel
+                    workspaceId={workspaceId}
+                    pageId={detail.page.id}
                     t={(key, params) => translator.t(key, params)}
                   />
                   <PageSlugPanel

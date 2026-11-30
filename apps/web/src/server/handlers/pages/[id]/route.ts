@@ -1,5 +1,11 @@
 import { z } from 'zod'
-import { changeStoredPageTree, getStoredPage, updateStoredPage } from '@learning-hub/db'
+import {
+  appendPageAudit,
+  changeStoredPageTree,
+  getStoredPage,
+  updateStoredPage,
+} from '@learning-hub/db'
+import { auditActionFor } from '@learning-hub/core/pages/audit'
 import { readJson, withRoute } from '@/lib/api'
 import { pageAction, pageScope } from '../route'
 const patch = z
@@ -18,11 +24,25 @@ export const GET = withRoute(async (req: Request, ctx: Context) => {
 export const PATCH = withRoute(async (req: Request, ctx: Context) => {
   const { id } = await ctx.params,
     body = await readJson(req, patch)
-  return pageAction(() => Response.json({ page: updateStoredPage(id, pageScope(req), body) }))
+  return pageAction(() => {
+    const workspaceId = pageScope(req)
+    const page = updateStoredPage(id, workspaceId, body)
+    // The log records what the change was, not what a later diff guesses it was.
+    appendPageAudit({
+      workspaceId,
+      pageId: id,
+      action: auditActionFor(body),
+      detail: body.title ?? Object.keys(body).join(', '),
+    })
+    return Response.json({ page })
+  })
 })
 export const DELETE = withRoute(async (req: Request, ctx: Context) => {
   const { id } = await ctx.params
-  return pageAction(() =>
-    Response.json(changeStoredPageTree(id, pageScope(req), { kind: 'trash' })),
-  )
+  return pageAction(() => {
+    const workspaceId = pageScope(req)
+    const result = changeStoredPageTree(id, workspaceId, { kind: 'trash' })
+    appendPageAudit({ workspaceId, pageId: id, action: 'trash' })
+    return Response.json(result)
+  })
 })

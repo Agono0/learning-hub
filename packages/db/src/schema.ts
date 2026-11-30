@@ -4722,3 +4722,22 @@ export const pageSlugs = table(
   ],
 )
 export type PageSlugRow = typeof pageSlugs.$inferSelect
+
+/** One change a page went through (spec 04, migration 087). */
+export const pageAuditLog = table(
+  'page_audit_log',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id').notNull(),
+    pageId: text('page_id').notNull(),
+    actorId: text('actor_id').notNull().default('local'),
+    action: text('action').notNull(),
+    detail: text('detail'),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [
+    index('page_audit_log_page_idx').on(t.pageId, t.createdAt),
+    index('page_audit_log_workspace_idx').on(t.workspaceId, t.createdAt),
+  ],
+)
+export type PageAuditLogRow = typeof pageAuditLog.$inferSelect
