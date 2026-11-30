@@ -71,3 +71,59 @@ describe('link index staleness (KNW-243)', () => {
     expect(render()).not.toContain('data-testid="link-index-stale"')
   })
 })
+
+describe('link index corruption (KNW-244)', () => {
+  const withCorruption = (corruption: Parameters<typeof LinkIndexPanelView>[0]['corruption']) =>
+    renderToStaticMarkup(
+      React.createElement(LinkIndexPanelView, {
+        values: [{ key: 'diagnostics.rows', value: 4, unavailable: false, measuredAt: 1 }],
+        loading: false,
+        error: null,
+        notice: null,
+        busy: false,
+        onPrune: () => {},
+        onRebuild: () => {},
+        onRepair: () => {},
+        corruption,
+      }),
+    )
+
+  it('says the rows are consistent when nothing is wrong', () => {
+    expect(
+      withCorruption({
+        total: 0,
+        kinds: [],
+        repair: { pages: [], full: true, key: '', params: { pages: 0 } },
+      }),
+    ).toContain('The index rows are consistent.')
+  })
+
+  it('counts the problems and names each kind with its count', () => {
+    const html = withCorruption({
+      total: 3,
+      kinds: [
+        { kind: 'duplicate-row', count: 2 },
+        { kind: 'unknown-page', count: 1 },
+      ],
+      repair: { pages: ['p1'], full: false, key: 'index.repair.partial', params: { pages: 1 } },
+    })
+    expect(html).toContain('3 problems found')
+    expect(html).toContain('2 rows repeat the same occurrence')
+    expect(html).toContain('1 rows point at a page that does not exist')
+  })
+
+  it('offers the repair action only when there is something to repair', () => {
+    const clean = withCorruption({
+      total: 0,
+      kinds: [],
+      repair: { pages: [], full: true, key: '', params: { pages: 0 } },
+    })
+    expect(clean).not.toContain('Repair the affected pages')
+    const broken = withCorruption({
+      total: 1,
+      kinds: [{ kind: 'unknown-page', count: 1 }],
+      repair: { pages: ['p1'], full: false, key: 'index.repair.partial', params: { pages: 1 } },
+    })
+    expect(broken).toContain('Repair the affected pages')
+  })
+})

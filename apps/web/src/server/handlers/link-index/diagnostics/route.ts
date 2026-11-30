@@ -21,8 +21,51 @@ import {
 import { diagnosticsActions, diagnosticsValues } from '@learning-hub/core/link-index/diagnostics'
 import { resolutionCounts } from '@learning-hub/core/link-index/resolve'
 import { changedMarker, changedSinceBuild } from '@learning-hub/core/link-index/state'
+import {
+  contentNote,
+  detectCorruption,
+  planRepair,
+  recoveryNote,
+} from '@learning-hub/core/link-index/recovery'
 import { readJson, withRoute } from '@/lib/api'
 import { pageScope } from '../../pages/_collab'
+
+/** The rows as the corruption check reads them: the occurrence key is what a duplicate breaks. */
+function indexRows(workspaceId: string) {
+  return listWorkspaceLinkRows(workspaceId, { limit: 100000 }).map((row) => ({
+    workspaceId: row.workspaceId,
+    pageId: row.pageId,
+    targetKind: row.targetKind,
+    targetId: row.targetId,
+    linkType: row.linkType,
+    context: row.context,
+    displayText: row.displayText,
+    line: row.line,
+    contentHash: row.contentHash,
+  }))
+}
+
+/**
+ * What the corruption check found and what a repair would do (KNW-244). The check is read only: it
+ * never quarantines or rebuilds, so a panel can look without changing anything.
+ */
+function corruptionView(workspaceId: string) {
+  const rows = indexRows(workspaceId)
+  const known = new Set(listStoredPages(workspaceId, true).map((page) => page.id))
+  const findings = detectCorruption({
+    rows,
+    knownPageIds: known,
+    expectedRows: null,
+    foreignKeyOk: true,
+  })
+  const repair = planRepair(findings)
+  return {
+    findings: findings.slice(0, 50),
+    total: findings.length,
+    repair,
+    contentNote: contentNote(),
+  }
+}
 
 export const GET = withRoute(async (req: Request) => {
   const workspaceId = pageScope(req)
@@ -35,6 +78,7 @@ export const GET = withRoute(async (req: Request) => {
     state.builtAt,
   )
   return Response.json({
+    corruption: corruptionView(workspaceId),
     stale: {
       changedPages: changed.count,
       oldestChangeAt: changed.oldestAt,
@@ -71,11 +115,28 @@ export const GET = withRoute(async (req: Request) => {
   })
 })
 
-const bodySchema = z.object({ action: z.enum(['prune-orphans', 'rebuild-workspace']) }).strict()
+const bodySchema = z
+  .object({ action: z.enum(['prune-orphans', 'rebuild-workspace', 'repair-corruption']) })
+  .strict()
 
 export const POST = withRoute(async (req: Request) => {
   const workspaceId = pageScope(req)
   const input = await readJson(req, bodySchema)
+  if (input.action === 'repair-corruption') {
+    const view = corruptionView(workspaceId)
+    if (view.total === 0) return Response.json({ repaired: 0, full: false, note: null })
+    const result = rebuildLinkIndex({
+      workspaceId,
+      pageIds: view.repair.full ? undefined : view.repair.pages,
+    })
+    return Response.json({
+      repaired: view.repair.pages.length,
+      full: view.repair.full,
+      findings: view.total,
+      note: recoveryNote(view.repair),
+      summary: result.summary,
+    })
+  }
   if (input.action === 'rebuild-workspace') {
     const result = rebuildLinkIndex({ workspaceId })
     return Response.json({

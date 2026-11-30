@@ -3,6 +3,12 @@ import React, { useCallback, useEffect, useState } from 'react'
 import { pagesRequest } from '@/lib/pages-api'
 import type { Translate } from './SuggestionPanel'
 
+export interface CorruptionView {
+  total: number
+  kinds: { kind: string; count: number }[]
+  repair: { pages: string[]; full: boolean; key: string; params: { pages: number } }
+}
+
 interface DiagnosticsValue {
   key: string
   value: number | null
@@ -39,6 +45,18 @@ const FALLBACK: Record<string, string> = {
   'diagnostics.stale':
     '{pages} pages changed since the last full build, the oldest {seconds}s ago.',
   'diagnostics.stale-now': 'The index matches the pages.',
+  'diagnostics.corruption': 'Damaged index rows',
+  'diagnostics.corruption-none': 'The index rows are consistent.',
+  'diagnostics.corruption-count': '{count} problems found',
+  'diagnostics.corruption-unknown-page': '{count} rows point at a page that does not exist',
+  'diagnostics.corruption-duplicate-row': '{count} rows repeat the same occurrence',
+  'diagnostics.corruption-count-mismatch': '{count} counts disagree with the row table',
+  'diagnostics.corruption-foreign-key': '{count} rows fail a foreign key',
+  'diagnostics.repair-index': 'Repair the affected pages',
+  'diagnostics.repair-done': 'Repaired {pages} pages, content untouched.',
+  'diagnostics.repair-full': 'The damage is not localised, so the whole index was rebuilt.',
+  'diagnostics.repair-none': 'Nothing to repair.',
+  'diagnostics.repair-failed': 'The repair did not finish.',
 }
 
 const t0: Translate = (key, params) => {
@@ -48,6 +66,15 @@ const t0: Translate = (key, params) => {
     (acc, [name, value]) => acc.replace(`{${name}}`, String(value)),
     text,
   )
+}
+
+/** Findings grouped by kind, so the panel shows one line per kind instead of fifty rows. */
+function countKinds(findings: readonly { kind: string }[]): { kind: string; count: number }[] {
+  const counts = new Map<string, number>()
+  for (const finding of findings) counts.set(finding.kind, (counts.get(finding.kind) ?? 0) + 1)
+  return [...counts.entries()]
+    .sort((a, b) => (a[0] < b[0] ? -1 : 1))
+    .map(([kind, count]) => ({ kind, count }))
 }
 
 /** A timestamp in a short readable form, or the unavailable word when there is none. */
@@ -73,6 +100,8 @@ export function LinkIndexPanelView({
   resolution = null,
   repair = [],
   stale = null,
+  corruption = null,
+  onRepair,
   t = t0,
 }: {
   values: readonly DiagnosticsValue[]
@@ -89,6 +118,9 @@ export function LinkIndexPanelView({
   repair?: readonly { key: string; params: Record<string, string> }[]
   /** Pages written after the last full build (KNW-243). */
   stale?: { changedPages: number; oldestChangeAt: number | null } | null
+  /** What the corruption check found (KNW-244). */
+  corruption?: CorruptionView | null
+  onRepair?: () => void
   t?: Translate
 }) {
   return (
@@ -131,6 +163,39 @@ export function LinkIndexPanelView({
                     : Math.max(0, Math.floor((Date.now() - stale.oldestChangeAt) / 1000)),
               })}
         </p>
+      ) : null}
+      {corruption ? (
+        <div className="mt-3" data-testid="link-index-corruption">
+          <h3 className="text-xs font-medium text-neutral-700 dark:text-neutral-300">
+            {t('diagnostics.corruption')}
+          </h3>
+          {corruption.total === 0 ? (
+            <p className="text-sm text-neutral-600 dark:text-neutral-300">
+              {t('diagnostics.corruption-none')}
+            </p>
+          ) : (
+            <>
+              <p className="text-sm text-neutral-600 dark:text-neutral-300">
+                {t('diagnostics.corruption-count', { count: corruption.total })}
+              </p>
+              <ul className="mt-1 space-y-1 text-xs text-neutral-600 dark:text-neutral-300">
+                {corruption.kinds.map((kind) => (
+                  <li key={kind.kind}>
+                    {t(`diagnostics.corruption-${kind.kind}`, { count: kind.count })}
+                  </li>
+                ))}
+              </ul>
+              <button
+                type="button"
+                className="mt-2 min-h-11 rounded-lg border px-3 text-sm"
+                disabled={busy}
+                onClick={onRepair}
+              >
+                {t('diagnostics.repair-index')}
+              </button>
+            </>
+          )}
+        </div>
       ) : null}
       <dl className="mt-3 grid grid-cols-2 gap-2">
         {values.map((value) => (
@@ -219,6 +284,7 @@ export function LinkIndexPanel({ workspaceId, t }: { workspaceId: string; t?: Tr
     changedPages: number
     oldestChangeAt: number | null
   } | null>(null)
+  const [corruption, setCorruption] = useState<CorruptionView | null>(null)
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -227,10 +293,24 @@ export function LinkIndexPanel({ workspaceId, t }: { workspaceId: string; t?: Tr
         values: DiagnosticsValue[]
         resolution?: Record<string, number>
         stale?: { changedPages: number; oldestChangeAt: number | null }
+        corruption?: {
+          total: number
+          findings: { kind: string }[]
+          repair: CorruptionView['repair']
+        }
       }>('link-index/diagnostics', workspaceId)
       setValues(body.values)
       setResolution(body.resolution ?? null)
       setStale(body.stale ?? null)
+      setCorruption(
+        body.corruption
+          ? {
+              total: body.corruption.total,
+              kinds: countKinds(body.corruption.findings),
+              repair: body.corruption.repair,
+            }
+          : null,
+      )
       setError(null)
     } catch {
       setError(translate('diagnostics.failed'))
@@ -291,6 +371,30 @@ export function LinkIndexPanel({ workspaceId, t }: { workspaceId: string; t?: Tr
     }
   }, [workspaceId, load, translate])
 
+  const repairCorruption = useCallback(async () => {
+    setBusy(true)
+    setError(null)
+    try {
+      const body = await pagesRequest<{ repaired: number; full: boolean; findings: number }>(
+        'link-index/diagnostics',
+        workspaceId,
+        'POST',
+        { action: 'repair-corruption' },
+      )
+      setNotice(
+        body.findings === 0
+          ? translate('diagnostics.repair-none')
+          : translate('diagnostics.repair-done', { pages: body.repaired }) +
+              (body.full ? ` ${translate('diagnostics.repair-full')}` : ''),
+      )
+      await load()
+    } catch {
+      setError(translate('diagnostics.repair-failed'))
+    } finally {
+      setBusy(false)
+    }
+  }, [workspaceId, load, translate])
+
   return (
     <LinkIndexPanelView
       values={values}
@@ -304,6 +408,8 @@ export function LinkIndexPanel({ workspaceId, t }: { workspaceId: string; t?: Tr
       resolution={resolution}
       repair={repair}
       stale={stale}
+      corruption={corruption}
+      onRepair={() => void repairCorruption()}
       t={translate}
     />
   )

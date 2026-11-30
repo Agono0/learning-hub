@@ -300,6 +300,8 @@ export function listWorkspaceLinkRows(
 export function rebuildLinkIndex(input: {
   workspaceId: string
   buildId?: string
+  /** Rebuild only these pages, which is what a repair of a localised corruption does (KNW-244). */
+  pageIds?: readonly string[]
   db?: LearningHubDB
   now?: number
 }): RebuildLinkIndexResult {
@@ -311,6 +313,7 @@ export function rebuildLinkIndex(input: {
     .where(eq(workspacePages.workspaceId, input.workspaceId))
     .all()
     .filter((page) => page.deletedAt === null)
+    .filter((page) => input.pageIds === undefined || input.pageIds.includes(page.id))
   const byId = new Map<string, Page>(pages.map((page) => [page.id, page]))
   const aliases: PageAlias[] = db
     .select()
