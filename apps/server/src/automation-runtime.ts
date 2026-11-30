@@ -18,12 +18,9 @@
  * authors until that is done.
  */
 import { eventBus, type HubEventMap } from '@learning-hub/core'
+import { CATALOG_EVENTS, type ActionExecutor } from '@learning-hub/core/automations'
 import {
-  CATALOG_EVENTS,
-  type ActionExecutor,
-  type PlannedAction,
-} from '@learning-hub/core/automations'
-import {
+  createStoredExecutor,
   dispatchEvent,
   publishEvent,
   retryDeliveries,
@@ -53,29 +50,14 @@ export const fetchSender: Sender = async ({ url, headers, body, timeoutMs }) => 
   }
 }
 
-/** Longest sleep a `wait` action performs inside a run. */
-const MAX_WAIT_MS = 60_000
-
 /**
- * The actions this host can carry out. An action outside this table fails PERMANENTLY with
- * `action_unavailable`, so the run log says so instead of pretending, and retrying does not
- * loop. Actions that write pages, rows or cards need the owner's permission context and are
- * added with their services.
+ * The actions this host can carry out: `wait`, `add_tag` and `send_notification`, from the
+ * stored executor in the db package (it gets the rule's workspace and owner from the engine).
+ * An action outside that set fails PERMANENTLY with `action_unavailable`, so the run log says
+ * so instead of pretending, and retrying does not loop. Actions that write rows, pages or
+ * cards need the owner's permission context and are added with their services.
  */
-export const serverExecutor: ActionExecutor = async (action: PlannedAction) => {
-  if (action.type === 'wait') {
-    const ms = Math.min(MAX_WAIT_MS, Number(action.params['seconds'] ?? 0) * 1000)
-    await new Promise((r) => setTimeout(r, ms))
-    return { ok: true }
-  }
-  return {
-    ok: false,
-    error: {
-      code: 'action_unavailable',
-      message: `${action.type} is not available on this host yet`,
-    },
-  }
-}
+export const serverExecutor: ActionExecutor = createStoredExecutor()
 
 export interface AutomationRuntime {
   subscribed: number

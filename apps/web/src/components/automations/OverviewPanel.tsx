@@ -8,7 +8,7 @@
 import React, { useCallback, useEffect, useState } from 'react'
 import type { Translator } from '@learning-hub/core/i18n/index'
 import { Badge, Button, Callout, EmptyState } from '@/ui'
-import { l7, type IndexRuleView, type NoticeView } from '@/lib/l7-api'
+import { l7, type IndexRuleView, type MessageView, type NoticeView } from '@/lib/l7-api'
 
 const TONE = {
   failing: 'danger',
@@ -26,11 +26,13 @@ function lookup(t: Translator['t'], key: string, fallback: string): string {
 export function OverviewPanel({ t, onOpenRules }: { t: Translator['t']; onOpenRules: () => void }) {
   const [rules, setRules] = useState<IndexRuleView[] | null>(null)
   const [notices, setNotices] = useState<NoticeView[]>([])
+  const [messages, setMessages] = useState<MessageView[]>([])
   const [error, setError] = useState(false)
 
   const load = useCallback(() => {
     l7.automationIndex().then(setRules, () => setError(true))
     l7.notices().then(setNotices, () => setNotices([]))
+    l7.messages().then(setMessages, () => setMessages([]))
   }, [])
   useEffect(load, [load])
 
@@ -73,6 +75,41 @@ export function OverviewPanel({ t, onOpenRules }: { t: Translator['t']; onOpenRu
           </div>
         </Callout>
       ))}
+      {messages.length > 0 && (
+        <section aria-label={t('l7.msg.title')} className="space-y-2" data-testid="l7-messages">
+          <h3 className="text-sm font-semibold">{t('l7.msg.title')}</h3>
+          <ul className="space-y-2">
+            {messages.map((m) => (
+              <li
+                key={m.id}
+                className="flex flex-wrap items-start justify-between gap-3 rounded-2xl border border-neutral-200 p-3 dark:border-(--hub-border)"
+              >
+                <div className="min-w-0">
+                  <div className="font-medium" dir="auto">
+                    {m.title}
+                  </div>
+                  {m.body && (
+                    <p className="text-sm text-tertiary" dir="auto">
+                      {m.body}
+                    </p>
+                  )}
+                  <p className="mt-1 text-xs text-tertiary">
+                    {t('l7.msg.from', { name: name(m.ruleId) || t('l7.msg.unknownRule') })}
+                    {' · '}
+                    <span dir="ltr">{new Date(m.createdAt).toLocaleString()}</span>
+                  </p>
+                </div>
+                <Button
+                  variant="ghost"
+                  onClick={() => void l7.dismissMessage(m.id).then(load, () => setError(true))}
+                >
+                  {t('l7.msg.dismiss')}
+                </Button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       <p className="text-xs text-tertiary">{t('l7.ov.advice')}</p>
       <ul className="space-y-3">
         {rules.map((r) => (

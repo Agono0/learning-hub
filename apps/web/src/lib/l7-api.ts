@@ -159,7 +159,21 @@ export interface NoticeView {
   createdAt: number
 }
 
+export interface MessageView {
+  id: string
+  ruleId: string
+  title: string
+  body: string
+  createdAt: number
+}
+
 export const l7 = {
+  messages: () =>
+    call<{ messages: MessageView[] }>(`automation-messages?ownerId=${ACTOR_ID}`).then(
+      (r) => r.messages,
+    ),
+  dismissMessage: (id: string) =>
+    call<{ dismissed: boolean }>('automation-messages', 'POST', { id, ownerId: ACTOR_ID }),
   automationIndex: () =>
     call<{ rules: IndexRuleView[] }>(`automation-index?${ws}`).then((r) => r.rules),
   notices: () =>

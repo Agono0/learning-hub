@@ -110,7 +110,7 @@ describe('through the engine', () => {
     auto.setEnabled(r.id, true, db)
     const o = { executor: createStoredExecutor(db), guard: new RunGuard() }
     expect((await dispatchEvent(ev('e2'), o, db)).failed).toBe(1)
-    const run = auto.listRuns(r.id, db)[0]!
+    const run = auto.listRuns(r.id, 10, db)[0]!
     expect(run.status).toBe('failed')
     expect(run.nextAttemptAt).toBeNull()
   })
@@ -128,7 +128,7 @@ describe('through the engine', () => {
     auto.setEnabled(r.id, true, db)
     const o = { executor: createStoredExecutor(db), guard: new RunGuard() }
     await dispatchEvent(ev('e3'), o, db)
-    expect(auto.listRuns(r.id, db)[0]!.nextAttemptAt).toBeNull()
+    expect(auto.listRuns(r.id, 10, db)[0]!.nextAttemptAt).toBeNull()
   })
 })
 

@@ -21,6 +21,7 @@ import {
   missedFire,
   planRun,
   type ActionExecutor,
+  type ExecContext,
   type PlannedAction,
   type RunResult,
   type AutomationRule,

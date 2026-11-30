@@ -166,8 +166,11 @@ function RuleSheet({
   const [event, setEvent] = useState('')
   const [path, setPath] = useState('')
   const [value, setValue] = useState('')
-  const [kind, setKind] = useState<'send_notification' | 'wait'>('send_notification')
+  const [kind, setKind] = useState<'send_notification' | 'wait' | 'add_tag'>('send_notification')
   const [title, setTitle] = useState('')
+  const [msgBody, setMsgBody] = useState('')
+  const [pageId, setPageId] = useState('')
+  const [tag, setTag] = useState('')
   const [seconds, setSeconds] = useState('5')
   const [sample, setSample] = useState('{"payload":{}}')
   const [dry, setDry] = useState<DryRunView | null>(null)
@@ -190,7 +193,12 @@ function RuleSheet({
     actions: [
       kind === 'wait'
         ? { type: 'wait', params: { seconds: Number(seconds) } }
-        : { type: 'send_notification', params: { title } },
+        : kind === 'add_tag'
+          ? { type: 'add_tag', params: { objectId: pageId.trim(), tag: tag.trim() } }
+          : {
+              type: 'send_notification',
+              params: msgBody.trim() ? { title, body: msgBody } : { title },
+            },
     ],
   })
 
@@ -262,19 +270,47 @@ function RuleSheet({
         <SelectField
           label={t('l7.rules.action')}
           value={kind}
-          onChange={(e) => setKind(e.target.value as 'wait' | 'send_notification')}
+          onChange={(e) => setKind(e.target.value as 'wait' | 'send_notification' | 'add_tag')}
         >
           <option value="send_notification">{t('l7.rules.action.notification')}</option>
+          <option value="add_tag">{t('l7.rules.action.tag')}</option>
           <option value="wait">{t('l7.rules.action.wait')}</option>
         </SelectField>
-        {kind === 'send_notification' ? (
-          <TextField
-            label={t('l7.rules.action.title')}
-            hint={t('l7.rules.action.title.hint')}
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-          />
-        ) : (
+        {kind === 'send_notification' && (
+          <>
+            <TextField
+              label={t('l7.rules.action.title')}
+              hint={t('l7.rules.action.title.hint')}
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+            />
+            <TextField
+              label={t('l7.rules.action.body')}
+              hint={t('l7.rules.action.body.hint')}
+              value={msgBody}
+              onChange={(e) => setMsgBody(e.target.value)}
+            />
+          </>
+        )}
+        {kind === 'add_tag' && (
+          <>
+            <TextField
+              label={t('l7.rules.action.pageId')}
+              hint={t('l7.rules.action.pageId.hint')}
+              dir="ltr"
+              value={pageId}
+              onChange={(e) => setPageId(e.target.value)}
+            />
+            <TextField
+              label={t('l7.rules.action.tagName')}
+              hint={t('l7.rules.action.tagName.hint')}
+              dir="auto"
+              value={tag}
+              onChange={(e) => setTag(e.target.value)}
+            />
+          </>
+        )}
+        {kind === 'wait' && (
           <TextField
             label={t('l7.rules.action.seconds')}
             type="number"

@@ -171,6 +171,17 @@ export const en: Record<string, string> = {
   'l7.ov.paused.object-rate-limit': 'Paused: too many runs on one item',
   'l7.ov.paused.depth': 'Paused: rules triggering each other too deep',
   'l7.ov.paused.owner-left': 'Paused: its owner left',
+  'l7.rules.action.tag': 'Add a tag to a page',
+  'l7.rules.action.body': 'Message text (optional)',
+  'l7.rules.action.body.hint': 'Shown under the title. Placeholders from the event work here too.',
+  'l7.rules.action.pageId': 'Page id',
+  'l7.rules.action.pageId.hint': 'The id of the page to tag. It must be a page in this workspace.',
+  'l7.rules.action.tagName': 'Tag',
+  'l7.rules.action.tagName.hint': 'For example project/alpha. Pages already tagged are left alone.',
+  'l7.msg.title': 'Messages from your rules',
+  'l7.msg.from': 'From {name}',
+  'l7.msg.unknownRule': 'a rule',
+  'l7.msg.dismiss': 'Dismiss',
 }
 
 export const ar: Record<string, string> = {
@@ -339,4 +350,15 @@ export const ar: Record<string, string> = {
   'l7.ov.paused.object-rate-limit': 'موقوفة: تشغيلات كثيرة على عنصر واحد',
   'l7.ov.paused.depth': 'موقوفة: قواعد تُشغّل بعضها بعمق زائد',
   'l7.ov.paused.owner-left': 'موقوفة: غادر مالكها',
+  'l7.rules.action.tag': 'إضافة وسم إلى صفحة',
+  'l7.rules.action.body': 'نص الرسالة (اختياري)',
+  'l7.rules.action.body.hint': 'يظهر تحت العنوان. تعمل هنا أيضًا العناصر النائبة من الحدث.',
+  'l7.rules.action.pageId': 'معرّف الصفحة',
+  'l7.rules.action.pageId.hint': 'معرّف الصفحة المراد وسمها. يجب أن تكون صفحة في مساحة العمل هذه.',
+  'l7.rules.action.tagName': 'الوسم',
+  'l7.rules.action.tagName.hint': 'مثال: project/alpha. الصفحات الموسومة مسبقًا تبقى كما هي.',
+  'l7.msg.title': 'رسائل من قواعدك',
+  'l7.msg.from': 'من {name}',
+  'l7.msg.unknownRule': 'قاعدة',
+  'l7.msg.dismiss': 'إخفاء',
 }
