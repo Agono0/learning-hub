@@ -226,7 +226,9 @@ export function NextUpCard({ data }: { data: DashboardData }) {
       </div>
       {more > 0 && (
         <details className="text-sm">
-          <summary className="cursor-pointer text-tertiary">{t('agenda.list.show')}</summary>
+          <summary className="min-h-11 cursor-pointer py-2.5 text-tertiary">
+            {t('agenda.list.show')}
+          </summary>
           <ul className="mt-2 flex flex-col gap-1">
             {rest.map((r) => (
               <li key={`${r.kind}:${r.href}:${r.title}`}>
