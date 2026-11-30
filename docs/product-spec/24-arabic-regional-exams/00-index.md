@@ -1004,5 +1004,14 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-6096..ARE-6101 exam dictionary allowed notice rule depth (`989-exam-dictionary-allowed-notice-rule-depth.md`)
 - ARE-6102..ARE-6107 exam dictionary allowed print rule depth (`990-exam-dictionary-allowed-print-rule-depth.md`)
 - ARE-6108..ARE-6113 exam dictionary allowed log rule depth (`991-exam-dictionary-allowed-log-rule-depth.md`)
+- ARE-6114..ARE-6119 exam formula booklet allowed rule depth (`992-exam-formula-booklet-allowed-rule-depth.md`)
+- ARE-6120..ARE-6125 exam formula booklet wording rule depth (`993-exam-formula-booklet-wording-rule-depth.md`)
+- ARE-6126..ARE-6131 exam formula booklet language rule depth (`994-exam-formula-booklet-language-rule-depth.md`)
+- ARE-6132..ARE-6137 exam formula booklet onscreen rule depth (`995-exam-formula-booklet-onscreen-rule-depth.md`)
+- ARE-6138..ARE-6143 exam formula booklet access rule depth (`996-exam-formula-booklet-access-rule-depth.md`)
+- ARE-6144..ARE-6149 exam formula booklet remote rule depth (`997-exam-formula-booklet-remote-rule-depth.md`)
+- ARE-6150..ARE-6155 exam formula booklet notice rule depth (`998-exam-formula-booklet-notice-rule-depth.md`)
+- ARE-6156..ARE-6161 exam formula booklet print rule depth (`999-exam-formula-booklet-print-rule-depth.md`)
+- ARE-6162..ARE-6167 exam formula booklet log rule depth (`1000-exam-formula-booklet-log-rule-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
