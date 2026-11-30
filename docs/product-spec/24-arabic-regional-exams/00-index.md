@@ -995,5 +995,14 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-6042..ARE-6047 exam geometry set notice rule depth (`980-exam-geometry-set-notice-rule-depth.md`)
 - ARE-6048..ARE-6053 exam geometry set print rule depth (`981-exam-geometry-set-print-rule-depth.md`)
 - ARE-6054..ARE-6059 exam geometry set log rule depth (`982-exam-geometry-set-log-rule-depth.md`)
+- ARE-6060..ARE-6065 exam dictionary allowed rule depth (`983-exam-dictionary-allowed-rule-depth.md`)
+- ARE-6066..ARE-6071 exam dictionary allowed wording rule depth (`984-exam-dictionary-allowed-wording-rule-depth.md`)
+- ARE-6072..ARE-6077 exam dictionary allowed language rule depth (`985-exam-dictionary-allowed-language-rule-depth.md`)
+- ARE-6078..ARE-6083 exam dictionary allowed onscreen rule depth (`986-exam-dictionary-allowed-onscreen-rule-depth.md`)
+- ARE-6084..ARE-6089 exam dictionary allowed access rule depth (`987-exam-dictionary-allowed-access-rule-depth.md`)
+- ARE-6090..ARE-6095 exam dictionary allowed remote rule depth (`988-exam-dictionary-allowed-remote-rule-depth.md`)
+- ARE-6096..ARE-6101 exam dictionary allowed notice rule depth (`989-exam-dictionary-allowed-notice-rule-depth.md`)
+- ARE-6102..ARE-6107 exam dictionary allowed print rule depth (`990-exam-dictionary-allowed-print-rule-depth.md`)
+- ARE-6108..ARE-6113 exam dictionary allowed log rule depth (`991-exam-dictionary-allowed-log-rule-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
