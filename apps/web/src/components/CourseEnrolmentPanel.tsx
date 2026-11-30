@@ -183,6 +183,7 @@ export function CourseEnrolmentPanel({
               appLanguage={locale}
               locale={locale}
               showStance={false}
+              testId="enrol-language"
             />
             <form
               onSubmit={(e) => {

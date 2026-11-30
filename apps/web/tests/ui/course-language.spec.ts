@@ -131,9 +131,12 @@ test.describe('enrolling in a course written in another language', () => {
     await page.setViewportSize({ width: 1280, height: 900 })
     await openCourse(page, arabic!, 'en')
 
-    // The interface stays English while the course is Arabic: the line appears and the action stays.
-    const enrolPanel = page.getByTestId('course-language')
-    await expect(enrolPanel.first()).toBeVisible()
+    // The interface stays English while the course is Arabic: the panel's own line appears, the
+    // page stays ltr, and the enrol action is still there. The panel line has its own id so the
+    // page-level line elsewhere on the page cannot make this ambiguous.
+    const enrolLine = page.getByTestId('enrol-language')
+    await expect(enrolLine).toBeVisible()
+    await expect(enrolLine).toContainText('Language')
     await expect(page.locator('html')).toHaveAttribute('dir', 'ltr')
     const enrolButton = page.getByRole('button', { name: /Enrol|Request to enrol/ }).first()
     await expect(enrolButton).toBeEnabled()
