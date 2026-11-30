@@ -107,27 +107,36 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. `pa
 ### ANN-005 Highlight list, filter and bulk actions
 
 - **Parent / sub-features:** ANN-001, ANN-006.
-- **What it does:** All highlights of a source appear in one list with filters by color, state and date, and bulk actions to export, copy, delete or turn into cards.
+- **What it does:** Highlight list, filter and bulk actions. Correction from reading: a highlight list exists, in the reading page's source panel, but it holds machine extracted candidates, not the learner's own marks, and has no filter, no select and no bulk action. This entry specifies what to add to that list and keeps its existing triage states.
 - **Rules and edge cases:**
-  1. Filters combine and show a count per filter.
-  2. Bulk select supports select all filtered and invert.
-  3. Bulk delete goes to the trash with one undo toast.
-  4. Bulk to cards opens the draft list from CLP-012, capped at 50 drafts per action.
-  5. The list is virtualized above 200 items.
-- **Data:** none beyond highlights.
-- **API and events:** `POST /api/highlights/bulk`.
-- **UI:** list panel with a filter bar and a selection mode.
+  1. Verified: `GET /api/reading/highlights?sourceId=` returns every highlight row of the source with no limit, no paging and no ordering clause (rows come in storage order); without a source id it returns every highlight of every source; there is no filter by state or date.
+  2. Verified: `POST /api/reading/highlights` with a source id and optional text and a maximum from 1 to 50 (default 8) runs the heuristic extractor on the text or the source content and stores the candidates; running it twice stores them twice (no duplicate check was seen in the route; the repo function was not read for one).
+  3. Verified: `PATCH` with an id and an action `keep` or `discard` is the triage; the page shows state with a dot: green for 1 (kept), red for 2 (discarded), grey otherwise (0, not triaged); the triage returns the new state and strength.
+  4. Verified: the list panel shows each highlight as one truncated line with its dot, a '-> cards' button that puts the text into the card mining box, and 'strength N' (the stored strength times 100, rounded); the empty state is 'None yet.'.
+  5. Verified: the resurface read is read only and a separate POST with `seenIds` (at least 1) marks highlights seen; so a bulk action must not reuse the read route for any change.
+  6. Verified: there is no delete route for a single highlight; highlights go when their source is deleted (the source delete route), so 'bulk delete' in the old text has nothing to call today.
+  7. Rule: the list gets filters by state (all, new, kept, discarded) with counts, a text search, and a sort (newest, oldest, strength) with `ORDER BY` in the query and `limit` and `cursor` parameters (default 50, maximum 200) on the route.
+  8. Rule: selection mode adds checkboxes, 'select all filtered' and 'invert'; bulk actions are keep, discard, copy text and to cards, each one request: `PATCH /api/reading/highlights` accepts `{ ids: number[] (1 to 200), action }`, a missing id is reported in `missing` and does not stop the others.
+  9. Rule: bulk to cards caps at 50 texts per action and says how many were left out; the existing single '-> cards' button stays.
+  10. Rule: bulk delete is a new `DELETE` that moves rows to the trash (state 3, hidden from the list and from resurface) with one 10 second undo, and removes them for good after 30 days (proposal).
+  11. Rule: extract skips a candidate whose text equals one already stored for the source (normalized, trimmed and case folded) and returns the number skipped.
+  12. Rule: the list is virtualized above 200 rows; each row's accessible name is the full text, not the truncated line.
+- **Data:** Existing row fields used by the page: id, text, triaged (0, 1, 2), strength (0 to 1). Proposed: `triaged` 3 for trash and `deleted_at` (migration 091 placeholder); a query for counts per state of a source.
+- **API and events:** Existing `GET`, `POST` (extract, seen) and `PATCH` (triage) on `/api/reading/highlights`; proposed `PATCH` with `ids`, `DELETE` with `ids`, and `GET` filters `state`, `q`, `sort`, `limit`, `cursor`.
+- **UI:** The existing panel gains a filter bar with counts, a sort menu, a selection mode with a bulk bar, and an undo toast; the dot colors get text labels for color blind readers.
 - **Repo placement:** `apps/web/src/components/HighlightList.tsx` (new), tests `apps/web/tests/highlight-list.test.ts` (new).
 - **Dependencies:** ANN-001, CLP-012.
 - **Acceptance:**
-  - [ ] Filters combine and show counts.
-  - [ ] Bulk delete is undoable.
-  - [ ] Bulk to cards is capped at 50.
-  - [ ] The list virtualizes above 200 items.
-- **Test plan:** e2e with 300 highlights, unit on filter composition, manual.
-- **Sources:** our design.
-- **Baseline:** `[ ]` no highlight list exists.
-- **Arabic and RTL:** the list mirrors and the filter chips keep their reading order.
+  - [ ] A source with 300 candidates opens with 50 rows and loads more on scroll.
+  - [ ] The 'kept' filter shows the count and only kept rows.
+  - [ ] Select all filtered then Discard changes only the filtered rows.
+  - [ ] Bulk to cards with 80 selected opens 50 and says 30 were left out.
+  - [ ] Bulk delete shows an Undo for 10 seconds.
+  - [ ] Running extract twice adds no duplicate text.
+- **Test plan:** Tests (route and web): `list_returns_all_rows_without_limit_today` (documents, by reading), `list_pages_with_cursor` (fails today), `list_has_order_by` (fails today), `list_filter_by_state_counts`, `triage_keep_discard_exists`, `extract_twice_stores_twice_today` (documents; needs a run to confirm), `extract_skips_duplicates` (fails today), `bulk_patch_reports_missing_ids`, `bulk_patch_rejects_over_200_ids`, `bulk_to_cards_caps_at_50_and_reports_rest`, `bulk_delete_goes_to_trash_and_undo`, `deleted_rows_hidden_from_resurface`, `list_virtualized_over_200_rows` (manual with 300 rows), `row_has_full_accessible_name`.
+- **Sources:** `apps/web/src/server/handlers/reading/highlights/route.ts` (read in full), `packages/db/src/repos/reading.ts` (lines 215 to 226 `listHighlights`, 312 to 326 `triageHighlight`) and `apps/web/app/reading/page.tsx` (lines 378 to 430 and 1268 to 1292: extract, triage and the list panel); all by reading, not run.
+- **Baseline:** `[~]` a highlight list of machine extracted candidates with a triage dot, a strength figure and a '-> cards' button exists in the reading page, with route support for list by source, extract and triage (read); filters, counts, sort, paging, selection, bulk actions, trash, duplicate skipping and virtualization are `[ ]`; the earlier note that no list exists was wrong.
+- **Arabic and RTL:** The list direction follows the document language of the highlight, the dot and the strength figure sit at the reading end, and the state labels are translated; truncation uses an ellipsis at the reading end of an Arabic line.
 
 ### ANN-006 Triage of highlights: new, kept, discarded
 
