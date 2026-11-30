@@ -118,6 +118,17 @@ describe('projectAutomaticity', () => {
     expect(p.currentStrength).toBeLessThanOrEqual(100)
   })
 
+  it('zero adherence over logged days projects longer than no data', () => {
+    const none = projectAutomaticity([])
+    const missed = projectAutomaticity(
+      Array.from({ length: 10 }, (_, i) => ({
+        date: `2026-01-${String(i + 1).padStart(2, '0')}`,
+        performed: false,
+      })),
+    )
+    expect(missed.daysToAutomaticity).toBeGreaterThan(none.daysToAutomaticity)
+  })
+
   it('slower adherence extends the projection', () => {
     const daily = projectAutomaticity(days(30, 1))
     const half = projectAutomaticity(days(30, 2))

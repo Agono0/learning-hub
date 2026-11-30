@@ -20,7 +20,7 @@ import {
   getInquiryLabById,
   runInquiryTrial,
 } from '@learning-hub/core/inquiry'
-import { readJson, withRoute } from '@/lib/api'
+import { ApiError, readJson, withRoute } from '@/lib/api'
 
 const InquiryActionSchema = z.object({
   action: z.enum(['run_trial', 'calculate_metrics', 'generate_deck']).default('calculate_metrics'),
@@ -44,7 +44,8 @@ export const GET = withRoute(async () => {
 
 export const POST = withRoute(async (req) => {
   const body = await readJson(req, InquiryActionSchema)
-  const lab = getInquiryLabById(body.labId) ?? getCanonicalInquiryLabs()[0]!
+  const lab = getInquiryLabById(body.labId)
+  if (!lab) throw new ApiError(404, `Unknown inquiry lab: ${body.labId}`)
 
   if (body.action === 'run_trial') {
     const trial = runInquiryTrial(

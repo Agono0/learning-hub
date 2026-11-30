@@ -71,6 +71,8 @@ import { vaultFilesCanvasesMigration } from './063-vault-files-canvases'
 import { quoteLanguageHiddenMigration } from './118-quote-language-hidden'
 import { agendaSkipsMigration } from './119-agenda-skips'
 import { focusPinAttemptsMigration } from './124-focus-pin-attempts'
+import { spatialAttemptsMigration } from './130-spatial-attempts'
+import { dualCodingSketchesMigration } from './131-dual-coding-sketches'
 import type { Migration } from './runner'
 import { plansUsageMigration } from './042-plans-usage'
 import { planLifecycleMigration } from './043-plan-lifecycle'
@@ -146,6 +148,8 @@ export const MIGRATIONS: readonly Migration[] = [
   quoteLanguageHiddenMigration,
   agendaSkipsMigration,
   focusPinAttemptsMigration,
+  spatialAttemptsMigration,
+  dualCodingSketchesMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

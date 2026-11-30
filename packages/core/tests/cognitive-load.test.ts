@@ -3,6 +3,7 @@ import {
   checkHypercorrection,
   computeKeystrokeJitter,
   evaluateCognitiveLoad,
+  evaluateComprehensiveCognitiveLoad,
   interleaveBySemanticDistance,
 } from '../src/cognitive-load'
 import { cosineSimilarity } from '../src/embeddings'
@@ -61,6 +62,43 @@ describe('Cognitive Load & Flow State Domain', () => {
         recentErrorCount: 0,
       })
       expect(res.flowZone).toBe('underload')
+    })
+  })
+
+  describe('one index for one trace (CLO-103)', () => {
+    it('gives the review-time and comprehensive evaluators the same cli', () => {
+      const traces = [
+        { responseLatencyMs: 4000, baselineLatencyMs: 4000, backspaceCount: 5 },
+        { responseLatencyMs: 9000, baselineLatencyMs: 3000, backspaceCount: 2, recentErrors: 1 },
+        { responseLatencyMs: 800, keystrokeTimestamps: [0, 100, 450, 500, 1200] },
+      ]
+      for (const t of traces) {
+        const simple = evaluateCognitiveLoad({
+          cardId: 1,
+          responseLatencyMs: t.responseLatencyMs,
+          baselineLatencyMs: t.baselineLatencyMs,
+          backspaceCount: t.backspaceCount,
+          recentErrorCount: t.recentErrors,
+          keystrokeTimestamps: t.keystrokeTimestamps,
+        })
+        const full = evaluateComprehensiveCognitiveLoad({
+          responseLatencyMs: t.responseLatencyMs,
+          baselineLatencyMs: t.baselineLatencyMs,
+          backspaceCount: t.backspaceCount,
+          recentErrorsInLast5Cards: t.recentErrors,
+          keystrokeTimestamps: t.keystrokeTimestamps,
+        })
+        expect(simple.cli).toBe(full.cli)
+      }
+      // The documented example trace now gives 0.35 on both paths (was 0.33 and 0.35).
+      expect(
+        evaluateCognitiveLoad({
+          cardId: 1,
+          responseLatencyMs: 4000,
+          baselineLatencyMs: 4000,
+          backspaceCount: 5,
+        }).cli,
+      ).toBe(0.35)
     })
   })
 
