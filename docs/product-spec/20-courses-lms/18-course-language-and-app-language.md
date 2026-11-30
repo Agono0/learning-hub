@@ -77,10 +77,10 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Repo placement:** `apps/web/src/` (new work).
 - **Dependencies:** LMS-185, PLN-284.
 - **Acceptance:**
-  - [ ] Interface and content languages are independent.
-  - [ ] Direction comes from the text's own script.
-  - [ ] Numbers and dates follow the app setting.
-  - [ ] A lesson's text is never rewritten.
+  - [x] Interface and content languages are independent.
+  - [x] Direction comes from the text's own script.
+  - [x] Numbers and dates follow the app setting.
+  - [x] A lesson's text is never rewritten.
 - **Test plan:** the mixed-direction render test; a number-format test; a line-break test.
 - **Sources:** `packages/db/src/schema.ts:355` (`language`), PLN-284.
 - **Baseline:** `[ ]` no stated rule and no mixed-direction test.
