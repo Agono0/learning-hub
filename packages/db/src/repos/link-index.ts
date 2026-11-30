@@ -195,3 +195,30 @@ export function pruneLinkIndexRows(
   const result = db.delete(linkIndexRows).where(inArray(linkIndexRows.id, doomed)).run()
   return result.changes
 }
+
+export interface LinkIndexTotals {
+  rows: number
+  pages: number
+}
+
+/** How many link rows the workspace holds and how many pages they cover, for the diagnostics page. */
+export function countLinkIndexRows(
+  workspaceId: string,
+  opts: { db?: LearningHubDB } = {},
+): LinkIndexTotals {
+  const db = opts.db ?? getDb()
+  const rows = db
+    .select({ id: linkIndexRows.id })
+    .from(linkIndexRows)
+    .where(eq(linkIndexRows.workspaceId, workspaceId))
+    .all()
+  const pages = new Set(
+    db
+      .select({ pageId: linkIndexRows.pageId })
+      .from(linkIndexRows)
+      .where(eq(linkIndexRows.workspaceId, workspaceId))
+      .all()
+      .map((row) => row.pageId),
+  )
+  return { rows: rows.length, pages: pages.size }
+}

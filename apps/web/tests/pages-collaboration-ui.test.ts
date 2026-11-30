@@ -22,6 +22,7 @@ import {
 import { GuestPanelView, guestExpiryLabel, type GuestRow } from '../src/components/pages/GuestPanel'
 import { ShortcutHelpOverlayView, scopeHeading } from '../src/components/pages/ShortcutHelpOverlay'
 import type { HelpEntry, HelpOverlay } from '@learning-hub/core/pages/shortcut-help'
+import { LinkIndexPanelView, diagnosticsStamp } from '../src/components/pages/LinkIndexPanel'
 
 const noop = () => undefined
 
@@ -551,5 +552,52 @@ describe('shortcut help overlay', () => {
     const html = render({})
     expect(html).toContain('aria-modal="true"')
     expect(html).toContain('Press Escape to close')
+  })
+})
+
+describe('link index diagnostics', () => {
+  const values = [
+    { key: 'diagnostics.rows', value: 42, unavailable: false, measuredAt: 1 },
+    { key: 'diagnostics.pages', value: 7, unavailable: false, measuredAt: 1 },
+    { key: 'diagnostics.lagSeconds', value: null, unavailable: true, measuredAt: 1 },
+  ]
+
+  const render = (over: { loading?: boolean; error?: string | null; notice?: string | null }) =>
+    renderToStaticMarkup(
+      React.createElement(LinkIndexPanelView, {
+        values,
+        loading: over.loading ?? false,
+        error: over.error ?? null,
+        notice: over.notice ?? null,
+        busy: false,
+        onPrune: noop,
+      }),
+    )
+
+  it('formats a stamp and the unavailable case', () => {
+    expect(diagnosticsStamp(null)).toBe('Not measured')
+    expect(diagnosticsStamp(new Date('2027-02-01T10:00:00Z').getTime())).toContain('2027')
+  })
+
+  it('shows each measured number with its label', () => {
+    const html = render({})
+    expect(html).toContain('Link rows')
+    expect(html).toContain('42')
+    expect(html).toContain('Pages indexed')
+    expect(html).toContain('7')
+  })
+
+  it('says a value is not measured instead of showing zero', () => {
+    expect(render({})).toContain('Not measured')
+  })
+
+  it('offers the prune action and reports what it removed', () => {
+    expect(render({})).toContain('Remove rows for deleted pages')
+    expect(render({ notice: 'Removed 3 rows.' })).toContain('Removed 3 rows.')
+  })
+
+  it('shows a failed read instead of bare numbers', () => {
+    const html = render({ error: 'The link index numbers could not be read.' })
+    expect(html).toContain('role="alert"')
   })
 })
