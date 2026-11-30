@@ -21,13 +21,13 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Repo placement:** `packages/core/src/moderation/reports.ts` (`new`).
 - **Dependencies:** SOC-1308, SOC-1507.
 - **Acceptance:**
-  - [ ] The subject is one of the three kinds.
-  - [ ] Attachments are ids and no content is copied.
-  - [ ] The reporter's own note is the only free text.
-  - [ ] The open-report limit is enforced and listed.
+  - [x] The subject is one of the three kinds.
+  - [x] Attachments are ids and no content is copied.
+  - [x] The reporter's own note is the only free text.
+  - [x] The open-report limit is enforced and listed.
 - **Test plan:** the three-attachment test; an open-limit test; a left-the-group test.
 - **Sources:** `packages/core/src/online/index.ts:136` (`filterContentSafety`), SOC-1308.
-- **Baseline:** `[ ]` no report model beyond the message report.
+- **Baseline:** `[~]` the subject report model, the ids-only attachments, the receipt, routing and the read record exist; the report sheet's attachment picker is a text field of ids.
 - **Arabic and RTL:** The sheet mirrors; the note field reads right to left when the reporter writes in Arabic.
 
 ### SOC-2102 What the reporter is told, and what they are told they will not get
@@ -49,10 +49,10 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Repo placement:** `packages/core/src/moderation/reports.ts` (`new`).
 - **Dependencies:** SOC-2101.
 - **Acceptance:**
-  - [ ] A receipt with an id and time is returned.
-  - [ ] The no-outcome rule is stated.
-  - [ ] Anonymity to the reported person is stated.
-  - [ ] No reported content appears in the receipt.
+  - [x] A receipt with an id and time is returned.
+  - [x] The no-outcome rule is stated.
+  - [x] Anonymity to the reported person is stated.
+  - [x] No reported content appears in the receipt.
 - **Test plan:** the receipt-text test; an anonymity-statement test; a needs-more-info test.
 - **Sources:** SOC-1507 (who may read a record), LMS-092 (the receipt pattern).
 - **Baseline:** `[ ]` no report path.
@@ -77,10 +77,10 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Repo placement:** `packages/core/src/moderation/reports.ts` (`new`).
 - **Dependencies:** SOC-2101, SOC-1507, SOC-1806.
 - **Acceptance:**
-  - [ ] No group role can read a report.
-  - [ ] Reads are recorded.
-  - [ ] The record holds no message text.
-  - [ ] States and closing reasons are fixed sets.
+  - [x] No group role can read a report.
+  - [x] Reads are recorded.
+  - [x] The record holds no message text.
+  - [x] States and closing reasons are fixed sets.
 - **Test plan:** the leader-refusal test; a read-recording test; a state-set test.
 - **Sources:** SOC-1507, REL-604.
 - **Baseline:** `[ ]` no report record.
@@ -105,10 +105,10 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Repo placement:** `packages/core/src/moderation/reports.ts` (`new`).
 - **Dependencies:** SOC-2103, SOC-1802, SOC-1805.
 - **Acceptance:**
-  - [ ] A leader report skips the group entirely.
-  - [ ] The leader is not told.
+  - [x] A leader report skips the group entirely.
+  - [x] The leader is not told.
   - [ ] The report survives the group's closure.
-  - [ ] The reporter is told it went outside.
+  - [x] The reporter is told it went outside.
 - **Test plan:** the leader-report routing test; a group-closure test; a notice test.
 - **Sources:** SOC-1802, SOC-1805, SOC-1507.
 - **Baseline:** `[ ]` no routing rule.
