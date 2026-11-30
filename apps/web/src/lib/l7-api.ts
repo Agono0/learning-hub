@@ -167,6 +167,17 @@ export interface MessageView {
   createdAt: number
 }
 
+export interface DateSourceView {
+  id: string
+  title: string
+  zone: string
+  fields: { id: string; label: string }[]
+}
+export interface UpcomingView {
+  zone: string | null
+  fires: { rowId: string; day: string; at: number }[]
+}
+
 export const l7 = {
   messages: () =>
     call<{ messages: MessageView[] }>(`automation-messages?ownerId=${ACTOR_ID}`).then(
@@ -174,6 +185,9 @@ export const l7 = {
     ),
   dismissMessage: (id: string) =>
     call<{ dismissed: boolean }>('automation-messages', 'POST', { id, ownerId: ACTOR_ID }),
+  dateSources: () =>
+    call<{ sources: DateSourceView[] }>(`automations/date-sources?${ws}`).then((r) => r.sources),
+  upcoming: (id: string) => call<UpcomingView>(`automations/${id}/upcoming?${ws}`),
   automationIndex: () =>
     call<{ rules: IndexRuleView[] }>(`automation-index?${ws}`).then((r) => r.rules),
   notices: () =>

@@ -12,6 +12,9 @@ import React from 'react'
  * drags ai.ts/better-sqlite3 into the client bundle).
  */
 import { useMemo, useRef, useState } from 'react'
+import { createTranslator } from '@learning-hub/core'
+import type { DeckOptions } from '@learning-hub/core/deck-options/index'
+import { useStoredSetting } from '@/lib/settings-store'
 import { useRouter } from 'next/navigation'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
@@ -21,6 +24,7 @@ import {
   Pencil,
   Plus,
   Shuffle,
+  SlidersHorizontal,
   Sparkles,
   Stethoscope,
   Trash2,
@@ -34,6 +38,7 @@ import type { LintResult } from '@learning-hub/core/linter'
 import { parseCloze, validateCardContent } from '@learning-hub/core/cards'
 import { leitnerBox, leitnerHistogram } from '@learning-hub/core/fsrs'
 import { DeckDoctorSheet } from '@/components/DeckDoctorSheet'
+import { DeckOptionsSheet } from '@/components/DeckOptionsSheet'
 import { InterleavingSchedulerModal } from '@/components/InterleavingSchedulerModal'
 import { TransportPanel, useAiStatus } from '@/components/TransportPanel'
 import { apiGet, apiSend, apiUpload } from '@/lib/transport'
@@ -73,9 +78,28 @@ interface DeckInfo {
   delayedFeedback: boolean
   fsrsWeights: number[] | null
   hasCustomWeights: boolean
+  /** Deck options (spec 10); null columns mean the default. */
+  maxReviewsPerDay?: number | null
+  newCardsIgnoreReviewCap?: boolean | null
+  maxIntervalDays?: number | null
+  newCardOrder?: string | null
+  siblingHoldDays?: number | null
+  easyWeekdays?: number | null
   total: number
   due: number
   newCards: number
+}
+/** Read the option columns off a deck row. Missing or null columns fall back to the defaults in the sheet. */
+function deckOptionsOf(d: DeckInfo): Partial<DeckOptions> {
+  return {
+    maxReviewsPerDay: d.maxReviewsPerDay ?? null,
+    newCardsIgnoreReviewCap: d.newCardsIgnoreReviewCap ?? undefined,
+    maxIntervalDays: d.maxIntervalDays ?? null,
+    newCardOrder:
+      d.newCardOrder === 'random' ? 'random' : d.newCardOrder === 'added' ? 'added' : undefined,
+    siblingHoldDays: d.siblingHoldDays ?? undefined,
+    easyWeekdays: d.easyWeekdays ?? undefined,
+  }
 }
 interface CardRow {
   id: number
@@ -236,6 +260,10 @@ export default function DecksPage() {
       void qc.invalidateQueries({ queryKey: queryKeys.decks })
     },
   })
+  const [optionsDeckId, setOptionsDeckId] = useState<number | null>(null)
+  const locale = useStoredSetting<string>('language.locale')
+  const optionsLabel = useMemo(() => createTranslator(locale).t('l6.deckOptions.button'), [locale])
+  const optionsDeck = decks.data?.decks.find((d) => d.id === optionsDeckId) ?? null
   const patchDeck = useMutation({
     mutationFn: (payload: {
       id: number
@@ -506,6 +534,9 @@ export default function DecksPage() {
                 </option>
               ))}
             </SelectField>
+            <Button variant="secondary" onClick={() => setOptionsDeckId(selectedDeckObj.id)}>
+              <SlidersHorizontal className="h-4 w-4" aria-hidden /> {optionsLabel}
+            </Button>
             <Toggle
               className="max-w-56"
               label="Delayed feedback"
@@ -675,6 +706,14 @@ export default function DecksPage() {
           onGenerated={invalidate}
         />
       )}
+      <DeckOptionsSheet
+        open={optionsDeckId !== null}
+        deckId={optionsDeckId}
+        deckName={optionsDeckId ? deckName(optionsDeckId) : undefined}
+        options={optionsDeck ? deckOptionsOf(optionsDeck) : null}
+        onClose={() => setOptionsDeckId(null)}
+        onSaved={invalidate}
+      />
       <DeckDoctorSheet
         deckId={doctorDeckId}
         deckName={doctorDeckId ? deckName(doctorDeckId) : undefined}

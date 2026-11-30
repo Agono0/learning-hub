@@ -25,6 +25,7 @@ import {
   publishEvent,
   retryDeliveries,
   retryDueRuns,
+  tickDateWatchers,
   tickSchedules,
   type Sender,
 } from '@learning-hub/db'
@@ -98,6 +99,9 @@ export function setupAutomations(
   const sweep = setInterval(() => {
     void tickSchedules({ executor }).catch((e) =>
       console.error('[automations] schedule tick failed:', e),
+    )
+    void tickDateWatchers({ executor }).catch((e) =>
+      console.error('[automations] date watcher tick failed:', e),
     )
     void retryDueRuns({ executor }).catch((e) =>
       console.error('[automations] run retry failed:', e),
