@@ -175,6 +175,7 @@ function ChecklistRow({ item, index, readOnly, onToggle, onText, onEnter, t }: R
         </span>
       </button>
       <input
+        id={`checklist-item-${item.id}`}
         type="text"
         value={draft}
         readOnly={readOnly}

@@ -5,8 +5,7 @@
  *
  * Reads the page's blocks once, then writes one small op per press through
  * `/api/pages/[id]/blocks`. Every write is optimistic: the row changes at once, and if the server
- * refuses (the cap, a page that was deleted, a lost connection) the row goes back and one line says
- * why. Nothing here asks the user to save.
+ * refuses (the cap, a page that was deleted, a lost connection), one line says why. Nothing here asks the user to save.
  */
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { CHECKLIST_MAX_ITEMS, CHECKLIST_ITEM_TYPE, newBlockId } from '@learning-hub/core/blocks'
@@ -19,6 +18,7 @@ interface BlockDto {
   parentId: string | null
   props: Record<string, unknown>
   text: { t: string }[]
+  position: string
   deletedAt: number | null
 }
 
@@ -28,7 +28,10 @@ function plainText(block: BlockDto): string {
 
 function toItems(blocks: readonly BlockDto[], checklistId: string): ChecklistItemView[] {
   return blocks
-    .filter((b) => b.parentId === checklistId && b.type === CHECKLIST_ITEM_TYPE && !b.deletedAt)
+    .filter(
+      (b) => b.parentId === checklistId && b.type === CHECKLIST_ITEM_TYPE && b.deletedAt === null,
+    )
+    .sort((a, b) => a.position.localeCompare(b.position))
     .map((b) => ({ id: b.id, text: plainText(b), checked: b.props?.checked === true }))
 }
 
@@ -63,6 +66,8 @@ export function useChecklistBlock(
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const alive = useRef(true)
+  const generation = useRef(0)
+  const queue = useRef<Promise<void>>(Promise.resolve())
 
   useEffect(() => {
     alive.current = true
@@ -72,13 +77,14 @@ export function useChecklistBlock(
   }, [])
 
   const load = useCallback(async () => {
+    const version = ++generation.current
     setLoading(true)
     try {
       const data = await pagesRequest<{ blocks: BlockDto[] }>(
         `pages/${encodeURIComponent(pageId)}/blocks`,
         workspaceId,
       )
-      if (!alive.current) return
+      if (!alive.current || version !== generation.current) return
       blocks.current = data.blocks
       setItems(toItems(data.blocks, checklistId))
       setError(null)
@@ -91,35 +97,45 @@ export function useChecklistBlock(
 
   useEffect(() => {
     void load()
+    return () => {
+      generation.current++
+    }
   }, [load])
 
-  /** One write, with the optimistic row and the rollback in one place. */
+  /** Serialize writes so a slow tick cannot overwrite a newer text edit. */
   const write = useCallback(
-    async (
+    (
       body: Record<string, unknown>,
-      optimistic: (current: ChecklistItemView[]) => ChecklistItemView[],
+      _optimistic: (current: ChecklistItemView[]) => ChecklistItemView[],
     ) => {
-      const before = items
-      setItems(optimistic(before))
-      setError(null)
-      try {
-        const data = await pagesRequest<{ changed: BlockDto[]; nextItemId?: string | null }>(
-          `pages/${encodeURIComponent(pageId)}/blocks`,
-          workspaceId,
-          'POST',
-          body,
-        )
-        if (!alive.current) return
-        blocks.current = merge(blocks.current, data.changed)
-        setItems(toItems(blocks.current, checklistId))
-      } catch (failure) {
-        if (!alive.current) return
-        setItems(before)
-        const message = failure instanceof Error ? failure.message : ''
-        setError(message.includes('checklist') ? 'full' : 'write')
+      const version = generation.current
+      const execute = async () => {
+        if (!alive.current || version !== generation.current) return
+        setError(null)
+        try {
+          const data = await pagesRequest<{ changed: BlockDto[]; nextItemId?: string | null }>(
+            `pages/${encodeURIComponent(pageId)}/blocks`,
+            workspaceId,
+            'POST',
+            body,
+          )
+          if (!alive.current || version !== generation.current) return
+          blocks.current = merge(blocks.current, data.changed)
+          setItems(toItems(blocks.current, checklistId))
+          if (data.nextItemId)
+            requestAnimationFrame(() =>
+              document.getElementById(`checklist-item-${data.nextItemId}`)?.focus(),
+            )
+        } catch (failure) {
+          if (!alive.current || version !== generation.current) return
+          const message = failure instanceof Error ? failure.message : ''
+          setError(message.includes('at most 100') ? 'full' : 'write')
+        }
       }
+      queue.current = queue.current.then(execute, execute)
+      return queue.current
     },
-    [checklistId, items, pageId, workspaceId],
+    [checklistId, pageId, workspaceId],
   )
 
   const toggle = useCallback(
@@ -156,8 +172,6 @@ export function useChecklistBlock(
    */
   const enter = useCallback(
     (itemId: string) => {
-      const item = items.find((row) => row.id === itemId)
-      if (!item || item.text.trim() === '') return
       const id = newBlockId()
       const at = items.findIndex((row) => row.id === itemId) + 1
       void write({ op: 'checklist.enter', itemId, id }, (current) => {

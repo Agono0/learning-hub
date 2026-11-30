@@ -48,8 +48,11 @@ export interface ChecklistItem {
 function mustItem(blocks: BlockMap, itemId: string): Block {
   const block = blocks.get(itemId)
   if (!block) throw new BlockOpError('not-found', `block not found: ${itemId}`)
-  if (block.type !== CHECKLIST_ITEM_TYPE)
+  if (block.deletedAt !== null || block.type !== CHECKLIST_ITEM_TYPE)
     throw new BlockOpError('unknown-type', `not a checklist item: ${itemId}`)
+  const parent = block.parentId === null ? null : blocks.get(block.parentId)
+  if (!parent || parent.type !== CHECKLIST_TYPE || parent.deletedAt !== null)
+    throw new BlockOpError('nest-denied', 'item is not inside a live checklist')
   return block
 }
 

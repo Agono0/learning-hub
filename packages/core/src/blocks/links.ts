@@ -46,7 +46,9 @@ const WEB_SCHEMES = new Set(['http:', 'https:'])
  * is not a single web address. A paste holding spaces, a line break or a second token is words.
  */
 export function readWebAddress(raw: string): string | null {
-  const trimmed = raw.trim()
+  const trimmed = raw
+  if (raw !== raw.trim()) return null
+  if (!/^https?:\/\//i.test(raw)) return null
   if (trimmed.length === 0 || trimmed.length > MAX_ADDRESS_CHARS) return null
   if (/\s/.test(trimmed)) return null
   let parsed: URL
@@ -117,9 +119,10 @@ export function pasteIntoRuns(
 ): PasteOutcome {
   const cleared = deleteRange(runs, from, to)
   const address = readWebAddress(raw)
-  if (address === null) return { runs: insertText(cleared, from, raw), kind: 'text' }
+  if (address === null) return { runs: insertText(cleared, from, raw, {}), kind: 'text' }
   // At the cap the words still land, so a paste is never lost; only the link is refused.
-  if (!canAddLink(runs)) return { runs: insertText(cleared, from, address), kind: 'link-cap' }
+  if (!canAddLink(cleared))
+    return { runs: insertText(cleared, from, address, {}), kind: 'link-cap' }
   return { runs: insertText(cleared, from, address, { href: address }), kind: 'link' }
 }
 

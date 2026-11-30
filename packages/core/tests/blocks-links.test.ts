@@ -25,7 +25,7 @@ import { runsLength, textToRuns, toPlainText, type Runs } from '../src/blocks/te
 describe('reading a pasted address (DSG-10000, DSG-10002)', () => {
   it('keeps a web address exactly as it was pasted', () => {
     expect(readWebAddress('https://example.com/Path?q=1#x')).toBe('https://example.com/Path?q=1#x')
-    expect(readWebAddress('  http://example.com  ')).toBe('http://example.com')
+    expect(readWebAddress('  http://example.com  ')).toBeNull()
     // No normalisation: a browser's URL object would add a slash here.
     expect(readWebAddress('https://example.com')).toBe('https://example.com')
     expect(readWebAddress('https://Example.COM/A%20b')).toBe('https://Example.COM/A%20b')
@@ -116,7 +116,7 @@ describe('pasting into a block (DSG-10000)', () => {
     let runs: Runs = []
     for (let i = 0; i < MAX_LINKS_PER_BLOCK; i++) {
       const at = runsLength(runs)
-      const step = pasteIntoRuns(runs, at, at, `https://example.com/${i} `)
+      const step = pasteIntoRuns(runs, at, at, `https://example.com/${i}`)
       runs = step.runs
     }
     expect(countLinks(runs)).toBe(MAX_LINKS_PER_BLOCK)

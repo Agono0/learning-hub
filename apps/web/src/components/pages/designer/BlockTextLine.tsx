@@ -18,6 +18,7 @@ import {
   pasteIntoRuns,
   spliceRuns,
   toPlainText,
+  type Run,
   type Runs,
 } from '@learning-hub/core/blocks'
 import { createTranslator } from '@learning-hub/core'
@@ -69,8 +70,15 @@ export function BlockTextLine({
 
   if (!active)
     return (
-      <button
-        type="button"
+      <div
+        role="textbox"
+        tabIndex={0}
+        onKeyDown={(event) => {
+          if (event.key === 'Enter') {
+            setActive(true)
+            requestAnimationFrame(() => input.current?.focus())
+          }
+        }}
         onClick={() => {
           setActive(true)
           requestAnimationFrame(() => input.current?.focus())
@@ -83,7 +91,7 @@ export function BlockTextLine({
         ) : (
           <LinkWords runs={runs} mode={mode} />
         )}
-      </button>
+      </div>
     )
 
   return (

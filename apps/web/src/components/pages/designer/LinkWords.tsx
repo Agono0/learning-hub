@@ -34,7 +34,22 @@ export function LinkWords({ runs, mode, className }: LinkWordsProps) {
     <span className={cx('whitespace-pre-wrap break-words text-body', className)}>
       {runs.map((run, index) => {
         const href = safeHref(run.m?.href)
-        if (run.ref) return <InlineObject key={index} />
+        if (run.ref)
+          return (
+            <span key={index}>
+              {'title' in run.ref
+                ? (run.ref.alias ?? run.ref.title)
+                : 'name' in run.ref
+                  ? run.ref.name
+                  : 'iso' in run.ref
+                    ? run.ref.iso
+                    : 'tex' in run.ref
+                      ? run.ref.tex
+                      : 'char' in run.ref
+                        ? run.ref.char
+                        : run.t}
+            </span>
+          )
         if (href === null) return <span key={index}>{run.t}</span>
         const words = (
           <span dir="auto" className="underline decoration-1 underline-offset-2">
@@ -59,7 +74,10 @@ export function LinkWords({ runs, mode, className }: LinkWordsProps) {
             key={index}
             type="button"
             dir="auto"
-            onClick={() => setShown(shown === href ? null : href)}
+            onClick={(event) => {
+              event.stopPropagation()
+              setShown(shown === href ? null : href)
+            }}
             aria-label={t('designer.links.showAddress', { address: href })}
             className="text-(--ac-mid) underline decoration-1 underline-offset-2 transition-colors duration-200 hover:decoration-2 focus-visible:ring-2 focus-visible:ring-(--ac-mid) focus-visible:outline-none"
           >
@@ -70,21 +88,11 @@ export function LinkWords({ runs, mode, className }: LinkWordsProps) {
       {mode === 'editor' && shown !== null && (
         <span
           dir="ltr"
-          className="mt-1 block truncate rounded-lg bg-neutral-900/5 px-2 py-1 text-xs text-secondary dark:bg-white/5"
+          className="mt-1 block overflow-x-auto whitespace-nowrap rounded-lg bg-neutral-900/5 px-2 py-1 text-xs text-secondary dark:bg-white/5"
         >
           {shown}
         </span>
       )}
     </span>
-  )
-}
-
-/** An inline object (a page mention, a date, an equation) is drawn by its own renderer later. */
-function InlineObject() {
-  return (
-    <span
-      aria-hidden
-      className="inline-block h-4 w-10 rounded bg-neutral-900/10 dark:bg-white/10"
-    />
   )
 }
