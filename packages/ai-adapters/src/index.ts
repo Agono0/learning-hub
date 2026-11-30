@@ -28,4 +28,10 @@ export {
 } from './providers'
 export { customEndpointFactory, registerCustomEndpoint } from './custom-endpoint'
 export { makeSdkClient } from './sdk-client'
-export { networkFetch, setNetworkFetch } from './network'
+export {
+  NetworkBlockedError,
+  isNetworkBlocked,
+  networkFetch,
+  setNetworkFetch,
+  setNetworkGuard,
+} from './network'

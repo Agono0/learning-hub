@@ -415,6 +415,16 @@ export const SETTINGS_REGISTRY = defineRegistry([
     apply: 'live',
   },
   {
+    id: 'privacy.network.blocked',
+    section: 'account',
+    labelKey: 'settings.privacy.networkBlocked.label',
+    descriptionKey: 'settings.privacy.networkBlocked.description',
+    type: 'string',
+    default: '',
+    scope: 'account',
+    apply: 'live',
+  },
+  {
     id: 'language.locale',
     section: 'language',
     labelKey: 'settings.language.locale.label',

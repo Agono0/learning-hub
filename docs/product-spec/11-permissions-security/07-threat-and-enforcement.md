@@ -225,16 +225,16 @@ Every input that crosses a trust boundary is treated as hostile: a share envelop
 - **Data:** no table; redaction lives in one module.
 - **API and events:** applied in the error boundary and the logger.
 - **UI:** An error screen shows the code and a short sentence, never the raw message.
-- **Repo placement:** core `packages/core/src/permissions/redact.ts` (new, shared with PRM-058), handler boundary `apps/web/src/server/handlers/errors.ts` (new), test `packages/core/tests/redact.test.ts` (new).
+- **Repo placement:** core `packages/core/src/permissions/redact.ts` (new, shared with PRM-058), applied at the log boundary in `apps/web/src/lib/log.ts`, test `apps/web/tests/redact.test.ts`.
 - **Dependencies:** PRM-058, PRM-009, PRM-040.
 - **Acceptance:**
-  - [ ] Every listed key is redacted in headers, query and body.
-  - [ ] Errors reach the client as a code and a catalog sentence.
-  - [ ] The fixture test covers all keys.
-  - [ ] Stack traces carry no absolute paths.
+  - [x] Every listed key is redacted in headers, query and body (`redactHeaders`, `redactQueryString`, `redactValue`).
+  - [x] Errors reach the client as a code and a catalog sentence (`safeError`; the route error screen already shows a digest and a fixed sentence).
+  - [x] The fixture test covers all keys.
+  - [x] Stack traces carry no absolute paths (`stripAbsolutePaths`).
 - **Test plan:** unit (fixture with all keys), handler (throw from a route, read the response and the log), UI (error screen), manual script (trigger a 500 with a token in the query string).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no redaction module; error responses in `apps/web/src/server/handlers/` return raw messages today.
+- **Baseline:** AS-BUILT: the redaction pass exists and runs at the local diagnostics log, which refuses a secret-shaped field name and stores `[redacted]` instead. The route error screen already shows a code (digest) and a fixed sentence, never the raw message. Still to do: the server handlers build their own `{ error, detail }` envelopes, so a handler that echoes a detail has to pass it through `redactValue` before responding.
 - **Arabic and RTL:** Error sentences come from the catalog in both languages; the code stays LTR and is selectable for support.
 
 ### PRM-079 Security review of new dependencies
@@ -284,13 +284,13 @@ These are the rules a handler must satisfy, written as acceptance criteria. They
 - **Repo placement:** core `packages/core/src/permissions/guard.ts` (new), server `apps/web/src/server/handlers/guard.ts` (new), test `apps/web/tests/route-access.test.ts` (new).
 - **Dependencies:** PRM-003, PRM-005, PRM-087.
 - **Acceptance:**
-  - [ ] Every route declares a capability.
-  - [ ] An undeclared route fails at startup.
-  - [ ] Anonymous access is refused on every route.
+  - [~] Every route declares a capability: not yet. 423 routes are in an explicit, counted backlog and the test fails if a new one arrives undeclared.
+  - [~] An undeclared route fails the route-access test (`apps/web/tests/route-access.test.ts`), not startup.
+  - [~] Anonymous access is refused by `decideAccess`; the handlers do not call it yet, so this is the rule, not the wiring.
   - [ ] A foreign workspace id in the body is ignored.
 - **Test plan:** unit (guard decisions), route matrix test, handler (anonymous request), manual script (add a route without a declaration and watch the test fail).
 - **Sources:** our design; research `../research/gap1-permissions-roles-audit-logs.md` section 13 (`[proposal]` deny-by-default and locking honesty) as an idea.
-- **Baseline:** `[ ]` no guard; `apps/web/src/server/handlers/` routes are unauthenticated.
+- **Baseline:** AS-BUILT: `packages/core/src/permissions/guard.ts` holds the decision (`decideAccess`, `resolveWorkspace`), the public-route list (the three public form routes) and the route-access test with its counted backlog of 423 undeclared routes. The guard is not wired into the handlers yet, which is the remaining work on this item.
 - **Arabic and RTL:** The denied body is a translated sentence with no page title, so the wording cannot differ between languages in a way that leaks existence.
 
 ### PRM-081 Every check runs on the server

@@ -6,6 +6,20 @@ import * as l5VaultMetadataPolicyRoute from '../server/handlers/vault/metadata-p
 import * as l5TelemetryPolicyRoute from '../server/handlers/telemetry/policy/route'
 import * as l5WorkspaceTokensRotateRoute from '../server/handlers/workspace/tokens/rotate/route'
 import * as l5WorkspaceTokensRevokeRoute from '../server/handlers/workspace/tokens/revoke/route'
+import * as l5SessionRegionRoute from '../server/handlers/auth/session-region/route'
+import * as l5SessionRegionConfirmRoute from '../server/handlers/auth/session-region/confirm/route'
+import * as l5VaultHealthMarksRoute from '../server/handlers/vault/health/marks/route'
+import * as l5AdminAuditRoute from '../server/handlers/admin/audit/route'
+import * as l5AdminAuditExportRoute from '../server/handlers/admin/audit/export/route'
+import * as l5AdminWorkspacesRoute from '../server/handlers/admin/workspaces/route'
+import * as l5AuthSessionsRoute from '../server/handlers/auth/sessions/route'
+import * as l5AuthSessionsRevokeRoute from '../server/handlers/auth/sessions/revoke/route'
+import * as l5AuthSessionsRevokeOthersRoute from '../server/handlers/auth/sessions/revoke-others/route'
+import * as l5AuthSessionsTouchRoute from '../server/handlers/auth/sessions/touch/route'
+import * as l5AuthSessionsPersistentRoute from '../server/handlers/auth/sessions/persistent/route'
+import * as l5SecurityQuarantineRoute from '../server/handlers/security/quarantine/route'
+import * as l5SecurityQuarantineQueueRoute from '../server/handlers/security/quarantine/queue/route'
+import * as l5StepUpRoute from '../server/handlers/auth/step-up/route'
 /**
  * Static handler registry for the hub worker — every runtime-neutral handler
  * under `src/server/handlers/**`, imported EAGERLY so the worker bundle is
@@ -421,6 +435,8 @@ import * as l7Automations from '../server/handlers/automations/route'
 import * as l7AutomationsId from '../server/handlers/automations/[id]/route'
 import * as l7AutomationsIdEnable from '../server/handlers/automations/[id]/enable/route'
 import * as l7AutomationsIdRuns from '../server/handlers/automations/[id]/runs/route'
+import * as l7AutomationsDateSources from '../server/handlers/automations/date-sources/route'
+import * as l7AutomationsIdUpcoming from '../server/handlers/automations/[id]/upcoming/route'
 import * as l7AutomationsDryRun from '../server/handlers/automations/dry-run/route'
 import * as l7Webhooks from '../server/handlers/webhooks/route'
 import * as l7WebhooksId from '../server/handlers/webhooks/[id]/route'
@@ -676,6 +692,8 @@ add('automations/[id]', l7AutomationsId)
 add('automations/[id]/enable', l7AutomationsIdEnable)
 add('automations/[id]/runs', l7AutomationsIdRuns)
 add('automations/dry-run', l7AutomationsDryRun)
+add('automations/date-sources', l7AutomationsDateSources)
+add('automations/[id]/upcoming', l7AutomationsIdUpcoming)
 add('webhooks', l7Webhooks)
 add('webhooks/[id]', l7WebhooksId)
 add('webhooks/[id]/rotate', l7WebhooksIdRotate)
@@ -963,6 +981,22 @@ add('vault/metadata-policy', l5VaultMetadataPolicyRoute)
 
 // L5 telemetry policy (spec 27.17, ENC-164)
 add('telemetry/policy', l5TelemetryPolicyRoute)
+// L5 region challenge and vault health (spec 11.31 and 27.129)
+add('auth/session-region', l5SessionRegionRoute)
+add('auth/session-region/confirm', l5SessionRegionConfirmRoute)
+add('vault/health/marks', l5VaultHealthMarksRoute)
+// L5 security and vault lane (spec 11 and 27)
+add('admin/audit', l5AdminAuditRoute)
+add('admin/audit/export', l5AdminAuditExportRoute)
+add('admin/workspaces', l5AdminWorkspacesRoute)
+add('auth/sessions', l5AuthSessionsRoute)
+add('auth/sessions/revoke', l5AuthSessionsRevokeRoute)
+add('auth/sessions/revoke-others', l5AuthSessionsRevokeOthersRoute)
+add('auth/sessions/touch', l5AuthSessionsTouchRoute)
+add('auth/sessions/persistent', l5AuthSessionsPersistentRoute)
+add('security/quarantine', l5SecurityQuarantineRoute)
+add('security/quarantine/queue', l5SecurityQuarantineQueueRoute)
+add('auth/step-up', l5StepUpRoute)
 // L6: syllabus coverage pace (spec 19, PLN-120/121).
 import * as curriculumPace from '../server/handlers/curriculum/pace/route'
 add('curriculum/pace', curriculumPace)

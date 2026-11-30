@@ -10,6 +10,7 @@
  * exposes the engine steps, the subscriber steps and the host invite roster
  * over HTTP.
  */
+import { safeMessage } from '../errors'
 import { z } from 'zod'
 import { readJson, withRoute } from '@/lib/api'
 import { outboundFetch } from '@/server/bounded-fetch'
@@ -340,7 +341,7 @@ export const POST = withRoute(async (req: Request) => {
                 : err.code === 'invalid-manifest' || err.code === 'checksum-mismatch'
                   ? 422
                   : 502
-          return Response.json({ error: err.message, code: err.code }, { status })
+          return Response.json({ error: safeMessage(err), code: err.code }, { status })
         }
         return Response.json(
           { error: err instanceof Error ? err.message : String(err), code: 'network' },

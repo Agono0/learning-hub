@@ -73,6 +73,8 @@ import { calmSkyMigration } from './077-calm-sky'
 import { treeTintMigration } from './078-tree-tint'
 import { syncMergeReportsMigration } from './082-sync-merge-reports'
 import { syncMergeConflictsMigration } from './083-sync-merge-conflicts'
+import { sessionRegionsMigration } from './092-session-regions'
+import { vaultHealthMarksMigration } from './093-vault-health-marks'
 import { deckOptionsMigration } from './094-deck-options'
 import { workspaceRegionMigration } from './095-workspace-region'
 import { pageWorkspaceRegionMigration } from './096-page-workspace-region'
@@ -83,6 +85,10 @@ import type { Migration } from './runner'
 import { plansUsageMigration } from './042-plans-usage'
 import { planLifecycleMigration } from './043-plan-lifecycle'
 import { workspaceAdminMigration } from './048-workspace-admin'
+import { userSessionsMigration } from './088-user-sessions'
+import { stepUpMigration } from './090-step-up'
+import { sessionWorkspaceMigration } from './091-session-workspace'
+import { fileScanStatesMigration } from './089-file-scan-states'
 import { pagesWorkspacesMigration } from './044-pages-workspaces'
 
 import { databasesMigration } from './047-databases'
@@ -90,6 +96,7 @@ import { automationsMigration } from './100-automations'
 import { webhooksMigration } from './101-webhooks'
 import { apiKeysMigration } from './102-api-keys'
 import { automationHealthMigration } from './103-automation-health'
+import { automationDateFiresMigration } from './104-automation-date-fires'
 import { streakPausesMigration } from './080-streak-pauses'
 import { calendarFeedsMigration } from './081-calendar-feeds'
 
@@ -164,6 +171,12 @@ export const MIGRATIONS: readonly Migration[] = [
   calendarFeedsMigration,
   syncMergeReportsMigration,
   syncMergeConflictsMigration,
+  userSessionsMigration,
+  fileScanStatesMigration,
+  stepUpMigration,
+  sessionWorkspaceMigration,
+  sessionRegionsMigration,
+  vaultHealthMarksMigration,
   deckOptionsMigration,
   workspaceRegionMigration,
   pageWorkspaceRegionMigration,
@@ -172,6 +185,7 @@ export const MIGRATIONS: readonly Migration[] = [
   webhooksMigration,
   apiKeysMigration,
   automationHealthMigration,
+  automationDateFiresMigration,
   spatialAttemptsMigration,
   dualCodingSketchesMigration,
 ]
