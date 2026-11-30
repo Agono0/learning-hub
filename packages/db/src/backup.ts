@@ -20,6 +20,7 @@ import { z } from 'zod'
 import * as schema from './schema'
 import { ValidationError } from './review-service'
 import { getRawDb, type RawSqliteHandle } from './index'
+import { computeBackupChecksum, verifyBackupChecksum, type BackupChecksum } from './backup-checksum'
 
 /** Current backup envelope version (bumped on breaking envelope changes). */
 export const BACKUP_VERSION = 1
@@ -29,6 +30,8 @@ export interface BackupFile {
   version: number
   exportedAt: string
   tables: Record<string, Record<string, unknown>[]>
+  /** Per-table sha256 digests (HIS-055). Absent on files from older builds. */
+  checksum?: BackupChecksum
 }
 
 /** zod schema for a backup envelope (`restoreAll` boundary validation). */
@@ -45,7 +48,34 @@ export const backupFileSchema = z.object({
     z.string(),
     z.array(z.record(z.string(), z.union([z.string(), z.number(), z.boolean(), z.null()]))),
   ),
+  checksum: z
+    .object({ algorithm: z.literal('sha256'), tables: z.record(z.string(), z.string()) })
+    .optional(),
 })
+
+/** Device-local tables are exported empty and ignored on import, so they are not checked. */
+function verifyIncoming(
+  tables: Record<string, Record<string, unknown>[]>,
+  checksum: BackupChecksum | undefined,
+) {
+  const checked = Object.fromEntries(
+    Object.entries(tables).filter(([name]) => !DEVICE_LOCAL_TABLES.has(name)),
+  )
+  return verifyBackupChecksum(checked, checksum)
+}
+
+/**
+ * Refuse an envelope whose rows no longer match their stamped digests. A file with no checksum
+ * (older build) passes. Names the damaged tables only, never row values.
+ */
+export function assertBackupChecksum(parsed: z.infer<typeof backupFileSchema>): void {
+  const v = verifyIncoming(parsed.tables, parsed.checksum)
+  if (v.status === 'mismatch') {
+    throw new ValidationError(
+      `backup failed its integrity check (damaged or edited table(s): ${v.mismatched.slice(0, 10).join(', ')}); nothing was changed`,
+    )
+  }
+}
 
 /**
  * Device-local tables: they hold this device's credentials or private key and
@@ -191,6 +221,7 @@ export function backupAll(database: RawSqliteHandle = getRawDb()): BackupFile {
       out.tables[name] = rows
     }
   }
+  out.checksum = computeBackupChecksum(out.tables)
   return out
 }
 
@@ -209,6 +240,8 @@ export interface BackupInspection {
   }[]
   omittedLocalTables: string[]
   unavailableTables: string[]
+  /** Integrity check of the incoming rows against the file's digests (HIS-055). */
+  integrity: { status: 'verified' | 'mismatch' | 'absent'; checked: number; mismatched: string[] }
 }
 
 export function inspectBackup(
@@ -248,6 +281,7 @@ export function inspectBackup(
     unavailableTables: tables
       .filter((table) => !table.presentLocally && table.incomingRows > 0)
       .map((table) => table.name),
+    integrity: verifyIncoming(incoming, parsed.data.checksum),
   }
 }
 
@@ -272,6 +306,7 @@ export function restoreAll(data: unknown, database: RawSqliteHandle = getRawDb()
       `invalid backup file at "${path}": ${issue?.message ?? 'unexpected shape'}`,
     )
   }
+  assertBackupChecksum(parsed.data)
   const backupTables = parsed.data.tables
   const unknownTables = Object.keys(backupTables).filter((name) => !KNOWN_TABLES.has(name))
   if (unknownTables.length > 0) {

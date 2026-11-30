@@ -68,6 +68,8 @@ import { pageHistoryMigration } from './060-page-history'
 import { linkFragmentsMigration } from './061-link-fragments'
 import { noteSystemMigration } from './062-note-system'
 import { vaultFilesCanvasesMigration } from './063-vault-files-canvases'
+import { syncMergeReportsMigration } from './082-sync-merge-reports'
+import { syncMergeConflictsMigration } from './083-sync-merge-conflicts'
 import { spatialAttemptsMigration } from './130-spatial-attempts'
 import { dualCodingSketchesMigration } from './131-dual-coding-sketches'
 import { templateBuilderMigration } from './136-template-builder'
@@ -78,6 +80,9 @@ import { workspaceAdminMigration } from './048-workspace-admin'
 import { pagesWorkspacesMigration } from './044-pages-workspaces'
 
 import { databasesMigration } from './047-databases'
+import { automationsMigration } from './100-automations'
+import { webhooksMigration } from './101-webhooks'
+import { apiKeysMigration } from './102-api-keys'
 import { streakPausesMigration } from './080-streak-pauses'
 import { calendarFeedsMigration } from './081-calendar-feeds'
 
@@ -147,6 +152,11 @@ export const MIGRATIONS: readonly Migration[] = [
   vaultFilesCanvasesMigration,
   streakPausesMigration,
   calendarFeedsMigration,
+  syncMergeReportsMigration,
+  syncMergeConflictsMigration,
+  automationsMigration,
+  webhooksMigration,
+  apiKeysMigration,
   spatialAttemptsMigration,
   dualCodingSketchesMigration,
   templateBuilderMigration,
