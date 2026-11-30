@@ -64,6 +64,20 @@ export function redactQueryString(input: string): string {
   return q === -1 ? out : `${base}?${out}`
 }
 
+/**
+ * Free text with the value of a secret-shaped pair replaced: `?token=abc`, `Bearer abc`,
+ * `password: hunter2`. Used on an error message before it is echoed, since a message can carry
+ * a URL or a header fragment even when no field name says "secret".
+ */
+export function redactText(text: string): string {
+  let out = text.replace(/\b(Bearer|Basic)\s+[A-Za-z0-9._~+/=-]+/gi, `$1 ${REDACTED}`)
+  out = out.replace(
+    /\b([a-z0-9_-]*(?:token|secret|api_key|apikey|password|passphrase|session|authorization|cookie)[a-z0-9_-]*)\s*[=:]\s*("[^"]*"|'[^']*'|[^\s&,;]+)/gi,
+    `$1=${REDACTED}`,
+  )
+  return out
+}
+
 /** A stack trace with absolute paths reduced to file names (rule 4). */
 export function stripAbsolutePaths(stack: string): string {
   return stack.replace(/(?:\/[^\s()/:]+)+\/([^\s()/:]+)/g, '$1')

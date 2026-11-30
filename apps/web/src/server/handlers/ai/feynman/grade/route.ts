@@ -5,6 +5,7 @@
  * Provider 'none' → 400 + needsSetup + manualHint: the Feynman page shows the
  * self-assessment rubric (same shape) instead of dead-ending.
  */
+import { safeMessage } from '../../../errors'
 import { z } from 'zod'
 import { and, eq, sql } from 'drizzle-orm'
 import {
@@ -57,7 +58,7 @@ export const POST = withRoute(async (req: Request) => {
       return Response.json(
         {
           ok: false,
-          error: e.message,
+          error: safeMessage(e),
           needsSetup: true,
           manualHint:
             'No provider needed: use the self-assessment rubric on the Feynman page (coverage / misconceptions / gaps) and save the gap-cards yourself.',

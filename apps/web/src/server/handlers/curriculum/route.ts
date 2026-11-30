@@ -4,6 +4,7 @@
  * ({ manual: GeneratedCourse } — the non-AI path, same persistence); PATCH
  * mark a lesson complete (awards lesson XP).
  */
+import { safeMessage } from '../errors'
 import { desc, eq } from 'drizzle-orm'
 import { z } from 'zod'
 import { awardXp, db, courses, getSource, lessons, tracks, units } from '@learning-hub/db'
@@ -67,7 +68,7 @@ export const POST = withRoute(async (req: Request) => {
       return Response.json(
         {
           ok: false,
-          error: e.message,
+          error: safeMessage(e),
           needsSetup: true,
           manualHint:
             'No provider needed: build the course with the manual curriculum builder (same form the generator fills), or use the prompt-transport flow with feature=course-generator.',

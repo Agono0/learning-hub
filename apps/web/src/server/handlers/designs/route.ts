@@ -9,6 +9,8 @@
  * The route never renders CSS. It returns documents, derived token maps and
  * contrast reports; the app writes the tokens into `<style id="lh-design">`.
  */
+import { redactValue } from '@learning-hub/core'
+import { safeMessage } from '../errors'
 import { z } from 'zod'
 import { readJson, withRoute } from '@/lib/api'
 import {
@@ -83,13 +85,16 @@ const postSchema = z.discriminatedUnion('action', [
 /** Map repository errors onto status codes once, so every branch answers the same way. */
 function failure(error: unknown): Response {
   if (error instanceof DesignValidationError) {
-    return Response.json({ error: error.message, issues: error.issues }, { status: 400 })
+    return Response.json(
+      { error: safeMessage(error), issues: redactValue(error.issues) },
+      { status: 400 },
+    )
   }
   if (error instanceof DesignConflictError) {
-    return Response.json({ error: error.message }, { status: 409 })
+    return Response.json({ error: safeMessage(error) }, { status: 409 })
   }
   if (error instanceof DesignLimitError) {
-    return Response.json({ error: error.message }, { status: 409 })
+    return Response.json({ error: safeMessage(error) }, { status: 409 })
   }
   throw error
 }
