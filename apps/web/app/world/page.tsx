@@ -383,12 +383,25 @@ export default function WorldPage() {
     }
   }
 
+  /** Saves a world setting; a failed save is told to the learner (spec 07/MKT-40000). */
+  function saveWorldSetting(patch: Record<string, string>, label: string) {
+    apiSend('/api/world/settings', 'POST', patch).catch((err: unknown) => {
+      toast({
+        title: `Could not save your ${label}`,
+        description: `It applies for this session only. ${
+          err instanceof Error ? err.message : 'Try again in a moment.'
+        }`,
+        tone: 'danger',
+      })
+    })
+  }
+
   async function handleChangeTheme(theme: typeof selectedTheme) {
     setSelectedTheme(theme)
     if (canvasRef.current) {
       canvasRef.current.setTimerTheme(theme)
     }
-    apiSend('/api/world/settings', 'POST', { timerTheme: theme }).catch(() => {})
+    saveWorldSetting({ timerTheme: theme }, 'timer theme')
   }
 
   async function handleChangeViewMode(mode: typeof viewMode) {
@@ -396,7 +409,7 @@ export default function WorldPage() {
     if (canvasRef.current) {
       canvasRef.current.setViewMode(mode)
     }
-    apiSend('/api/world/settings', 'POST', { viewMode: mode }).catch(() => {})
+    saveWorldSetting({ viewMode: mode }, 'view mode')
   }
 
   const isItemUnlocked = (item: MarketItem): boolean =>
