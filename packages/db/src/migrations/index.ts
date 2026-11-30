@@ -75,6 +75,9 @@ import { workspaceAdminMigration } from './048-workspace-admin'
 import { pagesWorkspacesMigration } from './044-pages-workspaces'
 
 import { databasesMigration } from './047-databases'
+import { automationsMigration } from './100-automations'
+import { webhooksMigration } from './101-webhooks'
+import { apiKeysMigration } from './102-api-keys'
 
 export const MIGRATIONS: readonly Migration[] = [
   baseline,
@@ -140,6 +143,9 @@ export const MIGRATIONS: readonly Migration[] = [
   linkFragmentsMigration,
   noteSystemMigration,
   vaultFilesCanvasesMigration,
+  automationsMigration,
+  webhooksMigration,
+  apiKeysMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
