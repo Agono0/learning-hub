@@ -963,3 +963,6 @@ add('vault/metadata-policy', l5VaultMetadataPolicyRoute)
 
 // L5 telemetry policy (spec 27.17, ENC-164)
 add('telemetry/policy', l5TelemetryPolicyRoute)
+// L6: syllabus coverage pace (spec 19, PLN-120/121).
+import * as curriculumPace from '../server/handlers/curriculum/pace/route'
+add('curriculum/pace', curriculumPace)
