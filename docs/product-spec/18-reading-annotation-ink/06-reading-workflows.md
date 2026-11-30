@@ -30,27 +30,34 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. `pa
 ### RWF-002 Reading session summary
 
 - **Parent / sub-features:** RWF-001.
-- **What it does:** At the end of a fragment the reader shows a short summary: words read, time, highlights made and one question to check understanding.
+- **What it does:** Reading session summary. Reading the page: today the end of a fragment has no summary at all. The only controls are 'Next fragment' (which stores the next position and loads the next fragment at once) and 'Finish source' on the last one. Nothing records how long the fragment took or how many highlights were made in it, so two of the three numbers have no source yet.
 - **Rules and edge cases:**
-  1. The summary is one screen, no confetti unless motion is allowed.
-  2. The question comes from `extractHighlightCandidates` over the fragment, and can be skipped.
-  3. Continuing to the next fragment is the primary action, closing is secondary.
-  4. The summary is not stored as a page; it is a view.
-  5. A fragment with no candidate questions shows no question section.
-- **Data:** none beyond statistics.
-- **API and events:** none.
-- **UI:** summary screen with three numbers and one question.
+  1. Verified (page, by reading): the buttons call the source patch with the next position from the fragment; the schema accepts a position from 0 to 100; the page keeps no start time for a fragment, so the time spent cannot be read from anything stored today.
+  2. Verified (page, by reading): when a fragment's text first shows, the page records an exposure for its words (the same tokenizer as the server, capped per fragment); the summary can reuse the word count the fragment already carries (`words`, from the fragment calculation), so the 'words read' number needs no new data.
+  3. Verified (core, observed by running): `extractHighlightCandidates` on a fragment returns nothing for Arabic text, for text without cue words, and for sentences over 400 characters, and returns candidates whose cues match inside words (HLQ-001); so a question section built from it is empty for many fragments and weak for some.
+  4. Verified (core): the fragment calculation returns `done: true` with an empty text when the stored position is 100, so a summary after the last fragment must not rely on the next fragment's text.
+  5. Rule: the page notes the time a fragment was shown (monotonic clock) and the time of the click; a fragment shown less than 5 seconds is not counted as read (time and words are left out of the summary); a tab hidden for more than 2 minutes pauses the clock.
+  6. Rule: the summary shows three numbers: words in the fragment (from `words`), active time in minutes with one decimal, and the highlights kept in this fragment (a count of highlights whose text lies in the fragment; the match is by text inclusion, proposal) and the reading speed in words per minute only when the time is at least 20 seconds.
+  7. Rule: the question is a cloze made from the first candidate with the key term hidden; when there are no candidates the section is not shown (as the existing rule says) and the screen says nothing about it.
+  8. Rule: the summary is shown between fragments for 'Next fragment' only when the learner turned the summary on; the default is off, so the one click flow stays as it is.
+  9. Rule: the last fragment's summary is followed by 'Finish source' and the existing archive options; the summary view creates no record except the session time (below).
+  10. Rule: the active time of a fragment is stored in a session total on the source (`read_ms`), so the source list can show 'about 2 h read' later.
+- **Data:** Proposed (migration 091 placeholder): `reading_sessions(id, source_id, fragment_from_word, fragment_to_word, active_ms, ended_at)` and a setting `reading.showSummary` (default false). No stored field for the summary screen itself.
+- **API and events:** Existing `PATCH /api/reading/{id}` with `position` (0 to 100). Proposed: `POST /api/reading/{id}/sessions` with the fragment word range and the active time; no route change for the summary view.
+- **UI:** A one screen summary with three numbers, an optional question with Skip and Show answer, and 'Next fragment' as the primary action; no motion unless allowed.
 - **Repo placement:** `apps/web/src/components/ReadingSummary.tsx` (new), tests `apps/web/tests/reading-summary.test.ts` (new).
 - **Dependencies:** RWF-001, ANN-008.
 - **Acceptance:**
-  - [ ] The summary shows the three numbers.
-  - [ ] The question can be skipped.
-  - [ ] No candidate means no question section.
-  - [ ] The summary creates no page.
-- **Test plan:** e2e fragment end, unit on the candidate selection, visual check.
-- **Sources:** our design; `extractHighlightCandidates` is verified code.
-- **Baseline:** `[ ]` no summary exists.
-- **Arabic and RTL:** numbers use locale digits and the screen mirrors.
+  - [ ] With the summary off, 'Next fragment' loads the next fragment at once as today.
+  - [ ] With it on, the summary appears and shows the word count of the fragment.
+  - [ ] A fragment shown for 3 seconds shows no time or speed.
+  - [ ] An Arabic fragment shows no question section and no empty gap.
+  - [ ] The last fragment's summary offers 'Finish source'.
+  - [ ] The active time excludes 5 minutes of a hidden tab.
+- **Test plan:** Tests (web): `next_fragment_patches_position_without_summary_today` (documents, by reading), `summary_off_keeps_one_click_flow`, `summary_on_shows_words_from_fragment`, `fragment_under_5s_hides_time_and_speed`, `speed_hidden_under_20s`, `hidden_tab_pauses_clock_after_2_min`, `no_candidates_no_question_section`, `arabic_fragment_has_no_question_today` (documents, from the extractor run), `last_fragment_summary_has_finish`, `summary_creates_no_page`, `session_post_stores_active_ms`, `position_patch_rejects_over_100`.
+- **Sources:** `apps/web/app/reading/page.tsx` (lines 220 to 245 the per fragment exposure record, 749 to 756 and 950 to 977 the fragment text and the 'Next fragment' and 'Finish source' buttons), `apps/web/src/server/handlers/reading/[id]/route.ts` (line 10: `position` is a number from 0 to 100), `packages/core/src/reading.ts` (`nextFragment`, `extractHighlightCandidates`; behavior observed by running a copy, see 18/77); the page and route by reading, not run.
+- **Baseline:** `[~]` the fragment calculation, the position patch, the 'Next fragment' and 'Finish source' buttons and a per fragment exposure record exist (read); the summary screen, a fragment timer, highlight counts per fragment, the session record and the setting are `[ ]`; the earlier note that nothing exists stays true for the summary itself.
+- **Arabic and RTL:** Numbers use the learner's digit setting; the screen mirrors; a cloze question is only offered for languages the extractor supports (English today, Arabic after HLQ-001's rules).
 
 ### RWF-003 Reading progress across sessions
 
