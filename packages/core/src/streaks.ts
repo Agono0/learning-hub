@@ -79,9 +79,16 @@ export function recordActivity(state: StreakState, today: Date, offsetMinutes = 
         lastActiveDate: key,
       }
     }
-    if (state.weekendAmulet && isWeekend(today, offsetMinutes)) {
-      const current = state.current + 1
-      return { ...state, current, best: Math.max(state.best, current), lastActiveDate: key }
+    if (state.weekendAmulet) {
+      // The amulet covers a missed WEEKEND day (PLN-242), so test the missed
+      // day - the local day before the return day - not the day of return.
+      // The key is already the local date, so the UTC weekday of the parsed
+      // key is the local weekday.
+      const missedDay = new Date(Date.parse(key + 'T00:00:00Z') - DAY_MS).getUTCDay()
+      if (missedDay === 0 || missedDay === 6) {
+        const current = state.current + 1
+        return { ...state, current, best: Math.max(state.best, current), lastActiveDate: key }
+      }
     }
   }
   // streak broken — fresh start framing (fresh-start effect, not guilt)
