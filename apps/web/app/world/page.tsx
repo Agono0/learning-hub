@@ -146,6 +146,8 @@ export default function WorldPage() {
 
   // Timer state
   const [plannedMinutes, setPlannedMinutes] = useState(25)
+  // The species for the next block (spec 07/MKT-39402 rule 3); empty means the first unlocked.
+  const [treeChoice, setTreeChoice] = useState('')
   const [secondsLeft, setSecondsLeft] = useState(25 * 60)
   const [timerRunning, setTimerRunning] = useState(false)
   const [selectedTheme, setSelectedTheme] = useState<
@@ -271,7 +273,8 @@ export default function WorldPage() {
 
       // 2. Plant a tree in the 3D forest, only for a verified block
       if (outcome.plantTree) {
-        const treeSpecies = worldState?.avatar.unlockedTrees[0] || 'tree_oak'
+        const owned = worldState?.avatar.unlockedTrees ?? []
+        const treeSpecies = owned.includes(treeChoice) ? treeChoice : owned[0] || 'tree_oak'
         await apiSend('/api/world/plots', 'POST', {
           treeType: treeSpecies,
           durationMinutes: plannedMinutes,
@@ -699,6 +702,22 @@ export default function WorldPage() {
                 value={String(plannedMinutes)}
                 onChange={(v) => handleSelectDuration(Number(v))}
               />
+              {(worldState?.avatar.unlockedTrees.length ?? 0) > 1 && (
+                <ChipPicker<string>
+                  className="mt-3"
+                  label="Tree for the next block"
+                  items={(worldState?.avatar.unlockedTrees ?? []).map((id) => ({
+                    value: id,
+                    label: catalog.find((c) => c.id === id)?.name ?? id,
+                  }))}
+                  value={
+                    worldState?.avatar.unlockedTrees.includes(treeChoice)
+                      ? treeChoice
+                      : (worldState?.avatar.unlockedTrees[0] ?? '')
+                  }
+                  onChange={setTreeChoice}
+                />
+              )}
               <p className="text-xs text-faint mt-3 leading-relaxed">
                 Completing a verified study block earns{' '}
                 <strong className="text-status-warning-text">+30 Study Coins</strong> and plants a
