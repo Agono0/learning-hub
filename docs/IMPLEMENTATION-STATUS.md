@@ -165,7 +165,7 @@ Evidence levels, kept apart:
    - L11 (49, 13): #394 starters and widgets.
 3. Owners' explicit gaps on open PRs:
    - L3 #382: page-lock control is mounted in PageWorkspace; block-lock helpers and menu are not wired to block PATCH or the canvas, and block-canvas key handling, selection and cross-page copy depend on bro #350. Slice 150 is incomplete. Workspace EN/AR localization and a full-workspace browser run are still to do. Visual evidence so far is an isolated harness only.
-   - L9 #385: publish-language guard not wired (no publish route or state); screenshots used a mock transport; LMS-185 still in progress. #351 and #384 have no gap reported.
+   - L9 #385: publish-language guard is now wired through the curriculum/enrolments publish action with refusal and a lifecycle Publish UI; scoped tests pass and L9 inspected separate component-state captures (reported, not committed). Live-app UX verification is still open. LMS-185 in progress. #351 and #384 have no gap reported.
    - L11 #394: browser, phone-viewport, EN/AR and light/dark checks open (no spec yet; see CI artifact path below).
    - L8 #393: Arabic and RTL copy for idle dialog and counter card added; per-file physical-direction ratchet will fail new files that use physical classes until they use logical ones.
    - L5 #358 #363 #377 #378: full typecheck and Playwright were still for CI at the refresh; no manual evidence reported.
