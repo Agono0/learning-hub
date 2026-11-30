@@ -13,6 +13,11 @@ export const en: Record<string, string> = {
   'idle.unknownGap':
     'The clock looked odd, so no idle time was counted. Your tracked time is unchanged.',
   'idle.maxFocus': 'Idle detection is paused during a Max Focus session.',
+  'counter.undo': 'Undo the last tap on {label}',
+  'counter.saveFailed': 'That did not save. Try again.',
+  'counter.skippedOne': '1 entry was skipped in the totals because the data looked wrong.',
+  'counter.skippedMany':
+    '{count} entries were skipped in the totals because the data looked wrong.',
 }
 
 export const ar: Record<string, string> = {
@@ -24,4 +29,8 @@ export const ar: Record<string, string> = {
   'idle.later': 'قرر لاحقا',
   'idle.unknownGap': 'بدت الساعة غير منتظمة، لذلك لم يُحتسب وقت خمول. وقتك المتتبع لم يتغير.',
   'idle.maxFocus': 'كشف الخمول متوقف أثناء جلسة التركيز الأقصى.',
+  'counter.undo': 'تراجع عن آخر نقرة على {label}',
+  'counter.saveFailed': 'لم يُحفظ ذلك. حاول مرة أخرى.',
+  'counter.skippedOne': 'تم تخطي إدخال واحد في المجاميع لأن البيانات بدت خاطئة.',
+  'counter.skippedMany': 'تم تخطي {count} إدخالات في المجاميع لأن البيانات بدت خاطئة.',
 }
