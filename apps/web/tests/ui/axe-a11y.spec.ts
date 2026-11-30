@@ -22,40 +22,47 @@ const PAGES = [
   ['metrics', '/metrics'],
 ] as const
 
-async function settle(page: Page, theme: 'light' | 'dark') {
+/**
+ * Fix the theme before the page loads, instead of switching the class after it settled.
+ *
+ * The theme is a stored preference: the init script in app/layout.tsx reads `lh-theme` and paints
+ * the first frame with it, and ThemeSync re-applies `/api/settings`'s `theme` once that query
+ * lands. A class toggled from the test after load is therefore a second, competing source of
+ * truth — and when the settings query answers late (a refetch, or a first response that lost the
+ * race with networkidle) it puts the theme back and starts a few hundred colour transitions under
+ * axe's feet. Setting the preference in storage and pinning the same value in the settings
+ * response keeps one theme for the whole life of the page, so there is no theme switch to sample
+ * mid-flight. Only `theme` is overridden; every other settings field stays the server's.
+ */
+async function useTheme(page: Page, theme: 'light' | 'dark') {
+  await page.addInitScript((t) => {
+    try {
+      window.localStorage.setItem('lh-theme', t)
+    } catch {
+      // ignore storage restrictions
+    }
+  }, theme)
+  await page.route('**/api/settings', async (route) => {
+    const response = await route.fetch()
+    const body = (await response.json()) as { settings?: Record<string, unknown> }
+    body.settings = { ...(body.settings ?? {}), theme }
+    await route.fulfill({ response, json: body })
+  })
+}
+
+async function settle(page: Page) {
   // Measure the resting page, not a frame of the page fade or a list entrance.
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.waitForLoadState('networkidle')
-  // networkidle only means the network went quiet; hydration can still be running, and a class
-  // toggle during that long task leaves every transition on the page pending with no frame to
-  // start them. Wait for a rendered page and two animation frames before touching the class.
-  await page.waitForLoadState('load')
-  await page.waitForSelector('main', { state: 'attached' })
+  // Hydration finishes after the markup arrives: the page is settled once <main> is in the tree
+  // and a frame has been painted from it. Two frames is the resting layout.
+  await page.locator('main').first().waitFor({ state: 'attached' })
   await page.evaluate(
     () =>
       new Promise<void>((resolve) =>
         requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
       ),
   )
-  // Watch <html> while the page settles: a class, style or data attribute written after the toggle
-  // is what restarts colour transitions, and the log names it instead of leaving a guess.
-  await page.evaluate(() => {
-    const log: string[] = []
-    ;(window as unknown as { __settleLog: string[] }).__settleLog = log
-    const started = performance.now()
-    new MutationObserver((records) => {
-      for (const r of records) {
-        const at = Math.round(performance.now() - started)
-        log.push(
-          `${at}ms ${r.attributeName}=${String((r.target as Element).getAttribute(r.attributeName ?? ''))}`,
-        )
-      }
-    }).observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ['class', 'style', 'data-theme'],
-    })
-  })
-  await page.evaluate((t) => document.documentElement.classList.toggle('dark', t === 'dark'), theme)
   // The page fade and the shapes finish in well under this.
   await page.waitForTimeout(400)
   // Colour transitions started by the theme switch must be over before axe samples colours. On a
@@ -73,41 +80,20 @@ async function settle(page: Page, theme: 'light' | 'dark') {
       Promise.all(finite().map((a) => a.finished.catch(() => undefined))),
       new Promise((resolve) => setTimeout(resolve, 3000)),
     ])
-    // Name the element too: a bare property list says "color" 240 times and points at nothing.
-    const describe = (el: Element | null): string => {
-      if (!el) return 'detached'
-      const cls = (el.getAttribute('class') ?? '')
-        .split(/\s+/)
-        .filter(Boolean)
-        .slice(0, 6)
-        .join('.')
-      return `${el.tagName.toLowerCase()}${el.id ? `#${el.id}` : ''}${cls ? `.${cls}` : ''}`
-    }
-    const running = finite()
+    return finite()
       .filter((a) => a.playState === 'running' || a.pending)
-      .map((a) => {
-        const transition = a as CSSTransition
-        const target = (transition.effect as KeyframeEffect | null)?.target ?? null
-        return `${transition.transitionProperty ?? a.id ?? 'animation'} on ${describe(target)}`
-      })
-    return { running, log: (window as unknown as { __settleLog?: string[] }).__settleLog ?? [] }
+      .map((a) => (a as CSSTransition).transitionProperty ?? a.id ?? 'animation')
   })
-  const detail = [
-    ...stillRunning.running,
-    `html mutations: ${stillRunning.log.join(', ') || 'none'}`,
-  ].join('\n')
-  expect(
-    stillRunning.running,
-    `animations still running after 3s, page not at rest\n${detail}`,
-  ).toEqual([])
+  expect(stillRunning, 'animations still running after 3s, page not at rest').toEqual([])
 }
 
 for (const [name, path] of PAGES) {
   for (const theme of ['light', 'dark'] as const) {
     test(`axe: ${name} (${theme})`, async ({ page }) => {
       await page.setViewportSize({ width: 1280, height: 900 })
+      await useTheme(page, theme)
       await page.goto(path)
-      await settle(page, theme)
+      await settle(page)
       // Evidence for the contrast check: the settled page exactly as axe is about to read it,
       // in the CI screenshot folder, so a failure can be judged by eye as well as by number.
       if (name === 'settings') {
@@ -157,8 +143,9 @@ test('keyboard: every tab stop shows a focus ring and the order follows the page
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 900 })
+  await useTheme(page, 'light')
   await page.goto('/')
-  await settle(page, 'light')
+  await settle(page)
   const stops: { name: string; ring: boolean; top: number; left: number }[] = []
   for (let i = 0; i < 14; i += 1) {
     await page.keyboard.press('Tab')
@@ -189,8 +176,9 @@ test.describe('touch targets on a phone', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
   for (const [name, path] of PAGES.slice(0, 6)) {
     test(`44px targets: ${name}`, async ({ page }) => {
+      await useTheme(page, 'light')
       await page.goto(path)
-      await settle(page, 'light')
+      await settle(page)
       const small = await page.evaluate(() => {
         const out: string[] = []
         const sel = 'button, [role="button"], input:not([type="hidden"]), select, textarea, summary'
