@@ -80,6 +80,14 @@ export function Tabs<K extends string>({ items, value, onChange, label }: TabsPr
     }
   }, [items, value, activeIndex])
 
+  useEffect(() => {
+    refs.current[activeIndex]?.scrollIntoView?.({
+      block: 'nearest',
+      inline: 'nearest',
+      behavior: 'instant',
+    })
+  }, [value, activeIndex])
+
   const onKey = (e: KeyboardEvent, index: number) => {
     const next = compositeKeyIndex(
       navigation,
