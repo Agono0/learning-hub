@@ -44,6 +44,7 @@ import type { WorldCanvasHandle } from '@/ui/WorldCanvas'
 import { WorldExplorerPanel } from '@/components/world/WorldExplorerPanel'
 import type { LandmarkId } from '@/lib/three/WorldLandmarkModel'
 import { ItemPreviewModal } from '@/ui/ItemPreviewModal'
+import { showStillWorld, useEInk } from '@/lib/use-e-ink'
 
 // three.js is heavy — load the canvas chunk after first paint (same pattern as
 // the knowledge graph's react-force-graph-2d, per ENGINE-REFERENCE).
@@ -163,6 +164,8 @@ export default function WorldPage() {
   const canvasRef = useRef<WorldCanvasHandle | null>(null)
   // The app palette drives the world's sky/light mood (calm → morning, midnight → night…).
   const palette = usePalette()
+  const isEInk = useEInk()
+  const [sceneOnEInk, setSceneOnEInk] = useState(false)
 
   useEffect(() => {
     if (activeTab === 'world') {
@@ -550,26 +553,44 @@ export default function WorldPage() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Main 3D Canvas Viewport */}
           <div className="lg:col-span-2 relative h-[480px] lg:h-[640px] self-start bg-slate-900 rounded-3xl overflow-hidden border border-slate-800 shadow-2xl">
-            <WorldCanvas
-              ref={canvasRef}
-              enableLandmarks
-              onLandmarkSelect={setSelectedLandmark}
-              onSceneStatus={setSceneStatus}
-              viewMode={viewMode}
-              timerTheme={selectedTheme}
-              characterId={worldState?.avatar.characterId}
-              equippedHead={worldState?.avatar.equippedHead}
-              equippedHand={worldState?.avatar.equippedHand}
-              equippedCompanion={worldState?.avatar.equippedCompanion}
-              equippedSkin={worldState?.avatar.equippedSkin}
-              soundscape={soundscape}
-              lowPolyQuality={worldState?.settings.lowPolyQuality ?? 'high'}
-              calmSky={worldState?.settings.calmSky ?? false}
-              mood={palette}
-              plantedPlots={worldState?.plots}
-              unlockedDecor={unlockedDecor}
-              progress={progress}
-            />
+            {showStillWorld(isEInk, sceneOnEInk) ? (
+              <div className="grid h-full w-full place-items-center p-6 text-center">
+                <div className="max-w-sm space-y-3">
+                  <p className="text-sm text-secondary">
+                    Your forest has {worldState?.plots.length ?? 0} planted trees and{' '}
+                    {worldState?.balance ?? 0} Study Coins. The 3D scene is paused on this display.
+                  </p>
+                  <button
+                    type="button"
+                    className="btn-ghost rounded-lg border border-(--glass-border) px-3 py-1.5 text-xs"
+                    onClick={() => setSceneOnEInk(true)}
+                  >
+                    Show the 3D world
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <WorldCanvas
+                ref={canvasRef}
+                enableLandmarks
+                onLandmarkSelect={setSelectedLandmark}
+                onSceneStatus={setSceneStatus}
+                viewMode={viewMode}
+                timerTheme={selectedTheme}
+                characterId={worldState?.avatar.characterId}
+                equippedHead={worldState?.avatar.equippedHead}
+                equippedHand={worldState?.avatar.equippedHand}
+                equippedCompanion={worldState?.avatar.equippedCompanion}
+                equippedSkin={worldState?.avatar.equippedSkin}
+                soundscape={soundscape}
+                lowPolyQuality={worldState?.settings.lowPolyQuality ?? 'high'}
+                calmSky={worldState?.settings.calmSky ?? false}
+                mood={palette}
+                plantedPlots={worldState?.plots}
+                unlockedDecor={unlockedDecor}
+                progress={progress}
+              />
+            )}
 
             {/* In-Canvas Top Overlay Controls */}
             <div className="absolute top-4 start-4 end-4 flex items-center justify-between pointer-events-none">
