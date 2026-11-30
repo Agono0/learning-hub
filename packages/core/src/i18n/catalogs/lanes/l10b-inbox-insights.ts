@@ -60,6 +60,9 @@ export const en: Record<string, string> = {
   'agenda.skip.done': 'Hidden for today.',
   'agenda.skip.undo': 'Undo',
   'agenda.skip.error': 'Could not change this row. Try again.',
+  'ideas.error.title': 'Could not load the idea board.',
+  'ideas.error.detail': 'Your ideas are safe. The board just could not read them.',
+  'ideas.error.retry': 'Try again',
 }
 
 export const ar: Record<string, string> = {
@@ -124,4 +127,7 @@ export const ar: Record<string, string> = {
   'agenda.skip.done': 'تم إخفاؤه لليوم.',
   'agenda.skip.undo': 'تراجع',
   'agenda.skip.error': 'تعذر تغيير هذا الصف. حاول مرة أخرى.',
+  'ideas.error.title': 'تعذّر تحميل لوحة الأفكار.',
+  'ideas.error.detail': 'أفكارك بأمان. اللوحة فقط لم تستطع قراءتها.',
+  'ideas.error.retry': 'حاول مرة أخرى',
 }

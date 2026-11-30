@@ -18,6 +18,8 @@ import {
   scamperPrompt,
 } from '@learning-hub/core/ideas'
 import type { IdeaStage } from '@learning-hub/core/types'
+import { createTranslator } from '@learning-hub/core/i18n/index'
+import { useStoredSetting } from '@/lib/settings-store'
 import { TransportPanel, useAiStatus } from '@/components/TransportPanel'
 import { apiGet, apiSend } from '@/lib/transport'
 import { Callout, EmptyState, PageHeader, Skeleton, useToast } from '@/ui'
@@ -56,6 +58,10 @@ const STAGE_LABEL: Record<IdeaStage, string> = {
 export default function IdeasPage() {
   const qc = useQueryClient()
   const { toast } = useToast()
+  // The board's own copy goes through the lane catalog so an Arabic interface
+  // reads Arabic here too (AGD-115 pattern, spec folder 32).
+  const locale = useStoredSetting<string>('language.locale')
+  const { t: tr } = createTranslator(locale)
   const { data: aiStatus } = useAiStatus()
   const manual = aiStatus?.configured === false
   // The board pages: 200 rows at a time, and `total` says how many exist, so a
@@ -64,7 +70,12 @@ export default function IdeasPage() {
   // Tags are searchable, not just stored: a chip filters the board to that exact
   // tag through the list query (IDE-112).
   const [tag, setTag] = useState<string | null>(null)
-  const { data } = useQuery<{
+  const {
+    data,
+    isError,
+    error: queryError,
+    refetch,
+  } = useQuery<{
     ideas: Idea[]
     links: IdeaLink[]
     total: number
@@ -281,7 +292,19 @@ export default function IdeasPage() {
         </span>
       </div>
 
-      {data === undefined ? (
+      {isError ? (
+        // A failed read is said out loud: without this the skeleton stayed on
+        // screen forever with no message and no way back.
+        <Callout tone="danger" title={tr('ideas.error.title')}>
+          <p>{tr('ideas.error.detail')}</p>
+          {queryError instanceof Error && queryError.message && (
+            <p className="mt-1 text-xs text-tertiary">{queryError.message}</p>
+          )}
+          <button type="button" className="btn-ghost mt-2 text-xs" onClick={() => void refetch()}>
+            {tr('ideas.error.retry')}
+          </button>
+        </Callout>
+      ) : data === undefined ? (
         <div className="grid gap-3 md:grid-cols-4" aria-hidden>
           <Skeleton className="h-40" />
           <Skeleton className="h-40" />
