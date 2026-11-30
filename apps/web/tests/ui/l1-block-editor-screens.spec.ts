@@ -50,17 +50,25 @@ async function openPage(page: Page, workspace: string, title: string) {
   await page.getByLabel('Title', { exact: true }).fill(title)
 }
 
-async function writeBody(page: Page, lines: string[], region: string) {
-  const row = page.getByRole('textbox', { name: 'paragraph block', exact: true }).first()
-  await row.fill(lines[0])
-  for (const line of lines.slice(1)) {
-    // The first row stays mounted through its own save, so typing right after Enter is kept.
+async function writeBody(page: Page, lines: string[], _region: string) {
+  const rows = page.getByRole('textbox', { name: 'paragraph block', exact: true })
+  await rows.first().fill(lines[0])
+  if (lines.length > 1) {
+    // The first Enter turns the draft row into block one, and each later Enter splits a new row
+    // off the end. The first row stays mounted through its own save, so typing at once is kept.
+    const created = page.waitForResponse(
+      (response) => response.request().method() === 'PATCH' && /\/blocks/.test(response.url()),
+    )
     await page.keyboard.press('Enter')
-    await page.keyboard.type(line)
+    await created
+    for (const line of lines.slice(1)) {
+      await page.keyboard.press('Enter')
+      await page.keyboard.type(line)
+    }
   }
-  await expect(page.getByRole('region', { name: region, exact: true })).toContainText(
-    lines[lines.length - 1],
-  )
+  // Typed text lives in each textarea's value, not in the section's text content.
+  await expect(rows).toHaveCount(lines.length)
+  for (const [index, line] of lines.entries()) await expect(rows.nth(index)).toHaveValue(line)
 }
 
 /** Saving the page clears the unsaved-changes guard, so a reload cannot be blocked by it. */

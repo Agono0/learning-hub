@@ -25,6 +25,7 @@ const EN = {
   calendarZone: 'Viewer timezone',
   calendarFocus: 'Focused calendar day',
   timelineList: 'Timeline list twin',
+  showTimelineList: 'Show timeline list',
   timelineProperty: 'Timeline date property',
   timelineZone: 'Timeline viewer timezone',
   timelineFocus: 'Timeline focus date',
@@ -39,6 +40,7 @@ const AR = {
   board: 'لوحة قاعدة البيانات',
   calendarGrid: 'شبكة تقويم الشهر',
   timelineList: 'قائمة بديلة للمخطط',
+  showTimelineList: 'عرض قائمة المخطط',
 }
 
 /** The view names are data, so they stay the same in both locales. */
@@ -159,7 +161,7 @@ async function configureViews(page: Page) {
   await page.getByLabel(EN.timelineZone, { exact: true }).fill('Africa/Cairo')
   await page.getByLabel(EN.timelineFocus, { exact: true }).fill('2026-12-01')
   await closePanel(page)
-  await expect(page.getByLabel(EN.timelineList, { exact: true })).toBeVisible()
+  await showTimelineList(page)
 }
 
 /**
@@ -174,6 +176,16 @@ async function groupByDone(page: Page) {
   await summary.click()
   await page.getByLabel(EN.groupBy, { exact: true }).selectOption({ label: 'Done' })
   await summary.click()
+}
+
+/**
+ * The timeline opens as a chart on a wide screen and as its list twin on a narrow one. These
+ * screens read the list, so switch to it when the chart is showing.
+ */
+async function showTimelineList(page: Page, text: typeof EN | typeof AR = EN) {
+  const toggle = page.getByRole('button', { name: text.showTimelineList, exact: true })
+  if (await toggle.isVisible()) await toggle.click()
+  await expect(page.getByLabel(text.timelineList, { exact: true })).toBeVisible()
 }
 
 async function openView(page: Page, name: string) {
@@ -218,6 +230,7 @@ test('row views render in light and dark, and stay still under reduced motion', 
     await shot(page, `l1-database-calendar-filled-${theme}`)
 
     await openView(page, VIEWS.timeline)
+    await showTimelineList(page)
     await paint(page, theme)
     await expect(page.getByLabel(EN.timelineList, { exact: true })).toContainText('Book two')
     await shot(page, `l1-database-timeline-filled-${theme}`)
@@ -260,6 +273,7 @@ test('row views render in Arabic RTL', async ({ page }) => {
     await shot(page, `l1-database-calendar-filled-${theme}-rtl`)
 
     await openView(page, VIEWS.timeline)
+    await showTimelineList(page, AR)
     await expect(page.getByLabel(AR.timelineList, { exact: true })).toContainText('Book two')
     await shot(page, `l1-database-timeline-filled-${theme}-rtl`)
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
