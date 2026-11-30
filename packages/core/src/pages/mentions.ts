@@ -3,7 +3,7 @@
  * (its title or an alias) without being a link. Pure: callers pass the blocks.
  */
 import type { Block } from '../blocks/tree'
-import { toPlainText } from '../blocks/text'
+import { toPlainText, type Run } from '../blocks/text'
 import { normalizePageTarget } from './links'
 
 export interface UnlinkedMention {
@@ -85,4 +85,49 @@ export function pageNames(title: string, aliases: readonly string[]): string[] {
 /** Plain text of a block, exported for callers building snippets around a mention. */
 export function blockPlainText(block: Block): string {
   return toPlainText(block.text)
+}
+
+/**
+ * "Link it": turn one unlinked mention into a link to the page, written by title like a typed
+ * wikilink, so the rename refactor keeps it current. `index` and `match` come from `findUnlinkedMentions`; the plain text at `index` must
+ * still read `match` (case-folded), otherwise the block changed since the mention was listed and
+ * nothing is touched. Only a plain run is split; marks on it stay on the text before and after,
+ * and the new link carries the text as written, so the visible words do not change.
+ * Returns the new runs, or null when the mention is gone.
+ */
+export function linkMentionInRuns(
+  runs: readonly Run[],
+  index: number,
+  match: string,
+  target: { pageId: string; title: string },
+): Run[] | null {
+  let at = 0
+  const out: Run[] = []
+  let done = false
+  for (const run of runs) {
+    const start = at
+    at += run.t.length
+    if (done || index < start || index + match.length > at || run.ref || run.m?.code) {
+      out.push(run)
+      continue
+    }
+    const local = index - start
+    if (run.t.slice(local, local + match.length) !== match) {
+      out.push(run)
+      continue
+    }
+    if (local > 0) out.push({ ...run, t: run.t.slice(0, local) })
+    out.push({
+      t: match,
+      ref: {
+        kind: 'page',
+        title: target.title,
+        ...(match !== target.title ? { alias: match } : {}),
+      },
+    })
+    if (local + match.length < run.t.length)
+      out.push({ ...run, t: run.t.slice(local + match.length) })
+    done = true
+  }
+  return done ? out : null
 }

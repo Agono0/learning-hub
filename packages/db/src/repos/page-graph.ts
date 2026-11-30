@@ -3,8 +3,10 @@ import { serializeBlock, toPlainText, type Block } from '@learning-hub/core/bloc
 import {
   buildLinkGraph,
   findUnlinkedMentions,
+  linkMentionInRuns,
   localGraph,
   pageNames,
+  PageError,
   rewriteLinksForRename,
   type Page,
   type PageLink,
@@ -20,6 +22,8 @@ import {
 import { assertStoredWorkspace } from './workspaces'
 import { invalidatePageBlocks, readPageBlocks } from './blocks'
 import { recordPageBodySnapshot, snapshotProps } from './page-history'
+import { rebuildWorkspacePageLinks } from './page-links'
+import { withTransaction } from '../transaction'
 
 function livePages(db: LearningHubDB, workspaceId: string): Page[] {
   assertStoredWorkspace(workspaceId, db)
@@ -185,4 +189,72 @@ export function renameLinksInWorkspace(
     links += result.links
   }
   return { pages: changedPages, links }
+}
+
+/**
+ * "Link it" on an unlinked mention: the text at `index` in block `blockId` of another page becomes a
+ * link to `pageId`. One transaction, its own history version on the source page, and the link
+ * index follows. A locked or imported page, or a block whose text moved since the mention was
+ * listed, throws and changes nothing.
+ */
+export function linkStoredMention(
+  workspaceId: string,
+  pageId: string,
+  input: { blockId: string; index: number; match: string },
+  db: LearningHubDB = getDb(),
+): { pageId: string } {
+  return withTransaction((tx) => {
+    const handle = tx as unknown as LearningHubDB
+    const pages = livePages(handle, workspaceId)
+    const target = pages.find((p) => p.id === pageId)
+    if (!target) throw new PageError('not_found', 'Page not found')
+    const hit = pages
+      .filter((p) => p.id !== pageId)
+      .flatMap((p) => readPageBlocks(p.id, handle).map((b) => ({ page: p, block: b })))
+      .find((x) => x.block.id === input.blockId && x.block.deletedAt === null)
+    if (!hit) throw new PageError('stale_mention', 'That text has changed; reload the mentions')
+    if (hit.page.locked)
+      throw new PageError('locked', 'Page or an ancestor is locked or unavailable')
+    const imported = handle
+      .select()
+      .from(workspacePageAliases)
+      .where(
+        and(
+          eq(workspacePageAliases.workspaceId, workspaceId),
+          eq(workspacePageAliases.pageId, hit.page.id),
+        ),
+      )
+      .all()
+      .some((a) => a.legacyNoteId !== null)
+    if (imported) throw new PageError('read_only_snapshot', 'Imported note snapshots are read-only')
+    const text = linkMentionInRuns(hit.block.text, input.index, input.match, {
+      pageId,
+      title: target.title,
+    })
+    if (!text) throw new PageError('stale_mention', 'That text has changed; reload the mentions')
+    const now = Date.now()
+    const previous = readPageBlocks(hit.page.id, handle)
+    const blocks = previous
+      .map((b) => (b.id === hit.block.id ? { ...b, text, updatedAt: now } : b))
+      .map(serializeBlock)
+    handle
+      .insert(workspacePageBodies)
+      .values({ pageId: hit.page.id, blocks, updatedAt: now })
+      .onConflictDoUpdate({
+        target: workspacePageBodies.pageId,
+        set: { blocks, updatedAt: now },
+      })
+      .run()
+    invalidatePageBlocks(handle, hit.page.id)
+    recordPageBodySnapshot(handle, {
+      pageId: hit.page.id,
+      previous: previous.map(serializeBlock) as StoredBlock[],
+      previousProps: snapshotProps(hit.page),
+      blocks: blocks as StoredBlock[],
+      props: snapshotProps(hit.page),
+      now,
+    })
+    rebuildWorkspacePageLinks(handle, workspaceId)
+    return { pageId: hit.page.id }
+  }, db)
 }

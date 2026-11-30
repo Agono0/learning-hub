@@ -48,6 +48,30 @@ it('serves the link graph, local graph, outgoing links and unlinked mentions, sc
   expect(m.mentions).toHaveLength(1)
   expect(m.mentions[0].pageTitle).toBe('Diary')
 
+  // "Link it": POST turns the listed mention into a link; a stale index is a 400.
+  const bad = await mentions.POST(
+    req(`pages/${target.id}/mentions?${scope}`, 'POST', {
+      blockId: m.mentions[0].blockId,
+      index: m.mentions[0].index + 2,
+      match: m.mentions[0].match,
+    }),
+    ctx(target.id),
+  )
+  expect(bad.status).toBe(400)
+  const ok = await mentions.POST(
+    req(`pages/${target.id}/mentions?${scope}`, 'POST', {
+      blockId: m.mentions[0].blockId,
+      index: m.mentions[0].index,
+      match: m.mentions[0].match,
+    }),
+    ctx(target.id),
+  )
+  expect(ok.status).toBe(200)
+  const after = await (
+    await mentions.GET(req(`pages/${target.id}/mentions?${scope}`), ctx(target.id))
+  ).json()
+  expect(after.mentions).toHaveLength(0)
+
   expect((await graph.GET(req('pages/graph'))).status).toBe(400)
   expect(
     (
