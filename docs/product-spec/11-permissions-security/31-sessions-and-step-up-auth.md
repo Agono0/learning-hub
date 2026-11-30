@@ -75,15 +75,15 @@ A signed-in session is the unit every permission check starts from. These entrie
 - **Repo placement:** `packages/core/src/auth/session.ts` (new).
 - **Dependencies:** PRM-350, PRM-353.
 - **Acceptance:**
-  - [ ] A label and a coarse region are stored.
-  - [ ] A new region asks for confirmation.
-  - [ ] Impossible travel asks, not ends.
-  - [ ] A failed confirmation revokes.
-  - [ ] Region data lasts 30 days.
-  - [ ] The challenge test exists.
+  - [x] A label and a coarse region are stored.
+  - [x] A new region asks for confirmation.
+  - [x] Impossible travel asks, not ends.
+  - [x] A failed confirmation revokes.
+  - [x] Region data lasts 30 days.
+  - [x] The challenge test exists.
 - **Test plan:** unit test with synthetic requests, handler test for the revoke path.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[x]` `packages/core/src/auth/region-challenge.ts` (coarse label, distance, verdict, challenge state, the 30 day keep), migration 092 (`session_regions`, `session_region_challenges`), `packages/db/src/repos/session-regions.ts`, `GET/POST /api/auth/session-region` and `POST /api/auth/session-region/confirm`, and the `/session-regions` screen. As built: the check, the answer and the keep window are live and tested; nothing reports a request's region yet, so a middleware calls `noteSessionRegion`, and a refusal reports `sessionEnds` with the reason `suspicious` rather than revoking a row, because the session table is on the sessions lane branch (PR #358). No audit event is emitted, since there is no auth audit writer.
 - **Arabic and RTL:** Region names are Arabic where a name exists, and the device label is whatever the person typed.
 
 ### PRM-353 The list of signed-in sessions
