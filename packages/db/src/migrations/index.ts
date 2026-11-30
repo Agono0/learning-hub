@@ -82,6 +82,7 @@ import { syncMergeConflictsMigration } from './083-sync-merge-conflicts'
 import { deckOptionsMigration } from './094-deck-options'
 import { spatialAttemptsMigration } from './130-spatial-attempts'
 import { dualCodingSketchesMigration } from './131-dual-coding-sketches'
+import { templateBuilderMigration } from './136-template-builder'
 import type { Migration } from './runner'
 import { plansUsageMigration } from './042-plans-usage'
 import { planLifecycleMigration } from './043-plan-lifecycle'
@@ -93,8 +94,10 @@ import { automationsMigration } from './100-automations'
 import { webhooksMigration } from './101-webhooks'
 import { apiKeysMigration } from './102-api-keys'
 import { automationHealthMigration } from './103-automation-health'
+import { automationDateFiresMigration } from './104-automation-date-fires'
 import { streakPausesMigration } from './080-streak-pauses'
 import { calendarFeedsMigration } from './081-calendar-feeds'
+import { notificationSnoozesMigration } from './079-notification-snoozes'
 
 export const MIGRATIONS: readonly Migration[] = [
   baseline,
@@ -169,6 +172,7 @@ export const MIGRATIONS: readonly Migration[] = [
   reviewTargetMigration,
   calmSkyMigration,
   treeTintMigration,
+  notificationSnoozesMigration,
   streakPausesMigration,
   calendarFeedsMigration,
   syncMergeReportsMigration,
@@ -178,8 +182,10 @@ export const MIGRATIONS: readonly Migration[] = [
   webhooksMigration,
   apiKeysMigration,
   automationHealthMigration,
+  automationDateFiresMigration,
   spatialAttemptsMigration,
   dualCodingSketchesMigration,
+  templateBuilderMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

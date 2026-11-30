@@ -4524,6 +4524,21 @@ export const automationRules = table(
 )
 export type AutomationRuleRow = typeof automationRules.$inferSelect
 
+/**
+ * A date watcher fire that happened (ADT-001). The key (rule, response, day) makes a fire
+ * once-only per response per date; an edited date is a different day, so it re-arms.
+ */
+export const automationDateFires = table(
+  'automation_date_fires',
+  {
+    ruleId: text('rule_id').notNull(),
+    responseId: text('response_id').notNull(),
+    day: text('day').notNull(),
+    firedAt: integer('fired_at').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.ruleId, t.responseId, t.day] })],
+)
+
 /** One run of one rule. `run_key` is unique, so a replayed event cannot run twice. */
 export const automationRuns = table(
   'automation_runs',
@@ -4750,3 +4765,78 @@ export const dualCodingSketches = table(
   (t) => [index('dual_coding_sketches_card_idx').on(t.cardId)],
 )
 export type DualCodingSketchRow = typeof dualCodingSketches.$inferSelect
+
+/** Snoozed notifications (migration 079). `redeliveredAt` set once the item came back. */
+export const notificationSnoozes = table(
+  'notification_snoozes',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    channel: text('channel').notNull(),
+    title: text('title').notNull(),
+    body: text('body').notNull().default(''),
+    actionUrl: text('action_url'),
+    until: text('until').notNull(),
+    redeliveredAt: text('redelivered_at'),
+    createdAt: text('created_at').notNull(),
+    cancelledAt: text('cancelled_at'),
+  },
+  (t) => [index('notification_snoozes_due_idx').on(t.redeliveredAt, t.cancelledAt, t.until)],
+)
+export type NotificationSnoozeRow = typeof notificationSnoozes.$inferSelect
+// ─── Template builder (spec 49, migration 136) ──────────────────────────────
+
+/** One working template document. Device-local (sync.ts SKIP_TABLES). */
+export const templateDrafts = table(
+  'template_drafts',
+  {
+    id: text('id').primaryKey(),
+    title: text('title').notNull(),
+    docJson: text('doc_json').notNull(),
+    createdAt: integer('created_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+    deletedAt: integer('deleted_at'),
+  },
+  (t) => [index('template_drafts_updated_idx').on(t.deletedAt, t.updatedAt)],
+)
+export type TemplateDraftRow = typeof templateDrafts.$inferSelect
+
+/** An immutable saved copy of a template at one version. */
+export const templateReleases = table(
+  'template_releases',
+  {
+    id: text('id').primaryKey(),
+    templateId: text('template_id').notNull(),
+    version: text('version').notNull(),
+    hash: text('hash').notNull(),
+    docJson: text('doc_json').notNull(),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [uniqueIndex('template_releases_version_idx').on(t.templateId, t.version)],
+)
+export type TemplateReleaseRow = typeof templateReleases.$inferSelect
+
+/** One installed copy: creator release and learner values kept apart in one JSON value. */
+export const templateInstalls = table('template_installs', {
+  id: text('id').primaryKey(),
+  templateId: text('template_id').notNull(),
+  version: text('version').notNull(),
+  installJson: text('install_json').notNull(),
+  installedAt: integer('installed_at').notNull(),
+  updatedAt: integer('updated_at').notNull(),
+})
+export type TemplateInstallRow = typeof templateInstalls.$inferSelect
+
+/** What each applied update did. */
+export const templateInstallUpdates = table(
+  'template_install_updates',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    installId: text('install_id').notNull(),
+    fromVersion: text('from_version').notNull(),
+    toVersion: text('to_version').notNull(),
+    appliedAt: integer('applied_at').notNull(),
+    conflictsJson: text('conflicts_json').notNull(),
+  },
+  (t) => [index('template_install_updates_install_idx').on(t.installId, t.appliedAt)],
+)
+export type TemplateInstallUpdateRow = typeof templateInstallUpdates.$inferSelect
