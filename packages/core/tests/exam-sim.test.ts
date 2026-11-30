@@ -131,7 +131,7 @@ describe('partial credit (ARE-043)', () => {
   })
 })
 
-import { assembleSection, seededRandom, type PoolCard } from '../src/exam-sim'
+import { assembleSection, examSeededRandom, type PoolCard } from '../src/exam-sim'
 
 const mk = (type: string, n: number, from: number): PoolCard[] =>
   Array.from({ length: n }, (_, i) => ({ id: from + i, type }))
@@ -239,9 +239,9 @@ describe('assembly (ARE-010, ARE-012)', () => {
     expect(r.unfilled).toBe(5)
   })
 
-  it('seededRandom stays in [0, 1) and repeats per seed', () => {
-    const a = seededRandom(42)
-    const b = seededRandom(42)
+  it('examSeededRandom stays in [0, 1) and repeats per seed', () => {
+    const a = examSeededRandom(42)
+    const b = examSeededRandom(42)
     for (let i = 0; i < 100; i++) {
       const v = a()
       expect(v).toBe(b())

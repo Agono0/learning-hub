@@ -33,7 +33,7 @@ export interface AssemblyResult {
 }
 
 /** Small seeded generator (mulberry32): returns floats in [0, 1). */
-export function seededRandom(seed: number): () => number {
+export function examSeededRandom(seed: number): () => number {
   let a = seed >>> 0
   return () => {
     a = (a + 0x6d2b79f5) >>> 0
@@ -77,7 +77,7 @@ export function assembleSection(
   spec: SectionSpec,
   seed: number,
 ): AssemblyResult {
-  const rand = seededRandom(seed)
+  const rand = examSeededRandom(seed)
   const allowed = spec.mix.filter((m) => m.weight > 0 && Number.isFinite(m.weight))
   const allowedTypes = new Set(allowed.map((m) => m.type))
   const byId = new Map(pool.map((c) => [c.id, c]))
