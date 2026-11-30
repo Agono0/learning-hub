@@ -13,9 +13,9 @@ async function setup() {
 }
 
 describe('migration 119', () => {
-  it('is registered last, in order, and idempotent', () => {
+  it('is registered, in order, and idempotent', () => {
     expect(() => assertMigrationOrder(MIGRATIONS)).not.toThrow()
-    expect(MIGRATIONS[MIGRATIONS.length - 1]).toBe(agendaSkipsMigration)
+    expect(MIGRATIONS).toContain(agendaSkipsMigration)
     expect(agendaSkipsMigration.id).toBe(119)
   })
 
