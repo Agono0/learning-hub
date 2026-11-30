@@ -76,6 +76,7 @@ import { syncMergeConflictsMigration } from './083-sync-merge-conflicts'
 import { sessionRegionsMigration } from './092-session-regions'
 import { vaultHealthMarksMigration } from './093-vault-health-marks'
 import { deckOptionsMigration } from './094-deck-options'
+import { automationMessagesMigration } from './105-automation-messages'
 import { spatialAttemptsMigration } from './130-spatial-attempts'
 import { dualCodingSketchesMigration } from './131-dual-coding-sketches'
 import { templateBuilderMigration } from './136-template-builder'
@@ -184,6 +185,7 @@ export const MIGRATIONS: readonly Migration[] = [
   apiKeysMigration,
   automationHealthMigration,
   automationDateFiresMigration,
+  automationMessagesMigration,
   spatialAttemptsMigration,
   dualCodingSketchesMigration,
   templateBuilderMigration,
