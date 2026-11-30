@@ -159,7 +159,6 @@ export const MIGRATIONS: readonly Migration[] = [
   guildMutesMigration,
   sharedDecksMigration,
   tutorAvailabilityMigration,
-  safeguardingMigration,
   spatialAttemptsMigration,
   dualCodingSketchesMigration,
   safeguardingMigration,
