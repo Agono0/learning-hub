@@ -74,6 +74,8 @@ import { accessRequestsMigration } from './072-access-requests'
 import { pageGuestsMigration } from './073-page-guests'
 import { linkIndexMigration } from './074-link-index'
 import { pagePermissionSettingsMigration } from './075-page-permission-settings'
+import { spatialAttemptsMigration } from './130-spatial-attempts'
+import { dualCodingSketchesMigration } from './131-dual-coding-sketches'
 import type { Migration } from './runner'
 import { plansUsageMigration } from './042-plans-usage'
 import { planLifecycleMigration } from './043-plan-lifecycle'
@@ -152,6 +154,8 @@ export const MIGRATIONS: readonly Migration[] = [
   pageGuestsMigration,
   linkIndexMigration,
   pagePermissionSettingsMigration,
+  spatialAttemptsMigration,
+  dualCodingSketchesMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

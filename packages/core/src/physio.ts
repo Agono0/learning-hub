@@ -225,3 +225,21 @@ export function yerkesDodsonZone(arousal: number, difficulty: TaskDifficulty): Y
         : 'Good energy for this difficulty. Start now while the state holds.',
   }
 }
+
+/** What the arousal card shows: a zone, or `unrated` when nothing has been logged. */
+export interface ArousalReading {
+  zone: ArousalZone | 'unrated'
+  advice: string
+}
+
+/** Text for the arousal card when no rating exists. The app does not assume a middle value. */
+export const AROUSAL_UNRATED_ADVICE = 'Log arousal to place yourself on the inverted-U.'
+
+/** `yerkesDodsonZone`, but a missing rating gives `unrated` instead of a made-up one. */
+export function arousalReading(
+  arousal: number | null | undefined,
+  difficulty: TaskDifficulty,
+): ArousalReading {
+  if (arousal == null) return { zone: 'unrated', advice: AROUSAL_UNRATED_ADVICE }
+  return yerkesDodsonZone(arousal, difficulty)
+}

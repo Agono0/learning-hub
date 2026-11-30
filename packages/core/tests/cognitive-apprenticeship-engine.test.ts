@@ -10,6 +10,7 @@ import { describe, expect, it } from 'vitest'
 import {
   calculateFadingIndex,
   calculateTacitExtractionRate,
+  CALIBRATED_APPRENTICESHIP_SUITES,
   CognitiveApprenticeshipSession,
   determineParticipationLevel,
 } from '../src/apprenticeship/cognitive-apprenticeship-engine'
@@ -118,5 +119,28 @@ describe('Cognitive Apprenticeship & Expert Modeling Engine', () => {
     expect(res.isAccurate).toBe(true)
     expect(res.feedback).toContain('Joseph form guarantees valid variances')
     expect(res.newlyUnlockedPrinciple?.id).toBe('principle_joseph_covariance_stabilization')
+  })
+})
+
+describe('APT-704 one score per prompt', () => {
+  const suite = Object.values(CALIBRATED_APPRENTICESHIP_SUITES)[0]!
+  const prompt = suite.prompts[0]!
+  const best = [...prompt.options].sort((a, b) => b.tacitAlignmentScore - a.tacitAlignmentScore)
+  const worst = best[best.length - 1]!
+
+  it('answering one prompt twice counts one articulation', () => {
+    const session = new CognitiveApprenticeshipSession(suite.id)
+    session.submitArticulation(prompt.id, best[0]!.id)
+    session.submitArticulation(prompt.id, best[0]!.id)
+    expect(session.getMetrics().totalArticulationsAttempted).toBe(1)
+  })
+
+  it('a retry replaces the earlier answer instead of averaging with it', () => {
+    const session = new CognitiveApprenticeshipSession(suite.id)
+    session.submitArticulation(prompt.id, worst.id)
+    session.submitArticulation(prompt.id, best[0]!.id)
+    expect(session.getMetrics().meanArticulationScore).toBe(
+      Math.round(best[0]!.tacitAlignmentScore * 100) / 100,
+    )
   })
 })

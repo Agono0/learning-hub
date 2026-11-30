@@ -21,6 +21,7 @@ import {
   evaluatePlanQuality,
   generateIIFSRSCards,
   getCanonicalPlanTemplates,
+  getPlanTemplateById,
   IfThenPlanSchema,
   instantiateTemplate,
   LALLY_MEDIAN_DAYS,
@@ -74,6 +75,12 @@ export const POST = withRoute(async (req: Request) => {
     case 'instantiate': {
       if (!body.templateId || !body.goal) {
         return Response.json({ error: 'templateId and goal are required' }, { status: 400 })
+      }
+      if (!getPlanTemplateById(body.templateId)) {
+        return Response.json(
+          { error: `Unknown plan template: ${body.templateId}` },
+          { status: 404 },
+        )
       }
       return Response.json({ plan: instantiateTemplate(body.templateId, body.goal) })
     }

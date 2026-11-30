@@ -135,6 +135,26 @@ describe('Anchored Instruction & Situated Macrocontext Web Integration', () => {
     expect(data.evaluation.decisionApproved).toBe(true)
   })
 
+  it('rejects an empty evaluation and an unknown case, and marks the deck as a success', async () => {
+    const post = (body: object) =>
+      POST(
+        new Request('http://localhost/api/anchored', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify(body),
+        }),
+      )
+    const empty = await post({ action: 'evaluate_solution' })
+    expect(empty.status).toBe(400)
+    const unknown = await post({ action: 'evaluate_solution', caseId: 'case-nope' })
+    expect(unknown.status).toBe(404)
+    const deck = await post({ action: 'generate_deck', caseId: 'case-jasper-flight' })
+    expect(deck.status).toBe(200)
+    const data = await deck.json()
+    expect(data.success).toBe(true)
+    expect(Array.isArray(data.cards)).toBe(true)
+  })
+
   it('serves POST /api/anchored with simulate_sensitivity and generate_deck', async () => {
     // 1. What-if sensitivity simulation
     const simRes = await POST(

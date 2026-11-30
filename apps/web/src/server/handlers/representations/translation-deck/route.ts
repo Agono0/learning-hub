@@ -1,0 +1,79 @@
+/**
+ * /api/representations/translation-deck: turn a representational fluency
+ * problem's translation challenges into real review cards (SPR-403).
+ *
+ * POST { problemId } builds the cards on the server from the calibrated
+ * problem, files them in the "Representational Fluency" deck (created on first
+ * use) and answers 201. Each card carries `sourceKey` = `translation:<cardId>`,
+ * so posting the same problem again adds nothing and reports the existing cards
+ * as `skipped`.
+ */
+import { eq, inArray } from 'drizzle-orm'
+import { z } from 'zod'
+import { db, cards, decks, withTransaction } from '@learning-hub/db'
+import {
+  CALIBRATED_REPRESENTATIONAL_PROBLEMS,
+  eventBus,
+  generateFSRSTranslationDeck,
+  validateCardContent,
+} from '@learning-hub/core'
+import { ApiError, readJson, withRoute } from '@/lib/api'
+
+const DECK_NAME = 'Representational Fluency'
+
+const bodySchema = z.object({ problemId: z.string().min(1).max(120) })
+
+/** POST /api/representations/translation-deck with { problemId }. */
+export const POST = withRoute(async (req: Request) => {
+  const { problemId } = await readJson(req, bodySchema)
+  const problem = CALIBRATED_REPRESENTATIONAL_PROBLEMS.find((p) => p.id === problemId)
+  if (!problem) throw new ApiError(404, 'unknown problem')
+
+  const generated = generateFSRSTranslationDeck(problem)
+  const keys = generated.map((c) => `translation:${c.id}`)
+  const existing = new Set(
+    db
+      .select({ k: cards.sourceKey })
+      .from(cards)
+      .where(inArray(cards.sourceKey, keys))
+      .all()
+      .map((r) => r.k),
+  )
+  const fresh = generated.filter((c) => !existing.has(`translation:${c.id}`))
+  const due = new Date().toISOString()
+  let deckId = 0
+  const created: number[] = []
+
+  withTransaction((tx) => {
+    const found = tx.select().from(decks).where(eq(decks.name, DECK_NAME)).get()
+    deckId = found
+      ? found.id
+      : tx.insert(decks).values({ name: DECK_NAME, emoji: '🔀' }).returning().get().id
+    for (const c of fresh) {
+      const validated = validateCardContent('basic', {
+        basic: { front: c.prompt, back: `${c.answer}\n\n${c.isomorphismRule}` },
+      })
+      if (!validated.ok) throw new ApiError(500, `invalid generated card ${c.id}`)
+      const row = tx
+        .insert(cards)
+        .values({
+          deckId,
+          type: 'basic',
+          content: validated.data,
+          tags: ['representation', problem.id, c.sourceModality, c.targetModality],
+          source: 'representation',
+          sourceKey: `translation:${c.id}`,
+          due,
+        })
+        .returning()
+        .get()
+      created.push(row.id)
+    }
+  })
+
+  if (created.length > 0) eventBus.emit('card.created', { deckId, count: created.length })
+  return Response.json(
+    { ok: true, deckId, created: created.length, skipped: generated.length - created.length },
+    { status: 201 },
+  )
+})

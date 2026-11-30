@@ -180,10 +180,21 @@ export function analyzeElementInteractivity(
   extraneousLoadFactor: number = 1.0, // 0.0 (cleanest UI) to 3.0 (confusing split-attention)
 ): ElementInteractivityAnalysis {
   const n = suite.elements.length
+  // Density compares undirected pairs against n(n-1)/2, so a pair linked both ways counts once
+  // and self-links are ignored.
+  const pairKeys = new Set<string>()
+  for (const e of suite.edges) {
+    if (e.sourceElementId === e.targetElementId) continue
+    const [a, b] =
+      e.sourceElementId < e.targetElementId
+        ? [e.sourceElementId, e.targetElementId]
+        : [e.targetElementId, e.sourceElementId]
+    pairKeys.add(`${a}\u0000${b}`)
+  }
   const totalInteractions = suite.edges.length
   const maxPossibleEdges = (n * (n - 1)) / 2
   const couplingDensity =
-    maxPossibleEdges > 0 ? Math.round((totalInteractions / maxPossibleEdges) * 100) / 100 : 0.0
+    maxPossibleEdges > 0 ? Math.round((pairKeys.size / maxPossibleEdges) * 100) / 100 : 0.0
 
   // Calculate maximum transitive depth using DFS
   const adj = new Map<string, string[]>()
@@ -191,10 +202,15 @@ export function analyzeElementInteractivity(
   for (const edge of suite.edges) adj.get(edge.sourceElementId)?.push(edge.targetElementId)
 
   let maxDepth = 0
+  // Longest simple path is exponential on dense graphs; stop after a fixed step budget and
+  // report the best depth found so far (never more than n).
+  let stepsLeft = 200_000
   function dfs(curr: string, visited: Set<string>, depth: number) {
     maxDepth = Math.max(maxDepth, depth)
+    if (--stepsLeft <= 0) return
     const neighbors = adj.get(curr) || []
     for (const next of neighbors) {
+      if (stepsLeft <= 0) return
       if (!visited.has(next)) {
         visited.add(next)
         dfs(next, visited, depth + 1)
