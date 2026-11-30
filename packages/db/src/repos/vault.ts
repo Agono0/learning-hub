@@ -206,6 +206,70 @@ export function deleteWorkspaceFile(
   return res.changes > 0
 }
 
+/**
+ * Rename a file. Pages and canvases point at the id, so nothing else changes; the new name
+ * shows in the list and becomes the file name in the next export. The type follows the
+ * new extension, so renaming `a.png` to `a.txt` stops it from being embedded as an image.
+ */
+export function renameWorkspaceFile(
+  id: string,
+  workspaceId: string,
+  rawName: string,
+  db: LearningHubDB = getDb(),
+): StoredFile {
+  assertStoredWorkspace(workspaceId, db)
+  const name = cleanFileName(rawName)
+  const res = db
+    .update(workspaceFiles)
+    .set({ name, mime: mimeForName(name) })
+    .where(
+      and(
+        eq(workspaceFiles.id, id),
+        eq(workspaceFiles.workspaceId, workspaceId),
+        isNull(workspaceFiles.deletedAt),
+      ),
+    )
+    .run()
+  if (res.changes === 0) throw new PageError('not_found', 'File not found')
+  const row = db.select().from(workspaceFiles).where(eq(workspaceFiles.id, id)).get()
+  return toStoredFile(row as WorkspaceFileRow)
+}
+
+export interface FileUsage {
+  fileId: string
+  pages: { id: string; title: string }[]
+  canvases: { id: string; title: string }[]
+}
+
+/**
+ * Where each live file is used: page bodies (image blocks) and canvas file cards. A file
+ * with no pages and no canvases is an orphan the person can delete safely.
+ */
+export function listFileUsage(workspaceId: string, db: LearningHubDB = getDb()): FileUsage[] {
+  assertStoredWorkspace(workspaceId, db)
+  const usage = new Map<string, FileUsage>(
+    listWorkspaceFiles(workspaceId, db).map((f) => [f.id, { fileId: f.id, pages: [], canvases: [] }]),
+  )
+  const pages = db
+    .select({ id: workspacePages.id, title: workspacePages.title })
+    .from(workspacePages)
+    .where(and(eq(workspacePages.workspaceId, workspaceId), isNull(workspacePages.deletedAt)))
+    .all()
+  for (const p of pages)
+    for (const fileId of new Set(fileIdsInBlocks(readPageBlocks(p.id, db))))
+      usage.get(fileId)?.pages.push({ id: p.id, title: p.title })
+  for (const c of listWorkspaceCanvases(workspaceId, db)) {
+    const full = getWorkspaceCanvas(c.id, workspaceId, db)
+    if (!full) continue
+    for (const n of full.doc.nodes)
+      if (n.type === 'file') {
+        const u = usage.get(n.fileId)
+        if (u && !u.canvases.some((x) => x.id === c.id)) u.canvases.push({ id: c.id, title: c.title })
+      }
+  }
+  return [...usage.values()]
+}
+
 // ─── Canvases ────────────────────────────────────────────────────────────────
 
 export interface StoredCanvas {

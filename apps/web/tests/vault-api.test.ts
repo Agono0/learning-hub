@@ -327,3 +327,68 @@ it('serves the export and an attachment as JSON for hosts without binary tunnels
   ).json()
   expect(sv).toMatchObject({ mime: 'application/octet-stream', inline: false })
 })
+
+it('renames a file, and the type follows the new extension', async () => {
+  const { scope } = await workspace()
+  const f = await upload(scope, 'a.png', PNG)
+  const res = await H.fileId.PATCH(
+    req(`vault/files/${f.id}?${scope}`, 'PATCH', { name: 'dir/notes.txt' }),
+    ctx(f.id),
+  )
+  expect(res.status).toBe(200)
+  const { file } = await res.json()
+  expect(file).toMatchObject({ id: f.id, name: 'notes.txt', mime: 'text/plain' })
+  const missing = await H.fileId.PATCH(
+    req(`vault/files/NOPE?${scope}`, 'PATCH', { name: 'x.png' }),
+    ctx('NOPE'),
+  )
+  expect(missing.status).toBe(404)
+  const empty = await H.fileId.PATCH(
+    req(`vault/files/${f.id}?${scope}`, 'PATCH', { name: '' }),
+    ctx(f.id),
+  )
+  expect(empty.status).toBe(400)
+})
+
+it('lists where each file is used, and marks orphans with no pages or canvases', async () => {
+  const { scope } = await workspace()
+  const used = await upload(scope, 'used.png', PNG)
+  const onCanvas = await upload(scope, 'canvas.png', new Uint8Array([137, 80, 78, 71, 9]))
+  const orphan = await upload(scope, 'orphan.png', new Uint8Array([137, 80, 78, 71, 8]))
+  const p = await page(scope, { title: 'Uses it', markdown: `![](lh-file:${used.id})\n` })
+  const c = await H.canvases.POST(
+    req(`vault/canvases?${scope}`, 'POST', {
+      title: 'Board',
+      doc: {
+        nodes: [
+          { id: 'f', type: 'file', fileId: onCanvas.id, x: 0, y: 0, width: 200, height: 200 },
+        ],
+        edges: [],
+      },
+    }),
+  )
+  expect(c.status).toBe(201)
+  const { usage } = await (await H.files.GET(req(`vault/files?${scope}&usage=1`))).json()
+  const by = (id: string) => usage.find((u: { fileId: string }) => u.fileId === id)
+  expect(by(used.id).pages).toEqual([{ id: p.id, title: 'Uses it' }])
+  expect(by(onCanvas.id).canvases).toHaveLength(1)
+  expect(by(orphan.id)).toMatchObject({ pages: [], canvases: [] })
+})
+
+it('exports flat, and only one subtree, through query parameters', async () => {
+  const { scope } = await workspace()
+  const root = await page(scope, { title: 'Root', markdown: 'r' })
+  const child = await page(scope, { title: 'Child', parentId: root.id, markdown: 'c' })
+  await page(scope, { title: 'Other', markdown: 'o' })
+  const names = async (q: string) =>
+    Object.keys(
+      unzipSync(
+        new Uint8Array(await (await H.exp.GET(req(`vault/export?${scope}${q}`))).arrayBuffer()),
+      ),
+    ).filter((n) => n.endsWith('.md'))
+  expect((await names('&layout=flat')).sort()).toEqual(['Child.md', 'Other.md', 'Root.md'])
+  expect((await names(`&rootPageId=${root.id}`)).sort()).toEqual(['Root.md', 'Root/Child.md'])
+  expect(await names(`&rootPageId=${child.id}&layout=flat`)).toEqual(['Child.md'])
+  expect((await H.exp.GET(req(`vault/export?${scope}&layout=zigzag`))).status).toBe(400)
+  expect((await H.exp.GET(req(`vault/export?${scope}&rootPageId=nope`))).status).toBe(400)
+})

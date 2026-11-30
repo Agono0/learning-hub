@@ -7,12 +7,22 @@
  */
 import { exportStoredVault } from '@learning-hub/db'
 import { contentDisposition } from '@learning-hub/core/export'
-import { withRoute } from '@/lib/api'
+import { ApiError, withRoute } from '@/lib/api'
 import { pageAction, pageScope } from '../../pages/route'
 
 export const GET = withRoute(async (req: Request) =>
   pageAction(() => {
-    const out = exportStoredVault(pageScope(req))
+    const params = new URL(req.url).searchParams
+    const layout = params.get('layout')
+    if (layout !== null && layout !== 'flat' && layout !== 'folders')
+      throw new ApiError(400, 'layout must be folders or flat')
+    const rootPageId = params.get('rootPageId') ?? undefined
+    if (rootPageId !== undefined && !/^[0-9A-HJKMNP-TV-Z]{26}$/.test(rootPageId))
+      throw new ApiError(400, 'rootPageId must be a page id')
+    const out = exportStoredVault(pageScope(req), undefined, {
+      layout: layout === 'flat' ? 'flat' : 'folders',
+      rootPageId,
+    })
     // `encoding=base64` is for hosts whose request tunnel carries JSON only (worker and native).
     if (new URL(req.url).searchParams.get('encoding') === 'base64')
       return Response.json({

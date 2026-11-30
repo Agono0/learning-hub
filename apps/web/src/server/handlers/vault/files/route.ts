@@ -5,7 +5,7 @@
  * stored content type comes from the file extension, never from the upload.
  */
 import { z } from 'zod'
-import { listWorkspaceFiles, storeWorkspaceFile } from '@learning-hub/db'
+import { listWorkspaceFiles, storeWorkspaceFile, listFileUsage } from '@learning-hub/db'
 import { MAX_ATTACHMENT_BYTES } from '@learning-hub/core/vault/index'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { decodeBase64 } from '../../notes/import/base64'
@@ -18,8 +18,16 @@ const schema = z
   .object({ name: z.string().min(1).max(300), dataBase64: z.string().min(1).max(17_000_000) })
   .strict()
 
+/** `?usage=1` adds where each file is used, so the list can show and clean up orphans. */
 export const GET = withRoute(async (req: Request) =>
-  pageAction(() => Response.json({ files: listWorkspaceFiles(pageScope(req)) })),
+  pageAction(() => {
+    const workspaceId = pageScope(req)
+    const withUsage = new URL(req.url).searchParams.get('usage') === '1'
+    return Response.json({
+      files: listWorkspaceFiles(workspaceId),
+      ...(withUsage ? { usage: listFileUsage(workspaceId) } : {}),
+    })
+  }),
 )
 
 export const POST = withRoute(async (req: Request) => {
