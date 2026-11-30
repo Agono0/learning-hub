@@ -7,6 +7,7 @@ import { z } from 'zod'
 import { answerRequest, askForTutor, requestsFor } from '@learning-hub/db'
 import { DECLINE_REASONS } from '@learning-hub/core/tutoring'
 import { readJson, withRoute } from '@/lib/api'
+import { limitRefusal } from '@/server/social/write-guard'
 
 const alias = z.string().trim().min(1).max(60)
 
@@ -66,8 +67,22 @@ export const POST = withRoute(async (req: Request) => {
     )
 
   if (body.action === 'ask') {
+    const refused = limitRefusal(body.learner, 'question', now)
+    if (refused) {
+      return Response.json(
+        { ok: false, error: refused.error, detail: refused.detail },
+        { status: refused.status },
+      )
+    }
     const res = askForTutor({ ...body, id: newId() }, now)
     return res.ok ? Response.json({ ok: true, request: res.request }) : fail(res.error)
+  }
+  const refused = limitRefusal(body.alias, 'answer', now)
+  if (refused) {
+    return Response.json(
+      { ok: false, error: refused.error, detail: refused.detail },
+      { status: refused.status },
+    )
   }
   const res = answerRequest(body.requestId, body.alias, body.answer, body.reason ?? null, now)
   return res.ok ? Response.json({ ok: true, request: res.request }) : fail(res.error)

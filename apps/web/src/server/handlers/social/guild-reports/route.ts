@@ -13,6 +13,7 @@ import {
 } from '@learning-hub/db'
 import { REPORT_REASONS } from '@learning-hub/core/groups'
 import { readJson, withRoute } from '@/lib/api'
+import { guardWrite } from '@/server/social/write-guard'
 
 const alias = z.string().trim().min(1).max(60)
 const guildId = z.number().int().positive()
@@ -78,6 +79,14 @@ export const POST = withRoute(async (req: Request) => {
     )
 
   if (body.action === 'file') {
+    const refused = guardWrite({ guildId: body.guildId, alias: body.alias, action: 'report' })
+    if (refused) {
+      return Response.json(
+        { ok: false, error: refused.error, detail: refused.detail },
+        { status: refused.status },
+      )
+    }
+
     const res = fileGuildReport(
       {
         id: newId(),

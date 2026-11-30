@@ -16,6 +16,7 @@ import {
   takeDown,
 } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { guardWrite, limitRefusal } from '@/server/social/write-guard'
 
 const alias = z.string().trim().min(1).max(60)
 const itemId = z.string().trim().min(1).max(120)
@@ -92,6 +93,14 @@ export const POST = withRoute(async (req: Request) => {
     )
 
   if (body.action === 'publish') {
+    const refused = limitRefusal(body.alias, 'publish', now)
+    if (refused) {
+      return Response.json(
+        { ok: false, error: refused.error, detail: refused.detail },
+        { status: refused.status },
+      )
+    }
+
     const res = recordPublish(
       {
         itemId: body.itemId,
@@ -105,6 +114,14 @@ export const POST = withRoute(async (req: Request) => {
     return res.ok ? Response.json({ ok: true }) : fail(res.error)
   }
   if (body.action === 'report') {
+    const refused = guardWrite({ guildId: body.guildId, alias: body.alias, action: 'report' })
+    if (refused) {
+      return Response.json(
+        { ok: false, error: refused.error, detail: refused.detail },
+        { status: refused.status },
+      )
+    }
+
     const res = fileCopyrightReport(
       {
         id: newId('td'),
