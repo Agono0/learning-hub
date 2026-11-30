@@ -143,7 +143,7 @@ One big PR per lane, disjoint code areas, separate commits per problem. Migratio
 
 Shared hotspots (migrations index, sync SKIP_TABLES and cloud-sync strip list, handlers registry, AppShell nav, PageWorkspace, command catalog) are edited only at the tail, and merged in migration order.
 
-## Remaining-features snapshot (2026-11-30, 10:30 Cairo, main f92d04d8)
+## Remaining-features snapshot (2026-11-30, 11:05 Cairo, main 887c8a79; work paused, drain only)
 
 Sources: merged and open PRs on this repo, their CI check runs at the exact head, and the spec on `docs/product-spec-1` (12671548).
 
@@ -155,11 +155,11 @@ Evidence levels, kept apart:
 - **UI spec ran**: a Playwright spec added or changed in that PR passed in the PR's own CI run. Only #355 (studios-cognitive-load-banner, studios-rtl-layout, studios-session-notes; run 141654550313), #361 (backup-inspection; 141664226552), #362 (world-coins; 141653871750) and #371 (accessibility-controls, studios-data-states; 141706178107) did this. The other 25 merged PRs passed the existing 4-shard Playwright smoke suite, which does not exercise their new screens.
 - **Manual visual, phone-viewport, RTL or screen-reader evidence**: not recorded in the repo for any merged slice. One narrow report exists: bro reported inspecting four RTL screenshots for #371 (studio screens only; not committed, not phone-viewport, not screen-reader). That is not complete UX verification. Lane screenshots for open PRs are claims by the lanes.
 
-1. Merged this wave: 29 PRs (#331 #336 #339 #343 #344 #345 #346 #347 #349 #352 #353 #354 #355 #357 #359 #361 #362 #366 #368 #371 #373 #374 #375 #380 #381 #383 #388 #389 #390). #383 and #390 are CI-only.
-2. Open, 13 PRs, slices of larger lanes (each lane has more slices to come):
+1. Merged this wave: 30 PRs, each a single merge on exact-head green (#331 #336 #339 #343 #344 #345 #346 #347 #349 #352 #353 #354 #355 #357 #359 #361 #362 #366 #368 #371 #373 #374 #375 #376 #380 #381 #383 #388 #389 #390). #383 and #390 are CI-only. Main's own CI on several of these merges was cancelled by the next push; the run on 887c8a79 (after #376) completed green.
+2. Open: 20 PRs, none new (paused by the owner on 2026-11-30 at 10:40 Cairo: drain existing PRs, open no new ones until told). Slices of larger lanes (each lane has more slices to come):
    - L5 (spec 11, 27): #358 #363 #377 #378, secrets UI, held for review, heads refreshed 10:17, CI pending.
    - L7 (14, 15): #386 #387, automation executors and bundles, migrations 105 to 108.
-   - L9 (20, 21): #351 #384 #385.
+   - L9 (20, 21): #351 #384 #385. HELD, not merged and not declined: these add social, enrolment and grade/mark routes that read and write by a client-supplied alias or learner id, and this build has no verified identity (the access declarations are not enforced). #351 adds 5 such routes (buddies, guild-invites, guild-roles, shared-decks, tutors), #384 21 and #385 about 9 more on learner results, grades and marks. They stay unmerged until a trustworthy identity and isolation layer exists.
    - L3 (06, 07, 08, 13): #376 and #382.
    - L8 (16, 22, 24, 25): #393 static a11y rules and RTL ratchet.
    - L11 (49, 13): #394 starters and widgets.
