@@ -14,6 +14,7 @@ import {
 } from '../src/components/pages/DiscussionFooter'
 import { filterMentions, mentionQuery } from '../src/components/pages/MentionPicker'
 import { SuggestionPanelView, type SuggestionRow } from '../src/components/pages/SuggestionPanel'
+import { ThreadPanelView, type CommentThreadRow } from '../src/components/pages/ThreadPanel'
 
 const noop = () => undefined
 
@@ -258,5 +259,82 @@ describe('suggestion panel', () => {
     expect(html).toContain('role="alert"')
     expect(html).toContain('could not be loaded')
     expect(html).not.toContain('No suggested edits on this page.')
+  })
+})
+
+describe('thread panel', () => {
+  const thread = (over: Partial<CommentThreadRow> = {}): CommentThreadRow => ({
+    id: 't1',
+    pageId: 'p1',
+    blockId: 'b1',
+    startOffset: 0,
+    endOffset: 5,
+    quote: 'Hello',
+    resolvedAt: null,
+    createdBy: 'Ag',
+    comments: [
+      {
+        id: 'c1',
+        body: 'On the quote',
+        authorId: 'Ag',
+        createdAt: Date.now(),
+        editedAt: null,
+        deletedAt: null,
+        replyToId: null,
+      },
+    ],
+    ...over,
+  })
+
+  const render = (over: {
+    threads?: CommentThreadRow[]
+    loading?: boolean
+    error?: string | null
+    drafts?: Record<string, string>
+  }) =>
+    renderToStaticMarkup(
+      React.createElement(ThreadPanelView, {
+        threads: over.threads ?? [],
+        loading: over.loading ?? false,
+        error: over.error ?? null,
+        busyId: null,
+        drafts: over.drafts ?? {},
+        onDraftChange: noop,
+        onReply: noop,
+        onResolve: noop,
+        onReopen: noop,
+      }),
+    )
+
+  it('shows the empty state and the loading line', () => {
+    expect(render({})).toContain('No comments on the text yet.')
+    expect(render({ loading: true })).toContain('Loading comments on the text')
+  })
+
+  it('lists the quote, the replies and the resolve bar', () => {
+    const html = render({ threads: [thread()] })
+    expect(html).toContain('Hello')
+    expect(html).toContain('On the quote')
+    expect(html).toContain('Resolve')
+    expect(html).toContain('Reply')
+  })
+
+  it('offers reopen on a resolved thread and drops its reply box', () => {
+    const html = render({ threads: [thread({ resolvedAt: Date.now() })] })
+    expect(html).toContain('Resolved')
+    expect(html).toContain('Reopen')
+    expect(html).not.toContain('id="reply-t1"')
+  })
+
+  it('keeps the typed reply and enables the button once there is text', () => {
+    const html = render({ threads: [thread()], drafts: { t1: 'Thanks' } })
+    expect(html).toContain('value="Thanks"')
+    expect(html).not.toContain('disabled=""')
+  })
+
+  it('shows a failed load instead of an empty list', () => {
+    const html = render({ error: 'The comments on the text could not be loaded.' })
+    expect(html).toContain('role="alert"')
+    expect(html).not.toContain('No comments on the text yet.')
   })
 })

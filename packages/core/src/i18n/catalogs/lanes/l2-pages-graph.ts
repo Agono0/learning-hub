@@ -64,6 +64,16 @@ export const en: Record<string, string> = {
   'suggestions.panel.adds': 'Adds',
   'suggestions.panel.removes': 'Removes',
   'suggestions.panel.stale': 'Out of date, needs a rebase',
+  'threads.panel.title': 'Comments on the text',
+  'threads.panel.empty': 'No comments on the text yet.',
+  'threads.panel.loading': 'Loading comments on the text',
+  'threads.panel.failed': 'The comments on the text could not be loaded.',
+  'threads.panel.resolve': 'Resolve',
+  'threads.panel.reopen': 'Reopen',
+  'threads.panel.resolved': 'Resolved',
+  'threads.panel.reply': 'Reply',
+  'threads.panel.reply-failed': 'That reply did not send. Your text is still here.',
+  'threads.panel.action-failed': 'That change did not save.',
 }
 
 export const ar: Record<string, string> = {
@@ -126,4 +136,14 @@ export const ar: Record<string, string> = {
   'suggestions.panel.adds': 'يضيف',
   'suggestions.panel.removes': 'يحذف',
   'suggestions.panel.stale': 'قديم، يحتاج إعادة تأسيس',
+  'threads.panel.title': 'تعليقات على النص',
+  'threads.panel.empty': 'لا توجد تعليقات على النص بعد.',
+  'threads.panel.loading': 'جار تحميل التعليقات على النص',
+  'threads.panel.failed': 'تعذر تحميل التعليقات على النص.',
+  'threads.panel.resolve': 'اعتبرها محلولة',
+  'threads.panel.reopen': 'أعد فتحها',
+  'threads.panel.resolved': 'محلولة',
+  'threads.panel.reply': 'رد',
+  'threads.panel.reply-failed': 'لم يرسل الرد. نصك ما زال هنا.',
+  'threads.panel.action-failed': 'لم يحفظ هذا التغيير.',
 }
