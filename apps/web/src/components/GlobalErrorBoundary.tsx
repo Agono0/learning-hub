@@ -12,6 +12,7 @@ import React, { Component, type ErrorInfo, type ReactNode } from 'react'
 import { AlertTriangle, RefreshCw, RotateCcw } from 'lucide-react'
 import { Button, Callout } from '@/ui'
 import { initGlobalErrorHandlers, reportError } from '@/lib/telemetry'
+import { appLog } from '@/lib/log'
 
 export interface GlobalErrorBoundaryProps {
   children: ReactNode
@@ -48,6 +49,7 @@ export class GlobalErrorBoundary extends Component<
 
   componentDidCatch(error: Error, errorInfo: ErrorInfo): void {
     this.state = { ...this.state, errorInfo }
+    appLog.crash(error)
     if (typeof this.setState === 'function') {
       try {
         this.setState({ errorInfo })

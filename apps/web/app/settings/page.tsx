@@ -118,6 +118,7 @@ import { SectionHeader } from '@/components/ui/section-header'
 import { AmbientSection } from './sections/AmbientSection'
 import { LanguageSection } from './sections/LanguageSection'
 import { HotkeysSection } from '@/components/settings/HotkeysSection'
+import { DiagnosticsSection } from '@/components/settings/DiagnosticsSection'
 import { PracticeSection } from './sections/PracticeSection'
 import { PlaybackSection } from './sections/PlaybackSection'
 import { CalendarSection } from './sections/CalendarSection'
@@ -861,6 +862,13 @@ export default function SettingsPage() {
       {/* Command hotkeys: remap, chords, conflicts, import/export (PR E). */}
       <Reveal>
         <HotkeysSection />
+      </Reveal>
+
+      {/* Diagnostics: local log and the support bundle (spec 22/01). */}
+      <Reveal>
+        <section className="panel scroll-mt-32 space-y-4 md:scroll-mt-24">
+          <DiagnosticsSection />
+        </section>
       </Reveal>
 
       {/* Sensory — haptics opt-out (F-06): vibration feedback stays calm by default. */}
