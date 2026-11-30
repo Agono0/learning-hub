@@ -3,6 +3,8 @@
 import React, { useEffect, useRef } from 'react'
 import { Coins, Hand, RotateCcw, X } from 'lucide-react'
 import { ItemPreviewStage } from '@/lib/three/ItemPreview'
+import { TREE_TINTS } from '@learning-hub/core/world'
+import { ChipPicker } from '@/components/ui/chip-picker'
 import { Badge } from './Feedback'
 import { IconButton } from './IconButton'
 import { cx } from './cx'
@@ -26,6 +28,10 @@ export interface ItemPreviewModalProps {
   equippable?: boolean
   /** One line under an owned, non-equippable item. */
   ownedNote?: string | null
+  /** Saved foliage tint for trees ('' is natural). */
+  treeTint?: string
+  /** Called with a tint from TREE_TINTS when the reader picks one. */
+  onTreeTintChange?: (hex: string) => void
   canAfford: boolean
   onBuy: (itemId: string) => void
   onEquip: (itemId: string) => void
@@ -49,6 +55,8 @@ export function ItemPreviewModal({
   isEquipped,
   equippable = true,
   ownedNote = null,
+  treeTint = '',
+  onTreeTintChange,
   canAfford,
   onBuy,
   onEquip,
@@ -59,6 +67,8 @@ export function ItemPreviewModal({
   // with a new `onClose` must not tear down and rebuild the WebGL stage.
   const onCloseRef = useRef(onClose)
   onCloseRef.current = onClose
+  const treeTintRef = useRef(treeTint)
+  treeTintRef.current = treeTint
   const itemId = item?.id
   const itemRarity = item?.rarity
 
@@ -68,6 +78,7 @@ export function ItemPreviewModal({
       canvas: canvasRef.current,
       itemId,
       rarity: itemRarity,
+      treeTint: treeTintRef.current,
     })
     stageRef.current = stage
 
@@ -86,6 +97,11 @@ export function ItemPreviewModal({
       stageRef.current = null
     }
   }, [itemId, itemRarity])
+
+  // A tint change recolors the open tree; it never rebuilds the stage (spec 07/MKT-38800).
+  useEffect(() => {
+    stageRef.current?.setTreeTint(treeTint)
+  }, [treeTint])
 
   if (!item) return null
 
@@ -151,6 +167,18 @@ export function ItemPreviewModal({
               <p className="text-sm text-faint leading-relaxed mt-1">{item.description}</p>
             </div>
           </div>
+
+          {item.category === 'tree' && onTreeTintChange && (
+            <div>
+              <p className="mb-1.5 text-xs text-tertiary">Leaf color for the trees you plant</p>
+              <ChipPicker<string>
+                label="Leaf color"
+                value={treeTint}
+                onChange={onTreeTintChange}
+                items={TREE_TINTS.map((t) => ({ value: t.hex, label: t.label }))}
+              />
+            </div>
+          )}
 
           <div className="flex items-center justify-between pt-3 border-t border-slate-800">
             <div className="flex items-center gap-1.5 text-status-warning-text font-bold">

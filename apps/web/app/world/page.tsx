@@ -84,6 +84,7 @@ interface WorldState {
     soundscape: 'none' | 'birds' | 'rain' | 'fire' | 'wind'
     lowPolyQuality: 'high' | 'medium' | 'low'
     calmSky?: boolean
+    treeTint?: string
   }
 }
 
@@ -438,6 +439,14 @@ export default function WorldPage() {
     })
   }
 
+  function handleTreeTint(hex: string) {
+    const previous = worldState?.settings.treeTint ?? ''
+    const set = (value: string) =>
+      setWorldState((w) => (w ? { ...w, settings: { ...w.settings, treeTint: value } } : w))
+    set(hex)
+    saveWorldSetting({ treeTint: hex }, 'leaf color', () => set(previous))
+  }
+
   async function handleChangeTheme(theme: typeof selectedTheme) {
     setSelectedTheme(theme)
     if (canvasRef.current) {
@@ -585,6 +594,7 @@ export default function WorldPage() {
                 soundscape={soundscape}
                 lowPolyQuality={worldState?.settings.lowPolyQuality ?? 'high'}
                 calmSky={worldState?.settings.calmSky ?? false}
+                treeTint={worldState?.settings.treeTint ?? ''}
                 mood={palette}
                 plantedPlots={worldState?.plots}
                 unlockedDecor={unlockedDecor}
@@ -941,6 +951,8 @@ export default function WorldPage() {
         onClose={() => setPreviewItem(null)}
         isUnlocked={previewItem ? isItemUnlocked(previewItem) : false}
         isEquipped={previewItem ? isItemEquipped(previewItem) : false}
+        treeTint={worldState?.settings.treeTint ?? ''}
+        onTreeTintChange={handleTreeTint}
         equippable={previewItem ? isEquippableCategory(previewItem.category) : true}
         ownedNote={previewItem ? ownedItemNote(previewItem.category) : null}
         canAfford={previewItem ? (worldState?.balance ?? 0) >= previewItem.priceCoins : false}

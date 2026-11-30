@@ -85,6 +85,13 @@ export class WorldSceneManager {
   private decorInstances: DecorInstance[] = []
   private atmosphere: Atmosphere
   private calmSky = false
+  private treeTint = ''
+  private lastPlots: Array<{
+    treeType: string
+    posX: number
+    posZ: number
+    growthStage?: string
+  }> = []
   private moodShown: WorldMoodPreset | null = null
   private moodFade: { from: WorldMoodPreset; to: WorldMoodPreset; t: number } | null = null
 
@@ -344,6 +351,7 @@ export class WorldSceneManager {
   public setPlantedPlots(
     plots: Array<{ treeType: string; posX: number; posZ: number; growthStage?: string }>,
   ) {
+    this.lastPlots = plots
     while (this.plantedTreesGroup.children.length > 0) {
       const old = this.plantedTreesGroup.children[0]!
       this.plantedTreesGroup.remove(old)
@@ -354,6 +362,7 @@ export class WorldSceneManager {
       const tree = createLowPolyTree({
         type: p.treeType,
         growthProgress: plotGrowth(p.growthStage),
+        customFoliageColor: this.treeTint || undefined,
       })
       tree.position.set(p.posX, 0.3, p.posZ)
       this.plantedTreesGroup.add(tree)
@@ -399,6 +408,13 @@ export class WorldSceneManager {
       this.controls.target.set(0, 1.5, 0)
     }
     this.updateCameraTarget()
+  }
+
+  /** Leaf tint for planted trees; '' keeps each species' own color (spec 07/MKT-40202). */
+  public setTreeTint(tint: string) {
+    if (tint === this.treeTint) return
+    this.treeTint = tint
+    this.setPlantedPlots(this.lastPlots)
   }
 
   /** Calm sky: hides clouds and fireflies, and survives a quality rebuild. */

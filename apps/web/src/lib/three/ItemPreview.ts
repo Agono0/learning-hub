@@ -49,7 +49,7 @@ interface PreviewItem {
   height: number
 }
 
-function buildPreviewItem(itemId: string): PreviewItem {
+function buildPreviewItem(itemId: string, treeTint = ''): PreviewItem {
   if (itemId.startsWith('char_')) {
     const character = createLowPolyCharacter({
       characterId: itemId,
@@ -92,8 +92,8 @@ function buildPreviewItem(itemId: string): PreviewItem {
     }
   }
   if (itemId.startsWith('tree_')) {
-    const tree = createLowPolyTree({ type: itemId })
-    return { object: tree, height: 4.6 }
+    const tree = createLowPolyTree({ type: itemId, customFoliageColor: treeTint || undefined })
+    return { object: tree, dispose: () => disposeObject3D(tree), height: 4.6 }
   }
   if (itemId.startsWith('comp_')) {
     const companion = createLowPolyCompanion({ companionId: itemId })
@@ -158,6 +158,8 @@ export interface ItemPreviewStageOptions {
   canvas: HTMLCanvasElement
   itemId: string
   rarity?: string
+  /** Foliage tint for tree previews ('' keeps the species color). */
+  treeTint?: string
 }
 
 /**
@@ -173,6 +175,8 @@ export class ItemPreviewStage {
   private clock = new THREE.Clock()
   private rafId: number | null = null
 
+  private treeTint = ''
+  private itemId = ''
   private spinVelocity = 0.45 // radians/s auto-turn
   private dragging = false
   private lastPointerX = 0
@@ -247,6 +251,7 @@ export class ItemPreviewStage {
 
     this.scene.add(this.pedestal, disc, this.glowRing, this.itemRoot)
 
+    this.treeTint = options.treeTint ?? ''
     this.setItem(options.itemId, options.rarity)
 
     canvas.addEventListener('pointerdown', this.onPointerDown)
@@ -257,13 +262,26 @@ export class ItemPreviewStage {
     this.animate()
   }
 
+  /** Re-colors a tree preview in place of the old one, keeping the spin angle. */
+  setTreeTint(tint: string) {
+    if (tint === this.treeTint) return
+    this.treeTint = tint
+    if (!this.itemId.startsWith('tree_') || !this.currentItem) return
+    this.itemRoot.remove(this.currentItem.object)
+    this.currentItem.dispose?.()
+    this.currentItem = buildPreviewItem(this.itemId, tint)
+    this.currentItem.object.position.y = 0.02
+    this.itemRoot.add(this.currentItem.object)
+  }
+
   setItem(itemId: string, rarity?: string) {
     if (this.currentItem) {
       this.itemRoot.remove(this.currentItem.object)
       this.currentItem.dispose?.()
       this.currentItem = null
     }
-    this.currentItem = buildPreviewItem(itemId)
+    this.itemId = itemId
+    this.currentItem = buildPreviewItem(itemId, this.treeTint)
     this.currentItem.object.position.y = 0.02
     this.itemRoot.add(this.currentItem.object)
     this.glowMaterial.color.set(rarityColor(rarity ?? 'common'))

@@ -21,6 +21,7 @@ export interface WorldCanvasHandle {
   setMood: (moodId: string) => void
   setQuality: (quality: WorldQuality) => void
   setCalmSky: (calm: boolean) => void
+  setTreeTint: (tint: string) => void
   setPlantedPlots: (
     plots: Array<{ treeType: string; posX: number; posZ: number; growthStage?: string }>,
   ) => void
@@ -42,6 +43,8 @@ export interface WorldCanvasProps {
   lowPolyQuality?: WorldQuality
   /** No clouds and no fireflies (spec 07/MKT-39603). */
   calmSky?: boolean
+  /** Leaf tint of planted trees ('' is natural). */
+  treeTint?: string
   /** App palette id — drives the world's sky/light mood (WorldMood.ts). */
   mood?: string
   plantedPlots?: Array<{
@@ -123,6 +126,10 @@ export const WorldCanvas = React.forwardRef<WorldCanvasHandle, WorldCanvasProps>
     }, [props.lowPolyQuality])
 
     useEffect(() => {
+      managerRef.current?.setTreeTint(props.treeTint ?? '')
+    }, [props.treeTint])
+
+    useEffect(() => {
       managerRef.current?.setCalmSky(props.calmSky ?? false)
     }, [props.calmSky])
 
@@ -191,6 +198,7 @@ export const WorldCanvas = React.forwardRef<WorldCanvasHandle, WorldCanvasProps>
       setUnlockedDecor: (ids) => managerRef.current?.setUnlockedDecor(ids),
       setMood: (moodId: string) => managerRef.current?.setMood(moodId),
       setCalmSky: (calm: boolean) => managerRef.current?.setCalmSky(calm),
+      setTreeTint: (tint: string) => managerRef.current?.setTreeTint(tint),
       setQuality: (q: WorldQuality) => managerRef.current?.setQuality(q),
       setPlantedPlots: (plots) => managerRef.current?.setPlantedPlots(plots),
     }))
