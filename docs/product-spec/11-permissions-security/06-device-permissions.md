@@ -130,7 +130,7 @@ Each entry below adds one capability to that catalog or fixes a rule the catalog
   - [ ] A late reminder shows both times.
 - **Test plan:** unit (status always manual), UI (steps by version), manual script (turn it off and watch a reminder arrive late).
 - **Sources:** our design; the catalog comment in `packages/core/src/permissions/index.ts` names battery optimization and exact alarms as the unqueryable capabilities.
-- **Baseline:** `[x]` the `exact_alarms` entry exists with `canQuery: false`.
+- **Baseline:** AS-BUILT. The `exact_alarms` entry exists with `canQuery: false` and `canRequest: false`, so `statusForPermission` reports `manual` on every platform and the row never flips to `granted` from a check. `claimManualPermission` stores the person's claim with its time in `prefs.claims` and never in `decisions`, and the Permission Center's `I turned it on` button records it and says in the live region that we cannot verify it. Two catalog tests cover the claim and that a queryable permission refuses one.
 - **Arabic and RTL:** Android settings labels stay in the device language; the Arabic sentence around them names the screen in Arabic and keeps the literal label in a code span.
 
 ### PRM-065 Battery optimization capability

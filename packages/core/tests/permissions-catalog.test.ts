@@ -70,3 +70,24 @@ describe('the rules around a status', () => {
     expect(parsePermissionPrefs(null).decisions).toEqual({})
   })
 })
+
+describe('a claim about a manual permission', () => {
+  it('records the time as a claim and never as a status', async () => {
+    const { claimManualPermission, manualClaimAt } = await import('../src/permissions/index')
+    const prefs = { decisions: {}, lastAskedAt: {} }
+    const claimed = claimManualPermission(prefs, 'exact_alarms', '2026-11-30T07:00:00Z')
+    expect(manualClaimAt(claimed, 'exact_alarms')).toBe('2026-11-30T07:00:00Z')
+    // It is not a decision, so nothing downstream can read it as permission.
+    expect(claimed.decisions).toEqual({})
+  })
+
+  it('ignores a claim for a capability that can be queried', async () => {
+    const { claimManualPermission, manualClaimAt } = await import('../src/permissions/index')
+    const claimed = claimManualPermission(
+      { decisions: {}, lastAskedAt: {} },
+      'notifications',
+      'now',
+    )
+    expect(manualClaimAt(claimed, 'notifications')).toBeNull()
+  })
+})

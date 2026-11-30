@@ -271,11 +271,17 @@ export interface PermissionPromptPrefs {
   decisions: Partial<Record<PermissionId, PermissionPromptDecision>>
   /** ISO timestamp of the last prompt shown for each permission (throttle). */
   lastAskedAt: Partial<Record<PermissionId, string>>
+  /**
+   * ISO timestamp of a person's own claim that they turned a manual permission on (PRM-064 rule 5).
+   * It is a claim, never a status: the app cannot verify it, so it never flips the row to `granted`.
+   */
+  claims?: Partial<Record<PermissionId, string>>
 }
 
 export const permissionPromptPrefsSchema = z.object({
   decisions: z.record(z.string(), permissionDecisionSchema).transform(pickKnown).default({}),
   lastAskedAt: z.record(z.string(), z.string()).transform(pickKnown).default({}),
+  claims: z.record(z.string(), z.string()).transform(pickKnown).default({}),
 }) satisfies z.ZodType<PermissionPromptPrefs>
 
 /* ------------------------------------------------------------------ */
@@ -296,6 +302,24 @@ export function isActionable(id: PermissionId, status: PermissionStatus): boolea
   if (!def.platforms.length) return false
   if (status === 'undetermined') return true
   return status === 'denied' || status === 'manual'
+}
+
+/**
+ * Record the person's own claim that they turned a manual permission on (PRM-064 rule 5). It is
+ * stored as a claim with its time and never as a status, because the app cannot verify it.
+ */
+export function claimManualPermission(
+  prefs: PermissionPromptPrefs,
+  id: PermissionId,
+  at: string,
+): PermissionPromptPrefs {
+  if (PERMISSION_CATALOG[id].canQuery) return prefs
+  return { ...prefs, claims: { ...(prefs.claims ?? {}), [id]: at } }
+}
+
+/** When the person said they turned it on, if they did. */
+export function manualClaimAt(prefs: PermissionPromptPrefs, id: PermissionId): string | null {
+  return prefs.claims?.[id] ?? null
 }
 
 /**

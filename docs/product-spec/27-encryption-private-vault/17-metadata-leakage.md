@@ -127,17 +127,18 @@ Encryption hides content. These entries deal with what the ciphertext itself sti
   - 6. A failure in the review produces a fix and a re-sample of the same size.
 - **Data:** no table.
 - **API and events:** none.
-- **UI:** none.
-- **Repo placement:** `packages/core/src/telemetry/index.ts` (new), `packages/core/src/logging/scrub.ts`.
+- **UI:** `/settings/telemetry` shows the four paths, what each may carry, the crash redaction list and the quarterly sample.
+- **Repo placement:** `packages/core/src/logging/scrub.ts` (new).
 - **Dependencies:** ENC-160, ENC-144, PRM-058.
 - **Acceptance:**
-  - [ ] Four paths are covered.
-  - [ ] Traces carry names and durations only.
-  - [ ] Crash redaction includes three item kinds.
-  - [ ] Analytics carry no item id.
-  - [ ] The quarterly sample is defined.
-  - [ ] A failure triggers a fix and re-sample.
+  - [x] Four paths are covered.
+  - [x] Traces carry names and durations only.
+  - [x] Crash redaction includes three item kinds.
+  - [x] Analytics carry no item id.
+  - [x] The quarterly sample is defined.
+  - [x] A failure triggers a fix and re-sample.
 - **Test plan:** unit test on the scrub list, manual script (read a sampled trace).
+- **Baseline:** AS-BUILT as rules in `packages/core/src/logging/scrub.ts`: `traceSpan` (a name and a duration, nothing else), `vaultAnalyticsEvent` (the action name alone), `redactCrashText` (long base64, known item ids and known titles replaced), `CRASH_REDACTION_RULES`, `QUARTERLY_SAMPLE` (one trace, one crash report, fifty events) and `reviewSample`, which returns the fix list. `GET /api/telemetry/policy` and `/settings/telemetry` show the four paths and the lists. Six core tests, one API test. Still open: no telemetry sender calls these yet, so the first sender must build its payload through them.
 - **Sources:** our design.
 - **Baseline:** `[ ]` no telemetry path exists for the vault.
 - **Arabic and RTL:** No interface text.

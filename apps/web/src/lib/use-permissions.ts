@@ -21,6 +21,7 @@ import {
   detectPermissions,
   getPermissionPrefs,
   onPermissionsMaybeChanged,
+  recordManualClaim,
   recordPermissionDecision,
   requestPermission,
   resetPermissionPrefs,
@@ -52,6 +53,8 @@ export function usePermissionPrefs(): {
   prefs: PermissionPromptPrefs
   /** Record the user's decision for one permission and persist it. */
   decide: (id: PermissionId, decision: PermissionPromptDecision) => void
+  /** Record the person's claim that they turned a manual permission on (PRM-064 rule 5). */
+  claim: (id: PermissionId) => void
   /** Clear all decisions/last-asked stamps (the Permission Center reset). */
   reset: () => void
 } {
@@ -66,12 +69,16 @@ export function usePermissionPrefs(): {
     setPrefs(recordPermissionDecision(id, decision))
   }, [])
 
+  const claim = useCallback((id: PermissionId) => {
+    setPrefs(recordManualClaim(id))
+  }, [])
+
   const reset = useCallback(() => {
     setPrefs(resetPermissionPrefs())
     void queryClient.invalidateQueries({ queryKey: PERMISSION_SNAPSHOT_KEY })
   }, [queryClient])
 
-  return { prefs, decide, reset }
+  return { prefs, decide, claim, reset }
 }
 
 /**

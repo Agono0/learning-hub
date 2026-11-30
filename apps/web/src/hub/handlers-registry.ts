@@ -3,6 +3,7 @@ import * as l5WorkspaceTokensRoute from '../server/handlers/workspace/tokens/rou
 import * as l5WorkspaceRegionRoute from '../server/handlers/workspace/region/route'
 import * as l5VaultLogPolicyRoute from '../server/handlers/vault/log-policy/route'
 import * as l5VaultMetadataPolicyRoute from '../server/handlers/vault/metadata-policy/route'
+import * as l5TelemetryPolicyRoute from '../server/handlers/telemetry/policy/route'
 import * as l5WorkspaceTokensRotateRoute from '../server/handlers/workspace/tokens/rotate/route'
 import * as l5WorkspaceTokensRevokeRoute from '../server/handlers/workspace/tokens/revoke/route'
 /**
@@ -917,3 +918,6 @@ add('vault/log-policy', l5VaultLogPolicyRoute)
 
 // L5 metadata policy (spec 27.17)
 add('vault/metadata-policy', l5VaultMetadataPolicyRoute)
+
+// L5 telemetry policy (spec 27.17, ENC-164)
+add('telemetry/policy', l5TelemetryPolicyRoute)

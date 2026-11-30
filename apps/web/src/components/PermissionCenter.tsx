@@ -27,6 +27,7 @@ import {
 import {
   PERMISSION_CATALOG,
   permissionBlockedBy,
+  manualClaimAt,
   statusForPermission,
   PERMISSION_IDS,
   isActionable,
@@ -58,7 +59,7 @@ export const STATUS_PRESENTATION: Record<
 
 export function PermissionCenter() {
   const snapshot = usePermissionSnapshot()
-  const { prefs, decide, reset } = usePermissionPrefs()
+  const { prefs, decide, claim, reset } = usePermissionPrefs()
   const requestPermission = useRequestPermission()
 
   const [pendingId, setPendingId] = useState<PermissionId | null>(null)
@@ -244,6 +245,20 @@ export function PermissionCenter() {
                   icon={<Clock aria-hidden />}
                 >
                   Ask me later
+                </Button>
+              )}
+              {status === 'manual' && (
+                <Button
+                  variant="secondary"
+                  onClick={() => {
+                    claim(id)
+                    setAnnounce(
+                      `${def.title}: recorded that you turned it on. We cannot check it from here, so the row keeps saying to check in OS settings.`,
+                    )
+                  }}
+                  icon={<CheckCircle2 aria-hidden />}
+                >
+                  {manualClaimAt(prefs, id) ? 'Claimed, check again' : 'I turned it on'}
                 </Button>
               )}
               {status === 'undetermined' && !def.canRequest && (
