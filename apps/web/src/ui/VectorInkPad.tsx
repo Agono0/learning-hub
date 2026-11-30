@@ -13,7 +13,7 @@
  * Ctrl/Cmd+Z undo, Ctrl/Cmd+Shift+Z redo, Delete removes the selection, Escape
  * clears it. The toolbar uses logical (start/end) spacing so it mirrors in RTL.
  */
-import { useCallback, useEffect, useReducer, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import {
   Copy,
   Eraser,
@@ -38,6 +38,8 @@ import {
   type InkPoint,
   type InkStroke,
 } from '@learning-hub/core/ink/index'
+import { createTranslator } from '@learning-hub/core'
+import { useStoredSetting } from '@/lib/settings-store'
 import { cx } from './cx'
 
 export interface VectorInkPadProps {
@@ -62,17 +64,17 @@ const COLORS = [
 ]
 
 const TOOLS: { tool: InkTool; label: string; key: string; Icon: typeof PenLine }[] = [
-  { tool: 'pen', label: 'Pen', key: 'p', Icon: PenLine },
-  { tool: 'highlighter', label: 'Highlighter', key: 'h', Icon: Highlighter },
-  { tool: 'stroke-eraser', label: 'Erase whole stroke', key: 'e', Icon: Eraser },
-  { tool: 'pixel-eraser', label: 'Erase where you touch', key: 'x', Icon: Scissors },
-  { tool: 'select', label: 'Select and move', key: 'v', Icon: MousePointer2 },
+  { tool: 'pen', label: 'l6.ink.pen', key: 'p', Icon: PenLine },
+  { tool: 'highlighter', label: 'l6.ink.highlighter', key: 'h', Icon: Highlighter },
+  { tool: 'stroke-eraser', label: 'l6.ink.strokeEraser', key: 'e', Icon: Eraser },
+  { tool: 'pixel-eraser', label: 'l6.ink.pixelEraser', key: 'x', Icon: Scissors },
+  { tool: 'select', label: 'l6.ink.select', key: 'v', Icon: MousePointer2 },
 ]
 
 const WIDTHS = [
-  { label: 'Fine', value: 2 },
-  { label: 'Medium', value: 4 },
-  { label: 'Thick', value: 8 },
+  { label: 'l6.ink.fine', value: 2 },
+  { label: 'l6.ink.medium', value: 4 },
+  { label: 'l6.ink.thick', value: 8 },
 ]
 
 const ERASER_RADIUS = 10
@@ -94,6 +96,8 @@ export function VectorInkPad({
   className,
 }: VectorInkPadProps) {
   const [state, dispatch] = useReducer(inkReducer, initialStrokes ?? [], (s) => initialInkState(s))
+  const locale = useStoredSetting<string>('language.locale')
+  const { t, dir } = useMemo(() => createTranslator(locale), [locale])
   const svgRef = useRef<SVGSVGElement | null>(null)
   /** Points of the stroke being drawn. Held in a ref plus a state copy so the live path re-renders. */
   const [live, setLive] = useState<InkPoint[] | null>(null)
@@ -242,7 +246,7 @@ export function VectorInkPad({
       const hit = TOOLS.find((t) => t.key === k)
       if (hit) {
         dispatch({ type: 'tool', tool: hit.tool })
-        setAnnounce(hit.label)
+        setAnnounce(t(hit.label))
       }
     }
   }
@@ -255,7 +259,8 @@ export function VectorInkPad({
     <div
       className={cx('panel-elevated flex flex-col gap-3 !p-3 sm:!p-4', className)}
       role="group"
-      aria-label="Ink page"
+      dir={dir}
+      aria-label={t('l6.ink.page')}
       tabIndex={0}
       onKeyDown={onKeyDown}
     >
@@ -263,15 +268,15 @@ export function VectorInkPad({
         <div
           className="flex flex-wrap items-center gap-x-4 gap-y-2"
           role="toolbar"
-          aria-label="Ink tools"
+          aria-label={t('l6.ink.tools')}
         >
           <div className="flex items-center gap-1 rounded-xl bg-black/5 p-1 dark:bg-white/5">
             {TOOLS.map(({ tool, label, key, Icon }) => (
               <button
                 key={tool}
                 type="button"
-                title={`${label} (${key.toUpperCase()})`}
-                aria-label={label}
+                title={`${t(label)} (${key.toUpperCase()})`}
+                aria-label={t(label)}
                 aria-pressed={state.tool === tool}
                 onClick={() => dispatch({ type: 'tool', tool })}
                 className={cx(
@@ -324,7 +329,7 @@ export function VectorInkPad({
                     : 'text-secondary hover:text-strong',
                 )}
               >
-                {w.label}
+                {t(w.label)}
               </button>
             ))}
           </div>
@@ -359,7 +364,9 @@ export function VectorInkPad({
           ref={svgRef}
           viewBox={`0 0 ${pageWidth} ${pageHeight}`}
           role="img"
-          aria-label={empty ? 'Empty ink page' : `Ink page with ${state.strokes.length} strokes`}
+          aria-label={
+            empty ? t('l6.ink.emptyPage') : `${t('l6.ink.page')}: ${state.strokes.length}`
+          }
           className={cx(
             'block w-full select-none',
             readOnly
@@ -443,7 +450,7 @@ export function VectorInkPad({
         <div
           className="flex flex-wrap items-center gap-2 text-xs text-secondary"
           role="toolbar"
-          aria-label="Selection"
+          aria-label={t('l6.ink.select')}
         >
           <span>
             {state.selection.length === 1
@@ -455,7 +462,7 @@ export function VectorInkPad({
             onClick={() => dispatch({ type: 'duplicate-selection' })}
             className="flex items-center gap-1 rounded-lg px-2 py-1 transition-colors hover:bg-black/5 hover:text-strong dark:hover:bg-white/10"
           >
-            <Copy className="h-3.5 w-3.5" aria-hidden /> Duplicate
+            <Copy className="h-3.5 w-3.5" aria-hidden /> {t('l6.ink.duplicate')}
           </button>
           <button
             type="button"
@@ -471,7 +478,7 @@ export function VectorInkPad({
             }}
             className="rounded-lg px-2 py-1 transition-colors hover:bg-black/5 hover:text-strong dark:hover:bg-white/10"
           >
-            Larger
+            {t('l6.ink.larger')}
           </button>
           <button
             type="button"
@@ -487,14 +494,14 @@ export function VectorInkPad({
             }}
             className="rounded-lg px-2 py-1 transition-colors hover:bg-black/5 hover:text-strong dark:hover:bg-white/10"
           >
-            Smaller
+            {t('l6.ink.smaller')}
           </button>
           <button
             type="button"
             onClick={() => dispatch({ type: 'delete-selection' })}
             className="flex items-center gap-1 rounded-lg px-2 py-1 text-rose-500 transition-colors hover:bg-rose-500/10"
           >
-            <Trash2 className="h-3.5 w-3.5" aria-hidden /> Delete
+            <Trash2 className="h-3.5 w-3.5" aria-hidden /> {t('l6.ink.delete')}
           </button>
         </div>
       )}
