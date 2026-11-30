@@ -99,7 +99,7 @@ export function GuestPanelView({
         </p>
       ) : null}
       {loading ? (
-        <p role="status" className="mt-3 text-sm text-neutral-500 dark:text-neutral-400">
+        <p aria-live="polite" className="mt-3 text-sm text-neutral-500 dark:text-neutral-400">
           {t('guest.panel.loading')}
         </p>
       ) : null}

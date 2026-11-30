@@ -39,3 +39,9 @@ export async function checkDestination(destination: string) {
     })
   }
 }
+
+/**
+ * The app version a backup manifest records. Read from the build env here, not from `@/lib/updates`,
+ * which is a client module that pulls the transport layer into the server handler graph.
+ */
+export const BACKUP_APP_VERSION: string = process.env.LH_APP_VERSION || 'dev'

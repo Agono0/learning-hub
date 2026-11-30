@@ -129,7 +129,11 @@ export function ShareDialogView({
         ) : null}
 
         {loading ? (
-          <p data-testid="share-loading" role="status" className="mt-4 text-sm text-neutral-500">
+          <p
+            data-testid="share-loading"
+            aria-live="polite"
+            className="mt-4 text-sm text-neutral-500"
+          >
             Loading who can open this page
           </p>
         ) : null}
