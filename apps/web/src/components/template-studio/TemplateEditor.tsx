@@ -156,10 +156,13 @@ function PropControl({
     setError(err ? err.replace(/^[^:]+:\s*/, '') : null)
     if (!err) onSet(v)
   }
+  // Text props also take number sources: a number renders as its decimal text (VTB-140).
   const sources = boundType
     ? DATA_SOURCE_IDS.filter(
         (id) =>
-          DATA_SOURCES[id].result === boundType && Object.keys(DATA_SOURCES[id].args).length === 0,
+          (DATA_SOURCES[id].result === boundType ||
+            (boundType === 'text' && DATA_SOURCES[id].result === 'number')) &&
+          Object.keys(DATA_SOURCES[id].args).length === 0,
       )
     : []
   let control: React.ReactNode
