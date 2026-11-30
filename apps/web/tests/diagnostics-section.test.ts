@@ -41,3 +41,13 @@ describe('DiagnosticsSection', () => {
     expect(html()).toContain('No card text')
   })
 })
+
+describe('crash entries (spec 22/01 REL-108)', () => {
+  it('keep the error name and never the message or stack', async () => {
+    const { createLog } = await import('../src/lib/log')
+    const log = createLog()
+    const e = log.crash(new TypeError('secret card text'))
+    expect(e?.fields).toEqual({ name: 'TypeError' })
+    expect(JSON.stringify(log.entries())).not.toContain('secret')
+  })
+})
