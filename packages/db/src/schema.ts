@@ -5458,3 +5458,53 @@ export const gradebookExports = table(
   (t) => [index('gradebook_exports_course_idx').on(t.courseId, t.createdAt)],
 )
 export type GradebookExportRow = typeof gradebookExports.$inferSelect
+
+/** One marking scale per course, with its bands, rounding rule and half mark setting (LMS-150, LMS-152). */
+export const courseScales = table(
+  'course_scales',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    courseId: integer('course_id').notNull(),
+    kind: text('kind').notNull().default('points'),
+    bands: text('bands', { mode: 'json' }).$type<unknown[]>().notNull().default([]),
+    rounding: text('rounding').notNull().default('half_up'),
+    halfMarks: integer('half_marks', { mode: 'boolean' }).notNull().default(false),
+    setAt: integer('set_at').notNull(),
+    setBy: text('set_by').notNull().default(''),
+  },
+  (t) => [uniqueIndex('course_scales_course_idx').on(t.courseId)],
+)
+export type CourseScaleRow = typeof courseScales.$inferSelect
+
+/** A rubric per assessment: criteria, their levels and each level's own points (LMS-151). */
+export const rubrics = table(
+  'rubrics',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    assignmentId: integer('assignment_id')
+      .notNull()
+      .references(() => assignments.id, { onDelete: 'cascade' }),
+    criteria: text('criteria', { mode: 'json' }).$type<unknown[]>().notNull().default([]),
+    totalPoints: integer('total_points').notNull().default(0),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [uniqueIndex('rubrics_assignment_idx').on(t.assignmentId)],
+)
+export type RubricRow = typeof rubrics.$inferSelect
+
+/** The raw and released value of a mark, so rounding never loses what the teacher entered (LMS-152). */
+export const attemptMarks = table(
+  'attempt_marks',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    submissionId: integer('submission_id')
+      .notNull()
+      .references(() => submissions.id, { onDelete: 'cascade' }),
+    rawValue: real('raw_value').notNull(),
+    releasedValue: integer('released_value').notNull(),
+    releasedAt: integer('released_at').notNull(),
+    releasedBy: text('released_by').notNull().default(''),
+  },
+  (t) => [uniqueIndex('attempt_marks_submission_idx').on(t.submissionId)],
+)
+export type AttemptMarkRow = typeof attemptMarks.$inferSelect
