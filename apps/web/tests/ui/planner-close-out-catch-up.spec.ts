@@ -34,13 +34,13 @@ async function seed(page: Page, posts: Record<string, unknown>[] = []) {
     })
   })
   // Server ledger: four finished days planned 60 with nothing done, no close-out yet. POSTs are recorded.
-  let closed = false
+  const closedDays: string[] = []
   await page.route('**/api/study-days**', (route) => {
     const req = route.request()
     if (req.method() === 'POST') {
       const body = req.postDataJSON() as Record<string, unknown>
       posts.push(body)
-      if (body.status) closed = true
+      if (body.status) closedDays.push(String(body.day))
       return route.fulfill({ json: { ok: true, closed: !!body.status, written: true } })
     }
     const day = (back: number) =>
@@ -51,9 +51,12 @@ async function seed(page: Page, posts: Record<string, unknown>[] = []) {
       doneMinutes: 0,
       reviewsDone: 0,
     }))
-    const records = closed
-      ? [{ dayKey: day(1), status: 'skipped', promptId: 'x', at: new Date().toISOString() }]
-      : []
+    const records = closedDays.map((d) => ({
+      dayKey: d,
+      status: 'skipped',
+      promptId: 'x',
+      at: new Date().toISOString(),
+    }))
     return route.fulfill({
       json: {
         zone: 'UTC',
@@ -86,15 +89,18 @@ for (const look of LOOKS) {
   })
 }
 
-test('close-out card: skipping posts only the skip and hides the card', async ({ page }) => {
+test('close-out card: skipping posts only the skip and moves to the next day', async ({ page }) => {
   await prepare(page, { theme: 'light', rtl: false })
   const posts: Record<string, unknown>[] = []
   await seed(page, posts)
   await page.goto('/planner')
   const card = page.getByRole('region', { name: /close out/i })
   await expect(card).toBeVisible()
+  // The card shows the newest finished day without a close-out. Skipping it moves on to the next older one.
+  const dayLine = card.getByText(/\d{4}-\d{2}-\d{2}/)
+  const firstDay = await dayLine.innerText()
   await card.getByRole('button', { name: /skip/i }).click()
-  await expect(card).toBeHidden()
+  await expect(dayLine).not.toHaveText(firstDay)
   const skip = posts.find((p) => p.status === 'skipped')
   expect(skip).toBeTruthy()
   expect(skip?.answer).toBeUndefined()
