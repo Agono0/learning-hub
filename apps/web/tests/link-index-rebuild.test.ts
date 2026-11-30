@@ -60,6 +60,22 @@ it('builds rows for the workspace and reports what it did', async () => {
   expect(rows.value).toBeGreaterThan(0)
 })
 
+it('indexes a mention as a mention row', async () => {
+  const { workspace } = await (
+    await H.workspaces.POST(req('workspaces', 'POST', { action: 'create', name: 'Mentions' }))
+  ).json()
+  const scope = `workspaceId=${workspace.id}`
+  await H.pages.POST(req(`pages?${scope}`, 'POST', { title: 'Target', markdown: 'Body' }))
+  await H.pages.POST(
+    req(`pages?${scope}`, 'POST', { title: 'Source', markdown: 'The Target is described here' }),
+  )
+  const body = await (await rebuild(scope)).json()
+  const { getDb, linkIndexRows } = await import('@learning-hub/db')
+  const rows = getDb().select().from(linkIndexRows).all()
+  expect(body.summary.rows).toBeGreaterThan(0)
+  expect(rows.some((row) => row.linkType === 'mention')).toBe(true)
+})
+
 it('reports zero changes on a second pass over unchanged content', async () => {
   const { scope } = await setup('Idempotent')
   await rebuild(scope)

@@ -7,6 +7,7 @@
  * reason instead of throwing, because one bad page must not stop a build.
  */
 import { extractPageLinks, type PageAlias } from '../pages/links'
+import { findMentionsInPage } from '../pages/mentions'
 import type { Page } from '../pages/types'
 import type { Block } from '../blocks/tree'
 import type { TargetKind } from './storage'
@@ -65,7 +66,30 @@ export function parsePageIndex(input: {
       line: link.occurrence,
       contentHash,
     }))
-    return { pageId: input.pageId, contentHash, rows }
+    // Mentions are their own rows: a page that names another without linking to it is still a link
+    // the reader wants to find, and the masked link runs keep it from counting the same text twice.
+    const aliasesByPage = new Map<string, string[]>()
+    for (const alias of input.aliases) {
+      const list = aliasesByPage.get(alias.pageId) ?? []
+      list.push(alias.alias)
+      aliasesByPage.set(alias.pageId, list)
+    }
+    const mentionRows = findMentionsInPage({
+      blocks: input.blocks,
+      pages: input.pages,
+      aliasesByPage,
+    }).map((mention) => ({
+      workspaceId: input.workspaceId,
+      pageId: input.pageId,
+      targetKind: 'page' as const,
+      targetId: mention.targetPageId,
+      linkType: 'mention' as const,
+      context: mention.blockId,
+      displayText: mention.match,
+      line: mention.index,
+      contentHash,
+    }))
+    return { pageId: input.pageId, contentHash, rows: [...rows, ...mentionRows] }
   } catch (error) {
     return {
       pageId: input.pageId,

@@ -88,6 +88,34 @@ describe('parsing a page into index rows', () => {
     expect(one).not.toBe(contentHashOf([block('b1', 'paragraph', text('See Target now'))]))
   })
 
+  it('indexes a mention of another page as its own row, not as a link', () => {
+    const parsed = parsePageIndex({
+      workspaceId: 'ws1',
+      pageId: 'p1',
+      pages,
+      aliases: [],
+      blocks: [block('b1', 'paragraph', text('The Target is described here'))],
+    })
+    expect(parsed.rows).toHaveLength(1)
+    const row = parsed.rows[0]!
+    expect(row.linkType).toBe('mention')
+    expect(row.targetId).toBe('p2')
+    expect(row.displayText).toBe('Target')
+    expect(row.context).toBe('b1')
+  })
+
+  it('does not count the same text twice when it is already a link', () => {
+    const parsed = parsePageIndex({
+      workspaceId: 'ws1',
+      pageId: 'p1',
+      pages,
+      aliases: [],
+      blocks: [block('b1', 'paragraph', link('Target'))],
+    })
+    expect(parsed.rows).toHaveLength(1)
+    expect(parsed.rows[0]!.linkType).toBe('link')
+  })
+
   it('indexes a page with no links as no rows, not as an error', () => {
     const parsed = parsePageIndex({
       workspaceId: 'ws1',
