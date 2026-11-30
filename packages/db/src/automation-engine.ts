@@ -74,6 +74,11 @@ export interface DispatchSummary {
   failed: number
 }
 
+/** The run context an executor gets: the rule's own workspace and owner, nothing wider. */
+function ctxOf(row: AutomationRuleRow): ExecContext {
+  return { workspaceId: row.workspaceId, ruleId: row.id, ownerId: row.ownerId }
+}
+
 /** Run one rule against one subject. Returns the outcome word for the summary. */
 async function runOne(
   row: AutomationRuleRow,
@@ -108,7 +113,7 @@ async function runOne(
   )
   if (!run) return 'skipped'
   repo.setRunPlan(run.id, plan.actions, db)
-  const result = await executeRun(plan.actions, o.executor)
+  const result = await executeRun(plan.actions, o.executor, ctxOf(row))
   const next = result.retryable ? backoffMs(run.attempt + 1, o.random) : null
   const retryAt = next === null || run.attempt >= MAX_ATTEMPTS ? null : now + next
   repo.finishRun(run.id, result, { retryAt, now }, db)
@@ -236,7 +241,7 @@ export async function retryDueRuns(
     // The halting failure is the LAST failed step: earlier ones had continueOnError set.
     const from = Math.max(0, steps.map((s) => s.outcome).lastIndexOf('failed'))
     const actions = planned.slice(from)
-    const replay = await executeRun(actions, o.executor)
+    const replay = await executeRun(actions, o.executor, ctxOf(row))
     // Keep the log of the steps before the replay and re-index the replayed ones.
     const result = {
       ...replay,

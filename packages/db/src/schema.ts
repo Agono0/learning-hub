@@ -4352,6 +4352,29 @@ export const automationNotices = table(
 )
 export type AutomationNoticeRow = typeof automationNotices.$inferSelect
 
+/**
+ * An in-app message from a rule's `send_notification` step. Kept until the owner dismisses
+ * it. Title and body are the rendered text the author wrote, capped before they are stored.
+ */
+export const automationMessages = table(
+  'automation_messages',
+  {
+    id: text('id').primaryKey(),
+    ruleId: text('rule_id').notNull(),
+    workspaceId: text('workspace_id').notNull(),
+    ownerId: text('owner_id').notNull(),
+    title: text('title').notNull(),
+    body: text('body').notNull(),
+    createdAt: integer('created_at').notNull(),
+    dismissedAt: integer('dismissed_at'),
+  },
+  (t) => [
+    index('automation_messages_owner_idx').on(t.ownerId, t.dismissedAt),
+    index('automation_messages_rule_idx').on(t.ruleId, t.createdAt),
+  ],
+)
+export type AutomationMessageRow = typeof automationMessages.$inferSelect
+
 /** Pull-side event stream (WHK-005): every webhook-visible event, with a retention window. */
 export const hubEvents = table(
   'hub_events',
