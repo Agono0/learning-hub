@@ -1,4 +1,14 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
+
+/** The page body is the block surface: one row per block, the first row on an empty page. */
+const pageBlocks = (page: Page) => page.getByRole('region', { name: 'Page blocks', exact: true })
+
+async function writeBody(page: Page, text: string) {
+  const row = page.getByRole('textbox', { name: 'paragraph block', exact: true }).first()
+  await row.fill(text)
+  await row.press('Enter')
+  await expect(pageBlocks(page)).toContainText(text)
+}
 
 test('page workspace create, edit, lock, trash and restore stay scoped', async ({ page }) => {
   await page.goto('/p', { waitUntil: 'domcontentloaded' })
@@ -11,19 +21,14 @@ test('page workspace create, edit, lock, trash and restore stay scoped', async (
   await expect(page.getByLabel('Title', { exact: true })).toBeVisible({ timeout: 25000 })
   await page.getByLabel('Page icon', { exact: true }).fill('📚')
   await page.getByLabel('Title', { exact: true }).fill('صفحة عربية / Study')
-  await page
-    .getByRole('textbox', { name: 'Markdown body', exact: true })
-    .fill('# Heading\n\nStudy notes')
+  await writeBody(page, 'Study notes')
   await page.getByRole('button', { name: 'Save page', exact: true }).click()
   await expect(page.locator('p[role=status]')).toHaveText('Page saved.', { timeout: 25000 })
   const directLink = page.url()
   expect(new URL(directLink).pathname).toBe('/p')
   expect(new URL(directLink).searchParams.get('pageId')).toBeTruthy()
   await page.reload({ waitUntil: 'domcontentloaded' })
-  await expect(page.getByRole('group', { name: 'Markdown body', exact: true })).toContainText(
-    'Study notes',
-    { timeout: 25000 },
-  )
+  await expect(pageBlocks(page)).toContainText('Study notes', { timeout: 25000 })
   await page.getByRole('button', { name: 'New page', exact: true }).click()
   await expect(page.getByLabel('Title', { exact: true })).toHaveValue('Untitled page', {
     timeout: 25000,
@@ -37,10 +42,7 @@ test('page workspace create, edit, lock, trash and restore stay scoped', async (
     timeout: 25000,
   })
   await page.goto(directLink, { waitUntil: 'domcontentloaded' })
-  await expect(page.getByRole('group', { name: 'Markdown body', exact: true })).toContainText(
-    'Study notes',
-    { timeout: 25000 },
-  )
+  await expect(pageBlocks(page)).toContainText('Study notes', { timeout: 25000 })
   const tree = page.getByRole('tree', { name: 'Page tree', exact: true })
   await tree.focus()
   await page.keyboard.press('Home')
@@ -82,10 +84,7 @@ test('page workspace create, edit, lock, trash and restore stay scoped', async (
     .getByRole('navigation', { name: 'Workspace pages' })
     .getByRole('button', { name: '📚 صفحة عربية / Study', exact: true })
     .click()
-  await expect(page.getByRole('group', { name: 'Markdown body', exact: true })).toContainText(
-    'Study notes',
-    { timeout: 25000 },
-  )
+  await expect(pageBlocks(page)).toContainText('Study notes', { timeout: 25000 })
 })
 for (const theme of ['light', 'dark'])
   test(`narrow RTL ${theme} page workspace fits`, async ({ page }) => {

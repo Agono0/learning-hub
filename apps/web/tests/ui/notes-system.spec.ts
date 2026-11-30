@@ -1,4 +1,14 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
+
+/** The page body is the block surface: one row per block, the first row on an empty page. */
+const pageBlocks = (page: Page) => page.getByRole('region', { name: 'Page blocks', exact: true })
+
+async function writeBody(page: Page, text: string) {
+  const row = page.getByRole('textbox', { name: 'paragraph block', exact: true }).first()
+  await row.fill(text)
+  await row.press('Enter')
+  await expect(pageBlocks(page)).toContainText(text)
+}
 
 /**
  * The note system in a real browser: nested tags and the tag pane, tag search, typed properties,
@@ -17,9 +27,7 @@ test('tags, properties, templates and periodic notes work together', async ({ pa
   await page.getByRole('button', { name: 'New page', exact: true }).click()
   await expect(page.getByLabel('Title', { exact: true })).toBeVisible({ timeout: 25000 })
   await page.getByLabel('Title', { exact: true }).fill('Alpha plan')
-  await page
-    .getByRole('textbox', { name: 'Markdown body', exact: true })
-    .fill('Kickoff for #project/alpha and #home\n')
+  await writeBody(page, 'Kickoff for #project/alpha and #home')
   await page.getByRole('button', { name: 'Save page', exact: true }).click()
   await expect(page.locator('p[role=status]').first()).toHaveText('Page saved.', {
     timeout: 25000,
@@ -72,17 +80,14 @@ test('tags, properties, templates and periodic notes work together', async ({ pa
   await picker.getByRole('button', { name: 'Save template' }).click()
   await expect(picker.getByRole('button', { name: /Meeting/ })).toBeVisible({ timeout: 25000 })
   await picker.getByRole('button', { name: /Meeting/ }).click()
-  await expect(page.getByRole('group', { name: 'Markdown body', exact: true })).toContainText(
-    // The live preview hides the heading marker away from the caret, so match the heading text.
-    'Alpha plan',
-    { timeout: 25000 },
-  )
-
-  // The insert left the page with unsaved changes; save so opening another note does not ask.
+  // The template writes Markdown, and saving is what turns a Markdown body into blocks again, so the
+  // body shows the inserted heading once the page is saved.
   await page.getByRole('button', { name: 'Save page', exact: true }).click()
   await expect(page.locator('p[role=status]').filter({ hasText: 'Page saved.' })).toBeVisible({
     timeout: 25000,
   })
+  // The heading block carries the heading text, without its marker.
+  await expect(pageBlocks(page)).toContainText('Alpha plan', { timeout: 25000 })
 
   // Periodic notes: monthly opens once and the second open reuses the page.
   const periodic = page.getByTestId('periodic-notes')
