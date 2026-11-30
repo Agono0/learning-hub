@@ -3,8 +3,9 @@
  *
  * POST   /api/pages/[id]/grants?workspaceId=  { principalId, level }
  * DELETE /api/pages/[id]/grants?workspaceId=&principalId=
- *   Adding someone or changing their level is one upsert; removing the owner's own row is refused,
- *   so a page can never end up with nobody able to manage it.
+ *   Adding someone or changing their level is one upsert. Removing the owner's own row is refused,
+ *   and so is lowering the last full access row to something less, so a page can never end up with
+ *   nobody able to manage it.
  */
 import { z } from 'zod'
 import { listPageGrants, removePageGrant, setPageGrant } from '@learning-hub/db'
@@ -32,6 +33,12 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
   const input = await readJson(req, bodySchema)
   return pageAction(() => {
     scopedPage(pageId, workspaceId)
+    const people = listPageGrants(pageId)
+    const full = people.filter((grant) => grant.level === 'full')
+    // The same rule DELETE follows: the last person who can manage the page keeps that level.
+    if (input.level !== 'full' && full.length === 1 && full[0].principalId === input.principalId) {
+      refuse('share.grant.owner-required')
+    }
     const grant = setPageGrant({
       pageId,
       principalId: input.principalId,
