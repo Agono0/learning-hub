@@ -21,7 +21,6 @@ import {
   nonNegativeMs,
   positiveId,
   taskPrioritySchema,
-  timestampSchema,
   type TaskItem,
 } from './shared'
 
