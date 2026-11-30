@@ -248,7 +248,10 @@ export interface FileUsage {
 export function listFileUsage(workspaceId: string, db: LearningHubDB = getDb()): FileUsage[] {
   assertStoredWorkspace(workspaceId, db)
   const usage = new Map<string, FileUsage>(
-    listWorkspaceFiles(workspaceId, db).map((f) => [f.id, { fileId: f.id, pages: [], canvases: [] }]),
+    listWorkspaceFiles(workspaceId, db).map((f) => [
+      f.id,
+      { fileId: f.id, pages: [], canvases: [] },
+    ]),
   )
   const pages = db
     .select({ id: workspacePages.id, title: workspacePages.title })
@@ -264,7 +267,8 @@ export function listFileUsage(workspaceId: string, db: LearningHubDB = getDb()):
     for (const n of full.doc.nodes)
       if (n.type === 'file') {
         const u = usage.get(n.fileId)
-        if (u && !u.canvases.some((x) => x.id === c.id)) u.canvases.push({ id: c.id, title: c.title })
+        if (u && !u.canvases.some((x) => x.id === c.id))
+          u.canvases.push({ id: c.id, title: c.title })
       }
   }
   return [...usage.values()]
