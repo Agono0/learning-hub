@@ -1,0 +1,222 @@
+import { describe, expect, it } from 'vitest'
+import React from 'react'
+import { renderToString } from 'react-dom/server'
+import { createTranslator } from '@learning-hub/core/i18n/index'
+import { createStarter } from '@learning-hub/core/template-editor'
+import { parseTemplateDocument } from '@learning-hub/core/template-doc'
+import TemplatesPage from '../app/templates/page'
+import { StarterPicker } from '../src/components/template-studio/TemplateStudio'
+import { TemplateEditor } from '../src/components/template-studio/TemplateEditor'
+import { TemplateRender, cssToStyle } from '../src/components/template-runtime/TemplateRender'
+
+const en = createTranslator('en').t
+const ar = createTranslator('ar').t
+
+describe('/templates page', () => {
+  it('server-renders the header and a loading state before drafts are read', () => {
+    const html = renderToString(React.createElement(TemplatesPage))
+    expect(html).toContain('Template builder')
+    expect(html).toContain('Loading your drafts')
+  })
+  it('offers every starter', () => {
+    const html = renderToString(React.createElement(StarterPicker, { t: en, onPick: () => {} }))
+    expect(html).toContain('Blank page')
+    expect(html).toContain('Review dashboard')
+  })
+})
+
+describe('TemplateRender', () => {
+  it('draws the review dashboard with an empty state, not a zero', () => {
+    const doc = createStarter('review-dashboard', 'My week')
+    const html = renderToString(React.createElement(TemplateRender, { doc, width: 390, t: en }))
+    expect(html).toContain('My week')
+    expect(html).toContain('Cards due today')
+    expect(html).toContain('Your due cards show here once this template is installed.')
+    expect(html).not.toContain('>0<')
+  })
+  it('hides a node at the size it is hidden on and shows it elsewhere', () => {
+    const base = createStarter('review-dashboard', 'T')
+    const callout = Object.values(base.nodes).find((n) => n.kind === 'callout')!
+    const doc = {
+      ...base,
+      nodes: { ...base.nodes, [callout.id]: { ...callout, hidden: { tablet: true } } },
+    }
+    const phone = renderToString(React.createElement(TemplateRender, { doc, width: 390, t: en }))
+    const tablet = renderToString(React.createElement(TemplateRender, { doc, width: 820, t: en }))
+    expect(phone).toContain('Ten calm minutes')
+    expect(tablet).not.toContain('Ten calm minutes')
+  })
+  it('keeps Arabic text direction automatic and escapes markup', () => {
+    const base = createStarter('review-dashboard', 'T')
+    const text = Object.values(base.nodes).find((n) => n.kind === 'text')!
+    const r = parseTemplateDocument({
+      ...base,
+      nodes: { ...base.nodes, [text.id]: { ...text, props: { text: 'مرحبا <script>x</script>' } } },
+    })
+    if (!r.ok) throw new Error('bad doc')
+    const html = renderToString(
+      React.createElement(TemplateRender, { doc: r.doc, width: 390, t: ar }),
+    )
+    expect(html).toContain('dir="auto"')
+    expect(html).not.toContain('<script>')
+    expect(html).toContain('&lt;script&gt;')
+    expect(html).toContain('مرحبا')
+  })
+  it('turns kebab-case declarations into style keys and drops custom properties', () => {
+    expect(cssToStyle({ 'padding-inline-start': '4px', gap: '2px', '--x': '1' })).toEqual({
+      paddingInlineStart: '4px',
+      gap: '2px',
+    })
+  })
+})
+
+describe('TemplateEditor', () => {
+  it('renders structure, preview and settings with no problems on a starter', () => {
+    const doc = createStarter('review-dashboard', 'Editor test')
+    const html = renderToString(
+      React.createElement(TemplateEditor, { doc, t: en, onChange: () => {}, onBack: () => {} }),
+    )
+    for (const s of [
+      'Structure',
+      'Preview',
+      'Settings',
+      'Undo',
+      'Redo',
+      'No problems found',
+      'role="tree"',
+    ])
+      expect(html).toContain(s)
+    expect(html).toContain('Select a widget to change its settings.')
+  })
+  it('renders in Arabic with the translated chrome', () => {
+    const doc = createStarter('blank', 'اختبار')
+    const html = renderToString(
+      React.createElement(TemplateEditor, { doc, t: ar, onChange: () => {}, onBack: () => {} }),
+    )
+    expect(html).toContain('البنية')
+    expect(html).toContain('المعاينة')
+    expect(html).toContain('أضف عنصرًا لتراه هنا.')
+  })
+})
+
+describe('StyleSection', () => {
+  it('lists every style group with the translated source state', async () => {
+    const { StyleSection } = await import('../src/components/template-studio/StyleSection')
+    const doc = createStarter('review-dashboard', 'S')
+    const id = Object.values(doc.nodes).find((n) => n.kind === 'text')!.id
+    const html = renderToString(
+      React.createElement(StyleSection, {
+        doc,
+        nodeId: id,
+        width: 390,
+        breakpointId: 'base',
+        sizeLabel: 'Phone',
+        run: () => false,
+        t: en,
+      }),
+    )
+    for (const s of [
+      'Spacing',
+      'Text',
+      'Color',
+      'Look',
+      'Not set',
+      'Editing for Phone',
+      'Text size',
+    ])
+      expect(html).toContain(s)
+  })
+})
+
+describe('ReleasePanel', () => {
+  it('suggests 1.0.0 for a first release and lists the history in Arabic and English', async () => {
+    const { ReleasePanel } = await import('../src/components/template-studio/ReleasePanel')
+    const doc = createStarter('review-dashboard', 'R')
+    for (const t of [en, ar]) {
+      const html = renderToString(
+        React.createElement(ReleasePanel, {
+          doc,
+          releases: [],
+          onRelease: () => {},
+          onClose: () => {},
+          t,
+        }),
+      )
+      expect(html).toContain('1.0.0')
+      expect(html).toContain(t('template.release.first'))
+      expect(html).toContain(t('template.release.none'))
+    }
+  })
+  it('shows the level, the changes and the next version after an edit', async () => {
+    const { ReleasePanel } = await import('../src/components/template-studio/ReleasePanel')
+    const old = createStarter('review-dashboard', 'R')
+    const text = Object.values(old.nodes).find((n) => n.kind === 'text')!
+    const doc = {
+      ...old,
+      nodes: { ...old.nodes, [text.id]: { ...text, props: { text: 'changed' } } },
+    }
+    const html = renderToString(
+      React.createElement(ReleasePanel, {
+        doc,
+        releases: [{ version: '1.2.0', createdAt: 1, hash: 'h', doc: old }],
+        onRelease: () => {},
+        onClose: () => {},
+        t: en,
+      }),
+    )
+    expect(html).toContain('1.2.1')
+    expect(html).toContain('patch')
+    expect(html).toContain('1 change since the last release')
+    expect(html).toContain('Setting changed')
+  })
+})
+
+describe('InstalledPanel', () => {
+  it('shows an empty state, then an update with its level once a newer release exists', async () => {
+    const { InstalledPanel, pendingRelease } =
+      await import('../src/components/template-studio/InstalledPanel')
+    const { installFromRelease } = await import('@learning-hub/core/template-package')
+    const empty = renderToString(
+      React.createElement(InstalledPanel, { installs: [], drafts: [], onChange: () => {}, t: en }),
+    )
+    expect(empty).toContain('Nothing installed yet')
+    const v1 = createStarter('review-dashboard', 'I')
+    const text = Object.values(v1.nodes).find((n) => n.kind === 'text')!
+    const v2 = { ...v1, nodes: { ...v1.nodes, [text.id]: { ...text, props: { text: 'new' } } } }
+    const install = {
+      id: v1.templateId,
+      installedAt: 1,
+      install: installFromRelease(v1, '1.0.0'),
+      updates: [],
+    }
+    const draft = {
+      id: v1.templateId,
+      updatedAt: 2,
+      doc: v2,
+      releases: [
+        { version: '1.0.1', createdAt: 2, hash: 'h', doc: v2 },
+        { version: '1.0.0', createdAt: 1, hash: 'h', doc: v1 },
+      ],
+    }
+    expect(pendingRelease(install, [draft])?.version).toBe('1.0.1')
+    const html = renderToString(
+      React.createElement(InstalledPanel, {
+        installs: [install],
+        drafts: [draft],
+        onChange: () => {},
+        t: ar,
+      }),
+    )
+    expect(html).toContain(ar('template.install.available', { version: '1.0.1' }))
+    expect(html).toContain(ar('template.install.review'))
+    const upToDate = renderToString(
+      React.createElement(InstalledPanel, {
+        installs: [install],
+        drafts: [{ ...draft, releases: [draft.releases[1]] }],
+        onChange: () => {},
+        t: en,
+      }),
+    )
+    expect(upToDate).toContain('Up to date')
+  })
+})

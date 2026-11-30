@@ -65,9 +65,13 @@ export function getHostedChannel(channelId: string, db: Db = getDb()): ChannelMa
 }
 
 /** List hosted channels, newest activity first. */
-export function listHostedChannels(
-  db: Db = getDb(),
-): { channelId: string; title: string; currentVersion: number; updatedAt: string }[] {
+export function listHostedChannels(db: Db = getDb()): {
+  channelId: string
+  title: string
+  type: string
+  currentVersion: number
+  updatedAt: string
+}[] {
   return db
     .select()
     .from(shareChannelManifests)
@@ -78,6 +82,7 @@ export function listHostedChannels(
       return {
         channelId: m.channelId,
         title: m.title,
+        type: m.type,
         currentVersion: m.currentVersion,
         updatedAt: r.updatedAt,
       }
