@@ -7,7 +7,7 @@
  * adapter (`@/platform/permissions`), state kept in localStorage. The plugin
  * import stays DYNAMIC: browser bundles never load it.
  */
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useQuery } from '@tanstack/react-query'
 import { Bell, BellOff } from 'lucide-react'
@@ -17,8 +17,17 @@ import { IconButton } from '@/ui'
 import type { DashboardData } from '@/server/handlers/dashboard/route'
 import { queryKeys } from '@/lib/query-keys'
 import { claimDailyReminder, releaseDailyReminder } from '@/lib/daily-reminder'
+import { useStoredSetting } from '@/lib/settings-store'
+import { createTranslator } from '@learning-hub/core/i18n/index'
+import {
+  applyDismissed,
+  readDismissed,
+  writeDismissed,
+  type NotificationItem,
+} from '@learning-hub/core/notifications'
 
 const REMINDERS_KEY = 'lh-reminders-enabled'
+const DISMISSED_KEY = 'lh-notifications-dismissed'
 const TONE_STYLE: Record<string, string> = {
   info: 'text-secondary',
   warning: 'text-status-warning-text',
@@ -34,18 +43,36 @@ const TONE_STYLE: Record<string, string> = {
 export function NotificationBell({ align = 'end' }: { align?: 'start' | 'end' } = {}) {
   const [open, setOpen] = useState(false)
   const [reminders, setReminders] = useState(false)
+  const [dismissed, setDismissed] = useState<string[]>([])
+  const [showDismissed, setShowDismissed] = useState(false)
   const wrapRef = useRef<HTMLDivElement | null>(null)
+  const locale = useStoredSetting<string>('language.locale')
+  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const today = new Date().toISOString().slice(0, 10)
 
   const { data, isPending, isError, refetch } = useQuery<DashboardData>({
     queryKey: queryKeys.dashboard,
     queryFn: () => apiGet<DashboardData>('/api/dashboard'),
   })
-  const items = data?.notifications ?? []
-  const count = items.filter((n) => n.tone !== 'info').length
+  const all = data?.notifications ?? []
+  const items = showDismissed ? all : applyDismissed(all, dismissed)
+  const hiddenCount = all.length - applyDismissed(all, dismissed).length
+  const count = applyDismissed(all, dismissed).filter((n) => n.tone !== 'info').length
+  const title = (n: NotificationItem) => (n.titleKey ? t(n.titleKey, n.titleParams) : n.title)
+  const detail = (n: NotificationItem) =>
+    n.detailKey ? t(n.detailKey, n.detailParams) : (n.detail ?? '')
+  const dismiss = (id: string) => {
+    const next = [...dismissed, id]
+    setDismissed(next)
+    localStorage.setItem(DISMISSED_KEY, writeDismissed(next, today))
+  }
 
   // load the reminder opt-in once
   useEffect(() => {
     setReminders(localStorage.getItem(REMINDERS_KEY) === '1')
+    setDismissed(
+      readDismissed(localStorage.getItem(DISMISSED_KEY), new Date().toISOString().slice(0, 10)),
+    )
   }, [])
 
   // One local reminder per day, only when enabled AND the OS permission is
@@ -109,7 +136,7 @@ export function NotificationBell({ align = 'end' }: { align?: 'start' | 'end' } 
   return (
     <div ref={wrapRef} className="relative">
       <IconButton
-        label={`Notifications${count ? ` (${count} need attention)` : ''}`}
+        label={count ? t('notifications.label.count', { n: count }) : t('notifications.label')}
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
         className="relative rounded-lg"
@@ -128,50 +155,75 @@ export function NotificationBell({ align = 'end' }: { align?: 'start' | 'end' } 
         >
           <div className="flex items-center justify-between px-2 pb-2">
             <span className="text-xs font-semibold uppercase tracking-wide text-tertiary">
-              Needs attention
+              {t('notifications.title')}
             </span>
             <button
               type="button"
               onClick={() => void toggleReminders()}
               className="text-xs text-indigo-400 hover:underline"
             >
-              {reminders ? 'Reminders: on' : 'Reminders: off'}
+              {reminders ? t('notifications.reminders.on') : t('notifications.reminders.off')}
             </button>
           </div>
           {isError ? (
             <div className="px-2 pb-2 text-sm text-tertiary" role="alert">
-              <p>Could not load notifications.</p>
+              <p>{t('notifications.error')}</p>
               <button
                 type="button"
                 onClick={() => void refetch()}
                 className="mt-1 text-xs text-indigo-400 hover:underline"
               >
-                Try again
+                {t('notifications.retry')}
               </button>
             </div>
           ) : isPending ? (
             <p className="px-2 pb-2 text-sm text-tertiary" role="status">
-              Loading…
+              {t('notifications.loading')}
             </p>
           ) : items.length === 0 ? (
-            <p className="px-2 pb-2 text-sm text-tertiary">Nothing needs attention — all quiet.</p>
+            <p className="px-2 pb-2 text-sm text-tertiary">{t('notifications.quiet')}</p>
           ) : (
             <ul className="space-y-0.5">
               {items.map((n) => (
-                <li key={n.id}>
+                <li key={n.id} className="flex items-start gap-1">
                   <Link
                     href={n.href}
                     onClick={() => setOpen(false)}
-                    className="block rounded-lg px-2 py-1.5 hover:bg-neutral-100 dark:hover:bg-(--hub-panel-2)"
+                    className="block min-w-0 flex-1 rounded-lg px-2 py-1.5 hover:bg-neutral-100 dark:hover:bg-(--hub-panel-2)"
                   >
-                    <span className={`block text-sm ${TONE_STYLE[n.tone] ?? 'text-secondary'}`}>
-                      {n.title}
+                    <span
+                      dir="auto"
+                      className={`block text-sm ${TONE_STYLE[n.tone] ?? 'text-secondary'}`}
+                    >
+                      {title(n)}
                     </span>
-                    {n.detail && <span className="block text-xs text-tertiary">{n.detail}</span>}
+                    {detail(n) && (
+                      <span dir="auto" className="block text-xs text-tertiary">
+                        {detail(n)}
+                      </span>
+                    )}
                   </Link>
+                  {n.dismissible !== false && !dismissed.includes(n.id) && (
+                    <button
+                      type="button"
+                      onClick={() => dismiss(n.id)}
+                      className="min-h-11 px-2 text-xs text-tertiary hover:underline"
+                    >
+                      {t('notifications.dismiss')}
+                    </button>
+                  )}
                 </li>
               ))}
             </ul>
+          )}
+          {hiddenCount > 0 && !showDismissed && (
+            <button
+              type="button"
+              onClick={() => setShowDismissed(true)}
+              className="px-2 pt-1 text-xs text-indigo-400 hover:underline"
+            >
+              {t('notifications.dismissed.show', { n: hiddenCount })}
+            </button>
           )}
         </div>
       )}

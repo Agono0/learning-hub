@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { buildNotifications, type NotificationsInput } from '../src/notifications'
+import {
+  applyDismissed,
+  buildNotifications,
+  readDismissed,
+  writeDismissed,
+  type NotificationsInput,
+} from '../src/notifications'
 
 const base: NotificationsInput = {
   dueCount: 0,
@@ -119,5 +125,41 @@ describe('buildNotifications', () => {
     const items = buildNotifications({ ...base, exams })
     expect(items.map((i) => i.id)).toEqual(['exam:7', 'exam:8'])
     expect(items.map((i) => i.href)).toEqual(['/courses/exam?id=3', '/courses'])
+  })
+})
+
+describe('dismiss (NTI-142)', () => {
+  const items = buildNotifications({
+    dueCount: 2,
+    exams: [
+      { title: 'Soon', daysLeft: 1 },
+      { title: 'Later', daysLeft: 9 },
+    ],
+    streak: { current: 3, lastActiveDate: '2026-11-04' },
+    today: '2026-11-05',
+    openLessons: [],
+  })
+
+  it('hides dismissed items but never an exam due within a day', () => {
+    const left = applyDismissed(items, ['due', 'exam:Soon', 'exam:Later'])
+    expect(left.map((i) => i.id)).toEqual(['exam:Soon', 'streak'])
+  })
+
+  it('keeps ids for the same day and clears them on a new day', () => {
+    const raw = writeDismissed(['due', 'due', 'streak'], '2026-11-05')
+    expect(readDismissed(raw, '2026-11-05')).toEqual(['due', 'streak'])
+    expect(readDismissed(raw, '2026-11-06')).toEqual([])
+  })
+
+  it('reads damaged storage as nothing dismissed', () => {
+    for (const raw of [null, '', 'x', '{"day":1}', '[]', '{"day":"2026-11-05","ids":5}']) {
+      expect(readDismissed(raw, '2026-11-05')).toEqual([])
+    }
+  })
+
+  it('carries message keys and numeric params', () => {
+    const due = items.find((i) => i.id === 'due')!
+    expect(due.titleKey).toBe('notifications.due.title')
+    expect(due.titleParams).toEqual({ n: 2 })
   })
 })
