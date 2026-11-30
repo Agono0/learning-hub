@@ -11,6 +11,8 @@ import {
   physioFieldError,
   sleepVsRetention,
   yerkesDodsonZone,
+  arousalReading,
+  AROUSAL_UNRATED_ADVICE,
 } from '../src/physio'
 
 describe('sleepVsRetention', () => {
@@ -165,5 +167,20 @@ describe('physioDateError', () => {
     expect(physioDateError('2026-02-30', '2026-11-29')).toMatch(/real YYYY-MM-DD/)
     expect(isRealCalendarDay('2024-02-29')).toBe(true)
     expect(isRealCalendarDay('2026-02-29')).toBe(false)
+  })
+})
+
+describe('arousalReading', () => {
+  it('says unrated when nothing is logged instead of assuming a middle value', () => {
+    for (const none of [null, undefined]) {
+      expect(arousalReading(none, 'moderate')).toEqual({
+        zone: 'unrated',
+        advice: AROUSAL_UNRATED_ADVICE,
+      })
+    }
+  })
+  it('matches yerkesDodsonZone for a logged rating', () => {
+    expect(arousalReading(6, 'moderate')).toEqual(yerkesDodsonZone(6, 'moderate'))
+    expect(arousalReading(2, 'hard')).toEqual(yerkesDodsonZone(2, 'hard'))
   })
 })

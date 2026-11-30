@@ -1,7 +1,7 @@
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   canvases,
   chatSessions,
@@ -31,6 +31,7 @@ import {
   upsertPhysioLog,
   type LearningHubDB,
 } from '../src/index'
+import { computeRecordNaturalKey } from '../src/sync'
 
 let testDb: LearningHubDB
 
@@ -147,6 +148,94 @@ describe('Physiology repository: clear, delete and merge rules', () => {
     expect(() =>
       upsertPhysioLog({ date: '2026-11-08', sleepHours: 7, clear: ['sleepHours'] }, { db: testDb }),
     ).toThrow(RangeError)
+  })
+
+  it('two first saves for one date merge into one row (created only once)', () => {
+    const first = upsertPhysioLog({ date: '2026-03-01', sleepHours: 7 })
+    const second = upsertPhysioLog({ date: '2026-03-01', exerciseMinutes: 30 })
+    expect([first.created, second.created]).toEqual([true, false])
+    expect(listPhysioLogs()).toHaveLength(1)
+    expect(second.log).toMatchObject({ sleepHours: 7, exerciseMinutes: 30 })
+  })
+
+  it('a refused clear leaves the stored row untouched', () => {
+    upsertPhysioLog({ date: '2026-03-02', sleepHours: 6 })
+    expect(() =>
+      upsertPhysioLog({ date: '2026-03-02', sleepHours: 8, clear: ['sleepHours'] }),
+    ).toThrow(RangeError)
+    expect(getPhysioLog('2026-03-02')?.sleepHours).toBe(6)
+  })
+
+  it('insights report the arousal zone as unrated until a rating is logged', () => {
+    upsertPhysioLog({ date: '2026-03-03', sleepHours: 7 })
+    expect(getPhysioInsights().insights.arousal).toMatchObject({ value: null, zone: 'unrated' })
+    upsertPhysioLog({ date: '2026-03-03', arousal: 6 })
+    expect(getPhysioInsights().insights.arousal).toMatchObject({ value: 6, zone: 'optimal' })
+  })
+
+  it('historyLimit pages the history without changing the insights', () => {
+    for (let d = 1; d <= 9; d++) {
+      upsertPhysioLog({ date: `2026-02-0${d}`, sleepHours: 5 + d / 10, exerciseMinutes: d })
+    }
+    const base = getPhysioInsights({ limit: 3 })
+    const wide = getPhysioInsights({ limit: 3, historyLimit: 8 })
+    expect(base.history).toHaveLength(3)
+    expect(wide.history).toHaveLength(8)
+    expect(wide.history.slice(0, 3)).toEqual(base.history)
+    expect(wide.insights).toEqual(base.insights)
+  })
+
+  describe('a save with no date near midnight', () => {
+    afterEach(() => vi.useRealTimers())
+    it('files under the caller local day when a tzOffset is given, else the UTC day', () => {
+      vi.useFakeTimers()
+      // 23:30 UTC on 10 March is 01:30 on 11 March in Cairo (getTimezoneOffset -120).
+      vi.setSystemTime(new Date('2026-03-10T23:30:00Z'))
+      expect(upsertPhysioLog({ sleepHours: 7, tzOffset: -120 }).log.date).toBe('2026-03-11')
+      testDb.delete(physioLog).run()
+      expect(upsertPhysioLog({ sleepHours: 7 }).log.date).toBe('2026-03-10')
+    })
+  })
+
+  it('a second row for the same date fails on the unique date index, even through raw SQL', () => {
+    upsertPhysioLog({ date: '2026-03-04', sleepHours: 7 })
+    expect(() =>
+      getRawDb()
+        .prepare("INSERT INTO physio_log (date, sleep_hours) VALUES ('2026-03-04', 5)")
+        .run(),
+    ).toThrow(/UNIQUE|unique/)
+    expect(listPhysioLogs()).toHaveLength(1)
+  })
+
+  it('a row with one metric reads back null elsewhere, and a stored 0 stays 0', () => {
+    const only = upsertPhysioLog({ date: '2026-03-05', caffeineCutoffHour: 14 }).log
+    expect(only).toMatchObject({
+      caffeineCutoffHour: 14,
+      sleepHours: null,
+      sleepQuality: null,
+      exerciseMinutes: null,
+      exerciseHoursAfterLearning: null,
+      arousal: null,
+      notes: null,
+    })
+    upsertPhysioLog({ date: '2026-03-05', sleepHours: 0, exerciseMinutes: 0 })
+    const back = getPhysioLog('2026-03-05')
+    expect(back?.sleepHours).toBe(0)
+    expect(back?.exerciseMinutes).toBe(0)
+    expect(back?.arousal).toBeNull()
+  })
+
+  it('the sync natural key of a physio row is its date', () => {
+    expect(computeRecordNaturalKey('physio_log', { date: '2026-03-06', id: 41 })).toBe(
+      'date:2026-03-06',
+    )
+  })
+
+  it('listPhysioLogs falls back to 50 rows for a negative or non-finite limit', () => {
+    for (let d = 1; d <= 3; d++) upsertPhysioLog({ date: `2026-04-0${d}`, sleepHours: 6 })
+    expect(listPhysioLogs({ limit: -1 })).toHaveLength(3)
+    expect(listPhysioLogs({ limit: Number.NaN })).toHaveLength(3)
+    expect(listPhysioLogs({ limit: 2 }).map((r) => r.date)).toEqual(['2026-04-03', '2026-04-02'])
   })
 
   it('deletePhysioLog removes the row and reports whether one existed', () => {

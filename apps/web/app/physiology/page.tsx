@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Activity, BedDouble, Coffee, Dumbbell, Gauge, Sun, Wind } from 'lucide-react'
 import { dayKey } from '@learning-hub/core/src/streaks'
+import { AROUSAL_UNRATED_ADVICE } from '@learning-hub/core/src/physio'
 import { useConfirm } from '@/components/ui/use-confirm'
 import { apiGet, apiSend } from '@/lib/transport'
 import { CardiacCoherenceHUD, PageHeader } from '@/ui'
@@ -44,6 +45,9 @@ interface PhysioResponse {
   bedtimeHour: number
 }
 
+/** History rows shown at first, and how many each "Show older" adds. */
+const PAGE_ROWS = 14
+
 const numOrEmpty = (v: string): number | null => (v.trim() === '' ? null : Number(v))
 
 /** The person's own calendar day, from the device clock (not the UTC day). */
@@ -74,9 +78,11 @@ export default function PhysiologyPage() {
   const { ask, confirmDialog } = useConfirm()
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
 
+  const [shown, setShown] = useState(PAGE_ROWS)
   const data = useQuery({
-    queryKey: ['physio'],
-    queryFn: () => apiGet<PhysioResponse>('/api/physio'),
+    queryKey: ['physio', shown],
+    // Ask for one row more than shown, so a full page tells us whether older rows exist.
+    queryFn: () => apiGet<PhysioResponse>(`/api/physio?history=${Math.max(shown + 1, 120)}`),
   })
 
   const save = useMutation({
@@ -347,12 +353,10 @@ export default function PhysiologyPage() {
             <div className="panel space-y-2">
               <p className="label">Yerkes-Dodson zone</p>
               <p className="text-sm capitalize text-body">
-                {i?.arousal.zone ?? '—'}
+                {i?.arousal.zone && i.arousal.zone !== 'unrated' ? i.arousal.zone : '—'}
                 {i?.arousal.value != null ? ` (arousal ${i.arousal.value}/10)` : ''}
               </p>
-              <p className="text-xs text-tertiary">
-                {i?.arousal.advice ?? 'Log arousal to place yourself on the inverted-U.'}
-              </p>
+              <p className="text-xs text-tertiary">{i?.arousal.advice ?? AROUSAL_UNRATED_ADVICE}</p>
             </div>
           </div>
 
@@ -379,7 +383,7 @@ export default function PhysiologyPage() {
                     </tr>
                   </thead>
                   <tbody className="text-secondary">
-                    {data.data?.history.slice(0, 14).map((h) => (
+                    {data.data?.history.slice(0, shown).map((h) => (
                       <tr
                         key={h.id}
                         className="border-t border-neutral-200 dark:border-(--hub-border)"
@@ -409,6 +413,15 @@ export default function PhysiologyPage() {
                     ))}
                   </tbody>
                 </table>
+                {(data.data?.history.length ?? 0) > shown && (
+                  <button
+                    type="button"
+                    className="btn-secondary mt-2 text-xs"
+                    onClick={() => setShown((n) => n + PAGE_ROWS * 2)}
+                  >
+                    Show older
+                  </button>
+                )}
               </div>
             )}
           </div>

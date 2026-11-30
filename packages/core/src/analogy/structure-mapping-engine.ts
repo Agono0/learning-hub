@@ -618,6 +618,11 @@ export const CALIBRATED_ANALOGICAL_SUITES: Record<string, AnalogicalTransferSuit
  * Analyzes entity 1-to-1 correspondence, relational predicate alignment,
  * Gentner systematicity score, and convergence schema maturity.
  */
+/** Systematicity at or above this marks a suite complete. The studio chime (75) and badge (80) keep their own marks. */
+export const ANALOGY_PASS_SYSTEMATICITY = 70
+/** Systematicity at or above this (with schema maturity 70) earns the strongest feedback. */
+export const ANALOGY_STRONG_SYSTEMATICITY = 80
+
 export function evaluateStructureMappingAttempt(
   suite: AnalogicalTransferSuite,
   attempt: StructureMappingAttempt,
@@ -629,7 +634,11 @@ export function evaluateStructureMappingAttempt(
   let correctEntityMatches = 0
   const misalignedEntities: string[] = []
 
+  // One entry per base entity: a repeated pair must not count twice, or accuracy passes 1.
+  const seenBaseEntities = new Set<string>()
   for (const mapping of attempt.entityMappings) {
+    if (seenBaseEntities.has(mapping.baseEntityId)) continue
+    seenBaseEntities.add(mapping.baseEntityId)
     const expectedTarget = suite.keyRelationalAlignments[mapping.baseEntityId]
     if (expectedTarget && expectedTarget === mapping.targetEntityId) {
       correctEntityMatches++
@@ -706,7 +715,7 @@ export function evaluateStructureMappingAttempt(
 
   // Feedback synthesis
   let feedbackMessage = ''
-  if (systematicityScore >= 80 && schemaMaturity >= 70) {
+  if (systematicityScore >= ANALOGY_STRONG_SYSTEMATICITY && schemaMaturity >= 70) {
     feedbackMessage = `Exceptional Structure Mapping! You mastered Gentner's systematicity principle: relational predicates between ${baseAnalog.domainName} and ${suite.targetProblem.domainName} are completely aligned, bypassing surface dissimilarity.`
   } else if (systematicityScore >= 50) {
     feedbackMessage = `Intermediate Relational Mapping. You aligned core entities, but missing higher-order causal predicates weaken the convergence schema.`
@@ -839,7 +848,7 @@ export class AnalogicalTransferSession {
     this.state.suiteHistory[suite.suiteId] = telemetry
 
     if (
-      telemetry.systematicityScore >= 70 &&
+      telemetry.systematicityScore >= ANALOGY_PASS_SYSTEMATICITY &&
       !this.state.completedSuiteIds.includes(suite.suiteId)
     ) {
       this.state.completedSuiteIds.push(suite.suiteId)

@@ -54,22 +54,29 @@ export const contextVariabilityTools: RegisteredTool[] = [
   ),
   tool(
     'ctxv_session',
-    'Start, end or log a study session at a named place. action=start needs place; action=end closes the open session; action=log needs place, startedAt and endedAt (ISO, under 12 hours).',
+    'Start, end or log a study session at a named place. action=start needs place; action=end closes the open session (or the one with the given id) and answers ok:false when none is open; action=log needs place, startedAt and endedAt (ISO, under 12 hours). Tags apply to start and log.',
     {
       action: z.enum(['start', 'end', 'log']),
+      id: z.number().int().positive().optional().describe('end only: close this session id'),
+      tags: z.array(z.string().max(30)).max(8).optional(),
       place: z.string().max(60).optional(),
       startedAt: z.string().max(40).optional(),
       endedAt: z.string().max(40).optional(),
       noise,
     },
-    ({ action, place, startedAt, endedAt, noise: n }) =>
+    ({ action, id, tags, place, startedAt, endedAt, noise: n }) =>
       guard(() => {
-        if (action === 'end') return { session: endContextSession() }
+        if (action === 'end') {
+          const session = endContextSession(id)
+          // Same answer as the web route (404) and the CLI (exit 1): nothing was open.
+          if (!session) throw new ContextValidationError('No open session to end')
+          return { session }
+        }
         if (!place) throw new ContextValidationError('place is required')
-        if (action === 'start') return { ...startContextSession({ place, noise: n }) }
+        if (action === 'start') return { ...startContextSession({ place, noise: n, tags }) }
         if (!startedAt || !endedAt)
           throw new ContextValidationError('startedAt and endedAt are required')
-        return { ...logContextSession({ place, startedAt, endedAt, noise: n }) }
+        return { ...logContextSession({ place, startedAt, endedAt, noise: n, tags }) }
       }),
   ),
   tool(

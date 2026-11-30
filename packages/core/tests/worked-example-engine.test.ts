@@ -262,5 +262,33 @@ describe('Cognitive Load Theory & Worked-Example Fading Engine', () => {
       expect(session.getState().isCompleted).toBe(true)
       expect(session.getState().learnerExpertise).toBeGreaterThan(0.0)
     })
+
+    it('never reports negative hints remaining, rejects "0abc" as a choice, and boosts expertise only after a clean Stage 2+ run', () => {
+      const run = (stage: 1 | 2, missFirst: boolean) => {
+        const sess = new WorkedExampleSession('raft_leader_election', stage, 0.0)
+        if (missFirst) sess.evaluateCurrentStepAnswer('not the step at all')
+        const answers = [
+          'Quorum(Commit) \\cap Quorum(Voters) \\neq \\emptyset',
+          '0',
+          'k',
+          '\\forall T > T_c, \\; Entry(Leader_T, k) = Entry(Leader_{T_c}, k)',
+        ]
+        let last
+        for (const a of answers) last = sess.evaluateCurrentStepAnswer(a)
+        return { sess, last }
+      }
+      const clean = run(2, false)
+      expect(clean.sess.getState().learnerExpertise).toBeCloseTo(0.3)
+      expect(run(1, false).sess.getState().learnerExpertise).toBe(0)
+      expect(run(2, true).sess.getState().learnerExpertise).toBe(0)
+
+      const s = new WorkedExampleSession('raft_leader_election', 2, 0.0)
+      s.useHint()
+      s.useHint()
+      s.useHint()
+      const ok = s.evaluateCurrentStepAnswer('Quorum(Commit) \\cap Quorum(Voters) \\neq \\emptyset')
+      expect(ok.hintsRemaining).toBe(0)
+      expect(s.evaluateCurrentStepAnswer('0abc').isCorrect).toBe(false)
+    })
   })
 })
