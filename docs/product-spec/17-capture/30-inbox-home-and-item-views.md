@@ -92,28 +92,35 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 ### HMS-004 Pull to refresh and sync cues
 
 - **Parent / sub-features:** HMS-001.
-- **What it does:** A refresh action pulls changes and shows result text.
+- **What it does:** Refreshing the inbox list and telling the learner what happened. Main's inbox page has no refresh control at all: the list loads when the page or a tab opens and after each row action, and a failed load is shown as an empty list.
 - **Rules and edge cases:**
-  1. Pull and button both exist.
-  2. Result says updated or nothing new.
-  3. Failure says what failed.
-  4. Offline says offline.
-  5. Reduced motion shows static cue.
-  6. Not required for sync.
-- **Data:** none.
-- **API and events:** none.
-- **UI:** a refresh control.
+  1. Verified (main): the list is one query keyed `['capture-items', tab]` for the four tabs (`new`, `deferred`, `accepted`, `discarded`), fetched from `/api/capture/items?state=<tab>&today=<local date>`; there is no pull gesture, no refresh button and no timer in the page.
+  2. Verified (main): a row action (accept, defer, discard) calls `refresh`, which marks every `capture-items` query stale, so the open tab reloads; the other three tabs reload only when opened (the data library's own stale time and focus refetch settings were not read, unverified).
+  3. Verified (main): the page reads `items.isLoading` and `items.data` only; it never reads `items.isError`, so a failed request falls to the empty state with the words 'Nothing here' and the text about captures showing up in New; a learner with the server down is told there is nothing, which is false.
+  4. Verified (main): the loading state is a skeleton of height 32 shown only on the first load of a tab; a reload with data already on screen shows no cue at all, so a refresh cannot be seen to run or to end.
+  5. Verified (main): the local date is sent as `today` so deferred items return on the learner's day; a refresh after midnight needs a new `today`, and the page computes it inside the query function, so it is correct at each fetch (by reading).
+  6. Rule: the page has a refresh button in the header and, on touch screens, a pull gesture that does the same; both call one function that refetches the open tab and reports one of three results in a status line that is also a live region: 'Updated, 3 new' (the count of ids not on screen before), 'Nothing new' or the failure text.
+  7. Rule: a failed load shows an error callout with the reason class (offline, server error, not signed in) and a Retry button, and keeps the previous list on screen when there was one; it never shows the empty state for an error.
+  8. Rule: offline is detected from the failed request together with `navigator.onLine` being false and says 'You are offline. Showing the last list from HH:MM.'; the list is not blanked.
+  9. Rule: the tab data refetches when the window regains focus after more than 60 seconds and when the learner returns to the tab, so captures made in the HUD or the extension appear without a manual refresh (proposal: 60 s from the capture speed of the HUD).
+  10. Rule: reduced motion shows a static 'Refreshing' text instead of a spinner; with motion the spinner shows only after 300 ms so quick refreshes do not flash.
+  11. Rule: refresh is never required for sync: the list is a view of server data and a refresh changes nothing stored.
+- **Data:** No stored field. The last successful load time per tab is held in memory for the status line.
+- **API and events:** Existing `GET /api/capture/items?state=&today=`; no change. Events (proposal): `inbox.refresh_succeeded` with the count of new items, `inbox.refresh_failed` with the reason class.
+- **UI:** A header refresh button, a status line (live region), an error callout with Retry, a stale time note while offline, and the existing skeleton for first loads.
 - **Repo placement:** `packages/core/src/capture/refresh.ts` (new), tests `packages/core/tests/refresh.test.ts` (new)
 - **Dependencies:** ONM-001
 - **Acceptance:**
-  - [ ] Pull and button.
-  - [ ] Result text.
-  - [ ] Offline text.
-  - [ ] Reduced motion.
-- **Test plan:** UI test.
-- **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
-- **Arabic and RTL:** no direction-specific behavior.
+  - [ ] With the server answering 500, the New tab shows an error callout and Retry, not 'Nothing here'.
+  - [ ] With data on screen and the device offline, the list stays and the note names the last good time.
+  - [ ] A refresh that finds 2 new captures says 'Updated, 2 new'.
+  - [ ] A refresh with no change says 'Nothing new'.
+  - [ ] With reduced motion on, no spinner animates and 'Refreshing' is shown after 300 ms.
+  - [ ] Returning to the window after 61 seconds refetches the open tab.
+- **Test plan:** Tests (web, component with a mocked transport; the repo has no inbox test that was read): `failed_load_shows_empty_state_today` (documents), `failed_load_shows_error_callout_with_retry` (fails today), `retry_refetches_and_clears_error`, `offline_keeps_previous_list_with_time_note`, `refresh_reports_updated_with_count`, `refresh_reports_nothing_new`, `refresh_failure_names_reason_class`, `row_action_invalidates_all_capture_queries`, `other_tabs_reload_when_opened`, `today_param_is_local_date_at_each_fetch`, `no_cue_during_background_reload_today` (documents), `spinner_after_300ms_only`, `reduced_motion_static_refreshing_text`, `focus_after_61s_refetches_and_after_30s_does_not`, `status_line_is_live_region`.
+- **Sources:** `origin/main:apps/web/app/inbox/page.tsx` (279 lines, all read: the `useQuery` for `['capture-items', tab]`, the `refresh` function that calls `invalidateQueries` on `['capture-items']`, the empty state, the undo callout and `localDate`); the checkout of this branch is behind main for this file; none run.
+- **Baseline:** `[~]` the list reloads after row actions and on tab change through query invalidation (read on main); a refresh control, a pull gesture, an error branch, an offline note, a result line, focus refetch and the reduced motion cue are `[ ]`; observed defect by reading: a failed load shows the empty state.
+- **Arabic and RTL:** The status line and callout are right to left aware; the count in 'Updated, 2 new' uses the learner's digit setting; the refresh button sits at the end edge of the header in both directions.
 
 ### HMS-005 Empty inbox state
 
