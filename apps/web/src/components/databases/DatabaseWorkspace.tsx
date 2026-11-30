@@ -172,6 +172,18 @@ export function DatabaseWorkspace() {
       setBusy(false)
     }
   }
+  /** Create a row, optionally already in a group (DBS-331); the title is asked first. */
+  async function addRow(group: { propertyId: string; value: CellValue } | null) {
+    const title = window.prompt(t('database.workspace.rowTitle'))
+    if (title === null) return
+    await action(async () => {
+      await databaseRequest(`databases/${id}/rows`, scope, 'POST', {
+        title,
+        ...(group ? { values: { [group.propertyId]: group.value } } : {}),
+      })
+      setOffset(0)
+    })
+  }
   async function refreshList() {
     const r = await databaseRequest<{ databases: Summary[] }>('databases', scope)
     setCollections(r.databases)
@@ -483,18 +495,7 @@ export function DatabaseWorkspace() {
                 }}
               />
             </label>
-            <button
-              className={control}
-              disabled={busy}
-              onClick={() => {
-                const title = window.prompt(t('database.workspace.rowTitle'))
-                if (title !== null)
-                  void action(async () => {
-                    await databaseRequest(`databases/${id}/rows`, scope, 'POST', { title })
-                    setOffset(0)
-                  })
-              }}
-            >
+            <button className={control} disabled={busy} onClick={() => void addRow(null)}>
               {t('database.workspace.newRow')}
             </button>
           </div>
@@ -681,6 +682,7 @@ export function DatabaseWorkspace() {
                 changed={() => setRevision((r) => r + 1)}
                 selected={selection.ids}
                 selectionLabel={t('database.bulk.selection')}
+                createRow={addRow}
                 selectGroup={(rowIds, checked) => {
                   try {
                     setSelection(selectVisibleRows(selection, rowIds, checked))

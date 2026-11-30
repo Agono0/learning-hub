@@ -20,6 +20,19 @@ export interface BoardDrop {
 }
 
 /**
+ * The cell a row created in a group takes, or null when the group property is
+ * read-only. A new row has nothing yet, so a multi_select group starts with the
+ * one option and the no-value group leaves the property empty.
+ */
+export function groupCellValue(p: DatabaseProperty, key: string | null): BoardDrop | null {
+  if (!isBoardDropTarget(p)) return null
+  if (key === null) return { value: null }
+  if (p.type === 'checkbox') return { value: key === 'true' }
+  if (p.type === 'multi_select') return { value: [key] }
+  return { value: key }
+}
+
+/**
  * The value a row takes in the column whose group key is `key`. The no-value
  * column (key null) clears the property. A multi_select column adds the option
  * and keeps the ones the row already has, so a drag never drops a tag.
@@ -30,14 +43,12 @@ export function boardDropValue(
   row: DatabaseRow,
 ): BoardDrop | null {
   if (!isBoardDropTarget(p)) return null
-  if (key === null) return { value: null }
-  if (p.type === 'checkbox') return { value: key === 'true' }
-  if (p.type === 'multi_select') {
+  if (p.type === 'multi_select' && key !== null) {
     const current = cellValue(row, p)
     const ids = Array.isArray(current) ? current : []
     return { value: ids.includes(key) ? ids : [...ids, key] }
   }
-  return { value: key }
+  return groupCellValue(p, key)
 }
 
 /** The group key a row is in now, for a column picker's current value. */

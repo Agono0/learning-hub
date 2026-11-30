@@ -51,6 +51,15 @@ describe('grouped grid', () => {
     expect(table).toContain('checked={groupRowIds(item.key).every((id) => selected.includes(id))}')
   })
 
+  it('adds a row straight into a group', () => {
+    expect(table).toContain('createRow?: (group: { propertyId: string; value: CellValue } | null)')
+    expect(table).toContain('groupCellValue(groupProperty, key)')
+    expect(table).toContain(
+      'drop.value === null ? null : { propertyId: groupProperty.id, value: drop.value }',
+    )
+    expect(table).toContain("t('database.grid.addRow')")
+  })
+
   it('does not pad rows it is not virtualizing', () => {
     expect(table).toContain('{!groupedRows && before > 0 && (')
     expect(table).toContain('{!groupedRows && after > 0 && (')

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   boardDropValue,
   boardRowKey,
+  groupCellValue,
   isBoardDropTarget,
   type DatabaseProperty,
   type DatabaseRow,
@@ -72,5 +73,23 @@ describe('board drag', () => {
         row({ '00000000000000000000000001': ['b'] }),
       ),
     ).toBe('b')
+  })
+})
+
+describe('group create', () => {
+  it('gives a new row the group value', () => {
+    expect(groupCellValue(property('select', { options }), 'b')).toEqual({ value: 'b' })
+    expect(groupCellValue(property('text'), 'Notes')).toEqual({ value: 'Notes' })
+    expect(groupCellValue(property('checkbox'), 'true')).toEqual({ value: true })
+    expect(groupCellValue(property('multi_select', { options }), 'a')).toEqual({ value: ['a'] })
+  })
+
+  it('leaves the property empty in the no-value group', () => {
+    expect(groupCellValue(property('select', { options }), null)).toEqual({ value: null })
+  })
+
+  it('refuses a group property that is not a value', () => {
+    expect(groupCellValue(property('date'), '2026-11-29')).toBeNull()
+    expect(groupCellValue(property('created_time'), 'x')).toBeNull()
   })
 })

@@ -9,6 +9,8 @@ import {
   gridCopyTsv,
   groupedGridRows,
   groupId,
+  groupCellValue,
+  isBoardDropTarget,
   type DatabaseRow,
   type DatabaseState,
   type QueryResult,
@@ -33,6 +35,7 @@ export function DatabaseTable({
   toggleSelection,
   selectWindow,
   selectGroup,
+  createRow,
   selectionLabel,
   changed,
 }: {
@@ -46,6 +49,8 @@ export function DatabaseTable({
   selectWindow?: (checked: boolean) => void
   /** Select or clear every row of one group (DBS-331). */
   selectGroup?: (rowIds: string[], checked: boolean) => void
+  /** Create a row already in a group (DBS-331); without it the group header has no add button. */
+  createRow?: (group: { propertyId: string; value: CellValue } | null) => Promise<void>
   selectionLabel?: string
   /** Reload the rows after a range paste or fill; without it grid editing is off. */
   changed?: () => void
@@ -86,6 +91,19 @@ export function DatabaseTable({
   const [collapsed, setCollapsed] = useState<string[]>([])
   const groupedRows =
     view.config.groupBy !== null && result.groups.length ? groupedGridRows(result, collapsed) : null
+  const groupProperty = database.properties.find(
+    (p) => p.id === view.config.groupBy && p.deletedAt === null,
+  )
+  const canAddToGroup = Boolean(createRow && groupProperty && isBoardDropTarget(groupProperty))
+  const addToGroup = (key: string | null) => {
+    if (!createRow || !groupProperty) return
+    const drop = groupCellValue(groupProperty, key)
+    // The no-value group needs no value: the new row starts empty.
+    if (drop)
+      void createRow(
+        drop.value === null ? null : { propertyId: groupProperty.id, value: drop.value },
+      )
+  }
   const groupRowIds = (key: string | null) =>
     result.groups.find((group) => group.key === key)?.rowIds ?? []
   const visualRowIds = groupedRows
@@ -438,6 +456,15 @@ export function DatabaseTable({
                           </span>
                           <bdi>{item.label}</bdi> ({item.count})
                         </button>
+                        {canAddToGroup && (
+                          <button
+                            type="button"
+                            className="ms-2 min-h-11 rounded border border-neutral-300 px-2 py-1 text-xs dark:border-neutral-600"
+                            onClick={() => addToGroup(item.key)}
+                          >
+                            {t('database.grid.addRow')}
+                          </button>
+                        )}
                       </th>
                     </tr>
                   ) : (
