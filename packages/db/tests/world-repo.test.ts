@@ -2,6 +2,7 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { coinTransactionReasonSchema } from '@learning-hub/core/world'
 import { initDb, setDb, type LearningHubDB } from '../src/index'
 import { revlog } from '../src/schema'
 import {
@@ -13,6 +14,7 @@ import {
   PURCHASABLE_CATEGORIES,
   resolvePayableReview,
   countForestPlots,
+  COIN_REASONS,
   getMarketCatalog,
   InsufficientCoinsError,
   getUserAvatar,
@@ -349,11 +351,18 @@ describe('3D World & Economy Repositories', () => {
   it('pressing buy twice charges once (MKT-38701)', () => {
     const userId = 'twice-user-' + Math.random().toString(36).slice(2)
     const item = getMarketCatalog().find((c) => c.category === 'accessory' && c.priceCoins > 0)!
-    recordCoinTransaction({ userId, amount: item.priceCoins * 3, reason: 'test_grant' })
+    recordCoinTransaction({ userId, amount: item.priceCoins * 3, reason: 'welcome_bonus' })
     purchaseMarketItem(item.id, userId)
     const after = getCoinBalance(userId)
     expect(() => purchaseMarketItem(item.id, userId)).toThrow('already unlocked')
     expect(getCoinBalance(userId)).toBe(after)
     expect(getUserAvatar(userId).unlockedItems.filter((x) => x === item.id)).toHaveLength(1)
+  })
+
+  it('the ledger reason list matches the core schema and refuses others (MKT-39203)', () => {
+    expect([...COIN_REASONS]).toEqual([...coinTransactionReasonSchema.options])
+    expect(() => recordCoinTransaction({ amount: 1, reason: 'made_up' })).toThrow(
+      'Unknown coin reason',
+    )
   })
 })

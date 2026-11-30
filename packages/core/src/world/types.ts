@@ -67,6 +67,7 @@ export const coinTransactionReasonSchema = z.enum([
   'market_purchase',
   'daily_study_goal',
   'welcome_bonus',
+  'arena_session',
 ])
 export type CoinTransactionReason = z.infer<typeof coinTransactionReasonSchema>
 
