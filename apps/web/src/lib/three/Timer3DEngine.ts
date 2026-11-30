@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { calculateHourglassProgress } from '@learning-hub/core/world'
 import { createLowPolyTree } from './LowPolyTree'
+import { disposeObject3D } from './dispose-object'
 
 export interface Timer3DInstance {
   group: THREE.Group
@@ -19,13 +20,17 @@ export function createTreeTimer(treeType = 'tree_oak'): Timer3DInstance {
   let lastProgress = -1
 
   function rebuild(p: number) {
+    // Carry the turn over so a rebuild does not snap the tree back to its start angle.
+    const turn = currentTree ? currentTree.rotation.y : 0
     if (currentTree) {
       root.remove(currentTree)
+      disposeObject3D(currentTree)
     }
     currentTree = createLowPolyTree({
       type: treeType,
       growthProgress: p,
     })
+    currentTree.rotation.y = turn
     root.add(currentTree)
   }
 
@@ -45,7 +50,13 @@ export function createTreeTimer(treeType = 'tree_oak'): Timer3DInstance {
         currentTree.rotation.y += deltaSeconds * 0.15
       }
     },
-    dispose: () => {},
+    dispose: () => {
+      if (currentTree) {
+        root.remove(currentTree)
+        disposeObject3D(currentTree)
+        currentTree = null
+      }
+    },
   }
 }
 
