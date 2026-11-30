@@ -1,0 +1,99 @@
+/**
+ * /api/curriculum/enrolments: enrolling in a course and who may open it (spec LMS-083). Only a
+ * published course enrols; the rule is open, by invite or by teacher approval and the page states
+ * which before the learner acts. Leaving keeps progress readable for 90 days, an archived course
+ * keeps progress readable and opens no new lesson, and no step here charges anything.
+ */
+import { z } from 'zod'
+import {
+  approveEnrolment,
+  archiveCourse,
+  courseEnrolmentView,
+  enrolInCourse,
+  leaveCourse,
+  listCourseEnrolments,
+  listEnrolableCourses,
+  listLearnerCourses,
+  publishCourse,
+  setCourseEnrolmentMode,
+} from '@learning-hub/db'
+import { readJson, withRoute } from '@/lib/api'
+
+/** This app is single-user: the learner is the local account. */
+const LEARNER = 'default'
+const courseId = z.number().int().positive()
+
+const bodySchema = z.discriminatedUnion('action', [
+  z.object({ action: z.literal('enrol'), courseId, invited: z.boolean().optional() }),
+  z.object({ action: z.literal('leave'), courseId }),
+  z.object({ action: z.literal('approve'), courseId, userId: z.string().trim().min(1) }),
+  z.object({ action: z.literal('mode'), courseId, mode: z.enum(['open', 'invite', 'approval']) }),
+  z.object({ action: z.literal('publish'), courseId }),
+  z.object({ action: z.literal('archive'), courseId }),
+])
+
+const STATUS: Record<string, number> = {
+  unknown_course: 404,
+  not_published: 409,
+  archived: 409,
+  invite_required: 403,
+  already_enrolled: 409,
+  already_requested: 409,
+  not_active: 409,
+  not_requested: 409,
+}
+
+export const GET = withRoute(async (req: Request) => {
+  const url = new URL(req.url)
+  const raw = url.searchParams.get('courseId')
+  const now = Date.now()
+  if (raw === null) {
+    if (url.searchParams.get('browse') === '1') {
+      return Response.json({ ok: true, courses: listEnrolableCourses() })
+    }
+    return Response.json({ ok: true, courses: listLearnerCourses(LEARNER, now) })
+  }
+  const id = Number(raw)
+  if (!Number.isInteger(id) || id <= 0) {
+    return Response.json({ ok: false, error: 'pass courseId' }, { status: 400 })
+  }
+  const view = courseEnrolmentView(id, LEARNER, now)
+  if (!view) return Response.json({ ok: false, error: 'unknown_course' }, { status: 404 })
+  return Response.json({ ok: true, view, learners: listCourseEnrolments(id) })
+})
+
+export const POST = withRoute(async (req: Request) => {
+  const body = await readJson(req, bodySchema)
+  const now = Date.now()
+  const fail = (code: string) =>
+    Response.json({ ok: false, error: code }, { status: STATUS[code] ?? 400 })
+  switch (body.action) {
+    case 'enrol': {
+      const res = enrolInCourse(
+        { courseId: body.courseId, userId: LEARNER, invited: body.invited },
+        now,
+      )
+      return res.ok ? Response.json(res) : fail(res.error.code)
+    }
+    case 'leave': {
+      const res = leaveCourse({ courseId: body.courseId, userId: LEARNER }, now)
+      return res.ok ? Response.json(res) : fail(res.error.code)
+    }
+    case 'approve': {
+      const res = approveEnrolment({ courseId: body.courseId, userId: body.userId }, now)
+      return res.ok ? Response.json(res) : fail(res.error.code)
+    }
+    case 'mode':
+      return setCourseEnrolmentMode(body.courseId, body.mode)
+        ? Response.json({ ok: true, mode: body.mode })
+        : fail('unknown_course')
+    case 'publish':
+      return publishCourse(body.courseId, now)
+        ? Response.json({ ok: true, publishedAt: now })
+        : fail('unknown_course')
+    case 'archive':
+      return archiveCourse(body.courseId, now)
+        ? Response.json({ ok: true, archivedAt: now })
+        : fail('unknown_course')
+  }
+})
