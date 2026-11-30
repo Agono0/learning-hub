@@ -354,6 +354,12 @@ export const en: Record<string, string> = {
   'designer.quote.help':
     'A quotation holds text you wrote. The app adds no source, date or author.',
   'designer.quote.label': 'Quotation',
+  'designer.date.label': 'Date',
+  'designer.date.pick': 'Choose a day',
+  'designer.date.prevMonth': 'Previous month',
+  'designer.date.nextMonth': 'Next month',
+  'designer.date.help':
+    'A date block holds one day and nothing else: it never repeats, never reminds you and never reaches a calendar.',
   'designer.settings.undoReset': 'Undo reset',
   'designer.validation.type': 'That is not a valid value. Type a correct one.',
   'designer.validation.choice': 'Choose one of the listed options.',
@@ -713,6 +719,12 @@ export const ar: Record<string, string> = {
   'designer.accent.slate': 'رمادي مزرق',
   'designer.quote.help': 'يحمل الاقتباس نصًا كتبته أنت. ولا يضيف التطبيق مصدرًا أو تاريخًا أو مؤلفًا.',
   'designer.quote.label': 'اقتباس',
+  'designer.date.label': 'تاريخ',
+  'designer.date.pick': 'اختر يومًا',
+  'designer.date.prevMonth': 'الشهر السابق',
+  'designer.date.nextMonth': 'الشهر التالي',
+  'designer.date.help':
+    'يحمل مربع التاريخ يومًا واحدًا ولا شيء غيره: لا يتكرر ولا يذكّرك ولا يصل إلى تقويم.',
   'designer.settings.undoReset': 'تراجع عن الإعادة',
   'designer.validation.type': 'هذه ليست قيمة صالحة. اكتب قيمة صحيحة.',
   'designer.validation.choice': 'اختر أحد الخيارات المدرجة.',
