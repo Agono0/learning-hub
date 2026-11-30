@@ -193,13 +193,13 @@ export const MIGRATIONS: readonly Migration[] = [
   automationsMigration,
   webhooksMigration,
   apiKeysMigration,
+  automationHealthMigration,
   courseDependenciesMigration,
   guildInvitesMigration,
   studyBuddiesMigration,
   guildMutesMigration,
   sharedDecksMigration,
   tutorAvailabilityMigration,
-  automationHealthMigration,
   spatialAttemptsMigration,
   dualCodingSketchesMigration,
   safeguardingMigration,
@@ -224,6 +224,7 @@ export const MIGRATIONS: readonly Migration[] = [
   courseGradingMigration,
   courseMarkScalesMigration,
   courseModerationMigration,
+
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
