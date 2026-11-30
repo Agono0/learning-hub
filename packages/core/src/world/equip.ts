@@ -53,3 +53,61 @@ export function ownedItemNote(category: string): string | null {
   if (category === 'timer_theme') return 'Pick it under Timer theme.'
   return null
 }
+
+export interface AvatarPatch {
+  characterId?: string
+  equippedHead?: string | null
+  equippedHand?: string | null
+  equippedCompanion?: string | null
+  equippedSkin?: string
+}
+
+export interface AvatarUnlocks {
+  unlockedCharacters: readonly string[]
+  unlockedItems: readonly string[]
+}
+
+/** The skin every avatar starts with and may always wear. */
+export const DEFAULT_SKIN = 'default'
+
+/**
+ * One plain refusal for an avatar patch, or null when it may be written (spec 07/MKT-39000,
+ * 39001, 39002). An empty string is refused (null empties a slot); a skin must be the default
+ * or an owned catalog skin, and the catalog has no skin category yet, so only the default passes.
+ */
+export function avatarPatchError(
+  body: AvatarPatch,
+  current: AvatarUnlocks,
+  catalog: readonly EquipCatalogItem[],
+): string | null {
+  for (const key of [
+    'characterId',
+    'equippedHead',
+    'equippedHand',
+    'equippedCompanion',
+    'equippedSkin',
+  ] as const) {
+    if (body[key] === '') return `${key} cannot be empty. Send null to empty a slot.`
+  }
+  if (body.characterId && !current.unlockedCharacters.includes(body.characterId)) {
+    return `Character ${body.characterId} is not unlocked`
+  }
+  for (const [value, label] of [
+    [body.equippedHead, 'Accessory'],
+    [body.equippedHand, 'Accessory'],
+    [body.equippedCompanion, 'Companion'],
+  ] as const) {
+    if (value && !current.unlockedItems.includes(value)) return `${label} ${value} is not unlocked`
+  }
+  if (body.equippedSkin && body.equippedSkin !== DEFAULT_SKIN) {
+    const skin = catalog.find((i) => i.id === body.equippedSkin)
+    if (!skin || !current.unlockedItems.includes(skin.id)) {
+      return `Skin ${body.equippedSkin} is not available`
+    }
+  }
+  return (
+    equipSlotError('head', body.equippedHead, catalog) ??
+    equipSlotError('hand', body.equippedHand, catalog) ??
+    equipSlotError('companion', body.equippedCompanion, catalog)
+  )
+}

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  avatarPatchError,
   DEFAULT_MARKET_CATALOG,
   equipSlotError,
   isEquippableCategory,
@@ -49,5 +50,43 @@ describe('equippable categories (spec 07/MKT-38900)', () => {
         true,
       )
     }
+  })
+})
+
+describe('avatarPatchError (spec 07/MKT-39001, 39002)', () => {
+  const owned = {
+    unlockedCharacters: ['char_apprentice'],
+    unlockedItems: ['head_straw_hat', 'comp_fox'],
+  }
+  it('refuses an empty string for every field', () => {
+    for (const key of [
+      'characterId',
+      'equippedHead',
+      'equippedHand',
+      'equippedCompanion',
+      'equippedSkin',
+    ]) {
+      expect(avatarPatchError({ [key]: '' }, owned, DEFAULT_MARKET_CATALOG)).toContain(
+        'cannot be empty',
+      )
+    }
+  })
+  it('lets null empty a slot and an omitted field stay', () => {
+    expect(avatarPatchError({ equippedHead: null }, owned, DEFAULT_MARKET_CATALOG)).toBeNull()
+    expect(avatarPatchError({}, owned, DEFAULT_MARKET_CATALOG)).toBeNull()
+  })
+  it('allows the default skin and refuses a made-up one', () => {
+    expect(avatarPatchError({ equippedSkin: 'default' }, owned, DEFAULT_MARKET_CATALOG)).toBeNull()
+    expect(avatarPatchError({ equippedSkin: 'golden' }, owned, DEFAULT_MARKET_CATALOG)).toContain(
+      'not available',
+    )
+  })
+  it('keeps the unlock and slot refusals', () => {
+    expect(
+      avatarPatchError({ equippedHead: 'head_wizard_hat' }, owned, DEFAULT_MARKET_CATALOG),
+    ).toContain('not unlocked')
+    expect(
+      avatarPatchError({ equippedHand: 'head_straw_hat' }, owned, DEFAULT_MARKET_CATALOG),
+    ).toContain('hand slot')
   })
 })

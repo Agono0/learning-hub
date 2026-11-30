@@ -167,6 +167,7 @@ export default function WorldPage() {
   const palette = usePalette()
   const isEInk = useEInk()
   const [sceneOnEInk, setSceneOnEInk] = useState(false)
+  const [buying, setBuying] = useState<string | null>(null)
 
   useEffect(() => {
     if (activeTab === 'world') {
@@ -334,6 +335,9 @@ export default function WorldPage() {
   }
 
   async function handlePurchase(itemId: string) {
+    // One press at a time per item: the button is off while a purchase is in flight (MKT-38701).
+    if (buying === itemId) return
+    setBuying(itemId)
     try {
       const res = await apiSend<{
         ok: boolean
@@ -355,6 +359,8 @@ export default function WorldPage() {
         description: plainFailureReason(err),
         tone: 'danger',
       })
+    } finally {
+      setBuying(null)
     }
   }
 
@@ -898,11 +904,13 @@ export default function WorldPage() {
                             )
                           ) : (
                             <button
-                              disabled={!canAfford}
+                              disabled={!canAfford || buying === item.id}
                               onClick={() => handlePurchase(item.id)}
                               className="btn rounded-lg bg-amber-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-amber-500 disabled:opacity-50"
                             >
-                              Buy
+                              {canAfford
+                                ? 'Buy'
+                                : `Need ${item.priceCoins - (worldState?.balance ?? 0)} more`}
                             </button>
                           )}
                         </div>
@@ -955,7 +963,14 @@ export default function WorldPage() {
         onTreeTintChange={handleTreeTint}
         equippable={previewItem ? isEquippableCategory(previewItem.category) : true}
         ownedNote={previewItem ? ownedItemNote(previewItem.category) : null}
-        canAfford={previewItem ? (worldState?.balance ?? 0) >= previewItem.priceCoins : false}
+        canAfford={
+          previewItem
+            ? (worldState?.balance ?? 0) >= previewItem.priceCoins && buying === null
+            : false
+        }
+        shortfall={
+          previewItem ? Math.max(0, previewItem.priceCoins - (worldState?.balance ?? 0)) : 0
+        }
         onBuy={(itemId) => handlePurchase(itemId)}
         onEquip={(itemId) => {
           const item = catalog.find((c) => c.id === itemId)

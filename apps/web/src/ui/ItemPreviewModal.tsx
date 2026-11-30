@@ -33,6 +33,8 @@ export interface ItemPreviewModalProps {
   /** Called with a tint from TREE_TINTS when the reader picks one. */
   onTreeTintChange?: (hex: string) => void
   canAfford: boolean
+  /** Coins still missing for this item; shown instead of a bare "not enough". */
+  shortfall?: number
   onBuy: (itemId: string) => void
   onEquip: (itemId: string) => void
 }
@@ -58,6 +60,7 @@ export function ItemPreviewModal({
   treeTint = '',
   onTreeTintChange,
   canAfford,
+  shortfall = 0,
   onBuy,
   onEquip,
 }: ItemPreviewModalProps) {
@@ -208,7 +211,11 @@ export function ItemPreviewModal({
                 onClick={() => onBuy(item.id)}
                 className="btn text-xs bg-amber-600 hover:bg-amber-500 text-white font-medium px-4 py-2 rounded-xl disabled:opacity-50"
               >
-                {canAfford ? `Buy for ${item.priceCoins}` : 'Not enough coins'}
+                {canAfford
+                  ? `Buy for ${item.priceCoins}`
+                  : shortfall > 0
+                    ? `Need ${shortfall} more coins`
+                    : 'Please wait'}
               </button>
             )}
           </div>

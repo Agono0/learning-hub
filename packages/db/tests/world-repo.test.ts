@@ -14,6 +14,7 @@ import {
   resolvePayableReview,
   countForestPlots,
   getMarketCatalog,
+  InsufficientCoinsError,
   getUserAvatar,
   getWorldSettings,
   purchaseMarketItem,
@@ -327,5 +328,32 @@ describe('3D World & Economy Repositories', () => {
     const userId = 'tint-user-' + Math.random().toString(36).slice(2)
     expect(getWorldSettings(userId).treeTint).toBe('')
     expect(updateWorldSettings(userId, { treeTint: '#e8909c' }).treeTint).toBe('#e8909c')
+  })
+
+  it('a purchase short of coins throws the numbers as data and writes nothing (MKT-38702)', () => {
+    const userId = 'poor-user-' + Math.random().toString(36).slice(2)
+    const item = getMarketCatalog().find((c) => c.category === 'accessory' && c.priceCoins > 0)!
+    try {
+      purchaseMarketItem(item.id, userId)
+      throw new Error('should have refused')
+    } catch (err) {
+      expect(err).toBeInstanceOf(InsufficientCoinsError)
+      const e = err as InsufficientCoinsError
+      expect(e.balance).toBe(0)
+      expect(e.required).toBe(item.priceCoins)
+      expect(e.shortfall).toBe(item.priceCoins)
+    }
+    expect(getUserAvatar(userId).unlockedItems).not.toContain(item.id)
+    expect(getCoinBalance(userId)).toBe(0)
+  })
+  it('pressing buy twice charges once (MKT-38701)', () => {
+    const userId = 'twice-user-' + Math.random().toString(36).slice(2)
+    const item = getMarketCatalog().find((c) => c.category === 'accessory' && c.priceCoins > 0)!
+    recordCoinTransaction({ userId, amount: item.priceCoins * 3, reason: 'test_grant' })
+    purchaseMarketItem(item.id, userId)
+    const after = getCoinBalance(userId)
+    expect(() => purchaseMarketItem(item.id, userId)).toThrow('already unlocked')
+    expect(getCoinBalance(userId)).toBe(after)
+    expect(getUserAvatar(userId).unlockedItems.filter((x) => x === item.id)).toHaveLength(1)
   })
 })
