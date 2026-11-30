@@ -32,6 +32,7 @@ export function DatabaseTable({
   selected = [],
   toggleSelection,
   selectWindow,
+  selectGroup,
   selectionLabel,
   changed,
 }: {
@@ -43,6 +44,8 @@ export function DatabaseTable({
   selected?: string[]
   toggleSelection?: (id: string, range: boolean) => void
   selectWindow?: (checked: boolean) => void
+  /** Select or clear every row of one group (DBS-331). */
+  selectGroup?: (rowIds: string[], checked: boolean) => void
   selectionLabel?: string
   /** Reload the rows after a range paste or fill; without it grid editing is off. */
   changed?: () => void
@@ -83,6 +86,8 @@ export function DatabaseTable({
   const [collapsed, setCollapsed] = useState<string[]>([])
   const groupedRows =
     view.config.groupBy !== null && result.groups.length ? groupedGridRows(result, collapsed) : null
+  const groupRowIds = (key: string | null) =>
+    result.groups.find((group) => group.key === key)?.rowIds ?? []
   const visualRowIds = groupedRows
     ? groupedRows.flatMap((item) => (item.kind === 'row' ? [item.row.id] : []))
     : result.rows.map((r) => r.id)
@@ -407,6 +412,15 @@ export function DatabaseTable({
                         colSpan={columns.length + 1}
                         className="border-b border-neutral-200 px-2 text-start dark:border-neutral-700"
                       >
+                        {selectGroup && selectionLabel && item.count > 0 && (
+                          <input
+                            type="checkbox"
+                            className="me-2 h-5 w-5 align-middle"
+                            aria-label={`${selectionLabel}: ${item.label}`}
+                            checked={groupRowIds(item.key).every((id) => selected.includes(id))}
+                            onChange={(e) => selectGroup(groupRowIds(item.key), e.target.checked)}
+                          />
+                        )}
                         <button
                           type="button"
                           aria-expanded={!collapsed.includes(groupId(item.key))}

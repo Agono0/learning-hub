@@ -681,6 +681,13 @@ export function DatabaseWorkspace() {
                 changed={() => setRevision((r) => r + 1)}
                 selected={selection.ids}
                 selectionLabel={t('database.bulk.selection')}
+                selectGroup={(rowIds, checked) => {
+                  try {
+                    setSelection(selectVisibleRows(selection, rowIds, checked))
+                  } catch {
+                    setError(t('database.bulk.limit'))
+                  }
+                }}
                 selectWindow={(checked) => {
                   try {
                     setSelection(

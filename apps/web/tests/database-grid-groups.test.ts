@@ -43,6 +43,14 @@ describe('grouped grid', () => {
     expect(table).toContain('nextGridCell(\n      visualRowIds,')
   })
 
+  it('selects a whole group from its header', () => {
+    expect(table).toContain('selectGroup?: (rowIds: string[], checked: boolean) => void')
+    expect(table).toContain(
+      'onChange={(e) => selectGroup(groupRowIds(item.key), e.target.checked)}',
+    )
+    expect(table).toContain('checked={groupRowIds(item.key).every((id) => selected.includes(id))}')
+  })
+
   it('does not pad rows it is not virtualizing', () => {
     expect(table).toContain('{!groupedRows && before > 0 && (')
     expect(table).toContain('{!groupedRows && after > 0 && (')
