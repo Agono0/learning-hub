@@ -1,0 +1,56 @@
+/** Server render and helpers for the gradebook panel. */
+import React from 'react'
+import { renderToString } from 'react-dom/server'
+import { describe, expect, it } from 'vitest'
+import { createTranslator } from '@learning-hub/core/i18n/index'
+import {
+  CourseGradebookPanel,
+  WeightsLine,
+  gradebookErrorKey,
+  type GradebookView,
+} from '../src/components/CourseGradebookPanel'
+
+const html = (el: React.ReactElement) => renderToString(el).replace(/<!-- -->/g, '')
+const t = createTranslator('en')
+const view: GradebookView = {
+  courseId: 1,
+  categories: [
+    { id: '1', label: 'Exercises', weight: 30 },
+    { id: '2', label: 'Exam', weight: 30 },
+  ],
+  periods: [],
+  items: [],
+  missing: 'skip',
+  weights: 60,
+  warning: 'The weights add up to 60, not 100.',
+  total: { percent: 84, categories: [], uncategorised: null, warning: null },
+  history: [],
+}
+
+describe('gradebookErrorKey', () => {
+  it('maps each refusal and falls back plainly', () => {
+    expect(gradebookErrorKey('periods_overlap')).toBe('l9.gb.err.overlap')
+    expect(gradebookErrorKey('bad_rule')).toBe('l9.gb.err.rule')
+    expect(gradebookErrorKey(undefined)).toBe('l9.gb.err.generic')
+  })
+})
+
+describe('WeightsLine', () => {
+  it('states the sum and the rule the total still uses', () => {
+    const out = html(React.createElement(WeightsLine, { view }))
+    expect(out).toContain(t.t('l9.gb.weights'))
+    expect(out).toContain('60')
+    expect(out).toContain('not 100')
+  })
+})
+
+describe('CourseGradebookPanel', () => {
+  it('renders nothing without a course, and mirrors in Arabic', () => {
+    expect(html(React.createElement(CourseGradebookPanel, { courseId: null }))).toBe('')
+    const en = html(React.createElement(CourseGradebookPanel, { courseId: 1 }))
+    expect(en).toContain(t.t('l9.gb.loading'))
+    expect(en).toContain(t.t('l9.gb.intro'))
+    const ar = html(React.createElement(CourseGradebookPanel, { courseId: 1, locale: 'ar' }))
+    expect(ar).toContain('dir="rtl"')
+  })
+})

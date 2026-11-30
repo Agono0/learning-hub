@@ -106,6 +106,7 @@ import { courseMarkScalesMigration } from './170-course-mark-scales'
 import { courseModerationMigration } from './171-course-moderation'
 import { coursePassThresholdMigration } from './172-course-pass-threshold'
 import { markCorrectionsMigration } from './173-mark-corrections'
+import { courseGradebookMigration } from './174-course-gradebook'
 import type { Migration } from './runner'
 import { plansUsageMigration } from './042-plans-usage'
 import { planLifecycleMigration } from './043-plan-lifecycle'
@@ -228,6 +229,7 @@ export const MIGRATIONS: readonly Migration[] = [
   courseModerationMigration,
   coursePassThresholdMigration,
   markCorrectionsMigration,
+  courseGradebookMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

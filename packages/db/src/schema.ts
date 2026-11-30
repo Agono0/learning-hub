@@ -5613,3 +5613,75 @@ export const markCorrections = table(
   (t) => [index('mark_corrections_submission_idx').on(t.submissionId, t.at)],
 )
 export type MarkCorrectionRow = typeof markCorrections.$inferSelect
+
+/** A gradebook category with its weight (LMS-008). Weights are stated, never assumed. */
+export const gradeCategories = table(
+  'grade_categories',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    courseId: integer('course_id').notNull(),
+    label: text('label').notNull(),
+    weight: real('weight').notNull().default(0),
+    sortOrder: integer('sort_order').notNull().default(0),
+  },
+  (t) => [index('grade_categories_course_idx').on(t.courseId, t.sortOrder)],
+)
+export type GradeCategoryRow = typeof gradeCategories.$inferSelect
+
+/** A grading period: an item inside the window counts, one outside does not (LMS-008). */
+export const gradePeriods = table(
+  'grade_periods',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    courseId: integer('course_id').notNull(),
+    label: text('label').notNull(),
+    fromAt: integer('from_at').notNull(),
+    toAt: integer('to_at').notNull(),
+  },
+  (t) => [index('grade_periods_course_idx').on(t.courseId, t.fromAt)],
+)
+export type GradePeriodRow = typeof gradePeriods.$inferSelect
+
+/** Which category and period an assignment sits in, and whether it counts at all (LMS-008). */
+export const gradeItems = table(
+  'grade_items',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    courseId: integer('course_id').notNull(),
+    assignmentId: integer('assignment_id').references(() => assignments.id, {
+      onDelete: 'cascade',
+    }),
+    categoryId: text('category_id'),
+    periodId: text('period_id'),
+    excluded: integer('excluded', { mode: 'boolean' }).notNull().default(false),
+  },
+  (t) => [uniqueIndex('grade_items_assignment_idx').on(t.assignmentId)],
+)
+export type GradeItemRow = typeof gradeItems.$inferSelect
+
+/** The missing grade rule per course: skip by default, or count as zero (LMS-008). */
+export const gradebookSettings = table(
+  'gradebook_settings',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    courseId: integer('course_id').notNull(),
+    missingRule: text('missing_rule').notNull().default('skip'),
+  },
+  (t) => [uniqueIndex('gradebook_settings_course_idx').on(t.courseId)],
+)
+export type GradebookSettingsRow = typeof gradebookSettings.$inferSelect
+
+/** Every gradebook change with who made it: a weight change is never silent (LMS-008). */
+export const gradeHistory = table(
+  'grade_history',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    courseId: integer('course_id').notNull(),
+    action: text('action').notNull(),
+    detail: text('detail').notNull().default(''),
+    actorId: text('actor_id').notNull(),
+    at: integer('at').notNull(),
+  },
+  (t) => [index('grade_history_course_idx').on(t.courseId, t.at)],
+)
+export type GradeHistoryRow = typeof gradeHistory.$inferSelect
