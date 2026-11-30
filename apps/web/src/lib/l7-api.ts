@@ -159,7 +159,21 @@ export interface NoticeView {
   createdAt: number
 }
 
+export interface DateSourceView {
+  id: string
+  title: string
+  zone: string
+  fields: { id: string; label: string }[]
+}
+export interface UpcomingView {
+  zone: string | null
+  fires: { rowId: string; day: string; at: number }[]
+}
+
 export const l7 = {
+  dateSources: () =>
+    call<{ sources: DateSourceView[] }>(`automations/date-sources?${ws}`).then((r) => r.sources),
+  upcoming: (id: string) => call<UpcomingView>(`automations/${id}/upcoming?${ws}`),
   automationIndex: () =>
     call<{ rules: IndexRuleView[] }>(`automation-index?${ws}`).then((r) => r.rules),
   notices: () =>
