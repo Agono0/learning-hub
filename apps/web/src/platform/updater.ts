@@ -22,6 +22,8 @@
  *   promotes it. Served via custom `"tauri"` scheme protocol so the webview
  *   origin remains `tauri://localhost` and OPFS data stays intact.
  */
+import { classifyUpdateError, type UpdateFailureKind } from '@/platform/update-errors'
+import { appLog } from '@/lib/log'
 import { isTauri } from '@/lib/transport'
 import { getDeviceIdentity } from '@/lib/device'
 import { sideloadSupported } from '@/platform/sideload'
@@ -140,6 +142,7 @@ export interface WindowsUpdateProgress {
  */
 export async function installWindowsUpdate(
   onProgress?: (progress: WindowsUpdateProgress) => void,
+  onFailure?: (kind: UpdateFailureKind) => void,
 ): Promise<WindowsUpdateResult> {
   if (!isTauri || getDeviceIdentity().platform !== 'windows') return 'unsupported'
   try {
@@ -162,6 +165,9 @@ export async function installWindowsUpdate(
     return 'installed'
   } catch (err) {
     void reportError(err, { action: 'install_windows_update' })
+    const kind = classifyUpdateError(err)
+    appLog.warn('update.windows', 'log.update_failed', { kind })
+    onFailure?.(kind)
     return 'failed'
   }
 }

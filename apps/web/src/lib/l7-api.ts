@@ -201,7 +201,21 @@ export interface NoticeView {
 const bq = (w: string, a: string) =>
   `workspaceId=${encodeURIComponent(w)}&actorId=${encodeURIComponent(a)}`
 
+export interface DateSourceView {
+  id: string
+  title: string
+  zone: string
+  fields: { id: string; label: string }[]
+}
+export interface UpcomingView {
+  zone: string | null
+  fires: { rowId: string; day: string; at: number }[]
+}
+
 export const l7 = {
+  dateSources: () =>
+    call<{ sources: DateSourceView[] }>(`automations/date-sources?${ws}`).then((r) => r.sources),
+  upcoming: (id: string) => call<UpcomingView>(`automations/${id}/upcoming?${ws}`),
   bundles: (w: string, a: string) =>
     call<{ bundles: BundleView[] }>(`admin/export-bundles?${bq(w, a)}`).then((r) => r.bundles),
   createBundle: (w: string, a: string) =>

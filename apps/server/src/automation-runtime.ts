@@ -29,6 +29,7 @@ import {
   publishEvent,
   retryDeliveries,
   retryDueRuns,
+  tickDateWatchers,
   tickSchedules,
   type Sender,
 } from '@learning-hub/db'
@@ -117,6 +118,9 @@ export function setupAutomations(
   const sweep = setInterval(() => {
     void tickSchedules({ executor }).catch((e) =>
       console.error('[automations] schedule tick failed:', e),
+    )
+    void tickDateWatchers({ executor }).catch((e) =>
+      console.error('[automations] date watcher tick failed:', e),
     )
     // Scheduled owner exports (SCX-003): due slots build a bundle, failures pause the schedule.
     try {
