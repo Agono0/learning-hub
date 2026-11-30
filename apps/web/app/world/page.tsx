@@ -572,7 +572,7 @@ export default function WorldPage() {
             />
 
             {/* In-Canvas Top Overlay Controls */}
-            <div className="absolute top-4 left-4 right-4 flex items-center justify-between pointer-events-none">
+            <div className="absolute top-4 start-4 end-4 flex items-center justify-between pointer-events-none">
               <div className="flex items-center gap-2 pointer-events-auto bg-slate-900/80 backdrop-blur-md px-3 py-1.5 rounded-xl border border-slate-700/50 text-xs text-slate-300">
                 <Compass className="w-4 h-4 text-status-success-text" />
                 <span className="capitalize">{viewMode.replace('_', ' ')} Mode</span>
@@ -586,9 +586,9 @@ export default function WorldPage() {
                   className="btn-ghost !text-slate-100 bg-slate-900/80 backdrop-blur-md border border-slate-700/50 text-xs px-2.5 py-1.5 flex items-center rounded-lg"
                 >
                   {viewMode === 'diorama' ? (
-                    <Maximize2 className="w-3.5 h-3.5 mr-1" />
+                    <Maximize2 className="w-3.5 h-3.5 me-1" />
                   ) : (
-                    <Minimize2 className="w-3.5 h-3.5 mr-1" />
+                    <Minimize2 className="w-3.5 h-3.5 me-1" />
                   )}
                   {viewMode === 'diorama' ? 'Third-Person (WASD)' : 'Orbit Diorama'}
                 </button>
@@ -615,7 +615,7 @@ export default function WorldPage() {
             </div>
 
             {/* In-Canvas Bottom Floating HUD */}
-            <div className="absolute bottom-4 left-4 right-4 pointer-events-none flex justify-center">
+            <div className="absolute bottom-4 start-4 end-4 pointer-events-none flex justify-center">
               <div className="pointer-events-auto flex items-center gap-4 bg-slate-900/90 backdrop-blur-md px-6 py-3 rounded-2xl border border-slate-700/60 shadow-xl">
                 <div className="text-3xl font-mono font-bold tracking-wider text-status-success-text">
                   {formatTime(secondsLeft)}
@@ -627,14 +627,14 @@ export default function WorldPage() {
                       onClick={handleStartTimer}
                       className="btn bg-emerald-600 hover:bg-emerald-500 text-white font-medium text-xs px-3 py-2 flex items-center gap-1 rounded-lg"
                     >
-                      <Play className="w-4 h-4 mr-1.5" /> Start
+                      <Play className="w-4 h-4 me-1.5" /> Start
                     </button>
                   ) : (
                     <button
                       onClick={handlePauseTimer}
                       className="btn-ghost border border-amber-500/50 text-status-warning-text text-xs px-3 py-2 flex items-center gap-1 rounded-lg"
                     >
-                      <Pause className="w-4 h-4 mr-1.5" /> Pause
+                      <Pause className="w-4 h-4 me-1.5" /> Pause
                     </button>
                   )}
                   <IconButton
@@ -775,7 +775,7 @@ export default function WorldPage() {
                   className="btn-ghost w-full rounded-lg border border-(--glass-border) py-2 mt-2 text-xs"
                   onClick={() => setActiveTab('market')}
                 >
-                  <ShoppingBag className="w-3.5 h-3.5 mr-1.5" /> Open Marketplace
+                  <ShoppingBag className="w-3.5 h-3.5 me-1.5" /> Open Marketplace
                 </button>
               </div>
             </Panel>
@@ -823,10 +823,10 @@ export default function WorldPage() {
                       aria-label={`Preview ${item.name} in 3D`}
                     >
                       <Icon className="w-10 h-10 opacity-70 group-hover:scale-110 transition-transform" />
-                      <span className="absolute bottom-2 right-2 rounded bg-slate-950/60 px-1.5 py-0.5 text-xs uppercase tracking-wider font-bold opacity-80">
+                      <span className="absolute bottom-2 end-2 rounded bg-slate-950/60 px-1.5 py-0.5 text-xs uppercase tracking-wider font-bold opacity-80">
                         {item.rarity}
                       </span>
-                      <span className="absolute bottom-2 left-2 rounded bg-slate-950/60 px-1.5 py-0.5 text-xs uppercase tracking-wider font-bold opacity-80">
+                      <span className="absolute bottom-2 start-2 rounded bg-slate-950/60 px-1.5 py-0.5 text-xs uppercase tracking-wider font-bold opacity-80">
                         {item.category.replace('_', ' ')}
                       </span>
                     </button>
