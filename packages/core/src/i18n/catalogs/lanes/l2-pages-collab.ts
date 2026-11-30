@@ -374,6 +374,17 @@ export const en: Record<string, string> = {
   'backup.health.dismiss': 'Hide for 7 days',
   'backup.health.dismissed': 'Hidden for 7 days.',
   'backup.health.failed-load': 'The backup health could not be loaded.',
+  'a11y.panel.title': 'Accessibility checks',
+  'a11y.panel.hint': 'Advisory only. Nothing here blocks saving.',
+  'a11y.panel.clean': 'No accessibility problems found on this page.',
+  'a11y.panel.total': '{count} findings',
+  'a11y.panel.truncated': 'Showing the first {shown} of {total}.',
+  'a11y.panel.jump': 'Go to line {line}',
+  'a11y.rule.image-alt': 'Image without alt text',
+  'a11y.rule.heading-jump': 'Heading level jumps',
+  'a11y.rule.contrast': 'Text contrast too low',
+  'a11y.rule.link-text': 'Link text says nothing',
+  'a11y.rule.table-header': 'Table without a header row',
 }
 
 export const ar: Record<string, string> = {
@@ -742,4 +753,15 @@ export const ar: Record<string, string> = {
   'backup.health.dismiss': 'إخفاء لمدة 7 أيام',
   'backup.health.dismissed': 'أُخفي لمدة 7 أيام.',
   'backup.health.failed-load': 'لم تُحمّل حالة النسخ الاحتياطي.',
+  'a11y.panel.title': 'فحوص الوصول',
+  'a11y.panel.hint': 'إرشادية فقط. لا شيء هنا يمنع الحفظ.',
+  'a11y.panel.clean': 'لا مشكلات وصول في هذه الصفحة.',
+  'a11y.panel.total': '{count} ملاحظة',
+  'a11y.panel.truncated': 'تُعرض أول {shown} من {total}.',
+  'a11y.panel.jump': 'انتقل إلى السطر {line}',
+  'a11y.rule.image-alt': 'صورة بلا نص بديل',
+  'a11y.rule.heading-jump': 'قفزة في مستوى العنوان',
+  'a11y.rule.contrast': 'تباين النص منخفض',
+  'a11y.rule.link-text': 'نص الرابط لا يقول شيئًا',
+  'a11y.rule.table-header': 'جدول بلا صف عناوين',
 }

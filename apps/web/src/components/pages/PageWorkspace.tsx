@@ -32,6 +32,7 @@ import { LinkTypesPanel } from './LinkTypesPanel'
 import { PageIdentityPanel } from './PageIdentityPanel'
 import { WorkspaceBackupPanel } from './WorkspaceBackupPanel'
 import { BackupHealthPanel } from './BackupHealth'
+import { A11yPanel } from './A11yPanel'
 import { HistoryPanel } from './HistoryPanel'
 import { SyncStatusBar } from './SyncStatusBar'
 import { LearningPathPanel } from './LearningPathPanel'
@@ -1080,6 +1081,7 @@ export function PageWorkspace() {
                     workspaceId={workspaceId}
                     t={(key, params) => translator.t(key, params)}
                   />
+                  <A11yPanel markdown={markdown} t={(key, params) => translator.t(key, params)} />
                   <PageIdentityPanel
                     workspaceId={workspaceId}
                     page={detail.page}
