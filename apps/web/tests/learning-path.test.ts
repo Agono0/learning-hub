@@ -78,31 +78,58 @@ it('computes a prerequisite path and the bottlenecks over the page graph', async
     'Target',
   ])
 
-  // Accepting the path adds only the steps the plan does not already have.
+  // Accepting the path stores the steps with the workspace, not on the device.
   const accepted = await (
     await path.POST(
-      req(`pages/learning-path?${scope}`, 'POST', {
-        targetId: target.id,
-        plan: { items: [{ conceptId: mid.id, position: 1 }], locked: false },
-      }),
+      req(`pages/learning-path?${scope}`, 'POST', { targetId: target.id, action: 'accept' }),
     )
   ).json()
   expect(accepted.accepted.status).toBe('created')
-  expect(accepted.accepted.added).toBe(1)
-  expect(accepted.accepted.items.map((i: { conceptId: string }) => i.conceptId)).toEqual([
+  expect(accepted.accepted.added).toBe(2)
+  expect(accepted.plan.items.map((i: { conceptId: string }) => i.conceptId)).toEqual([
     mid.id,
     target.id,
   ])
-  const locked = await (
+  expect(accepted.plan.locked).toBe(false)
+
+  // The stored plan comes back with the path, and accepting again adds nothing.
+  const stored = await (
+    await path.GET(req(`pages/learning-path?${scope}&targetId=${target.id}`))
+  ).json()
+  expect(stored.plan.items).toHaveLength(2)
+  const again = await (
+    await path.POST(
+      req(`pages/learning-path?${scope}`, 'POST', { targetId: target.id, action: 'accept' }),
+    )
+  ).json()
+  expect(again.accepted.added).toBe(0)
+  expect(again.plan.items).toHaveLength(2)
+
+  // A locked plan refuses new steps and names the reason.
+  const lockedPlan = await (
     await path.POST(
       req(`pages/learning-path?${scope}`, 'POST', {
         targetId: target.id,
-        plan: { items: [], locked: true, lockReason: 'exam week' },
+        action: 'lock',
+        lockReason: 'exam week',
       }),
     )
   ).json()
-  expect(locked.accepted.status).toBe('locked')
-  expect(locked.accepted.params.reason).toBe('exam week')
+  expect(lockedPlan.plan.locked).toBe(true)
+  expect(lockedPlan.plan.lockReason).toBe('exam week')
+  const refused = await (
+    await path.POST(
+      req(`pages/learning-path?${scope}`, 'POST', { targetId: target.id, action: 'accept' }),
+    )
+  ).json()
+  expect(refused.accepted.status).toBe('locked')
+  expect(refused.accepted.params.reason).toBe('exam week')
+  const unlocked = await (
+    await path.POST(
+      req(`pages/learning-path?${scope}`, 'POST', { targetId: target.id, action: 'unlock' }),
+    )
+  ).json()
+  expect(unlocked.plan.locked).toBe(false)
 
   // Base blocks Mid, Target and Side, so a threshold of one keeps it and drops the rest.
   const report = await (

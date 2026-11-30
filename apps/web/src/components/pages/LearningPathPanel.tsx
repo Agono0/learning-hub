@@ -4,7 +4,7 @@ import type {
   AcceptResult,
   BottleneckReport,
   LearningPathResult,
-  PlanItem,
+  PlanState,
 } from '@learning-hub/core/pages/learning-path'
 import { apiGet, apiSend } from '@/lib/transport'
 import type { Translate } from './SuggestionPanel'
@@ -37,6 +37,9 @@ const FALLBACK: Record<string, string> = {
   'path.accept-locked': 'The plan is locked: {reason}',
   'path.accept-failed': 'The path could not be added to the plan.',
   'path.mastered': '{count} pages have a mastery record',
+  'path.plan-count': '{count} steps in the plan',
+  'path.lock': 'Lock plan',
+  'path.unlock': 'Unlock plan',
 }
 
 const t0: Translate = (key, params) => {
@@ -65,8 +68,10 @@ export function LearningPathPanelView({
   bottlenecks = null,
   mastered = 0,
   accepted = null,
+  plan = null,
   onPickTarget,
   onAccept,
+  onToggleLock,
   t = t0,
 }: {
   targets: readonly PathTarget[]
@@ -75,8 +80,10 @@ export function LearningPathPanelView({
   bottlenecks?: BottleneckReport | null
   mastered?: number
   accepted?: AcceptResult | null
+  plan?: PlanState | null
   onPickTarget?: (id: string) => void
   onAccept?: () => void
+  onToggleLock?: () => void
   t?: Translate
 }) {
   return (
@@ -161,9 +168,23 @@ export function LearningPathPanelView({
             >
               {t('path.accept')}
             </button>
+            {plan ? (
+              <button
+                type="button"
+                onClick={onToggleLock}
+                className="min-h-9 rounded-lg border border-neutral-200/80 px-3 text-xs text-neutral-700 dark:border-neutral-700/70 dark:text-neutral-200"
+              >
+                {plan.locked ? t('path.unlock') : t('path.lock')}
+              </button>
+            ) : null}
             {mastered > 0 ? (
               <span className="text-xs text-neutral-500 dark:text-neutral-400">
                 {t('path.mastered', { count: mastered })}
+              </span>
+            ) : null}
+            {plan && plan.items.length > 0 ? (
+              <span className="text-xs text-neutral-500 dark:text-neutral-400">
+                {t('path.plan-count', { count: plan.items.length })}
               </span>
             ) : null}
           </div>
@@ -235,8 +256,6 @@ export function LearningPathPanelView({
   )
 }
 
-const PLAN_KEY = 'lh.learning.plan'
-
 /** The panel as the app mounts it: targets and bottlenecks on load, the path once a page is picked. */
 export function LearningPathPanel({
   workspaceId = '',
@@ -251,21 +270,9 @@ export function LearningPathPanel({
   const [result, setResult] = useState<LearningPathResult | null>(null)
   const [bottlenecks, setBottlenecks] = useState<BottleneckReport | null>(null)
   const [mastered, setMastered] = useState(0)
-  const [plan, setPlan] = useState<{ items: PlanItem[]; locked: boolean; lockReason?: string }>({
-    items: [],
-    locked: false,
-  })
+  const [plan, setPlan] = useState<PlanState | null>(null)
   const [accepted, setAccepted] = useState<AcceptResult | null>(null)
   const [failed, setFailed] = useState(false)
-
-  useEffect(() => {
-    try {
-      const raw = globalThis.localStorage?.getItem(PLAN_KEY)
-      if (raw) setPlan(JSON.parse(raw) as typeof plan)
-    } catch {
-      // A stored plan that cannot be read starts empty rather than failing the panel.
-    }
-  }, [])
 
   useEffect(() => {
     if (!workspaceId) return
@@ -293,39 +300,43 @@ export function LearningPathPanel({
     }
   }, [workspaceId])
 
-  const accept = useCallback(async () => {
-    if (!workspaceId || !targetId) return
-    try {
-      const body = await apiSend<{ accepted: AcceptResult }>(
-        `/api/pages/learning-path?workspaceId=${encodeURIComponent(workspaceId)}`,
-        'POST',
-        { targetId, plan },
-      )
-      setAccepted(body.accepted)
-      if (body.accepted.status === 'created') {
-        const next = { ...plan, items: body.accepted.items }
-        setPlan(next)
-        try {
-          globalThis.localStorage?.setItem(PLAN_KEY, JSON.stringify(next))
-        } catch {
-          // The plan still shows for this session when storage is blocked.
-        }
+  const send = useCallback(
+    async (action: 'accept' | 'lock' | 'unlock') => {
+      if (!workspaceId || !targetId) return
+      try {
+        const body = await apiSend<{ plan: PlanState; accepted: AcceptResult | null }>(
+          `/api/pages/learning-path?workspaceId=${encodeURIComponent(workspaceId)}`,
+          'POST',
+          { targetId, action },
+        )
+        setPlan(body.plan)
+        setAccepted(body.accepted)
+      } catch {
+        setFailed(true)
       }
-    } catch {
-      setFailed(true)
-    }
-  }, [plan, targetId, workspaceId])
+    },
+    [targetId, workspaceId],
+  )
+
+  const accept = useCallback(() => send('accept'), [send])
+  const toggleLock = useCallback(() => {
+    send(plan?.locked ? 'unlock' : 'lock')
+  }, [plan?.locked, send])
 
   const pick = useCallback(
     (id: string) => {
       setTargetId(id)
       setResult(null)
       if (!id || !workspaceId) return
-      apiGet<{ result: LearningPathResult }>('/api/pages/learning-path', {
+      apiGet<{ result: LearningPathResult; plan: PlanState }>('/api/pages/learning-path', {
         workspaceId,
         targetId: id,
       })
-        .then((body) => setResult(body.result))
+        .then((body) => {
+          setResult(body.result)
+          setPlan(body.plan)
+          setAccepted(null)
+        })
         .catch(() => setFailed(true))
     },
     [workspaceId],
@@ -345,8 +356,10 @@ export function LearningPathPanel({
         bottlenecks={bottlenecks}
         mastered={mastered}
         accepted={accepted}
+        plan={plan}
         onPickTarget={pick}
         onAccept={accept}
+        onToggleLock={toggleLock}
         t={translate}
       />
     </>
