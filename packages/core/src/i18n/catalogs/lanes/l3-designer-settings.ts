@@ -260,6 +260,16 @@ export const en: Record<string, string> = {
   'notifications.extras.history.retention': 'Held notifications are kept for {days} days.',
   'notifications.extras.history.empty': 'Nothing was held back.',
   'notifications.extras.history.more': 'Show more',
+  'designer.appearance.title': 'Appearance',
+  'designer.appearance.padding': 'Block padding',
+  'designer.appearance.surface': 'Block surface',
+  'designer.appearance.gap': 'Page gap',
+  'designer.appearance.compact': 'Compact',
+  'designer.appearance.comfortable': 'Comfortable',
+  'designer.appearance.spacious': 'Spacious',
+  'designer.appearance.page': 'Page',
+  'designer.appearance.raised': 'Raised',
+  'designer.appearance.quiet': 'Quiet',
 }
 
 export const ar: Record<string, string> = {
@@ -511,4 +521,14 @@ export const ar: Record<string, string> = {
   'notifications.extras.history.retention': 'تُحفظ الإشعارات المحجوبة لمدة {days} يومًا.',
   'notifications.extras.history.empty': 'لم يُحجب شيء.',
   'notifications.extras.history.more': 'عرض المزيد',
+  'designer.appearance.title': 'المظهر',
+  'designer.appearance.padding': 'المساحة داخل المكوّن',
+  'designer.appearance.surface': 'سطح المكوّن',
+  'designer.appearance.gap': 'المسافة بين المكوّنات',
+  'designer.appearance.compact': 'متقارب',
+  'designer.appearance.comfortable': 'مريح',
+  'designer.appearance.spacious': 'واسع',
+  'designer.appearance.page': 'الصفحة',
+  'designer.appearance.raised': 'مرتفع',
+  'designer.appearance.quiet': 'هادئ',
 }
