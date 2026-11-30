@@ -150,7 +150,7 @@ export type Breakpoint = z.infer<typeof breakpointSchema>
 export const nodeSchema = z
   .object({
     id: nodeId,
-    kind: z.string().regex(/^[a-z][a-z0-9.-]{0,40}$/),
+    kind: z.string().regex(/^[a-z][A-Za-z0-9.-]{0,40}$/),
     props: z.record(z.string(), z.unknown()).default({}),
     children: z.array(nodeId).default([]),
     styleRefs: z.array(recordId).max(TEMPLATE_LIMITS.maxStyleRefsPerNode).default([]),
