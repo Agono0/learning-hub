@@ -15,6 +15,7 @@ import { commandBus } from '@/lib/command-bus'
 import { LinksPanel } from './LinksPanel'
 import { DiscussionFooter } from './DiscussionFooter'
 import { ShareDialog } from './ShareDialog'
+import { SuggestionPanel } from './SuggestionPanel'
 import { LivePreviewEditor } from './editor/LivePreviewEditor'
 import type { LivePreviewEditorHandle } from './editor/contract'
 import { editorRenderers } from './editor/renderers'
@@ -992,6 +993,11 @@ export function PageWorkspace() {
                     pageId={detail.page.id}
                     open={shareOpen}
                     onClose={() => setShareOpen(false)}
+                  />
+                  <SuggestionPanel
+                    workspaceId={workspaceId}
+                    pageId={detail.page.id}
+                    t={(key, params) => translator.t(key, params)}
                   />
                   <DiscussionFooter workspaceId={workspaceId} pageId={detail.page.id} />
                   <LinksPanel

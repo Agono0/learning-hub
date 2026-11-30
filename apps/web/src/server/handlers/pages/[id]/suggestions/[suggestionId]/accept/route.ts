@@ -24,7 +24,9 @@ import {
 
 type Context = { params: Promise<{ id: string; suggestionId: string }> }
 
-const bodySchema = z.object({ blockText: z.string().max(200000) }).strict()
+const bodySchema = z
+  .object({ blockText: z.string().max(200000).optional() })
+  .strict()
 
 export const POST = withRoute(async (req: Request, ctx: Context) => {
   const { id: pageId, suggestionId } = await ctx.params
@@ -48,16 +50,26 @@ export const POST = withRoute(async (req: Request, ctx: Context) => {
       baseRevision: record.baseRevision,
     }
     const page = scopedPage(pageId, workspaceId)
+    // The editor knows the block it is showing; the review panel does not. A delete whose struck
+    // text appears exactly once in the page can be applied from the page alone, and anything else
+    // waits for the block text rather than guessing where the change goes.
+    let blockText = input.blockText
+    if (blockText === undefined) {
+      const struck = record.payload.text
+      const occurrences = struck ? page.markdown.split(struck).length - 1 : 0
+      if (record.kind !== 'delete' || occurrences !== 1) conflict('suggestions.stale')
+      blockText = struck
+    }
     const accepted = acceptSuggestion({
       suggestion,
-      blockText: input.blockText,
+      blockText,
       actorId: LOCAL_ACTOR_ID,
       at: Date.now(),
       pageOwnerId: LOCAL_ACTOR_ID,
       allowOwnerSelfAccept: true,
     })
     if (!accepted.ok) conflict(accepted.key)
-    if (!page.markdown.includes(input.blockText)) {
+    if (!page.markdown.includes(blockText)) {
       markPageSuggestionsStale([suggestionId])
       conflict('suggestions.stale')
     }
@@ -68,7 +80,7 @@ export const POST = withRoute(async (req: Request, ctx: Context) => {
     })
     if (!saved) conflict('suggestions.decided')
     updateStoredPage(pageId, workspaceId, {
-      markdown: page.markdown.replace(input.blockText, accepted.blockText),
+      markdown: page.markdown.replace(blockText, accepted.blockText),
     })
     return Response.json({ suggestion: saved, blockText: accepted.blockText })
   })
