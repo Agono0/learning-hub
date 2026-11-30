@@ -7,6 +7,7 @@ import { createStoredPage, getStoredPage, updateStoredPage } from '../src/repos/
 import { createPageWorkspace } from '../src/repos/workspaces'
 import {
   storedLinkGraph,
+  linkStoredMention,
   storedLocalGraph,
   storedOutgoingLinks,
   storedUnlinkedMentions,
@@ -80,4 +81,32 @@ it('renames title links in other pages in the same save', () => {
   expect(md).toContain('![[Recall]]')
   expect(md).toContain('[[Missing]]')
   expect(storedOutgoingLinks(source.id, w.id, db)[0].resolved).toBe(true)
+})
+
+it('links an unlinked mention like a typed wikilink, keeps the words, and follows a later rename', () => {
+  const { w, target, plain } = seed()
+  const [m] = storedUnlinkedMentions(target.id, w.id, db).filter((x) => x.pageId === plain.id)
+  linkStoredMention(w.id, target.id, { blockId: m.blockId, index: m.index, match: m.match }, db)
+  expect(getStoredPage(plain.id, w.id, db).markdown).toContain('[[Memory]] techniques')
+  expect(storedUnlinkedMentions(target.id, w.id, db).some((x) => x.pageId === plain.id)).toBe(false)
+  expect(storedOutgoingLinks(plain.id, w.id, db)[0].targetPageId).toBe(target.id)
+  updateStoredPage(target.id, w.id, { title: 'Recall' }, db)
+  expect(storedOutgoingLinks(plain.id, w.id, db)[0].resolved).toBe(true)
+})
+
+it('refuses to link a mention whose text moved or whose page is locked', () => {
+  const { w, target, plain } = seed()
+  const [m] = storedUnlinkedMentions(target.id, w.id, db).filter((x) => x.pageId === plain.id)
+  expect(() =>
+    linkStoredMention(
+      w.id,
+      target.id,
+      { blockId: m.blockId, index: m.index + 3, match: m.match },
+      db,
+    ),
+  ).toThrow(/changed/)
+  updateStoredPage(plain.id, w.id, { locked: true }, db)
+  expect(() =>
+    linkStoredMention(w.id, target.id, { blockId: m.blockId, index: m.index, match: m.match }, db),
+  ).toThrow(/locked/)
 })

@@ -18,6 +18,7 @@ import type { LivePreviewEditorHandle } from './editor/contract'
 import { editorRenderers } from './editor/renderers'
 import { resolveRefSpan, type RefSpan } from './editor/refLinks'
 import { scrollTargetOffset } from './editor/refNavigation'
+import { extractEmbedMarkdown } from '@learning-hub/core/blocks/index'
 import { useEditorMenus } from './editor/menus/useEditorMenus'
 import { PageOutline } from './outline/PageOutline'
 import { PageTabs } from './PageTabs'
@@ -102,6 +103,9 @@ export function PageWorkspace() {
   // (template insert, properties); a handler that returns false tells the palette "not here".
   const hasPageRef = useRef(false)
   hasPageRef.current = Boolean(detail && !detail.legacyNoteId)
+  // Link commands: the backlinks list can be folded away, and link/embed insert write at the caret.
+  const [backlinksHidden, setBacklinksHidden] = useState(false)
+  const bodyRef = useRef({ markdown: '', caret: 0, readOnly: true })
   useEffect(() => {
     const reveal = (selector: string, focus: boolean) => {
       const el = document.querySelector<HTMLElement>(selector)
@@ -127,6 +131,30 @@ export function PageWorkspace() {
       }),
       commandBus.register('notes.tag.rename', () =>
         reveal('[data-testid="tag-rename-input"]', true),
+      ),
+      commandBus.register('notes.backlinks.toggle', () => {
+        if (!hasPageRef.current) return false
+        setBacklinksHidden((h) => !h)
+      }),
+      commandBus.register('notes.rename', () => {
+        if (!hasPageRef.current) return false
+        const el = document.querySelector<HTMLInputElement>('#page-title')
+        if (!el || el.readOnly) return false
+        el.scrollIntoView({ block: 'center' })
+        el.focus()
+        el.select()
+      }),
+      // `[[]]` and `![[]]` go in at the caret with the caret between the brackets, like Obsidian.
+      ...(['link', 'embed'] as const).map((kind) =>
+        commandBus.register(`notes.${kind}.insert`, () => {
+          const { markdown: md, caret: at, readOnly: ro } = bodyRef.current
+          if (!hasPageRef.current || ro) return false
+          const open = kind === 'embed' ? '![[' : '[['
+          const pos = Math.min(Math.max(at, 0), md.length)
+          setMarkdown(`${md.slice(0, pos)}${open}]]${md.slice(pos)}`)
+          setDirty(true)
+          requestAnimationFrame(() => editorRef.current?.scrollToOffset(pos + open.length))
+        }),
       ),
       commandBus.register('notes.properties.toggle', () =>
         hasPageRef.current ? reveal('[data-testid="properties-panel"]', true) : false,
@@ -160,8 +188,38 @@ export function PageWorkspace() {
       currentPageId: detail?.page.id ?? '',
       blocks: [],
     })
+  // Embedded pages are read once per page id and kept until this page is saved or the workspace
+  // changes, so a long page with many embeds does not refetch on every keystroke.
+  const embedCache = useRef(new Map<string, Promise<string | null>>())
+  useEffect(() => {
+    embedCache.current.clear()
+  }, [workspaceId, detail?.page.id, dirty])
   const refHandlers = {
     status: (span: RefSpan) => resolveRef(span).status,
+    embed: async (span: RefSpan) => {
+      const r = resolveRef(span)
+      if (r.status !== 'resolved') return null
+      // A page that embeds itself would only show a copy of what is already on screen.
+      if (r.page.id === detail?.page.id && !span.parsed.heading && !span.parsed.blockId) return null
+      const id = r.page.id
+      let pending = embedCache.current.get(id)
+      if (!pending) {
+        pending =
+          id === detail?.page.id
+            ? Promise.resolve(markdown)
+            : pagesRequest<{ markdown: string }>(`pages/${id}`, workspaceId)
+                .then((p) => p.markdown)
+                .catch(() => null)
+        embedCache.current.set(id, pending)
+      }
+      const text = await pending
+      return text === null
+        ? null
+        : extractEmbedMarkdown(text, {
+            heading: span.parsed.heading,
+            blockId: span.parsed.blockId,
+          })
+    },
     open: async (span: RefSpan) => {
       const r = resolveRef(span)
       if (r.status !== 'resolved') return
@@ -341,6 +399,7 @@ export function PageWorkspace() {
     await refresh(workspaceId)
   }
   const readOnly = Boolean(detail?.legacyNoteId || detail?.page.locked || detail?.page.deletedAt)
+  bodyRef.current = { markdown, caret, readOnly }
   return (
     <main className="mx-auto max-w-7xl px-4 pt-8 pb-28 text-neutral-900 sm:px-6 dark:text-neutral-100">
       <header className="mb-6">
@@ -886,9 +945,17 @@ export function PageWorkspace() {
                       </button>
                     </div>
                   </div>
-                  <div className="mt-6 border-t pt-4">
-                    <h2 className="font-medium">Backlinks</h2>
-                    {detail.backlinks.length ? (
+                  <div className="mt-6 border-t pt-4" data-testid="backlinks-panel">
+                    <h2 className="font-medium">
+                      <button
+                        className="min-h-11 text-start"
+                        aria-expanded={!backlinksHidden}
+                        onClick={() => setBacklinksHidden((h) => !h)}
+                      >
+                        Backlinks ({detail.backlinks.length})
+                      </button>
+                    </h2>
+                    {backlinksHidden ? null : detail.backlinks.length ? (
                       <ul>
                         {detail.backlinks.map((b, i) => (
                           <li key={i}>

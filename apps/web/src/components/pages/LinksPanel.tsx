@@ -1,6 +1,7 @@
 'use client'
 import React, { useEffect, useState } from 'react'
 import { pagesRequest } from '@/lib/pages-api'
+import { commandBus } from '@/lib/command-bus'
 
 interface OutgoingLink {
   sourceBlockId: string
@@ -19,6 +20,7 @@ interface Mention {
   pageTitle: string
   snippet: string
   match: string
+  index: number
 }
 interface GraphNode {
   id: string
@@ -67,6 +69,39 @@ export function LinksPanel({
   const [graph, setGraph] = useState<LocalGraph>({ nodes: [], edges: [] })
   const [depth, setDepth] = useState(1)
   const [failed, setFailed] = useState(false)
+  const [outgoingHidden, setOutgoingHidden] = useState(false)
+  const [reload, setReload] = useState(0)
+  const [linkError, setLinkError] = useState<string | null>(null)
+
+  // notes.outgoing-links.toggle folds the list; notes.graph.local scrolls to the local graph.
+  useEffect(() => {
+    const offs = [
+      commandBus.register('notes.outgoing-links.toggle', () => setOutgoingHidden((h) => !h)),
+      commandBus.register('notes.graph.local', () => {
+        const el = document.querySelector<HTMLElement>('[data-testid="local-graph"]')
+        if (!el) return false
+        el.scrollIntoView({ block: 'center' })
+        el.querySelector<HTMLElement>('select')?.focus()
+      }),
+    ]
+    return () => offs.forEach((off) => off())
+  }, [])
+
+  // "Link it": the mention becomes a link in its own page, then both lists reload.
+  const linkIt = async (m: Mention) => {
+    setLinkError(null)
+    try {
+      await pagesRequest(`pages/${pageId}/mentions`, workspaceId, 'POST', {
+        blockId: m.blockId,
+        index: m.index,
+        match: m.match,
+      })
+      setReload((n) => n + 1)
+    } catch {
+      setLinkError('That text could not be linked. It may have changed or the page is locked.')
+      setReload((n) => n + 1)
+    }
+  }
 
   useEffect(() => {
     let live = true
@@ -84,7 +119,7 @@ export function LinksPanel({
     return () => {
       live = false
     }
-  }, [workspaceId, pageId])
+  }, [workspaceId, pageId, reload])
 
   useEffect(() => {
     let live = true
@@ -94,17 +129,28 @@ export function LinksPanel({
     return () => {
       live = false
     }
-  }, [workspaceId, pageId, depth])
+  }, [workspaceId, pageId, depth, reload])
 
   const positions = layoutLocalGraph(graph, pageId)
   return (
     <div className="mt-6 space-y-6 border-t pt-4" data-testid="links-panel">
       {failed && <p className="text-sm text-rose-600">Links could not be loaded.</p>}
-      <section aria-labelledby="outgoing-links">
+      {linkError && (
+        <p role="alert" className="text-sm text-rose-600">
+          {linkError}
+        </p>
+      )}
+      <section aria-labelledby="outgoing-links" data-testid="outgoing-links">
         <h2 id="outgoing-links" className="font-medium">
-          Outgoing links
+          <button
+            className="min-h-11 text-start"
+            aria-expanded={!outgoingHidden}
+            onClick={() => setOutgoingHidden((h) => !h)}
+          >
+            Outgoing links ({links.length})
+          </button>
         </h2>
-        {links.length ? (
+        {outgoingHidden ? null : links.length ? (
           <ul className="mt-2 space-y-1 text-sm">
             {links.map((l) => (
               <li key={`${l.sourceBlockId}-${l.occurrence}`} dir="auto">
@@ -130,7 +176,7 @@ export function LinksPanel({
           <p className="mt-2 text-sm opacity-60">This page links nowhere yet.</p>
         )}
       </section>
-      <section aria-labelledby="unlinked-mentions">
+      <section aria-labelledby="unlinked-mentions" data-testid="unlinked-mentions">
         <h2 id="unlinked-mentions" className="font-medium">
           Unlinked mentions
         </h2>
@@ -142,6 +188,13 @@ export function LinksPanel({
                   {m.pageTitle || 'Untitled'}
                 </button>
                 <p className="opacity-70">{m.snippet}</p>
+                <button
+                  className="min-h-11 rounded border px-3"
+                  aria-label={`Link "${m.match}" in ${m.pageTitle || 'Untitled'}`}
+                  onClick={() => void linkIt(m)}
+                >
+                  Link it
+                </button>
               </li>
             ))}
           </ul>
@@ -149,7 +202,7 @@ export function LinksPanel({
           <p className="mt-2 text-sm opacity-60">No other page names this one without linking.</p>
         )}
       </section>
-      <section aria-labelledby="local-graph">
+      <section aria-labelledby="local-graph" data-testid="local-graph">
         <div className="flex items-center justify-between">
           <h2 id="local-graph" className="font-medium">
             Local graph

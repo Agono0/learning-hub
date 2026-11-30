@@ -99,6 +99,11 @@ export interface RefHandlers {
   status: (span: RefSpan) => 'resolved' | 'ambiguous' | 'unresolved'
   /** Called on click or Enter on a drawn link. */
   open: (span: RefSpan) => void
+  /**
+   * What a drawn `![[...]]` shows: the target's Markdown (a whole page, a heading section or one
+   * block), or null when there is nothing to show. Omit it and embeds draw as links.
+   */
+  embed?: (span: RefSpan) => Promise<{ markdown: string; truncated: boolean } | null>
 }
 
 export interface LivePreviewEditorProps extends TriggerHandlers {
