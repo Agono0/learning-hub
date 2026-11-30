@@ -56,3 +56,13 @@ export function forecastBars(
   }
   return bars
 }
+
+/** Default daily review target, and the value used when the payload has none (spec 06/DSG-40302). */
+export const DEFAULT_REVIEW_TARGET = 20
+
+/** A usable target from the payload: a positive whole number, else the default. */
+export function reviewTargetOf(raw: number | null | undefined): number {
+  return typeof raw === 'number' && Number.isFinite(raw) && raw >= 1
+    ? Math.round(raw)
+    : DEFAULT_REVIEW_TARGET
+}

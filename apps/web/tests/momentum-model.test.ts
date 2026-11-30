@@ -5,6 +5,7 @@ import {
   forecastBars,
   heatTintPercent,
   heatmapIsEmpty,
+  reviewTargetOf,
 } from '../src/components/dashboard/momentum-model'
 
 describe('countLabel', () => {
@@ -66,5 +67,15 @@ describe('forecastBars', () => {
   it('has no overdue bar when nothing is overdue or the field is missing', () => {
     expect(forecastBars(0, fc)[0]).toEqual(fc[0])
     expect(forecastBars(undefined, fc)).toHaveLength(7)
+  })
+})
+
+describe('reviewTargetOf', () => {
+  it('uses the setting and falls back to 20', () => {
+    expect(reviewTargetOf(35)).toBe(35)
+    expect(reviewTargetOf(undefined)).toBe(20)
+    expect(reviewTargetOf(0)).toBe(20)
+    expect(reviewTargetOf(Number.NaN)).toBe(20)
+    expect(reviewTargetOf(12.4)).toBe(12)
   })
 })
