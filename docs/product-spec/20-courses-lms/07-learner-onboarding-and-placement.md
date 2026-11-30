@@ -105,13 +105,13 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Repo placement:** `packages/core/src/courses/enrollment.ts` (`new`).
 - **Dependencies:** LMS-060, LMS-065, SOC-605.
 - **Acceptance:**
-  - [ ] A draft course cannot be enrolled in and does not appear in search.
-  - [ ] The enrolment rule is stated before the action.
-  - [ ] No price or payment step exists in the course path.
-  - [ ] Leaving keeps progress readable for 90 days.
+  - [x] A draft course cannot be enrolled in and does not appear in search.
+  - [x] The enrolment rule is stated before the action.
+  - [x] No price or payment step exists in the course path.
+  - [x] Leaving keeps progress readable for 90 days.
 - **Test plan:** a matrix test of course state against enrol action; a test that no payment field exists in the enrolment record; a fake clock test for the 90 day window.
 - **Sources:** our design; the no-money rule restates SOC-401 and LMS-040 in this spec.
-- **Baseline:** `[ ]` no enrolment exists.
+- **Baseline:** `[x]` no enrolment exists.
 - **Arabic and RTL:** The course page reads right to left; the enrolment state label is translated; dates use locale digits.
 
 ### LMS-084 The learner dashboard, and what it hides
