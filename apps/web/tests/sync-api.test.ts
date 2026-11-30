@@ -111,4 +111,28 @@ describe('Sync API Handler (/api/sync)', () => {
     const matched = devices.find((d) => d.deviceId === 'device_desktop_alpha')
     expect(matched?.isThisDevice).toBe(true)
   })
+
+  it('GET /api/sync?view=merge-reports lists merge outcomes newest first, counts only', async () => {
+    M.db.recordMergeReport({ source: 'restore-merge', error: 'first failure', at: 10 })
+    M.db.recordMergeReport({ source: 'cloud-pull', error: 'second failure', at: 20 })
+    const res = await M.sync.GET(
+      new Request('http://localhost/api/sync?view=merge-reports&limit=1'),
+    )
+    expect(res.status).toBe(200)
+    expect(res.headers.get('cache-control')).toBe('no-store')
+    const data = (await res.json()) as { ok: boolean; reports: { at: number; ok: boolean }[] }
+    expect(data.reports).toHaveLength(1)
+    expect(data.reports[0]).toMatchObject({ at: 20, ok: false })
+  })
+
+  it('GET /api/sync?view=merge-conflicts lists LWW decisions, metadata only', async () => {
+    M.db.recordMergeConflicts(
+      [{ table: 'quotes', winner: 'local', columns: ['text'], incomingAt: '1', localAt: '2' }],
+      null,
+    )
+    const res = await M.sync.GET(new Request('http://localhost/api/sync?view=merge-conflicts'))
+    expect(res.status).toBe(200)
+    const data = (await res.json()) as { conflicts: { table: string; columns: string[] }[] }
+    expect(data.conflicts[0]).toMatchObject({ table: 'quotes', columns: ['text'] })
+  })
 })

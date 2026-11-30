@@ -38,7 +38,9 @@ import {
   type StudyRoomState,
 } from '@learning-hub/core/online'
 import { apiGet, apiSend } from '@/lib/transport'
-import { OnlineSocket, joinRefusalMessage } from '@/lib/online-socket'
+import { OnlineSocket, joinRefusalMessage, type ConnectionStatus } from '@/lib/online-socket'
+import { ConnectionChip } from '@/components/online/ConnectionChip'
+import { createOpenJoiner } from '@/lib/room-join'
 import { OnlineIdentityLabel } from '@/components/OnlineIdentityLabel'
 import {
   Badge,
@@ -155,6 +157,8 @@ function StudyRoomsSection({ identity }: { identity?: IdentityResponse['identity
   const [chatInput, setChatInput] = useState('')
   const [copied, setCopied] = useState(false)
   const socketRef = useRef<OnlineSocket<StudyRoomState, RoomMessage> | null>(null)
+  const [connStatus, setConnStatus] = useState<ConnectionStatus>('connecting')
+  const [connAttempt, setConnAttempt] = useState<{ n: number; max: number } | null>(null)
 
   const createRoomMutation = useMutation({
     mutationFn: (data: { title: string; pomodoroWorkMinutes: number }) =>
@@ -188,49 +192,40 @@ function StudyRoomsSection({ identity }: { identity?: IdentityResponse['identity
     },
   })
 
-  const connectRoomSocket = (wsUrl: string, _room: StudyRoomState, assertion?: unknown) => {
+  const connectRoomSocket = (wsUrl: string, room: StudyRoomState, assertion?: unknown) => {
     socketRef.current?.disconnect()
 
+    // One join frame per open, with the assertion on the first open and a fresh one on reconnects.
+    const joinOnOpen = createOpenJoiner({
+      identity,
+      initialAssertion: assertion,
+      fetchAssertion: async () =>
+        (
+          await apiGet<{ joinAssertion?: unknown }>(
+            `/api/online/rooms?code=${encodeURIComponent(room.code)}`,
+          )
+        ).joinAssertion,
+    })
     const socket = new OnlineSocket<StudyRoomState, RoomMessage>({
       url: wsUrl,
       onState: (state) => setActiveRoom(state),
+      onStatusChange: (status) => {
+        setConnStatus(status)
+        if (status === 'connected') setConnAttempt(null)
+      },
+      onReconnecting: (n, max) => setConnAttempt({ n, max }),
       onChat: (msg) => setChatMessages((prev) => [...prev.slice(-40), msg]),
       onRefused: (code) => {
         setJoinRefused(joinRefusalMessage(code))
         setActiveRoom(null)
       },
-      // Fresh join on every open (first connect and reconnects), no timer race.
-      onOpen: (sock) =>
-        sock.send({
-          type: 'join',
-          participant: {
-            id: identity?.userId ?? `usr_${Date.now()}`,
-            alias: identity?.alias ?? 'Learner',
-            status: 'studying',
-            streak: 1,
-            cardsReviewed: 0,
-          },
-        }),
+      onOpen: (sock) => void joinOnOpen((frame) => sock.send(frame)),
     })
     setJoinRefused(null)
+    setConnAttempt(null)
 
     socket.connect()
     socketRef.current = socket
-
-    // Send join packet
-    setTimeout(() => {
-      socket.send({
-        type: 'join',
-        ...(assertion ? { assertion } : {}),
-        participant: {
-          id: identity?.userId ?? `usr_${Date.now()}`,
-          alias: identity?.alias ?? 'Learner',
-          status: 'studying',
-          streak: 1,
-          cardsReviewed: 0,
-        },
-      })
-    }, 300)
   }
 
   useEffect(() => {
@@ -351,8 +346,13 @@ function StudyRoomsSection({ identity }: { identity?: IdentityResponse['identity
           <Panel className="space-y-4 border-indigo-500/30">
             <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
               <div>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <h2 className="text-xl font-bold">{activeRoom.title}</h2>
+                  <ConnectionChip
+                    status={connStatus}
+                    attempt={connAttempt}
+                    onRetry={() => socketRef.current?.retry()}
+                  />
                   <Badge tone={activeRoom.isBreak ? 'accent' : 'success'}>
                     {activeRoom.isBreak ? 'BREAK TIME' : 'FOCUS SPRINT'}
                   </Badge>
@@ -462,6 +462,8 @@ function PartyRaidsSection({ identity }: { identity?: IdentityResponse['identity
   const [activeRaid, setActiveRaid] = useState<PartyRaidState | null>(null)
   const [raidLive, setRaidLive] = useState(false)
   const raidSocketRef = useRef<OnlineSocket<PartyRaidState> | null>(null)
+  const [raidConn, setRaidConn] = useState<ConnectionStatus>('connecting')
+  const [raidAttempt, setRaidAttempt] = useState<{ n: number; max: number } | null>(null)
 
   const createRaidMutation = useMutation({
     mutationFn: (bossKey: string) =>
@@ -515,6 +517,11 @@ function PartyRaidsSection({ identity }: { identity?: IdentityResponse['identity
             setActiveRaid(state as PartyRaidState)
           }
         },
+        onStatusChange: (status) => {
+          setRaidConn(status)
+          if (status === 'connected') setRaidAttempt(null)
+        },
+        onReconnecting: (n, max) => setRaidAttempt({ n, max }),
         onOpen: (sock) =>
           sock.send({
             type: 'join',
@@ -542,6 +549,21 @@ function PartyRaidsSection({ identity }: { identity?: IdentityResponse['identity
       setActiveRaid(seeded)
     },
   })
+
+  // Leaving the section closes a live raid socket so the member does not stay in the raid.
+  useEffect(() => {
+    return () => {
+      raidSocketRef.current?.close()
+      raidSocketRef.current = null
+    }
+  }, [])
+
+  const handleEndRaid = () => {
+    raidSocketRef.current?.close()
+    raidSocketRef.current = null
+    setRaidLive(false)
+    setActiveRaid(null)
+  }
 
   const handleSyncPartyDamage = () => {
     if (!activeRaid) return
@@ -632,7 +654,14 @@ function PartyRaidsSection({ identity }: { identity?: IdentityResponse['identity
               </p>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              {raidLive && (
+                <ConnectionChip
+                  status={raidConn}
+                  attempt={raidAttempt}
+                  onRetry={() => raidSocketRef.current?.retry()}
+                />
+              )}
               <Badge
                 tone={
                   activeRaid.status === 'victory'
@@ -649,7 +678,7 @@ function PartyRaidsSection({ identity }: { identity?: IdentityResponse['identity
                   <RefreshCw className="h-4 w-4" /> Deal Review Damage
                 </Button>
               )}
-              <Button variant="ghost" onClick={() => setActiveRaid(null)}>
+              <Button variant="ghost" onClick={handleEndRaid}>
                 End Raid
               </Button>
             </div>
