@@ -61,7 +61,7 @@ export function VaultHealthStudio() {
 
   useEffect(() => {
     let alive = true
-    apiGet<{ workspaces?: WorkspaceRow[] }>('/api/admin/workspaces')
+    apiGet<{ workspaces?: WorkspaceRow[] }>('/api/workspaces')
       .then((body) => {
         if (!alive) return
         const rows = body.workspaces ?? []

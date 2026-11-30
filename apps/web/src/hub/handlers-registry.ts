@@ -1,4 +1,7 @@
 import * as databaseChartRoute from '../server/handlers/databases/[id]/chart/route'
+import * as l5SessionRegionRoute from '../server/handlers/auth/session-region/route'
+import * as l5SessionRegionConfirmRoute from '../server/handlers/auth/session-region/confirm/route'
+import * as l5VaultHealthMarksRoute from '../server/handlers/vault/health/marks/route'
 /**
  * Static handler registry for the hub worker — every runtime-neutral handler
  * under `src/server/handlers/**`, imported EAGERLY so the worker bundle is
@@ -410,6 +413,8 @@ import * as freeRecallRoute from '../server/handlers/free-recall/route'
 import * as retrievalForgettingRoute from '../server/handlers/retrieval-forgetting/route'
 import * as interferenceRoute from '../server/handlers/interference/route'
 import * as contextVariabilityRoute from '../server/handlers/context-variability/route'
+import * as streakPausesRoute from '../server/handlers/streak-pauses/route'
+import * as calendarFeedsRoute from '../server/handlers/calendar-feeds/route'
 
 /** Request→Response function as produced by `withRoute` (context optional). */
 export type HubHandler = (req: Request, context?: unknown) => Promise<Response>
@@ -893,3 +898,10 @@ add('databases/[id]/bulk', databaseBulkRoute)
 add('databases/[id]/cells', databaseCellsRoute)
 
 add('databases/[id]/chart', databaseChartRoute)
+add('streak-pauses', streakPausesRoute)
+add('calendar-feeds', calendarFeedsRoute)
+
+// L5 region challenge and vault health (spec 11.31 and 27.129)
+add('auth/session-region', l5SessionRegionRoute)
+add('auth/session-region/confirm', l5SessionRegionConfirmRoute)
+add('vault/health/marks', l5VaultHealthMarksRoute)
