@@ -5,6 +5,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Block } from '../src/blocks/index'
 import { parsePageIndex } from '../src/link-index/parse'
+import { repairReport, resolutionCounts } from '../src/link-index/resolve'
 import type { Page, PageAlias } from '../src/pages/types'
 
 const page = (id: string, title: string): Page =>
@@ -82,5 +83,44 @@ describe('resolved kind', () => {
     const [row] = rowsFor({ kind: 'page', title: 'Nothing Here' })
     expect(row.resolvedKind).toBeNull()
     expect(row.typedTarget).toBe('Nothing Here')
+  })
+})
+
+describe('repair report', () => {
+  it('names an alias that a rebuild removed', () => {
+    const lines = repairReport(
+      [{ id: 'r1', resolvedKind: 'alias', typedTarget: 'Money' }],
+      [{ id: 'r1', resolvedKind: null, typedTarget: 'Money' }],
+    )
+    expect(lines).toEqual([{ key: 'index.resolve.alias-removed', params: { alias: 'Money' } }])
+  })
+
+  it('says nothing when the link still resolves or never resolved', () => {
+    expect(
+      repairReport(
+        [{ id: 'r1', resolvedKind: 'alias', typedTarget: 'Money' }],
+        [{ id: 'r1', resolvedKind: 'title', typedTarget: 'Money' }],
+      ),
+    ).toEqual([])
+    expect(
+      repairReport(
+        [{ id: 'r2', resolvedKind: null, typedTarget: 'Gone' }],
+        [{ id: 'r2', resolvedKind: null, typedTarget: 'Gone' }],
+      ),
+    ).toEqual([])
+  })
+})
+
+describe('resolution counts', () => {
+  it('counts each kind and puts a row with no kind under none', () => {
+    const counts = resolutionCounts([
+      { id: 'a', resolvedKind: 'page-id', typedTarget: 'p' },
+      { id: 'b', resolvedKind: 'alias', typedTarget: 'Money' },
+      { id: 'c', resolvedKind: null, typedTarget: 'Gone' },
+    ])
+    expect(counts['page-id']).toBe(1)
+    expect(counts.alias).toBe(1)
+    expect(counts.none).toBe(1)
+    expect(counts.title).toBe(0)
   })
 })

@@ -13,11 +13,13 @@ import {
   countLinkIndexRows,
   getLinkIndexState,
   listStoredPages,
+  listWorkspaceLinkRows,
   pruneLinkIndexRows,
   rebuildLinkIndex,
   setLinkIndexState,
 } from '@learning-hub/db'
 import { diagnosticsActions, diagnosticsValues } from '@learning-hub/core/link-index/diagnostics'
+import { resolutionCounts } from '@learning-hub/core/link-index/resolve'
 import { readJson, withRoute } from '@/lib/api'
 import { pageScope } from '../../pages/_collab'
 
@@ -46,6 +48,14 @@ export const GET = withRoute(async (req: Request) => {
       hashed: Object.keys(state.contentHashes).length,
     },
     actions: diagnosticsActions({ pages: totals.pages, orphanRows: 0 }),
+    // How each row resolved (KNW-247), so the panel can show what the index actually matched.
+    resolution: resolutionCounts(
+      listWorkspaceLinkRows(workspaceId, { limit: 5000 }).map((row) => ({
+        id: row.id,
+        resolvedKind: row.resolvedKind ?? null,
+        typedTarget: row.typedTarget ?? null,
+      })),
+    ),
   })
 })
 
@@ -60,6 +70,8 @@ export const POST = withRoute(async (req: Request) => {
       progress: result.progress,
       summary: result.summary,
       changed: result.changed.length,
+      // Links that stopped resolving because an alias was removed, named so they can be fixed.
+      repair: result.repair,
     })
   }
   const keep = listStoredPages(workspaceId).map((page) => page.id)

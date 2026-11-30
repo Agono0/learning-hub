@@ -385,6 +385,16 @@ export const en: Record<string, string> = {
   'a11y.rule.contrast': 'Text contrast too low',
   'a11y.rule.link-text': 'Link text says nothing',
   'a11y.rule.table-header': 'Table without a header row',
+  'diagnostics.resolution': 'How links resolved',
+  'diagnostics.resolution-page-id': 'By page id: {count}',
+  'diagnostics.resolution-block-id': 'By block id: {count}',
+  'diagnostics.resolution-heading-id': 'By heading: {count}',
+  'diagnostics.resolution-alias': 'By alias: {count}',
+  'diagnostics.resolution-title': 'By title: {count}',
+  'diagnostics.resolution-none': 'Unresolved: {count}',
+  'diagnostics.repair': 'Repairs this rebuild reported',
+  'diagnostics.repair-alias-removed':
+    'The alias {alias} no longer exists, so a link to it is unresolved.',
 }
 
 export const ar: Record<string, string> = {
@@ -764,4 +774,13 @@ export const ar: Record<string, string> = {
   'a11y.rule.contrast': 'تباين النص منخفض',
   'a11y.rule.link-text': 'نص الرابط لا يقول شيئًا',
   'a11y.rule.table-header': 'جدول بلا صف عناوين',
+  'diagnostics.resolution': 'كيف حُلّت الروابط',
+  'diagnostics.resolution-page-id': 'بمعرّف الصفحة: {count}',
+  'diagnostics.resolution-block-id': 'بمعرّف الكتلة: {count}',
+  'diagnostics.resolution-heading-id': 'بالعنوان: {count}',
+  'diagnostics.resolution-alias': 'بالاسم البديل: {count}',
+  'diagnostics.resolution-title': 'بالعنوان النصي: {count}',
+  'diagnostics.resolution-none': 'غير محلولة: {count}',
+  'diagnostics.repair': 'إصلاحات أبلغ عنها إعادة البناء',
+  'diagnostics.repair-alias-removed': 'الاسم البديل {alias} لم يبق موجودًا، فالرابط إليه غير محلول.',
 }

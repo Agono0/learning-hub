@@ -26,6 +26,16 @@ const FALLBACK: Record<string, string> = {
   'diagnostics.rebuild-done':
     'Built {done} pages: {changed} changed, {skipped} skipped, {failed} failed, {rows} rows.',
   'diagnostics.rebuild-failed': 'The rebuild did not finish.',
+  'diagnostics.resolution': 'How links resolved',
+  'diagnostics.resolution-page-id': 'By page id: {count}',
+  'diagnostics.resolution-block-id': 'By block id: {count}',
+  'diagnostics.resolution-heading-id': 'By heading: {count}',
+  'diagnostics.resolution-alias': 'By alias: {count}',
+  'diagnostics.resolution-title': 'By title: {count}',
+  'diagnostics.resolution-none': 'Unresolved: {count}',
+  'diagnostics.repair': 'Repairs this rebuild reported',
+  'diagnostics.repair-alias-removed':
+    'The alias {alias} no longer exists, so a link to it is unresolved.',
 }
 
 const t0: Translate = (key, params) => {
@@ -57,6 +67,8 @@ export function LinkIndexPanelView({
   onPrune,
   onRebuild,
   rebuildLine = null,
+  resolution = null,
+  repair = [],
   t = t0,
 }: {
   values: readonly DiagnosticsValue[]
@@ -67,6 +79,10 @@ export function LinkIndexPanelView({
   onPrune: () => void
   onRebuild: () => void
   rebuildLine?: string | null
+  /** Rows counted by the step that resolved them (KNW-247). */
+  resolution?: Record<string, number> | null
+  /** Lines a rebuild reported, such as an alias that was removed. */
+  repair?: readonly { key: string; params: Record<string, string> }[]
   t?: Translate
 }) {
   return (
@@ -110,6 +126,34 @@ export function LinkIndexPanelView({
           </div>
         ))}
       </dl>
+      {resolution ? (
+        <div className="mt-3" data-testid="link-index-resolution">
+          <p className="text-xs text-neutral-500 dark:text-neutral-400">
+            {t('diagnostics.resolution')}
+          </p>
+          <ul className="text-sm text-neutral-800 dark:text-neutral-200">
+            {Object.entries(resolution).map(([kind, count]) => (
+              <li key={kind}>{t(`diagnostics.resolution-${kind}`, { count })}</li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+      {repair.length > 0 ? (
+        <div className="mt-3" data-testid="link-index-repair">
+          <p className="text-xs text-neutral-500 dark:text-neutral-400">
+            {t('diagnostics.repair')}
+          </p>
+          <ul className="text-sm text-neutral-800 dark:text-neutral-200">
+            {repair.map((line, i) => (
+              <li key={`${line.key}-${i}`}>
+                {line.key === 'index.resolve.alias-removed'
+                  ? t('diagnostics.repair-alias-removed', line.params)
+                  : line.key}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
       {rebuildLine ? (
         <p role="status" className="mt-3 text-sm text-neutral-600 dark:text-neutral-300">
           {rebuildLine}
@@ -146,15 +190,18 @@ export function LinkIndexPanel({ workspaceId, t }: { workspaceId: string; t?: Tr
   const [notice, setNotice] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [rebuildLine, setRebuildLine] = useState<string | null>(null)
+  const [resolution, setResolution] = useState<Record<string, number> | null>(null)
+  const [repair, setRepair] = useState<{ key: string; params: Record<string, string> }[]>([])
 
   const load = useCallback(async () => {
     setLoading(true)
     try {
-      const body = await pagesRequest<{ values: DiagnosticsValue[] }>(
-        'link-index/diagnostics',
-        workspaceId,
-      )
+      const body = await pagesRequest<{
+        values: DiagnosticsValue[]
+        resolution?: Record<string, number>
+      }>('link-index/diagnostics', workspaceId)
       setValues(body.values)
+      setResolution(body.resolution ?? null)
       setError(null)
     } catch {
       setError(translate('diagnostics.failed'))
@@ -194,7 +241,9 @@ export function LinkIndexPanel({ workspaceId, t }: { workspaceId: string; t?: Tr
       const body = await pagesRequest<{
         progress: { pagesDone: number; pagesTotal: number }
         summary: { changed: number; skipped: number; failed: number; rows: number }
+        repair?: { key: string; params: Record<string, string> }[]
       }>('link-index/diagnostics', workspaceId, 'POST', { action: 'rebuild-workspace' })
+      setRepair(body.repair ?? [])
       setRebuildLine(
         translate('diagnostics.rebuild-done', {
           done: body.progress.pagesDone,
@@ -223,6 +272,8 @@ export function LinkIndexPanel({ workspaceId, t }: { workspaceId: string; t?: Tr
       onPrune={() => void prune()}
       onRebuild={() => void rebuild()}
       rebuildLine={rebuildLine}
+      resolution={resolution}
+      repair={repair}
       t={translate}
     />
   )

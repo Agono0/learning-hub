@@ -126,6 +126,52 @@ export function aliasRemovedReport(alias: string): { key: string; params: { alia
   return { key: 'index.resolve.alias-removed', params: { alias } }
 }
 
+/** One row as the index stored it, as far as a repair report needs it. */
+export interface RepairRow {
+  id: string
+  resolvedKind: ResolvedKind | null
+  typedTarget: string | null
+}
+
+export interface RepairLine {
+  key: string
+  params: Record<string, string>
+}
+
+/**
+ * What a rebuild changed for the worse: a link that resolved by alias before and does not resolve
+ * now means that alias was removed, so the report names it. A link that was already unresolved is
+ * not news and is left out.
+ */
+export function repairReport(
+  previous: readonly RepairRow[],
+  current: readonly RepairRow[],
+): RepairLine[] {
+  const now = new Map(current.map((row) => [row.id, row]))
+  const lines: RepairLine[] = []
+  for (const before of previous) {
+    if (before.resolvedKind !== 'alias') continue
+    const after = now.get(before.id)
+    if (after && after.resolvedKind !== null) continue
+    lines.push(aliasRemovedReport(before.typedTarget ?? ''))
+  }
+  return lines
+}
+
+/** How many rows resolved by each step, for the diagnostics panel. */
+export function resolutionCounts(rows: readonly RepairRow[]): Record<ResolvedKind, number> {
+  const counts: Record<ResolvedKind, number> = {
+    'page-id': 0,
+    'block-id': 0,
+    'heading-id': 0,
+    alias: 0,
+    title: 0,
+    none: 0,
+  }
+  for (const row of rows) counts[row.resolvedKind ?? 'none'] += 1
+  return counts
+}
+
 export interface TargetSource {
   pages: readonly { id: string; title: string; aliases?: readonly string[] }[]
   blocks?: readonly { id: string; pageId: string }[]

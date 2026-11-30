@@ -10,6 +10,7 @@ import {
   parsePageIndex,
   planBatches,
   recordPage,
+  repairReport,
   rowKey,
   startBuild,
   type BuildProgress,
@@ -257,6 +258,36 @@ export interface RebuildLinkIndexResult {
   summary: BuildSummary
   /** Pages whose rows were replaced, in id order. */
   changed: string[]
+  /** Links this rebuild made unresolved after they had resolved by alias, naming the alias. */
+  repair: { key: string; params: Record<string, string> }[]
+}
+
+/** Every row of a workspace, newest last, for the diagnostics counts. */
+export function listWorkspaceLinkRows(
+  workspaceId: string,
+  opts: { db?: LearningHubDB; limit?: number } = {},
+): LinkIndexRecord[] {
+  const db = opts.db ?? getDb()
+  return db
+    .select()
+    .from(linkIndexRows)
+    .where(eq(linkIndexRows.workspaceId, workspaceId))
+    .limit(opts.limit ?? 5000)
+    .all()
+    .map((row) => ({
+      id: row.id,
+      workspaceId: row.workspaceId,
+      pageId: row.pageId,
+      targetKind: row.targetKind,
+      targetId: row.targetId,
+      linkType: row.linkType,
+      context: row.context,
+      displayText: row.displayText,
+      line: row.line,
+      contentHash: row.contentHash,
+      resolvedKind: row.resolvedKind ?? null,
+      typedTarget: row.typedTarget ?? null,
+    }))
 }
 
 /**
@@ -295,6 +326,7 @@ export function rebuildLinkIndex(input: {
     at: now,
   })
   const changed: string[] = []
+  const repair: { key: string; params: Record<string, string> }[] = []
   for (const batch of planBatches(pages.map((page) => page.id))) {
     for (const pageId of batch) {
       const page = byId.get(pageId)
@@ -317,6 +349,9 @@ export function rebuildLinkIndex(input: {
       progress = recordPage(progress, parsed, hashes[pageId] ?? null, now)
       if (parsed.error) continue
       if (hashes[pageId] === parsed.contentHash) continue
+      // The rows as they stand before this page is replaced, so a link that stops resolving can be
+      // explained (an alias that was removed) instead of silently disappearing.
+      const previous = listPageLinkRows({ workspaceId: input.workspaceId, pageId }, { db })
       replacePageLinkRows(
         {
           workspaceId: input.workspaceId,
@@ -329,6 +364,20 @@ export function rebuildLinkIndex(input: {
         },
         { db, now },
       )
+      repair.push(
+        ...repairReport(
+          previous.map((r) => ({
+            id: r.id,
+            resolvedKind: r.resolvedKind ?? null,
+            typedTarget: r.typedTarget ?? null,
+          })),
+          parsed.rows.map((row) => ({
+            id: rowKey({ ...row, workspaceId: input.workspaceId, pageId }),
+            resolvedKind: row.resolvedKind ?? null,
+            typedTarget: row.typedTarget ?? null,
+          })),
+        ),
+      )
       hashes[pageId] = parsed.contentHash
       changed.push(pageId)
     }
@@ -338,5 +387,5 @@ export function rebuildLinkIndex(input: {
     { workspaceId: input.workspaceId, builtAt: now, lastRunAt: now, contentHashes: hashes },
     { db, now },
   )
-  return { progress, summary: buildSummary(progress), changed }
+  return { progress, summary: buildSummary(progress), changed, repair }
 }
