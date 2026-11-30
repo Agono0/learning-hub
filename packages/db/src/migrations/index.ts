@@ -91,6 +91,7 @@ import { communityCopiesMigration } from './151-community-copies'
 import { communityReportsMigration } from './152-community-reports'
 import { groupMessagesMigration } from './153-group-messages'
 import { presenceRoomCodesMigration } from './154-presence-and-room-codes'
+import { subjectReportsMigration } from './155-subject-reports'
 import type { Migration } from './runner'
 import { plansUsageMigration } from './042-plans-usage'
 import { planLifecycleMigration } from './043-plan-lifecycle'
@@ -196,6 +197,7 @@ export const MIGRATIONS: readonly Migration[] = [
   communityReportsMigration,
   groupMessagesMigration,
   presenceRoomCodesMigration,
+  subjectReportsMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

@@ -74,6 +74,7 @@ import { SocialLimitsPanel } from '@/components/SocialLimitsPanel'
 import { CommunityItemsPanel } from '@/components/CommunityItemsPanel'
 import { GroupMessagesPanel } from '@/components/GroupMessagesPanel'
 import { PresencePanel } from '@/components/PresencePanel'
+import { SubjectReportPanel } from '@/components/SubjectReportPanel'
 import { CopyrightPanel } from '@/components/CopyrightPanel'
 import { queryKeys } from '@/lib/query-keys'
 
@@ -1318,6 +1319,8 @@ function GuildsSection({ identity }: { identity?: IdentityResponse['identity'] }
             (m.role === 'leader' || m.role === 'officer'),
         )}
       />
+
+      <SubjectReportPanel guildId={selectedGuildId} alias={identity?.alias || 'Learner'} />
 
       <PresencePanel
         guildId={selectedGuildId}

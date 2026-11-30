@@ -5171,3 +5171,39 @@ export const roomCodeAttempts = table(
   (t) => [index('room_code_attempts_actor_idx').on(t.actor, t.at)],
 )
 export type RoomCodeAttemptRow = typeof roomCodeAttempts.$inferSelect
+
+/** A report about a group, a room or a person, with ids of attached messages and no message text (SOC-2101). */
+export const subjectReports = table(
+  'subject_reports',
+  {
+    id: text('id').primaryKey(),
+    reporter: text('reporter').notNull(),
+    subjectKind: text('subject_kind').$type<'group' | 'room' | 'person'>().notNull(),
+    subjectId: text('subject_id').notNull(),
+    category: text('category').notNull(),
+    note: text('note'),
+    attachments: text('attachments', { mode: 'json' }).$type<string[]>().notNull(),
+    routing: text('routing').$type<'group' | 'moderation'>().notNull(),
+    state: text('state')
+      .$type<'open' | 'needs_information' | 'closed_with_action' | 'closed_without_action'>()
+      .notNull(),
+    closingReason: text('closing_reason'),
+    createdAt: integer('created_at').notNull(),
+    closedAt: integer('closed_at'),
+  },
+  (t) => [index('subject_reports_subject_idx').on(t.subjectKind, t.subjectId, t.state)],
+)
+export type SubjectReportRow = typeof subjectReports.$inferSelect
+
+/** Who read a report, kept for the moderation path alone (SOC-2103). */
+export const subjectReportReads = table(
+  'subject_report_reads',
+  {
+    id: text('id').primaryKey(),
+    reportId: text('report_id').notNull(),
+    reader: text('reader').notNull(),
+    readAt: integer('read_at').notNull(),
+  },
+  (t) => [index('subject_report_reads_report_idx').on(t.reportId, t.readAt)],
+)
+export type SubjectReportReadRow = typeof subjectReportReads.$inferSelect
