@@ -264,4 +264,11 @@ describe('3D World & Economy Repositories', () => {
     expect(after.lowPolyQuality).toBe(before.lowPolyQuality)
     expect(updateWorldSettings(userId, {}).viewMode).toBe('third_person')
   })
+
+  it('calm sky defaults off and saves (spec 07/MKT-39603)', () => {
+    const userId = 'calm-user-' + Math.random().toString(36).slice(2)
+    expect(getWorldSettings(userId).calmSky).toBe(false)
+    expect(updateWorldSettings(userId, { calmSky: true }).calmSky).toBe(true)
+    expect(getWorldSettings(userId).calmSky).toBe(true)
+  })
 })

@@ -432,6 +432,7 @@ export interface WorldSettingsRow {
   integrationMode: string
   soundscape: string
   lowPolyQuality: string
+  calmSky: boolean
   updatedAt: string
 }
 

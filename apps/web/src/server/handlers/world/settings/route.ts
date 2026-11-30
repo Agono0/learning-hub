@@ -11,6 +11,7 @@ const settingsPatchSchema = z.object({
   integrationMode: z.enum(['dedicated', 'focus_embedded', 'hud_modal']).optional(),
   soundscape: z.enum(['none', 'birds', 'rain', 'fire', 'wind']).optional(),
   lowPolyQuality: z.enum(['high', 'medium', 'low']).optional(),
+  calmSky: z.boolean().optional(),
 })
 
 export const GET = withRoute(async () => {

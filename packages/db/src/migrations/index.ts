@@ -69,6 +69,7 @@ import { linkFragmentsMigration } from './061-link-fragments'
 import { noteSystemMigration } from './062-note-system'
 import { vaultFilesCanvasesMigration } from './063-vault-files-canvases'
 import { reviewTargetMigration } from './076-review-target'
+import { calmSkyMigration } from './077-calm-sky'
 import type { Migration } from './runner'
 import { plansUsageMigration } from './042-plans-usage'
 import { planLifecycleMigration } from './043-plan-lifecycle'
@@ -142,6 +143,7 @@ export const MIGRATIONS: readonly Migration[] = [
   noteSystemMigration,
   vaultFilesCanvasesMigration,
   reviewTargetMigration,
+  calmSkyMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

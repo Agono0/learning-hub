@@ -20,6 +20,7 @@ export interface WorldCanvasHandle {
   setUnlockedDecor: (itemIds: string[]) => void
   setMood: (moodId: string) => void
   setQuality: (quality: WorldQuality) => void
+  setCalmSky: (calm: boolean) => void
   setPlantedPlots: (
     plots: Array<{ treeType: string; posX: number; posZ: number; growthStage?: string }>,
   ) => void
@@ -39,6 +40,8 @@ export interface WorldCanvasProps {
   equippedSkin?: string
   soundscape?: 'none' | 'birds' | 'rain' | 'fire' | 'wind'
   lowPolyQuality?: WorldQuality
+  /** No clouds and no fireflies (spec 07/MKT-39603). */
+  calmSky?: boolean
   /** App palette id — drives the world's sky/light mood (WorldMood.ts). */
   mood?: string
   plantedPlots?: Array<{
@@ -119,6 +122,10 @@ export const WorldCanvas = React.forwardRef<WorldCanvasHandle, WorldCanvasProps>
       if (props.lowPolyQuality) managerRef.current?.setQuality(props.lowPolyQuality)
     }, [props.lowPolyQuality])
 
+    useEffect(() => {
+      managerRef.current?.setCalmSky(props.calmSky ?? false)
+    }, [props.calmSky])
+
     // Synchronize props when changed externally
     useEffect(() => {
       if (managerRef.current && props.progress !== undefined) {
@@ -183,6 +190,7 @@ export const WorldCanvas = React.forwardRef<WorldCanvasHandle, WorldCanvasProps>
       setCompanion: (id) => managerRef.current?.setCompanion(id),
       setUnlockedDecor: (ids) => managerRef.current?.setUnlockedDecor(ids),
       setMood: (moodId: string) => managerRef.current?.setMood(moodId),
+      setCalmSky: (calm: boolean) => managerRef.current?.setCalmSky(calm),
       setQuality: (q: WorldQuality) => managerRef.current?.setQuality(q),
       setPlantedPlots: (plots) => managerRef.current?.setPlantedPlots(plots),
     }))
