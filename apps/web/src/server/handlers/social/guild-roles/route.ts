@@ -14,6 +14,7 @@ import {
 } from '@learning-hub/db'
 import { allowedActions } from '@learning-hub/core/groups'
 import { readJson, withRoute } from '@/lib/api'
+import { suspensionRefusal } from '@/server/social/write-guard'
 
 const alias = z.string().trim().min(1).max(60)
 const guildId = z.number().int().positive()
@@ -64,6 +65,13 @@ export const POST = withRoute(async (req: Request) => {
       { status },
     )
 
+  const blocked = suspensionRefusal(body.guildId, body.alias, now)
+  if (blocked) {
+    return Response.json(
+      { ok: false, error: blocked.error, detail: blocked.detail },
+      { status: blocked.status },
+    )
+  }
   if (body.action === 'promote') {
     const res = promoteMember(body.guildId, body.alias, body.target, body.to, now)
     return res.ok
