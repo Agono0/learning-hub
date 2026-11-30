@@ -17,6 +17,7 @@ import type { StoredRelease } from '@learning-hub/core/template-editor'
 import type { TemplateDocument } from '@learning-hub/core/template-doc'
 import { Badge, Button, Callout, Panel, TextField } from '@/ui'
 import { getTemplateChannelKey } from '@/lib/template-channel-key'
+import { publishTemplateRelease, readAuthorHandle } from '@/lib/template-publish'
 
 type T = (key: string, params?: Record<string, string | number>) => string
 const SHOWN = 12
@@ -98,6 +99,53 @@ export function ReleasePanel({
     return verifyStoredRelease(r, key)
   }
 
+  const [publishFor, setPublishFor] = useState<string | null>(null)
+  const [handle, setHandle] = useState(() => readAuthorHandle())
+  const [note, setNote] = useState('')
+  const [publishing, setPublishing] = useState(false)
+  const [publishNotice, setPublishNotice] = useState<{
+    tone: 'success' | 'danger'
+    text: string
+  } | null>(null)
+
+  const publish = async (r: StoredRelease) => {
+    if (!handle.trim()) {
+      setPublishNotice({ tone: 'danger', text: t('template.publish.handleRequired') })
+      return
+    }
+    setPublishing(true)
+    try {
+      const res = await publishTemplateRelease(r, { authorHandle: handle.trim(), changelog: note })
+      if (res.ok) {
+        setPublishNotice({
+          tone: 'success',
+          text: t('template.publish.done', { channel: res.channelId, version: res.version }),
+        })
+        setPublishFor(null)
+        setNote('')
+      } else {
+        setPublishNotice({
+          tone: 'danger',
+          text: t('template.publish.failed', {
+            reason:
+              res.message === 'handle-required'
+                ? t('template.publish.handleRequired')
+                : res.message,
+          }),
+        })
+      }
+    } catch (err) {
+      setPublishNotice({
+        tone: 'danger',
+        text: t('template.publish.failed', {
+          reason: err instanceof Error ? err.message : String(err),
+        }),
+      })
+    } finally {
+      setPublishing(false)
+    }
+  }
+
   return (
     <Panel
       title={t('template.release.title')}
@@ -168,16 +216,20 @@ export function ReleasePanel({
           <h3 className="text-xs font-semibold uppercase tracking-wide text-tertiary">
             {t('template.release.history')}
           </h3>
+          <div aria-live="polite" role="status">
+            {publishNotice && <Callout tone={publishNotice.tone}>{publishNotice.text}</Callout>}
+          </div>
           {releases.length === 0 ? (
             <p className="text-sm text-tertiary">{t('template.release.none')}</p>
           ) : (
             <ul className="space-y-1.5" data-testid="release-history">
               {releases.map((r) => {
                 const sig = signatureState(r)
+                const key = r.version + r.createdAt
                 return (
                   <li
-                    key={r.version + r.createdAt}
-                    className="panel-inset flex items-center justify-between gap-2 px-3 py-2 text-sm"
+                    key={key}
+                    className="panel-inset flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-sm"
                   >
                     <Ver v={r.version} />
                     {sig !== null && (
@@ -194,6 +246,42 @@ export function ReleasePanel({
                       >
                         {t('template.install.action')}
                       </Button>
+                    )}
+                    <Button
+                      variant="ghost"
+                      className="!px-2 !py-1 !text-xs"
+                      aria-expanded={publishFor === key}
+                      onClick={() => {
+                        setPublishNotice(null)
+                        setPublishFor(publishFor === key ? null : key)
+                      }}
+                    >
+                      {t('template.publish.action')}
+                    </Button>
+                    {publishFor === key && (
+                      <div
+                        className="w-full space-y-2 border-t border-(--hub-border) pt-2"
+                        data-testid="publish-form"
+                      >
+                        <TextField
+                          label={t('template.publish.handle')}
+                          value={handle}
+                          onChange={(e) => setHandle(e.target.value)}
+                        />
+                        <TextField
+                          label={t('template.publish.note')}
+                          value={note}
+                          onChange={(e) => setNote(e.target.value)}
+                        />
+                        <div className="flex gap-2">
+                          <Button disabled={publishing} onClick={() => void publish(r)}>
+                            {t('template.publish.submit')}
+                          </Button>
+                          <Button variant="ghost" onClick={() => setPublishFor(null)}>
+                            {t('template.publish.cancel')}
+                          </Button>
+                        </div>
+                      </div>
                     )}
                   </li>
                 )
