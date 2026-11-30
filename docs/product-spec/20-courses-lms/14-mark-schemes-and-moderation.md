@@ -21,10 +21,10 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Repo placement:** `packages/core/src/grading/scale.ts` (`new`).
 - **Dependencies:** LMS-004, LMS-008, LMS-005.
 - **Acceptance:**
-  - [ ] One scale per course and no per-assessment override.
-  - [ ] A scale change is refused once a mark is released.
+  - [x] One scale per course and no per-assessment override.
+  - [x] A scale change is refused once a mark is released.
   - [ ] The learner sees the scale before submitting.
-  - [ ] No ranking language appears in the scale.
+  - [x] No ranking language appears in the scale.
 - **Test plan:** a change-refusal test with one released mark; a no-scale release test; a copy test over banned ranking phrases.
 - **Sources:** our design; the rubric and marking-guide forms are LMS-004 and the release workflow is LMS-005.
 - **Baseline:** `[ ]` no scale model in the repo.
@@ -49,10 +49,10 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Repo placement:** `packages/core/src/grading/rubric.ts` (`new`).
 - **Dependencies:** LMS-150, LMS-004.
 - **Acceptance:**
-  - [ ] Criterion values come from the rubric, not from conversion time.
-  - [ ] An unmarked criterion blocks release.
-  - [ ] An over-total rubric is refused at authoring.
-  - [ ] A fixture total matches the sum of its criteria.
+  - [x] Criterion values come from the rubric, not from conversion time.
+  - [x] An unmarked criterion blocks release.
+  - [x] An over-total rubric is refused at authoring.
+  - [x] A fixture total matches the sum of its criteria.
 - **Test plan:** a sum test over three fixtures; an unmarked-criterion release test; an over-total authoring test.
 - **Sources:** our design; the rubric form is LMS-004 and the bands are LMS-150.
 - **Baseline:** `[ ]` no rubric store.
@@ -77,10 +77,10 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Repo placement:** `packages/core/src/grading/rounding.ts` (`new`).
 - **Dependencies:** LMS-150, LMS-151.
 - **Acceptance:**
-  - [ ] Half marks are refused on the server when the course disallows them.
-  - [ ] Rounding happens once at release.
-  - [ ] Band boundaries are covered by tests.
-  - [ ] The raw mark is visible when it differs.
+  - [x] Half marks are refused on the server when the course disallows them.
+  - [x] Rounding happens once at release.
+  - [x] Band boundaries are covered by tests.
+  - [x] The raw mark is visible when it differs.
 - **Test plan:** boundary tests at each band edge for both rounding rules; a half-mark refusal test; a rule-change refusal test.
 - **Sources:** our design; the band table is LMS-150 and the release workflow is LMS-005.
 - **Baseline:** `[ ]` no mark storage and no rounding rule.
