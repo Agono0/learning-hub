@@ -1184,5 +1184,14 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-7176..ARE-7181 exam holiday sitting timer rule depth (`1169-exam-holiday-sitting-timer-rule-depth.md`)
 - ARE-7182..ARE-7187 exam holiday sitting print rule depth (`1170-exam-holiday-sitting-print-rule-depth.md`)
 - ARE-7188..ARE-7193 exam holiday sitting log rule depth (`1171-exam-holiday-sitting-log-rule-depth.md`)
+- ARE-7194..ARE-7199 exam evening sitting supervisor rule depth (`1172-exam-evening-sitting-supervisor-rule-depth.md`)
+- ARE-7200..ARE-7205 exam evening sitting wording rule depth (`1173-exam-evening-sitting-wording-rule-depth.md`)
+- ARE-7206..ARE-7211 exam evening sitting language rule depth (`1174-exam-evening-sitting-language-rule-depth.md`)
+- ARE-7212..ARE-7217 exam evening sitting equipment rule depth (`1175-exam-evening-sitting-equipment-rule-depth.md`)
+- ARE-7218..ARE-7223 exam evening sitting access rule depth (`1176-exam-evening-sitting-access-rule-depth.md`)
+- ARE-7224..ARE-7229 exam evening sitting safety rule depth (`1177-exam-evening-sitting-safety-rule-depth.md`)
+- ARE-7230..ARE-7235 exam evening sitting timer rule depth (`1178-exam-evening-sitting-timer-rule-depth.md`)
+- ARE-7236..ARE-7241 exam evening sitting print rule depth (`1179-exam-evening-sitting-print-rule-depth.md`)
+- ARE-7242..ARE-7247 exam evening sitting log rule depth (`1180-exam-evening-sitting-log-rule-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
