@@ -33,7 +33,8 @@ export function copyBlockTree(
       type: original.type,
       parentId,
       text: structuredClone(original.text),
-      props: structuredClone(original.props),
+      // A copy of a locked block lands unlocked (DSG-15001.6).
+      props: unlockedProps(original.props),
       now,
     })
     blocks = result.blocks
@@ -58,4 +59,11 @@ export function copyPageChoices<T extends CopyPageChoice>(pages: readonly T[], q
     .filter((page) => page.editable && page.title.toLocaleLowerCase().startsWith(term))
     .sort((a, b) => b.lastOpenedAt - a.lastOpenedAt || a.title.localeCompare(b.title))
   return term === '' ? matching.slice(0, 8) : matching
+}
+
+/** A copy never carries the lock of the block it came from. */
+function unlockedProps(props: Block['props']): Block['props'] {
+  const copy = structuredClone(props)
+  delete copy.locked
+  return copy
 }
