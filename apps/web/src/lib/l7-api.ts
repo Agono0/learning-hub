@@ -85,6 +85,80 @@ export interface DryRunView {
   unresolved: string[]
 }
 
+export interface ExportContext {
+  id: string
+  name: string
+  members: { id: string; displayName: string; role: string }[]
+}
+
+export interface AuditExportRow {
+  at: string
+  actor: string
+  range: { from: string; to: string; rows: number } | null
+}
+
+/** Hand a finished file to the browser as a download, then drop the temporary link. */
+function saveBlob(blob: Blob, filename: string): void {
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = filename
+  document.body.appendChild(a)
+  a.click()
+  a.remove()
+  URL.revokeObjectURL(url)
+}
+
+/** File name from a Content-Disposition header, with a fallback for a missing one. */
+function nameFrom(res: Response, fallback: string): string {
+  return /filename="([^"]+)"/.exec(res.headers.get('content-disposition') ?? '')?.[1] ?? fallback
+}
+
+/** Fetch a file route and save it; a non-2xx answer throws L7Error with the stable code. */
+async function download(
+  path: string,
+  init: RequestInit | undefined,
+  fallback: string,
+): Promise<number> {
+  const res = await fetch(`/api/${path}`, init)
+  if (!res.ok) {
+    const json = (await res.json().catch(() => ({}))) as {
+      error?: string
+      detail?: { code?: string }
+    }
+    throw new L7Error(res.status, json.error ?? 'Request failed', json.detail?.code)
+  }
+  saveBlob(await res.blob(), nameFrom(res, fallback))
+  return Number(res.headers.get('x-row-count') ?? 0)
+}
+
+export interface IndexRuleView {
+  id: string
+  name: string
+  enabled: boolean
+  pausedReason: string | null
+  state: 'failing' | 'paused' | 'disabled' | 'active'
+  flags: ('no_runs_yet' | 'destination_gone')[]
+  consecutiveFailures: number
+  runCount: number
+  lastRunAt: number | null
+  lastRunStatus: string | null
+  triggerKind: string
+  triggerEvent: string
+  missedTriggers: number
+  noticeOpen: boolean
+}
+
+export interface NoticeView {
+  id: string
+  ruleId: string
+  kind: 'failing' | 'paused'
+  errorClass: string
+  actionType: string
+  failures: number
+  createdAt: number
+}
+
 export interface DateSourceView {
   id: string
   title: string
@@ -100,6 +174,43 @@ export const l7 = {
   dateSources: () =>
     call<{ sources: DateSourceView[] }>(`automations/date-sources?${ws}`).then((r) => r.sources),
   upcoming: (id: string) => call<UpcomingView>(`automations/${id}/upcoming?${ws}`),
+  automationIndex: () =>
+    call<{ rules: IndexRuleView[] }>(`automation-index?${ws}`).then((r) => r.rules),
+  notices: () =>
+    call<{ notices: NoticeView[] }>(`automation-notices?ownerId=${ACTOR_ID}`).then(
+      (r) => r.notices,
+    ),
+  dismissNotice: (id: string) =>
+    call<{ dismissed: boolean }>('automation-notices', 'POST', { id, ownerId: ACTOR_ID }),
+  exportContext: () =>
+    call<{ workspaces: ExportContext[] }>('admin/export-context').then((r) => r.workspaces),
+  auditExports: (workspaceId: string) =>
+    call<{ exports: AuditExportRow[] }>(
+      `admin/audit-export?workspaceId=${encodeURIComponent(workspaceId)}`,
+    ).then((r) => r.exports),
+  downloadRoster: (workspaceId: string, actorId: string) =>
+    download(
+      `admin/members-export?workspaceId=${encodeURIComponent(workspaceId)}&actorId=${encodeURIComponent(actorId)}`,
+      undefined,
+      'members.csv',
+    ),
+  downloadAudit: (body: {
+    workspaceId: string
+    actorId: string
+    from: string
+    to: string
+    utcOffsetMinutes: number
+    password?: string
+  }) =>
+    download(
+      'admin/audit-export',
+      {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(body),
+      },
+      'audit.csv',
+    ),
   rules: () => call<{ rules: RuleView[] }>(`automations?${ws}`).then((r) => r.rules),
   createRule: (rule: unknown) =>
     call<{ rule: RuleView }>('automations', 'POST', {
