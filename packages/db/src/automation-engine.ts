@@ -18,7 +18,10 @@ import {
   runKey as runKeyOf,
   executeRun,
   nextFireAfter,
+  dueDateFires,
   missedFire,
+  upcomingDateFires,
+  type DateFieldTrigger,
   planRun,
   type ActionExecutor,
   type PlannedAction,
@@ -31,7 +34,9 @@ import {
   type TriggerSubject,
 } from '@learning-hub/core/automations'
 import { getDb, type LearningHubDB } from './index'
-import type { AutomationRuleRow } from './schema'
+import { formSubmissions, type AutomationRuleRow } from './schema'
+import { getForm } from './repos/forms'
+import { eq } from 'drizzle-orm'
 import * as repo from './repos/automations'
 
 /** Consecutive failed runs before a rule with auto-pause on is paused (AUE-005 rule 9). */
@@ -179,6 +184,88 @@ export async function tickSchedules(
     out[r] += 1
   }
   return out
+}
+
+/**
+ * Date watcher pass (ADT-001). For each enabled date rule, read the form's responses and
+ * the form's zone, ask the pure evaluator which fires are due, claim each in the fired
+ * table (the primary key makes it once-only) and run the rule with the response as the
+ * subject. Fires are only for the future: the rule's own start (`updatedAt`) bounds them.
+ * Event: `automation.date_trigger.fired` is carried in the subject for the run log.
+ */
+export async function tickDateWatchers(
+  o: DispatchOptions,
+  db: LearningHubDB = getDb(),
+): Promise<DispatchSummary> {
+  const now = o.now ?? Date.now()
+  const out: DispatchSummary = { ran: 0, skipped: 0, refused: 0, failed: 0 }
+  for (const row of repo.listDateRules(db)) {
+    const watch = watcherInputs(row, db)
+    if (!watch) continue
+    const due = dueDateFires({
+      trigger: watch.trigger,
+      zone: watch.zone,
+      rows: watch.rows,
+      fired: repo.firedDateKeys(row.id, db),
+      watchingSince: row.updatedAt,
+      now,
+    })
+    for (const d of due) {
+      if (!repo.claimDateFire(row.id, d.rowId, d.day, now, db)) continue
+      const r = await runOne(
+        row,
+        {
+          sourceId: `date:${d.rowId}:${d.day}`,
+          data: {
+            event: 'automation.date_trigger.fired',
+            payload: { responseId: d.rowId, day: d.day, formId: watch.trigger.formId },
+          },
+        },
+        o,
+        db,
+      )
+      out[r] += 1
+    }
+  }
+  return out
+}
+
+/** A rule's trigger, the form's zone and its responses as evaluator rows; null if the form is gone. */
+export function watcherInputs(row: AutomationRuleRow, db: LearningHubDB = getDb()) {
+  const trigger = row.trigger as unknown as DateFieldTrigger
+  const form = getForm(trigger.formId, db)
+  if (!form) return null
+  const zone = (form.settings as { timezone?: string }).timezone ?? 'UTC'
+  const rows = db
+    .select()
+    .from(formSubmissions)
+    .where(eq(formSubmissions.formId, trigger.formId))
+    .all()
+    .map((s) => ({ id: s.id, value: (s.values as Record<string, unknown>)[trigger.field] }))
+  return { trigger, zone, rows }
+}
+
+/** The next fires of a date rule, for the upcoming list (ADT-002). */
+export function upcomingForRule(
+  row: AutomationRuleRow,
+  now = Date.now(),
+  db: LearningHubDB = getDb(),
+) {
+  if (row.triggerKind !== 'date_field') return { zone: null, fires: [] }
+  const w = watcherInputs(row, db)
+  if (!w) return { zone: null, fires: [] }
+  return {
+    zone: w.zone,
+    fires: upcomingDateFires({
+      trigger: w.trigger,
+      zone: w.zone,
+      rows: w.rows,
+      fired: repo.firedDateKeys(row.id, db),
+      watchingSince: row.updatedAt,
+      now,
+      limit: 10,
+    }),
+  }
 }
 
 /** Next time a schedule rule will fire, for the "next run" label in the list. */

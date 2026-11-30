@@ -11,6 +11,7 @@
  */
 import { and, asc, desc, eq, isNull, lte, sql } from 'drizzle-orm'
 import {
+  automationDateFires,
   AUTOMATION_LIMITS,
   AutomationError,
   assertValidAction,
@@ -24,6 +25,7 @@ import {
 import { randomUUID } from 'node:crypto'
 import { getDb, type LearningHubDB } from '../index'
 import {
+  automationDateFires,
   automationRules,
   automationRuns,
   type AutomationRuleRow,
@@ -244,6 +246,53 @@ export function reassignRule(
 
 export function setLastSlot(id: string, slotAt: number, db: LearningHubDB = getDb()): void {
   db.update(automationRules).set({ lastSlotAt: slotAt }).where(eq(automationRules.id, id)).run()
+}
+
+// ─── Date watcher (ADT-001) ──────────────────────────────────────────────────
+
+/** Enabled, unpaused date watcher rules. */
+export function listDateRules(db: LearningHubDB = getDb()): AutomationRuleRow[] {
+  return db
+    .select()
+    .from(automationRules)
+    .where(
+      and(
+        eq(automationRules.triggerKind, 'date_field'),
+        eq(automationRules.enabled, true),
+        isNull(automationRules.pausedReason),
+        isNull(automationRules.deletedAt),
+      ),
+    )
+    .all()
+}
+
+/** The `response|day` keys this rule has already fired for. */
+export function firedDateKeys(ruleId: string, db: LearningHubDB = getDb()): Set<string> {
+  const rows = db
+    .select()
+    .from(automationDateFires)
+    .where(eq(automationDateFires.ruleId, ruleId))
+    .all()
+  return new Set(rows.map((r) => `${r.responseId}|${r.day}`))
+}
+
+/**
+ * Claim one fire. True for the first claimer, false when this (rule, response, day) has
+ * fired already, so two overlapping ticks cannot both run it.
+ */
+export function claimDateFire(
+  ruleId: string,
+  responseId: string,
+  day: string,
+  at: number,
+  db: LearningHubDB = getDb(),
+): boolean {
+  const res = db
+    .insert(automationDateFires)
+    .values({ ruleId, responseId, day, firedAt: at })
+    .onConflictDoNothing()
+    .run()
+  return res.changes > 0
 }
 
 // ─── Runs ────────────────────────────────────────────────────────────────────

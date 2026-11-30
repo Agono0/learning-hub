@@ -4242,6 +4242,21 @@ export const automationRules = table(
 )
 export type AutomationRuleRow = typeof automationRules.$inferSelect
 
+/**
+ * A date watcher fire that happened (ADT-001). The key (rule, response, day) makes a fire
+ * once-only per response per date; an edited date is a different day, so it re-arms.
+ */
+export const automationDateFires = table(
+  'automation_date_fires',
+  {
+    ruleId: text('rule_id').notNull(),
+    responseId: text('response_id').notNull(),
+    day: text('day').notNull(),
+    firedAt: integer('fired_at').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.ruleId, t.responseId, t.day] })],
+)
+
 /** One run of one rule. `run_key` is unique, so a replayed event cannot run twice. */
 export const automationRuns = table(
   'automation_runs',

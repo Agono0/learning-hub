@@ -80,6 +80,7 @@ import { databasesMigration } from './047-databases'
 import { automationsMigration } from './100-automations'
 import { webhooksMigration } from './101-webhooks'
 import { apiKeysMigration } from './102-api-keys'
+import { automationDateFiresMigration } from './104-automation-date-fires'
 import { streakPausesMigration } from './080-streak-pauses'
 import { calendarFeedsMigration } from './081-calendar-feeds'
 
@@ -152,6 +153,7 @@ export const MIGRATIONS: readonly Migration[] = [
   automationsMigration,
   webhooksMigration,
   apiKeysMigration,
+  automationDateFiresMigration,
   spatialAttemptsMigration,
   dualCodingSketchesMigration,
 ]
