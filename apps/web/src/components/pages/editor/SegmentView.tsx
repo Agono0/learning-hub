@@ -14,6 +14,7 @@ import {
   parseFence,
   parseFootnote,
   parseMath,
+  parseTable,
   splitSegments,
   type Run,
   type Segment,
@@ -274,6 +275,49 @@ export function SegmentView(p: SegmentViewProps) {
             {code}
           </pre>
         )
+      )
+    }
+    case 'table': {
+      const table = parseTable(s.text)
+      if (!table) return <div className={base}>{s.text}</div>
+      const cellClass = 'border border-neutral-300 px-2 py-1 align-top dark:border-neutral-600'
+      const alignClass = (a: (typeof table.align)[number]) =>
+        a === 'center'
+          ? 'text-center'
+          : a === 'end'
+            ? 'text-end'
+            : a === 'start'
+              ? 'text-start'
+              : ''
+      return (
+        <div className="my-2 overflow-x-auto">
+          <table className={`${base} w-full border-collapse text-sm`} dir="auto">
+            <thead>
+              <tr>
+                {table.header.map((h, i) => (
+                  <th
+                    key={i}
+                    scope="col"
+                    className={`${cellClass} bg-neutral-100 font-semibold dark:bg-neutral-800 ${alignClass(table.align[i] ?? null)}`}
+                  >
+                    <InlineRuns text={h} />
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {table.rows.map((row, ri) => (
+                <tr key={ri}>
+                  {row.map((cell, ci) => (
+                    <td key={ci} className={`${cellClass} ${alignClass(table.align[ci] ?? null)}`}>
+                      <InlineRuns text={cell} />
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )
     }
     case 'code': {
