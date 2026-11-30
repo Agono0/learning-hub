@@ -62,11 +62,11 @@ export function AuditLogView({ entries, filter, onFilterChange, t = t0 }: AuditL
   return (
     <section
       data-testid="audit-log-panel"
-      aria-label={t('audit.title')}
+      aria-label={t('l2.audit.title')}
       className="mt-6 rounded-2xl border border-neutral-200/70 bg-white/60 p-4 backdrop-blur dark:border-neutral-700/60 dark:bg-neutral-900/50"
     >
       <h2 className="text-sm font-medium text-neutral-800 dark:text-neutral-200">
-        {t('audit.title')}
+        {t('l2.audit.title')}
       </h2>
       <label htmlFor="audit-filter" className="sr-only">
         {t('audit.filter')}

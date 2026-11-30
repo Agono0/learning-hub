@@ -18,6 +18,7 @@ const page = (id: string, title: string): Page => ({
   icon: null,
   cover: null,
   properties: {},
+  width: null,
   position: 'a0',
   locked: false,
   createdAt: 1,
