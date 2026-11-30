@@ -1,3 +1,4 @@
+import { copyBlockTree } from '@learning-hub/core/blocks/copy'
 /**
  * Block storage (bundle 1b): one row per block in `workspace_blocks`, built on the pure tree
  * operations in `@learning-hub/core/blocks`.
@@ -37,7 +38,12 @@ import {
   textToRuns,
 } from '@learning-hub/core/blocks/index'
 import { getDb, type LearningHubDB } from '../index'
-import { workspaceBlocks, workspacePageBodies, workspacePages } from '../schema'
+import {
+  workspaceBlocks,
+  workspacePageBodies,
+  workspacePages,
+  workspacePageAliases,
+} from '../schema'
 import { withTransaction } from '../transaction'
 
 /** Proposed limits from BLK-008. They are constants here, not measured values. */
@@ -471,4 +477,58 @@ export function enterChecklistPageItem(
     return outcome.result
   })
   return { changed, nextItemId }
+}
+
+/** Copy within one workspace. Both page checks and the tree write share a transaction. */
+export function copyStoredPageBlock(
+  workspaceId: string,
+  sourcePageId: string,
+  rootId: string,
+  targetPageId: string,
+  opts: { db?: LearningHubDB; newId: () => string },
+): { changed: Block[]; rootId: string } {
+  return withTransaction((tx) => {
+    const handle = tx as unknown as LearningHubDB
+    const sourcePage = handle
+      .select()
+      .from(workspacePages)
+      .where(eq(workspacePages.id, sourcePageId))
+      .get()
+    const targetPage = handle
+      .select()
+      .from(workspacePages)
+      .where(eq(workspacePages.id, targetPageId))
+      .get()
+    if (
+      !sourcePage ||
+      !targetPage ||
+      sourcePage.workspaceId !== workspaceId ||
+      targetPage.workspaceId !== workspaceId ||
+      sourcePage.deletedAt !== null ||
+      targetPage.deletedAt !== null
+    )
+      throw new BlockOpError('not-found', 'Page not found')
+    if (targetPage.locked) throw new BlockOpError('nest-denied', 'This page cannot be edited')
+    const imported = handle
+      .select()
+      .from(workspacePageAliases)
+      .where(eq(workspacePageAliases.pageId, targetPageId))
+      .all()
+      .some((alias) => alias.legacyNoteId !== null)
+    if (imported) throw new BlockOpError('nest-denied', 'Imported note snapshots cannot be edited')
+    const source = toBlockMap(getPageTree(sourcePageId, { db: handle }))
+    let copiedRoot = ''
+    const changed = applyOp(targetPageId, handle, (target) => {
+      const result = copyBlockTree(defaultRegistry, source, target, {
+        rootId,
+        targetPageId,
+        newId: opts.newId,
+      })
+      if (result.blocks.size > MAX_PAGE_BLOCKS)
+        throw new BlockLimitError('page-full', 'This page is full')
+      copiedRoot = result.rootId
+      return result
+    })
+    return { changed, rootId: copiedRoot }
+  }, opts.db)
 }

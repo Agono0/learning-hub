@@ -10,13 +10,19 @@ import {
   BlockLimitError,
   appendChecklistPageItem,
   enterChecklistPageItem,
+  copyStoredPageBlock,
   getPageTree,
   getStoredPage,
   setChecklistPageItemChecked,
   toggleChecklistPageItem,
   updatePageBlock,
 } from '@learning-hub/db'
-import { BlockOpError, ChecklistLimitError, textToRuns } from '@learning-hub/core/blocks/index'
+import {
+  BlockOpError,
+  ChecklistLimitError,
+  newBlockId,
+  textToRuns,
+} from '@learning-hub/core/blocks/index'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { pageAction, pageScope } from '../../route'
 
@@ -26,6 +32,13 @@ type Context = { params: Promise<{ id: string }> }
 const MAX_ITEM_CHARS = 2000
 
 const body = z.discriminatedUnion('op', [
+  z
+    .object({
+      op: z.literal('block.copy'),
+      rootId: z.string().min(1).max(64),
+      targetPageId: z.string().min(1).max(64),
+    })
+    .strict(),
   z
     .object({
       op: z.literal('checklist.append'),
@@ -102,6 +115,12 @@ export const POST = withRoute(async (req: Request, ctx: Context) => {
     }
     try {
       switch (input.op) {
+        case 'block.copy':
+          return Response.json(
+            copyStoredPageBlock(workspaceId, pageId, input.rootId, input.targetPageId, {
+              newId: newBlockId,
+            }),
+          )
         case 'checklist.append':
           return Response.json({
             changed: appendChecklistPageItem(pageId, {

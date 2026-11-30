@@ -111,3 +111,34 @@ describe('checklist block persistence (DSG-9700)', () => {
     }
   })
 })
+
+it('copies a checklist to another editable page in the same workspace, preserving the source', async () => {
+  const { copyStoredPageBlock } = await import('../src/repos/blocks')
+  const { updateStoredPage } = await import('../src/repos/pages')
+  const { db, pageId, checklistId } = await setup()
+  const source = getPageTree(pageId, { db })
+  const { workspacePages } = await import('../src/schema')
+  const { eq } = await import('drizzle-orm')
+  const page = db.select().from(workspacePages).where(eq(workspacePages.id, pageId)).get()!
+  const target = createStoredPage({ workspaceId: page.workspaceId, title: 'Copy target' }, db)
+  const result = copyStoredPageBlock(page.workspaceId, pageId, checklistId, target.id, {
+    db,
+    newId: newBlockId,
+  })
+  expect(result.rootId).not.toBe(checklistId)
+  expect(getPageTree(pageId, { db })).toEqual(source)
+  expect(getPageTree(target.id, { db }).some((b) => b.id === result.rootId)).toBe(true)
+  updateStoredPage(target.id, page.workspaceId, { locked: true }, db)
+  expect(() =>
+    copyStoredPageBlock(page.workspaceId, pageId, checklistId, target.id, {
+      db,
+      newId: newBlockId,
+    }),
+  ).toThrow('cannot be edited')
+  expect(() =>
+    copyStoredPageBlock('wrong-workspace', pageId, checklistId, target.id, {
+      db,
+      newId: newBlockId,
+    }),
+  ).toThrow('Page not found')
+})

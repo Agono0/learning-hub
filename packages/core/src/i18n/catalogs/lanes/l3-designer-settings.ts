@@ -218,6 +218,13 @@ export const en: Record<string, string> = {
   'designer.pageMenu.export': 'Export',
   'designer.pageMenu.delete': 'Delete',
   'designer.pageMenu.failed': 'That action did not finish. Try again.',
+  'designer.copy.title': 'Copy block to a page',
+  'designer.copy.close': 'Close',
+  'designer.copy.search': 'Find a page by name',
+  'designer.copy.current': 'Current page',
+  'designer.copy.empty': 'No matching pages.',
+  'designer.copy.create': 'Make a page',
+  'designer.copy.failed': 'The block was not copied. Try again.',
 }
 
 export const ar: Record<string, string> = {
@@ -429,4 +436,11 @@ export const ar: Record<string, string> = {
   'designer.pageMenu.export': 'تصدير',
   'designer.pageMenu.delete': 'حذف',
   'designer.pageMenu.failed': 'لم يكتمل الإجراء. حاول مجددًا.',
+  'designer.copy.title': 'نسخ المكوّن إلى صفحة',
+  'designer.copy.close': 'إغلاق',
+  'designer.copy.search': 'العثور على صفحة بالاسم',
+  'designer.copy.current': 'الصفحة الحالية',
+  'designer.copy.empty': 'لا توجد صفحات مطابقة.',
+  'designer.copy.create': 'إنشاء صفحة',
+  'designer.copy.failed': 'لم يتم نسخ المكوّن. حاول مجددًا.',
 }
