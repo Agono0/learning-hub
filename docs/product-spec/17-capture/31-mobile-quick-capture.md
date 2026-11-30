@@ -31,28 +31,31 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 ### QKA-002 Home screen quick actions
 
 - **Parent / sub-features:** QKA-001.
-- **What it does:** Long press on the app icon offers new note, scan and voice where supported.
+- **What it does:** Home screen quick actions (long press on the app icon). Read from the Android shell: the manifest has one main activity with only the MAIN and LAUNCHER filter, no shortcuts resource and no deep link plugin, so no icon action exists and an action cannot open a screen directly yet. The shell is Tauri 2 (Windows installer and Android APK), not a separate mobile app; there is no iOS target in the config, so the list of platforms below is Android only until one exists.
 - **Rules and edge cases:**
-  1. Up to 4 actions.
-  2. Each opens capture directly.
-  3. Locked state follows LKS-001.
-  4. Names are short.
-  5. Not available on all platforms; list stated.
-  6. Works offline.
-- **Data:** none.
-- **API and events:** none.
-- **UI:** icon actions.
+  1. Verified (by reading): the Android manifest declares no `android.app.shortcuts` metadata and no static shortcuts file; the only launcher entry is the main activity.
+  2. Verified (by reading): the Tauri config bundles only the `nsis` target and lists no deep link or custom URL scheme, so an intent from a shortcut has no route into the web layer today; the web app uses a static export with query-string pages, so a target is a path such as `/capture/?mode=note`.
+  3. Verified (by reading): the Windows build has a tray menu (desktop extras in `lib.rs`); the equivalent of the icon long press on Windows is the jump list or the tray menu, which is not specified here.
+  4. Rule: v1 is Android only: three static shortcuts with ids `new_note`, `scan`, `voice` (a maximum of 4 are shown by Android launchers, the spec keeps 3 and leaves one free), each with a short label of at most 10 characters and a long label of at most 25, in `res/xml/shortcuts.xml` of the generated project (placeholder, since `gen/` is generated and must be reproduced by a Tauri plugin or a post init script).
+  5. Rule: each shortcut sends a view intent with a URL of the form `learninghub://capture?mode=note|scan|voice`; the app opens the capture screen in that mode, and an unknown mode opens plain capture.
+  6. Rule: while the app lock is on (LKS-001) the intent waits: the lock screen shows first and the capture opens after unlock; the intent is dropped after 60 seconds (proposal).
+  7. Rule: shortcuts work offline because capture is local first; the labels come from the translated strings and are republished when the language changes.
+  8. Rule: a dynamic shortcut for the most recent notebook is not part of v1.
+- **Data:** No stored data. Static file `shortcuts.xml` with three entries (id, short label, long label, intent URL); setting `capture.iconActions` (boolean, default true) is proposed, local to the device.
+- **API and events:** Proposed deep link `learninghub://capture?mode=` handled by the shell and passed to the web layer; no server API.
+- **UI:** The launcher's long press menu with three entries; no in app screen except the capture screen opened in the chosen mode.
 - **Repo placement:** `packages/core/src/capture/icon-actions.ts` (new), tests `packages/core/tests/icon-actions.test.ts` (new)
 - **Dependencies:** SYS-002
 - **Acceptance:**
-  - [ ] Four actions.
-  - [ ] Lock respected.
-  - [ ] Platform list.
-  - [ ] Offline.
-- **Test plan:** manual.
-- **Sources:** platform support (unverified, not fetched).
-- **Baseline:** `[ ]` nothing exists for this yet.
-- **Arabic and RTL:** no direction-specific behavior.
+  - [ ] The built APK shows exactly three shortcuts on a device with Android 7.1 or later (API 25 and up; the app minimum is 26).
+  - [ ] Each opens capture in its mode within 1 second of the app being in memory.
+  - [ ] With the app lock on, no capture opens before unlock, and a shortcut older than 60 seconds is dropped.
+  - [ ] Airplane mode: all three open.
+  - [ ] The labels are in the app language after a language change and a relaunch.
+- **Test plan:** Tests (shell and web): `manifest_declares_shortcuts_resource` (fails today), `manifest_has_no_shortcuts_today` (documents, by reading), `shortcuts_xml_has_three_entries_with_ids`, `short_label_max_10_chars_en_ar`, `deep_link_note_opens_capture_note`, `deep_link_unknown_mode_opens_plain_capture`, `locked_app_waits_then_opens_after_unlock`, `stale_intent_dropped_after_60s`, `offline_shortcut_opens` (manual on a device), `tauri_config_has_no_deep_link_today` (documents).
+- **Sources:** `apps/native/package.json` (Tauri 2 shell, Windows and Android from the one web codebase), `apps/native/src-tauri/tauri.conf.json` (NSIS target only, Android minSdkVersion 26, no deep link plugin), `apps/native/src-tauri/gen/android/app/src/main/AndroidManifest.xml` (one main activity with a single MAIN and LAUNCHER intent filter; other filters are for device admin, boot completed and the accessibility service), `apps/native/src-tauri/src/lib.rs` (tray menu for desktop only); all by reading, not run. The platform's own shortcut rules (a maximum of 4 per launcher, API 25 start) are recalled and unverified, not fetched.
+- **Baseline:** `[ ]` no icon actions exist; `[x]` the Android shell, its single launcher entry and the minimum SDK 26 are real (read); a shortcuts resource, a deep link route, lock handling and translated labels are `[ ]`; this entry is Android only, a Windows jump list is unspecified.
+- **Arabic and RTL:** Short labels must fit in Arabic (a label of 10 characters leaves room for the marks); the menu order follows the launcher, which mirrors in right to left on its own.
 
 ### QKA-003 Single hand reachability
 
