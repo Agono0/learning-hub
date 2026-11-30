@@ -133,6 +133,45 @@ describe('cross-device merge', () => {
     await merge([incoming({ updated_at: '2026-12-01T12:00:00.000Z' })])
     expect(rowFor('2026-12-01')).toMatchObject({ closeStatus: 'closed', closeAnswer: 'from phone' })
   })
+  it('a NEWER numbers-only copy raises totals and keeps the local close, in both directions', async () => {
+    studyDaysRepo.closeStudyDay(
+      { ...num('2026-12-01'), status: 'closed', promptId: 'a', answer: 'mine' },
+      { db, now: new Date('2026-12-02T07:00:00Z') },
+    )
+    await merge([
+      incoming({ done_minutes: 50, reviews_done: 9, updated_at: '2026-12-03T09:00:00.000Z' }),
+    ])
+    expect(rowFor('2026-12-01')).toMatchObject({
+      doneMinutes: 50,
+      reviewsDone: 9,
+      closeStatus: 'closed',
+      closeAnswer: 'mine',
+    })
+    // Applying the same snapshot again changes nothing (idempotent).
+    await merge([
+      incoming({ done_minutes: 50, reviews_done: 9, updated_at: '2026-12-03T09:00:00.000Z' }),
+    ])
+    expect(studyDaysRepo.listStudyDays('2026-12-01', { db })).toHaveLength(1)
+  })
+  it('a close arriving after newer local numbers also keeps those numbers', async () => {
+    studyDaysRepo.upsertDayNumbers(num('2026-12-01', 60, 70, 4), {
+      db,
+      now: new Date('2026-12-03T09:00:00Z'),
+    })
+    await merge([
+      incoming({
+        close_status: 'skipped',
+        close_prompt: 'a',
+        closed_at: '2026-12-02T07:00:00.000Z',
+        updated_at: '2026-12-02T07:00:00.000Z',
+      }),
+    ])
+    expect(rowFor('2026-12-01')).toMatchObject({
+      doneMinutes: 70,
+      reviewsDone: 4,
+      closeStatus: 'skipped',
+    })
+  })
   it('a merged close is not rewritten by a later local close attempt', async () => {
     await merge([
       incoming({

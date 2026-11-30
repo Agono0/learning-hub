@@ -71,3 +71,64 @@ describe('buildLedger', () => {
     expect(l.records[1]?.answer).toBe('ok')
   })
 })
+
+import { mergeStudyDay, type StudyDayRecord } from '../src/planner/day-ledger'
+
+const rec = (over: Partial<StudyDayRecord>): StudyDayRecord => ({
+  day: '2026-12-01',
+  planned_minutes: 60,
+  done_minutes: 0,
+  reviews_done: 0,
+  close_status: null,
+  close_prompt: null,
+  close_answer: null,
+  closed_at: null,
+  created_at: '2026-12-01T10:00:00.000Z',
+  updated_at: '2026-12-01T10:00:00.000Z',
+  ...over,
+})
+const closed = rec({
+  close_status: 'closed',
+  close_prompt: 'a',
+  close_answer: 'kept',
+  closed_at: '2026-12-02T07:00:00.000Z',
+  updated_at: '2026-12-02T07:00:00.000Z',
+})
+
+describe('mergeStudyDay', () => {
+  it('a newer numbers-only copy raises totals and does not erase the close', () => {
+    const newer = rec({ done_minutes: 50, reviews_done: 9, updated_at: '2026-12-03T09:00:00.000Z' })
+    const m = mergeStudyDay(closed, newer)
+    expect(m).toMatchObject({
+      done_minutes: 50,
+      reviews_done: 9,
+      close_status: 'closed',
+      close_answer: 'kept',
+    })
+    expect(m.updated_at).toBe('2026-12-03T09:00:00.000Z')
+  })
+  it('converges in both directions and is idempotent', () => {
+    const newer = rec({ done_minutes: 50, updated_at: '2026-12-03T09:00:00.000Z' })
+    expect(mergeStudyDay(closed, newer)).toEqual(mergeStudyDay(newer, closed))
+    const once = mergeStudyDay(closed, newer)
+    expect(mergeStudyDay(once, newer)).toEqual(once)
+    expect(mergeStudyDay(once, closed)).toEqual(once)
+  })
+  it('two closes: the earlier close wins whatever the order, with all its fields', () => {
+    const later = rec({
+      close_status: 'skipped',
+      close_prompt: 'b',
+      closed_at: '2026-12-02T09:00:00.000Z',
+      updated_at: '2026-12-02T09:00:00.000Z',
+    })
+    expect(mergeStudyDay(closed, later)).toEqual(mergeStudyDay(later, closed))
+    expect(mergeStudyDay(closed, later)).toMatchObject({
+      close_status: 'closed',
+      close_answer: 'kept',
+    })
+  })
+  it('keeps numbers from the stale copy that is larger', () => {
+    const stale = rec({ done_minutes: 80, updated_at: '2026-11-30T00:00:00.000Z' })
+    expect(mergeStudyDay(rec({ done_minutes: 10 }), stale).done_minutes).toBe(80)
+  })
+})
