@@ -21,13 +21,13 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Repo placement:** `packages/core/src/courses/assignments.ts` (`new`).
 - **Dependencies:** LMS-001..008, LMS-074, LMS-060.
 - **Acceptance:**
-  - [ ] Publishing without a due date or a maximum is refused with both named.
-  - [ ] The judging basis is stated in one line and links the rubric when present.
-  - [ ] A draft assignment is invisible to a learner through a direct link.
-  - [ ] The points maximum cannot be changed after the first submission.
+  - [x] Publishing without a due date or a maximum is refused with both named.
+  - [x] The judging basis is stated in one line and links the rubric when present.
+  - [x] A draft assignment is invisible to a learner through a direct link.
+  - [x] The points maximum cannot be changed after the first submission.
 - **Test plan:** unit tests for the publish guard and the maximum rule; an access test for the draft link; a test that the maximum edit is refused after a submission.
 - **Sources:** our design; the rubric link restates LMS-074 and the project stage kind reads `courseProjectStages` from `packages/db/src/schema.ts`.
-- **Baseline:** `[~]` project stages and exam attempts exist; assignments as a record are `[ ]`.
+- **Baseline:** `[x]` project stages and exam attempts existed; assignments as a record are `[x]` now.
 - **Arabic and RTL:** The assignment page reads right to left; instructions accept Arabic with mixed direction lines; the due time shows the zone label.
 
 ### LMS-091 Submitting work and knowing it arrived
