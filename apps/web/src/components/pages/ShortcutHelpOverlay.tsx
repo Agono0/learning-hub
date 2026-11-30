@@ -111,7 +111,7 @@ export function ShortcutHelpOverlayView({
         />
         <div className="mt-3 min-h-0 flex-1 overflow-y-auto">
           {overlay.noMatch ? (
-            <p role="status" className="text-sm text-neutral-500 dark:text-neutral-400">
+            <p aria-live="polite" className="text-sm text-neutral-500 dark:text-neutral-400">
               {t('help.overlay.empty')}
             </p>
           ) : null}

@@ -75,12 +75,12 @@ export function LinkIndexPanelView({
         </p>
       ) : null}
       {loading ? (
-        <p role="status" className="mt-3 text-sm text-neutral-500 dark:text-neutral-400">
+        <p aria-live="polite" className="mt-3 text-sm text-neutral-500 dark:text-neutral-400">
           {t('diagnostics.loading')}
         </p>
       ) : null}
       {notice ? (
-        <p role="status" className="mt-3 text-sm text-neutral-600 dark:text-neutral-300">
+        <p aria-live="polite" className="mt-3 text-sm text-neutral-600 dark:text-neutral-300">
           {notice}
         </p>
       ) : null}

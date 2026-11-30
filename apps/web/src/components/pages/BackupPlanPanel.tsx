@@ -235,7 +235,7 @@ export function BackupPlanPanelView({
       {run ? (
         <div data-testid="backup-run-result" className="mt-3 text-xs">
           <p
-            role="status"
+            aria-live="polite"
             className={
               run.verdict === 'verified'
                 ? 'text-emerald-700 dark:text-emerald-400'

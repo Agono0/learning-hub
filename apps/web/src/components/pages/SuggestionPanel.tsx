@@ -74,7 +74,7 @@ export function SuggestionPanelView({
       ) : null}
 
       {loading ? (
-        <p role="status" className="mt-3 text-sm text-neutral-500 dark:text-neutral-400">
+        <p aria-live="polite" className="mt-3 text-sm text-neutral-500 dark:text-neutral-400">
           {t('suggestions.panel.loading')}
         </p>
       ) : null}
