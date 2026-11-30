@@ -1,5 +1,7 @@
 # 23. Original ideas (brainstorm layer)
 
+FINAL (spec batch 1): 4,618 lines in 25 files. Closed by order, no further batches in this pass. This folder is ideas only: nothing here is implemented as written, and it is not part of any implementation lane.
+
 Everything here is labeled **original idea**: a proposal made by us or by the research helper, not a sourced finding. Counts are kept separate from sourced research and from baseline spec. A claim that a competitor lacks an idea is `[unverified]`; the honest wording is "not found in the researched products".
 
 Files:
