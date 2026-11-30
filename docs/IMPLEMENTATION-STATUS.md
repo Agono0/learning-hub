@@ -1,6 +1,6 @@
 # Implementation status
 
-Single tracker for turning the product spec (`docs/product-spec/`, branch `docs/product-spec-1`, PR #206) into running code. If you pick something up, claim it here in the same PR that starts the work.
+Single tracker for turning the product spec (`docs/product-spec/`, branch `docs/product-spec-1`; PR #206 was closed unmerged) into running code. If you pick something up, claim it here in the same PR that starts the work.
 
 Rules for every implementation PR:
 
@@ -143,6 +143,39 @@ One big PR per lane, disjoint code areas, separate commits per problem. Migratio
 
 Shared hotspots (migrations index, sync SKIP_TABLES and cloud-sync strip list, handlers registry, AppShell nav, PageWorkspace, command catalog) are edited only at the tail, and merged in migration order.
 
+## Remaining-features snapshot (2026-11-30, 11:05 Cairo, main 887c8a79; work paused, drain only)
+
+Sources: merged and open PRs on this repo, their CI check runs at the exact head, and the spec on `docs/product-spec-1` (12671548).
+
+Coverage limit of this tracker. The spec is about 121,700 checkboxes and only 1,230 are ticked (1,283 on main). Those boxes are ticked by hand when a PR merges, they differ in size from entry to entry, and many entries are not features. The ratio is not a completion measure and this file does not report one. Feature state is read from the PR rows below, folder by folder only where a lane has a PR.
+
+Evidence levels, kept apart:
+
+- **Merged**: squash on main, CI green at the exact head.
+- **UI spec ran**: a Playwright spec added or changed in that PR passed in the PR's own CI run. Only #355 (studios-cognitive-load-banner, studios-rtl-layout, studios-session-notes; run 141654550313), #361 (backup-inspection; 141664226552), #362 (world-coins; 141653871750) and #371 (accessibility-controls, studios-data-states; 141706178107) did this. The other 25 merged PRs passed the existing 4-shard Playwright smoke suite, which does not exercise their new screens.
+- **Manual visual, phone-viewport, RTL or screen-reader evidence**: not recorded in the repo for any merged slice. One narrow report exists: bro reported inspecting four RTL screenshots for #371 (studio screens only; not committed, not phone-viewport, not screen-reader). That is not complete UX verification. Lane screenshots for open PRs are claims by the lanes.
+
+1. Merged this wave: 30 PRs, each a single merge on exact-head green (#331 #336 #339 #343 #344 #345 #346 #347 #349 #352 #353 #354 #355 #357 #359 #361 #362 #366 #368 #371 #373 #374 #375 #376 #380 #381 #383 #388 #389 #390). #383 and #390 are CI-only. Main's own CI on several of these merges was cancelled by the next push; the run on 887c8a79 (after #376) completed green.
+2. Open: 20 PRs, none new (paused by the owner on 2026-11-30 at 10:40 Cairo: drain existing PRs, open no new ones until told). Slices of larger lanes (each lane has more slices to come):
+   - L5 (spec 11, 27): #358 #363 #377 #378, secrets UI, held for review, heads refreshed 10:17, CI pending.
+   - L7 (14, 15): #386 #387, automation executors and bundles, migrations 105 to 108.
+   - L9 (20, 21): #351 #384 #385. HELD, not merged and not declined: these add social, enrolment and grade/mark routes that read and write by a client-supplied alias or learner id, and this build has no verified identity (the access declarations are not enforced). #351 adds 5 such routes (buddies, guild-invites, guild-roles, shared-decks, tutors), #384 21 and #385 about 9 more on learner results, grades and marks. They stay unmerged until a trustworthy identity and isolation layer exists.
+   - L3 (06, 07, 08, 13): #376 and #382.
+   - L8 (16, 22, 24, 25): #393 static a11y rules and RTL ratchet.
+   - L11 (49, 13): #394 starters and widgets.
+3. Owners' explicit gaps on open PRs:
+   - L3 #382: page-lock control is mounted in PageWorkspace; block-lock helpers and menu are not wired to block PATCH or the canvas, and block-canvas key handling, selection and cross-page copy depend on bro #350. Slice 150 is incomplete. Workspace EN/AR localization and a full-workspace browser run are still to do. Visual evidence so far is an isolated harness only.
+   - L9 #385: publish-language guard is now wired through the curriculum/enrolments publish action with refusal and a lifecycle Publish UI; scoped tests pass and L9 inspected separate component-state captures (reported, not committed). Live-app UX verification is still open. LMS-185 in progress. #351 and #384 have no gap reported.
+   - L11 #394: browser, phone-viewport, EN/AR and light/dark checks open (no spec yet; see CI artifact path below).
+   - L8 #393: Arabic and RTL copy for idle dialog and counter card added; per-file physical-direction ratchet will fail new files that use physical classes until they use logical ones.
+   - L5 #358 #363 #377 #378: full typecheck and Playwright were still for CI at the refresh; no manual evidence reported.
+   - L7 #386 #387: no gap reported.
+   - L6 (no open PR; owner-reported remaining gaps): 17/70 import-result undo, 17/25 inbox rules, 18/70 idle handling (overlaps L8), reading chunks 75/61, annotation versions 51, ink server persistence and sync (ink is localStorage only today), saved-search sync (saved searches are localStorage only), 19/04 study sessions (daily targets already exist on main, PLN-130). Draft #402 (feat/l6-learning-capture-5, b14972c8) adds planner close-out and catch-up cards and is not counted as done: device-only storage, missed days counted only when opened, UTC-bucket focus minutes vs learner-day boundaries, advice-only catch-up, no per-block actions or journal entry, no visual evidence.
+   - L2, L1, L10 (other than #342, #371): unknown, no current report.
+4. Blocked: L2 spec 04 and 05, #360 and stacked #370. Production build aborts with a Turbopack panic (dash_map_multi.rs:138); probes l2-a and l2-b panic too. Bro #350 (provisional timeout bump, root cause unproven) and #342 wait for his STABLE; both also fail the hour-8 analytics unit test fixed in #399.
+5. Lanes with merged work and no open PR right now: L6 (10, 17, 18, 19) merged #349, #353, #381 and #388; #340 was closed as superseded. L6 confirms no unmerged work was lost: feat/l6-learning-capture-4 was squash-merged in #388, and the lane has started 19/04 on feat/l6-learning-capture-5 (no PR yet). L4 (09, 12, 26) merged #361. L8 merged #368 #380 #389. L10 merged #371, with bro #342 open.
+6. Not yet seen in any PR from this wave: L1 (02, 03) follow-ups and L2 beyond #360 and #370. Folders 28 to 48 other than what #342 and #371 touch have no merged or open PR from this wave. Remaining slices inside folders that do have PRs (for example 06, 07, 13, 22, 24) are not enumerated here because no per-slice list exists yet.
+
 ## Spec progress
 
-Spec boxes are ticked in the spec branch (`docs/product-spec-1`) when an implementation PR for them merges. Counts of ticked boxes per folder are regenerated in `docs/product-spec/99-traceability.md`.
+Spec boxes are ticked in the spec branch (`docs/product-spec-1`) when an implementation PR for them merges. See the 2026-11-30 snapshot above for what the counts do not measure. Counts of ticked boxes per folder are regenerated in `docs/product-spec/99-traceability.md`.
