@@ -364,6 +364,9 @@ export function TemplateEditor({
               <span dir="auto" className="min-w-0 flex-1 truncate">
                 {n?.label || (w ? t(w.labelKey) : r.kind)}
               </span>
+              {n?.lock === 'locked' && (
+                <span className="text-xs text-tertiary">{t('template.nav.locked')}</span>
+              )}
               {r.kind === 'part' && (
                 <Badge tone="cyan" className="!px-1.5 !py-0 !text-[10px]">
                   {t('template.part.badge')}

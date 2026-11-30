@@ -5,6 +5,7 @@ import {
   resolveNodeStyle,
   resolvedToCss,
   type TemplateDocument,
+  languageDirection,
   type TemplateNode,
 } from '@learning-hub/core/template-doc'
 import {
@@ -163,6 +164,8 @@ export function TemplateRender({
 }: TemplateRenderProps) {
   const page = doc.pages.find((p) => p.id === pageId) ?? doc.pages[0]
   if (!page) return null
+  // The template's own language picks the page direction, so an Arabic template previews
+  // mirrored in the builder and for the learner (VTB-220).
   const seen = new Set<string>()
   /** Instance overrides and slot fills in force while drawing inside a part (VTB-150). */
   interface PartScope {
@@ -259,5 +262,5 @@ export function TemplateRender({
       </div>
     )
   }
-  return <>{draw(page.root)}</>
+  return <div dir={languageDirection(doc.meta.language)}>{draw(page.root)}</div>
 }
