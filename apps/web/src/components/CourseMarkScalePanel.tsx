@@ -54,9 +54,11 @@ const input =
 
 export function CourseMarkScalePanel({
   courseId,
+  assignmentId = null,
   locale = 'en',
 }: {
   courseId: number | null
+  assignmentId?: number | null
   locale?: string
 }) {
   const t = createTranslator(locale)
@@ -71,6 +73,10 @@ export function CourseMarkScalePanel({
   const [load, setLoad] = useState<'loading' | 'error' | 'ok'>('loading')
   const [note, setNote] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const [criteria, setCriteria] = useState<{ id: string; label: string; levels: string }[]>([
+    { id: 'accuracy', label: '', levels: 'weak:4, good:12' },
+  ])
+  const [rubricTotal, setRubricTotal] = useState<number | null>(null)
 
   const refresh = useCallback(async () => {
     if (courseId === null) return
@@ -93,6 +99,32 @@ export function CourseMarkScalePanel({
     setLoad('loading')
     void refresh()
   }, [refresh])
+
+  useEffect(() => {
+    if (assignmentId === null) return
+    void (async () => {
+      try {
+        const res = await apiGet<{
+          rubric: {
+            criteria: { id: string; label: string; levels: { id: string; points: number }[] }[]
+            totalPoints: number
+          } | null
+        }>(`/api/curriculum/marks?assignmentId=${assignmentId}`)
+        if (res.rubric) {
+          setCriteria(
+            res.rubric.criteria.map((criterion) => ({
+              id: criterion.id,
+              label: criterion.label,
+              levels: criterion.levels.map((level) => `${level.id}:${level.points}`).join(', '),
+            })),
+          )
+          setRubricTotal(res.rubric.totalPoints)
+        }
+      } catch {
+        setRubricTotal(null)
+      }
+    })()
+  }, [assignmentId])
 
   if (courseId === null) return null
 
@@ -117,6 +149,47 @@ export function CourseMarkScalePanel({
           ? `${t.t('l9.scale.err.locked')} ${detail.affected}`
           : t.t(scaleErrorKey(detail?.code)),
       )
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const saveRubric = async () => {
+    if (assignmentId === null) return
+    setBusy(true)
+    try {
+      const parsed = criteria
+        .filter((criterion) => criterion.levels.trim().length > 0)
+        .map((criterion) => ({
+          id: criterion.id,
+          label: criterion.label || criterion.id,
+          levels: criterion.levels
+            .split(',')
+            .map((pair) => pair.trim())
+            .filter(Boolean)
+            .map((pair) => {
+              const [levelId, points] = pair.split(':')
+              return {
+                id: (levelId ?? '').trim(),
+                label: (levelId ?? '').trim(),
+                points: Number(points),
+              }
+            }),
+        }))
+      const res = await apiSend<{ rubric: { totalPoints: number } }>(
+        '/api/curriculum/marks',
+        'POST',
+        {
+          action: 'rubric',
+          assignmentId,
+          criteria: parsed,
+        },
+      )
+      setRubricTotal(res.rubric.totalPoints)
+      setNote(t.t('l9.scale.rubric.saved'))
+    } catch (err) {
+      const detail = (err as { detail?: { code?: string } })?.detail
+      setNote(t.t(scaleErrorKey(detail?.code)))
     } finally {
       setBusy(false)
     }
@@ -246,6 +319,81 @@ export function CourseMarkScalePanel({
               {t.t('l9.scale.save')}
             </Button>
           </form>
+          {assignmentId !== null ? (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault()
+                void saveRubric()
+              }}
+              className="space-y-2 border-t border-white/10 pt-3"
+            >
+              <p className="text-xs font-medium">{t.t('l9.scale.rubric')}</p>
+              <p className="text-xs text-faint">{t.t('l9.scale.rubric.hint')}</p>
+              {criteria.map((criterion, index) => (
+                <div key={`${criterion.id}-${index}`} className="flex flex-wrap items-end gap-2">
+                  <label className="w-28 space-y-1 text-xs text-faint">
+                    {t.t('l9.scale.rubric.criterion')}
+                    <input
+                      value={criterion.id}
+                      onChange={(e) =>
+                        setCriteria(
+                          criteria.map((entry, i) =>
+                            i === index ? { ...entry, id: e.target.value } : entry,
+                          ),
+                        )
+                      }
+                      className={input}
+                    />
+                  </label>
+                  <label className="min-w-0 flex-1 space-y-1 text-xs text-faint">
+                    {t.t('l9.scale.label')}
+                    <input
+                      value={criterion.label}
+                      onChange={(e) =>
+                        setCriteria(
+                          criteria.map((entry, i) =>
+                            i === index ? { ...entry, label: e.target.value } : entry,
+                          ),
+                        )
+                      }
+                      className={input}
+                    />
+                  </label>
+                  <label className="w-40 space-y-1 text-xs text-faint">
+                    {t.t('l9.scale.rubric.levels')}
+                    <input
+                      value={criterion.levels}
+                      onChange={(e) =>
+                        setCriteria(
+                          criteria.map((entry, i) =>
+                            i === index ? { ...entry, levels: e.target.value } : entry,
+                          ),
+                        )
+                      }
+                      className={input}
+                    />
+                  </label>
+                </div>
+              ))}
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setCriteria([...criteria, { id: '', label: '', levels: 'weak:4, good:12' }])
+                  }
+                  className="rounded-xl px-2 py-1 text-xs text-faint transition hover:text-current"
+                >
+                  {t.t('l9.scale.rubric.add')}
+                </button>
+                <Button type="submit" disabled={busy}>
+                  {t.t('l9.scale.rubric.save')}
+                </Button>
+                <span className="text-xs text-faint">
+                  {t.t('l9.scale.rubric.total')}: {rubricTotal ?? t.t('l9.scale.rubric.none')}
+                </span>
+              </div>
+            </form>
+          ) : null}
         </>
       )}
     </Panel>

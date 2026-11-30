@@ -103,6 +103,7 @@ import { courseSubmissionsMigration } from './167-course-submissions'
 import { courseLatePolicyAndVersionsMigration } from './168-course-late-policy-and-versions'
 import { courseGradingMigration } from './169-course-grading'
 import { courseMarkScalesMigration } from './170-course-mark-scales'
+import { courseModerationMigration } from './171-course-moderation'
 import type { Migration } from './runner'
 import { plansUsageMigration } from './042-plans-usage'
 import { planLifecycleMigration } from './043-plan-lifecycle'
@@ -220,6 +221,7 @@ export const MIGRATIONS: readonly Migration[] = [
   courseLatePolicyAndVersionsMigration,
   courseGradingMigration,
   courseMarkScalesMigration,
+  courseModerationMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

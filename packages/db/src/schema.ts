@@ -5508,3 +5508,57 @@ export const attemptMarks = table(
   (t) => [uniqueIndex('attempt_marks_submission_idx').on(t.submissionId)],
 )
 export type AttemptMarkRow = typeof attemptMarks.$inferSelect
+
+/** A first and a second mark on one submission, each with its marker and comments (LMS-153). */
+export const markReviews = table(
+  'mark_reviews',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    submissionId: integer('submission_id')
+      .notNull()
+      .references(() => submissions.id, { onDelete: 'cascade' }),
+    markerId: text('marker_id').notNull(),
+    kind: text('kind').notNull().default('first'),
+    value: real('value').notNull(),
+    comments: text('comments').notNull().default(''),
+    at: integer('at').notNull(),
+  },
+  (t) => [uniqueIndex('mark_reviews_marker_idx').on(t.submissionId, t.kind)],
+)
+export type MarkReviewRow = typeof markReviews.$inferSelect
+
+/** The adjudicator's decision when the two marks are more than a band apart (LMS-153). */
+export const markAdjudications = table(
+  'mark_adjudications',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    submissionId: integer('submission_id')
+      .notNull()
+      .references(() => submissions.id, { onDelete: 'cascade' }),
+    adjudicatorId: text('adjudicator_id').notNull(),
+    value: real('value').notNull(),
+    reason: text('reason').notNull(),
+    at: integer('at').notNull(),
+  },
+  (t) => [uniqueIndex('mark_adjudications_submission_idx').on(t.submissionId)],
+)
+export type MarkAdjudicationRow = typeof markAdjudications.$inferSelect
+
+/** How and when an assessment releases, with a hold per learner and its reason (LMS-154). */
+export const assessmentReleases = table(
+  'assessment_releases',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    assignmentId: integer('assignment_id')
+      .notNull()
+      .references(() => assignments.id, { onDelete: 'cascade' }),
+    mode: text('mode').notNull().default('manual'),
+    scheduledAt: integer('scheduled_at'),
+    releasedAt: integer('released_at'),
+    zone: text('zone').notNull().default('UTC'),
+    held: text('held', { mode: 'json' }).$type<unknown[]>().notNull().default([]),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [uniqueIndex('assessment_releases_assignment_idx').on(t.assignmentId)],
+)
+export type AssessmentReleaseRow = typeof assessmentReleases.$inferSelect
