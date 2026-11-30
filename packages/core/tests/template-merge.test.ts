@@ -250,3 +250,52 @@ describe('property: learner-owned data survives any update', () => {
     })
   }
 })
+
+import {
+  loadInstalls,
+  serializeInstalls,
+  upsertInstall,
+  withUpdate,
+  INSTALLS_VERSION,
+  type StoredInstall,
+  MAX_UPDATE_HISTORY,
+} from '../src/template-package'
+
+describe('install store', () => {
+  const mk = (): StoredInstall => ({
+    id: 'i1',
+    installedAt: 1,
+    install: { ...installFromRelease(release(), '1.0.0'), nodeState: { [B]: 'x' } },
+    updates: [],
+  })
+  it('round trips and keeps learner values', () => {
+    const back = loadInstalls(serializeInstalls([mk()]))
+    expect(back.status).toBe('loaded')
+    expect(back.installs[0].install.nodeState).toEqual({ [B]: 'x' })
+    expect(canonical(back.installs[0].install.doc)).toBe(canonical(mk().install.doc))
+  })
+  it('flags unreadable data and drops damaged copies', () => {
+    expect(loadInstalls(null).status).toBe('empty')
+    expect(loadInstalls('{').unreadable).toBe(true)
+    expect(loadInstalls(JSON.stringify({ version: 7, installs: [] })).status).toBe(
+      'unsupported-version',
+    )
+    const r = loadInstalls(
+      JSON.stringify({
+        version: INSTALLS_VERSION,
+        installs: [{ id: 'x' }, JSON.parse(serializeInstalls([mk()])).installs[0]],
+      }),
+    )
+    expect(r).toMatchObject({ dropped: 1 })
+    expect(r.installs).toHaveLength(1)
+  })
+  it('upserts in place and caps the update history', () => {
+    let s = mk()
+    const list = upsertInstall([], s)
+    expect(upsertInstall(list, { ...s, installedAt: 9 })[0].installedAt).toBe(9)
+    for (let i = 0; i < MAX_UPDATE_HISTORY + 4; i++)
+      s = withUpdate(s, s.install, { from: '1.0.0', to: `1.0.${i}`, at: i, conflicts: [] })
+    expect(s.updates).toHaveLength(MAX_UPDATE_HISTORY)
+    expect(s.updates[0].to).toBe(`1.0.${MAX_UPDATE_HISTORY + 3}`)
+  })
+})
