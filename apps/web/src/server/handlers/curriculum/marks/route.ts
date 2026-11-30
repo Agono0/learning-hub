@@ -28,6 +28,7 @@ const bodySchema = z.discriminatedUnion('action', [
     bands: z.array(band),
     rounding: z.enum(['half_up', 'half_even']).default('half_up'),
     halfMarks: z.boolean().default(false),
+    passThreshold: z.number().int().min(0).nullable().default(null),
     actorId: z.string().trim().min(1),
   }),
   z.object({ action: z.literal('rubric'), assignmentId: id, criteria: z.array(criterion).min(1) }),
@@ -53,6 +54,7 @@ const STATUS: Record<string, number> = {
   label_required: 400,
   ranking_language: 400,
   bad_rounding: 400,
+  not_a_boundary: 400,
   empty: 400,
   duplicate: 400,
   no_levels: 400,
@@ -107,6 +109,7 @@ export const POST = withRoute(async (req: Request) => {
           bands: body.bands,
           rounding: body.rounding,
           halfMarks: body.halfMarks,
+          passThreshold: body.passThreshold,
         },
         body.actorId,
       )

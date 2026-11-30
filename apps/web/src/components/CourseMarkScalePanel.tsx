@@ -23,6 +23,8 @@ export interface ScaleView {
   line: string | null
   releasedMarks: number
   canChange: boolean
+  threshold: number | null
+  thresholdOptions: number[]
 }
 
 const KINDS = ['points', 'percentage', 'four_level'] as const
@@ -37,6 +39,7 @@ export function scaleErrorKey(code: unknown): string {
   if (code === 'bad_rounding') return 'l9.scale.err.rounding'
   if (code === 'half_not_allowed') return 'l9.scale.err.half'
   if (code === 'no_scale') return 'l9.scale.err.none'
+  if (code === 'not_a_boundary') return 'l9.scale.err.boundary'
   return 'l9.scale.err.generic'
 }
 
@@ -66,6 +69,7 @@ export function CourseMarkScalePanel({
   const [kind, setKind] = useState<string>('percentage')
   const [rounding, setRounding] = useState<string>('half_up')
   const [halfMarks, setHalfMarks] = useState(false)
+  const [threshold, setThreshold] = useState<string>('')
   const [bands, setBands] = useState<Band[]>([
     { from: 0, to: 50, label: t.t('l9.scale.band.notYet') },
     { from: 50, to: 101, label: t.t('l9.scale.band.ready') },
@@ -87,6 +91,7 @@ export function CourseMarkScalePanel({
         setKind(res.scale.kind)
         setRounding(res.scale.rounding)
         setHalfMarks(res.scale.halfMarks)
+        setThreshold(res.threshold === null ? '' : String(res.threshold))
         if (res.scale.bands.length > 0) setBands(res.scale.bands)
       }
       setLoad('ok')
@@ -138,6 +143,7 @@ export function CourseMarkScalePanel({
         bands: kind === 'points' ? [] : bands,
         rounding,
         halfMarks,
+        passThreshold: threshold === '' ? null : Number(threshold),
         actorId: 'teacher',
       })
       setView(res)
@@ -305,6 +311,22 @@ export function CourseMarkScalePanel({
                   </option>
                 ))}
               </select>
+            </label>
+            <label className="block space-y-1 text-xs text-faint">
+              {t.t('l9.scale.threshold')}
+              <select
+                value={threshold}
+                onChange={(e) => setThreshold(e.target.value)}
+                className={input}
+              >
+                <option value="">{t.t('l9.scale.threshold.none')}</option>
+                {(view?.thresholdOptions ?? []).map((edge) => (
+                  <option key={edge} value={edge}>
+                    {edge}
+                  </option>
+                ))}
+              </select>
+              <span className="block text-xs text-faint">{t.t('l9.scale.threshold.hint')}</span>
             </label>
             <label className="flex items-center gap-2 text-xs text-faint">
               <input

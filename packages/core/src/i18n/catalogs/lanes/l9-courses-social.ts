@@ -863,6 +863,11 @@ export const en: Record<string, string> = {
   'l9.result.download': 'Keep a copy',
   'l9.result.err.missing': 'That result is not yours to read.',
   'l9.result.err.generic': 'That did not work. Try again.',
+  'l9.scale.threshold': 'Pass threshold',
+  'l9.scale.threshold.none': 'No threshold; a mark does not decide completion',
+  'l9.scale.threshold.hint':
+    'The threshold is a band edge, so a mark cannot fall between bands. A passed mark feeds the completion audit and issues no certificate by itself.',
+  'l9.scale.err.boundary': 'The threshold must be one of the band edges.',
   'l9.grade.title': 'Grading',
   'l9.grade.intro':
     'Pick a level for each criterion, write a note against it, and release once. The learner sees the total and how it was reached.',
@@ -1757,6 +1762,11 @@ export const ar: Record<string, string> = {
   'l9.result.download': 'احتفظ بنسخة',
   'l9.result.err.missing': 'هذه النتيجة ليست لك.',
   'l9.result.err.generic': 'لم تنجح العملية. حاول مرة أخرى.',
+  'l9.scale.threshold': 'حد النجاح',
+  'l9.scale.threshold.none': 'بلا حد؛ الدرجة لا تحدد الإتمام',
+  'l9.scale.threshold.hint':
+    'الحد هو حدّ نطاق، فلا تقع درجة بين نطاقين. الدرجة الناجحة تذهب إلى تدقيق الإتمام ولا تصدر شهادة بذاتها.',
+  'l9.scale.err.boundary': 'يجب أن يكون الحد أحد حدود النطاقات.',
   'l9.grade.title': 'التقييم',
   'l9.grade.intro':
     'اختر مستوى لكل معيار، واكتب ملاحظة عنده، ثم أطلق التقييم مرة واحدة. يرى المتعلم المجموع وكيف حُسب.',

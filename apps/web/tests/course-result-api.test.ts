@@ -101,6 +101,8 @@ describe('the learner result', () => {
     expect(body).toMatchObject({ released: true, mark: 16, maximum: 20, band: 'Ready' })
     expect((body.criteria as unknown[]).length).toBe(2)
     expect(typeof body.releaseDate).toBe('string')
+    expect(body.passState).toBeNull()
+    expect(body.completion).toMatchObject({ feeds: null, certificate: 'none' })
     expect(JSON.stringify(body).toLowerCase()).not.toContain('average')
     expect(JSON.stringify(body).toLowerCase()).not.toContain('percentile')
     expect(JSON.stringify(body).toLowerCase()).not.toContain('rank')

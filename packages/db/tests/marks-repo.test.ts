@@ -120,6 +120,38 @@ describe('the course scale', () => {
   })
 })
 
+describe('the pass threshold', () => {
+  it('takes a band edge only, and reports no completion without one', () => {
+    expect(
+      marks.setScale(
+        courseId,
+        {
+          kind: 'percentage',
+          bands: [
+            { from: 0, to: 50, label: 'Not yet' },
+            { from: 50, to: 101, label: 'Ready' },
+          ],
+          passThreshold: 65,
+        },
+        'teacher',
+      ),
+    ).toMatchObject({ ok: false, code: 'not_a_boundary' })
+    const set = marks.setScale(
+      courseId,
+      {
+        kind: 'percentage',
+        bands: [
+          { from: 0, to: 50, label: 'Not yet' },
+          { from: 50, to: 101, label: 'Ready' },
+        ],
+        passThreshold: 50,
+      },
+      'teacher',
+    )
+    expect(set).toMatchObject({ ok: true, view: { threshold: 50, thresholdOptions: [0, 50] } })
+  })
+})
+
 describe('a released mark', () => {
   it('keeps the raw value, rounds once and states the band', () => {
     const view = marks.markView(submissionId)!

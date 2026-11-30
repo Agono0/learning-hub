@@ -5499,6 +5499,7 @@ export const courseScales = table(
     bands: text('bands', { mode: 'json' }).$type<unknown[]>().notNull().default([]),
     rounding: text('rounding').notNull().default('half_up'),
     halfMarks: integer('half_marks', { mode: 'boolean' }).notNull().default(false),
+    passThreshold: integer('pass_threshold'),
     setAt: integer('set_at').notNull(),
     setBy: text('set_by').notNull().default(''),
   },

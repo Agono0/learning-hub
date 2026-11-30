@@ -104,6 +104,7 @@ import { courseLatePolicyAndVersionsMigration } from './168-course-late-policy-a
 import { courseGradingMigration } from './169-course-grading'
 import { courseMarkScalesMigration } from './170-course-mark-scales'
 import { courseModerationMigration } from './171-course-moderation'
+import { coursePassThresholdMigration } from './172-course-pass-threshold'
 import type { Migration } from './runner'
 import { plansUsageMigration } from './042-plans-usage'
 import { planLifecycleMigration } from './043-plan-lifecycle'
@@ -224,7 +225,7 @@ export const MIGRATIONS: readonly Migration[] = [
   courseGradingMigration,
   courseMarkScalesMigration,
   courseModerationMigration,
-
+  coursePassThresholdMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

@@ -6,9 +6,11 @@
 import { and, count, eq, isNotNull } from 'drizzle-orm'
 import {
   checkRubric,
+  checkThreshold,
   checkScaleChange,
   convertToBand,
   describeScale,
+  thresholdOptions,
   markRubric,
   releaseMark as releaseRule,
   validateScale,
@@ -35,6 +37,7 @@ export interface MarksFailure {
     | 'unknown_level'
     | 'half_not_allowed'
     | 'not_a_number'
+    | 'not_a_boundary'
   detail?: string
   affected?: number
 }
@@ -45,6 +48,8 @@ export interface ScaleView {
   line: string | null
   releasedMarks: number
   canChange: boolean
+  threshold: number | null
+  thresholdOptions: number[]
 }
 
 function scaleFrom(row: typeof courseScales.$inferSelect): CourseScale {
@@ -77,18 +82,24 @@ export function scaleView(courseId: number, db: LearningHubDB = getDb()): ScaleV
     line: scale ? describeScale(scale) : null,
     releasedMarks: released,
     canChange: released === 0,
+    threshold: row?.passThreshold ?? null,
+    thresholdOptions: thresholdOptions(scale),
   }
 }
 
 export function setScale(
   courseId: number,
-  input: Partial<CourseScale>,
+  input: Partial<CourseScale> & { passThreshold?: number | null },
   actorId: string,
   now: number = Date.now(),
   db: LearningHubDB = getDb(),
 ): { ok: true; view: ScaleView } | ({ ok: false } & MarksFailure) {
   const checked = validateScale(input)
   if (!checked.ok) return { ok: false, code: checked.code, detail: checked.detail }
+  const threshold = checkThreshold(input.passThreshold ?? null, checked.scale)
+  if (!threshold.ok) {
+    return { ok: false, code: 'not_a_boundary', detail: threshold.allowed.join(', ') }
+  }
   const row = db.select().from(courseScales).where(eq(courseScales.courseId, courseId)).all()[0]
   if (row) {
     const change = checkScaleChange(scaleFrom(row), checked.scale, releasedMarkCount(courseId, db))
@@ -99,6 +110,7 @@ export function setScale(
         bands: checked.scale.bands,
         rounding: checked.scale.rounding,
         halfMarks: checked.scale.halfMarks,
+        passThreshold: threshold.threshold,
         setAt: now,
         setBy: actorId,
       })
@@ -112,6 +124,7 @@ export function setScale(
         bands: checked.scale.bands,
         rounding: checked.scale.rounding,
         halfMarks: checked.scale.halfMarks,
+        passThreshold: threshold.threshold,
         setAt: now,
         setBy: actorId,
       })

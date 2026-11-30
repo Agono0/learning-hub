@@ -95,13 +95,33 @@ describe('the scale', () => {
     )
     expect(ranked.status).toBe(400)
     expect(((await ranked.json()) as { error: string }).error).toBe('ranking_language')
+    const notEdge = await R.POST(
+      req({
+        action: 'scale',
+        courseId,
+        kind: 'percentage',
+        bands,
+        passThreshold: 65,
+        actorId: 'teacher',
+      }),
+    )
+    expect(notEdge.status).toBe(400)
+    expect(((await notEdge.json()) as { error: string }).error).toBe('not_a_boundary')
     const set = await R.POST(
-      req({ action: 'scale', courseId, kind: 'percentage', bands, actorId: 'teacher' }),
+      req({
+        action: 'scale',
+        courseId,
+        kind: 'percentage',
+        bands,
+        passThreshold: 50,
+        actorId: 'teacher',
+      }),
     )
     expect(set.status).toBe(200)
-    const body = (await set.json()) as { line: string; canChange: boolean }
+    const body = (await set.json()) as { line: string; canChange: boolean; threshold: number }
     expect(body.line).toContain('Ready 50 to 100')
     expect(body.canChange).toBe(true)
+    expect(body.threshold).toBe(50)
   })
 })
 

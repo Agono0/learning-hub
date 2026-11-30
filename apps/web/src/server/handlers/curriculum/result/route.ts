@@ -3,7 +3,7 @@
  * the release date and any correction for one learner. Another learner's submission is not found,
  * and a held mark carries no value.
  */
-import { learnerResult } from '@learning-hub/db'
+import { completionOf, learnerResult } from '@learning-hub/db'
 import { withRoute } from '@/lib/api'
 
 export const GET = withRoute(async (req: Request) => {
@@ -18,5 +18,5 @@ export const GET = withRoute(async (req: Request) => {
   const locale = url.searchParams.get('locale') ?? 'en'
   const result = learnerResult(submissionId, learnerId, Date.now(), undefined, locale)
   if (!result) return Response.json({ ok: false, error: 'not_found' }, { status: 404 })
-  return Response.json({ ok: true, ...result })
+  return Response.json({ ok: true, ...result, completion: completionOf(submissionId) })
 })
