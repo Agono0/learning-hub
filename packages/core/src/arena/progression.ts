@@ -73,7 +73,7 @@ export function practiceRank(runs: ReadonlyArray<ProgressionRun>): PracticeRank 
 // ─── Activity heatmap ───────────────────────────────────────────────────────
 
 export interface HeatmapDay {
-  /** YYYY-MM-DD (UTC). */
+  /** YYYY-MM-DD (UTC unless the caller passes the viewer's offset). */
   date: string
   runs: number
   /** 0 (none) to 4 (heaviest) — bucketed against the busiest day shown. */
@@ -92,8 +92,8 @@ export interface ArenaActivityHeatmap {
 
 const DAY_MS = 86_400_000
 
-function dayKey(ms: number): string {
-  return new Date(ms).toISOString().slice(0, 10)
+function dayKey(ms: number, offsetMinutes = 0): string {
+  return new Date(ms - offsetMinutes * 60_000).toISOString().slice(0, 10)
 }
 
 function levelFor(runs: number, max: number): 0 | 1 | 2 | 3 | 4 {
@@ -106,22 +106,25 @@ function levelFor(runs: number, max: number): 0 | 1 | 2 | 3 | 4 {
 }
 
 /**
- * Per-day run counts for the `span` UTC days ending at `now`, oldest first.
- * A streak counts today only if today has a run; otherwise it may still be
- * alive through yesterday (the player has not played yet today).
+ * Per-day run counts for the `span` days ending at `now`, oldest first.
+ * Days are UTC unless `offsetMinutes` (Date#getTimezoneOffset) is given, in
+ * which case each day is the viewer's local day (ARN-402). A streak counts
+ * today only if today has a run; otherwise it may still be alive through
+ * yesterday (the player has not played yet today).
  */
 export function buildArenaActivityHeatmap(
   runs: ReadonlyArray<Pick<ProgressionRun, 'createdAt'>>,
   now: Date = new Date(),
   span = 84,
+  offsetMinutes = 0,
 ): ArenaActivityHeatmap {
   const n = Math.min(Math.max(Math.floor(span), 1), 366)
-  const todayMs = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())
+  const todayMs = Date.parse(dayKey(now.getTime(), offsetMinutes) + 'T00:00:00Z')
   const counts = new Map<string, number>()
   for (const r of runs) {
     const t = Date.parse(r.createdAt)
     if (Number.isNaN(t)) continue
-    const k = dayKey(t)
+    const k = dayKey(t, offsetMinutes)
     counts.set(k, (counts.get(k) ?? 0) + 1)
   }
 
