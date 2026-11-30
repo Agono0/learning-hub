@@ -4540,3 +4540,46 @@ export const tutorDeclines = table(
   },
   (t) => [primaryKey({ columns: [t.tutor, t.learner] })],
 )
+
+/** Tutor safeguarding checks (SOC-1501). One row per check, with an optional expiry. */
+export const tutorChecks = table(
+  'tutor_checks',
+  {
+    alias: text('alias').notNull(),
+    checkName: text('check_name').notNull(),
+    completedAt: integer('completed_at').notNull(),
+    expiresAt: integer('expires_at'),
+  },
+  (t) => [primaryKey({ columns: [t.alias, t.checkName] })],
+)
+
+/** A safeguarding report filed from a session (SOC-1505). It never names its reporter to others. */
+export const safeguardingReports = table(
+  'safeguarding_reports',
+  {
+    id: text('id').primaryKey(),
+    sessionId: text('session_id').notNull(),
+    reporter: text('reporter').notNull(),
+    accounts: text('accounts', { mode: 'json' }).$type<string[]>().notNull().default([]),
+    includeText: integer('include_text', { mode: 'boolean' }).notNull().default(false),
+    filedAt: integer('filed_at').notNull(),
+    reviewer: text('reviewer'),
+    retentionUntil: integer('retention_until').notNull(),
+    resolvedAt: integer('resolved_at'),
+    resolution: text('resolution'),
+  },
+  (t) => [index('safeguarding_reports_open_idx').on(t.resolvedAt, t.filedAt)],
+)
+
+/** A guardian link showing dates, durations, subject and outcome only (SOC-1504). */
+export const guardianLinks = table(
+  'guardian_links',
+  {
+    id: text('id').primaryKey(),
+    learner: text('learner').notNull(),
+    scope: text('scope').notNull().default('dates_and_durations'),
+    createdAt: integer('created_at').notNull(),
+    revokedAt: integer('revoked_at'),
+  },
+  (t) => [index('guardian_links_learner_idx').on(t.learner)],
+)
