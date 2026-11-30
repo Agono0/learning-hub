@@ -189,10 +189,10 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Repo placement:** `packages/core/src/grading/completion.ts` (`new`).
 - **Dependencies:** LMS-155, LMS-041, LMS-130.
 - **Acceptance:**
-  - [ ] The threshold is a band boundary and is stated before submission.
+  - [x] The threshold is a band boundary and is stated before submission.
   - [ ] A passed mark does not issue a certificate directly.
   - [ ] A correction below the threshold routes to the audit.
-  - [ ] No threshold means no mark-based completion.
+  - [x] No threshold means no mark-based completion.
 - **Test plan:** a threshold-boundary test; a test that no certificate row is written by a mark; a correction routing test.
 - **Sources:** the certificate snapshot column is read from `packages/db/src/schema.ts` line 569; the audit is LMS-130 and the completion rules are LMS-007 and LMS-041.
 - **Baseline:** `[ ]` no threshold and no mark-based completion.
