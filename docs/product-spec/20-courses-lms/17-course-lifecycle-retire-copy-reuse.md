@@ -49,7 +49,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Repo placement:** `packages/core/src/courses/copy.ts` (`new`).
 - **Dependencies:** LMS-176, LMS-165, LMS-140.
 - **Acceptance:**
-  - [ ] Structure and cards come across as they stood.
+  - [x] Structure and cards come across as they stood.
   - [x] Learner records never come across, and the screen says so.
   - [x] A copy gets its own deck.
   - [x] The copy starts as a draft with no learners.
@@ -105,10 +105,10 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Repo placement:** `packages/core/src/courses/lifecycle.ts` (`new`) using the import path in `packages/core/src/` (exists).
 - **Dependencies:** LMS-177, LMS-164.
 - **Acceptance:**
-  - [ ] A copy gets a new slug and the old URL still works.
-  - [ ] Retirement does not free the slug.
-  - [ ] A collision is refused with the holder named.
-  - [ ] An import matching a retired slug updates it rather than duplicating.
+  - [x] A copy gets a new slug and the old URL still works.
+  - [x] Retirement does not free the slug.
+  - [x] A collision is refused with the holder named.
+  - [x] An import matching a retired slug updates it rather than duplicating.
 - **Test plan:** a copy-slug test; a collision test; a retired-slug-import test.
 - **Sources:** `packages/db/src/schema.ts:378` (`courses_slug_idx`), `:359` (slug upsert comment).
 - **Baseline:** `[~]` the unique index and the upsert exist; copy slug generation does not.
