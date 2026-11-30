@@ -133,6 +133,23 @@ describe('Feedback Studio Web Integration', () => {
     expect(data.feedback.selfRegulation.length).toBeGreaterThan(0)
   })
 
+  it('POST grade_response maps an unknown scenario to 404 and a bad option to 400', async () => {
+    const post = (response: object) =>
+      POST(
+        new Request('http://localhost/api/feedback-studio', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ action: 'grade_response', response }),
+        }),
+      )
+    const unknown = await post({ scenarioId: 'no-such-scenario', optionId: 'a' })
+    expect(unknown.status).toBe(404)
+    expect((await unknown.json()).error).toContain('no-such-scenario')
+    const scenario = getCanonicalFeedbackScenarios()[0]
+    const badOption = await post({ scenarioId: scenario.id, optionId: 'no-such-option' })
+    expect(badOption.status).toBe(400)
+  })
+
   it('POST grade_response rejects a missing response', async () => {
     const res = await POST(
       new Request('http://localhost/api/feedback-studio', {
