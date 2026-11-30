@@ -214,6 +214,10 @@ import * as pages from '../server/handlers/pages/route'
 import * as pagesDaily from '../server/handlers/pages/daily/route'
 import * as pagesDailyTemplate from '../server/handlers/pages/daily/template/route'
 import * as pagesId from '../server/handlers/pages/[id]/route'
+import * as pagesGraph from '../server/handlers/pages/graph/route'
+import * as pagesIdGraph from '../server/handlers/pages/[id]/graph/route'
+import * as pagesIdMentions from '../server/handlers/pages/[id]/mentions/route'
+import * as pagesIdLinks from '../server/handlers/pages/[id]/links/route'
 import * as pagesMove from '../server/handlers/pages/[id]/move/route'
 import * as pagesRestore from '../server/handlers/pages/[id]/restore/route'
 import * as pagesHistory from '../server/handlers/pages/[id]/history/route'
@@ -589,7 +593,11 @@ add('databases/[id]/rows', databaseRoute3)
 add('databases/[id]/rows/[rowId]', databaseRoute4)
 add('databases/[id]/views', databaseRoute5)
 add('pages', pages)
+add('pages/graph', pagesGraph)
 add('pages/[id]', pagesId)
+add('pages/[id]/graph', pagesIdGraph)
+add('pages/[id]/mentions', pagesIdMentions)
+add('pages/[id]/links', pagesIdLinks)
 add('pages/[id]/move', pagesMove)
 add('pages/[id]/restore', pagesRestore)
 // The literal `diff` segment is registered before `[version]`: both are dynamic routes, so the

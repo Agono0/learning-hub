@@ -44,7 +44,7 @@ const TIER_ACCENTS: Record<number, { bg: string; text: string; ring: string; bor
   },
   3: {
     bg: 'bg-indigo-500/10 dark:bg-indigo-500/15',
-    text: 'text-indigo-600 dark:text-indigo-400',
+    text: 'text-ac-text dark:text-indigo-400',
     ring: 'focus-visible:ring-indigo-500',
     border: 'border-indigo-500/20 hover:border-indigo-500/40',
   },

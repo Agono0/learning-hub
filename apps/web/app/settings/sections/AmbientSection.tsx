@@ -93,7 +93,7 @@ export function AmbientSection() {
 
       {/* Sound pack management lives on the storage sub-page (AMB-102). */}
       <p className="text-xs">
-        <Link href="/settings/storage" className="text-indigo-500 underline">
+        <Link href="/settings/storage" className="text-ac-text underline">
           {t('settings.packs.manageLink')}
         </Link>
       </p>

@@ -146,14 +146,34 @@ function codeSpan(text: string): string {
   return `${fence}${pad}${text}${pad}${fence}`
 }
 
+/** A fragment that is `^` plus exactly 26 Crockford base32 characters is a block id; anything else is heading text. */
+const BLOCK_ID_TOKEN = /^\^[0-9A-HJKMNP-TV-Z]{26}$/i
+
+/** The `Page#Heading` or `Page#^anchor` target text of a page ref, or null when it has characters a wikilink cannot carry. */
+export function wikilinkTarget(ref: {
+  title?: string
+  heading?: string
+  blockId?: string
+  alias?: string
+}): string | null {
+  const title = ref.title ?? ''
+  // An empty title is the same-page form and needs a fragment.
+  if (!title && !ref.heading && !ref.blockId) return null
+  if (title.includes('#') || title.startsWith('^')) return null
+  if (/[|\]\[\\\n]/.test(title + (ref.alias ?? '') + (ref.heading ?? ''))) return null
+  if (ref.heading && ref.blockId) return null
+  if (ref.heading) return `${title}#${ref.heading}`
+  if (ref.blockId) return `${title}#^${ref.blockId}`
+  return title
+}
+
 function refToMarkdown(ref: InlineRef): string {
-  if (
-    ref.kind === 'page' &&
-    ref.title &&
-    !ref.pageId &&
-    !/[|\]\[\n]/.test(ref.title + (ref.alias ?? ''))
-  ) {
-    return ref.alias ? `[[${ref.title}|${ref.alias}]]` : `[[${ref.title}]]`
+  if (ref.kind === 'page' && !ref.pageId) {
+    const target = wikilinkTarget(ref)
+    if (target !== null) {
+      const body = ref.alias ? `${target}|${ref.alias}` : target
+      return ref.embed ? `![[${body}]]` : `[[${body}]]`
+    }
   }
   if (
     ref.kind === 'equation' &&
@@ -364,18 +384,24 @@ export function markdownToRuns(src: string): Runs {
         }
       }
     }
-    // Wikilink.
-    if (c === '[' && src[i + 1] === '[') {
-      const end = src.indexOf(']]', i + 2)
-      if (end > i + 2 && !src.slice(i + 2, end).includes('\n')) {
-        const inner = src.slice(i + 2, end)
+    // Wikilink or embed: [[Page]], [[Page|alias]], [[Page#Heading]], [[Page#^anchor]], ![[Page]].
+    const embedLink = c === '!' && src[i + 1] === '[' && src[i + 2] === '['
+    if ((c === '[' && src[i + 1] === '[') || embedLink) {
+      const open = embedLink ? i + 3 : i + 2
+      const end = src.indexOf(']]', open)
+      if (end > open && !src.slice(open, end).includes('\n')) {
+        const inner = src.slice(open, end)
         const bar = inner.indexOf('|')
-        const title = bar >= 0 ? inner.slice(0, bar) : inner
+        const target = bar >= 0 ? inner.slice(0, bar) : inner
         const alias = bar >= 0 ? inner.slice(bar + 1) : undefined
-        const ref: InlineRef =
-          alias !== undefined && alias !== ''
-            ? { kind: 'page', title, alias }
-            : { kind: 'page', title }
+        const hash = target.indexOf('#')
+        const title = hash >= 0 ? target.slice(0, hash) : target
+        const frag = hash >= 0 ? target.slice(hash + 1) : ''
+        const ref: InlineRef = { kind: 'page', title }
+        if (BLOCK_ID_TOKEN.test(frag)) ref.blockId = frag.slice(1).toUpperCase()
+        else if (frag) ref.heading = frag
+        if (alias !== undefined && alias !== '') ref.alias = alias
+        if (embedLink) ref.embed = true
         push({ t: OBJECT_CHAR, ref })
         i = end + 2
         continue

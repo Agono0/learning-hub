@@ -61,7 +61,7 @@ export function DynamicAssessmentHUD({
       {/* Header telemetry bar */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200 dark:border-(--hub-border) pb-3">
         <div className="flex items-center gap-2.5">
-          <div className="p-2 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
+          <div className="p-2 rounded-lg bg-indigo-500/10 text-ac-text dark:text-indigo-400">
             <Compass className="w-5 h-5" />
           </div>
           <div className="min-w-0">
@@ -126,7 +126,7 @@ export function DynamicAssessmentHUD({
             <Layers className="w-3.5 h-3.5 text-ac-text" />
           </div>
           <div className="flex items-baseline gap-1">
-            <span className="text-xl font-bold font-mono text-indigo-600 dark:text-indigo-400">
+            <span className="text-xl font-bold font-mono text-ac-text dark:text-indigo-400">
               {`+${metrics.zpdBandwidth}%`}
             </span>
             <span className="text-[11px] text-secondary">span</span>

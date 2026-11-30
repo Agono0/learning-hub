@@ -722,7 +722,7 @@ export default function Arena3DPage() {
                       onClick={() => toggleDeck(d.id)}
                       className={`inline-flex min-h-11 items-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-(--ac-strong) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg) ${
                         active
-                          ? 'border-transparent bg-hub-accent/10 text-hub-accent ring-2 ring-(--ac-strong)'
+                          ? 'border-transparent bg-hub-accent/10 text-ac-text ring-2 ring-(--ac-strong)'
                           : 'border-(--glass-border) text-secondary hover:bg-hub-accent/5'
                       }`}
                     >
@@ -928,7 +928,7 @@ export default function Arena3DPage() {
                   fill="none"
                   stroke="currentColor"
                   strokeWidth="2"
-                  className="text-indigo-500"
+                  className="text-ac-text"
                   points={record.trend
                     .map((t, i) => {
                       const x =

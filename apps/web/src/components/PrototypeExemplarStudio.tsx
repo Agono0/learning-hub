@@ -892,7 +892,7 @@ function FeatureRow({ set, features }: { set: CategorySet; features: number[] })
             key={dim}
             className={`rounded px-1.5 py-0.5 text-[10px] ${
               value >= 0.5
-                ? 'bg-indigo-600/15 text-indigo-700 dark:text-indigo-300'
+                ? 'bg-indigo-600/15 text-ac-text dark:text-indigo-300'
                 : 'bg-neutral-100 text-neutral-500 dark:bg-(--hub-panel-2) dark:text-neutral-400'
             }`}
           >

@@ -510,7 +510,7 @@ export default function BackupPage() {
                       </span>
                     )}
                     {d.isThisDevice && (
-                      <span className="rounded-full bg-indigo-500/15 px-2 py-0.5 text-xs font-medium text-hub-accent">
+                      <span className="rounded-full bg-indigo-500/15 px-2 py-0.5 text-xs font-medium text-ac-text">
                         this device
                       </span>
                     )}

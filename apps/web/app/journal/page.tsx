@@ -183,7 +183,7 @@ function JournalPageInner() {
           onClick={() => setViewMode('metacognitive')}
           className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition-colors [@media(pointer:coarse)]:min-h-11 ${
             viewMode === 'metacognitive'
-              ? 'bg-hub-accent/10 text-hub-accent ring-2 ring-(--ac-strong)'
+              ? 'bg-hub-accent/10 text-ac-text ring-2 ring-(--ac-strong)'
               : 'text-tertiary hover:bg-hub-accent/5 hover:text-body'
           }`}
         >
@@ -196,7 +196,7 @@ function JournalPageInner() {
           onClick={() => setViewMode('daily')}
           className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition-colors [@media(pointer:coarse)]:min-h-11 ${
             viewMode === 'daily'
-              ? 'bg-hub-accent/10 text-hub-accent ring-2 ring-(--ac-strong)'
+              ? 'bg-hub-accent/10 text-ac-text ring-2 ring-(--ac-strong)'
               : 'text-tertiary hover:bg-hub-accent/5 hover:text-body'
           }`}
         >
@@ -209,7 +209,7 @@ function JournalPageInner() {
           onClick={() => setViewMode('weekly')}
           className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition-colors [@media(pointer:coarse)]:min-h-11 ${
             viewMode === 'weekly'
-              ? 'bg-hub-accent/10 text-hub-accent ring-2 ring-(--ac-strong)'
+              ? 'bg-hub-accent/10 text-ac-text ring-2 ring-(--ac-strong)'
               : 'text-tertiary hover:bg-hub-accent/5 hover:text-body'
           }`}
         >
@@ -218,14 +218,14 @@ function JournalPageInner() {
         </button>
         <button
           type="button"
-          className={`rounded-xl px-4 py-2 text-xs font-semibold [@media(pointer:coarse)]:min-h-11 ${viewMode === 'history' ? 'bg-hub-accent/10 text-hub-accent ring-2 ring-(--ac-strong)' : 'text-tertiary hover:bg-hub-accent/5'}`}
+          className={`rounded-xl px-4 py-2 text-xs font-semibold [@media(pointer:coarse)]:min-h-11 ${viewMode === 'history' ? 'bg-hub-accent/10 text-ac-text ring-2 ring-(--ac-strong)' : 'text-tertiary hover:bg-hub-accent/5'}`}
           onClick={() => setViewMode('history')}
         >
           History
         </button>
         <button
           type="button"
-          className={`rounded-xl px-4 py-2 text-xs font-semibold [@media(pointer:coarse)]:min-h-11 ${viewMode === 'log' ? 'bg-hub-accent/10 text-hub-accent ring-2 ring-(--ac-strong)' : 'text-tertiary hover:bg-hub-accent/5'}`}
+          className={`rounded-xl px-4 py-2 text-xs font-semibold [@media(pointer:coarse)]:min-h-11 ${viewMode === 'log' ? 'bg-hub-accent/10 text-ac-text ring-2 ring-(--ac-strong)' : 'text-tertiary hover:bg-hub-accent/5'}`}
           onClick={() => setViewMode('log')}
         >
           Study log
@@ -335,7 +335,7 @@ function JournalPageInner() {
 
           {aiResult && (
             <div
-              className={`rounded-lg border p-3 text-sm ${aiResult.ok ? 'border-indigo-500/40 bg-indigo-500/10 text-hub-accent' : 'border-amber-500/40 bg-amber-500/5 text-status-warning-text'}`}
+              className={`rounded-lg border p-3 text-sm ${aiResult.ok ? 'border-indigo-500/40 bg-indigo-500/10 text-ac-text' : 'border-amber-500/40 bg-amber-500/5 text-status-warning-text'}`}
             >
               <Sparkles className="mr-2 inline h-4 w-4" />
               {aiResult.text}

@@ -43,7 +43,7 @@ const ICON_SIZE: Record<IconTileSize, string> = {
  * `--color-rose-*`, `--color-neutral-*`), so they re-skin with the palette.
  */
 const TILE_TONE: Record<IconTileTone, string> = {
-  accent: 'bg-hub-accent/10 text-hub-accent',
+  accent: 'bg-hub-accent/10 text-ac-text',
   success: 'bg-emerald-500/10 text-emerald-400',
   warning: 'bg-amber-500/10 text-amber-400',
   danger: 'bg-rose-500/10 text-rose-400',

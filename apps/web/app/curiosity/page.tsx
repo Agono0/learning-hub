@@ -31,7 +31,7 @@ export default function EpistemicCuriosityPage() {
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <div className="panel-inset flex items-center gap-1.5 px-2.5 py-1 text-xs text-tertiary">
-              <Sparkles className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
+              <Sparkles className="h-3.5 w-3.5 text-ac-text dark:text-indigo-400" />
               <span>Loewenstein (1994)</span>
             </div>
             <div className="panel-inset flex items-center gap-1.5 px-2.5 py-1 text-xs text-tertiary">

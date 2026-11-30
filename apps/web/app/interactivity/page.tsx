@@ -58,7 +58,7 @@ export default function InteractivityPage() {
         </div>
 
         <div className="rounded-xl border border-(--glass-border) bg-(--hub-panel-2) p-4">
-          <div className="flex items-center gap-2 font-bold text-xs text-hub-accent uppercase tracking-wider">
+          <div className="flex items-center gap-2 font-bold text-xs text-ac-text uppercase tracking-wider">
             <Layers className="h-4 w-4" />
             <span>Isolated-Elements Effect</span>
           </div>

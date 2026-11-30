@@ -373,7 +373,7 @@ export function DeliberatePracticeStudio() {
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-neutral-200 dark:border-(--hub-border) pb-4">
         <div>
           <h2 className="text-xl font-bold tracking-tight text-strong flex items-center gap-2">
-            <Target className="h-6 w-6 text-indigo-600 dark:text-indigo-400" />
+            <Target className="h-6 w-6 text-ac-text dark:text-indigo-400" />
             Deliberate Practice &amp; Progressive Error Recovery Studio
           </h2>
           <p className="text-xs text-secondary mt-0.5">
@@ -423,7 +423,7 @@ export function DeliberatePracticeStudio() {
           onClick={() => setActiveTab('drills')}
           className={`flex items-center gap-2 px-4 py-2.5 border-b-2 transition-colors ${
             activeTab === 'drills'
-              ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400 font-semibold'
+              ? 'border-indigo-600 text-ac-text dark:text-indigo-400 font-semibold'
               : 'border-transparent text-secondary hover:text-strong'
           }`}
         >
@@ -435,7 +435,7 @@ export function DeliberatePracticeStudio() {
           onClick={() => setActiveTab('impasse')}
           className={`flex items-center gap-2 px-4 py-2.5 border-b-2 transition-colors ${
             activeTab === 'impasse'
-              ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400 font-semibold'
+              ? 'border-indigo-600 text-ac-text dark:text-indigo-400 font-semibold'
               : 'border-transparent text-secondary hover:text-strong'
           }`}
         >
@@ -448,7 +448,7 @@ export function DeliberatePracticeStudio() {
           onClick={() => setActiveTab('taxonomy')}
           className={`flex items-center gap-2 px-4 py-2.5 border-b-2 transition-colors ${
             activeTab === 'taxonomy'
-              ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400 font-semibold'
+              ? 'border-indigo-600 text-ac-text dark:text-indigo-400 font-semibold'
               : 'border-transparent text-secondary hover:text-strong'
           }`}
         >
@@ -460,7 +460,7 @@ export function DeliberatePracticeStudio() {
           onClick={() => setActiveTab('deck')}
           className={`flex items-center gap-2 px-4 py-2.5 border-b-2 transition-colors ${
             activeTab === 'deck'
-              ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400 font-semibold'
+              ? 'border-indigo-600 text-ac-text dark:text-indigo-400 font-semibold'
               : 'border-transparent text-secondary hover:text-strong'
           }`}
         >
@@ -756,7 +756,7 @@ export function DeliberatePracticeStudio() {
 
           <Panel className="p-5 space-y-4">
             <h3 className="text-base font-semibold text-strong flex items-center gap-2">
-              <Sparkles className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+              <Sparkles className="h-4 w-4 text-ac-text dark:text-indigo-400" />
               Keith &amp; Frese Error Management Audit
             </h3>
             <p className="text-xs text-secondary">

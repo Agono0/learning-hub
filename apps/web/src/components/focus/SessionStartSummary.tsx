@@ -102,7 +102,7 @@ export function SessionStartSummary({
           {/* Scene (edited on the scene screen; linked, not duplicated) */}
           <li className="flex items-center justify-between gap-3">
             <span className="text-tertiary">{t('focus.summary.scene')}</span>
-            <Link href="/scene" className="text-hub-accent underline-offset-2 hover:underline">
+            <Link href="/scene" className="text-ac-text underline-offset-2 hover:underline">
               {sceneName ?? t('focus.summary.sceneNone')}
             </Link>
           </li>
@@ -110,7 +110,7 @@ export function SessionStartSummary({
           {/* Sound */}
           <li className="flex items-center justify-between gap-3">
             <span className="text-tertiary">{t('focus.summary.sound')}</span>
-            <Link href="/scene" className="text-hub-accent underline-offset-2 hover:underline">
+            <Link href="/scene" className="text-ac-text underline-offset-2 hover:underline">
               {soundSummary ?? t('focus.summary.soundDefault')}
             </Link>
           </li>

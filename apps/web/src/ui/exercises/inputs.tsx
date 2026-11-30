@@ -556,7 +556,7 @@ function FreeTextInput({ exercise, value, onChange, disabled }: InputProps<'free
 
           {exercise.modelAnswer && (
             <details className="text-sm">
-              <summary className="cursor-pointer text-indigo-600 dark:text-indigo-300">
+              <summary className="cursor-pointer text-ac-text dark:text-indigo-300">
                 Model answer
               </summary>
               <Markdown className="mt-2">{exercise.modelAnswer}</Markdown>

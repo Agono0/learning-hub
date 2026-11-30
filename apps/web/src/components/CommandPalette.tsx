@@ -267,7 +267,7 @@ export function CommandPalette() {
                   setRecents(rememberSearch(debounced))
                   go(`/search?q=${encodeURIComponent(debounced)}`)
                 }}
-                className="cursor-pointer rounded-lg px-3 py-2 text-sm data-[selected=true]:bg-indigo-600/10 data-[selected=true]:text-indigo-600 dark:data-[selected=true]:text-indigo-300"
+                className="cursor-pointer rounded-lg px-3 py-2 text-sm data-[selected=true]:bg-indigo-600/10 data-[selected=true]:text-ac-text dark:data-[selected=true]:text-indigo-300"
               >
                 <SearchIcon className="h-4 w-4 shrink-0 text-faint" />
                 Search everything for “{debounced}”
@@ -291,7 +291,7 @@ export function CommandPalette() {
                     setRecents(rememberSearch(debounced))
                     go(hit.href)
                   }}
-                  className="cursor-pointer rounded-lg px-3 py-2 text-sm data-[selected=true]:bg-indigo-600/10 data-[selected=true]:text-indigo-600 dark:data-[selected=true]:text-indigo-300"
+                  className="cursor-pointer rounded-lg px-3 py-2 text-sm data-[selected=true]:bg-indigo-600/10 data-[selected=true]:text-ac-text dark:data-[selected=true]:text-indigo-300"
                 >
                   <span className="min-w-0 flex-1">
                     <span className="block truncate">{hit.title}</span>
@@ -323,7 +323,7 @@ export function CommandPalette() {
                     setRecents(rememberSearch(q))
                     go(`/search?q=${encodeURIComponent(q)}`)
                   }}
-                  className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm data-[selected=true]:bg-indigo-600/10 data-[selected=true]:text-indigo-600 dark:data-[selected=true]:text-indigo-300"
+                  className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm data-[selected=true]:bg-indigo-600/10 data-[selected=true]:text-ac-text dark:data-[selected=true]:text-indigo-300"
                 >
                   <History className="h-4 w-4 shrink-0 text-faint" />
                   <span className="min-w-0 flex-1 truncate">{q}</span>
@@ -335,7 +335,7 @@ export function CommandPalette() {
                   clearRecentSearches()
                   setRecents([])
                 }}
-                className="flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs text-tertiary data-[selected=true]:bg-indigo-600/10 data-[selected=true]:text-indigo-600 dark:data-[selected=true]:text-indigo-300"
+                className="flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs text-tertiary data-[selected=true]:bg-indigo-600/10 data-[selected=true]:text-ac-text dark:data-[selected=true]:text-indigo-300"
               >
                 <X className="h-3 w-3 shrink-0" /> Clear recents
               </Command.Item>
@@ -353,14 +353,14 @@ export function CommandPalette() {
               <Command.Item
                 value="action start review session"
                 onSelect={() => go('/review')}
-                className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm data-[selected=true]:bg-indigo-600/10 data-[selected=true]:text-indigo-600 dark:data-[selected=true]:text-indigo-300"
+                className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm data-[selected=true]:bg-indigo-600/10 data-[selected=true]:text-ac-text dark:data-[selected=true]:text-indigo-300"
               >
                 <ReviewIcon className="h-4 w-4 shrink-0 text-faint" /> Start a review session
               </Command.Item>
               <Command.Item
                 value="action start focus session"
                 onSelect={() => go('/focus')}
-                className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm data-[selected=true]:bg-indigo-600/10 data-[selected=true]:text-indigo-600 dark:data-[selected=true]:text-indigo-300"
+                className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm data-[selected=true]:bg-indigo-600/10 data-[selected=true]:text-ac-text dark:data-[selected=true]:text-indigo-300"
               >
                 <Timer className="h-4 w-4 shrink-0 text-faint" /> Start a focus session
               </Command.Item>
@@ -370,77 +370,77 @@ export function CommandPalette() {
                   setOpen(false)
                   window.dispatchEvent(new Event('toggle-quick-hud'))
                 }}
-                className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm data-[selected=true]:bg-indigo-600/10 data-[selected=true]:text-indigo-600 dark:data-[selected=true]:text-indigo-300"
+                className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm data-[selected=true]:bg-indigo-600/10 data-[selected=true]:text-ac-text dark:data-[selected=true]:text-indigo-300"
               >
                 <Zap className="h-4 w-4 shrink-0 text-faint" /> Capture a thought (HUD)
               </Command.Item>
               <Command.Item
                 value="action start commute audio hands free"
                 onSelect={() => go('/audio-commute')}
-                className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm data-[selected=true]:bg-indigo-600/10 data-[selected=true]:text-indigo-600 dark:data-[selected=true]:text-indigo-300"
+                className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm data-[selected=true]:bg-indigo-600/10 data-[selected=true]:text-ac-text dark:data-[selected=true]:text-indigo-300"
               >
                 <Headphones className="h-4 w-4 shrink-0 text-faint" /> Start Commute Audio
               </Command.Item>
               <Command.Item
                 value="action start sleep targeted memory reactivation tmr"
                 onSelect={() => go('/sleep-tmr')}
-                className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm data-[selected=true]:bg-indigo-600/10 data-[selected=true]:text-indigo-600 dark:data-[selected=true]:text-indigo-300"
+                className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm data-[selected=true]:bg-indigo-600/10 data-[selected=true]:text-ac-text dark:data-[selected=true]:text-indigo-300"
               >
                 <Moon className="h-4 w-4 shrink-0 text-faint" /> Start Sleep TMR
               </Command.Item>
               <Command.Item
                 value="action enter 3d memory palace loci"
                 onSelect={() => go('/palace-3d')}
-                className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm data-[selected=true]:bg-indigo-600/10 data-[selected=true]:text-indigo-600 dark:data-[selected=true]:text-indigo-300"
+                className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm data-[selected=true]:bg-indigo-600/10 data-[selected=true]:text-ac-text dark:data-[selected=true]:text-indigo-300"
               >
                 <Box className="h-4 w-4 shrink-0 text-faint" /> Enter 3D Memory Palace
               </Command.Item>
               <Command.Item
                 value="action view knowledge constellation galaxy"
                 onSelect={() => go('/constellation')}
-                className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm data-[selected=true]:bg-indigo-600/10 data-[selected=true]:text-indigo-600 dark:data-[selected=true]:text-indigo-300"
+                className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm data-[selected=true]:bg-indigo-600/10 data-[selected=true]:text-ac-text dark:data-[selected=true]:text-indigo-300"
               >
                 <Sparkles className="h-4 w-4 shrink-0 text-faint" /> Open Knowledge Constellation
               </Command.Item>
               <Command.Item
                 value="action start socratic voice tutor oral exam"
                 onSelect={() => go('/voice-tutor')}
-                className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm data-[selected=true]:bg-indigo-600/10 data-[selected=true]:text-indigo-600 dark:data-[selected=true]:text-indigo-300"
+                className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm data-[selected=true]:bg-indigo-600/10 data-[selected=true]:text-ac-text dark:data-[selected=true]:text-indigo-300"
               >
                 <Mic className="h-4 w-4 shrink-0 text-faint" /> Start Socratic Voice Tutor
               </Command.Item>
               <Command.Item
                 value="action take timed mock exam simulator"
                 onSelect={() => go('/exam-sim')}
-                className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm data-[selected=true]:bg-indigo-600/10 data-[selected=true]:text-indigo-600 dark:data-[selected=true]:text-indigo-300"
+                className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm data-[selected=true]:bg-indigo-600/10 data-[selected=true]:text-ac-text dark:data-[selected=true]:text-indigo-300"
               >
                 <FileCheck className="h-4 w-4 shrink-0 text-faint" /> Take Timed Mock Exam
               </Command.Item>
               <Command.Item
                 value="action open weakness radar v2 confusion pairs"
                 onSelect={() => go('/weakness')}
-                className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm data-[selected=true]:bg-indigo-600/10 data-[selected=true]:text-indigo-600 dark:data-[selected=true]:text-indigo-300"
+                className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm data-[selected=true]:bg-indigo-600/10 data-[selected=true]:text-ac-text dark:data-[selected=true]:text-indigo-300"
               >
                 <Radar className="h-4 w-4 shrink-0 text-faint" /> Open Weakness Radar v2
               </Command.Item>
               <Command.Item
                 value="action open notification center inbox alerts"
                 onSelect={() => go('/notifications')}
-                className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm data-[selected=true]:bg-indigo-600/10 data-[selected=true]:text-indigo-600 dark:data-[selected=true]:text-indigo-300"
+                className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm data-[selected=true]:bg-indigo-600/10 data-[selected=true]:text-ac-text dark:data-[selected=true]:text-indigo-300"
               >
                 <BellRing className="h-4 w-4 shrink-0 text-faint" /> Open Notification Center
               </Command.Item>
               <Command.Item
                 value="action open permission center access"
                 onSelect={() => go('/permissions')}
-                className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm data-[selected=true]:bg-indigo-600/10 data-[selected=true]:text-indigo-600 dark:data-[selected=true]:text-indigo-300"
+                className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm data-[selected=true]:bg-indigo-600/10 data-[selected=true]:text-ac-text dark:data-[selected=true]:text-indigo-300"
               >
                 <LockKeyhole className="h-4 w-4 shrink-0 text-faint" /> Open Permission Center
               </Command.Item>
               <Command.Item
                 value="action browse all decks library"
                 onSelect={() => go('/decks')}
-                className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm data-[selected=true]:bg-indigo-600/10 data-[selected=true]:text-indigo-600 dark:data-[selected=true]:text-indigo-300"
+                className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm data-[selected=true]:bg-indigo-600/10 data-[selected=true]:text-ac-text dark:data-[selected=true]:text-indigo-300"
               >
                 <Boxes className="h-4 w-4 shrink-0 text-faint" /> Browse all decks
               </Command.Item>
@@ -455,7 +455,7 @@ export function CommandPalette() {
                       window.dispatchEvent(new Event('toggle-quick-hud'))
                     }
                   }}
-                  className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm data-[selected=true]:bg-indigo-600/10 data-[selected=true]:text-indigo-600 dark:data-[selected=true]:text-indigo-300"
+                  className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm data-[selected=true]:bg-indigo-600/10 data-[selected=true]:text-ac-text dark:data-[selected=true]:text-indigo-300"
                 >
                   <Zap className="h-4 w-4 shrink-0 text-faint" /> {a.label}
                 </Command.Item>
@@ -480,7 +480,7 @@ export function CommandPalette() {
                       key={item.href}
                       value={`${item.label} ${section.group}`}
                       onSelect={() => go(item.href)}
-                      className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm data-[selected=true]:bg-indigo-600/10 data-[selected=true]:text-indigo-600 dark:data-[selected=true]:text-indigo-300"
+                      className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm data-[selected=true]:bg-indigo-600/10 data-[selected=true]:text-ac-text dark:data-[selected=true]:text-indigo-300"
                     >
                       <Icon className="h-4 w-4 shrink-0 text-faint" />
                       {item.label}

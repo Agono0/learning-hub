@@ -78,8 +78,8 @@ it('refuses a second snapshot with the same page and version', () => {
   raw.close()
 })
 
-it('is the last registered migration and keeps the order check green', () => {
-  expect(MIGRATIONS[MIGRATIONS.length - 1]).toBe(pageHistoryMigration)
+it('is registered and keeps the order check green', () => {
+  expect(MIGRATIONS.some((m) => m === pageHistoryMigration)).toBe(true)
   expect(pageHistoryMigration.id).toBe(60)
   expect(() => assertMigrationOrder(MIGRATIONS)).not.toThrow()
   expect(new Set(MIGRATIONS.map((m) => m.id)).size).toBe(MIGRATIONS.length)

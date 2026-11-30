@@ -56,7 +56,18 @@ export interface Marks {
 }
 
 export type InlineRef =
-  | { kind: 'page'; pageId?: string; title?: string; alias?: string }
+  | {
+      kind: 'page'
+      pageId?: string
+      title?: string
+      alias?: string
+      /** `[[Page#Heading]]`: the heading text the link points into. */
+      heading?: string
+      /** `[[Page#^ID]]`: a block on the target page, by its 26 character block id. */
+      blockId?: string
+      /** `![[Page]]`: show the target inline instead of linking to it. */
+      embed?: true
+    }
   | { kind: 'block'; blockId: string; pageId?: string }
   | { kind: 'date'; iso: string; end?: string }
   | { kind: 'person'; userId: string; name?: string }
@@ -95,6 +106,9 @@ const refSchema = z.discriminatedUnion('kind', [
     pageId: z.string().optional(),
     title: z.string().optional(),
     alias: z.string().optional(),
+    heading: z.string().optional(),
+    blockId: z.string().optional(),
+    embed: z.literal(true).optional(),
   }),
   z.object({ kind: z.literal('block'), blockId: z.string(), pageId: z.string().optional() }),
   z.object({ kind: z.literal('date'), iso: z.string(), end: z.string().optional() }),

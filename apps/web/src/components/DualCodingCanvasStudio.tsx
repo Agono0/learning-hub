@@ -492,7 +492,7 @@ export function DualCodingCanvasStudio({
       {/* Studio Header */}
       <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-neutral-100 dark:border-neutral-800">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-500/10 text-ac-text dark:text-indigo-400 border border-indigo-500/20">
             <Palette className="h-5 w-5" />
           </div>
           <div>
@@ -549,7 +549,7 @@ export function DualCodingCanvasStudio({
           <span className="font-semibold text-neutral-600 dark:text-faint block">
             Forgetting Reduction:
           </span>
-          <div className="text-lg font-mono font-bold text-indigo-600 dark:text-indigo-400">
+          <div className="text-lg font-mono font-bold text-ac-text dark:text-indigo-400">
             {analysis.forgettingReductionFactor.toFixed(1)}x Less Forgetting
           </div>
           <span className="text-[11px] text-tertiary">Mayer &amp; Paivio retention gain</span>
@@ -652,7 +652,7 @@ export function DualCodingCanvasStudio({
                 onClick={() => setActiveTool('pen')}
                 className={`rounded-lg ${
                   activeTool === 'pen'
-                    ? 'bg-white dark:bg-neutral-700 text-indigo-600 dark:text-indigo-400 shadow-2xs font-bold'
+                    ? 'bg-white dark:bg-neutral-700 text-ac-text dark:text-indigo-400 shadow-2xs font-bold'
                     : 'text-tertiary hover:text-neutral-700 dark:text-faint'
                 }`}
                 title="Pen Tool"
@@ -666,7 +666,7 @@ export function DualCodingCanvasStudio({
                 onClick={() => setActiveTool('rect')}
                 className={`rounded-lg ${
                   activeTool === 'rect'
-                    ? 'bg-white dark:bg-neutral-700 text-indigo-600 dark:text-indigo-400 shadow-2xs'
+                    ? 'bg-white dark:bg-neutral-700 text-ac-text dark:text-indigo-400 shadow-2xs'
                     : 'text-tertiary hover:text-neutral-700 dark:text-faint'
                 }`}
                 title="Rectangle Box"
@@ -680,7 +680,7 @@ export function DualCodingCanvasStudio({
                 onClick={() => setActiveTool('circle')}
                 className={`rounded-lg ${
                   activeTool === 'circle'
-                    ? 'bg-white dark:bg-neutral-700 text-indigo-600 dark:text-indigo-400 shadow-2xs'
+                    ? 'bg-white dark:bg-neutral-700 text-ac-text dark:text-indigo-400 shadow-2xs'
                     : 'text-tertiary hover:text-neutral-700 dark:text-faint'
                 }`}
                 title="Circle Node"
@@ -694,7 +694,7 @@ export function DualCodingCanvasStudio({
                 onClick={() => setActiveTool('arrow')}
                 className={`rounded-lg ${
                   activeTool === 'arrow'
-                    ? 'bg-white dark:bg-neutral-700 text-indigo-600 dark:text-indigo-400 shadow-2xs'
+                    ? 'bg-white dark:bg-neutral-700 text-ac-text dark:text-indigo-400 shadow-2xs'
                     : 'text-tertiary hover:text-neutral-700 dark:text-faint'
                 }`}
                 title="Arrow Pointer"

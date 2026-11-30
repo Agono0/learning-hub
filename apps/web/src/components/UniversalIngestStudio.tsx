@@ -275,7 +275,7 @@ export function UniversalIngestStudio() {
             <button
               type="button"
               onClick={loadSample}
-              className="text-xs text-ac-text hover:text-indigo-600 dark:text-indigo-400 font-medium flex items-center gap-1"
+              className="text-xs text-ac-text hover:text-ac-text dark:text-indigo-400 font-medium flex items-center gap-1"
             >
               <Copy className="h-3 w-3" /> Load Sample Material
             </button>
@@ -469,7 +469,7 @@ export function UniversalIngestStudio() {
                           type="checkbox"
                           checked={card.selected}
                           onChange={() => toggleSelectCard(card.id)}
-                          className="rounded border-neutral-300 text-indigo-600 focus:ring-indigo-500"
+                          className="rounded border-neutral-300 text-ac-text focus:ring-indigo-500"
                         />
                         <span className="font-semibold text-neutral-600 dark:text-faint">
                           Card #{idx + 1}
@@ -490,7 +490,7 @@ export function UniversalIngestStudio() {
                           size="sm"
                           variant="bare"
                           onClick={() => setEditingCardId(isEditing ? null : card.id)}
-                          className="rounded hover:text-indigo-600 dark:hover:text-indigo-400"
+                          className="rounded hover:text-ac-text dark:hover:text-indigo-400"
                         >
                           <Edit2 className="h-3.5 w-3.5" />
                         </IconButton>

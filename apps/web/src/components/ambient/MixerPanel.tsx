@@ -393,7 +393,7 @@ export function MixerPanel({ className = '' }: { className?: string }) {
                 </span>
                 {tonal && (
                   <span
-                    className="rounded bg-indigo-100 px-1 py-0.5 text-[9px] font-medium text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300"
+                    className="rounded bg-indigo-100 px-1 py-0.5 text-[9px] font-medium text-ac-text dark:bg-indigo-950/60 dark:text-indigo-300"
                     title={`${t(TONAL_DISCLOSURE_KEYS.effect)} ${t(TONAL_DISCLOSURE_KEYS.notMedical)} ${t(TONAL_DISCLOSURE_KEYS.headphones)}`}
                   >
                     {t(TONAL_DISCLOSURE_KEYS.headphonesRecommended)}
