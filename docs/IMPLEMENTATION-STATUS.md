@@ -170,9 +170,10 @@ Evidence levels, kept apart:
    - L8 #393: Arabic and RTL copy for idle dialog and counter card added; per-file physical-direction ratchet will fail new files that use physical classes until they use logical ones.
    - L5 #358 #363 #377 #378: full typecheck and Playwright were still for CI at the refresh; no manual evidence reported.
    - L7 #386 #387: no gap reported.
-   - L2, L1, L10 (other than #342, #371), L6 next slices: unknown, no current report.
+   - L6 (no open PR; owner-reported remaining gaps): 17/70 import-result undo, 17/25 inbox rules, 18/70 idle handling (overlaps L8), reading chunks 75/61, annotation versions 51, ink server persistence and sync (ink is localStorage only today), saved-search sync (saved searches are localStorage only), 19/04 study sessions and daily targets (core plus UI started on feat/l6-learning-capture-5).
+   - L2, L1, L10 (other than #342, #371): unknown, no current report.
 4. Blocked: L2 spec 04 and 05, #360 and stacked #370. Production build aborts with a Turbopack panic (dash_map_multi.rs:138); probes l2-a and l2-b panic too. Bro #350 (provisional timeout bump, root cause unproven) and #342 wait for his STABLE; both also fail the hour-8 analytics unit test fixed in #399.
-5. Lanes with merged work and no open PR right now: L6 (10, 17, 18, 19) merged #349, #353, #381 and #388; #340 was closed as superseded. L6 was last working feat/l6-learning-capture-4 on folders 18 and 19; that branch head (829f6a30) is what #388 merged, and its current head is unknown until L6 answers. L4 (09, 12, 26) merged #361. L8 merged #368 #380 #389. L10 merged #371, with bro #342 open.
+5. Lanes with merged work and no open PR right now: L6 (10, 17, 18, 19) merged #349, #353, #381 and #388; #340 was closed as superseded. L6 confirms no unmerged work was lost: feat/l6-learning-capture-4 was squash-merged in #388, and the lane has started 19/04 on feat/l6-learning-capture-5 (no PR yet). L4 (09, 12, 26) merged #361. L8 merged #368 #380 #389. L10 merged #371, with bro #342 open.
 6. Not yet seen in any PR from this wave: L1 (02, 03) follow-ups and L2 beyond #360 and #370. Folders 28 to 48 other than what #342 and #371 touch have no merged or open PR from this wave. Remaining slices inside folders that do have PRs (for example 06, 07, 13, 22, 24) are not enumerated here because no per-slice list exists yet.
 
 ## Spec progress
