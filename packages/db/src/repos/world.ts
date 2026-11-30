@@ -96,16 +96,6 @@ export interface ForestPlotRow {
   createdAt: string
 }
 
-/** Number of planted trees, all of them (spec 07/MKT-39403): the spiral index must not stop at the list cap. */
-export function countForestPlots(userId = 'default'): number {
-  const row = getDb()
-    .select({ n: sql<number>`count(*)` })
-    .from(forestPlots)
-    .where(eq(forestPlots.userId, userId))
-    .get()
-  return Number(row?.n ?? 0)
-}
-
 export function getForestPlots(userId = 'default', limit = 50): ForestPlotRow[] {
   const db = getDb()
   return db
