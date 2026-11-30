@@ -213,6 +213,25 @@ export function setProp(
   }
 }
 
+/** Replace a node's action list (VTB-320); null clears it. Validation runs on execute. */
+export function setActions(
+  doc: TemplateDocument,
+  id: string,
+  actions: { event: string; action: string; args: Record<string, unknown> }[] | null,
+): CommandResult {
+  const node = need(doc, id)
+  const has = node.actions !== undefined
+  if (!actions || actions.length === 0) {
+    if (!has) return { name: 'Clear actions', patch: [] }
+    return { name: 'Clear actions', patch: [{ op: 'remove', path: ['nodes', id, 'actions'] }] }
+  }
+  if (actions.length > 6) throw new CommandError('a node takes at most 6 actions')
+  return {
+    name: actions.length === 1 ? 'Set action' : 'Set actions',
+    patch: [{ op: has ? 'replace' : 'add', path: ['nodes', id, 'actions'], value: actions }],
+  }
+}
+
 /** Set or clear a node's motion preset (VTB-330); the duration is clamped here. */
 export function setMotion(
   doc: TemplateDocument,

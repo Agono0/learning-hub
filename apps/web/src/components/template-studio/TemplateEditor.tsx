@@ -23,6 +23,7 @@ import {
   removeNode,
   removeProp,
   setHidden,
+  setActions,
   setLabel,
   setLock,
   setMotion,
@@ -33,6 +34,7 @@ import {
   type HistoryState,
 } from '@learning-hub/core/template-editor'
 import {
+  ACTIONS,
   MOTION_MAX_MS,
   MOTION_MIN_MS,
   MOTION_PRESETS,
@@ -42,6 +44,7 @@ import {
   getWidget,
   isHiddenAt,
   propValue,
+  readNodeActions,
   widgetKinds,
   type WidgetGroup,
   type WidgetProp,
@@ -212,6 +215,8 @@ export function TemplateEditor({
   now = Date.now,
 }: TemplateEditorProps) {
   const reducedMotion = useReducedMotion()
+  const [newAction, setNewAction] = useState<string>('navigate')
+  const [newArg, setNewArg] = useState('')
   const [releasing, setReleasing] = useState(false)
   const [state, setState] = useState<HistoryState>(() => createHistory(doc))
   const [selected, setSelected] = useState<string | null>(null)
@@ -465,6 +470,136 @@ export function TemplateEditor({
             }
             onKeyDown={(e) => e.key === 'Enter' && (e.currentTarget as HTMLInputElement).blur()}
           />
+          <div className="space-y-2 rounded-2xl border border-(--hub-border) p-3">
+            <div className="text-xs font-semibold uppercase tracking-wide text-tertiary">
+              {t('template.actions.title')}
+            </div>
+            {readNodeActions(node.actions).length === 0 ? (
+              <p className="text-xs text-tertiary">{t('template.actions.none')}</p>
+            ) : (
+              <ul className="space-y-1">
+                {readNodeActions(node.actions).map((a, i) => (
+                  <li key={`${a.action}:${i}`} className="flex items-center justify-between gap-2">
+                    <span dir="auto" className="min-w-0 flex-1 truncate text-sm">
+                      {t(`template.actions.action.${a.action}`)}
+                      {Object.values(a.args).length > 0 &&
+                        ` · ${Object.values(a.args)
+                          .map((v) => String(v))
+                          .join(', ')
+                          .slice(0, 40)}`}
+                    </span>
+                    <Button
+                      variant="ghost"
+                      className="!px-2 !py-1 !text-xs"
+                      aria-label={t('template.actions.remove')}
+                      onClick={() =>
+                        run((d) =>
+                          setActions(
+                            d,
+                            node.id,
+                            readNodeActions(node.actions).filter((_, j) => j !== i),
+                          ),
+                        )
+                      }
+                    >
+                      ×
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <SelectField
+              label={t('template.actions.add')}
+              value={newAction}
+              onChange={(e) => {
+                setNewAction(e.target.value)
+                setNewArg('')
+              }}
+            >
+              {ACTIONS.map((name) => (
+                <option key={name} value={name}>
+                  {t(`template.actions.action.${name}`)}
+                </option>
+              ))}
+            </SelectField>
+            {newAction === 'navigate' ? (
+              <SelectField
+                label={t('template.actions.arg.page')}
+                value={newArg}
+                onChange={(e) => setNewArg(e.target.value)}
+              >
+                <option value="">—</option>
+                {state.doc.pages.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.title}
+                  </option>
+                ))}
+              </SelectField>
+            ) : newAction === 'setVariable' || newAction === 'toggleVariable' ? (
+              <SelectField
+                label={t('template.actions.arg.variable')}
+                value={newArg}
+                onChange={(e) => setNewArg(e.target.value)}
+              >
+                <option value="">—</option>
+                {Object.values(state.doc.variables).map((v) => (
+                  <option key={v.id} value={v.id}>
+                    {v.name}
+                  </option>
+                ))}
+              </SelectField>
+            ) : (
+              <TextField
+                label={t(
+                  newAction === 'openLink'
+                    ? 'template.actions.arg.url'
+                    : newAction === 'startFocus'
+                      ? 'template.actions.arg.minutes'
+                      : newAction === 'markDone'
+                        ? 'template.actions.arg.item'
+                        : newAction === 'openBlueprint'
+                          ? 'template.actions.arg.ref'
+                          : 'template.actions.arg.scope',
+                )}
+                dir={newAction === 'openLink' ? 'ltr' : 'auto'}
+                value={newArg}
+                onChange={(e) => setNewArg(e.target.value)}
+              />
+            )}
+            <Button
+              variant="secondary"
+              className="!px-3 !py-1 !text-xs"
+              onClick={() =>
+                run((d) =>
+                  setActions(d, node.id, [
+                    ...readNodeActions(node.actions),
+                    {
+                      event: 'tap',
+                      action: newAction as (typeof ACTIONS)[number],
+                      args:
+                        newAction === 'startFocus'
+                          ? { minutes: Number(newArg) || 25 }
+                          : newAction === 'navigate' ||
+                              newAction === 'setVariable' ||
+                              newAction === 'toggleVariable'
+                            ? newAction === 'navigate'
+                              ? { pageId: newArg }
+                              : { id: newArg }
+                            : newAction === 'openLink'
+                              ? { url: newArg }
+                              : newAction === 'markDone'
+                                ? { itemId: newArg }
+                                : newAction === 'openBlueprint'
+                                  ? { ref: newArg }
+                                  : { scope: newArg },
+                    },
+                  ]),
+                )
+              }
+            >
+              {t('template.actions.add')}
+            </Button>
+          </div>
           <div className="space-y-2 rounded-2xl border border-(--hub-border) p-3">
             <div className="text-xs font-semibold uppercase tracking-wide text-tertiary">
               {t('template.motion.title')}
