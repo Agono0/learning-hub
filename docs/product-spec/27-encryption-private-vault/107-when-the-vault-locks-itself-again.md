@@ -29,7 +29,7 @@ A vault left open is a risk. These entries say when it closes and what stays ope
   - [x] The balance limit is stated.
 - **Test plan:** an idle test, a view test, a copy review.
 - **Sources:** our design.
-- **Baseline:** AS-BUILT, shipped with #347. `packages/core/src/private-vault/relock.ts` holds the two minute idle default with `IDLE_MIN_MS` and `IDLE_MAX_MS`, `BACKGROUND_DEFAULT_MS`, `PICKER_HOLD_MS`, `normalizeRelock` and `relockReason`. `apps/web/src/lib/private-vault-controller.ts` owns the timers and clears the key, and `/private-vault` arms them: pointer and key input update the last input reading, `visibilitychange` marks the background, and the settings section on that screen saves the periods.
+- **Baseline:** AS-BUILT. The rules are in `packages/core/src/private-vault/relock.ts` (shipped on main with #347), which holds the two minute idle default with `IDLE_MIN_MS` and `IDLE_MAX_MS`, `BACKGROUND_DEFAULT_MS`, `PICKER_HOLD_MS`, `normalizeRelock` and `relockReason`. The controller at `apps/web/src/lib/private-vault-controller.ts` and the screen at `/private-vault` were built on this lane's `impl/l5-ui-1` (aadbeff3); the controller owns the timers and clears the key, and the screen arms them: pointer and key input update the last input reading, `visibilitychange` marks the background, and the settings section on that screen saves the periods.
 - **Arabic and RTL:** The setting is Arabic.
 
 ### ENC-1053 Leaving the app locks sooner
@@ -57,7 +57,7 @@ A vault left open is a risk. These entries say when it closes and what stays ope
   - [ ] The cost limit is stated.
 - **Test plan:** a background test, a picker test, a copy review.
 - **Sources:** our design.
-- **Baseline:** AS-BUILT, shipped with #347: `BACKGROUND_DEFAULT_MS` fifteen seconds, `PICKER_HOLD_MS` two minutes, `relockReason` honouring a held picker but never past that ceiling, and a zero background period accepted by `normalizeRelock` and saved from the `/private-vault` settings section. The zero-period cost is stated on that screen.
+- **Baseline:** AS-BUILT: `BACKGROUND_DEFAULT_MS` fifteen seconds, `PICKER_HOLD_MS` two minutes, `relockReason` honouring a held picker but never past that ceiling, and a zero background period accepted by `normalizeRelock` and saved from the `/private-vault` settings section. The zero-period cost is stated on that screen.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1054 Locking on demand

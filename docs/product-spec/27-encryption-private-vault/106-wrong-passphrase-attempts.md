@@ -29,7 +29,7 @@ A passphrase can be guessed by hand or by a program. These entries say how faile
   - [x] The copy limit is stated.
 - **Test plan:** a wait test, a restart test, a copy review.
 - **Sources:** our design.
-- **Baseline:** AS-BUILT, shipped with #347. `packages/core/src/private-vault/unlock-attempts.ts` holds `FREE_TRIES` three, `waitAfterWrong`, `gateAttempt`, `remainingWaitMs`, `recordWrong`, `recordSuccess` and `initialAttemptState`. The unlock screen at `/private-vault` calls them through `apps/web/src/lib/private-vault-controller.ts`, shows the wait with `waitParts` and disables the field while it runs.
+- **Baseline:** AS-BUILT. The rules are in `packages/core/src/private-vault/unlock-attempts.ts` (shipped on main with #347), which holds `FREE_TRIES` three, `waitAfterWrong`, `gateAttempt`, `remainingWaitMs`, `recordWrong`, `recordSuccess` and `initialAttemptState`. The unlock screen at `/private-vault`, with its controller in `apps/web/src/lib/private-vault-controller.ts`, was built on this lane's `impl/l5-ui-1` (aadbeff3): it calls them, shows the wait with `waitParts` and disables the field while it runs.
 - **Arabic and RTL:** The countdown is Arabic and shows digits in the app locale.
 
 ### ENC-1045 Changing the clock does not skip the wait
@@ -57,7 +57,7 @@ A passphrase can be guessed by hand or by a program. These entries say how faile
   - [ ] The root limit is stated.
 - **Test plan:** a clock test, a reboot test, a copy review.
 - **Sources:** our design.
-- **Baseline:** AS-BUILT, shipped with #347: `remainingWaitMs` reads a monotonic mark with the boot id, a different boot id applies the full wait for the current count, and the result is capped at fifteen minutes; the controller never passes the wall clock to the gate. The rooted-device limit is stated on the vault screen.
+- **Baseline:** AS-BUILT: `remainingWaitMs` reads a monotonic mark with the boot id, a different boot id applies the full wait for the current count, and the result is capped at fifteen minutes; the controller never passes the wall clock to the gate. The rooted-device limit is stated on the vault screen.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1046 Many failures wipe the device copy
