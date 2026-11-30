@@ -354,6 +354,8 @@ export const en: Record<string, string> = {
   'designer.quote.help':
     'A quotation holds text you wrote. The app adds no source, date or author.',
   'designer.quote.label': 'Quotation',
+  'designer.caption.label': 'Caption',
+  'designer.caption.help': 'A caption belongs to its picture and goes with it.',
   'designer.cover.add': 'Add cover',
   'designer.cover.remove': 'Remove cover',
   'designer.cover.help': 'A cover is a picture at the top of a page and nothing more.',
@@ -728,6 +730,8 @@ export const ar: Record<string, string> = {
   'designer.accent.slate': 'رمادي مزرق',
   'designer.quote.help': 'يحمل الاقتباس نصًا كتبته أنت. ولا يضيف التطبيق مصدرًا أو تاريخًا أو مؤلفًا.',
   'designer.quote.label': 'اقتباس',
+  'designer.caption.label': 'تعليق الصورة',
+  'designer.caption.help': 'التعليق يخص صورته ويرحل معها.',
   'designer.cover.add': 'أضف صورة غلاف',
   'designer.cover.remove': 'أزل الغلاف',
   'designer.cover.help': 'الغلاف صورة في أعلى الصفحة ولا شيء غير ذلك.',
