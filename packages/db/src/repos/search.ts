@@ -148,7 +148,7 @@ const SPECS: KindSpec[] = [
     like: (like) =>
       sql`SELECT id, substr(coalesce(text, ''), 1, 80) AS title FROM quotes WHERE text LIKE ${like} OR author LIKE ${like} OR coalesce(context, '') LIKE ${like}`,
     title: sql`SELECT id, substr(coalesce(text, ''), 1, 80) AS title FROM quotes`,
-    href: () => '/quotes',
+    href: (id) => `/quotes?id=${id}`,
   },
   {
     kind: 'source',
