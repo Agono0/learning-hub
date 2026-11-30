@@ -73,6 +73,7 @@ export function createPage(pages: PageMap, input: CreatePage, now = Date.now()):
     properties: structuredClone(input.properties ?? {}),
     position: between(siblings.at(-1)?.position ?? null, null),
     locked: false,
+    width: null,
     createdAt: now,
     updatedAt: now,
     deletedAt: null,
@@ -80,7 +81,9 @@ export function createPage(pages: PageMap, input: CreatePage, now = Date.now()):
   }
   return result(pages, [page])
 }
-export type PagePatch = Partial<Pick<Page, 'title' | 'icon' | 'cover' | 'properties' | 'locked'>>
+export type PagePatch = Partial<
+  Pick<Page, 'title' | 'icon' | 'cover' | 'properties' | 'locked' | 'width'>
+>
 export function patchPage(
   pages: PageMap,
   id: string,
@@ -91,7 +94,7 @@ export function patchPage(
   const page = pageInWorkspace(pages, id, workspaceId)
   // A locked page can only be unlocked, never edited through an unlock patch.
   const keys = Object.keys(patch)
-  if (keys.some((k) => !['title', 'icon', 'cover', 'properties', 'locked'].includes(k)))
+  if (keys.some((k) => !['title', 'icon', 'cover', 'properties', 'locked', 'width'].includes(k)))
     throw new PageError('immutable_field', 'Page identity, kind and ownership are immutable')
   const unlockOnly = keys.length === 1 && patch.locked === false
   if (!unlockOnly) editable(pages, id, workspaceId)

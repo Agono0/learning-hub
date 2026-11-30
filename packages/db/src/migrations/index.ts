@@ -80,6 +80,7 @@ import { workspaceRegionMigration } from './095-workspace-region'
 import { pageWorkspaceRegionMigration } from './096-page-workspace-region'
 import { apiTokensMigration } from './097-api-tokens'
 import { automationMessagesMigration } from './105-automation-messages'
+import { pageWidthMigration } from './109-page-width'
 import { quoteLanguageHiddenMigration } from './118-quote-language-hidden'
 import { agendaSkipsMigration } from './119-agenda-skips'
 import { focusPinAttemptsMigration } from './124-focus-pin-attempts'
@@ -195,6 +196,7 @@ export const MIGRATIONS: readonly Migration[] = [
   automationHealthMigration,
   automationDateFiresMigration,
   automationMessagesMigration,
+  pageWidthMigration,
   quoteLanguageHiddenMigration,
   agendaSkipsMigration,
   focusPinAttemptsMigration,

@@ -3329,6 +3329,8 @@ export const workspacePages = table(
     properties: text('properties', { mode: 'json' }).$type<Record<string, unknown>>().notNull(),
     position: text('position').notNull(),
     locked: integer('locked', { mode: 'boolean' }).notNull().default(false),
+    /** Chosen page width in px, 480 to 1200 (DSG-13500). Null means the default width. */
+    width: integer('width'),
     createdAt: integer('created_at').notNull(),
     updatedAt: integer('updated_at').notNull(),
     deletedAt: integer('deleted_at'),
