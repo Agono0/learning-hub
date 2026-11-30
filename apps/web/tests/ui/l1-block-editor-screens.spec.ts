@@ -120,7 +120,10 @@ test('block editor loading and error states', async ({ page }) => {
     route.fulfill({ status: 500, json: { error: 'The blocks could not be loaded.' } }),
   )
   await page.reload({ waitUntil: 'domcontentloaded' })
-  await expect(page.getByRole('alert')).toContainText('The blocks could not be loaded.')
+  // The app shell also has assertive live regions with role=alert; this one is the block surface's.
+  await expect(page.locator('section[aria-label="Page blocks"] p[role="alert"]')).toContainText(
+    'The blocks could not be loaded.',
+  )
   for (const theme of ['light', 'dark'] as const) {
     await paint(page, theme)
     await shot(page, `l1-block-editor-error-${theme}`)

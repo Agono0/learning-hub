@@ -155,8 +155,12 @@ export function DatabaseWorkspace() {
           setDraft(local)
         }
       })
-      .catch((e) => {
-        if (alive) setError(e.message)
+      .catch((e: unknown) => {
+        // A refused row query is a state of this surface, not a blank grid: name it, in the
+        // reader's language, even when the rejection carries no message of its own.
+        const message =
+          e instanceof Error && e.message ? e.message : t('database.workspace.rowsFailed')
+        if (alive && n === sequence.current) setError(message)
       })
       .finally(() => {
         if (alive && n === sequence.current) setLoading(false)

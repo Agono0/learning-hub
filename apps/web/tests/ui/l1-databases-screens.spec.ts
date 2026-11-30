@@ -293,7 +293,8 @@ test('empty, loading and error states say what they are', async ({ page }) => {
     route.fulfill({ status: 500, json: { error: 'The rows could not be loaded.' } }),
   )
   await page.reload({ waitUntil: 'domcontentloaded' })
-  await expect(page.getByRole('alert')).toContainText('The rows could not be loaded.')
+  // The app shell also has assertive live regions with role=alert; this one is the workspace's.
+  await expect(page.locator('main p[role="alert"]')).toContainText('The rows could not be loaded.')
   for (const theme of ['light', 'dark'] as const) {
     await paint(page, theme)
     await shot(page, `l1-database-table-error-${theme}`)
