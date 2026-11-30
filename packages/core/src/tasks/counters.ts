@@ -37,9 +37,26 @@ function prevDay(day: string): string {
   return new Date(Date.parse(`${day}T00:00:00.000Z`) - DAY_MS).toISOString().slice(0, 10)
 }
 
-/** Total taps across all days. */
+const DAY_KEY_RE = /^\d{4}-\d{2}-\d{2}$/
+
+/** A usable row: a real calendar day key and a whole, positive tap count. */
+function isUsableLog(log: CounterLogDay): boolean {
+  return (
+    DAY_KEY_RE.test(log.day) &&
+    !Number.isNaN(Date.parse(`${log.day}T00:00:00.000Z`)) &&
+    Number.isInteger(log.count) &&
+    log.count >= 1
+  )
+}
+
+/** Rows the streak and total math ignores (bad day, NaN, fraction, below 1). */
+export function countSkippedLogs(logs: readonly CounterLogDay[]): number {
+  return logs.filter((l) => !isUsableLog(l)).length
+}
+
+/** Total taps across all days (unusable rows are ignored, never NaN). */
 export function counterTotalTaps(logs: readonly CounterLogDay[]): number {
-  return logs.reduce((sum, l) => sum + l.count, 0)
+  return logs.filter(isUsableLog).reduce((sum, l) => sum + l.count, 0)
 }
 
 /**
@@ -49,7 +66,10 @@ export function counterTotalTaps(logs: readonly CounterLogDay[]): number {
  */
 export function counterStreak(logs: readonly CounterLogDay[], today: string): CounterStreak {
   const tapped = new Map<string, number>()
+  const todayOk = DAY_KEY_RE.test(today) && !Number.isNaN(Date.parse(`${today}T00:00:00.000Z`))
+  if (!todayOk) return { current: 0, best: 0, totalDays: 0 }
   for (const log of logs) {
+    if (!isUsableLog(log) || log.day > today) continue // future days never count
     tapped.set(log.day, (tapped.get(log.day) ?? 0) + log.count)
   }
 

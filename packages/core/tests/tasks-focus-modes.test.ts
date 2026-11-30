@@ -121,3 +121,38 @@ describe('cancelFocusMode', () => {
     expect(cancelled.taskId).toBe(9)
   })
 })
+
+describe('focus mode hardening (L8, spec 16/113 FMD)', () => {
+  it('catches up several pomodoro phases in one tick, with every event', () => {
+    const s = defaultFocusModeState('pomodoro', null, NOW)
+    // 25 focus, 5 break, 25 focus, 5 break: now is 70 minutes in
+    const step = advanceFocusMode(s, NOW + 70 * MIN)
+    expect(step.state.completedRuns).toBe(2)
+    expect(step.state.phase).toBe('focus')
+    expect(step.state.phaseEndsAtMs).toBeGreaterThan(NOW + 70 * MIN)
+    expect(step.events.filter((e) => e === 'phase_complete')).toHaveLength(2)
+  })
+
+  it('a gap of many days restarts focus instead of crediting runs', () => {
+    const s = defaultFocusModeState('pomodoro', 4, NOW)
+    const step = advanceFocusMode(s, NOW + 30 * 24 * 60 * MIN)
+    expect(step.state.phase).toBe('focus')
+    expect(step.state.phaseEndsAtMs).toBe(NOW + 30 * 24 * 60 * MIN + 25 * MIN)
+    expect(step.state.taskId).toBe(4)
+    expect(step.state.completedRuns).toBeLessThan(250)
+  })
+
+  it('completeFocusRunEarly refuses non flowtime strategies', () => {
+    const s = defaultFocusModeState('pomodoro', null, NOW)
+    expect(() => completeFocusRunEarly(s, NOW + 5 * MIN)).toThrow(/flowtime/)
+  })
+
+  it('caps the earned flowtime break at 30 minutes', () => {
+    const s = defaultFocusModeState('flowtime', null, NOW)
+    expect(completeFocusRunEarly(s, NOW + 10 * 60 * MIN).earnedBreakMinutes).toBe(30)
+  })
+
+  it('countdownMinutesFor clamps to the 240 minute schema limit', () => {
+    expect(countdownMinutesFor({ estimateMs: 10 * 60 * MIN, timeSpentOnDay: {} }, 'd')).toBe(240)
+  })
+})
