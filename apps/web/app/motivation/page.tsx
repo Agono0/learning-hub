@@ -19,6 +19,7 @@ import { Callout, PageHeader } from '@/ui'
 import { ClayIn } from '@/lib/motion'
 import { queryKeys } from '@/lib/query-keys'
 import { SectionHeader } from '@/components/ui/section-header'
+import { GoalQuotePins } from '@/components/quotes/GoalQuotePins'
 import { IconTile } from '@/components/ui/icon-tile'
 import {
   AlertDialog,
@@ -448,6 +449,7 @@ export default function MotivationPage() {
               <p className="mt-1 text-right text-xs text-tertiary">
                 {g.progressPct}% {g.dueDate ? `· due ${g.dueDate}` : ''}
               </p>
+              <GoalQuotePins goalId={g.id} />
             </li>
           ))}
         </ul>
