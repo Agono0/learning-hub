@@ -31,6 +31,7 @@ import {
 } from 'lucide-react'
 import { curriculumApi, curriculumKeys, type CourseOverview } from '@/lib/curriculum-api'
 import { useIdParam } from '@/lib/use-id-param'
+import { CoveragePaceCard } from '@/components/CoveragePaceCard'
 import { apiDownload, apiGet } from '@/lib/transport'
 import {
   Badge,
@@ -312,6 +313,12 @@ function Course() {
               </Panel>
             )}
           </div>
+        </Reveal>
+      )}
+
+      {id !== null && (
+        <Reveal>
+          <CoveragePaceCard courseId={id} />
         </Reveal>
       )}
 
