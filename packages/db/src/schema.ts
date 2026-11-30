@@ -5137,3 +5137,37 @@ export const groupReadPositions = table('group_read_positions', {
   lastReadAt: integer('last_read_at').notNull(),
 })
 export type GroupReadPositionRow = typeof groupReadPositions.$inferSelect
+
+/** One connection beat per person per room; a stale beat is deleted, so no presence history stays (SOC-801). */
+export const presenceBeats = table(
+  'presence_beats',
+  {
+    guildId: integer('guild_id').notNull(),
+    alias: text('alias').notNull(),
+    lastSeenAt: integer('last_seen_at').notNull(),
+    hidden: integer('hidden').notNull().default(0),
+  },
+  (t) => [index('presence_beats_guild_idx').on(t.guildId, t.lastSeenAt)],
+)
+export type PresenceBeatRow = typeof presenceBeats.$inferSelect
+
+/** A room's readable code and the moment it was released, for the 24 hour reuse window (SOC-803). */
+export const roomCodes = table('room_codes', {
+  code: text('code').primaryKey(),
+  guildId: integer('guild_id').notNull(),
+  createdAt: integer('created_at').notNull(),
+  releasedAt: integer('released_at'),
+})
+export type RoomCodeRow = typeof roomCodes.$inferSelect
+
+/** Wrong join attempts, kept only for the five-a-minute wait (SOC-803). */
+export const roomCodeAttempts = table(
+  'room_code_attempts',
+  {
+    id: text('id').primaryKey(),
+    actor: text('actor').notNull(),
+    at: integer('at').notNull(),
+  },
+  (t) => [index('room_code_attempts_actor_idx').on(t.actor, t.at)],
+)
+export type RoomCodeAttemptRow = typeof roomCodeAttempts.$inferSelect
