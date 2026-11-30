@@ -1031,5 +1031,14 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-6258..ARE-6263 exam open book notice rule depth (`1016-exam-open-book-notice-rule-depth.md`)
 - ARE-6264..ARE-6269 exam open book print rule depth (`1017-exam-open-book-print-rule-depth.md`)
 - ARE-6270..ARE-6275 exam open book log rule depth (`1018-exam-open-book-log-rule-depth.md`)
+- ARE-6276..ARE-6281 exam question paper reading time rule depth (`1019-exam-question-paper-reading-time-rule-depth.md`)
+- ARE-6282..ARE-6287 exam question paper wording rule depth (`1020-exam-question-paper-wording-rule-depth.md`)
+- ARE-6288..ARE-6293 exam question paper language rule depth (`1021-exam-question-paper-language-rule-depth.md`)
+- ARE-6294..ARE-6299 exam question paper timer rule depth (`1022-exam-question-paper-timer-rule-depth.md`)
+- ARE-6300..ARE-6305 exam question paper writing rule depth (`1023-exam-question-paper-writing-rule-depth.md`)
+- ARE-6306..ARE-6311 exam question paper access rule depth (`1024-exam-question-paper-access-rule-depth.md`)
+- ARE-6312..ARE-6317 exam question paper notice rule depth (`1025-exam-question-paper-notice-rule-depth.md`)
+- ARE-6318..ARE-6323 exam question paper print rule depth (`1026-exam-question-paper-print-rule-depth.md`)
+- ARE-6324..ARE-6329 exam question paper log rule depth (`1027-exam-question-paper-log-rule-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
