@@ -102,6 +102,10 @@ const SKIP_TABLES = new Set([
   'workspace_files',
   'workspace_canvases',
   'vault_import_runs',
+  // Streak pauses and subscribed calendar feeds (L3 B, migrations 080/081): device-local. A feed
+  // address can hold a secret token and must never leave the device; pauses follow until a merge rule exists.
+  'streak_pauses',
+  'calendar_feeds',
   // Plans and usage (bundle 9 slice 9e): hosted state mirrored locally; merging
   // from another device would double-count usage or resurrect an expired grant.
   // Workspace tenancy and admin (bundle 9 slice 9g): membership and invite
