@@ -344,6 +344,7 @@ interface SettingsRow {
   fsrsWeights: number[] | null
   hasCustomWeights?: boolean
   sessionMinutes: number
+  reviewTarget?: number
   theme: string
   hapticsEnabled?: boolean
   remindersEnabled?: boolean
@@ -400,6 +401,7 @@ export default function SettingsPage() {
   const [headers, setHeaders] = useState('')
   const [retention, setRetention] = useState(0.9)
   const [sessionMinutes, setSessionMinutes] = useState(25)
+  const [reviewTarget, setReviewTarget] = useState(20)
   const [theme, setTheme] = useState<ThemePreference>('dark')
   const [hapticsOn, setHapticsOn] = useState(true)
   const palette = usePalette()
@@ -434,6 +436,7 @@ export default function SettingsPage() {
     setBaseUrl(s.aiBaseUrl ?? '')
     setRetention(s.desiredRetention)
     setSessionMinutes(s.sessionMinutes)
+    if (s.reviewTarget) setReviewTarget(s.reviewTarget)
     setTheme(normalizeThemePreference(s.theme))
     if (s.hapticsEnabled !== undefined) setHapticsOn(s.hapticsEnabled)
     setWeightsDraft(
@@ -515,6 +518,7 @@ export default function SettingsPage() {
         aiHeaders: headers,
         desiredRetention: retention,
         sessionMinutes,
+        reviewTarget,
         theme: overrideTheme ?? theme,
         hapticsEnabled: hapticsOn,
         remindersEnabled,
@@ -758,6 +762,18 @@ export default function SettingsPage() {
             onChange={setSessionMinutes}
             format={(v) => `${v} min`}
           />
+          <Slider
+            label="Daily review target"
+            min={5}
+            max={100}
+            step={5}
+            value={reviewTarget}
+            onChange={setReviewTarget}
+            format={(v) => `${v} reviews`}
+          />
+          <p className="mt-1 text-xs text-tertiary">
+            The Today review ring fills to this many reviews. Default 20.
+          </p>
         </section>
       </Reveal>
 
