@@ -1,10 +1,13 @@
 'use client'
 import React, { useCallback, useEffect, useState } from 'react'
 import { apiGet, apiSend } from '@/lib/transport'
+import { groupByDay } from '@learning-hub/core/history/index'
 import type { Translate } from './SuggestionPanel'
 
 const FALLBACK: Record<string, string> = {
   'history.title': 'Version history',
+  'history.day': '{date} ({count})',
+  'history.load-more': 'Load more',
   'history.empty': 'No earlier versions of this page yet.',
   'history.version': 'Version {version}',
   'history.current': 'Current',
@@ -39,6 +42,9 @@ const t0: Translate = (key, params) => {
   )
 }
 
+/** Versions read at a time: the spec's 30 (PGS-330 rule 4). */
+export const HISTORY_PAGE = 30
+
 export interface HistoryRow {
   version: number
   createdAt: number
@@ -58,6 +64,15 @@ export interface HistoryDiffCounts {
 }
 
 /** A short readable date for a version row. */
+/** A day header: the date alone, so two versions on one day share one header (PGS-330 rule 2). */
+export function versionDay(createdAt: number): string {
+  return new Date(createdAt).toLocaleDateString('en', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  })
+}
+
 export function versionDate(createdAt: number): string {
   return new Date(createdAt).toLocaleString('en', {
     day: 'numeric',
@@ -91,6 +106,8 @@ export function HistoryPanelView({
   onAskRestore,
   onRestore,
   onCancelRestore,
+  hasMore = false,
+  onLoadMore,
   cleanup = null,
   cleanupConfirm = false,
   cleanupResult = null,
@@ -110,6 +127,8 @@ export function HistoryPanelView({
   onAskRestore?: (version: number) => void
   onRestore?: (version: number) => void
   onCancelRestore?: () => void
+  hasMore?: boolean
+  onLoadMore?: () => void
   cleanup?: HistoryCleanupPlan | null
   cleanupConfirm?: boolean
   cleanupResult?: number | null
@@ -118,6 +137,18 @@ export function HistoryPanelView({
   onCancelCleanup?: () => void
   t?: Translate
 }) {
+  // Grouped by the viewer's local day, newest first, with the count in each header (PGS-330 rule 2).
+  const versionItems = groupByDay(versions, (at) =>
+    new Date(at).toLocaleDateString('en-CA'),
+  ).flatMap((group) => [
+    {
+      kind: 'day' as const,
+      day: group.day,
+      label: versionDay(group.rows[0]!.createdAt),
+      count: group.count,
+    },
+    ...group.rows.map((row) => ({ kind: 'row' as const, row })),
+  ])
   return (
     <section
       data-testid="history-panel"
@@ -131,93 +162,113 @@ export function HistoryPanelView({
         <p className="mt-3 text-xs text-neutral-500 dark:text-neutral-400">{t('history.empty')}</p>
       ) : (
         <ul className="mt-3 space-y-2">
-          {versions.map((row) => (
-            <li
-              key={row.version}
-              className="rounded-xl bg-neutral-900/[0.03] px-3 py-2 dark:bg-white/5"
-            >
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-sm text-neutral-800 dark:text-neutral-200">
-                  {t('history.version', { version: row.version })}
-                </span>
-                {row.version === newest ? (
-                  <span className="rounded-full bg-emerald-600/10 px-2 text-xs text-emerald-700 dark:text-emerald-400">
-                    {t('history.current')}
+          {versionItems.map((item) =>
+            item.kind === 'day' ? (
+              <li
+                key={`day-${item.day}`}
+                className="pt-2 text-xs font-medium text-neutral-500 dark:text-neutral-400"
+              >
+                {t('history.day', { date: item.label, count: item.count })}
+              </li>
+            ) : (
+              <li
+                key={item.row.version}
+                className="rounded-xl bg-neutral-900/[0.03] px-3 py-2 dark:bg-white/5"
+              >
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-sm text-neutral-800 dark:text-neutral-200">
+                    {t('history.version', { version: item.row.version })}
                   </span>
-                ) : null}
-                {row.pinned ? (
-                  <span className="rounded-full bg-amber-500/10 px-2 text-xs text-amber-700 dark:text-amber-400">
-                    {row.name ?? t('history.pinned')}
+                  {item.row.version === newest ? (
+                    <span className="rounded-full bg-emerald-600/10 px-2 text-xs text-emerald-700 dark:text-emerald-400">
+                      {t('history.current')}
+                    </span>
+                  ) : null}
+                  {item.row.pinned ? (
+                    <span className="rounded-full bg-amber-500/10 px-2 text-xs text-amber-700 dark:text-amber-400">
+                      {item.row.name ?? t('history.pinned')}
+                    </span>
+                  ) : null}
+                  <span className="text-xs text-neutral-500 dark:text-neutral-400">
+                    {versionDate(item.row.createdAt)} · {item.row.reason}
                   </span>
-                ) : null}
-                <span className="text-xs text-neutral-500 dark:text-neutral-400">
-                  {versionDate(row.createdAt)} · {row.reason}
-                </span>
-              </div>
-              <div className="mt-2 flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => onCompare?.(row.version)}
-                  className="min-h-9 rounded-lg border border-neutral-200/80 px-2 text-xs text-neutral-700 dark:border-neutral-700/70 dark:text-neutral-200"
-                >
-                  {t('history.compare')}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => (row.pinned ? onUnpin?.(row.version) : onPin?.(row.version))}
-                  className="min-h-9 rounded-lg border border-neutral-200/80 px-2 text-xs text-neutral-700 dark:border-neutral-700/70 dark:text-neutral-200"
-                >
-                  {row.pinned ? t('history.unpin') : t('history.pin')}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onAskRestore?.(row.version)}
-                  className="min-h-9 rounded-lg px-2 text-xs text-neutral-700 underline dark:text-neutral-200"
-                >
-                  {t('history.restore')}
-                </button>
-              </div>
-              {compare && compare.version === row.version ? (
-                <p className="mt-2 text-xs text-neutral-600 dark:text-neutral-300">
-                  {compare.counts.added +
-                    compare.counts.removed +
-                    compare.counts.changed +
-                    compare.counts.moved ===
-                  0
-                    ? t('history.diff-none')
-                    : t('history.diff', {
-                        added: compare.counts.added,
-                        removed: compare.counts.removed,
-                        changed: compare.counts.changed,
-                        moved: compare.counts.moved,
-                      })}
-                </p>
-              ) : null}
-              {confirmVersion === row.version ? (
-                <div role="alert" className="mt-2 flex flex-wrap items-center gap-2">
-                  <span className="text-xs text-rose-600 dark:text-rose-400">
-                    {t('history.restore-confirm', { version: row.version })}
-                  </span>
+                </div>
+                <div className="mt-2 flex flex-wrap items-center gap-2">
                   <button
                     type="button"
-                    onClick={() => onRestore?.(row.version)}
-                    className="min-h-9 rounded-lg bg-neutral-900 px-2 text-xs text-white dark:bg-white dark:text-neutral-900"
+                    onClick={() => onCompare?.(item.row.version)}
+                    className="min-h-9 rounded-lg border border-neutral-200/80 px-2 text-xs text-neutral-700 dark:border-neutral-700/70 dark:text-neutral-200"
                   >
-                    {t('history.restore-yes')}
+                    {t('history.compare')}
                   </button>
                   <button
                     type="button"
-                    onClick={onCancelRestore}
-                    className="min-h-9 rounded-lg px-2 text-xs text-neutral-500 dark:text-neutral-400"
+                    onClick={() =>
+                      item.row.pinned ? onUnpin?.(item.row.version) : onPin?.(item.row.version)
+                    }
+                    className="min-h-9 rounded-lg border border-neutral-200/80 px-2 text-xs text-neutral-700 dark:border-neutral-700/70 dark:text-neutral-200"
                   >
-                    {t('history.restore-no')}
+                    {item.row.pinned ? t('history.unpin') : t('history.pin')}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onAskRestore?.(item.row.version)}
+                    className="min-h-9 rounded-lg px-2 text-xs text-neutral-700 underline dark:text-neutral-200"
+                  >
+                    {t('history.restore')}
                   </button>
                 </div>
-              ) : null}
-            </li>
-          ))}
+                {compare && compare.version === item.row.version ? (
+                  <p className="mt-2 text-xs text-neutral-600 dark:text-neutral-300">
+                    {compare.counts.added +
+                      compare.counts.removed +
+                      compare.counts.changed +
+                      compare.counts.moved ===
+                    0
+                      ? t('history.diff-none')
+                      : t('history.diff', {
+                          added: compare.counts.added,
+                          removed: compare.counts.removed,
+                          changed: compare.counts.changed,
+                          moved: compare.counts.moved,
+                        })}
+                  </p>
+                ) : null}
+                {confirmVersion === item.row.version ? (
+                  <div role="alert" className="mt-2 flex flex-wrap items-center gap-2">
+                    <span className="text-xs text-rose-600 dark:text-rose-400">
+                      {t('history.restore-confirm', { version: item.row.version })}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => onRestore?.(item.row.version)}
+                      className="min-h-9 rounded-lg bg-neutral-900 px-2 text-xs text-white dark:bg-white dark:text-neutral-900"
+                    >
+                      {t('history.restore-yes')}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={onCancelRestore}
+                      className="min-h-9 rounded-lg px-2 text-xs text-neutral-500 dark:text-neutral-400"
+                    >
+                      {t('history.restore-no')}
+                    </button>
+                  </div>
+                ) : null}
+              </li>
+            ),
+          )}
         </ul>
       )}
+      {hasMore && onLoadMore ? (
+        <button
+          type="button"
+          onClick={onLoadMore}
+          className="mt-3 min-h-11 rounded-xl border border-neutral-300/80 px-3 text-sm text-neutral-800 dark:border-neutral-600/80 dark:text-neutral-200"
+        >
+          {t('history.load-more')}
+        </button>
+      ) : null}
       {restoredVersion === null ? null : (
         <p role="status" className="mt-3 text-xs text-emerald-700 dark:text-emerald-400">
           {t('history.restored', { version: restoredVersion })}
@@ -276,6 +327,7 @@ export function HistoryPanel({
 }) {
   const translate = t ?? t0
   const [versions, setVersions] = useState<HistoryRow[]>([])
+  const [hasMore, setHasMore] = useState(false)
   const [compare, setCompare] = useState<{ version: number; counts: HistoryDiffCounts } | null>(
     null,
   )
@@ -289,16 +341,33 @@ export function HistoryPanel({
   const load = useCallback(async () => {
     if (!workspaceId || !pageId) return
     try {
-      const body = await apiGet<{ versions: HistoryRow[] }>(
+      const body = await apiGet<{ versions: HistoryRow[]; hasMore: boolean }>(
         `/api/pages/${encodeURIComponent(pageId)}/history`,
-        { workspaceId },
+        { workspaceId, limit: HISTORY_PAGE },
       )
       setVersions(body.versions)
+      setHasMore(body.hasMore)
       setFailed(false)
     } catch {
       setFailed(true)
     }
   }, [pageId, workspaceId])
+
+  // Load more reads the page before the oldest version already shown, so the list never jumps.
+  const loadMore = useCallback(async () => {
+    if (!workspaceId || !pageId || versions.length === 0) return
+    const oldest = versions[versions.length - 1]!.version
+    try {
+      const body = await apiGet<{ versions: HistoryRow[]; hasMore: boolean }>(
+        `/api/pages/${encodeURIComponent(pageId)}/history`,
+        { workspaceId, limit: HISTORY_PAGE, before: oldest },
+      )
+      setVersions((shown) => [...shown, ...body.versions])
+      setHasMore(body.hasMore)
+    } catch {
+      setFailed(true)
+    }
+  }, [pageId, versions, workspaceId])
 
   useEffect(() => {
     void load()
@@ -399,6 +468,8 @@ export function HistoryPanel({
         onCancelRestore={() => setConfirmVersion(null)}
         cleanup={cleanup}
         cleanupConfirm={cleanupConfirm}
+        hasMore={hasMore}
+        onLoadMore={() => void loadMore()}
         cleanupResult={cleanupResult}
         onPlanCleanup={() => void planCleanup()}
         onApplyCleanup={() => void applyCleanup()}

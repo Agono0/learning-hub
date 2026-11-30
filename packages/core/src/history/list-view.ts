@@ -32,8 +32,11 @@ export interface DayGroup {
 }
 
 /** Group by the viewer's local day, newest first (PGS-330 rule 2). `dayOf` cuts a time into a day key. */
-export function groupByDay(rows: readonly VersionRow[], dayOf: (t: number) => string): DayGroup[] {
-  const groups = new Map<string, VersionRow[]>()
+export function groupByDay<T extends { version: number; createdAt: number }>(
+  rows: readonly T[],
+  dayOf: (t: number) => string,
+): { day: string; rows: T[]; count: number }[] {
+  const groups = new Map<string, T[]>()
   for (const r of [...rows].sort((a, b) => b.version - a.version)) {
     const d = dayOf(r.createdAt)
     groups.set(d, [...(groups.get(d) ?? []), r])

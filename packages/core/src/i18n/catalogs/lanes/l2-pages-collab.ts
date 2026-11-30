@@ -323,6 +323,8 @@ export const en: Record<string, string> = {
   'diagnostics.rebuild-done':
     'Built {done} pages: {changed} changed, {skipped} skipped, {failed} failed, {rows} rows.',
   'diagnostics.rebuild-failed': 'The rebuild did not finish.',
+  'history.day': '{date} ({count})',
+  'history.load-more': 'Load more',
 }
 
 export const ar: Record<string, string> = {
@@ -643,4 +645,6 @@ export const ar: Record<string, string> = {
   'diagnostics.rebuild-done':
     'بُنيت {done} صفحة: {changed} متغيرة، {skipped} متجاوزة، {failed} فاشلة، {rows} صفًا.',
   'diagnostics.rebuild-failed': 'لم يكتمل إعادة البناء.',
+  'history.day': '{date} ({count})',
+  'history.load-more': 'حمّل المزيد',
 }

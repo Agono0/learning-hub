@@ -9,7 +9,7 @@
  * repos/page-note-bridge.ts and the block operations in repos/blocks.ts. A change that exposes block
  * operations to a caller, or edits one of those writers, must hook versioning in the same change.
  */
-import { and, asc, desc, eq } from 'drizzle-orm'
+import { and, asc, desc, eq, lt } from 'drizzle-orm'
 import {
   defaultRegistry,
   exportMarkdown,
@@ -320,16 +320,25 @@ export function listStoredPageHistory(
   pageId: string,
   workspaceId: string,
   db: LearningHubDB = getDb(),
-): { versions: HistoryVersion[] } {
+  options: { limit?: number; before?: number } = {},
+): { versions: HistoryVersion[]; hasMore: boolean } {
   assertHistoryPage(db, pageId, workspaceId)
+  const limit = options.limit ?? 0
   const rows = db
     .select()
     .from(pageSnapshots)
-    .where(eq(pageSnapshots.pageId, pageId))
+    .where(
+      options.before === undefined
+        ? eq(pageSnapshots.pageId, pageId)
+        : and(eq(pageSnapshots.pageId, pageId), lt(pageSnapshots.version, options.before)),
+    )
     .orderBy(desc(pageSnapshots.version))
     .all()
+  // One extra row tells the list whether a Load more action is worth showing.
+  const page = limit > 0 ? rows.slice(0, limit) : rows
   return {
-    versions: rows.map((r) => {
+    hasMore: limit > 0 ? rows.length > limit : false,
+    versions: page.map((r) => {
       let title = ''
       try {
         title = String((JSON.parse(r.propsJson) as { title?: unknown }).title ?? '')
