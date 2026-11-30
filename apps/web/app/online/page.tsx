@@ -39,6 +39,7 @@ import {
 } from '@learning-hub/core/online'
 import { apiGet, apiSend } from '@/lib/transport'
 import { OnlineSocket, joinRefusalMessage } from '@/lib/online-socket'
+import { createOpenJoiner } from '@/lib/room-join'
 import { OnlineIdentityLabel } from '@/components/OnlineIdentityLabel'
 import {
   Badge,
@@ -183,9 +184,20 @@ function StudyRoomsSection({ identity }: { identity?: IdentityResponse['identity
     },
   })
 
-  const connectRoomSocket = (wsUrl: string, _room: StudyRoomState, assertion?: unknown) => {
+  const connectRoomSocket = (wsUrl: string, room: StudyRoomState, assertion?: unknown) => {
     socketRef.current?.disconnect()
 
+    // One join frame per open, with the assertion on the first open and a fresh one on reconnects.
+    const joinOnOpen = createOpenJoiner({
+      identity,
+      initialAssertion: assertion,
+      fetchAssertion: async () =>
+        (
+          await apiGet<{ joinAssertion?: unknown }>(
+            `/api/online/rooms?code=${encodeURIComponent(room.code)}`,
+          )
+        ).joinAssertion,
+    })
     const socket = new OnlineSocket<StudyRoomState, RoomMessage>({
       url: wsUrl,
       onState: (state) => setActiveRoom(state),
@@ -194,38 +206,12 @@ function StudyRoomsSection({ identity }: { identity?: IdentityResponse['identity
         setJoinRefused(joinRefusalMessage(code))
         setActiveRoom(null)
       },
-      // Fresh join on every open (first connect and reconnects), no timer race.
-      onOpen: (sock) =>
-        sock.send({
-          type: 'join',
-          participant: {
-            id: identity?.userId ?? `usr_${Date.now()}`,
-            alias: identity?.alias ?? 'Learner',
-            status: 'studying',
-            streak: 1,
-            cardsReviewed: 0,
-          },
-        }),
+      onOpen: (sock) => void joinOnOpen((frame) => sock.send(frame)),
     })
     setJoinRefused(null)
 
     socket.connect()
     socketRef.current = socket
-
-    // Send join packet
-    setTimeout(() => {
-      socket.send({
-        type: 'join',
-        ...(assertion ? { assertion } : {}),
-        participant: {
-          id: identity?.userId ?? `usr_${Date.now()}`,
-          alias: identity?.alias ?? 'Learner',
-          status: 'studying',
-          streak: 1,
-          cardsReviewed: 0,
-        },
-      })
-    }, 300)
   }
 
   useEffect(() => {
@@ -538,6 +524,21 @@ function PartyRaidsSection({ identity }: { identity?: IdentityResponse['identity
     },
   })
 
+  // Leaving the section closes a live raid socket so the member does not stay in the raid.
+  useEffect(() => {
+    return () => {
+      raidSocketRef.current?.close()
+      raidSocketRef.current = null
+    }
+  }, [])
+
+  const handleEndRaid = () => {
+    raidSocketRef.current?.close()
+    raidSocketRef.current = null
+    setRaidLive(false)
+    setActiveRaid(null)
+  }
+
   const handleSyncPartyDamage = () => {
     if (!activeRaid) return
 
@@ -644,7 +645,7 @@ function PartyRaidsSection({ identity }: { identity?: IdentityResponse['identity
                   <RefreshCw className="h-4 w-4" /> Deal Review Damage
                 </Button>
               )}
-              <Button variant="ghost" onClick={() => setActiveRaid(null)}>
+              <Button variant="ghost" onClick={handleEndRaid}>
                 End Raid
               </Button>
             </div>
