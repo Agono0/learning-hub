@@ -129,6 +129,26 @@ export function savePageTemplate(
   return record
 }
 
+/**
+ * Delete every template an import created, by the id prefix that import used. Undo for a pack is one
+ * step because the import run id is part of every id it wrote.
+ */
+export function deletePageTemplatesWithPrefix(
+  prefix: string,
+  workspaceId: string,
+  opts: { db?: LearningHubDB } = {},
+): number {
+  const db = opts.db ?? getDb()
+  const rows = db
+    .select({ id: pageTemplates.id })
+    .from(pageTemplates)
+    .where(eq(pageTemplates.workspaceId, workspaceId))
+    .all()
+    .filter((row) => row.id.startsWith(prefix))
+  for (const row of rows) deletePageTemplate(row.id, workspaceId, { db })
+  return rows.length
+}
+
 export function deletePageTemplate(
   id: string,
   workspaceId: string,

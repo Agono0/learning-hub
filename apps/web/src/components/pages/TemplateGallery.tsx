@@ -55,6 +55,19 @@ const FALLBACK: Record<string, string> = {
   'template.save.too-large':
     'This page has {count} descendants, more than the {limit} a template may hold.',
   'template.create.required': 'Fill in the required fields: {fields}.',
+  'template.pack.title': 'Import a pack',
+  'template.pack.file': 'Pack file',
+  'template.pack.summary': '{name}, {count} templates, {size}',
+  'template.pack.no-license': 'No license stated, so its terms are unknown.',
+  'template.pack.problems': 'This pack was refused',
+  'template.pack.import': 'Import pack',
+  'template.pack.undo': 'Undo the import',
+  'template.pack.export': 'Export as a pack',
+  'template.pack.exported': 'Saved {file}.',
+  'template.pack.failed': 'The pack was not imported.',
+  'template.pack.failed-read': 'That file could not be read.',
+  'template.pack.failed-export': 'The pack was not exported.',
+  'template.pack.copy': 'copy',
   'template.gallery.editor.page': 'Page title',
   'template.gallery.editor.person': 'Person name',
 }
@@ -82,6 +95,23 @@ function serverMessage(
   return { key, params }
 }
 
+/** A pack as the import preview describes it: names, counts and problems, never a body. */
+export interface PackPreview {
+  fingerprint: string
+  pack: {
+    name: string
+    author: string | null
+    license: string | null
+    formatVersion: number
+    templates: number
+  } | null
+  templates: { title: string; category: string; copy: boolean; variables: string[] }[]
+  assets: string[]
+  problems: { code: string; entry: string | null; detail: string }[]
+  warnings: { code: string; detail: string }[]
+  bytes: number
+}
+
 /** The form shown while a template is being used. */
 export interface TemplateFormState {
   templateId: string
@@ -99,6 +129,9 @@ export interface TemplateGalleryViewProps {
   saveName?: string
   notice?: string | null
   error?: string | null
+  pack?: PackPreview | null
+  packReport?: string | null
+  canUndoPack?: boolean
   onQueryChange?: (query: string) => void
   onCategoryChange?: (category: string) => void
   onUse?: (id: string) => void
@@ -109,6 +142,10 @@ export interface TemplateGalleryViewProps {
   onReset?: () => void
   onSaveNameChange?: (name: string) => void
   onSaveFromPage?: () => void
+  onPackFile?: (file: File) => void
+  onImportPack?: () => void
+  onUndoPack?: () => void
+  onExportPack?: () => void
   t?: Translate
 }
 
@@ -134,6 +171,9 @@ export function TemplateGalleryView({
   saveName = '',
   notice = null,
   error = null,
+  pack = null,
+  packReport = null,
+  canUndoPack = false,
   onQueryChange,
   onCategoryChange,
   onUse,
@@ -144,6 +184,10 @@ export function TemplateGalleryView({
   onReset,
   onSaveNameChange,
   onSaveFromPage,
+  onPackFile,
+  onImportPack,
+  onUndoPack,
+  onExportPack,
   t = t0,
 }: TemplateGalleryViewProps) {
   const chips = ['', ...templateCategoryKeys()]
@@ -349,6 +393,90 @@ export function TemplateGalleryView({
           {t('template.gallery.save')}
         </button>
       </div>
+      <div className="rounded border p-3" data-testid="template-pack">
+        <h3 className="text-sm font-medium">{t('template.pack.title')}</h3>
+        <label className="mt-1 block text-sm">
+          <span>{t('template.pack.file')}</span>
+          <input
+            type="file"
+            accept=".zip,application/zip"
+            className="mt-1 block text-sm"
+            onChange={(event) => {
+              const file = event.target.files?.[0]
+              if (file) onPackFile?.(file)
+            }}
+          />
+        </label>
+        {pack ? (
+          <>
+            {pack.pack ? (
+              <p className="mt-2 text-sm" data-testid="template-pack-summary">
+                {t('template.pack.summary', {
+                  name: pack.pack.name,
+                  count: pack.pack.templates,
+                  size: pack.bytes,
+                })}
+                {pack.pack.license === null ? ` ${t('template.pack.no-license')}` : ''}
+              </p>
+            ) : null}
+            {pack.problems.length > 0 ? (
+              <div role="alert" className="mt-2 text-sm text-rose-600">
+                <p>{t('template.pack.problems')}</p>
+                <ul className="list-disc pl-5">
+                  {pack.problems.map((problem) => (
+                    <li key={`${problem.code}-${problem.entry ?? ''}`}>{problem.detail}</li>
+                  ))}
+                </ul>
+              </div>
+            ) : (
+              <ul className="mt-2 text-xs">
+                {pack.templates.map((template) => (
+                  <li key={template.title}>
+                    {template.title}
+                    {template.copy ? ` (${t('template.pack.copy')})` : ''}
+                    {template.variables.length > 0 ? ` - ${template.variables.join(', ')}` : ''}
+                  </li>
+                ))}
+              </ul>
+            )}
+            {pack.warnings.map((warning) => (
+              <p key={warning.code} className="mt-1 text-xs text-amber-700">
+                {warning.detail}
+              </p>
+            ))}
+          </>
+        ) : null}
+        <div className="mt-2 flex flex-wrap gap-2">
+          <button
+            type="button"
+            disabled={!pack || pack.problems.length > 0 || pack.pack === null}
+            className="min-h-11 rounded border px-3 text-sm"
+            onClick={() => onImportPack?.()}
+          >
+            {t('template.pack.import')}
+          </button>
+          <button
+            type="button"
+            disabled={!canUndoPack}
+            className="min-h-11 rounded border px-3 text-sm"
+            onClick={() => onUndoPack?.()}
+          >
+            {t('template.pack.undo')}
+          </button>
+          <button
+            type="button"
+            className="min-h-11 rounded border px-3 text-sm"
+            onClick={() => onExportPack?.()}
+          >
+            {t('template.pack.export')}
+          </button>
+        </div>
+        {packReport ? (
+          <pre className="mt-2 whitespace-pre-wrap text-xs" data-testid="template-pack-report">
+            {packReport}
+          </pre>
+        ) : null}
+      </div>
       {notice ? (
         <p role="status" className="text-sm" data-testid="template-gallery-notice">
           {notice}
@@ -359,6 +487,16 @@ export function TemplateGalleryView({
 }
 
 type TemplateRecord = GalleryTemplate
+
+/** Bytes as base64, in chunks so a large pack does not blow the argument list. */
+function bytesToBase64(bytes: Uint8Array): string {
+  let binary = ''
+  const chunk = 0x8000
+  for (let at = 0; at < bytes.length; at += chunk) {
+    binary += String.fromCharCode(...bytes.subarray(at, at + chunk))
+  }
+  return btoa(binary)
+}
 
 const REMEMBERED_PREFIX = 'lh.template.values.'
 
@@ -409,6 +547,10 @@ export function TemplateGalleryPanel({
   const [saveName, setSaveName] = useState('')
   const [notice, setNotice] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [pack, setPack] = useState<PackPreview | null>(null)
+  const [packBase64, setPackBase64] = useState('')
+  const [packReport, setPackReport] = useState<string | null>(null)
+  const [importId, setImportId] = useState('')
 
   const load = useCallback(async () => {
     if (!workspaceId) return
@@ -483,6 +625,82 @@ export function TemplateGalleryPanel({
     }
   }
 
+  const choosePack = async (file: File) => {
+    setPackReport(null)
+    setImportId('')
+    try {
+      const bytes = new Uint8Array(await file.arrayBuffer())
+      const base64 = bytesToBase64(bytes)
+      setPackBase64(base64)
+      const body = await apiSend<{ preview: PackPreview }>(
+        `/api/templates/pack/import?workspaceId=${encodeURIComponent(workspaceId)}`,
+        'POST',
+        { packBase64: base64 },
+      )
+      setPack(body.preview)
+    } catch {
+      setPack(null)
+      setError(translate('template.pack.failed-read'))
+    }
+  }
+
+  const importPack = async () => {
+    if (!pack) return
+    try {
+      const body = await apiSend<{ importId: string; report: string }>(
+        `/api/templates/pack/import?workspaceId=${encodeURIComponent(workspaceId)}`,
+        'POST',
+        { packBase64, fingerprint: pack.fingerprint },
+      )
+      setImportId(body.importId)
+      setPackReport(body.report)
+      setPack(null)
+      setPackBase64('')
+      await load()
+    } catch (failure) {
+      const named = serverMessage(failure)
+      setError(named ? translate(named.key, named.params) : translate('template.pack.failed'))
+    }
+  }
+
+  const undoPack = async () => {
+    if (!importId) return
+    try {
+      await apiSend(
+        `/api/templates/pack/import?workspaceId=${encodeURIComponent(
+          workspaceId,
+        )}&importId=${encodeURIComponent(importId)}`,
+        'DELETE',
+      )
+      setImportId('')
+      setPackReport(null)
+      setNotice(translate('template.gallery.deleted'))
+      await load()
+    } catch {
+      setError(translate('template.pack.failed'))
+    }
+  }
+
+  const exportPack = async () => {
+    try {
+      const body = await apiGet<{ file: string; packBase64: string }>(
+        `/api/templates/pack/export?workspaceId=${encodeURIComponent(workspaceId)}`,
+      )
+      const binary = atob(body.packBase64)
+      const bytes = new Uint8Array(binary.length)
+      for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i)
+      const url = URL.createObjectURL(new Blob([bytes], { type: 'application/zip' }))
+      const anchor = document.createElement('a')
+      anchor.href = url
+      anchor.download = body.file
+      anchor.click()
+      URL.revokeObjectURL(url)
+      setNotice(translate('template.pack.exported', { file: body.file }))
+    } catch {
+      setError(translate('template.pack.failed-export'))
+    }
+  }
+
   const remove = async (id: string) => {
     try {
       await apiSend(
@@ -507,6 +725,13 @@ export function TemplateGalleryPanel({
       saveName={saveName}
       notice={notice}
       error={error}
+      pack={pack}
+      packReport={packReport}
+      canUndoPack={importId.length > 0}
+      onPackFile={(file) => void choosePack(file)}
+      onImportPack={() => void importPack()}
+      onUndoPack={() => void undoPack()}
+      onExportPack={() => void exportPack()}
       onQueryChange={setQuery}
       onCategoryChange={setCategory}
       onUse={use}

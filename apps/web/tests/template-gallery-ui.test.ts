@@ -7,7 +7,11 @@
 import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import { TemplateGalleryView, type TemplateFormState } from '@/components/pages/TemplateGallery'
+import {
+  TemplateGalleryView,
+  type PackPreview,
+  type TemplateFormState,
+} from '@/components/pages/TemplateGallery'
 import type { TemplateCard } from '@learning-hub/core/templates/gallery'
 
 const card = (over: Partial<TemplateCard> = {}): TemplateCard => ({
@@ -29,6 +33,13 @@ const render = (over: Parameters<typeof TemplateGalleryView>[0] = {}) =>
       ...over,
     }),
   )
+
+/** The opening tag of the button whose label is `label`, so a check is about that one button. */
+const buttonTag = (html: string, label: string): string => {
+  const at = html.indexOf(`>${label}</button>`)
+  if (at === -1) throw new Error(`no button labelled ${label}`)
+  return html.slice(html.lastIndexOf('<button', at), at + 1)
+}
 
 describe('template gallery grid', () => {
   it('lays the cards out as a grid and states the category in the use action name', () => {
@@ -112,14 +123,69 @@ describe('variable form', () => {
       },
     })
     expect(html).not.toContain('Course name needs a value.')
-    expect(html).not.toContain('disabled=""')
+    expect(buttonTag(html, 'Create page')).not.toContain('disabled')
+  })
+})
+
+describe('template packs', () => {
+  const preview = (over: Partial<PackPreview> = {}): PackPreview => ({
+    fingerprint: 'abc',
+    pack: {
+      name: 'Study pack',
+      author: 'Someone',
+      license: 'CC0-1.0',
+      formatVersion: 1,
+      templates: 1,
+    },
+    templates: [{ title: 'Lecture note', category: 'study', copy: false, variables: ['course'] }],
+    assets: [],
+    problems: [],
+    warnings: [],
+    bytes: 2048,
+    ...over,
+  })
+
+  it('shows the pack summary and lets the import run', () => {
+    const html = render({ pack: preview() })
+    expect(html).toContain('Study pack, 1 templates, 2048')
+    expect(html).toContain('Lecture note - course')
+    expect(html).not.toContain('This pack was refused')
+    expect(buttonTag(html, 'Import pack')).not.toContain('disabled')
+  })
+
+  it('names the offending entry and disables the import when the pack is refused', () => {
+    const html = render({
+      pack: preview({
+        problems: [
+          { code: 'script', entry: 'assets/run.js', detail: 'the entry is a script file' },
+        ],
+      }),
+    })
+    expect(html).toContain('This pack was refused')
+    expect(html).toContain('the entry is a script file')
+    expect(buttonTag(html, 'Import pack')).toContain('disabled')
+  })
+
+  it('warns about an unknown license and shows the report with its undo', () => {
+    const html = render({
+      pack: preview({
+        pack: { name: 'Pack', author: null, license: null, formatVersion: 1, templates: 1 },
+      }),
+      packReport: 'Imported 1 template.\nLecture note',
+      canUndoPack: true,
+    })
+    expect(html).toContain('No license stated')
+    expect(html).toContain('Imported 1 template.')
+    expect(buttonTag(html, 'Undo the import')).not.toContain('disabled')
   })
 })
 
 describe('save as a template', () => {
   it('keeps the save action disabled until the template has a name', () => {
     expect(render()).toContain('Save this page as a template')
-    expect(render()).toContain('disabled=""')
-    expect(render({ saveName: 'Weekly plan' })).not.toContain('disabled=""')
+    expect(buttonTag(render(), 'Save as template')).toContain('disabled')
+    expect(buttonTag(render({ saveName: 'Weekly plan' }), 'Save as template')).not.toContain(
+      'disabled',
+    )
   })
 })

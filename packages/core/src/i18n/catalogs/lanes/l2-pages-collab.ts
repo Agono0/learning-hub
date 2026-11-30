@@ -435,6 +435,19 @@ export const en: Record<string, string> = {
   'template.save.too-large':
     'This page has {count} descendants, more than the {limit} a template may hold.',
   'template.create.required': 'Fill in the required fields: {fields}.',
+  'template.pack.title': 'Import a pack',
+  'template.pack.file': 'Pack file',
+  'template.pack.summary': '{name}, {count} templates, {size}',
+  'template.pack.no-license': 'No license stated, so its terms are unknown.',
+  'template.pack.problems': 'This pack was refused',
+  'template.pack.import': 'Import pack',
+  'template.pack.undo': 'Undo the import',
+  'template.pack.export': 'Export as a pack',
+  'template.pack.exported': 'Saved {file}.',
+  'template.pack.failed': 'The pack was not imported.',
+  'template.pack.failed-read': 'That file could not be read.',
+  'template.pack.failed-export': 'The pack was not exported.',
+  'template.pack.copy': 'copy',
 }
 
 export const ar: Record<string, string> = {
@@ -862,4 +875,17 @@ export const ar: Record<string, string> = {
   'template.gallery.editor.person': 'اسم الشخص',
   'template.save.too-large': 'هذه الصفحة تحتها {count} صفحة، أكثر من {limit} وهي حد القالب.',
   'template.create.required': 'املأ الحقول المطلوبة: {fields}.',
+  'template.pack.title': 'استيراد حزمة',
+  'template.pack.file': 'ملف الحزمة',
+  'template.pack.summary': '{name}، {count} قالب، {size}',
+  'template.pack.no-license': 'لا يوجد ترخيص مذكور، فشروطها غير معروفة.',
+  'template.pack.problems': 'رُفضت هذه الحزمة',
+  'template.pack.import': 'استورد الحزمة',
+  'template.pack.undo': 'تراجع عن الاستيراد',
+  'template.pack.export': 'صدّر كحزمة',
+  'template.pack.exported': 'حُفظ {file}.',
+  'template.pack.failed': 'لم تُستورد الحزمة.',
+  'template.pack.failed-read': 'تعذر قراءة ذلك الملف.',
+  'template.pack.failed-export': 'لم تُصدَّر الحزمة.',
+  'template.pack.copy': 'نسخة',
 }
