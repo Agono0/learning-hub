@@ -27,7 +27,7 @@ A signed-in session is the unit every permission check starts from. These entrie
   - [x] The timer tests exist.
 - **Test plan:** unit tests with a fake clock, handler test for the return path.
 - **Sources:** our design.
-- **Baseline:** `[~]` `user_sessions` shipped in migration 088 (this slice); sign-in itself does not exist yet, so nothing issues sessions on its own.
+- **Baseline:** `[~]` `user_sessions` shipped in migration 088 (this slice); sign-in itself does not exist yet, so nothing issues sessions on its own and no route verifies who is asking. `actorId` and `workspaceId` on these routes are client-supplied values, checked against rows but never against an identity, so none of this is a hosted-isolation boundary.
 - **Arabic and RTL:** The warning is Arabic and names the minutes left in words and digits.
 
 ### PRM-351 Asking for proof again before a sensitive action
@@ -135,7 +135,7 @@ A signed-in session is the unit every permission check starts from. These entrie
   - [x] End-all keeps the current one.
   - [ ] Revocation is checked per request.
   - [x] Nothing is restorable.
-  - [x] Only the owner can end a session.
+  - [~] Only the owner can end a session: `revokeSession` refuses an actor that does not own it, but the actor id comes from the request body, and with no sign-in nothing verifies it.
   - [x] The immediate-failure test exists.
 - **Test plan:** handler tests for both actions, unit test for the per-request check.
 - **Sources:** our design.
