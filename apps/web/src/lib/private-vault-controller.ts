@@ -20,6 +20,9 @@
 import {
   ACCESS_LOG_KEY,
   DEFAULT_RELOCK,
+  WATERMARK_DEFAULT_ENABLED,
+  WATERMARK_DEFAULT_HANDLE,
+  normalizeWatermarkHandle,
   appendAccessRow,
   readAccessLog,
   type AccessAction,
@@ -69,6 +72,8 @@ interface StoredVault {
   attempts: AttemptState
   relock: RelockSettings
   wipeEnabled: boolean
+  watermarkEnabled?: boolean
+  watermarkHandle?: string
 }
 
 export interface VaultItem {
@@ -150,9 +155,19 @@ export class PrivateVaultController {
     return raw !== null && this.read() === null
   }
 
-  settings(): { relock: RelockSettings; wipeEnabled: boolean } {
+  settings(): {
+    relock: RelockSettings
+    wipeEnabled: boolean
+    watermarkEnabled: boolean
+    watermarkHandle: string
+  } {
     const v = this.read()
-    return { relock: v?.relock ?? DEFAULT_RELOCK, wipeEnabled: v?.wipeEnabled ?? false }
+    return {
+      relock: v?.relock ?? DEFAULT_RELOCK,
+      wipeEnabled: v?.wipeEnabled ?? false,
+      watermarkEnabled: v?.watermarkEnabled ?? WATERMARK_DEFAULT_ENABLED,
+      watermarkHandle: v?.watermarkHandle ?? WATERMARK_DEFAULT_HANDLE,
+    }
   }
 
   /** Ms still to wait before the next try, for the countdown. */
@@ -388,6 +403,21 @@ export class PrivateVaultController {
     const v = this.read()
     if (!v) return
     this.write({ ...v, relock: normalizeRelock({ ...v.relock, ...partial }) })
+    this.emit()
+  }
+
+  /** Off by default; on only when the person turns it on for this install (ENC-097 rule 1). */
+  setWatermarkEnabled(enabled: boolean) {
+    const v = this.read()
+    if (!v) return
+    this.write({ ...v, watermarkEnabled: enabled })
+    this.emit()
+  }
+
+  setWatermarkHandle(handle: string) {
+    const v = this.read()
+    if (!v) return
+    this.write({ ...v, watermarkHandle: normalizeWatermarkHandle(handle) })
     this.emit()
   }
 

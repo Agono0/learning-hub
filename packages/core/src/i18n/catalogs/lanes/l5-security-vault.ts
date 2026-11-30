@@ -359,6 +359,11 @@ export const en: Record<string, string> = {
     'Copying a note is covered by the clipboard rule: it clears after 30 seconds when it still holds the note.',
   'privatevault.capture.print':
     'Printing a vault page shows dots where a note was. A copy you can keep comes from the reveal and the copy button.',
+  'privatevault.mark.heading': 'Watermark a shown note',
+  'privatevault.mark.toggle': 'Show the handle and time behind a note I reveal',
+  'privatevault.mark.handle': 'Handle to show',
+  'privatevault.mark.hint':
+    'Off by default. This is not protection: a photo of the screen still has the note. It only makes a photo traceable to this device and this minute, and it never appears in a copy.',
 }
 
 export const ar: Record<string, string> = {
@@ -702,4 +707,9 @@ export const ar: Record<string, string> = {
     'نسخ الملاحظة تحكمه قاعدة الحافظة: تُمسح بعد 30 ثانية إذا بقيت تحمل الملاحظة.',
   'privatevault.capture.print':
     'طباعة صفحة الخزان تُظهر نقاطًا مكان الملاحظة. النسخة التي تحتفظ بها تأتي من الإظهار ثم زر النسخ.',
+  'privatevault.mark.heading': 'علامة مائية على الملاحظة المعروضة',
+  'privatevault.mark.toggle': 'إظهار المعرّف والوقت خلف الملاحظة التي أعرضها',
+  'privatevault.mark.handle': 'المعرّف الذي يظهر',
+  'privatevault.mark.hint':
+    'متوقفة افتراضيًا. هذه ليست حماية: صورة الشاشة تحتفظ بالملاحظة. إنها تجعل الصورة قابلة للتتبع إلى هذا الجهاز وهذه الدقيقة، ولا تظهر أبدًا في النسخ.',
 }

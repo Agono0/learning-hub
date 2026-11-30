@@ -10,7 +10,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import {
   ACCESS_LOG_KEY,
+  WATERMARK_OPACITY,
   captureLimitKeys,
+  watermarkText,
   SecretClipboard,
   appendAccessRow,
   createTranslator,
@@ -507,6 +509,8 @@ function Editor({
   // An existing note opens masked (ENC-096). The body is not in the tree until the person
   // asks for it, and it leaves the tree again on close, lock or blur.
   const [revealed, setRevealed] = useState(item === null)
+  const [revealedAt, setRevealedAt] = useState(() => Date.now())
+  const { watermarkEnabled: markOn, watermarkHandle: markHandle } = ctl.settings()
   const [revealError, setRevealError] = useState<string | null>(null)
   const [copyState, setCopyState] = useState<'idle' | 'done' | 'failed'>('idle')
   const [copyNote, setCopyNote] = useState(false)
@@ -518,6 +522,7 @@ function Editor({
     if (r.ok) {
       setTitle(r.item.title)
       setBody(r.item.body)
+      setRevealedAt(Date.now())
       setRevealed(true)
       return
     }
@@ -609,17 +614,31 @@ function Editor({
         error={error ?? undefined}
       />
       {revealed ? (
-        <TextArea
-          label={t('privatevault.editor.body')}
-          data-vault-secret=""
-          value={body}
-          rows={8}
-          maxLength={MAX_BODY_LENGTH}
-          onChange={(e) => {
-            setBody(e.target.value)
-            setSaved(false)
-          }}
-        />
+        <div className="relative">
+          {markOn && (
+            <span
+              aria-hidden
+              className="pointer-events-none absolute inset-0 z-0 select-none whitespace-pre-line px-3 py-2 text-2xl font-semibold leading-tight"
+              style={{ opacity: WATERMARK_OPACITY }}
+              data-testid="pv-watermark"
+            >
+              {watermarkText({ handle: markHandle, atMs: revealedAt, locale: fmt.locale })}
+            </span>
+          )}
+          <div className="relative z-10">
+            <TextArea
+              label={t('privatevault.editor.body')}
+              data-vault-secret=""
+              value={body}
+              rows={8}
+              maxLength={MAX_BODY_LENGTH}
+              onChange={(e) => {
+                setBody(e.target.value)
+                setSaved(false)
+              }}
+            />
+          </div>
+        </div>
       ) : (
         <div className="space-y-2" data-testid="pv-masked">
           <span className="label">{t('privatevault.editor.body')}</span>
@@ -702,6 +721,8 @@ function SettingsPanel({ ctl, t }: { ctl: PrivateVaultController; t: T }) {
   const [confirmPw, setConfirmPw] = useState('')
   const [msg, setMsg] = useState<{ tone: 'ok' | 'err'; text: string } | null>(null)
   const [ack, setAck] = useState(false)
+  const { watermarkEnabled: watermarkOn, watermarkHandle: storedHandle } = ctl.settings()
+  const [handle, setHandle] = useState(storedHandle)
 
   const label = useMemo(
     () => (ms: number) =>
@@ -828,6 +849,31 @@ function SettingsPanel({ ctl, t }: { ctl: PrivateVaultController; t: T }) {
           {t('privatevault.settings.destroyAction')}
         </Button>
       </div>
+      <section className="space-y-2" aria-labelledby="pv-mark-h">
+        <h4 id="pv-mark-h" className="text-sm font-semibold text-strong">
+          {t('privatevault.mark.heading')}
+        </h4>
+        <Toggle
+          label={t('privatevault.mark.toggle')}
+          checked={watermarkOn}
+          onChange={(on) => {
+            ctl.setWatermarkEnabled(on)
+            force((n) => n + 1)
+          }}
+        />
+        {watermarkOn && (
+          <TextField
+            label={t('privatevault.mark.handle')}
+            value={handle}
+            maxLength={40}
+            onChange={(e) => {
+              setHandle(e.target.value)
+              ctl.setWatermarkHandle(e.target.value)
+            }}
+          />
+        )}
+        <p className="text-xs text-tertiary">{t('privatevault.mark.hint')}</p>
+      </section>
       <VaultActivity ctl={ctl} t={t} />
     </section>
   )

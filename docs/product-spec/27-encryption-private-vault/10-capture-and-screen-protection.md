@@ -201,13 +201,13 @@ An unlocked secret on a screen can be photographed. These entries set what the a
 - **Repo placement:** `apps/web/src/app/(app)/vault/`, `apps/web/src/app/(settings)/vault/`.
 - **Dependencies:** ENC-096, ENC-093.
 - **Acceptance:**
-  - [ ] Off by default.
-  - [ ] Contents are the handle and the minute.
-  - [ ] The text says it is not protection.
-  - [ ] No watermark in copy or export.
+  - [x] Off by default (`WATERMARK_DEFAULT_ENABLED`, a toggle in vault settings).
+  - [x] Contents are the handle and the minute, set per install.
+  - [x] The text says it is not protection.
+  - [x] No watermark in copy or export (`watermarkInCopy` is false; the copy path never reads the mark).
 - **Test plan:** manual script at the smallest text size, visual check of contrast.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no watermark.
+- **Baseline:** AS-BUILT: `packages/core/src/private-vault/watermark.ts` and the settings section in `PrivateVaultStudio.tsx`. The mark is drawn behind a revealed value only, at 8% opacity so the value stays readable, and the settings text says a photo of the screen still has the note.
 - **Arabic and RTL:** The watermark text follows the interface direction and is rendered with the app font.
 
 ### ENC-098 Reveal requires the vault to be unlocked
