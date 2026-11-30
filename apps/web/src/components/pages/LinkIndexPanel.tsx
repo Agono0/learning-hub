@@ -36,6 +36,9 @@ const FALLBACK: Record<string, string> = {
   'diagnostics.repair': 'Repairs this rebuild reported',
   'diagnostics.repair-alias-removed':
     'The alias {alias} no longer exists, so a link to it is unresolved.',
+  'diagnostics.stale':
+    '{pages} pages changed since the last full build, the oldest {seconds}s ago.',
+  'diagnostics.stale-now': 'The index matches the pages.',
 }
 
 const t0: Translate = (key, params) => {
@@ -69,6 +72,7 @@ export function LinkIndexPanelView({
   rebuildLine = null,
   resolution = null,
   repair = [],
+  stale = null,
   t = t0,
 }: {
   values: readonly DiagnosticsValue[]
@@ -83,6 +87,8 @@ export function LinkIndexPanelView({
   resolution?: Record<string, number> | null
   /** Lines a rebuild reported, such as an alias that was removed. */
   repair?: readonly { key: string; params: Record<string, string> }[]
+  /** Pages written after the last full build (KNW-243). */
+  stale?: { changedPages: number; oldestChangeAt: number | null } | null
   t?: Translate
 }) {
   return (
@@ -107,6 +113,23 @@ export function LinkIndexPanelView({
       {notice ? (
         <p role="status" className="mt-3 text-sm text-neutral-600 dark:text-neutral-300">
           {notice}
+        </p>
+      ) : null}
+      {stale ? (
+        <p
+          role="status"
+          data-testid="link-index-stale"
+          className="mt-3 text-sm text-neutral-600 dark:text-neutral-300"
+        >
+          {stale.changedPages === 0
+            ? t('diagnostics.stale-now')
+            : t('diagnostics.stale', {
+                pages: stale.changedPages,
+                seconds:
+                  stale.oldestChangeAt === null
+                    ? 0
+                    : Math.max(0, Math.floor((Date.now() - stale.oldestChangeAt) / 1000)),
+              })}
         </p>
       ) : null}
       <dl className="mt-3 grid grid-cols-2 gap-2">
@@ -192,6 +215,10 @@ export function LinkIndexPanel({ workspaceId, t }: { workspaceId: string; t?: Tr
   const [rebuildLine, setRebuildLine] = useState<string | null>(null)
   const [resolution, setResolution] = useState<Record<string, number> | null>(null)
   const [repair, setRepair] = useState<{ key: string; params: Record<string, string> }[]>([])
+  const [stale, setStale] = useState<{
+    changedPages: number
+    oldestChangeAt: number | null
+  } | null>(null)
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -199,9 +226,11 @@ export function LinkIndexPanel({ workspaceId, t }: { workspaceId: string; t?: Tr
       const body = await pagesRequest<{
         values: DiagnosticsValue[]
         resolution?: Record<string, number>
+        stale?: { changedPages: number; oldestChangeAt: number | null }
       }>('link-index/diagnostics', workspaceId)
       setValues(body.values)
       setResolution(body.resolution ?? null)
+      setStale(body.stale ?? null)
       setError(null)
     } catch {
       setError(translate('diagnostics.failed'))
@@ -274,6 +303,7 @@ export function LinkIndexPanel({ workspaceId, t }: { workspaceId: string; t?: Tr
       rebuildLine={rebuildLine}
       resolution={resolution}
       repair={repair}
+      stale={stale}
       t={translate}
     />
   )

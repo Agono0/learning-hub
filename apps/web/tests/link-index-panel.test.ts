@@ -39,3 +39,35 @@ describe('link index panel', () => {
     expect(html).not.toContain('Built 2 pages')
   })
 })
+
+describe('link index staleness (KNW-243)', () => {
+  const withStale = (stale: { changedPages: number; oldestChangeAt: number | null }) =>
+    renderToStaticMarkup(
+      React.createElement(LinkIndexPanelView, {
+        values: [{ key: 'diagnostics.rows', value: 4, unavailable: false, measuredAt: 1 }],
+        loading: false,
+        error: null,
+        notice: null,
+        busy: false,
+        onPrune: () => {},
+        onRebuild: () => {},
+        stale,
+      }),
+    )
+
+  it('counts the pages changed since the last full build and names the age', () => {
+    const html = withStale({ changedPages: 3, oldestChangeAt: Date.now() - 5_000 })
+    expect(html).toContain('3 pages changed since the last full build')
+    expect(html).toMatch(/the oldest \d+s ago/)
+  })
+
+  it('says the index matches when nothing changed', () => {
+    expect(withStale({ changedPages: 0, oldestChangeAt: null })).toContain(
+      'The index matches the pages.',
+    )
+  })
+
+  it('shows no staleness line at all when the route does not report it', () => {
+    expect(render()).not.toContain('data-testid="link-index-stale"')
+  })
+})

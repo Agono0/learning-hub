@@ -20,6 +20,7 @@ import {
 } from '@learning-hub/db'
 import { diagnosticsActions, diagnosticsValues } from '@learning-hub/core/link-index/diagnostics'
 import { resolutionCounts } from '@learning-hub/core/link-index/resolve'
+import { changedMarker, changedSinceBuild } from '@learning-hub/core/link-index/state'
 import { readJson, withRoute } from '@/lib/api'
 import { pageScope } from '../../pages/_collab'
 
@@ -28,7 +29,18 @@ export const GET = withRoute(async (req: Request) => {
   const state = getLinkIndexState(workspaceId)
   const totals = countLinkIndexRows(workspaceId)
   const avgRows = totals.pages === 0 ? 0 : Math.round((totals.rows / totals.pages) * 10) / 10
+  // Pages written after the last full build, which is the staleness this build can measure (KNW-243).
+  const changed = changedSinceBuild(
+    listStoredPages(workspaceId).map((page) => ({ id: page.id, updatedAt: page.updatedAt })),
+    state.builtAt,
+  )
   return Response.json({
+    stale: {
+      changedPages: changed.count,
+      oldestChangeAt: changed.oldestAt,
+      builtAt: state.builtAt,
+      marker: changedMarker(changed, Date.now()),
+    },
     values: diagnosticsValues({
       rows: totals.rows,
       pages: totals.pages,

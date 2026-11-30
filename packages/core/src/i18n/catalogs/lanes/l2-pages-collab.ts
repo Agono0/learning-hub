@@ -454,6 +454,9 @@ export const en: Record<string, string> = {
   'diagnostics.repair': 'Repairs this rebuild reported',
   'diagnostics.repair-alias-removed':
     'The alias {alias} no longer exists, so a link to it is unresolved.',
+  'diagnostics.stale':
+    '{pages} pages changed since the last full build, the oldest {seconds}s ago.',
+  'diagnostics.stale-now': 'The index matches the pages.',
   'pages.new.untitled': 'Untitled',
   'pages.new.settings.title': 'New pages',
   'pages.new.settings.parent': 'Where new pages go',
@@ -970,6 +973,8 @@ export const ar: Record<string, string> = {
   'diagnostics.resolution-none': 'غير محلولة: {count}',
   'diagnostics.repair': 'إصلاحات أبلغ عنها إعادة البناء',
   'diagnostics.repair-alias-removed': 'الاسم البديل {alias} لم يبق موجودًا، فالرابط إليه غير محلول.',
+  'diagnostics.stale': 'تغيرت {pages} صفحة منذ آخر بناء كامل، وأقدمها قبل {seconds} ثانية.',
+  'diagnostics.stale-now': 'الفهرس مطابق للصفحات.',
   'pages.new.untitled': 'بلا عنوان',
   'pages.new.settings.title': 'الصفحات الجديدة',
   'pages.new.settings.parent': 'أين تذهب الصفحات الجديدة',
