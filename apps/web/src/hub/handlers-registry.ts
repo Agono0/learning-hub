@@ -304,6 +304,7 @@ import * as socialCommunityItems from '../server/handlers/social/community-items
 import * as socialGroupMessages from '../server/handlers/social/group-messages/route'
 import * as socialPresence from '../server/handlers/social/presence/route'
 import * as socialRoomCodes from '../server/handlers/social/room-codes/route'
+import * as socialReports from '../server/handlers/social/reports/route'
 import * as socialLeaderboard from '../server/handlers/social/leaderboard/route'
 import * as socialSeasons from '../server/handlers/social/seasons/route'
 import * as starter from '../server/handlers/starter/route'
@@ -773,6 +774,7 @@ add('social/community-items', socialCommunityItems)
 add('social/group-messages', socialGroupMessages)
 add('social/presence', socialPresence)
 add('social/room-codes', socialRoomCodes)
+add('social/reports', socialReports)
 add('social/leaderboard', socialLeaderboard)
 add('social/seasons', socialSeasons)
 add('starter', starter)
