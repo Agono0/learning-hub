@@ -36,7 +36,7 @@ export function NotificationBell({ align = 'end' }: { align?: 'start' | 'end' } 
   const [reminders, setReminders] = useState(false)
   const wrapRef = useRef<HTMLDivElement | null>(null)
 
-  const { data } = useQuery<DashboardData>({
+  const { data, isPending, isError, refetch } = useQuery<DashboardData>({
     queryKey: queryKeys.dashboard,
     queryFn: () => apiGet<DashboardData>('/api/dashboard'),
   })
@@ -138,7 +138,22 @@ export function NotificationBell({ align = 'end' }: { align?: 'start' | 'end' } 
               {reminders ? 'Reminders: on' : 'Reminders: off'}
             </button>
           </div>
-          {items.length === 0 ? (
+          {isError ? (
+            <div className="px-2 pb-2 text-sm text-tertiary" role="alert">
+              <p>Could not load notifications.</p>
+              <button
+                type="button"
+                onClick={() => void refetch()}
+                className="mt-1 text-xs text-indigo-400 hover:underline"
+              >
+                Try again
+              </button>
+            </div>
+          ) : isPending ? (
+            <p className="px-2 pb-2 text-sm text-tertiary" role="status">
+              Loading…
+            </p>
+          ) : items.length === 0 ? (
             <p className="px-2 pb-2 text-sm text-tertiary">Nothing needs attention — all quiet.</p>
           ) : (
             <ul className="space-y-0.5">
