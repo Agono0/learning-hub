@@ -161,7 +161,7 @@ export const en: Record<string, string> = {
     'Any base64 run longer than forty characters could be content, so it is replaced.',
   'telemetry.sample.title': 'The quarterly check',
   'telemetry.sample.body':
-    'Every quarter one trace, {crashes} crash report and {events} analytics events are sampled against these lists. A failure means a fix and a re-sample of the same size.',
+    'Every quarter {traces} trace, {crashes} crash report and {events} analytics events are sampled against these lists. A failure means a fix and a re-sample of the same size.',
   'telemetry.nav': 'Telemetry',
   'telemetry.error.title': 'The policy could not be read',
   'telemetry.error.body': 'Try again in a moment. Nothing was sent anywhere in the meantime.',
@@ -326,7 +326,7 @@ export const ar: Record<string, string> = {
   'telemetry.redact.longBase64': 'أي سلسلة base64 أطول من أربعين حرفاً قد تكون محتوى، فتُستبدل.',
   'telemetry.sample.title': 'الفحص الفصلي',
   'telemetry.sample.body':
-    'كل ثلاثة أشهر يُؤخذ مقطع واحد وتقرير عطل واحد و{events} حدثاً تحليلياً وتُفحص على هذه القوائم. وأي إخفاق يعني إصلاحاً وإعادة أخذ عيّنة بالحجم نفسه.',
+    'كل ثلاثة أشهر يُؤخذ {traces} مقطع و{crashes} تقرير عطل و{events} حدثاً تحليلياً وتُفحص على هذه القوائم. وأي إخفاق يعني إصلاحاً وإعادة أخذ عيّنة بالحجم نفسه.',
   'telemetry.nav': 'القياسات',
   'telemetry.error.title': 'تعذّرت قراءة السياسة',
   'telemetry.error.body': 'أعد المحاولة بعد قليل. لم يُرسل شيء في الأثناء.',
