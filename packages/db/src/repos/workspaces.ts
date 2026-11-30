@@ -1,4 +1,5 @@
 import { eq, isNull } from 'drizzle-orm'
+import { DEFAULT_REGION, isRegionCode } from '@learning-hub/core/regions'
 import { newBlockId } from '@learning-hub/core/blocks/index'
 import { PageError } from '@learning-hub/core/pages/index'
 import { MAX_WORKSPACES } from '@learning-hub/core/workspaces/index'
@@ -17,7 +18,11 @@ export function ensurePersonalPageWorkspace(db: LearningHubDB = getDb()) {
     .run()
   return PERSONAL_PAGE_WORKSPACE
 }
-export function createPageWorkspace(name: string, db: LearningHubDB = getDb()) {
+export function createPageWorkspace(
+  name: string,
+  region: string = DEFAULT_REGION,
+  db: LearningHubDB = getDb(),
+) {
   const title = name.trim()
   if (!title || title.length > 200)
     throw new PageError('invalid_name', 'Workspace name must contain 1 to 200 characters')
@@ -28,6 +33,7 @@ export function createPageWorkspace(name: string, db: LearningHubDB = getDb()) {
     const workspace = {
       id: newBlockId(),
       name: title,
+      region: isRegionCode(region) ? region : DEFAULT_REGION,
       icon: null,
       createdAt: Date.now(),
       deletedAt: null,

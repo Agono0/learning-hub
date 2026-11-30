@@ -8,10 +8,11 @@
  *
  * The rules live in `@learning-hub/core/regions`; the API answers with the region and the list.
  */
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { createTranslator } from '@learning-hub/core'
 import { Globe2, Lock } from 'lucide-react'
-import { Badge, Callout, EmptyState, PageHeader, Skeleton } from '@/ui'
+import { Badge, Button, Callout, EmptyState, PageHeader, Skeleton } from '@/ui'
+import { WorkspaceRegionDialog } from '@/components/WorkspaceRegionDialog'
 import { apiGet } from '@/lib/transport'
 
 interface RegionRow {
@@ -35,6 +36,8 @@ export function ResidencyPanel({ locale = 'en' }: { locale?: string }) {
   const [body, setBody] = useState<RegionBody | null>(null)
   const [failed, setFailed] = useState(false)
   const [workspaceId, setWorkspaceId] = useState<string | null>(null)
+  const [creating, setCreating] = useState(false)
+  const [reloadKey, setReloadKey] = useState(0)
 
   useEffect(() => {
     apiGet<{ workspaces?: { id: string }[] }>('/api/workspaces')
@@ -47,18 +50,34 @@ export function ResidencyPanel({ locale = 'en' }: { locale?: string }) {
     apiGet<RegionBody>(`/api/workspace/region?workspaceId=${encodeURIComponent(workspaceId)}`)
       .then(setBody)
       .catch(() => setFailed(true))
-  }, [workspaceId])
+  }, [workspaceId, reloadKey])
+
+  const onCreated = useCallback((workspace: { id: string }) => {
+    setCreating(false)
+    setWorkspaceId(workspace.id)
+    setReloadKey((k) => k + 1)
+  }, [])
 
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-6">
       <PageHeader
         title={t('residency.title')}
-        description={t('residency.subtitle')}
+        subtitle={t('residency.subtitle')}
         icon={<Globe2 className="h-5 w-5" />}
-      />
+      >
+        <Button onClick={() => setCreating(true)}>{t('residency.create.open')}</Button>
+      </PageHeader>
+
+      {creating ? (
+        <WorkspaceRegionDialog
+          locale={locale}
+          onCreated={onCreated}
+          onClose={() => setCreating(false)}
+        />
+      ) : null}
 
       {failed ? (
-        <EmptyState title={t('residency.error.title')} description={t('residency.error.body')} />
+        <EmptyState title={t('residency.error.title')}>{t('residency.error.body')}</EmptyState>
       ) : !body ? (
         <Skeleton className="h-40 w-full rounded-2xl" />
       ) : (
@@ -106,7 +125,7 @@ export function ResidencyPanel({ locale = 'en' }: { locale?: string }) {
             </ul>
           </section>
 
-          <Callout tone="info" title={t('residency.fixed.title')}>
+          <Callout tone="neutral" title={t('residency.fixed.title')}>
             {t('residency.fixed.body')}
           </Callout>
           <Callout tone="warning" title={t('residency.move.title')}>

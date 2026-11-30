@@ -3287,6 +3287,8 @@ export const overLimitEvents = table(
 export const pageWorkspaces = table('page_workspaces', {
   id: text('id').primaryKey(),
   name: text('name').notNull(),
+  /** The one region this workspace's content lives in (PRM-220). Fixed at creation. */
+  region: text('region').notNull().default('us'),
   icon: text('icon'),
   createdAt: integer('created_at').notNull(),
   deletedAt: integer('deleted_at'),

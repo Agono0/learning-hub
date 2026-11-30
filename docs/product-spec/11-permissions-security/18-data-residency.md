@@ -50,12 +50,12 @@ Where data sits is a permission question, because a share that crosses a region 
   - [x] The picker appears when more than one region exists.
   - [x] The allowlist is enforced.
   - [x] An empty subset blocks creation with a reason.
-  - [ ] The choice is recorded with actor and time.
+  - [~] The choice is recorded with actor and time.
   - [x] Permanence is stated in one sentence.
   - [x] Unavailable regions are disabled, not hidden.
 - **Test plan:** integration test per rule, manual script (create a workspace in each region).
 - **Sources:** our design.
-- **Baseline:** AS-BUILT. The rules are real and unit tested in `packages/core/src/regions/index.ts`: `pickerVisible()`, `pinRegion({ requested, allowlist })` returning `region_not_allowed` or `region_unavailable`, `choosableRegions(allowlist)` marking what may be picked without hiding the rest, and the permanence sentence shown under the settings row. Still open: the workspace creation dialog does not ask for a region yet, `organizations.region_allowlist` is not a column yet, and the audit entry for the choice waits on the audit writer.
+- **Baseline:** AS-BUILT. The rules are in `packages/core/src/regions/index.ts` and unit tested: `pickerVisible()`, `pinRegion({ requested, allowlist })` returning `region_not_allowed` or `region_unavailable`, `choosableRegions(allowlist)` marking what may be picked without hiding the rest. The picker is wired: `WorkspaceRegionDialog` on `/settings/residency` asks for the name and the region, the `create` action of `POST /api/workspaces` validates with `pinRegion`, and the choice reaches `page_workspaces.region` (migration 096), which `GET /api/workspace/region` reads back. The permanence sentence sits under the picker in en and ar, and an unavailable or disallowed region is shown disabled with its status. Still open: the choice is not yet written to the audit log with actor and time (`[~]` above), `organizations.region_allowlist` is not a column so the allowlist argument is only exercised by tests, and the pages sidebar's quick create still posts without a region, which takes the default.
 - **Arabic and RTL:** The permanence sentence is Arabic and sits under the picker.
 
 ### PRM-222 Sharing across regions

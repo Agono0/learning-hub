@@ -40,3 +40,11 @@ for (const locale of ['en', 'ar'] as const) {
     })
   }
 }
+
+test('screenshot: create workspace with the region picker (en, light)', async ({ page }) => {
+  await seed(page, { locale: 'en', theme: 'light' })
+  await page.goto('/settings/residency')
+  await page.getByRole('button', { name: /new workspace/i }).click()
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await page.screenshot({ path: `${OUT}/residency-create-en-light.png`, fullPage: true })
+})

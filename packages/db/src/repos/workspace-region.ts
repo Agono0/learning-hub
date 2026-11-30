@@ -6,12 +6,21 @@
 import { eq } from 'drizzle-orm'
 import { itemRegion, legacyAssignment, type RegionCode } from '@learning-hub/core/regions'
 import { getDb, type LearningHubDB } from '../index'
-import { workspaces } from '../schema'
+import { pageWorkspaces, workspaces } from '../schema'
 
 export function readWorkspaceRegion(
   workspaceId: string,
   db: LearningHubDB = getDb(),
 ): { region: RegionCode; assigned: boolean } {
+  // The pages app keeps its own workspaces; the tenant registry keeps the rest. Either way the
+  // region is the workspace's, so both tables are read before falling back to the default.
+  const page = db
+    .select({ region: pageWorkspaces.region })
+    .from(pageWorkspaces)
+    .where(eq(pageWorkspaces.id, workspaceId))
+    .get()
+  if (page)
+    return { region: itemRegion(page.region), assigned: legacyAssignment(page.region).assigned }
   const row = db
     .select({ region: workspaces.region })
     .from(workspaces)

@@ -16,6 +16,7 @@ import {
   listPageWorkspaces,
   projectLegacyNotes,
 } from '@learning-hub/db'
+import { pinRegion } from '@learning-hub/core/regions'
 import { readJson, withRoute } from '@/lib/api'
 import { pageAction } from '../pages/route'
 
@@ -37,7 +38,14 @@ export const POST = withRoute(async (req: Request) => {
   const body = await readJson(
     req,
     z.discriminatedUnion('action', [
-      z.object({ action: z.literal('create'), name: z.string().min(1).max(200) }).strict(),
+      z
+        .object({
+          action: z.literal('create'),
+          name: z.string().min(1).max(200),
+          /** The region picked at creation (PRM-221). Absent means the default. */
+          region: z.string().trim().min(2).max(8).optional(),
+        })
+        .strict(),
       z.object({ action: z.literal('project-notes') }).strict(),
       createTenantSchema,
     ]),
@@ -46,11 +54,14 @@ export const POST = withRoute(async (req: Request) => {
     const { action: _action, ...input } = body
     return Response.json(createWorkspace(input), { status: 201 })
   }
-  return pageAction(() =>
-    Response.json(
-      body.action === 'create'
-        ? { workspace: createPageWorkspace(body.name) }
-        : projectLegacyNotes(),
-    ),
-  )
+  if (body.action === 'create') {
+    // The region is chosen once, here (PRM-221 rule 1). A region outside the three, or one that is
+    // unavailable, is refused with its own code rather than silently swapped for the default.
+    const pin = pinRegion({ requested: body.region ?? null })
+    if (!pin.ok) return Response.json({ error: pin.error }, { status: 400 })
+    return pageAction(() =>
+      Response.json({ workspace: createPageWorkspace(body.name, pin.region) }),
+    )
+  }
+  return pageAction(() => Response.json(projectLegacyNotes()))
 })

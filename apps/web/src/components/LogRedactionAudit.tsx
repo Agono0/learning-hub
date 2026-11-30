@@ -41,12 +41,12 @@ export function LogRedactionAudit({ locale = 'en' }: { locale?: string }) {
     <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-6">
       <PageHeader
         title={t('logs.title')}
-        description={t('logs.subtitle')}
+        subtitle={t('logs.subtitle')}
         icon={<ScrollText className="h-5 w-5" />}
       />
 
       {failed ? (
-        <EmptyState title={t('logs.error.title')} description={t('logs.error.body')} />
+        <EmptyState title={t('logs.error.title')}>{t('logs.error.body')}</EmptyState>
       ) : !body ? (
         <Skeleton className="h-40 w-full rounded-2xl" />
       ) : (
@@ -97,7 +97,7 @@ export function LogRedactionAudit({ locale = 'en' }: { locale?: string }) {
             </p>
           </section>
 
-          <Callout tone="info" title={t('logs.review.title')}>
+          <Callout tone="neutral" title={t('logs.review.title')}>
             {t(body.reviewKey)}
           </Callout>
         </>

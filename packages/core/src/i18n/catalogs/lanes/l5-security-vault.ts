@@ -115,6 +115,15 @@ export const en: Record<string, string> = {
   'logs.error.body': 'Try again in a moment. Nothing was written anywhere in the meantime.',
   'residency.error.title': 'The region could not be read',
   'residency.error.body': 'Try again in a moment. Nothing about the workspace changed.',
+  'residency.create.open': 'New workspace',
+  'residency.create.title': 'Create a workspace',
+  'residency.create.name': 'Name',
+  'residency.create.region': 'Region',
+  'residency.create.permanent': 'This choice is permanent for the life of the workspace.',
+  'residency.create.nameRequired': 'Give the workspace a name first.',
+  'residency.create.failed': 'The workspace could not be created. Nothing changed; try again.',
+  'residency.create.cancel': 'Cancel',
+  'residency.create.submit': 'Create',
 }
 
 export const ar: Record<string, string> = {
@@ -222,4 +231,13 @@ export const ar: Record<string, string> = {
   'logs.error.body': 'أعد المحاولة بعد قليل. لم يُكتب شيء في الأثناء.',
   'residency.error.title': 'تعذّرت قراءة المنطقة',
   'residency.error.body': 'أعد المحاولة بعد قليل. لم يتغير شيء في المساحة.',
+  'residency.create.open': 'مساحة جديدة',
+  'residency.create.title': 'إنشاء مساحة',
+  'residency.create.name': 'الاسم',
+  'residency.create.region': 'المنطقة',
+  'residency.create.permanent': 'هذا الاختيار دائم طوال عمر المساحة.',
+  'residency.create.nameRequired': 'أعطِ المساحة اسماً أولاً.',
+  'residency.create.failed': 'تعذّر إنشاء المساحة. لم يتغير شيء؛ أعد المحاولة.',
+  'residency.create.cancel': 'إلغاء',
+  'residency.create.submit': 'إنشاء',
 }
