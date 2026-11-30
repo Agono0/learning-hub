@@ -29,6 +29,7 @@ import { z } from 'zod'
 
 import { computeEnvelopeChecksum } from '../share/index'
 import { constantTimeEqual, hmacSha256, toBase64Url, utf8 } from '../crypto-sync'
+import { TemplateItemPayloadSchema } from '../template-package/channel-items'
 import {
   MAX_CHANNEL_ID_LENGTH,
   MAX_CONTENT_DEPTH,
@@ -50,7 +51,7 @@ const contentBytes = new WeakMap<object, number>()
 export const ChannelVisibilitySchema = z.enum(['link', 'invite'])
 export type ChannelVisibility = z.infer<typeof ChannelVisibilitySchema>
 
-export const ChannelContentTypeSchema = z.enum(['deck', 'course'])
+export const ChannelContentTypeSchema = z.enum(['deck', 'course', 'template'])
 export type ChannelContentType = z.infer<typeof ChannelContentTypeSchema>
 
 /** One published item inside a channel payload (card, lesson, ...). */
@@ -535,7 +536,8 @@ export function applyAllPendingVersions(
  */
 export function migrateV1Envelope(input: {
   envelope: {
-    type: 'deck' | 'course'
+    /** V1 predates templates: a template manifest never travels in an lh-share/v1 envelope. */
+    type: ChannelContentType
     metadata: { title: string; author?: string; description?: string }
     data: Record<string, unknown>
   }
@@ -544,6 +546,8 @@ export function migrateV1Envelope(input: {
   visibility: ChannelVisibility
   now?: string
 }): ChannelManifest {
+  if (input.envelope.type === 'template')
+    throw new Error('an lh-share/v1 envelope cannot carry a template channel')
   const rawItems = Array.isArray(input.envelope.data.items) ? input.envelope.data.items : []
   const items = rawItems.map((raw, idx) => {
     const obj = (raw ?? {}) as Record<string, unknown>
@@ -601,7 +605,12 @@ export function validateVersionPayloads(
   type: ChannelContentType,
   version: ChannelVersion,
 ): PayloadIssue[] {
-  const schema = type === 'deck' ? DeckCardPayloadSchema : CourseLessonPayloadSchema
+  const schema =
+    type === 'deck'
+      ? DeckCardPayloadSchema
+      : type === 'course'
+        ? CourseLessonPayloadSchema
+        : TemplateItemPayloadSchema
   const issues: PayloadIssue[] = []
   for (const item of version.items) {
     const parsed = schema.safeParse(item.content)

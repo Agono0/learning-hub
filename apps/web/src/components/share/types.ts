@@ -106,6 +106,8 @@ export interface InviteRowView {
 export interface HostedChannelView {
   channelId: string
   title: string
+  /** Channel content type: deck, course or template (VTB-410). */
+  type: string
   currentVersion: number
   updatedAt: string
 }

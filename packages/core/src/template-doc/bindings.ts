@@ -95,6 +95,26 @@ export function evaluateBinding(binding: BindingRecord, env: EvalEnv): BoundValu
   return { value: binding.fallback, error: r.error }
 }
 
+/**
+ * Evaluate every binding on one node. Values are what the renderer draws (fallback on
+ * failure); errors are keyed by prop and shown only in the builder (rule 6).
+ */
+export function resolveNodeBindings(
+  doc: TemplateDocument,
+  nodeId: string,
+  env: EvalEnv,
+): { values: Record<string, Value>; errors: Record<string, string> } {
+  const values: Record<string, Value> = {}
+  const errors: Record<string, string> = {}
+  for (const b of Object.values(doc.bindings)) {
+    if (b.nodeId !== nodeId) continue
+    const bound = evaluateBinding(b, env)
+    values[b.prop] = bound.value
+    if (bound.error) errors[b.prop] = bound.error
+  }
+  return { values, errors }
+}
+
 /** What a learner is allowed to see of a bound value: never the error. */
 export function learnerValue(b: BoundValue): Value {
   return b.value

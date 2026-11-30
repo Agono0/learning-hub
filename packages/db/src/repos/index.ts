@@ -156,3 +156,5 @@ export * from './gradebook'
 export * from './extensions'
 export * from './accommodations'
 export * from './lifecycle'
+
+export * from './template-builder'

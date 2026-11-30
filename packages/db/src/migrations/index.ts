@@ -112,6 +112,7 @@ import { accommodationReviewsMigration } from './176-accommodation-reviews'
 import { courseLifecycleMigration } from './177-course-lifecycle'
 import { trackCourseSkipsMigration } from './178-track-course-skips'
 import { courseAccessNoticesMigration } from './179-course-access-notices'
+import { templateBuilderMigration } from './136-template-builder'
 import type { Migration } from './runner'
 import { plansUsageMigration } from './042-plans-usage'
 import { planLifecycleMigration } from './043-plan-lifecycle'
@@ -212,6 +213,7 @@ export const MIGRATIONS: readonly Migration[] = [
   tutorAvailabilityMigration,
   spatialAttemptsMigration,
   dualCodingSketchesMigration,
+  templateBuilderMigration,
   safeguardingMigration,
   tutorSessionsMigration,
   groupReportsMigration,
