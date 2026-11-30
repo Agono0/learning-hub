@@ -12,6 +12,7 @@ import {
   type TemplateNode,
 } from '../template-doc/schema'
 import { validateDeclaration } from '../template-doc/allowed-properties'
+import { MOTION_PRESETS, clampMotionDuration } from '../template-runtime/motion'
 import type { CommandResult } from './history'
 import type { PatchOp } from './patch'
 
@@ -209,6 +210,28 @@ export function setProp(
     name: `Set ${prop}`,
     mergeKey: mergeKey ?? undefined,
     patch: [{ op: has ? 'replace' : 'add', path: ['nodes', id, 'props', prop], value }],
+  }
+}
+
+/** Set or clear a node's motion preset (VTB-330); the duration is clamped here. */
+export function setMotion(
+  doc: TemplateDocument,
+  id: string,
+  motion: { preset: string; duration?: number } | null,
+): CommandResult {
+  const node = need(doc, id)
+  const has = node.motion !== undefined
+  if (!motion) {
+    if (!has) return { name: 'Clear motion', patch: [] }
+    return { name: 'Clear motion', patch: [{ op: 'remove', path: ['nodes', id, 'motion'] }] }
+  }
+  if (!(MOTION_PRESETS as readonly string[]).includes(motion.preset))
+    throw new CommandError(`unknown motion preset ${motion.preset}`)
+  const value = { preset: motion.preset, duration: clampMotionDuration(motion.duration) }
+  return {
+    name: `Motion ${motion.preset}`,
+    mergeKey: `motion:${id}`,
+    patch: [{ op: has ? 'replace' : 'add', path: ['nodes', id, 'motion'], value }],
   }
 }
 

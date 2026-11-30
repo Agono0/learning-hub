@@ -25,6 +25,7 @@ import {
   setHidden,
   setLabel,
   setLock,
+  setMotion,
   setProp,
   setTemplateTitle,
   undo,
@@ -32,6 +33,9 @@ import {
   type HistoryState,
 } from '@learning-hub/core/template-editor'
 import {
+  MOTION_MAX_MS,
+  MOTION_MIN_MS,
+  MOTION_PRESETS,
   WIDGETS,
   activeBreakpointId,
   checkWidgetProps,
@@ -461,6 +465,46 @@ export function TemplateEditor({
             }
             onKeyDown={(e) => e.key === 'Enter' && (e.currentTarget as HTMLInputElement).blur()}
           />
+          <div className="space-y-2 rounded-2xl border border-(--hub-border) p-3">
+            <div className="text-xs font-semibold uppercase tracking-wide text-tertiary">
+              {t('template.motion.title')}
+            </div>
+            <SelectField
+              label={t('template.motion.preset')}
+              value={node.motion?.preset ?? ''}
+              onChange={(e) =>
+                run((d) =>
+                  setMotion(d, node.id, e.target.value === '' ? null : { preset: e.target.value }),
+                )
+              }
+            >
+              <option value="">{t('template.motion.none')}</option>
+              {MOTION_PRESETS.map((preset) => (
+                <option key={preset} value={preset}>
+                  {t(`template.motion.preset.${preset}`)}
+                </option>
+              ))}
+            </SelectField>
+            {node.motion && (
+              <TextField
+                label={t('template.motion.duration')}
+                type="number"
+                min={MOTION_MIN_MS}
+                max={MOTION_MAX_MS}
+                step={10}
+                value={String(node.motion.duration)}
+                onChange={(e) =>
+                  run((d) =>
+                    setMotion(d, node.id, {
+                      preset: node.motion?.preset ?? 'fadeIn',
+                      duration: Number(e.target.value),
+                    }),
+                  )
+                }
+              />
+            )}
+            <p className="text-xs text-tertiary">{t('template.motion.hint')}</p>
+          </div>
           {entry &&
             Object.entries(entry.props).map(([name, prop]) => (
               <PropControl

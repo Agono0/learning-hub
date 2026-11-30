@@ -13,6 +13,7 @@ import {
   readNodeMotion,
 } from '../src/template-runtime/motion'
 import { parseTemplateDocument } from '../src/template-doc'
+import { createHistory, execute, setMotion } from '../src/template-editor'
 
 describe('motion presets (VTB-330)', () => {
   it('is a closed list and rejects anything else', () => {
@@ -74,5 +75,36 @@ describe('motion presets (VTB-330)', () => {
       breakpoints: [{ id: 'base', label: 'b', condition: { type: 'none' } }],
     })
     expect(r.ok).toBe(false)
+  })
+
+  it('sets and clears motion through the editor command, clamping the duration', () => {
+    const r = parseTemplateDocument({
+      schema: 1,
+      templateId: 't',
+      title: 'T',
+      pages: [{ id: 'p', title: 'P', root: 'a'.repeat(21) }],
+      nodes: { ['a'.repeat(21)]: { id: 'a'.repeat(21), kind: 'text', props: {} } },
+      breakpoints: [{ id: 'base', label: 'b', condition: { type: 'none' } }],
+    })
+    if (!r.ok) throw new Error('bad doc')
+    const set = execute(
+      createHistory(r.doc),
+      setMotion(r.doc, 'a'.repeat(21), { preset: 'fadeIn', duration: 5000 }),
+      { now: 1, validate: {} },
+    )
+    expect(set.ok).toBe(true)
+    if (set.ok)
+      expect(set.state.doc.nodes['a'.repeat(21)].motion).toEqual({
+        preset: 'fadeIn',
+        duration: MOTION_MAX_MS,
+      })
+    const cleared = set.ok
+      ? execute(set.state, setMotion(set.state.doc, 'a'.repeat(21), null), { now: 2, validate: {} })
+      : null
+    expect(cleared?.ok).toBe(true)
+    if (cleared?.ok) expect(cleared.state.doc.nodes['a'.repeat(21)].motion).toBeUndefined()
+    expect(() => setMotion(r.doc, 'a'.repeat(21), { preset: 'spin' })).toThrow(
+      'unknown motion preset',
+    )
   })
 })
