@@ -80,4 +80,13 @@ describe('study widgets (VTB-310 rule 3)', () => {
     ])
       expect(study).toContain(k)
   })
+
+  it('content widgets render with real empty states', () => {
+    expect(draw('image')).toContain('No image chosen yet')
+    expect(draw('quote', { text: 'Less, but better.', source: 'Dieter Rams' })).toContain(
+      'Less, but better.',
+    )
+    expect(draw('link', { label: 'Read it' })).toContain('no address yet')
+    expect(draw('icon', { name: 'book' })).toContain('aria-label="Book"')
+  })
 })

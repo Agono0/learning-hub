@@ -158,6 +158,68 @@ function Widget({
           <div className="pt-1 text-sm text-tertiary">{t('template.widget.dueCount.empty')}</div>
         </div>
       )
+    case 'image':
+      // Assets are the only image source (VTB-310 rule 8); without one, the alt text stands in.
+      return (
+        <figure className="space-y-1">
+          <div
+            role="img"
+            aria-label={(p('alt') as string) || t('template.widget.image.empty')}
+            className="flex min-h-24 items-center justify-center rounded-2xl border border-dashed border-(--hub-border) px-4 py-6 text-xs text-tertiary"
+          >
+            {t('template.widget.image.empty')}
+          </div>
+          {(p('caption') as string) && (
+            <figcaption dir="auto" className="text-xs text-tertiary">
+              {p('caption') as string}
+            </figcaption>
+          )}
+        </figure>
+      )
+    case 'quote':
+      return (
+        <blockquote className="border-s-2 border-(--hub-border-strong) ps-3">
+          <p dir="auto" className="text-sm italic text-secondary">
+            {p('text') as string}
+          </p>
+          {(p('source') as string) && (
+            <footer dir="auto" className="pt-1 text-xs text-tertiary">
+              {p('source') as string}
+            </footer>
+          )}
+        </blockquote>
+      )
+    case 'link': {
+      const url = p('url') as string
+      return (
+        <span
+          dir="auto"
+          className="inline-flex items-center gap-1 rounded-xl text-sm text-(--ac-mid) underline underline-offset-2"
+          title={url || undefined}
+        >
+          {p('label') as string}
+          {!url && <span className="text-xs text-tertiary">{t('template.widget.link.empty')}</span>}
+        </span>
+      )
+    }
+    case 'icon': {
+      const name = p('name') as string
+      const glyph =
+        name === 'book'
+          ? '📖'
+          : name === 'clock'
+            ? '⏱'
+            : name === 'check'
+              ? '✓'
+              : name === 'leaf'
+                ? '🌿'
+                : '✦'
+      return (
+        <span role="img" aria-label={t(`template.prop.icon.${name}`)} className="text-lg">
+          {glyph}
+        </span>
+      )
+    }
     case 'reviewButton':
       return (
         <div className="rounded-2xl border border-(--hub-border) bg-(--hub-panel-2)/40 px-4 py-3">

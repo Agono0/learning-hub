@@ -102,6 +102,49 @@ export const WIDGETS: readonly WidgetEntry[] = [
     },
   },
   {
+    kind: 'image',
+    group: 'content',
+    labelKey: 'template.widget.image',
+    descKey: 'template.widget.image.desc',
+    acceptsChildren: false,
+    props: {
+      alt: text('template.prop.alt', 'Describe the image', 300),
+      caption: text('template.prop.caption', '', 160),
+    },
+  },
+  {
+    kind: 'quote',
+    group: 'content',
+    labelKey: 'template.widget.quote',
+    descKey: 'template.widget.quote.desc',
+    acceptsChildren: false,
+    props: {
+      text: text('template.prop.text', 'The quieter you become, the more you hear.', 600, true),
+      source: text('template.prop.source', '', 120),
+    },
+  },
+  {
+    kind: 'link',
+    group: 'content',
+    labelKey: 'template.widget.link',
+    descKey: 'template.widget.link.desc',
+    acceptsChildren: false,
+    props: {
+      label: text('template.prop.label', 'Open the reading', 80),
+      url: text('template.prop.url', '', 500),
+    },
+  },
+  {
+    kind: 'icon',
+    group: 'content',
+    labelKey: 'template.widget.icon',
+    descKey: 'template.widget.icon.desc',
+    acceptsChildren: false,
+    props: {
+      name: choice('template.prop.icon', ['spark', 'book', 'clock', 'check', 'leaf'], 'spark'),
+    },
+  },
+  {
     kind: 'dueCount',
     group: 'study',
     labelKey: 'template.widget.dueCount',
