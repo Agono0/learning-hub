@@ -4,6 +4,7 @@ import {
   validateCell,
   validatePropertyConfig,
   cellText,
+  dateCellText,
   type DatabaseProperty,
   type DatabaseRow,
 } from '../src/databases/index'
@@ -18,6 +19,8 @@ const p = (
   position: 'V',
   deletedAt: null,
 })
+const fmtEn = (date: Date, options?: Intl.DateTimeFormatOptions) =>
+  new Intl.DateTimeFormat('en', { ...options, calendar: 'gregory', timeZone: 'UTC' }).format(date)
 const options = [
   { id: 'a', label: 'أحمد', color: 'blue' },
   { id: 'b', label: 'Study', color: 'red' },
@@ -89,6 +92,46 @@ describe('database property registry', () => {
     expect(cellText(row, p('number', { format: 'percent' }), 'en')).toBe('85%')
     row.values['00000000000000000000000001'] = 'a'
     expect(cellText(row, p('select', { options }), 'ar')).toBe('أحمد')
+  })
+  it('renders stored dates with the locale month names, not raw ISO', () => {
+    const row = {
+      title: 'when',
+      values: { '00000000000000000000000001': { start: '2026-11-29', hasTime: false } },
+    } as unknown as DatabaseRow
+    expect(cellText(row, p('date'), 'en', 'latn', fmtEn)).toBe('Nov 29, 2026')
+    // The locale picks the month names; the screen passes the app's own helper.
+    expect(dateCellText({ start: '2026-11-29', hasTime: false }, 'ar', 'latn')).toMatch(
+      /[\u0600-\u06FF]/,
+    )
+    // Digits follow the numeral preference when one is given.
+    expect(dateCellText({ start: '2026-11-29', hasTime: false }, 'en', 'arab')).toMatch(/[٠-٩]/)
+  })
+  it('keeps the stored wall clock for timed values and ranges', () => {
+    expect(
+      dateCellText({ start: '2026-11-29', end: '2026-12-01', hasTime: false }, 'en', 'latn'),
+    ).toBe('Nov 29, 2026 / Dec 1, 2026')
+    // A zone names the clock the value is in; nothing shifts with the viewer.
+    expect(
+      dateCellText(
+        { start: '2026-11-29T09:05:00+02:00', hasTime: true, tz: 'Africa/Cairo' },
+        'en',
+        'latn',
+      ),
+    ).toMatch(/Nov 29, 2026.*09:05/)
+    // Without a zone the offset's own clock is the one that was stored.
+    expect(
+      dateCellText({ start: '2026-11-29T23:30:00+05:00', hasTime: true }, 'en', 'latn'),
+    ).toMatch(/Nov 29, 2026.*11:30/)
+  })
+  it('leaves the stored text alone when a value cannot be read', () => {
+    expect(dateCellText({ start: 'not-a-date', hasTime: false }, 'en', 'latn')).toBe('not-a-date')
+    // Data paths keep the stored value: search, grouping and CSV call cellText without a formatter.
+    const row = {
+      title: 'when',
+      values: { '00000000000000000000000001': { start: '2026-11-29', hasTime: false } },
+    } as unknown as DatabaseRow
+    expect(cellText(row, p('date'), 'en')).toBe('2026-11-29')
+    expect(cellText(row, p('date'), 'en', 'latn', () => 'FMT')).toBe('FMT')
   })
   it('applies the numeral preference to cell numbers when one is given', () => {
     const row = {

@@ -33,6 +33,9 @@ export function DatabaseList({
 }) {
   const locale = useStoredSetting<string>('language.locale'),
     fmt = useAppFormatters(),
+    // Database dates read Gregorian whatever calendar the rest of the app uses.
+    cellDate = (date: Date, options?: Intl.DateTimeFormatOptions) =>
+      fmt.date(date, { calendar: 'gregory', ...options }),
     { t } = createTranslator(locale),
     settings = view.config.list ?? defaultListPresentation(database),
     title = database.properties.find((p) => p.type === 'title' && p.deletedAt === null)!,
@@ -100,7 +103,7 @@ export function DatabaseList({
                           {p.name}
                         </dt>
                         <dd className="break-words text-sm" dir="auto">
-                          {cellText(row, p, locale, fmt.numerals) ||
+                          {cellText(row, p, locale, fmt.numerals, cellDate) ||
                             t('database.presentation.noValue')}
                         </dd>
                       </div>

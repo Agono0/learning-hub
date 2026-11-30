@@ -56,6 +56,9 @@ export function DatabaseTable({
   const [dragTarget, setDragTarget] = useState<GridAnchor | null>(null)
   const locale = useStoredSetting<string>('language.locale'),
     fmt = useAppFormatters(),
+    // Database dates read Gregorian whatever calendar the rest of the app uses.
+    cellDate = (date: Date, options?: Intl.DateTimeFormatOptions) =>
+      fmt.date(date, { calendar: 'gregory', ...options }),
     { t } = createTranslator(locale)
   const settings = view.config.table ?? defaultTablePresentation(),
     columns = presentationColumns(database, view.config),
@@ -302,7 +305,7 @@ export function DatabaseTable({
                         )}
                         {settings.wrapCells && p.type !== 'title' && (
                           <p className="mb-2 whitespace-pre-wrap break-words" dir="auto">
-                            {cellText(row, p, locale, fmt.numerals)}
+                            {cellText(row, p, locale, fmt.numerals, cellDate)}
                           </p>
                         )}
                         <DatabaseCellEditor
