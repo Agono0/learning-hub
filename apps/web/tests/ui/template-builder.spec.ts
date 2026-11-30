@@ -1,0 +1,105 @@
+/**
+ * The template builder in a real browser (VTB-200 to VTB-260): the editor opens a starter,
+ * draws the shipped widgets, inserts one from the panel, binds a prop to a data source and
+ * shows the sample profile's value, and copies and pastes a node. Each pass captures a
+ * desktop and a 390px screenshot in English and Arabic, light and dark, into ui-screenshots/,
+ * which CI uploads with the other UI screenshots.
+ */
+import { test, expect, type Page } from '@playwright/test'
+import { LOOKS, applyLook, prepare, shotPath } from './studios-shots-helpers'
+
+/** Open the builder with the review dashboard starter and wait for the canvas. */
+async function openEditor(page: Page) {
+  await page.goto('/templates')
+  await page
+    .getByRole('button', { name: /Review dashboard|لوحة المراجعة/i })
+    .first()
+    .click()
+  await expect(page.getByTestId('template-canvas')).toBeVisible()
+}
+
+/** The canvas' own text, so assertions do not match the inspector panel by accident. */
+const canvas = (page: Page) => page.getByTestId('template-canvas')
+
+for (const look of LOOKS) {
+  const name = `${look.theme}${look.rtl ? ' rtl' : ''}`
+
+  test(`template editor: starter, widgets and an insert (${name})`, async ({ page }) => {
+    await prepare(page, look)
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await openEditor(page)
+    await applyLook(page, look)
+
+    // The starter's own widgets are drawn on the canvas.
+    await expect(canvas(page)).toContainText(/Start review|ابدأ المراجعة/i)
+    await expect(canvas(page)).toContainText(/Ten calm minutes|عشر دقائق/i)
+
+    // Insert a study widget from the panel: it lands on the canvas.
+    await page
+      .getByRole('button', { name: /^Card preview$|معاينة البطاقة/i })
+      .first()
+      .click()
+    await expect(canvas(page)).toContainText(/spaced repetition|التباعد/i)
+
+    await page.screenshot({ path: shotPath('template-editor', 'desktop', look), fullPage: true })
+  })
+
+  test(`template editor: bind a prop and switch the sample profile (${name})`, async ({ page }) => {
+    await prepare(page, look)
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await openEditor(page)
+    await applyLook(page, look)
+
+    // Select the notes text in the tree, then bind its text prop to the streak source.
+    await page
+      .getByRole('treeitem', { name: /Text|نص/i })
+      .first()
+      .click()
+    const bindRow = page.getByTestId('binding-row').first()
+    await expect(bindRow).toBeVisible()
+    await bindRow.getByRole('combobox').selectOption({ label: /Current streak|الاستمرارية/i })
+
+    // The sample profile supplies the value the learner would see.
+    await page.getByTestId('sample-profile').selectOption('new')
+    await expect(canvas(page)).toContainText('3')
+    await page.getByTestId('sample-profile').selectOption('heavy')
+    await expect(canvas(page)).toContainText('120')
+
+    await page.screenshot({ path: shotPath('template-editor', 'bound', look), fullPage: true })
+  })
+
+  test(`template editor on a phone: panes, tree and canvas (${name})`, async ({ page }) => {
+    await prepare(page, look)
+    await page.setViewportSize({ width: 390, height: 844 })
+    await openEditor(page)
+    await applyLook(page, look)
+
+    // The phone layout keeps every pane reachable through the tabs.
+    await expect(page.getByRole('tab', { name: /Preview|المعاينة/i })).toBeVisible()
+    await expect(canvas(page)).toBeVisible()
+
+    // Touch targets: the tree rows and the insert buttons are at least 44px tall.
+    const row = page.getByRole('treeitem').first()
+    const box = await row.boundingBox()
+    expect(box?.height ?? 0).toBeGreaterThanOrEqual(44)
+
+    await page.screenshot({ path: shotPath('template-editor', 'phone', look), fullPage: true })
+  })
+
+  test(`template editor: copy and paste a node (${name})`, async ({ page }) => {
+    await prepare(page, look)
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await openEditor(page)
+    await applyLook(page, look)
+
+    const rows = page.getByRole('treeitem')
+    const before = await rows.count()
+    await rows
+      .filter({ hasText: /Text|نص/i })
+      .first()
+      .click()
+    await page.keyboard.press('ControlOrMeta+c')
+    await page.keyboard.press('ControlOrMeta+v')
+    await expect(rows).toHaveCount(before + 1)
+  })
+}

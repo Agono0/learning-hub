@@ -327,7 +327,7 @@ export function TemplateEditor({
   const bpId = activeBreakpointId(state.doc, width)
   const rows = useMemo(() => flattenPage(state.doc), [state.doc])
   // A big page renders only the visible slice of the tree (VTB-230 rule 5).
-  const ROW_H = 32
+  const ROW_H = 44
   const windowed = rows.length > 300
   const wind = useWindowedList({ itemCount: rows.length, rowHeight: ROW_H, height: 480 })
   useEffect(() => {
@@ -564,7 +564,7 @@ export function TemplateEditor({
                   setMoreSelected([])
                 }}
                 style={{ paddingInlineStart: 8 + r.depth * 14 }}
-                className={`flex w-full items-center gap-2 rounded-xl py-1.5 pe-2 text-start text-sm transition-colors duration-150 motion-reduce:transition-none ${
+                className={`flex min-h-11 w-full items-center gap-2 rounded-xl py-1.5 pe-2 text-start text-sm transition-colors duration-150 motion-reduce:transition-none ${
                   sel ? 'bg-(--ac-deep)/30 text-strong' : 'hover:bg-(--hub-panel-2)'
                 }`}
               >

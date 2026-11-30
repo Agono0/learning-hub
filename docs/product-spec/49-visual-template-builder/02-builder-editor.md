@@ -227,6 +227,7 @@ Repo checked at branch head `docs/product-spec-1`. Template: `../00-entry-templa
   - [ ] All editor actions reachable by touch.
   - [ ] Keyboard never hides the edited node.
 - **Test plan:** Playwright with a phone viewport, manual script on an Android device (not run here).
+- **As built:** tree rows and insert controls carry a 44px minimum touch height (`min-h-11`, and the window row height matches), the phone layout keeps every pane reachable through the tabs, and `apps/web/tests/ui/template-builder.spec.ts` drives the editor at 1440 and 390 px in English and Arabic, light and dark, asserting the 44px row height and capturing `ui-screenshots/` evidence. Long press, drag handle, two-finger pan and keyboard-open scrolling are still open; both acceptance boxes stay unticked until the CI run passes and the screenshots are inspected.
 - **Sources:** our design. Relates to `../16-mobile-native-accessibility/`.
 - **Baseline:** `[ ]`.
 - **Arabic and RTL:** Sheets slide in from the inline-end edge.
