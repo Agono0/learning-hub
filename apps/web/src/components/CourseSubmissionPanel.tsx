@@ -255,6 +255,7 @@ export function CourseSubmissionPanel({
             </Button>
           </form>
           {found ? <ReceiptCard receipt={found} t={t} /> : null}
+          <VersionList versions={versions} t={t} />
         </>
       )}
     </Panel>
