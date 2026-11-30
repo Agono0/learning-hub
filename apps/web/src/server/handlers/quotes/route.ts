@@ -1,6 +1,8 @@
 import { z } from 'zod'
+import { QUOTE_CONTEXT_MAX, QUOTE_TAGS_MAX, normaliseQuoteTags } from '@learning-hub/core'
 import {
   createQuote,
+  findDuplicateQuote,
   getDailyQuote,
   getRandomQuote,
   listQuotes,
@@ -8,13 +10,22 @@ import {
   type QuoteLike,
   type QuoteRow,
 } from '@learning-hub/db'
-import { readJson, withRoute } from '@/lib/api'
+import { ApiError, readJson, withRoute } from '@/lib/api'
 
 const createQuoteSchema = z.object({
   text: z.string().trim().min(3, 'Quote text and author are required.'),
   author: z.string().trim().min(2, 'Quote text and author are required.'),
-  context: z.string().optional(),
-  tags: z.array(z.string()).max(6).optional(),
+  context: z
+    .string()
+    .max(QUOTE_CONTEXT_MAX, `Context is at most ${QUOTE_CONTEXT_MAX} characters.`)
+    .optional(),
+  // Tags are trimmed, lowercased and de-duplicated on write (QTS-202), so the cap counts what is stored.
+  tags: z
+    .array(z.string())
+    .transform((t) => normaliseQuoteTags(t))
+    .pipe(z.array(z.string()).max(QUOTE_TAGS_MAX))
+    .optional(),
+  language: z.string().trim().min(2).max(8).optional(),
 })
 
 const favoriteQuoteSchema = z.object({
@@ -28,27 +39,42 @@ export async function GET(req: Request) {
   const mode = url.searchParams.get('mode') ?? 'daily'
   const tag = url.searchParams.get('tag')
   const q = url.searchParams.get('q')?.toLowerCase()
+  const language = url.searchParams.get('lang')
+  const dateParam = url.searchParams.get('date')
+  // The browser sends its own local day so the pick follows the user's day, not the server's (QTS-506).
+  if (dateParam !== null && !/^\d{4}-\d{2}-\d{2}$/.test(dateParam)) {
+    return Response.json({ error: 'date must be YYYY-MM-DD' }, { status: 400 })
+  }
 
   if (mode === 'daily') {
-    const { quote, date, filtered } = getDailyQuote({ tag, search: q })
+    const { quote, date, filtered } = getDailyQuote({
+      tag,
+      search: q,
+      language,
+      date: dateParam ?? undefined,
+    })
     return Response.json({ quote, date, filtered })
   }
   if (mode === 'random') {
-    const quote = getRandomQuote({ tag, search: q })
+    const quote = getRandomQuote({ tag, search: q, language })
     return Response.json({ quote })
   }
-  const { quotes, total } = listQuotes({ tag, search: q })
+  const { quotes, total } = listQuotes({ tag, search: q, language })
   return Response.json({ quotes, total })
 }
 
 /** POST /api/quotes { text, author, context?, tags? } — add a user quote. */
 export const POST = withRoute(async (req: Request) => {
   const body = await readJson(req, createQuoteSchema)
+  if (findDuplicateQuote(body.text, body.author)) {
+    throw new ApiError(409, 'That quote is already in your library.')
+  }
   const row = createQuote({
     text: body.text,
     author: body.author,
     context: body.context,
     tags: body.tags,
+    language: body.language,
   })
   return Response.json({ quote: row }, { status: 201 })
 })
