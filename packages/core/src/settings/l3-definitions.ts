@@ -1,0 +1,194 @@
+/**
+ * Settings added by lane L3 (spec 13): calendar and region (CAL-001 to
+ * CAL-004, SET-036, SET-037) and appearance (SET-021 to SET-027).
+ *
+ * Declared here and spread onto the registry at its tail so the registry
+ * file stays a one-line edit for this lane. Everything the UI shows comes
+ * from these declarations: label and description keys, option lists, the
+ * default and the scope.
+ *
+ * Choices worth knowing:
+ * - "auto" is a real value for week start, weekend, date and time format. It
+ *   means "follow the locale", so a fresh install never needs a hard-coded
+ *   Arabic or English default.
+ * - Account scope for things a person would want on every device (time zone
+ *   is the one exception that is device-flavoured, but the spec keeps it
+ *   with the account and asks before moving it on travel).
+ * - Device scope for what depends on the screen in front of you: editor
+ *   width, motion, transparency and contrast (SET-004).
+ * - The theme (SET-020) and accent (SET-023) already live in the palette
+ *   system (`ThemeSync`, `lh-palette`) and are not duplicated here.
+ */
+import type { SettingDef } from './registry'
+
+/** Option catalog key: `<label key without .label>.option.<value>`. */
+export function optionKey(def: Pick<SettingDef, 'labelKey'>, option: string): string {
+  return `${def.labelKey.replace(/\.label$/, '')}.option.${option}`
+}
+
+export const L3_SETTING_DEFS: readonly SettingDef[] = [
+  {
+    id: 'calendar.week-start',
+    section: 'language',
+    labelKey: 'settings.calendar.weekStart.label',
+    descriptionKey: 'settings.calendar.weekStart.description',
+    type: 'enum',
+    options: ['auto', 'sat', 'sun', 'mon'],
+    default: 'auto',
+    scope: 'account',
+    apply: 'live',
+    keywords: { en: ['monday', 'sunday', 'saturday', 'first day'], ar: ['بداية الأسبوع', 'السبت'] },
+  },
+  {
+    id: 'calendar.weekend-auto',
+    section: 'language',
+    labelKey: 'settings.calendar.weekendAuto.label',
+    descriptionKey: 'settings.calendar.weekendAuto.description',
+    type: 'boolean',
+    default: true,
+    scope: 'account',
+    apply: 'live',
+  },
+  {
+    id: 'calendar.weekend',
+    section: 'language',
+    labelKey: 'settings.calendar.weekend.label',
+    descriptionKey: 'settings.calendar.weekend.description',
+    type: 'string-list',
+    default: ['sat', 'sun'],
+    scope: 'account',
+    apply: 'live',
+    keywords: { en: ['rest days', 'friday'], ar: ['عطلة', 'الجمعة'] },
+  },
+  {
+    id: 'calendar.timezone',
+    section: 'language',
+    labelKey: 'settings.calendar.timezone.label',
+    descriptionKey: 'settings.calendar.timezone.description',
+    type: 'string',
+    // Empty means "follow this device". A stored id that stops being valid also reads as the device zone.
+    default: '',
+    scope: 'account',
+    apply: 'live',
+    keywords: { en: ['time zone', 'timezone', 'travel'], ar: ['المنطقة الزمنية', 'سفر'] },
+  },
+  {
+    id: 'calendar.day-start-hour',
+    section: 'study',
+    labelKey: 'settings.calendar.dayStart.label',
+    descriptionKey: 'settings.calendar.dayStart.description',
+    type: 'number',
+    default: 0,
+    min: 0,
+    max: 6,
+    scope: 'account',
+    apply: 'live',
+    keywords: { en: ['night owl', 'late night', 'midnight'], ar: ['سهر', 'منتصف الليل'] },
+  },
+  {
+    id: 'calendar.hijri',
+    section: 'language',
+    labelKey: 'settings.calendar.hijri.label',
+    descriptionKey: 'settings.calendar.hijri.description',
+    type: 'enum',
+    options: ['off', 'umalqura', 'civil', 'tbla'],
+    default: 'off',
+    scope: 'account',
+    apply: 'live',
+    keywords: { en: ['islamic', 'umm al-qura', 'ramadan'], ar: ['هجري', 'أم القرى', 'رمضان'] },
+  },
+  {
+    id: 'calendar.date-format',
+    section: 'language',
+    labelKey: 'settings.calendar.dateFormat.label',
+    descriptionKey: 'settings.calendar.dateFormat.description',
+    type: 'enum',
+    options: ['auto', 'dmy', 'mdy', 'ymd'],
+    default: 'auto',
+    scope: 'account',
+    apply: 'live',
+  },
+  {
+    id: 'calendar.time-format',
+    section: 'language',
+    labelKey: 'settings.calendar.timeFormat.label',
+    descriptionKey: 'settings.calendar.timeFormat.description',
+    type: 'enum',
+    options: ['auto', '12h', '24h'],
+    default: 'auto',
+    scope: 'account',
+    apply: 'live',
+  },
+  {
+    id: 'appearance.font-scale',
+    section: 'appearance',
+    labelKey: 'settings.appearance.fontScale.label',
+    descriptionKey: 'settings.appearance.fontScale.description',
+    type: 'enum',
+    options: ['small', 'default', 'large', 'xlarge'],
+    default: 'default',
+    scope: 'account',
+    apply: 'live',
+    keywords: { en: ['text size', 'zoom', 'bigger'], ar: ['حجم الخط', 'تكبير'] },
+  },
+  {
+    id: 'appearance.editor-width',
+    section: 'appearance',
+    labelKey: 'settings.appearance.editorWidth.label',
+    descriptionKey: 'settings.appearance.editorWidth.description',
+    type: 'enum',
+    options: ['narrow', 'default', 'wide', 'full'],
+    default: 'default',
+    scope: 'device',
+    apply: 'live',
+    keywords: { en: ['line length', 'page width'], ar: ['عرض المحرر'] },
+  },
+  {
+    id: 'appearance.reduced-motion',
+    section: 'appearance',
+    labelKey: 'settings.appearance.reducedMotion.label',
+    descriptionKey: 'settings.appearance.reducedMotion.description',
+    type: 'enum',
+    options: ['system', 'reduce', 'allow'],
+    default: 'system',
+    scope: 'device',
+    apply: 'live',
+    keywords: { en: ['animation', 'motion sickness'], ar: ['حركة', 'رسوم متحركة'] },
+  },
+  {
+    id: 'appearance.reduced-transparency',
+    section: 'appearance',
+    labelKey: 'settings.appearance.reducedTransparency.label',
+    descriptionKey: 'settings.appearance.reducedTransparency.description',
+    type: 'enum',
+    options: ['system', 'on', 'off'],
+    default: 'system',
+    scope: 'device',
+    apply: 'live',
+    keywords: { en: ['blur', 'glass', 'solid'], ar: ['شفافية', 'ضبابية'] },
+  },
+  {
+    id: 'appearance.increased-contrast',
+    section: 'appearance',
+    labelKey: 'settings.appearance.increasedContrast.label',
+    descriptionKey: 'settings.appearance.increasedContrast.description',
+    type: 'enum',
+    options: ['system', 'on', 'off'],
+    default: 'system',
+    scope: 'device',
+    apply: 'live',
+    keywords: { en: ['high contrast', 'low vision'], ar: ['تباين عالٍ', 'ضعف البصر'] },
+  },
+  {
+    id: 'appearance.landing-page',
+    section: 'appearance',
+    labelKey: 'settings.appearance.landingPage.label',
+    descriptionKey: 'settings.appearance.landingPage.description',
+    type: 'enum',
+    options: ['today', 'planner', 'last_visited'],
+    default: 'today',
+    scope: 'account',
+    apply: 'reload',
+    keywords: { en: ['home', 'start page', 'open on'], ar: ['الصفحة الرئيسية', 'بداية'] },
+  },
+]
