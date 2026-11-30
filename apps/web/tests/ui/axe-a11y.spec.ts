@@ -35,18 +35,20 @@ async function settle(page: Page, theme: 'light' | 'dark') {
   // settings page). Waiting for every running animation to finish measures the resting page.
   // Only finite animations are awaited: a looping one (a spinner) never finishes and would hang
   // the wait. A delayed transition is still pending in getAnimations(), so it is covered. The
-  // race caps the wait at 3s so a stuck animation fails axe on real colours, not on a timeout.
-  await page.evaluate(() =>
-    Promise.race([
-      Promise.all(
-        document
-          .getAnimations()
-          .filter((a) => a.effect?.getComputedTiming().endTime !== Infinity)
-          .map((a) => a.finished.catch(() => undefined)),
-      ),
+  // wait is bounded at 3s; if it is reached while finite animations are still running the page
+  // is not at rest, so the test fails with their names instead of sampling a half-faded page.
+  const stillRunning = await page.evaluate(async () => {
+    const finite = () =>
+      document.getAnimations().filter((a) => a.effect?.getComputedTiming().endTime !== Infinity)
+    await Promise.race([
+      Promise.all(finite().map((a) => a.finished.catch(() => undefined))),
       new Promise((resolve) => setTimeout(resolve, 3000)),
-    ]),
-  )
+    ])
+    return finite()
+      .filter((a) => a.playState === 'running' || a.pending)
+      .map((a) => (a as CSSTransition).transitionProperty ?? a.id ?? 'animation')
+  })
+  expect(stillRunning, 'animations still running after 3s, page not at rest').toEqual([])
 }
 
 for (const [name, path] of PAGES) {
