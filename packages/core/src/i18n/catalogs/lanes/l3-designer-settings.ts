@@ -189,6 +189,7 @@ export const en: Record<string, string> = {
   'ambient.import.reason.motion': 'Motion is removed because you asked for reduced motion.',
   'ambient.import.reason.links': 'Contains a link. Shown as text, never opened.',
   'ambient.import.reason.pack': 'Needs a sound you do not have. That sound stays off.',
+  "settings.calendar.timezone.followDevice": "Follow this device ({zone})",
 }
 
 export const ar: Record<string, string> = {
@@ -371,4 +372,5 @@ export const ar: Record<string, string> = {
   'ambient.import.reason.motion': 'أُزيلت الحركة لأنك طلبت تقليلها.',
   'ambient.import.reason.links': 'يحتوي على رابط. يظهر كنص ولا يُفتح.',
   'ambient.import.reason.pack': 'يحتاج صوتًا غير متوفر لديك. يبقى هذا الصوت متوقفًا.',
+  "settings.calendar.timezone.followDevice": "اتباع هذا الجهاز ({zone})",
 }
