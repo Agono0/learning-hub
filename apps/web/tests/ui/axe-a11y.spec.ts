@@ -29,6 +29,13 @@ async function settle(page: Page, theme: 'light' | 'dark') {
   await page.evaluate((t) => document.documentElement.classList.toggle('dark', t === 'dark'), theme)
   // The page fade and the shapes finish in well under this.
   await page.waitForTimeout(400)
+  // Colour transitions started by the theme switch must be over before axe samples colours. On a
+  // busy runner they can still be mid-flight after the fixed wait, and axe then measures a blend
+  // of the dark and light palettes that belongs to neither theme (seen as 1.1 to 1.25:1 on the
+  // settings page). Waiting for every running animation to finish measures the resting page.
+  await page.evaluate(() =>
+    Promise.all(document.getAnimations().map((a) => a.finished.catch(() => undefined))),
+  )
 }
 
 for (const [name, path] of PAGES) {
