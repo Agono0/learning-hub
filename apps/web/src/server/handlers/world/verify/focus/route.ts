@@ -7,7 +7,7 @@ import { getCoinBalance, recordCoinTransaction } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
 
 const verifyFocusSchema = z.object({
-  plannedMinutes: z.number().int().positive(),
+  plannedMinutes: z.number().int().min(1).max(600),
   actualSeconds: z.number().int().positive(),
   heartbeatsCount: z.number().int().nonnegative(),
   completedWithoutExit: z.boolean(),

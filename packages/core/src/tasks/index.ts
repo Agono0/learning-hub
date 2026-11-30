@@ -21,7 +21,6 @@ import {
   nonNegativeMs,
   positiveId,
   taskPrioritySchema,
-  timestampSchema,
   type TaskItem,
 } from './shared'
 
@@ -403,3 +402,4 @@ export * from './shortcuts'
 
 // Work context totals + tracked title (S3-43) — one entry for hosts.
 export * from './work-context'
+export * from './natural-dates'

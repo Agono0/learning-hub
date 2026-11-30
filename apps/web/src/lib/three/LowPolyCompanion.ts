@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { parseHexColor } from '@learning-hub/core/world'
+import { companionPalette } from './companion-palette'
 
 export interface CompanionOptions {
   companionId: string
@@ -62,10 +63,13 @@ export function createLowPolyCompanion(options: CompanionOptions): CompanionInst
   const body = new THREE.Group()
   root.add(body)
 
-  const bodyColor = parseHexColor(options.bodyColor ?? '#8d6e63', 0x8d6e63)
-  const bellyColor = parseHexColor(options.bellyColor ?? '#efebe9', 0xefebe9)
-  const emissive = options.emissive
-    ? { color: parseHexColor(options.emissive, 0x86efac), intensity: 0.5 }
+  // Explicit options win; otherwise the catalog's palette for this animal.
+  const palette = companionPalette(options.companionId)
+  const bodyColor = parseHexColor(options.bodyColor ?? palette.bodyColor, 0x8d6e63)
+  const bellyColor = parseHexColor(options.bellyColor ?? palette.bellyColor, 0xefebe9)
+  const emissiveHex = options.emissive ?? palette.emissive
+  const emissive = emissiveHex
+    ? { color: parseHexColor(emissiveHex, 0x86efac), intensity: 0.5 }
     : undefined
 
   const furMat = mat(bodyColor, emissive)
