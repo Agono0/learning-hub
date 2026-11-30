@@ -1779,6 +1779,9 @@ describe('max focus mode (milestone 6)', () => {
 describe('analytics hour-of-day accuracy (chronotype)', () => {
   it('GET ?tzOffset=0 buckets revlog rows by UTC hour: 10-review hour reports pct, sparse hours null', async () => {
     // 10 reviews in hour 09 UTC (9 Good + 1 Again → 90%), 3 in hour 21 (<10 → null)
+    // Earlier tests leave a review at the current clock hour (the coin minting test stamps now()),
+    // so this test clears the table it buckets instead of depending on when the suite runs.
+    M.db.db.delete(M.db.revlog).run()
     const rows = [
       ...Array.from({ length: 10 }, (_, i) => ({
         at: `2026-11-04T09:${String(i * 6).padStart(2, '0')}:00Z`,
@@ -1821,6 +1824,7 @@ describe('analytics hour-of-day accuracy (chronotype)', () => {
 
   it('honors the client tzOffset: 10 reviews at 13:xxZ land in local hour 14 at UTC+1', async () => {
     // tzOffset=-60 (getTimezoneOffset semantics: UTC+1) → 13:xxZ is 14:xx local
+    M.db.db.delete(M.db.revlog).run()
     M.db.db
       .insert(M.db.revlog)
       .values(

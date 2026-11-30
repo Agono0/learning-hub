@@ -625,7 +625,7 @@ export function MemoryPalace3DStudio({
           <select
             value={archetype}
             onChange={(e) => handleSwitchArchetype(e.target.value as EnvironmentArchetype)}
-            className="rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-slate-200 outline-none"
+            className="rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-slate-200 outline-none focus-visible:ring-2 focus-visible:ring-(--ac-strong)"
           >
             <option value="roman_villa" className="bg-slate-900">
               Roman Villa
