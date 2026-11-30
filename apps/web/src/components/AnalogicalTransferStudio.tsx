@@ -14,6 +14,7 @@
 import React, { useMemo, useState } from 'react'
 import {
   AnalogicalTransferSession,
+  ANALOGY_PASS_SYSTEMATICITY,
   AnalogicalTransferSuite,
   CALIBRATED_ANALOGICAL_SUITES,
   exportAnalogicalToFSRSCards,
@@ -124,7 +125,7 @@ export function AnalogicalTransferStudio({
     session.setSchemaText(schemaText)
     const telemetry = session.evaluateCurrentMapping()
 
-    if (telemetry && telemetry.systematicityScore >= 75) {
+    if (telemetry && telemetry.systematicityScore >= ANALOGY_PASS_SYSTEMATICITY) {
       hapticMedium()
       playStudioAudio(659.25, 0.25, 'sine') // E5 chime
     } else {
@@ -539,7 +540,13 @@ export function AnalogicalTransferStudio({
               <div className="mt-5 rounded-xl border border-slate-800 bg-slate-950/80 p-4 animate-fade-in">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-slate-200">Gentner Evaluation:</span>
-                  <Badge tone={currentTelemetry.systematicityScore >= 80 ? 'success' : 'warning'}>
+                  <Badge
+                    tone={
+                      currentTelemetry.systematicityScore >= ANALOGY_PASS_SYSTEMATICITY
+                        ? 'success'
+                        : 'warning'
+                    }
+                  >
                     Systematicity: {currentTelemetry.systematicityScore}/100
                   </Badge>
                 </div>

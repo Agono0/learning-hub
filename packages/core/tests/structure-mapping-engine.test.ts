@@ -5,6 +5,8 @@
 
 import { describe, expect, it } from 'vitest'
 import {
+  ANALOGY_PASS_SYSTEMATICITY,
+  ANALOGY_STRONG_SYSTEMATICITY,
   AnalogicalTransferSession,
   CALIBRATED_ANALOGICAL_SUITES,
   evaluateStructureMappingAttempt,
@@ -158,3 +160,41 @@ function attemptWithFallback(partial: {
 }) {
   return partial
 }
+
+describe('APT-302 repeated pairs and APT-306 pass marks', () => {
+  it('a repeated correct pair does not push accuracy or systematicity past their ranges', () => {
+    const suite = CALIBRATED_ANALOGICAL_SUITES.convergence_radiation_oncology!
+    const base = suite.baseAnalogs[0]!
+    const pair = { baseEntityId: 'ent_fortress', targetEntityId: 'ent_tumor' }
+    const t = evaluateStructureMappingAttempt(suite, {
+      suiteId: suite.suiteId,
+      selectedBaseAnalogId: base.id,
+      entityMappings: [pair, pair, pair, pair],
+      predicateMappings: [
+        { basePredicateId: 'pred_army_1', targetPredicateId: 'pred_rad_1' },
+        { basePredicateId: 'pred_army_2', targetPredicateId: 'pred_rad_2' },
+      ],
+      articulatedConvergenceSchema: '',
+    })
+    expect(t.entityAlignmentAccuracy).toBeLessThanOrEqual(1)
+    expect(t.systematicityScore).toBeLessThanOrEqual(100)
+    expect(t.fsrsStabilityBonus).toBeLessThanOrEqual(2.5)
+  })
+
+  it('a repeated wrong entry is reported once', () => {
+    const suite = CALIBRATED_ANALOGICAL_SUITES.convergence_radiation_oncology!
+    const wrong = { baseEntityId: 'ent_fortress', targetEntityId: 'ent_healthy_tissue' }
+    const t = evaluateStructureMappingAttempt(suite, {
+      suiteId: suite.suiteId,
+      selectedBaseAnalogId: suite.baseAnalogs[0]!.id,
+      entityMappings: [wrong, wrong],
+      predicateMappings: [],
+      articulatedConvergenceSchema: '',
+    })
+    expect(t.misalignedEntities).toEqual(['ent_fortress'])
+  })
+
+  it('the strong mark is above the pass mark', () => {
+    expect(ANALOGY_STRONG_SYSTEMATICITY).toBeGreaterThan(ANALOGY_PASS_SYSTEMATICITY)
+  })
+})
