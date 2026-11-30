@@ -1,25 +1,15 @@
 /**
  * Planner close-out card (19/PLN-134) and catch-up card (19/PLN-135): real interactions plus a screenshot per
- * look (light, dark, English, Arabic RTL). Day snapshots are seeded in localStorage relative to the browser's
- * own UTC date, and the planning zone is pinned to UTC so the seeded days line up with the server rule.
+ * look (light, dark, English, Arabic RTL). The study day ledger and the study plan responses are mocked relative to the
+ * browser's own UTC date, and the planning zone is pinned to UTC so the days line up with the server rule.
  * Needs the web server and a database (CI only, not run locally for this change).
  */
 import { test, expect, type Page } from '@playwright/test'
 import { LOOKS, applyLook, fitsViewport, prepare, shotPath } from './studios-shots-helpers'
 
 /** Four missed days ending yesterday: planned 60, nothing done, so both cards qualify to show. */
-async function seed(page: Page) {
+async function seed(page: Page, posts: Record<string, unknown>[] = []) {
   await page.addInitScript(() => {
-    const day = (back: number) =>
-      new Date(Date.now() - back * 86_400_000).toISOString().slice(0, 10)
-    const snaps = [1, 2, 3, 4].map((b) => ({
-      dayKey: day(b),
-      plannedMinutes: 60,
-      doneMinutes: 0,
-      reviewsDone: 0,
-    }))
-    window.localStorage.setItem('lh.planner.daySnapshots.v1', JSON.stringify(snaps))
-    window.localStorage.removeItem('lh.planner.closeOuts.v1')
     window.localStorage.removeItem('lh.planner.catchUpOffer.v1')
     window.localStorage.setItem('calendar.timezone', JSON.stringify('UTC'))
     window.localStorage.setItem('calendar.day-start-hour', JSON.stringify(0))
@@ -40,20 +30,40 @@ async function seed(page: Page) {
         savedPlan: { weeks: 4, weeklyMinutes: 180, restDay: 0, blocks },
         savedWeeklyMinutes: 180,
         savedRestDay: 0,
-        todayTarget: body.todayTarget ?? { totalMinutes: 60, items: [] },
       },
     })
   })
-  // Server totals: nothing done on any of the seeded days.
+  // Server ledger: four finished days planned 60 with nothing done, no close-out yet. POSTs are recorded.
+  let closed = false
   await page.route('**/api/study-days**', (route) => {
+    const req = route.request()
+    if (req.method() === 'POST') {
+      const body = req.postDataJSON() as Record<string, unknown>
+      posts.push(body)
+      if (body.status) closed = true
+      return route.fulfill({ json: { ok: true, closed: !!body.status, written: true } })
+    }
     const day = (back: number) =>
       new Date(Date.now() - back * 86_400_000).toISOString().slice(0, 10)
-    const days = Array.from({ length: 14 }, (_, i) => ({
-      day: day(13 - i),
-      focusMinutes: 0,
-      reviews: 0,
+    const snapshots = [4, 3, 2, 1, 0].map((b) => ({
+      dayKey: day(b),
+      plannedMinutes: 60,
+      doneMinutes: 0,
+      reviewsDone: 0,
     }))
-    return route.fulfill({ json: { zone: 'UTC', dayStartHour: 0, today: day(0), days } })
+    const records = closed
+      ? [{ dayKey: day(1), status: 'skipped', promptId: 'x', at: new Date().toISOString() }]
+      : []
+    return route.fulfill({
+      json: {
+        zone: 'UTC',
+        dayStartHour: 0,
+        today: day(0),
+        trackingSince: day(4),
+        snapshots,
+        records,
+      },
+    })
   })
 }
 
@@ -76,17 +86,20 @@ for (const look of LOOKS) {
   })
 }
 
-test('close-out card: skipping hides it and stores only the skip', async ({ page }) => {
+test('close-out card: skipping posts only the skip and hides the card', async ({ page }) => {
   await prepare(page, { theme: 'light', rtl: false })
-  await seed(page)
+  const posts: Record<string, unknown>[] = []
+  await seed(page, posts)
   await page.goto('/planner')
   const card = page.getByRole('region', { name: /close out/i })
   await expect(card).toBeVisible()
   await card.getByRole('button', { name: /skip/i }).click()
   await expect(card).toBeHidden()
-  const stored = await page.evaluate(() => window.localStorage.getItem('lh.planner.closeOuts.v1'))
-  expect(stored).toContain('skipped')
-  expect(stored).not.toContain('answer')
+  const skip = posts.find((p) => p.status === 'skipped')
+  expect(skip).toBeTruthy()
+  expect(skip?.answer).toBeUndefined()
+  // The numbers are never sent by the client; the server recomputes them.
+  expect(skip).not.toHaveProperty('plannedMinutes')
 })
 
 test('catch-up card: raising capacity changes the date, keeping hides it', async ({ page }) => {

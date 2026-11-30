@@ -134,7 +134,7 @@ export default function PlannerPage() {
         </ClayIn>
       )}
 
-      <CloseOutCard plannedMinutes={data?.todayTarget?.totalMinutes} />
+      <CloseOutCard />
 
       <CatchUpCard
         blocks={data?.savedPlan?.blocks}

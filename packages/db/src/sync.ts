@@ -276,6 +276,8 @@ export function computeRecordNaturalKey(
       return `name:${str(row['name'])}:created:${str(row['created_at'])}`
     case 'habit_logs':
       return `habit:${str(row['habit_id'])}:date:${str(row['date'])}`
+    case 'study_days':
+      return `day:${str(row['day'])}`
     case 'journal_entries':
       return `date:${str(row['date'])}:type:${str(row['type'])}`
     case 'quests':

@@ -1,41 +1,54 @@
 /**
- * GET /api/study-days?zone=<IANA>&dayStartHour=<0-23>&days=<1-60>
+ * /api/study-days (spec 19.4, PLN-134 and PLN-135).
  *
- * Per study day totals in the learner's planning zone: completed focus minutes and committed reviews (undone
- * reviews excluded). The UTC-day figure on /api/dashboard is wrong for a learner whose day does not start at
- * UTC midnight, so the planner close-out and catch-up read this instead. The caller sends its own
- * `calendar.timezone` and `calendar.day-start-hour` settings (same pattern as /api/curriculum/pace), the
- * rows are bucketed by the pure `totalsByStudyDay` rule in core, and every day in the window is returned,
- * with zeros for days with no work, so a missing day is a real zero and not an absent row. Read only.
+ * GET  ?zone=<IANA>&dayStartHour=<0-23>   the study day ledger: one snapshot per study day from when planning
+ *      started through today (planned, focus minutes done, reviews done) plus the close-out records.
+ * POST { zone, dayStartHour, day, status?, promptId?, answer? }   persist the day (synced, migration 186). With
+ *      no status it only stores the day's numbers; with `closed` or `skipped` it also records the close-out,
+ *      once per day, for a finished day only.
+ *
+ * The UTC-day figure on /api/dashboard is wrong for a learner whose day does not start at UTC midnight, so the
+ * focus minutes and reviews here are bucketed by the pure `totalsByStudyDay` rule in core in the caller's own
+ * `calendar.timezone` and `calendar.day-start-hour` (same pattern as /api/curriculum/pace). The numbers are
+ * always recomputed on the server; the client never sends minutes. A day the planner was never opened still
+ * counts, because planned minutes fall back to the saved weekly template (core `buildLedger`). Days before
+ * planning started are not invented. Nothing here moves a review date or edits the plan.
  */
 import { and, eq, gte, sql } from 'drizzle-orm'
 import { z } from 'zod'
-import { db, focusSessions } from '@learning-hub/db'
-import { addDayKeys, dayKeyInZone, isValidZone } from '@learning-hub/core/planning-zones/index'
+import {
+  db,
+  focusSessions,
+  getSavedStudyPlan,
+  studyDaysRepo,
+  type StudyDayRow,
+} from '@learning-hub/db'
+import { addDayKeys, isValidZone } from '@learning-hub/core/planning-zones/index'
 import { totalsByStudyDay, studyDayInZone } from '@learning-hub/core/planner/study-days'
-import { withRoute } from '@/lib/api'
+import { buildLedger } from '@learning-hub/core/planner/day-ledger'
+import { MAX_ANSWER_LENGTH } from '@learning-hub/core/planner/close-out'
+import { readJson, withRoute } from '@/lib/api'
 
-const querySchema = z.object({
+const WINDOW_DAYS = 60
+
+const zoneFields = {
   zone: z.string().min(1).max(64),
   dayStartHour: z.coerce.number().int().min(0).max(23).default(0),
-  days: z.coerce.number().int().min(1).max(60).default(14),
+}
+const querySchema = z.object(zoneFields)
+const postSchema = z.object({
+  ...zoneFields,
+  day: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  status: z.enum(['closed', 'skipped']).optional(),
+  promptId: z.string().min(1).max(64).optional(),
+  answer: z.string().max(MAX_ANSWER_LENGTH).optional(),
 })
 
-export const GET = withRoute(async (req: Request) => {
-  const parsed = querySchema.safeParse(Object.fromEntries(new URL(req.url).searchParams))
-  if (!parsed.success) {
-    return Response.json(
-      { error: parsed.error.issues[0]?.message ?? 'invalid query' },
-      { status: 400 },
-    )
-  }
-  const { zone, dayStartHour, days } = parsed.data
-  if (!isValidZone(zone)) return Response.json({ error: 'unknown time zone' }, { status: 400 })
-
-  const now = new Date()
-  const today = studyDayInZone(now, zone, dayStartHour)
-  const first = addDayKeys(today, -(days - 1))
-  // Read one extra day each side of the window in UTC, then bucket exactly in the zone below.
+/** Build the ledger for the caller's zone from the work tables, the stored rows and the saved plan. */
+async function ledgerFor(zone: string, dayStartHour: number) {
+  const today = studyDayInZone(new Date(), zone, dayStartHour)
+  const first = addDayKeys(today, -(WINDOW_DAYS - 1))
+  // Read two extra UTC days before the window, then bucket exactly in the zone.
   const since = new Date(Date.parse(`${first}T00:00:00Z`) - 2 * 86_400_000).toISOString()
 
   const focusRows = await db
@@ -47,28 +60,79 @@ export const GET = withRoute(async (req: Request) => {
     WHERE reviewed_at >= ${since}
       AND NOT EXISTS (SELECT 1 FROM revlog_undos u WHERE u.revlog_id = revlog.id)
   `)) as { at: string }[]
-
-  const focus = totalsByStudyDay(
+  const focusByDay = totalsByStudyDay(
     focusRows.map((r) => ({ at: r.at, amount: Number(r.minutes ?? 0) })),
     zone,
     dayStartHour,
   )
-  const reviews = totalsByStudyDay(
+  const reviewsByDay = totalsByStudyDay(
     reviewRows.map((r) => ({ at: r.at, amount: 1 })),
     zone,
     dayStartHour,
   )
 
-  const out: { day: string; focusMinutes: number; reviews: number }[] = []
-  for (let i = 0; i < days; i++) {
-    const day = addDayKeys(first, i)
-    out.push({ day, focusMinutes: Math.round(focus[day] ?? 0), reviews: reviews[day] ?? 0 })
-  }
-  return Response.json({
-    zone,
-    dayStartHour,
+  const stored: StudyDayRow[] = studyDaysRepo.listStudyDays(first)
+  const saved = getSavedStudyPlan()
+  const plan = saved?.plan as { blocks?: { day: number; minutes: number }[] } | undefined
+  const plannedByWeekday = Array.from({ length: 7 }, (_, d) =>
+    (plan?.blocks ?? []).filter((b) => b.day === d).reduce((a, b) => a + b.minutes, 0),
+  )
+  // Planning started when the plan was first saved or the first day row was written, whichever is earlier.
+  const starts = [
+    ...(saved ? [studyDayInZone(saved.createdAt, zone, dayStartHour)] : []),
+    ...(stored[0] ? [stored[0].day] : []),
+  ].sort()
+  const trackingSince = starts[0] ?? today
+
+  const ledger = buildLedger({
+    trackingSince,
     today,
-    days: out,
-    calendarDay: dayKeyInZone(now, zone),
+    stored,
+    focusByDay,
+    reviewsByDay,
+    plannedByWeekday,
+    restDay: saved?.restDay ?? null,
   })
+  return { today, trackingSince, ...ledger }
+}
+
+export const GET = withRoute(async (req: Request) => {
+  const parsed = querySchema.safeParse(Object.fromEntries(new URL(req.url).searchParams))
+  if (!parsed.success) {
+    return Response.json(
+      { error: parsed.error.issues[0]?.message ?? 'invalid query' },
+      { status: 400 },
+    )
+  }
+  const { zone, dayStartHour } = parsed.data
+  if (!isValidZone(zone)) return Response.json({ error: 'unknown time zone' }, { status: 400 })
+  return Response.json({ zone, dayStartHour, ...(await ledgerFor(zone, dayStartHour)) })
+})
+
+export const POST = withRoute(async (req: Request) => {
+  const body = await readJson(req, postSchema)
+  if (!isValidZone(body.zone)) return Response.json({ error: 'unknown time zone' }, { status: 400 })
+  const ledger = await ledgerFor(body.zone, body.dayStartHour)
+  const snap = ledger.snapshots.find((s) => s.dayKey === body.day)
+  if (!snap) return Response.json({ error: 'day is outside the tracked window' }, { status: 400 })
+  if (body.status && body.day >= ledger.today) {
+    return Response.json({ error: 'a study day closes only after it ends' }, { status: 400 })
+  }
+  const numbers = {
+    day: snap.dayKey,
+    plannedMinutes: snap.plannedMinutes,
+    doneMinutes: snap.doneMinutes,
+    reviewsDone: snap.reviewsDone,
+  }
+  if (!body.status) {
+    studyDaysRepo.upsertDayNumbers(numbers)
+    return Response.json({ ok: true, closed: false })
+  }
+  const { written } = studyDaysRepo.closeStudyDay({
+    ...numbers,
+    status: body.status,
+    promptId: body.promptId ?? 'none',
+    answer: body.answer,
+  })
+  return Response.json({ ok: true, closed: true, written })
 })

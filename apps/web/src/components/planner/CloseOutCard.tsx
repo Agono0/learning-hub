@@ -6,137 +6,41 @@
  * optional question. No score, no grade, no streak warning. Skipping keeps only the skip time. Nothing here
  * changes a review date or the plan.
  *
- * Done minutes and reviews come from GET /api/study-days, bucketed in the learner's zone. Persistence is on this device only (localStorage): the page snapshots today's numbers while it is open,
- * and the card reads yesterday's snapshot after the boundary. A day nobody opened the planner has no
- * snapshot, so it has no close-out. Both limits are stated in the PR. Storage is read in effects so the
- * server and first client render match.
+ * The ledger (planned, done, reviews per study day, and the records) comes from GET /api/study-days and the close-out
+ * is saved with POST, so it syncs between devices (migration 186). Minutes are bucketed in the learner zone on the
+ * server. The journal entry and per-block move actions are not built yet.
  */
-import React, { useEffect, useMemo, useState } from 'react'
-import { useQuery } from '@tanstack/react-query'
+import React, { useMemo, useState } from 'react'
 import { MoonStar } from 'lucide-react'
 import { createTranslator } from '@learning-hub/core'
 import {
   MAX_ANSWER_LENGTH,
-  mergeDaySnapshot,
   nextPrompt,
-  parseCloseOutRecords,
-  parseSnapshots,
   pendingCloseOut,
-  pruneSnapshots,
-  recordCloseOut,
   unfinishedMinutes,
-  type CloseOutRecord,
-  type DaySnapshot,
 } from '@learning-hub/core/planner/close-out'
-import { studyDayInZone } from '@learning-hub/core/planner/study-days'
-import { apiGet } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button, TextArea } from '@/ui'
+import { useStudyDays } from './use-study-days'
 
-const SNAP_KEY = 'lh.planner.daySnapshots.v1'
-const REC_KEY = 'lh.planner.closeOuts.v1'
-
-interface StudyDaysLite {
-  today: string
-  days: { day: string; focusMinutes: number; reviews: number }[]
-}
-
-/** The learner's planning zone: the L3 setting, else this browser's zone. Read in effects only. */
-function zoneOrLocal(setting: string | undefined): string {
-  return setting && setting.length > 0 ? setting : Intl.DateTimeFormat().resolvedOptions().timeZone
-}
-
-function read(key: string): unknown {
-  try {
-    const raw = window.localStorage.getItem(key)
-    return raw ? JSON.parse(raw) : null
-  } catch {
-    return null
-  }
-}
-function write(key: string, value: unknown): void {
-  try {
-    window.localStorage.setItem(key, JSON.stringify(value))
-  } catch {
-    // Storage full or blocked: the close-out just will not persist. Nothing else depends on it.
-  }
-}
-
-export function CloseOutCard({ plannedMinutes }: { plannedMinutes: number | undefined }) {
+export function CloseOutCard() {
   const locale = useStoredSetting<string>('language.locale')
-  const dayStartHour = useStoredSetting<number>('calendar.day-start-hour')
   const { t, dir } = useMemo(() => createTranslator(locale), [locale])
-  const zoneSetting = useStoredSetting<string>('calendar.timezone')
-  const [zone, setZone] = useState<string | null>(null)
-  // Totals per study day come from the server in the learner zone (not the UTC-day dashboard figure).
-  const dash = useQuery<StudyDaysLite>({
-    queryKey: ['study-days', zone, dayStartHour],
-    enabled: zone !== null,
-    queryFn: () =>
-      apiGet<StudyDaysLite>(
-        `/api/study-days?zone=${encodeURIComponent(zone ?? 'UTC')}&dayStartHour=${dayStartHour ?? 0}&days=14`,
-      ),
-  })
-  const [snapshots, setSnapshots] = useState<DaySnapshot[]>([])
-  const [records, setRecords] = useState<CloseOutRecord[]>([])
-  const [today, setToday] = useState<string | null>(null)
-  const [ready, setReady] = useState(false)
+  const { ledger, close } = useStudyDays()
   const [answer, setAnswer] = useState('')
 
-  useEffect(() => {
-    setSnapshots(parseSnapshots(read(SNAP_KEY)))
-    setRecords(parseCloseOutRecords(read(REC_KEY)))
-    const z = zoneOrLocal(zoneSetting)
-    setZone(z)
-    setToday(studyDayInZone(new Date(), z, dayStartHour ?? 0))
-    setReady(true)
-  }, [dayStartHour, zoneSetting])
-
-  // Snapshot today's numbers while the planner is open.
-  useEffect(() => {
-    if (!ready || !today || plannedMinutes === undefined || !dash.data) return
-    const row = dash.data.days.find((d) => d.day === today)
-    setSnapshots((all) => {
-      const prev = all.find((s) => s.dayKey === today)
-      const merged = mergeDaySnapshot(prev, {
-        dayKey: today,
-        plannedMinutes,
-        doneMinutes: row?.focusMinutes ?? 0,
-        reviewsDone: row?.reviews ?? 0,
-      })
-      // Days already snapshotted get their done numbers refreshed from the server totals (late sessions).
-      const refreshed = all
-        .filter((s) => s.dayKey !== today)
-        .map((s) => {
-          const d = dash.data?.days.find((x) => x.day === s.dayKey)
-          return d
-            ? {
-                ...s,
-                doneMinutes: Math.max(s.doneMinutes, d.focusMinutes),
-                reviewsDone: Math.max(s.reviewsDone, d.reviews),
-              }
-            : s
-        })
-      const next = pruneSnapshots([merged, ...refreshed])
-      write(SNAP_KEY, next)
-      return next
-    })
-  }, [ready, today, plannedMinutes, dash.data])
-
-  const pending = today ? pendingCloseOut(snapshots, records, today) : null
-  const prompt = useMemo(() => nextPrompt(records), [records])
-  if (!ready || !pending) return null
+  const data = ledger.data
+  const pending = data ? pendingCloseOut(data.snapshots, data.records, data.today) : null
+  const prompt = useMemo(() => nextPrompt(data?.records ?? []), [data?.records])
+  if (!pending) return null
 
   const finish = (skipped: boolean) => {
-    const next = recordCloseOut(records, {
-      dayKey: pending.dayKey,
+    close.mutate({
+      day: pending.dayKey,
+      status: skipped ? 'skipped' : 'closed',
       promptId: prompt,
-      answer,
-      skipped,
-      at: new Date(),
+      answer: skipped ? undefined : answer,
     })
-    write(REC_KEY, next)
-    setRecords(next)
     setAnswer('')
   }
 
@@ -176,11 +80,18 @@ export function CloseOutCard({ plannedMinutes }: { plannedMinutes: number | unde
         onChange={(e) => setAnswer(e.target.value)}
       />
       <div className="mt-3 flex flex-wrap items-center justify-end gap-2">
-        <Button variant="ghost" onClick={() => finish(true)}>
+        <Button variant="ghost" disabled={close.isPending} onClick={() => finish(true)}>
           {t('l6.closeOut.skip')}
         </Button>
-        <Button onClick={() => finish(false)}>{t('l6.closeOut.done.button')}</Button>
+        <Button disabled={close.isPending} onClick={() => finish(false)}>
+          {t('l6.closeOut.done.button')}
+        </Button>
       </div>
+      {close.isError && (
+        <p role="alert" className="mt-2 text-xs text-rose-600 dark:text-rose-400">
+          {t('l6.closeOut.error')}
+        </p>
+      )}
       <p className="mt-2 text-xs text-tertiary">{t('l6.closeOut.note')}</p>
     </section>
   )

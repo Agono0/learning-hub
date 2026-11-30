@@ -4,6 +4,7 @@
  * catalog. Keys must be unique across the whole catalog (tests/i18n-lanes.test.ts).
  */
 export const en: Record<string, string> = {
+  'l6.closeOut.error': 'Could not save this. Try again in a moment.',
   'l6.catchUp.title': 'Catch up on missed days',
   'l6.catchUp.body': '{min} planned lesson minutes are behind, from {days} days.',
   'l6.catchUp.older': 'Days older than 14 are left out. They are history, not work.',
@@ -136,6 +137,7 @@ export const en: Record<string, string> = {
 }
 
 export const ar: Record<string, string> = {
+  'l6.closeOut.error': 'تعذّر الحفظ. حاول مرة أخرى بعد قليل.',
   'l6.catchUp.title': 'تعويض الأيام الفائتة',
   'l6.catchUp.body': 'تأخرت {min} دقيقة من الدروس المخططة، من {days} أيام.',
   'l6.catchUp.older': 'الأيام الأقدم من 14 يوماً مستبعدة. فهي تاريخ وليست عملاً.',

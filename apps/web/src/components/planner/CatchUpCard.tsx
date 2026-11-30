@@ -19,19 +19,12 @@ import {
   offerAllowed,
 } from '@learning-hub/core/planner/catch-up'
 import { dailyCapacity } from '@learning-hub/core/planner/daily-target'
-import {
-  parseCloseOutRecords,
-  parseSnapshots,
-  type CloseOutRecord,
-  type DaySnapshot,
-} from '@learning-hub/core/planner/close-out'
-import { studyDayInZone } from '@learning-hub/core/planner/study-days'
 import { addDayKeys } from '@learning-hub/core/planning-zones/index'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button, SelectField } from '@/ui'
+import { useStudyDays } from './use-study-days'
 
-const SNAP_KEY = 'lh.planner.daySnapshots.v1'
-const REC_KEY = 'lh.planner.closeOuts.v1'
+/** "Keep my pace" is a preference about this screen, so it stays on this device. */
 const OFFER_KEY = 'lh.planner.catchUpOffer.v1'
 
 interface Props {
@@ -40,47 +33,31 @@ interface Props {
   restDay: number | null | undefined
 }
 
-function read(key: string): unknown {
+function readOffer(): string | null {
   try {
-    const raw = window.localStorage.getItem(key)
-    return raw ? JSON.parse(raw) : null
+    const raw = window.localStorage.getItem(OFFER_KEY)
+    const v = raw ? JSON.parse(raw) : null
+    return typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null
   } catch {
     return null
-  }
-}
-function write(key: string, value: unknown): void {
-  try {
-    window.localStorage.setItem(key, JSON.stringify(value))
-  } catch {
-    // Nothing else depends on this write.
   }
 }
 
 export function CatchUpCard({ blocks, weeklyMinutes, restDay }: Props) {
   const locale = useStoredSetting<string>('language.locale')
-  const dayStartHour = useStoredSetting<number>('calendar.day-start-hour')
-  const zoneSetting = useStoredSetting<string>('calendar.timezone')
   const { t, dir, locale: resolved } = useMemo(() => createTranslator(locale), [locale])
-  const [snapshots, setSnapshots] = useState<DaySnapshot[]>([])
-  const [records, setRecords] = useState<CloseOutRecord[]>([])
+  const { ledger, close } = useStudyDays()
   const [lastOffer, setLastOffer] = useState<string | null>(null)
-  const [today, setToday] = useState<string | null>(null)
   const [extra, setExtra] = useState('30')
+  useEffect(() => setLastOffer(readOffer()), [])
 
-  useEffect(() => {
-    setSnapshots(parseSnapshots(read(SNAP_KEY)))
-    setRecords(parseCloseOutRecords(read(REC_KEY)))
-    const o = read(OFFER_KEY)
-    setLastOffer(typeof o === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(o) ? o : null)
-    const zone =
-      zoneSetting && zoneSetting.length > 0
-        ? zoneSetting
-        : Intl.DateTimeFormat().resolvedOptions().timeZone
-    setToday(studyDayInZone(new Date(), zone, dayStartHour ?? 0))
-  }, [dayStartHour, zoneSetting])
+  const data = ledger.data
+  const today = data?.today ?? null
+  const snapshots = data?.snapshots
+  const records = data?.records
 
   const view = useMemo(() => {
-    if (!today || weeklyMinutes === undefined || !blocks) return null
+    if (!today || !snapshots || !records || weeklyMinutes === undefined || !blocks) return null
     const missed = missedDaysInARow(snapshots, today)
     if (!offerAllowed(missed, lastOffer, today)) return null
     const backlog = backlogMinutes(snapshots, records, today)
@@ -102,7 +79,7 @@ export function CatchUpCard({ blocks, weeklyMinutes, restDay }: Props) {
       now: clearingPlan({ ...common, capacity }),
       raised: clearingPlan({ ...common, capacity: capacity + Number(extra) }),
     }
-  }, [today, weeklyMinutes, blocks, restDay, snapshots, records, lastOffer, extra])
+  }, [today, snapshots, records, weeklyMinutes, blocks, restDay, lastOffer, extra])
 
   if (!view || !today) return null
 
@@ -114,21 +91,16 @@ export function CatchUpCard({ blocks, weeklyMinutes, restDay }: Props) {
       : t('l6.catchUp.noDate')
 
   const keep = () => {
-    write(OFFER_KEY, today)
+    try {
+      window.localStorage.setItem(OFFER_KEY, JSON.stringify(today))
+    } catch {
+      // Nothing else depends on this write.
+    }
     setLastOffer(today)
   }
   const drop = () => {
-    // Settle every day up to yesterday: the backlog sums only days after the newest closed day.
-    const through = addDayKeys(today, -1)
-    const rec: CloseOutRecord = {
-      dayKey: through,
-      status: 'closed',
-      promptId: 'catch-up-drop',
-      at: new Date().toISOString(),
-    }
-    const next = [rec, ...records]
-    write(REC_KEY, next)
-    setRecords(next)
+    // Close yesterday: the backlog sums only the days after the newest closed day, and the close syncs.
+    close.mutate({ day: addDayKeys(today, -1), status: 'closed', promptId: 'catch-up-drop' })
     keep()
   }
 
