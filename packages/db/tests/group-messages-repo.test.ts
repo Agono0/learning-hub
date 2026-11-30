@@ -8,7 +8,7 @@ let R: typeof import('../src/repos/group-messages')
 let db: import('../src/index').LearningHubDB
 const NOW = Date.UTC(2026, 11, 1, 9, 0)
 const GID = 7
-const members = ['ann', 'sam', 'kim']
+const members = ['ann', 'sam', 'kim'].map((a) => ({ userId: a, handle: a }))
 
 beforeEach(async () => {
   process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-gm-')), 'r.db')
@@ -51,7 +51,7 @@ describe('mentions', () => {
     })
     expect(
       R.postMessage({ guildId: GID, author: 'ann', body: 'x'.repeat(501), members }, NOW, db),
-    ).toEqual({ ok: false, error: { code: 'too_long' } })
+    ).toEqual({ ok: false, error: { code: 'too_long', max: 500, length: 501 } })
     expect(
       R.postMessage({ guildId: GID, author: 'ann', body: 'free malware here', members }, NOW, db),
     ).toEqual({ ok: false, error: { code: 'unsafe' } })

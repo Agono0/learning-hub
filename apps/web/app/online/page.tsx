@@ -72,6 +72,7 @@ import { ModerationLogPanel } from '@/components/ModerationLogPanel'
 import { EnforcementPanel } from '@/components/EnforcementPanel'
 import { SocialLimitsPanel } from '@/components/SocialLimitsPanel'
 import { CommunityItemsPanel } from '@/components/CommunityItemsPanel'
+import { GroupMessagesPanel } from '@/components/GroupMessagesPanel'
 import { CopyrightPanel } from '@/components/CopyrightPanel'
 import { queryKeys } from '@/lib/query-keys'
 
@@ -1315,6 +1316,12 @@ function GuildsSection({ identity }: { identity?: IdentityResponse['identity'] }
             m.alias === (identity?.alias || 'Learner') &&
             (m.role === 'leader' || m.role === 'officer'),
         )}
+      />
+
+      <GroupMessagesPanel
+        guildId={selectedGuildId}
+        alias={identity?.alias || 'Learner'}
+        members={(guildDetailQuery.data?.members ?? []).map((m) => m.alias)}
       />
 
       <CommunityItemsPanel
