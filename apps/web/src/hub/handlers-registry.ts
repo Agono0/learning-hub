@@ -238,7 +238,6 @@ import * as pagesIdMentions from '../server/handlers/pages/[id]/mentions/route'
 import * as pagesIdLinks from '../server/handlers/pages/[id]/links/route'
 import * as pagesIdAnchors from '../server/handlers/pages/[id]/anchors/route'
 import * as backupRun from '../server/handlers/backup/run/route'
-import * as backupRestorePlan from '../server/handlers/backup/restore-plan/route'
 import * as pagesMove from '../server/handlers/pages/[id]/move/route'
 import * as pagesRestore from '../server/handlers/pages/[id]/restore/route'
 import * as pagesHistory from '../server/handlers/pages/[id]/history/route'
@@ -938,7 +937,6 @@ add('databases/[id]/chart', databaseChartRoute)
 
 
 add('backup/run', backupRun)
-add('backup/restore-plan', backupRestorePlan)
 
 
 
