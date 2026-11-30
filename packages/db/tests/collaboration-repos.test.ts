@@ -369,6 +369,7 @@ describe('link index', () => {
       builtAt: null,
       lastRunAt: null,
       contentHashes: {},
+      indexVersion: null,
     })
     setLinkIndexState(
       { workspaceId: 'ws-1', builtAt: 900, contentHashes: { [PAGE]: 'h1' } },
