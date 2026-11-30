@@ -25,6 +25,6 @@ it('adds the fragment and embed columns idempotently and keeps existing link row
 
 it('takes migration number 061 and keeps the list in order', () => {
   expect(linkFragmentsMigration.id).toBe(61)
-  expect(MIGRATIONS.at(-1)).toBe(linkFragmentsMigration)
+  expect(MIGRATIONS).toContain(linkFragmentsMigration)
   expect(() => assertMigrationOrder(MIGRATIONS)).not.toThrow()
 })

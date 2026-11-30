@@ -4,6 +4,12 @@ import React, { useEffect, useRef, useState } from 'react'
 import type { Page } from '@learning-hub/core/pages/index'
 import { PageTree } from './PageTree'
 import { DailyNotes } from './DailyNotes'
+import { TagPane } from './TagPane'
+import { NoteSearch } from './NoteSearch'
+import { PeriodicNotes } from './PeriodicNotes'
+import { PropertiesPanel } from './PropertiesPanel'
+import { TemplatePicker } from './TemplatePicker'
+import { commandBus } from '@/lib/command-bus'
 import { LinksPanel } from './LinksPanel'
 import { LivePreviewEditor } from './editor/LivePreviewEditor'
 import type { LivePreviewEditorHandle } from './editor/contract'
@@ -84,6 +90,36 @@ export function PageWorkspace() {
     [busy, setBusy] = useState(false),
     [dirty, setDirty] = useState(false)
   const [showHistory, setShowHistory] = useState(false)
+  // Note system: a counter that reloads the tag pane after changes, and the query the properties
+  // panel or tag pane hands to the search box.
+  const [tagVersion, setTagVersion] = useState(0)
+  const [searchSeed, setSearchSeed] = useState<{ query: string; n: number } | null>(null)
+  const [templateSignal, setTemplateSignal] = useState(0)
+  const seedSearch = (query: string) => setSearchSeed((s) => ({ query, n: (s?.n ?? 0) + 1 }))
+  // Note system commands from the shared command catalog. They only apply while a page is open
+  // (template insert, properties); a handler that returns false tells the palette "not here".
+  const hasPageRef = useRef(false)
+  hasPageRef.current = Boolean(detail && !detail.legacyNoteId)
+  useEffect(() => {
+    const reveal = (selector: string, focus: boolean) => {
+      const el = document.querySelector<HTMLElement>(selector)
+      if (!el) return false
+      el.scrollIntoView({ block: 'center' })
+      if (focus) el.querySelector<HTMLElement>('input, button, select')?.focus()
+      return true
+    }
+    const offs = [
+      commandBus.register('notes.template.insert', () => {
+        if (!hasPageRef.current) return false
+        setTemplateSignal((n) => n + 1)
+      }),
+      commandBus.register('notes.tags.open', () => reveal('[data-testid="tag-pane"]', true)),
+      commandBus.register('notes.properties.toggle', () =>
+        hasPageRef.current ? reveal('[data-testid="properties-panel"]', true) : false,
+      ),
+    ]
+    return () => offs.forEach((off) => off())
+  }, [])
   const [caret, setCaret] = useState(0)
   const editorRef = useRef<LivePreviewEditorHandle | null>(null)
   const [tabsState, setTabsState] = useState<TabsState>(EMPTY_TABS)
@@ -396,6 +432,41 @@ export function PageWorkspace() {
               )
             }}
           />
+          <PeriodicNotes
+            workspaceId={workspaceId}
+            disabled={busy}
+            classes={classes}
+            mayLeave={mayLeave}
+            onError={setError}
+            onOpened={async (id, how) => {
+              await refresh(workspaceId)
+              setTagVersion((v) => v + 1)
+              navigatePage(id)
+              setNotice(
+                how === 'created'
+                  ? 'Note created from your template.'
+                  : how === 'restored'
+                    ? 'Note restored from the trash.'
+                    : '',
+              )
+            }}
+          />
+          <TagPane
+            workspaceId={workspaceId}
+            classes={classes}
+            version={tagVersion}
+            mayLeave={mayLeave}
+            onOpenPage={openPage}
+            onError={setError}
+          />
+          <NoteSearch
+            workspaceId={workspaceId}
+            classes={classes}
+            seed={searchSeed}
+            mayLeave={mayLeave}
+            onOpenPage={openPage}
+            onError={setError}
+          />
           <label htmlFor="page-search" className="mt-4 block text-sm font-medium">
             Find a page
           </label>
@@ -634,6 +705,36 @@ export function PageWorkspace() {
                     }}
                   />
                   {menus.menu}
+                  {!detail.legacyNoteId && (
+                    <TemplatePicker
+                      workspaceId={workspaceId}
+                      disabled={busy || readOnly}
+                      classes={classes}
+                      title={title}
+                      markdown={markdown}
+                      caret={caret}
+                      openSignal={templateSignal}
+                      onError={setError}
+                      onInsert={(next, cursor) => {
+                        setMarkdown(next)
+                        setDirty(true)
+                        // The editor shows the new text after this render; then the caret moves.
+                        requestAnimationFrame(() => editorRef.current?.scrollToOffset(cursor))
+                      }}
+                    />
+                  )}
+                  {!detail.legacyNoteId && (
+                    <PropertiesPanel
+                      key={detail.page.id}
+                      workspaceId={workspaceId}
+                      pageId={detail.page.id}
+                      readOnly={readOnly}
+                      classes={classes}
+                      onSearch={seedSearch}
+                      onError={setError}
+                      onChanged={() => setTagVersion((v) => v + 1)}
+                    />
+                  )}
                   <div className="mt-4 flex flex-wrap gap-2">
                     <button
                       className={`${classes} bg-neutral-800! text-white! dark:bg-neutral-100! dark:text-neutral-900! disabled:opacity-50`}
@@ -647,6 +748,7 @@ export function PageWorkspace() {
                           })
                           setDirty(false)
                           await refresh(workspaceId)
+                          setTagVersion((v) => v + 1)
                           setNotice('Page saved.')
                         })
                       }
