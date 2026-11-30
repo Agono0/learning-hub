@@ -85,7 +85,8 @@ export function resolveProposalId(input: string, db: Db = getDb()): ResolvedProp
   if (!/^[A-Za-z0-9-]+$/.test(raw)) return { ok: false, error: 'proposal not found' }
   const exact = db.select().from(channelProposals).where(eq(channelProposals.id, raw)).get()
   if (exact) return { ok: true, id: exact.id }
-  if (raw.length < 6) return { ok: false, error: 'proposal id prefix must be at least 6 characters' }
+  if (raw.length < 6)
+    return { ok: false, error: 'proposal id prefix must be at least 6 characters' }
   const rows = db
     .select({ id: channelProposals.id })
     .from(channelProposals)
