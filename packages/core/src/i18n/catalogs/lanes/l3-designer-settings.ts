@@ -217,6 +217,17 @@ export const en: Record<string, string> = {
   'ambient.share.save': 'Save scene',
   'ambient.share.saved': 'Scene saved',
   'ambient.share.saveFailed': 'The scene could not be saved. Try again.',
+  'notifications.extras.channels.title': 'What each channel does',
+  'notifications.extras.channels.frequency': 'Most often',
+  'notifications.extras.channels.ifOff': 'If you turn it off',
+  'notifications.extras.channels.hours': 'Only between',
+  'notifications.extras.channels.hoursTo': 'and',
+  'notifications.extras.channels.hoursClear': 'No limit',
+  'notifications.extras.channels.hoursNote': 'Narrows the day. Quiet hours still apply.',
+  'notifications.extras.history.title': 'Why did I not get it?',
+  'notifications.extras.history.retention': 'Held notifications are kept for {days} days.',
+  'notifications.extras.history.empty': 'Nothing was held back.',
+  'notifications.extras.history.more': 'Show more',
 }
 
 export const ar: Record<string, string> = {
@@ -425,4 +436,15 @@ export const ar: Record<string, string> = {
   'ambient.share.save': 'حفظ المشهد',
   'ambient.share.saved': 'تم حفظ المشهد',
   'ambient.share.saveFailed': 'تعذّر حفظ المشهد. حاول مرة أخرى.',
+  'notifications.extras.channels.title': 'ما تفعله كل قناة',
+  'notifications.extras.channels.frequency': 'أقصى تكرار',
+  'notifications.extras.channels.ifOff': 'إذا أوقفتها',
+  'notifications.extras.channels.hours': 'فقط بين',
+  'notifications.extras.channels.hoursTo': 'و',
+  'notifications.extras.channels.hoursClear': 'بدون حد',
+  'notifications.extras.channels.hoursNote': 'يضيّق اليوم. تبقى ساعات الهدوء سارية.',
+  'notifications.extras.history.title': 'لماذا لم يصلني؟',
+  'notifications.extras.history.retention': 'تُحفظ الإشعارات المحجوبة لمدة {days} يومًا.',
+  'notifications.extras.history.empty': 'لم يُحجب شيء.',
+  'notifications.extras.history.more': 'عرض المزيد',
 }
