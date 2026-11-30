@@ -41,7 +41,9 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
   })
 })
 
-const querySchema = z.object({ workspaceId: z.string().optional(), principalId: z.string().min(1) }).strict()
+const querySchema = z
+  .object({ workspaceId: z.string().optional(), principalId: z.string().min(1) })
+  .strict()
 
 export const DELETE = withRoute(async (req: Request, ctx: IdContext) => {
   const pageId = await routeId(ctx)
@@ -51,7 +53,8 @@ export const DELETE = withRoute(async (req: Request, ctx: IdContext) => {
     scopedPage(pageId, workspaceId)
     const owner = listPageGrants(pageId).find((grant) => grant.level === 'full')
     if (owner && owner.principalId === query.principalId) refuse('share.grant.owner-required')
-    if (!removePageGrant({ pageId, principalId: query.principalId })) conflict('share.grant.missing', 404)
+    if (!removePageGrant({ pageId, principalId: query.principalId }))
+      conflict('share.grant.missing', 404)
     return Response.json({ people: listPageGrants(pageId) })
   })
 })
