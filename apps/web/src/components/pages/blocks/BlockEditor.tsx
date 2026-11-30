@@ -64,7 +64,6 @@ export function BlockEditor({
       live = false
     }
     // t is stable per locale; re-running on it would refetch for a language change.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pageId, workspaceId, revision])
 
   const live = useMemo(() => liveBlocks(blocks), [blocks])
@@ -117,7 +116,6 @@ export function BlockEditor({
         setBusy(false)
       }
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [pageId, workspaceId],
   )
 
@@ -159,7 +157,6 @@ export function BlockEditor({
         setBusy(false)
       }
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [blocks, live, pageId, workspaceId],
   )
 
