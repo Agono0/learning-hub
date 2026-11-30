@@ -60,6 +60,18 @@ test('imports a vault, shows the embed, and opens the canvas', async ({ page }) 
   await page.getByLabel('Open canvas', { exact: true }).selectOption({ label: 'Map' })
   await expect(page.getByTestId('card-page')).toBeVisible()
   await expect(page.getByTestId('card-text')).toBeVisible()
+  // Canvas polish: copy the text card, color the copy, and zoom out and back to fit.
+  await page.getByTestId('card-text').first().focus()
+  await page.getByRole('button', { name: 'Duplicate card', exact: true }).click()
+  await expect(page.getByTestId('card-text')).toHaveCount(2)
+  await page.getByRole('button', { name: 'Green', exact: true }).click()
+  await expect(page.getByRole('button', { name: 'Green', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+  await page.getByRole('button', { name: 'Zoom out', exact: true }).click()
+  await expect(page.getByTestId('canvas-zoom')).toHaveText('Zoom 80%')
+  await page.getByRole('button', { name: 'Fit to view', exact: true }).click()
   await page.screenshot({ path: 'ui-screenshots/vault-canvas-390-light.png' })
   await page.setViewportSize({ width: 1280, height: 900 })
   await page.evaluate(() => document.documentElement.classList.add('dark'))
