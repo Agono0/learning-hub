@@ -29,6 +29,26 @@ async function settle(page: Page, theme: 'light' | 'dark') {
   await page.evaluate((t) => document.documentElement.classList.toggle('dark', t === 'dark'), theme)
   // The page fade and the shapes finish in well under this.
   await page.waitForTimeout(400)
+  // Colour transitions started by the theme switch must be over before axe samples colours. On a
+  // busy runner they can still be mid-flight after the fixed wait, and axe then measures a blend
+  // of the dark and light palettes that belongs to neither theme (seen as 1.1 to 1.25:1 on the
+  // settings page). Waiting for every running animation to finish measures the resting page.
+  // Only finite animations are awaited: a looping one (a spinner) never finishes and would hang
+  // the wait. A delayed transition is still pending in getAnimations(), so it is covered. The
+  // wait is bounded at 3s; if it is reached while finite animations are still running the page
+  // is not at rest, so the test fails with their names instead of sampling a half-faded page.
+  const stillRunning = await page.evaluate(async () => {
+    const finite = () =>
+      document.getAnimations().filter((a) => a.effect?.getComputedTiming().endTime !== Infinity)
+    await Promise.race([
+      Promise.all(finite().map((a) => a.finished.catch(() => undefined))),
+      new Promise((resolve) => setTimeout(resolve, 3000)),
+    ])
+    return finite()
+      .filter((a) => a.playState === 'running' || a.pending)
+      .map((a) => (a as CSSTransition).transitionProperty ?? a.id ?? 'animation')
+  })
+  expect(stillRunning, 'animations still running after 3s, page not at rest').toEqual([])
 }
 
 for (const [name, path] of PAGES) {
@@ -37,6 +57,11 @@ for (const [name, path] of PAGES) {
       await page.setViewportSize({ width: 1280, height: 900 })
       await page.goto(path)
       await settle(page, theme)
+      // Evidence for the contrast check: the settled page exactly as axe is about to read it,
+      // in the CI screenshot folder, so a failure can be judged by eye as well as by number.
+      if (name === 'settings') {
+        await page.screenshot({ path: `ui-screenshots/a11y-settings-${theme}.png`, fullPage: true })
+      }
       const results = await new AxeBuilder({ page })
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
         .analyze()
