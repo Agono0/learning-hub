@@ -49,10 +49,10 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Repo placement:** `packages/core/src/courses/language.ts` (`new`).
 - **Dependencies:** LMS-184, LMS-140.
 - **Acceptance:**
-  - [ ] The mismatch is stated before enrolling.
-  - [ ] The interface language never changes to the course language.
-  - [ ] The filter states what it excluded.
-  - [ ] The language is named, not flagged.
+  - [x] The mismatch is stated before enrolling.
+  - [x] The interface language never changes to the course language.
+  - [x] The filter states what it excluded.
+  - [x] The language is named, not flagged.
 - **Test plan:** the Arabic-app-English-course test; a filter-count test; a no-favouring test on the catalogue order.
 - **Sources:** `packages/db/src/schema.ts:355`, LMS-140.
 - **Baseline:** `[ ]` no language line and no filter.
