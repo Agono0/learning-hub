@@ -1,0 +1,22 @@
+/**
+ * The learner's own result (LMS-155). GET returns the released mark, its band, the rubric values,
+ * the release date and any correction for one learner. Another learner's submission is not found,
+ * and a held mark carries no value.
+ */
+import { learnerResult } from '@learning-hub/db'
+import { withRoute } from '@/lib/api'
+
+export const GET = withRoute(async (req: Request) => {
+  const url = new URL(req.url)
+  const raw = url.searchParams.get('submissionId')
+  if (raw === null) return Response.json({ ok: false, error: 'pass submissionId' }, { status: 400 })
+  const submissionId = Number(raw)
+  if (!Number.isInteger(submissionId) || submissionId <= 0) {
+    return Response.json({ ok: false, error: 'pass submissionId' }, { status: 400 })
+  }
+  const learnerId = url.searchParams.get('learnerId') ?? 'default'
+  const locale = url.searchParams.get('locale') ?? 'en'
+  const result = learnerResult(submissionId, learnerId, Date.now(), undefined, locale)
+  if (!result) return Response.json({ ok: false, error: 'not_found' }, { status: 404 })
+  return Response.json({ ok: true, ...result })
+})
