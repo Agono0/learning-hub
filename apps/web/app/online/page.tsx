@@ -61,6 +61,7 @@ import { GuildRolesPanel } from '@/components/GuildRolesPanel'
 import { SharedDecksPanel } from '@/components/SharedDecksPanel'
 import { TutorsPanel } from '@/components/TutorsPanel'
 import { GuildWaitlistPanel } from '@/components/GuildWaitlistPanel'
+import { GuildJoinRequestsPanel } from '@/components/GuildJoinRequestsPanel'
 import { queryKeys } from '@/lib/query-keys'
 
 type OnlineTab = 'rooms' | 'raids' | 'guilds' | 'library' | 'buddies'
@@ -1229,6 +1230,16 @@ function GuildsSection({ identity }: { identity?: IdentityResponse['identity'] }
       />
 
       <GuildWaitlistPanel
+        guildId={selectedGuildId}
+        alias={identity?.alias || 'Learner'}
+        canManage={(guildDetailQuery.data?.members ?? []).some(
+          (m) =>
+            m.alias === (identity?.alias || 'Learner') &&
+            (m.role === 'leader' || m.role === 'officer'),
+        )}
+      />
+
+      <GuildJoinRequestsPanel
         guildId={selectedGuildId}
         alias={identity?.alias || 'Learner'}
         canManage={(guildDetailQuery.data?.members ?? []).some(
