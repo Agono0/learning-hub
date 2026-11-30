@@ -10,6 +10,7 @@ import {
   type TemplateNode,
   type Value,
 } from '@learning-hub/core/template-doc'
+import { parseTable } from '@learning-hub/core/template-runtime'
 import {
   isHiddenAt,
   motionClass,
@@ -158,6 +159,49 @@ function Widget({
           <div className="pt-1 text-sm text-tertiary">{t('template.widget.dueCount.empty')}</div>
         </div>
       )
+    case 'table': {
+      const table = parseTable(String(p('rows') ?? ''), p('header') === true)
+      if (table.rows.length === 0 && !table.header)
+        return <div className="text-sm text-tertiary">{t('template.widget.table.empty')}</div>
+      return (
+        <div className="overflow-x-auto rounded-2xl border border-(--hub-border)">
+          <table className="w-full text-sm">
+            {table.header && (
+              <thead>
+                <tr className="border-b border-(--hub-border) text-start">
+                  {table.header.map((cell, i) => (
+                    <th
+                      key={i}
+                      scope="col"
+                      dir="auto"
+                      className="px-3 py-2 text-start font-medium text-strong"
+                    >
+                      {cell}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+            )}
+            <tbody>
+              {table.rows.map((row, r) => (
+                <tr key={r} className="border-b border-(--hub-border) last:border-0">
+                  {row.map((cell, c) => (
+                    <td key={c} dir="auto" className="px-3 py-2 text-secondary">
+                      {cell}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {table.truncated && (
+            <div className="px-3 py-1.5 text-xs text-tertiary">
+              {t('template.widget.table.truncated')}
+            </div>
+          )}
+        </div>
+      )
+    }
     case 'streak':
     case 'examCountdown':
     case 'levelBadge': {

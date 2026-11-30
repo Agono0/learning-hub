@@ -114,4 +114,15 @@ describe('study widgets (VTB-310 rule 3)', () => {
     ])
       expect(progress).toContain(k)
   })
+
+  it('table draws a header and rows and says when it truncated', () => {
+    const html = draw('table', { rows: 'Term | Meaning\nSpacing | Just in time', header: true })
+    expect(html).toContain('Term')
+    expect(html).toContain('Just in time')
+    const wide = draw('table', {
+      rows: Array.from({ length: 13 }, (_, i) => `c${i}`).join(' | '),
+      header: false,
+    })
+    expect(wide).toContain('Only the first 12 columns and 200 rows are shown.')
+  })
 })

@@ -154,6 +154,22 @@ export const WIDGETS: readonly WidgetEntry[] = [
     props: { caption: text('template.prop.caption', 'Cards due today', 80) },
   },
   {
+    kind: 'table',
+    group: 'content',
+    labelKey: 'template.widget.table',
+    descKey: 'template.widget.table.desc',
+    acceptsChildren: false,
+    props: {
+      rows: text(
+        'template.prop.rows',
+        'Term | Meaning\nSpacing | Reviewing just before you forget',
+        4000,
+        true,
+      ),
+      header: { labelKey: 'template.prop.header', def: { type: 'boolean', default: true } },
+    },
+  },
+  {
     kind: 'streak',
     group: 'progress',
     labelKey: 'template.widget.streak',
