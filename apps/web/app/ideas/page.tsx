@@ -68,7 +68,10 @@ export default function IdeasPage() {
     hasMore: boolean
   }>({
     queryKey: ['ideas', limit],
-    queryFn: () => apiGet(`/api/ideas?limit=${limit}`),
+    queryFn: () =>
+      apiGet<{ ideas: Idea[]; links: IdeaLink[]; total: number; hasMore: boolean }>(
+        `/api/ideas?limit=${limit}`,
+      ),
   })
   const ideas = data?.ideas ?? []
   const [title, setTitle] = useState('')
