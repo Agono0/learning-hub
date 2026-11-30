@@ -32,28 +32,35 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 ### LSR-002 Query syntax that stays simple
 
 - **Parent / sub-features:** LSR-001.
-- **What it does:** Plain words search everything, and a small set of explicit operators narrows by document, tag, kind and date without a query language to learn.
+- **What it does:** Query syntax for the source library. The real search is simpler and different from the plan: words are joined with OR, only the first 6 words count, and quotes and brackets are removed. This entry records that and sets the first operators on top of it.
 - **Rules and edge cases:**
-  1. Bare words are combined with and.
-  2. A quoted phrase matches the phrase.
-  3. `in:` narrows to a collection, `tag:` to a tag, `kind:` to a result kind, `after:` and `before:` to dates.
-  4. An unknown operator is treated as a plain word and the results say so once.
-  5. A filter typed as an operator and chosen from the filter bar produce the same query, and the bar reflects what was typed.
-  6. A minus prefix excludes a word.
-  7. The syntax help is one short line under the box, not a separate page.
-- **Data:** none beyond the index.
-- **API and events:** the query is parsed into a structured filter before it reaches the database.
-- **UI:** the search box with a filter bar that stays in sync with the typed query.
+  1. Verified: `ftsExpression` splits the query on white space, deletes the characters `"`, `*`, `(` and `)` from each word, drops empty words, keeps only the first 6, and builds `"word"* OR "word"* ...`; every word is a prefix match and the words are joined with OR, not AND. A search for `neural network` therefore returns any source containing a word that starts with `neural` or a word that starts with `network`, ranked by relevance.
+  2. Verified: because quotes are deleted, a quoted phrase is not a phrase search; `"neural network"` becomes two prefix words with OR. A minus sign is not an operator: `-draft` becomes the prefix word `-draft` (it matches nothing unless a word starts with a minus). `kind:pdf` becomes one prefix word `kind:pdf`, which tokenizes inside the engine into `kind` and `pdf` (the engine's tokenizer was not read, unverified).
+  3. Verified: a seventh word and later words are ignored without a message; a query of only the removed characters (`""`, `()`) returns no hits and mode `fts5`; control characters are replaced with spaces first (a NUL used to cause an error).
+  4. Verified: one `text` column holds the title and the whole content joined with a space, so a title word and a body word weigh the same; there is no title boost, and a match is reported with a 12 word snippet from the text, which can start inside the body even when the title matched.
+  5. Verified: results are limited to 8 per kind and 24 overall in the all kinds search; the library needs its own search that returns only sources and more than 8 (the function has no way to ask for sources only; unverified for callers that were not read).
+  6. Verified: when the full text tables are missing the search falls back to a substring match on title and content; the substring path has no ranking and `mode` says `like` so the screen can show it.
+  7. Rule: the library search parses the query into a structure before the database: words, phrases (a quoted run), excluded words (a leading minus), and the operators `kind:`, `tag:` (when tags exist for sources), `in:`, `after:` and `before:`; an unknown operator `foo:bar` is kept as a word and the results line says 'foo: was searched as text'.
+  8. Rule: words are joined with AND by default (the plan), a phrase uses the engine's phrase form, an excluded word uses NOT; the 6 word limit becomes 12 and the screen says when words were left out.
+  9. Rule: `kind:` accepts only the six stored kinds (pdf, epub, article, paste, youtube, markdown) and shows the list when the value is wrong; `after:` and `before:` accept `YYYY-MM-DD` and filter on `added_at`; an invalid date is shown as an error under the box, not ignored.
+  10. Rule: the title is indexed as its own column with a weight (proposal: title 3 times body) so a title match ranks first; this needs a migration that rebuilds the shadow table.
+  11. Rule: a typed operator and the same filter chosen from the filter bar produce the identical structured filter (tested by comparing the two).
+- **Data:** Proposed migration (091 placeholder): `fts_sources` rebuilt with columns `ref`, `title`, `body`; no new column on `sources`.
+- **API and events:** Proposed `parseLibraryQuery(text)` returning `{words, phrases, excluded, filters, unknown}` (pure, in core) and `searchSources(db, parsed, limit, offset)` in the db package.
+- **UI:** A search box with one short help line under it, a results line naming unknown operators and words left out, and chips for active filters.
 - **Repo placement:** `packages/core/src/search/query.ts` (new), tests `packages/core/tests/search-query.test.ts` (new).
 - **Dependencies:** LSR-001.
 - **Acceptance:**
-  - [ ] Bare words, phrases, operators and exclusion all work.
-  - [ ] An unknown operator becomes a word with one notice.
-  - [ ] Typed filters and bar filters stay in sync.
-- **Test plan:** unit on the parser with twenty queries, manual type a filter and check the bar.
-- **Sources:** `research/logseq-inventory-02-queries.md` (verified), our design.
-- **Baseline:** `[ ]` no query parser exists.
-- **Arabic and RTL:** Arabic words search after folding; quoted Arabic phrases match across the stored text.
+  - [ ] `neural network` returns only sources containing both words (today: either).
+  - [ ] `"neural network"` matches only the phrase.
+  - [ ] `-draft` excludes sources containing the word draft.
+  - [ ] `kind:pdf` filters to PDF sources and shows a chip.
+  - [ ] `foo:bar` is searched as text and the results line says so.
+  - [ ] A query with 13 words says that 1 word was left out.
+- **Test plan:** Tests (core parser and db search; the repo has tests for `ftsExpression` whose cases were not read): `expression_prefix_or_today` (`neural network` gives the two prefix words joined with OR), `expression_quotes_removed_today`, `expression_first_6_words_only_today`, `expression_only_removed_chars_returns_no_hits`, `expression_nul_replaced`, `parse_words_phrases_excluded`, `parse_kind_operator_valid_and_invalid`, `parse_after_before_valid_date`, `parse_invalid_date_error`, `parse_unknown_operator_kept_as_word`, `parse_13_words_reports_one_left_out`, `search_and_semantics_two_words` (fails today), `search_phrase` (fails today), `search_exclusion` (fails today), `title_match_ranks_above_body_match` (fails today), `typed_and_chip_filter_identical`, `like_fallback_reports_mode_like`.
+- **Sources:** `packages/db/src/repos/search.ts` (`ftsExpression`, lines 228 to 236; `searchAll`, from line 238; the source spec at about line 147; `PER_KIND = 8` at line 66), `packages/db/src/migrations/018-fts-omni.ts` (the `fts_sources` table: columns `ref` and one `text` column holding title and full content joined, kept in step by insert, update and delete triggers) and `apps/web/src/server/handlers/reading/route.ts` (the source list route); all by reading, none run.
+- **Baseline:** `[~]` prefix full text search over title and content exists with OR semantics, a 6 word limit and a substring fallback (read); AND, phrases, exclusion, operators, title weight, a sources only search and word limit messages are `[ ]`.
+- **Arabic and RTL:** Prefix matching works on Arabic words as stored; whether the engine's tokenizer folds Arabic diacritics and letter variants was not read (unverified), so a search typed without diacritics may miss a title with them; the plan is the shared fold of ARS-001 applied to both sides.
 
 ### LSR-003 Results that explain why they matched
 
