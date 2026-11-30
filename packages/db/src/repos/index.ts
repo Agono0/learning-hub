@@ -5,6 +5,7 @@
  */
 export * from './arena'
 export * from './curriculum'
+export * from './course-dependencies'
 export * from './cognitive-trials'
 export * from './cards'
 export * from './workload'
