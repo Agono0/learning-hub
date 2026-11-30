@@ -16,6 +16,8 @@ import {
 import { getDb } from '../index'
 import {
   forestPlots,
+  revlog,
+  revlogUndos,
   marketItems,
   studyCoinLedger,
   userAvatars,
@@ -159,6 +161,45 @@ export function getCoinBalance(userId = 'default'): number {
 
 /** Alias for getCoinBalance */
 export const getStudyCoinBalance = getCoinBalance
+
+/** How long after a review its coin can still be claimed. */
+export const REVIEW_CLAIM_WINDOW_MS = 10 * 60_000
+
+export type PayableReview =
+  { ok: true; rating: number; timeMs: number; referenceId: string } | { ok: false; reason: string }
+
+/**
+ * Ties a review coin to a real review row (spec 07/MKT-39201): the row must
+ * exist for that card, not be undone, be recent, and not have paid before. The
+ * rating and the time come from the row, not from the caller. The ledger
+ * reference is the review id, so one review points to one ledger row.
+ */
+export function resolvePayableReview(
+  revlogId: number | undefined,
+  cardId: number,
+  userId = 'default',
+  now = Date.now(),
+): PayableReview {
+  if (!revlogId) return { ok: false, reason: 'No review to pay for' }
+  const db = getDb()
+  const row = db.select().from(revlog).where(eq(revlog.id, revlogId)).get()
+  if (!row || row.cardId !== cardId) return { ok: false, reason: 'No such review for this card' }
+  const undone = db.select().from(revlogUndos).where(eq(revlogUndos.revlogId, revlogId)).get()
+  if (undone) return { ok: false, reason: 'That review was undone' }
+  if (now - row.id > REVIEW_CLAIM_WINDOW_MS || row.id > now + 60_000) {
+    return { ok: false, reason: 'That review is too old to pay' }
+  }
+  const referenceId = `review_${revlogId}`
+  const paid = db
+    .select({ id: studyCoinLedger.id })
+    .from(studyCoinLedger)
+    .where(
+      sql`${studyCoinLedger.userId} = ${userId} AND ${studyCoinLedger.referenceId} = ${referenceId}`,
+    )
+    .get()
+  if (paid) return { ok: false, reason: 'That review already paid' }
+  return { ok: true, rating: row.rating, timeMs: row.timeMs, referenceId }
+}
 
 export function getRecentCoinEarnings5m(userId = 'default'): number {
   const db = getDb()
