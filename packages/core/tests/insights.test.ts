@@ -1,156 +1,218 @@
 import { describe, expect, it } from 'vitest'
-import { MIN_RELIABLE_N, computeLearningInsights, pearson, strengthOf } from '../src/insights'
-import type { DailyMetric } from '../src/insights'
+import {
+  DISMISS_QUIET_DAYS,
+  INSIGHT_CARD_TYPES,
+  MIN_PAGES_FOR_CARDS,
+  buildInsightCards,
+  cardActions,
+  cardFooter,
+  cardsAfterQuietModeOff,
+  dismissCard,
+  isDismissed,
+  reportsAvailable,
+  visibleCards,
+  type CardCandidate,
+  type DismissState,
+} from '../src/knowledge-graph/insights'
 
-function series(values: Array<number | null>): DailyMetric[] {
-  return values.map((value, i) => ({ date: `2026-01-${String(i + 1).padStart(2, '0')}`, value }))
+function candidate(overrides: Partial<CardCandidate> = {}): CardCandidate {
+  return {
+    type: 'bridge-page',
+    pageId: 'p1',
+    number: 12,
+    reportRoute: '/graph/bridges',
+    computedAt: 1000,
+    stale: false,
+    ...overrides,
+  }
 }
 
-describe('learning insights (pure correlation math)', () => {
-  it('pearson returns ~1 for a perfect positive line', () => {
-    const { r, n } = pearson([1, 2, 3, 4, 5], [10, 20, 30, 40, 50])
-    expect(r).toBeCloseTo(1, 6)
-    expect(n).toBe(5)
+const readAll = (): boolean => true
+
+describe('card types', () => {
+  it('has exactly the five listed types', () => {
+    expect([...INSIGHT_CARD_TYPES]).toEqual([
+      'bridge-page',
+      'cluster-growth',
+      'pair-to-connect',
+      'page-with-no-links',
+      'broken-link',
+    ])
   })
 
-  it('pearson returns ~-1 for a perfect inverse line', () => {
-    const { r } = pearson([1, 2, 3, 4], [8, 6, 4, 2])
-    expect(r).toBeCloseTo(-1, 6)
-  })
-
-  it('pairs only non-null samples and reports n', () => {
-    const { r, n } = pearson([1, null, 3, 4], [2, 5, 6, 8])
-    expect(n).toBe(3)
-    expect(r).not.toBeNull()
-  })
-
-  it('refuses tiny samples and zero variance', () => {
-    expect(pearson([1, 2], [1, 2]).r).toBeNull()
-    expect(pearson([5, 5, 5, 5], [1, 2, 3, 4]).r).toBeNull()
-  })
-
-  it('detects a strong sleep→retention link in synthetic data', () => {
-    // 12 days: more sleep -> higher retention
-    const sleep = series([5, 6, 7, 8, 5.5, 6.5, 7.5, 8.5, 6, 7, 8, 9])
-    const retention = series([0.6, 0.68, 0.75, 0.82, 0.62, 0.7, 0.78, 0.85, 0.65, 0.76, 0.83, 0.88])
-    const report = computeLearningInsights({
-      sleep,
-      sleepQuality: series(new Array(12).fill(null)),
-      exercise: series(new Array(12).fill(null)),
-      mood: series(new Array(12).fill(null)),
-      focusMinutes: series(new Array(12).fill(null)),
-      reviews: series(new Array(12).fill(null)),
-      retention,
+  it('shows nothing for a workspace under ten pages', () => {
+    const cards = buildInsightCards({
+      workspaceId: 'ws',
+      pageCount: MIN_PAGES_FOR_CARDS - 1,
+      candidates: [candidate()],
+      canRead: readAll,
     })
-    const sleepInsight = report.insights.find((i) => i.id === 'sleep-retention')!
-    expect(sleepInsight.r).toBeGreaterThan(0.9)
-    expect(sleepInsight.direction).toBe('positive')
-    expect(sleepInsight.statement).toContain('strong positive')
-    expect(report.daysWithRetention).toBe(12)
+    expect(cards).toEqual([])
   })
 
-  it('labels small samples honestly', () => {
-    const report = computeLearningInsights({
-      sleep: series([7, 8, 9, null, null, null, null, null, null, null, null, null]),
-      sleepQuality: series(new Array(12).fill(null)),
-      exercise: series(new Array(12).fill(null)),
-      mood: series(new Array(12).fill(null)),
-      focusMinutes: series(new Array(12).fill(null)),
-      reviews: series(new Array(12).fill(null)),
-      retention: series([0.7, 0.8, 0.9, null, null, null, null, null, null, null, null, null]),
+  it('states the number behind the card', () => {
+    const [card] = buildInsightCards({
+      workspaceId: 'ws',
+      pageCount: 12,
+      candidates: [candidate({ number: 12 })],
+      canRead: readAll,
     })
-    const insight = report.insights.find((i) => i.id === 'sleep-retention')!
-    expect(insight.n).toBe(3)
-    expect(insight.caveat).toContain('Only 3 days')
+    expect(card!.number).toBe(12)
+    expect(card!.params.number).toBe(12)
+    expect(card!.numberKey).toBe('insight.bridge-page.number')
   })
 
-  const nulls = (n: number) => series(new Array(n).fill(null))
-  const baseInput = (over: Partial<Parameters<typeof computeLearningInsights>[0]>) => ({
-    sleep: nulls(12),
-    sleepQuality: nulls(12),
-    exercise: nulls(12),
-    mood: nulls(12),
-    focusMinutes: nulls(12),
-    reviews: nulls(12),
-    retention: nulls(12),
-    ...over,
+  it('never shows a card for a page the viewer cannot read', () => {
+    const cards = buildInsightCards({
+      workspaceId: 'ws',
+      pageCount: 12,
+      candidates: [candidate({ pageId: 'secret' })],
+      canRead: () => false,
+    })
+    expect(cards).toEqual([])
   })
 
-  it('strengthOf boundaries', () => {
-    expect(strengthOf(0.5)).toBe('strong')
-    expect(strengthOf(0.4999)).toBe('notable')
-    expect(strengthOf(0.3)).toBe('notable')
-    expect(strengthOf(0.2999)).toBe('weak')
-    expect(strengthOf(-0.6)).toBe('strong')
+  it('hides a card whose report failed', () => {
+    const cards = buildInsightCards({
+      workspaceId: 'ws',
+      pageCount: 12,
+      candidates: [candidate()],
+      failedReports: new Set(['/graph/bridges']),
+      canRead: readAll,
+    })
+    expect(cards).toEqual([])
   })
 
-  it('reliable flag needs MIN_RELIABLE_N pairs and a computable r', () => {
-    expect(MIN_RELIABLE_N).toBe(10)
-    const mk = (n: number) =>
-      computeLearningInsights(
-        baseInput({
-          sleep: series(
-            [5, 6, 7, 8, 5.5, 6.5, 7.5, 8.5, 6, 7, null, null].map((v, i) => (i < n ? v : null)),
-          ),
-          retention: series(
-            [0.6, 0.68, 0.75, 0.82, 0.62, 0.7, 0.78, 0.85, 0.65, 0.76, null, null].map((v, i) =>
-              i < n ? v : null,
-            ),
-          ),
-        }),
-      ).insights.find((i) => i.id === 'sleep-retention')!
-    expect(mk(9).n).toBe(9)
-    expect(mk(9).reliable).toBe(false)
-    expect(mk(10).n).toBe(10)
-    expect(mk(10).reliable).toBe(true)
-    expect(mk(2).reliable).toBe(false)
+  it('orders by report then page', () => {
+    const cards = buildInsightCards({
+      workspaceId: 'ws',
+      pageCount: 12,
+      candidates: [
+        candidate({ type: 'broken-link', pageId: 'b', reportRoute: '/repair' }),
+        candidate({ type: 'bridge-page', pageId: 'b', reportRoute: '/graph/bridges' }),
+        candidate({ type: 'bridge-page', pageId: 'a', reportRoute: '/graph/bridges' }),
+      ],
+      canRead: readAll,
+    })
+    expect(cards.map((card) => `${card.reportRoute}:${card.pageId}`)).toEqual([
+      '/graph/bridges:a',
+      '/graph/bridges:b',
+      '/repair:b',
+    ])
   })
 
-  it('treats r of exactly zero as no direction', () => {
-    // a symmetric parabola has a Pearson r of 0
-    const sleep = series([1, 2, 3, 4, 5])
-    const retention = series([0.4, 0.1, 0, 0.1, 0.4])
-    const insight = computeLearningInsights(baseInput({ sleep, retention })).insights.find(
-      (i) => i.id === 'sleep-retention',
-    )!
-    expect(Math.abs(insight.r!)).toBeLessThan(1e-9)
-    expect(insight.direction).toBe('none')
-    expect(insight.statement.startsWith('No measurable relationship')).toBe(true)
+  it('places a page card in the panel and a workspace card in the sidebar', () => {
+    const cards = buildInsightCards({
+      workspaceId: 'ws',
+      pageCount: 12,
+      candidates: [
+        candidate({ pageId: 'p1' }),
+        candidate({ type: 'cluster-growth', pageId: null }),
+      ],
+      canRead: readAll,
+    })
+    expect(cards.find((card) => card.type === 'bridge-page')!.surface).toBe('page-panel')
+    expect(cards.find((card) => card.type === 'cluster-growth')!.surface).toBe('graph-sidebar')
   })
 
-  it('drops the not-causation line when r is null at n >= 10', () => {
-    const insight = computeLearningInsights(
-      baseInput({
-        sleep: series(new Array(12).fill(7)),
-        retention: series([0.6, 0.7, 0.65, 0.8, 0.75, 0.7, 0.9, 0.85, 0.6, 0.7, 0.8, 0.9]),
-      }),
-    ).insights.find((i) => i.id === 'sleep-retention')!
-    expect(insight.r).toBeNull()
-    expect(insight.n).toBe(12)
-    expect(insight.caveat).toBe('No relationship to interpret at n=12.')
-    expect(insight.reliable).toBe(false)
-  })
-
-  it('keeps the not-causation caveat on a computable link at n >= 10', () => {
-    const sleep = series([5, 6, 7, 8, 5.5, 6.5, 7.5, 8.5, 6, 7, 8, 9])
-    const retention = series([0.6, 0.68, 0.75, 0.82, 0.62, 0.7, 0.78, 0.85, 0.65, 0.76, 0.83, 0.88])
-    const insight = computeLearningInsights(baseInput({ sleep, retention })).insights.find(
-      (i) => i.id === 'sleep-retention',
-    )!
-    expect(insight.caveat).toContain('not causation')
-    expect(insight.reliable).toBe(true)
-  })
-
-  it('never uses causal verbs in generated statements', () => {
-    const sleep = series([5, 6, 7, 8, 5.5, 6.5, 7.5, 8.5, 6, 7, 8, 9])
-    const retention = series([0.6, 0.68, 0.75, 0.82, 0.62, 0.7, 0.78, 0.85, 0.65, 0.76, 0.83, 0.88])
-    const report = computeLearningInsights(baseInput({ sleep, retention }))
-    for (const i of report.insights) {
-      expect(i.statement).not.toMatch(/\b(cause[sd]?|improv\w*|boost\w*|leads? to|makes?)\b/i)
+  it('links every card to its report', () => {
+    for (const card of buildInsightCards({
+      workspaceId: 'ws',
+      pageCount: 12,
+      candidates: INSIGHT_CARD_TYPES.map((type) =>
+        candidate({ type, reportRoute: `/report/${type}` }),
+      ),
+      canRead: readAll,
+    })) {
+      expect(card.reportRoute).toBe(`/report/${card.type}`)
     }
-    expect(report.insights.find((i) => i.id === 'sleep-retention')!.statement).toContain(
-      'retention',
+  })
+})
+
+describe('dismissal and quiet mode', () => {
+  const at = 1_000_000
+  const day = 24 * 60 * 60 * 1000
+  const dismissal = {
+    workspaceId: 'ws',
+    pageId: 'p1',
+    type: 'bridge-page' as const,
+    dismissedAt: at,
+  }
+
+  it('keeps a dismissed card type quiet for 30 days', () => {
+    const state: DismissState = { dismissals: [dismissal], quietMode: false }
+    expect(isDismissed(state, dismissal, at + DISMISS_QUIET_DAYS * day)).toBe(true)
+    expect(isDismissed(state, dismissal, at + DISMISS_QUIET_DAYS * day + 1)).toBe(false)
+  })
+
+  it('keeps the quiet window per page and per type', () => {
+    const state: DismissState = { dismissals: [dismissal], quietMode: false }
+    expect(isDismissed(state, { ...dismissal, pageId: 'p2' }, at)).toBe(false)
+    expect(isDismissed(state, { ...dismissal, type: 'broken-link' }, at)).toBe(false)
+  })
+
+  it('replaces a repeat dismissal instead of stacking it', () => {
+    const state = dismissCard(
+      { dismissals: [dismissal], quietMode: false },
+      { ...dismissal, dismissedAt: at + 10 },
     )
-    expect(report.insights.map((i) => i.statement).join(' ')).not.toContain('true retention')
+    expect(state.dismissals).toHaveLength(1)
+    expect(state.dismissals[0]!.dismissedAt).toBe(at + 10)
+  })
+
+  it('hides every card in quiet mode and keeps the reports', () => {
+    const cards = buildInsightCards({
+      workspaceId: 'ws',
+      pageCount: 12,
+      candidates: [candidate()],
+      canRead: readAll,
+    })
+    expect(visibleCards(cards, { dismissals: [], quietMode: true }, at)).toEqual([])
+    expect(reportsAvailable().key).toBe('insight.reports-available')
+    expect(cardsAfterQuietModeOff().key).toBe('insight.next-recompute')
+  })
+
+  it('filters dismissed cards but keeps the rest', () => {
+    const cards = buildInsightCards({
+      workspaceId: 'ws',
+      pageCount: 12,
+      candidates: [candidate(), candidate({ type: 'broken-link', reportRoute: '/repair' })],
+      canRead: readAll,
+    })
+    const visible = visibleCards(cards, { dismissals: [dismissal], quietMode: false }, at)
+    expect(visible.map((card) => card.type)).toEqual(['broken-link'])
+  })
+})
+
+describe('card chrome', () => {
+  const card = buildInsightCards({
+    workspaceId: 'ws',
+    pageCount: 12,
+    candidates: [candidate({ stale: true })],
+    canRead: readAll,
+  })[0]!
+
+  it('offers one action and one dismiss', () => {
+    expect(cardActions(card)).toEqual({
+      action: 'insight.action.open-report',
+      dismiss: 'insight.action.dismiss',
+    })
+  })
+
+  it('shows the timestamp in the footer when stale', () => {
+    expect(cardFooter(card)).toEqual({
+      key: 'insight.stale-footer',
+      params: { computedAt: 1000 },
+    })
+  })
+
+  it('has no footer when the card is current', () => {
+    const current = buildInsightCards({
+      workspaceId: 'ws',
+      pageCount: 12,
+      candidates: [candidate({ stale: false })],
+      canRead: readAll,
+    })[0]!
+    expect(cardFooter(current)).toBeNull()
   })
 })
