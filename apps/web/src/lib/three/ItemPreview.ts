@@ -8,6 +8,7 @@
  */
 import * as THREE from 'three'
 import { createLowPolyCharacter } from './LowPolyCharacter'
+import { disposeObject3D } from './dispose-object'
 import { createLowPolyCompanion } from './LowPolyCompanion'
 import { createLowPolyDecor } from './LowPolyDecor'
 import { createLowPolyTree } from './LowPolyTree'
@@ -57,6 +58,7 @@ function buildPreviewItem(itemId: string): PreviewItem {
     return {
       object: character.group,
       update: (dt) => character.update(dt, false),
+      dispose: () => disposeObject3D(character.group),
       height: 2.4,
     }
   }
@@ -71,6 +73,7 @@ function buildPreviewItem(itemId: string): PreviewItem {
     return {
       object: character.group,
       update: (dt) => character.update(dt, false),
+      dispose: () => disposeObject3D(character.group),
       height: 2.4,
     }
   }
@@ -83,6 +86,7 @@ function buildPreviewItem(itemId: string): PreviewItem {
     return {
       object: character.group,
       update: (dt) => character.update(dt, false),
+      dispose: () => disposeObject3D(character.group),
       height: 2.4,
     }
   }
@@ -146,7 +150,7 @@ function buildPreviewItem(itemId: string): PreviewItem {
       flatShading: true,
     }),
   )
-  return { object: fallback, height: 2 }
+  return { object: fallback, dispose: () => disposeObject3D(fallback), height: 2 }
 }
 
 export interface ItemPreviewStageOptions {
@@ -325,6 +329,9 @@ export class ItemPreviewStage {
     window.removeEventListener('pointermove', this.onPointerMove)
     window.removeEventListener('pointerup', this.onPointerUp)
     this.currentItem?.dispose?.()
+    this.currentItem = null
+    // The stage's own meshes and lights: pedestal, contact disc, glow ring.
+    disposeObject3D(this.scene)
     this.renderer.dispose()
   }
 }
