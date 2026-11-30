@@ -1,16 +1,21 @@
-import { readdirSync, readFileSync, statSync } from 'node:fs'
-import { join } from 'node:path'
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
+import { join, relative } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { countPhysicalDirection } from '../../src/lib/rtl-rules'
 
 /**
- * Ratchet (spec 22/06 REL-706): the number of physical-direction classes may only
- * go down. New code uses logical classes (ms-, me-, ps-, pe-, text-start...).
- * When you convert some, lower BASELINE to the new count in the same change.
+ * Per-file ratchet (spec 22/06 REL-706): a file's count of physical-direction
+ * classes may not rise, and a file not listed may have none. New code uses
+ * logical classes (ms-, me-, ps-, pe-, text-start...). Per file, so an unrelated
+ * branch is never broken by someone else's change. When you convert classes,
+ * lower that file's number in physical-direction-baseline.json in the same change.
  */
-const BASELINE = 639
+const BASELINE: Record<string, number> = JSON.parse(
+  readFileSync(join(__dirname, 'physical-direction-baseline.json'), 'utf8'),
+)
 
-const ROOTS = [join(__dirname, '../../src'), join(__dirname, '../../app')]
+const WEB = join(__dirname, '../..')
+const ROOTS = [join(WEB, 'src'), join(WEB, 'app')]
 
 function walk(dir: string, out: string[] = []): string[] {
   for (const name of readdirSync(dir)) {
@@ -32,14 +37,17 @@ describe('physical direction ratchet (spec 22/06 REL-706)', () => {
     expect(countPhysicalDirection('className="mx-2 px-4 -mr-1 shadow-left"')).toBe(1)
   })
 
-  it('does not grow past the baseline', () => {
-    const total = ROOTS.flatMap((r) => walk(r)).reduce(
-      (n, f) => n + countPhysicalDirection(readFileSync(f, 'utf8')),
-      0,
-    )
-    expect(
-      total,
-      `physical-direction classes: ${total}, baseline ${BASELINE}. Use ms-/me-/ps-/pe-.`,
-    ).toBeLessThanOrEqual(BASELINE)
+  it('no file rises above its own baseline, and unlisted files have none', () => {
+    const over: string[] = []
+    for (const file of ROOTS.filter(existsSync).flatMap((r) => walk(r))) {
+      const key = relative(WEB, file).split('\\').join('/')
+      const n = countPhysicalDirection(readFileSync(file, 'utf8'))
+      const allowed = BASELINE[key] ?? 0
+      if (n > allowed)
+        over.push(
+          `${key}: ${n} physical classes, allowed ${allowed}. Use ms-/me-/ps-/pe-/text-start.`,
+        )
+    }
+    expect(over).toEqual([])
   })
 })
