@@ -21,6 +21,7 @@ import { SectionHeader } from '@/components/ui/section-header'
 import { motionOK, Stagger, StaggerItem } from '@/lib/motion'
 import { useGsapCountUp } from '@/lib/useGsapCountUp'
 import type { WidgetProps } from './widgets'
+import { countLabel, focusBadgeLabel } from './momentum-model'
 
 /** Soft daily review target the reviews ring saturates at (profile-configurable later). */
 const REVIEW_TARGET = 20
@@ -121,7 +122,10 @@ export function DailyLoopWidget({ data: d }: WidgetProps) {
       target: null,
       label: d.dueCount > 0 ? 'Due now' : 'all clear',
       fraction: dueFraction,
-      ringLabel: d.dueCount > 0 ? `${d.dueCount} cards due` : 'All clear — no cards due right now',
+      ringLabel:
+        d.dueCount > 0
+          ? countLabel(d.dueCount, 'card due', 'cards due')
+          : 'All clear — no cards due right now',
     },
     {
       key: 'reviews',
@@ -146,7 +150,11 @@ export function DailyLoopWidget({ data: d }: WidgetProps) {
               className="inline-flex min-h-[44px] items-center rounded-full hover:opacity-80"
             >
               <Badge tone="accent" dot pulse>
-                Focus running · {d.runningFocus.plannedMinutes} min
+                {focusBadgeLabel(
+                  d.runningFocus.startedAt,
+                  d.runningFocus.plannedMinutes,
+                  new Date(),
+                )}
               </Badge>
             </Link>
           ) : undefined

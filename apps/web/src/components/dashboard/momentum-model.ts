@@ -1,0 +1,33 @@
+/**
+ * Pure labels and tints for the Momentum and Review loop widgets
+ * (spec 06/399 DSG-39902, DSG-39900 and 06/403 DSG-40303).
+ */
+
+/** "1 review", "0 reviews", "2 reviews". */
+export function countLabel(n: number, one: string, many: string): string {
+  return `${n} ${n === 1 ? one : many}`
+}
+
+/** Heatmap tint share: 15 percent plus 85 percent of the busiest day; 15 when the max is 0. */
+export function heatTintPercent(count: number, max: number): number {
+  const share = max > 0 ? Math.min(1, Math.max(0, count / max)) : 0
+  return Math.round((0.15 + 0.85 * share) * 100)
+}
+
+/** True when no day in the series has a review, so the widget says so in words. */
+export function heatmapIsEmpty(points: { count: number }[]): boolean {
+  return points.every((p) => !(p.count > 0))
+}
+
+/**
+ * Badge text for an open focus session: minutes left counted from the start
+ * time, "overrun" once the plan is past. An unreadable start time falls back
+ * to the plan, as before.
+ */
+export function focusBadgeLabel(startedAt: string, plannedMinutes: number, now: Date): string {
+  const start = Date.parse(startedAt)
+  if (!Number.isFinite(start)) return `Focus running · ${plannedMinutes} min`
+  const leftMin = Math.ceil((start + plannedMinutes * 60_000 - now.getTime()) / 60_000)
+  if (leftMin <= 0) return 'Focus running · overrun'
+  return `Focus running · ${leftMin} min left`
+}
