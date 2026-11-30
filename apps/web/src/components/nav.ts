@@ -42,7 +42,6 @@ import {
   LockKeyhole,
   Globe2,
   ScrollText,
-  Eye,
   BellRing,
   Layers,
   LayoutDashboard,
