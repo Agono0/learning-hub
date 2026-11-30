@@ -10,11 +10,14 @@ import {
 import { deletePhysioLog, getPhysioInsights, upsertPhysioLog } from '@learning-hub/db'
 import { jsonError, readJson, tzOffsetSchema, withRoute } from '@/lib/api'
 
-/** GET /api/physio?bedtime=23 — history + correlation insights from real data. */
+/** GET /api/physio?bedtime=23&history=200: history (default 120 rows) + correlation insights from real data. */
 export async function GET(req: Request) {
   const url = new URL(req.url)
   const bedtimeHour = Number.parseInt(url.searchParams.get('bedtime') ?? '23', 10)
-  const result = getPhysioInsights({ bedtimeHour })
+  // `history` pages the table without changing the insights, which always use the latest 120 days.
+  const asked = Number.parseInt(url.searchParams.get('history') ?? '', 10)
+  const historyLimit = Number.isFinite(asked) ? Math.min(Math.max(asked, 1), 2000) : undefined
+  const result = getPhysioInsights({ bedtimeHour, historyLimit })
   return Response.json(result)
 }
 

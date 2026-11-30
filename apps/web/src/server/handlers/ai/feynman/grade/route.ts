@@ -6,11 +6,20 @@
  * self-assessment rubric (same shape) instead of dead-ending.
  */
 import { z } from 'zod'
-import { eq } from 'drizzle-orm'
-import { awardXp, cards, db, decks, getChatSession, gradeChatSession } from '@learning-hub/db'
+import { and, eq, sql } from 'drizzle-orm'
+import {
+  awardXp,
+  cards,
+  db,
+  decks,
+  getChatSession,
+  gradeChatSession,
+  xpEvents,
+} from '@learning-hub/db'
 import { FEYNMAN_GRADER, feynmanGradeSchema } from '@learning-hub/core'
 import { requireAI, AIUnavailableError } from '@/lib/ai'
 import { aiErrorResponse, readJson, withRoute } from '@/lib/api'
+import { buildFeynmanTranscript } from './transcript'
 
 const feynmanPostSchema = z.object({
   sessionId: z.number().int().positive('sessionId required'),
@@ -22,9 +31,23 @@ export const POST = withRoute(async (req: Request) => {
   const session = getChatSession(body.sessionId)
   if (!session) return Response.json({ error: 'session not found' }, { status: 404 })
 
-  const transcript = ((session.messages as { role: string; content: string }[]) ?? [])
-    .map((m) => `${m.role === 'user' ? 'Learner' : 'Student-questioner'}: ${m.content}`)
-    .join('\n')
+  const transcript = buildFeynmanTranscript(
+    (session.messages as { role: string; content: string }[]) ?? [],
+  )
+  // Nothing was said: do not spend a model call on an empty transcript.
+  if (transcript === '') {
+    return Response.json({ error: 'session has nothing to grade' }, { status: 400 })
+  }
+
+  // A supplied deck must exist: fail before the paid model call, not at insert time (APT-503 rule 2).
+  if (body.deckId !== undefined) {
+    const [deck] = await db
+      .select({ id: decks.id })
+      .from(decks)
+      .where(eq(decks.id, body.deckId))
+      .limit(1)
+    if (!deck) return Response.json({ error: 'deck not found' }, { status: 404 })
+  }
 
   let ai
   try {
@@ -49,10 +72,33 @@ export const POST = withRoute(async (req: Request) => {
     const score = await ai.generateJSON({
       schema: feynmanGradeSchema,
       system: FEYNMAN_GRADER,
-      prompt: `Concept the learner was teaching: ${session.title ?? session.contextType ?? 'unknown'}\n\nTeach-back transcript:\n${transcript.slice(0, 16000)}`,
+      prompt: `Concept the learner was teaching: ${session.title ?? session.contextType ?? 'unknown'}\n\nTeach-back transcript:\n${transcript}`,
     })
 
     gradeChatSession(session.id, score as unknown as Record<string, unknown>)
+
+    // Once per session: a regrade refreshes the saved score but adds no second XP row and no
+    // repeat gap-cards (APT-502 rule 2, APT-503 rule 4).
+    const [rewarded] = db
+      .select({ id: xpEvents.id })
+      .from(xpEvents)
+      .where(
+        and(
+          eq(xpEvents.source, 'teachback'),
+          sql`json_extract(${xpEvents.meta}, '$.sessionId') = ${session.id}`,
+        ),
+      )
+      .limit(1)
+      .all()
+    if (rewarded) {
+      return Response.json({
+        ok: true,
+        score,
+        createdCards: [],
+        deckId: null,
+        alreadyRewarded: true,
+      })
+    }
 
     // gap-cards from the grader's suggestions
     let deckId = body.deckId ?? null

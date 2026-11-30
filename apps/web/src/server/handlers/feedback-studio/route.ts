@@ -26,6 +26,7 @@ import {
   FeedbackStatementSchema,
   generateFeedbackFSRSCards,
   getCanonicalFeedbackScenarios,
+  getFeedbackScenarioById,
   gradeScenarioResponse,
   listMisconceptionTags,
   SHUTE_GUIDELINES,
@@ -64,6 +65,19 @@ export const POST = withRoute(async (req: Request) => {
     case 'grade_response': {
       if (!body.response) {
         return Response.json({ error: 'response is required' }, { status: 400 })
+      }
+      const scenario = getFeedbackScenarioById(body.response.scenarioId)
+      if (!scenario) {
+        return Response.json(
+          { error: `Unknown feedback scenario: ${body.response.scenarioId}` },
+          { status: 404 },
+        )
+      }
+      if (!scenario.options.some((o) => o.id === body.response?.optionId)) {
+        return Response.json(
+          { error: `Scenario ${scenario.id} has no option ${body.response.optionId}` },
+          { status: 400 },
+        )
       }
       const result = gradeScenarioResponse(body.response)
       return Response.json({
