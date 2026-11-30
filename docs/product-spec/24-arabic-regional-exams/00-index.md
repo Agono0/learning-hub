@@ -1157,5 +1157,14 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-7014..ARE-7019 exam travel sitting timer rule depth (`1142-exam-travel-sitting-timer-rule-depth.md`)
 - ARE-7020..ARE-7025 exam travel sitting print rule depth (`1143-exam-travel-sitting-print-rule-depth.md`)
 - ARE-7026..ARE-7031 exam travel sitting log rule depth (`1144-exam-travel-sitting-log-rule-depth.md`)
+- ARE-7032..ARE-7037 exam overflow sitting supervisor rule depth (`1145-exam-overflow-sitting-supervisor-rule-depth.md`)
+- ARE-7038..ARE-7043 exam overflow sitting wording rule depth (`1146-exam-overflow-sitting-wording-rule-depth.md`)
+- ARE-7044..ARE-7049 exam overflow sitting language rule depth (`1147-exam-overflow-sitting-language-rule-depth.md`)
+- ARE-7050..ARE-7055 exam overflow sitting equipment rule depth (`1148-exam-overflow-sitting-equipment-rule-depth.md`)
+- ARE-7056..ARE-7061 exam overflow sitting access rule depth (`1149-exam-overflow-sitting-access-rule-depth.md`)
+- ARE-7062..ARE-7067 exam overflow sitting safety rule depth (`1150-exam-overflow-sitting-safety-rule-depth.md`)
+- ARE-7068..ARE-7073 exam overflow sitting timer rule depth (`1151-exam-overflow-sitting-timer-rule-depth.md`)
+- ARE-7074..ARE-7079 exam overflow sitting print rule depth (`1152-exam-overflow-sitting-print-rule-depth.md`)
+- ARE-7080..ARE-7085 exam overflow sitting log rule depth (`1153-exam-overflow-sitting-log-rule-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
