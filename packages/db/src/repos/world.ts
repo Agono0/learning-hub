@@ -282,9 +282,7 @@ export function recordCoinTransactionInTx(
     const newBalance = currentBalance + data.amount
 
     if (newBalance < 0) {
-      throw new Error(
-        `Insufficient study coins (balance: ${currentBalance}, required: ${Math.abs(data.amount)})`,
-      )
+      throw new InsufficientCoinsError(currentBalance, Math.abs(data.amount))
     }
 
     const prevSig = latest ? latest.signature : GENESIS_LEDGER_HASH
@@ -353,6 +351,19 @@ export function getMarketCatalog(): MarketItemRow[] {
 /** Categories whose purchase unlocks something; any other is refused before a charge. */
 export const PURCHASABLE_CATEGORIES = ['character', 'tree', 'accessory', 'companion', 'decor']
 
+/** A purchase the balance cannot cover. The numbers travel as data, so no screen parses the text. */
+export class InsufficientCoinsError extends Error {
+  readonly shortfall: number
+  constructor(
+    readonly balance: number,
+    readonly required: number,
+  ) {
+    super(`Insufficient study coins (balance: ${balance}, required: ${required})`)
+    this.name = 'InsufficientCoinsError'
+    this.shortfall = required - balance
+  }
+}
+
 export function purchaseMarketItem(
   itemId: string,
   userId = 'default',
@@ -362,8 +373,6 @@ export function purchaseMarketItem(
   if (!item) {
     throw new Error(`Market item ${itemId} not found`)
   }
-
-  const avatar = getUserAvatar(userId)
 
   // Timer themes ship as free defaults — they are never purchased.
   if (item.category === 'timer_theme') {
@@ -380,17 +389,19 @@ export function purchaseMarketItem(
     throw new Error(`Item ${item.name} cannot be purchased`)
   }
 
-  // Check if already unlocked
-  if (
-    (item.category === 'character' && avatar.unlockedCharacters.includes(itemId)) ||
-    (item.category === 'tree' && avatar.unlockedTrees.includes(itemId)) ||
-    (['accessory', 'companion', 'decor'].includes(item.category) &&
-      avatar.unlockedItems.includes(itemId))
-  ) {
-    throw new Error(`Item ${item.name} is already unlocked`)
-  }
-
   return withTransaction((db) => {
+    // The avatar is read and the owned check runs inside the write lock, so two presses
+    // charge once (spec 07/MKT-38701).
+    const avatar = getUserAvatar(userId)
+    if (
+      (item.category === 'character' && avatar.unlockedCharacters.includes(itemId)) ||
+      (item.category === 'tree' && avatar.unlockedTrees.includes(itemId)) ||
+      (['accessory', 'companion', 'decor'].includes(item.category) &&
+        avatar.unlockedItems.includes(itemId))
+    ) {
+      throw new Error(`Item ${item.name} is already unlocked`)
+    }
+
     // Deduct coins
     const tx = recordCoinTransaction({
       userId,
