@@ -252,6 +252,12 @@ export const en: Record<string, string> = {
   'settings.calendar.feeds.error.private-host': 'Addresses on your own network cannot be used.',
   'settings.calendar.feeds.error.bad-redirect': 'The address redirects somewhere unusable.',
   'settings.calendar.feeds.error.http': 'The feed answered with an error ({code}).',
+  'rooms.timer.label': 'Shared timer for {room}',
+  'rooms.timer.none': 'No block running',
+  'rooms.timer.personal': 'Your own timer',
+  'rooms.timer.paused': 'Paused',
+  'rooms.timer.leave': 'Leave shared timer',
+  'rooms.timer.rejoin': 'Follow the room',
 }
 
 export const ar: Record<string, string> = {
@@ -494,4 +500,10 @@ export const ar: Record<string, string> = {
   'settings.calendar.feeds.error.private-host': 'لا يمكن استخدام عناوين شبكتك الخاصة.',
   'settings.calendar.feeds.error.bad-redirect': 'العنوان يعيد التوجيه إلى مكان غير صالح.',
   'settings.calendar.feeds.error.http': 'ردّت الخلاصة بخطأ ({code}).',
+  'rooms.timer.label': 'المؤقّت المشترك لغرفة {room}',
+  'rooms.timer.none': 'لا توجد فترة جارية',
+  'rooms.timer.personal': 'مؤقّتك الخاص',
+  'rooms.timer.paused': 'متوقّف مؤقتًا',
+  'rooms.timer.leave': 'مغادرة المؤقّت المشترك',
+  'rooms.timer.rejoin': 'تابع الغرفة',
 }

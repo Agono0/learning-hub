@@ -1,5 +1,7 @@
 'use client'
 
+import { SharedTimerChip } from '@/components/ambient/SharedTimerChip'
+import { timerFromRoom } from '@/lib/shared-timer-view'
 import React from 'react'
 
 /**
@@ -149,6 +151,7 @@ function StudyRoomsSection({ identity }: { identity?: IdentityResponse['identity
   const [chatMessages, setChatMessages] = useState<RoomMessage[]>([])
   const [chatInput, setChatInput] = useState('')
   const [copied, setCopied] = useState(false)
+  const [followingRoomTimer, setFollowingRoomTimer] = useState(true)
   const socketRef = useRef<OnlineSocket<StudyRoomState, RoomMessage> | null>(null)
 
   const createRoomMutation = useMutation({
@@ -351,6 +354,14 @@ function StudyRoomsSection({ identity }: { identity?: IdentityResponse['identity
                   <Badge tone={activeRoom.isBreak ? 'accent' : 'success'}>
                     {activeRoom.isBreak ? 'BREAK TIME' : 'FOCUS SPRINT'}
                   </Badge>
+                </div>
+                <div className="mt-2">
+                  <SharedTimerChip
+                    roomName={activeRoom.title}
+                    timer={timerFromRoom(activeRoom)}
+                    following={followingRoomTimer}
+                    onFollowingChange={setFollowingRoomTimer}
+                  />
                 </div>
                 <div className="flex items-center gap-2 text-xs text-faint mt-1">
                   <span>Room Code:</span>
