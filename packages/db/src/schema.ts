@@ -4536,7 +4536,6 @@ export const dualCodingSketches = table(
 )
 export type DualCodingSketchRow = typeof dualCodingSketches.$inferSelect
 
-<<<<<<< HEAD
 /** Snoozed notifications (migration 079). `redeliveredAt` set once the item came back. */
 export const notificationSnoozes = table(
   'notification_snoozes',
@@ -4554,7 +4553,6 @@ export const notificationSnoozes = table(
   (t) => [index('notification_snoozes_due_idx').on(t.redeliveredAt, t.cancelledAt, t.until)],
 )
 export type NotificationSnoozeRow = typeof notificationSnoozes.$inferSelect
-=======
 // ─── Template builder (spec 49, migration 136) ──────────────────────────────
 
 /** One working template document. Device-local (sync.ts SKIP_TABLES). */
@@ -4612,4 +4610,3 @@ export const templateInstallUpdates = table(
   (t) => [index('template_install_updates_install_idx').on(t.installId, t.appliedAt)],
 )
 export type TemplateInstallUpdateRow = typeof templateInstallUpdates.$inferSelect
->>>>>>> origin/main
