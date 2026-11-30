@@ -1,5 +1,10 @@
 import { z } from 'zod'
-import { listPagesByTag, listTagTree, rebuildWorkspaceTags } from '@learning-hub/db'
+import {
+  listPagesByTag,
+  listTagTree,
+  rebuildWorkspaceTags,
+  renameWorkspaceTag,
+} from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
 import { pageAction, pageScope } from '../pages/route'
 
@@ -8,6 +13,9 @@ import { pageAction, pageScope } from '../pages/route'
  * GET                       the tag tree: each tag with its own and nested page counts
  * GET ?tag=a/b[&nested=0]   the pages that carry a tag (nested tags count unless nested=0)
  * POST { action: 'rebuild' } rebuild the whole tag index from the page bodies and properties
+ * PATCH { from, to }         rename a tag and the tags below it in every page, text and tags
+ *                           property; renaming onto an existing tag merges them. Locked pages
+ *                           are skipped and counted in the reply.
  */
 export const GET = withRoute(async (req: Request) =>
   pageAction(() => {
@@ -26,4 +34,11 @@ export const GET = withRoute(async (req: Request) =>
 export const POST = withRoute(async (req: Request) => {
   await readJson(req, z.object({ action: z.literal('rebuild') }).strict())
   return pageAction(() => Response.json({ indexed: rebuildWorkspaceTags(pageScope(req)) }))
+})
+export const PATCH = withRoute(async (req: Request) => {
+  const body = await readJson(
+    req,
+    z.object({ from: z.string().max(200), to: z.string().max(200) }).strict(),
+  )
+  return pageAction(() => Response.json(renameWorkspaceTag(pageScope(req), body.from, body.to)))
 })

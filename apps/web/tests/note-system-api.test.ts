@@ -84,6 +84,22 @@ describe('tags', () => {
     const alpha = await (await H.tags.GET(req(`note-tags?${scope}&tag=project/alpha`))).json()
     expect(alpha.pages.map((p: { id: string }) => p.id)).toEqual([a])
   })
+  it('renames a tag across notes and refuses a bad name', async () => {
+    const id = await newPage('Renamed', 'Notes on #old/leaf and #old')
+    const r = await H.tags.PATCH(req(`note-tags?${scope}`, 'PATCH', { from: 'old', to: 'fresh' }))
+    expect(r.status).toBe(200)
+    expect((await r.json()).pages).toBe(1)
+    const moved = await (await H.tags.GET(req(`note-tags?${scope}&tag=fresh`))).json()
+    expect(moved.pages.map((p: { id: string }) => p.id)).toEqual([id])
+    const gone = await (await H.tags.GET(req(`note-tags?${scope}&tag=old`))).json()
+    expect(gone.pages).toHaveLength(0)
+    expect(
+      (await H.tags.PATCH(req(`note-tags?${scope}`, 'PATCH', { from: 'fresh', to: '123' }))).status,
+    ).toBe(400)
+    expect((await H.tags.PATCH(req(`note-tags?${scope}`, 'PATCH', { from: 'fresh' }))).status).toBe(
+      400,
+    )
+  })
   it('rebuilds the index on request', async () => {
     const r = await H.tags.POST(req(`note-tags?${scope}`, 'POST', { action: 'rebuild' }))
     expect(r.status).toBe(200)

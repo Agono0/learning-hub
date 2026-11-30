@@ -24,6 +24,7 @@ import {
   listTagTree,
   openPeriodicStoredPage,
   rebuildWorkspaceTags,
+  renameWorkspaceTag,
   renderStoredTemplate,
   saveStoredTemplate,
   savePeriodicTemplate,
@@ -296,4 +297,42 @@ it('uses the workspace week start for weekly keys', () => {
   // Setting the week start must not drop the tag index marker of a workspace that had one.
   createStoredPage({ workspaceId: w, title: 'T', markdown: '#kept' }, db)
   expect(listTagTree(w, db).map((n) => n.key)).toEqual(['kept'])
+})
+
+it('renames and merges tags across text and the tags property, skipping locked pages', () => {
+  const w = ws('rename')
+  const a = createStoredPage(
+    {
+      workspaceId: w,
+      title: 'A',
+      markdown: 'Plan #work/alpha and #work',
+      properties: { tags: ['work/beta', 'keep'] },
+    },
+    db,
+  )
+  const b = createStoredPage({ workspaceId: w, title: 'B', markdown: 'Only #keep here' }, db)
+  const c = createStoredPage({ workspaceId: w, title: 'C', markdown: 'Locked #work' }, db)
+  updateStoredPage(c.id, w, { locked: true }, db)
+
+  const r = renameWorkspaceTag(w, 'work', 'job', db)
+  expect(r.pages).toBe(1)
+  expect(r.locked).toBe(1)
+  expect(r.tags).toBe(3)
+
+  const after = getStoredPage(a.id, w, db)
+  expect(after.markdown).toContain('#job/alpha')
+  expect(after.markdown).toContain('#job')
+  expect(after.markdown).not.toContain('#work')
+  expect(after.page.properties.tags).toEqual(['job/beta', 'keep'])
+  // The index follows the rename, the untouched and the locked pages keep their tags.
+  expect(listPagesByTag(w, 'job', { includeNested: true }, db).map((p) => p.id)).toEqual([a.id])
+  expect(listPagesByTag(w, 'work', { includeNested: true }, db).map((p) => p.id)).toEqual([c.id])
+  expect(getStoredPage(b.id, w, db).markdown).toContain('#keep')
+
+  // Renaming onto an existing tag merges, and bad names are refused.
+  renameWorkspaceTag(w, 'job/beta', 'keep', db)
+  expect(getStoredPage(a.id, w, db).page.properties.tags).toEqual(['keep'])
+  expect(() => renameWorkspaceTag(w, 'keep', 'keep', db)).toThrow()
+  expect(() => renameWorkspaceTag(w, 'keep', '123', db)).toThrow()
+  expect(() => renameWorkspaceTag(w, '', 'x', db)).toThrow()
 })
