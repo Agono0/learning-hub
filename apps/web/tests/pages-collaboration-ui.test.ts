@@ -19,6 +19,7 @@ import {
   AccessRequestPanelView,
   type AccessRequestRow,
 } from '../src/components/pages/AccessRequestPanel'
+import { GuestPanelView, guestExpiryLabel, type GuestRow } from '../src/components/pages/GuestPanel'
 
 const noop = () => undefined
 
@@ -396,5 +397,77 @@ describe('access request panel', () => {
     const html = render({ error: 'The access requests could not be loaded.' })
     expect(html).toContain('role="alert"')
     expect(html).not.toContain('Nobody is waiting for access.')
+  })
+})
+
+describe('guest panel', () => {
+  const guest = (over: Partial<GuestRow> = {}): GuestRow => ({
+    id: 'g1',
+    email: 'sara@example.com',
+    level: 'view',
+    language: 'en',
+    invitedAt: Date.now(),
+    expiresAt: Date.now() + 7 * 86_400_000,
+    removedAt: null,
+    ...over,
+  })
+
+  const render = (over: {
+    guests?: GuestRow[]
+    loading?: boolean
+    error?: string | null
+    email?: string
+  }) =>
+    renderToStaticMarkup(
+      React.createElement(GuestPanelView, {
+        guests: over.guests ?? [],
+        loading: over.loading ?? false,
+        error: over.error ?? null,
+        busyId: null,
+        draftEmail: over.email ?? '',
+        draftLevel: 'view' as const,
+        draftLanguage: 'en' as const,
+        onEmailChange: noop,
+        onLevelChange: noop,
+        onLanguageChange: noop,
+        onInvite: noop,
+        onResend: noop,
+        onRemove: noop,
+      }),
+    )
+
+  it('formats an expiry date and a missing one', () => {
+    expect(guestExpiryLabel(0)).toBe('-')
+    expect(guestExpiryLabel(new Date('2027-01-05T00:00:00Z').getTime())).toContain('Jan')
+  })
+
+  it('shows the empty state, the loading line and the invite form', () => {
+    expect(render({})).toContain('No guests on this page yet.')
+    expect(render({ loading: true })).toContain('Loading guests')
+    const html = render({})
+    expect(html).toContain('id="guest-email"')
+    expect(html).toContain('id="guest-level"')
+    expect(html).toContain('id="guest-language"')
+    expect(html).toContain('Invite')
+  })
+
+  it('lists a guest with their level, expiry and both actions', () => {
+    const html = render({ guests: [guest()] })
+    expect(html).toContain('sara@example.com')
+    expect(html).toContain('Can view')
+    expect(html).toContain('Invite ends')
+    expect(html).toContain('Resend')
+    expect(html).toContain('Remove')
+  })
+
+  it('keeps the invite button disabled until there is an email', () => {
+    expect(render({})).toContain('disabled=""')
+    expect(render({ email: 'a@b.co' })).not.toContain('disabled=""')
+  })
+
+  it('shows a failed load instead of an empty list', () => {
+    const html = render({ error: 'The guests could not be loaded.' })
+    expect(html).toContain('role="alert"')
+    expect(html).not.toContain('No guests on this page yet.')
   })
 })
