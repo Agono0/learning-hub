@@ -1175,5 +1175,14 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-7122..ARE-7127 exam quarantine sitting timer rule depth (`1160-exam-quarantine-sitting-timer-rule-depth.md`)
 - ARE-7128..ARE-7133 exam quarantine sitting print rule depth (`1161-exam-quarantine-sitting-print-rule-depth.md`)
 - ARE-7134..ARE-7139 exam quarantine sitting log rule depth (`1162-exam-quarantine-sitting-log-rule-depth.md`)
+- ARE-7140..ARE-7145 exam holiday sitting supervisor rule depth (`1163-exam-holiday-sitting-supervisor-rule-depth.md`)
+- ARE-7146..ARE-7151 exam holiday sitting wording rule depth (`1164-exam-holiday-sitting-wording-rule-depth.md`)
+- ARE-7152..ARE-7157 exam holiday sitting language rule depth (`1165-exam-holiday-sitting-language-rule-depth.md`)
+- ARE-7158..ARE-7163 exam holiday sitting equipment rule depth (`1166-exam-holiday-sitting-equipment-rule-depth.md`)
+- ARE-7164..ARE-7169 exam holiday sitting access rule depth (`1167-exam-holiday-sitting-access-rule-depth.md`)
+- ARE-7170..ARE-7175 exam holiday sitting safety rule depth (`1168-exam-holiday-sitting-safety-rule-depth.md`)
+- ARE-7176..ARE-7181 exam holiday sitting timer rule depth (`1169-exam-holiday-sitting-timer-rule-depth.md`)
+- ARE-7182..ARE-7187 exam holiday sitting print rule depth (`1170-exam-holiday-sitting-print-rule-depth.md`)
+- ARE-7188..ARE-7193 exam holiday sitting log rule depth (`1171-exam-holiday-sitting-log-rule-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
