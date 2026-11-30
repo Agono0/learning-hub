@@ -21,10 +21,10 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Repo placement:** `packages/core/src/community/items.ts` (`new`), reusing `filterContentSafety` from `packages/core/src/online/index.ts`.
 - **Dependencies:** SOC-303, SOC-501, LMS-021.
 - **Acceptance:**
-  - [ ] Sharing is off by default and the ownership line is not pre-ticked.
-  - [ ] Unsharing keeps existing copies and says so.
-  - [ ] A blocked card names itself in the refusal.
-  - [ ] An item with no answers cannot be shared.
+  - [x] Sharing is off by default and the ownership line is not pre-ticked.
+  - [x] Unsharing keeps existing copies and says so.
+  - [x] A blocked card names itself in the refusal.
+  - [x] An item with no answers cannot be shared.
 - **Test plan:** unit tests for the share guard and the snapshot rule; a test that a blocked card refuses the whole item; a test that unshare leaves copies intact.
 - **Sources:** the kinds, the message cap and the safety filter are read from `packages/core/src/online/index.ts`; the library idea is compared with `../research/habitica-inventory-g1.md` (product pages, not tested).
 - **Baseline:** `[~]` community item kinds and the safety filter exist; sharing, snapshots and unshare are `[ ]`.
@@ -49,10 +49,10 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Repo placement:** `packages/core/src/community/review.ts` (`new`).
 - **Dependencies:** SOC-701, SOC-501, SOC-503.
 - **Acceptance:**
-  - [ ] Only listed items appear in search.
-  - [ ] Every automated check result is stored with the decision.
-  - [ ] An author cannot review their own item.
-  - [ ] A decision carries a reason code.
+  - [x] Only listed items appear in search.
+  - [x] Every automated check result is stored with the decision.
+  - [x] An author cannot review their own item.
+  - [x] A decision carries a reason code.
 - **Test plan:** unit tests per automated check; a state machine test over the four states; a test that a self review is refused.
 - **Sources:** our design; the review shape follows SOC-503 in this folder, and the safety check reuses `filterContentSafety`.
 - **Baseline:** `[ ]` no review path exists.
@@ -77,13 +77,13 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Repo placement:** `packages/core/src/community/copies.ts` (`new`).
 - **Dependencies:** SOC-701, SOC-606, LMS-021.
 - **Acceptance:**
-  - [ ] A copy keeps a credit that a share cannot drop.
-  - [ ] The count rises once per copier.
-  - [ ] A withdrawn original leaves the copy readable with a notice.
-  - [ ] Deleting the copier's account reduces the count.
+  - [x] A copy keeps a credit that a share cannot drop.
+  - [x] The count rises once per copier.
+  - [x] A withdrawn original leaves the copy readable with a notice.
+  - [x] Deleting the copier's account reduces the count.
 - **Test plan:** unit tests for the per copier count and the credit rule; a test that editing a copy does not touch the original; a test for the account deletion path.
 - **Sources:** our design; the credit rule follows the licence line in SOC-701.
-- **Baseline:** `[ ]` no copy path exists.
+- **Baseline:** `[~]` copying, the credit rule, the per copier count and the account deletion path exist; the item page and the deck screen credit are `[ ]`.
 - **Arabic and RTL:** The credit line reads right to left with the author name in its own direction; the notice about a withdrawn original is translated.
 
 ### SOC-704 Study rewards that are not money
