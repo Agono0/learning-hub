@@ -32,29 +32,32 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 ### ARV-002 Filters by kind, color, state and date
 
 - **Parent / sub-features:** ARV-001.
-- **What it does:** The list filters by kind, color, triage state and date range, and filters show as removable chips.
+- **What it does:** Filters by kind, color, state and date. Read from the real table: a stored highlight has an id, a source id, text, an optional note, a triage state (0, 1, 2), an optional card id, a strength, a last reviewed time and a created time. It has no color, no kind and no page or position, so two of the four filters in the old text (color and kind) have nothing to filter on yet, and the state and date filters can be built from existing columns.
 - **Rules and edge cases:**
-  1. Filters combine with and.
-  2. Color filter lists only colors in use in this document.
-  3. Triage state uses the three highlight states (LSR-004).
-  4. A date filter accepts a preset or a range.
-  5. An empty result says which filters caused it and offers clear.
-  6. Filters persist per document for the session.
-  7. The count shows matched of total.
-- **Data:** none.
-- **API and events:** query parameters on the list endpoint.
-- **UI:** chips and a filter menu.
+  1. Verified: the columns that exist are `text`, `note`, `triaged` (0 new, 1 kept, 2 discarded), `card_id` (set when a card was made from it), `strength`, `last_reviewed_at` and `created_at` (an ISO time filled by the database default); an index exists on the source id only, so filters on state or date scan the source's rows (fine for hundreds of rows, to measure for thousands).
+  2. Verified: a full text index `fts_highlights` covers the text joined with the note, kept in step by insert, update and delete triggers, so a text filter can use it and a note is searchable; the index was rebuilt once in the migration.
+  3. Verified: the list read takes only an optional source id; there are no filter parameters, no order and no paging (see 18/03 ANN-005).
+  4. Rule (works with the existing columns): state filter values `new`, `kept`, `discarded` from `triaged`; `has_card` yes or no from `card_id`; `has_note` yes or no from `note`; date filter on `created_at` with presets (today, 7 days, 30 days) and a range, compared on the learner's local day, not the UTC day of the stored ISO text.
+  5. Rule (needs new columns): kind (highlight, note, ink, bookmark) and color are added together with the annotation model of 18/03; until then the filter menu shows only the filters that have data, and the color list shows 'colors in use' as an empty list hidden from the menu.
+  6. Rule: filters combine with AND; each active filter is a removable chip; the count says 'matched of total' where total is the source's row count; an empty result names the filters that caused it by testing each one removed in turn ('No results: Discarded + Last 7 days. Without 'Last 7 days': 4') and offers 'Clear filters'.
+  7. Rule: the filter state is kept per source for the session (in memory), not stored; the text filter uses the full text index and ranks by relevance only when no sort is chosen.
+  8. Rule: filters run in the query (a `WHERE` built from a fixed list of allowed columns and bound values, never from raw strings) and the route rejects an unknown filter name with 400 and the allowed names.
+- **Data:** Existing columns only for the first release (`triaged`, `card_id`, `note`, `created_at`). Proposed (migration 091 placeholder): `kind` (text, default `highlight`), `color` (text, nullable) and an index on `(source_id, triaged, created_at)`.
+- **API and events:** Proposed query parameters on `GET /api/reading/highlights`: `state`, `hasCard`, `hasNote`, `from`, `to`, `q`, with `limit` and `cursor`; response adds `total` and `matched`.
+- **UI:** A filter menu showing only filters with data, removable chips, a 'matched of total' count, and an empty result line that names the cause.
 - **Repo placement:** `packages/core/src/reading/annotation-filters.ts` (new), tests `packages/core/tests/annotation-filters.test.ts` (new).
 - **Dependencies:** ARV-001, LSR-004.
 - **Acceptance:**
-  - [ ] Filters combine and show as chips.
-  - [ ] Color list shows used colors only.
-  - [ ] Empty result names the causes.
-  - [ ] Count shows matched of total.
-- **Test plan:** unit on combination, manual filter run.
-- **Sources:** our design.
-- **Baseline:** `[ ]` no filters exist.
-- **Arabic and RTL:** chips follow interface direction.
+  - [ ] Selecting Kept and Has card shows only rows with state 1 and a card id.
+  - [ ] The count reads 'matched of total' for the source.
+  - [ ] An empty result lists the filters and the count with one filter removed.
+  - [ ] A date range uses the local day: a highlight made at 01:00 Cairo time on the 5th appears under the 5th.
+  - [ ] An unknown filter name returns 400 with the allowed names.
+  - [ ] The color filter is not shown while no highlight has a color.
+- **Test plan:** Tests (db and route): `list_has_no_filters_today` (documents, by reading), `state_filter_new_kept_discarded`, `has_card_filter_uses_card_id`, `has_note_filter`, `date_filter_local_day_cairo_0100` (fails today: stored UTC), `filters_combine_with_and`, `empty_result_names_each_cause`, `unknown_filter_400_lists_allowed`, `text_filter_uses_fts_and_matches_note`, `fts_updates_on_note_change`, `color_filter_hidden_without_data`, `matched_of_total_counts`, `filter_state_kept_per_source_in_session`.
+- **Sources:** `packages/db/src/schema.ts` (lines 278 to 296: the `highlights` table), `packages/db/src/migrations/003-fts-search.ts` (lines 98 to 120: the highlight search index and its three triggers), `packages/db/src/repos/reading.ts` (lines 215 to 226 `listHighlights`) and `apps/web/src/server/handlers/reading/highlights/route.ts`; all by reading, not run.
+- **Baseline:** `[~]` a highlights table with a state, a note, a card link and times, a full text index with triggers, and a source index exist (read); the filters, counts, chips, kind and color columns and a state and date index are `[ ]`; the earlier note that no filters exist is true; kind and color have no storage today.
+- **Arabic and RTL:** Chips follow the interface direction; the text filter and its index handle Arabic text as the tokenizer allows (the default tokenizer of the index was not checked for Arabic marks); dates use the learner's calendar and digit setting.
 
 ### ARV-003 Jump and return
 
