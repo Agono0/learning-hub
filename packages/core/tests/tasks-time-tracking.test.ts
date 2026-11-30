@@ -188,3 +188,11 @@ describe('helpers', () => {
     expect(formatTracked(3_900_000)).toBe('1h 5m')
   })
 })
+
+describe('formatTracked hardening (L8, spec 16/112 WDO-002)', () => {
+  it('NaN, Infinity and negative values read as 0m, never NaN', () => {
+    for (const v of [Number.NaN, Number.POSITIVE_INFINITY, -5_000]) {
+      expect(formatTracked(v)).toBe('0m')
+    }
+  })
+})

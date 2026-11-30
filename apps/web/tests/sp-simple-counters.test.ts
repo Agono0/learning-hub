@@ -88,3 +88,15 @@ describe('counters glue — streaks over real handler shapes', () => {
     expect('/api/tasks-counters/1').not.toContain('/increment')
   })
 })
+
+describe('counter card undo and skipped note (spec 16/116)', () => {
+  it('exports the core helper the card uses', async () => {
+    const core = await import('@learning-hub/core')
+    expect(
+      core.countSkippedLogs([
+        { day: 'bad', count: 1 },
+        { day: '2026-11-30', count: 2 },
+      ]),
+    ).toBe(1)
+  })
+})
