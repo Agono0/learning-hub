@@ -165,55 +165,59 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** the marks follow interface direction.
 
 ### CPS-007 Reset one layer, not everything
-
 - **Parent / sub-features:** CPS-001.
-- **What it does:** A user can reset a site rule, a template's defaults, a surface or the account defaults on its own, with a preview of what will change.
+- **What it does:** Reset one layer. The only settings store today is one row for the account with flat columns, so reset has a clear meaning only for the account row; the other layers wait for CPS-001 storage.
 - **Rules and edge cases:**
-  1. Reset is available per rule, per template, per surface and per account.
-  2. The confirmation lists the values that will change and their new resolved value.
-  3. Reset never deletes items or tags, only settings.
-  4. A reset of the account defaults leaves site rules, templates and surfaces untouched.
-  5. A reset is undoable for the session through a toast.
-  6. Resetting a layer that sets nothing is refused with a line saying it is already empty.
-  7. Reset all is a separate action with a stronger confirmation naming every layer.
-- **Data:** none beyond the settings rows.
-- **API and events:** `DELETE` on the layer endpoint; event `capture.settings_reset`.
-- **UI:** a reset action per layer and a reset all in the account section.
+  1. Verified: `user_settings` has one row with id `default` and columns such as `desired_retention` (default 0.9), `session_minutes` (default 25), `theme` (default dark) and `haptics_enabled` (default true), each with a schema default, so an account reset can be defined as writing those defaults back (read, not run).
+  2. Verified: some columns hold secrets or connections (`ai_provider`, `ai_api_key`, `ai_base_url`, `ai_headers`); an account reset of capture settings must never touch them, so the reset works on an allow list of capture columns, not on the whole row.
+  3. Rule: the confirmation lists each value with its current and its reset value, for example `session_minutes 40 to 25`; a value already equal is not listed; if nothing differs the action is refused with 'already at defaults'.
+  4. Rule: a reset of a site rule, template or surface deletes that layer's row, so the resolved value falls to the next layer; the confirmation shows the resolved value after the fall, not the layer default.
+  5. Rule: undo keeps the removed values in memory for 30 seconds in the toast (proposal) and writes them back in one transaction; after the toast closes the reset stands.
+  6. Rule: reset all runs as one transaction over all capture layers and the confirmation names each layer and its row count; it is refused when the count is 0 in every layer.
+  7. Rule: no reset touches cards, decks, tags, notes or captured sources (a test counts rows before and after).
+- **Data:** No new column. A reset writes schema defaults or deletes layer rows; the event carries layer, row id and the list of changed keys, not their values.
+- **API and events:** `DELETE` on the layer endpoint (layer endpoints are defined by CPS-001), plus a dry run `?preview=1` that returns the change list without writing (proposal).
+- **UI:** A per layer reset action, a confirmation with the change list, a toast with undo and a seconds count, 'already at defaults' as an inline line.
 - **Repo placement:** `apps/web/src/components/capture/SettingsReset.tsx` (new), tests `apps/web/tests/settings-reset.test.ts` (new).
 - **Dependencies:** CPS-001, CPS-002, CPS-004.
 - **Acceptance:**
-  - [ ] Each layer resets alone.
-  - [ ] The confirmation lists the changes.
-  - [ ] Reset deletes no content.
-  - [ ] An empty layer is refused with a line.
-- **Test plan:** UI test on the four scopes, manual reset and undo.
-- **Sources:** our design.
-- **Baseline:** `[ ]` no per layer reset exists.
-- **Arabic and RTL:** the confirmation follows interface direction.
+  - [ ] Resetting `session_minutes` from 40 lists `session_minutes 40 to 25` and writes 25.
+  - [ ] A row already at defaults is refused with the line.
+  - [ ] `ai_api_key` is unchanged after an account reset.
+  - [ ] Row counts of cards, decks and sources are equal before and after every reset.
+  - [ ] Undo within 30 seconds restores the old values; after 30 seconds it is not offered.
+- **Test plan:** Tests (new; none exist): `account_reset_writes_schema_defaults`, `account_reset_skips_ai_columns`, `account_reset_lists_only_changed_values`, `account_reset_refused_when_equal`, `layer_reset_shows_resolved_value_after_fall`, `reset_all_single_transaction_rolls_back_on_error`, `reset_all_refused_when_all_empty`, `reset_leaves_content_row_counts_equal`, `undo_restores_within_30s`, `undo_not_offered_after_30s`, `preview_writes_nothing`; web: `confirmation_lists_changes`.
+- **Sources:** `packages/db/src/schema.ts` (`userSettings`, line 1274 onward); everything stated as stored is read from these files, none of it was run.
+- **Baseline:** `[ ]` no reset exists; the account settings are one row with schema defaults (read), the other layers have no storage yet, and the same row holds provider keys that a capture reset must skip.
+- **Arabic and RTL:** The confirmation follows interface direction and keeps setting names and numbers in left to right runs inside Arabic text (needs a visual test).
 
 ### CPS-008 When two layers disagree about a tag
-
 - **Parent / sub-features:** CPS-001.
-- **What it does:** Tags from several layers combine by union instead of one layer replacing another, and the panel shows which layer added each tag.
+- **What it does:** Tag union across settings layers. Today a card has a plain list of tag strings with no uniqueness, no folding and no tag table; the layers do not exist yet (one settings row holds account values). The union rule is built on that list.
 - **Rules and edge cases:**
-  1. Tags are unioned across layers, with duplicates removed after the shared Arabic fold.
-  2. A destination, a template and a title pattern are replaced by the most specific layer, not unioned.
-  3. The panel shows each tag once with the layer that added it, and removing a tag in the panel removes it for that capture only.
-  4. A tag that no longer exists is dropped at capture time with a line, not silently.
-  5. A site rule that adds five tags and a template that adds two produces seven or fewer, never fifteen.
-  6. The union order is stable so the stored tag order does not churn between captures.
-  7. A tag limit is enforced once, after the union, with a line when it trims.
-- **Data:** none beyond the resolved settings.
-- **API and events:** resolution returns tags with their source layer.
-- **UI:** tag chips in the preview with a source label on hover or focus.
+  1. Verified: `cards.tags` is a JSON array of strings, not null, default empty. Nothing in the schema stops duplicates in the array or two cards holding `Algebra` and `algebra`.
+  2. Verified: the cards list filter splits the `tags` query parameter on commas, and keeps a card only if its tags include every wanted tag by exact string match (`row.tags.includes(t)`), so case, Arabic letter variants and stray spaces make a tag a different tag today. The union must fold or the filter will hide cards the user thinks are tagged.
+  3. Verified: the create body takes `tags` as an optional array of strings with no length limit and no per tag limit; the stored default is an empty array.
+  4. Verified: `task_tags` is a separate table for tasks only (unique name, color); there is no registry of card tags, so the rule 'a tag that no longer exists is dropped' has nothing to check for cards and applies only to tags registered in a future list (proposal: skip the drop step until a registry exists, and say so in the panel).
+  5. Verified: `user_settings` is one row with id `default` and flat columns; there is no site rule, template or surface layer in the schema, so layer names in the panel are labels of the resolver's inputs, not rows (the layer storage is defined by CPS-001).
+  6. Rule: union order is layer order from the most specific to the least (title pattern, site rule, template, surface, account) and inside a layer the order the user typed; the first spelling wins on a fold collision and its layer label is shown.
+  7. Rule: fold for comparison only: trim, collapse inner whitespace to one space, lowercase, remove the Arabic tatweel and diacritics, and map alef variants and teh marbuta per ARS-001; the stored tag is the first spelling, unfolded (proposal, needs the ARS-001 function).
+  8. Rule: limits (proposal): 50 characters per tag, 20 tags per capture; trimming drops the least specific layer's tags first and the panel says how many were dropped and which.
+  9. Rule: example: site rule adds `math, algebra, week-3, exam, review`, template adds `review, Algebra`; the union is 5 + 2 minus 2 collisions = 5 tags, not 7 and not 15 (the entry's 'seven or fewer' is the upper bound, here the result is 5).
+  10. Rule: removing a chip in the preview removes that tag for this capture only and writes nothing to any layer.
+- **Data:** No new column. The resolved tag list is written to `cards.tags` as the existing JSON array; the layer label per tag is returned by the resolver and not stored (proposal).
+- **API and events:** Proposed pure `unionTags(layers: {name:string, tags:string[]}[], limits)` returning `{tags:{value,layer}[], dropped:{value,layer,reason}[]}`; the create route is unchanged.
+- **UI:** Chips with a layer label on hover and focus, a dropped line ('2 tags dropped: over the limit of 20'), no layer label when only one layer adds tags.
 - **Repo placement:** `packages/core/src/capture/tag-union.ts` (new), tests `packages/core/tests/tag-union.test.ts` (new).
 - **Dependencies:** CPS-001, CST-003.
 - **Acceptance:**
-  - [ ] Tags union across layers and duplicates collapse after folding.
-  - [ ] Single valued settings are replaced, not unioned.
-  - [ ] A missing tag is dropped with a line.
-  - [ ] The tag limit applies once, after the union.
-- **Test plan:** unit on the union with Arabic duplicates, manual capture with three layers adding tags.
-- **Sources:** our design; folding per ARS-001.
-- **Baseline:** `[ ]` no tag union exists.
-- **Arabic and RTL:** two spellings of the same Arabic tag collapse into one, displayed as the first one entered.
+  - [ ] The example above returns exactly 5 tags in the order `math`, `algebra`, `week-3`, `exam`, `review` (site rule first as the more specific layer; the template's `review` and `Algebra` collide and are dropped).
+  - [ ] `Algebra` and `algebra` collapse and the first spelling is kept.
+  - [ ] Two Arabic spellings differing by tatweel collapse to one.
+  - [ ] 21 distinct tags give 20 and a line naming the one dropped from the least specific layer.
+  - [ ] Removing a chip changes no layer.
+- **Test plan:** Tests (core, new; none exist): `union_example_site5_template2_gives_5`, `union_first_spelling_wins_case`, `union_arabic_tatweel_collapses`, `union_arabic_alef_variants_collapse`, `union_trims_and_collapses_spaces`, `union_order_most_specific_first`, `union_stable_across_two_runs`, `limit_20_drops_least_specific_first`, `tag_over_50_chars_rejected_with_line`, `empty_layers_give_empty`, `no_registry_skips_missing_tag_drop`; integration: `cards_filter_finds_card_after_union_with_folded_tag` (today the filter is an exact match, so this one needs the filter to fold too); web: `chip_removal_is_capture_only`.
+- **Sources:** `packages/db/src/schema.ts` (`cards.tags` at line 131, `userSettings` at line 1274, `taskTags` at line 2227) and `apps/web/src/server/handlers/cards/route.ts` (the `tags` filter, lines 55 to 78, and the create body, lines 32 to 97); everything stated as stored is read from these files, none of it was run; the fold per ARS-001 is our design.
+- **Baseline:** `[ ]` no union exists; card tags are an unconstrained string list filtered by exact match (read), the layers have no storage, and there is no card tag registry.
+- **Arabic and RTL:** The exact match filter means an Arabic tag typed with and without diacritics is two tags today (by reading, not run); the fold fixes the union but the filter needs the same fold to find the cards.
+
