@@ -1,0 +1,36 @@
+/**
+ * /api/streak-pauses (CAL-005). GET lists live pauses. POST adds one: the
+ * server works out "today" in the caller's named zone and applies the core
+ * rules, so a client cannot bypass the no-retroactive-pause or length limits.
+ * DELETE ?id= ends a pause (soft delete).
+ */
+import { z } from 'zod'
+import { dayKeyInZone, isValidZone } from '@learning-hub/core'
+import { addPause, listPauses, removePause } from '@learning-hub/db'
+import { ApiError, jsonError, readJson, withRoute } from '@/lib/api'
+
+const dayKey = z.string().regex(/^\d{4}-\d{2}-\d{2}$/)
+const addSchema = z.object({
+  startDate: dayKey,
+  endDate: dayKey,
+  habitId: z.number().int().positive().nullable().optional(),
+  zone: z.string().max(64),
+  dayStartHour: z.number().int().min(0).max(6).default(0),
+})
+
+export const GET = withRoute(async () => Response.json({ ok: true, pauses: listPauses() }))
+
+export const POST = withRoute(async (req: Request) => {
+  const body = await readJson(req, addSchema)
+  if (!isValidZone(body.zone)) throw new ApiError(400, 'Unknown time zone')
+  const today = dayKeyInZone(new Date(), body.zone, body.dayStartHour)
+  const res = addPause(body, today)
+  if (!res.ok) return jsonError(422, res.problem)
+  return Response.json({ ok: true, id: res.id, pauses: listPauses() })
+})
+
+export const DELETE = withRoute(async (req: Request) => {
+  const id = Number(new URL(req.url).searchParams.get('id'))
+  if (!Number.isInteger(id) || id <= 0) throw new ApiError(400, 'id is required')
+  return Response.json({ ok: removePause(id), pauses: listPauses() })
+})
