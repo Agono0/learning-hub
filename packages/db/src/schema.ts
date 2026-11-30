@@ -4243,3 +4243,38 @@ export const dualCodingSketches = table(
   (t) => [index('dual_coding_sketches_card_idx').on(t.cardId)],
 )
 export type DualCodingSketchRow = typeof dualCodingSketches.$inferSelect
+
+// ─── Sessions (spec 11.31, migration 088) ───────────────────────────────────
+
+/**
+ * One signed-in session (PRM-350, PRM-353, PRM-354, PRM-356). Device-local
+ * (sync.ts SKIP_TABLES): a session id is meaningful on the device that holds it,
+ * and merging another device's row would resurrect an ended session.
+ */
+export const userSessions = table(
+  'user_sessions',
+  {
+    id: text('id').primaryKey(),
+    actorId: text('actor_id').notNull(),
+    /** 'browser' | 'mobile' (PRM-350 rule 2). */
+    kind: text('kind').$type<'browser' | 'mobile'>().notNull(),
+    /** What the person recognizes in the list: "Chrome on Windows". */
+    deviceLabel: text('device_label').notNull(),
+    /** Coarse region only, never a full address (PRM-352 rule 1). */
+    region: text('region'),
+    createdAt: text('created_at').notNull(),
+    lastSeenAt: text('last_seen_at').notNull(),
+    /** First sign-in plus the absolute lifetime; it never moves (PRM-350 rule 1). */
+    absoluteExpiresAt: text('absolute_expires_at').notNull(),
+    revokedAt: text('revoked_at'),
+    /** 'ended' | 'all_others' | 'membership_removed' | 'suspicious' (PRM-354, PRM-355). */
+    revokedReason: text('revoked_reason'),
+    /** Staying signed in (PRM-356): stored, not a cookie flag. */
+    persistent: integer('persistent', { mode: 'boolean' }).notNull().default(false),
+  },
+  (t) => [
+    index('user_sessions_actor_seen_idx').on(t.actorId, t.lastSeenAt),
+    index('user_sessions_actor_idx').on(t.actorId),
+  ],
+)
+export type UserSessionRow = typeof userSessions.$inferSelect

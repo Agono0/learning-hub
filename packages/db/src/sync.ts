@@ -106,6 +106,9 @@ const SKIP_TABLES = new Set([
   'spatial_attempts',
   // Dual coding sketches (spec 45, migration 131): the card syncs, the drawing stays local.
   'dual_coding_sketches',
+  // Sessions (spec 11.31, migration 088): a session belongs to the device that holds it, and
+  // merging another device's row would resurrect an ended session.
+  'user_sessions',
   // Plans and usage (bundle 9 slice 9e): hosted state mirrored locally; merging
   // from another device would double-count usage or resurrect an expired grant.
   // Workspace tenancy and admin (bundle 9 slice 9g): membership and invite
