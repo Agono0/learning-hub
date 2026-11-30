@@ -53,6 +53,7 @@ export const en: Record<string, string> = {
   'guest.level-not-allowed':
     'A guest can view, comment or edit when the plan allows it, never more.',
   'guest.email-required': 'Enter an email address for the guest.',
+<<<<<<< HEAD
   'suggestions.panel.title': 'Suggested edits',
   'suggestions.panel.empty': 'No suggested edits on this page.',
   'suggestions.panel.loading': 'Loading suggested edits',
@@ -195,6 +196,8 @@ export const en: Record<string, string> = {
   'guest.panel.language': 'Invite language',
   'guest.panel.failed-send': 'That invite did not send.',
   'guest.panel.failed-remove': 'That guest was not removed.',
+=======
+>>>>>>> origin/main
 }
 
 export const ar: Record<string, string> = {
@@ -246,6 +249,7 @@ export const ar: Record<string, string> = {
   'guest.badge': 'ضيف، {count} صفحة',
   'guest.level-not-allowed': 'الضيف يعرض أو يعلّق أو يحرّر إذا سمحت الخطة، ولا يزيد على ذلك.',
   'guest.email-required': 'أدخل بريدا إلكترونيا للضيف.',
+<<<<<<< HEAD
   'suggestions.panel.title': 'تعديلات مقترحة',
   'suggestions.panel.empty': 'لا توجد تعديلات مقترحة على هذه الصفحة.',
   'suggestions.panel.loading': 'جار تحميل التعديلات المقترحة',
@@ -388,4 +392,6 @@ export const ar: Record<string, string> = {
   'guest.panel.language': 'لغة الدعوة',
   'guest.panel.failed-send': 'لم ترسل الدعوة.',
   'guest.panel.failed-remove': 'لم يزل الضيف.',
+=======
+>>>>>>> origin/main
 }

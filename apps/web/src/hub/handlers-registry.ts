@@ -322,6 +322,7 @@ import * as worldPlots from '../server/handlers/world/plots/route'
 import * as worldVerifyReview from '../server/handlers/world/verify/review/route'
 import * as worldVerifyFocus from '../server/handlers/world/verify/focus/route'
 import * as worldSettings from '../server/handlers/world/settings/route'
+import * as worldLedger from '../server/handlers/world/ledger/route'
 import * as curriculumImport from '../server/handlers/curriculum/import/route'
 import * as curriculumPrompt from '../server/handlers/curriculum/prompt/route'
 import * as curriculumCourses from '../server/handlers/curriculum/courses/route'
@@ -354,6 +355,7 @@ import * as representationsTranslationDeck from '../server/handlers/representati
 import * as dualCodingSketches from '../server/handlers/dual-coding/sketches/route'
 import * as dualCodingCards from '../server/handlers/dual-coding/cards/route'
 import * as dialecticArena from '../server/handlers/dialectic/arena/route'
+import * as dialecticArenaExport from '../server/handlers/dialectic/arena/export/route'
 import * as ingestMultimodal from '../server/handlers/ingest/multimodal/route'
 import * as curriculumSkillsWeaknessV2 from '../server/handlers/curriculum/skills/weakness-v2/route'
 import * as tutorVoiceSession from '../server/handlers/tutor/voice-session/route'
@@ -431,6 +433,8 @@ import * as freeRecallRoute from '../server/handlers/free-recall/route'
 import * as retrievalForgettingRoute from '../server/handlers/retrieval-forgetting/route'
 import * as interferenceRoute from '../server/handlers/interference/route'
 import * as contextVariabilityRoute from '../server/handlers/context-variability/route'
+import * as streakPausesRoute from '../server/handlers/streak-pauses/route'
+import * as calendarFeedsRoute from '../server/handlers/calendar-feeds/route'
 
 /** Request→Response function as produced by `withRoute` (context optional). */
 export type HubHandler = (req: Request, context?: unknown) => Promise<Response>
@@ -750,6 +754,7 @@ add('world/plots', worldPlots)
 add('world/verify/review', worldVerifyReview)
 add('world/verify/focus', worldVerifyFocus)
 add('world/settings', worldSettings)
+add('world/ledger', worldLedger)
 add('audio/circadian/commute', audioCircadianCommute)
 add('audio/tmr/cues', audioTmrCues)
 add('cognitive/dual-coding', cognitiveDualCoding)
@@ -772,6 +777,7 @@ add('representations/translation-deck', representationsTranslationDeck)
 add('dual-coding/sketches', dualCodingSketches)
 add('dual-coding/cards', dualCodingCards)
 add('dialectic/arena', dialecticArena)
+add('dialectic/arena/export', dialecticArenaExport)
 add('ingest/multimodal', ingestMultimodal)
 add('curriculum/skills/weakness-v2', curriculumSkillsWeaknessV2)
 add('tutor/voice-session', tutorVoiceSession)
@@ -912,6 +918,7 @@ add('databases/[id]/bulk', databaseBulkRoute)
 add('databases/[id]/cells', databaseCellsRoute)
 
 add('databases/[id]/chart', databaseChartRoute)
+<<<<<<< HEAD
 
 add('pages/[id]/comments', pagesIdComments)
 add('pages/[id]/threads', pagesIdThreads)
@@ -940,3 +947,7 @@ add('pages/graph/export', pagesGraphExport)
 
 add('pages/learning-path', pagesLearningPath)
 add('pages/learning-path/bottlenecks', pagesBottlenecks)
+=======
+add('streak-pauses', streakPausesRoute)
+add('calendar-feeds', calendarFeedsRoute)
+>>>>>>> origin/main
