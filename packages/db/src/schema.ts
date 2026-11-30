@@ -4438,6 +4438,20 @@ export const linkIndexState = table('link_index_state', {
 })
 export type LinkIndexStateRow = typeof linkIndexState.$inferSelect
 
+/** Quarantined index rows (spec 05 KNW-244): evidence a repair set aside, never served. */
+export const linkIndexQuarantine = table(
+  'link_index_quarantine',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id').notNull(),
+    rowKey: text('row_key').notNull(),
+    pageId: text('page_id'),
+    reason: text('reason').notNull(),
+    payload: text('payload').notNull(),
+    quarantinedAt: integer('quarantined_at').notNull(),
+  },
+  (t) => [index('link_index_quarantine_workspace_idx').on(t.workspaceId, t.quarantinedAt)],
+)
 /**
  * Page permission settings (PGS-321, PGS-322). A separate table rather than columns on
  * `workspace_pages`, which other lanes own: this lane never edits that shared table.

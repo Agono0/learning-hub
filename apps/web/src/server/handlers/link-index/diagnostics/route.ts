@@ -12,6 +12,9 @@ import { z } from 'zod'
 import {
   countLinkIndexRows,
   getLinkIndexState,
+  listQuarantine,
+  pruneQuarantine,
+  quarantineIndexRows,
   listStoredPages,
   listWorkspaceLinkRows,
   pruneLinkIndexRows,
@@ -30,6 +33,7 @@ import {
   contentNote,
   detectCorruption,
   planRepair,
+  quarantineRows,
   recoveryNote,
 } from '@learning-hub/core/link-index/recovery'
 import { readJson, withRoute } from '@/lib/api'
@@ -64,11 +68,14 @@ function corruptionView(workspaceId: string) {
     foreignKeyOk: true,
   })
   const repair = planRepair(findings)
+  const quarantined = listQuarantine(workspaceId)
   return {
     findings: findings.slice(0, 50),
     total: findings.length,
     repair,
     contentNote: contentNote(),
+    quarantined: quarantined.length,
+    rows,
   }
 }
 
@@ -146,6 +153,13 @@ export const POST = withRoute(async (req: Request) => {
   if (input.action === 'repair-corruption') {
     const view = corruptionView(workspaceId)
     if (view.total === 0) return Response.json({ repaired: 0, full: false, note: null })
+    const now = Date.now()
+    // The offending rows are kept before the rebuild, so the evidence survives the repair.
+    const setAside = quarantineIndexRows({
+      workspaceId,
+      rows: quarantineRows(view.findings, view.rows, now, (key) => `q-${workspaceId}-${key}`),
+    })
+    pruneQuarantine({ workspaceId, now })
     const result = rebuildLinkIndex({
       workspaceId,
       pageIds: view.repair.full ? undefined : view.repair.pages,
@@ -154,6 +168,7 @@ export const POST = withRoute(async (req: Request) => {
       repaired: view.repair.pages.length,
       full: view.repair.full,
       findings: view.total,
+      quarantined: setAside,
       note: recoveryNote(view.repair),
       summary: result.summary,
     })

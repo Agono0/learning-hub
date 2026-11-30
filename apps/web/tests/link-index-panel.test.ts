@@ -155,3 +155,27 @@ describe('index version (KNW-243 rule 4)', () => {
     )
   })
 })
+
+describe('quarantined rows (KNW-244)', () => {
+  it('says how many damaged rows were set aside and that they are never served', () => {
+    const html = renderToStaticMarkup(
+      React.createElement(LinkIndexPanelView, {
+        values: [{ key: 'diagnostics.rows', value: 4, unavailable: false, measuredAt: 1 }],
+        loading: false,
+        error: null,
+        notice: null,
+        busy: false,
+        onPrune: () => {},
+        onRebuild: () => {},
+        onRepair: () => {},
+        corruption: {
+          total: 0,
+          quarantined: 2,
+          kinds: [],
+          repair: { pages: [], full: true, key: '', params: { pages: 0 } },
+        },
+      }),
+    )
+    expect(html).toContain('2 damaged rows set aside, kept 30 days and never shown as results.')
+  })
+})

@@ -472,6 +472,9 @@ export const en: Record<string, string> = {
   'diagnostics.version-mismatch':
     'This index was built by another app version ({from} against {to}). Rebuild it to match.',
   'diagnostics.version-current': 'The index version matches the app.',
+  'diagnostics.quarantine':
+    '{count} damaged rows set aside, kept 30 days and never shown as results.',
+  'diagnostics.quarantine-none': 'No damaged rows are set aside.',
 
   'pages.new.untitled': 'Untitled',
   'pages.new.settings.title': 'New pages',
@@ -1006,6 +1009,8 @@ export const ar: Record<string, string> = {
   'diagnostics.version-mismatch':
     'بُني هذا الفهرس بإصدار تطبيق آخر ({from} مقابل {to}). أعد بناءه ليطابق.',
   'diagnostics.version-current': 'إصدار الفهرس مطابق للتطبيق.',
+  'diagnostics.quarantine': '{count} صفًا تالفًا معزول، يُحفظ 30 يومًا ولا يظهر كنتيجة أبدًا.',
+  'diagnostics.quarantine-none': 'لا صفوف تالفة معزولة.',
 
   'pages.new.untitled': 'بلا عنوان',
   'pages.new.settings.title': 'الصفحات الجديدة',

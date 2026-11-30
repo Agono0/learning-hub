@@ -94,6 +94,7 @@ import { pageTemplatesMigration } from './160-page-templates'
 import { newPageSettingsMigration } from './161-new-page-settings'
 import { synthesisDismissalsMigration } from './162-synthesis-dismissals'
 import { indexVersionMigration } from './163-index-version'
+import { indexQuarantineMigration } from './164-index-quarantine'
 import type { Migration } from './runner'
 import { plansUsageMigration } from './042-plans-usage'
 import { planLifecycleMigration } from './043-plan-lifecycle'
@@ -204,6 +205,7 @@ export const MIGRATIONS: readonly Migration[] = [
   newPageSettingsMigration,
   synthesisDismissalsMigration,
   indexVersionMigration,
+  indexQuarantineMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

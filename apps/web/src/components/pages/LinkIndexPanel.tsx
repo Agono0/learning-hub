@@ -5,6 +5,7 @@ import type { Translate } from './SuggestionPanel'
 
 export interface CorruptionView {
   total: number
+  quarantined?: number
   kinds: { kind: string; count: number }[]
   repair: { pages: string[]; full: boolean; key: string; params: { pages: number } }
 }
@@ -60,6 +61,9 @@ const FALLBACK: Record<string, string> = {
   'diagnostics.version-mismatch':
     'This index was built by another app version ({from} against {to}). Rebuild it to match.',
   'diagnostics.version-current': 'The index version matches the app.',
+  'diagnostics.quarantine':
+    '{count} damaged rows set aside, kept 30 days and never shown as results.',
+  'diagnostics.quarantine-none': 'No damaged rows are set aside.',
 }
 
 const t0: Translate = (key, params) => {
@@ -212,6 +216,11 @@ export function LinkIndexPanelView({
               </button>
             </>
           )}
+          <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
+            {(corruption.quarantined ?? 0) === 0
+              ? t('diagnostics.quarantine-none')
+              : t('diagnostics.quarantine', { count: corruption.quarantined ?? 0 })}
+          </p>
         </div>
       ) : null}
       <dl className="mt-3 grid grid-cols-2 gap-2">
@@ -317,6 +326,7 @@ export function LinkIndexPanel({ workspaceId, t }: { workspaceId: string; t?: Tr
         stale?: { changedPages: number; oldestChangeAt: number | null }
         corruption?: {
           total: number
+          quarantined?: number
           findings: { kind: string }[]
           repair: CorruptionView['repair']
         }
@@ -338,6 +348,7 @@ export function LinkIndexPanel({ workspaceId, t }: { workspaceId: string; t?: Tr
         body.corruption
           ? {
               total: body.corruption.total,
+              quarantined: body.corruption.quarantined ?? 0,
               kinds: countKinds(body.corruption.findings),
               repair: body.corruption.repair,
             }
