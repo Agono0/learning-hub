@@ -445,4 +445,25 @@ describe('reuseBlockIds', () => {
       ['nk', 'np'],
     ])
   })
+
+  it('an adopted id (a new block carrying a live id) keeps that id, createdAt and parent, whatever its text', () => {
+    const prev = [blk('o1', 'alpha', 'a'), blk('o2', 'beta', 'b')]
+    const out = reuseBlockIds(prev, [blk('o2', 'beta edited', 'a'), blk('n2', 'alpha', 'b')])
+    expect(out.map((b) => b.id)).toEqual(['o2', 'n2'])
+    expect(out[0].createdAt).toBe(prev[1].createdAt)
+  })
+
+  it('an adopted id is not offered to another block by the text and ordinal rule', () => {
+    const prev = [blk('o1', 'alpha', 'a'), blk('o2', 'beta', 'b')]
+    const out = reuseBlockIds(prev, [blk('n1', 'alpha', 'a'), blk('o1', 'moved', 'b')])
+    expect(out.map((b) => b.id)).toEqual(['n1', 'o1'])
+    expect(new Set(out.map((b) => b.id)).size).toBe(2)
+  })
+
+  it('an adopted id never reuses a deleted block id', () => {
+    const prev = [blk('o1', 'alpha', 'a'), blk('gone', 'zzz', 'b', { deletedAt: 5 })]
+    const out = reuseBlockIds(prev, [blk('o1', 'alpha', 'a'), blk('gone', 'zzz', 'b')])
+    expect(out.map((b) => b.id)).toEqual(['o1', 'gone'])
+    expect(out[1].createdAt).not.toBe(prev[1].createdAt)
+  })
 })

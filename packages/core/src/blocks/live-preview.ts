@@ -1,0 +1,315 @@
+/**
+ * Live-preview editor logic (PR-A, editor core). Pure and DOM free.
+ *
+ * Markdown stays the source of truth. `splitSegments` cuts the document into
+ * segments, one per visual block: a heading line, a list item, a fenced code
+ * block, a callout, a paragraph and so on. Segments are joined with exactly one
+ * "\n", so `joinSegments(splitSegments(md)) === md` for any input. The editor
+ * shows the segment holding the caret as raw Markdown and draws the others.
+ *
+ * Offsets are UTF-16 code unit indexes into the whole document, the unit the DOM
+ * selection uses, so Arabic and emoji text map correctly.
+ */
+
+export type SegmentKind =
+  | 'blank'
+  | 'heading'
+  | 'hr'
+  | 'list'
+  | 'task'
+  | 'quote'
+  | 'callout'
+  | 'code'
+  | 'mermaid'
+  | 'math'
+  | 'footnote'
+  | 'paragraph'
+
+export interface Segment {
+  index: number
+  /** Offset of the first character in the document. */
+  start: number
+  /** Offset after the last character, excluding the separating newline. */
+  end: number
+  kind: SegmentKind
+  /** Raw Markdown of the segment. */
+  text: string
+}
+
+const FENCE_RE = /^(\s{0,3})(`{3,}|~{3,})\s*([^`\s]*)/
+const CALLOUT_RE = /^>\s?\[!([A-Za-z][\w-]*)\]([+-]?)[ \t]*(.*)$/
+const HEADING_RE = /^(#{1,6})\s+\S/
+const HR_RE = /^\s{0,3}([-*_])(?:\s*\1){2,}\s*$/
+const LIST_RE = /^(\s*)([-*+]|\d{1,9}[.)])\s+(\[[ xX]\]\s+)?(.*)$/
+const FOOTNOTE_RE = /^\[\^([^\]\s]+)\]:\s?(.*)$/
+
+function normalize(md: string): string {
+  return md.replace(/\r\n?/g, '\n')
+}
+
+function isSpecialStart(line: string): boolean {
+  return (
+    line.trim() === '' ||
+    FENCE_RE.test(line) ||
+    line.trimStart().startsWith('$$') ||
+    line.startsWith('>') ||
+    HEADING_RE.test(line) ||
+    HR_RE.test(line) ||
+    LIST_RE.test(line) ||
+    FOOTNOTE_RE.test(line)
+  )
+}
+
+/** Split a document into editor segments. Never throws; round-trips with `joinSegments`. */
+export function splitSegments(md: string): Segment[] {
+  const lines = normalize(md).split('\n')
+  const out: Segment[] = []
+  let offset = 0
+  let i = 0
+  const push = (n: number, kind: SegmentKind) => {
+    const text = lines.slice(i, i + n).join('\n')
+    out.push({ index: out.length, start: offset, end: offset + text.length, kind, text })
+    offset += text.length + 1
+    i += n
+  }
+  while (i < lines.length) {
+    const line = lines[i]!
+    if (line.trim() === '') {
+      push(1, 'blank')
+      continue
+    }
+    const fence = FENCE_RE.exec(line)
+    if (fence) {
+      const mark = fence[2]!
+      let j = i + 1
+      while (j < lines.length) {
+        const l = lines[j]!.trim()
+        if (l.startsWith(mark[0]!.repeat(mark.length)) && /^[`~]+$/.test(l)) {
+          j++
+          break
+        }
+        j++
+      }
+      push(j - i, (fence[3] ?? '').toLowerCase() === 'mermaid' ? 'mermaid' : 'code')
+      continue
+    }
+    if (line.trimStart().startsWith('$$')) {
+      const t = line.trim()
+      if (t.length > 2 && t.endsWith('$$')) {
+        push(1, 'math')
+        continue
+      }
+      let j = i + 1
+      while (j < lines.length) {
+        const closes = lines[j]!.trim().endsWith('$$')
+        j++
+        if (closes) break
+      }
+      push(j - i, 'math')
+      continue
+    }
+    if (line.startsWith('>')) {
+      let j = i + 1
+      while (j < lines.length && lines[j]!.startsWith('>')) j++
+      push(j - i, CALLOUT_RE.test(line) ? 'callout' : 'quote')
+      continue
+    }
+    if (FOOTNOTE_RE.test(line)) {
+      let j = i + 1
+      while (j < lines.length && /^( {4}|\t)\S/.test(lines[j]!)) j++
+      push(j - i, 'footnote')
+      continue
+    }
+    if (HEADING_RE.test(line)) {
+      push(1, 'heading')
+      continue
+    }
+    if (HR_RE.test(line)) {
+      push(1, 'hr')
+      continue
+    }
+    const list = LIST_RE.exec(line)
+    if (list) {
+      push(1, list[3] ? 'task' : 'list')
+      continue
+    }
+    let j = i + 1
+    while (j < lines.length && !isSpecialStart(lines[j]!)) j++
+    push(j - i, 'paragraph')
+  }
+  return out
+}
+
+/** Join segments back into the document. */
+export function joinSegments(segments: readonly Segment[]): string {
+  return segments.map((s) => s.text).join('\n')
+}
+
+/** Index of the segment that holds `offset` (a caret at a boundary belongs to the earlier one). */
+export function segmentIndexAt(segments: readonly Segment[], offset: number): number {
+  if (segments.length === 0) return -1
+  for (const s of segments) if (offset >= s.start && offset <= s.end) return s.index
+  return offset < 0 ? 0 : segments.length - 1
+}
+
+/** Replace [start, end) of the document with `text`. Offsets are clamped. */
+export function replaceRange(md: string, start: number, end: number, text: string): string {
+  const a = Math.max(0, Math.min(start, md.length))
+  const b = Math.max(a, Math.min(end, md.length))
+  return md.slice(0, a) + text + md.slice(b)
+}
+
+// ─── Direction ──────────────────────────────────────────────────────────────
+
+const RTL_CHAR = /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/
+const LTR_CHAR = /[A-Za-z\u00C0-\u024F\u0370-\u03FF\u0400-\u04FF]/
+
+/** Direction from the first strong letter, ignoring Markdown markers and digits. Null when none. */
+export function textDirection(text: string): 'ltr' | 'rtl' | null {
+  for (const ch of text) {
+    if (RTL_CHAR.test(ch)) return 'rtl'
+    if (LTR_CHAR.test(ch)) return 'ltr'
+  }
+  return null
+}
+
+// ─── Segment meta ───────────────────────────────────────────────────────────
+
+export interface CalloutParts {
+  calloutKind: string
+  title: string
+  body: string
+  /** '+' open, '-' closed, '' not foldable. */
+  fold: '+' | '-' | ''
+}
+
+/** Parse "> [!note] Title" plus quoted body lines. Null when the source is not a callout. */
+export function parseCallout(source: string): CalloutParts | null {
+  const lines = normalize(source).split('\n')
+  const m = CALLOUT_RE.exec(lines[0] ?? '')
+  if (!m) return null
+  const body = lines
+    .slice(1)
+    .map((l) => l.replace(/^>\s?/, ''))
+    .join('\n')
+  return {
+    calloutKind: m[1]!.toLowerCase(),
+    title: m[3]!.trim(),
+    body,
+    fold: (m[2] as '+' | '-' | '') ?? '',
+  }
+}
+
+/** TeX and display mode from a math segment. */
+export function parseMath(source: string): { display: boolean; tex: string } {
+  const t = source.trim()
+  const inner = t.replace(/^\$\$/, '').replace(/\$\$$/, '')
+  return { display: true, tex: inner.trim() }
+}
+
+/** Label and body of a footnote definition. */
+export function parseFootnote(source: string): { label: string; body: string } | null {
+  const lines = normalize(source).split('\n')
+  const m = FOOTNOTE_RE.exec(lines[0] ?? '')
+  if (!m) return null
+  const rest = lines.slice(1).map((l) => l.replace(/^( {4}|\t)/, ''))
+  return { label: m[1]!, body: [m[2]!, ...rest].join('\n').trim() }
+}
+
+/** Code of a fenced block, without the fence lines. */
+export function parseFence(source: string): { info: string; code: string } {
+  const lines = normalize(source).split('\n')
+  const open = FENCE_RE.exec(lines[0] ?? '')
+  const info = open?.[3] ?? ''
+  const rest = lines.slice(1)
+  const last = rest[rest.length - 1]?.trim() ?? ''
+  if (rest.length > 0 && /^[`~]{3,}$/.test(last)) rest.pop()
+  return { info, code: rest.join('\n') }
+}
+
+// ─── Triggers ───────────────────────────────────────────────────────────────
+
+export interface TriggerMatch {
+  kind: 'slash' | 'wikilink'
+  query: string
+  /** Document range of the trigger characters plus the query. */
+  start: number
+  end: number
+}
+
+const SLASH_QUERY = /^[^\s/[\]]*$/
+
+/**
+ * The "/" or "[[" trigger active at `caret`, or null. Code, math and mermaid
+ * segments never trigger. A wikilink ends at "]]" or a newline; a slash needs the
+ * start of a line or whitespace before it.
+ */
+export function detectTrigger(md: string, caret: number): TriggerMatch | null {
+  const text = normalize(md)
+  if (caret < 0 || caret > text.length) return null
+  const segs = splitSegments(text)
+  const seg = segs[segmentIndexAt(segs, caret)]
+  if (!seg || seg.kind === 'code' || seg.kind === 'mermaid' || seg.kind === 'math') return null
+  const lineStart = text.lastIndexOf('\n', caret - 1) + 1
+  const before = text.slice(lineStart, caret)
+  const wl = before.lastIndexOf('[[')
+  if (wl >= 0 && !before.slice(wl + 2).includes(']]')) {
+    const query = before.slice(wl + 2)
+    if (!query.includes('[')) return { kind: 'wikilink', query, start: lineStart + wl, end: caret }
+  }
+  const sl = before.lastIndexOf('/')
+  if (sl >= 0 && (sl === 0 || /\s/.test(before[sl - 1]!))) {
+    const query = before.slice(sl + 1)
+    if (SLASH_QUERY.test(query)) return { kind: 'slash', query, start: lineStart + sl, end: caret }
+  }
+  return null
+}
+
+// ─── Typing helpers ─────────────────────────────────────────────────────────
+
+export type EnterAction = { kind: 'continue'; prefix: string } | { kind: 'exit' } | null
+
+/**
+ * What Enter should do at the end of a list or task line. `continue` gives the
+ * prefix of the next line (numbers count up, tasks reset to unchecked); `exit`
+ * means the item was empty, so remove the marker. Null for a non-list line.
+ */
+export function listEnter(line: string): EnterAction {
+  const m = LIST_RE.exec(line)
+  if (!m) return null
+  const indent = m[1]!
+  const marker = m[2]!
+  const task = m[3]
+  if ((m[4] ?? '').trim() === '') return { kind: 'exit' }
+  const num = /^(\d{1,9})([.)])$/.exec(marker)
+  const next = num ? `${Number(num[1]) + 1}${num[2]}` : marker
+  return { kind: 'continue', prefix: `${indent}${next} ${task ? '[ ] ' : ''}` }
+}
+
+/**
+ * Toggle an inline marker (`**`, `*`, `~~`, `` ` ``) around [start, end). Wraps when
+ * absent and unwraps when the selection is already wrapped. Returns the new
+ * document and the new selection.
+ */
+export function toggleWrap(
+  md: string,
+  start: number,
+  end: number,
+  marker: string,
+): { text: string; start: number; end: number } {
+  const n = marker.length
+  const a = Math.max(0, Math.min(start, end))
+  const b = Math.min(md.length, Math.max(start, end))
+  if (md.slice(a - n, a) === marker && md.slice(b, b + n) === marker && a >= n) {
+    return { text: md.slice(0, a - n) + md.slice(a, b) + md.slice(b + n), start: a - n, end: b - n }
+  }
+  const sel = md.slice(a, b)
+  if (sel.length >= 2 * n && sel.startsWith(marker) && sel.endsWith(marker)) {
+    return {
+      text: md.slice(0, a) + sel.slice(n, sel.length - n) + md.slice(b),
+      start: a,
+      end: b - 2 * n,
+    }
+  }
+  return { text: md.slice(0, a) + marker + sel + marker + md.slice(b), start: a + n, end: b + n }
+}

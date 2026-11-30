@@ -10,6 +10,7 @@ import {
 import {
   createPage,
   PageError,
+  pageAnchors,
   movePage,
   patchPage,
   restorePage,
@@ -122,6 +123,12 @@ export function getStoredPage(id: string, workspaceId: string, db: LearningHubDB
     legacyNoteId: alias?.legacyNoteId ?? null,
     backlinks: storedPageBacklinks(page.id, workspaceId, db),
   }
+}
+/** Headings and text blocks a link to this page can point at (read only). */
+export function storedPageAnchors(id: string, workspaceId: string, db: LearningHubDB = getDb()) {
+  const pages = pageMap(db, workspaceId)
+  const page = pageInWorkspace(pages, id, workspaceId, false)
+  return pageAnchors(getPageTree(page.id, { db }), page.id)
 }
 export function createStoredPage(
   input: {
