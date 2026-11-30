@@ -52,8 +52,12 @@ export function DatabaseTimeline({
   const [focus, setFocus] = useState(() => calendarToday(zone, Date.now()))
   const [list, setList] = useState(true),
     [result, setResult] = useState<TimelineResult | null>(null),
-    [error, setError] = useState(''),
+    // A refused action and a failed load are different news. A refresh that lands after Undo must
+    // not wipe the message the action just put up, so they are kept apart and the alert shows both.
+    [actionError, setActionError] = useState(''),
+    [loadError, setLoadError] = useState(''),
     [busy, setBusy] = useState(false)
+  const error = actionError || loadError
   const [chosen, setChosen] = useState(''),
     [target, setTarget] = useState(focus),
     [operation, setOperation] = useState<'move' | 'start' | 'end'>('move'),
@@ -86,11 +90,11 @@ export function DatabaseTimeline({
       .then((data) => {
         if (alive) {
           setResult(data)
-          setError('')
+          setLoadError('')
         }
       })
-      .catch((err) => {
-        if (alive) setError(String(err.message))
+      .catch((err: unknown) => {
+        if (alive) setLoadError(err instanceof Error ? err.message : String(err))
       })
     return () => {
       alive = false
@@ -110,11 +114,11 @@ export function DatabaseTimeline({
   ])
   async function run(fn: () => Promise<void>) {
     setBusy(true)
-    setError('')
+    setActionError('')
     try {
       await fn()
     } catch (err) {
-      setError(err instanceof Error ? err.message : String(err))
+      setActionError(err instanceof Error ? err.message : String(err))
     } finally {
       setBusy(false)
     }
@@ -125,7 +129,7 @@ export function DatabaseTimeline({
       timelineUntil(next, settings.zoom)
       setFocus(next)
     } catch (err) {
-      setError(String(err))
+      setActionError(String(err))
     }
   }
   function label(day: string) {
@@ -226,7 +230,7 @@ export function DatabaseTimeline({
                 try {
                   setFocus(calendarToday(zone, Date.now()))
                 } catch (err) {
-                  setError(String(err))
+                  setActionError(String(err))
                 }
               }}
             >
@@ -246,7 +250,7 @@ export function DatabaseTimeline({
                     timelineUntil(e.target.value, settings.zoom)
                     setFocus(e.target.value)
                   } catch (err) {
-                    setError(String(err))
+                    setActionError(String(err))
                   }
                 }
               }}
