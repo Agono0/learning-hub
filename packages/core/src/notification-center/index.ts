@@ -334,7 +334,7 @@ export function evaluateDelivery(
   }
   // Order: master, do-not-disturb, channel, quiet hours, cap. NTF-001 rule 1 lists quiet hours
   // before the channel switch, but the shipped order (pinned by a test) reports "you turned this
-  // channel off" when both apply, which is the honest reason. Kept; see docs/notification-gate.md.
+  // channel off" when both apply, which is the honest reason. Kept; see docs/settings-calendar-appearance.md.
   const pref = channelPref(prefs, channelId)
   if (!pref.enabled) return 'suppress_channel'
   if (prefs.quietHours.enabled) {
@@ -342,6 +342,12 @@ export function evaluateDelivery(
     const hhmm = extractHHMM(now)
     if (isQuietHours(hhmm, prefs.quietHours.start, prefs.quietHours.end))
       return 'suppress_quiet_hours'
+  }
+  // Per-channel allowed hours only narrow the day (NTF-006); an equal start and end means no limit.
+  const hours = prefs.channelHours?.[channelId]
+  if (hours && hours.start !== hours.end) {
+    const hhmm = extractHHMM(ctx.now ?? new Date())
+    if (!isQuietHours(hhmm, hours.start, hours.end)) return 'suppress_channel_hours'
   }
   if (ctx.deliveredToday >= prefs.dailyCap) return 'suppress_cap'
   return 'deliver'

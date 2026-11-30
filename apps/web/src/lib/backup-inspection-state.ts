@@ -22,7 +22,12 @@ export function finishInspection(
 }
 
 export function canRestoreBackup(state: InspectionState, busy: boolean): boolean {
-  return state.status === 'ready' && !busy && state.inspection.unavailableTables.length === 0
+  return (
+    state.status === 'ready' &&
+    !busy &&
+    state.inspection.unavailableTables.length === 0 &&
+    state.inspection.integrity.status !== 'mismatch'
+  )
 }
 
 export function confirmsReplace(value: string): boolean {
