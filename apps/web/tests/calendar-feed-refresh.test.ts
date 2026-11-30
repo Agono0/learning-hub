@@ -99,7 +99,9 @@ describe('refresh handler', () => {
     ).toBe(404)
   })
   it('records success, reports counts and unsupported features', async () => {
-    const list = (await (await feeds.GET()).json()) as { feeds: Array<{ id: string }> }
+    const list = (await (await feeds.GET(new Request('http://l/api/calendar-feeds'))).json()) as {
+      feeds: Array<{ id: string }>
+    }
     vi.stubGlobal('fetch', async () => ok(ICS))
     const res = await refresh.POST(
       post('http://l/api/calendar-feeds/refresh', { id: list.feeds[0]!.id }),

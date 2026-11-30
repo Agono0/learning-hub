@@ -26,7 +26,10 @@ describe('snooze api', () => {
     const delta = new Date(snooze.until).getTime() - before
     expect(delta).toBeGreaterThan(59 * 60_000)
     expect(delta).toBeLessThan(61 * 60_000)
-    const list = (await (await h.GET()).json()) as { snoozes: unknown[]; due: unknown[] }
+    const list = (await (await h.GET(new Request(u))).json()) as {
+      snoozes: unknown[]
+      due: unknown[]
+    }
     expect(list.snoozes).toHaveLength(1)
     expect(list.due).toHaveLength(0)
     const del = await h.DELETE(new Request(`${u}?id=${snooze.id}`, { method: 'DELETE' }))
