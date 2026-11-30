@@ -986,5 +986,14 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-5988..ARE-5993 exam calculator memory between sections rule depth (`971-exam-calculator-memory-between-sections-rule-depth.md`)
 - ARE-5994..ARE-5999 exam calculator memory remote rule depth (`972-exam-calculator-memory-remote-rule-depth.md`)
 - ARE-6000..ARE-6005 exam calculator memory log rule depth (`973-exam-calculator-memory-log-rule-depth.md`)
+- ARE-6006..ARE-6011 exam geometry set allowed rule depth (`974-exam-geometry-set-allowed-rule-depth.md`)
+- ARE-6012..ARE-6017 exam geometry set wording rule depth (`975-exam-geometry-set-wording-rule-depth.md`)
+- ARE-6018..ARE-6023 exam geometry set language rule depth (`976-exam-geometry-set-language-rule-depth.md`)
+- ARE-6024..ARE-6029 exam geometry set onscreen tool rule depth (`977-exam-geometry-set-onscreen-tool-rule-depth.md`)
+- ARE-6030..ARE-6035 exam geometry set access rule depth (`978-exam-geometry-set-access-rule-depth.md`)
+- ARE-6036..ARE-6041 exam geometry set remote rule depth (`979-exam-geometry-set-remote-rule-depth.md`)
+- ARE-6042..ARE-6047 exam geometry set notice rule depth (`980-exam-geometry-set-notice-rule-depth.md`)
+- ARE-6048..ARE-6053 exam geometry set print rule depth (`981-exam-geometry-set-print-rule-depth.md`)
+- ARE-6054..ARE-6059 exam geometry set log rule depth (`982-exam-geometry-set-log-rule-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
