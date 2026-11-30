@@ -19,6 +19,7 @@ import { createLowPolyTree, updateTreeWind } from './LowPolyTree'
 import { createLowPolyCharacter, type CharacterInstance } from './LowPolyCharacter'
 import { createLowPolyCompanion, type CompanionInstance } from './LowPolyCompanion'
 import { decorPalette } from './decor-palette'
+import { capDecorLights } from './decor-lights'
 import { createLowPolyDecor, type DecorInstance } from './LowPolyDecor'
 import { createAtmosphere, type Atmosphere } from './WorldAtmosphere'
 import { resolveWorldMood, type WorldMoodPreset } from './WorldMood'
@@ -329,6 +330,7 @@ export class WorldSceneManager {
       this.decorGroup.add(decor.group)
       this.decorInstances.push(decor)
     }
+    capDecorLights(this.decorInstances.map((d) => d.group))
   }
 
   public setPlantedPlots(
