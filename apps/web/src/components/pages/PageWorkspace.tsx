@@ -4,6 +4,8 @@ import React, { useEffect, useRef, useState } from 'react'
 import type { Page } from '@learning-hub/core/pages/index'
 import { PageTree } from './PageTree'
 import { DailyNotes } from './DailyNotes'
+import { VaultPanel } from './VaultPanel'
+import { AttachmentStrip } from './AttachmentStrip'
 import { TagPane } from './TagPane'
 import { NoteSearch } from './NoteSearch'
 import { PeriodicNotes } from './PeriodicNotes'
@@ -414,6 +416,19 @@ export function PageWorkspace() {
               New page
             </button>
           </div>
+          <VaultPanel
+            workspaceId={workspaceId}
+            pages={pages}
+            onImported={() => void refresh(workspaceId)}
+            onInsertEmbed={
+              detail && !readOnly
+                ? (md) => {
+                    setMarkdown((m) => `${m}${m.endsWith('\n') || m === '' ? '' : '\n\n'}${md}\n`)
+                    setDirty(true)
+                  }
+                : undefined
+            }
+          />
           <DailyNotes
             workspaceId={workspaceId}
             disabled={busy}
@@ -705,6 +720,7 @@ export function PageWorkspace() {
                     }}
                   />
                   {menus.menu}
+                  <AttachmentStrip workspaceId={workspaceId} markdown={markdown} />
                   {!detail.legacyNoteId && (
                     <TemplatePicker
                       workspaceId={workspaceId}

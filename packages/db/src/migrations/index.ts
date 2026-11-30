@@ -67,6 +67,7 @@ import { databaseImportMappingsMigration } from './059-database-import-mappings'
 import { pageHistoryMigration } from './060-page-history'
 import { linkFragmentsMigration } from './061-link-fragments'
 import { noteSystemMigration } from './062-note-system'
+import { vaultFilesCanvasesMigration } from './063-vault-files-canvases'
 import type { Migration } from './runner'
 import { plansUsageMigration } from './042-plans-usage'
 import { planLifecycleMigration } from './043-plan-lifecycle'
@@ -138,6 +139,7 @@ export const MIGRATIONS: readonly Migration[] = [
   pageHistoryMigration,
   linkFragmentsMigration,
   noteSystemMigration,
+  vaultFilesCanvasesMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
