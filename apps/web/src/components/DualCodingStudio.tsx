@@ -45,7 +45,7 @@ import {
 
 export interface DualCodingStudioProps {
   initialSchemata?: Record<string, DualCodingSchemaItem>
-  onExportCards?: (cards: FSRSDualCodedCard[]) => void
+  onExportCards?: (cards: FSRSDualCodedCard[]) => void | Promise<void>
 }
 
 type StudioTab = 'schematizer' | 'mayer_audit' | 'segmented_tour' | 'fsrs_deck'
@@ -208,12 +208,14 @@ export function DualCodingStudio({
   }
 
   // Export to Review Engine
-  const handleExportDeck = () => {
+  const handleExportDeck = async () => {
     hapticHeavy()
-    if (onExportCards) {
-      onExportCards(fsrsCards)
+    try {
+      if (onExportCards) await onExportCards(fsrsCards)
+      setCopyStatus(`Exported ${fsrsCards.length} dual-coded cards to review engine!`)
+    } catch {
+      setCopyStatus('Could not export the cards. Try again.')
     }
-    setCopyStatus(`Exported ${fsrsCards.length} dual-coded cards to review engine!`)
     setTimeout(() => setCopyStatus(null), 3500)
   }
 
