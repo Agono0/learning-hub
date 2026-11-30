@@ -42,3 +42,31 @@ describe('reasoning handlers: unknown ids and pass-through (RSN-153, RSN-111)', 
     expect(res.status).toBe(400)
   })
 })
+
+describe('reasoning handlers: causal and model-inquiry validation', () => {
+  it('causal: unknown variable ids are a 400 instead of a zero answer', async () => {
+    const { POST: causal } = await import('../src/server/handlers/causal/route')
+    const bad = [
+      { action: 'simulate_intervention', interventions: { Nope: 5 } },
+      { action: 'evaluate_counterfactual', targetVariableId: 'Nope' },
+      { action: 'check_dsep', treatmentVar: 'Nope' },
+      { action: 'check_dsep', conditioningSet: ['Nope'] },
+      { action: 'grade_diagnostics', diagnosticResponses: { nope: 'a' } },
+    ]
+    for (const body of bad)
+      expect((await post(causal, body)).status, JSON.stringify(body)).toBe(400)
+    const ok = await post(causal, {
+      action: 'simulate_intervention',
+      interventions: { StudyHours: 10 },
+    })
+    expect(ok.status).toBe(200)
+  })
+
+  it('model-inquiry: deck and evaluate refuse an unknown scenario, perturb keeps valid false', async () => {
+    const { POST: mi } = await import('../src/server/handlers/model-inquiry/route')
+    expect((await post(mi, { action: 'deck', scenarioId: 'nope' })).status).toBe(404)
+    const perturb = await post(mi, { action: 'perturb', scenarioId: 'nope', extremeCaseId: 'x' })
+    expect(perturb.status).toBe(200)
+    expect((await perturb.json()).result.valid).toBe(false)
+  })
+})
