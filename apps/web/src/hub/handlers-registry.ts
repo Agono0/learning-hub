@@ -323,6 +323,7 @@ import * as worldSettings from '../server/handlers/world/settings/route'
 import * as worldLedger from '../server/handlers/world/ledger/route'
 import * as curriculumImport from '../server/handlers/curriculum/import/route'
 import * as curriculumPrompt from '../server/handlers/curriculum/prompt/route'
+import * as curriculumAssignments from '../server/handlers/curriculum/assignments/route'
 import * as curriculumEnrolments from '../server/handlers/curriculum/enrolments/route'
 import * as curriculumCourses from '../server/handlers/curriculum/courses/route'
 import * as curriculumCourseId from '../server/handlers/curriculum/courses/[id]/route'
@@ -787,6 +788,7 @@ add('sync', sync)
 add('weekly', weekly)
 add('curriculum/import', curriculumImport)
 add('curriculum/prompt', curriculumPrompt)
+add('curriculum/assignments', curriculumAssignments)
 add('curriculum/enrolments', curriculumEnrolments)
 add('curriculum/courses', curriculumCourses)
 add('curriculum/courses/[id]', curriculumCourseId)

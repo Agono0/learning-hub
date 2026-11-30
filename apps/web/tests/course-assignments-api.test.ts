@@ -1,0 +1,105 @@
+/** /api/curriculum/assignments through the handler: the guard, the draft rule, the lock. */
+import { beforeAll, describe, expect, it } from 'vitest'
+import { mkdtempSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+
+process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-asgapi-')), 'r.db')
+
+let R: typeof import('../src/server/handlers/curriculum/assignments/route')
+let courseId = 0
+const DUE = Date.UTC(2026, 11, 10, 17, 0)
+const req = (body: unknown) =>
+  new Request('http://x/api', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(body),
+  })
+
+beforeAll(async () => {
+  const { getDb } = await import('@learning-hub/db')
+  const S = await import('@learning-hub/db/schema')
+  const db = getDb()
+  db.delete(S.assignments).run()
+  db.delete(S.courses).run()
+  db.delete(S.tracks).run()
+  const track = db
+    .insert(S.tracks)
+    .values({ title: 'Design' })
+    .returning({ id: S.tracks.id })
+    .all()[0]!
+  courseId = db
+    .insert(S.courses)
+    .values({ trackId: track.id, title: 'Poster' })
+    .returning({ id: S.courses.id })
+    .all()[0]!.id
+  R = await import('../src/server/handlers/curriculum/assignments/route')
+})
+
+describe('publishing an assignment', () => {
+  it('names both missing fields, then publishes and shows it to a learner', async () => {
+    const refused = await R.POST(
+      req({ action: 'create', courseId, title: 'Poster brief', publish: true }),
+    )
+    expect(refused.status).toBe(400)
+    expect(((await refused.json()) as { error: string }).error).toBe('missing_fields')
+
+    const created = await R.POST(req({ action: 'create', courseId, title: 'Poster brief' }))
+    const id = ((await created.json()) as { id: number }).id
+    expect((await R.GET(new Request(`http://x/api?id=${id}`))).status).toBe(404)
+    expect(
+      (await R.POST(req({ action: 'update', id, dueAt: DUE, zone: 'Africa/Cairo', pointsMax: 20 })))
+        .status,
+    ).toBe(200)
+    expect((await R.POST(req({ action: 'publish', id }))).status).toBe(200)
+    const shown = (await (await R.GET(new Request(`http://x/api?id=${id}`))).json()) as {
+      assignment: { judgingBasis: string; state: string }
+    }
+    expect(shown.assignment.state).toBe('published')
+    expect(shown.assignment.judgingBasis).toBe('Marked out of 20 against the instructions below.')
+  })
+})
+
+describe('the points lock', () => {
+  it('refuses a maximum change once work exists and still takes instructions', async () => {
+    const created = await R.POST(
+      req({
+        action: 'create',
+        courseId,
+        title: 'Rough',
+        dueAt: DUE,
+        zone: 'Africa/Cairo',
+        pointsMax: 10,
+        publish: true,
+      }),
+    )
+    const id = ((await created.json()) as { id: number }).id
+    const locked = await R.POST(req({ action: 'update', id, pointsMax: 30, submissionCount: 2 }))
+    expect(locked.status).toBe(409)
+    expect(((await locked.json()) as { error: string }).error).toBe('points_locked')
+    expect(
+      (await R.POST(req({ action: 'update', id, instructions: 'Clearer.', submissionCount: 2 })))
+        .status,
+    ).toBe(200)
+    const list = (await (await R.GET(new Request(`http://x/api?courseId=${courseId}`))).json()) as {
+      assignments: { title: string }[]
+    }
+    expect(list.assignments.map((a) => a.title)).toContain('Rough')
+  })
+
+  it('rejects a bad maximum and an unknown assignment', async () => {
+    const bad = await R.POST(
+      req({
+        action: 'create',
+        courseId,
+        title: 'Bad',
+        dueAt: DUE,
+        zone: 'Africa/Cairo',
+        pointsMax: 0,
+        publish: true,
+      }),
+    )
+    expect(((await bad.json()) as { error: string }).error).toBe('bad_points')
+    expect((await R.POST(req({ action: 'publish', id: 999_999 }))).status).toBe(404)
+  })
+})

@@ -1,0 +1,102 @@
+/** Assignment rows (LMS-090): the publish guard, the draft rule and the points lock. */
+import { beforeEach, describe, expect, it } from 'vitest'
+import { mkdtempSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+
+let R: typeof import('../src/repos/assignments')
+let db: import('../src/index').LearningHubDB
+let courseId = 0
+const NOW = Date.UTC(2026, 11, 1, 9, 0)
+const DUE = Date.UTC(2026, 11, 10, 17, 0)
+
+beforeEach(async () => {
+  process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-asg-')), 'r.db')
+  const { getDb } = await import('../src/index')
+  db = getDb()
+  R = await import('../src/repos/assignments')
+  const S = await import('../src/schema')
+  db.delete(S.assignments).run()
+  db.delete(S.courses).run()
+  db.delete(S.tracks).run()
+  const track = db
+    .insert(S.tracks)
+    .values({ title: 'Arts' })
+    .returning({ id: S.tracks.id })
+    .all()[0]!
+  courseId = db
+    .insert(S.courses)
+    .values({ trackId: track.id, title: 'Writing' })
+    .returning({ id: S.courses.id })
+    .all()[0]!.id
+})
+
+describe('publishing', () => {
+  it('refuses a publish without a due date and a maximum, naming both', () => {
+    expect(R.createAssignment({ courseId, title: 'Essay', state: 'published' }, NOW, db)).toEqual({
+      ok: false,
+      error: { code: 'missing_fields', missing: ['due date', 'points maximum'] },
+    })
+    const created = R.createAssignment({ courseId, title: 'Essay' }, NOW, db)
+    expect(created.ok).toBe(true)
+    const id = (created as { id: number }).id
+    expect(R.publishAssignment(id, NOW, db)).toEqual({
+      ok: false,
+      error: { code: 'missing_fields', missing: ['due date', 'points maximum'] },
+    })
+    expect(
+      R.updateAssignment(id, { dueAt: DUE, zone: 'Africa/Cairo', pointsMax: 20 }, 0, NOW, db),
+    ).toEqual({ ok: true })
+    expect(R.publishAssignment(id, NOW, db)).toEqual({ ok: true })
+  })
+})
+
+describe('what a learner reads', () => {
+  it('hides a draft by direct id and shows the judging line once published', () => {
+    const created = R.createAssignment(
+      { courseId, title: 'Draft work', instructions: 'Read this.' },
+      NOW,
+      db,
+    )
+    const id = (created as { id: number }).id
+    expect(R.getAssignmentForLearner(id, db)).toBeNull()
+    expect(R.listAssignments(courseId, db)).toHaveLength(1)
+    R.updateAssignment(
+      id,
+      { dueAt: DUE, zone: 'Africa/Cairo', pointsMax: 20, rubricId: 'rub-9', state: 'published' },
+      0,
+      NOW,
+      db,
+    )
+    const view = R.getAssignmentForLearner(id, db)!
+    expect(view.judgingBasis).toBe('Marked out of 20 against the rubric.')
+    expect(view.state).toBe('published')
+  })
+})
+
+describe('editing', () => {
+  it('locks the maximum after a submission and still takes instructions', () => {
+    const created = R.createAssignment(
+      {
+        courseId,
+        title: 'Lab',
+        dueAt: DUE,
+        zone: 'Africa/Cairo',
+        pointsMax: 10,
+        state: 'published',
+      },
+      NOW,
+      db,
+    )
+    const id = (created as { id: number }).id
+    expect(R.updateAssignment(id, { pointsMax: 15 }, 2, NOW, db)).toEqual({
+      ok: false,
+      error: { code: 'points_locked', pointsMax: 10 },
+    })
+    expect(R.updateAssignment(id, { instructions: 'New wording.' }, 2, NOW, db)).toEqual({
+      ok: true,
+    })
+    expect(R.getAssignmentForLearner(id, db)!.instructions).toBe('New wording.')
+    expect(R.updateAssignment(id, { pointsMax: 15 }, 0, NOW, db)).toEqual({ ok: true })
+  })
+})
