@@ -23,7 +23,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Pre
 - **Acceptance:**
   - [ ] A second report of the same item by the same person returns the first receipt.
   - [ ] The snapshot survives deletion of the item.
-  - [ ] Severity ordering puts minor safety first.
+  - [x] Severity ordering puts minor safety first.
   - [ ] The reported person never sees the reporter.
 - **Test plan:** handler tests for duplicate reports and snapshot survival; a query test for ordering; UI test for the receipt.
 - **Sources:** our design. The existing word-list filter is a first pass and is not treated as moderation.
@@ -77,10 +77,10 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Pre
 - **Repo placement:** `packages/core/src/moderation/limits.ts` (`new`), used by the social handlers.
 - **Dependencies:** SOC-501, SOC-506.
 - **Acceptance:**
-  - [ ] The 21st question in an hour is refused with the reset time.
-  - [ ] A new account hits half the limit.
-  - [ ] Identical text is refused as a duplicate with a pointer.
-  - [ ] Reading and reviews are never limited.
+  - [x] The 21st question in an hour is refused with the reset time.
+  - [x] A new account hits half the limit.
+  - [x] Identical text is refused as a duplicate with a pointer.
+  - [x] Reading and reviews are never limited.
 - **Test plan:** handler tests at each limit boundary; a test that a review still succeeds after a social limit is hit.
 - **Sources:** our design.
 - **Baseline:** `[ ]` no social limits.
@@ -105,10 +105,10 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Pre
 - **Repo placement:** `packages/core/src/moderation/copyright.ts` (`new`), reusing `packages/core/src/online/index.ts` item schema (exists).
 - **Dependencies:** SOC-306, SOC-501.
 - **Acceptance:**
-  - [ ] Publishing without the rights checkbox is refused.
-  - [ ] A takedown hides the item and leaves local copies untouched.
-  - [ ] The author is told and can respond once.
-  - [ ] No automatic detection is claimed anywhere in the copy.
+  - [x] Publishing without the rights checkbox is refused.
+  - [x] A takedown hides the item and leaves local copies untouched.
+  - [x] The author is told and can respond once.
+  - [x] No automatic detection is claimed anywhere in the copy.
 - **Test plan:** handler tests for publish, takedown and restore; UI test for the notice; a copy review for detection claims.
 - **Sources:** our design. The quarantine ledger in `../QUARANTINE.md` is the project's own evidence that source terms matter, and this entry is the user-facing counterpart.
 - **Baseline:** `[ ]` no takedown path.
@@ -133,10 +133,10 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Pre
 - **Repo placement:** `packages/core/src/moderation/actions.ts` (`new`).
 - **Dependencies:** SOC-501, SOC-506, area 11 permissions.
 - **Acceptance:**
-  - [ ] A suspension blocks writing and not reviewing.
-  - [ ] An appeal cannot be decided by the moderator who applied the action.
-  - [ ] Every action shows its expiry.
-  - [ ] Content removal is the only irreversible action and is labelled as such.
+  - [x] A suspension blocks writing and not reviewing.
+  - [x] An appeal cannot be decided by the moderator who applied the action.
+  - [x] Every action shows its expiry.
+  - [x] Content removal is the only irreversible action and is labelled as such.
 - **Test plan:** handler tests for each action kind and the self-review refusal; a test that a suspended account can still review.
 - **Sources:** our design.
 - **Baseline:** `[ ]` no enforcement model.
@@ -161,10 +161,10 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Pre
 - **Repo placement:** `packages/core/src/moderation/log.ts` (`new`), handler under `apps/web/src/server/handlers/moderation` (`new`).
 - **Dependencies:** SOC-501, SOC-505, area 11 permissions.
 - **Acceptance:**
-  - [ ] An action without a log row cannot be saved.
-  - [ ] A moderator cannot act on their own report.
-  - [ ] An account owner sees rows about themselves with a reduced actor id.
-  - [ ] Reading a snapshot writes a log row.
+  - [x] An action without a log row cannot be saved.
+  - [x] A moderator cannot act on their own report.
+  - [x] An account owner sees rows about themselves with a reduced actor id.
+  - [x] Reading a snapshot writes a log row.
 - **Test plan:** db test for the append-only constraint; handler tests for the conflict rules; UI test for the account history view.
 - **Sources:** our design.
 - **Baseline:** `[ ]` no moderator role and no log.
