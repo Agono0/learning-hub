@@ -173,14 +173,19 @@ export function getRecentCoinEarnings5m(userId = 'default'): number {
   return rows.reduce((acc, r) => acc + r.amount, 0)
 }
 
-export function getCoinTransactions(userId = 'default', limit = 20): CoinLedgerRow[] {
+export function getCoinTransactions(userId = 'default', limit = 20, offset = 0): CoinLedgerRow[] {
   const db = getDb()
+  // Same guard shape as rowLimit: a non-finite or negative offset (forwarded
+  // query-string input) must never reach SQLite.
+  const safeOffset =
+    typeof offset === 'number' && Number.isFinite(offset) && offset > 0 ? Math.floor(offset) : 0
   return db
     .select()
     .from(studyCoinLedger)
     .where(eq(studyCoinLedger.userId, userId))
     .orderBy(desc(studyCoinLedger.id))
     .limit(rowLimit(limit))
+    .offset(safeOffset)
     .all()
 }
 
