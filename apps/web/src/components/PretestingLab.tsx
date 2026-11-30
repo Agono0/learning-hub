@@ -8,7 +8,7 @@
  * protocol's engine — the studio never hides them, and confident wrong
  * guesses are surfaced as hypercorrection retest targets.
  */
-import { useCallback, useMemo, useRef, useState } from 'react'
+import React, { useCallback, useMemo, useRef, useState } from 'react'
 import {
   Brain,
   CheckCircle2,

@@ -99,6 +99,13 @@ function requireSuite(suiteId: string): CognitiveApprenticeshipSuite {
  * the session's aggregate counters and per-stage readiness gates. Inputs are
  * deduplicated counts so the response is invariant to list duplication.
  */
+/** Ids sent by the client must exist in the chosen suite, or the counts would measure nothing. */
+function requireKnownIds(label: string, ids: readonly string[], known: readonly { id: string }[]) {
+  const set = new Set(known.map((k) => k.id))
+  const unknown = ids.filter((id) => !set.has(id))
+  if (unknown.length > 0) throw new ApiError(400, `Unknown ${label} id: ${unknown.join(', ')}`)
+}
+
 function computeApprenticeshipMetrics(params: {
   suite: CognitiveApprenticeshipSuite
   stage: ApprenticeshipStage
@@ -194,6 +201,12 @@ export const POST = withRoute(async (req) => {
   const suite = requireSuite(body.suiteId)
 
   if (body.action === 'metrics') {
+    requireKnownIds('trace', body.observedTraceIds, suite.traces)
+    requireKnownIds('principle', body.extractedPrincipleIds, suite.principles)
+    requireKnownIds('reflection contrast', body.completedReflectionIds, suite.reflectionContrasts)
+    if (body.articulationScores.length > suite.prompts.length) {
+      throw new ApiError(400, `More articulation scores than prompts in suite ${suite.id}`)
+    }
     const metrics = computeApprenticeshipMetrics({
       suite,
       stage: body.stage,

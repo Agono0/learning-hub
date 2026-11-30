@@ -108,6 +108,18 @@ describe('Implementation Intentions Studio Web Integration', () => {
     expect(data.projection.currentStreak).toBe(1)
   })
 
+  it('POST instantiate returns 404 for an unknown template id', async () => {
+    const res = await POST(
+      new Request('http://localhost/api/implementation-intentions', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ action: 'instantiate', templateId: 'no-such-template', goal: 'x' }),
+      }),
+    )
+    expect(res.status).toBe(404)
+    expect((await res.json()).error).toContain('no-such-template')
+  })
+
   it('POST instantiate drafts a schema-valid plan from a template', async () => {
     const res = await POST(
       new Request('http://localhost/api/implementation-intentions', {

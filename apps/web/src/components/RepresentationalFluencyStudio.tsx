@@ -24,6 +24,7 @@ import {
 } from '@learning-hub/core/representation'
 import { Badge, Button, Panel, RepresentationalFluencyHUD } from '@/ui'
 import { getSharedAudioContext } from '@/lib/audio-graph'
+import { apiSend } from '@/lib/transport'
 import { hapticHeavy, hapticLight, hapticMedium } from '../platform/haptics'
 import { ArrowRight, CheckCircle2, ChevronRight, Copy, Sparkles, XCircle } from 'lucide-react'
 
@@ -60,6 +61,7 @@ export function RepresentationalFluencyStudio() {
 
   // Clipboard copy state
   const [isDeckCopied, setIsDeckCopied] = useState<boolean>(false)
+  const [deckSaveState, setDeckSaveState] = useState<'idle' | 'saving' | 'saved' | 'failed'>('idle')
 
   // Reset when problem changes
   useEffect(() => {
@@ -158,6 +160,17 @@ export function RepresentationalFluencyStudio() {
   const translationDeck = useMemo(() => {
     return generateFSRSTranslationDeck(problem)
   }, [problem])
+
+  // Save the generated cards into the review deck (idempotent on the server)
+  const handleAddToDeck = async () => {
+    setDeckSaveState('saving')
+    try {
+      await apiSend('/api/representations/translation-deck', 'POST', { problemId: problem.id })
+      setDeckSaveState('saved')
+    } catch {
+      setDeckSaveState('failed')
+    }
+  }
 
   // Handle translation answer submission
   const handleAnswerChallenge = (challenge: CrossModalMappingChallenge, option: string) => {
@@ -665,6 +678,17 @@ export function RepresentationalFluencyStudio() {
               <Button variant="secondary" onClick={handleCopyDeck}>
                 <Copy className="w-3.5 h-3.5 mr-1.5 inline" />
                 {isDeckCopied ? 'Deck Copied!' : 'Copy Cards'}
+              </Button>
+              <Button
+                variant="secondary"
+                onClick={handleAddToDeck}
+                disabled={deckSaveState === 'saving'}
+              >
+                {deckSaveState === 'saved'
+                  ? 'Added to My Deck'
+                  : deckSaveState === 'failed'
+                    ? 'Could not add, retry'
+                    : 'Add to My Deck'}
               </Button>
               <Button
                 variant="primary"
