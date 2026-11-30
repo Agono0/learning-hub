@@ -52,6 +52,7 @@ export const en: Record<string, string> = {
   'editor.notes.wikilink': 'Wikilink',
   'editor.notes.bullet': 'Bullet',
   'editor.notes.fieldLabel': 'Note field {field}',
+  'editor.autocomplete.create': 'Create {title}',
 }
 
 export const ar: Record<string, string> = {
@@ -102,4 +103,5 @@ export const ar: Record<string, string> = {
   'editor.notes.wikilink': 'رابط ويكي',
   'editor.notes.bullet': 'نقطة',
   'editor.notes.fieldLabel': 'حقل الملاحظة {field}',
+  'editor.autocomplete.create': 'إنشاء {title}',
 }
