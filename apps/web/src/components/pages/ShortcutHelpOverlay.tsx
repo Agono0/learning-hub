@@ -3,6 +3,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { NOTES_COMMANDS } from '@learning-hub/core/commands/catalog'
 import {
   buildHelpOverlay,
+  helpPrintText,
   type HelpEntry,
   type HelpOverlay,
   type HelpScope,
@@ -23,6 +24,7 @@ const FALLBACK: Record<string, string> = {
   'help.overlay.scope.graph': 'Graph',
   'help.overlay.scope.dialog': 'In dialogs',
   'help.overlay.hint': 'Press Escape to close',
+  'help.overlay.save-sheet': 'Save the shortcut sheet',
 }
 
 const t0: Translate = (key) => FALLBACK[key] ?? key
@@ -32,6 +34,25 @@ export function scopeHeading(scope: HelpScope, t: Translate = t0): string {
   const key = `help.overlay.scope.${scope}`
   const label = t(key)
   return label === key ? scope : label
+}
+
+/** The printed sheet as plain text: one `label<TAB>chord` row per shortcut (PGS-304). */
+export function shortcutSheetText(overlay: HelpOverlay, t: Translate = t0): string {
+  return helpPrintText(overlay, (key) => t(key))
+}
+
+/** Hand the sheet to the person as a text file. Returns the file name it used. */
+export function downloadShortcutSheet(text: string): string {
+  const name = 'shortcuts.txt'
+  if (typeof document === 'undefined') return name
+  const blob = new Blob([text], { type: 'text/plain;charset=utf-8' })
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = name
+  link.click()
+  URL.revokeObjectURL(url)
+  return name
 }
 
 /**
@@ -45,12 +66,14 @@ export function ShortcutHelpOverlayView({
   query,
   onQueryChange,
   onClose,
+  onSaveSheet,
   t = t0,
 }: {
   overlay: HelpOverlay
   query: string
   onQueryChange: (value: string) => void
   onClose: () => void
+  onSaveSheet?: () => void
   t?: Translate
 }) {
   const panel = useRef<HTMLDivElement | null>(null)
@@ -91,13 +114,22 @@ export function ShortcutHelpOverlayView({
           <h2 className="text-base font-medium text-neutral-900 dark:text-neutral-100">
             {t('help.overlay.title')}
           </h2>
-          <button
-            type="button"
-            onClick={onClose}
-            className="min-h-11 rounded-xl px-3 text-sm text-neutral-600 hover:bg-neutral-900/5 dark:text-neutral-300 dark:hover:bg-white/10"
-          >
-            {t('help.overlay.close')}
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={onSaveSheet}
+              className="min-h-11 rounded-xl px-3 text-sm text-neutral-600 hover:bg-neutral-900/5 dark:text-neutral-300 dark:hover:bg-white/10"
+            >
+              {t('help.overlay.save-sheet')}
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              className="min-h-11 rounded-xl px-3 text-sm text-neutral-600 hover:bg-neutral-900/5 dark:text-neutral-300 dark:hover:bg-white/10"
+            >
+              {t('help.overlay.close')}
+            </button>
+          </div>
         </div>
         <label htmlFor="help-search" className="sr-only">
           {t('help.overlay.search')}
@@ -205,6 +237,7 @@ export function ShortcutHelpOverlay({
       query={query}
       onQueryChange={setQuery}
       onClose={onClose}
+      onSaveSheet={() => downloadShortcutSheet(shortcutSheetText(overlay, translate))}
       t={translate}
     />
   )

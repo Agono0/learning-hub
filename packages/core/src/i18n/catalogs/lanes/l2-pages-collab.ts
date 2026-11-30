@@ -236,6 +236,7 @@ export const en: Record<string, string> = {
   'storage.nothing-to-clear': 'There is nothing cached to clear.',
   'storage.offline-limit': 'A space can be kept offline up to {size}.',
   'storage.failed': 'The storage figures could not be read.',
+  'help.overlay.save-sheet': 'Save the shortcut sheet',
 }
 
 export const ar: Record<string, string> = {
@@ -469,4 +470,5 @@ export const ar: Record<string, string> = {
   'storage.nothing-to-clear': 'لا شيء مؤقت لمسحه.',
   'storage.offline-limit': 'يمكن حفظ مساحة للعمل دون اتصال حتى {size}.',
   'storage.failed': 'تعذر قراءة أرقام التخزين.',
+  'help.overlay.save-sheet': 'احفظ ورقة الاختصارات',
 }
