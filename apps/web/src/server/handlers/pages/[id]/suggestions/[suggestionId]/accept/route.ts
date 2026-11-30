@@ -24,9 +24,7 @@ import {
 
 type Context = { params: Promise<{ id: string; suggestionId: string }> }
 
-const bodySchema = z
-  .object({ blockText: z.string().max(200000).optional() })
-  .strict()
+const bodySchema = z.object({ blockText: z.string().max(200000).optional() }).strict()
 
 export const POST = withRoute(async (req: Request, ctx: Context) => {
   const { id: pageId, suggestionId } = await ctx.params
