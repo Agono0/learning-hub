@@ -354,6 +354,7 @@ export const en: Record<string, string> = {
   'designer.quote.help':
     'A quotation holds text you wrote. The app adds no source, date or author.',
   'designer.quote.label': 'Quotation',
+  'designer.addBlock.help': 'The shortcut adds a plain text block under the block you are on.',
   'designer.code.label': 'Code',
   'designer.code.copy': 'Copy this code',
   'designer.code.limit': 'Stopped at {max} characters.',
@@ -763,6 +764,7 @@ export const ar: Record<string, string> = {
   'designer.accent.slate': 'رمادي مزرق',
   'designer.quote.help': 'يحمل الاقتباس نصًا كتبته أنت. ولا يضيف التطبيق مصدرًا أو تاريخًا أو مؤلفًا.',
   'designer.quote.label': 'اقتباس',
+  'designer.addBlock.help': 'الاختصار يضيف مربع نص عادي أسفل المربع الذي أنت عليه.',
   'designer.code.label': 'شيفرة',
   'designer.code.copy': 'انسخ هذه الشيفرة',
   'designer.code.limit': 'توقف عند {max} حرفًا.',
