@@ -159,7 +159,9 @@ test('error: the board says the read failed, retries, and recovers', async ({ pa
   await expect(firstIdea(page)).toBeVisible({
     timeout: 30000,
   })
-  await expect(page.locator('[role="alert"]')).toHaveCount(0)
+  // The app shell keeps its own live-region alerts, so only the board alerts are counted.
+  await expect(arabicAlert).toHaveCount(0)
+  await expect(alert).toHaveCount(0)
 })
 
 test('loading: skeletons, then the cards', async ({ page }) => {
