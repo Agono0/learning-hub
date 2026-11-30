@@ -290,6 +290,7 @@ import * as socialGuildRoles from '../server/handlers/social/guild-roles/route'
 import * as socialBuddies from '../server/handlers/social/buddies/route'
 import * as socialGuildInvites from '../server/handlers/social/guild-invites/route'
 import * as socialTutors from '../server/handlers/social/tutors/route'
+import * as socialGuildWaitlist from '../server/handlers/social/guild-waitlist/route'
 import * as socialLeaderboard from '../server/handlers/social/leaderboard/route'
 import * as socialSeasons from '../server/handlers/social/seasons/route'
 import * as starter from '../server/handlers/starter/route'
@@ -715,6 +716,7 @@ add('social/buddies', socialBuddies)
 add('social/guild-roles', socialGuildRoles)
 add('social/shared-decks', socialSharedDecks)
 add('social/tutors', socialTutors)
+add('social/guild-waitlist', socialGuildWaitlist)
 add('social/leaderboard', socialLeaderboard)
 add('social/seasons', socialSeasons)
 add('starter', starter)
