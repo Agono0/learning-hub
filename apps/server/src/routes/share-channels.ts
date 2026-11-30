@@ -312,7 +312,7 @@ async function postChannelApplyAll(req: IncomingMessage, res: ServerResponse): P
 
 const migrateBodySchema = z.object({
   envelope: z.object({
-    type: ChannelContentTypeSchema,
+    type: z.enum(['deck', 'course']),
     metadata: z.object({
       title: z.string().min(1),
       author: z.string().optional(),
