@@ -147,7 +147,9 @@ export default function WorldPage() {
   >('tree')
   const [viewMode, setViewMode] = useState<'diorama' | 'third_person' | 'hybrid'>('hybrid')
   const [soundscape, setSoundscape] = useState<'none' | 'birds' | 'rain' | 'fire' | 'wind'>('none')
-  const [heartbeats, setHeartbeats] = useState(0)
+  // The ticker callback outlives the render that created it, so the claim reads
+  // the count from a ref (spec 07/MKT-39800): a state read there was frozen at 0.
+  const heartbeatsRef = useRef(0)
 
   const canvasRef = useRef<WorldCanvasHandle | null>(null)
   // The app palette drives the world's sky/light mood (calm → morning, midnight → night…).
@@ -195,19 +197,15 @@ export default function WorldPage() {
 
     const timer = setInterval(() => {
       setSecondsLeft((prev) => {
-        if (prev <= 1) {
-          clearInterval(timer)
-          setTimerRunning(false)
-          handleSessionComplete()
-          return 0
-        }
-        return prev - 1
+        // Pure updater: completion runs from the effect below, never in here
+        // (spec 07/MKT-39801), so a double-invoked updater cannot claim twice.
+        return prev <= 1 ? 0 : prev - 1
       })
     }, 1000)
 
     // Heartbeat ticker for anti-cheat verification
     const hb = setInterval(() => {
-      setHeartbeats((h) => h + 1)
+      heartbeatsRef.current += 1
     }, 60000)
 
     return () => {
@@ -215,6 +213,13 @@ export default function WorldPage() {
       clearInterval(hb)
     }
   }, [timerRunning])
+
+  // Finish the block once the clock reaches zero while it is running.
+  useEffect(() => {
+    if (!timerRunning || secondsLeft > 0) return
+    setTimerRunning(false)
+    void handleSessionComplete()
+  }, [timerRunning, secondsLeft])
 
   // Update canvas progress
   const totalSeconds = plannedMinutes * 60
@@ -244,7 +249,7 @@ export default function WorldPage() {
       }>('/api/world/verify/focus', 'POST', {
         plannedMinutes,
         actualSeconds: plannedMinutes * 60,
-        heartbeatsCount: Math.max(1, heartbeats),
+        heartbeatsCount: Math.max(1, heartbeatsRef.current),
         completedWithoutExit: true,
       })
 
@@ -281,6 +286,11 @@ export default function WorldPage() {
   }
 
   function handleStartTimer() {
+    // A finished block starts a fresh one instead of completing again at once.
+    if (secondsLeft <= 0) {
+      setSecondsLeft(plannedMinutes * 60)
+      heartbeatsRef.current = 0
+    }
     setTimerRunning(true)
   }
 
@@ -291,14 +301,14 @@ export default function WorldPage() {
   function handleResetTimer() {
     setTimerRunning(false)
     setSecondsLeft(plannedMinutes * 60)
-    setHeartbeats(0)
+    heartbeatsRef.current = 0
   }
 
   function handleSelectDuration(mins: number) {
     setPlannedMinutes(mins)
     setSecondsLeft(mins * 60)
     setTimerRunning(false)
-    setHeartbeats(0)
+    heartbeatsRef.current = 0
   }
 
   async function handlePurchase(itemId: string) {
