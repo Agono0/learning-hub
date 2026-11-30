@@ -52,7 +52,7 @@ Repo checked at branch head `docs/product-spec-1`. Template: `../00-entry-templa
   - [ ] No widget makes a network request on render (a test blocks network and renders every widget).
 - **Test plan:** unit per widget, visual (each widget at three breakpoints and in RTL), a11y (axe-style check, `unknown` whether a tool is in the repo; the repo's own `packages/core/src/a11y/wcag.ts` handles contrast).
 - **Sources:** our design. Widgets map to features in `../02-editor-blocks/` (content blocks), `../10-learning-integration/` and the study studios under `apps/web/app/`.
-- **Baseline:** `[ ]` no template widgets. The study features exist as pages.
+- **Baseline:** `[~]` registry shipped with layout, content and the study widgets `dueCount`, `reviewButton`, `deckList`, `cardPreview`, `studyTimer`, `blueprintRunner`, `courseOutline` (`packages/core/tests/template-widgets.test.ts`, `apps/web/tests/template-study-widgets.test.ts`). Content (`image`, `quote`, `table`, `link`, `icon`), progress and input widgets are still open, so the first acceptance box stays unticked.
 - **Arabic and RTL:** Each widget's visual test includes Arabic content and RTL. Charts mirror their time axis only when the locale reads right to left (a proposal to confirm with `../13-settings-i18n/`).
 
 ### VTB-320 Actions

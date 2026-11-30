@@ -1,0 +1,83 @@
+import { describe, expect, it } from 'vitest'
+import React from 'react'
+import { renderToString } from 'react-dom/server'
+import { createTranslator } from '@learning-hub/core/i18n/index'
+import { defaultProps } from '@learning-hub/core/template-runtime'
+import { newNodeId, parseTemplateDocument } from '@learning-hub/core/template-doc'
+import { TemplateRender } from '../src/components/template-runtime/TemplateRender'
+
+const en = createTranslator('en').t
+
+/** A one-node page for a widget kind, built the way the editor builds it. */
+function page(kind: string, props: Record<string, unknown> = {}) {
+  const root = newNodeId(() => 0.1)
+  const node = newNodeId(() => 0.2)
+  const raw = {
+    schema: 1,
+    templateId: 'tpl-study',
+    title: 'Study',
+    pages: [{ id: 'main', title: 'Main', root }],
+    nodes: {
+      [root]: { id: root, kind: 'stack', props: defaultProps('stack'), children: [node] },
+      [node]: { id: node, kind, props: { ...defaultProps(kind), ...props } },
+    },
+    breakpoints: [{ id: 'base', label: 'Phone', condition: { type: 'none' } }],
+  }
+  const r = parseTemplateDocument(raw)
+  if (!r.ok) throw new Error(`bad doc: ${JSON.stringify(r.issues)}`)
+  return r.doc
+}
+
+const draw = (kind: string, props: Record<string, unknown> = {}) =>
+  renderToString(React.createElement(TemplateRender, { doc: page(kind, props), width: 720, t: en }))
+
+describe('study widgets (VTB-310 rule 3)', () => {
+  it('review button names itself and its empty caption', () => {
+    const html = draw('reviewButton')
+    expect(html).toContain('Start review')
+    expect(html).toContain('Reviews what is due')
+  })
+
+  it('deck list shows an empty state, never a zero', () => {
+    const html = draw('deckList')
+    expect(html).toContain('Decks appear here once you have some.')
+    expect(html).not.toMatch(/>0</)
+  })
+
+  it('card preview shows front and back', () => {
+    const html = draw('cardPreview', { front: 'Q side', back: 'A side' })
+    expect(html).toContain('Q side')
+    expect(html).toContain('A side')
+  })
+
+  it('study timer shows its minutes', () => {
+    expect(draw('studyTimer', { minutes: 45 })).toContain('45 min')
+  })
+
+  it('plan runner says when no plan is chosen', () => {
+    expect(draw('blueprintRunner')).toContain('No study plan chosen')
+    expect(draw('blueprintRunner', { blueprint: 'Morning warm-up' })).toContain('Morning warm-up')
+  })
+
+  it('course outline numbers its lessons and has an empty state', () => {
+    const html = draw('courseOutline', { items: 'Basics\nPractice' })
+    expect(html).toContain('Basics')
+    expect(html.match(/<li/g)?.length).toBe(2)
+    expect(draw('courseOutline', { items: '   ' })).toContain('No lessons yet.')
+  })
+
+  it('every study widget is offered in the insert list', async () => {
+    const { WIDGETS } = await import('@learning-hub/core/template-runtime')
+    const study = WIDGETS.filter((w) => w.group === 'study').map((w) => w.kind)
+    for (const k of [
+      'dueCount',
+      'reviewButton',
+      'deckList',
+      'cardPreview',
+      'studyTimer',
+      'blueprintRunner',
+      'courseOutline',
+    ])
+      expect(study).toContain(k)
+  })
+})

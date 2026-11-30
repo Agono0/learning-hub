@@ -158,6 +158,80 @@ function Widget({
           <div className="pt-1 text-sm text-tertiary">{t('template.widget.dueCount.empty')}</div>
         </div>
       )
+    case 'reviewButton':
+      return (
+        <div className="rounded-2xl border border-(--hub-border) bg-(--hub-panel-2)/40 px-4 py-3">
+          <div className="text-sm font-medium text-strong">{p('label') as string}</div>
+          <div dir="auto" className="pt-0.5 text-xs text-tertiary">
+            {(p('caption') as string) || t('template.widget.reviewButton.empty')}
+          </div>
+        </div>
+      )
+    case 'deckList':
+      return (
+        <div className="rounded-2xl border border-(--hub-border) px-4 py-3">
+          <div dir="auto" className="text-xs font-medium text-tertiary">
+            {p('caption') as string}
+          </div>
+          <div className="pt-1 text-sm text-tertiary">{t('template.widget.deckList.empty')}</div>
+        </div>
+      )
+    case 'cardPreview':
+      return (
+        <div className="rounded-2xl border border-(--hub-border) px-4 py-3">
+          <div dir="auto" className="text-sm font-medium text-strong">
+            {p('front') as string}
+          </div>
+          <div
+            dir="auto"
+            className="pt-1 border-t border-(--hub-border) mt-2 text-sm text-secondary"
+          >
+            {p('back') as string}
+          </div>
+        </div>
+      )
+    case 'studyTimer':
+      return (
+        <div className="rounded-2xl border border-(--hub-border) px-4 py-3">
+          <div className="text-lg font-medium text-strong tabular-nums">
+            {t('template.widget.studyTimer.minutes', { minutes: p('minutes') as number })}
+          </div>
+          <div dir="auto" className="pt-0.5 text-xs text-tertiary">
+            {p('caption') as string}
+          </div>
+        </div>
+      )
+    case 'blueprintRunner':
+      return (
+        <div className="rounded-2xl border border-(--hub-border) px-4 py-3">
+          <div dir="auto" className="text-sm font-medium text-strong">
+            {(p('blueprint') as string) || t('template.widget.blueprintRunner.empty')}
+          </div>
+          <div dir="auto" className="pt-0.5 text-xs text-tertiary">
+            {p('caption') as string}
+          </div>
+        </div>
+      )
+    case 'courseOutline': {
+      const lines = (p('items') as string)
+        .split('\n')
+        .map((l) => l.trim())
+        .filter(Boolean)
+      if (lines.length === 0)
+        return (
+          <div className="text-sm text-tertiary">{t('template.widget.courseOutline.empty')}</div>
+        )
+      return (
+        <ol className="space-y-1.5">
+          {lines.map((l, i) => (
+            <li key={i} dir="auto" className="flex gap-2 text-sm text-secondary">
+              <span className="tabular-nums text-tertiary">{i + 1}.</span>
+              <span>{l}</span>
+            </li>
+          ))}
+        </ol>
+      )
+    }
     default:
       return (
         <div className="rounded-xl border border-dashed border-(--hub-border) px-3 py-2 text-xs text-tertiary">
