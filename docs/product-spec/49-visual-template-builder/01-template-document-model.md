@@ -80,7 +80,7 @@ Repo checked at branch head `docs/product-spec-1`. Template: `../00-entry-templa
   - [x] Merge order test: layer B after layer A wins for the same property, reversed order flips the winner. (`template-doc-style.test.ts`.)
   - [x] Deleting a token in use is refused with the node list. (`template-doc-style.test.ts`.)
   - [x] Typed values never contain raw CSS strings. (`template-doc.test.ts` rejects a raw CSS string; the printer emits CSS only at render.)
-  - [ ] Token import lists skipped types.
+  - [x] Token import lists skipped types. (AS-BUILT: `packages/core/tests/template-token-import.test.ts`; UI in the editor header shows skipped paths and types.)
 - **Test plan:** unit (merge, per-breakpoint, per-state), property test (merge is deterministic), import fixture test.
 - **Sources:** Webstudio's "style sources" idea (tokens, local styles, tag styles merged in listed order) and typed CSS values: architecture article and https://docs.webstudio.is/university/foundations/design-tokens (verified). Community token format import: same design tokens page says Webstudio imports it (verified). Our schema is our own.
 - **Baseline:** `[~]` built on this branch with 1 acceptance item(s) still open.

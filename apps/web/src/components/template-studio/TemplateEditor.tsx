@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeft, ArrowDown, ArrowUp, Redo2, Trash2, Undo2 } from 'lucide-react'
+import { importDesignTokens } from '@learning-hub/core/template-doc'
 import {
   DEVICE_PREVIEW_WIDTHS,
   validateTemplateDocument,
@@ -31,6 +32,7 @@ import {
   setLock,
   setLockMany,
   setMotion,
+  setTokens,
   setProp,
   setTemplateTitle,
   undo,
@@ -300,6 +302,19 @@ export function TemplateEditor({
     )
       setSelected(id)
   }
+  const [tokenSkips, setTokenSkips] = useState<{ path: string; type: string }[] | null>(null)
+  const importTokens = async (file: File) => {
+    try {
+      const parsed = JSON.parse(await file.text()) as unknown
+      const result = importDesignTokens(parsed)
+      const names = Object.keys(result.tokens)
+      if (names.length > 0) run((dd) => setTokens(dd, result.tokens))
+      setTokenSkips(result.skipped.map((s) => ({ path: s.path, type: s.type })))
+    } catch {
+      setTokenSkips([{ path: file.name, type: t('template.tokens.badFile') }])
+    }
+  }
+
   const canMakePart =
     selected !== null &&
     selected !== rootId &&
@@ -398,6 +413,30 @@ export function TemplateEditor({
         })}
       </div>
       <p className="text-xs text-tertiary">{t('template.nav.hint')}</p>
+      <div className="space-y-1">
+        <label className="inline-flex cursor-pointer items-center rounded-xl border border-(--hub-border) px-3 py-1 text-xs hover:bg-(--hub-panel-2)">
+          <span>{t('template.tokens.import')}</span>
+          <input
+            type="file"
+            accept="application/json,.json"
+            className="sr-only"
+            onChange={(e) => {
+              const f = e.target.files?.[0]
+              if (f) void importTokens(f)
+              e.target.value = ''
+            }}
+          />
+        </label>
+        {tokenSkips && (
+          <p dir="auto" className="text-xs text-tertiary">
+            {tokenSkips.length === 0
+              ? t('template.tokens.allImported')
+              : t('template.tokens.skipped', {
+                  list: tokenSkips.map((s) => `${s.path} (${s.type})`).join(', '),
+                })}
+          </p>
+        )}
+      </div>
       <div className="flex flex-wrap items-center gap-2">
         <Button
           variant="secondary"

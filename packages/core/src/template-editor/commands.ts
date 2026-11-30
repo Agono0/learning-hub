@@ -233,6 +233,16 @@ export function setActions(
   }
 }
 
+/** Add or update document tokens in one step (VTB-120 rule 9 token import). */
+export function setTokens(doc: TemplateDocument, tokens: Record<string, string>): CommandResult {
+  const ops: PatchOp[] = []
+  for (const [name, value] of Object.entries(tokens)) {
+    const has = Object.prototype.hasOwnProperty.call(doc.tokens, name)
+    ops.push({ op: has ? 'replace' : 'add', path: ['tokens', name], value })
+  }
+  return { name: `Import ${ops.length} token(s)`, patch: ops }
+}
+
 /**
  * Detach a part instance (VTB-150 rule 6): the part's subtree is copied into the page with fresh
  * ids, declared overrides are applied to the copies, slot fills take their placeholder's place,

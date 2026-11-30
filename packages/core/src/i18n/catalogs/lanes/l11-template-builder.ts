@@ -82,6 +82,10 @@ export const en: Record<string, string> = {
   'template.part.instanceNotice':
     'This is a part instance. Its contents are edited once in the part; detach to edit a private copy.',
   'template.part.detach': 'Detach',
+  'template.tokens.import': 'Import design tokens',
+  'template.tokens.allImported': 'All tokens imported.',
+  'template.tokens.skipped': 'Skipped: {list}',
+  'template.tokens.badFile': 'unreadable file',
   'template.motion.title': 'Motion',
   'template.motion.preset': 'Preset',
   'template.motion.none': 'None',
@@ -330,6 +334,10 @@ export const ar: Record<string, string> = {
   'template.part.instanceNotice':
     'هذه نسخة من جزء. يُحرَّر محتواه مرة واحدة في الجزء نفسه؛ افصله لتحرير نسخة خاصة.',
   'template.part.detach': 'فصل',
+  'template.tokens.import': 'استيراد رموز التصميم',
+  'template.tokens.allImported': 'تم استيراد كل الرموز.',
+  'template.tokens.skipped': 'تم التخطي: {list}',
+  'template.tokens.badFile': 'ملف غير مقروء',
   'template.motion.title': 'الحركة',
   'template.motion.preset': 'النمط',
   'template.motion.none': 'بلا حركة',
