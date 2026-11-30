@@ -599,6 +599,7 @@ function ReviewPageInner() {
         cardId: variables.cardId,
         elapsedMs: gradeElapsedRef.current,
         rating: variables.grade,
+        revlogId: data.revlogId,
       })
         .then((res) => {
           if (res?.valid && res.coinsAwarded > 0) {
