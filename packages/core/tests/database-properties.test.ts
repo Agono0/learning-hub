@@ -90,4 +90,13 @@ describe('database property registry', () => {
     row.values['00000000000000000000000001'] = 'a'
     expect(cellText(row, p('select', { options }), 'ar')).toBe('أحمد')
   })
+  it('applies the numeral preference to cell numbers when one is given', () => {
+    const row = {
+      title: 'count',
+      values: { '00000000000000000000000001': 85 },
+    } as unknown as DatabaseRow
+    expect(cellText(row, p('number'), 'en')).toBe('85')
+    expect(cellText(row, p('number'), 'en', 'latn')).toBe('85')
+    expect(cellText(row, p('number'), 'en', 'arab')).toBe('٨٥')
+  })
 })

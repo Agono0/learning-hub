@@ -12,6 +12,7 @@ import {
 } from '@learning-hub/core/databases/index'
 import { apiGet, apiSend } from '@/lib/transport'
 import { createTranslator } from '@learning-hub/core/i18n/index'
+import { useAppFormatters } from '@/lib/format'
 import { useStoredSetting } from '@/lib/settings-store'
 import {
   readViewDraft,
@@ -62,6 +63,7 @@ export function DatabaseWorkspace() {
   const [draft, setDraft] = useState<ViewDraft | null>(null),
     [revision, setRevision] = useState(0)
   const locale = useStoredSetting<string>('language.locale')
+  const fmt = useAppFormatters()
   const { t } = createTranslator(locale)
   const [selection, setSelection] = useState<RowSelection>({ ids: [], anchor: null })
   const sequence = useRef(0)
@@ -649,8 +651,8 @@ export function DatabaseWorkspace() {
             <>
               <p role="status" className="text-sm">
                 {t('database.bulk.counts', {
-                  count: new Intl.NumberFormat(locale).format(selection.ids.length),
-                  hidden: new Intl.NumberFormat(locale).format(
+                  count: fmt.number(selection.ids.length),
+                  hidden: fmt.number(
                     hiddenSelectedCount(
                       selection.ids,
                       result.rows.map((r) => r.id),

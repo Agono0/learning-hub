@@ -10,6 +10,7 @@ import {
   type QueryResult,
 } from '@learning-hub/core/databases/index'
 import { createTranslator } from '@learning-hub/core/i18n/index'
+import { useAppFormatters } from '@/lib/format'
 import { useStoredSetting } from '@/lib/settings-store'
 import { DatabaseList } from './DatabaseList'
 import { DatabaseCellEditor } from './DatabaseCellEditor'
@@ -53,6 +54,7 @@ export function DatabaseTable({
   const [anchor, setAnchor] = useState<GridAnchor | null>(null)
   const [dragTarget, setDragTarget] = useState<GridAnchor | null>(null)
   const locale = useStoredSetting<string>('language.locale'),
+    fmt = useAppFormatters(),
     { t } = createTranslator(locale)
   const settings = view.config.table ?? defaultTablePresentation(),
     columns = presentationColumns(database, view.config),
@@ -226,7 +228,7 @@ export function DatabaseTable({
                         )}
                         {settings.wrapCells && p.type !== 'title' && (
                           <p className="mb-2 whitespace-pre-wrap break-words" dir="auto">
-                            {cellText(row, p, locale)}
+                            {cellText(row, p, locale, fmt.numerals)}
                           </p>
                         )}
                         <DatabaseCellEditor

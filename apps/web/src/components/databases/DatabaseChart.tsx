@@ -4,6 +4,7 @@ import { createTranslator } from '@learning-hub/core/i18n/index'
 import type { DatabaseState, DatabaseView } from '@learning-hub/core/databases/index'
 import type { ChartResult, ChartSettings, ChartGroup } from '@learning-hub/core/databases/chart'
 import { queryDatabaseChart } from '@/lib/databases-api'
+import { useAppFormatters } from '@/lib/format'
 import { useStoredSetting } from '@/lib/settings-store'
 const control =
   'min-h-11 min-w-0 rounded-lg border border-neutral-300 bg-transparent px-3 py-2 text-sm dark:border-neutral-600'
@@ -32,6 +33,7 @@ export function DatabaseChart({
   configure: (chart: ChartSettings) => void
 }) {
   const locale = useStoredSetting<string>('language.locale'),
+    fmt = useAppFormatters(),
     { t } = createTranslator(locale)
   const settings = view.config.chart ?? {
     chartType: 'bar' as const,
@@ -86,8 +88,8 @@ export function DatabaseChart({
   const format = (value: number | null) =>
     value === null
       ? '—'
-      : new Intl.NumberFormat(
-          locale,
+      : fmt.number(
+          value,
           settings.aggregation === 'count'
             ? { maximumFractionDigits: 0 }
             : property?.config.format === 'currency'
@@ -99,7 +101,7 @@ export function DatabaseChart({
               : property?.config.format === 'percent'
                 ? { style: 'percent', maximumFractionDigits: property.config.decimals ?? 2 }
                 : { maximumFractionDigits: property?.config.decimals ?? 2 },
-        ).format(value)
+        )
   const label = (group: ChartGroup) =>
     group.key === 'other:'
       ? t('database.chart.other')
@@ -134,8 +136,8 @@ export function DatabaseChart({
               <td className="p-2">
                 <bdi dir="ltr">{format(group.value)}</bdi>
               </td>
-              <td className="p-2">{new Intl.NumberFormat(locale).format(group.rowCount)}</td>
-              <td className="p-2">{new Intl.NumberFormat(locale).format(group.numericCount)}</td>
+              <td className="p-2">{fmt.number(group.rowCount)}</td>
+              <td className="p-2">{fmt.number(group.numericCount)}</td>
             </tr>
           ))}
         </tbody>

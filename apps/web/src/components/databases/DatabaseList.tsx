@@ -9,6 +9,7 @@ import {
   type QueryResult,
   type CellValue,
 } from '@learning-hub/core/databases/index'
+import { useAppFormatters } from '@/lib/format'
 import { useStoredSetting } from '@/lib/settings-store'
 import { DatabaseCellEditor } from './DatabaseCellEditor'
 export function DatabaseList({
@@ -31,6 +32,7 @@ export function DatabaseList({
   selectionLabel?: string
 }) {
   const locale = useStoredSetting<string>('language.locale'),
+    fmt = useAppFormatters(),
     { t } = createTranslator(locale),
     settings = view.config.list ?? defaultListPresentation(database),
     title = database.properties.find((p) => p.type === 'title' && p.deletedAt === null)!,
@@ -58,8 +60,7 @@ export function DatabaseList({
           className="min-w-0 rounded-xl border border-neutral-300 dark:border-neutral-600"
         >
           <summary className="sticky top-0 z-10 min-h-11 cursor-pointer rounded-t-xl bg-neutral-100 p-3 font-medium dark:bg-neutral-900">
-            <bdi>{group.label}</bdi>{' '}
-            <bdi dir="ltr">({new Intl.NumberFormat(locale).format(group.rowIds.length)})</bdi>
+            <bdi>{group.label}</bdi> <bdi dir="ltr">({fmt.number(group.rowIds.length)})</bdi>
           </summary>
           <ul className="divide-y divide-neutral-200 dark:divide-neutral-700">
             {group.rowIds.map((id) => {
@@ -99,7 +100,8 @@ export function DatabaseList({
                           {p.name}
                         </dt>
                         <dd className="break-words text-sm" dir="auto">
-                          {cellText(row, p, locale) || t('database.presentation.noValue')}
+                          {cellText(row, p, locale, fmt.numerals) ||
+                            t('database.presentation.noValue')}
                         </dd>
                       </div>
                     ))}

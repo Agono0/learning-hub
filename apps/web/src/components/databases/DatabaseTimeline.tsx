@@ -19,6 +19,7 @@ import {
   type TimelineZoom,
 } from '@learning-hub/core/databases/timeline'
 import { queryDatabaseTimeline } from '@/lib/databases-api'
+import { useAppFormatters } from '@/lib/format'
 import { useStoredSetting } from '@/lib/settings-store'
 const control =
   'min-h-11 min-w-0 rounded-lg border border-neutral-300 bg-transparent px-3 py-2 text-sm dark:border-neutral-600'
@@ -40,6 +41,7 @@ export function DatabaseTimeline({
   undo: (token: string) => Promise<void>
 }) {
   const locale = useStoredSetting<string>('language.locale'),
+    fmt = useAppFormatters(),
     { t } = createTranslator(locale)
   const settings = view.config.timeline ?? {
     datePropertyId: null,
@@ -127,13 +129,13 @@ export function DatabaseTimeline({
     }
   }
   function label(day: string) {
-    return new Intl.DateTimeFormat(locale, {
+    return fmt.date(civilStamp(day), {
       day: 'numeric',
       month: 'short',
       year: 'numeric',
       timeZone: 'UTC',
       calendar: 'gregory',
-    }).format(civilStamp(day))
+    })
   }
   const eventLink = (event: TimelineEvent) => (
     <a

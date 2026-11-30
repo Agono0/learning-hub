@@ -1,3 +1,4 @@
+import { withNumberingSystem, type NumeralPreference } from '../i18n/format-options'
 import {
   DATABASE_LIMITS,
   DatabaseError,
@@ -208,7 +209,12 @@ export function cellValue(row: DatabaseRow, p: DatabaseProperty): CellValue {
   if (p.type === 'edited_time') return row.updatedAt
   return row.values[p.id] ?? null
 }
-export function cellText(row: DatabaseRow, p: DatabaseProperty, locale = 'en'): string {
+export function cellText(
+  row: DatabaseRow,
+  p: DatabaseProperty,
+  locale = 'en',
+  numerals?: NumeralPreference | string | null,
+): string {
   const value = cellValue(row, p)
   if (value === null) return ''
   if (p.type === 'select' || p.type === 'multi_select')
@@ -221,7 +227,7 @@ export function cellText(row: DatabaseRow, p: DatabaseProperty, locale = 'en'): 
   }
   if (typeof value === 'number')
     return new Intl.NumberFormat(
-      locale,
+      numerals ? withNumberingSystem(locale, numerals) : locale,
       p.type === 'number'
         ? {
             style:

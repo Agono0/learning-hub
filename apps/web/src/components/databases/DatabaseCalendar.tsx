@@ -13,6 +13,7 @@ import {
   type CalendarResult,
 } from '@learning-hub/core/databases/calendar'
 import { queryDatabaseCalendar } from '@/lib/databases-api'
+import { useAppFormatters } from '@/lib/format'
 import { useStoredSetting } from '@/lib/settings-store'
 const control =
   'min-h-11 min-w-0 rounded-lg border border-neutral-300 bg-transparent px-3 py-2 text-sm dark:border-neutral-600'
@@ -37,6 +38,7 @@ export function DatabaseCalendar({
 }) {
   const locale = useStoredSetting<string>('language.locale'),
     calendar = useStoredSetting<string>('language.calendar'),
+    fmt = useAppFormatters(),
     { t } = createTranslator(locale)
   const [zone, setZone] = useState(() => Intl.DateTimeFormat().resolvedOptions().timeZone)
   const [focus, setFocus] = useState(() =>
@@ -96,11 +98,11 @@ export function DatabaseCalendar({
     revision,
   ])
   function label(date: string, options: Intl.DateTimeFormatOptions) {
-    return new Intl.DateTimeFormat(locale, {
+    return fmt.date(civilStamp(date), {
       ...options,
       timeZone: 'UTC',
       calendar: 'gregory',
-    }).format(civilStamp(date))
+    })
   }
   function navigate(direction: number) {
     try {
@@ -248,12 +250,12 @@ export function DatabaseCalendar({
             {label(focus, { year: 'numeric', month: 'long' })}
             {calendar === 'hijri' && (
               <span className="ms-2 text-sm">
-                {new Intl.DateTimeFormat(locale, {
+                {fmt.date(civilStamp(focus), {
                   calendar: 'islamic-umalqura',
                   timeZone: 'UTC',
                   year: 'numeric',
                   month: 'long',
-                }).format(civilStamp(focus))}
+                })}
               </span>
             )}
           </p>
