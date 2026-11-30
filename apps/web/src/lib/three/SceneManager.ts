@@ -24,6 +24,7 @@ import { plotGrowth } from './plot-stage'
 import { createLowPolyDecor, type DecorInstance } from './LowPolyDecor'
 import { createAtmosphere, type Atmosphere } from './WorldAtmosphere'
 import { resolveWorldMood, type WorldMoodPreset } from './WorldMood'
+import { MOOD_FADE_SECONDS, blendMood, easeOutCubic } from './mood-fade'
 import {
   createCampfireTimer,
   createClockworkTimer,
@@ -84,6 +85,8 @@ export class WorldSceneManager {
   private decorInstances: DecorInstance[] = []
   private atmosphere: Atmosphere
   private calmSky = false
+  private moodShown: WorldMoodPreset | null = null
+  private moodFade: { from: WorldMoodPreset; to: WorldMoodPreset; t: number } | null = null
 
   private hemiLight: THREE.HemisphereLight
   private sunLight: THREE.DirectionalLight
@@ -177,6 +180,7 @@ export class WorldSceneManager {
     // 5. Atmosphere: sky dome, clouds, stars, fireflies.
     this.atmosphere = createAtmosphere(profile.clouds, profile.fireflies)
     this.atmosphere.applyMood(this.mood)
+    this.moodShown = this.mood
     this.scene.add(this.atmosphere.group)
 
     // 6. Terrain
@@ -403,9 +407,25 @@ export class WorldSceneManager {
 
   /** Re-skins the whole atmosphere + light rig for an app palette mood. */
   public setMood(moodId: string) {
-    this.mood = resolveWorldMood(moodId)
-    const m = this.mood
+    const next = resolveWorldMood(moodId)
+    const reduce =
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (reduce || !this.moodShown || this.moodShown.id === next.id) {
+      this.moodFade = null
+      this.mood = next
+      this.paintMood(next)
+      return
+    }
+    // A palette change fades over about a second (spec 07/MKT-39503).
+    this.moodFade = { from: this.moodShown, to: next, t: 0 }
+    this.mood = next
+  }
 
+  /** Writes one mood (or one frame of a fade) to the sky, fog, lights and exposure. */
+  private paintMood(m: WorldMoodPreset) {
+    this.moodShown = m
     this.atmosphere.applyMood(m)
     ;(this.scene.background as THREE.Color).setHex(m.fogColor)
     if (this.scene.fog instanceof THREE.Fog) {
@@ -692,6 +712,13 @@ export class WorldSceneManager {
 
     const delta = Math.min(this.clock.getDelta(), 0.1)
     const elapsed = this.clock.elapsedTime
+
+    if (this.moodFade) {
+      this.moodFade.t += delta / MOOD_FADE_SECONDS
+      const k = easeOutCubic(this.moodFade.t)
+      this.paintMood(blendMood(this.moodFade.from, this.moodFade.to, k))
+      if (this.moodFade.t >= 1) this.moodFade = null
+    }
 
     // Character WASD navigation in Third-Person mode
     let isMoving = false
