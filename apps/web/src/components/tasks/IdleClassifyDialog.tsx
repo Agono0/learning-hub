@@ -11,10 +11,11 @@
  * Max Focus suppresses the gate (S3-34): the caller passes the core
  * classification, so a suppressed verdict simply never opens this.
  */
-import React from 'react'
+import React, { useMemo } from 'react'
 import { Coffee, LogOut, Undo2 } from 'lucide-react'
 import { Button, Sheet } from '@/ui'
-import type { IdleClassification } from '@learning-hub/core'
+import { createTranslator, type IdleClassification } from '@learning-hub/core'
+import { useStoredSetting } from '@/lib/settings-store'
 
 /** One of the three S3-78 actions. */
 export type IdleAction = 'assign' | 'break' | 'discard'
@@ -47,7 +48,10 @@ export function IdleClassifyDialog({
   taskTitle,
   onResolve,
 }: IdleClassifyDialogProps) {
+  const locale = useStoredSetting<string>('language.locale')
+  const { t, dir } = useMemo(() => createTranslator(locale), [locale])
   const minutes = gapMinutes(classification.idleMs)
+  const intro = t('idle.intro', { task: '\u0000' }).split('\u0000')
   const discardable = classification.verdict === 'suggest-discard' && classification.subtractMs > 0
 
   const choose = (action: IdleAction) => {
@@ -59,24 +63,27 @@ export function IdleClassifyDialog({
     <Sheet
       open={open && shouldPrompt(classification)}
       onClose={onClose}
-      title={`Away for ${minutes} min`}
+      title={t('idle.title', { minutes })}
+      dir={dir}
       footer={
         <Button variant="secondary" className="w-full text-xs" onClick={onClose}>
-          Decide later
+          {t('idle.later')}
         </Button>
       }
     >
       <div className="space-y-3">
         <p className="text-sm text-secondary">
-          You were away from <span className="font-medium">{taskTitle}</span>. What happened?
+          {intro[0]}
+          <span className="font-medium">{taskTitle}</span>
+          {intro[1]}
         </p>
 
         <div className="space-y-2">
           <Button variant="primary" className="w-full text-xs" onClick={() => choose('assign')}>
-            <Undo2 className="size-4" aria-hidden /> Keep tracking — I was working on it
+            <Undo2 className="size-4" aria-hidden /> {t('idle.keep')}
           </Button>
           <Button variant="secondary" className="w-full text-xs" onClick={() => choose('break')}>
-            <Coffee className="size-4" aria-hidden /> It was a break — log nothing extra
+            <Coffee className="size-4" aria-hidden /> {t('idle.break')}
           </Button>
           {discardable && (
             <Button
@@ -84,22 +91,18 @@ export function IdleClassifyDialog({
               className="w-full text-xs text-danger-text"
               onClick={() => choose('discard')}
             >
-              <LogOut className="size-4" aria-hidden /> Discard{' '}
-              {gapMinutes(classification.subtractMs)} min of dead time
+              <LogOut className="size-4" aria-hidden />{' '}
+              {t('idle.discard', { minutes: gapMinutes(classification.subtractMs) })}
             </Button>
           )}
         </div>
 
         {classification.suppressedBy === 'unknown-gap' && (
-          <p className="text-xs text-tertiary">
-            The clock looked odd, so no idle time was counted. Your tracked time is unchanged.
-          </p>
+          <p className="text-xs text-tertiary">{t('idle.unknownGap')}</p>
         )}
 
         {classification.suppressedBy === 'max-focus' && (
-          <p className="text-xs text-tertiary">
-            Idle detection is paused during a Max Focus session.
-          </p>
+          <p className="text-xs text-tertiary">{t('idle.maxFocus')}</p>
         )}
       </div>
     </Sheet>
