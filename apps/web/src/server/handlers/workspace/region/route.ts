@@ -15,7 +15,7 @@ import {
   movePathExists,
   pickerVisible,
   regionForRecord,
-} from '@learning-hub/core/regions'
+} from '@learning-hub/core/regions/index'
 import { readQuery, withRoute } from '@/lib/api'
 
 const querySchema = z.object({ workspaceId: z.string().trim().min(1).max(200) })

@@ -15,7 +15,7 @@ import {
   DEFAULT_REGION,
   pickerVisible,
   REGIONS,
-} from '@learning-hub/core/regions'
+} from '@learning-hub/core/regions/index'
 import { Button, Callout } from '@/ui'
 import { apiSend } from '@/lib/transport'
 

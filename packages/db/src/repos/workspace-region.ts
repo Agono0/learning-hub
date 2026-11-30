@@ -4,7 +4,7 @@
  * existed reads back as the default with `assigned: true`, which is the recorded assignment.
  */
 import { eq } from 'drizzle-orm'
-import { itemRegion, legacyAssignment, type RegionCode } from '@learning-hub/core/regions'
+import { itemRegion, legacyAssignment, type RegionCode } from '@learning-hub/core/regions/index'
 import { getDb, type LearningHubDB } from '../index'
 import { pageWorkspaces, workspaces } from '../schema'
 

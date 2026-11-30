@@ -16,7 +16,7 @@ import {
   listPageWorkspaces,
   projectLegacyNotes,
 } from '@learning-hub/db'
-import { pinRegion } from '@learning-hub/core/regions'
+import { pinRegion } from '@learning-hub/core/regions/index'
 import { readJson, withRoute } from '@/lib/api'
 import { pageAction } from '../pages/route'
 

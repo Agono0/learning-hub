@@ -1,5 +1,5 @@
 import { eq, isNull } from 'drizzle-orm'
-import { DEFAULT_REGION, isRegionCode } from '@learning-hub/core/regions'
+import { DEFAULT_REGION, isRegionCode } from '@learning-hub/core/regions/index'
 import { newBlockId } from '@learning-hub/core/blocks/index'
 import { PageError } from '@learning-hub/core/pages/index'
 import { MAX_WORKSPACES } from '@learning-hub/core/workspaces/index'

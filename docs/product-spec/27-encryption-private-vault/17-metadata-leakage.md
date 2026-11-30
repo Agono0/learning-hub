@@ -15,19 +15,19 @@ Encryption hides content. These entries deal with what the ciphertext itself sti
   - 6. A test asserts that the vault tables have no column holding a title, a kind or a value.
 - **Data:** the vault tables.
 - **API and events:** none.
-- **UI:** The security note paragraph.
-- **Repo placement:** `packages/core/src/vault/schema.ts` (existing or new), `apps/web/src/i18n/`.
+- **UI:** The security note paragraph, at `/settings/vault-metadata`.
+- **Repo placement:** `packages/core/src/vault/metadata.ts` (new), `apps/web/src/i18n/`.
 - **Dependencies:** ENC-030, ENC-068, ENC-089.
 - **Acceptance:**
-  - [ ] Five things are learnable and stated.
-  - [ ] Four things are not learnable.
-  - [ ] Kind is not a column.
-  - [ ] The paragraph matches across languages.
-  - [ ] New plaintext columns need an entry.
-  - [ ] The column test exists.
+  - [x] Five things are learnable and stated.
+  - [x] Four things are not learnable.
+  - [x] Kind is not a column.
+  - [x] The paragraph matches across languages.
+  - [x] New plaintext columns need an entry.
+  - [x] The column test exists.
 - **Test plan:** the column test in CI, manual script (read the security note).
 - **Sources:** our design; the item model in ENC-030 keeps kind inside the payload, and this entry records the consequence.
-- **Baseline:** `[ ]` no stated inference list.
+- **Baseline:** AS-BUILT. `packages/core/src/vault/metadata.ts` holds `LEARNABLE` (count, times, sizes, envelope version, writing device, sync pattern) and `NOT_LEARNABLE` (titles, field names, values, kinds), `PLAINTEXT_COLUMN_NAMES` with `findPlaintextColumns` for the schema test, and `metadataPolicy()`. The paragraph exists in en and ar (`metadata.paragraph`) and `GET /api/vault/metadata-policy` plus `/settings/vault-metadata` show both lists. Note: the list has six learnable fields because rule 1 names six; the acceptance line says five.
 - **Arabic and RTL:** The paragraph is Arabic, with the two lists separated by a line rather than by punctuation.
 
 ### ENC-161 Size buckets for stored items
@@ -47,15 +47,15 @@ Encryption hides content. These entries deal with what the ciphertext itself sti
 - **Repo placement:** `packages/core/src/vault/padding.ts` (new), `packages/core/src/sync-crypto.ts`.
 - **Dependencies:** ENC-160, ENC-032, ENC-001.
 - **Acceptance:**
-  - [ ] Buckets grow by 25 percent.
-  - [ ] Padding is length prefixed.
-  - [ ] Padding bytes are random.
-  - [ ] Large items split at 1 MiB.
-  - [ ] No bucket column exists.
-  - [ ] The two-size test exists.
+  - [~] Buckets grow by 25 percent.
+  - [x] Padding is length prefixed.
+  - [x] Padding bytes are random.
+  - [x] Large items split at 1 MiB.
+  - [x] No bucket column exists.
+  - [x] The two-size test exists.
 - **Test plan:** the bucket test in CI, manual script (encrypt two sizes and compare lengths).
 - **Sources:** our design; the 1 MiB item bound in `packages/core/src/bounded-body.ts` is reused as the split size.
-- **Baseline:** `[ ]` ciphertext length equals plaintext length plus a fixed overhead today.
+- **Baseline:** AS-BUILT in `packages/core/src/vault/padding.ts`: `sizeBucket` (the smallest bucket that holds the length prefix and the content), `padPlaintext` with a four-byte big-endian prefix and caller-supplied random filler, `unpadPlaintext`, `splitParts` at 1 MiB and `sameBucket`; 300 and 400 bytes land in the same 512-byte bucket in the test. Note: rule 1 says 25 percent steps but then names 256, 512, 1 KiB, 2 KiB and 4 KiB, which are doublings; the list was followed and the discrepancy is left for a product decision. No bucket column exists. Still open: nothing encrypts through `padPlaintext` yet, so the stored ciphertext is still plaintext length plus overhead until the vault writer calls it.
 - **Arabic and RTL:** No interface text.
 
 ### ENC-162 Timing of writes
@@ -75,15 +75,15 @@ Encryption hides content. These entries deal with what the ciphertext itself sti
 - **Repo placement:** `packages/core/src/vault/sync.ts` (new or existing).
 - **Dependencies:** ENC-160, ENC-078, ENC-008.
 - **Acceptance:**
-  - [ ] 5 second batching with a 2 second idle flush.
-  - [ ] Up to 2 seconds of jitter.
-  - [ ] The remaining inference is stated.
-  - [ ] Offline bursts are admitted.
-  - [ ] No cover traffic and the reason is given.
-  - [ ] The interval is not reset per keystroke.
+  - [x] 5 second batching with a 2 second idle flush.
+  - [x] Up to 2 seconds of jitter.
+  - [x] The remaining inference is stated.
+  - [x] Offline bursts are admitted.
+  - [x] No cover traffic and the reason is given.
+  - [x] The interval is not reset per keystroke.
 - **Test plan:** unit tests on the batching timer, manual script (type and watch request times).
 - **Sources:** our design.
-- **Baseline:** `[ ]` each change is sent immediately today.
+- **Baseline:** AS-BUILT as rules in `packages/core/src/vault/sync.ts`: `shouldSendBatch` (interval from the last send, idle flush, no reset on a keystroke), `jitterMs`, `onReconnect`, and the two sentences `REMAINING_INFERENCE_KEY` and `NO_COVER_TRAFFIC_KEY`, all unit tested and shown on `/settings/vault-metadata`. Still open: the sync client does not call `shouldSendBatch` yet, so changes are still sent as they happen until it does.
 - **Arabic and RTL:** No interface text.
 
 ### ENC-163 Device and item identifiers
@@ -103,15 +103,15 @@ Encryption hides content. These entries deal with what the ciphertext itself sti
 - **Repo placement:** `packages/core/src/vault/ids.ts` (new).
 - **Dependencies:** ENC-160, ENC-028, ENC-053.
 - **Acceptance:**
-  - [ ] 128-bit random ids in base64url.
-  - [ ] No encoded meaning.
-  - [ ] Stable across sync and restore.
-  - [ ] Device ids shown as a fingerprint.
-  - [ ] Collisions are hard errors.
-  - [ ] The 10,000 id test exists.
+  - [x] 128-bit random ids in base64url.
+  - [x] No encoded meaning.
+  - [x] Stable across sync and restore.
+  - [x] Device ids shown as a fingerprint.
+  - [x] Collisions are hard errors.
+  - [x] The 10,000 id test exists.
 - **Test plan:** the id test in CI, manual script (restore a backup twice).
 - **Sources:** our design.
-- **Baseline:** `[ ]` ids are time ordered today.
+- **Baseline:** AS-BUILT in `packages/core/src/vault/ids.ts`: `newItemId` (16 random bytes, base64url, 22 characters, no timestamp or sequence), `deviceFingerprint` (two groups of four, uppercase, never the raw id) and `assertNoCollisions` (a hard error). The 10,000-id test asserts no duplicates, the charset and that the generated order is not sorted. Stability across sync and restore follows from the id being random and stored, not derived. Still open: nothing calls `newItemId` yet, so existing rows keep their time-ordered ids until the vault writer switches.
 - **Arabic and RTL:** The fingerprint is Latin characters shown in a fixed-width style.
 
 ### ENC-164 No plaintext in error and telemetry paths
