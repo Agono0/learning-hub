@@ -323,7 +323,7 @@ export function AdaptiveExamStudio({
             <select
               value={selectedDomain}
               onChange={(e) => setSelectedDomain(e.target.value)}
-              className="rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-slate-200 outline-none"
+              className="rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-slate-200 outline-none focus-visible:ring-2 focus-visible:ring-(--ac-strong)"
             >
               <option value="neuroscience_memory" className="bg-slate-900">
                 Neurobiology of Memory (CA1/LTP/STC)
