@@ -258,6 +258,35 @@ export const en: Record<string, string> = {
   'rooms.timer.paused': 'Paused',
   'rooms.timer.leave': 'Leave shared timer',
   'rooms.timer.rejoin': 'Follow the room',
+  'settings.section.studyDefaults': 'Study defaults',
+  'settings.study.newCards.label': 'New cards per day',
+  'settings.study.newCards.description':
+    'The most new cards introduced each day. A deck can set its own number, and the deck number wins.',
+  'settings.study.reviewCap.label': 'Reviews per day',
+  'settings.study.reviewCap.description':
+    'The most due reviews served each day. Cram and exam-prep sessions you start yourself ignore it.',
+  'settings.study.retention.label': 'Desired retention',
+  'settings.study.retention.description':
+    'The share of cards you want to still remember when they come back.',
+  'settings.study.retention.tradeoff': 'Higher retention means more reviews.',
+  'settings.study.range': 'Enter a whole number from {min} to {max}.',
+  'settings.study.zeroNew': 'New cards are off, so only reviews will appear.',
+  'settings.shortcuts.enabled.label': 'Keyboard shortcuts',
+  'settings.shortcuts.enabled.description':
+    'Turn off if your screen reader or input method uses the same keys, or on a shared device. Tab and focus keep working.',
+  'settings.shortcuts.chords.label': 'Keep Ctrl and Cmd shortcuts',
+  'settings.shortcuts.chords.description':
+    'When shortcuts are off, still allow shortcuts that use Ctrl or Cmd.',
+  'settings.privacy.telemetry.label': 'Share anonymous usage counts',
+  'settings.privacy.telemetry.description':
+    'Off by default. Turning it off stops sending and deletes anything waiting to be sent.',
+  'settings.privacy.telemetry.collected':
+    'What is counted: which features are used and how long actions take. Never card content, notes, names or anything you type.',
+  'settings.backup.reminder.label': 'Backup reminders',
+  'settings.backup.reminder.description':
+    'A quiet notification when you have not exported a backup for a while.',
+  'settings.backup.interval.label': 'Remind me every (days)',
+  'settings.backup.interval.description': 'From 7 to 180 days.',
 }
 
 export const ar: Record<string, string> = {
@@ -506,4 +535,30 @@ export const ar: Record<string, string> = {
   'rooms.timer.paused': 'متوقّف مؤقتًا',
   'rooms.timer.leave': 'مغادرة المؤقّت المشترك',
   'rooms.timer.rejoin': 'تابع الغرفة',
+  'settings.section.studyDefaults': 'الإعدادات الافتراضية للدراسة',
+  'settings.study.newCards.label': 'البطاقات الجديدة يوميًا',
+  'settings.study.newCards.description':
+    'أقصى عدد من البطاقات الجديدة كل يوم. يمكن لكل مجموعة تحديد رقمها، ورقم المجموعة هو الذي يسري.',
+  'settings.study.reviewCap.label': 'المراجعات يوميًا',
+  'settings.study.reviewCap.description':
+    'أقصى عدد من المراجعات المستحقة كل يوم. جلسات الحفظ المكثف والتحضير للاختبار التي تبدؤها بنفسك لا تتقيد به.',
+  'settings.study.retention.label': 'نسبة الاستبقاء المطلوبة',
+  'settings.study.retention.description': 'نسبة البطاقات التي تريد أن تظل تتذكرها عند عودتها.',
+  'settings.study.retention.tradeoff': 'كلما زادت النسبة زادت المراجعات.',
+  'settings.study.range': 'أدخل عددًا صحيحًا من {min} إلى {max}.',
+  'settings.study.zeroNew': 'البطاقات الجديدة متوقفة، لذلك ستظهر المراجعات فقط.',
+  'settings.shortcuts.enabled.label': 'اختصارات لوحة المفاتيح',
+  'settings.shortcuts.enabled.description':
+    'أوقفها إذا كان قارئ الشاشة أو طريقة الإدخال يستخدم المفاتيح نفسها، أو على جهاز مشترك. يستمر التنقل بمفتاح Tab.',
+  'settings.shortcuts.chords.label': 'إبقاء اختصارات Ctrl وCmd',
+  'settings.shortcuts.chords.description': 'عند إيقاف الاختصارات، اسمح بالتي تستخدم Ctrl أو Cmd.',
+  'settings.privacy.telemetry.label': 'مشاركة أعداد استخدام مجهولة',
+  'settings.privacy.telemetry.description':
+    'متوقفة افتراضيًا. إيقافها يوقف الإرسال ويحذف ما ينتظر الإرسال.',
+  'settings.privacy.telemetry.collected':
+    'ما يُحصى: الميزات المستخدمة ومدة الإجراءات. لا محتوى بطاقات ولا ملاحظات ولا أسماء ولا أي شيء تكتبه.',
+  'settings.backup.reminder.label': 'تذكير بالنسخ الاحتياطي',
+  'settings.backup.reminder.description': 'إشعار هادئ عندما لا تصدّر نسخة احتياطية منذ فترة.',
+  'settings.backup.interval.label': 'ذكّرني كل (يوم)',
+  'settings.backup.interval.description': 'من 7 إلى 180 يومًا.',
 }

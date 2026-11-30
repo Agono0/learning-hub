@@ -122,6 +122,7 @@ import { PracticeSection } from './sections/PracticeSection'
 import { PlaybackSection } from './sections/PlaybackSection'
 import { CalendarSection } from './sections/CalendarSection'
 import { AppearanceSection } from './sections/AppearanceSection'
+import { StudyDefaultsSection } from './sections/StudyDefaultsSection'
 import { DetoxWizard } from '@/components/DetoxWizard'
 import { queryKeys } from '@/lib/query-keys'
 
@@ -856,6 +857,7 @@ export default function SettingsPage() {
         <LanguageSection />
         <CalendarSection />
         <AppearanceSection />
+        <StudyDefaultsSection />
       </Reveal>
 
       {/* Command hotkeys: remap, chords, conflicts, import/export (PR E). */}
