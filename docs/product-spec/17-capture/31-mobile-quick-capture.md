@@ -135,28 +135,37 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 ### QKA-006 Undo send and capture confirmation
 
 - **Parent / sub-features:** QKA-001.
-- **What it does:** Saving shows a confirmation with undo for 10 seconds.
+- **What it does:** The confirmation after a quick capture and an undo. The HUD on main shows 'Saved to Learning HUB inbox!' for 2 seconds with no undo and no error branch; the server already returns the new capture and has a delete route, so an undo needs no new endpoint.
 - **Rules and edge cases:**
-  1. Toast with undo.
-  2. Keyboard path to undo.
-  3. Undo removes the capture and its files.
-  4. Announced politely once.
-  5. No sound by default.
-  6. Queue shows pending for offline.
-- **Data:** none.
-- **API and events:** none.
-- **UI:** a toast.
+  1. Verified (main): submitting the capture form posts the trimmed text and the URL (or nothing) to `/api/hud/capture`; when the answer has `ok` true the two fields are cleared, `captureSuccess` becomes true and a timer clears it after 2000 ms; the message is a plain line with a check icon, not a live region, so a screen reader is not told.
+  2. Verified (main): the call is awaited with no `try` and no `catch` and no branch for `ok` false: a network failure or a 400 leaves the text in the field and shows nothing, and an exception inside the submit handler is unhandled; the text is not lost (it is only cleared on success), which is the one safe behavior.
+  3. Verified (main): the server's answer to a create carries the stored capture (with its id) and the delete route takes the id from the query string and answers `ok` true or false, so the id needed for an undo is already in the create answer and the undo is one delete call.
+  4. Verified (main): the submit button is disabled while the trimmed text is empty, but nothing prevents a second press while the first request is in flight (there is no pending state), so a double press creates two captures (by reading, not run).
+  5. Verified (main): the server rule is a text of at least 1 character (not trimmed there) and no maximum, and a URL that is a valid URL or an empty text; the body cap of 1 MiB applies.
+  6. Rule: after a successful save the HUD shows 'Saved. Undo' for 10 seconds (proposal), with a timer bar that stops while the pointer is over it or the Undo button has focus.
+  7. Rule: Undo calls the delete route with the id from the create answer; on `ok` true the text is put back into the field so nothing is lost, the message becomes 'Undone', and the capture is gone from the inbox list; on `ok` false or an error the message says 'Could not undo. It is in your inbox.' and stays for 10 seconds.
+  8. Rule: a keyboard path: pressing `Ctrl+Z` (`Cmd+Z` on macOS) inside the capture tab within the 10 seconds undoes the last capture only when the text field is empty (so normal text undo in the field is not taken over).
+  9. Rule: the message is announced once, politely, as a live region (`role=status`, polite) with the words 'Saved to inbox' and, when undo is available, 'Undo is available for 10 seconds'; no sound by default.
+  10. Rule: a failed save shows an error line under the field ('Could not save. Your text is still here.') in a live region with the assertive level, with a Retry button; the text and the URL stay.
+  11. Rule: while a save is in flight the button shows a pending state and ignores further presses, so one press makes one capture.
+  12. Rule: when the device is offline the capture is kept in a local queue (`pending`) and shown as 'Waiting to send (1)'; undo on a pending item removes it from the queue instead of calling the server; sending later is the sync entry's work.
+  13. Rule: the undo only deletes the capture it was shown for (its id), never a later one; a second capture within the 10 seconds replaces the message and the first one is no longer undoable from the HUD (it stays in the inbox).
+- **Data:** No stored field. In memory: `lastCapture { id, text, url, savedAt }` for the 10 second window.
+- **API and events:** Existing `POST /api/hud/capture` (returns `capture.id`) and `DELETE /api/hud/capture?id=` (answers `{ ok }`); no change.
+- **UI:** A status line under the capture form with the saved text, an Undo button and a thin countdown bar; an error line with Retry; a pending note for the offline queue.
 - **Repo placement:** `packages/core/src/capture/confirm.ts` (new), tests `packages/core/tests/confirm.test.ts` (new)
 - **Dependencies:** HFB-005, VCT-005
 - **Acceptance:**
-  - [ ] Toast.
-  - [ ] Keyboard undo.
-  - [ ] Announced once.
-  - [ ] Offline pending.
-- **Test plan:** UI test.
-- **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
-- **Arabic and RTL:** no direction-specific behavior.
+  - [ ] Saving shows 'Saved. Undo' for 10 seconds and the field is empty.
+  - [ ] Undo within 10 seconds deletes the capture and restores the text and the URL.
+  - [ ] Pressing `Ctrl+Z` with an empty field undoes; with text in the field it does a normal text undo.
+  - [ ] A server failure shows 'Could not save. Your text is still here.' and the text stays.
+  - [ ] Pressing Capture twice quickly creates one capture.
+  - [ ] A screen reader announces the saved message once.
+- **Test plan:** Tests (web, component with a mocked transport; the repo has no HUD capture test that was read): `save_shows_message_2s_today` (documents), `save_message_10s_with_undo` (fails today), `failed_save_shows_nothing_today` (documents), `failed_save_error_line_text_kept` (fails today), `double_press_two_creates_today` (documents), `double_press_one_create` (fails today), `undo_calls_delete_with_returned_id`, `undo_restores_text_and_url`, `undo_failure_message_keeps_inbox_note`, `ctrl_z_empty_field_undoes`, `ctrl_z_with_text_is_normal_undo`, `second_capture_replaces_undo_target`, `timer_pauses_on_hover_and_focus`, `status_is_polite_live_region_once`, `offline_pending_note_and_local_undo`, `server_delete_unknown_id_returns_ok_false`, `server_delete_missing_id_400` (route case read on main).
+- **Sources:** `origin/main:apps/web/src/components/QuickHudModal.tsx` (the capture tab: `handleCaptureSubmit`, the `captureSuccess` flag and its 2000 ms timer, the form from line 365) and `origin/main:apps/web/src/server/handlers/hud/capture/route.ts` (`POST` returns `{ ok, capture }`, `DELETE ?id=` removes one capture and answers `{ ok }`, `PATCH` marks processed, `captureSchema`: `text` at least 1 character, `sourceUrl` a URL or an empty text); main is ahead of this checkout for these files; none run.
+- **Baseline:** `[~]` the capture form, trimmed save, field clearing and a 2 second confirmation exist on main (read); undo, the 10 second window, the live region, the error branch, in flight protection, the keyboard path and the offline queue are `[ ]`; the delete route and the returned id that undo needs exist (read); observed defects by reading: no error branch, a double press makes two captures.
+- **Arabic and RTL:** The status line and Undo button follow the page direction; the saved text in the message is cut at 40 characters with an ellipsis using the text's own direction (bidi isolation) so Arabic text next to the Undo label does not reorder.
 
 ### QKA-007 Templates in quick add
 
