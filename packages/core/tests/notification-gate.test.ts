@@ -171,3 +171,16 @@ describe('transparency rows', () => {
     }
   })
 })
+
+describe('evaluateDelivery honors channel hours', () => {
+  it('the shipped gate suppresses outside the channel window', async () => {
+    const { evaluateDelivery } = await import('../src')
+    const p = base({ channelHours: { review_due: { start: '13:00', end: '18:00' } } })
+    const noon = new Date(2026, 2, 10, 12, 0)
+    const two = new Date(2026, 2, 10, 14, 0)
+    expect(evaluateDelivery('review_due', p, { now: noon, deliveredToday: 0 })).toBe(
+      'suppress_channel_hours',
+    )
+    expect(evaluateDelivery('review_due', p, { now: two, deliveredToday: 0 })).toBe('deliver')
+  })
+})

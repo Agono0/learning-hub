@@ -15,6 +15,7 @@ const inspection: BackupInspection = {
   tables: [],
   omittedLocalTables: [],
   unavailableTables: [],
+  integrity: { status: 'absent', checked: 0, mismatched: [] },
 }
 describe('backup inspection identity and action gates', () => {
   it('enables actions only after the matching inspection returns', () => {
@@ -44,6 +45,19 @@ describe('backup inspection identity and action gates', () => {
       canRestoreBackup(
         finishInspection(startInspection(1), 1, {
           inspection: { ...inspection, unavailableTables: ['notes'] },
+        }),
+        false,
+      ),
+    ).toBe(false)
+  })
+  it('blocks a file that failed its integrity check', () => {
+    expect(
+      canRestoreBackup(
+        finishInspection(startInspection(1), 1, {
+          inspection: {
+            ...inspection,
+            integrity: { status: 'mismatch', checked: 3, mismatched: ['notes'] },
+          },
         }),
         false,
       ),
