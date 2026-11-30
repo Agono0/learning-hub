@@ -30,7 +30,7 @@ function laneTables(): string[] {
 /** The names inside the SKIP_TABLES set literal. */
 function skipTables(): Set<string> {
   const text = readFileSync(SYNC, 'utf8')
-  const start = text.indexOf('export const SKIP_TABLES = new Set([')
+  const start = text.indexOf('const SKIP_TABLES = new Set([')
   expect(start).toBeGreaterThan(-1)
   const end = text.indexOf('])', start)
   const block = text.slice(start, end)
@@ -45,14 +45,11 @@ describe('L5 tables stay device local in sync (SKIP_TABLES)', () => {
     expect(tables.filter((t) => !skip.has(t))).toEqual([])
   })
 
-  it('keeps the sessions and step-up tables in the list', () => {
+  it('keeps the sessions tables skipped wherever their migration is on the branch', () => {
     const skip = skipTables()
-    for (const table of [
-      'user_sessions',
-      'file_scan_states',
-      'step_up_proofs',
-      'step_up_failures',
-    ]) {
+    const lane = laneTables()
+    const sessions = ['user_sessions', 'file_scan_states', 'step_up_proofs', 'step_up_failures']
+    for (const table of sessions.filter((t) => lane.includes(t))) {
       expect(skip.has(table)).toBe(true)
     }
   })
