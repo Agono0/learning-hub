@@ -22,6 +22,10 @@ export interface ItemPreviewModalProps {
   /** Whether the item is already unlocked (shows Equip instead of Buy). */
   isUnlocked: boolean
   isEquipped?: boolean
+  /** False for trees, decor and timer themes: an owned item shows a note instead of Equip. */
+  equippable?: boolean
+  /** One line under an owned, non-equippable item. */
+  ownedNote?: string | null
   canAfford: boolean
   onBuy: (itemId: string) => void
   onEquip: (itemId: string) => void
@@ -43,6 +47,8 @@ export function ItemPreviewModal({
   onClose,
   isUnlocked,
   isEquipped,
+  equippable = true,
+  ownedNote = null,
   canAfford,
   onBuy,
   onEquip,
@@ -156,6 +162,11 @@ export function ItemPreviewModal({
 
             {isEquipped ? (
               <Badge tone="success">Equipped</Badge>
+            ) : isUnlocked && !equippable ? (
+              <div className="text-right">
+                <Badge tone="neutral">Owned</Badge>
+                {ownedNote && <p className="mt-1 text-xs text-tertiary">{ownedNote}</p>}
+              </div>
             ) : isUnlocked ? (
               <button
                 onClick={() => onEquip(item.id)}
