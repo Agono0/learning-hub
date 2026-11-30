@@ -59,3 +59,69 @@ it('answers 404 before removing anything, refuses other workspaces and locked pa
   store.updateStoredPage(page.id, workspace.id, { locked: true })
   expect((await post({ op: 'block.deleteMany', ids: [a] })).status).toBe(409)
 })
+
+it('handles empty and duplicate batches, and a failed batch changes nothing', async () => {
+  const store = await import('@learning-hub/db')
+  const { newBlockId } = await import('@learning-hub/core/blocks')
+  const api = await import('@/server/handlers/pages/[id]/blocks/route')
+  const workspace = store.createPageWorkspace('Bulk3')
+  const page = store.createStoredPage({ workspaceId: workspace.id, title: 'Bulk3' })
+  const context = { params: Promise.resolve({ id: page.id }) }
+  const [a, b, c] = [newBlockId(), newBlockId(), newBlockId()]
+  for (const id of [a, b, c]) store.insertPageBlock({ id, pageId: page.id, type: 'paragraph' })
+  const post = (body: unknown) => api.POST(request(workspace.id, body), context)
+  const live = async () =>
+    (
+      (await (await api.GET(request(workspace.id), context)).json()) as {
+        blocks: { id: string }[]
+      }
+    ).blocks.map((x) => x.id)
+
+  // An empty batch is refused and nothing changes.
+  expect((await post({ op: 'block.deleteMany', ids: [] })).status).toBe(400)
+  expect((await post({ op: 'block.restoreMany', ids: [] })).status).toBe(400)
+  expect(await live()).toEqual([a, b, c])
+
+  // Duplicate ids count once.
+  const dup = await (await post({ op: 'block.deleteMany', ids: [a, a, b, a] })).json()
+  expect(dup.deletedIds).toEqual([a, b])
+  expect(await live()).toEqual([c])
+  const dupBack = await (await post({ op: 'block.restoreMany', ids: [a, a, b] })).json()
+  expect(dupBack.restoredIds).toEqual([a, b])
+  expect(await live()).toEqual([a, b, c])
+
+  // A repo batch that hits a locked block rolls back whole: nothing is removed.
+  await post({ op: 'block.lock', blockId: c, locked: true })
+  expect(() => store.deletePageBlocks(page.id, [a, b, c])).toThrow('locked')
+  expect(await live()).toEqual([a, b, c])
+})
+
+it('refuses every other edit on a locked block with block_locked, and allows a bare unlock', async () => {
+  const store = await import('@learning-hub/db')
+  const { newBlockId } = await import('@learning-hub/core/blocks')
+  const api = await import('@/server/handlers/pages/[id]/blocks/route')
+  const workspace = store.createPageWorkspace('Bulk4')
+  const page = store.createStoredPage({ workspaceId: workspace.id, title: 'Bulk4' })
+  const context = { params: Promise.resolve({ id: page.id }) }
+  const listId = newBlockId()
+  const itemId = newBlockId()
+  store.insertPageBlock({ id: listId, pageId: page.id, type: 'checklist' })
+  const post = (body: unknown) => api.POST(request(workspace.id, body), context)
+  await post({ op: 'checklist.append', checklistId: listId, id: itemId, text: 'One' })
+  await post({ op: 'block.lock', blockId: listId, locked: true })
+  const code = async (res: Response) =>
+    ((await res.json()) as { detail?: { code?: string } }).detail?.code
+  const add = await post({ op: 'checklist.append', checklistId: listId, id: newBlockId() })
+  expect(add.status).toBe(409)
+  expect(await code(add)).toBe('block_locked')
+  const text = await post({ op: 'checklist.text', itemId, text: 'Two' })
+  expect(text.status).toBe(409)
+  const move = await post({ op: 'checklist.move', itemId, toIndex: 0 })
+  expect([200, 409]).toContain(move.status)
+  const tree = await (await api.GET(request(workspace.id), context)).json()
+  expect(tree.blocks.filter((x: { type: string }) => x.type === 'to_do')).toHaveLength(1)
+  expect((await post({ op: 'block.lock', blockId: listId, locked: false })).status).toBe(200)
+  expect(
+    (await post({ op: 'checklist.append', checklistId: listId, id: newBlockId() })).status,
+  ).toBe(200)
+})

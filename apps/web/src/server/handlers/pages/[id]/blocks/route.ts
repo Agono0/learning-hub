@@ -11,8 +11,8 @@ import {
   appendChecklistPageItem,
   enterChecklistPageItem,
   copyStoredPageBlock,
-  deletePageBlock,
-  restorePageBlock,
+  deletePageBlocks,
+  restorePageBlocks,
   getPageTree,
   getStoredPage,
   moveChecklistPageItem,
@@ -23,7 +23,9 @@ import {
 import {
   BlockOpError,
   ChecklistLimitError,
+  isDeleteBlocked,
   newBlockId,
+  toBlockMap,
   textToRuns,
 } from '@learning-hub/core/blocks/index'
 import { ApiError, readJson, withRoute } from '@/lib/api'
@@ -109,6 +111,8 @@ function blockError(error: unknown): never {
     throw new ApiError(400, error.message, {
       code: error.code,
     })
+  if (error instanceof BlockOpError && error.code === 'locked')
+    throw new ApiError(409, error.message, { code: 'block_locked' })
   if (error instanceof BlockOpError)
     throw new ApiError(error.code === 'not-found' ? 404 : 400, error.message, { code: error.code })
   throw error
@@ -155,37 +159,33 @@ export const POST = withRoute(async (req: Request, ctx: Context) => {
             }),
           )
         case 'block.deleteMany': {
-          // DSG-15401: every selected block goes in one step, a locked one stays, and an id the
-          // page does not hold answers 404 before anything is removed.
-          const live = new Map(tree().map((block) => [block.id, block]))
-          for (const blockId of input.ids)
+          // DSG-15401: every selected block goes in one transaction, a locked one stays, and an
+          // id the page does not hold answers 404 before anything is removed.
+          const blocks = tree()
+          const live = new Map(blocks.map((block) => [block.id, block]))
+          const ids = [...new Set(input.ids)]
+          for (const blockId of ids)
             if (!live.has(blockId)) throw new ApiError(404, 'Block not found')
-          const deletedIds: string[] = []
-          const keptLockedIds: string[] = []
-          const now = Date.now()
-          for (const blockId of [...new Set(input.ids)]) {
-            const block = live.get(blockId)
-            if (block?.props.locked === true) keptLockedIds.push(blockId)
-            else if (getPageTree(pageId).some((b) => b.id === blockId)) {
-              deletePageBlock(pageId, blockId, { now })
-              deletedIds.push(blockId)
-            }
-          }
-          return Response.json({ deletedIds, keptLockedIds })
+          const map = toBlockMap(blocks)
+          const keptLockedIds = ids.filter((blockId) => isDeleteBlocked(map, blockId))
+          const doomed = ids.filter((blockId) => !keptLockedIds.includes(blockId))
+          deletePageBlocks(pageId, doomed)
+          const after = new Set(getPageTree(pageId).map((block) => block.id))
+          return Response.json({
+            deletedIds: doomed.filter((blockId) => !after.has(blockId)),
+            keptLockedIds,
+          })
         }
         case 'block.restoreMany': {
           // DSG-15402: the soft delete kept each block's id, place and content, so a restore
-          // only clears the mark. A block that is already live is left as it is.
-          const restoredIds: string[] = []
+          // only clears the mark, in one transaction. A block that is already live stays as it is.
           const all = new Map(getPageTree(pageId, { includeDeleted: true }).map((b) => [b.id, b]))
-          for (const blockId of input.ids)
+          const ids = [...new Set(input.ids)]
+          for (const blockId of ids)
             if (!all.has(blockId)) throw new ApiError(404, 'Block not found')
-          for (const blockId of [...new Set(input.ids)]) {
-            if (all.get(blockId)?.deletedAt === null) continue
-            restorePageBlock(pageId, blockId)
-            restoredIds.push(blockId)
-          }
-          return Response.json({ restoredIds })
+          const toRestore = ids.filter((blockId) => all.get(blockId)?.deletedAt !== null)
+          restorePageBlocks(pageId, toRestore)
+          return Response.json({ restoredIds: toRestore })
         }
         case 'block.lock': {
           // DSG-15000: the flag rides in block props. Locking or unlocking changes nothing else.

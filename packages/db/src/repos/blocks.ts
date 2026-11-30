@@ -311,6 +311,50 @@ export function deletePageBlock(
   return applyOp(pageId, opts.db, (blocks) => deleteBlock(blocks, id, opts.now))
 }
 
+/**
+ * Soft delete several blocks in one transaction: either every block goes or none does. An id that
+ * an earlier delete in the same call already removed (a descendant) is skipped.
+ */
+export function deletePageBlocks(
+  pageId: string,
+  ids: readonly string[],
+  opts: { now?: number; db?: LearningHubDB } = {},
+): Block[] {
+  return applyOp(pageId, opts.db, (blocks) => {
+    let current: BlockMap = blocks
+    let latest = new Map(blocks)
+    const changed = new Map<string, Block>()
+    for (const id of new Set(ids)) {
+      if (current.get(id)?.deletedAt !== null) continue
+      const result = deleteBlock(current, id, opts.now)
+      current = result.blocks
+      latest = result.blocks
+      for (const b of result.changed) changed.set(b.id, b)
+    }
+    return { blocks: latest, changed: [...changed.values()] }
+  })
+}
+
+/** Restore several soft deleted blocks in one transaction. A live block is left as it is. */
+export function restorePageBlocks(
+  pageId: string,
+  ids: readonly string[],
+  opts: { now?: number; db?: LearningHubDB } = {},
+): Block[] {
+  return applyOp(pageId, opts.db, (blocks) => {
+    let current: BlockMap = blocks
+    let latest = new Map(blocks)
+    const changed = new Map<string, Block>()
+    for (const id of new Set(ids)) {
+      const result = restoreBlock(current, id, opts.now)
+      current = result.blocks
+      latest = result.blocks
+      for (const b of result.changed) changed.set(b.id, b)
+    }
+    return { blocks: latest, changed: [...changed.values()] }
+  })
+}
+
 /** Restore a soft deleted block with the descendants removed by the same delete. */
 export function restorePageBlock(
   pageId: string,
