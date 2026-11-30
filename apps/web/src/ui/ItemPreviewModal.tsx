@@ -113,7 +113,7 @@ export function ItemPreviewModal({
             ref={canvasRef}
             className="w-full h-full block cursor-grab active:cursor-grabbing touch-none"
           />
-          <div className="absolute top-3 left-3 flex items-center gap-2">
+          <div className="absolute top-3 start-3 flex items-center gap-2">
             <span className="inline-flex items-center gap-1.5 bg-slate-950/70 backdrop-blur px-2.5 py-1 rounded-lg text-[11px] text-slate-300 border border-slate-700/50">
               <Hand className="w-3 h-3" /> Drag to spin
             </span>
@@ -121,7 +121,7 @@ export function ItemPreviewModal({
           <IconButton
             label="Close preview"
             onClick={onClose}
-            className="absolute top-3 right-3 border border-slate-700/50 bg-slate-950/70 text-slate-300 backdrop-blur hover:text-white"
+            className="absolute top-3 end-3 border border-slate-700/50 bg-slate-950/70 text-slate-300 backdrop-blur hover:text-white"
           >
             <X className="w-4 h-4" />
           </IconButton>
@@ -163,7 +163,7 @@ export function ItemPreviewModal({
             {isEquipped ? (
               <Badge tone="success">Equipped</Badge>
             ) : isUnlocked && !equippable ? (
-              <div className="text-right">
+              <div className="text-end">
                 <Badge tone="neutral">Owned</Badge>
                 {ownedNote && <p className="mt-1 text-xs text-tertiary">{ownedNote}</p>}
               </div>

@@ -96,7 +96,7 @@ export function ProfileTunedBanner() {
       <IconButton
         label="Dismiss tuning summary"
         size="sm"
-        className="absolute right-1 top-1"
+        className="absolute end-1 top-1"
         onClick={clearRecord}
       >
         <X className="h-4 w-4" />
