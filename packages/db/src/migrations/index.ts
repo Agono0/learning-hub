@@ -70,6 +70,7 @@ import { noteSystemMigration } from './062-note-system'
 import { vaultFilesCanvasesMigration } from './063-vault-files-canvases'
 import { syncMergeReportsMigration } from './082-sync-merge-reports'
 import { syncMergeConflictsMigration } from './083-sync-merge-conflicts'
+import { deckOptionsMigration } from './094-deck-options'
 import { workspaceRegionMigration } from './095-workspace-region'
 import { pageWorkspaceRegionMigration } from './096-page-workspace-region'
 import { apiTokensMigration } from './097-api-tokens'
@@ -156,6 +157,7 @@ export const MIGRATIONS: readonly Migration[] = [
   calendarFeedsMigration,
   syncMergeReportsMigration,
   syncMergeConflictsMigration,
+  deckOptionsMigration,
   workspaceRegionMigration,
   pageWorkspaceRegionMigration,
   apiTokensMigration,

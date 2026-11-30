@@ -65,3 +65,31 @@ describe('applyIdleSubtraction (S3-78 actions)', () => {
     expect(applyIdleSubtraction(30 * 60_000, breaking, 'break')).toBe(30 * 60_000)
   })
 })
+
+describe('idle hardening (L8, spec 16/114 IDQ-001)', () => {
+  it('ignore above discard falls back to the defaults, so 15 minutes discards', () => {
+    const r = classifyIdle(15 * 60_000, { ignoreMs: 20 * 60_000, discardMs: 10 * 60_000 })
+    expect(r.verdict).toBe('suggest-discard')
+  })
+
+  it('ignore and discard less than 30 seconds apart also fall back', () => {
+    const r = classifyIdle(3 * 60_000, { ignoreMs: 60_000, discardMs: 80_000 })
+    expect(r.verdict).toBe('suggest-break')
+  })
+
+  it('NaN and Infinity gaps never prompt and say why', () => {
+    for (const gap of [Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY]) {
+      expect(classifyIdle(gap)).toEqual({
+        verdict: 'active',
+        idleMs: 0,
+        subtractMs: 0,
+        suppressedBy: 'unknown-gap',
+      })
+    }
+  })
+
+  it('a valid custom order is kept', () => {
+    const r = classifyIdle(5 * 60_000, { ignoreMs: 60_000, discardMs: 4 * 60_000 })
+    expect(r.verdict).toBe('suggest-discard')
+  })
+})

@@ -70,7 +70,14 @@ describe('count exclusion', () => {
   })
 
   it('countLiveTasks matches the filter', () => {
-    expect(countLiveTasks(list)).toBe(2)
+    expect(countLiveTasks(list)).toBe(1) // open tasks by default (L8, spec 16/112 WDO-001)
     expect(countLiveTasks(list, { excludeDone: true })).toBe(1)
+    expect(countLiveTasks(list, { excludeDone: false })).toBe(2)
+  })
+})
+
+describe('wont-do hardening (L8, spec 16/112 WDO-001)', () => {
+  it('isWontDo is a strict boolean for a row missing the flag', () => {
+    expect(isWontDo({} as never)).toBe(false)
   })
 })
