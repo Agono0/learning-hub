@@ -207,7 +207,7 @@ These entries state what leaves the device, what leaves the workspace and what a
   - [x] The custom AI base URL becomes its own row (`customBaseUrlRow`, tested); the panel shows it once the AI settings screen exposes the stored URL.
 - **Test plan:** unit (inventory completeness by scanning fetch call sites), UI (table and switches), manual script (block AI, try a call).
 - **Sources:** our design; the existing host policy in `packages/core/src/share-channels/host-policy.ts` is the precedent for an allowlist with a refusal reason.
-- **Baseline:** AS-BUILT: `packages/core/src/permissions/network-inventory.ts` is the list, `/settings/privacy` renders it with one switch per category, and `setNetworkGuard` enforces a blocked category inside `networkFetch`. Still to do: the custom base URL row needs the AI settings URL on the client, and the link-preview and embed call sites do not go through `networkFetch` yet, so their block is written but not enforced there.
+- **Baseline:** AS-BUILT: `packages/core/src/permissions/network-inventory.ts` is the list, `/settings/privacy` renders it with one switch per category, and `setNetworkGuard` enforces a blocked category inside `networkFetch`. The media category is enforced at the only frame in the app (`SceneBackground` renders its still fallback when media is off, tested). Still to do: the custom base URL row needs the AI settings URL on the client, and there is no link-preview call site in the codebase yet, so that category has no caller to refuse.
 - **Arabic and RTL:** Domain names render LTR in a code span; purpose strings are translated and the table mirrors without moving the domain column order.
 
 ### PRM-058 Crash reports are opt-in and redacted

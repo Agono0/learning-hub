@@ -17,6 +17,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createRandom, type SceneBackground } from '@learning-hub/core'
+import { useEmbedAllowed } from '@/lib/embed-policy'
 
 /** Crossfade duration, matching the mixer crossfade (AMB-001 acceptance). */
 export const SCENE_CROSSFADE_MS = 600
@@ -102,6 +103,8 @@ function BackgroundLayer({
   resolveAsset?: (hash: string) => string | undefined
   reducedMotion: boolean
 }) {
+  // A blocked media category stops the frame itself, not only a button (PRM-057 rule 3).
+  const embedAllowed = useEmbedAllowed()
   switch (background.kind) {
     case 'color':
       return <div className="absolute inset-0" style={{ backgroundColor: background.value }} />
@@ -174,7 +177,7 @@ function BackgroundLayer({
     case 'embed': {
       // Embeds stream from the provider and leak the viewer's IP; they only
       // render after the online-scenes opt-in, with a privacy note (AMB-011).
-      if (!onlineScenesEnabled) {
+      if (!onlineScenesEnabled || !embedAllowed) {
         return <StillFallback hash={background.fallbackHash} resolveAsset={resolveAsset} />
       }
       return (
