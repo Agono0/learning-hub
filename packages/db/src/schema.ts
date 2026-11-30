@@ -4618,3 +4618,32 @@ export const guardianLinks = table(
   },
   (t) => [index('guardian_links_learner_idx').on(t.learner)],
 )
+
+/** A tutoring session record (SOC-1104). Notes are shown to the other side only when shared. */
+export const tutorSessions = table(
+  'tutor_sessions',
+  {
+    id: text('id').primaryKey(),
+    tutor: text('tutor').notNull(),
+    learner: text('learner').notNull(),
+    course: text('course').notNull(),
+    topic: text('topic'),
+    startsAt: integer('starts_at').notNull(),
+    endsAt: integer('ends_at').notNull(),
+    noteTutor: text('note_tutor'),
+    noteLearner: text('note_learner'),
+    sharedTutor: integer('shared_tutor', { mode: 'boolean' }).notNull().default(false),
+    sharedLearner: integer('shared_learner', { mode: 'boolean' }).notNull().default(false),
+    markedMissedBy: text('marked_missed_by'),
+    confirmedBy: text('confirmed_by', { mode: 'json' }).$type<string[]>().notNull().default([]),
+    endedBy: text('ended_by'),
+    endedForSafeguarding: integer('ended_for_safeguarding', { mode: 'boolean' })
+      .notNull()
+      .default(false),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [
+    index('tutor_sessions_tutor_idx').on(t.tutor, t.startsAt),
+    index('tutor_sessions_learner_idx').on(t.learner, t.startsAt),
+  ],
+)
