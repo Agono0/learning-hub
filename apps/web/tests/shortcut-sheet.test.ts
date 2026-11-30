@@ -10,29 +10,39 @@ import {
   downloadShortcutSheet,
   shortcutSheetText,
 } from '../src/components/pages/ShortcutHelpOverlay'
-import type { HelpOverlay } from '@learning-hub/core/pages/shortcut-help'
+import type { HelpEntry, HelpOverlay } from '@learning-hub/core/pages/shortcut-help'
+
+const entry = (over: Partial<HelpEntry>): HelpEntry => ({
+  id: 'page.save',
+  titleKey: 'command.page.save',
+  scope: 'global',
+  chord: 'mod+s',
+  keycaps: [['Cmd', 'S']],
+  display: 'Cmd+S',
+  bound: true,
+  disabled: false,
+  disabledReason: null,
+  active: true,
+  menuPath: null,
+  keywords: [],
+  ...over,
+})
 
 const overlay: HelpOverlay = {
   entries: [
-    {
-      id: 'page.save',
-      titleKey: 'command.page.save',
-      scope: 'global',
-      bound: true,
-      display: 'Cmd+S',
-      keycaps: [['Cmd', 'S']],
-    },
-    {
+    entry({}),
+    entry({
       id: 'page.print',
       titleKey: 'command.page.print',
-      scope: 'global',
-      bound: false,
-      display: '',
+      chord: null,
       keycaps: [],
-    },
+      display: '',
+      bound: false,
+    }),
   ],
   scopeOrder: ['global'],
-  noMatch: false,
+  skipped: [],
+  noMatch: null,
 }
 
 const labels: Record<string, string> = {
