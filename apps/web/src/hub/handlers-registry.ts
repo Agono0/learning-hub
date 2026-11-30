@@ -439,6 +439,8 @@ import * as l7AutomationMessages from '../server/handlers/automation-messages/ro
 import * as l7AutomationNotices from '../server/handlers/automation-notices/route'
 import * as streakPausesRoute from '../server/handlers/streak-pauses/route'
 import * as calendarFeedsRoute from '../server/handlers/calendar-feeds/route'
+import * as notificationsSnoozeRoute from '../server/handlers/notifications/snooze/route'
+import * as calendarFeedsRefreshRoute from '../server/handlers/calendar-feeds/refresh/route'
 
 /** Request→Response function as produced by `withRoute` (context optional). */
 export type HubHandler = (req: Request, context?: unknown) => Promise<Response>
@@ -955,6 +957,8 @@ import * as tasksPaste from '../server/handlers/tasks/paste/route'
 add('tasks/paste', tasksPaste)
 add('streak-pauses', streakPausesRoute)
 add('calendar-feeds', calendarFeedsRoute)
+add('notifications/snooze', notificationsSnoozeRoute)
+add('calendar-feeds/refresh', calendarFeedsRefreshRoute)
 
 // L6: syllabus coverage pace (spec 19, PLN-120/121).
 import * as curriculumPace from '../server/handlers/curriculum/pace/route'
