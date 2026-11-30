@@ -1,3 +1,4 @@
+import { setPageArchived } from '@learning-hub/core/pages/archive'
 import { and, eq } from 'drizzle-orm'
 import {
   defaultRegistry,
@@ -347,5 +348,27 @@ export function changeStoredPageTree(
       page: change.pages.get(id)!,
       missingParentId: 'missingParentId' in change ? change.missingParentId : null,
     }
+  }, db)
+}
+
+/** Archive changes only the metadata listing state. Bodies, aliases, shares and descendants stay. */
+export function archiveStoredPage(
+  id: string,
+  workspaceId: string,
+  archived: boolean,
+  db: LearningHubDB = getDb(),
+) {
+  return withTransaction((tx) => {
+    const handle = tx as unknown as LearningHubDB
+    const imported = handle
+      .select()
+      .from(workspacePageAliases)
+      .where(eq(workspacePageAliases.pageId, id))
+      .all()
+      .some((alias) => alias.legacyNoteId !== null)
+    if (imported) throw new PageError('read_only_snapshot', 'Imported note snapshots are read-only')
+    const page = setPageArchived(pageMap(handle, workspaceId), id, workspaceId, archived)
+    save(handle, { pages: new Map([[page.id, page]]), changed: [page] })
+    return page
   }, db)
 }

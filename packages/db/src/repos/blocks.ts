@@ -1,3 +1,4 @@
+import { copyBlockTree } from '@learning-hub/core/blocks/copy'
 /**
  * Block storage (bundle 1b): one row per block in `workspace_blocks`, built on the pure tree
  * operations in `@learning-hub/core/blocks`.
@@ -11,6 +12,8 @@
 import { eq, sql } from 'drizzle-orm'
 import {
   BlockOpError,
+  appendChecklistItem,
+  checklistEnter,
   childrenOf,
   checkIntegrity,
   convertBlock,
@@ -18,11 +21,14 @@ import {
   deleteBlock,
   insertBlock,
   moveBlock,
+  moveChecklistItem,
   parseBlock,
   restoreBlock,
   serializeBlock,
+  setChecklistItemChecked,
   sortSiblings,
   toBlockMap,
+  toggleChecklistItem,
   updateBlock,
   type Block,
   type BlockMap,
@@ -30,9 +36,15 @@ import {
   type InsertInput,
   type OpResult,
   type Runs,
+  textToRuns,
 } from '@learning-hub/core/blocks/index'
 import { getDb, type LearningHubDB } from '../index'
-import { workspaceBlocks, workspacePageBodies, workspacePages } from '../schema'
+import {
+  workspaceBlocks,
+  workspacePageBodies,
+  workspacePages,
+  workspacePageAliases,
+} from '../schema'
 import { withTransaction } from '../transaction'
 
 /** Proposed limits from BLK-008. They are constants here, not measured values. */
@@ -299,6 +311,50 @@ export function deletePageBlock(
   return applyOp(pageId, opts.db, (blocks) => deleteBlock(blocks, id, opts.now))
 }
 
+/**
+ * Soft delete several blocks in one transaction: either every block goes or none does. An id that
+ * an earlier delete in the same call already removed (a descendant) is skipped.
+ */
+export function deletePageBlocks(
+  pageId: string,
+  ids: readonly string[],
+  opts: { now?: number; db?: LearningHubDB } = {},
+): Block[] {
+  return applyOp(pageId, opts.db, (blocks) => {
+    let current: BlockMap = blocks
+    let latest = new Map(blocks)
+    const changed = new Map<string, Block>()
+    for (const id of new Set(ids)) {
+      if (current.get(id)?.deletedAt !== null) continue
+      const result = deleteBlock(current, id, opts.now)
+      current = result.blocks
+      latest = result.blocks
+      for (const b of result.changed) changed.set(b.id, b)
+    }
+    return { blocks: latest, changed: [...changed.values()] }
+  })
+}
+
+/** Restore several soft deleted blocks in one transaction. A live block is left as it is. */
+export function restorePageBlocks(
+  pageId: string,
+  ids: readonly string[],
+  opts: { now?: number; db?: LearningHubDB } = {},
+): Block[] {
+  return applyOp(pageId, opts.db, (blocks) => {
+    let current: BlockMap = blocks
+    let latest = new Map(blocks)
+    const changed = new Map<string, Block>()
+    for (const id of new Set(ids)) {
+      const result = restoreBlock(current, id, opts.now)
+      current = result.blocks
+      latest = result.blocks
+      for (const b of result.changed) changed.set(b.id, b)
+    }
+    return { blocks: latest, changed: [...changed.values()] }
+  })
+}
+
 /** Restore a soft deleted block with the descendants removed by the same delete. */
 export function restorePageBlock(
   pageId: string,
@@ -397,4 +453,139 @@ export function reuseBlockIds(previous: readonly Block[], next: readonly Block[]
   }
   walk(null, null)
   return out
+}
+
+/**
+ * Checklist blocks (spec 06.97). A checklist is one `checklist` block whose children are `to_do`
+ * items, so these three calls are the whole write path a tick needs and each one writes only the
+ * blocks it changed: one press is one row update, which is one undo step.
+ */
+
+/** Append one item at the end of the checklist. Refused with `checklist-full` at 100 items. */
+export function appendChecklistPageItem(
+  pageId: string,
+  input: { id: string; checklistId: string; text?: string },
+  opts: { db?: LearningHubDB; now?: number } = {},
+): Block[] {
+  return applyOp(pageId, opts.db, (blocks) =>
+    appendChecklistItem(defaultRegistry, blocks, {
+      id: input.id,
+      pageId,
+      checklistId: input.checklistId,
+      text: input.text === undefined ? undefined : textToRuns(input.text),
+      now: opts.now,
+    }),
+  )
+}
+
+/** Tick or untick one item. */
+export function setChecklistPageItemChecked(
+  pageId: string,
+  itemId: string,
+  checked: boolean,
+  opts: { db?: LearningHubDB; now?: number } = {},
+): Block[] {
+  return applyOp(pageId, opts.db, (blocks) =>
+    setChecklistItemChecked(defaultRegistry, blocks, itemId, checked, opts.now),
+  )
+}
+
+/** Drag or arrow-key reorder: the item stays inside its own checklist (DSG-9703 rule 6). */
+export function moveChecklistPageItem(
+  pageId: string,
+  itemId: string,
+  toIndex: number,
+  opts: { db?: LearningHubDB; now?: number } = {},
+): Block[] {
+  return applyOp(pageId, opts.db, (blocks) =>
+    moveChecklistItem(defaultRegistry, blocks, { itemId, toIndex, now: opts.now }),
+  )
+}
+
+/** Flip one item's tick, which is what a press on its box does. */
+export function toggleChecklistPageItem(
+  pageId: string,
+  itemId: string,
+  opts: { db?: LearningHubDB; now?: number } = {},
+): Block[] {
+  return applyOp(pageId, opts.db, (blocks) =>
+    toggleChecklistItem(defaultRegistry, blocks, itemId, opts.now),
+  )
+}
+
+/**
+ * Return in an item: the next item is inserted directly after it, and an empty item ends the list
+ * with nothing written. The outcome carries the new item's id so the caller can put the cursor in it.
+ */
+export function enterChecklistPageItem(
+  pageId: string,
+  input: { itemId: string; id: string },
+  opts: { db?: LearningHubDB; now?: number } = {},
+): { changed: Block[]; nextItemId: string | null } {
+  let nextItemId: string | null = null
+  const changed = applyOp(pageId, opts.db, (blocks) => {
+    const outcome = checklistEnter(defaultRegistry, blocks, {
+      itemId: input.itemId,
+      newItemId: input.id,
+      now: opts.now,
+    })
+    if (outcome.kind === 'end') return { blocks: new Map(blocks), changed: [] }
+    nextItemId = outcome.itemId
+    return outcome.result
+  })
+  return { changed, nextItemId }
+}
+
+/** Copy within one workspace. Both page checks and the tree write share a transaction. */
+export function copyStoredPageBlock(
+  workspaceId: string,
+  sourcePageId: string,
+  rootId: string,
+  targetPageId: string,
+  opts: { db?: LearningHubDB; newId: () => string },
+): { changed: Block[]; rootId: string } {
+  return withTransaction((tx) => {
+    const handle = tx as unknown as LearningHubDB
+    const sourcePage = handle
+      .select()
+      .from(workspacePages)
+      .where(eq(workspacePages.id, sourcePageId))
+      .get()
+    const targetPage = handle
+      .select()
+      .from(workspacePages)
+      .where(eq(workspacePages.id, targetPageId))
+      .get()
+    if (
+      !sourcePage ||
+      !targetPage ||
+      sourcePage.workspaceId !== workspaceId ||
+      targetPage.workspaceId !== workspaceId ||
+      sourcePage.deletedAt !== null ||
+      targetPage.deletedAt !== null
+    )
+      throw new BlockOpError('not-found', 'Page not found')
+    if (targetPage.locked) throw new BlockOpError('nest-denied', 'This page cannot be edited')
+    const imported = handle
+      .select()
+      .from(workspacePageAliases)
+      .where(eq(workspacePageAliases.pageId, targetPageId))
+      .all()
+      .some((alias) => alias.legacyNoteId !== null)
+    if (imported) throw new BlockOpError('nest-denied', 'Imported note snapshots cannot be edited')
+    const source = toBlockMap(getPageTree(sourcePageId, { db: handle }))
+    let copiedRoot = ''
+    const changed = applyOp(targetPageId, handle, (target) => {
+      const result = copyBlockTree(defaultRegistry, source, target, {
+        rootId,
+        targetPageId,
+        newId: opts.newId,
+      })
+      if (result.blocks.size > MAX_PAGE_BLOCKS)
+        throw new BlockLimitError('page-full', 'This page is full')
+      copiedRoot = result.rootId
+      return result
+    })
+    return { changed, rootId: copiedRoot }
+  }, opts.db)
 }

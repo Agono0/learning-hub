@@ -75,6 +75,7 @@ import { syncMergeReportsMigration } from './082-sync-merge-reports'
 import { syncMergeConflictsMigration } from './083-sync-merge-conflicts'
 import { deckOptionsMigration } from './094-deck-options'
 import { automationMessagesMigration } from './105-automation-messages'
+import { pageWidthMigration } from './109-page-width'
 import { quoteLanguageHiddenMigration } from './118-quote-language-hidden'
 import { agendaSkipsMigration } from './119-agenda-skips'
 import { focusPinAttemptsMigration } from './124-focus-pin-attempts'
@@ -185,6 +186,7 @@ export const MIGRATIONS: readonly Migration[] = [
   automationHealthMigration,
   automationDateFiresMigration,
   automationMessagesMigration,
+  pageWidthMigration,
   quoteLanguageHiddenMigration,
   agendaSkipsMigration,
   focusPinAttemptsMigration,

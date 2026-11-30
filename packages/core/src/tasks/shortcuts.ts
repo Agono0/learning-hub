@@ -22,7 +22,7 @@ export interface ShortcutBinding {
   /** Human label for the cheat sheet + settings rows. */
   label: string
   /** Where the binding applies (the page gates on this). */
-  surface: 'task-list' | 'global'
+  surface: 'task-list' | 'page' | 'global'
 }
 
 /** The shipped defaults (S3-73's page behavior, promoted to the map). */
@@ -54,6 +54,12 @@ export const DEFAULT_SHORTCUTS: readonly ShortcutBinding[] = [
     surface: 'global',
   },
   { id: 'app.cancel', defaultCombo: 'escape', label: 'Cancel the held action', surface: 'global' },
+  {
+    id: 'designer.add-block',
+    defaultCombo: 'ctrl+enter',
+    label: 'Add a block under this one',
+    surface: 'page',
+  },
 ]
 
 /** Overrides: binding id → combo. zod-validated at every boundary. */
