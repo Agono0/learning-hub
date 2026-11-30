@@ -38,6 +38,7 @@ import { ChipPicker } from '@/components/ui/chip-picker'
 import { useGsapCountUp } from '@/lib/useGsapCountUp'
 import type { WorldCanvasHandle } from '@/ui/WorldCanvas'
 import { WorldExplorerPanel } from '@/components/world/WorldExplorerPanel'
+import { WorldLedgerExport } from '@/components/world/WorldLedgerExport'
 import type { LandmarkId } from '@/lib/three/WorldLandmarkModel'
 import { ItemPreviewModal } from '@/ui/ItemPreviewModal'
 
@@ -817,6 +818,8 @@ export default function WorldPage() {
           )}
         </div>
       )}
+
+      <WorldLedgerExport />
 
       <ItemPreviewModal
         item={previewItem}
