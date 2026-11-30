@@ -1,0 +1,195 @@
+/**
+ * Workspace capabilities and built-in roles (ADX-002, spec 15.4).
+ *
+ * The spec sent this slice to `packages/core/src/permissions/index.ts` for
+ * "the capability model", but that file is the DEVICE permission catalog
+ * (notifications, camera, prompt throttling); no workspace capability model
+ * existed. This file is that model, kept deliberately small:
+ *
+ * - a capability is a stable, named ability (rule 9: a name is never reused
+ *   for a different meaning, so an audit row from last year still reads
+ *   correctly);
+ * - a role is a NAMED SET of capabilities, not a single enum value (ADX-002);
+ *   an admin check is a capability check, never `role === 'admin'`;
+ * - the built-in roles are owner, admin, editor, commenter and viewer, and
+ *   their sets live in ONE table here (rule 1) so the roles screen is
+ *   generated from the same data the server enforces (rule 3);
+ * - a workspace cannot edit a built-in set: changing one is a product change
+ *   that ships in a release (rule 7).
+ *
+ * Every capability must be held by at least one built-in role (rule 10): the
+ * table test enumerates both directions so no capability ships dead and no
+ * role ships empty.
+ *
+ * Seat billing reads roles through `BILLABLE_ROLES` in `plans/seats.ts`
+ * (ENT-004); this slice extends that table with editor and commenter so the
+ * seat counter never meets an unknown role (countSeats throws on one).
+ */
+
+/** Areas a capability belongs to, used to group the checklist on screen (rule 3). */
+export const CAPABILITY_AREAS = [
+  'content',
+  'sharing',
+  'members',
+  'settings',
+  'billing',
+  'danger',
+] as const
+export type CapabilityArea = (typeof CAPABILITY_AREAS)[number]
+
+export interface CapabilityDef {
+  /** Stable id, never reused for a different meaning (rule 9). */
+  id: string
+  area: CapabilityArea
+  /** Plain-words description generated onto the roles screen (rule 3). */
+  label: string
+}
+
+/**
+ * The capability catalog. Add-only: a capability the product drops is removed
+ * from every role in the same change, with an audit entry (rule 4), and a
+ * stored custom role that referenced it resolves to the next narrower set
+ * (see {@link resolveRoleCapabilities}).
+ */
+export const CAPABILITIES: readonly CapabilityDef[] = [
+  { id: 'content.read', area: 'content', label: 'Read shared pages and databases' },
+  { id: 'content.comment', area: 'content', label: 'Comment on shared pages' },
+  { id: 'content.create', area: 'content', label: 'Create pages, cards and collections' },
+  { id: 'content.edit', area: 'content', label: 'Edit shared content' },
+  { id: 'content.delete', area: 'content', label: 'Delete shared content' },
+  { id: 'sharing.invite', area: 'sharing', label: 'Share pages and manage share links' },
+  { id: 'sharing.publish', area: 'sharing', label: 'Publish pages to the web' },
+  { id: 'members.read', area: 'members', label: 'See the member list' },
+  { id: 'members.invite', area: 'members', label: 'Invite new members' },
+  { id: 'members.role', area: 'members', label: "Change a member's role" },
+  { id: 'members.remove', area: 'members', label: 'Remove a member' },
+  { id: 'settings.workspace', area: 'settings', label: 'Change workspace settings' },
+  { id: 'settings.roles', area: 'settings', label: 'Create and edit custom roles' },
+  { id: 'settings.domains', area: 'settings', label: 'Manage join domains' },
+  { id: 'billing.view', area: 'billing', label: 'See plan and usage' },
+  { id: 'billing.manage', area: 'billing', label: 'Change the plan and billing details' },
+  { id: 'danger.transfer-ownership', area: 'danger', label: 'Transfer workspace ownership' },
+  { id: 'danger.delete-workspace', area: 'danger', label: 'Delete the workspace' },
+] as const
+
+export type CapabilityId = (typeof CAPABILITIES)[number]['id']
+
+const CAPABILITY_ID_SET: ReadonlySet<string> = new Set(CAPABILITIES.map((c) => c.id))
+
+/** The five built-in roles (rule 1). Custom roles copy one of these. */
+export const BUILTIN_ROLES = ['owner', 'admin', 'editor', 'commenter', 'viewer'] as const
+export type BuiltinRole = (typeof BUILTIN_ROLES)[number]
+
+const ALL: readonly CapabilityId[] = CAPABILITIES.map((c) => c.id)
+
+function caps(...ids: CapabilityId[]): readonly CapabilityId[] {
+  return ids
+}
+
+/**
+ * The built-in capability sets. Order is from widest to narrowest; the
+ * "next narrower set" a removed capability resolves to (rule 4) walks this
+ * order, so keep it strictly decreasing in power.
+ */
+export const BUILTIN_ROLE_CAPABILITIES: Readonly<Record<BuiltinRole, readonly CapabilityId[]>> = {
+  owner: ALL,
+  admin: ALL.filter((id) => id !== 'danger.transfer-ownership' && id !== 'danger.delete-workspace'),
+  editor: caps(
+    'content.read',
+    'content.comment',
+    'content.create',
+    'content.edit',
+    'content.delete',
+    'sharing.invite',
+    'members.read',
+  ),
+  commenter: caps('content.read', 'content.comment', 'members.read'),
+  viewer: caps('content.read'),
+}
+
+/** Role names ordered widest to narrowest; the narrowing walk for rule 4. */
+export const ROLE_LADDER: readonly BuiltinRole[] = [
+  'owner',
+  'admin',
+  'editor',
+  'commenter',
+  'viewer',
+]
+
+export function isCapabilityId(id: string): id is CapabilityId {
+  return CAPABILITY_ID_SET.has(id)
+}
+
+export function isBuiltinRole(role: string): role is BuiltinRole {
+  return (BUILTIN_ROLES as readonly string[]).includes(role)
+}
+
+/**
+ * The effective capability set of a role.
+ *
+ * A built-in role resolves to its table row. A custom role is stored as a
+ * base role plus an explicit capability list (always a subset of the base,
+ * enforced at creation); resolution intersects the stored list with the
+ * CURRENT base set, so a capability the product removed since the role was
+ * stored silently drops out and the role resolves to the next narrower real
+ * set instead of granting a dead ability (rule 4).
+ */
+export function resolveRoleCapabilities(role: {
+  baseRole: BuiltinRole
+  capabilities?: readonly string[]
+}): readonly CapabilityId[] {
+  const base = BUILTIN_ROLE_CAPABILITIES[role.baseRole]
+  if (!role.capabilities) return base
+  const baseSet = new Set<string>(base)
+  return role.capabilities.filter((id): id is CapabilityId => isCapabilityId(id) && baseSet.has(id))
+}
+
+/**
+ * Validate a custom role against its creator (rule 2): the new set must be a
+ * subset of the base role's set AND of the creator's own effective set, so a
+ * custom role can never exceed what its creator can do.
+ *
+ * Returns the refusal reason, or null when the role is allowed.
+ */
+export function validateCustomRole(input: {
+  baseRole: BuiltinRole
+  capabilities: readonly string[]
+  creatorCapabilities: readonly string[]
+}): string | null {
+  if (!isBuiltinRole(input.baseRole)) return `unknown base role "${input.baseRole}"`
+  const baseSet = new Set<string>(BUILTIN_ROLE_CAPABILITIES[input.baseRole])
+  const creatorSet = new Set<string>(input.creatorCapabilities)
+  for (const id of input.capabilities) {
+    if (!isCapabilityId(id)) return `unknown capability "${id}"`
+    if (!baseSet.has(id)) return `"${id}" is not in the ${input.baseRole} role a custom role copies`
+    if (!creatorSet.has(id)) return `"${id}" exceeds the creator's own capabilities`
+  }
+  return null
+}
+
+/** Capability check: the only question the rest of the app asks (ADX-002). */
+export function roleCan(
+  role: { baseRole: BuiltinRole; capabilities?: readonly string[] },
+  capability: CapabilityId,
+): boolean {
+  return resolveRoleCapabilities(role).includes(capability)
+}
+
+/**
+ * The effective role when a member holds more than one grant (rule 5): the
+ * highest grant wins unless a narrower deny applies. This slice has one grant
+ * per member (the workspace role); page-tree grants arrive with the
+ * permissions bundle and combine here. Deny entries are explicit capability
+ * ids removed from the combined set.
+ */
+export function effectiveCapabilities(
+  grants: readonly { baseRole: BuiltinRole; capabilities?: readonly string[] }[],
+  denies: readonly CapabilityId[] = [],
+): readonly CapabilityId[] {
+  const combined = new Set<CapabilityId>()
+  for (const grant of grants) {
+    for (const id of resolveRoleCapabilities(grant)) combined.add(id)
+  }
+  for (const deny of denies) combined.delete(deny)
+  return [...combined]
+}

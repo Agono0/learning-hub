@@ -100,7 +100,7 @@ export function MaxFocusPrecheck({
           {allowedDomains.map((d) => (
             <span
               key={`d-${d}`}
-              className="rounded border border-(--hub-border) bg-(--hub-panel-2) px-2 py-0.5 text-xs text-secondary"
+              className="rounded border border-(--glass-border) bg-(--hub-panel-2) px-2 py-0.5 text-xs text-secondary"
             >
               {d}
             </span>

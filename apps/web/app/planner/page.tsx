@@ -29,12 +29,17 @@ import {
   type PlannerCourse,
   type WeeklyPlanShape,
 } from '@/components/StudyPlannerMatrix'
+import type { DailyTarget } from '@learning-hub/core'
+import { DailyTargetCard } from '@/components/planner/DailyTargetCard'
+import { ExamPaceLines, type CoursePaceView } from '@/components/planner/ExamPaceLines'
 import { CalendarSubscriptions } from '@/components/CalendarSubscriptions'
 import { TaskPlannerBoard } from '@/components/tasks/TaskPlannerBoard'
 
 interface PlannerData {
   savedPlan: WeeklyPlanShape | null
   courses: PlannerCourse[]
+  paces?: CoursePaceView[]
+  todayTarget?: DailyTarget
   savedWeeklyMinutes: number
   savedRestDay: number | null
   exams?: { id: number; title: string; date: string }[]
@@ -46,7 +51,7 @@ export default function PlannerPage() {
   const matrixRevealRef = useGsapReveal<HTMLDivElement>()
   const { data } = useQuery<PlannerData>({
     queryKey: ['study-plan'],
-    queryFn: () => apiGet<PlannerData>('/api/study-plan'),
+    queryFn: () => apiGet<PlannerData>('/api/study-plan', { tz: new Date().getTimezoneOffset() }),
   })
 
   // Reminder engagement (F-08④): notification clicks vs sends, trailing week.
@@ -126,6 +131,10 @@ export default function PlannerPage() {
           </p>
         </ClayIn>
       )}
+
+      <DailyTargetCard target={data?.todayTarget} />
+
+      <ExamPaceLines paces={data?.paces ?? []} />
 
       <ClayIn delayS={staggerDelay(3)}>
         {/* GSAP moment for this page: the planner matrix rises in with a capped
@@ -242,7 +251,7 @@ function CalendarSubscriptionCard() {
           type="button"
           onClick={() => void copy()}
           className="btn-secondary min-h-[44px] border"
-          aria-label="Copy the calendar feed URL"
+          aria-label="Copy URL for the calendar feed"
         >
           {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
           {copied ? 'Copied' : 'Copy URL'}

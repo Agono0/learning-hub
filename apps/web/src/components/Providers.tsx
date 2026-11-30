@@ -2,9 +2,11 @@
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useState } from 'react'
+import { MotionConfig } from 'framer-motion'
 import { ToastProvider } from '@/ui'
 import { GlobalTimerProvider } from '@/lib/use-global-timer'
 import { MaxFocusNotifier } from '@/lib/use-max-focus-notifier'
+import { FormNotifier } from '@/lib/use-form-notifier'
 import { ThemeSync } from './ThemeSync'
 import { PwaRegister } from './PwaRegister'
 
@@ -21,8 +23,13 @@ export function Providers({ children }: { children: React.ReactNode }) {
       <ThemeSync />
       <PwaRegister />
       <MaxFocusNotifier />
+      <FormNotifier />
       <GlobalTimerProvider>
-        <ToastProvider>{children}</ToastProvider>
+        {/* Every framer-motion animation honours the OS reduced-motion setting, not only the
+            ones that remember to check it themselves. */}
+        <MotionConfig reducedMotion="user">
+          <ToastProvider>{children}</ToastProvider>
+        </MotionConfig>
       </GlobalTimerProvider>
     </QueryClientProvider>
   )

@@ -323,3 +323,69 @@ export function latestSyncOutcomePerChannel(
 export function createMemoryChannelSyncStore(): InMemoryChannelSyncStore {
   return new InMemoryChannelSyncStore()
 }
+
+/* ==========================================================================
+ * SUBSCRIPTION CREDENTIALS AND REMOVAL
+ * ========================================================================== */
+
+/**
+ * Record the subscriber's invite token for an invite-only channel. It is
+ * presented to the host on every sync and never returned in roster reads.
+ */
+export function setSubscriptionInviteToken(
+  channelId: string,
+  inviteToken: string | null,
+  opts: { database?: RawSqliteHandle } = {},
+): void {
+  const database = opts.database ?? getRawDb()
+  database
+    .prepare('UPDATE "share_channel_subscriptions" SET invite_token = ? WHERE channel_id = ?')
+    .run(inviteToken, channelId)
+}
+
+/** The subscriber's invite token, for the sync path only. */
+export function getSubscriptionInviteToken(
+  channelId: string,
+  opts: { database?: RawSqliteHandle } = {},
+): string | null {
+  const database = opts.database ?? getRawDb()
+  const row = database
+    .prepare('SELECT invite_token FROM "share_channel_subscriptions" WHERE channel_id = ?')
+    .get(channelId) as { invite_token: string | null } | undefined
+  return row?.invite_token ?? null
+}
+
+/**
+ * Leave a channel: drop the subscription, the mirrored items and the sync
+ * log. A deck the learner imported from the channel stays in their library;
+ * it holds their own scheduling and notes.
+ */
+export function removeChannelSubscription(
+  channelId: string,
+  opts: { database?: RawSqliteHandle } = {},
+): { ok: boolean } {
+  const database = opts.database ?? getRawDb()
+  database.prepare('DELETE FROM "share_channel_items" WHERE channel_id = ?').run(channelId)
+  database.prepare('DELETE FROM "share_channel_sync_records" WHERE channel_id = ?').run(channelId)
+  database.prepare('DELETE FROM "share_channel_subscriptions" WHERE channel_id = ?').run(channelId)
+  return { ok: true }
+}
+
+/** Every subscription with the host and invite token a sync needs. */
+export function listSubscriptionSyncTargets(opts: { database?: RawSqliteHandle } = {}): {
+  channelId: string
+  hostBaseUrl: string | null
+  inviteToken: string | null
+}[] {
+  const database = opts.database ?? getRawDb()
+  const rows = database
+    .prepare(
+      'SELECT channel_id, host_base_url, invite_token FROM "share_channel_subscriptions" ORDER BY channel_id',
+    )
+    .all() as { channel_id: string; host_base_url: string | null; invite_token: string | null }[]
+  return rows.map((r) => ({
+    channelId: r.channel_id,
+    hostBaseUrl: r.host_base_url,
+    inviteToken: r.invite_token,
+  }))
+}

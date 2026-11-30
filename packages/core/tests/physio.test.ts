@@ -1,9 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import {
+  PHYSIO_LIMITS,
+  PHYSIO_NOTES_MAX_LENGTH,
   CAFFEINE_CUTOFF_HOURS_BEFORE_BED,
   EXERCISE_OPTIMAL_HOURS_AFTER,
   caffeineCutoffAdvice,
   exerciseNudge,
+  isRealCalendarDay,
+  physioDateError,
+  physioFieldError,
   sleepVsRetention,
   yerkesDodsonZone,
 } from '../src/physio'
@@ -115,5 +120,50 @@ describe('yerkesDodsonZone', () => {
   it('rejects out-of-range arousal', () => {
     expect(() => yerkesDodsonZone(0, 'easy')).toThrow(RangeError)
     expect(() => yerkesDodsonZone(11, 'easy')).toThrow(RangeError)
+  })
+})
+
+describe('PHYSIO_LIMITS', () => {
+  it('holds the accepted range for each field', () => {
+    expect(PHYSIO_LIMITS.sleepHours).toEqual({ min: 0, max: 24, int: false })
+    expect(PHYSIO_LIMITS.sleepQuality).toEqual({ min: 1, max: 5, int: true })
+    expect(PHYSIO_LIMITS.exerciseMinutes).toEqual({ min: 0, max: 600, int: true })
+    expect(PHYSIO_LIMITS.exerciseHoursAfterLearning).toEqual({ min: 0, max: 48, int: false })
+    expect(PHYSIO_LIMITS.caffeineCutoffHour).toEqual({ min: 0, max: 23, int: true })
+    expect(PHYSIO_LIMITS.arousal).toEqual({ min: 1, max: 10, int: true })
+    expect(PHYSIO_NOTES_MAX_LENGTH).toBe(1000)
+  })
+})
+
+describe('physioFieldError', () => {
+  it('accepts both bounds and rejects values outside them', () => {
+    expect(physioFieldError('sleepHours', 0)).toBeNull()
+    expect(physioFieldError('sleepHours', 24)).toBeNull()
+    expect(physioFieldError('sleepHours', 25)).toMatch(/between 0 and 24/)
+    expect(physioFieldError('sleepQuality', 0)).toMatch(/between 1 and 5/)
+    expect(physioFieldError('caffeineCutoffHour', 24)).toMatch(/between 0 and 23/)
+    expect(physioFieldError('exerciseMinutes', 601)).toMatch(/between 0 and 600/)
+  })
+
+  it('rejects fractions on whole-number fields and non-finite input', () => {
+    expect(physioFieldError('sleepQuality', 3.5)).toMatch(/whole number/)
+    expect(physioFieldError('arousal', 5.5)).toMatch(/whole number/)
+    expect(physioFieldError('sleepHours', 7.25)).toBeNull()
+    expect(physioFieldError('sleepHours', Number.NaN)).toMatch(/must be a number/)
+  })
+})
+
+describe('physioDateError', () => {
+  it('accepts today and earlier days', () => {
+    expect(physioDateError('2026-11-29', '2026-11-29')).toBeNull()
+    expect(physioDateError('2026-11-28', '2026-11-29')).toBeNull()
+  })
+
+  it('rejects a future day and a day that does not exist', () => {
+    expect(physioDateError('2026-11-30', '2026-11-29')).toBe('date cannot be in the future')
+    expect(physioDateError('2026-99-99', '2026-11-29')).toMatch(/real YYYY-MM-DD/)
+    expect(physioDateError('2026-02-30', '2026-11-29')).toMatch(/real YYYY-MM-DD/)
+    expect(isRealCalendarDay('2024-02-29')).toBe(true)
+    expect(isRealCalendarDay('2026-02-29')).toBe(false)
   })
 })

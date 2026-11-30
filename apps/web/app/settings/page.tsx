@@ -61,6 +61,7 @@ import {
   type ProfileKnobChange,
 } from '@learning-hub/core/learner-profile'
 import {
+  DEFAULT_PALETTE,
   PALETTES,
   applyThemePreference,
   setPalette,
@@ -114,6 +115,11 @@ import {
 import { IconTile } from '@/components/ui/icon-tile'
 import { KeyMetricRow } from '@/components/ui/key-metric-row'
 import { SectionHeader } from '@/components/ui/section-header'
+import { AmbientSection } from './sections/AmbientSection'
+import { LanguageSection } from './sections/LanguageSection'
+import { HotkeysSection } from '@/components/settings/HotkeysSection'
+import { PracticeSection } from './sections/PracticeSection'
+import { PlaybackSection } from './sections/PlaybackSection'
 import { DetoxWizard } from '@/components/DetoxWizard'
 import { queryKeys } from '@/lib/query-keys'
 
@@ -253,6 +259,9 @@ const SECTION_ANCHORS = [
   { id: 'settings-profile', label: 'Profile' },
   { id: 'settings-scheduler', label: 'Scheduler' },
   { id: 'settings-appearance', label: 'Appearance' },
+  { id: 'settings-language', label: 'Language' },
+  { id: 'settings-ambient', label: 'Ambient' },
+  { id: 'settings-audio', label: 'Audio' },
   { id: 'settings-fsrs', label: 'FSRS' },
   { id: 'settings-reminders', label: 'Reminders' },
   { id: 'settings-permissions', label: 'Permissions' },
@@ -297,9 +306,9 @@ function SectionJumpNav({ onJump }: { onJump: (id: string) => void }) {
             type="button"
             onClick={() => onJump(anchor.id)}
             className={[
-              'shrink-0 whitespace-nowrap rounded-full border border-(--hub-border) px-3 py-1.5',
+              'shrink-0 whitespace-nowrap rounded-full border border-(--glass-border) px-3 py-1.5',
               'text-xs font-medium text-secondary transition-colors duration-(--duration-fast)',
-              'hover:bg-hub-accent/5 hover:text-hub-accent [@media(pointer:coarse)]:min-h-11',
+              'hover:bg-hub-accent/5 hover:text-ac-text [@media(pointer:coarse)]:min-h-11',
               'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-(--ac-strong)',
               'focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg)',
             ].join(' ')}
@@ -622,7 +631,7 @@ export default function SettingsPage() {
             </p>
           )}
 
-          <div className="rounded-xl border border-neutral-200 bg-neutral-50/70 p-3 dark:border-(--hub-border) dark:bg-(--hub-sunken)">
+          <div className="panel-inset p-3">
             <div className="label mb-1.5">1-Click Free &amp; Local Presets</div>
             <div ref={presetsRef} className="flex flex-wrap gap-1.5">
               {AI_PRESETS.map((preset) => (
@@ -634,7 +643,7 @@ export default function SettingsPage() {
                     setModel(preset.model)
                     setBaseUrl(preset.baseUrl)
                   }}
-                  className="rounded-lg border border-neutral-200 bg-white px-2.5 py-1 text-xs font-medium text-neutral-700 transition-colors hover:border-indigo-500 hover:text-indigo-600 [@media(pointer:coarse)]:min-h-11 dark:border-(--hub-border) dark:bg-(--hub-panel-2) dark:text-secondary dark:hover:border-indigo-500 dark:hover:text-indigo-300"
+                  className="rounded-lg border border-neutral-200 bg-white px-2.5 py-1 text-xs font-medium text-neutral-700 transition-colors hover:border-indigo-500 hover:text-ac-text [@media(pointer:coarse)]:min-h-11 dark:border-(--hub-border) dark:bg-(--hub-panel-2) dark:text-secondary dark:hover:border-indigo-500 dark:hover:text-indigo-300"
                 >
                   {preset.label}
                 </button>
@@ -752,6 +761,17 @@ export default function SettingsPage() {
         </section>
       </Reveal>
 
+      {/* Ambient mixer settings: registry-backed rows, live apply (SET-006). */}
+      <Reveal>
+        <AmbientSection />
+        <PracticeSection />
+      </Reveal>
+
+      {/* Playback and per-surface volumes (spec 13.46, 13.81). */}
+      <Reveal>
+        <PlaybackSection />
+      </Reveal>
+
       <Reveal>
         <section id="settings-appearance" className="panel scroll-mt-32 space-y-4 md:scroll-mt-24">
           <SectionHeader title="Appearance" />
@@ -786,7 +806,7 @@ export default function SettingsPage() {
                     aria-pressed={active}
                     className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition-colors [@media(pointer:coarse)]:min-h-11 ${
                       active
-                        ? 'bg-white text-indigo-600 shadow-xs dark:bg-(--hub-panel-2) dark:text-indigo-300'
+                        ? 'bg-white text-ac-text shadow-xs dark:bg-(--hub-panel-2) dark:text-indigo-300'
                         : 'text-neutral-600 hover:text-neutral-900 dark:text-faint dark:hover:text-neutral-200'
                     }`}
                   >
@@ -813,7 +833,7 @@ export default function SettingsPage() {
               items={PALETTES.map((p) => ({
                 value: p.id,
                 label: p.label,
-                ...(p.id === 'calm' ? { hint: 'Default' } : {}),
+                ...(p.id === DEFAULT_PALETTE ? { hint: 'Default' } : {}),
                 icon: (
                   <span
                     aria-hidden="true"
@@ -828,6 +848,15 @@ export default function SettingsPage() {
             />
           </div>
         </section>
+      </Reveal>
+
+      <Reveal>
+        <LanguageSection />
+      </Reveal>
+
+      {/* Command hotkeys: remap, chords, conflicts, import/export (PR E). */}
+      <Reveal>
+        <HotkeysSection />
       </Reveal>
 
       {/* Sensory — haptics opt-out (F-06): vibration feedback stays calm by default. */}
@@ -1303,8 +1332,8 @@ function LearnerProfileSection() {
               disabled={applyPreset.isPending}
               className={`min-h-[44px] rounded-xl border p-3 text-left transition-colors ${
                 active
-                  ? 'border-transparent bg-hub-accent/10 text-hub-accent ring-2 ring-(--ac-strong)'
-                  : 'border-(--hub-border) text-secondary hover:bg-hub-accent/5'
+                  ? 'border-transparent bg-hub-accent/10 text-ac-text ring-2 ring-(--ac-strong)'
+                  : 'border-(--glass-border) text-secondary hover:bg-hub-accent/5'
               }`}
             >
               <div className="text-sm font-medium">{preset.label}</div>

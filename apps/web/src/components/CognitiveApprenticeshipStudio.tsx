@@ -400,7 +400,7 @@ export function CognitiveApprenticeshipStudio() {
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-neutral-200/60 dark:border-(--hub-border)/60 pb-4">
         <div>
           <h2 className="text-xl font-bold tracking-tight text-strong flex items-center gap-2">
-            <Compass className="h-6 w-6 text-indigo-600 dark:text-indigo-400" />
+            <Compass className="h-6 w-6 text-ac-text dark:text-indigo-400" />
             Cognitive Apprenticeship &amp; Expert Modeling Studio
           </h2>
           <p className="text-xs text-tertiary mt-0.5">
@@ -443,18 +443,18 @@ export function CognitiveApprenticeshipStudio() {
       />
 
       {/* Domain Context Banner */}
-      <div className="rounded-xl border border-neutral-200/60 dark:border-(--hub-border)/60 bg-neutral-100/30 dark:bg-(--hub-panel-2)/30 p-3.5 sm:p-4 text-xs space-y-1.5">
+      <div className="panel-inset p-3.5 sm:p-4 text-xs space-y-1.5">
         <div className="flex items-center justify-between">
           <span className="font-semibold text-strong flex items-center gap-1.5">
-            <Users className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
+            <Users className="h-3.5 w-3.5 text-ac-text dark:text-indigo-400" />
             Master Modeler Persona: {suite.expertPersona}
           </span>
-          <Badge className="bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-indigo-500/20 text-[10px]">
+          <Badge className="bg-indigo-500/10 text-ac-text dark:text-indigo-400 border-indigo-500/20 text-[10px]">
             {suite.domain}
           </Badge>
         </div>
         <p className="text-tertiary">{suite.problemContext}</p>
-        <p className="text-[11px] text-indigo-600 dark:text-indigo-400 font-medium">
+        <p className="text-[11px] text-ac-text dark:text-indigo-400 font-medium">
           Target Outcome: {suite.targetMasteryOutcome}
         </p>
       </div>
@@ -466,7 +466,7 @@ export function CognitiveApprenticeshipStudio() {
           onClick={() => setActiveTab('traces')}
           className={`px-3.5 py-2 border-b-2 transition-all flex items-center gap-2 ${
             activeTab === 'traces'
-              ? 'border-indigo-600 dark:border-indigo-400 text-indigo-600 dark:text-indigo-400 font-bold'
+              ? 'border-indigo-600 dark:border-indigo-400 text-ac-text dark:text-indigo-400 font-bold'
               : 'border-transparent text-tertiary hover:text-strong'
           }`}
         >
@@ -482,7 +482,7 @@ export function CognitiveApprenticeshipStudio() {
           onClick={() => setActiveTab('articulation')}
           className={`px-3.5 py-2 border-b-2 transition-all flex items-center gap-2 ${
             activeTab === 'articulation'
-              ? 'border-indigo-600 dark:border-indigo-400 text-indigo-600 dark:text-indigo-400 font-bold'
+              ? 'border-indigo-600 dark:border-indigo-400 text-ac-text dark:text-indigo-400 font-bold'
               : 'border-transparent text-tertiary hover:text-strong'
           }`}
         >
@@ -498,7 +498,7 @@ export function CognitiveApprenticeshipStudio() {
           onClick={() => setActiveTab('reflection')}
           className={`px-3.5 py-2 border-b-2 transition-all flex items-center gap-2 ${
             activeTab === 'reflection'
-              ? 'border-indigo-600 dark:border-indigo-400 text-indigo-600 dark:text-indigo-400 font-bold'
+              ? 'border-indigo-600 dark:border-indigo-400 text-ac-text dark:text-indigo-400 font-bold'
               : 'border-transparent text-tertiary hover:text-strong'
           }`}
         >
@@ -514,7 +514,7 @@ export function CognitiveApprenticeshipStudio() {
           onClick={() => setActiveTab('deck')}
           className={`px-3.5 py-2 border-b-2 transition-all flex items-center gap-2 ${
             activeTab === 'deck'
-              ? 'border-indigo-600 dark:border-indigo-400 text-indigo-600 dark:text-indigo-400 font-bold'
+              ? 'border-indigo-600 dark:border-indigo-400 text-ac-text dark:text-indigo-400 font-bold'
               : 'border-transparent text-tertiary hover:text-strong'
           }`}
         >
@@ -544,7 +544,7 @@ export function CognitiveApprenticeshipStudio() {
                   }}
                   className={`flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-medium transition-all ${
                     isSelected
-                      ? 'border-indigo-600 dark:border-indigo-400 bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 ring-1 ring-indigo-500/40'
+                      ? 'border-indigo-600 dark:border-indigo-400 bg-indigo-500/10 text-ac-text dark:text-indigo-400 ring-1 ring-indigo-500/40'
                       : isObserved
                         ? 'border-emerald-500/30 bg-white dark:bg-(--hub-panel) text-strong hover:bg-neutral-100/40 dark:hover:bg-(--hub-panel-2)/40'
                         : 'border-neutral-200 dark:border-(--hub-border) bg-neutral-100/40 dark:bg-(--hub-panel-2)/40 text-tertiary hover:bg-white dark:hover:bg-(--hub-panel)'
@@ -565,7 +565,7 @@ export function CognitiveApprenticeshipStudio() {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-neutral-200/60 dark:border-(--hub-border)/60 pb-3">
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider">
+                  <span className="text-xs font-bold text-ac-text dark:text-indigo-400 uppercase tracking-wider">
                     Step {currentTrace.stepNumber} • {currentTrace.phase}
                   </span>
                   {observedTraceIds.has(currentTrace.id) ? (
@@ -596,7 +596,7 @@ export function CognitiveApprenticeshipStudio() {
             {/* Split View: Observable Action vs Hidden Tacit Heuristic */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {/* Observable External Action */}
-              <div className="rounded-xl border border-neutral-200/80 dark:border-(--hub-border)/80 bg-white dark:bg-(--hub-panel) p-4 space-y-2">
+              <div className="panel-inset p-4 space-y-2">
                 <div className="flex items-center gap-1.5 text-xs font-semibold text-strong">
                   <Eye className="h-4 w-4 text-blue-500" />
                   Observable External Action
@@ -608,11 +608,11 @@ export function CognitiveApprenticeshipStudio() {
 
               {/* Invisible Tacit Heuristic */}
               <div className="rounded-xl border border-indigo-500/30 bg-indigo-500/5 p-4 space-y-2">
-                <div className="flex items-center gap-1.5 text-xs font-semibold text-indigo-600 dark:text-indigo-400">
+                <div className="flex items-center gap-1.5 text-xs font-semibold text-ac-text dark:text-indigo-400">
                   <Brain className="h-4 w-4" />
                   Invisible Expert Tacit Heuristic (Think-Aloud)
                 </div>
-                <p className="text-xs text-strong leading-relaxed font-mono bg-neutral-100/50 dark:bg-(--hub-panel-2)/50 p-2.5 rounded-lg border border-indigo-500/20">
+                <p className="panel-inset text-xs text-strong leading-relaxed font-mono p-2.5 border-indigo-500/20">
                   {currentTrace.tacitHeuristic}
                 </p>
               </div>
@@ -626,11 +626,8 @@ export function CognitiveApprenticeshipStudio() {
               </span>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                 {currentTrace.tradeoffsConsidered.map((t, i) => (
-                  <div
-                    key={i}
-                    className="rounded-lg border border-neutral-200/60 dark:border-(--hub-border)/60 bg-neutral-100/20 dark:bg-(--hub-panel-2)/20 p-2.5 text-tertiary flex items-start gap-2"
-                  >
-                    <ArrowRight className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400 shrink-0 mt-0.5" />
+                  <div key={i} className="panel-inset p-2.5 text-tertiary flex items-start gap-2">
+                    <ArrowRight className="h-3.5 w-3.5 text-ac-text dark:text-indigo-400 shrink-0 mt-0.5" />
                     <span>{t}</span>
                   </div>
                 ))}
@@ -664,7 +661,7 @@ export function CognitiveApprenticeshipStudio() {
 
             {/* Metacognitive Self-Correction */}
             {currentTrace.metacognitiveSelfCorrection && (
-              <div className="rounded-xl border border-neutral-200/80 dark:border-(--hub-border)/80 bg-white dark:bg-(--hub-panel) p-3.5 space-y-1.5 text-xs">
+              <div className="panel-inset p-3.5 space-y-1.5 text-xs">
                 <div className="font-semibold text-strong flex items-center gap-1.5">
                   <Sparkles className="h-3.5 w-3.5 text-status-warning-text" />
                   Metacognitive Self-Correction &amp; Boundary Guard
@@ -681,9 +678,9 @@ export function CognitiveApprenticeshipStudio() {
       {/* TAB 2: ARTICULATION CRUCIBLE */}
       {activeTab === 'articulation' && (
         <div className="space-y-6 animate-fade-in">
-          <div className="rounded-xl border border-neutral-200/60 dark:border-(--hub-border)/60 bg-neutral-100/30 dark:bg-(--hub-panel-2)/30 p-4 text-xs space-y-1">
+          <div className="panel p-4 text-xs space-y-1">
             <span className="font-semibold text-strong flex items-center gap-1.5">
-              <Brain className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+              <Brain className="h-4 w-4 text-ac-text dark:text-indigo-400" />
               Collins-Brown Method 4: Articulation
             </span>
             <p className="text-tertiary">
@@ -701,7 +698,7 @@ export function CognitiveApprenticeshipStudio() {
                 <Panel key={p.id} className="p-5 space-y-4">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-neutral-200/60 dark:border-(--hub-border)/60 pb-2.5">
                     <div>
-                      <span className="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider">
+                      <span className="text-[11px] font-bold text-ac-text dark:text-indigo-400 uppercase tracking-wider">
                         {p.cognitiveSkillTested}
                       </span>
                       <h4 className="text-sm font-bold text-strong mt-0.5">{p.promptTitle}</h4>
@@ -773,7 +770,7 @@ export function CognitiveApprenticeshipStudio() {
                       htmlFor={`open-art-${p.id}`}
                       className="text-[11px] font-semibold text-tertiary flex items-center gap-1"
                     >
-                      <BookOpen className="h-3 w-3 text-indigo-600 dark:text-indigo-400" />
+                      <BookOpen className="h-3 w-3 text-ac-text dark:text-indigo-400" />
                       Free-Form Articulation Scaffold:
                     </label>
                     <textarea
@@ -797,9 +794,9 @@ export function CognitiveApprenticeshipStudio() {
       {/* TAB 3: COMPARATIVE REFLECTION */}
       {activeTab === 'reflection' && (
         <div className="space-y-6 animate-fade-in">
-          <div className="rounded-xl border border-neutral-200/80 dark:border-(--hub-border)/80 bg-neutral-50 dark:bg-(--hub-panel-2) p-4 text-xs space-y-1">
+          <div className="panel-inset p-4 text-xs space-y-1">
             <span className="font-semibold text-strong flex items-center gap-1.5">
-              <Compass className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+              <Compass className="h-4 w-4 text-ac-text dark:text-indigo-400" />
               Collins-Brown Method 5: Reflection
             </span>
             <p className="text-secondary">
@@ -848,7 +845,7 @@ export function CognitiveApprenticeshipStudio() {
                   </div>
 
                   {/* Underlying Mental Model Shift */}
-                  <div className="rounded-lg border border-neutral-200/80 dark:border-(--hub-border)/80 bg-neutral-50/60 dark:bg-(--hub-panel-2)/60 p-3 text-xs space-y-1">
+                  <div className="panel-inset p-3 text-xs space-y-1">
                     <span className="font-semibold text-strong">
                       Underlying Mental Model Shift:
                     </span>
@@ -857,7 +854,7 @@ export function CognitiveApprenticeshipStudio() {
 
                   {/* Golden Insight */}
                   <div className="rounded-lg border border-indigo-500/30 bg-indigo-500/5 p-3 text-xs space-y-1">
-                    <span className="font-bold text-indigo-600 dark:text-indigo-400 flex items-center gap-1">
+                    <span className="font-bold text-ac-text dark:text-indigo-400 flex items-center gap-1">
                       <Sparkles className="h-3.5 w-3.5" />
                       Golden Heuristic Insight:
                     </span>
@@ -877,7 +874,7 @@ export function CognitiveApprenticeshipStudio() {
           <div className="space-y-3">
             <div className="flex items-center justify-between text-xs">
               <span className="font-semibold text-strong flex items-center gap-1.5">
-                <Brain className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+                <Brain className="h-4 w-4 text-ac-text dark:text-indigo-400" />
                 Tacit Principle Mastery Ledger
               </span>
               <span className="text-tertiary">
@@ -910,7 +907,7 @@ export function CognitiveApprenticeshipStudio() {
                         </Badge>
                       )}
                     </div>
-                    <p className="font-mono text-[11px] text-indigo-600 dark:text-indigo-400">
+                    <p className="font-mono text-[11px] text-ac-text dark:text-indigo-400">
                       {pr.coreFormulaOrMaxim}
                     </p>
                     <p className="text-secondary text-[11px] line-clamp-2">{pr.description}</p>
@@ -924,7 +921,7 @@ export function CognitiveApprenticeshipStudio() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-neutral-200/80 dark:border-(--hub-border)/80 pt-4">
             <div>
               <h3 className="text-sm font-bold text-strong flex items-center gap-1.5">
-                <Layers className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+                <Layers className="h-4 w-4 text-ac-text dark:text-indigo-400" />
                 FSRS-6 Tacit Heuristic Flashcards ({exportedCards.length} Cards)
               </h3>
               <p className="text-xs text-secondary">
@@ -945,20 +942,20 @@ export function CognitiveApprenticeshipStudio() {
               <Panel key={card.id} className="p-4 space-y-2.5 text-xs">
                 <div className="flex items-center justify-between text-[10px] text-tertiary border-b border-neutral-200/80 dark:border-(--hub-border)/80 pb-1.5">
                   <span className="font-mono">{card.id}</span>
-                  <Badge className="bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-indigo-500/20 text-[10px]">
+                  <Badge className="bg-indigo-500/10 text-ac-text dark:text-indigo-400 border-indigo-500/20 text-[10px]">
                     S₀ Multiplier: {card.recommendedStabilityMultiplier}x
                   </Badge>
                 </div>
 
                 <div className="space-y-1">
                   <span className="font-semibold text-strong">Front Prompt:</span>
-                  <p className="text-secondary bg-neutral-50 dark:bg-(--hub-panel-2) p-2 rounded border border-neutral-200/60 dark:border-(--hub-border)/60 whitespace-pre-line font-mono text-[11px]">
+                  <p className="panel-inset text-secondary p-2 whitespace-pre-line font-mono text-[11px]">
                     {card.prompt}
                   </p>
                 </div>
 
                 <div className="space-y-1">
-                  <span className="font-semibold text-indigo-600 dark:text-indigo-400">
+                  <span className="font-semibold text-ac-text dark:text-indigo-400">
                     Expert Think-Aloud Quote:
                   </span>
                   <p className="text-strong italic bg-indigo-500/5 p-2 rounded border border-indigo-500/20">

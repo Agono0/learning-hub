@@ -32,20 +32,11 @@ name: Nightly OTA
 # client refuses. Dry runs and patch-measure probes still build unsigned.
 
 on:
-  schedule:
-    # 02:30 UTC daily — after the day's merges have settled, before EU morning.
-    # NOTE: GitHub-hosted cron fires late under load (recent runs started 8–10h
-    # after the schedule). The workflow_run trigger below is the timely path;
-    # the cron is only the backstop for days with no merges.
-    - cron: '30 2 * * *'
-  # Release on push to main: every green CI run on main publishes a release
-  # through this same pipeline (manifest + patches + installer + APKs +
-  # pointer move) instead of waiting for the nightly cron. A red or cancelled
-  # CI publishes nothing (guarded in the meta job's `if`).
-  workflow_run:
-    workflows: [CI]
-    types: [completed]
-    branches: [main]
+  # MANUAL ONLY. Publishing a release (manifest, patches, installer, APKs, pointer
+  # move) happens when the owner starts this workflow, never from a push, a
+  # merge, a green CI run or a cron. The old `schedule` (02:30 UTC) and
+  # `workflow_run` (every green CI on main) triggers were removed on purpose:
+  # CI tests only, releases are built on request.
   workflow_dispatch:
     inputs:
       dry_run:

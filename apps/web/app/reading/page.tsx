@@ -1,5 +1,6 @@
 'use client'
 
+import { HighlightLinkRow, ManualHighlightForm } from '@/components/reading/HighlightLinks'
 import React from 'react'
 
 /**
@@ -11,8 +12,9 @@ import React from 'react'
  *
  * CLIENT component — uses `@/lib/transport` and `<Markdown>` exclusively (Hard Rules #1, #11).
  */
+import Link from 'next/link'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   BookOpen,
   CheckCircle2,
@@ -37,6 +39,14 @@ import { apiGet, apiSend, apiUpload } from '@/lib/transport'
 import { Badge, Button, Markdown, PageHeader, Sheet, Slider, Tabs } from '@/ui'
 import { queryKeys } from '@/lib/query-keys'
 import { ClayIn, Reveal } from '@/lib/motion'
+import { ReadingLibraryPanel } from '@/components/reading/ReadingLibraryPanel'
+import {
+  libraryRequestUrl,
+  mergeLibraryPages,
+  normalizeLibraryScope,
+  type LibraryScope,
+  type LibraryPage,
+} from '@/lib/reading-library-state'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 
 interface Source {
@@ -56,6 +66,8 @@ interface Highlight {
   text: string
   triaged: number
   strength: number
+  note?: string | null
+  cardId?: number | null
 }
 
 interface Fragment {
@@ -123,10 +135,38 @@ export default function ReadingPage() {
   const { data: aiStatus } = useAiStatus()
   const manual = aiStatus?.configured === false
 
-  const { data: lib } = useQuery<{ sources: Source[] }>({
-    queryKey: ['sources'],
-    queryFn: () => apiGet<{ sources: Source[] }>('/api/reading'),
+  const [libraryScope, setLibraryScope] = useState<LibraryScope>({
+    query: '',
+    kind: 'all',
+    status: 'all',
   })
+  const [titleQuery, setTitleQuery] = useState('')
+  useEffect(() => {
+    const timer = setTimeout(
+      () => setLibraryScope((scope) => ({ ...scope, query: titleQuery })),
+      250,
+    )
+    return () => clearTimeout(timer)
+  }, [titleQuery])
+  const normalizedScope = normalizeLibraryScope(libraryScope)
+  const libraryKey = [
+    'sources',
+    'library',
+    normalizedScope.query,
+    normalizedScope.kind,
+    normalizedScope.status,
+  ]
+  const library = useInfiniteQuery<LibraryPage<Source>>({
+    queryKey: libraryKey,
+    initialPageParam: 0,
+    queryFn: ({ pageParam }) =>
+      apiGet<LibraryPage<Source>>(libraryRequestUrl(normalizedScope, pageParam as number)),
+    getNextPageParam: (lastPage) => (lastPage.hasMore ? lastPage.nextOffset : undefined),
+  })
+  const librarySources = mergeLibraryPages(library.data?.pages ?? [])
+  const refreshLibrary = () => {
+    void qc.resetQueries({ queryKey: libraryKey, exact: true })
+  }
 
   const [activeId, setActiveId] = useState<number | null>(null)
   const [studyMode, setStudyMode] = useState<StudyMode>('incremental')
@@ -586,38 +626,34 @@ export default function ReadingPage() {
               the framer <Reveal> wrapper but is not itself animated by it
               (one animation owner per element). */}
           <aside ref={queueRevealRef} className="space-y-2">
-            <div className="label px-1">Queue (by priority)</div>
-            {(lib?.sources ?? []).map((s) => (
-              <button
-                key={s.id}
-                className={`panel w-full text-left text-sm ${activeId === s.id ? 'border-indigo-500' : ''}`}
-                onClick={() => setActiveId(s.id)}
-              >
-                <div className="flex items-center gap-2">
-                  <BookOpen className="h-3.5 w-3.5 shrink-0 opacity-50" />
-                  <span className="flex-1 truncate">{s.title}</span>
-                </div>
-                <div className="mt-1 h-1 overflow-hidden rounded-full bg-neutral-200 dark:bg-(--hub-border)">
-                  <div className="h-full bg-indigo-500" style={{ width: `${s.position}%` }} />
-                </div>
-                <div className="mt-1 text-xs text-tertiary">
-                  {s.kind} · {Math.round(s.position)}% · priority {s.priority}
-                </div>
-              </button>
-            ))}
-            {lib?.sources.length === 0 && (
-              <p className="px-1 text-sm text-tertiary">
-                Nothing queued yet — click “Add source” to import a PDF, EPUB, URL, YouTube video,
-                or Markdown note.
-              </p>
-            )}
+            <ReadingLibraryPanel
+              scope={{ ...libraryScope, query: titleQuery }}
+              onScope={(scope) => {
+                setTitleQuery(scope.query)
+                setLibraryScope((current) => ({
+                  ...scope,
+                  query: scope.query === '' ? '' : current.query,
+                }))
+              }}
+              sources={librarySources}
+              activeId={activeId}
+              onSelect={setActiveId}
+              pending={library.isPending}
+              error={library.isError}
+              moreError={library.isFetchNextPageError}
+              fetchingMore={library.isFetchingNextPage}
+              hasMore={library.hasNextPage}
+              onMore={() => void library.fetchNextPage()}
+              onRetry={() => void library.refetch()}
+              onRefresh={refreshLibrary}
+            />
 
             <div className="panel mt-4">
               <div className="label mb-2 flex items-center justify-between">
                 <span>Daily resurfacing</span>
                 {(resurfaceData?.resurface ?? []).length > 0 && (
                   <button
-                    className="text-xs normal-case text-indigo-600 hover:text-indigo-500 dark:text-indigo-400 dark:hover:text-indigo-300"
+                    className="text-xs normal-case text-ac-text hover:text-ac-text dark:text-indigo-400 dark:hover:text-indigo-300"
                     onClick={() =>
                       markSeen.mutate((resurfaceData?.resurface ?? []).slice(0, 5).map((h) => h.id))
                     }
@@ -705,7 +741,7 @@ export default function ReadingPage() {
                               ? 'bg-emerald-950/80 text-status-success-text border border-emerald-700/50'
                               : exposureQuery.data.coverageAnalysis.zone === 'frustration'
                                 ? 'bg-rose-950/80 text-danger-text border border-rose-700/50'
-                                : 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 border border-indigo-500/40'
+                                : 'bg-indigo-500/15 text-ac-text dark:text-indigo-300 border border-indigo-500/40'
                           }`}
                         >
                           {exposureQuery.data.coverageAnalysis.coveragePercent}% (
@@ -720,7 +756,7 @@ export default function ReadingPage() {
                     )}
                     {incidentalGloss.length > 0 && (
                       <div className="mt-3 rounded-lg border border-indigo-500/30 bg-indigo-500/10 p-2.5 text-xs">
-                        <div className="flex items-center justify-between font-medium text-indigo-600 dark:text-indigo-300">
+                        <div className="flex items-center justify-between font-medium text-ac-text dark:text-indigo-300">
                           <span>Incidental Vocabulary (Krashen i+1)</span>
                           <span className="text-xs opacity-75">
                             {incidentalGloss.length} in text
@@ -1121,7 +1157,7 @@ export default function ReadingPage() {
                     </div>
 
                     {exposureQuery.data?.coverageAnalysis && (
-                      <div className="rounded-xl border border-(--hub-border) bg-(--hub-panel) p-4 space-y-2">
+                      <div className="rounded-xl border border-(--glass-border) bg-(--hub-panel) p-4 space-y-2">
                         <div className="flex items-center justify-between text-xs">
                           <span className="font-semibold text-body">
                             Current Reading Text Lexical Coverage
@@ -1170,7 +1206,7 @@ export default function ReadingPage() {
                           exposure ledger!
                         </p>
                       ) : (
-                        <div className="divide-y divide-(--hub-border) rounded-xl border border-(--hub-border) bg-(--hub-sunken)">
+                        <div className="divide-y divide-(--hub-border) rounded-xl border border-(--glass-border) bg-(--hub-sunken)">
                           {(exposureQuery.data?.words ?? []).map((word) => (
                             <div
                               key={word.normalized}
@@ -1208,7 +1244,7 @@ export default function ReadingPage() {
                                       snippet: `Encountered ${word.encounterCount} times across reading.`,
                                     })
                                   }
-                                  className="text-xs flex items-center gap-1 border border-(--hub-border) hover:border-indigo-500/60"
+                                  className="text-xs flex items-center gap-1 border border-(--glass-border) hover:border-indigo-500/60"
                                 >
                                   <Plus className="h-3.5 w-3.5 text-indigo-400" />
                                   Turn into Card
@@ -1269,26 +1305,35 @@ export default function ReadingPage() {
 
                 <div className="panel">
                   <div className="label mb-2">Highlights of this source</div>
+                  <Link href="/reading/highlights" className="mb-2 inline-block text-xs underline">
+                    All highlights
+                  </Link>
                   {(detail?.highlights ?? []).map((h) => (
-                    <div key={h.id} className="mb-2 flex items-center gap-2 text-sm">
-                      <span
-                        className={`h-2 w-2 rounded-full ${h.triaged === 1 ? 'bg-emerald-500' : h.triaged === 2 ? 'bg-rose-500' : 'bg-neutral-400'}`}
-                      />
-                      <span className="flex-1 truncate text-secondary">{h.text}</span>
-                      <Button
-                        variant="ghost"
-                        className="px-2 py-1 text-xs"
-                        onClick={() => setMineText(h.text)}
-                      >
-                        → cards
-                      </Button>
-                      <span className="text-xs text-tertiary">
-                        strength {Math.round(h.strength * 100)}
-                      </span>
+                    <div key={h.id}>
+                      <div className="mb-2 flex items-center gap-2 text-sm">
+                        <span
+                          className={`h-2 w-2 rounded-full ${h.triaged === 1 ? 'bg-emerald-500' : h.triaged === 2 ? 'bg-rose-500' : 'bg-neutral-400'}`}
+                        />
+                        <span className="flex-1 truncate text-secondary">{h.text}</span>
+                        <Button
+                          variant="ghost"
+                          className="px-2 py-1 text-xs"
+                          onClick={() => setMineText(h.text)}
+                        >
+                          → cards
+                        </Button>
+                        <span className="text-xs text-tertiary">
+                          strength {Math.round(h.strength * 100)}
+                        </span>
+                      </div>
+                      <HighlightLinkRow h={h} onChanged={invalidate} />
                     </div>
                   ))}
                   {(detail?.highlights ?? []).length === 0 && (
                     <p className="text-xs text-tertiary">None yet.</p>
+                  )}
+                  {detail && (
+                    <ManualHighlightForm sourceId={detail.source.id} onAdded={invalidate} />
                   )}
                 </div>
               </>

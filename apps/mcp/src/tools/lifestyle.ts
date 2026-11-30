@@ -7,7 +7,15 @@
  * 5. physio_log: sleep, exercise, caffeine, and Yerkes-Dodson arousal telemetry + evidence-based learning advice.
  */
 import { z } from 'zod'
-import { dayKey } from '@learning-hub/core'
+import {
+  JOURNAL_FIELD_LIMITS,
+  PHYSIO_FIELDS,
+  PHYSIO_LIMITS,
+  PHYSIO_NOTES_MAX_LENGTH,
+  dayKey,
+  physioDateError,
+  validateJournalEntry,
+} from '@learning-hub/core'
 import {
   checkinHabit,
   getPhysioInsights,
@@ -104,19 +112,28 @@ export const lifestyleTools: RegisteredTool[] = [
         .regex(/^\d{4}-\d{2}-\d{2}$/)
         .optional(),
       mood: z.number().int().min(1).max(5).optional(),
-      smallWins: z.string().max(2000).optional(),
-      gratitude: z.string().max(2000).optional(),
-      worryDump: z.string().max(4000).optional(),
+      smallWins: z.string().max(JOURNAL_FIELD_LIMITS.smallWins).optional(),
+      gratitude: z.string().max(JOURNAL_FIELD_LIMITS.gratitude).optional(),
+      worryDump: z.string().max(JOURNAL_FIELD_LIMITS.worryDump).optional(),
     },
     (args) => {
       const date = args.date ?? dayKey(new Date(), 0)
-      const result = upsertJournalEntry({
-        date,
+      // omitted fields stay as stored; a blank string clears the field
+      const trim = (v?: string): string | null | undefined =>
+        v === undefined ? undefined : v.trim() === '' ? null : v.trim()
+      const entry = {
         mood: args.mood,
-        smallWins: args.smallWins,
-        gratitude: args.gratitude,
-        worryDump: args.worryDump,
-      })
+        smallWins: trim(args.smallWins),
+        gratitude: trim(args.gratitude),
+        worryDump: trim(args.worryDump),
+      }
+      const validation = validateJournalEntry(entry)
+      if (!validation.ok)
+        return {
+          ...json({ ok: false, error: validation.errors.join(' '), errors: validation.errors }),
+          isError: true,
+        }
+      const result = upsertJournalEntry({ date, ...entry })
       return json({
         ok: true,
         created: result.created,
@@ -153,19 +170,48 @@ export const lifestyleTools: RegisteredTool[] = [
 
   tool(
     'physio_log',
-    'Dual-purpose: record daily physiology metrics (sleep, exercise timing, caffeine cutoff, Yerkes-Dodson arousal) or omit metrics to retrieve recent telemetry and retention advice (Walker 2017, Stickgold 2005).',
+    'Dual-purpose: record daily physiology metrics (sleep, exercise timing, caffeine cutoff, Yerkes-Dodson arousal) or omit metrics to retrieve recent telemetry. Values are self-reported; out-of-range values and future dates are rejected. Omitted values leave a stored field unchanged; list field names in `clear` to empty them.',
     {
       date: z
         .string()
         .regex(/^\d{4}-\d{2}-\d{2}$/)
         .optional(),
-      sleepHours: z.number().min(0).max(24).optional(),
-      sleepQuality: z.number().int().min(1).max(5).optional(),
-      exerciseMinutes: z.number().int().min(0).max(720).optional(),
-      exerciseHoursAfterLearning: z.number().min(0).max(24).optional(),
-      caffeineCutoffHour: z.number().int().min(0).max(23).optional(),
-      arousal: z.number().int().min(1).max(10).optional(),
-      notes: z.string().max(1000).optional(),
+      sleepHours: z
+        .number()
+        .min(PHYSIO_LIMITS.sleepHours.min)
+        .max(PHYSIO_LIMITS.sleepHours.max)
+        .optional(),
+      sleepQuality: z
+        .number()
+        .int()
+        .min(PHYSIO_LIMITS.sleepQuality.min)
+        .max(PHYSIO_LIMITS.sleepQuality.max)
+        .optional(),
+      exerciseMinutes: z
+        .number()
+        .int()
+        .min(PHYSIO_LIMITS.exerciseMinutes.min)
+        .max(PHYSIO_LIMITS.exerciseMinutes.max)
+        .optional(),
+      exerciseHoursAfterLearning: z
+        .number()
+        .min(PHYSIO_LIMITS.exerciseHoursAfterLearning.min)
+        .max(PHYSIO_LIMITS.exerciseHoursAfterLearning.max)
+        .optional(),
+      caffeineCutoffHour: z
+        .number()
+        .int()
+        .min(PHYSIO_LIMITS.caffeineCutoffHour.min)
+        .max(PHYSIO_LIMITS.caffeineCutoffHour.max)
+        .optional(),
+      arousal: z
+        .number()
+        .int()
+        .min(PHYSIO_LIMITS.arousal.min)
+        .max(PHYSIO_LIMITS.arousal.max)
+        .optional(),
+      notes: z.string().max(PHYSIO_NOTES_MAX_LENGTH).optional(),
+      clear: z.array(z.enum(PHYSIO_FIELDS)).default([]),
     },
     (args) => {
       const hasInputs =
@@ -175,11 +221,29 @@ export const lifestyleTools: RegisteredTool[] = [
         args.exerciseHoursAfterLearning !== undefined ||
         args.caffeineCutoffHour !== undefined ||
         args.arousal !== undefined ||
-        args.notes !== undefined
+        args.notes !== undefined ||
+        args.clear.length > 0
+
+      if (args.date !== undefined) {
+        const problem = physioDateError(
+          args.date,
+          dayKey(new Date(), new Date().getTimezoneOffset()),
+        )
+        if (problem) return { ...json({ ok: false, error: problem }), isError: true }
+      }
+      for (const field of args.clear) {
+        if (args[field] !== undefined) {
+          return {
+            ...json({ ok: false, error: `${field} cannot be set and cleared in the same save` }),
+            isError: true,
+          }
+        }
+      }
 
       let saved = null
       if (hasInputs) {
         saved = upsertPhysioLog({
+          clear: args.clear,
           date: args.date,
           sleepHours: args.sleepHours,
           sleepQuality: args.sleepQuality,

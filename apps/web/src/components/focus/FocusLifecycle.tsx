@@ -1,0 +1,938 @@
+'use client'
+
+/**
+ * Focus session lifecycle (AMB-2700, 2701, 2500, 1600, 1601, 2706):
+ * the start summary, countdown, breaks, wrap-up and discard, layered
+ * around the legacy /api/focus session (which keeps its XP flow
+ * untouched).
+ *
+ * The page owns the legacy timer; this component owns the core
+ * FocusSession machine through the adapter-based controller
+ * (@/lib/focus-session-controller). The two stay in sync by watching
+ * the legacy running flag: the machine starts when the user presses
+ * the summary's start button (which also fires the legacy start), and
+ * finishes when the legacy session ends. A break extends the legacy
+ * countdown by the break length, so a break really pauses the clock.
+ *
+ * Persistence: the 5f session record is POSTed to /api/sessions when
+ * the draft keeps records; the wrap-up note goes to /api/notes and is
+ * linked back to the record (AMB-1601).
+ */
+
+import { useConfirm } from '@/components/ui/use-confirm'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { Coffee, Trash2 } from 'lucide-react'
+import {
+  FocusSession,
+  InterruptionTracker,
+  CUE_VISUAL_KEYS,
+  DEFAULT_CUE_SETTINGS,
+  NO_ALLOWANCE,
+  STATE_WRITE_INTERVAL_SECONDS,
+  createTranslator,
+  dayKey,
+  decideCue,
+  decideRestore,
+  dndSuppresses,
+  defaultSessionDraft,
+  formatNumber,
+  grantAllowance,
+  isBreakStale,
+  milestoneDue,
+  sessionEndAwayNotice,
+  shouldAutoResume,
+  speakerSilenced,
+  type AppCueId,
+  type CueSettings,
+  type SessionDraft,
+  type SessionOutcome,
+  type WrapUpSummary,
+} from '@learning-hub/core'
+import { apiGet, apiSend } from '@/lib/transport'
+import {
+  createFocusSessionController,
+  type FinishExtra,
+  type FocusSessionController,
+} from '@/lib/focus-session-controller'
+import { useStoredSetting } from '@/lib/settings-store'
+import { isAppSpeaking, isInBackground, playAppCue, readDeviceSound } from '@/lib/session-cues'
+import { isNoteShortcut } from '@/lib/session-notes-client'
+import { ReflectionPrompt, SessionNotePanel, SessionNotesList } from './SessionNotes'
+import { SessionHistory } from './SessionHistory'
+import {
+  appendDiagnostic,
+  clearSessionState,
+  loadSessionState,
+  saveSessionState,
+  type PersistedSession,
+} from '@/lib/focus-session-store'
+import { SessionStartSummary } from './SessionStartSummary'
+import { CountdownOverlay } from './CountdownOverlay'
+import { BreakPanel, WrapUpPanel } from './SessionOverlays'
+
+/** Lifecycle phases the page needs to know about (to hide its legacy start panel). */
+export type LifecyclePhase = 'draft' | 'countdown' | 'running' | 'break' | 'ended'
+
+interface Props {
+  /** Current legacy timer length/task inputs; mirrored into the draft. */
+  minutes: number
+  task: string
+  /** Habit the session was opened from, recorded on the session (AMB-401 rule 5). */
+  habitId?: number
+  locale: string
+  /** Legacy /api/focus session running flag. */
+  legacyRunning: boolean
+  /** Fires the legacy session start (POST /api/focus, XP flow). */
+  onRequestLegacyStart(): void
+  /** Ends the legacy session early without completion (discard path). */
+  onRequestLegacyEnd(): void
+  /** Adds ms to the legacy countdown so a break pauses it. */
+  onExtendLegacyTimer(ms: number): void
+  onPhaseChange?(phase: LifecyclePhase): void
+}
+
+/** Persists the finished record through the 5f API (AMB-900). */
+async function postRecord(outcome: SessionOutcome, extra?: FinishExtra) {
+  const record = outcome.record
+  if (!record) return null
+  const res = await apiSend<{ session?: { id: string } } | undefined>('/api/sessions', 'POST', {
+    segments: outcome.segments,
+    plannedMinutes: record.plannedMinutes,
+    breaks: outcome.breaks,
+    localDate: record.localDate,
+    taskLabel: record.taskLabel,
+    habitId: record.habitId,
+    sceneName: record.sceneName,
+    // Interruption facts and the session's notes ride along (slice 5k).
+    interruptions: record.interruptions,
+    restored: record.restored,
+    sessionNoteIds: extra?.sessionNoteIds,
+  })
+  return res?.session?.id ?? null
+}
+
+export function FocusLifecycle({
+  minutes,
+  task,
+  habitId,
+  locale,
+  legacyRunning,
+  onRequestLegacyStart,
+  onRequestLegacyEnd,
+  onExtendLegacyTimer,
+  onPhaseChange,
+}: Props) {
+  const { t } = createTranslator(locale)
+  const { ask, confirmDialog } = useConfirm()
+  const controllerRef = useRef<FocusSessionController | null>(null)
+  const [draft, setDraft] = useState<SessionDraft>(() => defaultSessionDraft())
+  const draftRef = useRef(draft)
+  draftRef.current = draft
+  const [phase, setPhase] = useState<LifecyclePhase>('draft')
+  const [countdownLeft, setCountdownLeft] = useState(0)
+  const [breakLeft, setBreakLeft] = useState<number | null>(null)
+  const [breakLengthReached, setBreakLengthReached] = useState(false)
+  const [wrapUp, setWrapUp] = useState<WrapUpSummary | null>(null)
+  const [recordId, setRecordId] = useState<string | null>(null)
+  /** Standalone rest after the wrap-up (no session is running). */
+  const [resting, setResting] = useState(false)
+  const [starting, setStarting] = useState(false)
+  const breakStartedAtRef = useRef(0)
+  // Interruptions (AMB-2901/2903/2905): durations only, never a type.
+  const trackerRef = useRef(new InterruptionTracker(() => Date.now()))
+  const interruptKindRef = useRef('hidden')
+  const restoredRef = useRef(false)
+  const [resumePrompt, setResumePrompt] = useState<{ awaySeconds: number } | null>(null)
+  const [staleBreakNote, setStaleBreakNote] = useState(false)
+  const [restoreOffer, setRestoreOffer] = useState<PersistedSession | null>(null)
+  const restoreCheckedRef = useRef(false)
+  // Session notes (slice 5k): ids written this session, the open panel,
+  // the start time for per-note offsets, and the end reflection.
+  const noteIdsRef = useRef<string[]>([])
+  const sessionStartRef = useRef(Date.now())
+  const [notePanelOpen, setNotePanelOpen] = useState(false)
+  const [reflectionOpen, setReflectionOpen] = useState(false)
+  const reflectionShownRef = useRef(false)
+
+  // ── The app's own sounds (AMB-4500 to 4504) ──
+  // Three cues only: start, end, milestone. Core decides whether one plays
+  // (switch, screen, background, speech, silent mode); this code asks and
+  // obeys. Every cue also shows a line on screen, played or not.
+  const cueStart = useStoredSetting<boolean>('focus.cue.start')
+  // Shared space mode (AMB-2200) also counts as a shared device for notices.
+  const sharedDeviceOn = useStoredSetting<boolean>('focus.shared.enabled') === true
+  const cueEnd = useStoredSetting<boolean>('focus.cue.end')
+  const cueMilestone = useStoredSetting<boolean>('focus.cue.milestone')
+  const cueMilestoneMin = useStoredSetting<number>('focus.cue.milestone-minutes')
+  const cueVolume = useStoredSetting<number>('focus.cue.volume')
+  const cueSettings: CueSettings = {
+    start: cueStart ?? DEFAULT_CUE_SETTINGS.start,
+    end: cueEnd ?? DEFAULT_CUE_SETTINGS.end,
+    milestone: cueMilestone ?? DEFAULT_CUE_SETTINGS.milestone,
+    milestoneEveryMin: cueMilestoneMin ?? DEFAULT_CUE_SETTINGS.milestoneEveryMin,
+    volume: cueVolume ?? DEFAULT_CUE_SETTINGS.volume,
+  }
+  const cueSettingsRef = useRef(cueSettings)
+  cueSettingsRef.current = cueSettings
+  // Allowance to sound on a silent device: this session only, never saved.
+  const [allowance, setAllowance] = useState(NO_ALLOWANCE)
+  const allowanceRef = useRef(allowance)
+  allowanceRef.current = allowance
+  const [cueLine, setCueLine] = useState<string | null>(null)
+  const [silentNote, setSilentNote] = useState(false)
+  const prevPhaseRef = useRef<LifecyclePhase>('draft')
+
+  const fireCue = useCallback((cue: AppCueId, sessionEnded = false) => {
+    // Do not disturb quiets the app's own chimes and banners for this
+    // session (AMB-3200 rule 2). Break reminders are not cues.
+    if (dndSuppresses({ on: draftRef.current.dnd === true, quietBreakReminders: false }, 'chime')) {
+      return
+    }
+    const device = readDeviceSound()
+    const decision = decideCue({
+      cue,
+      settings: cueSettingsRef.current,
+      device,
+      allowance: allowanceRef.current,
+      onSessionScreen: true,
+      inBackground: isInBackground(),
+      speaking: isAppSpeaking(),
+      sessionEnded,
+    })
+    if (decision.play) void playAppCue(cue, cueSettingsRef.current.volume)
+    if (decision.reason === 'silent') setSilentNote(true)
+    // The visual counterpart. The end is already on screen as the wrap-up.
+    if (cue !== 'end') setCueLine(CUE_VISUAL_KEYS[cue])
+  }, [])
+
+  // Start cue when the countdown hands over to the running session, end cue
+  // when it ends. A break or a restore is neither a start nor an end.
+  useEffect(() => {
+    const prev = prevPhaseRef.current
+    prevPhaseRef.current = phase
+    if (prev === 'countdown' && phase === 'running') fireCue('start')
+    if (phase === 'ended' && prev !== 'ended') fireCue('end', true)
+    if (phase === 'draft' || phase === 'ended') {
+      // The allowance ends with the session (AMB-4501 rule 3 and 4).
+      setAllowance(NO_ALLOWANCE)
+      setSilentNote(false)
+    }
+  }, [phase, fireCue])
+
+  // ── A session that ended while the user was away (AMB-3202) ──
+  // The end is noted only when the page was hidden at that moment, so the
+  // user did not end it and did not see it. No push is sent: it is one in app
+  // line on return, shown once and then gone. Do not disturb and the switch
+  // in settings both silence it. Discards never reach 'ended'.
+  const noticeSessionEnd = useStoredSetting<boolean>('notice.session-end')
+  const wrapUpRef = useRef(wrapUp)
+  wrapUpRef.current = wrapUp
+  const [awayNotice, setAwayNotice] = useState<{ minutes: number | null } | null>(null)
+  const AWAY_KEY = 'focus.notice.session-end.v1'
+  useEffect(() => {
+    if (phase !== 'ended') return
+    if (document.visibilityState !== 'hidden') return
+    if (draftRef.current.dnd === true || noticeSessionEnd === false) return
+    const seconds = wrapUpRef.current?.focusedSeconds ?? 0
+    window.localStorage.setItem(AWAY_KEY, JSON.stringify({ minutes: seconds / 60 }))
+  }, [phase, noticeSessionEnd])
+  useEffect(() => {
+    const show = () => {
+      if (document.visibilityState !== 'visible') return
+      const raw = window.localStorage.getItem(AWAY_KEY)
+      if (!raw) return
+      // Read once and remove at once: it is never shown a second time.
+      window.localStorage.removeItem(AWAY_KEY)
+      try {
+        const saved = JSON.parse(raw) as { minutes?: number }
+        setAwayNotice(
+          sessionEndAwayNotice({
+            viewVisibleAtEnd: false,
+            endedByUser: false,
+            discarded: false,
+            alreadyShown: false,
+            sharedDevice: sharedDeviceOn,
+            focusedMinutes: typeof saved.minutes === 'number' ? saved.minutes : 0,
+          }),
+        )
+      } catch {
+        /* a damaged note is dropped */
+      }
+    }
+    show()
+    document.addEventListener('visibilitychange', show)
+    return () => document.removeEventListener('visibilitychange', show)
+  }, [])
+
+  // Milestone cue: focused time crossing a multiple of the spacing.
+  useEffect(() => {
+    if (phase !== 'running') return
+    let prev = controllerRef.current?.machine.focusedSeconds() ?? 0
+    const id = setInterval(() => {
+      const machine = controllerRef.current?.machine
+      if (!machine) return
+      const now = machine.focusedSeconds()
+      const s = cueSettingsRef.current
+      if (s.milestone && milestoneDue(prev, now, s.milestoneEveryMin)) fireCue('milestone')
+      prev = now
+    }, 1000)
+    return () => clearInterval(id)
+  }, [phase, fireCue])
+
+  // The one-line visual counterpart fades after a few seconds.
+  useEffect(() => {
+    if (!cueLine) return
+    const id = setTimeout(() => setCueLine(null), 4000)
+    return () => clearTimeout(id)
+  }, [cueLine])
+
+  // Keep the page informed so it can hide its legacy start panel.
+  useEffect(() => onPhaseChange?.(phase), [phase, onPhaseChange])
+
+  // The legacy length/task inputs mirror into the draft while idle.
+  useEffect(() => {
+    if (phase !== 'draft') return
+    setDraft((d) => ({
+      ...d,
+      plannedMinutes: minutes,
+      taskLabel: task.trim() === '' ? undefined : task.trim(),
+      habitId,
+    }))
+  }, [minutes, task, habitId, phase])
+
+  /** What only the UI knows, added to the record at the end. */
+  const finishExtra = useCallback(
+    (): FinishExtra => ({
+      interruptions: trackerRef.current.summary(),
+      restored: restoredRef.current,
+      sessionNoteIds: noteIdsRef.current,
+    }),
+    [],
+  )
+
+  /** Offers the reflection once per session (AMB-2601 rule 3). */
+  const offerReflection = useCallback(() => {
+    if (reflectionShownRef.current) return
+    reflectionShownRef.current = true
+    setReflectionOpen(true)
+  }, [])
+
+  const finish = useCallback(async () => {
+    const controller = controllerRef.current
+    if (!controller) return
+    try {
+      const result = await controller.finish(undefined, finishExtra())
+      setWrapUp(result.wrapUp)
+      setRecordId(result.recordId)
+      offerReflection()
+    } finally {
+      setPhase('ended')
+    }
+  }, [finishExtra, offerReflection])
+
+  // The legacy session ending finishes the machine (records + wrap-up).
+  const prevRunning = useRef(legacyRunning)
+  useEffect(() => {
+    const was = prevRunning.current
+    prevRunning.current = legacyRunning
+    if (!was || legacyRunning) return
+    const controller = controllerRef.current
+    if (!controller) return
+    if (phase === 'countdown') {
+      // The legacy start failed or was cancelled: no session exists.
+      controller.machine.cancelCountdown()
+      controllerRef.current = null
+      setPhase('draft')
+      return
+    }
+    if (phase === 'running' || phase === 'break') void finish()
+  }, [legacyRunning, phase, finish])
+
+  // Time-driven transitions (countdown end, auto breaks, break length).
+  useEffect(() => {
+    if (phase !== 'countdown' && phase !== 'running' && phase !== 'break') return
+    const id = setInterval(() => {
+      const controller = controllerRef.current
+      if (!controller) return
+      const events = controller.tick()
+      for (const event of events) {
+        if (event === 'break-started') breakStartedAtRef.current = Date.now()
+      }
+      setPhase(controller.machine.phase)
+      setCountdownLeft(controller.machine.countdownRemainingSeconds)
+      setBreakLengthReached(controller.machine.breakLengthReached)
+      const lengthMin = draftRef.current.breakLengthMin
+      if (controller.machine.phase === 'break' && lengthMin !== null) {
+        const elapsed = (Date.now() - breakStartedAtRef.current) / 1000
+        setBreakLeft(Math.max(0, Math.ceil(lengthMin * 60 - elapsed)))
+      } else {
+        setBreakLeft(null)
+      }
+    }, 1000)
+    return () => clearInterval(id)
+  }, [phase])
+
+  const minutesLabel = useCallback(
+    (seconds: number) =>
+      t('focus.wrapup.minutesValue', {
+        n: formatNumber(Math.max(1, Math.ceil(seconds / 60)), locale),
+      }),
+    [t, locale],
+  )
+
+  const buildController = useCallback(
+    (d: SessionDraft, todayBefore: number, existing?: FocusSession) =>
+      createFocusSessionController(
+        d,
+        todayBefore,
+        {
+          saveRecord: (outcome, extra) => postRecord(outcome, extra),
+          saveNote: async (text) => {
+            const res = await apiSend<{ note: { id: number | string } }>('/api/notes', 'POST', {
+              title: text.slice(0, 80),
+              content: text,
+              status: 'inbox',
+            })
+            return String(res.note.id)
+          },
+          linkNote: async (recId, noteId) => {
+            await apiSend(`/api/sessions/${recId}`, 'PATCH', { noteId })
+          },
+          now: () => Date.now(),
+          localDateKey: () => dayKey(new Date(), new Date().getTimezoneOffset()),
+          newId: () => crypto.randomUUID(),
+        },
+        existing,
+      ),
+    [],
+  )
+
+  /** Rebuilds the machine from a saved snapshot with the open segment closed at the last save. */
+  const rebuild = useCallback((saved: PersistedSession, clock: () => number) => {
+    const snap = saved.snapshot
+    const closed =
+      snap.phase === 'running' && !snap.paused
+        ? {
+            ...snap,
+            segments: [
+              ...snap.segments,
+              {
+                startedAt: new Date(snap.runningSince).toISOString(),
+                endedAt: new Date(snap.savedAtMs).toISOString(),
+              },
+            ],
+            paused: true,
+          }
+        : snap
+    return FocusSession.restore(saved.draft, closed, clock)
+  }, [])
+
+  /** Over 12 h: the session closed at the last recorded moment, noted as restored. */
+  const closeRestored = useCallback(
+    async (saved: PersistedSession) => {
+      restoredRef.current = true
+      const machine = rebuild(saved, () => saved.snapshot.savedAtMs)
+      const controller = buildController(saved.draft, 0, machine)
+      controllerRef.current = controller
+      clearSessionState(window.localStorage)
+      onRequestLegacyEnd()
+      try {
+        const result = await controller.finish(undefined, finishExtra())
+        setWrapUp(result.wrapUp)
+        setRecordId(result.recordId)
+        offerReflection()
+      } finally {
+        setPhase('ended')
+      }
+    },
+    [rebuild, buildController, onRequestLegacyEnd, finishExtra, offerReflection],
+  )
+
+  const continueRestored = useCallback(() => {
+    const saved = restoreOffer
+    if (!saved) return
+    const awaySeconds = Math.max(0, (Date.now() - saved.snapshot.savedAtMs) / 1000)
+    const machine = rebuild(saved, () => Date.now())
+    machine.recover(awaySeconds)
+    controllerRef.current = buildController(saved.draft, 0, machine)
+    restoredRef.current = true
+    setDraft(saved.draft)
+    // The gap is away time, never session time (AMB-2900 rule 4).
+    onExtendLegacyTimer(awaySeconds * 1000)
+    trackerRef.current.begin()
+    trackerRef.current.end()
+    setRestoreOffer(null)
+    setPhase(machine.phase)
+  }, [restoreOffer, rebuild, buildController, onExtendLegacyTimer])
+
+  const dismissRestore = useCallback(async () => {
+    const saved = restoreOffer
+    if (!saved) return
+    setRestoreOffer(null)
+    // AMB-2900 rule 6: dismissing ends the session; its record is kept.
+    await closeRestored(saved)
+  }, [restoreOffer, closeRestored])
+
+  // ── Interruptions (AMB-2901, 2903, 2906) ──
+  // Hidden tab / screen lock / audio taken: pause. Coming back: resume
+  // quietly under 3 s, otherwise show a one-time prompt with the time
+  // away. Off per session (AMB-2906): the session keeps running and the
+  // wrap-up notes that interruptions were not tracked.
+  useEffect(() => {
+    if (phase !== 'running' && phase !== 'break') return
+    if (draftRef.current.autoPause === false) return
+    const onVisibility = () => {
+      const controller = controllerRef.current
+      if (!controller) return
+      const tracker = trackerRef.current
+      if (document.visibilityState === 'hidden') {
+        interruptKindRef.current = 'hidden'
+        tracker.begin()
+        controller.machine.interrupt()
+        return
+      }
+      if (!tracker.interrupted) return
+      const awaySeconds = tracker.end()
+      appendDiagnostic(
+        window.localStorage,
+        { atMs: Date.now(), type: interruptKindRef.current, seconds: Math.round(awaySeconds) },
+        Date.now(),
+      )
+      const machine = controller.machine
+      const wasBreak = machine.phase === 'break'
+      machine.recover(awaySeconds)
+      if (wasBreak) {
+        // Away time is not break time: shift the page's break clock too.
+        breakStartedAtRef.current += awaySeconds * 1000
+        if (isBreakStale(awaySeconds)) {
+          // AMB-2903 rules 3-5: a stale break ends; work resumes at its old position.
+          onExtendLegacyTimer(Date.now() - breakStartedAtRef.current)
+          machine.resumeFromBreak()
+          setPhase('running')
+          setStaleBreakNote(true)
+        }
+      } else {
+        onExtendLegacyTimer(awaySeconds * 1000)
+      }
+      if (!shouldAutoResume(awaySeconds)) setResumePrompt({ awaySeconds })
+    }
+    document.addEventListener('visibilitychange', onVisibility)
+    return () => document.removeEventListener('visibilitychange', onVisibility)
+  }, [phase, onExtendLegacyTimer])
+
+  // ── Persistence (AMB-2900 rule 1): every 15 s while a session is live. ──
+  useEffect(() => {
+    if (phase !== 'running' && phase !== 'break') return
+    const write = () => {
+      const controller = controllerRef.current
+      if (!controller) return
+      saveSessionState(window.localStorage, {
+        draft: draftRef.current,
+        snapshot: controller.machine.snapshot(),
+        interruptions: trackerRef.current.summary(),
+      })
+    }
+    write()
+    const id = setInterval(write, STATE_WRITE_INTERVAL_SECONDS * 1000)
+    return () => clearInterval(id)
+  }, [phase])
+
+  // Session over (finished or discarded): nothing left to restore.
+  useEffect(() => {
+    if (phase === 'ended' || phase === 'draft') {
+      if (phase === 'ended') clearSessionState(window.localStorage)
+    }
+  }, [phase])
+
+  // ── Restore (AMB-2900 rules 2-7): when the legacy session comes back
+  // after a reopen and a saved lifecycle exists, offer to continue it
+  // (within 12 h) or close it at the last recorded moment (after). ──
+  useEffect(() => {
+    if (!legacyRunning || controllerRef.current || restoreCheckedRef.current) return
+    restoreCheckedRef.current = true
+    const saved = loadSessionState(window.localStorage)
+    if (!saved) return
+    const decision = decideRestore(saved.snapshot.savedAtMs, Date.now())
+    if (decision.kind === 'continue') {
+      setRestoreOffer(saved)
+    } else {
+      void closeRestored(saved)
+    }
+  }, [legacyRunning, closeRestored])
+
+  const begin = useCallback(() => {
+    setStarting(true)
+    const today = dayKey(new Date(), new Date().getTimezoneOffset())
+    const start = (todayBefore: number) => {
+      setStarting(false)
+      // A fresh session: no stale saved state, no carried-over interruptions.
+      clearSessionState(window.localStorage)
+      trackerRef.current = new InterruptionTracker(() => Date.now())
+      restoredRef.current = false
+      noteIdsRef.current = []
+      sessionStartRef.current = Date.now()
+      reflectionShownRef.current = false
+      setNotePanelOpen(false)
+      setReflectionOpen(false)
+      setResumePrompt(null)
+      setStaleBreakNote(false)
+      const controller = buildController(draftRef.current, todayBefore)
+      controllerRef.current = controller
+      controller.machine.start()
+      setCountdownLeft(controller.machine.countdownRemainingSeconds)
+      setPhase(controller.machine.phase)
+      onRequestLegacyStart()
+    }
+    // Today's focused total feeds the wrap-up; records are optional, so
+    // a failed read never blocks a session from starting.
+    apiGet<{ sessions?: { focusedSeconds: number; deletedAt?: string | null }[] }>(
+      `/api/sessions?from=${today}&to=${today}`,
+    )
+      .then((res) =>
+        start(
+          (res.sessions ?? [])
+            .filter((s) => !s.deletedAt)
+            .reduce((sum, s) => sum + s.focusedSeconds, 0),
+        ),
+      )
+      .catch(() => start(0))
+  }, [onRequestLegacyStart, buildController])
+
+  const resumeBreak = useCallback(() => {
+    const controller = controllerRef.current
+    if (!controller) return
+    onExtendLegacyTimer(Date.now() - breakStartedAtRef.current)
+    controller.machine.resumeFromBreak()
+    setPhase('running')
+  }, [onExtendLegacyTimer])
+
+  const startManualBreak = useCallback(() => {
+    const controller = controllerRef.current
+    if (!controller) return
+    breakStartedAtRef.current = Date.now()
+    controller.machine.startBreak()
+    setPhase('break')
+  }, [])
+
+  const discard = useCallback(async () => {
+    const controller = controllerRef.current
+    if (!controller) return
+    // AMB-2706 rule 1: one action; the confirm only appears once the
+    // session has 2+ focused minutes.
+    if (
+      controller.machine.focusedSeconds() >= 120 &&
+      !(await ask({
+        title: t('focus.session.discardConfirm'),
+        confirmLabel: t('focus.session.discard'),
+        cancelLabel: t('focus.confirm.cancel'),
+        destructive: true,
+      }))
+    ) {
+      return
+    }
+    controller.machine.discard()
+    controllerRef.current = null
+    setPhase('draft')
+    onRequestLegacyEnd()
+  }, [onRequestLegacyEnd, t, ask])
+
+  /** Back to the draft summary after the wrap-up or a rest. */
+  const settle = useCallback(() => {
+    controllerRef.current = null
+    setWrapUp(null)
+    setRecordId(null)
+    setResting(false)
+    setResumePrompt(null)
+    setStaleBreakNote(false)
+    setNotePanelOpen(false)
+    setReflectionOpen(false)
+    setPhase('draft')
+  }, [])
+
+  // ── Session notes (AMB-2600) ──
+  // "n" opens the panel while a session runs or rests; Esc (inside the
+  // panel) closes it. The timer is never touched. A new panel = a new note.
+  const noteSeqRef = useRef(0)
+  const [noteSeq, setNoteSeq] = useState(0)
+  useEffect(() => {
+    if (phase !== 'running' && phase !== 'break') return
+    const onKey = (e: KeyboardEvent) => {
+      const el = e.target as HTMLElement | null
+      if (
+        isNoteShortcut({
+          key: e.key,
+          ctrlKey: e.ctrlKey,
+          metaKey: e.metaKey,
+          altKey: e.altKey,
+          targetTag: el?.tagName,
+          targetEditable: el?.isContentEditable === true,
+        })
+      ) {
+        e.preventDefault()
+        openNotePanel()
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+    // openNotePanel only touches refs and setters, stable for a session.
+  }, [phase])
+
+  function openNotePanel() {
+    noteSeqRef.current += 1
+    setNoteSeq(noteSeqRef.current)
+    setNotePanelOpen(true)
+  }
+
+  /** Saves the note for the open panel (same id each time = same note). */
+  const saveSessionNote = useCallback(async (text: string) => {
+    const id = `note-${sessionStartRef.current}-${noteSeqRef.current}`
+    const inBreak = controllerRef.current?.machine.phase === 'break'
+    const res = await apiSend<{ note?: { id: string } } | undefined>('/api/session-notes', 'POST', {
+      id,
+      text,
+      kind: 'note',
+      offsetSeconds: Math.max(0, (Date.now() - sessionStartRef.current) / 1000),
+      inBreak,
+    })
+    if (res?.note && !noteIdsRef.current.includes(res.note.id)) {
+      noteIdsRef.current.push(res.note.id)
+    }
+  }, [])
+
+  const notesUi = (
+    <>
+      {notePanelOpen ? (
+        <SessionNotePanel
+          key={noteSeq}
+          locale={locale}
+          onSave={saveSessionNote}
+          onClose={() => setNotePanelOpen(false)}
+        />
+      ) : (
+        <button
+          type="button"
+          onClick={openNotePanel}
+          title={t('focus.notes.hint')}
+          className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-300 px-3 py-1.5 text-xs dark:border-neutral-700"
+        >
+          {t('focus.notes.add')}
+        </button>
+      )}
+      {confirmDialog}
+    </>
+  )
+
+  // Plain-time notes for the wrap-up (AMB-2905 rules 4-5, AMB-2906 rule 7).
+  // time away, a restore marker without a cause, a neutral untracked note.
+  const interruptions = trackerRef.current.summary()
+  const wrapNotes: string[] = []
+  if (interruptions.count > 0) {
+    wrapNotes.push(
+      t('focus.wrapup.away', {
+        count: formatNumber(interruptions.count, locale),
+        time: minutesLabel(interruptions.totalAwaySeconds),
+      }),
+    )
+  }
+  if (restoredRef.current) wrapNotes.push(t('focus.wrapup.restored'))
+  if (draft.autoPause === false) wrapNotes.push(t('focus.wrapup.untracked'))
+
+  if (restoreOffer && legacyRunning) {
+    // AMB-2900 rule 2/6: continue offer with the gap named; dismissible.
+    const away = Math.max(0, (Date.now() - restoreOffer.snapshot.savedAtMs) / 1000)
+    return (
+      <section className="panel space-y-3 p-4" aria-label={t('focus.restore.title')}>
+        <p className="text-sm" role="status">
+          {t('focus.restore.offer', { time: minutesLabel(away) })}
+        </p>
+        <div className="flex gap-2">
+          <button
+            type="button"
+            onClick={continueRestored}
+            className="rounded-lg bg-hub-accent px-4 py-1.5 text-sm font-medium text-white hover:opacity-90"
+          >
+            {t('focus.restore.continue')}
+          </button>
+          <button
+            type="button"
+            onClick={() => void dismissRestore()}
+            className="rounded-lg border border-neutral-300 px-4 py-1.5 text-sm dark:border-neutral-700"
+          >
+            {t('focus.restore.dismiss')}
+          </button>
+        </div>
+      </section>
+    )
+  }
+
+  if (phase === 'countdown') {
+    return (
+      <CountdownOverlay
+        remainingSeconds={countdownLeft}
+        locale={locale}
+        onSkip={() => {
+          controllerRef.current?.machine.skipCountdown()
+          setPhase('running')
+        }}
+      />
+    )
+  }
+
+  if (phase === 'break') {
+    return (
+      <>
+        <BreakPanel
+          breakSecondsLeft={breakLeft}
+          lengthReached={breakLengthReached}
+          onResume={resumeBreak}
+          locale={locale}
+        />
+        <div className="mt-2 flex justify-center">{notesUi}</div>
+      </>
+    )
+  }
+
+  if (resting) {
+    return (
+      <BreakPanel breakSecondsLeft={null} lengthReached={false} onResume={settle} locale={locale} />
+    )
+  }
+
+  if (phase === 'ended' && wrapUp) {
+    return (
+      <>
+        {awayNotice && (
+          <p className="mb-2 text-center text-sm text-tertiary" role="status">
+            {awayNotice.minutes === null
+              ? t('focus.notice.sessionEndedShared')
+              : t('focus.notice.sessionEnded', {
+                  minutes: formatNumber(awayNotice.minutes, locale),
+                })}{' '}
+            <button
+              type="button"
+              onClick={settle}
+              className="text-ac-text underline-offset-2 hover:underline"
+            >
+              {t('focus.notice.startAnother')}
+            </button>{' '}
+            <button
+              type="button"
+              onClick={() => setAwayNotice(null)}
+              className="text-ac-text underline-offset-2 hover:underline"
+            >
+              {t('focus.notice.dismiss')}
+            </button>
+          </p>
+        )}
+        <WrapUpPanel
+          wrapUp={wrapUp}
+          locale={locale}
+          onSaveNote={(text) => {
+            void controllerRef.current?.saveWrapUpNote(recordId, text)
+          }}
+          onStartBreak={() => {
+            setWrapUp(null)
+            setResting(true)
+          }}
+          onStartAnother={settle}
+          onClose={settle}
+          notes={wrapNotes}
+        />
+        {reflectionOpen && (
+          <ReflectionPrompt
+            locale={locale}
+            onDone={() => setReflectionOpen(false)}
+            onSave={async (text) => {
+              await apiSend('/api/session-notes', 'POST', {
+                text,
+                kind: 'reflection',
+                offsetSeconds: 0,
+                sessionId: recordId,
+              })
+            }}
+          />
+        )}
+      </>
+    )
+  }
+
+  if (phase === 'running') {
+    // The legacy running panel owns the clock; this bar adds the
+    // lifecycle actions (break, discard) next to it.
+    return (
+      <div className="flex flex-wrap items-center justify-center gap-2">
+        {cueLine && (
+          <p className="w-full text-center text-xs text-tertiary" role="status">
+            {t(cueLine)}
+          </p>
+        )}
+        {silentNote && speakerSilenced(readDeviceSound(), allowance) && (
+          <p className="w-full text-center text-xs text-tertiary" role="status">
+            {t('focus.cue.silentNote')}{' '}
+            <button
+              type="button"
+              onClick={() => setAllowance(grantAllowance())}
+              className="text-ac-text underline-offset-2 hover:underline"
+            >
+              {t('focus.cue.allowSound')}
+            </button>
+          </p>
+        )}
+        {resumePrompt && (
+          <p className="w-full text-center text-sm text-tertiary" role="status">
+            {t('focus.interrupt.back', { time: minutesLabel(resumePrompt.awaySeconds) })}{' '}
+            <button
+              type="button"
+              onClick={() => setResumePrompt(null)}
+              className="text-ac-text underline-offset-2 hover:underline"
+            >
+              {t('focus.interrupt.ok')}
+            </button>
+          </p>
+        )}
+        {staleBreakNote && (
+          <p className="w-full text-center text-sm text-tertiary" role="status">
+            {t('focus.interrupt.staleBreak')}
+          </p>
+        )}
+        <button
+          type="button"
+          onClick={startManualBreak}
+          className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-300 px-3 py-1.5 text-xs dark:border-neutral-700"
+        >
+          <Coffee className="h-3.5 w-3.5" aria-hidden="true" />
+          {t('focus.break.take')}
+        </button>
+        <button
+          type="button"
+          onClick={discard}
+          className="inline-flex items-center gap-1.5 rounded-lg border border-rose-300 px-3 py-1.5 text-xs text-rose-600 dark:border-rose-900 dark:text-rose-400"
+        >
+          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+          {t('focus.session.discard')}
+        </button>
+        {notesUi}
+      </div>
+    )
+  }
+
+  return (
+    <>
+      <SessionStartSummary
+        draft={draft}
+        onChange={setDraft}
+        onStart={begin}
+        starting={starting}
+        locale={locale}
+      />
+      <details className="mt-3 text-sm">
+        <summary className="cursor-pointer text-tertiary">{t('focus.notesList.title')}</summary>
+        <SessionNotesList locale={locale} />
+      </details>
+      <details className="mt-3 text-sm">
+        <summary className="cursor-pointer text-tertiary">{t('focus.history.title')}</summary>
+        <SessionHistory locale={locale} />
+      </details>
+    </>
+  )
+}

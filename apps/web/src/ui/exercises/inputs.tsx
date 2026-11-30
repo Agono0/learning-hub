@@ -490,7 +490,7 @@ function FreeTextInput({ exercise, value, onChange, disabled }: InputProps<'free
           I’m done — show the rubric
         </button>
       ) : (
-        <div className="space-y-2.5 rounded-xl bg-neutral-50 p-3 dark:bg-(--hub-panel)">
+        <div className="panel-inset space-y-2.5 p-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="label">Tick every point your answer covers</div>
             {!disabled && (
@@ -556,7 +556,7 @@ function FreeTextInput({ exercise, value, onChange, disabled }: InputProps<'free
 
           {exercise.modelAnswer && (
             <details className="text-sm">
-              <summary className="cursor-pointer text-indigo-600 dark:text-indigo-300">
+              <summary className="cursor-pointer text-ac-text dark:text-indigo-300">
                 Model answer
               </summary>
               <Markdown className="mt-2">{exercise.modelAnswer}</Markdown>

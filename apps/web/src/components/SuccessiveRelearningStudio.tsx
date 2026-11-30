@@ -193,7 +193,7 @@ export function SuccessiveRelearningStudio() {
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-neutral-200 dark:border-(--hub-border) pb-4">
         <div>
           <h2 className="text-xl font-bold tracking-tight text-strong flex items-center gap-2">
-            <Repeat className="h-6 w-6 text-indigo-600 dark:text-indigo-400" />
+            <Repeat className="h-6 w-6 text-ac-text dark:text-indigo-400" />
             Successive Relearning &amp; Ebbinghaus Savings Studio
           </h2>
           <p className="text-xs text-secondary mt-0.5">
@@ -247,7 +247,7 @@ export function SuccessiveRelearningStudio() {
           onClick={() => setActiveTab('recall')}
           className={`flex items-center gap-2 px-4 py-2.5 border-b-2 transition-colors ${
             activeTab === 'recall'
-              ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400 font-semibold'
+              ? 'border-indigo-600 text-ac-text dark:text-indigo-400 font-semibold'
               : 'border-transparent text-secondary hover:text-strong'
           }`}
         >
@@ -259,7 +259,7 @@ export function SuccessiveRelearningStudio() {
           onClick={() => setActiveTab('curve')}
           className={`flex items-center gap-2 px-4 py-2.5 border-b-2 transition-colors ${
             activeTab === 'curve'
-              ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400 font-semibold'
+              ? 'border-indigo-600 text-ac-text dark:text-indigo-400 font-semibold'
               : 'border-transparent text-secondary hover:text-strong'
           }`}
         >
@@ -271,7 +271,7 @@ export function SuccessiveRelearningStudio() {
           onClick={() => setActiveTab('attrition')}
           className={`flex items-center gap-2 px-4 py-2.5 border-b-2 transition-colors ${
             activeTab === 'attrition'
-              ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400 font-semibold'
+              ? 'border-indigo-600 text-ac-text dark:text-indigo-400 font-semibold'
               : 'border-transparent text-secondary hover:text-strong'
           }`}
         >
@@ -283,7 +283,7 @@ export function SuccessiveRelearningStudio() {
           onClick={() => setActiveTab('deck')}
           className={`flex items-center gap-2 px-4 py-2.5 border-b-2 transition-colors ${
             activeTab === 'deck'
-              ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400 font-semibold'
+              ? 'border-indigo-600 text-ac-text dark:text-indigo-400 font-semibold'
               : 'border-transparent text-secondary hover:text-strong'
           }`}
         >
@@ -296,7 +296,7 @@ export function SuccessiveRelearningStudio() {
       {activeTab === 'recall' && (
         <div className="space-y-6">
           {currentItem ? (
-            <div className="rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) p-6 space-y-6 shadow-sm">
+            <div className="panel p-6 space-y-6">
               {/* Item Metadata */}
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200 dark:border-(--hub-border) pb-3">
                 <div className="flex items-center gap-2">
@@ -323,7 +323,7 @@ export function SuccessiveRelearningStudio() {
                   {currentItem.prompt}
                 </p>
                 {currentItem.mnemonicCue && (
-                  <div className="flex items-center gap-1.5 text-xs text-indigo-600 dark:text-indigo-400 pt-1">
+                  <div className="flex items-center gap-1.5 text-xs text-ac-text dark:text-indigo-400 pt-1">
                     <Sparkles className="h-3.5 w-3.5" />
                     <span>Mnemonic Anchor: {currentItem.mnemonicCue}</span>
                   </div>
@@ -376,7 +376,7 @@ export function SuccessiveRelearningStudio() {
               )}
             </div>
           ) : (
-            <div className="rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) p-8 text-center space-y-4 shadow-sm">
+            <div className="panel-inset p-8 text-center space-y-4">
               <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-100 dark:bg-emerald-950/40 text-status-success-text dark:text-status-success-text">
                 <CheckCircle2 className="h-6 w-6" />
               </div>
@@ -402,7 +402,7 @@ export function SuccessiveRelearningStudio() {
           <Panel className="p-5 space-y-4">
             <div>
               <h3 className="text-base font-semibold text-strong flex items-center gap-2">
-                <LineChart className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+                <LineChart className="h-4 w-4 text-ac-text dark:text-indigo-400" />
                 Empirical Ebbinghaus Savings Projection (Ebbinghaus 1885; Rawson 2012)
               </h3>
               <p className="text-xs text-secondary mt-0.5">
@@ -528,7 +528,7 @@ export function SuccessiveRelearningStudio() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h3 className="text-base font-semibold text-strong flex items-center gap-2">
-                <History className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+                <History className="h-4 w-4 text-ac-text dark:text-indigo-400" />
                 FSRS-6 Calibrated Spaced Repetition Cards ({synthesizedCards.length} Cards)
               </h3>
               <p className="text-xs text-secondary">
@@ -547,7 +547,7 @@ export function SuccessiveRelearningStudio() {
             {synthesizedCards.map((card) => (
               <div
                 key={card.id}
-                className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) p-4 space-y-3 text-xs flex flex-col justify-between"
+                className="panel-inset p-4 space-y-3 text-xs flex flex-col justify-between"
               >
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">

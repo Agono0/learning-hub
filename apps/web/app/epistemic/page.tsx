@@ -47,12 +47,9 @@ export default function EpistemicNetworkPage() {
       <EpistemicNetworkStudio />
 
       {/* Learning Science Foundations Card */}
-      <div
-        ref={revealRef}
-        className="rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-neutral-50 dark:bg-(--hub-sunken) p-6"
-      >
+      <div ref={revealRef} className="panel-inset p-6">
         <div className="flex items-center gap-2.5 mb-3">
-          <Sparkles className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
+          <Sparkles className="h-5 w-5 text-ac-text dark:text-indigo-400" />
           <h2 className="text-base font-bold text-strong">
             Learning Analytics Foundations: Quantitative Ethnography (Shaffer 2016)
           </h2>
@@ -64,7 +61,7 @@ export default function EpistemicNetworkPage() {
           cognitive structures.
         </p>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-          <div className="rounded-lg bg-white dark:bg-(--hub-panel) p-3 border border-neutral-200 dark:border-(--hub-border)">
+          <div className="panel-inset p-3">
             <div className="font-semibold text-strong mb-1 flex items-center gap-1.5">
               <GitGraph className="h-4 w-4 text-status-info-text" />
               Moving Stanzas
@@ -76,7 +73,7 @@ export default function EpistemicNetworkPage() {
             </p>
           </div>
 
-          <div className="rounded-lg bg-white dark:bg-(--hub-panel) p-3 border border-neutral-200 dark:border-(--hub-border)">
+          <div className="panel-inset p-3">
             <div className="font-semibold text-strong mb-1 flex items-center gap-1.5">
               <Network className="h-4 w-4 text-status-success-text" />
               Sphere Normalization
@@ -88,7 +85,7 @@ export default function EpistemicNetworkPage() {
             </p>
           </div>
 
-          <div className="rounded-lg bg-white dark:bg-(--hub-panel) p-3 border border-neutral-200 dark:border-(--hub-border)">
+          <div className="panel-inset p-3">
             <div className="font-semibold text-strong mb-1 flex items-center gap-1.5">
               <Compass className="h-4 w-4 text-ac-text" />
               SVD Dimensional Reduction

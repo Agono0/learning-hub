@@ -146,7 +146,7 @@ export function CognitiveLoadStudio() {
       <CognitiveLoadFlowHUD evaluation={evaluation} activeScenarioTitle={scenario.title} />
 
       {/* Scenario Selection Header */}
-      <Panel className="p-4 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel)">
+      <Panel className="p-4">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
@@ -218,10 +218,10 @@ export function CognitiveLoadStudio() {
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             {/* Left 2 Cols: Interactive Telemetry Controls */}
             <div className="lg:col-span-2 space-y-4">
-              <Panel className="p-5 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-5">
+              <Panel className="p-5 space-y-5">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-200 dark:border-(--hub-border) pb-3">
                   <div className="flex items-center gap-2">
-                    <Sliders className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+                    <Sliders className="w-4 h-4 text-ac-text dark:text-indigo-400" />
                     <h3 className="text-sm font-bold text-strong">
                       Live Retrieval Telemetry & Cognitive Friction Sliders
                     </h3>
@@ -254,7 +254,7 @@ export function CognitiveLoadStudio() {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {/* Slider 1: Response Latency */}
-                  <div className="space-y-1.5 p-3 rounded-lg bg-neutral-50/50 dark:bg-(--hub-panel-2)/40 border border-neutral-200 dark:border-(--hub-border)">
+                  <div className="panel-inset space-y-1.5 p-3">
                     <div className="flex justify-between text-xs">
                       <span className="text-secondary">Response Latency:</span>
                       <span className="font-mono font-bold text-strong">
@@ -278,7 +278,7 @@ export function CognitiveLoadStudio() {
                   </div>
 
                   {/* Slider 2: Keystroke Hesitation Jitter */}
-                  <div className="space-y-1.5 p-3 rounded-lg bg-neutral-50/50 dark:bg-(--hub-panel-2)/40 border border-neutral-200 dark:border-(--hub-border)">
+                  <div className="panel-inset space-y-1.5 p-3">
                     <div className="flex justify-between text-xs">
                       <span className="text-secondary">Hesitation Jitter (SD):</span>
                       <span className="font-mono font-bold text-strong">{jitterMs} ms</span>
@@ -299,7 +299,7 @@ export function CognitiveLoadStudio() {
                   </div>
 
                   {/* Slider 3: Backspaces / Edit Churn */}
-                  <div className="space-y-1.5 p-3 rounded-lg bg-neutral-50/50 dark:bg-(--hub-panel-2)/40 border border-neutral-200 dark:border-(--hub-border)">
+                  <div className="panel-inset space-y-1.5 p-3">
                     <div className="flex justify-between text-xs">
                       <span className="text-secondary">Edit Churn (Backspaces):</span>
                       <span className="font-mono font-bold text-strong">{backspaces} deletes</span>
@@ -320,7 +320,7 @@ export function CognitiveLoadStudio() {
                   </div>
 
                   {/* Slider 4: Recent Error Burst */}
-                  <div className="space-y-1.5 p-3 rounded-lg bg-neutral-50/50 dark:bg-(--hub-panel-2)/40 border border-neutral-200 dark:border-(--hub-border)">
+                  <div className="panel-inset space-y-1.5 p-3">
                     <div className="flex justify-between text-xs">
                       <span className="text-secondary">Recent Error Burst:</span>
                       <span className="font-mono font-bold text-strong">
@@ -343,7 +343,7 @@ export function CognitiveLoadStudio() {
                   </div>
 
                   {/* Slider 5: Learner Mastery */}
-                  <div className="space-y-1.5 p-3 rounded-lg bg-neutral-50/50 dark:bg-(--hub-panel-2)/40 border border-neutral-200 dark:border-(--hub-border)">
+                  <div className="panel-inset space-y-1.5 p-3">
                     <div className="flex justify-between text-xs">
                       <span className="text-secondary">Learner Prior Mastery:</span>
                       <span className="font-mono font-bold text-strong">
@@ -366,7 +366,7 @@ export function CognitiveLoadStudio() {
                   </div>
 
                   {/* Slider 6: Task Difficulty */}
-                  <div className="space-y-1.5 p-3 rounded-lg bg-neutral-50/50 dark:bg-(--hub-panel-2)/40 border border-neutral-200 dark:border-(--hub-border)">
+                  <div className="panel-inset space-y-1.5 p-3">
                     <div className="flex justify-between text-xs">
                       <span className="text-secondary">Target Task Challenge:</span>
                       <span className="font-mono font-bold text-strong">
@@ -391,9 +391,9 @@ export function CognitiveLoadStudio() {
               </Panel>
 
               {/* Diagnostic Narrative Callout */}
-              <Panel className="p-4 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-3">
+              <Panel className="p-4 space-y-3">
                 <div className="flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+                  <Sparkles className="w-4 h-4 text-ac-text dark:text-indigo-400" />
                   <h4 className="text-xs font-bold text-strong uppercase tracking-wider">
                     Diagnostic Telemetry Synthesis & Recommendations
                   </h4>
@@ -402,10 +402,7 @@ export function CognitiveLoadStudio() {
                 <div className="space-y-2">
                   {evaluation.narrativeDiagnostics.length > 0 ? (
                     evaluation.narrativeDiagnostics.map((diag, i) => (
-                      <div
-                        key={i}
-                        className="p-2.5 rounded-lg bg-neutral-50 dark:bg-(--hub-panel-2) border border-neutral-200 dark:border-(--hub-border) text-xs text-strong"
-                      >
+                      <div key={i} className="panel-inset p-2.5 text-xs text-strong">
                         {diag}
                       </div>
                     ))
@@ -421,7 +418,7 @@ export function CognitiveLoadStudio() {
 
             {/* Right Col: Csikszentmihalyi Flow Corridor Visualization */}
             <div className="space-y-4">
-              <Panel className="p-5 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-4">
+              <Panel className="p-5 space-y-4">
                 <div className="flex items-center gap-2 border-b border-neutral-200 dark:border-(--hub-border) pb-3">
                   <Flame className="w-4 h-4 text-amber-500" />
                   <h3 className="text-sm font-bold text-strong">Csikszentmihalyi Flow Corridor</h3>
@@ -433,7 +430,7 @@ export function CognitiveLoadStudio() {
                     a ratio near 1.0 (±15%).
                   </p>
 
-                  <div className="p-3 rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-neutral-50/50 dark:bg-(--hub-panel-2)/40 space-y-2">
+                  <div className="panel-inset p-3 space-y-2">
                     <div className="flex justify-between items-center">
                       <span className="font-semibold text-strong">Current Zone:</span>
                       <Badge
@@ -468,7 +465,7 @@ export function CognitiveLoadStudio() {
                   </div>
 
                   <div className="p-3 rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-indigo-50/30 dark:bg-indigo-950/20 text-xs space-y-1">
-                    <span className="font-bold text-indigo-700 dark:text-indigo-300">
+                    <span className="font-bold text-ac-text dark:text-indigo-300">
                       Pedagogical Guidance:
                     </span>
                     <p className="text-secondary">{evaluation.flowEvaluation.guidance}</p>
@@ -477,7 +474,7 @@ export function CognitiveLoadStudio() {
               </Panel>
 
               {/* Prescribed Micro-Intervention */}
-              <Panel className="p-4 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-3">
+              <Panel className="p-4 space-y-3">
                 <div className="flex items-center gap-2">
                   <Lightbulb className="w-4 h-4 text-amber-500" />
                   <h4 className="text-xs font-bold text-strong uppercase tracking-wider">
@@ -485,7 +482,7 @@ export function CognitiveLoadStudio() {
                   </h4>
                 </div>
 
-                <div className="p-3 rounded-lg bg-neutral-50 dark:bg-(--hub-panel-2) border border-neutral-200 dark:border-(--hub-border) space-y-1.5">
+                <div className="panel-inset p-3 space-y-1.5">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-strong">
                       {evaluation.recommendedIntervention === 'none'
@@ -524,10 +521,10 @@ export function CognitiveLoadStudio() {
         <div className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Left: Paas & Van Merriënboer 2D Efficiency Matrix */}
-            <Panel className="p-5 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-4">
+            <Panel className="p-5 space-y-4">
               <div className="flex items-center justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-3">
                 <div className="flex items-center gap-2">
-                  <Activity className="w-4 h-4 text-indigo-500" />
+                  <Activity className="w-4 h-4 text-ac-text" />
                   <h3 className="text-sm font-bold text-strong">
                     Paas 2D Cognitive Efficiency Matrix
                   </h3>
@@ -549,7 +546,7 @@ export function CognitiveLoadStudio() {
               </p>
 
               {/* Subjective Mental Effort Rating Selector (1 to 9 Paas scale) */}
-              <div className="space-y-2 p-3 rounded-lg bg-neutral-50/60 dark:bg-(--hub-panel-2)/40 border border-neutral-200 dark:border-(--hub-border)">
+              <div className="panel-inset space-y-2 p-3">
                 <div className="flex justify-between items-center text-xs">
                   <span className="font-semibold text-strong">
                     Paas Subjective Mental Effort (1-9):
@@ -602,7 +599,7 @@ export function CognitiveLoadStudio() {
                       : 'border-neutral-200 dark:border-(--hub-border) bg-neutral-50/20 dark:bg-(--hub-panel-2)/20'
                   }`}
                 >
-                  <span className="font-bold text-indigo-700 dark:text-indigo-400 block mb-1">
+                  <span className="font-bold text-ac-text dark:text-indigo-400 block mb-1">
                     Quadrant 2: Balanced Effort
                   </span>
                   <p className="text-[11px] text-secondary">
@@ -617,7 +614,7 @@ export function CognitiveLoadStudio() {
                       : 'border-neutral-200 dark:border-(--hub-border) bg-neutral-50/20 dark:bg-(--hub-panel-2)/20'
                   }`}
                 >
-                  <span className="font-bold text-amber-700 dark:text-amber-400 block mb-1">
+                  <span className="font-bold text-status-warning-text dark:text-amber-400 block mb-1">
                     Quadrant 3: Low Efficiency
                   </span>
                   <p className="text-[11px] text-secondary">
@@ -641,14 +638,14 @@ export function CognitiveLoadStudio() {
                 </div>
               </div>
 
-              <div className="p-3 rounded-lg bg-neutral-50 dark:bg-(--hub-panel-2) border border-neutral-200 dark:border-(--hub-border) text-xs">
+              <div className="panel-inset p-3 text-xs">
                 <span className="font-bold text-strong block mb-1">Clinical Interpretation:</span>
                 <p className="text-secondary">{evaluation.paasEfficiency.interpretation}</p>
               </div>
             </Panel>
 
             {/* Right: Yerkes-Dodson Inverted-U Arousal Law */}
-            <Panel className="p-5 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-4">
+            <Panel className="p-5 space-y-4">
               <div className="flex items-center justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-3">
                 <div className="flex items-center gap-2">
                   <Flame className="w-4 h-4 text-amber-500" />
@@ -669,7 +666,7 @@ export function CognitiveLoadStudio() {
                 tasks require lower arousal targets than simple tasks.
               </p>
 
-              <div className="p-4 rounded-lg bg-neutral-50/50 dark:bg-(--hub-panel-2)/40 border border-neutral-200 dark:border-(--hub-border) space-y-3">
+              <div className="panel-inset p-4 space-y-3">
                 <div className="flex justify-between items-center text-xs">
                   <span className="text-secondary">Current Cognitive Arousal:</span>
                   <span className="font-mono font-bold text-strong">
@@ -683,7 +680,7 @@ export function CognitiveLoadStudio() {
 
                 <div className="flex justify-between items-center text-xs pt-1">
                   <span className="text-secondary">Optimal Target for Task:</span>
-                  <span className="font-mono font-bold text-indigo-600 dark:text-indigo-400">
+                  <span className="font-mono font-bold text-ac-text dark:text-indigo-400">
                     {evaluation.flowEvaluation.optimalArousalTargetPct}% Optimal
                   </span>
                 </div>
@@ -694,7 +691,7 @@ export function CognitiveLoadStudio() {
               </div>
 
               <div className="space-y-2 text-xs">
-                <div className="p-3 rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-1">
+                <div className="panel-inset p-3 space-y-1">
                   <span className="font-bold text-strong">Inverted-U Regions:</span>
                   <div className="grid grid-cols-3 gap-2 text-center pt-1 text-[11px]">
                     <div className="p-1.5 rounded bg-neutral-100 dark:bg-(--hub-panel-2)">
@@ -720,11 +717,11 @@ export function CognitiveLoadStudio() {
       {/* TAB 3: SWELLER INTRINSIC LOAD & SCAFFOLDING CRUCIBLE */}
       {activeTab === 'pollock_scaffold' && (
         <div className="space-y-6">
-          <Panel className="p-5 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-5">
+          <Panel className="p-5 space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-200 dark:border-(--hub-border) pb-3">
               <div>
                 <div className="flex items-center gap-2">
-                  <Workflow className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+                  <Workflow className="w-4 h-4 text-ac-text dark:text-indigo-400" />
                   <h3 className="text-sm font-bold text-strong">
                     Pollock, Chandler & Sweller (2002) Isolated-Elements Scaffolding Continuum
                   </h3>
@@ -755,7 +752,7 @@ export function CognitiveLoadStudio() {
             </div>
 
             {/* Active Stage Card */}
-            <div className="p-4 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-neutral-50/50 dark:bg-(--hub-panel-2)/30 space-y-4">
+            <div className="panel-inset p-4 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <Badge tone="accent" className="text-xs font-mono">
@@ -775,7 +772,7 @@ export function CognitiveLoadStudio() {
                 </div>
               </div>
 
-              <div className="p-3 rounded-lg bg-white dark:bg-(--hub-panel) border border-neutral-200 dark:border-(--hub-border) space-y-1">
+              <div className="panel-inset p-3 space-y-1">
                 <span className="text-xs font-semibold text-secondary uppercase tracking-wider">
                   Instruction & Subgoal Guidance:
                 </span>
@@ -784,7 +781,7 @@ export function CognitiveLoadStudio() {
 
               {/* Sample Problem Prompt */}
               <div className="p-4 rounded-lg bg-indigo-50/40 dark:bg-indigo-950/20 border border-indigo-200 dark:border-indigo-900/50 space-y-2">
-                <div className="flex items-center gap-2 text-xs font-bold text-indigo-700 dark:text-indigo-300">
+                <div className="flex items-center gap-2 text-xs font-bold text-ac-text dark:text-indigo-300">
                   <Brain className="w-4 h-4" />
                   <span>Curricular Problem Prompt:</span>
                 </div>
@@ -866,10 +863,10 @@ export function CognitiveLoadStudio() {
       {/* TAB 4: FSRS COGNITIVE MODULATION */}
       {activeTab === 'fsrs_modulation' && (
         <div className="space-y-6">
-          <Panel className="p-5 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-5">
+          <Panel className="p-5 space-y-5">
             <div className="flex items-center justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-3">
               <div className="flex items-center gap-2">
-                <Zap className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+                <Zap className="w-4 h-4 text-ac-text dark:text-indigo-400" />
                 <h3 className="text-sm font-bold text-strong">
                   FSRS-6 Dynamic Spaced Repetition Modulation Bridge
                 </h3>
@@ -888,7 +885,7 @@ export function CognitiveLoadStudio() {
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {/* Stability Multiplier Card */}
-              <div className="p-4 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-neutral-50/50 dark:bg-(--hub-panel-2)/40 space-y-2">
+              <div className="panel-inset p-4 space-y-2">
                 <span className="text-xs font-semibold text-secondary">
                   Stability Multiplier (S)
                 </span>
@@ -907,7 +904,7 @@ export function CognitiveLoadStudio() {
               </div>
 
               {/* Difficulty Delta Card */}
-              <div className="p-4 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-neutral-50/50 dark:bg-(--hub-panel-2)/40 space-y-2">
+              <div className="panel-inset p-4 space-y-2">
                 <span className="text-xs font-semibold text-secondary">Difficulty Delta (ΔD)</span>
                 <div className="flex items-baseline gap-1">
                   <span className="text-2xl font-bold font-mono text-strong">
@@ -922,7 +919,7 @@ export function CognitiveLoadStudio() {
               </div>
 
               {/* Next Interval Preview Card */}
-              <div className="p-4 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-neutral-50/50 dark:bg-(--hub-panel-2)/40 space-y-2">
+              <div className="panel-inset p-4 space-y-2">
                 <span className="text-xs font-semibold text-secondary">
                   Recommended Next Interval
                 </span>
@@ -939,12 +936,12 @@ export function CognitiveLoadStudio() {
             </div>
 
             {/* Interactive Flashcard Simulator */}
-            <div className="p-4 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-neutral-50/30 dark:bg-(--hub-panel-2)/20 space-y-3">
+            <div className="panel-inset p-4 space-y-3">
               <span className="text-xs font-bold text-strong uppercase tracking-wider block">
                 Simulated FSRS Flashcard Review with Cognitive Modulation
               </span>
 
-              <div className="p-4 rounded-lg bg-white dark:bg-(--hub-panel) border border-neutral-200 dark:border-(--hub-border) space-y-3">
+              <div className="panel-inset p-4 space-y-3">
                 <div className="flex justify-between items-center text-xs">
                   <span className="text-secondary font-mono">Card #104 — {scenario.domain}</span>
                   <Badge tone="accent" className="text-[10px]">
@@ -954,7 +951,7 @@ export function CognitiveLoadStudio() {
                 <h4 className="text-sm font-semibold text-strong">
                   {scenario.defaultScaffoldStages[0]!.samplePrompt}
                 </h4>
-                <div className="p-3 rounded bg-neutral-50 dark:bg-(--hub-panel-2) border border-neutral-200 dark:border-(--hub-border) text-xs font-mono text-secondary">
+                <div className="panel-inset p-3 text-xs font-mono text-secondary">
                   Target Answer: {scenario.defaultScaffoldStages[0]!.solutionKey}
                 </div>
 
@@ -984,7 +981,7 @@ export function CognitiveLoadStudio() {
                     </span>
                   </button>
                   <button className="p-2 rounded bg-indigo-50 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-900 text-center hover:bg-indigo-100 transition-colors">
-                    <span className="block text-[10px] text-indigo-600 dark:text-indigo-400 font-semibold">
+                    <span className="block text-[10px] text-ac-text dark:text-indigo-400 font-semibold">
                       Good (3)
                     </span>
                     <span className="text-xs font-bold font-mono text-strong">

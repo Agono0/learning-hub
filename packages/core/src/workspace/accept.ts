@@ -1,0 +1,133 @@
+/**
+ * Accepting an invitation (INV-002, spec 15.14).
+ *
+ * Opening a valid invite leads to a screen that states the workspace, the
+ * role and the inviter BEFORE the person commits (rule 1), then joins them:
+ * an existing account with the invited address joins on one confirmation
+ * and no new account is created (rule 2); a new account is created with the
+ * invited address as its verified address (rule 3), and accepting itself
+ * verifies the address (rule 4) — the invite went there, so completing it
+ * proves control.
+ *
+ * The seat counts from ACCEPTANCE, not from the invite (rule 5, ENT-004
+ * rule 4): the member row the repo writes at acceptance is what the seat
+ * counter sees.
+ *
+ * Refusal paths this module decides:
+ *
+ * - a second use of the same token grants nothing and says who joined
+ *   (INV-001 rule 2);
+ * - a token opened while signed in as a DIFFERENT address is refused with
+ *   the invited address masked (INV-001 rule 3);
+ * - a workspace deleted between invite and acceptance creates nothing and
+ *   says so plainly (rule 7);
+ * - a person already in the workspace under a different address gets no
+ *   second membership (rule 8).
+ *
+ * The expiry pauses while the sign-up form is open (rule 3): the accept
+ * handler calls {@link planSignupExpiryPause} when the form opens, up to a
+ * stated window, so a slow reader is not raced by the clock.
+ */
+
+import { maskAddress } from './invite'
+
+/** The expiry pause while a sign-up form is open (rule 3). */
+export const SIGNUP_EXPIRY_PAUSE_HOURS = 1
+
+export interface InviteForAccept {
+  id: string
+  workspaceId: string
+  email: string
+  role: string
+  expiresAt: string
+  acceptedAt: string | null
+  acceptedBy: string | null
+  revokedAt: string | null
+  inviterName: string
+  workspaceName: string
+  workspaceDeleted: boolean
+}
+
+/** What the accept screen states before the person commits (rule 1). */
+export interface AcceptPreview {
+  workspaceName: string
+  role: string
+  inviterName: string
+  expiresAt: string
+}
+
+export type AcceptDecision =
+  | {
+      ok: true
+      outcome: 'joined-existing-account' | 'joined-new-account'
+      member: { workspaceId: string; email: string; role: string }
+      audit: { action: 'member.joined' }
+    }
+  | { ok: false; reason: string; alreadyJoinedBy?: string }
+
+/**
+ * Decide an acceptance. `signedInEmail` is the session's address, or null
+ * when the person has no session (the new-account path).
+ */
+export function decideInviteAccept(input: {
+  invite: InviteForAccept
+  signedInEmail: string | null
+  now: string
+  alreadyMemberUnderAnotherAddress: boolean
+}): AcceptDecision {
+  const invite = input.invite
+  if (invite.workspaceDeleted) {
+    return { ok: false, reason: 'this workspace no longer exists; the invite cannot be used' }
+  }
+  if (invite.revokedAt) {
+    return { ok: false, reason: 'this invite was revoked by the workspace' }
+  }
+  if (invite.acceptedAt) {
+    return {
+      ok: false,
+      reason: `this invite was already used${invite.acceptedBy ? `; ${maskAddress(invite.acceptedBy)} joined with it` : ''}`,
+      alreadyJoinedBy: invite.acceptedBy ?? undefined,
+    }
+  }
+  if (Date.parse(input.now) > Date.parse(invite.expiresAt)) {
+    return { ok: false, reason: 'this invite has expired; ask the workspace for a new one' }
+  }
+  if (input.signedInEmail && input.signedInEmail.toLowerCase() !== invite.email.toLowerCase()) {
+    return {
+      ok: false,
+      reason: `this invite is for ${maskAddress(invite.email)}; sign in with that address to accept it`,
+    }
+  }
+  if (input.alreadyMemberUnderAnotherAddress) {
+    return { ok: false, reason: 'you are already a member of this workspace under another address' }
+  }
+  const outcome = input.signedInEmail ? 'joined-existing-account' : 'joined-new-account'
+  return {
+    ok: true,
+    outcome,
+    member: { workspaceId: invite.workspaceId, email: invite.email, role: invite.role },
+    audit: { action: 'member.joined' },
+  }
+}
+
+/** The preview the accept screen shows (rule 1); nothing about content. */
+export function inviteAcceptPreview(invite: InviteForAccept): AcceptPreview {
+  return {
+    workspaceName: invite.workspaceName,
+    role: invite.role,
+    inviterName: invite.inviterName,
+    expiresAt: invite.expiresAt,
+  }
+}
+
+/**
+ * The sign-up expiry pause (rule 3): from the moment the form opens, the
+ * invite cannot expire for up to {@link SIGNUP_EXPIRY_PAUSE_HOURS}, so a
+ * person completing sign-up is not raced by the clock. Returns the paused
+ * expiry to store on the invite row.
+ */
+export function planSignupExpiryPause(invite: InviteForAccept, now: string): string {
+  const paused = Date.parse(now) + SIGNUP_EXPIRY_PAUSE_HOURS * 60 * 60 * 1000
+  const original = Date.parse(invite.expiresAt)
+  return new Date(Math.max(paused, original)).toISOString()
+}

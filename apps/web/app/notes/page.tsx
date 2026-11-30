@@ -7,7 +7,7 @@ import React from 'react'
  * fields), backlinks panel, and the bullets list with "→ card" buttons that
  * cards service contract: POST /api/cards/bullet {noteId,bulletId,content,deckId,format}.
  */
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Bold, FileText, Heading, Link2, List, Pickaxe, Save } from 'lucide-react'
 // subpath import (NOT the barrel) — keeps the client bundle free of the AI/db graph
@@ -28,6 +28,9 @@ import {
 import { CardMinerSheet } from '@/components/CardMinerSheet'
 import { queryKeys } from '@/lib/query-keys'
 import { ClayIn, Reveal, Stagger, StaggerItem } from '@/lib/motion'
+import { useNoteEditorSession } from '@/lib/use-note-editor-session'
+import { UnsavedNoteDialog } from '@/components/notes/UnsavedNoteDialog'
+import type { NoteDestination } from '@/lib/note-editor-session'
 
 interface Note {
   id: number
@@ -64,9 +67,20 @@ export default function NotesPage() {
     queryFn: () => apiGet<{ notes: Note[] }>('/api/notes'),
   })
   const [activeId, setActiveId] = useState<number | null>(null)
+  // /notes?noteId=N opens that note (quick switcher and page links land here).
+  useEffect(() => {
+    const raw = new URLSearchParams(window.location.search).get('noteId')
+    const id = raw && /^\d{1,12}$/.test(raw) ? Number(raw) : null
+    if (id) setActiveId(id)
+  }, [])
   const active = list?.notes.find((n) => n.id === activeId) ?? null
 
-  const { data: detail, isPending: detailPending } = useQuery<{
+  const {
+    data: detail,
+    isPending: detailPending,
+    isError: detailFailed,
+    refetch: refetchDetail,
+  } = useQuery<{
     note: Note
     bullets: Bullet[]
     backlinks: Backlink[]
@@ -77,49 +91,69 @@ export default function NotesPage() {
     enabled: Boolean(activeId),
   })
 
-  const [title, setTitle] = useState('')
-  const [content, setContent] = useState('')
-  const [supertag, setSupertag] = useState<SupertagKey | ''>('')
-  // card miner: null = closed; string = the text to mine ('' = paste area)
+  // No storage-backed drafts: the session lives only while this page is mounted.
   const [mineText, setMineText] = useState<string | null>(null)
-  const [fields, setFields] = useState<Record<string, string>>({})
-  // S6: deletion is destructive — the toolbar button only arms this dialog.
-  const [confirmDelete, setConfirmDelete] = useState(false)
-
-  useEffect(() => {
-    if (!detail) return
-    setTitle(detail.note.title)
-    setContent(detail.note.content)
-    setSupertag((detail.note.supertag as SupertagKey) ?? '')
-    setFields(detail.note.fields ?? {})
-  }, [detail])
-
+  const [deleteId, setDeleteId] = useState<number | null>(null)
+  const titleInput = useRef<HTMLInputElement>(null)
+  const selectNote = (id: number | null) => {
+    editor.select(id)
+    setActiveId(id)
+    setDeleteId(null)
+  }
   const createNote = useMutation({
     mutationFn: () => apiSend<{ note: Note }>('/api/notes', 'POST', { title: 'Untitled note' }),
-    onSuccess: (r) => {
+    onSuccess: (result) => {
       void qc.invalidateQueries({ queryKey: queryKeys.notes })
-      setActiveId(r.note.id)
+      selectNote(result.note.id)
     },
   })
-
-  const saveNote = useMutation({
-    mutationFn: () =>
-      apiSend(`/api/notes/${activeId}`, 'PATCH', {
-        title,
-        content,
-        supertag: supertag || null,
-        fields,
-      }),
-    onSuccess: () => {
+  const navigate = (destination: NoteDestination) => {
+    if (destination.kind === 'new') {
+      selectNote(null)
+      createNote.mutate()
+    } else selectNote(destination.id)
+  }
+  const editor = useNoteEditorSession({
+    navigate,
+    save: async (snapshot) => {
+      await apiSend(`/api/notes/${snapshot.noteId}`, 'PATCH', snapshot.values)
       void qc.invalidateQueries({ queryKey: queryKeys.notes })
-      void qc.invalidateQueries({ queryKey: ['note', activeId] })
+      void qc.invalidateQueries({ queryKey: ['note', snapshot.noteId] })
     },
   })
+  const { title, content, fields } = editor.state.values
+  const supertag = (editor.state.values.supertag ?? '') as SupertagKey | ''
+  const setTitle = (value: string) => editor.edit({ title: value })
+  const setContent = (value: string | ((current: string) => string)) =>
+    editor.edit({
+      content: typeof value === 'function' ? value(editor.state.values.content) : value,
+    })
+  const setSupertag = (value: SupertagKey) => editor.edit({ supertag: value })
+  const setFields = (value: (current: Record<string, string>) => Record<string, string>) =>
+    editor.edit({ fields: value(editor.state.values.fields) })
+  useEffect(() => {
+    if (!detail || detail.note.id !== activeId) return
+    editor.dispatch({
+      type: 'detail',
+      id: detail.note.id,
+      values: {
+        title: detail.note.title,
+        content: detail.note.content,
+        supertag: detail.note.supertag,
+        fields: detail.note.fields ?? {},
+      },
+    })
+    // Session identity is stable in dispatch; only new detail data should load.
+  }, [detail, activeId])
+  useEffect(() => {
+    if (editor.state.baseline) titleInput.current?.focus()
+  }, [activeId, !!editor.state.baseline])
 
   const deleteNote = useMutation({
     mutationFn: (id: number) => apiSend(`/api/notes/${id}`, 'DELETE'),
-    onSuccess: () => {
-      setActiveId(null)
+    onSuccess: (_result, id) => {
+      editor.clearIfSelected(id)
+      setActiveId((current) => (current === id ? null : current))
       void qc.invalidateQueries({ queryKey: queryKeys.notes })
     },
   })
@@ -170,7 +204,11 @@ export default function NotesPage() {
       <Reveal>
         <div className="grid gap-4 lg:grid-cols-[240px_1fr_220px]">
           <aside className="space-y-2">
-            <button className="btn w-full" onClick={() => createNote.mutate()}>
+            <button
+              className="btn w-full"
+              disabled={createNote.isPending}
+              onClick={() => editor.requestNavigation({ kind: 'new' })}
+            >
               New note
             </button>
             {listFailed ? (
@@ -194,8 +232,9 @@ export default function NotesPage() {
                 {(list?.notes ?? []).map((n, i) => (
                   <StaggerItem key={n.id} index={i}>
                     <button
-                      className={`w-full rounded-lg px-2 py-1.5 text-left text-sm [@media(pointer:coarse)]:min-h-11 ${activeId === n.id ? 'bg-indigo-600/10 font-medium text-indigo-600 dark:text-indigo-300' : 'hover:bg-neutral-100 dark:hover:bg-(--hub-panel-2)'}`}
-                      onClick={() => setActiveId(n.id)}
+                      className={`w-full rounded-lg px-2 py-1.5 text-left text-sm [@media(pointer:coarse)]:min-h-11 ${activeId === n.id ? 'bg-indigo-600/10 font-medium text-ac-text dark:text-indigo-300' : 'hover:bg-neutral-100 dark:hover:bg-(--hub-panel-2)'}`}
+                      disabled={createNote.isPending}
+                      onClick={() => editor.requestNavigation({ kind: 'note', id: n.id })}
                     >
                       {n.title}
                     </button>
@@ -210,7 +249,20 @@ export default function NotesPage() {
               <EmptyState icon={<FileText className="h-8 w-8" />} title="No note selected">
                 Pick a note from the list, or create a new one.
               </EmptyState>
-            ) : detailPending ? (
+            ) : detailFailed ? (
+              <Callout tone="danger" title="Could not load this note">
+                <p>The saved note could not be loaded. Unsaved edits, if any, stay in this page.</p>
+                <button className="btn-ghost" onClick={() => void refetchDetail()}>
+                  Retry note
+                </button>
+                <button
+                  className="btn-ghost"
+                  onClick={() => editor.requestNavigation({ kind: 'new' })}
+                >
+                  Create another note
+                </button>
+              </Callout>
+            ) : detailPending || !editor.state.baseline || editor.state.noteId !== activeId ? (
               <div className="panel space-y-3" aria-hidden="true">
                 <Skeleton className="h-8 w-1/2" />
                 <Skeleton className="h-10 w-full" />
@@ -219,7 +271,38 @@ export default function NotesPage() {
             ) : (
               <>
                 <div className="panel space-y-3">
+                  <p role="status" aria-live="polite">
+                    {editor.state.saving
+                      ? 'Saving…'
+                      : editor.dirty
+                        ? 'Unsaved changes'
+                        : editor.state.saved
+                          ? 'Saved'
+                          : 'No unsaved changes'}
+                  </p>
+                  {editor.state.error && (
+                    <p role="alert">
+                      Save failed: {editor.state.error}. Your edits are still here. Use Save to
+                      retry.
+                    </p>
+                  )}
+                  {editor.state.remote && (
+                    <div className="rounded-lg border border-amber-500 p-3">
+                      <p>
+                        Newer saved content was loaded in the background. Your unsaved edits were
+                        kept. Saving will overwrite the saved note without a server revision check.
+                      </p>
+                      <button
+                        className="btn-ghost"
+                        onClick={() => editor.dispatch({ type: 'reload' })}
+                      >
+                        Discard edits and load saved content
+                      </button>
+                    </div>
+                  )}
                   <input
+                    ref={titleInput}
+                    aria-label="Note title"
                     className="input text-lg font-semibold"
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
@@ -248,6 +331,7 @@ export default function NotesPage() {
                     </IconButton>
                     <select
                       className="input ml-auto w-40 text-xs"
+                      aria-label="Note supertag"
                       value={supertag}
                       onChange={(e) =>
                         e.target.value && applySupertag(e.target.value as SupertagKey)
@@ -262,19 +346,21 @@ export default function NotesPage() {
                     </select>
                     <button
                       className="btn"
-                      onClick={() => saveNote.mutate()}
-                      disabled={saveNote.isPending}
+                      onClick={() => void editor.saveNow()}
+                      disabled={!!editor.state.saving}
                     >
                       <Save className="h-4 w-4" /> Save
                     </button>
                     <button
                       className="btn-ghost text-xs text-danger-text"
-                      onClick={() => setConfirmDelete(true)}
+                      disabled={!!editor.state.saving}
+                      onClick={() => setDeleteId(activeId)}
                     >
                       Delete
                     </button>
                   </div>
                   <textarea
+                    aria-label="Note content"
                     className="input min-h-[40vh] font-mono text-sm"
                     value={content}
                     onChange={(e) => setContent(e.target.value)}
@@ -292,6 +378,7 @@ export default function NotesPage() {
                           <span className="w-28 shrink-0 text-xs text-tertiary">{field}</span>
                           <input
                             className="input text-sm"
+                            aria-label={`Note field ${field}`}
                             placeholder={placeholder}
                             value={fields[field] ?? ''}
                             onChange={(e) => setFields((f) => ({ ...f, [field]: e.target.value }))}
@@ -345,7 +432,8 @@ export default function NotesPage() {
                 <button
                   key={b.fromNoteId}
                   className="block w-full rounded px-1 py-0.5 text-left text-xs text-indigo-400 hover:underline [@media(pointer:coarse)]:min-h-11"
-                  onClick={() => setActiveId(b.fromNoteId)}
+                  disabled={createNote.isPending}
+                  onClick={() => editor.requestNavigation({ kind: 'note', id: b.fromNoteId })}
                 >
                   {b.fromTitle} <span className="text-tertiary">({b.type})</span>
                 </button>
@@ -368,8 +456,22 @@ export default function NotesPage() {
           />
         </div>
       </Reveal>
+      {createNote.isError && <p role="alert">Could not create note. Try New note again.</p>}
+      <UnsavedNoteDialog
+        open={editor.state.pending !== null}
+        saving={!!editor.state.saving}
+        error={editor.state.error}
+        onKeep={() => editor.dispatch({ type: 'cancel' })}
+        onSave={() => void editor.saveNow(true)}
+        onDiscard={editor.discardAndContinue}
+      />
       {/* S6: destructive confirm — the DELETE request only fires from here. */}
-      <AlertDialog open={confirmDelete} onOpenChange={setConfirmDelete}>
+      <AlertDialog
+        open={deleteId !== null}
+        onOpenChange={(open) => {
+          if (!open) setDeleteId(null)
+        }}
+      >
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Delete note?</AlertDialogTitle>
@@ -383,7 +485,7 @@ export default function NotesPage() {
             <AlertDialogAction
               variant="destructive"
               onClick={() => {
-                if (activeId) deleteNote.mutate(activeId)
+                if (deleteId !== null) deleteNote.mutate(deleteId)
               }}
             >
               Delete note

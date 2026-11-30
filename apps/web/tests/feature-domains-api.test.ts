@@ -411,5 +411,19 @@ describe('Feature Domains Handlers Integration', () => {
       expect(typeof data.xpTotal).toBe('number')
       expect(Array.isArray(data.openLoops)).toBe(true)
     })
+
+    it('GET /api/dashboard marks an exam dated today as today', async () => {
+      const { dayKey } = await import('@learning-hub/core')
+      const todayKey = dayKey(new Date())
+      M.db.db.insert(M.db.examDates).values({ title: 'Final', date: todayKey }).returning().get()
+      try {
+        const res = await M.dashboard.GET(new Request('http://localhost/api/dashboard'))
+        expect(res.status).toBe(200)
+        const data = (await res.json()) as { agenda: Array<{ kind: string; detail?: string }> }
+        expect(data.agenda.find((i) => i.kind === 'exam')?.detail).toBe('today')
+      } finally {
+        M.db.db.delete(M.db.examDates).run()
+      }
+    })
   })
 })

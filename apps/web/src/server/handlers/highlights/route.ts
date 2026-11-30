@@ -1,0 +1,19 @@
+/**
+ * GET /api/highlights?states=new,kept&card=linked|unlinked&from=YYYY-MM-DD&to=YYYY-MM-DD&sourceId=n
+ * All highlights joined with their source, filtered, with a count per filter option (ANN-005).
+ * Read-only. Bulk edits live in /api/highlights/bulk.
+ */
+import { countAnnotations, filterAnnotations } from '@learning-hub/core'
+import { listAnnotations } from '@learning-hub/db'
+import { withRoute } from '@/lib/api'
+import { filterFromUrl } from './query'
+
+export const GET = withRoute(async (req: Request) => {
+  const filter = filterFromUrl(new URL(req.url))
+  const all = listAnnotations()
+  return Response.json({
+    highlights: filterAnnotations(all, filter),
+    counts: countAnnotations(all, filter),
+    total: all.length,
+  })
+})

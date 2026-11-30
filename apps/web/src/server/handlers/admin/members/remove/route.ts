@@ -1,0 +1,22 @@
+/**
+ * POST /api/admin/members/remove — remove a member with an explicit branch
+ * for their private pages (ADX-003, spec 15.4): transfer to a named
+ * recipient, archive to the workspace archive, or delete. No branch is
+ * preselected (rule 1); the seat frees at removal (ENT-004 rule 6).
+ */
+import { z } from 'zod'
+import { removeMember } from '@learning-hub/db'
+import { readJson, withRoute } from '@/lib/api'
+
+const bodySchema = z.object({
+  workspaceId: z.string().trim().min(1).max(200),
+  actorId: z.string().trim().min(1).max(200),
+  memberId: z.string().trim().min(1).max(200),
+  branch: z.enum(['transfer', 'archive', 'delete']).nullable(),
+  transferRecipientId: z.string().trim().min(1).max(200).optional(),
+})
+
+export const POST = withRoute(async (req: Request) => {
+  const body = await readJson(req, bodySchema)
+  return Response.json(removeMember(body))
+})

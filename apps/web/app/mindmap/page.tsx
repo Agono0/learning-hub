@@ -280,13 +280,13 @@ export default function MindmapPage() {
       </div>
 
       <div ref={modeToggleRef} className="flex items-center justify-end">
-        <div className="flex items-center gap-1 rounded-xl border border-(--hub-border) bg-(--hub-panel-2) p-1 text-xs">
+        <div className="flex items-center gap-1 rounded-xl border border-(--glass-border) bg-(--hub-panel-2) p-1 text-xs">
           <button
             type="button"
             onClick={() => setStudioMode('studio')}
             className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-semibold transition-colors [@media(pointer:coarse)]:min-h-11 ${
               studioMode === 'studio'
-                ? 'bg-hub-accent/10 text-hub-accent ring-2 ring-(--ac-strong)'
+                ? 'bg-hub-accent/10 text-ac-text ring-2 ring-(--ac-strong)'
                 : 'text-faint hover:text-body'
             }`}
           >
@@ -298,7 +298,7 @@ export default function MindmapPage() {
             onClick={() => setStudioMode('classic')}
             className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-semibold transition-colors [@media(pointer:coarse)]:min-h-11 ${
               studioMode === 'classic'
-                ? 'bg-hub-accent/10 text-hub-accent ring-2 ring-(--ac-strong)'
+                ? 'bg-hub-accent/10 text-ac-text ring-2 ring-(--ac-strong)'
                 : 'text-faint hover:text-body'
             }`}
           >
@@ -310,7 +310,7 @@ export default function MindmapPage() {
 
       {studioMode === 'studio' ? (
         <div className="space-y-4">
-          <div className="flex items-center justify-between gap-4 rounded-xl border border-(--hub-border) bg-(--hub-panel-2) px-4 py-2.5">
+          <div className="flex items-center justify-between gap-4 rounded-xl border border-(--glass-border) bg-(--hub-panel-2) px-4 py-2.5">
             <div className="flex items-center gap-3">
               <span className="text-xs font-semibold uppercase tracking-wider text-faint">
                 Selected Map:
@@ -323,7 +323,7 @@ export default function MindmapPage() {
                   if (map) handleSelectMindmap(map)
                   else handleNew()
                 }}
-                className="rounded-lg border border-(--hub-border) bg-(--hub-panel-2) px-3 py-1.5 text-xs text-secondary"
+                className="rounded-lg border border-(--glass-border) bg-(--hub-panel-2) px-3 py-1.5 text-xs text-secondary"
               >
                 <option value="">(New Draft Map)</option>
                 {mindmapsData?.mindmaps?.map((m) => (
@@ -448,7 +448,7 @@ export default function MindmapPage() {
                     onClick={() => setViewMode('visual')}
                     className={`flex items-center gap-1.5 rounded px-2.5 py-1 transition-colors [@media(pointer:coarse)]:min-h-11 ${
                       viewMode === 'visual'
-                        ? 'bg-hub-accent/10 text-hub-accent ring-2 ring-(--ac-strong) font-medium'
+                        ? 'bg-hub-accent/10 text-ac-text ring-2 ring-(--ac-strong) font-medium'
                         : 'text-faint hover:text-body'
                     }`}
                   >
@@ -460,7 +460,7 @@ export default function MindmapPage() {
                     onClick={() => setViewMode('outline')}
                     className={`flex items-center gap-1.5 rounded px-2.5 py-1 transition-colors [@media(pointer:coarse)]:min-h-11 ${
                       viewMode === 'outline'
-                        ? 'bg-hub-accent/10 text-hub-accent ring-2 ring-(--ac-strong) font-medium'
+                        ? 'bg-hub-accent/10 text-ac-text ring-2 ring-(--ac-strong) font-medium'
                         : 'text-faint hover:text-body'
                     }`}
                   >
@@ -486,7 +486,7 @@ export default function MindmapPage() {
                 /* The graph canvas is a deliberately dark, isolated surface
                    (SVG node fills/text are hardcoded for dark bg) — scoping
                    the `dark` class keeps token-based children correct. */
-                <div className="dark relative h-[540px] w-full overflow-hidden rounded-xl border border-(--hub-border) bg-[#0e0e11]">
+                <div className="dark relative h-[540px] w-full overflow-hidden rounded-xl border border-(--glass-border) bg-[#0e0e11]">
                   <svg className="h-full w-full" viewBox="0 0 1000 800">
                     {/* Connecting Bezier Edges */}
                     {mindmap.edges?.map((edge) => {
@@ -554,7 +554,7 @@ export default function MindmapPage() {
                     })}
                   </svg>
 
-                  <div className="absolute bottom-3 right-3 rounded bg-(--hub-panel-2) px-2.5 py-1 text-xs text-tertiary border border-(--hub-border)">
+                  <div className="absolute bottom-3 right-3 rounded bg-(--hub-panel-2) px-2.5 py-1 text-xs text-tertiary border border-(--glass-border)">
                     {mindmap.nodes.length} nodes · Radial layout
                   </div>
                 </div>

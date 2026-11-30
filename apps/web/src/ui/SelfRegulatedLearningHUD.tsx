@@ -93,7 +93,7 @@ export function SelfRegulatedLearningHUD({
             <Badge tone={tierInfo.tone}>{tierInfo.label}</Badge>
           </div>
           <h3 className="text-sm font-bold text-strong flex items-center gap-1.5">
-            <Target className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+            <Target className="h-4 w-4 text-ac-text dark:text-indigo-400" />
             Task: {challengeTitle}
           </h3>
         </div>
@@ -161,7 +161,7 @@ export function SelfRegulatedLearningHUD({
       {/* 4 Core Quantitative Gauges */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
         {/* Metric 1: Cyclical Maturity Index */}
-        <div className="rounded-xl border border-neutral-200/80 dark:border-(--hub-border)/80 bg-neutral-50 dark:bg-(--hub-panel-2) p-3.5 space-y-2">
+        <div className="panel-inset p-3.5 space-y-2">
           <div className="flex items-center justify-between text-secondary">
             <span className="font-semibold text-strong flex items-center gap-1.5">
               <Gauge className="h-3.5 w-3.5 text-ac-text" />
@@ -178,7 +178,7 @@ export function SelfRegulatedLearningHUD({
         </div>
 
         {/* Metric 2: Forethought Quality */}
-        <div className="rounded-xl border border-neutral-200/80 dark:border-(--hub-border)/80 bg-neutral-50 dark:bg-(--hub-panel-2) p-3.5 space-y-2">
+        <div className="panel-inset p-3.5 space-y-2">
           <div className="flex items-center justify-between text-secondary">
             <span className="font-semibold text-strong flex items-center gap-1.5">
               <Compass className="h-3.5 w-3.5 text-status-info-text" />
@@ -195,7 +195,7 @@ export function SelfRegulatedLearningHUD({
         </div>
 
         {/* Metric 3: Volitional Control Efficiency */}
-        <div className="rounded-xl border border-neutral-200/80 dark:border-(--hub-border)/80 bg-neutral-50 dark:bg-(--hub-panel-2) p-3.5 space-y-2">
+        <div className="panel-inset p-3.5 space-y-2">
           <div className="flex items-center justify-between text-secondary">
             <span className="font-semibold text-strong flex items-center gap-1.5">
               <Flame className="h-3.5 w-3.5 text-status-warning-text" />
@@ -212,7 +212,7 @@ export function SelfRegulatedLearningHUD({
         </div>
 
         {/* Metric 4: Attributional Resilience */}
-        <div className="rounded-xl border border-neutral-200/80 dark:border-(--hub-border)/80 bg-neutral-50 dark:bg-(--hub-panel-2) p-3.5 space-y-2">
+        <div className="panel-inset p-3.5 space-y-2">
           <div className="flex items-center justify-between text-secondary">
             <span className="font-semibold text-strong flex items-center gap-1.5">
               <Shield className="h-3.5 w-3.5 text-status-success-text" />

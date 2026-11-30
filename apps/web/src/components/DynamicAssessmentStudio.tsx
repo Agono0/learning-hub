@@ -155,7 +155,7 @@ export function DynamicAssessmentStudio() {
   return (
     <div className="flex flex-col gap-6 w-full">
       {/* 1. Multidisciplinary Scenario Selector */}
-      <Panel className="p-4 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-3">
+      <Panel className="p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-200 dark:border-(--hub-border) pb-2.5">
           <div className="flex items-center gap-2">
             <BookOpen className="w-4 h-4 text-ac-text" />
@@ -185,7 +185,7 @@ export function DynamicAssessmentStudio() {
                     : 'border-neutral-200 dark:border-(--hub-border) hover:bg-neutral-50 dark:hover:bg-(--hub-panel-2) text-secondary'
                 }`}
               >
-                <span className="text-[10px] font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 truncate w-full">
+                <span className="text-[10px] font-semibold uppercase tracking-wider text-ac-text dark:text-indigo-400 truncate w-full">
                   {sc.domain.split('&')[0]}
                 </span>
                 <span className="text-xs font-bold text-strong truncate w-full mt-0.5">
@@ -235,7 +235,7 @@ export function DynamicAssessmentStudio() {
       {activeTab === 'sandwich_workbench' && (
         <div className="space-y-6">
           {/* Step Progress Pill Indicator */}
-          <div className="flex items-center justify-between p-3 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel)">
+          <div className="panel-inset flex items-center justify-between p-3">
             <div className="flex items-center gap-2 sm:gap-4 overflow-x-auto">
               <button
                 type="button"
@@ -308,7 +308,7 @@ export function DynamicAssessmentStudio() {
 
           {/* PHASE 1: PRE-TEST (ADL) */}
           {activeStep === 'pre_test' && (
-            <Panel className="p-6 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-5">
+            <Panel className="p-6 space-y-5">
               <div className="flex items-center justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-3">
                 <div className="space-y-0.5">
                   <div className="flex items-center gap-2">
@@ -325,7 +325,7 @@ export function DynamicAssessmentStudio() {
                 </div>
               </div>
 
-              <div className="p-3.5 rounded-lg bg-neutral-50 dark:bg-(--hub-panel-2) border border-neutral-200 dark:border-(--hub-border) text-xs text-secondary leading-relaxed">
+              <div className="panel-inset p-3.5 text-xs text-secondary leading-relaxed">
                 <strong className="text-strong block mb-1">Context:</strong>
                 {scenario.preTestProblem.context}
               </div>
@@ -408,7 +408,7 @@ export function DynamicAssessmentStudio() {
               </div>
 
               {preTestSubmitted && (
-                <div className="p-4 rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-neutral-50/50 dark:bg-(--hub-panel-2)/40 text-xs space-y-1.5">
+                <div className="panel-inset p-4 text-xs space-y-1.5">
                   <span className="font-bold text-strong block">Structural Concept Analysis:</span>
                   <p className="text-secondary leading-relaxed">
                     {scenario.preTestProblem.explanation}
@@ -421,7 +421,7 @@ export function DynamicAssessmentStudio() {
           {/* PHASE 2: MEDIATED PROBLEM & GRADUATED PROMPTS */}
           {activeStep === 'mediated' && (
             <div className="space-y-6">
-              <Panel className="p-6 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-5">
+              <Panel className="p-6 space-y-5">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-200 dark:border-(--hub-border) pb-3">
                   <div className="space-y-0.5">
                     <div className="flex items-center gap-2">
@@ -441,7 +441,7 @@ export function DynamicAssessmentStudio() {
                     variant="secondary"
                     disabled={currentPromptTier >= 5 || mediatedSubmitted}
                     onClick={handleRevealNextPrompt}
-                    className="flex items-center gap-1.5 border-indigo-500/30 text-indigo-600 dark:text-indigo-400 text-xs px-2.5 py-1"
+                    className="flex items-center gap-1.5 border-indigo-500/30 text-ac-text dark:text-indigo-400 text-xs px-2.5 py-1"
                   >
                     <Lightbulb className="w-3.5 h-3.5 text-status-warning-text" />
                     <span>
@@ -452,7 +452,7 @@ export function DynamicAssessmentStudio() {
                   </Button>
                 </div>
 
-                <div className="p-3.5 rounded-lg bg-neutral-50 dark:bg-(--hub-panel-2) border border-neutral-200 dark:border-(--hub-border) text-xs text-secondary leading-relaxed">
+                <div className="panel-inset p-3.5 text-xs text-secondary leading-relaxed">
                   <strong className="text-strong block mb-1">Context:</strong>
                   {scenario.mediatedProblem.context}
                 </div>
@@ -476,7 +476,7 @@ export function DynamicAssessmentStudio() {
                           className="p-3.5 rounded-lg border border-indigo-500/20 bg-indigo-50/20 dark:bg-indigo-950/10 space-y-1.5 text-xs"
                         >
                           <div className="flex items-center justify-between">
-                            <span className="font-bold text-indigo-600 dark:text-indigo-400 flex items-center gap-1.5">
+                            <span className="font-bold text-ac-text dark:text-indigo-400 flex items-center gap-1.5">
                               <span className="w-4 h-4 rounded-full bg-indigo-500 text-white text-[10px] flex items-center justify-center font-mono">
                                 {prompt.tierLevel}
                               </span>
@@ -569,7 +569,7 @@ export function DynamicAssessmentStudio() {
 
           {/* PHASE 3: POST-TEST (PDL) */}
           {activeStep === 'post_test' && (
-            <Panel className="p-6 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-5">
+            <Panel className="p-6 space-y-5">
               <div className="flex items-center justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-3">
                 <div className="space-y-0.5">
                   <div className="flex items-center gap-2">
@@ -586,7 +586,7 @@ export function DynamicAssessmentStudio() {
                 </div>
               </div>
 
-              <div className="p-3.5 rounded-lg bg-neutral-50 dark:bg-(--hub-panel-2) border border-neutral-200 dark:border-(--hub-border) text-xs text-secondary leading-relaxed">
+              <div className="panel-inset p-3.5 text-xs text-secondary leading-relaxed">
                 <strong className="text-strong block mb-1">Context:</strong>
                 {scenario.postTestProblem.context}
               </div>
@@ -661,7 +661,7 @@ export function DynamicAssessmentStudio() {
               </div>
 
               {postTestSubmitted && (
-                <div className="p-4 rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-neutral-50/50 dark:bg-(--hub-panel-2)/40 text-xs space-y-1.5">
+                <div className="panel-inset p-4 text-xs space-y-1.5">
                   <span className="font-bold text-strong block">
                     Comprehensive Post-Test Explanation:
                   </span>
@@ -680,7 +680,7 @@ export function DynamicAssessmentStudio() {
       {/* ========================================================================= */}
       {activeTab === 'zpd_radar' && (
         <div className="space-y-6">
-          <Panel className="p-6 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-6">
+          <Panel className="p-6 space-y-6">
             <div className="border-b border-neutral-200 dark:border-(--hub-border) pb-3">
               <h3 className="text-base font-bold text-strong">
                 Vygotskian Zone of Proximal Development Radar
@@ -859,8 +859,8 @@ export function DynamicAssessmentStudio() {
 
             {/* Feuerstein Mediated Learning Criteria Accordion */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
-              <div className="p-4 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-neutral-50/50 dark:bg-(--hub-panel-2)/30 space-y-1.5 text-xs">
-                <span className="font-bold text-indigo-600 dark:text-indigo-400 block">
+              <div className="panel-inset p-4 space-y-1.5 text-xs">
+                <span className="font-bold text-ac-text dark:text-indigo-400 block">
                   1. Intentionality & Reciprocity
                 </span>
                 <p className="text-secondary leading-relaxed">
@@ -869,8 +869,8 @@ export function DynamicAssessmentStudio() {
                 </p>
               </div>
 
-              <div className="p-4 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-neutral-50/50 dark:bg-(--hub-panel-2)/30 space-y-1.5 text-xs">
-                <span className="font-bold text-indigo-600 dark:text-indigo-400 block">
+              <div className="panel-inset p-4 space-y-1.5 text-xs">
+                <span className="font-bold text-ac-text dark:text-indigo-400 block">
                   2. Meaning Transcendence
                 </span>
                 <p className="text-secondary leading-relaxed">
@@ -879,8 +879,8 @@ export function DynamicAssessmentStudio() {
                 </p>
               </div>
 
-              <div className="p-4 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-neutral-50/50 dark:bg-(--hub-panel-2)/30 space-y-1.5 text-xs">
-                <span className="font-bold text-indigo-600 dark:text-indigo-400 block">
+              <div className="panel-inset p-4 space-y-1.5 text-xs">
+                <span className="font-bold text-ac-text dark:text-indigo-400 block">
                   3. Mediation of Competence
                 </span>
                 <p className="text-secondary leading-relaxed">
@@ -898,7 +898,7 @@ export function DynamicAssessmentStudio() {
       {/* ========================================================================= */}
       {activeTab === 'transfer_crucible' && (
         <div className="space-y-6">
-          <Panel className="p-6 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-6">
+          <Panel className="p-6 space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-200 dark:border-(--hub-border) pb-3">
               <div>
                 <h3 className="text-base font-bold text-strong">
@@ -930,10 +930,7 @@ export function DynamicAssessmentStudio() {
                 }
 
                 return (
-                  <div
-                    key={probe.id}
-                    className="p-5 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-neutral-50/40 dark:bg-(--hub-panel-2)/20 space-y-4"
-                  >
+                  <div key={probe.id} className="panel-inset p-5 space-y-4">
                     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-200 dark:border-(--hub-border) pb-2.5">
                       <div className="flex items-center gap-2">
                         <Badge tone={distanceBadge[probe.distance].tone} className="text-[10px]">
@@ -966,7 +963,7 @@ export function DynamicAssessmentStudio() {
                         {probe.surfaceContext}
                       </div>
                       <div>
-                        <strong className="text-indigo-600 dark:text-indigo-400">
+                        <strong className="text-ac-text dark:text-indigo-400">
                           Isomorphic Relational Principle:
                         </strong>{' '}
                         {probe.isomorphicPrinciple}
@@ -1025,7 +1022,7 @@ export function DynamicAssessmentStudio() {
                         Verify Transfer Solution
                       </Button>
                     ) : (
-                      <div className="p-3 rounded-lg bg-neutral-100 dark:bg-(--hub-panel-2) text-xs text-secondary leading-relaxed border border-neutral-200 dark:border-(--hub-border)">
+                      <div className="panel-inset p-3 text-xs text-secondary leading-relaxed">
                         <strong className="text-strong block mb-0.5">Transfer Resolution:</strong>
                         {probe.explanation}
                       </div>
@@ -1043,7 +1040,7 @@ export function DynamicAssessmentStudio() {
       {/* ========================================================================= */}
       {activeTab === 'fsrs_deck' && (
         <div className="space-y-6">
-          <Panel className="p-6 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-6">
+          <Panel className="p-6 space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200 dark:border-(--hub-border) pb-3">
               <div>
                 <h3 className="text-base font-bold text-strong">
@@ -1095,7 +1092,7 @@ export function DynamicAssessmentStudio() {
                           {card.concept}
                         </span>
                         <div className="flex items-center gap-1.5">
-                          <span className="text-[10px] px-2 py-0.5 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 font-mono font-bold">
+                          <span className="text-[10px] px-2 py-0.5 rounded-full bg-indigo-500/10 text-ac-text dark:text-indigo-400 font-mono font-bold">
                             S₀: {card.recommendedStabilityDays}d
                           </span>
                         </div>

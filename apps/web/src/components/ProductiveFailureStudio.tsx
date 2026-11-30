@@ -304,7 +304,7 @@ export function ProductiveFailureStudio() {
       {activeTab === 'exploration' && (
         <div className="space-y-6">
           {/* Challenge Brief Panel */}
-          <Panel className="p-5 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-4">
+          <Panel className="p-5 space-y-4">
             <div className="flex items-center justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-3">
               <div>
                 <span className="text-[10px] font-semibold tracking-wider uppercase text-status-warning-text dark:text-status-warning-text">
@@ -318,7 +318,7 @@ export function ProductiveFailureStudio() {
               </Badge>
             </div>
 
-            <div className="p-3.5 rounded-lg bg-neutral-50 dark:bg-(--hub-panel-2)/60 border border-neutral-200 dark:border-(--hub-border) space-y-2">
+            <div className="panel-inset p-3.5 space-y-2">
               <span className="text-xs font-semibold text-strong flex items-center gap-1.5">
                 <HelpCircle className="w-3.5 h-3.5 text-status-warning-text" />
                 The First-Principles Challenge
@@ -336,7 +336,7 @@ export function ProductiveFailureStudio() {
                 {scenario.intuitiveStarterPrompts.map((prompt, i) => (
                   <div
                     key={i}
-                    className="p-2.5 rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) text-xs text-secondary flex items-start gap-2"
+                    className="panel-inset p-2.5 text-xs text-secondary flex items-start gap-2"
                   >
                     <Lightbulb className="w-3.5 h-3.5 text-status-warning-text shrink-0 mt-0.5" />
                     <span>{prompt}</span>
@@ -378,7 +378,7 @@ export function ProductiveFailureStudio() {
                           <div className="flex items-center gap-2">
                             <h4 className="text-xs font-bold text-strong">{rep.title}</h4>
                             {isAdopted && (
-                              <span className="text-[10px] px-1.5 py-0.5 rounded bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 font-semibold">
+                              <span className="text-[10px] px-1.5 py-0.5 rounded bg-indigo-100 dark:bg-indigo-900/50 text-ac-text dark:text-indigo-300 font-semibold">
                                 Active in Model
                               </span>
                             )}
@@ -415,7 +415,7 @@ export function ProductiveFailureStudio() {
             </div>
 
             {/* Right: Author Custom Student Representation */}
-            <Panel className="p-5 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-4">
+            <Panel className="p-5 space-y-4">
               <div className="border-b border-neutral-200 dark:border-(--hub-border) pb-2">
                 <h3 className="text-sm font-bold text-strong flex items-center gap-1.5">
                   <Sparkles className="w-4 h-4 text-status-warning-text" />
@@ -517,7 +517,7 @@ export function ProductiveFailureStudio() {
                     {userRepresentations.map((r) => (
                       <div
                         key={r.id}
-                        className="p-2 rounded-lg bg-neutral-50 dark:bg-(--hub-panel-2) text-xs flex items-center justify-between text-strong"
+                        className="panel-inset p-2 text-xs flex items-center justify-between text-strong"
                       >
                         <span className="font-medium truncate">{r.title}</span>
                         <span className="text-[10px] text-tertiary font-mono">
@@ -548,7 +548,7 @@ export function ProductiveFailureStudio() {
       {/* TAB 2: IMPASSE CRUCIBLE & BOUNDARY STRESS-TESTING */}
       {activeTab === 'impasse' && (
         <div className="space-y-6">
-          <Panel className="p-5 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-4">
+          <Panel className="p-5 space-y-4">
             <div className="flex items-center justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-3">
               <div>
                 <span className="text-[10px] font-semibold tracking-wider uppercase text-danger-text dark:text-danger-text">
@@ -650,7 +650,7 @@ export function ProductiveFailureStudio() {
             </div>
 
             {/* Affective Impasse Slider (Sinha & Kapur 2021) */}
-            <div className="p-3.5 rounded-lg bg-neutral-50 dark:bg-(--hub-panel-2)/60 border border-neutral-200 dark:border-(--hub-border) space-y-2">
+            <div className="panel-inset p-3.5 space-y-2">
               <div className="flex items-center justify-between text-xs">
                 <span className="font-semibold text-strong flex items-center gap-1.5">
                   <Flame className="w-3.5 h-3.5 text-danger-text" />
@@ -709,10 +709,10 @@ export function ProductiveFailureStudio() {
       {activeTab === 'consolidation' && (
         <div className="space-y-6">
           {/* Formal Principle Showcase */}
-          <Panel className="p-5 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-4">
+          <Panel className="p-5 space-y-4">
             <div className="flex items-center justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-3">
               <div>
-                <span className="text-[10px] font-semibold tracking-wider uppercase text-indigo-600 dark:text-indigo-400">
+                <span className="text-[10px] font-semibold tracking-wider uppercase text-ac-text dark:text-indigo-400">
                   Phase 2: Canonical Assembly
                 </span>
                 <h2 className="text-base font-bold text-strong">
@@ -744,10 +744,7 @@ export function ProductiveFailureStudio() {
               </span>
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
                 {scenario.canonicalConsolidation.formalParameters.map((param, idx) => (
-                  <div
-                    key={idx}
-                    className="p-3 rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-neutral-50/50 dark:bg-(--hub-panel-2)/40 space-y-1"
-                  >
+                  <div key={idx} className="panel-inset p-3 space-y-1">
                     <div className="flex items-center justify-between">
                       <span className="font-mono font-bold text-xs px-1.5 py-0.5 rounded bg-neutral-200 dark:bg-(--hub-panel-2) text-strong">
                         {param.symbol}
@@ -765,7 +762,7 @@ export function ProductiveFailureStudio() {
           </Panel>
 
           {/* Juxtaposition & Comparison Matrix */}
-          <Panel className="p-5 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-4">
+          <Panel className="p-5 space-y-4">
             <div className="border-b border-neutral-200 dark:border-(--hub-border) pb-2">
               <h3 className="text-sm font-bold text-strong flex items-center gap-1.5">
                 <Compass className="w-4 h-4 text-ac-text" />
@@ -787,17 +784,14 @@ export function ProductiveFailureStudio() {
                   divergent: 'warning',
                 }
                 return (
-                  <div
-                    key={idx}
-                    className="p-3.5 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel-2)/40 space-y-2.5"
-                  >
+                  <div key={idx} className="panel-inset p-3.5 space-y-2.5">
                     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-100 dark:border-(--hub-border)/60 pb-2">
                       <div className="flex items-center gap-2">
                         <span className="text-xs font-bold text-strong">
                           Intuitive: &quot;{mapping.studentConcept}&quot;
                         </span>
                         <span className="text-xs text-secondary">vs</span>
-                        <span className="text-xs font-bold text-indigo-600 dark:text-indigo-400">
+                        <span className="text-xs font-bold text-ac-text dark:text-indigo-400">
                           Canonical: &quot;{mapping.canonicalConcept}&quot;
                         </span>
                       </div>
@@ -855,7 +849,7 @@ export function ProductiveFailureStudio() {
           </Panel>
 
           {/* Consolidation Self-Evaluation Sliders */}
-          <Panel className="p-5 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-4">
+          <Panel className="p-5 space-y-4">
             <h3 className="text-sm font-bold text-strong">
               Consolidation Integration Self-Rating (CIG):
             </h3>
@@ -963,10 +957,7 @@ export function ProductiveFailureStudio() {
                 }
 
                 return (
-                  <Panel
-                    key={probe.probeId}
-                    className="p-5 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-4"
-                  >
+                  <Panel key={probe.probeId} className="panel p-5 space-y-4">
                     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-200 dark:border-(--hub-border) pb-2.5">
                       <div className="flex items-center gap-2">
                         <span className="text-xs font-bold text-strong">
@@ -1055,7 +1046,7 @@ export function ProductiveFailureStudio() {
                     )}
 
                     {isSubmitted && (
-                      <div className="p-3 rounded-lg bg-neutral-50 dark:bg-(--hub-panel-2) border border-neutral-200 dark:border-(--hub-border) text-[11px] space-y-1">
+                      <div className="panel-inset p-3 text-[11px] space-y-1">
                         <div>
                           <strong className="text-strong">Deep Structural Invariant: </strong>
                           <span className="text-secondary">{probe.deepStructuralInvariant}</span>
@@ -1073,7 +1064,7 @@ export function ProductiveFailureStudio() {
           </div>
 
           {/* FSRS-6 Calibrated Spaced Repetition Flashcards */}
-          <Panel className="p-5 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-4">
+          <Panel className="p-5 space-y-4">
             <div className="flex items-center justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-3">
               <div>
                 <span className="text-[10px] font-semibold tracking-wider uppercase text-status-warning-text dark:text-status-warning-text">

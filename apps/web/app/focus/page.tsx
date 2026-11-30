@@ -26,6 +26,15 @@ import {
   createFrictionGate,
   type FrictionGate,
 } from '@learning-hub/core/src/focus'
+import { createTranslator, parseHabitStartQuery } from '@learning-hub/core'
+import {
+  QUICK_EXIT_OFF,
+  quickExit,
+  returnFromQuickExit,
+  titleFor,
+  type DisplayPrivacy,
+  type QuickExit,
+} from '@learning-hub/core/src/focus/shared-display'
 import {
   DEFAULT_ALLOWED_DOMAINS,
   normalizeDomain,
@@ -44,11 +53,19 @@ import { IconTile } from '@/components/ui/icon-tile'
 import { ChipPicker } from '@/components/ui/chip-picker'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { useGsapCountUp } from '@/lib/useGsapCountUp'
-import { SoundscapeBar } from '@/components/SoundscapeBar'
+import { MixerPanel } from '@/components/ambient/MixerPanel'
+import { BreathingBreak } from '@/components/focus/BreathingBreak'
+import { FocusLifecycle, type LifecyclePhase } from '@/components/focus/FocusLifecycle'
+import { useStoredSetting } from '@/lib/settings-store'
 import { FlowStatePanel } from '@/components/FlowStatePanel'
 import Link from 'next/link'
 import dynamic from 'next/dynamic'
 import { queryKeys } from '@/lib/query-keys'
+import {
+  forgetNativeLockToken,
+  nativeReleaseToken,
+  rememberNativeLockToken,
+} from '@/lib/focus-native-token'
 import { EmergencyDialerTile } from '@/components/EmergencyDialerTile'
 import { MaxFocusExitGate } from '@/components/MaxFocusExitGate'
 import { FocusModePicker } from '@/components/tasks/FocusModePicker'
@@ -305,6 +322,19 @@ export default function FocusPage() {
   // ── standard session starter state ──
   const [minutes, setMinutes] = useState(25)
   const [task, setTask] = useState('')
+  // Habit this session was opened from (spec 08 file 33): an id from the link, never a name.
+  const [habitId, setHabitId] = useState<number | undefined>(undefined)
+  // Opened from a habit's offer (AMB-401): prefill the length and the label
+  // once. Nothing starts here; the user still presses Start.
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search)
+    const parsed = parseHabitStartQuery(q.get('habit'), q.get('minutes'))
+    if (!parsed) return
+    setHabitId(parsed.habitId)
+    if (parsed.minutes !== null) setMinutes(Math.min(180, Math.max(5, parsed.minutes)))
+    const name = q.get('name')
+    if (name) setTask(name.slice(0, 200))
+  }, [])
   const [protocol, setProtocol] = useState<Record<string, boolean>>({})
   // Hydration-safe: the finish line depends on the wall clock, which can never
   // match the prerendered HTML — compute it after mount (null until then).
@@ -331,7 +361,32 @@ export default function FocusPage() {
   const [leaks, setLeaks] = useState(0)
   const [xpToast, setXpToast] = useState<string | null>(null)
   const [show3DMode, setShow3DMode] = useState(false)
+  const [showBreathing, setShowBreathing] = useState(false)
+  // Session lifecycle (AMB-2700/2701/2500/1600): summary, countdown,
+  // breaks, wrap-up. The legacy panel hides while it is active.
+  const [lifecyclePhase, setLifecyclePhase] = useState<LifecyclePhase>('draft')
+  const locale = useStoredSetting<string>('language.locale')
   const running = session !== null
+  // Shared screens (AMB-2200 to 2202): device settings choose what the
+  // screen shows; quick exit hides it all behind a neutral screen while the
+  // timer keeps running.
+  const sharedOn = useStoredSetting<boolean>('focus.shared.enabled') === true
+  const hideTitleOn = useStoredSetting<boolean>('focus.shared.hide-title') === true
+  const privacy: DisplayPrivacy = { shared: sharedOn, hideTitle: hideTitleOn }
+  const { t: tShared } = createTranslator(locale ?? 'en')
+  const [quick, setQuick] = useState<QuickExit>(QUICK_EXIT_OFF)
+  // Quick exit key (AMB-2202): Ctrl+Shift+X works in every mode.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'x') setQuick(quickExit())
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
+  const sessionTitle = (raw: string | null | undefined): string => {
+    const c = titleFor('screen', raw ?? null, privacy)
+    return c.title ?? (c.labelKey !== null ? tShared(c.labelKey) : 'Focus session')
+  }
 
   const startedAtMs = useRef<number | null>(null)
   const endTimeRef = useRef<number | null>(null)
@@ -485,15 +540,17 @@ export default function FocusPage() {
       if (isTauriDesktop) {
         try {
           const { invoke } = await import('@tauri-apps/api/core')
+          const nativeToken = bridge.data?.pairingToken ?? ''
           await invoke('focus_lock_apply', {
             payload: {
               ends_at: res.lock.endsAt,
               apps: res.lock.allowlist.apps,
               domains: res.lock.allowlist.domains,
-              token: bridge.data?.pairingToken ?? '',
+              token: nativeToken,
               strict: false,
             },
           })
+          rememberNativeLockToken(nativeToken)
         } catch (err) {
           console.warn('Native focus watchdog apply note:', err)
         }
@@ -529,7 +586,12 @@ export default function FocusPage() {
       void (async () => {
         try {
           const { invoke } = await import('@tauri-apps/api/core')
-          await invoke('focus_lock_release', { token: bridge.data?.pairingToken ?? '' })
+          // The native lock releases only for the token it was applied with, which can differ
+          // from the current pairing token after a rotation.
+          await invoke('focus_lock_release', {
+            token: nativeReleaseToken(bridge.data?.pairingToken ?? ''),
+          })
+          forgetNativeLockToken()
         } catch {
           /* native bridge optional — the server already ended the session */
         }
@@ -687,7 +749,7 @@ export default function FocusPage() {
               whileTap={tapOk ? { scale: 0.97 } : undefined}
               className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition focus-visible:ring-2 focus-visible:ring-(--ac-strong) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg) focus-visible:outline-none [@media(pointer:coarse)]:min-h-11 inline-flex items-center ${
                 activeTab === 'standard'
-                  ? 'bg-hub-accent/10 text-hub-accent ring-2 ring-(--ac-strong)'
+                  ? 'bg-hub-accent/10 text-ac-text ring-2 ring-(--ac-strong)'
                   : 'text-tertiary hover:text-body'
               }`}
               onClick={() => setActiveTab('standard')}
@@ -699,7 +761,7 @@ export default function FocusPage() {
               whileTap={tapOk ? { scale: 0.97 } : undefined}
               className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition focus-visible:ring-2 focus-visible:ring-(--ac-strong) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg) focus-visible:outline-none [@media(pointer:coarse)]:min-h-11 ${
                 activeTab === 'max'
-                  ? 'bg-hub-accent/10 text-hub-accent ring-2 ring-(--ac-strong)'
+                  ? 'bg-hub-accent/10 text-ac-text ring-2 ring-(--ac-strong)'
                   : 'text-tertiary hover:text-body'
               }`}
               onClick={() => setActiveTab('max')}
@@ -724,9 +786,48 @@ export default function FocusPage() {
       {/* ─── TAB 1: STANDARD FOCUS ────────────────────────────────────────── */}
       {activeTab === 'standard' && (
         <>
-          <SoundscapeBar />
+          <MixerPanel />
+          {/* Breathing and grounding breaks (AMB-2100..2105): user-started
+              only, never counted as focus time. */}
+          {showBreathing ? (
+            <BreathingBreak locale={locale} onClose={() => setShowBreathing(false)} />
+          ) : (
+            <button
+              type="button"
+              onClick={() => setShowBreathing(true)}
+              className="mt-2 inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs text-neutral-600 hover:bg-neutral-100 dark:text-secondary dark:hover:bg-neutral-800"
+            >
+              Breathing break
+            </button>
+          )}
+          {/* Immersive scene screen (AMB-002): full-viewport scene view. */}
+          <Link
+            href="/scene"
+            className="mt-2 inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs text-neutral-600 hover:bg-neutral-100 dark:text-secondary dark:hover:bg-neutral-800"
+          >
+            Immersive scene
+          </Link>
 
-          {!running && (
+          {/* Session lifecycle (AMB-2700/2701/2500/1600/1601/2706):
+              start summary -> countdown -> running (breaks) -> wrap-up.
+              It layers around the legacy session: starting fires the
+              legacy /api/focus start too, and the legacy timer ending
+              finishes the lifecycle (record + wrap-up). */}
+          <FocusLifecycle
+            minutes={minutes}
+            task={task}
+            habitId={habitId}
+            locale={locale}
+            legacyRunning={running}
+            onRequestLegacyStart={() => startSession.mutate()}
+            onRequestLegacyEnd={() => void endSession(false, leaksRef.current)}
+            onExtendLegacyTimer={(ms) => {
+              if (endTimeRef.current !== null) endTimeRef.current += ms
+            }}
+            onPhaseChange={setLifecyclePhase}
+          />
+
+          {!running && lifecyclePhase === 'draft' && (
             <Reveal>
               <div className="panel space-y-4">
                 {/* S3-32: focus strategies over the standard timer — the
@@ -807,12 +908,32 @@ export default function FocusPage() {
             </Reveal>
           )}
 
+          {quick.active && (
+            <div
+              role="dialog"
+              aria-label={tShared('focus.shared.quickExitRunning')}
+              className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-neutral-100 dark:bg-neutral-900"
+            >
+              <p className="label">{tShared('focus.shared.quickExitRunning')}</p>
+              <Button variant="ghost" onClick={() => setQuick((q) => returnFromQuickExit(q, true))}>
+                {tShared('focus.shared.quickExitBack')}
+              </Button>
+            </div>
+          )}
+
           {running && (
             <Reveal>
               <div className="panel space-y-4 text-center">
                 <div className="flex items-center justify-between">
-                  <p className="label">{session?.task ?? 'Focus session'}</p>
+                  <p className="label">{sessionTitle(session?.task)}</p>
                   <div className="flex items-center gap-2">
+                    <Button
+                      variant="ghost"
+                      className="border border-neutral-200 text-xs py-1 px-2.5"
+                      onClick={() => setQuick(quickExit())}
+                    >
+                      {tShared('focus.shared.quickExit')}
+                    </Button>
                     <Button
                       variant="ghost"
                       className="border border-emerald-500/30 text-status-success-text text-xs py-1 px-2.5 flex items-center"
@@ -978,13 +1099,13 @@ export default function FocusPage() {
                 </div>
 
                 {/* Allowlist Snapshot Notice */}
-                <div className="mx-auto max-w-lg rounded-xl border border-(--hub-border) bg-(--hub-panel-2) p-3.5 text-left text-xs">
+                <div className="mx-auto max-w-lg rounded-xl border border-(--glass-border) bg-(--hub-panel-2) p-3.5 text-left text-xs">
                   <div className="font-semibold text-secondary mb-1 flex items-center gap-1.5">
                     <Globe className="h-3.5 w-3.5 text-indigo-400" />
                     Allowed Destinations:
                   </div>
                   <div className="flex flex-wrap gap-1.5 mt-2">
-                    <span className="rounded bg-hub-accent/10 px-2 py-0.5 text-hub-accent border border-hub-accent/20">
+                    <span className="rounded bg-hub-accent/10 px-2 py-0.5 text-ac-text border border-hub-accent/20">
                       All of YouTube (learn & research)
                     </span>
                     {activeLock.allowlist.domains
@@ -998,7 +1119,7 @@ export default function FocusPage() {
                       .map((d) => (
                         <span
                           key={d}
-                          className="rounded border border-(--hub-border) bg-(--hub-panel-2) px-2 py-0.5 text-secondary"
+                          className="rounded border border-(--glass-border) bg-(--hub-panel-2) px-2 py-0.5 text-secondary"
                         >
                           {d}
                         </span>
@@ -1099,7 +1220,7 @@ export default function FocusPage() {
                         {extraDomains.map((d) => (
                           <span
                             key={d}
-                            className="inline-flex items-center gap-1 rounded border border-(--hub-border) bg-(--hub-panel-2) px-2 py-0.5 text-xs text-secondary"
+                            className="inline-flex items-center gap-1 rounded border border-(--glass-border) bg-(--hub-panel-2) px-2 py-0.5 text-xs text-secondary"
                           >
                             {d}
                             <IconButton
@@ -1137,7 +1258,7 @@ export default function FocusPage() {
                         {extraApps.map((a) => (
                           <span
                             key={a}
-                            className="inline-flex items-center gap-1 rounded border border-(--hub-border) bg-(--hub-panel-2) px-2 py-0.5 text-xs text-secondary"
+                            className="inline-flex items-center gap-1 rounded border border-(--glass-border) bg-(--hub-panel-2) px-2 py-0.5 text-xs text-secondary"
                           >
                             {a}
                             <IconButton
@@ -1262,7 +1383,11 @@ export default function FocusPage() {
                   },
                 ]}
               />
-              <SessionHistoryRows sessions={sessions} />
+              <SessionHistoryRows
+                sessions={sessions}
+                hideTitles={sharedOn || hideTitleOn}
+                hiddenLabel={tShared('focus.shared.titleHidden')}
+              />
             </>
           )}
         </div>
@@ -1343,7 +1468,15 @@ export default function FocusPage() {
  * animation owner per element). Extracted as a component so the reveal hook
  * mounts exactly when rows exist.
  */
-function SessionHistoryRows({ sessions }: { sessions: FocusSession[] }) {
+function SessionHistoryRows({
+  sessions,
+  hideTitles,
+  hiddenLabel,
+}: {
+  sessions: FocusSession[]
+  hideTitles: boolean
+  hiddenLabel: string
+}) {
   const listRef = useGsapReveal<HTMLUListElement>({ stagger: 0.04 })
   return (
     <ul className="divide-y divide-neutral-200 text-sm dark:divide-(--hub-border)" ref={listRef}>
@@ -1352,11 +1485,11 @@ function SessionHistoryRows({ sessions }: { sessions: FocusSession[] }) {
           <div className="min-w-0">
             <p className="truncate text-neutral-700 dark:text-neutral-200 flex items-center gap-2">
               {s.mode === 'max' && (
-                <span className="rounded bg-hub-accent/10 px-1.5 py-0.5 text-xs font-bold text-hub-accent border border-hub-accent/20">
+                <span className="rounded bg-hub-accent/10 px-1.5 py-0.5 text-xs font-bold text-ac-text border border-hub-accent/20">
                   MAX
                 </span>
               )}
-              {s.task ?? 'Focus session'}
+              {hideTitles ? hiddenLabel : (s.task ?? 'Focus session')}
             </p>
             <p className="text-xs text-tertiary">
               {new Date(s.startedAt).toLocaleString()} · planned {s.plannedMinutes}m

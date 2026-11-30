@@ -1,11 +1,25 @@
 name: CI
 
-# No paths-ignore: the aggregate gate job (named like the old single job) is
-# the required status check, and a path-ignored run is never created at all —
-# a docs-only PR would then sit forever waiting for a check that never
-# reports. Docs-only changes cost one green run; that is the price of a
-# required gate. The nightly pipeline still detects an unchanged export and
-# publishes nothing, so a docs-only main push ships zero bytes.
+# Path-aware pipeline. A `changes` job (scripts/ci-changes.mjs, unit-tested in
+# scripts/ci-changes.test.mjs) reads the files this push or pull request touched
+# and decides which jobs run. A change only pays for the checks that can be
+# affected by it:
+#   docs only            -> nothing (commitlint on PRs, the gate passes)
+#   native shell only    -> typecheck/lint of what changed, native-check.yml owns Rust
+#   one workspace        -> that workspace plus its dependents, vitest --changed
+#   web app code         -> production build + browser suites (4 shards)
+#   new/changed spec     -> only those Playwright specs, one shard
+#   lockfile, root config, this workflow, the planner, unknown root file,
+#   no usable base       -> everything
+#
+# The workflow always runs (no paths-ignore), so the `gate` job always reports.
+# Path-skipped jobs count as passed, failed or cancelled ones as failed. That
+# makes `gate` safe to use as a required status check if branch protection is
+# ever turned on (main has none today).
+#
+# This workflow only TESTS. It never builds the Windows/Android apps or
+# publishes anything. Release builds live in native.yml and nightly.yml and run
+# on a version tag or a manual dispatch only.
 on:
   push:
     branches: [main]
@@ -27,21 +41,65 @@ env:
   # bundled CPU runtime, so skip it everywhere we npm ci.
   ONNXRUNTIME_NODE_INSTALL: skip
   NEXT_TELEMETRY_DISABLED: '1'
+  # Base of the diff every job compares against: the PR base, or the commit
+  # before the push. Empty on manual runs (they run everything).
+  CI_BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event_name == 'push' && github.event.before || '' }}
 
 jobs:
-  # Job map (every step of the old single `test` job lives in exactly one job below):
-  #   static : typecheck, lint, prettier, commitlint (PR only)
-  #   unit   : npm test --workspaces --if-present
-  #   e2e    : db:push + db:seed, vitest e2e config
-  #   ui     : Playwright smoke suite, 3 shards, ports 3100/3101/3102, running
-  #            against the PRODUCTION build downloaded from the prod job (LH_PROD=1)
-  #   prod   : next build, production-build UI pass, pinned fetch smoke, native web bundle
-  #   gate   : fails unless every job above succeeded (skipped is a failure, except prod on PRs)
-  # Artifacts: next-build (prod -> ui shards), arena-shots-N, visual-screenshots-N,
-  # ui-screenshots-N, playwright-report-N (failure only) per ui shard;
-  # visual-screenshots-prod from prod.
+  # Job map:
+  #   changes       : plan (which jobs run), planner unit test
+  #   static        : typecheck, eslint, prettier on what changed, API flow check, commitlint (PR)
+  #   unit          : vitest per affected workspace (--changed unless a full run)
+  #   e2e           : db:push + db:seed, vitest e2e (--changed when only importable code moved)
+  #   build         : next build once, uploaded for the browser jobs
+  #   ui            : Playwright smoke against the production build, sharded
+  #   ui-dev-share  : share wizard publish/join in dev mode (full runs only)
+  #   prod-checks   : production visual pass + pinned-fetch no-egress smoke (full ui runs)
+  #   native-bundle : static export the Windows/Android apps ship (PRs and manual runs only)
+  #   gate          : single required check
+  changes:
+    name: Plan changed checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      code: ${{ steps.plan.outputs.code }}
+      full: ${{ steps.plan.outputs.full }}
+      typecheck_workspaces: ${{ steps.plan.outputs.typecheck_workspaces }}
+      typecheck_e2e: ${{ steps.plan.outputs.typecheck_e2e }}
+      unit: ${{ steps.plan.outputs.unit }}
+      unit_full: ${{ steps.plan.outputs.unit_full }}
+      unit_changed: ${{ steps.plan.outputs.unit_changed }}
+      e2e_mode: ${{ steps.plan.outputs.e2e_mode }}
+      check_api: ${{ steps.plan.outputs.check_api }}
+      build: ${{ steps.plan.outputs.build }}
+      a11y_dev: ${{ steps.plan.outputs.a11y_dev }}
+      ui_mode: ${{ steps.plan.outputs.ui_mode }}
+      ui_specs: ${{ steps.plan.outputs.ui_specs }}
+      ui_total: ${{ steps.plan.outputs.ui_total }}
+      ui_matrix: ${{ steps.plan.outputs.ui_matrix }}
+      native_bundle: ${{ steps.plan.outputs.native_bundle }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Planner unit test
+        run: node --test scripts/ci-changes.test.mjs
+
+      - name: Plan
+        id: plan
+        run: |
+          if [ -n "$CI_BASE" ]; then
+            node scripts/ci-changes.mjs --base "$CI_BASE" --github-output
+          else
+            node scripts/ci-changes.mjs --full --github-output
+          fi
+
   static:
     name: Typecheck, lint, format, commitlint
+    needs: changes
+    if: needs.changes.outputs.code == 'true' || github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -59,26 +117,67 @@ jobs:
       - name: Install dependencies
         run: npm ci --prefer-offline --no-audit --no-fund
 
-      - name: Typecheck
-        run: npm run typecheck
+      - name: Typecheck (everything on a full run, else only affected workspaces)
+        if: needs.changes.outputs.code == 'true'
+        env:
+          FULL: ${{ needs.changes.outputs.full }}
+          WORKSPACES: ${{ needs.changes.outputs.typecheck_workspaces }}
+          E2E_TYPES: ${{ needs.changes.outputs.typecheck_e2e }}
+        run: |
+          if [ "$FULL" = "true" ]; then
+            npm run typecheck
+          else
+            for w in $(echo "$WORKSPACES" | jq -r '.[]'); do
+              npm run typecheck --workspace "$w"
+            done
+            if [ "$E2E_TYPES" = "true" ]; then npx tsc -p tests/e2e/tsconfig.json; fi
+          fi
 
-      - name: Lint
-        run: npm run lint
+      - name: Lint (everything on a full run, else the changed files)
+        if: needs.changes.outputs.code == 'true'
+        env:
+          FULL: ${{ needs.changes.outputs.full }}
+        run: |
+          if [ "$FULL" = "true" ]; then
+            npm run lint
+          else
+            node scripts/ci-changes.mjs --base "$CI_BASE" --list lint > /tmp/lint-files.txt
+            echo "lint files: $(wc -l < /tmp/lint-files.txt)"
+            xargs -r -a /tmp/lint-files.txt npx eslint --no-warn-ignored
+          fi
 
-      - name: Prettier format check
-        run: npm run format:check
+      - name: Prettier format check (everything on a full run, else the changed files)
+        if: needs.changes.outputs.code == 'true'
+        env:
+          FULL: ${{ needs.changes.outputs.full }}
+        run: |
+          if [ "$FULL" = "true" ]; then
+            npm run format:check
+          else
+            node scripts/ci-changes.mjs --base "$CI_BASE" --list format > /tmp/format-files.txt
+            echo "format files: $(wc -l < /tmp/format-files.txt)"
+            xargs -r -a /tmp/format-files.txt npx prettier --check --ignore-unknown
+          fi
+
+      - name: API flow connectivity (every UI /api call has a route)
+        if: needs.changes.outputs.check_api == 'true'
+        run: npm run check:api
 
       - name: Validate commit messages
         if: github.event_name == 'pull_request'
         run: npx commitlint --from ${{ github.event.pull_request.base.sha }} --to ${{ github.event.pull_request.head.sha }}
 
   unit:
-    name: Unit tests (all workspaces)
+    name: Unit tests (affected workspaces)
+    needs: changes
+    if: needs.changes.outputs.unit == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
 
       - name: Setup Node 24
         uses: actions/setup-node@v7
@@ -89,16 +188,42 @@ jobs:
       - name: Install dependencies
         run: npm ci --prefer-offline --no-audit --no-fund
 
-      - name: Unit tests (all workspaces)
-        run: npm test --workspaces --if-present
+      # Full runs and workspaces without vitest run their whole suite; the rest
+      # run only the test files whose import graph touches the changed files.
+      - name: Unit tests
+        env:
+          FULL_SET: ${{ needs.changes.outputs.unit_full }}
+          CHANGED_SET: ${{ needs.changes.outputs.unit_changed }}
+        run: |
+          for w in $(echo "$FULL_SET" | jq -r '.[]'); do
+            echo "::group::$w (all tests)"
+            npm test --workspace "$w"
+            echo "::endgroup::"
+          done
+          for w in $(echo "$CHANGED_SET" | jq -r '.[]'); do
+            echo "::group::$w (tests affected by the change)"
+            npm test --workspace "$w" -- --changed "$CI_BASE" --passWithNoTests
+            echo "::endgroup::"
+          done
+          # architecture.test.ts scans the source tree instead of importing it, so
+          # --changed never selects it. Run it whenever core was only partly tested.
+          if echo "$CHANGED_SET" | jq -e 'index("@learning-hub/core")' >/dev/null; then
+            echo "::group::@learning-hub/core (architecture guard, always run)"
+            npm test --workspace @learning-hub/core -- tests/architecture.test.ts
+            echo "::endgroup::"
+          fi
 
   e2e:
     name: E2E tests
+    needs: changes
+    if: needs.changes.outputs.e2e_mode != 'none'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
 
       - name: Setup Node 24
         uses: actions/setup-node@v7
@@ -117,28 +242,90 @@ jobs:
           npm run db:push
           npm run db:seed
 
+      # `all`: CLI, MCP, server, helpers or config moved (those are spawned, not
+      # imported, so the import graph cannot see them). `changed`: only code the
+      # tests import moved, so run the tests that import it.
       - name: E2E tests
-        run: npx vitest run --config vitest.e2e.config.mjs
+        env:
+          MODE: ${{ needs.changes.outputs.e2e_mode }}
+        run: |
+          if [ "$MODE" = "all" ]; then
+            npx vitest run --config vitest.e2e.config.mjs
+          else
+            npx vitest run --config vitest.e2e.config.mjs --changed "$CI_BASE" --passWithNoTests
+          fi
+
+  build:
+    name: Production build
+    needs: changes
+    if: needs.changes.outputs.build == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --prefer-offline --no-audit --no-fund
+
+      # Restore-only on PRs (they read the cache main saved); main saves a fresh
+      # entry after a successful build. One entry per main build, not one per PR
+      # commit: the old per-source-hash key filled the 10 GB repo cache and kept
+      # evicting the Rust, Gradle and npm caches.
+      - name: Restore Next.js build cache
+        uses: actions/cache/restore@v6
+        with:
+          path: apps/web/.next/cache
+          key: nextjs-${{ runner.os }}-build-${{ hashFiles('package-lock.json') }}-${{ github.sha }}
+          restore-keys: |
+            nextjs-${{ runner.os }}-build-${{ hashFiles('package-lock.json') }}-
+            nextjs-${{ runner.os }}-build-
+
+      - name: Build
+        run: npm run build
+
+      - name: Save Next.js build cache (main only)
+        if: github.ref == 'refs/heads/main'
+        uses: actions/cache/save@v6
+        with:
+          path: apps/web/.next/cache
+          key: nextjs-${{ runner.os }}-build-${{ hashFiles('package-lock.json') }}-${{ github.sha }}
+
+      - name: Upload Next.js production build
+        uses: actions/upload-artifact@v7
+        with:
+          name: next-build
+          path: |
+            apps/web/.next
+            !apps/web/.next/cache
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
 
   ui:
-    name: Playwright UI smoke (shard ${{ matrix.shard }}/3)
-    # Runs against the PRODUCTION build from the prod job, not `next dev`:
+    name: Playwright UI smoke (shard ${{ matrix.shard }}/${{ needs.changes.outputs.ui_total }})
+    # Runs against the PRODUCTION build from the build job, not `next dev`:
     # cold dev-server on-demand compiles dominated every shard (~16-20 min
     # each, no faster than the old serial suite) and a mid-test rebuild
     # timed out leagues.spec.ts's serial lifecycle (run 45900585357).
-    needs: prod
+    # Full runs use 4 shards; a spec-only change runs just those specs in one.
+    needs: [changes, build]
+    if: needs.changes.outputs.ui_mode != 'none'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     strategy:
       fail-fast: false
-      matrix:
-        include:
-          - { shard: 1, port: 3100 }
-          - { shard: 2, port: 3101 }
-          - { shard: 3, port: 3102 }
+      matrix: ${{ fromJSON(needs.changes.outputs.ui_matrix) }}
     env:
       # One server per shard on its own port; specs read UI_SMOKE_PORT directly.
       UI_SMOKE_PORT: ${{ matrix.port }}
+      UI_SPECS: ${{ needs.changes.outputs.ui_specs }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -182,11 +369,13 @@ jobs:
           name: next-build
           path: apps/web/.next
 
+      # $UI_SPECS is empty on a full run and a list of validated spec paths
+      # (tests/ui/<name>.spec.ts, checked in scripts/ci-changes.mjs) otherwise.
       - name: Playwright UI smoke tests
-        run: npm run test:ui -- --shard=${{ matrix.shard }}/3
+        # Serve the downloaded production bundle (`next start`).
+        # with-test-server.mjs requires .next/BUILD_ID here.
+        run: npm run test:ui --workspace @learning-hub/web -- $UI_SPECS --shard=${{ matrix.shard }}/${{ needs.changes.outputs.ui_total }}
         env:
-          # Serve the downloaded production bundle (`next start`) — see the
-          # job comment. with-test-server.mjs requires .next/BUILD_ID here.
           LH_PROD: '1'
 
       - name: Upload arena screenshots
@@ -226,11 +415,105 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
-  prod:
-    name: Build, production UI pass, pinned fetch smoke, native bundle
-    # Always runs: the ui shards consume this job's build artifact.
+  ui-dev-share:
+    name: Share wizard UI (dev mode, loopback http)
+    needs: changes
+    if: needs.changes.outputs.ui_mode == 'full'
+    # Separate from the production smoke: the share wizard publish/join flow
+    # needs plain-http loopback invites, which production refuses. This job
+    # runs ONLY share-wizard-publish-join.spec.ts against `next dev` with
+    # NODE_ENV not production and LH_SHARE_ALLOW_HTTP_LOOPBACK=1.
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 30
+    env:
+      UI_SMOKE_PORT: 3110
+      LH_SHARE_ALLOW_HTTP_LOOPBACK: '1'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --prefer-offline --no-audit --no-fund
+
+      - name: Create database schema + seed
+        run: |
+          npm run db:push
+          npm run db:seed
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+
+      - name: Share wizard publish and join (dev mode)
+        run: npm run test:ui --workspace @learning-hub/web -- tests/ui/share-wizard-publish-join.spec.ts
+
+      - name: Upload light/dark screenshots
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: share-wizard-dev-shots
+          path: apps/web/test-results/shots/
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Upload Playwright artifacts on failure
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: share-wizard-dev-report
+          path: |
+            apps/web/playwright-report/
+            apps/web/test-results/
+          retention-days: 7
+
+  ui-dev-a11y:
+    name: Accessibility fixtures (dev mode)
+    needs: changes
+    if: needs.changes.outputs.a11y_dev == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      UI_SMOKE_PORT: 3112
+      LH_PROD: '0'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Setup Node 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install dependencies
+        run: npm ci --prefer-offline --no-audit --no-fund
+      - name: Create database schema + seed
+        run: npm run db:push && npm run db:seed
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+      - name: Run every available accessibility fixture spec in development
+        run: npm run test:ui --workspace @learning-hub/web -- --config playwright.a11y-dev.config.ts
+      - name: Upload accessibility evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: accessibility-dev-evidence
+          path: |
+            apps/web/ui-screenshots/
+            apps/web/test-results/
+          if-no-files-found: warn
+          retention-days: 7
+
+  prod-checks:
+    name: Production visual pass, pinned fetch smoke
+    # Full browser runs only: a spec-only change never touches what these prove.
+    needs: [changes, build]
+    if: needs.changes.outputs.ui_mode == 'full'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -268,32 +551,11 @@ jobs:
         if: steps.pw-cache.outputs.cache-hit == 'true'
         run: npx playwright install-deps chromium
 
-      - name: Cache Next.js build cache
-        uses: actions/cache@v6
-        with:
-          path: |
-            apps/web/.next/cache
-            apps/web/.next-tauri/cache
-          # Job-scoped save key (see the ui job) so concurrent jobs never
-          # race the same cache entry; source-hash tier avoids stale hits.
-          key: nextjs-${{ runner.os }}-prod-${{ hashFiles('package-lock.json') }}-${{ hashFiles('apps/web/**/*.ts', 'apps/web/**/*.tsx', 'packages/**/*.ts') }}
-          restore-keys: |
-            nextjs-${{ runner.os }}-prod-${{ hashFiles('package-lock.json') }}-
-            nextjs-${{ runner.os }}-
-
-      - name: Build
-        run: npm run build
-
-      - name: Upload Next.js production build
-        uses: actions/upload-artifact@v7
+      - name: Download Next.js production build
+        uses: actions/download-artifact@v7
         with:
           name: next-build
-          path: |
-            apps/web/.next
-            !apps/web/.next/cache
-          include-hidden-files: true
-          if-no-files-found: error
-          retention-days: 1
+          path: apps/web/.next
 
       # Production render pass: serve the bundle built above with `next start` and rerun the
       # actual-route visual spec (same strict zero-error assertions) into a separate artifact.
@@ -324,27 +586,53 @@ jobs:
           echo "runner netns: $PARENT_NS"
           sudo unshare -n sh -c "ip link set lo up && exec sudo -u $USER env -u http_proxy -u https_proxy -u HTTP_PROXY -u HTTPS_PROXY -u ALL_PROXY -u all_proxy PATH=$PATH SMOKE_PARENT_NETNS=$PARENT_NS SMOKE_REQUIRE_NO_EGRESS=1 NEXT_TELEMETRY_DISABLED=1 node apps/web/tests/smoke/pinned-server-smoke.mjs"
 
-      # The bundle the Windows/Android apps ship (static export + hub worker).
+  native-bundle:
+    name: Native web bundle (static export)
+    # The bundle the Windows/Android apps ship (static export + hub worker),
+    # checked on pull requests and manual runs when web or shell inputs changed.
+    # Not built on pushes to main: release builds run only on a tag or manual
+    # dispatch (native.yml, nightly.yml).
+    needs: changes
+    if: needs.changes.outputs.native_bundle == 'true' && github.event_name != 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --prefer-offline --no-audit --no-fund
+
       - name: Build native web bundle
         run: npm run web:tauri
 
-  # Single required check. Keeps the old protected name's meaning: it is green only when
-  # every job really succeeded. A skipped or cancelled job is a failure, never a green pass.
+  # Single required check. Green only when nothing that was supposed to run failed:
+  # a job skipped because the planner said "not affected" is a pass; a failed or
+  # cancelled job, or a failed planner, is a failure.
   gate:
     name: Typecheck, lint, test, e2e, build
     if: always()
-    needs: [static, unit, e2e, ui, prod]
+    needs:
+      [changes, static, unit, e2e, build, ui, ui-dev-share, ui-dev-a11y, prod-checks, native-bundle]
     runs-on: ubuntu-latest
     steps:
-      - name: Require every job to succeed
+      - name: Require every job that ran to succeed
         env:
           RESULTS: ${{ toJSON(needs) }}
-          EVENT: ${{ github.event_name }}
         run: |
           echo "$RESULTS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
-          bad=$(echo "$RESULTS" | jq -r --arg ev "$EVENT" '
+          if [ "$(echo "$RESULTS" | jq -r '.changes.result')" != "success" ]; then
+            echo "Planner did not succeed: nothing can be trusted as skipped"
+            exit 1
+          fi
+          bad=$(echo "$RESULTS" | jq -r '
             to_entries[]
-            | select(.value.result != "success")
-            | select(.key != "prod" or $ev != "pull_request" or .value.result != "skipped")
+            | select(.value.result == "failure" or .value.result == "cancelled")
             | .key')
           if [ -n "$bad" ]; then echo "Not successful: $bad"; exit 1; fi

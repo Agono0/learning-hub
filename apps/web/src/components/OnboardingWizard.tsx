@@ -401,7 +401,7 @@ export function OnboardingWizard() {
                       }}
                       className={`flex flex-col items-center gap-1.5 rounded-xl border p-3 text-xs font-medium transition-colors [@media(pointer:coarse)]:min-h-11 ${
                         active
-                          ? 'border-indigo-500 bg-indigo-600/10 text-indigo-600 dark:text-indigo-300'
+                          ? 'border-indigo-500 bg-indigo-600/10 text-ac-text dark:text-indigo-300'
                           : 'border-neutral-200 hover:bg-neutral-50 dark:border-(--hub-border) dark:hover:bg-(--hub-panel-2)'
                       }`}
                     >
@@ -431,7 +431,7 @@ export function OnboardingWizard() {
                       onClick={() => setSessionMinutes(opt.min)}
                       className={`rounded-xl border p-3 text-left transition-colors [@media(pointer:coarse)]:min-h-11 ${
                         active
-                          ? 'border-indigo-500 bg-indigo-600/10 text-indigo-600 dark:text-indigo-300'
+                          ? 'border-indigo-500 bg-indigo-600/10 text-ac-text dark:text-indigo-300'
                           : 'border-neutral-200 hover:bg-neutral-50 dark:border-(--hub-border) dark:hover:bg-(--hub-panel-2)'
                       }`}
                     >
@@ -471,7 +471,7 @@ export function OnboardingWizard() {
                   aria-pressed={profileMode === opt.key}
                   className={`min-h-[44px] flex-1 rounded-lg px-2.5 text-xs font-medium transition-colors ${
                     profileMode === opt.key
-                      ? 'bg-white text-indigo-600 shadow-xs dark:bg-(--hub-panel-2) dark:text-indigo-300'
+                      ? 'bg-white text-ac-text shadow-xs dark:bg-(--hub-panel-2) dark:text-indigo-300'
                       : 'text-neutral-600 hover:text-neutral-900 dark:text-faint dark:hover:text-neutral-200'
                   }`}
                 >
@@ -543,7 +543,7 @@ export function OnboardingWizard() {
                           aria-pressed={active}
                           className={`flex min-h-[44px] w-full items-center rounded-xl border p-3 text-left text-sm transition-colors ${
                             active
-                              ? 'border-indigo-500 bg-indigo-600/10 text-indigo-600 dark:text-indigo-300'
+                              ? 'border-indigo-500 bg-indigo-600/10 text-ac-text dark:text-indigo-300'
                               : 'border-neutral-200 hover:bg-neutral-50 dark:border-(--hub-border) dark:hover:bg-(--hub-panel-2)'
                           }`}
                         >

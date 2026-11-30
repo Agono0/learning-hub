@@ -115,7 +115,7 @@ export function DesirableDifficultyHUD({
       {/* Main Grid: 2D Matrix Visualization & Key Telemetry */}
       <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-12">
         {/* Left Column: 2D Bjork Matrix (5 cols) */}
-        <div className="lg:col-span-5 flex flex-col justify-between rounded-lg border border-neutral-200/50 dark:border-(--hub-border)/50 bg-neutral-100/20 dark:bg-(--hub-panel-2)/20 p-3">
+        <div className="panel-inset lg:col-span-5 flex flex-col justify-between p-3">
           <div className="flex items-center justify-between text-xs text-tertiary font-medium mb-1">
             <span>Bjork 2D Memory Phase Space</span>
             <span className="font-mono text-[10px]">
@@ -182,7 +182,7 @@ export function DesirableDifficultyHUD({
           {/* Row of Primary Gauges */}
           <div className="grid grid-cols-2 gap-3">
             {/* Storage Strength (SS) */}
-            <div className="rounded-lg border border-neutral-200/50 dark:border-(--hub-border)/50 bg-white dark:bg-(--hub-panel) p-3">
+            <div className="panel-inset p-3">
               <div className="flex items-center justify-between text-xs text-tertiary mb-1">
                 <span className="flex items-center gap-1 font-medium">
                   <Award className="h-3.5 w-3.5 text-ac-text" /> Storage Strength
@@ -199,7 +199,7 @@ export function DesirableDifficultyHUD({
             </div>
 
             {/* Retrieval Strength (RS) */}
-            <div className="rounded-lg border border-neutral-200/50 dark:border-(--hub-border)/50 bg-white dark:bg-(--hub-panel) p-3">
+            <div className="panel-inset p-3">
               <div className="flex items-center justify-between text-xs text-tertiary mb-1">
                 <span className="flex items-center gap-1 font-medium">
                   <Activity className="h-3.5 w-3.5 text-status-info-text" /> Retrieval Strength
@@ -219,7 +219,7 @@ export function DesirableDifficultyHUD({
           {/* Secondary Row: Cognitive Effort Index & Projected ΔSS */}
           <div className="grid grid-cols-2 gap-3">
             {/* Cognitive Effort Index (CEI) */}
-            <div className="rounded-lg border border-neutral-200/50 dark:border-(--hub-border)/50 bg-white dark:bg-(--hub-panel) p-3">
+            <div className="panel-inset p-3">
               <div className="flex items-center justify-between text-xs text-tertiary mb-1">
                 <span className="flex items-center gap-1 font-medium">
                   <Flame className="h-3.5 w-3.5 text-status-warning-text" /> Cognitive Effort Index
@@ -234,7 +234,7 @@ export function DesirableDifficultyHUD({
             </div>
 
             {/* Projected Storage Delta */}
-            <div className="rounded-lg border border-neutral-200/50 dark:border-(--hub-border)/50 bg-white dark:bg-(--hub-panel) p-3">
+            <div className="panel-inset p-3">
               <div className="flex items-center justify-between text-xs text-tertiary mb-1">
                 <span className="flex items-center gap-1 font-medium">
                   <Zap className="h-3.5 w-3.5 text-status-success-text" /> Storage Gain (ΔSS)
@@ -250,7 +250,7 @@ export function DesirableDifficultyHUD({
           </div>
 
           {/* Generative Ladder Progression Row */}
-          <div className="rounded-lg border border-neutral-200/50 dark:border-(--hub-border)/50 bg-neutral-100/30 dark:bg-(--hub-panel-2)/30 p-2.5">
+          <div className="panel-inset p-2.5">
             <div className="text-[11px] font-medium text-tertiary mb-2 flex items-center justify-between">
               <span>Slamecka (1978) Generative Ladder</span>
               <span className="text-[10px] text-ac-text">

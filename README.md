@@ -1,6 +1,9 @@
 <div align="center">
 
-<img src="docs/assets/hero.png" alt="Learning HUB — the research-backed self-learning system" width="100%">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/brand/banner-dark.png">
+  <img src="docs/assets/brand/banner-light.png" alt="Learning HUB: learn anything, keep it for good" width="100%">
+</picture>
 
 **Every high-effect learning method from the literature — in one local-first app you own.**
 
@@ -42,19 +45,29 @@ alternative and a copy-paste prompt transport (see [below](#ai-is-optional-not-r
 
 ## 👀 See it
 
-|                                                                                                                                                                                                                                                                                                    |                                                                                                                                                                                                                                                |
-| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| ![Dashboard](docs/screenshots/dashboard.png)                                                                                                                                                                                                                                                       | ![Review session](docs/screenshots/review-session.png)                                                                                                                                                                                         |
-| **Dashboard** — due count, streak & freezes, XP level, daily quest, agenda, daily quote, and a 60-second quick-review — all computed from your real revlog.                                                                                                                                        | **Review session** — keyboard-driven FSRS-6 grading with confidence ratings, coherence priming, successive relearning (failed cards repeat until correctly recalled — Rawson & Dunlosky 2011), and undo.                                       |
-| ![Knowledge Space Theory studio](docs/screenshots/knowledge-space.png)                                                                                                                                                                                                                             | ![Cognitive load & flow balancer](docs/screenshots/cognitive-load.png)                                                                                                                                                                         |
-| **Knowledge Space Theory studio** — Doignon & Falmagne's mathematical knowledge structures: surmise relations, Markovian adaptive assessment, belief-state posterior, FSRS-calibrated prerequisite decks.                                                                                          | **Cognitive Load & Flow balancer** — Sweller's tripartite load decomposition (intrinsic / extraneous / germane), Cowan's 4-chunk capacity, Paas 2D efficiency and a Csikszentmihalyi flow corridor that modulates FSRS intervals in real time. |
-| ![Complex problem solving micro-world](docs/screenshots/complex-problem-solving.png)                                                                                                                                                                                                               | ![Metacognition studio](docs/screenshots/metacognition.png)                                                                                                                                                                                    |
-| **Complex Problem Solving** — Dörner's _Logic of Failure_ micro-worlds: delayed side-effect cascades, safety envelopes, and a CPS index scoring dynamic control, side-effect anticipation and thematic focus.                                                                                      | **Metacognition studio** — calibration curve, Goodman-Kruskal γ resolution, Brier decomposition, and the Butterfield hypercorrection effect: your high-confidence errors get fast-tracked into the relearning queue.                           |
-| ![Courses](docs/screenshots/courses.png)                                                                                                                                                                                                                                                           | ![Analytics](docs/screenshots/analytics.png)                                                                                                                                                                                                   |
-| **Curriculum** — Track → Course → Unit → Lesson with backward design, prerequisite DAG gating, BKT mastery (P(known) ≥ 0.95), mock exams and certificates. Generate a course from any topic or PDF with any AI — or import one from your favorite LLM in [LHCF format](docs/curriculum/PROMPT.md). | **Analytics** — true retention, 30-day due forecast, review heatmap, hour-of-day accuracy and physio correlations (sleep / exercise / caffeine vs. recall). Everything computed from your own rows — no black boxes.                           |
+The app ships in the **Atelier** palette by default: warm cream canvas, clay-coral accent and a serif display
+face for headings, with a matching dark mode. Six more palettes (Calm, Forest, Ocean, Sunset, Blossom,
+Midnight) live under Settings. Screenshots below use sample data and are generated from a production build by
+[`scripts/readme-shots.mjs`](scripts/readme-shots.mjs).
 
-_Dark mode is the default; the full design system (tokens, motion, kit) is documented in
-[docs/ui-design-signature.md](docs/ui-design-signature.md)._
+<table>
+  <tr>
+    <td width="50%"><img src="docs/assets/screenshots/dashboard-light.png" alt="Dashboard, light"><br><b>Dashboard</b>: due cards, streak, XP level, focus goal and a 60-second quick review.</td>
+    <td width="50%"><img src="docs/assets/screenshots/dashboard-dark.png" alt="Dashboard, dark"><br><b>Dark mode</b>: the same layout on warm ink surfaces.</td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/assets/screenshots/review-light.png" alt="Review"><br><b>Review</b>: pick a deck or interleave several, then grade with the keyboard.</td>
+    <td width="50%"><img src="docs/assets/screenshots/decks-light.png" alt="Decks and cards"><br><b>Decks &amp; Cards</b>: Leitner boxes, tag and state filters, inline editing.</td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/assets/screenshots/analytics-light.png" alt="Analytics"><br><b>Analytics</b>: true retention, learning score, forecast and review heatmap.</td>
+    <td width="50%" align="center"><img src="docs/assets/screenshots/dashboard-phone.png" alt="Dashboard on a phone" height="420"><br><b>Phone</b>: the same app on a 390 px screen.</td>
+  </tr>
+</table>
+
+More screens (Courses, Focus, Notes, Settings) are in [`docs/assets/screenshots/`](docs/assets/screenshots/).
+Older research-studio screenshots (knowledge space, cognitive load, metacognition) are in
+[`docs/screenshots/`](docs/screenshots/) and predate the Atelier palette.
 
 ## 🧪 Built on learning science
 

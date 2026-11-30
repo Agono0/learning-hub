@@ -385,7 +385,7 @@ function DeckPanel() {
         <ul className="space-y-2 text-sm">
           {OBSTACLE_LIBRARY.map((o) => (
             <li key={o.id}>
-              <Badge className="bg-indigo-500/10 text-indigo-700 dark:text-indigo-300">
+              <Badge className="bg-indigo-500/10 text-ac-text dark:text-indigo-300">
                 {o.category}
               </Badge>{' '}
               <strong>{o.obstacle}</strong> — {o.responsePattern}

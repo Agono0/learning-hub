@@ -33,6 +33,7 @@ import { PermissionNudge } from './PermissionNudge'
 import { TimerChip } from './TimerChip'
 import { NotificationBell } from './NotificationBell'
 import { CommandPalette, openCommandPalette } from './CommandPalette'
+import { NotesCommandHost } from './notes/NotesCommandHost'
 import { QuickHudModal } from './QuickHudModal'
 import { OnboardingWizard } from './OnboardingWizard'
 import { UpdateController } from './UpdateController'
@@ -185,7 +186,7 @@ function Sidebar({ pathname }: { pathname: string | null }) {
         <Brand />
         <span className="flex items-center gap-1">
           <TimerChip />
-          <NotificationBell />
+          <NotificationBell align="start" />
         </span>
       </div>
 
@@ -193,7 +194,7 @@ function Sidebar({ pathname }: { pathname: string | null }) {
         <button
           type="button"
           onClick={openCommandPalette}
-          aria-label="Search or jump to page (Command K)"
+          aria-keyshortcuts="Control+K Meta+K"
           className="flex w-full items-center justify-between rounded-lg border border-neutral-200 bg-neutral-50 px-2.5 py-1.5 text-xs text-tertiary transition-colors hover:border-neutral-300 hover:text-neutral-800 dark:border-(--hub-border) dark:bg-(--hub-panel-2) dark:hover:border-neutral-700 dark:hover:text-neutral-200"
         >
           <span className="flex items-center gap-1.5">
@@ -226,7 +227,7 @@ function Sidebar({ pathname }: { pathname: string | null }) {
                 aria-current={active ? 'page' : undefined}
                 className={`mb-0.5 flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm transition-colors ${
                   active
-                    ? 'nav-active font-medium text-indigo-600 dark:text-indigo-300'
+                    ? 'nav-active font-medium text-ac-text dark:text-indigo-300'
                     : 'text-tertiary hover:bg-neutral-100 dark:text-faint dark:hover:bg-(--hub-panel-2)'
                 }`}
               >
@@ -313,7 +314,7 @@ function Sidebar({ pathname }: { pathname: string | null }) {
           aria-label="Settings"
           className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg transition-colors ${
             isActive(pathname, '/settings')
-              ? 'bg-indigo-600/15 text-indigo-600 dark:text-indigo-300'
+              ? 'bg-indigo-600/15 text-ac-text dark:text-indigo-300'
               : 'text-tertiary hover:bg-neutral-100 dark:hover:bg-(--hub-panel-2)'
           }`}
         >
@@ -392,6 +393,7 @@ function Rail({ pathname }: { pathname: string | null }) {
             <span className="absolute top-2 right-2 h-1.5 w-1.5 rounded-full bg-emerald-500" />
           )}
         </IconButton>
+        <NotificationBell align="start" />
       </div>
       <nav
         aria-label="Main"
@@ -429,7 +431,7 @@ function Rail({ pathname }: { pathname: string | null }) {
                       aria-current={active ? 'page' : undefined}
                       className={`grid h-11 w-11 place-items-center rounded-xl transition-colors ${
                         active
-                          ? 'bg-indigo-600/15 text-indigo-600 dark:text-indigo-300'
+                          ? 'bg-indigo-600/15 text-ac-text dark:text-indigo-300'
                           : 'text-tertiary hover:bg-neutral-100 dark:hover:bg-(--hub-panel-2)'
                       }`}
                     >
@@ -516,7 +518,7 @@ function MoreSheet({ pathname, onClose }: { pathname: string | null; onClose: ()
                       aria-current={active ? 'page' : undefined}
                       className={`flex min-h-[76px] flex-col items-center justify-center gap-1.5 rounded-xl px-1 text-center text-xs transition-colors ${
                         active
-                          ? 'bg-indigo-600/15 font-medium text-indigo-600 dark:text-indigo-300'
+                          ? 'bg-indigo-600/15 font-medium text-ac-text dark:text-indigo-300'
                           : 'bg-neutral-100 text-neutral-700 active:bg-neutral-200 dark:bg-(--hub-panel-2) dark:text-secondary dark:active:bg-(--hub-border)'
                       }`}
                     >
@@ -609,7 +611,7 @@ function PhoneChrome({ pathname }: { pathname: string | null }) {
               href={item.href}
               aria-current={active ? 'page' : undefined}
               className={`relative flex min-h-14 flex-col items-center justify-center gap-0.5 text-[11px] transition-colors ${
-                active ? 'font-medium text-indigo-600 dark:text-indigo-300' : 'text-tertiary'
+                active ? 'font-medium text-ac-text dark:text-indigo-300' : 'text-tertiary'
               }`}
             >
               {active && <TabPill />}
@@ -624,7 +626,7 @@ function PhoneChrome({ pathname }: { pathname: string | null }) {
           aria-haspopup="dialog"
           aria-expanded={moreOpen}
           className={`relative flex min-h-14 flex-col items-center justify-center gap-0.5 text-[11px] transition-colors ${
-            !onPrimary ? 'font-medium text-indigo-600 dark:text-indigo-300' : 'text-tertiary'
+            !onPrimary ? 'font-medium text-ac-text dark:text-indigo-300' : 'text-tertiary'
           }`}
         >
           {!onPrimary && <TabPill />}
@@ -665,14 +667,21 @@ function StorageWarning() {
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
 
+  // A published form (`/f`) is a public page for people with no account: no
+  // sidebar, no onboarding, no owner tools around it (FRS-009 rule 1).
+  const isPublicForm = pathname === '/f' || pathname?.startsWith('/f/') === true
+
   useEffect(() => {
+    if (isPublicForm) return
     const teardown = initReminderScheduler()
     return teardown
-  }, [])
+  }, [isPublicForm])
+
+  if (isPublicForm) return <>{children}</>
 
   return (
     <LiveAnnouncerProvider>
-      <div className="flex min-h-dvh flex-col md:flex-row">
+      <div className="flex min-h-dvh flex-col overflow-x-clip md:flex-row">
         {/* First focusable element: keyboard users jump straight past the
             navigation chrome to the page content (docs/accessibility.md). */}
         <a
@@ -685,6 +694,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <Rail pathname={pathname} />
         <PhoneChrome pathname={pathname} />
         <CommandPalette />
+        <NotesCommandHost />
         <QuickHudModal />
         <OnboardingWizard />
         <main

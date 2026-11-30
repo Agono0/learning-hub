@@ -333,7 +333,7 @@ export function GenerationPracticeModal({
         {/* Header Bar */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-neutral-200 dark:border-neutral-800 bg-neutral-50/80 dark:bg-neutral-900/80">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-500/10 text-ac-text dark:text-indigo-400 border border-indigo-500/20">
               <Zap className="h-5 w-5" />
             </div>
             <div>
@@ -398,7 +398,7 @@ export function GenerationPracticeModal({
                 <span
                   className={`text-[10px] font-mono px-1 py-0.5 rounded ${
                     isCurrent
-                      ? 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400'
+                      ? 'bg-indigo-50 dark:bg-indigo-950/60 text-ac-text dark:text-indigo-400'
                       : 'text-faint'
                   }`}
                 >
@@ -412,7 +412,7 @@ export function GenerationPracticeModal({
         {/* Modal Body */}
         <div className="flex-1 overflow-y-auto p-5 space-y-5">
           {/* Concept Header Card */}
-          <div className="rounded-xl p-4 bg-neutral-50 dark:bg-neutral-800/50 border border-neutral-200/80 dark:border-neutral-700/60">
+          <div className="panel-inset p-4">
             <div className="flex items-baseline justify-between gap-2 mb-1">
               <span className="text-xs uppercase tracking-wider font-semibold text-tertiary dark:text-faint">
                 Target Concept
@@ -458,7 +458,7 @@ export function GenerationPracticeModal({
                         key={`${tok}-${idx}`}
                         type="button"
                         onClick={() => handleAddToken(tok, idx)}
-                        className="px-2.5 py-1 text-xs font-medium rounded-md bg-white dark:bg-neutral-700 text-neutral-800 dark:text-neutral-200 border border-neutral-300 dark:border-neutral-600 shadow-2xs hover:border-indigo-400 hover:text-indigo-600 dark:hover:text-indigo-300 transition"
+                        className="px-2.5 py-1 text-xs font-medium rounded-md bg-white dark:bg-neutral-700 text-neutral-800 dark:text-neutral-200 border border-neutral-300 dark:border-neutral-600 shadow-2xs hover:border-indigo-400 hover:text-ac-text dark:hover:text-indigo-300 transition"
                       >
                         {tok}
                       </button>

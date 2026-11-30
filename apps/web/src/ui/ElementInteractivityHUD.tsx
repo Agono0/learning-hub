@@ -73,7 +73,7 @@ export function ElementInteractivityHUD({
   const markerY = mapCoordY(efficiency.zPerformance)
 
   return (
-    <div className="rounded-xl border border-neutral-200/80 dark:border-(--hub-border)/80 bg-white dark:bg-(--hub-panel) p-5 shadow-sm space-y-5">
+    <div className="panel-inset p-5 space-y-5">
       {/* Top Header & Badges */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200/60 dark:border-(--hub-border)/60 pb-3">
         <div className="space-y-1">
@@ -91,7 +91,7 @@ export function ElementInteractivityHUD({
         </div>
 
         {/* Phase Navigation Tabs */}
-        <div className="flex items-center gap-1 rounded-lg bg-neutral-100/60 dark:bg-(--hub-panel-2)/60 p-1 text-xs">
+        <div className="panel-inset flex items-center gap-1 p-1 text-xs">
           {(['isolated_elements', 'pairwise_coupling', 'systemic_synthesis'] as const).map(
             (phase) => (
               <button
@@ -114,7 +114,7 @@ export function ElementInteractivityHUD({
       {/* Grid: Cognitive Load Stacked Bar & Paas 2D Efficiency Coordinate */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
         {/* Left: Sweller Cognitive Load Meter */}
-        <div className="rounded-lg border border-neutral-200/50 dark:border-(--hub-border)/50 bg-neutral-100/20 dark:bg-(--hub-panel-2)/20 p-4 space-y-3">
+        <div className="panel-inset p-4 space-y-3">
           <div className="flex items-center justify-between text-xs">
             <span className="font-semibold text-strong">
               Working Memory Allocation (Cowan Chunks)
@@ -186,7 +186,7 @@ export function ElementInteractivityHUD({
         </div>
 
         {/* Right: Paas (1992) Instructional Efficiency 2D Quadrant */}
-        <div className="rounded-lg border border-neutral-200/50 dark:border-(--hub-border)/50 bg-neutral-100/20 dark:bg-(--hub-panel-2)/20 p-4 space-y-2">
+        <div className="panel-inset p-4 space-y-2">
           <div className="flex items-center justify-between text-xs">
             <span className="font-semibold text-strong">Paas Instructional Efficiency</span>
             <Badge

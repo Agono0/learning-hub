@@ -1,48 +1,31 @@
 'use client'
 
 import React, { useEffect, useRef, type ReactNode } from 'react'
-
+import { ownFocusTrap } from '../lib/overlay-lifecycle'
 export interface FocusTrapProps {
-  /** The children contained within the trap boundary. */
   children?: ReactNode
-  /** Whether the focus trap is actively engaged. Default true. */
   active?: boolean
-  /** Callback triggered when user hits Escape key while inside the trap. */
   onEscape?: () => void
-  /**
-   * Element or ref to receive focus initially when trap activates.
-   * If not provided, the first focusable element inside the container receives focus.
-   */
   initialFocusRef?: React.RefObject<HTMLElement | null>
-  /** Whether to restore focus to the previously active element when the trap deactivates. Default true. */
   restoreFocus?: boolean
-  /** Additional container classes. */
   className?: string
-  /** Component or tag to render as the container. Default 'div'. */
+  style?: React.CSSProperties
   as?: React.ElementType
 }
-
-const FOCUSABLE_SELECTOR = [
-  'a[href]',
-  'area[href]',
-  'input:not([disabled]):not([type="hidden"])',
-  'select:not([disabled])',
-  'textarea:not([disabled])',
-  'button:not([disabled])',
-  'iframe',
-  'object',
-  'embed',
-  '[contenteditable]',
-  '[tabindex]:not([tabindex="-1"])',
-].join(', ')
-
-/**
- * FocusTrap (WCAG 2.2 SC 2.1.2 No Keyboard Trap & SC 2.4.3 Focus Order).
- *
- * Traps Tab and Shift+Tab key navigation strictly within its subtree, ensuring
- * keyboard and screen-reader users cannot get lost in outside background DOM
- * while interacting with modal dialogs, drawers, or sheets.
- */
+const SELECTOR =
+  'a[href], area[href], input:not([type="hidden"]), select, textarea, button, iframe, object, embed, [contenteditable="true"], [tabindex]'
+/** Filter the DOM's real sequential focus candidates, not merely anything with a tabIndex attribute. */
+function focusable(container: HTMLElement): HTMLElement[] {
+  return Array.from(container.querySelectorAll<HTMLElement>(SELECTOR)).filter(
+    (element) =>
+      element.tabIndex >= 0 &&
+      !element.matches(':disabled') &&
+      !element.closest('[inert], [hidden], [aria-hidden="true"]') &&
+      element.getClientRects().length > 0 &&
+      getComputedStyle(element).visibility !== 'hidden',
+  )
+}
+/** Stable nested focus boundary. Callback changes do not replay initial focus while a user edits. */
 export function FocusTrap({
   children,
   active = true,
@@ -50,101 +33,83 @@ export function FocusTrap({
   initialFocusRef,
   restoreFocus = true,
   className,
+  style,
   as: Component = 'div',
 }: FocusTrapProps) {
-  const containerRef = useRef<HTMLElement | null>(null)
-  const previousActiveRef = useRef<HTMLElement | null>(null)
-
+  const ref = useRef<HTMLElement | null>(null)
+  const latest = useRef({ onEscape, initialFocusRef, restoreFocus })
+  latest.current = { onEscape, initialFocusRef, restoreFocus }
   useEffect(() => {
-    if (!active) return
-
-    // Record previously active element to restore later
-    if (typeof document !== 'undefined') {
-      previousActiveRef.current = document.activeElement as HTMLElement | null
-    }
-
-    const container = containerRef.current
-    if (!container) return
-
-    // Focus initial target or first focusable element inside container
-    const setInitial = () => {
-      if (initialFocusRef?.current) {
-        initialFocusRef.current.focus()
-        return
-      }
-
-      const focusables = Array.from(
-        container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR),
-      ).filter((el) => el.offsetParent !== null && !el.hasAttribute('disabled'))
-
-      if (focusables.length > 0 && focusables[0]) {
-        focusables[0].focus()
-      } else {
-        // Fallback: make container focusable and focus it
-        if (!container.hasAttribute('tabindex')) {
-          container.setAttribute('tabindex', '-1')
-        }
+    const container = ref.current
+    if (!active || !container) return
+    const doc = container.ownerDocument
+    const opener = doc.activeElement instanceof HTMLElement ? doc.activeElement : null
+    const owner = ownFocusTrap(doc)
+    const focusStart = () => {
+      const initial = latest.current.initialFocusRef?.current
+      const candidates = focusable(container)
+      if (initial && candidates.includes(initial)) initial.focus()
+      else if (candidates[0]) candidates[0].focus()
+      else {
+        container.tabIndex = -1
         container.focus()
       }
     }
-
-    // Delay slightly to let child elements mount
-    const timer = setTimeout(setInitial, 16)
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && onEscape) {
-        e.preventDefault()
-        e.stopPropagation()
-        onEscape()
+    const timer = setTimeout(() => {
+      if (owner.isTop()) focusStart()
+    }, 16)
+    const onKey = (event: KeyboardEvent) => {
+      if (!owner.isTop()) return
+      if (event.key === 'Escape' && latest.current.onEscape) {
+        event.preventDefault()
+        event.stopImmediatePropagation()
+        latest.current.onEscape()
         return
       }
-
-      if (e.key !== 'Tab') return
-
-      const focusables = Array.from(
-        container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR),
-      ).filter((el) => el.offsetParent !== null && !el.hasAttribute('disabled'))
-
-      if (focusables.length === 0) {
-        e.preventDefault()
+      if (event.key !== 'Tab') return
+      const candidates = focusable(container)
+      const current = doc.activeElement
+      const first = candidates[0],
+        last = candidates[candidates.length - 1]
+      if (!first || !last) {
+        event.preventDefault()
+        container.tabIndex = -1
+        container.focus()
         return
       }
-
-      const first = focusables[0]
-      const last = focusables[focusables.length - 1]
-
-      if (e.shiftKey) {
-        // Shift + Tab: if on first element, wrap around to last
-        if (document.activeElement === first) {
-          e.preventDefault()
-          last?.focus()
-        }
-      } else {
-        // Tab: if on last element, wrap around to first
-        if (document.activeElement === last) {
-          e.preventDefault()
-          first?.focus()
-        }
+      if (
+        !container.contains(current) ||
+        current === container ||
+        (event.shiftKey ? current === first : current === last)
+      ) {
+        event.preventDefault()
+        ;(event.shiftKey ? last : first).focus()
       }
     }
-
-    document.addEventListener('keydown', handleKeyDown, true)
-
+    const onFocus = (event: FocusEvent) => {
+      if (owner.isTop() && event.target instanceof Node && !container.contains(event.target))
+        focusStart()
+    }
+    doc.addEventListener('keydown', onKey, true)
+    doc.addEventListener('focusin', onFocus)
     return () => {
       clearTimeout(timer)
-      document.removeEventListener('keydown', handleKeyDown, true)
+      const wasTop = owner.isTop()
+      owner.release()
+      doc.removeEventListener('keydown', onKey, true)
+      doc.removeEventListener('focusin', onFocus)
       if (
-        restoreFocus &&
-        previousActiveRef.current &&
-        typeof previousActiveRef.current.focus === 'function'
-      ) {
-        previousActiveRef.current.focus()
-      }
+        wasTop &&
+        latest.current.restoreFocus &&
+        opener?.isConnected &&
+        !opener.closest('[inert], [hidden]') &&
+        !opener.matches(':disabled')
+      )
+        opener.focus()
     }
-  }, [active, onEscape, initialFocusRef, restoreFocus])
-
+  }, [active])
   return (
-    <Component ref={containerRef} className={className}>
+    <Component ref={ref} className={className} style={style}>
       {children}
     </Component>
   )

@@ -214,7 +214,7 @@ export default function MotivationPage() {
       />
 
       {fresh.fresh && (
-        <div className="celebrate rounded-xl border border-indigo-500/40 bg-indigo-500/10 px-4 py-3 text-sm text-hub-accent">
+        <div className="celebrate rounded-xl border border-indigo-500/40 bg-indigo-500/10 px-4 py-3 text-sm text-ac-text">
           <Sparkles className="mr-2 inline h-4 w-4" />
           {freshStartCopy[fresh.reason ?? 'new-week']}
         </div>
@@ -693,7 +693,7 @@ function SeasonalStudyPassSection() {
                     ? 'border-emerald-500/30 bg-emerald-500/10 text-secondary'
                     : isUnlocked
                       ? 'border-amber-500/40 bg-amber-500/10 text-strong shadow-md'
-                      : 'border-(--hub-border) bg-(--hub-panel-2) opacity-60 text-tertiary'
+                      : 'border-(--glass-border) bg-(--hub-panel-2) opacity-60 text-tertiary'
                 }`}
               >
                 <div>

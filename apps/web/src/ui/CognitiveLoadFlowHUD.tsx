@@ -103,7 +103,7 @@ export function CognitiveLoadFlowHUD({
       {/* Header telemetry bar */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200 dark:border-(--hub-border) pb-3">
         <div className="flex items-center gap-2.5">
-          <div className="p-2 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
+          <div className="p-2 rounded-lg bg-indigo-500/10 text-ac-text dark:text-indigo-400">
             <Cpu className="w-5 h-5" />
           </div>
           <div className="min-w-0">
@@ -136,7 +136,7 @@ export function CognitiveLoadFlowHUD({
       {/* Main 4-metric diagnostic grid */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {/* Metric 1: Cognitive Load Index (CLI) */}
-        <div className="p-3 rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-neutral-50/50 dark:bg-(--hub-panel-2)/40 space-y-1">
+        <div className="panel-inset p-3 space-y-1">
           <div className="flex items-center justify-between text-xs text-secondary">
             <span>Cognitive Load Index</span>
             <Brain className="w-3.5 h-3.5 text-secondary" />
@@ -151,7 +151,7 @@ export function CognitiveLoadFlowHUD({
         </div>
 
         {/* Metric 2: Cowan Working Memory Chunks */}
-        <div className="p-3 rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-neutral-50/50 dark:bg-(--hub-panel-2)/40 space-y-1">
+        <div className="panel-inset p-3 space-y-1">
           <div className="flex items-center justify-between text-xs text-secondary">
             <span>WM Chunk Load</span>
             <Layers className="w-3.5 h-3.5 text-secondary" />
@@ -175,7 +175,7 @@ export function CognitiveLoadFlowHUD({
         </div>
 
         {/* Metric 3: Paas Instructional Efficiency (E) */}
-        <div className="p-3 rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-neutral-50/50 dark:bg-(--hub-panel-2)/40 space-y-1">
+        <div className="panel-inset p-3 space-y-1">
           <div className="flex items-center justify-between text-xs text-secondary">
             <span>Paas 2D Efficiency</span>
             {paasEfficiency.cognitiveEfficiencyIndex >= 0 ? (
@@ -202,7 +202,7 @@ export function CognitiveLoadFlowHUD({
         </div>
 
         {/* Metric 4: Challenge-to-Skill Balance Ratio */}
-        <div className="p-3 rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-neutral-50/50 dark:bg-(--hub-panel-2)/40 space-y-1">
+        <div className="panel-inset p-3 space-y-1">
           <div className="flex items-center justify-between text-xs text-secondary">
             <span>Challenge / Skill</span>
             <Activity className="w-3.5 h-3.5 text-secondary" />
@@ -227,7 +227,7 @@ export function CognitiveLoadFlowHUD({
       {/* Tripartite Breakdown & FSRS Modulation Row */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
         {/* Tripartite Breakdown Card */}
-        <div className="p-3 rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-neutral-50/40 dark:bg-(--hub-panel-2)/30 space-y-2">
+        <div className="panel-inset p-3 space-y-2">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-strong">
               Sweller Tripartite Load Decomposition (Cowan 4-Chunk Limit)
@@ -277,7 +277,7 @@ export function CognitiveLoadFlowHUD({
         </div>
 
         {/* FSRS Dynamic Modulation & Micro-Intervention */}
-        <div className="p-3 rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-neutral-50/40 dark:bg-(--hub-panel-2)/30 space-y-2">
+        <div className="panel-inset p-3 space-y-2">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-strong">
               FSRS-6 Dynamic Spaced Repetition Calibration
@@ -297,20 +297,20 @@ export function CognitiveLoadFlowHUD({
           </div>
 
           <div className="grid grid-cols-3 gap-2 pt-1">
-            <div className="p-2 rounded bg-white dark:bg-(--hub-panel) border border-neutral-200 dark:border-(--hub-border) text-center">
+            <div className="panel-inset p-2 text-center">
               <span className="block text-[10px] text-secondary">Stability</span>
               <span className="text-xs font-bold font-mono text-strong">
                 {fsrsModulation.stabilityMultiplier.toFixed(2)}x
               </span>
             </div>
-            <div className="p-2 rounded bg-white dark:bg-(--hub-panel) border border-neutral-200 dark:border-(--hub-border) text-center">
+            <div className="panel-inset p-2 text-center">
               <span className="block text-[10px] text-secondary">Difficulty Δ</span>
               <span className="text-xs font-bold font-mono text-strong">
                 {fsrsModulation.difficultyDelta > 0 ? '+' : ''}
                 {fsrsModulation.difficultyDelta.toFixed(1)}
               </span>
             </div>
-            <div className="p-2 rounded bg-white dark:bg-(--hub-panel) border border-neutral-200 dark:border-(--hub-border) text-center">
+            <div className="panel-inset p-2 text-center">
               <span className="block text-[10px] text-secondary">Interval Mult</span>
               <span className="text-xs font-bold font-mono text-strong">
                 {fsrsModulation.recommendedIntervalFactor.toFixed(2)}x

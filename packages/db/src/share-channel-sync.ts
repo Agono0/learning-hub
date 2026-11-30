@@ -61,6 +61,7 @@ export async function syncSubscriptionOverHttp(
   hostBaseUrl: string | null,
   fetchFn: FetchLike,
   transportOptions: SyncTransportOptions = {},
+  inviteToken: string | null = null,
 ): Promise<SyncRecord> {
   const at = new Date().toISOString()
   if (!hostBaseUrl) {
@@ -79,7 +80,7 @@ export async function syncSubscriptionOverHttp(
   })
   let manifest: ChannelManifest | null
   try {
-    manifest = await http.fetchManifest(channelId)
+    manifest = await http.fetchManifest(channelId, inviteToken ? { inviteToken } : undefined)
   } catch (err) {
     return failureRecord(
       store,
@@ -120,7 +121,7 @@ export async function syncSubscriptionOverHttp(
 /** Sync every hosted subscription; local-only ones record a skipped failure. */
 export async function syncAllSubscriptions(
   store: DbChannelSyncStore,
-  rows: { channelId: string; hostBaseUrl: string | null }[],
+  rows: { channelId: string; hostBaseUrl: string | null; inviteToken?: string | null }[],
   fetchFn: FetchLike,
   transportOptions: SyncTransportOptions = {},
 ): Promise<{
@@ -140,6 +141,7 @@ export async function syncAllSubscriptions(
         row.hostBaseUrl,
         fetchFn,
         transportOptions,
+        row.inviteToken ?? null,
       ),
     )
   }

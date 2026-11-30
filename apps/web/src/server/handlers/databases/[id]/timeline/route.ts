@@ -1,0 +1,37 @@
+import { z } from 'zod'
+import { queryStoredTimeline } from '@learning-hub/db'
+import type { ViewConfig } from '@learning-hub/core/databases/index'
+import { readJson, withRoute } from '@/lib/api'
+import {
+  databaseAction,
+  databaseScope,
+  entityId,
+  viewConfigInput,
+  type DatabaseContext,
+} from '../../route'
+const schema = z
+  .object({
+    viewId: entityId,
+    config: viewConfigInput.optional(),
+    from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    until: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    timeZone: z.string().min(1).max(100),
+    locale: z.enum(['en', 'ar']).default('en'),
+    search: z.string().max(4096).optional(),
+  })
+  .strict()
+export const POST = withRoute(async (req: Request, ctx: DatabaseContext) => {
+  const { id } = await ctx.params,
+    input = await readJson(req, schema)
+  return databaseAction(() =>
+    Response.json(
+      queryStoredTimeline(
+        id,
+        databaseScope(req),
+        input.viewId,
+        input.config as ViewConfig | undefined,
+        input,
+      ),
+    ),
+  )
+})

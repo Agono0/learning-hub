@@ -1,0 +1,185 @@
+/**
+ * POST /api/f/:publicId/submit — accept a submission (FFM-003, FRS-004/005).
+ *
+ * Order of checks: the form must be open (FRS-008), the honeypot must be
+ * empty (FRS-005 rule 1: a filled honeypot is refused with a generic
+ * message and counted, rule 6), then the shared validator runs (FFM-003
+ * rule 7: the same function the browser runs). A failure writes no row
+ * (rule 10). A duplicate idempotency key returns the original confirmation
+ * (FRS-004 rule 2). The answer is the reference, the time and the
+ * submission token — never another response (FRM-008, FRS-009 rule 1).
+ */
+import { z } from 'zod'
+import {
+  countAbuseEvent,
+  claimUploads,
+  countSubmissions,
+  findStagedUploads,
+  deleteFormDraft,
+  getFormByPublicId,
+  latestFormVersionId,
+  listFormFields,
+  mirrorSubmissionToDatabase,
+  recordSubmission,
+  updateForm,
+} from '@learning-hub/db'
+import {
+  bodyKey,
+  closureStatus,
+  issueChallenge,
+  validateSubmission,
+  verifyChallenge,
+} from '@learning-hub/core/forms'
+import type { FormField } from '@learning-hub/core/forms'
+import type { DatabaseProperty } from '@learning-hub/core/databases/types'
+import { readJson, withRoute } from '@/lib/api'
+import {
+  clientHashOf,
+  notFound,
+  publicIdParam,
+  rateSecret,
+  rateTracker,
+} from '../../../forms/guard'
+
+const bodySchema = z.object({
+  answers: z.record(z.string(), z.unknown()),
+  idempotencyKey: z.string().trim().min(8).max(200).optional(),
+  /** Draft resume (FFM-004 rule 6): submitting deletes the draft. */
+  draftToken: z.string().max(300).optional(),
+  /** Anonymous by default; present only on signed-in forms (FRS-006). */
+  submitterAccountId: z.string().max(200).nullable().optional(),
+  /** The honeypot (FRS-005 rule 1): invisible to people, filled by bots. */
+  _hp: z.string().max(200).optional(),
+  /** A solved challenge (FRS-005 rule 4): the issued challenge and its answer. */
+  challenge: z
+    .object({
+      nonce: z.string().max(100),
+      expires: z.number(),
+      bits: z.number(),
+      mac: z.string().max(100),
+    })
+    .optional(),
+  solution: z.string().max(100).optional(),
+  /** Staged uploads to attach (FFM-006); any bad id refuses the whole submission. */
+  uploadIds: z.array(z.string().max(100)).max(25).optional(),
+})
+
+const today = () => new Date().toISOString().slice(0, 10)
+
+export const POST = withRoute(async (req: Request) => {
+  const form = getFormByPublicId(publicIdParam(req))
+  if (!form || form.state === 'draft' || form.state === 'broken') return notFound()
+  const body = await readJson(req, bodySchema)
+
+  // FRS-005 rules 1 and 6: refused and counted, with a generic message that
+  // never names the check.
+  if (body._hp) {
+    countAbuseEvent(form.id, 'honeypot', today())
+    return Response.json({ error: 'The submission could not be accepted' }, { status: 400 })
+  }
+
+  // FRS-008: a closed form accepts nothing (rule 4); a count close races
+  // are settled by the accepted count at write time (rule 6).
+  const closure = closureStatus(form as never, countSubmissions(form.id), new Date().toISOString())
+  if (!closure.open) {
+    if (form.state !== 'closed' && closure.reason)
+      updateForm(form.id, { state: 'closed', closedReason: closure.reason })
+    return Response.json(
+      { error: 'This form is closed', reason: closure.reason ?? 'switch' },
+      { status: 410 },
+    )
+  }
+
+  // FRS-005 rules 2 to 6 and 10: per-link and per-client limits, a duplicate
+  // burst rule, and a local challenge offered BEFORE the hard limit. Generic
+  // refusals never name the check. An idempotent retry (FRS-004) carries its
+  // own dedupe, so it gets a unique body hash and is never a "duplicate".
+  const now = Date.now()
+  const solved =
+    body.challenge && body.solution
+      ? verifyChallenge(rateSecret, form.id, body.challenge, body.solution, now)
+      : false
+  const decision = rateTracker.check(
+    form.id,
+    clientHashOf(req),
+    body.idempotencyKey ? globalThis.crypto.randomUUID() : bodyKey(body.answers),
+    now,
+    { challengeSolved: solved },
+  )
+  if (decision === 'challenge') {
+    const challenge = issueChallenge(rateSecret, form.id, now, globalThis.crypto.randomUUID())
+    return Response.json(
+      {
+        error: 'Please complete the quick check and send again',
+        challenge,
+        // The browser transport keeps only `detail` of an error body, so the
+        // challenge travels there too (the same object under both keys).
+        detail: { challenge },
+      },
+      { status: 429 },
+    )
+  }
+  if (decision !== 'allow') {
+    countAbuseEvent(form.id, decision === 'refuse_duplicate' ? 'duplicate' : 'rate', today())
+    return Response.json({ error: 'The submission could not be accepted' }, { status: 429 })
+  }
+
+  // FFM-006 rule 7: any file that is not a staged upload of this form refuses
+  // the whole submission, so no partial row is written.
+  const uploadIds = body.uploadIds ?? []
+  if (uploadIds.length > 0 && findStagedUploads(form.id, uploadIds).length !== uploadIds.length)
+    return Response.json({ error: 'A file could not be accepted' }, { status: 400 })
+
+  const settings = form.settings as { properties?: DatabaseProperty[]; identity?: string }
+  const fields = listFormFields(form.id) as unknown as FormField[]
+  const result = validateSubmission(fields, settings.properties ?? [], body.answers)
+  if (!result.ok) {
+    countAbuseEvent(form.id, 'validation', today())
+    return Response.json(
+      {
+        ok: false,
+        error: 'Some answers need attention',
+        errors: result.errors,
+        formError: result.formError,
+        // Same reason as the challenge: the transport surfaces `detail`.
+        detail: { errors: result.errors, formError: result.formError },
+      },
+      { status: 400 },
+    )
+  }
+
+  const outcome = recordSubmission({
+    formId: form.id,
+    // FFM-008 rule 3: the submission records the version it was made against.
+    formVersionId: latestFormVersionId(form.id),
+    databaseId: form.databaseId,
+    values: result.values,
+    idempotencyKey: body.idempotencyKey,
+    // FRS-006 rule 3: an anonymous submission records no account id.
+    submitterAccountId:
+      settings.identity === 'signed-in' ? (body.submitterAccountId ?? null) : null,
+  })
+  if (outcome.kind === 'conflict')
+    return Response.json(
+      { error: 'This submission conflicts with an earlier one' },
+      { status: 409 },
+    )
+  if (body.draftToken) deleteFormDraft(body.draftToken)
+  if (outcome.kind === 'created' && uploadIds.length > 0)
+    claimUploads(outcome.submission.id, uploadIds)
+  // Second write: a real database row via the row store (best effort, the
+  // response record above is already safe).
+  if (outcome.kind === 'created')
+    mirrorSubmissionToDatabase(form.id, form.databaseId, result.values)
+  const submission = outcome.submission
+  return Response.json(
+    {
+      ok: true,
+      duplicate: outcome.kind === 'duplicate',
+      reference: submission.id,
+      submittedAt: submission.createdAt,
+      token: outcome.kind === 'created' ? outcome.token : undefined,
+    },
+    { status: outcome.kind === 'created' ? 201 : 200 },
+  )
+})

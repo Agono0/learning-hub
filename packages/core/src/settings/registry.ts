@@ -1,0 +1,547 @@
+/**
+ * Learning HUB — Typed settings registry (SET-003, SET-004).
+ *
+ * Every setting is declared once here: id, section, type, default, scope,
+ * sync flag, validation and how a change applies. UI, storage and sync all
+ * read the same declaration, so a new setting appears everywhere without
+ * page edits (SET-001 rule 2).
+ *
+ * Build-time guarantees (SET-003 acceptance):
+ * - a setting without a scope or a default fails (defineRegistry throws,
+ *   which the registry test exercises, so CI fails before merge);
+ * - validation runs on load: a stored value outside the allowed set falls
+ *   back to the default and logs once, never crashes;
+ * - sync reads the registry: device-scope settings are excluded from sync
+ *   payloads by construction (SET-004 rule 1), via {@link syncableSettingIds}.
+ *
+ * Labels are catalog keys, not literals (I18N-001).
+ */
+
+/** Setting sections with stable route ids (SET-001). */
+import { PRACTICE_CITIES, PRACTICE_METHODS } from '../practices/prayer'
+
+export const SETTINGS_SECTIONS = [
+  'account',
+  'appearance',
+  'language',
+  'study',
+  'notifications',
+  'sync',
+  'integrations',
+  'ai',
+  'privacy',
+  'advanced',
+] as const
+export type SettingsSection = (typeof SETTINGS_SECTIONS)[number]
+
+/** Where a setting lives. Device settings never sync (SET-004). */
+export type SettingScope = 'device' | 'account' | 'workspace'
+
+export type SettingValue = boolean | number | string | string[]
+
+export interface SettingDef {
+  /** Stable id, kebab-case, unique. Stored as the user_settings key. */
+  id: string
+  section: SettingsSection
+  /** Catalog key for the row label. */
+  labelKey: string
+  /** Catalog key for the description. */
+  descriptionKey: string
+  type: 'boolean' | 'number' | 'string' | 'enum' | 'string-list'
+  /** Every setting must declare a default (build fails otherwise). */
+  default: SettingValue
+  scope: SettingScope
+  /** Whether a change applies live or needs a reload (SET-006). */
+  apply: 'live' | 'reload'
+  /** True when a change needs a reload before it takes effect (SET-006). Requires apply 'reload'. */
+  requiresReload?: boolean
+  /** Catalog key for a note on who or what a change affects (SET-007). */
+  audienceNote?: string
+  /** Allowed values for type 'enum'. */
+  options?: readonly string[]
+  /** Min/max for type 'number'. */
+  min?: number
+  max?: number
+  /** Extra search keywords per locale (SET-002). */
+  keywords?: { en?: string[]; ar?: string[] }
+}
+
+/** Result of loading a stored value through the registry. */
+export interface LoadedSetting {
+  value: SettingValue
+  /** True when the stored value was invalid and the default was used. */
+  fellBack: boolean
+}
+
+/**
+ * Validates and returns the registry. Throws on any structural problem —
+ * missing scope, missing default, unknown section, duplicate id — so the
+ * failure happens at test/build time, not in a user's session.
+ */
+export function defineRegistry(defs: readonly SettingDef[]): Map<string, SettingDef> {
+  const map = new Map<string, SettingDef>()
+  for (const def of defs) {
+    if (!def.scope) throw new Error(`setting ${def.id} is missing a scope`)
+    if (def.default === undefined) throw new Error(`setting ${def.id} is missing a default`)
+    if (!SETTINGS_SECTIONS.includes(def.section)) {
+      throw new Error(`setting ${def.id} has unknown section ${def.section}`)
+    }
+    if (map.has(def.id)) throw new Error(`duplicate setting id: ${def.id}`)
+    if (def.requiresReload && def.apply !== 'reload') {
+      throw new Error(`setting ${def.id} requires a reload but does not apply on reload`)
+    }
+    if (def.type === 'enum' && (!def.options || def.options.length === 0)) {
+      throw new Error(`enum setting ${def.id} declares no options`)
+    }
+    // The default itself must pass validation, otherwise every fresh
+    // install would start "corrupt".
+    if (!isValidValue(def, def.default)) {
+      throw new Error(`setting ${def.id} has an invalid default`)
+    }
+    map.set(def.id, def)
+  }
+  return map
+}
+
+/** Type/range check used for defaults and stored values. */
+function isValidValue(def: SettingDef, value: unknown): value is SettingValue {
+  switch (def.type) {
+    case 'boolean':
+      return typeof value === 'boolean'
+    case 'number':
+      return (
+        typeof value === 'number' &&
+        Number.isFinite(value) &&
+        (def.min === undefined || value >= def.min) &&
+        (def.max === undefined || value <= def.max)
+      )
+    case 'string':
+      return typeof value === 'string'
+    case 'enum':
+      return typeof value === 'string' && (def.options ?? []).includes(value)
+    case 'string-list':
+      return Array.isArray(value) && value.every((v) => typeof v === 'string')
+  }
+}
+
+/**
+ * Loads a stored value with fallback (SET-003 rule 3): an out-of-set or
+ * mistyped stored value returns the default and flags `fellBack` so the
+ * caller logs once. Never throws.
+ */
+export function loadSetting(def: SettingDef, stored: unknown): LoadedSetting {
+  if (isValidValue(def, stored)) return { value: stored, fellBack: false }
+  return { value: def.default, fellBack: true }
+}
+
+/**
+ * Ids that are allowed into sync payloads (SET-004 rule 1). Device-scope
+ * settings are excluded here, by construction, so a new device setting
+ * cannot leak by forgetfulness.
+ */
+export function syncableSettingIds(registry: Map<string, SettingDef>): string[] {
+  return [...registry.values()].filter((d) => d.scope !== 'device').map((d) => d.id)
+}
+
+/** Resets a setting: the reset value is always the registry default (SET-005). */
+export function resetValue(def: SettingDef): SettingValue {
+  return def.default
+}
+
+/** Settings of one section, for the routed settings pages. */
+export function settingsInSection(
+  registry: Map<string, SettingDef>,
+  section: SettingsSection,
+): SettingDef[] {
+  return [...registry.values()].filter((d) => d.section === section)
+}
+
+/**
+ * The registry itself. This first slice declares the ambient/audio and
+ * language settings this bundle adds; existing ad-hoc settings migrate onto
+ * the registry in the settings-routing slice.
+ */
+export const SETTINGS_REGISTRY = defineRegistry([
+  {
+    id: 'ambient.online-scenes',
+    section: 'privacy',
+    labelKey: 'settings.ambient.onlineScenes.label',
+    descriptionKey: 'settings.ambient.onlineScenes.description',
+    type: 'boolean',
+    default: false,
+    scope: 'account',
+    apply: 'live',
+    keywords: { en: ['video background', 'youtube'], ar: ['فيديو', 'خلفية'] },
+  },
+  {
+    id: 'ambient.background-audio',
+    section: 'study',
+    labelKey: 'settings.ambient.backgroundAudio.label',
+    descriptionKey: 'settings.ambient.backgroundAudio.description',
+    type: 'boolean',
+    default: false,
+    scope: 'device',
+    apply: 'live',
+  },
+  {
+    id: 'ambient.ducking',
+    section: 'study',
+    labelKey: 'settings.ambient.ducking.label',
+    descriptionKey: 'settings.ambient.ducking.description',
+    type: 'boolean',
+    default: true,
+    scope: 'account',
+    apply: 'live',
+  },
+  {
+    id: 'ambient.volume-cap',
+    section: 'study',
+    labelKey: 'settings.ambient.masterCap.label',
+    descriptionKey: 'settings.ambient.masterCap.description',
+    type: 'number',
+    default: 0.7,
+    min: 0.1,
+    max: 0.8,
+    scope: 'account',
+    apply: 'live',
+  },
+  // The few notices the app sends and quiet hours (spec 08 file 34, AMB-3201,
+  // AMB-3205). Security notices have no switch and ignore quiet hours.
+  {
+    id: 'notice.break-reminder',
+    section: 'notifications',
+    labelKey: 'settings.notice.breakReminder.label',
+    descriptionKey: 'settings.notice.breakReminder.description',
+    type: 'boolean',
+    default: true,
+    scope: 'account',
+    apply: 'live',
+  },
+  {
+    id: 'notice.session-end',
+    section: 'notifications',
+    labelKey: 'settings.notice.sessionEnd.label',
+    descriptionKey: 'settings.notice.sessionEnd.description',
+    type: 'boolean',
+    default: true,
+    scope: 'account',
+    apply: 'live',
+  },
+  {
+    id: 'notice.sync-failure',
+    section: 'notifications',
+    labelKey: 'settings.notice.syncFailure.label',
+    descriptionKey: 'settings.notice.syncFailure.description',
+    type: 'boolean',
+    default: true,
+    scope: 'account',
+    apply: 'live',
+  },
+  {
+    id: 'notice.quiet-enabled',
+    section: 'notifications',
+    labelKey: 'settings.notice.quietEnabled.label',
+    descriptionKey: 'settings.notice.quietEnabled.description',
+    type: 'boolean',
+    default: false,
+    scope: 'device',
+    apply: 'live',
+  },
+  {
+    id: 'notice.quiet-start',
+    section: 'notifications',
+    labelKey: 'settings.notice.quietStart.label',
+    descriptionKey: 'settings.notice.quietStart.description',
+    type: 'number',
+    default: 1320,
+    min: 0,
+    max: 1439,
+    scope: 'device',
+    apply: 'live',
+  },
+  {
+    id: 'notice.quiet-end',
+    section: 'notifications',
+    labelKey: 'settings.notice.quietEnd.label',
+    descriptionKey: 'settings.notice.quietEnd.description',
+    type: 'number',
+    default: 420,
+    min: 0,
+    max: 1439,
+    scope: 'device',
+    apply: 'live',
+  },
+  // The app's own sounds (spec 08 file 47, AMB-4500). Three cues, one volume.
+  {
+    id: 'focus.cue.start',
+    section: 'study',
+    labelKey: 'settings.focus.cue.start.label',
+    descriptionKey: 'settings.focus.cue.start.description',
+    type: 'boolean',
+    default: true,
+    scope: 'account',
+    apply: 'live',
+  },
+  {
+    id: 'focus.cue.end',
+    section: 'study',
+    labelKey: 'settings.focus.cue.end.label',
+    descriptionKey: 'settings.focus.cue.end.description',
+    type: 'boolean',
+    default: true,
+    scope: 'account',
+    apply: 'live',
+  },
+  {
+    id: 'focus.cue.milestone',
+    section: 'study',
+    labelKey: 'settings.focus.cue.milestone.label',
+    descriptionKey: 'settings.focus.cue.milestone.description',
+    type: 'boolean',
+    default: false,
+    scope: 'account',
+    apply: 'live',
+  },
+  {
+    id: 'focus.cue.milestone-minutes',
+    section: 'study',
+    labelKey: 'settings.focus.cue.milestoneMinutes.label',
+    descriptionKey: 'settings.focus.cue.milestoneMinutes.description',
+    type: 'number',
+    default: 15,
+    min: 5,
+    max: 120,
+    scope: 'account',
+    apply: 'live',
+  },
+  {
+    id: 'focus.cue.volume',
+    section: 'study',
+    labelKey: 'settings.focus.cue.volume.label',
+    descriptionKey: 'settings.focus.cue.volume.description',
+    type: 'number',
+    default: 0.4,
+    min: 0,
+    max: 1,
+    // Output hardware differs per device, so this level stays on the device.
+    scope: 'device',
+    apply: 'live',
+  },
+  // Shared screens (spec 08 file 22, AMB-2200 to AMB-2204). Device scope: the
+  // screen in front of you is a property of the device, so it never syncs.
+  {
+    id: 'focus.shared.enabled',
+    section: 'study',
+    labelKey: 'settings.focus.shared.enabled.label',
+    descriptionKey: 'settings.focus.shared.enabled.description',
+    type: 'boolean',
+    default: false,
+    scope: 'device',
+    apply: 'live',
+  },
+  {
+    id: 'focus.shared.hide-title',
+    section: 'study',
+    labelKey: 'settings.focus.shared.hideTitle.label',
+    descriptionKey: 'settings.focus.shared.hideTitle.description',
+    type: 'boolean',
+    default: false,
+    scope: 'device',
+    apply: 'live',
+  },
+  {
+    id: 'focus.shared.lock-screen-title',
+    section: 'study',
+    labelKey: 'settings.focus.shared.lockScreenTitle.label',
+    descriptionKey: 'settings.focus.shared.lockScreenTitle.description',
+    type: 'boolean',
+    default: false,
+    scope: 'device',
+    apply: 'live',
+  },
+  // Practice aware profile (spec 08 file 04, AMB-306). Everything is off or
+  // empty until the user turns it on; nothing is inferred from location.
+  {
+    id: 'practice.enabled',
+    section: 'study',
+    labelKey: 'settings.practice.enabled.label',
+    descriptionKey: 'settings.practice.enabled.description',
+    type: 'boolean',
+    default: false,
+    scope: 'account',
+    apply: 'live',
+  },
+  {
+    id: 'practice.method',
+    section: 'study',
+    labelKey: 'settings.practice.method.label',
+    descriptionKey: 'settings.practice.method.description',
+    type: 'enum',
+    options: PRACTICE_METHODS,
+    default: 'mwl',
+    scope: 'account',
+    apply: 'live',
+  },
+  {
+    id: 'practice.city',
+    section: 'study',
+    labelKey: 'settings.practice.city.label',
+    descriptionKey: 'settings.practice.city.description',
+    type: 'enum',
+    options: ['none', ...PRACTICE_CITIES.map((c) => c.id)],
+    default: 'none',
+    scope: 'account',
+    apply: 'live',
+  },
+  {
+    id: 'practice.ramadan-from',
+    section: 'study',
+    labelKey: 'settings.practice.ramadanFrom.label',
+    descriptionKey: 'settings.practice.ramadanFrom.description',
+    type: 'string',
+    default: '',
+    scope: 'account',
+    apply: 'live',
+  },
+  {
+    id: 'practice.ramadan-to',
+    section: 'study',
+    labelKey: 'settings.practice.ramadanTo.label',
+    descriptionKey: 'settings.practice.ramadanTo.description',
+    type: 'string',
+    default: '',
+    scope: 'account',
+    apply: 'live',
+  },
+  {
+    id: 'language.locale',
+    section: 'language',
+    labelKey: 'settings.language.locale.label',
+    descriptionKey: 'settings.language.locale.description',
+    type: 'enum',
+    options: ['en', 'ar'],
+    default: 'en',
+    scope: 'account',
+    apply: 'live',
+    keywords: { en: ['arabic', 'english', 'interface'], ar: ['عربي', 'انجليزي'] },
+  },
+  {
+    id: 'language.calendar',
+    section: 'language',
+    labelKey: 'settings.language.calendar.label',
+    descriptionKey: 'settings.language.calendar.description',
+    type: 'enum',
+    options: ['gregorian', 'hijri'],
+    default: 'gregorian',
+    scope: 'account',
+    apply: 'live',
+  },
+  {
+    id: 'audio.playback-speed',
+    section: 'study',
+    labelKey: 'settings.audio.playbackSpeed.label',
+    descriptionKey: 'settings.audio.playbackSpeed.description',
+    type: 'number',
+    default: 1,
+    min: 1,
+    max: 2,
+    scope: 'account',
+    apply: 'live',
+    keywords: { en: ['tts', 'card audio'], ar: ['سرعة', 'صوت'] },
+  },
+  {
+    id: 'audio.autoplay-cards',
+    section: 'study',
+    labelKey: 'settings.audio.autoplayCards.label',
+    descriptionKey: 'settings.audio.autoplayCards.description',
+    type: 'enum',
+    options: ['never', 'front', 'both'],
+    default: 'never',
+    scope: 'account',
+    apply: 'live',
+  },
+  {
+    id: 'audio.recording-quality',
+    section: 'study',
+    labelKey: 'settings.audio.recordingQuality.label',
+    descriptionKey: 'settings.audio.recordingQuality.description',
+    type: 'enum',
+    options: ['standard', 'high'],
+    default: 'standard',
+    scope: 'device',
+    apply: 'live',
+  },
+  {
+    id: 'vlm.card-audio-volume',
+    section: 'study',
+    labelKey: 'settings.vlm.cardAudio.label',
+    descriptionKey: 'settings.vlm.cardAudio.description',
+    type: 'number',
+    default: 1,
+    min: 0,
+    max: 1,
+    scope: 'account',
+    apply: 'live',
+  },
+  {
+    id: 'vlm.speech-volume',
+    section: 'study',
+    labelKey: 'settings.vlm.speech.label',
+    descriptionKey: 'settings.vlm.speech.description',
+    type: 'number',
+    default: 1,
+    min: 0,
+    max: 1,
+    scope: 'account',
+    apply: 'live',
+  },
+  {
+    id: 'vlm.ui-sounds-volume',
+    section: 'study',
+    labelKey: 'settings.vlm.uiSounds.label',
+    descriptionKey: 'settings.vlm.uiSounds.description',
+    type: 'number',
+    default: 0.5,
+    min: 0,
+    max: 1,
+    scope: 'device',
+    apply: 'live',
+  },
+  {
+    id: 'vlm.safety-ceiling',
+    section: 'study',
+    labelKey: 'settings.vlm.safetyCeiling.label',
+    descriptionKey: 'settings.vlm.safetyCeiling.description',
+    type: 'number',
+    default: 1,
+    min: 0.1,
+    max: 1,
+    scope: 'device',
+    apply: 'live',
+  },
+  {
+    id: 'language.direction-override',
+    section: 'language',
+    labelKey: 'settings.language.direction.label',
+    descriptionKey: 'settings.language.direction.description',
+    type: 'enum',
+    options: ['auto', 'ltr', 'rtl'],
+    default: 'auto',
+    scope: 'device',
+    apply: 'reload',
+    requiresReload: true,
+  },
+  {
+    id: 'language.numerals',
+    section: 'language',
+    labelKey: 'settings.language.numerals.label',
+    descriptionKey: 'settings.language.numerals.description',
+    audienceNote: 'settings.language.numerals.audienceNote',
+    type: 'enum',
+    options: ['auto', 'latn', 'arab'],
+    default: 'auto',
+    scope: 'account',
+    apply: 'live',
+    keywords: { en: ['digits', 'numbers', 'arabic-indic'], ar: ['ارقام', 'أرقام'] },
+  },
+])

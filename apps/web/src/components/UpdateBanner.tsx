@@ -102,10 +102,10 @@ export function UpdateBanner({
     <section
       role="status"
       aria-label={`Update to ${offer.version} available`}
-      className="flex flex-col gap-3 rounded-xl border border-neutral-200 bg-white p-4 sm:flex-row sm:items-center dark:border-(--hub-border) dark:bg-(--hub-panel)"
+      className="panel flex flex-col gap-3 p-4 sm:flex-row sm:items-center"
     >
       <div className="flex min-w-0 flex-1 items-start gap-3">
-        <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-indigo-600/10 text-indigo-700 dark:bg-(--ac-soft) dark:text-(--ac-strong)">
+        <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-indigo-600/10 text-ac-text dark:bg-(--ac-soft) dark:text-(--ac-strong)">
           <ArrowDownToLine className="h-5 w-5" aria-hidden />
         </span>
         <div className="min-w-0">

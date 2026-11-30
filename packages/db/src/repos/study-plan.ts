@@ -2,10 +2,16 @@
  * Study Plan repository — weekly study template, workload distribution,
  * rest-day handling, and exam timeline integration.
  */
-import { asc, eq } from 'drizzle-orm'
-import { buildStudyPlan, type PlanCourse, type WeeklyPlan } from '@learning-hub/core'
+import { and, asc, eq, lte, ne, sql } from 'drizzle-orm'
+import {
+  buildStudyPlan,
+  computePace,
+  type PaceResult,
+  type PlanCourse,
+  type WeeklyPlan,
+} from '@learning-hub/core'
 import { getDb, type LearningHubDB } from '../index'
-import { examDates, studyPlans } from '../schema'
+import { cards, examDates, lessons, studyPlans, units } from '../schema'
 import { listCourses } from './learning'
 
 export type StudyPlanRow = typeof studyPlans.$inferSelect
@@ -109,4 +115,61 @@ export function deleteStudyPlan(opts: { db?: LearningHubDB } = {}): boolean {
   const db = opts.db ?? getDb()
   const res = db.delete(studyPlans).run()
   return (res?.changes ?? 0) > 0
+}
+
+export interface CoursePace extends PaceResult {
+  courseId: number
+  examId: number
+  examTitle: string
+  examDate: string
+}
+
+/**
+ * PLN-121: one pace per course that has a future exam. Only the nearest exam of a course is
+ * used (PLN-120 rule 3); an exam with no course has no lessons and gets no pace. `today` is the
+ * caller's local day key.
+ */
+export function getCoursePaces(
+  input: { today: string; weeklyMinutes: number; restDay: number | null },
+  opts: { db?: LearningHubDB } = {},
+): CoursePace[] {
+  const db = opts.db ?? getDb()
+  const exams = db.select().from(examDates).orderBy(asc(examDates.date)).all()
+  const nearest = new Map<number, (typeof exams)[number]>()
+  for (const e of exams) {
+    if (e.courseId == null || e.date < input.today) continue
+    if (!nearest.has(e.courseId)) nearest.set(e.courseId, e)
+  }
+  const out: CoursePace[] = []
+  for (const [courseId, exam] of nearest) {
+    const rows = db
+      .select({ estMinutes: lessons.estMinutes, completedAt: lessons.completedAt })
+      .from(lessons)
+      .innerJoin(units, eq(lessons.unitId, units.id))
+      .where(eq(units.courseId, courseId))
+      .all()
+    const pace = computePace({
+      lessons: rows.map((r) => ({ estMinutes: r.estMinutes, completed: r.completedAt !== null })),
+      today: input.today,
+      examDate: exam.date,
+      restDay: input.restDay,
+      weeklyMinutes: input.weeklyMinutes,
+    })
+    out.push({ courseId, examId: exam.id, examTitle: exam.title, examDate: exam.date, ...pace })
+  }
+  return out
+}
+
+/**
+ * PLN-130 rule 2: reviews due by `endIso` (end of the learner's local day), overdue included.
+ * Unseen new cards and suspended cards are not on the calendar.
+ */
+export function countReviewsDueBy(endIso: string, opts: { db?: LearningHubDB } = {}): number {
+  const db = opts.db ?? getDb()
+  const [row] = db
+    .select({ n: sql<number>`count(*)` })
+    .from(cards)
+    .where(and(eq(cards.suspended, false), ne(cards.state, 0), lte(cards.due, endIso)))
+    .all()
+  return Number(row?.n ?? 0)
 }

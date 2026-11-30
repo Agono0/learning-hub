@@ -5,9 +5,10 @@
  * worker (via the hub registry). So: no static node:* imports (lint-enforced),
  * validate every body with zod via readJson, keep logic in @learning-hub/core.
  *
- * The channel engine is pure: persistence of manifests, subscriptions and
- * local copies lives client-side (manual-mode guarantee) until a sync
- * transport lands. This handler exposes the engine steps over HTTP.
+ * The channel engine is pure; persistence of hosted manifests, subscriptions
+ * and local copies lives in SQLite through @learning-hub/db. This handler
+ * exposes the engine steps, the subscriber steps and the host invite roster
+ * over HTTP.
  */
 import { z } from 'zod'
 import { readJson, withRoute } from '@/lib/api'
@@ -20,6 +21,7 @@ import {
   listChannelProposals,
   listHostedChannels,
   publishHostedChannelVersion,
+  setHostedChannelManifest,
   unhostChannel,
   hostedChannelAnalytics,
   subscriptionSyncStats,
@@ -27,7 +29,27 @@ import {
   getCollection,
   listCollections,
   deleteCollection,
+  DbChannelSyncStore,
+  listChannelSubscriptions,
+  listSubscriptionSyncTargets,
+  listSyncRecords,
+  refreshSubscriptionManifestView,
+  setSubscriptionHost,
+  setSubscriptionInviteToken,
+  removeChannelSubscription,
+  syncSubscriptionOverHttp,
+  syncAllSubscriptions,
+  importChannelDeck,
+  importChannelCourse,
+  publishDeckAsChannel,
+  publishCourseAsChannel,
+  publishDeckUpdateFromLibrary,
+  registerChannelInvite,
+  listChannelInvites,
+  revokeChannelInvite,
+  revokeAllChannelInvites,
 } from '@learning-hub/db'
+import type { FetchLike } from '@learning-hub/db'
 import {
   ChannelCollectionSchema,
   ProposalOperationSchema,
@@ -50,7 +72,26 @@ import {
   HttpChannelTransport,
   TransportError,
   pendingVersions,
+  shareLoopbackDevGate,
 } from '@learning-hub/core/share-channels'
+
+/**
+ * The db sync helpers take the DOM fetch shape (`string | URL | Request`);
+ * outboundFetch takes `string | URL`. Same pinned fetch either way.
+ */
+const dbSyncFetch: FetchLike = (input, init) =>
+  outboundFetch(input instanceof Request ? input.url : input, init)
+
+/**
+ * Loopback http for channel hosts is for local dev and tests only: the
+ * operator's own environment sets it, a request body cannot, and it is never
+ * on in production. Mirrors the headless server's gate; the pinned fetch
+ * re-checks it before connecting.
+ */
+function loopbackAllowed(): boolean {
+  if (typeof process === 'undefined' || process.env === undefined) return false
+  return shareLoopbackDevGate(process.env)
+}
 
 const postSchema = z.discriminatedUnion('action', [
   z.object({
@@ -142,7 +183,8 @@ const postSchema = z.discriminatedUnion('action', [
     action: z.literal('sync-plan'),
     channelId: z.string().min(1),
     localVersion: z.number().int().nonnegative(),
-    localItems: z.array(LocalItemSchema),
+    /** Omit to preview against the subscription's stored items. */
+    localItems: z.array(LocalItemSchema).optional(),
     manifest: ChannelManifestSchema,
   }),
   /* Local hosting + subscription pull requests (SQLite-backed). */
@@ -182,6 +224,57 @@ const postSchema = z.discriminatedUnion('action', [
     proposalId: z.string().min(1),
     decision: z.enum(['accept', 'decline']),
   }),
+  /* Subscriber-side state on SQLite, mirroring apps/server. */
+  z.object({
+    action: z.literal('subscribe'),
+    manifest: ChannelManifestSchema,
+    inviteToken: z.string().min(1).optional(),
+    hostBaseUrl: z.string().url().optional(),
+  }),
+  z.object({ action: z.literal('unsubscribe'), channelId: z.string().min(1) }),
+  z.object({ action: z.literal('subscriptions') }),
+  z.object({
+    action: z.literal('sync'),
+    channelId: z.string().min(1),
+    /** Overrides the recorded host for this sync (does not persist). */
+    hostBaseUrl: z.string().url().optional(),
+  }),
+  z.object({ action: z.literal('sync-all') }),
+  /** Manual, offline update path: merge a pasted manifest into the DB copy. */
+  z.object({ action: z.literal('apply-manifest'), manifest: ChannelManifestSchema }),
+  z.object({
+    action: z.literal('sync-records'),
+    channelId: z.string().min(1),
+    limit: z.number().int().positive().max(100).optional(),
+  }),
+  z.object({ action: z.literal('import'), channelId: z.string().min(1) }),
+  z.object({
+    action: z.literal('publish-from-library'),
+    channelId: z.string().min(1),
+    authorHandle: z.string().min(1).max(50),
+    visibility: ChannelVisibilitySchema,
+    deckId: z.number().int().positive().optional(),
+    courseId: z.number().int().positive().optional(),
+    title: z.string().min(1).max(200).optional(),
+    description: z.string().max(1000).optional(),
+    changelog: z.string().max(500).optional(),
+    /** When set, publish the next version of this existing manifest. */
+    manifest: ChannelManifestSchema.optional(),
+  }),
+  /* Host-side invite allowlist. Hashes only, never the token. */
+  z.object({
+    action: z.literal('invite-register'),
+    channelId: z.string().min(1),
+    token: z.string().min(1),
+    label: z.string().max(80).optional(),
+  }),
+  z.object({ action: z.literal('invite-list'), channelId: z.string().min(1) }),
+  z.object({
+    action: z.literal('invite-revoke'),
+    channelId: z.string().min(1),
+    tokenHash: z.string().min(8),
+  }),
+  z.object({ action: z.literal('invite-revoke-all'), channelId: z.string().min(1) }),
 ])
 
 /** POST /api/share-channels { action, ... } — run one channel engine step. */
@@ -229,6 +322,7 @@ export const POST = withRoute(async (req: Request) => {
         baseUrl: body.hostBaseUrl,
         // Connect-time address pinning, like boundedFetchText; never the bare global fetch.
         fetchFn: outboundFetch,
+        allowHttpLoopback: loopbackAllowed(),
       })
       try {
         const manifest = await transport.fetchManifest(body.channelId, {
@@ -274,7 +368,8 @@ export const POST = withRoute(async (req: Request) => {
               },
         }
       })
-      const preview = applyAllPendingVersions(body.localItems, sub, body.manifest)
+      const localItems = body.localItems ?? new DbChannelSyncStore().getLocalItems(body.channelId)
+      const preview = applyAllPendingVersions(localItems, sub, body.manifest)
       return Response.json({
         pending: pending.length > 0,
         pendingCount: pending.length,
@@ -342,5 +437,196 @@ export const POST = withRoute(async (req: Request) => {
       const result = deleteCollection(body.id)
       return Response.json(result, { status: result.ok ? 200 : 404 })
     }
+
+    /* Subscriber-side state, same steps and same tables as apps/server. */
+    case 'subscribe': {
+      const check = verifyManifest(body.manifest)
+      if (!check.ok) {
+        return Response.json(
+          { ok: false, error: `checksum mismatch in versions: ${check.badVersions.join(', ')}` },
+          { status: 400 },
+        )
+      }
+      const access = canSubscribe(body.manifest, body.inviteToken)
+      if (!access.allowed) {
+        return Response.json({ ok: false, error: access.reason }, { status: 403 })
+      }
+      const store = new DbChannelSyncStore()
+      const channelId = body.manifest.channelId
+      if (store.getSubscription(channelId)) {
+        return Response.json(
+          { ok: false, error: 'already subscribed to this channel' },
+          { status: 409 },
+        )
+      }
+      const fresh = subscribeToChannel(channelId)
+      const seeded = applyAllPendingVersions([], fresh, body.manifest)
+      store.saveLocalItems(channelId, seeded.items)
+      store.saveSubscription({
+        ...fresh,
+        localVersion: seeded.result.newVersion,
+        lastSyncAt: null,
+      })
+      refreshSubscriptionManifestView({
+        channelId,
+        title: body.manifest.title,
+        authorHandle: body.manifest.authorHandle,
+        contentType: body.manifest.type,
+        visibility: body.manifest.visibility,
+        seenVersion: body.manifest.currentVersion,
+      })
+      if (body.hostBaseUrl) setSubscriptionHost(channelId, body.hostBaseUrl)
+      if (body.inviteToken) setSubscriptionInviteToken(channelId, body.inviteToken)
+      return Response.json({
+        ok: true,
+        subscription: store.getSubscription(channelId),
+        itemCount: seeded.items.length,
+        localVersion: seeded.result.newVersion,
+      })
+    }
+    case 'unsubscribe':
+      return Response.json(removeChannelSubscription(body.channelId))
+    case 'subscriptions':
+      // Roster reads never carry the subscriber's invite token.
+      return Response.json({ ok: true, subscriptions: listChannelSubscriptions() })
+    case 'sync': {
+      const store = new DbChannelSyncStore()
+      if (!store.getSubscription(body.channelId)) {
+        return Response.json(
+          { ok: false, error: 'no local subscription for this channel' },
+          { status: 404 },
+        )
+      }
+      const target = listSubscriptionSyncTargets().find((t) => t.channelId === body.channelId)
+      const record = await syncSubscriptionOverHttp(
+        store,
+        body.channelId,
+        body.hostBaseUrl ?? target?.hostBaseUrl ?? null,
+        dbSyncFetch,
+        { allowHttpLoopback: loopbackAllowed() },
+        target?.inviteToken ?? null,
+      )
+      return Response.json(
+        { ok: record.outcome !== 'failed', record },
+        { status: record.outcome === 'failed' ? 502 : 200 },
+      )
+    }
+    case 'sync-all': {
+      const store = new DbChannelSyncStore()
+      const summary = await syncAllSubscriptions(
+        store,
+        listSubscriptionSyncTargets(),
+        dbSyncFetch,
+        { allowHttpLoopback: loopbackAllowed() },
+      )
+      return Response.json({ ok: true, summary, records: summary.records })
+    }
+    case 'apply-manifest': {
+      const store = new DbChannelSyncStore()
+      const channelId = body.manifest.channelId
+      const subscription = store.getSubscription(channelId)
+      if (!subscription) {
+        return Response.json(
+          { ok: false, error: 'no local subscription for this channel' },
+          { status: 404 },
+        )
+      }
+      const merged = applyAllPendingVersions(
+        store.getLocalItems(channelId),
+        subscription,
+        body.manifest,
+      )
+      store.saveLocalItems(channelId, merged.items)
+      store.saveSubscription({ ...subscription, localVersion: merged.result.newVersion })
+      refreshSubscriptionManifestView({
+        channelId,
+        title: body.manifest.title,
+        authorHandle: body.manifest.authorHandle,
+        contentType: body.manifest.type,
+        visibility: body.manifest.visibility,
+        seenVersion: body.manifest.currentVersion,
+      })
+      return Response.json({
+        ok: true,
+        items: merged.items,
+        result: merged.result,
+        appliedVersions: merged.appliedVersions,
+      })
+    }
+    case 'sync-records':
+      return Response.json({
+        ok: true,
+        records: listSyncRecords(body.channelId, { limit: body.limit }),
+      })
+    case 'import': {
+      const row = listChannelSubscriptions().find((r) => r.channelId === body.channelId)
+      if (!row) {
+        return Response.json(
+          { ok: false, error: 'no local subscription for this channel' },
+          { status: 404 },
+        )
+      }
+      const result =
+        row.contentType === 'course'
+          ? importChannelCourse(body.channelId)
+          : importChannelDeck(body.channelId)
+      return Response.json(result, { status: result.ok ? 200 : 422 })
+    }
+    case 'publish-from-library': {
+      if (body.deckId === undefined && body.courseId === undefined) {
+        return Response.json({ ok: false, error: 'pass deckId or courseId' }, { status: 400 })
+      }
+      const result =
+        body.manifest && body.deckId !== undefined
+          ? publishDeckUpdateFromLibrary({
+              deckId: body.deckId,
+              manifest: body.manifest,
+              changelog: body.changelog ?? '',
+            })
+          : body.deckId !== undefined
+            ? publishDeckAsChannel({
+                deckId: body.deckId,
+                channelId: body.channelId,
+                title: body.title ?? `Channel ${body.channelId}`,
+                authorHandle: body.authorHandle,
+                visibility: body.visibility,
+                ...(body.description !== undefined ? { description: body.description } : {}),
+                ...(body.changelog !== undefined ? { changelog: body.changelog } : {}),
+              })
+            : publishCourseAsChannel({
+                courseId: body.courseId!,
+                channelId: body.channelId,
+                authorHandle: body.authorHandle,
+                visibility: body.visibility,
+                ...(body.changelog !== undefined ? { changelog: body.changelog } : {}),
+              })
+      // A creator publishing an update keeps the hosted copy current, so
+      // subscribers fetch the new version from this instance.
+      if (result.ok && result.manifest && getHostedChannel(body.channelId)) {
+        setHostedChannelManifest(result.manifest)
+      }
+      return Response.json(result, { status: result.ok ? 200 : 422 })
+    }
+
+    /* Host-side invite allowlist. */
+    case 'invite-register': {
+      if (!getHostedChannel(body.channelId)) {
+        return Response.json({ ok: false, error: 'channel is not hosted here' }, { status: 404 })
+      }
+      const result = registerChannelInvite({
+        channelId: body.channelId,
+        token: body.token,
+        ...(body.label !== undefined ? { label: body.label } : {}),
+      })
+      return Response.json(result, { status: result.ok ? 200 : 400 })
+    }
+    case 'invite-list':
+      return Response.json({ ok: true, invites: listChannelInvites(body.channelId) })
+    case 'invite-revoke':
+      return Response.json(
+        revokeChannelInvite({ channelId: body.channelId, tokenHash: body.tokenHash }),
+      )
+    case 'invite-revoke-all':
+      return Response.json(revokeAllChannelInvites({ channelId: body.channelId }))
   }
 })

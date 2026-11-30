@@ -1,3 +1,4 @@
+import * as databaseChartRoute from '../server/handlers/databases/[id]/chart/route'
 /**
  * Static handler registry for the hub worker — every runtime-neutral handler
  * under `src/server/handlers/**`, imported EAGERLY so the worker bundle is
@@ -13,6 +14,50 @@
  * asserts every exported method exists here — a new API route added without
  * registry coverage fails tests, not production.
  */
+import * as databaseTimelineRoute from '../server/handlers/databases/[id]/timeline/route'
+import * as databaseCalendarRoute from '../server/handlers/databases/[id]/calendar/route'
+import * as databaseDraftQuery from '../server/handlers/databases/[id]/query/route'
+import * as databaseImportRoute from '../server/handlers/databases/[id]/import/route'
+import * as databaseExportRoute from '../server/handlers/databases/[id]/export/route'
+import * as databaseBulkRoute from '../server/handlers/databases/[id]/bulk/route'
+import * as databaseCellsRoute from '../server/handlers/databases/[id]/cells/route'
+import * as databaseTransferImportRoute from '../server/handlers/databases/import/route'
+import * as databaseRollbackRoute from '../server/handlers/databases/[id]/import/rollback/route'
+import * as databaseMappingsRoute from '../server/handlers/databases/[id]/import/mappings/route'
+import * as databaseMarkdownImportRoute from '../server/handlers/databases/[id]/import/markdown/route'
+import * as databaseExportAuditRoute from '../server/handlers/databases/[id]/export-audit/route'
+import * as databaseRoute0 from '../server/handlers/databases/route'
+import * as databaseRoute1 from '../server/handlers/databases/[id]/route'
+import * as databaseRoute2 from '../server/handlers/databases/[id]/properties/route'
+import * as databaseRoute3 from '../server/handlers/databases/[id]/rows/route'
+import * as databaseRoute4 from '../server/handlers/databases/[id]/rows/[rowId]/route'
+import * as databaseRoute5 from '../server/handlers/databases/[id]/views/route'
+import * as forms from '../server/handlers/forms/route'
+import * as formsId from '../server/handlers/forms/[id]/route'
+import * as formsIdFields from '../server/handlers/forms/[id]/fields/route'
+import * as formsIdFieldsOrder from '../server/handlers/forms/[id]/fields/order/route'
+import * as formsIdFieldsField from '../server/handlers/forms/[id]/fields/[fieldId]/route'
+import * as formsIdPublish from '../server/handlers/forms/[id]/publish/route'
+import * as formsIdCopy from '../server/handlers/forms/[id]/copy/route'
+import * as formsIdRotateLink from '../server/handlers/forms/[id]/rotate-link/route'
+import * as formsIdExportCsv from '../server/handlers/forms/[id]/export.csv/route'
+import * as formsIdRestore from '../server/handlers/forms/[id]/versions/[versionId]/restore/route'
+import * as formsIdPurgeBurst from '../server/handlers/forms/[id]/purge-burst/route'
+import * as formsIdAbuse from '../server/handlers/forms/[id]/abuse/route'
+import * as formsSubmissionDeletion from '../server/handlers/forms/submission/[token]/deletion-request/route'
+import * as formsIdDeletionRequests from '../server/handlers/forms/[id]/deletion-requests/route'
+import * as formsIdDeletionRequest from '../server/handlers/forms/[id]/deletion-requests/[requestId]/route'
+import * as formsNotices from '../server/handlers/forms/notices/route'
+import * as formsUploadsHash from '../server/handlers/forms/uploads/[hash]/route'
+import * as fPublicUpload from '../server/handlers/f/[publicId]/upload/route'
+import * as formsIdVersions from '../server/handlers/forms/[id]/versions/route'
+import * as formsIdResponses from '../server/handlers/forms/[id]/responses/route'
+import * as formsIdResponseRow from '../server/handlers/forms/[id]/responses/[rowId]/route'
+import * as formsIdDraft from '../server/handlers/forms/[id]/draft/route'
+import * as formsDraftToken from '../server/handlers/forms/draft/[token]/route'
+import * as formsSubmissionToken from '../server/handlers/forms/submission/[token]/route'
+import * as fPublic from '../server/handlers/f/[publicId]/route'
+import * as fPublicSubmit from '../server/handlers/f/[publicId]/submit/route'
 import * as achievements from '../server/handlers/achievements/route'
 import * as aiChat from '../server/handlers/ai/chat/route'
 import * as aiChatSessions from '../server/handlers/ai/chat/sessions/route'
@@ -125,9 +170,20 @@ import * as tasksCountersId from '../server/handlers/tasks-counters/[id]/route'
 import * as tasksCounters from '../server/handlers/tasks-counters/route'
 import * as graph from '../server/handlers/graph/route'
 import * as habitsCheckin from '../server/handlers/habits/checkin/route'
+import * as habitsIdEntries from '../server/handlers/habits/[id]/entries/route'
+import * as habitsIdInsights from '../server/handlers/habits/[id]/insights/route'
+import * as habitsIdPlan from '../server/handlers/habits/[id]/plan/route'
+import * as habitsReminders from '../server/handlers/habits/reminders/route'
+import * as habitsPracticeOff from '../server/handlers/habits/practice-off/route'
+import * as habitsSessionTime from '../server/handlers/habits/session-time/route'
 import * as habitsId from '../server/handlers/habits/[id]/route'
 import * as habits from '../server/handlers/habits/route'
 import * as hudCapture from '../server/handlers/hud/capture/route'
+import * as captureItems from '../server/handlers/capture/items/route'
+import * as captureItemAccept from '../server/handlers/capture/items/[id]/accept/route'
+import * as captureItemDefer from '../server/handlers/capture/items/[id]/defer/route'
+import * as captureItemDiscard from '../server/handlers/capture/items/[id]/discard/route'
+import * as captureItemRestore from '../server/handlers/capture/items/[id]/restore/route'
 import * as hudQuickReview from '../server/handlers/hud/quick-review/route'
 import * as ideasBrainwrite from '../server/handlers/ideas/brainwrite/route'
 import * as ideasCouncil from '../server/handlers/ideas/council/route'
@@ -139,6 +195,13 @@ import * as images from '../server/handlers/images/route'
 import * as importRoute from '../server/handlers/import/route'
 import * as journalAi from '../server/handlers/journal/ai/route'
 import * as journalWeekly from '../server/handlers/journal/weekly/route'
+import * as scenes from '../server/handlers/scenes/route'
+import * as sessionNotesId from '../server/handlers/session-notes/[id]/route'
+import * as sessionNotes from '../server/handlers/session-notes/route'
+import * as sessionsId from '../server/handlers/sessions/[id]/route'
+import * as sessions from '../server/handlers/sessions/route'
+import * as metricsFocus from '../server/handlers/metrics/focus/route'
+import * as metricsStreak from '../server/handlers/metrics/streak/route'
 import * as journal from '../server/handlers/journal/route'
 import * as leagues from '../server/handlers/leagues/route'
 import * as leaguesRemote from '../server/handlers/leagues/remote/route'
@@ -147,6 +210,47 @@ import * as mindmapsId from '../server/handlers/mindmaps/[id]/route'
 import * as mindmaps from '../server/handlers/mindmaps/route'
 import * as notesId from '../server/handlers/notes/[id]/route'
 import * as notes from '../server/handlers/notes/route'
+import * as pages from '../server/handlers/pages/route'
+import * as vaultExport from '../server/handlers/vault/export/route'
+import * as vaultImport from '../server/handlers/vault/import/route'
+import * as vaultRuns from '../server/handlers/vault/runs/route'
+import * as vaultRunsId from '../server/handlers/vault/runs/[id]/route'
+import * as vaultFiles from '../server/handlers/vault/files/route'
+import * as vaultFilesId from '../server/handlers/vault/files/[id]/route'
+import * as vaultCanvases from '../server/handlers/vault/canvases/route'
+import * as vaultCanvasesImport from '../server/handlers/vault/canvases/import/route'
+import * as vaultCanvasesId from '../server/handlers/vault/canvases/[id]/route'
+import * as vaultCanvasesIdExport from '../server/handlers/vault/canvases/[id]/export/route'
+import * as pagesDaily from '../server/handlers/pages/daily/route'
+import * as pagesDailyTemplate from '../server/handlers/pages/daily/template/route'
+import * as noteSystemNoteTags from '../server/handlers/note-tags/route'
+import * as noteSystemNoteSearch from '../server/handlers/note-search/route'
+import * as noteSystemNoteProperties from '../server/handlers/note-properties/route'
+import * as noteSystemNotePropertiesId from '../server/handlers/note-properties/[id]/route'
+import * as noteSystemNoteTemplates from '../server/handlers/note-templates/route'
+import * as noteSystemNoteTemplatesId from '../server/handlers/note-templates/[id]/route'
+import * as noteSystemPeriodicNotes from '../server/handlers/periodic-notes/route'
+import * as noteSystemPeriodicNotesTemplate from '../server/handlers/periodic-notes/template/route'
+import * as pagesId from '../server/handlers/pages/[id]/route'
+import * as pagesGraph from '../server/handlers/pages/graph/route'
+import * as pagesIdGraph from '../server/handlers/pages/[id]/graph/route'
+import * as pagesIdMentions from '../server/handlers/pages/[id]/mentions/route'
+import * as pagesIdLinks from '../server/handlers/pages/[id]/links/route'
+import * as pagesIdAnchors from '../server/handlers/pages/[id]/anchors/route'
+import * as pagesMove from '../server/handlers/pages/[id]/move/route'
+import * as pagesRestore from '../server/handlers/pages/[id]/restore/route'
+import * as pagesHistory from '../server/handlers/pages/[id]/history/route'
+import * as pagesHistoryDiff from '../server/handlers/pages/[id]/history/diff/route'
+import * as pagesHistoryVersion from '../server/handlers/pages/[id]/history/[version]/route'
+import * as pagesHistoryRestore from '../server/handlers/pages/[id]/history/[version]/restore/route'
+import * as pagesHistoryPin from '../server/handlers/pages/[id]/history/[version]/pin/route'
+import * as pageWorkspaces from '../server/handlers/workspaces/route'
+import * as notesExport from '../server/handlers/notes/export/route'
+import * as notesImport from '../server/handlers/notes/import/route'
+import * as notesImportId from '../server/handlers/notes/import/[id]/route'
+import * as notesImportIdConfirm from '../server/handlers/notes/import/[id]/confirm/route'
+import * as notesImportIdRollback from '../server/handlers/notes/import/[id]/rollback/route'
+import * as notesImportMappings from '../server/handlers/notes/import/mappings/route'
 import * as onboardingDetox from '../server/handlers/onboarding/detox/route'
 import * as onlineBuddies from '../server/handlers/online/buddies/route'
 import * as onlineIdentity from '../server/handlers/online/identity/route'
@@ -157,6 +261,11 @@ import * as palace from '../server/handlers/palace/route'
 import * as physio from '../server/handlers/physio/route'
 import * as quests from '../server/handlers/quests/route'
 import * as quotes from '../server/handlers/quotes/route'
+import * as highlightsList from '../server/handlers/highlights/route'
+import * as highlightsBulk from '../server/handlers/highlights/bulk/route'
+import * as highlightsCards from '../server/handlers/highlights/cards/route'
+import * as highlightsExport from '../server/handlers/highlights/export/route'
+import * as highlightsSearch from '../server/handlers/highlights/search/route'
 import * as readingHighlights from '../server/handlers/reading/highlights/route'
 import * as readingIngest from '../server/handlers/reading/ingest/route'
 import * as readingSq3r from '../server/handlers/reading/sq3r/route'
@@ -254,8 +363,39 @@ import * as conceptualChange from '../server/handlers/conceptual-change/route'
 import * as deliberate from '../server/handlers/deliberate/route'
 import * as scaffolding from '../server/handlers/scaffolding/route'
 import * as updateNotes from '../server/handlers/update/notes/route'
+import * as workspacesSlugAvailableRoute from '../server/handlers/workspaces/slug-available/route'
+import * as workspacesSlugRoute from '../server/handlers/workspaces/slug/route'
+import * as workspacesDeleteEmptyRoute from '../server/handlers/workspaces/delete-empty/route'
+import * as workspacesInvitesRoute from '../server/handlers/workspaces/invites/route'
+import * as workspacesInvitesResendRoute from '../server/handlers/workspaces/invites/resend/route'
+import * as workspacesInvitesRevokeRoute from '../server/handlers/workspaces/invites/revoke/route'
+import * as workspacesDomainsRoute from '../server/handlers/workspaces/domains/route'
+import * as workspacesDomainsVerifyRoute from '../server/handlers/workspaces/domains/verify/route'
+import * as workspacesDomainsJoinSwitchRoute from '../server/handlers/workspaces/domains/join-switch/route'
+import * as workspacesDomainsJoinRoute from '../server/handlers/workspaces/domains/join/route'
+import * as invitesAcceptRoute from '../server/handlers/invites/accept/route'
+import * as adminMembersRoute from '../server/handlers/admin/members/route'
+import * as adminMembersRoleRoute from '../server/handlers/admin/members/role/route'
+import * as adminMembersRemoveRoute from '../server/handlers/admin/members/remove/route'
+import * as adminRolesRoute from '../server/handlers/admin/roles/route'
+import * as adminOwnershipTransferRoute from '../server/handlers/admin/ownership/transfer/route'
+import * as adminSettingsRoute from '../server/handlers/admin/settings/route'
+import * as adminWorkspaceDeleteRoute from '../server/handlers/admin/workspace/delete/route'
+import * as adminWorkspaceDeleteCancelRoute from '../server/handlers/admin/workspace/delete/cancel/route'
+import * as adminWorkspaceDeleteConfirmRoute from '../server/handlers/admin/workspace/delete/confirm/route'
+import * as plansLimitsRoute from '../server/handlers/plans/limits/route'
+import * as plansCurrentRoute from '../server/handlers/plans/current/route'
+import * as plansTrialRoute from '../server/handlers/plans/trial/route'
+import * as plansSeatsRoute from '../server/handlers/plans/seats/route'
+import * as plansLimitsHistoryRoute from '../server/handlers/plans/limits/history/route'
+import * as plansOverLimitRoute from '../server/handlers/plans/over-limit/route'
+import * as plansDowngradePreviewRoute from '../server/handlers/plans/downgrade-preview/route'
+import * as usageWarningsRoute from '../server/handlers/usage/warnings/route'
+import * as usageWarningsDismissRoute from '../server/handlers/usage/warnings/dismiss/route'
+import * as usageRoute from '../server/handlers/usage/route'
 import * as calendarImport from '../server/handlers/calendar/import/route'
 import * as embodiedLearningRoute from '../server/handlers/embodied-learning/route'
+import * as designsRoute from '../server/handlers/designs/route'
 import * as implementationIntentionsRoute from '../server/handlers/implementation-intentions/route'
 import * as feedbackStudioRoute from '../server/handlers/feedback-studio/route'
 import * as elaborativeInterrogationRoute from '../server/handlers/elaborative-interrogation/route'
@@ -297,6 +437,32 @@ function add(path: string, mod: Record<string, unknown>): void {
 
 // ─── The route table (mirrors app/api/**) ───────────────────────────────────
 
+add('forms', forms)
+add('forms/notices', formsNotices)
+add('forms/uploads/[hash]', formsUploadsHash)
+add('forms/submission/[token]/deletion-request', formsSubmissionDeletion)
+add('forms/[id]', formsId)
+add('forms/[id]/fields', formsIdFields)
+add('forms/[id]/fields/order', formsIdFieldsOrder)
+add('forms/[id]/fields/[fieldId]', formsIdFieldsField)
+add('forms/[id]/publish', formsIdPublish)
+add('forms/[id]/copy', formsIdCopy)
+add('forms/[id]/rotate-link', formsIdRotateLink)
+add('forms/[id]/export.csv', formsIdExportCsv)
+add('forms/[id]/versions', formsIdVersions)
+add('forms/[id]/versions/[versionId]/restore', formsIdRestore)
+add('forms/[id]/purge-burst', formsIdPurgeBurst)
+add('forms/[id]/abuse', formsIdAbuse)
+add('forms/[id]/deletion-requests', formsIdDeletionRequests)
+add('forms/[id]/deletion-requests/[requestId]', formsIdDeletionRequest)
+add('forms/[id]/responses', formsIdResponses)
+add('forms/[id]/responses/[rowId]', formsIdResponseRow)
+add('forms/[id]/draft', formsIdDraft)
+add('forms/draft/[token]', formsDraftToken)
+add('forms/submission/[token]', formsSubmissionToken)
+add('f/[publicId]', fPublic)
+add('f/[publicId]/submit', fPublicSubmit)
+add('f/[publicId]/upload', fPublicUpload)
 add('achievements', achievements)
 add('ai/chat', aiChat)
 add('ai/chat/sessions', aiChatSessions)
@@ -399,8 +565,19 @@ add('tasks-counters/[id]/increment', tasksCountersIncrement)
 add('graph', graph)
 add('habits', habits)
 add('habits/checkin', habitsCheckin)
+add('habits/reminders', habitsReminders)
+add('habits/practice-off', habitsPracticeOff)
+add('habits/session-time', habitsSessionTime)
 add('habits/[id]', habitsId)
+add('habits/[id]/entries', habitsIdEntries)
+add('habits/[id]/insights', habitsIdInsights)
+add('habits/[id]/plan', habitsIdPlan)
 add('hud/capture', hudCapture)
+add('capture/items', captureItems)
+add('capture/items/[id]/accept', captureItemAccept)
+add('capture/items/[id]/defer', captureItemDefer)
+add('capture/items/[id]/discard', captureItemDiscard)
+add('capture/items/[id]/restore', captureItemRestore)
 add('hud/quick-review', hudQuickReview)
 add('ideas', ideas)
 add('ideas/[id]', ideasId)
@@ -410,6 +587,13 @@ add('ideas/evolve', ideasEvolve)
 add('images', images)
 add('images/[id]', imagesId)
 add('import', importRoute)
+add('scenes', scenes)
+add('session-notes', sessionNotes)
+add('session-notes/[id]', sessionNotesId)
+add('sessions', sessions)
+add('sessions/[id]', sessionsId)
+add('metrics/focus', metricsFocus)
+add('metrics/streak', metricsStreak)
 add('journal', journal)
 add('journal/ai', journalAi)
 add('journal/weekly', journalWeekly)
@@ -417,7 +601,60 @@ add('mindmaps', mindmaps)
 add('mindmaps/[id]', mindmapsId)
 add('mindmaps/[id]/cards', mindmapsIdCards)
 add('notes', notes)
+add('databases/[id]/query', databaseDraftQuery)
+add('databases/[id]/calendar', databaseCalendarRoute)
+add('databases/[id]/timeline', databaseTimelineRoute)
+add('databases', databaseRoute0)
+add('databases/import', databaseTransferImportRoute)
+add('databases/[id]', databaseRoute1)
+add('databases/[id]/properties', databaseRoute2)
+add('databases/[id]/rows', databaseRoute3)
+add('databases/[id]/rows/[rowId]', databaseRoute4)
+add('databases/[id]/views', databaseRoute5)
+add('pages', pages)
+add('pages/graph', pagesGraph)
+add('pages/[id]', pagesId)
+add('pages/[id]/graph', pagesIdGraph)
+add('pages/[id]/mentions', pagesIdMentions)
+add('pages/[id]/links', pagesIdLinks)
+add('pages/[id]/anchors', pagesIdAnchors)
+add('pages/[id]/move', pagesMove)
+add('pages/[id]/restore', pagesRestore)
+// The literal `diff` segment is registered before `[version]`: both are dynamic routes, so the
+// first match wins and `history/diff` must not be read as a version number.
+add('pages/[id]/history', pagesHistory)
+add('pages/[id]/history/diff', pagesHistoryDiff)
+add('pages/[id]/history/[version]', pagesHistoryVersion)
+add('pages/[id]/history/[version]/restore', pagesHistoryRestore)
+add('pages/[id]/history/[version]/pin', pagesHistoryPin)
+add('vault/export', vaultExport)
+add('vault/import', vaultImport)
+add('vault/runs', vaultRuns)
+add('vault/runs/[id]', vaultRunsId)
+add('vault/files', vaultFiles)
+add('vault/files/[id]', vaultFilesId)
+add('vault/canvases', vaultCanvases)
+add('vault/canvases/import', vaultCanvasesImport)
+add('vault/canvases/[id]', vaultCanvasesId)
+add('vault/canvases/[id]/export', vaultCanvasesIdExport)
+add('pages/daily', pagesDaily)
+add('pages/daily/template', pagesDailyTemplate)
+add('note-tags', noteSystemNoteTags)
+add('note-search', noteSystemNoteSearch)
+add('note-properties', noteSystemNoteProperties)
+add('note-properties/[id]', noteSystemNotePropertiesId)
+add('note-templates', noteSystemNoteTemplates)
+add('note-templates/[id]', noteSystemNoteTemplatesId)
+add('periodic-notes', noteSystemPeriodicNotes)
+add('periodic-notes/template', noteSystemPeriodicNotesTemplate)
+add('workspaces', pageWorkspaces)
 add('notes/[id]', notesId)
+add('notes/export', notesExport)
+add('notes/import', notesImport)
+add('notes/import/mappings', notesImportMappings)
+add('notes/import/[id]', notesImportId)
+add('notes/import/[id]/confirm', notesImportIdConfirm)
+add('notes/import/[id]/rollback', notesImportIdRollback)
 add('onboarding/detox', onboardingDetox)
 add('online/buddies', onlineBuddies)
 add('online/identity', onlineIdentity)
@@ -431,6 +668,11 @@ add('quotes', quotes)
 add('reading', reading)
 add('reading/[id]', readingId)
 add('reading/highlights', readingHighlights)
+add('highlights', highlightsList)
+add('highlights/bulk', highlightsBulk)
+add('highlights/cards', highlightsCards)
+add('highlights/export', highlightsExport)
+add('highlights/search', highlightsSearch)
 add('reading/ingest', readingIngest)
 add('reading/sq3r', readingSq3r)
 add('reminders/click', remindersClick)
@@ -539,8 +781,39 @@ add('deliberate', deliberate)
 add('scaffolding', scaffolding)
 add('share-channels', shareChannels)
 add('update/notes', updateNotes)
+add('workspaces/slug-available', workspacesSlugAvailableRoute)
+add('workspaces/slug', workspacesSlugRoute)
+add('workspaces/delete-empty', workspacesDeleteEmptyRoute)
+add('workspaces/invites', workspacesInvitesRoute)
+add('workspaces/invites/resend', workspacesInvitesResendRoute)
+add('workspaces/invites/revoke', workspacesInvitesRevokeRoute)
+add('workspaces/domains', workspacesDomainsRoute)
+add('workspaces/domains/verify', workspacesDomainsVerifyRoute)
+add('workspaces/domains/join-switch', workspacesDomainsJoinSwitchRoute)
+add('workspaces/domains/join', workspacesDomainsJoinRoute)
+add('invites/accept', invitesAcceptRoute)
+add('admin/members', adminMembersRoute)
+add('admin/members/role', adminMembersRoleRoute)
+add('admin/members/remove', adminMembersRemoveRoute)
+add('admin/roles', adminRolesRoute)
+add('admin/ownership/transfer', adminOwnershipTransferRoute)
+add('admin/settings', adminSettingsRoute)
+add('admin/workspace/delete', adminWorkspaceDeleteRoute)
+add('admin/workspace/delete/cancel', adminWorkspaceDeleteCancelRoute)
+add('admin/workspace/delete/confirm', adminWorkspaceDeleteConfirmRoute)
+add('plans/limits', plansLimitsRoute)
+add('plans/current', plansCurrentRoute)
+add('plans/trial', plansTrialRoute)
+add('plans/seats', plansSeatsRoute)
+add('usage', usageRoute)
+add('plans/limits/history', plansLimitsHistoryRoute)
+add('plans/over-limit', plansOverLimitRoute)
+add('plans/downgrade-preview', plansDowngradePreviewRoute)
+add('usage/warnings', usageWarningsRoute)
+add('usage/warnings/dismiss', usageWarningsDismissRoute)
 add('calendar/import', calendarImport)
 add('embodied-learning', embodiedLearningRoute)
+add('designs', designsRoute)
 add('implementation-intentions', implementationIntentionsRoute)
 add('feedback-studio', feedbackStudioRoute)
 add('elaborative-interrogation', elaborativeInterrogationRoute)
@@ -597,3 +870,14 @@ export function registeredRoutes(): { method: HubMethod; path: string }[] {
   }
   return seen
 }
+
+add('databases/[id]/import', databaseImportRoute)
+add('databases/[id]/import/rollback', databaseRollbackRoute)
+add('databases/[id]/import/mappings', databaseMappingsRoute)
+add('databases/[id]/import/markdown', databaseMarkdownImportRoute)
+add('databases/[id]/export-audit', databaseExportAuditRoute)
+add('databases/[id]/export', databaseExportRoute)
+add('databases/[id]/bulk', databaseBulkRoute)
+add('databases/[id]/cells', databaseCellsRoute)
+
+add('databases/[id]/chart', databaseChartRoute)

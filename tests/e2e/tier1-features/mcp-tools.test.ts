@@ -211,6 +211,19 @@ describe('Tier 1: MCP Server Tools Execution', () => {
     expect(writeRes.entry.date).toBe('2026-11-09')
     expect(writeRes.entry.mood).toBe(5)
 
+    // an empty or over-length write is refused and creates nothing
+    const emptyRes = await client.callTool<{ ok: boolean; error: string }>('journal_write', {
+      date: '2026-11-13',
+    })
+    expect(emptyRes.ok).toBe(false)
+    expect(emptyRes.error).toContain('Write something')
+    const blankRes = await client.callTool<{ ok: boolean; error: string }>('journal_write', {
+      date: '2026-11-13',
+      smallWins: '   ',
+    })
+    expect(blankRes.ok).toBe(false)
+    expect(blankRes.error).toContain('Write something')
+
     // 4. journal_search
     const searchRes = await client.callTool<{
       ok: boolean
@@ -239,6 +252,22 @@ describe('Tier 1: MCP Server Tools Execution', () => {
     expect(physioRes.log?.sleepHours).toBe(7.5)
     expect(physioRes.insights.caffeine).toBeDefined()
     expect(physioRes.insights.arousal.zone).toBeDefined()
+
+    // out-of-range values and impossible or future dates are rejected, not clamped
+    const tooLong = await client
+      .callTool<{ ok?: boolean }>('physio_log', { date: '2026-11-09', exerciseMinutes: 700 })
+      .catch(() => ({ ok: false }))
+    expect(tooLong.ok).not.toBe(true)
+    const badDay = await client.callTool<{ ok: boolean; error?: string }>('physio_log', {
+      date: '2026-99-99',
+      sleepHours: 7,
+    })
+    expect(badDay.ok).toBe(false)
+    const future = await client.callTool<{ ok: boolean; error?: string }>('physio_log', {
+      date: '2999-01-01',
+      sleepHours: 7,
+    })
+    expect(future.ok).toBe(false)
   })
 
   it('manages reading, study-plan, and gkt via learning-path tools (Batch C2)', async () => {

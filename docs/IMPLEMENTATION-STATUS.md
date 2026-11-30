@@ -1,0 +1,148 @@
+# Implementation status
+
+Single tracker for turning the product spec (`docs/product-spec/`, branch `docs/product-spec-1`, PR #206) into running code. If you pick something up, claim it here in the same PR that starts the work.
+
+Rules for every implementation PR:
+
+- One big PR per bundle (or per coherent slice of a bundle). No tiny PRs, no branch sprawl, branch name `feat/<bundle-id>-<slice>`.
+- Say in the PR description: what, why, spec ids covered, tests, how it was verified, honest gaps. Code carries accurate comments that explain intent and invariants, not restating the line.
+- Tick spec boxes only for what was run and tested. A box that is not fully done is `[~]` with a note, never `[x]`.
+- Schema, migration and dependency additions are allowed when the spec needs them. List each one in the PR description and in the "Schema, dependency and risk register" below. Migration numbers: take the next free number on main at merge time and rebase onto it.
+- Economy mutation, sync and secret handling changes: say so at the top of the PR and document the invariant that is kept.
+- Local checks before pushing: typecheck of the touched workspaces, eslint and prettier on changed files, vitest for the touched code. CI runs only what the change affects (docs/ci.md).
+- Merge in pairs (ours plus bro's) when both are green and conflict-free on exact heads. Never deploy or publish.
+
+Status values: `open`, `claimed by <who>`, `in PR #N`, `merged <sha>`.
+
+## Bundles
+
+Each bundle is roughly a tenth of the spec by feature count and groups folders that share code. Folder `23-brainstorm-original-ideas` is ideas only and is never implemented as written. Folders 28 to 30 (bro's lane, in review) join bundle 10 when merged into the spec.
+
+| #   | Bundle                                           | Spec folders                     | Depends on             | Owner            | Status                                                                                                                                                                                                                      |
+| --- | ------------------------------------------------ | -------------------------------- | ---------------------- | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Block model and editor core                      | 02                               | none                   | Integrator       | 1a merged (#225), 1b storage next                                                                                                                                                                                           |
+| 2   | Pages, workspace, linking and knowledge          | 04, 05                           | 1 (slice 1)            | bro              | 2a (#235), persistence and Markdown workspace (#242), windowed navigation (#245) merged                                                                                                                                     |
+| 3   | Databases and views                              | 03                               | 1 (slice 1), 2 (pages) | bro              | typed contracts (#244), collections (#248), view settings (#251), CSV (#256), bulk (#261), calendar (#265), timeline (#268), JSON and Trello import (#267), charts (#269), import undo (#272), list and table (#280) merged |
+| 4   | Design marketplace and page designer             | 06, 07                           | 1 for page designer    | Agent (bundle 4) | theme slice 1 (#224), glass cards (#271), glass part 2 (#285) merged                                                                                                                                                        |
+| 5   | Ambient focus and settings, i18n                 | 08, 13                           | none                   | Agent (bundle 5) | 5a to 5l merged (#229, #234, #237, #238, #240, #243, #247, #250, #252, #254, #257, #259)                                                                                                                                    |
+| 6   | Collaboration, history and sync                  | 09, 12, 26                       | 1, 2                   | open             | open                                                                                                                                                                                                                        |
+| 7   | Permissions, security and private vault          | 11, 27                           | 2                      | open             | open                                                                                                                                                                                                                        |
+| 8   | Learning integration, capture, reading, planning | 10, 17, 18, 19                   | 1, 2                   | open             | open                                                                                                                                                                                                                        |
+| 9   | Forms, sites, automations, plans, export         | 14, 15                           | 1, 2, 3                | Ag               | 9a (#228), 9b forms 1 to 5 (#249, #253, #255, #264, #266), 9f plan lifecycle (#239), 9g workspace admin (#246) merged                                                                                                       |
+| 10  | Platform, courses, social, observability, Arabic | 16, 20, 21, 22, 24, 25, 28 to 30 | varies                 | bro              | 10a (#226) merged; hardening and fixes in the section below                                                                                                                                                                 |
+
+Bro (and extra agents) can take any `open` bundle. Start with the ones that have no dependency (5, 4 token and theme half, 10 slices that touch existing code) while bundle 1 slice 1 lands.
+
+## Slices
+
+A bundle ships as several big PRs. Each slice lists the spec ids it closes.
+
+### Bundle 1. Block model and editor core (02)
+
+| Slice | Content                                                                                                                                                                                              | Spec ids                                          | Status                 |
+| ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- | ---------------------- |
+| 1a    | Pure block core in `packages/core/src/blocks`: ids, fractional order, type registry with typed props, rich text runs, tree operations and integrity check, nesting rules, markdown mapping both ways | BLK-001.2, 002, 003, 004, 005, 006, 009, 020, 021 | merged (#225, a57b6c6) |
+| 1b    | Storage: `blocks` table, migration, repository (tree read, insert, move, update, soft delete, restore), sync set, existing-note migration                                                            | BLK-001.1, 001.3, 001.4, 007, 008, 010            | open                   |
+| 1c    | Editor UI: block renderer and editing mechanics, slash menu, drag handles, selection, autoformat, undo                                                                                               | BLK-02x to 06x, editor folders 03 to 07           | open                   |
+| 1d    | Block types: callout, toggle, quote, code, table, media, learning blocks (bullet to card)                                                                                                            | folder 02 files 04, 09, 14 to 16, 29 to 31        | open                   |
+
+### Bundle 9. Forms, sites, automations, plans, export (14, 15)
+
+| Slice | Content                                                                                                                                                                                                                                                                                      | Spec ids                                                                    | Status        |
+| ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | ------------- |
+| 9a    | Notes transfer: workspace/note export as Markdown bundle, CSV and verified zip archive with manifest; Markdown/Obsidian folder, CSV and archive import with dry-run report, fingerprint confirm, saved mappings, repeat-import identity and rollback; file names that keep the user's script | XAR-001, 002, 004, 005; IPT-001, 002, 003, 004 (each `[~]`, gaps in the PR) | merged (#228) |
+| 9b    | Forms: schema, renderer, submissions                                                                                                                                                                                                                                                         | folder 14 forms files                                                       | open          |
+| 9c    | Sites and publishing                                                                                                                                                                                                                                                                         | folder 14 sites files                                                       | open          |
+| 9d    | Automations and plans/admin surface                                                                                                                                                                                                                                                          | folders 14, 15 remaining                                                    | open          |
+
+### Bundle 5. Ambient focus and settings, i18n (08, 13)
+
+| Slice | Content                                                                                                                                                                                                                  | Spec ids                                                                               | Status        |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------- | ------------- |
+| 5a    | Core foundation in `packages/core`: seeded PRNG, 23 deterministic sound generators, mixer model with headroom accounting, tonal safety caps, mixer presets, scene schema, settings registry, en + ar catalogs and search | AMB-001.1, 020 (model), 100, 101, 103, 105; SET-001 to 005; ARB-001; I18N-001; LAN-002 | merged (#229) |
+| 5b    | Web audio wiring: mixer channels on the shared audio-graph engine (gain nodes, limiter, ramps, ducking), mixer UI replacing `SoundscapeBar`                                                                              | AMB-020 (UI), 021, 022, 106                                                            | merged (#234) |
+| 5c    | Scene screen and background layer renderers (color, gradient, mesh, image), scenes table migration, overlays, scene switching and presets                                                                                | AMB-001, 002, 010 to 013, folder 08 files 12 and 46                                    | open          |
+| 5d    | Settings app split (sections and routing), locale negotiation, RTL direction, number and date formatting in the app                                                                                                      | SET-006, 007; I18N-002 to 009; LAN-001, 003 to 007; folder 13 files 01, 04, 09, 11     | open          |
+| 5e    | Focus session and listening stats, sound packs and online scenes, playback and mixer settings UI                                                                                                                         | AMB-102, 104; folder 13 files 46 and 81                                                | open          |
+
+### Bundles 2 to 10
+
+Slices are cut by the claiming owner when the bundle starts, and added here in the claiming PR. Suggested first slices, grounded in what the repo already has (see `docs/product-spec/01-existing-baseline.md`):
+
+| Bundle | Suggested first slice                                                                                                                        |
+| ------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2      | Page tree, favorites, trash, icons and covers for notes; backlink hover preview and unlinked mentions (extends `packages/core/src/notes.ts`) |
+| 3      | Collection data model with typed properties, table and board views over generic collections                                                  |
+| 4      | Theme data format, user-created palette and token editor on top of `--hub-*` variables, import and export                                    |
+| 5      | Background layer, sound mixer with per-channel volume on the existing audio engine; settings sections                                        |
+| 6      | Page history and snapshots; comment model                                                                                                    |
+| 7      | Permission model for pages; vault key handling audit before any change                                                                       |
+| 8      | Daily notes with templates, capture inbox, reading annotations wired to cards                                                                |
+| 9      | Markdown, Obsidian and CSV import and export of notes                                                                                        |
+| 10     | Accessibility and RTL pass on shared components; Arabic exam features that touch existing code                                               |
+
+## Schema, dependency and risk register
+
+Fill one line per item in the PR that adds it, or ask the integrator to add it when the PR merges.
+
+| Item                                                                                                     | Kind (schema, migration, dependency, economy, sync, secret) | PR   | Decision and reason                                                                                                                                                                     |
+| -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- | ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Migration `040-notes-import` (`import_jobs`, `import_mappings`, `imported_objects`; +3 sync skip tables) | schema, migration, sync                                     | #228 | Import jobs must survive restarts but must never sync: a dry-run payload is device-local until confirmed (IPT-001/004). No new npm dependencies (zip via the already-present `fflate`). |
+| Migration `041-designs` (`designs` table; `designs` natural key in `computeRecordNaturalKey`)            | schema, migration, sync                                     | #224 | Designs are user content and sync by a stable document slug (`design_id`), which never changes after creation. Renumbered from 040 by merge order.                                      |
+| Migration `042-plans-usage`                                                                              | schema, migration                                           | #232 | Merged; see the PR description for the invariant and sync decision.                                                                                                                     |
+| Migration `043-plan-lifecycle`                                                                           | schema, migration                                           | #239 | Merged; see the PR description for the invariant and sync decision.                                                                                                                     |
+| Migration `044-pages-workspaces`                                                                         | schema, migration                                           | #242 | Merged; see the PR description for the invariant and sync decision.                                                                                                                     |
+| Migration `045-scenes`                                                                                   | schema, migration                                           | #237 | Merged; see the PR description for the invariant and sync decision.                                                                                                                     |
+| Migration `046-focus-sessions`                                                                           | schema, migration                                           | #243 | Merged; see the PR description for the invariant and sync decision.                                                                                                                     |
+| Migration `047-databases`                                                                                | schema, migration                                           | #248 | Merged; see the PR description for the invariant and sync decision.                                                                                                                     |
+| Migration `048-workspace-admin`                                                                          | schema, migration                                           | #246 | Merged; see the PR description for the invariant and sync decision.                                                                                                                     |
+| Migration `049-forms`                                                                                    | schema, migration                                           | #249 | Merged; see the PR description for the invariant and sync decision.                                                                                                                     |
+| Migration `050-forms-owner-tools`                                                                        | schema, migration                                           | #253 | Merged; see the PR description for the invariant and sync decision.                                                                                                                     |
+| Migration `051-forms-upload-blobs`                                                                       | schema, migration                                           | #255 | Merged; see the PR description for the invariant and sync decision.                                                                                                                     |
+| Migration `052-session-notes`                                                                            | schema, migration                                           | #257 | Merged; see the PR description for the invariant and sync decision.                                                                                                                     |
+| Migration `053-session-history`                                                                          | schema, migration                                           | #259 | Merged; see the PR description for the invariant and sync decision.                                                                                                                     |
+| Migration `054-habit-plans`                                                                              | schema, migration                                           | #263 | Merged; see the PR description for the invariant and sync decision.                                                                                                                     |
+| Migration `055-database-import-audit`                                                                    | schema, migration                                           | #267 | Merged; see the PR description for the invariant and sync decision.                                                                                                                     |
+
+Next free migration number on main: 064 (060 page history, 061 link fragments, 062 note system, 063 vault files and canvases). Numbers follow merge order; check main before merging. For the spec implementation wave, lanes L1 to L11 reserve blocks of six from 064 (see "Implementation lanes"); gaps are fine, the index only has to stay strictly increasing.
+
+## Merged since the last tracker update
+
+Squash merges on main, oldest first, all with green CI on the exact head.
+
+- Habits: schedules, streaks and repair core (#262), plans, entries and insights card (#263), migration 054.
+- Focus: breathing and grounding (#252), lifecycle (#250), interruptions (#254), session notes (#257), history (#259).
+- Forms: see bundle 9 above.
+- Databases: see bundle 3 above. Core import cycles fixed in #276; empty typed cells (#258).
+- Fixes from the bro lane: ideas incubator (#273), insights (#278), focus lock (#279), agenda ranking (#281), journal writes (#283), notifications (#284), quotes (#286), physio logs (#287).
+- Guards: `architecture.test.ts` now always runs when core changes (#277); `design-laws.test.ts` passes again (#282). Native `window.confirm` is replaced by `useConfirm()` in `apps/web/src/components/ui/use-confirm.tsx`; new code must use it.
+- Learning integration and editor: daily notes, template and highlight link (#289, 8a), blocks (#290, 1b, migration 056), i18n and numerals (#291, 5d1), capture inbox (#292, 8b, migration 057). Also removed accidental `node_modules` entries from git and ignored them.
+- Annotation review (8c, no migration): highlights list with filters and counts, bulk keep/discard with undo, card draft list, Markdown/CSV/citation export and Arabic-normalized search, at `/reading/highlights` (ANN-005, ANN-009, ANN-011). Cards from drafts (CLP-012, no migration): pick a deck, write fronts, create linked basic cards, at most 50 per action. Gaps: author/page/color are not stored, "delete" is a reversible discard.
+- Exam coverage pace (PLN-121, no migration): remaining lesson minutes over the study days left before the nearest exam, rest day skipped, deficit as minutes and percent, estimated lessons counted. `GET /api/study-plan` returns `paces`; shown on /planner. Gap: the previous pace is not stored, so movement only shows when a caller passes it.
+- Daily study target (PLN-130, no migration): today's lesson minutes from the weekly template plus review minutes (0.5 min per due card, an assumption), capped at the day's capacity, with rest and review-over-capacity states. `GET /api/study-plan` returns `todayTarget`; shown on /planner. Recomputed on every read, nothing stored. Gaps: no progress ring fill from tracked time yet (needs PLN-113), English text only.
+- Test hygiene: journal history fixtures isolated from reminders (#260).
+- Notes system (Obsidian parity, lanes A to E and bundle B): history and restore (#318, migration 060), links with Page#Heading, Page#^ID and embeds, link graph, unlinked mentions, rename refactor (#319, migration 061; heading order fix #325), live-preview editor with outline, tabs and split pane (#324), tags, typed properties, templates and periodic notes (#326, migration 062), vault zip, attachments and JSON Canvas (#322, migration 063), command registry, quick switcher and remappable hotkeys (#323), tag rename and merge, saved searches (#327), Notion import (#316), accessibility pass (#315), locale direction init (#317).
+
+## Implementation lanes
+
+One big PR per lane, disjoint code areas, separate commits per problem. Migration blocks are reservations of six; a lane renumbers at merge if the list order on main requires it. New i18n keys go in the lane's own file under `packages/core/src/i18n/catalogs/lanes/` (English and Arabic in the same file), never in en.ts or ar.ts, so lanes do not conflict on the catalog or its count.
+
+| Lane | Spec folders                           | Area                                                                     | Migrations |
+| ---- | -------------------------------------- | ------------------------------------------------------------------------ | ---------- |
+| L1   | 02, 03                                 | editor and databases follow-ups                                          | 064 to 069 |
+| L2   | 04, 05                                 | pages, workspace search, canvas, graph                                   | 070 to 075 |
+| L3   | 06, 07, 08, 13                         | page designer, marketplace, ambient focus, settings                      | 076 to 081 |
+| L4   | 09, 12, 26                             | collaboration, history, sync, local sync (owns the sync engine files)    | 082 to 087 |
+| L5   | 11, 27                                 | permissions, security, private vault                                     | 088 to 093 |
+| L6   | 10, 17, 18, 19                         | learning integration, capture, reading, planning                         | 094 to 099 |
+| L7   | 14, 15                                 | forms, sites, automations, plans, export                                 | 100 to 105 |
+| L8   | 16, 22, 24, 25                         | platform, mobile, accessibility, Arabic exams, observability             | 106 to 111 |
+| L9   | 20, 21                                 | courses and social                                                       | 112 to 117 |
+| L10  | 28 to 31, 47 / 32 to 38 / 39 to 46, 48 | learning-science folders, three PRs, after their writers mark them final | 118 to 135 |
+| L11  | 49                                     | visual template builder                                                  | 136 to 141 |
+
+Shared hotspots (migrations index, sync SKIP_TABLES and cloud-sync strip list, handlers registry, AppShell nav, PageWorkspace, command catalog) are edited only at the tail, and merged in migration order.
+
+## Spec progress
+
+Spec boxes are ticked in the spec branch (`docs/product-spec-1`) when an implementation PR for them merges. Counts of ticked boxes per folder are regenerated in `docs/product-spec/99-traceability.md`.

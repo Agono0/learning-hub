@@ -194,6 +194,63 @@ export function backupAll(database: RawSqliteHandle = getRawDb()): BackupFile {
   return out
 }
 
+/** Count-only structural inspection. This does not simulate either restore mode. */
+export interface BackupInspection {
+  version: number
+  exportedAt: string
+  incomingRows: number
+  tables: {
+    name: string
+    incomingRows: number
+    localRows: number
+    included: boolean
+    presentLocally: boolean
+    protected: boolean
+  }[]
+  omittedLocalTables: string[]
+  unavailableTables: string[]
+}
+
+export function inspectBackup(
+  data: unknown,
+  database: RawSqliteHandle = getRawDb(),
+): BackupInspection {
+  const parsed = backupFileSchema.safeParse(data)
+  // Do not echo untrusted row values or arbitrary property names in inspection errors.
+  if (!parsed.success) {
+    throw new ValidationError('Invalid backup envelope or unsupported backup version')
+  }
+  const incoming = parsed.data.tables
+  if (Object.keys(incoming).some((name) => !KNOWN_TABLES.has(name))) {
+    throw new ValidationError('Backup contains unknown tables')
+  }
+  const present = new Set(presentTables(database))
+  const names = [...new Set([...present, ...Object.keys(incoming)])].sort()
+  const tables = names.map((name) => ({
+    name,
+    incomingRows: incoming[name]?.length ?? 0,
+    localRows: present.has(name)
+      ? (database.prepare(`SELECT count(*) AS n FROM "${name}"`).get() as { n: number }).n
+      : 0,
+    included: Object.hasOwn(incoming, name),
+    presentLocally: present.has(name),
+    protected: DEVICE_LOCAL_TABLES.has(name),
+  }))
+  return {
+    version: parsed.data.version,
+    // Export timestamps are untrusted metadata, not proof of freshness or origin.
+    exportedAt: parsed.data.exportedAt.slice(0, 120),
+    incomingRows: tables.reduce((sum, table) => sum + table.incomingRows, 0),
+    tables,
+    omittedLocalTables: tables
+      .filter((table) => table.presentLocally && !table.included && !table.protected)
+      .map((table) => table.name),
+    unavailableTables: tables
+      .filter((table) => !table.presentLocally && table.incomingRows > 0)
+      .map((table) => table.name),
+  }
+}
+
 /** Restore result: how many tables and rows were reinserted. */
 export interface RestoreResult {
   tables: number

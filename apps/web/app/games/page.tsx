@@ -1199,7 +1199,7 @@ function DuelsArenaSection() {
         {inMatch && (
           <div className="rounded-xl border border-indigo-500/40 bg-hub-accent/5 p-5 space-y-4">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase text-hub-accent">
+              <span className="text-xs font-semibold uppercase text-ac-text">
                 Round {round} of 5
               </span>
               <div className="flex items-center gap-4 text-sm font-bold">
@@ -1209,7 +1209,7 @@ function DuelsArenaSection() {
               </div>
             </div>
 
-            <div className="space-y-3 rounded-lg border border-(--hub-border) bg-(--hub-panel-2) p-4">
+            <div className="space-y-3 rounded-lg border border-(--glass-border) bg-(--hub-panel-2) p-4">
               <div className="text-base font-medium text-strong">{currentPrompt.q}</div>
 
               <div className="grid grid-cols-1 gap-2 pt-2 sm:grid-cols-2">
@@ -1217,7 +1217,7 @@ function DuelsArenaSection() {
                   <button
                     key={opt}
                     onClick={() => handlePickOption(opt)}
-                    className="rounded-lg border border-(--hub-border) bg-(--hub-panel) p-3 text-left text-xs font-medium text-secondary transition-colors hover:border-indigo-500 hover:bg-indigo-600/10 hover:text-strong"
+                    className="rounded-lg border border-(--glass-border) bg-(--hub-panel) p-3 text-left text-xs font-medium text-secondary transition-colors hover:border-indigo-500 hover:bg-indigo-600/10 hover:text-strong"
                   >
                     {opt}
                   </button>
@@ -1272,7 +1272,7 @@ function DuelsArenaSection() {
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-(--hub-border) text-tertiary">
+                  <tr className="border-b border-(--glass-border) text-tertiary">
                     <th className="pb-2 font-medium">Match</th>
                     <th className="pb-2 font-medium">Score</th>
                     <th className="pb-2 font-medium">Winner</th>

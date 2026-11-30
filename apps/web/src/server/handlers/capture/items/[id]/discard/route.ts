@@ -1,0 +1,26 @@
+/**
+ * POST /api/capture/items/[id]/discard — hide a capture (kept in the table, restorable).
+ * 200 with { item }; 404 for an unknown capture; the other statuses are in repos/capture-inbox.ts.
+ */
+import { z } from 'zod'
+import { discardCapture } from '@learning-hub/db'
+import { readJson, withRoute } from '@/lib/api'
+
+type Ctx = { params: Promise<{ id: string }> }
+
+const bodySchema = z.object({
+  today: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .optional(),
+})
+
+export const POST = withRoute(async (req: Request, ctx: Ctx) => {
+  const id = Number((await ctx.params).id)
+  if (!Number.isInteger(id) || id <= 0)
+    return Response.json({ error: 'Invalid id' }, { status: 400 })
+  const body = await readJson(req, bodySchema)
+  const result = discardCapture(id, { today: body.today })
+  if (!result.ok) return Response.json({ error: result.error }, { status: result.status })
+  return Response.json({ item: result.item })
+})

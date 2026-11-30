@@ -10,6 +10,7 @@
  * Output shapes mirror the MCP tools; --json emits the same envelopes.
  */
 
+import { shareChannelFetch } from '../net/share-fetch'
 import { readBoundedJson } from '../bounded-input'
 import { numFlag } from '../flags'
 import { type RegisteredCommand } from './registry'
@@ -721,7 +722,7 @@ async function shareChannelsSyncCommand(args: string[]): Promise<void> {
       store,
       channelId,
       parseFlag(args, '--host') ?? row?.hostBaseUrl ?? null,
-      fetch,
+      shareChannelFetch,
     )
     if (asJson) {
       console.log(JSON.stringify({ ok: record.outcome !== 'failed', record }))
@@ -737,7 +738,7 @@ async function shareChannelsSyncCommand(args: string[]): Promise<void> {
     return
   }
   if (sub === 'sync-all') {
-    const summary = await syncAllSubscriptions(store, listChannelSubscriptions(), fetch)
+    const summary = await syncAllSubscriptions(store, listChannelSubscriptions(), shareChannelFetch)
     if (asJson) {
       console.log(JSON.stringify({ ok: true, summary, records: summary.records }))
     } else {

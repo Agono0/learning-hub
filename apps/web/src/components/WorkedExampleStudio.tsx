@@ -940,7 +940,7 @@ export function WorkedExampleStudio({
                         <div className="rounded-xl border border-white/10 bg-slate-950 p-4 font-mono text-sm font-bold text-status-success-text overflow-x-auto">
                           <code>{step.content}</code>
                         </div>
-                        <p className="text-xs text-secondary leading-relaxed bg-white/5 p-3 rounded-xl border border-white/5">
+                        <p className="panel-inset text-xs text-secondary leading-relaxed p-3">
                           <strong>Theoretical Justification:</strong> {step.explanation}
                         </p>
                       </div>

@@ -50,7 +50,7 @@ describe('GET /api/update/notes (O1-26)', () => {
     expect(String(fetchMock.mock.calls[0]?.[0])).toContain('channel-pointers/nightly.json')
   })
 
-  it('strips unknown pointer fields via parseUpdatePointer (O1-28 contract)', async () => {
+  it('strips unknown pointer fields but keeps rolloutPercent (O1-28 contract)', async () => {
     const fetchMock = vi.fn(() =>
       Promise.resolve(jsonRes({ ...POINTER, rolloutPercent: 25, futureField: 'x' })),
     )
@@ -58,7 +58,8 @@ describe('GET /api/update/notes (O1-26)', () => {
     const { GET } = await importHandler()
     const body = (await (await GET(makeRequest())).json()) as Record<string, unknown>
     expect(body.notes).toBe(POINTER.notes)
-    expect('rolloutPercent' in body).toBe(false)
+    expect(body.rolloutPercent).toBe(25)
+    expect('futureField' in body).toBe(false)
   })
 
   it('answers notes:null + reason when the pointer is unreachable', async () => {

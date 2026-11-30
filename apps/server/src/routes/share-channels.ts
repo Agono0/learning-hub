@@ -3,6 +3,7 @@
  * (lh-share/v2). Same handlers, same zod validation, same Route[] table
  * pattern as the other route modules; composition lives in ./index.ts.
  */
+import { createPinnedNodeFetch } from '@learning-hub/core/node/pinned-fetch'
 import { z } from 'zod'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import {
@@ -48,6 +49,9 @@ import {
   decideChannelProposal,
   hostedChannelAnalytics,
   subscriptionSyncStats,
+  serveHostedChannelManifest,
+  listSubscriptionSyncTargets,
+  getSubscriptionInviteToken,
   saveCollection,
   getCollection,
   listCollections,
@@ -55,6 +59,10 @@ import {
 } from '@learning-hub/db'
 import { sendJson, readJson } from '../http'
 import type { Route } from './shared'
+
+const pinnedShareFetch = createPinnedNodeFetch()
+const shareChannelFetch = (input: string | URL | Request, init?: RequestInit): Promise<Response> =>
+  pinnedShareFetch(input instanceof Request ? input.url : String(input), init)
 
 const createBodySchema = z.object({
   channelId: z.string().min(1),
@@ -161,6 +169,34 @@ async function postChannelStatus(req: IncomingMessage, res: ServerResponse): Pro
     localVersion: body.localVersion,
     currentVersion: body.manifest.currentVersion,
   })
+}
+
+const MANIFEST_PATH = /^\/share\/channels\/([^/]+)\/manifest$/
+
+function headerValue(value: string | string[] | undefined): string | null {
+  if (Array.isArray(value)) return value[0] ?? null
+  return value ?? null
+}
+
+/**
+ * GET /share/channels/:channelId/manifest, the public read side of a hosted
+ * channel. Authorization, ETag and cache headers come from the one shared
+ * `serveHostedChannelManifest` the web app uses too.
+ */
+async function getHostedChannelManifest(
+  req: IncomingMessage,
+  res: ServerResponse,
+  url: URL,
+): Promise<void> {
+  const match = MANIFEST_PATH.exec(url.pathname)
+  const channelId = match?.[1] ? decodeURIComponent(match[1]) : ''
+  const result = serveHostedChannelManifest({
+    channelId,
+    token: headerValue(req.headers['x-lh-invite-token']),
+    ifNoneMatch: headerValue(req.headers['if-none-match']),
+  })
+  res.writeHead(result.status, result.headers)
+  res.end(result.status === 304 ? undefined : (result.body ?? ''))
 }
 
 export const shareChannelRoutes: Route[] = [
@@ -416,8 +452,9 @@ async function postChannelSync(req: IncomingMessage, res: ServerResponse): Promi
     store,
     body.channelId,
     body.hostBaseUrl ?? row?.hostBaseUrl ?? null,
-    fetch,
+    shareChannelFetch,
     shareSyncTransportOptions(),
+    getSubscriptionInviteToken(body.channelId),
   )
   sendJson(res, record.outcome === 'failed' ? 502 : 200, {
     ok: record.outcome !== 'failed',
@@ -430,8 +467,8 @@ async function postChannelSyncAll(_req: IncomingMessage, res: ServerResponse): P
   const store = new DbChannelSyncStore()
   const summary = await syncAllSubscriptions(
     store,
-    listChannelSubscriptions(),
-    fetch,
+    listSubscriptionSyncTargets(),
+    shareChannelFetch,
     shareSyncTransportOptions(),
   )
   sendJson(res, 200, { ok: true, summary, records: summary.records })
@@ -758,6 +795,13 @@ shareChannelRoutes.push(
     path: '/share/channels/subscriptions',
     summary: 'list local subscriptions with manifest view fields and pending flags',
     handler: getChannelSubscriptions,
+  },
+  {
+    method: 'GET',
+    path: '/share/channels/:channelId/manifest',
+    match: (url) => MANIFEST_PATH.test(url.pathname),
+    summary: 'serve a hosted channel manifest to subscribers (invite-checked)',
+    handler: getHostedChannelManifest,
   },
   {
     method: 'POST',

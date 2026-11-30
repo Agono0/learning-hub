@@ -1,0 +1,63 @@
+import { describe, expect, it } from 'vitest'
+import { createTranslator, formatMessage, pluralCategory, validateMessage } from '../src/i18n/index'
+
+const AR_FULL =
+  '{n, plural, zero {لا عناصر} one {عنصر واحد} two {عنصران} few {# عناصر} many {# عنصرًا} other {# عنصر}}'
+
+describe('plural messages (FMT-004, FMT-007)', () => {
+  it('picks CLDR categories for English and Arabic', () => {
+    expect(pluralCategory('en', 1)).toBe('one')
+    expect(pluralCategory('en', 2)).toBe('other')
+    const ar = [0, 1, 2, 3, 11, 100].map((n) => pluralCategory('ar', n))
+    expect(ar).toEqual(['zero', 'one', 'two', 'few', 'many', 'other'])
+  })
+
+  it('renders English plurals with # and plain params', () => {
+    const tpl = '{who} has {n, plural, one {# card} other {# cards}}'
+    expect(formatMessage(tpl, { who: 'Sam', n: 1 }, 'en')).toBe('Sam has 1 card')
+    expect(formatMessage(tpl, { who: 'Sam', n: 5 }, 'en')).toBe('Sam has 5 cards')
+  })
+
+  it('renders all six Arabic categories and exact matches', () => {
+    const out = [0, 1, 2, 3, 11, 100].map((n) => formatMessage(AR_FULL, { n }, 'ar'))
+    expect(out).toEqual(['لا عناصر', 'عنصر واحد', 'عنصران', '3 عناصر', '11 عنصرًا', '100 عنصر'])
+    expect(formatMessage('{n, plural, =0 {none} one {one} other {many}}', { n: 0 }, 'en')).toBe(
+      'none',
+    )
+  })
+
+  it('leaves missing params visible and bad templates unchanged', () => {
+    expect(formatMessage('Hi {name}', {}, 'en')).toBe('Hi {name}')
+    expect(formatMessage('{n, plural, one {x}', { n: 1 }, 'en')).toBe('{n, plural, one {x}')
+  })
+
+  it('validates: other is required, Arabic needs all six, unknown cases fail', () => {
+    expect(validateMessage('en', '{n, plural, one {a} other {b}}')).toEqual([])
+    expect(validateMessage('en', '{n, plural, one {a}}')).toEqual(['plural n has no other case'])
+    expect(validateMessage('en', '{n, plural, other {b}, one {a}')).not.toEqual([])
+    expect(validateMessage('en', '{n, plural, some {a} other {b}}')).toEqual([
+      'plural n has unknown case some',
+    ])
+    expect(validateMessage('ar', AR_FULL)).toEqual([])
+    expect(validateMessage('ar', '{n, plural, one {a} other {b}}')).toEqual([
+      'plural n is missing zero',
+      'plural n is missing two',
+      'plural n is missing few',
+      'plural n is missing many',
+    ])
+    expect(validateMessage('en', 'plain {name}')).toEqual([])
+    expect(validateMessage('en', 'oops }')).toEqual(['unbalanced braces'])
+  })
+
+  it('the translator renders plural templates and keeps plain ones as before', () => {
+    const catalogs = {
+      en: { a: '{n, plural, one {# item} other {# items}}', b: 'Hello {name}', c: '{x}' },
+    }
+    const { t } = createTranslator('en', catalogs)
+    expect(t('a', { n: 1 })).toBe('1 item')
+    expect(t('a', { n: 2 })).toBe('2 items')
+    expect(t('b', { name: 'Sam' })).toBe('Hello Sam')
+    expect(t('c', {})).toBe('{x}')
+    expect(t('a')).toBe('{n, plural, one {# item} other {# items}}')
+  })
+})

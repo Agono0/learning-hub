@@ -13,6 +13,8 @@ import { db } from './index'
 import { achievements, distractionApps, mnemonicTables, quotes, userSettings } from './schema'
 import { ACHIEVEMENTS } from '@learning-hub/core'
 import { DEFAULT_MNEMONICS } from './starter-catalog'
+import { computeRecordNaturalKey } from './sync'
+import { listTombstones } from './repos/sync-meta'
 
 // ─── Curated quotes (~100) ──────────────────────────────────────────────────
 // [text, author, context, tags] — tags ⊂ discipline|learning|persistence|focus|mastery|curiosity
@@ -754,7 +756,7 @@ const DEFAULT_DISTRACTIONS: { name: string; kind: string }[] = [
 // ─── Seed (idempotent) ──────────────────────────────────────────────────────
 
 function main() {
-  // 1. Curated quotes — add only the ones whose exact text is missing.
+  // 1. Curated quotes — add only the ones whose exact text is missing and that were not deleted.
   const existingTexts = new Set(
     db
       .select({ text: quotes.text })
@@ -762,7 +764,13 @@ function main() {
       .all()
       .map((r) => r.text),
   )
-  const missingQuotes = CURATED_QUOTES.filter(([text]) => !existingTexts.has(text))
+  // A curated quote the user deleted stays deleted: its natural key is in sync_tombstones.
+  const deletedKeys = new Set(listTombstones({ tableName: 'quotes' }).map((t) => t.recordKey))
+  const missingQuotes = CURATED_QUOTES.filter(
+    ([text, author]) =>
+      !existingTexts.has(text) &&
+      !deletedKeys.has(computeRecordNaturalKey('quotes', { text, author }) ?? ''),
+  )
   if (missingQuotes.length > 0) {
     db.insert(quotes)
       .values(

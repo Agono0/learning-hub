@@ -266,7 +266,7 @@ export function SleepConsolidationStudio({
       </div>
 
       {/* SWS Sleep Cycle Architecture Timeline */}
-      <div className="relative z-10 my-4 rounded-2xl border border-white/10 bg-white/5 p-4">
+      <div className="panel relative z-10 my-4 p-4">
         <div className="flex items-center justify-between mb-3 text-xs">
           <span className="font-semibold uppercase tracking-wider opacity-75 flex items-center gap-1.5">
             <Bed className="h-4 w-4 text-indigo-400" /> SWS Replay Windows ({sleepHours}h Sleep
@@ -327,7 +327,7 @@ export function SleepConsolidationStudio({
 
         <div className="max-h-48 space-y-2 overflow-y-auto pr-1">
           {cues.length === 0 ? (
-            <div className="rounded-xl border border-white/5 bg-white/5 p-4 text-center text-xs text-faint">
+            <div className="panel p-4 text-center text-xs text-faint">
               No recent cards queued. Review items in the regular review session to mint nocturnal
               earcons.
             </div>
@@ -383,7 +383,7 @@ export function SleepConsolidationStudio({
       </div>
 
       {/* Acoustic Settings & Safety Whisper Limiter */}
-      <div className="relative z-10 grid gap-3 rounded-2xl border border-white/10 bg-white/5 p-4 sm:grid-cols-3">
+      <div className="panel relative z-10 grid gap-3 p-4 sm:grid-cols-3">
         <div className="space-y-1">
           <label className="text-[11px] font-semibold opacity-75 flex items-center gap-1.5">
             <Sliders className="h-3.5 w-3.5 text-indigo-400" /> Ambient Noise

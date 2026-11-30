@@ -1,0 +1,257 @@
+import { and, eq, inArray, isNull } from 'drizzle-orm'
+import { newBlockId } from '@learning-hub/core/blocks/index'
+import {
+  createDatabase,
+  validateDatabase,
+  databaseId,
+  databaseName,
+  dbAssert,
+  addProperty,
+  renameProperty,
+  reorderProperties,
+  configureProperty,
+  trashProperty,
+  restoreProperty,
+  type DatabaseState,
+  type PropertyType,
+  type PropertyConfig,
+} from '@learning-hub/core/databases/index'
+import { patchPage } from '@learning-hub/core/pages/index'
+import { getDb, type LearningHubDB } from '../index'
+import {
+  databases,
+  databaseProperties,
+  databaseRows,
+  databaseValues,
+  databaseViews,
+  workspacePages,
+} from '../schema'
+import { withTransaction } from '../transaction'
+import { assertStoredWorkspace } from './workspaces'
+import { createStoredPage, getStoredPage, listStoredPages, updateStoredPage } from './pages'
+
+export function listStoredDatabases(workspaceId: string, db: LearningHubDB = getDb()) {
+  assertStoredWorkspace(workspaceId, db)
+  return db
+    .select({ id: databases.id, pageId: databases.pageId, title: workspacePages.title })
+    .from(databases)
+    .innerJoin(workspacePages, eq(databases.pageId, workspacePages.id))
+    .where(
+      and(
+        eq(databases.workspaceId, workspaceId),
+        eq(workspacePages.workspaceId, workspaceId),
+        isNull(workspacePages.deletedAt),
+      ),
+    )
+    .all()
+}
+
+/** Page metadata is authoritative: row titles, timestamps and trash are never duplicated. */
+export function getStoredDatabase(
+  id: string,
+  workspaceId: string,
+  db: LearningHubDB = getDb(),
+): DatabaseState {
+  databaseId(id)
+  assertStoredWorkspace(workspaceId, db)
+  const stored = db
+    .select()
+    .from(databases)
+    .where(and(eq(databases.id, id), eq(databases.workspaceId, workspaceId)))
+    .get()
+  dbAssert(stored, 'database_not_found', 'Database is unavailable')
+  const root = getStoredPage(stored.pageId, workspaceId, db).page
+  dbAssert(root.deletedAt === null, 'database_not_found', 'Database is unavailable')
+  const properties = db
+    .select()
+    .from(databaseProperties)
+    .where(eq(databaseProperties.databaseId, id))
+    .all()
+  const rows = db.select().from(databaseRows).where(eq(databaseRows.databaseId, id)).all()
+  const pages = new Map(listStoredPages(workspaceId, true, db).map((p) => [p.id, p]))
+  const values = rows.length
+    ? db
+        .select()
+        .from(databaseValues)
+        .where(
+          inArray(
+            databaseValues.rowId,
+            rows.map((r) => r.id),
+          ),
+        )
+        .all()
+    : []
+  const byRow = new Map<
+    string,
+    Record<string, import('@learning-hub/core/databases/index').CellValue>
+  >()
+  for (const v of values) {
+    const cells = byRow.get(v.rowId) ?? Object.create(null)
+    cells[v.propertyId] = v.value
+    byRow.set(v.rowId, cells)
+  }
+  const state: DatabaseState = {
+    ...stored,
+    title: root.title,
+    properties,
+    rows: rows.map((r) => {
+      const p = pages.get(r.pageId)
+      dbAssert(p, 'row_page_missing', 'Row page is unavailable')
+      return {
+        id: r.id,
+        pageId: r.pageId,
+        position: r.position,
+        title: p.title,
+        createdAt: p.createdAt,
+        updatedAt: p.updatedAt,
+        deletedAt: p.deletedAt,
+        values: byRow.get(r.id) ?? {},
+      }
+    }),
+    views: db.select().from(databaseViews).where(eq(databaseViews.databaseId, id)).all(),
+  }
+  validateDatabase(state)
+  return state
+}
+
+/** Calendar and other layouts share page-tree locks; no layout grants write permission. */
+export function assertDatabaseEditable(state: DatabaseState, db: LearningHubDB) {
+  patchPage(
+    new Map(listStoredPages(state.workspaceId, true, db).map((p) => [p.id, p])),
+    state.pageId,
+    state.workspaceId,
+    {},
+  )
+}
+
+/** Writes only changed properties/views, never row values on property rename or reorder. */
+export function mutateStoredDatabase(
+  id: string,
+  workspaceId: string,
+  change: (state: DatabaseState, db: LearningHubDB) => DatabaseState,
+  db: LearningHubDB = getDb(),
+): DatabaseState {
+  return withTransaction((tx) => {
+    const handle = tx as unknown as LearningHubDB
+    const before = getStoredDatabase(id, workspaceId, handle)
+    assertDatabaseEditable(before, handle)
+    const after = change(before, handle)
+    validateDatabase(after)
+    dbAssert(
+      after.id === before.id &&
+        after.pageId === before.pageId &&
+        after.workspaceId === before.workspaceId,
+      'immutable_identity',
+      'Database identity cannot change',
+    )
+    for (const p of after.properties) {
+      if (JSON.stringify(before.properties.find((x) => x.id === p.id)) === JSON.stringify(p))
+        continue
+      handle
+        .insert(databaseProperties)
+        .values({ ...p, databaseId: id })
+        .onConflictDoUpdate({ target: databaseProperties.id, set: p })
+        .run()
+    }
+    for (const v of after.views) {
+      if (JSON.stringify(before.views.find((x) => x.id === v.id)) === JSON.stringify(v)) continue
+      handle
+        .insert(databaseViews)
+        .values({ ...v, databaseId: id })
+        .onConflictDoUpdate({ target: databaseViews.id, set: v })
+        .run()
+    }
+    for (const v of before.views)
+      if (!after.views.some((x) => x.id === v.id))
+        handle
+          .delete(databaseViews)
+          .where(and(eq(databaseViews.id, v.id), eq(databaseViews.databaseId, id)))
+          .run()
+    if (after.defaultViewId !== before.defaultViewId)
+      handle
+        .update(databases)
+        .set({ defaultViewId: after.defaultViewId })
+        .where(eq(databases.id, id))
+        .run()
+    if (after.title !== before.title)
+      updateStoredPage(before.pageId, workspaceId, { title: after.title }, handle)
+    return getStoredDatabase(id, workspaceId, handle)
+  }, db)
+}
+
+export function createStoredDatabase(
+  input: { workspaceId: string; title: string },
+  db: LearningHubDB = getDb(),
+) {
+  return withTransaction((tx) => {
+    const handle = tx as unknown as LearningHubDB
+    databaseName(input.title)
+    const page = createStoredPage(
+      { workspaceId: input.workspaceId, title: input.title, kind: 'database' },
+      handle,
+    )
+    const state = createDatabase({
+      id: newBlockId(),
+      workspaceId: input.workspaceId,
+      pageId: page.id,
+      title: input.title,
+      titlePropertyId: newBlockId(),
+      viewId: newBlockId(),
+    })
+    handle
+      .insert(databases)
+      .values({
+        id: state.id,
+        workspaceId: state.workspaceId,
+        pageId: state.pageId,
+        defaultViewId: state.defaultViewId,
+      })
+      .run()
+    for (const p of state.properties)
+      handle
+        .insert(databaseProperties)
+        .values({ ...p, databaseId: state.id })
+        .run()
+    for (const v of state.views)
+      handle
+        .insert(databaseViews)
+        .values({ ...v, databaseId: state.id })
+        .run()
+    return getStoredDatabase(state.id, state.workspaceId, handle)
+  }, db)
+}
+
+export type StoredPropertyAction =
+  | { action: 'add'; name: string; type: PropertyType; config?: PropertyConfig }
+  | { action: 'rename'; id: string; name: string }
+  | { action: 'configure'; id: string; config: PropertyConfig }
+  | { action: 'reorder'; ids: string[] }
+  | { action: 'trash' | 'restore'; id: string }
+export function changeStoredProperty(
+  id: string,
+  workspaceId: string,
+  input: StoredPropertyAction,
+  db: LearningHubDB = getDb(),
+) {
+  return mutateStoredDatabase(
+    id,
+    workspaceId,
+    (state) => {
+      switch (input.action) {
+        case 'add':
+          return addProperty(state, { ...input, id: newBlockId() })
+        case 'rename':
+          return renameProperty(state, input.id, input.name)
+        case 'configure':
+          return configureProperty(state, input.id, input.config)
+        case 'reorder':
+          return reorderProperties(state, input.ids)
+        case 'trash':
+          return trashProperty(state, input.id, Date.now())
+        case 'restore':
+          return restoreProperty(state, input.id)
+      }
+    },
+    db,
+  )
+}

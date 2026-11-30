@@ -179,7 +179,7 @@ export function SpatialCognitionStudio() {
             key: 'crucible',
             label: (
               <span className="flex items-center gap-2">
-                <Rotate3d className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+                <Rotate3d className="w-4 h-4 text-ac-text dark:text-indigo-400" />
                 Shepard-Metzler Crucible
               </span>
             ),
@@ -217,11 +217,11 @@ export function SpatialCognitionStudio() {
       {/* TAB 1: SHEPARD-METZLER MENTAL ROTATION CRUCIBLE */}
       {activeTab === 'crucible' && (
         <div className="space-y-6">
-          <Panel className="p-5 border border-neutral-200 dark:border-(--hub-border) rounded-xl space-y-4 bg-white dark:bg-(--hub-panel)">
+          <Panel className="p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
                 <h3 className="text-base font-semibold text-strong flex items-center gap-2">
-                  <Compass className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+                  <Compass className="w-4 h-4 text-ac-text dark:text-indigo-400" />
                   3D Mental Rotation & Chiral Enantiomer Crucible
                 </h3>
                 <p className="text-xs text-secondary mt-0.5">
@@ -277,10 +277,10 @@ export function SpatialCognitionStudio() {
           {/* Dual Polycube Comparison Canvas */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Left Box: Reference Target Shape */}
-            <Panel className="p-5 border border-neutral-200 dark:border-(--hub-border) rounded-xl space-y-3 bg-white dark:bg-(--hub-panel)">
+            <Panel className="p-5 space-y-3">
               <div className="flex items-center justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-2">
                 <span className="text-xs font-semibold text-strong flex items-center gap-1.5">
-                  <Eye className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
+                  <Eye className="w-3.5 h-3.5 text-ac-text dark:text-indigo-400" />
                   Reference Target Figure (A)
                 </span>
                 <span className="text-[11px] font-mono text-secondary">
@@ -314,7 +314,7 @@ export function SpatialCognitionStudio() {
             </Panel>
 
             {/* Right Box: Comparison Figure (Candidate B) */}
-            <Panel className="p-5 border border-neutral-200 dark:border-(--hub-border) rounded-xl space-y-3 bg-white dark:bg-(--hub-panel)">
+            <Panel className="p-5 space-y-3">
               <div className="flex items-center justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-2">
                 <span className="text-xs font-semibold text-strong flex items-center gap-1.5">
                   <RotateCw className="w-3.5 h-3.5 text-status-info-text dark:text-status-info-text" />
@@ -349,7 +349,7 @@ export function SpatialCognitionStudio() {
                   onChange={(e) =>
                     setRightEuler((prev) => ({ ...prev, yaw: Number(e.target.value) }))
                   }
-                  className="w-full accent-sky-600 cursor-pointer"
+                  className="w-full accent-(--ac-strong) cursor-pointer"
                 />
               </div>
             </Panel>
@@ -360,7 +360,7 @@ export function SpatialCognitionStudio() {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <h4 className="text-sm font-semibold text-strong flex items-center gap-2">
-                  <Activity className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+                  <Activity className="w-4 h-4 text-ac-text dark:text-indigo-400" />
                   Congruence vs Chirality Judgment
                 </h4>
                 <p className="text-xs text-secondary mt-0.5">
@@ -427,7 +427,7 @@ export function SpatialCognitionStudio() {
       {/* TAB 2: MARY HEGARTY (2004) KINEMATIC SIMULATION */}
       {activeTab === 'kinematics' && (
         <div className="space-y-6">
-          <Panel className="p-5 border border-neutral-200 dark:border-(--hub-border) rounded-xl space-y-4 bg-white dark:bg-(--hub-panel)">
+          <Panel className="p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
                 <h3 className="text-base font-semibold text-strong flex items-center gap-2">
@@ -485,7 +485,7 @@ export function SpatialCognitionStudio() {
                     }
                   }}
                 >
-                  <RotateCw className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" /> Predict
+                  <RotateCw className="w-3.5 h-3.5 text-ac-text dark:text-indigo-400" /> Predict
                   Clockwise
                 </Button>
 
@@ -593,7 +593,7 @@ export function SpatialCognitionStudio() {
       {/* TAB 3: MULTIDISCIPLINARY STEM SPATIAL LAB */}
       {activeTab === 'scenarios' && (
         <div className="space-y-6">
-          <Panel className="p-5 border border-neutral-200 dark:border-(--hub-border) rounded-xl space-y-4 bg-white dark:bg-(--hub-panel)">
+          <Panel className="p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
                 <h3 className="text-base font-semibold text-strong flex items-center gap-2">
@@ -623,7 +623,7 @@ export function SpatialCognitionStudio() {
             </div>
 
             {/* Scenario Header Info */}
-            <div className="p-3.5 rounded-lg bg-neutral-50 dark:bg-(--hub-panel-2) border border-neutral-200 dark:border-(--hub-border) space-y-2 text-xs">
+            <div className="panel-inset p-3.5 space-y-2 text-xs">
               <div className="flex items-center justify-between">
                 <span className="font-semibold text-strong">{activeScenario.title}</span>
                 <Badge tone="accent">{activeScenario.domain}</Badge>
@@ -632,7 +632,7 @@ export function SpatialCognitionStudio() {
                 {activeScenario.scientificBackground}
               </p>
               <div className="flex items-center gap-2 pt-1 text-[11px] text-secondary">
-                <Compass className="w-3 h-3 text-indigo-600 dark:text-indigo-400" />
+                <Compass className="w-3 h-3 text-ac-text dark:text-indigo-400" />
                 <span>Reference Frame: {activeScenario.canonicalReferenceFrame}</span>
               </div>
             </div>
@@ -671,7 +671,7 @@ export function SpatialCognitionStudio() {
                     onChange={(e) =>
                       setScenarioEuler((prev) => ({ ...prev, yaw: Number(e.target.value) }))
                     }
-                    className="w-full accent-emerald-600 cursor-pointer"
+                    className="w-full accent-(--ac-strong) cursor-pointer"
                   />
                 </div>
               </div>
@@ -680,7 +680,7 @@ export function SpatialCognitionStudio() {
             {/* Scenario Questions & Diagnostic Prompts */}
             <div className="space-y-4 pt-3 border-t border-neutral-200 dark:border-(--hub-border)">
               <h4 className="text-xs font-semibold text-strong flex items-center gap-1.5">
-                <Award className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
+                <Award className="w-3.5 h-3.5 text-ac-text dark:text-indigo-400" />
                 Spatial Verification Questions:
               </h4>
 
@@ -690,10 +690,7 @@ export function SpatialCognitionStudio() {
                 const isCorrect = userChoice === q.correctOptionIndex
 
                 return (
-                  <div
-                    key={q.id}
-                    className="p-4 rounded-lg bg-neutral-50 dark:bg-(--hub-panel-2) border border-neutral-200 dark:border-(--hub-border) space-y-3 text-xs"
-                  >
+                  <div key={q.id} className="panel-inset p-4 space-y-3 text-xs">
                     <p className="font-medium text-strong leading-relaxed">{q.prompt}</p>
 
                     <div className="space-y-1.5">
@@ -715,7 +712,7 @@ export function SpatialCognitionStudio() {
                                 : 'bg-white dark:bg-(--hub-panel) border-neutral-200 dark:border-(--hub-border) hover:border-neutral-400 dark:hover:border-neutral-600 text-secondary'
                             }`}
                           >
-                            <span className="font-mono text-[11px] font-bold text-indigo-600 dark:text-indigo-400">
+                            <span className="font-mono text-[11px] font-bold text-ac-text dark:text-indigo-400">
                               {String.fromCharCode(65 + optIdx)}.
                             </span>
                             <span className="flex-1">{opt}</span>
@@ -752,7 +749,7 @@ export function SpatialCognitionStudio() {
       {/* TAB 4: SPATIAL SPACED REPETITION (FSRS-6) DECK */}
       {activeTab === 'flashcards' && (
         <div className="space-y-6">
-          <Panel className="p-5 border border-neutral-200 dark:border-(--hub-border) rounded-xl space-y-4 bg-white dark:bg-(--hub-panel)">
+          <Panel className="p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
                 <h3 className="text-base font-semibold text-strong flex items-center gap-2">
@@ -778,7 +775,7 @@ export function SpatialCognitionStudio() {
               <div className="p-6 rounded-xl bg-neutral-50 dark:bg-(--hub-panel-2) border border-neutral-200 dark:border-(--hub-border) space-y-4 min-h-[260px] flex flex-col justify-between">
                 <div className="space-y-2">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="font-semibold text-indigo-600 dark:text-indigo-400 flex items-center gap-1.5">
+                    <span className="font-semibold text-ac-text dark:text-indigo-400 flex items-center gap-1.5">
                       <Compass className="w-3.5 h-3.5" />
                       {cards[currentCardIdx].prompt}
                     </span>
@@ -833,7 +830,7 @@ export function SpatialCognitionStudio() {
                 {/* Answer Explanation & FSRS Rating Buttons */}
                 {cardRevealed && (
                   <div className="pt-4 border-t border-neutral-200 dark:border-(--hub-border) space-y-3">
-                    <div className="p-3 rounded-lg bg-white dark:bg-(--hub-panel) border border-neutral-200 dark:border-(--hub-border) text-xs text-secondary leading-relaxed">
+                    <div className="panel-inset p-3 text-xs text-secondary leading-relaxed">
                       <strong className="text-strong">FSRS Cognitive Explanation:</strong>{' '}
                       {cards[currentCardIdx].explanation}
                     </div>

@@ -1,0 +1,272 @@
+'use client'
+
+/**
+ * Scene background layer (AMB-001, AMB-010, AMB-011).
+ *
+ * Renders the scene's background union and crossfades between scenes over
+ * 600 ms (instant under reduced motion, per the AMB-001 acceptance). Pure
+ * rendering: the parent owns scene selection; this component owns the fade.
+ *
+ * Two kinds are gated behind the "Online scenes" opt-in (AMB-011.2, privacy
+ * default off): video and youtube embeds stream from a host that receives
+ * the viewer's IP, so without the opt-in they render their still fallback.
+ * Image/video assets are addressed by content hash; `resolveAsset` maps a
+ * hash to a local URL. The asset store itself lands with the asset pipeline
+ * (AMB-010); until then unresolved hashes render a neutral fallback.
+ */
+
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { createRandom, type SceneBackground } from '@learning-hub/core'
+
+/** Crossfade duration, matching the mixer crossfade (AMB-001 acceptance). */
+export const SCENE_CROSSFADE_MS = 600
+
+function useReducedMotion(): boolean {
+  const [reduced, setReduced] = useState(false)
+  useEffect(() => {
+    const query = window.matchMedia('(prefers-reduced-motion: reduce)')
+    setReduced(query.matches)
+    const onChange = () => setReduced(query.matches)
+    query.addEventListener('change', onChange)
+    return () => query.removeEventListener('change', onChange)
+  }, [])
+  return reduced
+}
+
+/** CSS gradient string for the gradient kind. */
+function gradientCss(background: Extract<SceneBackground, { kind: 'gradient' }>): string {
+  const stops = background.stops.map((s) => `${s.color} ${Math.round(s.at * 100)}%`).join(', ')
+  return `linear-gradient(${background.angleDeg}deg, ${stops})`
+}
+
+/** Stacked blurred radial blobs for the mesh kind. */
+function meshCss(background: Extract<SceneBackground, { kind: 'mesh' }>): {
+  backgroundImage: string
+  backgroundSize: string
+  backgroundPosition: string
+} {
+  const images: string[] = []
+  const sizes: string[] = []
+  const positions: string[] = []
+  for (const blob of background.blobs) {
+    images.push(`radial-gradient(circle, ${blob.color} 0%, transparent 70%)`)
+    sizes.push(`${Math.round(blob.radius * 200)}% ${Math.round(blob.radius * 200)}%`)
+    positions.push(`${Math.round(blob.x * 100)}% ${Math.round(blob.y * 100)}%`)
+  }
+  return {
+    backgroundImage: images.join(', '),
+    backgroundSize: sizes.join(', '),
+    backgroundPosition: positions.join(', '),
+  }
+}
+
+/** Deterministic star field for the generated `star-field` preset. */
+function StarField({ seed }: { seed: number }) {
+  const stars = useMemo(() => {
+    const rand = createRandom(seed)
+    return Array.from({ length: 120 }, () => ({
+      left: rand() * 100,
+      top: rand() * 100,
+      size: rand() * 1.8 + 0.4,
+      opacity: rand() * 0.7 + 0.3,
+    }))
+  }, [seed])
+  return (
+    <div className="absolute inset-0 bg-[#060913]">
+      {stars.map((star, i) => (
+        <span
+          key={i}
+          className="absolute rounded-full bg-white"
+          style={{
+            left: `${star.left}%`,
+            top: `${star.top}%`,
+            width: star.size,
+            height: star.size,
+            opacity: star.opacity,
+          }}
+        />
+      ))}
+    </div>
+  )
+}
+
+/** One background rendered as an absolutely filled layer. */
+function BackgroundLayer({
+  background,
+  onlineScenesEnabled,
+  resolveAsset,
+  reducedMotion,
+}: {
+  background: SceneBackground
+  onlineScenesEnabled: boolean
+  resolveAsset?: (hash: string) => string | undefined
+  reducedMotion: boolean
+}) {
+  switch (background.kind) {
+    case 'color':
+      return <div className="absolute inset-0" style={{ backgroundColor: background.value }} />
+    case 'gradient':
+      return (
+        <div className="absolute inset-0" style={{ backgroundImage: gradientCss(background) }} />
+      )
+    case 'mesh':
+      return <div className="absolute inset-0" style={meshCss(background)} />
+    case 'generated': {
+      if (background.preset === 'star-field') return <StarField seed={background.seed} />
+      // drifting-gradient / aurora: slow animated mesh; static under reduced
+      // motion. Both are deterministic per seed via the fixed blob layout.
+      const rand = createRandom(background.seed)
+      const hue = Math.floor(rand() * 360)
+      const animation = reducedMotion
+        ? undefined
+        : background.preset === 'aurora'
+          ? 'scene-hue-rotate 24s linear infinite'
+          : 'scene-drift 36s ease-in-out infinite alternate'
+      return (
+        <div
+          className="absolute inset-0"
+          style={{
+            backgroundImage: `radial-gradient(at 20% 30%, hsl(${hue} 60% 35%) 0%, transparent 55%), radial-gradient(at 75% 65%, hsl(${(hue + 60) % 360} 55% 28%) 0%, transparent 55%), radial-gradient(at 50% 90%, hsl(${(hue + 180) % 360} 50% 22%) 0%, transparent 60%)`,
+            backgroundColor: '#0a0d18',
+            animation,
+          }}
+        />
+      )
+    }
+    case 'image': {
+      const url = resolveAsset?.(background.assetHash)
+      if (!url) return <div className="absolute inset-0 bg-neutral-900" />
+      return (
+        <div className="absolute inset-0">
+          <img
+            src={url}
+            alt=""
+            className="h-full w-full object-cover"
+            style={background.blur > 0 ? { filter: `blur(${background.blur}px)` } : undefined}
+          />
+          {background.dim > 0 && (
+            <div
+              className="absolute inset-0"
+              style={{ backgroundColor: `rgb(0 0 0 / ${background.dim})` }}
+            />
+          )}
+        </div>
+      )
+    }
+    case 'video': {
+      // Streaming backgrounds need the online-scenes opt-in (AMB-011.2).
+      if (!onlineScenesEnabled) {
+        return <StillFallback hash={background.posterHash} resolveAsset={resolveAsset} />
+      }
+      const url = resolveAsset?.(background.assetHash)
+      if (!url) return <StillFallback hash={background.posterHash} resolveAsset={resolveAsset} />
+      return (
+        <video
+          src={url}
+          className="absolute inset-0 h-full w-full object-cover"
+          autoPlay={!reducedMotion}
+          muted
+          loop
+          playsInline
+        />
+      )
+    }
+    case 'embed': {
+      // Embeds stream from the provider and leak the viewer's IP; they only
+      // render after the online-scenes opt-in, with a privacy note (AMB-011).
+      if (!onlineScenesEnabled) {
+        return <StillFallback hash={background.fallbackHash} resolveAsset={resolveAsset} />
+      }
+      return (
+        <iframe
+          className="absolute inset-0 h-full w-full"
+          src={`https://www.youtube-nocookie.com/embed/${background.videoId}?autoplay=1&mute=1&loop=1&controls=0&playlist=${background.videoId}`}
+          title="Embedded video background"
+          allow="autoplay; encrypted-media"
+          sandbox="allow-scripts allow-same-origin allow-presentation"
+        />
+      )
+    }
+  }
+}
+
+/** Still image for gated kinds; neutral dark when the asset is unknown. */
+function StillFallback({
+  hash,
+  resolveAsset,
+}: {
+  hash: string
+  resolveAsset?: (hash: string) => string | undefined
+}) {
+  const url = resolveAsset?.(hash)
+  if (!url) return <div className="absolute inset-0 bg-neutral-900" />
+  return <img src={url} alt="" className="absolute inset-0 h-full w-full object-cover" />
+}
+
+/**
+ * The scene's background with crossfade. Keeps the previous layer mounted
+ * under the new one for SCENE_CROSSFADE_MS whenever the document changes.
+ */
+export function SceneBackgroundView({
+  background,
+  onlineScenesEnabled = false,
+  resolveAsset,
+  className = '',
+}: {
+  background: SceneBackground
+  onlineScenesEnabled?: boolean
+  resolveAsset?: (hash: string) => string | undefined
+  className?: string
+}) {
+  const reducedMotion = useReducedMotion()
+  const [layers, setLayers] = useState<Array<{ key: number; background: SceneBackground }>>([
+    { key: 0, background },
+  ])
+  const counter = useRef(1)
+
+  useEffect(() => {
+    const latest = layers[layers.length - 1]
+    if (latest && latest.background === background) return
+    const key = counter.current++
+    if (reducedMotion) {
+      // Reduced motion: no fade, swap immediately (AMB-001 acceptance).
+      setLayers([{ key, background }])
+      return
+    }
+    setLayers((prev) => [...prev.slice(-1), { key, background }])
+    const timer = setTimeout(() => {
+      setLayers((prev) => prev.filter((layer) => layer.key === key))
+    }, SCENE_CROSSFADE_MS + 60)
+    return () => clearTimeout(timer)
+    // deps intentionally pinned to the renderer lifecycle
+  }, [background, reducedMotion])
+
+  return (
+    <div className={`absolute inset-0 overflow-hidden ${className}`} aria-hidden="true">
+      {layers.map((layer, index) => {
+        const isTop = index === layers.length - 1
+        return (
+          <div
+            key={layer.key}
+            className="absolute inset-0 transition-opacity"
+            style={{
+              opacity: isTop ? 1 : undefined,
+              transitionDuration: `${SCENE_CROSSFADE_MS}ms`,
+              // New layer fades in from transparent on mount.
+              ...(isTop && layers.length > 1
+                ? { animation: `scene-fade-in ${SCENE_CROSSFADE_MS}ms ease-out` }
+                : {}),
+            }}
+          >
+            <BackgroundLayer
+              background={layer.background}
+              onlineScenesEnabled={onlineScenesEnabled}
+              resolveAsset={resolveAsset}
+              reducedMotion={reducedMotion}
+            />
+          </div>
+        )
+      })}
+    </div>
+  )
+}

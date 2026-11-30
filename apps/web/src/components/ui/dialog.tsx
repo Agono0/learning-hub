@@ -9,7 +9,7 @@
  * Clay restyle: ghost shadcn surface tokens are replaced with repo utilities —
  * the elevated clay card surface (`.panel-elevated`) for the panel,
  * `text-strong`/`text-secondary` for type, `rounded-(--clay-radius)` for the
- * chunky radius and `border-(--hub-border)`-backed surfaces elsewhere. The
+ * chunky radius and `border-(--glass-border)`-backed surfaces elsewhere. The
  * close control is the kit {@link IconButton} (ghost, 44px coarse target) with
  * `aria-label="Close dialog"`.
  *

@@ -126,7 +126,7 @@ export function DualCodingAnalyzer({ className }: DualCodingAnalyzerProps) {
           </div>
           <div className="flex items-center justify-between">
             <span className="text-tertiary dark:text-faint">Composite retention</span>
-            <span className="font-mono font-bold text-indigo-600 dark:text-indigo-400">
+            <span className="font-mono font-bold text-ac-text dark:text-indigo-400">
               {Math.round(analysis.compositeRetention * 100)}%
             </span>
           </div>

@@ -30,7 +30,7 @@ export default function SuccessiveRelearningPage() {
         subtitle="Combine retrieval practice to an acquisition criterion with distributed relearning sessions spaced across intervals to unlock durable long-term retention and measure empirical Ebbinghaus savings."
         actions={
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-3 py-1 text-xs font-bold text-indigo-600 dark:text-indigo-400">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-3 py-1 text-xs font-bold text-ac-text dark:text-indigo-400">
               <Repeat className="h-3.5 w-3.5" />
               <span>Rawson &amp; Dunlosky (2012)</span>
             </span>
@@ -50,9 +50,9 @@ export default function SuccessiveRelearningPage() {
       <SuccessiveRelearningStudio />
 
       {/* Learning Science Foundations Card */}
-      <div className="rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-neutral-50 dark:bg-(--hub-sunken) p-6">
+      <div className="panel-inset p-6">
         <div className="flex items-center gap-2.5 mb-3">
-          <Sparkles className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
+          <Sparkles className="h-5 w-5 text-ac-text dark:text-indigo-400" />
           <h3 className="text-sm font-bold text-strong">
             Successive Relearning &amp; Memory Durability Science
           </h3>
@@ -63,7 +63,7 @@ export default function SuccessiveRelearningPage() {
         >
           <div className="space-y-1">
             <span className="font-semibold text-strong flex items-center gap-1.5">
-              <Brain className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+              <Brain className="h-4 w-4 text-ac-text dark:text-indigo-400" />
               1. The Criterion-Dropout Rule:
             </span>
             <p>

@@ -349,7 +349,7 @@ export function DesirableDifficultyStudio({
               {/* Challenge Prompt */}
               <div className="mt-4 space-y-2">
                 <h4 className="text-sm font-semibold text-strong">{currentRung.challengePrompt}</h4>
-                <div className="rounded-lg border border-neutral-200/40 dark:border-(--hub-border)/40 bg-neutral-100/20 dark:bg-(--hub-panel-2)/20 p-2.5 text-xs text-tertiary flex items-center gap-2">
+                <div className="panel-inset p-2.5 text-xs text-tertiary flex items-center gap-2">
                   <HelpCircle className="h-4 w-4 shrink-0 text-ac-text" />
                   <span>{currentRung.cue}</span>
                 </div>
@@ -490,7 +490,7 @@ export function DesirableDifficultyStudio({
                 </p>
 
                 {/* Telemetry Chips */}
-                <div className="grid grid-cols-2 gap-2 rounded-lg border border-neutral-200/40 dark:border-(--hub-border)/40 bg-neutral-100/20 dark:bg-(--hub-panel-2)/20 p-3 text-xs">
+                <div className="panel-inset grid grid-cols-2 gap-2 p-3 text-xs">
                   <div>
                     <span className="text-[10px] text-tertiary block">Storage Delta</span>
                     <span className="font-mono font-bold text-status-success-text dark:text-status-success-text">
@@ -522,7 +522,7 @@ export function DesirableDifficultyStudio({
                   <span className="text-[10px] font-bold uppercase text-tertiary tracking-wider">
                     Canonical Reference Solution:
                   </span>
-                  <div className="rounded-lg bg-white dark:bg-(--hub-panel) p-2.5 text-xs text-body border border-neutral-200/50 dark:border-(--hub-border)/50">
+                  <div className="panel-inset p-2.5 text-xs text-body">
                     <Markdown>{currentRung.referenceSolution}</Markdown>
                   </div>
                 </div>
@@ -660,7 +660,7 @@ export function DesirableDifficultyStudio({
               </div>
 
               {/* Time Decay Simulation Slider */}
-              <div className="rounded-xl border border-neutral-200/50 dark:border-(--hub-border)/50 bg-neutral-100/20 dark:bg-(--hub-panel-2)/20 p-4 space-y-2">
+              <div className="panel p-4 space-y-2">
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-semibold text-strong flex items-center gap-1.5">
                     <Clock className="h-4 w-4 text-status-info-text" /> Simulated Elapsed Time:
@@ -830,7 +830,7 @@ export function DesirableDifficultyStudio({
               {/* Retention Bars Comparison */}
               <div className="space-y-4 pt-2">
                 {/* Passive Restudy (SS) */}
-                <div className="rounded-xl border border-neutral-200/50 dark:border-(--hub-border)/50 bg-neutral-100/20 dark:bg-(--hub-panel-2)/20 p-4 space-y-2">
+                <div className="panel p-4 space-y-2">
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-semibold text-tertiary">
                       Passive Restudy (Study-Study)

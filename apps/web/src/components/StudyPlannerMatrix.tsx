@@ -113,18 +113,22 @@ export function StudyPlannerMatrix({
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end justify-between">
           <div className="flex flex-wrap items-end gap-3">
             <div>
-              <label className="block text-xs font-semibold text-neutral-600 dark:text-faint mb-1">
+              <label
+                htmlFor="planner-weekly-minutes"
+                className="block text-xs font-semibold text-neutral-600 dark:text-faint mb-1"
+              >
                 Target Minutes / Week
               </label>
               <div className="flex items-center gap-1">
                 <input
+                  id="planner-weekly-minutes"
                   type="number"
                   min={30}
                   max={3000}
                   step={15}
                   value={weeklyMinutes}
                   onChange={(e) => onUpdateWeeklyMinutes(Number(e.target.value))}
-                  className="w-32 rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 px-3 py-1.5 text-sm font-mono text-neutral-900 dark:text-neutral-100 focus:outline-hidden focus:ring-2 focus:ring-indigo-500/40"
+                  className="w-32 [@media(pointer:coarse)]:min-h-11 rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 px-3 py-1.5 text-sm font-mono text-neutral-900 dark:text-neutral-100 focus:outline-hidden focus:ring-2 focus:ring-indigo-500/40"
                 />
                 <span className="text-xs text-tertiary font-mono">
                   (~{Math.round((weeklyMinutes / 60) * 10) / 10}h)
@@ -133,15 +137,19 @@ export function StudyPlannerMatrix({
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-neutral-600 dark:text-faint mb-1">
+              <label
+                htmlFor="planner-rest-day"
+                className="block text-xs font-semibold text-neutral-600 dark:text-faint mb-1"
+              >
                 Designated Rest Day
               </label>
               <select
+                id="planner-rest-day"
                 value={restDay}
                 onChange={(e) =>
                   onUpdateRestDay(e.target.value === '' ? '' : Number(e.target.value))
                 }
-                className="rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 px-3 py-1.5 text-sm text-neutral-900 dark:text-neutral-100 focus:outline-hidden focus:ring-2 focus:ring-indigo-500/40"
+                className="[@media(pointer:coarse)]:min-h-11 rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 px-3 py-1.5 text-sm text-neutral-900 dark:text-neutral-100 focus:outline-hidden focus:ring-2 focus:ring-indigo-500/40"
               >
                 <option value="">None (7 active days)</option>
                 {DAYS.map((d, i) => (
@@ -166,7 +174,7 @@ export function StudyPlannerMatrix({
               <a
                 href="/api/study-plan?format=ics"
                 download="learning-hub-study-schedule.ics"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-indigo-200 dark:border-indigo-800 bg-indigo-50 dark:bg-indigo-950/40 text-xs font-medium text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-indigo-200 dark:border-indigo-800 bg-indigo-50 dark:bg-indigo-950/40 text-xs font-medium text-ac-text dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition"
               >
                 <Download className="h-3.5 w-3.5" />
                 Export 8-Week .ICS
@@ -225,7 +233,7 @@ export function StudyPlannerMatrix({
                       {isRest ? (
                         <Badge tone="neutral">REST</Badge>
                       ) : (
-                        <span className="text-[10px] font-mono font-semibold text-indigo-600 dark:text-indigo-400">
+                        <span className="text-[10px] font-mono font-semibold text-ac-text dark:text-indigo-400">
                           {effectiveMinutes}m
                         </span>
                       )}
@@ -245,7 +253,7 @@ export function StudyPlannerMatrix({
                             <div className="font-semibold text-indigo-950 dark:text-indigo-200 truncate">
                               {block.label}
                             </div>
-                            <div className="flex items-center justify-between mt-1 text-[10px] text-indigo-600 dark:text-indigo-400 font-mono">
+                            <div className="flex items-center justify-between mt-1 text-[10px] text-ac-text dark:text-indigo-400 font-mono">
                               <span className="flex items-center gap-1">
                                 <Clock className="h-3 w-3" />
                                 {block.minutes} min
@@ -346,7 +354,7 @@ export function StudyPlannerMatrix({
                   <div className="space-y-1.5 text-xs text-neutral-600 dark:text-secondary border-t border-neutral-100 dark:border-neutral-800/80 pt-2.5">
                     <div className="flex items-center justify-between">
                       <span className="font-medium text-tertiary">Optimal Review Spacing:</span>
-                      <span className="font-semibold text-indigo-600 dark:text-indigo-400">
+                      <span className="font-semibold text-ac-text dark:text-indigo-400">
                         {optimalGap}
                       </span>
                     </div>
@@ -383,10 +391,7 @@ export function StudyPlannerMatrix({
         >
           <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
             {courses.map((c) => (
-              <div
-                key={c.courseId}
-                className="rounded-xl border border-neutral-200 dark:border-neutral-800 p-3 bg-neutral-50/50 dark:bg-neutral-900/50 space-y-2 text-xs"
-              >
+              <div key={c.courseId} className="panel-inset p-3 space-y-2 text-xs">
                 <div className="font-bold text-neutral-900 dark:text-neutral-100 truncate">
                   {c.title}
                 </div>

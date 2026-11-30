@@ -131,3 +131,5 @@ export { KeyboardNavGroup, type KeyboardNavGroupProps } from './KeyboardNavGroup
 export { AccessibleFlashcard, type AccessibleFlashcardProps } from './AccessibleFlashcard'
 export { Modal, type ModalProps } from './Modal'
 export { SkipLink, type SkipLinkProps } from './SkipLink'
+
+export { ErrorSummary, type ErrorSummaryProps } from './ErrorSummary'

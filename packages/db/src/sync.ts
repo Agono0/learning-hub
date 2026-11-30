@@ -58,6 +58,24 @@ const APPEND_ONLY_TABLES = new Set([
 ])
 
 const SKIP_TABLES = new Set([
+  // Local page projection is not enrolled in synchronization (bundle 2b).
+  'page_workspaces',
+  'workspace_pages',
+  'workspace_page_bodies',
+  'workspace_page_aliases',
+  'workspace_page_links',
+  'workspace_blocks',
+  // Page history (bundle 6a): per device, like the page bodies it snapshots.
+  'page_snapshots',
+  'history_restores',
+  'note_tag_index',
+  'note_property_defs',
+  'note_system_settings',
+  'databases',
+  'db_properties',
+  'db_rows',
+  'db_values',
+  'db_views',
   'schema_migrations',
   'sync_configs',
   'focus_bridge',
@@ -67,6 +85,66 @@ const SKIP_TABLES = new Set([
   'push_subscriptions',
   // Per-device presence prefs (active room code): a singleton, merging added a second row.
   'online_prefs',
+  // Notes import history (bundle 9): a job describes files on THIS device, and
+  // its ids and source paths mean nothing on another one. Notes themselves sync.
+  'import_jobs',
+  'import_mappings',
+  'imported_objects',
+  // Database import runs and export audit (bundle 10): describe imports and
+  // exports that happened on THIS device; a run id means nothing on another.
+  'database_import_runs',
+  'database_export_audit',
+  // Import mapping memory (DBS-312): remembered per device like the runs it comes from.
+  'database_import_mappings',
+  // Vault attachments, canvases and import runs (PR D, migration 063): device-local like the
+  // page projection they attach to; blobs would double the sync payload for no merge benefit.
+  'workspace_file_blobs',
+  'workspace_files',
+  'workspace_canvases',
+  'vault_import_runs',
+  // Plans and usage (bundle 9 slice 9e): hosted state mirrored locally; merging
+  // from another device would double-count usage or resurrect an expired grant.
+  // Workspace tenancy and admin (bundle 9 slice 9g): membership and invite
+  // state mirrored from another device would double-seat a person or
+  // resurrect a revoked invite. Device-local until hosted semantics exist.
+  'workspaces',
+  'workspace_slug_redirects',
+  'workspace_members',
+  'workspace_roles',
+  'workspace_invites',
+  'workspace_settings',
+  'workspace_domains',
+  'workspace_deletions',
+  'workspace_audit_log',
+  'workspace_entitlements',
+  'usage_meters',
+  'usage_corrections',
+  'limit_changes',
+  'seat_count_snapshots',
+  // Plan lifecycle (slice 9f): device-local; merging would double-notify or
+  // resurrect a fired warning, and over-limit events are per-device readings.
+  'limit_versions',
+  'limit_warnings',
+  'warning_dismissals',
+  'notice_sends',
+  'notice_dismissals',
+  'over_limit_events',
+  // Forms (slice 9b): hosted-style state. Public links, submission tokens,
+  // idempotency keys, drafts and abuse counters are secrets or per-device
+  // readings, and responses belong to the form owner's server, so none of
+  // these tables are merged between devices.
+  'forms',
+  'form_fields',
+  'form_versions',
+  'form_submission_keys',
+  'form_submission_tokens',
+  'form_drafts',
+  'form_abuse_events',
+  'form_uploads',
+  'form_submissions',
+  'form_deletion_requests',
+  'form_audit_log',
+  'form_upload_blobs',
 ])
 
 function str(val: unknown): string {
@@ -260,6 +338,9 @@ export function computeRecordNaturalKey(
       return `start:${str(row['started_at'])}:place:${str(row['place'])}`
     case 'context_goals':
       return `label:${str(row['label']).toLowerCase()}:place:${str(row['place'])}`
+    // A design is identified by its document slug, which never changes after creation.
+    case 'designs':
+      return `design:${str(row['design_id'])}`
 
     // Keys use only fields that never change after creation (created_at, parent ids): a key that
     // included a title, text or name broke on rename (the renamed row stopped matching its twin

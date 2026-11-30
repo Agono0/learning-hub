@@ -79,7 +79,7 @@ export function CognitiveApprenticeshipHUD({
       {/* Top Banner: LPP Status & Key Metrics */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-neutral-200/60 dark:border-(--hub-border)/60 pb-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-500/10 text-ac-text dark:text-indigo-400">
             <Compass className="h-5 w-5" />
           </div>
           <div className="min-w-0">
@@ -98,21 +98,21 @@ export function CognitiveApprenticeshipHUD({
 
         {/* Numeric Stat Badges */}
         <div className="flex flex-wrap items-center gap-3 text-xs">
-          <div className="flex items-center gap-1.5 rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) px-2.5 py-1.5 shadow-sm">
-            <Brain className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
+          <div className="panel-inset flex items-center gap-1.5 px-2.5 py-1.5">
+            <Brain className="h-3.5 w-3.5 text-ac-text dark:text-indigo-400" />
             <span className="text-tertiary">Tacit Extraction:</span>
             <span className="font-bold text-strong">
               {Math.round(metrics.tacitExtractionRate * 100)}%
             </span>
           </div>
 
-          <div className="flex items-center gap-1.5 rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) px-2.5 py-1.5 shadow-sm">
+          <div className="panel-inset flex items-center gap-1.5 px-2.5 py-1.5">
             <Layers className="h-3.5 w-3.5 text-blue-500" />
             <span className="text-tertiary">Fading Index:</span>
             <span className="font-bold text-strong">{Math.round(metrics.fadingIndex * 100)}%</span>
           </div>
 
-          <div className="flex items-center gap-1.5 rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) px-2.5 py-1.5 shadow-sm">
+          <div className="panel-inset flex items-center gap-1.5 px-2.5 py-1.5">
             <Sparkles className="h-3.5 w-3.5 text-status-warning-text" />
             <span className="text-tertiary">Principles:</span>
             <span className="font-bold text-strong">
@@ -126,7 +126,7 @@ export function CognitiveApprenticeshipHUD({
       <div className="space-y-2">
         <div className="flex items-center justify-between text-xs text-tertiary">
           <span className="font-medium text-strong flex items-center gap-1.5">
-            <Eye className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
+            <Eye className="h-3.5 w-3.5 text-ac-text dark:text-indigo-400" />
             Collins-Brown Pedagogical Progression
           </span>
           <span>
@@ -157,7 +157,7 @@ export function CognitiveApprenticeshipHUD({
                 <div className="flex items-center justify-between">
                   <span
                     className={`font-semibold ${
-                      isCurrent ? 'text-indigo-600 dark:text-indigo-400' : 'text-strong'
+                      isCurrent ? 'text-ac-text dark:text-indigo-400' : 'text-strong'
                     }`}
                   >
                     {info.name}

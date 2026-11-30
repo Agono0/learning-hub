@@ -1,0 +1,867 @@
+'use client'
+import { useConfirm } from '@/components/ui/use-confirm'
+import React, { useEffect, useRef, useState } from 'react'
+import {
+  PROPERTY_TYPES,
+  validateView,
+  type ViewConfig,
+  type CellValue,
+  type DatabaseState,
+  type PropertyType,
+  type QueryResult,
+} from '@learning-hub/core/databases/index'
+import { apiGet, apiSend } from '@/lib/transport'
+import { createTranslator } from '@learning-hub/core/i18n/index'
+import { useStoredSetting } from '@/lib/settings-store'
+import {
+  readViewDraft,
+  viewDraftKey,
+  sameConfig,
+  draftConflict,
+  type ViewDraft,
+} from '@/lib/database-view-drafts'
+import { DatabaseViewSettings } from './DatabaseViewSettings'
+import { databaseRequest, queryDatabaseDraft, databaseViewPayload } from '@/lib/databases-api'
+import { DatabaseTimeline } from './DatabaseTimeline'
+import { DatabaseChart } from './DatabaseChart'
+import { DatabaseCalendar } from './DatabaseCalendar'
+import { DatabaseTable } from './DatabaseTable'
+import { DatabaseTransfer } from './DatabaseTransfer'
+import { DatabaseImportNew } from './DatabaseImportNew'
+import { DatabaseBulkActions } from './DatabaseBulkActions'
+import { DatabaseTrash } from './DatabaseTrash'
+import {
+  toggleRowSelection,
+  selectVisibleRows,
+  hiddenSelectedCount,
+  type RowSelection,
+} from '@/lib/database-selection'
+const control =
+  'min-h-11 min-w-0 rounded-lg border border-neutral-300 bg-transparent px-3 py-2 text-sm dark:border-neutral-600'
+type Summary = { id: string; title: string; pageId: string }
+export function DatabaseWorkspace() {
+  const { ask, confirmDialog } = useConfirm()
+  const [workspaces, setWorkspaces] = useState<{ id: string; name: string }[]>([]),
+    [scope, setScope] = useState('')
+  const [collections, setCollections] = useState<Summary[]>([]),
+    [id, setId] = useState('')
+  const [database, setDatabase] = useState<DatabaseState | null>(null),
+    [viewId, setViewId] = useState('')
+  const [result, setResult] = useState<QueryResult>({
+    rows: [],
+    groups: [],
+    total: 0,
+    nextOffset: null,
+  })
+  const [offset, setOffset] = useState(0),
+    [search, setSearch] = useState(''),
+    [error, setError] = useState(''),
+    [busy, setBusy] = useState(false)
+  const [propertyType, setPropertyType] = useState<PropertyType>('text'),
+    [propertyName, setPropertyName] = useState('')
+  const [draft, setDraft] = useState<ViewDraft | null>(null),
+    [revision, setRevision] = useState(0)
+  const locale = useStoredSetting<string>('language.locale')
+  const { t } = createTranslator(locale)
+  const [selection, setSelection] = useState<RowSelection>({ ids: [], anchor: null })
+  const sequence = useRef(0)
+  useEffect(() => {
+    setSelection({ ids: [], anchor: null })
+  }, [scope, id, viewId])
+  useEffect(() => {
+    const clear = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSelection({ ids: [], anchor: null })
+    }
+    window.addEventListener('keydown', clear)
+    return () => window.removeEventListener('keydown', clear)
+  }, [])
+  useEffect(() => {
+    let alive = true
+    apiGet<{ workspaces: { id: string; name: string }[] }>('/api/workspaces')
+      .then((r) => {
+        if (alive) {
+          setWorkspaces(r.workspaces)
+          setScope(
+            r.workspaces.find((w) => w.id === localStorage.getItem('databases-active-workspace'))
+              ?.id ??
+              r.workspaces[0]?.id ??
+              '',
+          )
+        }
+      })
+      .catch((e) => {
+        if (alive) setError(e.message)
+      })
+    return () => {
+      alive = false
+    }
+  }, [])
+  useEffect(() => {
+    setError('')
+    setDatabase(null)
+    setCollections([])
+    setId('')
+    setViewId('')
+    setOffset(0)
+    setSearch('')
+    if (!scope) return
+    localStorage.setItem('databases-active-workspace', scope)
+    let alive = true
+    databaseRequest<{ databases: Summary[] }>('databases', scope)
+      .then((r) => {
+        if (alive) {
+          setCollections(r.databases)
+          setId(r.databases[0]?.id ?? '')
+        }
+      })
+      .catch((e) => {
+        if (alive) setError(e.message)
+      })
+    return () => {
+      alive = false
+    }
+  }, [scope])
+  useEffect(() => {
+    if (!scope || !id) {
+      setDatabase(null)
+      return
+    }
+    let alive = true
+    const n = ++sequence.current
+    databaseRequest<{ database: DatabaseState }>(`databases/${id}`, scope)
+      .then(async ({ database: d }) => {
+        const selected = d.views.some((v) => v.id === viewId) ? viewId : d.defaultViewId
+        const savedView = d.views.find((v) => v.id === selected)!
+        const local = readViewDraft(
+          localStorage.getItem(viewDraftKey(scope, id, selected)),
+          d,
+          savedView,
+        )
+        const rows = await queryDatabaseDraft(
+          id,
+          scope,
+          selected,
+          local?.config ?? savedView.config,
+          { offset, limit: 100, search, locale: locale.startsWith('ar') ? 'ar' : 'en' },
+        )
+        if (alive && n === sequence.current) {
+          setDatabase(d)
+          setViewId(selected)
+          setResult(rows)
+          setDraft(local)
+        }
+      })
+      .catch((e) => {
+        if (alive) setError(e.message)
+      })
+    return () => {
+      alive = false
+    }
+  }, [scope, id, viewId, offset, search, revision, locale])
+  async function action(fn: () => Promise<void>) {
+    setError('')
+    setBusy(true)
+    try {
+      await fn()
+      setRevision((r) => r + 1)
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Request failed')
+    } finally {
+      setBusy(false)
+    }
+  }
+  async function refreshList() {
+    const r = await databaseRequest<{ databases: Summary[] }>('databases', scope)
+    setCollections(r.databases)
+  }
+  async function viewAction(body: unknown) {
+    const action = body as {
+      action: string
+      view?: import('@learning-hub/core/databases/index').DatabaseView
+    }
+    const payload =
+      action.action === 'update' && action.view
+        ? { action: 'update', view: databaseViewPayload(action.view) }
+        : body
+    await databaseRequest(`databases/${id}/views`, scope, 'POST', payload)
+  }
+  const view = database?.views.find((v) => v.id === viewId)
+  const effectiveConfig = draft?.config ?? view?.config
+  const effectiveDatabase =
+    database && view && effectiveConfig
+      ? {
+          ...database,
+          views: database.views.map((v) =>
+            v.id === viewId ? { ...v, config: effectiveConfig } : v,
+          ),
+        }
+      : database
+  function updateDraft(config: ViewConfig) {
+    if (!database || !view) return
+    try {
+      validateView(database, { ...view, config })
+      const next: ViewDraft = {
+        version: 1,
+        base: draft?.base ?? structuredClone(view.config),
+        config: structuredClone(config),
+        savedAt: Date.now(),
+      }
+      const key = viewDraftKey(scope, id, viewId)
+      if (sameConfig(config, view.config)) {
+        localStorage.removeItem(key)
+        setDraft(null)
+      } else {
+        localStorage.setItem(key, JSON.stringify(next))
+        setDraft(next)
+      }
+      setOffset(0)
+      setRevision((r) => r + 1)
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Invalid view')
+    }
+  }
+
+  // Pages uses its own saved workspace. Carry this collection's scope only when
+  // following a page link, rather than changing it while browsing collections.
+  function carryPageScope(event: React.MouseEvent<HTMLElement>) {
+    const target = event.target instanceof Element ? event.target.closest('a[href]') : null
+    if (scope && target?.getAttribute('href')?.startsWith('/p?pageId='))
+      localStorage.setItem('pages-active-workspace', scope)
+  }
+
+  return (
+    <main
+      className="mx-auto max-w-7xl px-4 pt-8 pb-28 text-neutral-900 sm:px-6 dark:text-neutral-100"
+      onClickCapture={carryPageScope}
+      onAuxClickCapture={carryPageScope}
+    >
+      <header className="mb-6">
+        <p className="text-xs uppercase tracking-widest opacity-60">Local workspace</p>
+        <h1 className="mt-2 text-3xl font-semibold">Databases</h1>
+        <p className="mt-2 text-sm opacity-70">
+          Typed collections and row pages. Local only, not shared or synced.
+        </p>
+      </header>
+      {error && (
+        <p role="alert" className="mb-4 rounded-lg border border-rose-400 p-3">
+          {error}
+        </p>
+      )}
+      <fieldset disabled={busy} className="mb-5 flex min-w-0 flex-wrap items-end gap-3">
+        <legend className="sr-only">Choose a collection</legend>
+        <label className="grid min-w-0 gap-1">
+          Workspace
+          <select
+            aria-label="Database workspace"
+            className={control}
+            value={scope}
+            onChange={(e) => setScope(e.target.value)}
+          >
+            <option value="">Choose workspace</option>
+            {workspaces.map((w) => (
+              <option key={w.id} value={w.id}>
+                {w.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <button
+          className={control}
+          onClick={() => {
+            const name = window.prompt('Workspace name')
+            if (name?.trim())
+              void action(async () => {
+                const r = await apiSend<{ workspace: { id: string; name: string } }>(
+                  '/api/workspaces',
+                  'POST',
+                  { action: 'create', name },
+                )
+                setWorkspaces([...workspaces, r.workspace])
+                setScope(r.workspace.id)
+              })
+          }}
+        >
+          New workspace
+        </button>
+        <label className="grid min-w-0 gap-1">
+          Collection
+          <select
+            aria-label="Collection"
+            className={control}
+            value={id}
+            onChange={(e) => {
+              setDatabase(null)
+              setViewId('')
+              setOffset(0)
+              setId(e.target.value)
+            }}
+          >
+            <option value="">Choose collection</option>
+            {collections.map((d) => (
+              <option key={d.id} value={d.id}>
+                {d.title}
+              </option>
+            ))}
+          </select>
+        </label>
+        <button
+          className={control}
+          disabled={!scope}
+          onClick={() => {
+            const title = window.prompt('Collection name')
+            if (title?.trim())
+              void action(async () => {
+                const r = await databaseRequest<{ database: DatabaseState }>(
+                  'databases',
+                  scope,
+                  'POST',
+                  { title },
+                )
+                await refreshList()
+                setViewId('')
+                setOffset(0)
+                setId(r.database.id)
+              })
+          }}
+        >
+          New collection
+        </button>
+      </fieldset>
+      {scope && (
+        <DatabaseImportNew
+          scope={scope}
+          t={t}
+          created={async (newId) => {
+            // The new database joins the list and becomes the selected one.
+            await refreshList()
+            setDatabase(null)
+            setViewId('')
+            setOffset(0)
+            setId(newId)
+          }}
+        />
+      )}
+      {database && view ? (
+        <section className="min-w-0 rounded-2xl border border-neutral-200 p-3 sm:p-5 dark:border-neutral-700">
+          <div className="mb-4 flex flex-wrap items-center gap-2">
+            <h2 dir="auto" className="me-auto text-xl font-semibold">
+              {database.title}
+            </h2>
+            <button
+              className={control}
+              disabled={busy}
+              onClick={() => {
+                const title = window.prompt('Collection name', database.title)
+                if (title?.trim())
+                  void action(async () => {
+                    await databaseRequest(`databases/${id}`, scope, 'PATCH', { title })
+                    await refreshList()
+                  })
+              }}
+            >
+              Rename collection
+            </button>
+            <a
+              className={`${control} underline`}
+              href={`/p?pageId=${encodeURIComponent(database.pageId)}`}
+            >
+              Open collection page
+            </a>
+          </div>
+          <div
+            role="tablist"
+            aria-label="Database views"
+            className="mb-3 flex gap-2 overflow-x-auto"
+          >
+            {database.views.map((v) => (
+              <button
+                key={v.id}
+                role="tab"
+                aria-selected={v.id === viewId}
+                className={`${control} shrink-0 ${v.id === viewId ? 'bg-neutral-100 dark:bg-neutral-800' : ''}`}
+                onClick={() => {
+                  setViewId(v.id)
+                  setOffset(0)
+                }}
+              >
+                {v.name}
+              </button>
+            ))}
+          </div>
+          <fieldset disabled={busy} className="mb-4 flex min-w-0 flex-wrap gap-2">
+            <legend className="sr-only">View actions</legend>
+            <button
+              className={control}
+              onClick={() => {
+                const name = window.prompt('View name')
+                if (name?.trim())
+                  void action(() => viewAction({ action: 'add', name, layout: 'table' }))
+              }}
+            >
+              Add view
+            </button>
+            <button
+              className={control}
+              onClick={() => void action(() => viewAction({ action: 'duplicate', id: viewId }))}
+            >
+              Duplicate view
+            </button>
+            <button
+              className={control}
+              onClick={() => {
+                const name = window.prompt('View name', view.name)
+                if (name?.trim())
+                  void action(() => viewAction({ action: 'update', view: { ...view, name } }))
+              }}
+            >
+              Rename view
+            </button>
+            <button
+              className={control}
+              disabled={database.views.length === 1}
+              onClick={async () => {
+                if (
+                  await ask({
+                    title: 'Delete this view?',
+                    description: 'Rows are kept.',
+                    confirmLabel: 'Delete view',
+                    destructive: true,
+                  })
+                )
+                  void action(() => viewAction({ action: 'delete', id: viewId }))
+              }}
+            >
+              Delete view
+            </button>
+            <label className="flex flex-wrap items-center gap-2">
+              Layout
+              <select
+                aria-label="View layout"
+                className={control}
+                value={view.layout}
+                onChange={(e) =>
+                  void action(() =>
+                    viewAction({
+                      action: 'convert',
+                      id: viewId,
+                      layout: e.target.value,
+                      groupBy:
+                        view.config.groupBy ??
+                        (e.target.value === 'board'
+                          ? database.properties.find(
+                              (p) =>
+                                p.deletedAt === null &&
+                                ['select', 'checkbox', 'title'].includes(p.type),
+                            )?.id
+                          : undefined),
+                    }),
+                  )
+                }
+              >
+                <option value="table">Table</option>
+                <option value="board">Board</option>
+                <option value="list">{t('database.presentation.list')}</option>
+                <option value="timeline">{t('database.timeline.title')}</option>
+                <option value="chart">{t('database.chart.title')}</option>
+                <option value="calendar">{t('database.calendar.title')}</option>
+              </select>
+            </label>
+          </fieldset>
+          <div className="mb-4 flex flex-wrap items-end gap-3">
+            <label className="grid min-w-0 flex-1 gap-1">
+              Search this collection
+              <input
+                aria-label="Search this collection"
+                dir="auto"
+                className={control}
+                value={search}
+                onChange={(e) => {
+                  setSearch(e.target.value)
+                  setOffset(0)
+                }}
+              />
+            </label>
+            <button
+              className={control}
+              disabled={busy}
+              onClick={() => {
+                const title = window.prompt('Row title')
+                if (title !== null)
+                  void action(async () => {
+                    await databaseRequest(`databases/${id}/rows`, scope, 'POST', { title })
+                    setOffset(0)
+                  })
+              }}
+            >
+              New row
+            </button>
+          </div>
+          {effectiveConfig && (
+            <DatabaseViewSettings
+              state={database}
+              view={view}
+              config={effectiveConfig}
+              modified={!!draft}
+              conflict={!!draft && draftConflict(draft, view.config)}
+              busy={busy}
+              t={t}
+              onChange={updateDraft}
+              onReset={() => {
+                localStorage.removeItem(viewDraftKey(scope, id, viewId))
+                setDraft(null)
+                setOffset(0)
+                setRevision((r) => r + 1)
+              }}
+              onSave={() =>
+                void action(async () => {
+                  if (!draft) return
+                  await viewAction({ action: 'update', view: { ...view, config: draft.config } })
+                  localStorage.removeItem(viewDraftKey(scope, id, viewId))
+                  setDraft(null)
+                })
+              }
+            />
+          )}
+          <DatabaseTransfer
+            key={`${scope}:${id}`}
+            database={database}
+            selected={selection.ids}
+            viewId={viewId}
+            changed={() => setRevision((r) => r + 1)}
+          />
+          {view.layout === 'timeline' && (
+            <DatabaseTimeline
+              key={`${scope}:${id}:${viewId}:timeline`}
+              database={database}
+              view={{ ...view, config: effectiveConfig! }}
+              search={search}
+              revision={revision}
+              configure={(timeline) => updateDraft({ ...effectiveConfig!, timeline })}
+              edit={async (rowId, propertyId, value) => {
+                const input = {
+                  rowIds: [rowId],
+                  change: { kind: 'cell', propertyId, mode: 'set', value },
+                }
+                const preview = await databaseRequest<{
+                  plan: { fingerprint: string; succeeded: string[]; refused: { message: string }[] }
+                }>(`databases/${id}/bulk`, scope, 'POST', input)
+                if (!preview.plan.succeeded.length)
+                  throw new Error(preview.plan.refused.map((r) => r.message).join('; '))
+                if (
+                  !(await ask({
+                    title: t('database.timeline.confirmWrite'),
+                    description: `${value.start}${value.end ? ` / ${value.end}` : ''}`,
+                  }))
+                )
+                  return null
+                const result = await databaseRequest<{
+                  undoToken: string | null
+                  plan: { refused: { message: string }[] }
+                }>(`databases/${id}/bulk`, scope, 'POST', {
+                  ...input,
+                  fingerprint: preview.plan.fingerprint,
+                })
+                setRevision((r) => r + 1)
+                if (result.plan.refused.length)
+                  throw new Error(result.plan.refused.map((r) => r.message).join('; '))
+                return result.undoToken
+              }}
+              undo={async (undoToken) => {
+                const result = await databaseRequest<{ plan: { refused: { message: string }[] } }>(
+                  `databases/${id}/bulk`,
+                  scope,
+                  'POST',
+                  { undoToken },
+                )
+                setRevision((r) => r + 1)
+                if (result.plan.refused.length)
+                  throw new Error(result.plan.refused.map((r) => r.message).join('; '))
+              }}
+            />
+          )}
+          {view.layout === 'chart' && (
+            <DatabaseChart
+              database={database}
+              view={{ ...view, config: effectiveConfig! }}
+              search={search}
+              revision={revision}
+              configure={(chart) => updateDraft({ ...effectiveConfig!, chart })}
+            />
+          )}
+          {view.layout === 'calendar' && (
+            <DatabaseCalendar
+              key={`${scope}:${id}:${viewId}:calendar`}
+              database={database}
+              view={{ ...view, config: effectiveConfig! }}
+              search={search}
+              revision={revision}
+              configure={(calendar) => updateDraft({ ...effectiveConfig!, calendar })}
+              create={async (title, propertyId, value) => {
+                await databaseRequest(`databases/${id}/rows`, scope, 'POST', {
+                  title,
+                  values: { [propertyId]: value },
+                })
+                setRevision((r) => r + 1)
+              }}
+              edit={async (rowId, propertyId, value) => {
+                const input = {
+                  rowIds: [rowId],
+                  change: { kind: 'cell', propertyId, mode: 'set', value },
+                }
+                const preview = await databaseRequest<{
+                  plan: { fingerprint: string; succeeded: string[]; refused: { message: string }[] }
+                }>(`databases/${id}/bulk`, scope, 'POST', input)
+                if (!preview.plan.succeeded.length)
+                  throw new Error(preview.plan.refused.map((r) => r.message).join('; '))
+                if (
+                  !(await ask({
+                    title: t('database.calendar.confirmWrite'),
+                    description: `${value.start}${value.end ? ` / ${value.end}` : ''}`,
+                  }))
+                )
+                  return null
+                const result = await databaseRequest<{
+                  undoToken: string | null
+                  plan: { refused: { message: string }[] }
+                }>(`databases/${id}/bulk`, scope, 'POST', {
+                  ...input,
+                  fingerprint: preview.plan.fingerprint,
+                })
+                setRevision((r) => r + 1)
+                if (result.plan.refused.length)
+                  throw new Error(result.plan.refused.map((r) => r.message).join('; '))
+                return result.undoToken
+              }}
+              undo={async (undoToken) => {
+                const result = await databaseRequest<{ plan: { refused: { message: string }[] } }>(
+                  `databases/${id}/bulk`,
+                  scope,
+                  'POST',
+                  { undoToken },
+                )
+                setRevision((r) => r + 1)
+                if (result.plan.refused.length)
+                  throw new Error(result.plan.refused.map((r) => r.message).join('; '))
+              }}
+            />
+          )}
+          {!['calendar', 'timeline', 'chart'].includes(view.layout) && (
+            <>
+              <p role="status" className="text-sm">
+                {t('database.bulk.counts', {
+                  count: new Intl.NumberFormat(locale).format(selection.ids.length),
+                  hidden: new Intl.NumberFormat(locale).format(
+                    hiddenSelectedCount(
+                      selection.ids,
+                      result.rows.map((r) => r.id),
+                    ),
+                  ),
+                })}
+              </p>
+              {selection.ids.length > 0 && (
+                <button className={control} onClick={() => setSelection({ ids: [], anchor: null })}>
+                  {t('database.bulk.clearSelection')}
+                </button>
+              )}
+              <DatabaseBulkActions
+                key={`${scope}:${id}:bulk`}
+                database={database}
+                selected={selection.ids}
+                changed={() => setRevision((r) => r + 1)}
+              />
+              <DatabaseTrash
+                key={`${scope}:${id}:trash`}
+                database={database}
+                revision={revision}
+                changed={() => setRevision((r) => r + 1)}
+              />
+              <DatabaseTable
+                changed={() => setRevision((r) => r + 1)}
+                selected={selection.ids}
+                selectionLabel={t('database.bulk.selection')}
+                selectWindow={(checked) => {
+                  try {
+                    setSelection(
+                      selectVisibleRows(
+                        selection,
+                        result.rows.map((r) => r.id),
+                        checked,
+                      ),
+                    )
+                  } catch {
+                    setError(t('database.bulk.limit'))
+                  }
+                }}
+                toggleSelection={(rowId, range) => {
+                  try {
+                    setSelection(
+                      toggleRowSelection(
+                        selection,
+                        rowId,
+                        result.rows.map((r) => r.id),
+                        range,
+                      ),
+                    )
+                  } catch {
+                    setError(t('database.bulk.limit'))
+                  }
+                }}
+                database={effectiveDatabase!}
+                result={result}
+                viewId={viewId}
+                edit={async (rowId, propertyId, value: CellValue) => {
+                  await databaseRequest(`databases/${id}/rows/${rowId}`, scope, 'PATCH', {
+                    action: 'cell',
+                    propertyId,
+                    value,
+                  })
+                  setRevision((r) => r + 1)
+                }}
+                trash={async (rowId) =>
+                  action(async () => {
+                    await databaseRequest(`databases/${id}/rows/${rowId}`, scope, 'DELETE')
+                  })
+                }
+              />
+            </>
+          )}
+          <nav aria-label="Row windows" className="my-4 flex flex-wrap items-center gap-3">
+            <button
+              className={control}
+              disabled={busy || offset === 0}
+              onClick={() => setOffset(Math.max(0, offset - 100))}
+            >
+              Previous rows
+            </button>
+            <span role="status" dir="ltr">
+              {result.total ? offset + 1 : 0} to {offset + result.rows.length} of {result.total}
+            </span>
+            <button
+              className={control}
+              disabled={busy || result.nextOffset === null}
+              onClick={() => setOffset(result.nextOffset!)}
+            >
+              Next rows
+            </button>
+          </nav>
+          <details className="mt-5 border-t pt-3">
+            <summary className="min-h-11 cursor-pointer py-2 font-medium">
+              Properties and view settings
+            </summary>
+            <form
+              className="my-3 flex flex-wrap gap-2"
+              onSubmit={(e) => {
+                e.preventDefault()
+                void action(async () => {
+                  await databaseRequest(`databases/${id}/properties`, scope, 'POST', {
+                    action: 'add',
+                    name: propertyName,
+                    type: propertyType,
+                  })
+                  setPropertyName('')
+                })
+              }}
+            >
+              <label className="grid min-w-0 gap-1">
+                Property name
+                <input
+                  aria-label="Property name"
+                  className={control}
+                  value={propertyName}
+                  onChange={(e) => setPropertyName(e.target.value)}
+                  required
+                  maxLength={4096}
+                />
+              </label>
+              <label className="grid gap-1">
+                Property type
+                <select
+                  aria-label="Property type"
+                  className={control}
+                  value={propertyType}
+                  onChange={(e) => setPropertyType(e.target.value as PropertyType)}
+                >
+                  {PROPERTY_TYPES.filter((t) => t !== 'title').map((t) => (
+                    <option key={t} value={t}>
+                      {t}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <button className={`${control} self-end`} disabled={busy}>
+                Add property
+              </button>
+            </form>
+            {database.properties.map((p) => (
+              <div key={p.id} className="my-2 flex flex-wrap items-center gap-2">
+                <span className="min-w-0 break-all" dir="auto">
+                  {p.name} ({p.type}){p.deletedAt !== null ? ' (trashed)' : ''}
+                </span>
+                <button
+                  className={control}
+                  disabled={busy || p.deletedAt !== null}
+                  onClick={() => {
+                    const name = window.prompt('Property name', p.name)
+                    if (name?.trim())
+                      void action(async () => {
+                        await databaseRequest(`databases/${id}/properties`, scope, 'POST', {
+                          action: 'rename',
+                          id: p.id,
+                          name,
+                        })
+                      })
+                  }}
+                >
+                  Rename
+                </button>
+                {p.type !== 'title' && (
+                  <button
+                    className={control}
+                    disabled={busy}
+                    onClick={() =>
+                      void action(async () => {
+                        await databaseRequest(`databases/${id}/properties`, scope, 'POST', {
+                          action: p.deletedAt === null ? 'trash' : 'restore',
+                          id: p.id,
+                        })
+                      })
+                    }
+                  >
+                    {p.deletedAt === null ? 'Trash property' : 'Restore property'}
+                  </button>
+                )}
+                {['select', 'multi_select', 'number'].includes(p.type) && (
+                  <button
+                    className={control}
+                    disabled={busy || p.deletedAt !== null}
+                    onClick={() => {
+                      const raw = window.prompt(
+                        'Property configuration JSON',
+                        JSON.stringify(p.config),
+                      )
+                      if (raw !== null)
+                        void action(async () => {
+                          await databaseRequest(`databases/${id}/properties`, scope, 'POST', {
+                            action: 'configure',
+                            id: p.id,
+                            config: JSON.parse(raw),
+                          })
+                        })
+                    }}
+                  >
+                    Configure
+                  </button>
+                )}
+              </div>
+            ))}
+          </details>
+        </section>
+      ) : (
+        <p className="rounded-xl border border-neutral-200 p-6 dark:border-neutral-700">
+          Choose or create a collection to begin.
+        </p>
+      )}
+      {confirmDialog}
+    </main>
+  )
+}

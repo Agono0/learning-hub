@@ -130,7 +130,7 @@ export function NemesisPanel({
               {data.nemeses.map((c) => (
                 <li
                   key={c.cardId}
-                  className="rounded-lg border border-(--hub-border) p-2"
+                  className="rounded-lg border border-(--glass-border) p-2"
                   data-testid={`arena-nemesis-row-${c.cardId}`}
                 >
                   <div className="flex flex-wrap items-center gap-2">
@@ -143,7 +143,7 @@ export function NemesisPanel({
                   <p className="mt-1 text-xs text-faint">{nemesisReason(c)}</p>
                   <button
                     type="button"
-                    className="mt-1 text-xs font-medium text-indigo-500 hover:underline"
+                    className="mt-1 text-xs font-medium text-ac-text hover:underline"
                     aria-expanded={openCard === c.cardId}
                     data-testid={`arena-nemesis-history-${c.cardId}`}
                     onClick={() => setOpenCard(openCard === c.cardId ? null : c.cardId)}

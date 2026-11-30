@@ -4,6 +4,69 @@
  * Small-N honest: insights say "not enough data" instead of overclaiming.
  */
 
+// ─── Log field limits (single source for every entry point) ─────────────────
+
+/**
+ * Accepted range for each physio_log value. The web handler, MCP tool and CLI
+ * reject values outside these ranges; the repo clamps to them as a last line.
+ */
+export const PHYSIO_LIMITS = {
+  sleepHours: { min: 0, max: 24, int: false },
+  sleepQuality: { min: 1, max: 5, int: true },
+  exerciseMinutes: { min: 0, max: 600, int: true },
+  exerciseHoursAfterLearning: { min: 0, max: 48, int: false },
+  caffeineCutoffHour: { min: 0, max: 23, int: true },
+  arousal: { min: 1, max: 10, int: true },
+} as const
+
+/** Longest note the log accepts, in characters. */
+export const PHYSIO_NOTES_MAX_LENGTH = 1000
+
+export type PhysioNumericField = keyof typeof PHYSIO_LIMITS
+/** Every field a request may name in its `clear` list. */
+export const PHYSIO_FIELDS = [
+  'sleepHours',
+  'sleepQuality',
+  'exerciseMinutes',
+  'exerciseHoursAfterLearning',
+  'caffeineCutoffHour',
+  'arousal',
+  'notes',
+] as const
+export type PhysioField = (typeof PHYSIO_FIELDS)[number]
+
+/** Null when the value is acceptable for the field, else a one-line reason. */
+export function physioFieldError(field: PhysioNumericField, value: number): string | null {
+  const lim = PHYSIO_LIMITS[field]
+  if (!Number.isFinite(value)) return `${field} must be a number`
+  if (lim.int && !Number.isInteger(value)) return `${field} must be a whole number`
+  if (value < lim.min || value > lim.max) {
+    return `${field} must be between ${lim.min} and ${lim.max}`
+  }
+  return null
+}
+
+/** True for a real calendar day written YYYY-MM-DD (2026-02-30 is not). */
+export function isRealCalendarDay(s: string): boolean {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s)
+  if (!m) return false
+  const y = Number(m[1])
+  const mo = Number(m[2])
+  const d = Number(m[3])
+  if (y < 1 || mo < 1 || mo > 12 || d < 1) return false
+  return d <= new Date(Date.UTC(y, mo, 0)).getUTCDate()
+}
+
+/**
+ * Null when `date` is a real calendar day that is not after `today` (the
+ * caller's own local day, YYYY-MM-DD), else a one-line reason.
+ */
+export function physioDateError(date: string, today: string): string | null {
+  if (!isRealCalendarDay(date)) return 'date must be a real YYYY-MM-DD day'
+  if (date > today) return 'date cannot be in the future'
+  return null
+}
+
 // ─── Sleep vs retention ─────────────────────────────────────────────────────
 
 export interface SleepRetentionDay {

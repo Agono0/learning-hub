@@ -178,7 +178,7 @@ export function KnowledgeSpaceStudio() {
       />
 
       {/* Domain Selection Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl bg-neutral-100/70 dark:bg-neutral-800/40 border border-neutral-200 dark:border-neutral-700">
+      <div className="panel-inset flex flex-wrap items-center justify-between gap-3 p-3">
         <div className="flex items-center gap-2">
           <span className="text-xs font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
             Select Domain:
@@ -235,7 +235,7 @@ export function KnowledgeSpaceStudio() {
           }`}
         >
           <span className="flex items-center justify-center gap-1.5">
-            <GitBranch className="w-4 h-4 text-indigo-600" aria-hidden="true" />
+            <GitBranch className="w-4 h-4 text-ac-text" aria-hidden="true" />
             2. Prerequisite Graph
           </span>
         </button>
@@ -288,7 +288,7 @@ export function KnowledgeSpaceStudio() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Main Assessment Card */}
           <div className="lg:col-span-2 space-y-4">
-            <Panel className="p-6 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-5">
+            <Panel className="p-6 space-y-5">
               <div className="flex items-center justify-between border-b border-neutral-200/80 dark:border-neutral-800 pb-3">
                 <div className="flex items-center gap-2">
                   <span className="px-2.5 py-1 rounded bg-teal-100 dark:bg-teal-950 text-teal-800 dark:text-teal-300 font-mono text-xs font-semibold">
@@ -330,7 +330,7 @@ export function KnowledgeSpaceStudio() {
                 </div>
               ) : currentItem ? (
                 <div className="space-y-4">
-                  <div className="p-4 rounded-lg bg-neutral-50 dark:bg-neutral-800/40 text-neutral-800 dark:text-neutral-200 text-sm leading-relaxed whitespace-pre-line">
+                  <div className="panel-inset p-4 text-neutral-800 dark:text-neutral-200 text-sm leading-relaxed whitespace-pre-line">
                     {currentItem.prompt}
                   </div>
 
@@ -409,7 +409,7 @@ export function KnowledgeSpaceStudio() {
 
           {/* Probability Distribution & History Sidebar */}
           <div className="space-y-4">
-            <Panel className="p-4 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-3">
+            <Panel className="p-4 space-y-3">
               <h4 className="text-sm font-semibold text-neutral-900 dark:text-neutral-100 flex items-center gap-1.5">
                 <Target className="w-4 h-4 text-teal-600" />
                 State Belief Distribution
@@ -453,7 +453,7 @@ export function KnowledgeSpaceStudio() {
 
       {/* Tab 2: Prerequisite Graph */}
       {activeTab === 'prerequisite_graph' && (
-        <Panel className="p-6 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-5">
+        <Panel className="p-6 space-y-5">
           <div className="flex items-center justify-between border-b border-neutral-200 pb-3">
             <div>
               <h4 className="text-base font-semibold text-neutral-900 dark:text-neutral-100">
@@ -468,10 +468,7 @@ export function KnowledgeSpaceStudio() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {activeStructure?.domainItems.map((item) => (
-              <div
-                key={item.id}
-                className="p-4 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50/60 dark:bg-neutral-800/30 space-y-2"
-              >
+              <div key={item.id} className="panel-inset p-4 space-y-2">
                 <div className="flex items-start justify-between gap-2">
                   <h5 className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">
                     {item.title}
@@ -506,7 +503,7 @@ export function KnowledgeSpaceStudio() {
 
       {/* Tab 3: State Lattice */}
       {activeTab === 'state_lattice' && (
-        <Panel className="p-6 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-5">
+        <Panel className="p-6 space-y-5">
           <div className="flex items-center justify-between border-b border-neutral-200 pb-3">
             <div>
               <h4 className="text-base font-semibold text-neutral-900 dark:text-neutral-100">
@@ -570,7 +567,7 @@ export function KnowledgeSpaceStudio() {
 
       {/* Tab 4: FSRS-6 Deck */}
       {activeTab === 'fsrs_deck' && (
-        <Panel className="p-6 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-5">
+        <Panel className="p-6 space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200 pb-3">
             <div>
               <h4 className="text-base font-semibold text-neutral-900 dark:text-neutral-100 flex items-center gap-2">
@@ -590,10 +587,7 @@ export function KnowledgeSpaceStudio() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {deck.map((card) => (
-              <div
-                key={card.id}
-                className="p-4 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800/60 shadow-xs space-y-3"
-              >
+              <div key={card.id} className="panel-inset p-4 space-y-3">
                 <div className="flex items-center justify-between">
                   <Badge
                     tone={
@@ -628,7 +622,7 @@ export function KnowledgeSpaceStudio() {
 
       {/* Tab 5: Curriculum Audit */}
       {activeTab === 'curriculum_audit' && (
-        <Panel className="p-6 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-4">
+        <Panel className="p-6 space-y-4">
           <div className="flex items-center justify-between border-b border-neutral-200 pb-3">
             <div>
               <h4 className="text-base font-semibold text-neutral-900 dark:text-neutral-100">

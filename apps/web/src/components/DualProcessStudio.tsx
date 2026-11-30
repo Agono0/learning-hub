@@ -562,7 +562,7 @@ export function DualProcessStudio() {
 
       {/* Main Interactive Stage Panels */}
       {stage === 'stage_1_system1' && (
-        <Panel className="p-5 sm:p-6 border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-5">
+        <Panel className="p-5 sm:p-6 space-y-5">
           <div className="flex items-start justify-between gap-4 border-b border-neutral-200 dark:border-(--hub-border) pb-4">
             <div>
               <div className="flex items-center gap-2 mb-1">
@@ -586,7 +586,7 @@ export function DualProcessStudio() {
               {scenario.initialSalientData.map((cue, idx) => (
                 <div
                   key={idx}
-                  className="p-3 rounded-xl bg-neutral-50 dark:bg-(--hub-panel-2) border border-neutral-200 dark:border-(--hub-border) text-xs text-strong font-medium flex items-center gap-2"
+                  className="panel-inset p-3 text-xs text-strong font-medium flex items-center gap-2"
                 >
                   <span className="w-5 h-5 rounded-md bg-amber-100 dark:bg-amber-950/40 text-status-warning-text dark:text-status-warning-text font-bold flex items-center justify-center shrink-0">
                     {idx + 1}
@@ -695,7 +695,7 @@ export function DualProcessStudio() {
 
       {/* Stage 2: Croskerry Cognitive Forcing Checkpoints */}
       {stage === 'stage_2_forcing' && (
-        <Panel className="p-5 sm:p-6 border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-6">
+        <Panel className="p-5 sm:p-6 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-neutral-200 dark:border-(--hub-border) pb-4">
             <div>
               <div className="flex items-center gap-2 mb-1">
@@ -789,7 +789,7 @@ export function DualProcessStudio() {
                       {step.instruction}
                     </p>
 
-                    <div className="p-3 rounded-lg bg-white dark:bg-(--hub-panel) border border-neutral-200 dark:border-(--hub-border) text-xs">
+                    <div className="panel-inset p-3 text-xs">
                       <strong className="text-strong font-semibold flex items-center gap-1 mb-0.5">
                         <Compass className="w-3.5 h-3.5 text-ac-text" />
                         Forcing Question to Demand:
@@ -866,7 +866,7 @@ export function DualProcessStudio() {
 
       {/* Stage 3: Stanovich Reflective Mind Audit */}
       {stage === 'stage_3_reflective' && (
-        <Panel className="p-5 sm:p-6 border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-6">
+        <Panel className="p-5 sm:p-6 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-neutral-200 dark:border-(--hub-border) pb-4">
             <div>
               <div className="flex items-center gap-2 mb-1">
@@ -942,7 +942,7 @@ export function DualProcessStudio() {
 
           {/* Reflective Mind Outcome Banner */}
           {system2ChoiceId && (
-            <div className="p-5 rounded-2xl bg-neutral-50 dark:bg-(--hub-panel-2) border border-neutral-200 dark:border-(--hub-border) space-y-4">
+            <div className="panel p-5 space-y-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Sparkles className="w-5 h-5 text-ac-text" />
@@ -956,21 +956,21 @@ export function DualProcessStudio() {
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div className="p-3 rounded-xl bg-white dark:bg-(--hub-panel) border border-neutral-200 dark:border-(--hub-border)">
+                <div className="panel-inset p-3">
                   <div className="text-[11px] text-secondary">Initial System 1 Choice</div>
                   <div className="text-xs font-bold text-strong mt-0.5 line-clamp-1">
                     {scenario.hypotheses.find((h) => h.id === system1ChoiceId)?.name ?? 'None'}
                   </div>
                 </div>
 
-                <div className="p-3 rounded-xl bg-white dark:bg-(--hub-panel) border border-neutral-200 dark:border-(--hub-border)">
+                <div className="panel-inset p-3">
                   <div className="text-[11px] text-secondary">Final System 2 Choice</div>
                   <div className="text-xs font-bold text-strong mt-0.5 line-clamp-1">
                     {scenario.hypotheses.find((h) => h.id === system2ChoiceId)?.name ?? 'None'}
                   </div>
                 </div>
 
-                <div className="p-3 rounded-xl bg-white dark:bg-(--hub-panel) border border-neutral-200 dark:border-(--hub-border)">
+                <div className="panel-inset p-3">
                   <div className="text-[11px] text-secondary">Stanovich Reflective Tier</div>
                   <div className="text-xs font-bold text-ac-text dark:text-ac-text mt-0.5 uppercase">
                     {reflectiveTier.replace(/_/g, ' ')}
@@ -978,7 +978,7 @@ export function DualProcessStudio() {
                 </div>
               </div>
 
-              <div className="p-4 rounded-xl bg-white dark:bg-(--hub-panel) border border-neutral-200 dark:border-(--hub-border) space-y-2">
+              <div className="panel p-4 space-y-2">
                 <div className="text-xs font-bold text-strong flex items-center gap-1.5">
                   <CheckCircle2 className="w-4 h-4 text-status-success-text" />
                   Authoritative Diagnostic Resolution
@@ -998,7 +998,7 @@ export function DualProcessStudio() {
 
       {/* Stage 4: Spaced Debiasing Flashcards Deck */}
       {stage === 'stage_4_deck' && (
-        <Panel className="p-5 sm:p-6 border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-6">
+        <Panel className="p-5 sm:p-6 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-neutral-200 dark:border-(--hub-border) pb-4">
             <div>
               <div className="flex items-center gap-2 mb-1">
@@ -1040,10 +1040,7 @@ export function DualProcessStudio() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {debiasingCards.map((card, idx) => (
-              <div
-                key={card.id}
-                className="p-4 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-neutral-50 dark:bg-(--hub-panel-2) space-y-3"
-              >
+              <div key={card.id} className="panel-inset p-4 space-y-3">
                 <div className="flex items-center justify-between">
                   <Badge tone="violet">{card.biasType.replace(/_/g, ' ')}</Badge>
                   <span className="text-[11px] text-tertiary">Card #{idx + 1}</span>
@@ -1056,7 +1053,7 @@ export function DualProcessStudio() {
                   </p>
                 </div>
 
-                <div className="p-3 rounded-lg bg-white dark:bg-(--hub-panel) border border-neutral-200 dark:border-(--hub-border) space-y-2">
+                <div className="panel-inset p-3 space-y-2">
                   <div className="text-[11px] font-bold text-strong">Antidote & Resolution:</div>
                   <p className="text-xs text-secondary whitespace-pre-line leading-relaxed">
                     {card.answer}

@@ -101,7 +101,7 @@ export function InformationGapHUD({
       {/* 4 Core Loewenstein & Kang Metric Gauges */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
         {/* Metric 1: Epistemic Tension (Loewenstein Inverted-U) */}
-        <div className="rounded-xl border border-neutral-200/80 dark:border-(--hub-border)/80 bg-neutral-50 dark:bg-(--hub-panel-2) p-3.5 space-y-2">
+        <div className="panel-inset p-3.5 space-y-2">
           <div className="flex items-center justify-between text-secondary">
             <span className="font-semibold text-strong flex items-center gap-1.5">
               <Flame className="h-3.5 w-3.5 text-status-warning-text" />
@@ -118,13 +118,13 @@ export function InformationGapHUD({
         </div>
 
         {/* Metric 2: Kang et al. Memory Facilitation */}
-        <div className="rounded-xl border border-neutral-200/80 dark:border-(--hub-border)/80 bg-neutral-50 dark:bg-(--hub-panel-2) p-3.5 space-y-2">
+        <div className="panel-inset p-3.5 space-y-2">
           <div className="flex items-center justify-between text-secondary">
             <span className="font-semibold text-strong flex items-center gap-1.5">
               <Zap className="h-3.5 w-3.5 text-ac-text" />
               Memory Multiplier
             </span>
-            <span className="font-mono font-bold text-indigo-600 dark:text-indigo-400">
+            <span className="font-mono font-bold text-ac-text dark:text-indigo-400">
               {metrics.memoryFacilitationMultiplier.toFixed(2)}x
             </span>
           </div>
@@ -135,7 +135,7 @@ export function InformationGapHUD({
         </div>
 
         {/* Metric 3: Clue Salience & Gap Narrowing */}
-        <div className="rounded-xl border border-neutral-200/80 dark:border-(--hub-border)/80 bg-neutral-50 dark:bg-(--hub-panel-2) p-3.5 space-y-2">
+        <div className="panel-inset p-3.5 space-y-2">
           <div className="flex items-center justify-between text-secondary">
             <span className="font-semibold text-strong flex items-center gap-1.5">
               <Compass className="h-3.5 w-3.5 text-status-success-text" />
@@ -152,7 +152,7 @@ export function InformationGapHUD({
         </div>
 
         {/* Metric 4: Prior Knowledge Baseline */}
-        <div className="rounded-xl border border-neutral-200/80 dark:border-(--hub-border)/80 bg-neutral-50 dark:bg-(--hub-panel-2) p-3.5 space-y-2">
+        <div className="panel-inset p-3.5 space-y-2">
           <div className="flex items-center justify-between text-secondary">
             <span className="font-semibold text-strong flex items-center gap-1.5">
               <Brain className="h-3.5 w-3.5 text-status-info-text" />
@@ -170,9 +170,9 @@ export function InformationGapHUD({
       </div>
 
       {/* Dynamic Epistemic Arousal Status Banner */}
-      <div className="rounded-lg border border-neutral-200/80 dark:border-(--hub-border)/80 bg-neutral-50/60 dark:bg-(--hub-panel-2)/60 px-4 py-2.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs">
+      <div className="panel-inset px-4 py-2.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs">
         <div className="flex items-center gap-2">
-          <HelpCircle className="h-4 w-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
+          <HelpCircle className="h-4 w-4 text-ac-text dark:text-indigo-400 shrink-0" />
           <span className="text-secondary">
             <strong className="text-strong">{driveInfo.label}:</strong> {driveInfo.desc}
           </span>

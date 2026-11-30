@@ -518,7 +518,7 @@ export function OntologicalShiftStudio() {
 
       {/* Tab 1: Attribute Crucible (Chi 2013) */}
       {tab === 'attribute_crucible' && (
-        <Panel className="p-5 sm:p-6 border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-6">
+        <Panel className="p-5 sm:p-6 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-neutral-200 dark:border-(--hub-border) pb-4">
             <div>
               <div className="flex items-center gap-2 mb-1">
@@ -576,10 +576,7 @@ export function OntologicalShiftStudio() {
                 const emergentMeta = attributeCatalog[contrast.emergentAttribute]
 
                 return (
-                  <div
-                    key={contrast.dimension}
-                    className="p-4 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-neutral-50/60 dark:bg-(--hub-panel-2)/40 space-y-3"
-                  >
+                  <div key={contrast.dimension} className="panel-inset p-4 space-y-3">
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-bold uppercase tracking-wider text-secondary">
                         Dimension: {contrast.dimension}
@@ -650,7 +647,7 @@ export function OntologicalShiftStudio() {
 
       {/* Tab 2: Ontological Tree Re-Mapping */}
       {tab === 'tree_remapping' && (
-        <Panel className="p-5 sm:p-6 border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-6">
+        <Panel className="p-5 sm:p-6 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-neutral-200 dark:border-(--hub-border) pb-4">
             <div>
               <div className="flex items-center gap-2 mb-1">
@@ -867,7 +864,7 @@ export function OntologicalShiftStudio() {
 
       {/* Tab 3: Posner Refutation & Anomaly Crucible */}
       {tab === 'posner_refutation' && (
-        <Panel className="p-5 sm:p-6 border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-6">
+        <Panel className="p-5 sm:p-6 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-neutral-200 dark:border-(--hub-border) pb-4">
             <div>
               <div className="flex items-center gap-2 mb-1">
@@ -956,7 +953,7 @@ export function OntologicalShiftStudio() {
           </div>
 
           {/* diSessa P-Prim Recontextualization Card */}
-          <div className="p-4 rounded-xl bg-neutral-50 dark:bg-(--hub-panel-2) border border-neutral-200 dark:border-(--hub-border) space-y-2">
+          <div className="panel-inset p-4 space-y-2">
             <span className="text-xs font-bold text-strong flex items-center gap-1.5">
               <Brain className="w-4 h-4 text-status-warning-text" />
               diSessa P-Prim Recontextualization: {pprimCatalog[scenario.dominantPPrim].name}
@@ -975,7 +972,7 @@ export function OntologicalShiftStudio() {
 
       {/* Tab 4: FSRS Conceptual Shift Flashcards Deck */}
       {tab === 'fsrs_deck' && (
-        <Panel className="p-5 sm:p-6 border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-6">
+        <Panel className="p-5 sm:p-6 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-neutral-200 dark:border-(--hub-border) pb-4">
             <div>
               <div className="flex items-center gap-2 mb-1">
@@ -1016,10 +1013,7 @@ export function OntologicalShiftStudio() {
           {/* Cards Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {shiftCards.map((card, idx) => (
-              <div
-                key={card.id}
-                className="p-4 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-neutral-50/50 dark:bg-(--hub-panel-2)/40 space-y-3"
-              >
+              <div key={card.id} className="panel-inset p-4 space-y-3">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <span className="w-5 h-5 rounded-md bg-violet-500/10 dark:bg-violet-500/20 text-ac-text dark:text-ac-text font-bold text-[10px] flex items-center justify-center">

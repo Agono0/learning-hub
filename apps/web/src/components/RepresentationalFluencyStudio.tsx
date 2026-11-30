@@ -313,7 +313,7 @@ export function RepresentationalFluencyStudio() {
 
       {/* View 1: Multi-Modal Explorer */}
       {view === 'multimodal_explorer' && (
-        <Panel className="p-5 sm:p-6 border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-6">
+        <Panel className="p-5 sm:p-6 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-neutral-200 dark:border-(--hub-border) pb-4">
             <div>
               <div className="flex items-center gap-2 mb-1">
@@ -348,7 +348,7 @@ export function RepresentationalFluencyStudio() {
           </div>
 
           {/* Primary & Secondary Modality Switchers */}
-          <div className="flex flex-wrap items-center justify-between gap-4 p-3 rounded-xl bg-neutral-50 dark:bg-(--hub-panel-2) border border-neutral-200 dark:border-(--hub-border)">
+          <div className="panel-inset flex flex-wrap items-center justify-between gap-4 p-3">
             <div className="flex flex-wrap items-center gap-2 max-w-full">
               <span className="text-xs font-semibold text-secondary">Primary Modality:</span>
               <div className="flex flex-wrap items-center gap-1 max-w-full">
@@ -401,7 +401,7 @@ export function RepresentationalFluencyStudio() {
             }`}
           >
             {/* Primary Modality Artifact */}
-            <div className="p-5 rounded-2xl bg-neutral-50 dark:bg-(--hub-panel-2) border border-neutral-200 dark:border-(--hub-border) space-y-4">
+            <div className="panel p-5 space-y-4">
               <div className="flex items-center justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-3">
                 <div className="flex items-center gap-2">
                   <Badge tone="accent">
@@ -415,7 +415,7 @@ export function RepresentationalFluencyStudio() {
 
               <div>
                 <h3 className="text-sm font-bold text-strong mb-2">{primaryArtifact.title}</h3>
-                <div className="p-3.5 rounded-xl bg-white dark:bg-(--hub-panel) border border-neutral-200 dark:border-(--hub-border) font-mono text-xs whitespace-pre-wrap leading-relaxed text-strong overflow-x-auto">
+                <div className="panel-inset p-3.5 font-mono text-xs whitespace-pre-wrap leading-relaxed text-strong overflow-x-auto">
                   {primaryArtifact.content}
                 </div>
               </div>
@@ -452,7 +452,7 @@ export function RepresentationalFluencyStudio() {
 
             {/* Secondary Modality Artifact (If Dual Mode Active) */}
             {isDualCompareActive && (
-              <div className="p-5 rounded-2xl bg-neutral-50 dark:bg-(--hub-panel-2) border border-neutral-200 dark:border-(--hub-border) space-y-4">
+              <div className="panel p-5 space-y-4">
                 <div className="flex items-center justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-3">
                   <div className="flex items-center gap-2">
                     <Badge tone="violet">
@@ -466,7 +466,7 @@ export function RepresentationalFluencyStudio() {
 
                 <div>
                   <h3 className="text-sm font-bold text-strong mb-2">{secondaryArtifact.title}</h3>
-                  <div className="p-3.5 rounded-xl bg-white dark:bg-(--hub-panel) border border-neutral-200 dark:border-(--hub-border) font-mono text-xs whitespace-pre-wrap leading-relaxed text-strong overflow-x-auto">
+                  <div className="panel-inset p-3.5 font-mono text-xs whitespace-pre-wrap leading-relaxed text-strong overflow-x-auto">
                     {secondaryArtifact.content}
                   </div>
                 </div>
@@ -507,7 +507,7 @@ export function RepresentationalFluencyStudio() {
 
       {/* View 2: Translation Crucible */}
       {view === 'translation_crucible' && (
-        <Panel className="p-5 sm:p-6 border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-6">
+        <Panel className="p-5 sm:p-6 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-neutral-200 dark:border-(--hub-border) pb-4">
             <div>
               <div className="flex items-center gap-2 mb-1">
@@ -575,7 +575,7 @@ export function RepresentationalFluencyStudio() {
                     {challenge.prompt}
                   </p>
 
-                  <div className="p-3 rounded-xl bg-white dark:bg-(--hub-panel) border border-neutral-200 dark:border-(--hub-border) mb-4 text-xs">
+                  <div className="panel-inset p-3 mb-4 text-xs">
                     <strong className="text-secondary font-medium">Source Element: </strong>
                     <span className="text-strong font-semibold">{challenge.sourceElement}</span>
                   </div>
@@ -616,7 +616,7 @@ export function RepresentationalFluencyStudio() {
 
                   {/* Structural Explanation & Isomorphism Rule Reveal */}
                   {isCompleted && (
-                    <div className="mt-4 p-4 rounded-xl bg-white dark:bg-(--hub-panel) border border-neutral-200 dark:border-(--hub-border) text-xs space-y-1.5">
+                    <div className="panel-inset mt-4 p-4 text-xs space-y-1.5">
                       <div className="flex items-center gap-1.5 font-bold text-strong">
                         <Sparkles className="w-4 h-4 text-status-info-text" />
                         Ainsworth Structural Translation Isomorphism:
@@ -643,7 +643,7 @@ export function RepresentationalFluencyStudio() {
 
       {/* View 3: FSRS Translation Deck */}
       {view === 'fsrs_deck' && (
-        <Panel className="p-5 sm:p-6 border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-6">
+        <Panel className="p-5 sm:p-6 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-neutral-200 dark:border-(--hub-border) pb-4">
             <div>
               <div className="flex items-center gap-2 mb-1">
@@ -685,10 +685,7 @@ export function RepresentationalFluencyStudio() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {translationDeck.map((card, idx) => (
-              <div
-                key={card.id}
-                className="p-4 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-neutral-50 dark:bg-(--hub-panel-2) space-y-3"
-              >
+              <div key={card.id} className="panel-inset p-4 space-y-3">
                 <div className="flex items-center justify-between">
                   <Badge tone="accent">
                     {card.sourceModality.replace(/_/g, ' ')} ➔{' '}
@@ -704,7 +701,7 @@ export function RepresentationalFluencyStudio() {
                   </p>
                 </div>
 
-                <div className="p-3 rounded-lg bg-white dark:bg-(--hub-panel) border border-neutral-200 dark:border-(--hub-border) space-y-2">
+                <div className="panel-inset p-3 space-y-2">
                   <div className="text-[11px] font-bold text-strong">Isomorphic Target:</div>
                   <p className="text-xs text-secondary whitespace-pre-line leading-relaxed">
                     {card.answer}

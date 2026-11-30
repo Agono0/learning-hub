@@ -1,7 +1,14 @@
 import { calendarDay } from '@/lib/query-params'
 import { z } from 'zod'
-import { getPhysioInsights, upsertPhysioLog } from '@learning-hub/db'
-import { readJson, tzOffsetSchema, withRoute } from '@/lib/api'
+import {
+  PHYSIO_FIELDS,
+  PHYSIO_LIMITS,
+  PHYSIO_NOTES_MAX_LENGTH,
+  dayKey,
+  physioDateError,
+} from '@learning-hub/core'
+import { deletePhysioLog, getPhysioInsights, upsertPhysioLog } from '@learning-hub/db'
+import { jsonError, readJson, tzOffsetSchema, withRoute } from '@/lib/api'
 
 /** GET /api/physio?bedtime=23 — history + correlation insights from real data. */
 export async function GET(req: Request) {
@@ -11,21 +18,62 @@ export async function GET(req: Request) {
   return Response.json(result)
 }
 
-const physioPostSchema = z.object({
-  date: calendarDay.optional(),
-  sleepHours: z.number().nullable().optional(),
-  sleepQuality: z.number().nullable().optional(),
-  exerciseMinutes: z.number().nullable().optional(),
-  exerciseHoursAfterLearning: z.number().nullable().optional(),
-  caffeineCutoffHour: z.number().nullable().optional(),
-  arousal: z.number().nullable().optional(),
-  notes: z.string().nullable().optional(),
-  tzOffset: tzOffsetSchema,
-})
+/** A nullable, optional number held to the shared range for one field. */
+const limited = (field: keyof typeof PHYSIO_LIMITS) => {
+  const lim = PHYSIO_LIMITS[field]
+  const base = z.number().min(lim.min).max(lim.max)
+  return (lim.int ? base.int() : base).nullable().optional()
+}
 
-/** POST /api/physio { date?, sleepHours?, sleepQuality?, exerciseMinutes?, exerciseHoursAfterLearning?, caffeineCutoffHour?, arousal?, notes?, tzOffset? } */
+const physioPostSchema = z
+  .object({
+    date: calendarDay.optional(),
+    sleepHours: limited('sleepHours'),
+    sleepQuality: limited('sleepQuality'),
+    exerciseMinutes: limited('exerciseMinutes'),
+    exerciseHoursAfterLearning: limited('exerciseHoursAfterLearning'),
+    caffeineCutoffHour: limited('caffeineCutoffHour'),
+    arousal: limited('arousal'),
+    notes: z.string().max(PHYSIO_NOTES_MAX_LENGTH).nullable().optional(),
+    clear: z.array(z.enum(PHYSIO_FIELDS)).default([]),
+    tzOffset: tzOffsetSchema,
+  })
+  .superRefine((body, ctx) => {
+    if (body.date) {
+      const problem = physioDateError(body.date, dayKey(new Date(), body.tzOffset))
+      if (problem) ctx.addIssue({ code: 'custom', path: ['date'], message: problem })
+    }
+    for (const field of body.clear) {
+      const value = body[field]
+      if (value !== null && value !== undefined && value !== '') {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['clear'],
+          message: `${field} cannot be set and cleared in the same save`,
+        })
+      }
+    }
+  })
+
+/**
+ * POST /api/physio { date?, sleepHours?, sleepQuality?, exerciseMinutes?, exerciseHoursAfterLearning?,
+ * caffeineCutoffHour?, arousal?, notes?, clear?, tzOffset? }
+ * Out-of-range values, a future date or a field both set and cleared answer 400.
+ * A null or missing value leaves the stored field unchanged; `clear` lists fields to empty.
+ */
 export const POST = withRoute(async (req: Request) => {
   const body = await readJson(req, physioPostSchema)
   const { log, created } = upsertPhysioLog(body)
   return Response.json({ log, created }, { status: created ? 201 : 200 })
+})
+
+/**
+ * DELETE /api/physio?date=YYYY-MM-DD: remove that day's log (200 {deleted:true,date},
+ * 404 when there is none, 400 for a missing or invalid date).
+ */
+export const DELETE = withRoute(async (req: Request) => {
+  const date = calendarDay.safeParse(new URL(req.url).searchParams.get('date'))
+  if (!date.success) return jsonError(400, 'date must be a valid YYYY-MM-DD day.')
+  if (!deletePhysioLog(date.data)) return jsonError(404, 'No log for that date.')
+  return Response.json({ deleted: true, date: date.data })
 })

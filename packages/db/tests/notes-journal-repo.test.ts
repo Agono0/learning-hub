@@ -1,9 +1,10 @@
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   createNote,
+  deleteJournalEntry,
   deleteNote,
   getJournalEntry,
   getNoteDetail,
@@ -165,6 +166,42 @@ describe('Journal repository (B1)', () => {
     expect(res2.xpAwarded).toBe(0)
     expect(res2.entry.mood).toBe(5)
     expect(res2.entry.smallWins).toContain('shipped feature')
+  })
+
+  it('rolls back the journal row when the XP award throws', async () => {
+    const xp = await import('../src/repos/xp')
+    const spy = vi.spyOn(xp, 'awardXp').mockImplementationOnce(() => {
+      throw new Error('xp unavailable')
+    })
+    expect(() => upsertJournalEntry({ date: '2026-11-10', smallWins: 'a' }, { db })).toThrow(
+      'xp unavailable',
+    )
+    spy.mockRestore()
+    expect(getJournalEntry('2026-11-10', { db })).toBeNull()
+    const retry = upsertJournalEntry({ date: '2026-11-10', smallWins: 'a' }, { db })
+    expect(retry.created).toBe(true)
+    expect(retry.xpAwarded).toBe(15)
+  })
+
+  it('deleteJournalEntry removes the row, keeps XP and records a tombstone', () => {
+    upsertJournalEntry({ date: '2026-11-11', smallWins: 'a' }, { db })
+    expect(deleteJournalEntry('2026-11-11', { db })).toEqual({ deleted: true })
+    expect(getJournalEntry('2026-11-11', { db })).toBeNull()
+    expect(deleteJournalEntry('2026-11-11', { db })).toEqual({ deleted: false })
+    expect(db.select().from(xpEvents).all()).toHaveLength(1)
+    const tomb = db.$client
+      .prepare('SELECT COUNT(*) AS n FROM sync_tombstones WHERE table_name = ? AND record_key = ?')
+      .get('journal_entries', 'date:2026-11-11:type:') as { n: number }
+    expect(tomb.n).toBe(1)
+  })
+
+  it('rewrite after delete pays 0', () => {
+    upsertJournalEntry({ date: '2026-11-12', smallWins: 'a' }, { db })
+    deleteJournalEntry('2026-11-12', { db })
+    const again = upsertJournalEntry({ date: '2026-11-12', smallWins: 'b' }, { db })
+    expect(again.created).toBe(true)
+    expect(again.xpAwarded).toBe(0)
+    expect(db.select().from(xpEvents).all()).toHaveLength(1)
   })
 
   it('queries entries in date range and retrieves single entry by day key', () => {

@@ -1,9 +1,17 @@
 /**
  * Habits, Journal, and Physio CLI commands.
  */
-import { numFlag, optNumFlag } from '../flags'
+import { FlagError, numFlag, optNumFlag } from '../flags'
 import { type RegisteredCommand } from './registry'
-import { dayKey } from '@learning-hub/core'
+import {
+  PHYSIO_FIELDS,
+  PHYSIO_LIMITS,
+  PHYSIO_NOTES_MAX_LENGTH,
+  dayKey,
+  physioDateError,
+  validateJournalEntry,
+  type PhysioField,
+} from '@learning-hub/core'
 import {
   checkinHabit,
   getJournalEntry,
@@ -110,9 +118,15 @@ export function journalCommand(args: string[]): void {
     const date = parseFlag(args, '--date') ?? dayKey(new Date(), 0)
     const moodStr = parseFlag(args, '--mood')
     const mood = optNumFlag(moodStr, '--mood', { int: true, min: 1, max: 5 })
-    const smallWins = parseFlag(args, '--wins')
-    const gratitude = parseFlag(args, '--gratitude')
-    const worryDump = parseFlag(args, '--worry')
+    // omitted flags leave the stored field alone; a blank value clears it
+    const trim = (v?: string): string | null | undefined =>
+      v === undefined ? undefined : v.trim() === '' ? null : v.trim()
+    const smallWins = trim(parseFlag(args, '--wins'))
+    const gratitude = trim(parseFlag(args, '--gratitude'))
+    const worryDump = trim(parseFlag(args, '--worry'))
+
+    const validation = validateJournalEntry({ mood, smallWins, gratitude, worryDump })
+    if (!validation.ok) throw new FlagError(validation.errors.join(' '))
 
     const res = upsertJournalEntry({
       date,
@@ -165,6 +179,17 @@ export function journalCommand(args: string[]): void {
   )
 }
 
+/** CLI flag name for each clearable field, used by `--clear`. */
+const PHYSIO_CLEAR_NAMES: Record<string, PhysioField> = {
+  sleep: 'sleepHours',
+  quality: 'sleepQuality',
+  exercise: 'exerciseMinutes',
+  'exercise-hours': 'exerciseHoursAfterLearning',
+  cutoff: 'caffeineCutoffHour',
+  arousal: 'arousal',
+  notes: 'notes',
+}
+
 export function physioCommand(args: string[]): void {
   const date = parseFlag(args, '--date')
   const sleepStr = parseFlag(args, '--sleep')
@@ -173,25 +198,90 @@ export function physioCommand(args: string[]): void {
   const exerciseHoursStr = parseFlag(args, '--exercise-hours')
   const cutoffStr = parseFlag(args, '--cutoff')
   const arousalStr = parseFlag(args, '--arousal')
+  const notesStr = parseFlag(args, '--notes')
+  const clearStr = parseFlag(args, '--clear')
 
-  const hasFlags = Boolean(
-    sleepStr || qualityStr || exerciseStr || exerciseHoursStr || cutoffStr || arousalStr,
-  )
+  const L = PHYSIO_LIMITS
+  // Parse every flag first so a bad value stops the command before anything is written.
+  const sleepHours = optNumFlag(sleepStr, '--sleep', {
+    min: L.sleepHours.min,
+    max: L.sleepHours.max,
+  })
+  const sleepQuality = optNumFlag(qualityStr, '--quality', {
+    int: true,
+    min: L.sleepQuality.min,
+    max: L.sleepQuality.max,
+  })
+  const exerciseMinutes = optNumFlag(exerciseStr, '--exercise', {
+    int: true,
+    min: L.exerciseMinutes.min,
+    max: L.exerciseMinutes.max,
+  })
+  const exerciseHoursAfterLearning = optNumFlag(exerciseHoursStr, '--exercise-hours', {
+    min: L.exerciseHoursAfterLearning.min,
+    max: L.exerciseHoursAfterLearning.max,
+  })
+  const caffeineCutoffHour = optNumFlag(cutoffStr, '--cutoff', {
+    int: true,
+    min: L.caffeineCutoffHour.min,
+    max: L.caffeineCutoffHour.max,
+  })
+  const arousal = optNumFlag(arousalStr, '--arousal', {
+    int: true,
+    min: L.arousal.min,
+    max: L.arousal.max,
+  })
+  if (notesStr !== undefined && notesStr.length > PHYSIO_NOTES_MAX_LENGTH) {
+    throw new FlagError(`--notes must be at most ${PHYSIO_NOTES_MAX_LENGTH} characters`)
+  }
+  if (date !== undefined) {
+    const problem = physioDateError(date, dayKey(new Date(), new Date().getTimezoneOffset()))
+    if (problem) throw new FlagError(`--date: ${problem}`)
+  }
+  const clear: PhysioField[] = []
+  for (const name of (clearStr ?? '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean)) {
+    const field = PHYSIO_CLEAR_NAMES[name]
+    if (!field || !PHYSIO_FIELDS.includes(field)) {
+      throw new FlagError(
+        `--clear: unknown field "${name}" (use ${Object.keys(PHYSIO_CLEAR_NAMES).join(', ')})`,
+      )
+    }
+    clear.push(field)
+  }
+  const given: Record<PhysioField, unknown> = {
+    sleepHours,
+    sleepQuality,
+    exerciseMinutes,
+    exerciseHoursAfterLearning,
+    caffeineCutoffHour,
+    arousal,
+    notes: notesStr?.trim() ? notesStr : undefined,
+  }
+  for (const field of clear) {
+    if (given[field] !== undefined) {
+      throw new FlagError(`--clear: ${field} cannot be set and cleared in the same command`)
+    }
+  }
 
-  if (hasFlags) {
+  const hasValues = Object.values(given).some((v) => v !== undefined) || clear.length > 0
+  if (hasValues) {
     upsertPhysioLog({
       date,
-      sleepHours: optNumFlag(sleepStr, '--sleep', { min: 0, max: 24 }),
-      sleepQuality: optNumFlag(qualityStr, '--quality', { min: 0, max: 10 }),
-      exerciseMinutes: optNumFlag(exerciseStr, '--exercise', { min: 0, max: 1440 }),
-      exerciseHoursAfterLearning: optNumFlag(exerciseHoursStr, '--exercise-hours', {
-        min: 0,
-        max: 48,
-      }),
-      caffeineCutoffHour: optNumFlag(cutoffStr, '--cutoff', { min: 0, max: 24 }),
-      arousal: optNumFlag(arousalStr, '--arousal', { min: 0, max: 10 }),
+      sleepHours,
+      sleepQuality,
+      exerciseMinutes,
+      exerciseHoursAfterLearning,
+      caffeineCutoffHour,
+      arousal,
+      notes: notesStr,
+      clear,
     })
     console.log(`✔ Recorded physiology telemetry.`)
+  } else if (date !== undefined) {
+    console.log('Nothing to record: --date needs at least one metric flag.')
   }
 
   const { insights, history } = getPhysioInsights({ limit: 7 })
@@ -204,7 +294,6 @@ export function physioCommand(args: string[]): void {
     )
   }
   console.log(`Yerkes-Dodson zone: ${insights.arousal.zone} — ${insights.arousal.advice}`)
-  console.log(`Caffeine advice: ${insights.caffeine.cutoffHour}:00 — ${insights.caffeine.advice}`)
   if (insights.exercise.nudge) {
     console.log(`Exercise nudge: ${insights.exercise.nudge}`)
   }

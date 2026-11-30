@@ -152,7 +152,7 @@ export function WorkloadStudio() {
     <div className="space-y-6">
       {/* Top Telemetry / Status Cards */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <div className="rounded-xl border border-white/10 bg-white/5 p-4 space-y-1">
+        <div className="panel p-4 space-y-1">
           <span className="text-[10px] font-semibold uppercase text-faint flex items-center gap-1">
             <Layers className="h-3 w-3 text-indigo-400" /> Total Active Cards
           </span>
@@ -160,7 +160,7 @@ export function WorkloadStudio() {
           <p className="text-[10px] text-tertiary">Scheduled in spaced repetition</p>
         </div>
 
-        <div className="rounded-xl border border-white/10 bg-white/5 p-4 space-y-1">
+        <div className="panel p-4 space-y-1">
           <span className="text-[10px] font-semibold uppercase text-faint flex items-center gap-1">
             <BarChart3 className="h-3 w-3 text-status-success-text" /> {forecastDays}-Day Forecast
           </span>
@@ -168,7 +168,7 @@ export function WorkloadStudio() {
           <p className="text-[10px] text-tertiary">~{stats.avg} reviews / day average</p>
         </div>
 
-        <div className="rounded-xl border border-white/10 bg-white/5 p-4 space-y-1">
+        <div className="panel p-4 space-y-1">
           <span className="text-[10px] font-semibold uppercase text-faint flex items-center gap-1">
             <Flame className="h-3 w-3 text-status-warning-text" /> Peak Day Volume
           </span>
@@ -464,7 +464,7 @@ export function WorkloadStudio() {
                 step="5"
                 value={maxPerDay}
                 onChange={(e) => setMaxPerDay(Number(e.target.value))}
-                className="w-full accent-emerald-400"
+                className="w-full accent-(--ac-strong)"
               />
               <p className="text-[11px] text-tertiary">
                 Spikes above this threshold will be smoothed within a safe +/- 5% interval fuzz

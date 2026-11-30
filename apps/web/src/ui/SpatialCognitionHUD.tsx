@@ -76,7 +76,7 @@ export function SpatialCognitionHUD({
       {/* Header bar */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200 dark:border-(--hub-border) pb-3">
         <div className="flex items-center gap-2.5">
-          <div className="p-2 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
+          <div className="p-2 rounded-lg bg-indigo-500/10 text-ac-text dark:text-indigo-400">
             <Compass className="w-5 h-5" />
           </div>
           <div>
@@ -106,10 +106,10 @@ export function SpatialCognitionHUD({
       {/* Primary KPI Grid */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {/* SVI Gauge */}
-        <div className="p-3 rounded-lg bg-neutral-50 dark:bg-(--hub-panel-2) border border-neutral-200 dark:border-(--hub-border) space-y-1.5">
+        <div className="panel-inset p-3 space-y-1.5">
           <div className="flex items-center justify-between text-xs text-secondary">
             <span className="flex items-center gap-1">
-              <Award className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
+              <Award className="w-3.5 h-3.5 text-ac-text dark:text-indigo-400" />
               SVI Index
             </span>
             <span className="font-mono font-medium text-strong">
@@ -123,7 +123,7 @@ export function SpatialCognitionHUD({
         </div>
 
         {/* Mental Rotation Velocity */}
-        <div className="p-3 rounded-lg bg-neutral-50 dark:bg-(--hub-panel-2) border border-neutral-200 dark:border-(--hub-border) space-y-1.5">
+        <div className="panel-inset p-3 space-y-1.5">
           <div className="flex items-center justify-between text-xs text-secondary">
             <span className="flex items-center gap-1">
               <RotateCw className="w-3.5 h-3.5 text-status-info-text dark:text-status-info-text" />
@@ -144,7 +144,7 @@ export function SpatialCognitionHUD({
         </div>
 
         {/* Hegarty Kinematic Coherence */}
-        <div className="p-3 rounded-lg bg-neutral-50 dark:bg-(--hub-panel-2) border border-neutral-200 dark:border-(--hub-border) space-y-1.5">
+        <div className="panel-inset p-3 space-y-1.5">
           <div className="flex items-center justify-between text-xs text-secondary">
             <span className="flex items-center gap-1">
               <Gauge className="w-3.5 h-3.5 text-status-success-text dark:text-status-success-text" />
@@ -161,7 +161,7 @@ export function SpatialCognitionHUD({
         </div>
 
         {/* Chirality Discrimination */}
-        <div className="p-3 rounded-lg bg-neutral-50 dark:bg-(--hub-panel-2) border border-neutral-200 dark:border-(--hub-border) space-y-1.5">
+        <div className="panel-inset p-3 space-y-1.5">
           <div className="flex items-center justify-between text-xs text-secondary">
             <span className="flex items-center gap-1">
               <Zap className="w-3.5 h-3.5 text-status-warning-text dark:text-status-warning-text" />
@@ -178,9 +178,9 @@ export function SpatialCognitionHUD({
 
       {/* Latency Comparison (Actual vs Shepard-Metzler Predicted) */}
       {measuredReactionTimeMs !== undefined && expectedReactionTimeMs !== undefined && (
-        <div className="p-2.5 rounded-lg bg-neutral-50 dark:bg-(--hub-panel-2) border border-neutral-200 dark:border-(--hub-border) flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div className="panel-inset p-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
           <div className="flex items-center gap-2">
-            <Activity className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+            <Activity className="w-4 h-4 text-ac-text dark:text-indigo-400" />
             <span className="text-secondary">Reaction Time Latency:</span>
             <span className="font-mono font-semibold text-strong">{measuredReactionTimeMs} ms</span>
             <span className="text-secondary font-mono">
@@ -209,7 +209,7 @@ export function SpatialCognitionHUD({
       {metrics.recommendations.length > 0 && (
         <div className="pt-1 text-xs space-y-1">
           <div className="text-[11px] font-medium text-secondary flex items-center gap-1">
-            <AlertCircle className="w-3 h-3 text-indigo-600 dark:text-indigo-400" />
+            <AlertCircle className="w-3 h-3 text-ac-text dark:text-indigo-400" />
             Adaptive Spatial Training Focus:
           </div>
           <ul className="list-disc list-inside text-secondary text-[11px] space-y-0.5">

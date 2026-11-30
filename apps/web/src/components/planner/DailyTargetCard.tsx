@@ -1,0 +1,40 @@
+'use client'
+import React from 'react'
+import type { DailyTarget } from '@learning-hub/core'
+import { dailyTargetView } from '@/lib/daily-target-view'
+
+/** Today's study target with a lesson and review split (PLN-130). */
+export function DailyTargetCard({ target }: { target: DailyTarget | undefined }) {
+  if (!target) return null
+  const v = dailyTargetView(target)
+  const lesson = Math.round(v.lessonShare * 100)
+  const review = Math.round(v.reviewShare * 100)
+  return (
+    <section aria-label="Daily target" className="panel mb-4">
+      <div className="label mb-2">Daily target</div>
+      <p dir="auto" className="text-sm">
+        {v.title}
+      </p>
+      {target.state !== 'rest' && (
+        <div
+          role="img"
+          aria-label={`${lesson}% lessons, ${review}% review`}
+          className="my-2 flex h-2 overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-700"
+        >
+          <div
+            className="h-full bg-neutral-700 dark:bg-neutral-300"
+            style={{ width: `${lesson}%` }}
+          />
+          <div className="h-full bg-neutral-400" style={{ width: `${review}%` }} />
+        </div>
+      )}
+      <ul className="space-y-1 text-xs text-tertiary">
+        {v.lines.map((l) => (
+          <li key={l} dir="auto">
+            {l}
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}

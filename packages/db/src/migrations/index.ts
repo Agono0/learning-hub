@@ -47,7 +47,34 @@ import { spTaskColumns } from './034-sp-task-columns'
 import { taskFts } from './035-task-fts'
 import { arenaSessionModifier } from './036-arena-session-modifier'
 import { arenaSessionDrillOf } from './037-arena-session-drill-of'
+import { shareChannelInvitesMigration } from './038-share-channel-invites'
+import { shareChannelSubscriptionInviteToken } from './039-share-channel-subscription-invite-token'
+import { notesImportMigration } from './040-notes-import'
+import { designsMigration } from './041-designs'
+import { scenesMigration } from './045-scenes'
+import { focusSessionsMigration } from './046-focus-sessions'
+import { formsMigration } from './049-forms'
+import { formsOwnerToolsMigration } from './050-forms-owner-tools'
+import { formsUploadBlobsMigration } from './051-forms-upload-blobs'
+import { sessionNotesMigration } from './052-session-notes'
+import { sessionHistoryMigration } from './053-session-history'
+import { habitPlansMigration } from './054-habit-plans'
+import { databaseImportAuditMigration } from './055-database-import-audit'
+import { blocksMigration } from './056-blocks'
+import { captureTriageMigration } from './057-capture-triage'
+import { habitSessionLinkMigration } from './058-habit-session-link'
+import { databaseImportMappingsMigration } from './059-database-import-mappings'
+import { pageHistoryMigration } from './060-page-history'
+import { linkFragmentsMigration } from './061-link-fragments'
+import { noteSystemMigration } from './062-note-system'
+import { vaultFilesCanvasesMigration } from './063-vault-files-canvases'
 import type { Migration } from './runner'
+import { plansUsageMigration } from './042-plans-usage'
+import { planLifecycleMigration } from './043-plan-lifecycle'
+import { workspaceAdminMigration } from './048-workspace-admin'
+import { pagesWorkspacesMigration } from './044-pages-workspaces'
+
+import { databasesMigration } from './047-databases'
 
 export const MIGRATIONS: readonly Migration[] = [
   baseline,
@@ -87,6 +114,32 @@ export const MIGRATIONS: readonly Migration[] = [
   taskFts,
   arenaSessionModifier,
   arenaSessionDrillOf,
+  shareChannelInvitesMigration,
+  shareChannelSubscriptionInviteToken,
+  notesImportMigration,
+  designsMigration,
+  plansUsageMigration,
+  planLifecycleMigration,
+  pagesWorkspacesMigration,
+  scenesMigration,
+  focusSessionsMigration,
+  databasesMigration,
+  workspaceAdminMigration,
+  formsMigration,
+  formsOwnerToolsMigration,
+  formsUploadBlobsMigration,
+  sessionNotesMigration,
+  sessionHistoryMigration,
+  habitPlansMigration,
+  databaseImportAuditMigration,
+  blocksMigration,
+  captureTriageMigration,
+  habitSessionLinkMigration,
+  databaseImportMappingsMigration,
+  pageHistoryMigration,
+  linkFragmentsMigration,
+  noteSystemMigration,
+  vaultFilesCanvasesMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

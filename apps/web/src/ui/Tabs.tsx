@@ -3,11 +3,13 @@
 import React, { useEffect, useRef, useState } from 'react'
 import type { KeyboardEvent, ReactNode } from 'react'
 import { cx } from './cx'
+import { compositeKeyIndex, reconcileCompositeIndex } from '@/lib/composite-navigation'
 
 export interface TabItem<K extends string> {
   key: K
   label: ReactNode
   icon?: ReactNode
+  disabled?: boolean
 }
 
 export interface TabsProps<K extends string> {
@@ -25,6 +27,9 @@ export interface TabsProps<K extends string> {
  * backgrounds — ui-design-signature §5 signature opportunity 5.
  */
 export function Tabs<K extends string>({ items, value, onChange, label }: TabsProps<K>) {
+  const navigation = items.map((item) => ({ id: item.key, disabled: item.disabled }))
+  const activeIndex = reconcileCompositeIndex(navigation, value)
+  const container = useRef<HTMLDivElement>(null)
   const refs = useRef<(HTMLButtonElement | null)[]>([])
   const [pill, setPill] = useState<{ left: number; width: number } | null>(null)
 
@@ -33,9 +38,12 @@ export function Tabs<K extends string>({ items, value, onChange, label }: TabsPr
   // pill scrolls together with a horizontally scrolled row.
   useEffect(() => {
     const measure = () => {
-      const i = items.findIndex((item) => item.key === value)
+      const i = activeIndex
       const el = refs.current[i]
-      if (!el) return
+      if (!el || items[i]?.key !== value || items[i]?.disabled) {
+        setPill(null)
+        return
+      }
       // Keep object identity when unchanged — callers commonly pass inline
       // `items` arrays, and a fresh object here would re-render in a loop.
       setPill((prev) =>
@@ -57,28 +65,42 @@ export function Tabs<K extends string>({ items, value, onChange, label }: TabsPr
     void document.fonts?.ready.then(() => {
       if (!fontsCancelled) measure()
     })
+    const directionObserver = new MutationObserver(measure)
+    for (let parent: HTMLElement | null = container.current; parent; parent = parent.parentElement)
+      directionObserver.observe(parent, {
+        attributes: true,
+        attributeFilter: ['dir', 'class', 'style'],
+      })
     return () => {
+      directionObserver.disconnect()
       cancelAnimationFrame(raf)
       window.removeEventListener('resize', measure)
       observer.disconnect()
       fontsCancelled = true
     }
-  }, [items, value])
+  }, [items, value, activeIndex])
 
   const onKey = (e: KeyboardEvent, index: number) => {
-    const delta = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0
-    if (!delta) return
+    const next = compositeKeyIndex(
+      navigation,
+      index,
+      e.key,
+      'horizontal',
+      getComputedStyle(e.currentTarget).direction === 'rtl',
+    )
+    if (!next.handled || next.index < 0) return
     e.preventDefault()
-    const next = (index + delta + items.length) % items.length
-    onChange(items[next]!.key)
-    refs.current[next]?.focus()
+    onChange(items[next.index]!.key)
+    refs.current[next.index]?.focus()
+    refs.current[next.index]?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
   }
 
   return (
     <div
+      ref={container}
       role="tablist"
       aria-label={label}
-      className="scroll-x relative flex gap-1 rounded-xl bg-neutral-100 p-1 dark:bg-(--hub-panel)"
+      className="panel-inset scroll-x relative flex gap-1 p-1"
     >
       {pill && (
         <span
@@ -92,7 +114,7 @@ export function Tabs<K extends string>({ items, value, onChange, label }: TabsPr
         />
       )}
       {items.map((item, i) => {
-        const active = item.key === value
+        const active = item.key === value && !item.disabled
         return (
           <button
             key={item.key}
@@ -101,8 +123,9 @@ export function Tabs<K extends string>({ items, value, onChange, label }: TabsPr
             }}
             role="tab"
             type="button"
+            disabled={item.disabled}
             aria-selected={active}
-            tabIndex={active ? 0 : -1}
+            tabIndex={i === activeIndex ? 0 : -1}
             onClick={() => onChange(item.key)}
             onKeyDown={(e) => onKey(e, i)}
             className={cx(

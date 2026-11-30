@@ -55,14 +55,14 @@ export default function ScaffoldingPage() {
       {/* Cognitive Science Foundations Accordion / Card */}
       <div ref={revealRef} className="panel rounded-2xl p-6">
         <div className="mb-3 flex items-center gap-2.5">
-          <Sparkles className="h-4 w-4 text-hub-accent" />
+          <Sparkles className="h-4 w-4 text-ac-text" />
           <h3 className="text-sm font-bold uppercase tracking-wider text-strong">
             Evidence-Based Learning Architecture
           </h3>
         </div>
         <div className="grid grid-cols-1 gap-4 text-xs leading-relaxed text-secondary md:grid-cols-3">
-          <div className="rounded-xl border border-(--hub-border) bg-(--hub-panel-2) p-4">
-            <strong className="mb-1 block text-hub-accent">
+          <div className="rounded-xl border border-(--glass-border) bg-(--hub-panel-2) p-4">
+            <strong className="mb-1 block text-ac-text">
               1. The Fading Effect (Renkl & Atkinson)
             </strong>
             <p>
@@ -71,8 +71,8 @@ export default function ScaffoldingPage() {
               preserving sub-goal schemas while reducing cognitive friction.
             </p>
           </div>
-          <div className="rounded-xl border border-(--hub-border) bg-(--hub-panel-2) p-4">
-            <strong className="mb-1 block text-hub-accent">
+          <div className="rounded-xl border border-(--glass-border) bg-(--hub-panel-2) p-4">
+            <strong className="mb-1 block text-ac-text">
               2. Working Memory Budget (Sweller & Cowan)
             </strong>
             <p>
@@ -81,8 +81,8 @@ export default function ScaffoldingPage() {
               protecting against working memory saturation.
             </p>
           </div>
-          <div className="rounded-xl border border-(--hub-border) bg-(--hub-panel-2) p-4">
-            <strong className="mb-1 block text-hub-accent">
+          <div className="rounded-xl border border-(--glass-border) bg-(--hub-panel-2) p-4">
+            <strong className="mb-1 block text-ac-text">
               3. The Expertise Reversal Effect (Kalyuga)
             </strong>
             <p>

@@ -1,0 +1,16 @@
+import { z } from 'zod'
+import { changeStoredPageTree } from '@learning-hub/db'
+import { readJson, withRoute } from '@/lib/api'
+import { pageAction, pageScope } from '../../route'
+export const POST = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
+  const { id } = await ctx.params
+  const body = await readJson(
+    req,
+    z
+      .object({ parentId: z.string().nullable(), index: z.number().int().nonnegative().optional() })
+      .strict(),
+  )
+  return pageAction(() =>
+    Response.json(changeStoredPageTree(id, pageScope(req), { kind: 'move', ...body })),
+  )
+})

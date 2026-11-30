@@ -35,7 +35,7 @@ export default function AnalogyPage() {
               <GitCompare className="h-3.5 w-3.5 text-status-info-text" />
               <span>Gentner (1983)</span>
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-3 py-1 text-xs font-bold text-indigo-600 dark:text-indigo-300">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-3 py-1 text-xs font-bold text-ac-text dark:text-indigo-300">
               <Layers className="h-3.5 w-3.5 text-indigo-400" />
               <span>Gick & Holyoak (1983)</span>
             </span>
@@ -49,7 +49,7 @@ export default function AnalogyPage() {
 
       {/* Scientific Foundation Overview Banner */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div className="rounded-xl border border-(--hub-border) bg-(--hub-panel) p-4">
+        <div className="rounded-xl border border-(--glass-border) bg-(--hub-panel) p-4">
           <div className="flex items-center gap-2 font-bold text-xs text-status-info-text uppercase tracking-wider">
             <GitCompare className="h-4 w-4" />
             <span>Gentner Systematicity</span>
@@ -61,7 +61,7 @@ export default function AnalogyPage() {
           </p>
         </div>
 
-        <div className="rounded-xl border border-(--hub-border) bg-(--hub-panel) p-4">
+        <div className="rounded-xl border border-(--glass-border) bg-(--hub-panel) p-4">
           <div className="flex items-center gap-2 font-bold text-xs text-indigo-400 uppercase tracking-wider">
             <Brain className="h-4 w-4" />
             <span>Multi-Base Convergence</span>
@@ -73,7 +73,7 @@ export default function AnalogyPage() {
           </p>
         </div>
 
-        <div className="rounded-xl border border-(--hub-border) bg-(--hub-panel) p-4">
+        <div className="rounded-xl border border-(--glass-border) bg-(--hub-panel) p-4">
           <div className="flex items-center gap-2 font-bold text-xs text-status-success-text uppercase tracking-wider">
             <Sparkles className="h-4 w-4" />
             <span>Context-Free FSRS Stability</span>

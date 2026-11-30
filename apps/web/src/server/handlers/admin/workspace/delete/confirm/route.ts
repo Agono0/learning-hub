@@ -1,0 +1,20 @@
+/**
+ * POST /api/admin/workspace/delete/confirm — the second step (ADX-006 rule
+ * 4, spec 15.4): due, not canceled, fresh owner confirmation. Without it
+ * nothing is deleted. Completion removes hosted data and keeps local copies
+ * (rule 8); the record keeps id, dates and actor, no content (rule 9).
+ */
+import { z } from 'zod'
+import { confirmWorkspaceDelete } from '@learning-hub/db'
+import { readJson, withRoute } from '@/lib/api'
+
+const bodySchema = z.object({
+  workspaceId: z.string().trim().min(1).max(200),
+  actorId: z.string().trim().min(1).max(200),
+  freshConfirmation: z.boolean(),
+})
+
+export const POST = withRoute(async (req: Request) => {
+  const body = await readJson(req, bodySchema)
+  return Response.json(confirmWorkspaceDelete(body))
+})

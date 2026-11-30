@@ -33,7 +33,7 @@ export function SuccessiveRelearningHUD({
   const isAllComplete = currentSessionIndex >= totalSessions
 
   return (
-    <div className="rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) p-5 shadow-sm space-y-5">
+    <div className="panel p-5 space-y-5">
       {/* Top Header & Session Wave Status */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200 dark:border-(--hub-border) pb-3">
         <div className="space-y-1">
@@ -71,7 +71,7 @@ export function SuccessiveRelearningHUD({
       {/* Telemetry Metric Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Metric 1: Session Criterion Completion */}
-        <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-neutral-50 dark:bg-(--hub-sunken) p-4 space-y-2.5">
+        <div className="panel-inset p-4 space-y-2.5">
           <div className="flex items-center justify-between text-xs">
             <span className="font-semibold text-strong">Dropout Criterion</span>
             <span className="font-bold text-strong">{sessionCriterionPercent}%</span>
@@ -86,10 +86,10 @@ export function SuccessiveRelearningHUD({
         </div>
 
         {/* Metric 2: Ebbinghaus Savings Metric */}
-        <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-neutral-50 dark:bg-(--hub-sunken) p-4 space-y-2.5">
+        <div className="panel-inset p-4 space-y-2.5">
           <div className="flex items-center justify-between text-xs">
             <span className="font-semibold text-strong">Ebbinghaus Savings</span>
-            <span className="font-bold text-indigo-600 dark:text-indigo-400 text-sm">
+            <span className="font-bold text-ac-text dark:text-indigo-400 text-sm">
               {isAcquisition ? 'Baseline' : `${ebbinghausSavingsPercent}%`}
             </span>
           </div>
@@ -103,7 +103,7 @@ export function SuccessiveRelearningHUD({
         </div>
 
         {/* Metric 3: Forgetting Decay Deceleration */}
-        <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-neutral-50 dark:bg-(--hub-sunken) p-4 space-y-2.5">
+        <div className="panel-inset p-4 space-y-2.5">
           <div className="flex items-center justify-between text-xs">
             <span className="font-semibold text-strong">Decay Constant (λ)</span>
             <span className="font-bold text-status-warning-text dark:text-status-warning-text">
@@ -120,7 +120,7 @@ export function SuccessiveRelearningHUD({
         </div>
 
         {/* Metric 4: Cohort Retention Confidence */}
-        <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-neutral-50 dark:bg-(--hub-sunken) p-4 space-y-2.5">
+        <div className="panel-inset p-4 space-y-2.5">
           <div className="flex items-center justify-between text-xs">
             <span className="font-semibold text-strong">Retention Probability</span>
             <span className="font-bold text-status-success-text dark:text-status-success-text text-sm">
@@ -138,7 +138,7 @@ export function SuccessiveRelearningHUD({
       </div>
 
       {/* Research Citation Callout */}
-      <div className="rounded-lg bg-indigo-50 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800/40 p-3 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-indigo-700 dark:text-indigo-300">
+      <div className="rounded-lg bg-indigo-50 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800/40 p-3 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-ac-text dark:text-indigo-300">
         <div>
           <strong>Rawson &amp; Dunlosky (2012):</strong> &ldquo;Successive relearning yields large
           and durable gains in retention when items are practiced to a criterion of 1–2 correct

@@ -45,7 +45,7 @@ interface WeaknessV2Data {
 function ReplacementCard({ cand }: { cand: LeechDecomposition['candidates'][number] }) {
   return (
     <div className="rounded-lg border border-indigo-100 bg-indigo-50/40 p-2.5 text-xs dark:border-indigo-950/60 dark:bg-indigo-950/20">
-      <div className="font-semibold text-indigo-700 dark:text-indigo-300">{cand.front}</div>
+      <div className="font-semibold text-ac-text dark:text-indigo-300">{cand.front}</div>
       <div className="mt-1 text-secondary">{cand.back}</div>
       <div className="mt-1.5 text-xs italic text-faint">{cand.rationale}</div>
     </div>
@@ -360,7 +360,7 @@ export default function WeaknessRadarPage() {
                       <div className="flex justify-end pt-1">
                         <Link
                           href={`/review?deckId=${topic.deckId}`}
-                          className="inline-flex items-center gap-1.5 text-xs font-medium text-indigo-600 hover:underline dark:text-indigo-400"
+                          className="inline-flex items-center gap-1.5 text-xs font-medium text-ac-text hover:underline dark:text-indigo-400"
                         >
                           Review Deck <ArrowRight className="h-3.5 w-3.5" />
                         </Link>
@@ -412,7 +412,7 @@ export default function WeaknessRadarPage() {
                                 cardId: leech.cardId,
                               })
                             }
-                            className="px-2 py-1 text-xs rounded-lg bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-800 hover:bg-indigo-100 transition"
+                            className="px-2 py-1 text-xs rounded-lg bg-indigo-50 dark:bg-indigo-950/40 text-ac-text dark:text-indigo-400 border border-indigo-200 dark:border-indigo-800 hover:bg-indigo-100 transition"
                             title="Generate 4-tier ladder"
                           >
                             <Sparkles className="h-3 w-3 inline mr-1" />
@@ -427,7 +427,7 @@ export default function WeaknessRadarPage() {
                                 cardId: leech.cardId,
                               })
                             }
-                            className="px-2 py-1 text-xs rounded-lg bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-800 hover:bg-indigo-100 transition"
+                            className="px-2 py-1 text-xs rounded-lg bg-indigo-50 dark:bg-indigo-950/40 text-ac-text dark:text-indigo-400 border border-indigo-200 dark:border-indigo-800 hover:bg-indigo-100 transition"
                             title="Create visual anchor sketch"
                           >
                             <Layers className="h-3 w-3 inline mr-1" />
@@ -457,7 +457,7 @@ export default function WeaknessRadarPage() {
                       <div className="rounded-lg bg-neutral-50 p-3 text-xs dark:bg-neutral-900/50">
                         <div className="font-semibold text-faint mb-1">Overloaded Leech:</div>
                         <div className="text-sm font-medium text-body">{leech.originalFront}</div>
-                        <div className="mt-1 border-t border-(--hub-border) pt-1 text-tertiary">
+                        <div className="mt-1 border-t border-(--glass-border) pt-1 text-tertiary">
                           {leech.originalBack}
                         </div>
                       </div>

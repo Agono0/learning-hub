@@ -81,6 +81,15 @@ describe('Tier 1: Terminal CLI Subsystem Execution', () => {
     expect(journalWrite.exitCode).toBe(0)
     expect(journalWrite.stdout).toContain('Journal entry saved')
 
+    const journalEmpty = await runCli(
+      ['journal', 'write', '--date', '2026-11-13'],
+      getActiveDbPath(),
+    )
+    expect(journalEmpty.exitCode).toBe(2)
+    expect(journalEmpty.stderr).toContain('Write something')
+    const journalNone = await runCli(['journal', 'show', '2026-11-13'], getActiveDbPath())
+    expect(journalNone.stdout).toContain('No journal entry found')
+
     const journalShow = await runCli(['journal', 'show', '2026-11-09'], getActiveDbPath())
     expect(journalShow.exitCode).toBe(0)
     expect(journalShow.stdout).toContain('Shipped Batch C1 CLI')

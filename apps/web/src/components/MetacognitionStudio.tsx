@@ -428,7 +428,7 @@ export function MetacognitionStudio({
                   step="0.05"
                   value={retrospectiveConfidence}
                   onChange={(e) => setRetrospectiveConfidence(parseFloat(e.target.value))}
-                  className="w-full accent-sky-500"
+                  className="w-full accent-(--ac-strong)"
                 />
                 <div className="flex justify-between text-[10px] text-tertiary">
                   <button
@@ -468,7 +468,7 @@ export function MetacognitionStudio({
 
             {/* STEP 4: Feedback & Epistemic Deconstruction */}
             {isPhaseFeedback && lastFeedback && (
-              <div className="mt-4 space-y-4 rounded-xl border border-neutral-200/80 dark:border-(--hub-border)/80 bg-white/80 dark:bg-(--hub-panel)/80 p-4">
+              <div className="panel-inset mt-4 space-y-4 p-4">
                 {/* Result Banner */}
                 <div
                   className={`flex items-center gap-3 rounded-lg p-3 text-xs font-medium ${
@@ -512,7 +512,7 @@ export function MetacognitionStudio({
                 </div>
 
                 {/* Counter-Evidence & Proof */}
-                <div className="space-y-1 rounded-lg border border-neutral-200/50 dark:border-(--hub-border)/50 bg-white/40 dark:bg-(--hub-panel)/40 p-3">
+                <div className="panel-inset space-y-1 p-3">
                   <div className="text-xs font-semibold text-ac-text">
                     Empirical Proof & Counter-Evidence:
                   </div>
@@ -530,7 +530,7 @@ export function MetacognitionStudio({
                     {currentProblem.subGoalChunking.map((step: string, idx: number) => (
                       <div
                         key={idx}
-                        className="flex items-start gap-2 rounded border border-neutral-200/40 dark:border-(--hub-border)/40 bg-white/50 dark:bg-(--hub-panel)/50 p-2 text-xs text-tertiary"
+                        className="panel-inset flex items-start gap-2 p-2 text-xs text-tertiary"
                       >
                         <span className="font-semibold text-ac-text shrink-0">{idx + 1}.</span>
                         <span>{step}</span>
@@ -580,10 +580,7 @@ export function MetacognitionStudio({
                 const isOverconfident = confPercent > accPercent
 
                 return (
-                  <div
-                    key={bin.label}
-                    className="rounded-lg border border-neutral-200/60 dark:border-(--hub-border)/60 bg-white/50 dark:bg-(--hub-panel)/50 p-3 space-y-2 text-xs"
-                  >
+                  <div key={bin.label} className="panel-inset p-3 space-y-2 text-xs">
                     <div className="flex items-center justify-between font-medium">
                       <span>{bin.label}</span>
                       <span className="text-tertiary">
@@ -632,7 +629,7 @@ export function MetacognitionStudio({
 
             {/* Murphy Decomposition Summary */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
-              <div className="rounded-lg border border-neutral-200/40 dark:border-(--hub-border)/40 bg-white/50 dark:bg-(--hub-panel)/50 p-3 text-xs">
+              <div className="panel-inset p-3 text-xs">
                 <span className="text-tertiary">Reliability (Error):</span>
                 <div className="text-sm font-bold text-strong mt-0.5">
                   {profile.murphyDecomposition.reliability.toFixed(3)}
@@ -640,7 +637,7 @@ export function MetacognitionStudio({
                 <p className="text-[10px] text-tertiary mt-0.5">Lower is better (0 = ideal)</p>
               </div>
 
-              <div className="rounded-lg border border-neutral-200/40 dark:border-(--hub-border)/40 bg-white/50 dark:bg-(--hub-panel)/50 p-3 text-xs">
+              <div className="panel-inset p-3 text-xs">
                 <span className="text-tertiary">Resolution (Discrimination):</span>
                 <div className="text-sm font-bold text-strong mt-0.5">
                   {profile.murphyDecomposition.resolution.toFixed(3)}
@@ -648,7 +645,7 @@ export function MetacognitionStudio({
                 <p className="text-[10px] text-tertiary mt-0.5">Higher is better</p>
               </div>
 
-              <div className="rounded-lg border border-neutral-200/40 dark:border-(--hub-border)/40 bg-white/50 dark:bg-(--hub-panel)/50 p-3 text-xs">
+              <div className="panel-inset p-3 text-xs">
                 <span className="text-tertiary">Base Uncertainty:</span>
                 <div className="text-sm font-bold text-strong mt-0.5">
                   {profile.murphyDecomposition.uncertainty.toFixed(3)}
@@ -720,7 +717,7 @@ export function MetacognitionStudio({
 
                         <div className="text-tertiary italic">"{item.stem}"</div>
 
-                        <div className="rounded border border-neutral-200/40 dark:border-(--hub-border)/40 bg-white/50 dark:bg-(--hub-panel)/50 p-2 text-danger-text dark:text-danger-text">
+                        <div className="panel-inset p-2 text-danger-text dark:text-danger-text">
                           <span className="font-semibold">Intuitive Error Chosen: </span>
                           {selectedOpt?.text}
                         </div>
@@ -781,10 +778,7 @@ export function MetacognitionStudio({
             ) : (
               <div className="space-y-3">
                 {generatedCards.map((card) => (
-                  <div
-                    key={card.id}
-                    className="rounded-lg border border-neutral-200/60 dark:border-(--hub-border)/60 bg-white/60 dark:bg-(--hub-panel)/60 p-3.5 space-y-2 text-xs"
-                  >
+                  <div key={card.id} className="panel-inset p-3.5 space-y-2 text-xs">
                     <div className="flex items-center justify-between">
                       <div className="flex flex-wrap gap-1">
                         {card.tags.map((tag) => (
@@ -802,7 +796,7 @@ export function MetacognitionStudio({
                       <Markdown>{card.front}</Markdown>
                     </div>
 
-                    <div className="rounded border border-neutral-200/40 dark:border-(--hub-border)/40 bg-white/40 dark:bg-(--hub-panel)/40 p-2.5 text-tertiary leading-relaxed">
+                    <div className="panel-inset p-2.5 text-tertiary leading-relaxed">
                       <Markdown>{card.back}</Markdown>
                     </div>
                   </div>

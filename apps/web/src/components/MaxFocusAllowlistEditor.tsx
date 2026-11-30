@@ -221,7 +221,7 @@ export function MaxFocusAllowlistEditor() {
               {draft.domains.map((d) => (
                 <span
                   key={d}
-                  className="inline-flex items-center gap-1 rounded border border-(--hub-border) bg-(--hub-panel-2) px-2 py-0.5 text-xs text-secondary"
+                  className="inline-flex items-center gap-1 rounded border border-(--glass-border) bg-(--hub-panel-2) px-2 py-0.5 text-xs text-secondary"
                 >
                   {d}
                   <IconButton
@@ -260,7 +260,7 @@ export function MaxFocusAllowlistEditor() {
               {draft.apps.map((a) => (
                 <span
                   key={a}
-                  className="inline-flex items-center gap-1 rounded border border-(--hub-border) bg-(--hub-panel-2) px-2 py-0.5 text-xs text-secondary"
+                  className="inline-flex items-center gap-1 rounded border border-(--glass-border) bg-(--hub-panel-2) px-2 py-0.5 text-xs text-secondary"
                 >
                   {a}
                   <IconButton

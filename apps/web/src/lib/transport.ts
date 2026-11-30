@@ -478,6 +478,41 @@ export async function apiSend<T>(
 }
 
 /**
+ * POST a JSON body and report how many bytes of it have gone out (0 to 1),
+ * for a file upload that shows real progress. Only the browser's XHR exposes
+ * upload progress; the in-webview hub worker has no network leg to measure,
+ * so there `onProgress` gets 1 when the call finishes. Errors, status
+ * handling and the parsed result match {@link apiSend}.
+ */
+export async function apiSendWithProgress<T>(
+  path: string,
+  body: unknown,
+  onProgress: (fraction: number) => void,
+): Promise<T> {
+  if (usesHubWorker || typeof XMLHttpRequest === 'undefined') {
+    const result = await apiSend<T>(path, 'POST', body)
+    onProgress(1)
+    return result
+  }
+  const tunnel = await new Promise<HubTunnelResponse>((resolve, reject) => {
+    const xhr = new XMLHttpRequest()
+    xhr.open('POST', path)
+    xhr.setRequestHeader('content-type', 'application/json')
+    xhr.upload.onprogress = (e) => {
+      if (e.lengthComputable && e.total > 0) onProgress(Math.min(1, e.loaded / e.total))
+    }
+    xhr.onerror = () => reject(new Error('Network error'))
+    xhr.onabort = () => reject(new Error('Upload cancelled'))
+    xhr.onload = () => {
+      onProgress(1)
+      resolve({ status: xhr.status, headers: {}, bodyText: xhr.responseText })
+    }
+    xhr.send(JSON.stringify(body))
+  })
+  return expectJson<T>(tunnel)
+}
+
+/**
  * POST a FormData (multipart) — file uploads. In Tauri mode the form is
  * decomposed into protocol fields + transferred file bytes and rebuilt as a
  * FormData in the worker; the browser path hands the FormData to fetch

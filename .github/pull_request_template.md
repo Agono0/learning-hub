@@ -39,6 +39,7 @@ Closes #
 - [ ] E2E coverage added/updated (`tests/e2e/`) for new API/CLI/MCP surfaces
 - [ ] `npm run check` passes locally
 - [ ] `npm run lint` passes locally
+- [ ] UI changes use logical direction utilities (`ms-`/`me-`/`ps-`/`pe-`, `text-start`/`text-end`); `npm run check:direction` passes
 
 ## Docs
 

@@ -47,7 +47,7 @@ export default function DeliberatePracticePage() {
 
       {/* Scientific Foundation Overview Cards */}
       <div ref={evidenceRef} className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div className="rounded-xl border border-(--hub-border) bg-(--hub-panel-2) p-4">
+        <div className="rounded-xl border border-(--glass-border) bg-(--hub-panel-2) p-4">
           <div className="flex items-center gap-2 font-bold text-xs text-status-info-text uppercase tracking-wider">
             <Crosshair className="h-4 w-4" />
             <span>Targeted Deficit Drills</span>
@@ -59,7 +59,7 @@ export default function DeliberatePracticePage() {
           </p>
         </div>
 
-        <div className="rounded-xl border border-(--hub-border) bg-(--hub-panel-2) p-4">
+        <div className="rounded-xl border border-(--glass-border) bg-(--hub-panel-2) p-4">
           <div className="flex items-center gap-2 font-bold text-xs text-ac-text uppercase tracking-wider">
             <Brain className="h-4 w-4" />
             <span>Impasse-Driven Repair</span>
@@ -71,7 +71,7 @@ export default function DeliberatePracticePage() {
           </p>
         </div>
 
-        <div className="rounded-xl border border-(--hub-border) bg-(--hub-panel-2) p-4">
+        <div className="rounded-xl border border-(--glass-border) bg-(--hub-panel-2) p-4">
           <div className="flex items-center gap-2 font-bold text-xs text-status-success-text uppercase tracking-wider">
             <ShieldAlert className="h-4 w-4" />
             <span>Error Management Training</span>

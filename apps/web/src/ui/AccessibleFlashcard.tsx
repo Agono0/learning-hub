@@ -144,7 +144,7 @@ export function AccessibleFlashcard({
           <div className="py-8 text-lg font-medium text-strong">{front}</div>
 
           {hint && !isFlipped && (
-            <div className="mt-4 rounded-lg bg-neutral-50 p-3 text-xs text-secondary dark:bg-(--hub-panel-2)">
+            <div className="panel-inset mt-4 p-3 text-xs text-secondary">
               <span className="font-semibold text-tertiary mr-1">Hint:</span>
               {hint}
             </div>

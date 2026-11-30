@@ -12,8 +12,8 @@ import type { DashboardData } from '@/server/handlers/dashboard/route'
 
 /**
  * What the learner should do right now, chosen from data the dashboard already has, in this
- * order: due cards, then the most pressing agenda item, then an open loop, then a calm default.
- * One answer, one action: the rest of the page recedes.
+ * order: the most pressing agenda item (an exam inside its window outranks due cards), then an
+ * open loop, then a calm default. One answer, one action: the rest of the page recedes.
  */
 export function nextAction(d: DashboardData): {
   kind: 'review' | 'agenda' | 'loop' | 'start'
@@ -22,7 +22,8 @@ export function nextAction(d: DashboardData): {
   href: string
   cta: string
 } {
-  if (d.dueCount > 0) {
+  const item = [...(d.agenda ?? [])].sort((a, b) => a.priority - b.priority)[0]
+  if (item?.kind === 'review') {
     return {
       kind: 'review',
       title: `${d.dueCount} ${d.dueCount === 1 ? 'card is' : 'cards are'} ready to review`,
@@ -31,7 +32,6 @@ export function nextAction(d: DashboardData): {
       cta: d.dueCount === 1 ? 'Review 1 card' : `Review ${d.dueCount} cards`,
     }
   }
-  const item = [...(d.agenda ?? [])].sort((a, b) => a.priority - b.priority)[0]
   if (item) {
     return {
       kind: 'agenda',
@@ -73,7 +73,14 @@ function CountUp({ value }: { value: number }) {
 export function TodayHeroTile({ data: d }: { data: DashboardData }) {
   const a = nextAction(d)
   return (
-    <BentoTile hero size="lg" tall aria-labelledby="today-next-title" className="flex flex-col">
+    <BentoTile
+      hero
+      size="lg"
+      tall
+      aura="liquid"
+      aria-labelledby="today-next-title"
+      className="flex flex-col"
+    >
       <p className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-ac-text">
         <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
         Up next
@@ -106,7 +113,7 @@ export function TodayStatTiles({ data: d }: { data: DashboardData }) {
   const focusGoal = Math.min(1, d.focusMinutesToday / FOCUS_TARGET_MINUTES)
   return (
     <>
-      <BentoTile size="stat" eyebrow="Streak" aria-label="Streak">
+      <BentoTile size="stat" eyebrow="Streak" aria-label="Streak" aura="wave">
         <div className="flex items-end gap-2">
           <Flame className="mb-1 h-6 w-6 text-status-warning-text" aria-hidden="true" />
           <span className="text-4xl font-bold leading-none text-strong">
@@ -124,7 +131,7 @@ export function TodayStatTiles({ data: d }: { data: DashboardData }) {
         </p>
       </BentoTile>
 
-      <BentoTile size="stat" eyebrow={`Level ${level}`} aria-label="Level progress">
+      <BentoTile size="stat" eyebrow={`Level ${level}`} aria-label="Level progress" aura="capsule">
         <div className="flex items-end gap-2">
           <span className="text-4xl font-bold leading-none text-strong">
             <CountUp value={d.xpToday} />
@@ -137,7 +144,7 @@ export function TodayStatTiles({ data: d }: { data: DashboardData }) {
         </p>
       </BentoTile>
 
-      <BentoTile size="stat" eyebrow="Focus" aria-label="Focus today">
+      <BentoTile size="stat" eyebrow="Focus" aria-label="Focus today" aura="cone">
         <div className="flex items-center gap-3">
           <ProgressRing value={focusGoal} size={56} label="Focus goal" />
           <div>

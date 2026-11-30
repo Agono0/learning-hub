@@ -1,0 +1,87 @@
+'use client'
+
+/**
+ * Immersive scene route (AMB-002.1). Shows the current scene full-viewport;
+ * the switcher (installed scenes only, AMB-046) sits behind one control.
+ * The current scene id persists in localStorage until scene-session state
+ * lands with the focus-session slice (5e).
+ */
+
+import { useEffect, useState } from 'react'
+import { useRouter } from 'next/navigation'
+import { useQuery } from '@tanstack/react-query'
+import type { Scene } from '@learning-hub/core'
+import { apiGet } from '@/lib/transport'
+import { SceneScreen } from '@/components/ambient/SceneScreen'
+import { SceneSwitcher } from '@/components/ambient/SceneSwitcher'
+import { useStoredSetting } from '@/lib/settings-store'
+
+const CURRENT_SCENE_KEY = 'ambient.current-scene'
+
+interface SceneRow {
+  id: string
+  name: string
+  document: Scene
+  builtIn: boolean
+}
+
+export default function ScenePage() {
+  const router = useRouter()
+  const [current, setCurrent] = useState<Scene | null>(null)
+  const [switching, setSwitching] = useState(false)
+  // Privacy gate (AMB-046): network backgrounds only load when the user
+  // has explicitly enabled online scenes in settings.
+  const onlineScenesEnabled = useStoredSetting<boolean>('ambient.online-scenes')
+
+  const list = useQuery({
+    queryKey: ['scenes'],
+    queryFn: () => apiGet<{ scenes: SceneRow[] }>('/api/scenes'),
+  })
+  const scenes = list.data?.scenes ?? []
+
+  // Restore the last scene (or fall back to the first installed one).
+  useEffect(() => {
+    if (current || scenes.length === 0) return
+    const savedId = window.localStorage.getItem(CURRENT_SCENE_KEY)
+    const saved = scenes.find((row) => row.id === savedId) ?? scenes[0]
+    if (saved) setCurrent(saved.document)
+  }, [scenes, current])
+
+  const select = (scene: Scene) => {
+    setCurrent(scene)
+    window.localStorage.setItem(CURRENT_SCENE_KEY, scene.id)
+    setSwitching(false)
+  }
+
+  if (!current) {
+    return (
+      <div className="mx-auto max-w-2xl p-6">
+        <h1 className="mb-4 text-lg font-semibold">Choose a scene</h1>
+        <SceneSwitcher onSelect={select} />
+      </div>
+    )
+  }
+
+  return (
+    <>
+      <SceneScreen
+        scene={current}
+        onlineScenesEnabled={onlineScenesEnabled}
+        onExit={() => router.push('/focus')}
+      />
+      {/* One switch control; the list itself shows installed scenes only. */}
+      <button
+        type="button"
+        onClick={() => setSwitching((s) => !s)}
+        className="fixed right-4 top-4 z-[60] rounded-full bg-black/50 px-4 py-2 text-xs font-medium text-white/90 backdrop-blur hover:bg-black/70"
+      >
+        Scenes
+      </button>
+      {switching && (
+        <div className="fixed inset-x-4 top-16 z-[60] mx-auto max-w-2xl rounded-2xl bg-white/90 p-4 shadow-xl backdrop-blur dark:bg-neutral-900/90">
+          <SceneSwitcher currentId={current.id} onSelect={select} />
+        </div>
+      )}
+    </>
+  )
+}

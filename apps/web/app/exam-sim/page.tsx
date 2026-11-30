@@ -513,7 +513,7 @@ export default function ExamSimulatorPage() {
                   onClick={() => setCurrentIndex(idx)}
                   className={`h-8 w-8 min-h-[36px] min-w-[36px] rounded text-xs font-medium transition-colors ${
                     isCur
-                      ? 'ring-2 ring-indigo-500 font-bold bg-indigo-50 text-indigo-700 dark:bg-indigo-950/80 dark:text-indigo-300'
+                      ? 'ring-2 ring-indigo-500 font-bold bg-indigo-50 text-ac-text dark:bg-indigo-950/80 dark:text-indigo-300'
                       : isFlg
                         ? 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-status-warning-text'
                         : hasAns
@@ -559,7 +559,7 @@ export default function ExamSimulatorPage() {
         {/* Current Question Body */}
         <Panel className="p-6 space-y-4">
           <div className="flex items-center justify-between border-b border-neutral-100 pb-2 dark:border-(--hub-border)">
-            <span className="inline-flex items-center rounded-full bg-indigo-50 px-2 py-0.5 text-xs font-semibold uppercase tracking-wider text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">
+            <span className="inline-flex items-center rounded-full bg-indigo-50 px-2 py-0.5 text-xs font-semibold uppercase tracking-wider text-ac-text dark:bg-indigo-950/60 dark:text-indigo-300">
               Bloom Level: {currentQuestion.bloomLevel}
             </span>
 
@@ -802,7 +802,7 @@ export default function ExamSimulatorPage() {
                     <div className="pt-1">
                       <Link
                         href={`/voice-tutor?topic=${encodeURIComponent(res.prompt)}&cardId=${res.cardId}`}
-                        className="inline-flex items-center gap-1 text-xs font-medium text-indigo-600 hover:underline dark:text-indigo-400"
+                        className="inline-flex items-center gap-1 text-xs font-medium text-ac-text hover:underline dark:text-indigo-400"
                       >
                         <Mic className="h-3 w-3" /> Drill with Socratic Voice Tutor
                       </Link>

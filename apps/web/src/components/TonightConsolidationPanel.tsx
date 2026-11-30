@@ -86,7 +86,7 @@ const STAGE_LABELS: Record<HypnogramSegment['stage'], string> = {
 
 const TIER_TONE: Record<'optimal' | 'moderate' | 'marginal', string> = {
   optimal: 'text-status-success-text dark:text-status-success-text',
-  moderate: 'text-indigo-600 dark:text-indigo-400',
+  moderate: 'text-ac-text dark:text-indigo-400',
   marginal: 'text-tertiary',
 }
 
@@ -198,7 +198,7 @@ export function TonightConsolidationPanel({ className }: TonightConsolidationPan
               step={1}
               value={maxAcousticDba}
               onChange={(e) => setMaxAcousticDba(Number(e.target.value))}
-              className="w-full accent-emerald-500"
+              className="w-full accent-(--ac-strong)"
               aria-label="Maximum acoustic dBa"
             />
           </label>

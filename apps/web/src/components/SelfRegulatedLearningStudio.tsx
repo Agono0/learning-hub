@@ -275,7 +275,7 @@ export function SelfRegulatedLearningStudio() {
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-neutral-200/80 dark:border-(--hub-border)/80 pb-4">
         <div>
           <h2 className="text-xl font-bold tracking-tight text-strong flex items-center gap-2">
-            <Target className="h-6 w-6 text-indigo-600 dark:text-indigo-400" />
+            <Target className="h-6 w-6 text-ac-text dark:text-indigo-400" />
             Self-Regulated Learning &amp; Metacognitive Matrix Studio
           </h2>
           <p className="text-xs text-secondary mt-0.5">
@@ -329,7 +329,7 @@ export function SelfRegulatedLearningStudio() {
           onClick={() => setActiveTab('forethought')}
           className={`flex items-center gap-2 px-4 py-2.5 border-b-2 transition-colors ${
             activeTab === 'forethought'
-              ? 'border-indigo-600 dark:border-indigo-400 text-indigo-600 dark:text-indigo-400 font-semibold'
+              ? 'border-indigo-600 dark:border-indigo-400 text-ac-text dark:text-indigo-400 font-semibold'
               : 'border-transparent text-secondary hover:text-strong'
           }`}
         >
@@ -342,7 +342,7 @@ export function SelfRegulatedLearningStudio() {
           onClick={() => setActiveTab('performance')}
           className={`flex items-center gap-2 px-4 py-2.5 border-b-2 transition-colors ${
             activeTab === 'performance'
-              ? 'border-indigo-600 dark:border-indigo-400 text-indigo-600 dark:text-indigo-400 font-semibold'
+              ? 'border-indigo-600 dark:border-indigo-400 text-ac-text dark:text-indigo-400 font-semibold'
               : 'border-transparent text-secondary hover:text-strong'
           }`}
         >
@@ -356,7 +356,7 @@ export function SelfRegulatedLearningStudio() {
           onClick={() => setActiveTab('reflection')}
           className={`flex items-center gap-2 px-4 py-2.5 border-b-2 transition-colors ${
             activeTab === 'reflection'
-              ? 'border-indigo-600 dark:border-indigo-400 text-indigo-600 dark:text-indigo-400 font-semibold'
+              ? 'border-indigo-600 dark:border-indigo-400 text-ac-text dark:text-indigo-400 font-semibold'
               : 'border-transparent text-secondary hover:text-strong'
           }`}
         >
@@ -369,7 +369,7 @@ export function SelfRegulatedLearningStudio() {
           onClick={() => setActiveTab('deck')}
           className={`flex items-center gap-2 px-4 py-2.5 border-b-2 transition-colors ${
             activeTab === 'deck'
-              ? 'border-indigo-600 dark:border-indigo-400 text-indigo-600 dark:text-indigo-400 font-semibold'
+              ? 'border-indigo-600 dark:border-indigo-400 text-ac-text dark:text-indigo-400 font-semibold'
               : 'border-transparent text-secondary hover:text-strong'
           }`}
         >
@@ -384,7 +384,7 @@ export function SelfRegulatedLearningStudio() {
           <Panel className="p-5 space-y-4">
             <div className="flex items-center justify-between border-b border-neutral-200/80 dark:border-(--hub-border)/80 pb-3">
               <div className="space-y-0.5">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-ac-text dark:text-indigo-400">
                   Zimmerman Phase 1: Forethought &amp; Motivation
                 </span>
                 <h3 className="text-base font-bold text-strong">{challenge.title}</h3>
@@ -393,7 +393,7 @@ export function SelfRegulatedLearningStudio() {
             </div>
 
             {/* Task Description */}
-            <div className="rounded-xl border border-neutral-200/80 dark:border-(--hub-border)/80 bg-neutral-50 dark:bg-(--hub-panel-2) p-4 space-y-1.5 text-xs">
+            <div className="panel-inset p-4 space-y-1.5 text-xs">
               <span className="font-semibold text-strong flex items-center gap-1.5">
                 <Sparkles className="h-4 w-4 text-status-warning-text" />
                 Target Task Scope:
@@ -471,33 +471,33 @@ export function SelfRegulatedLearningStudio() {
             {/* Winne & Hadwin (1998) COPES Decomposition */}
             <div className="space-y-2 text-xs">
               <span className="font-bold text-strong flex items-center gap-1.5">
-                <Compass className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+                <Compass className="h-4 w-4 text-ac-text dark:text-indigo-400" />
                 3. Winne &amp; Hadwin COPES Task Decomposition:
               </span>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-[11px]">
-                <div className="rounded-lg bg-neutral-50 dark:bg-(--hub-panel-2) p-3 border border-neutral-200/60 dark:border-(--hub-border)/60 space-y-1">
+                <div className="panel-inset p-3 space-y-1">
                   <strong className="text-strong block">C — Task Conditions:</strong>
                   <p className="text-secondary leading-relaxed">
                     {challenge.defaultCopes.conditions}
                   </p>
                 </div>
 
-                <div className="rounded-lg bg-neutral-50 dark:bg-(--hub-panel-2) p-3 border border-neutral-200/60 dark:border-(--hub-border)/60 space-y-1">
+                <div className="panel-inset p-3 space-y-1">
                   <strong className="text-strong block">O — Cognitive Operations:</strong>
                   <p className="text-secondary leading-relaxed">
                     {challenge.defaultCopes.operations}
                   </p>
                 </div>
 
-                <div className="rounded-lg bg-neutral-50 dark:bg-(--hub-panel-2) p-3 border border-neutral-200/60 dark:border-(--hub-border)/60 space-y-1">
+                <div className="panel-inset p-3 space-y-1">
                   <strong className="text-strong block">P — Observable Products:</strong>
                   <p className="text-secondary leading-relaxed">
                     {challenge.defaultCopes.products}
                   </p>
                 </div>
 
-                <div className="rounded-lg bg-neutral-50 dark:bg-(--hub-panel-2) p-3 border border-neutral-200/60 dark:border-(--hub-border)/60 space-y-1">
+                <div className="panel-inset p-3 space-y-1">
                   <strong className="text-strong block">S — Evaluation Standards:</strong>
                   <p className="text-secondary leading-relaxed">
                     {challenge.defaultCopes.standards}
@@ -508,7 +508,7 @@ export function SelfRegulatedLearningStudio() {
 
             {/* Expert Forethought Heuristic Callout */}
             <div className="rounded-xl border border-indigo-500/30 bg-indigo-500/5 p-4 text-xs space-y-1">
-              <span className="font-bold text-indigo-600 dark:text-indigo-400 flex items-center gap-1.5">
+              <span className="font-bold text-ac-text dark:text-indigo-400 flex items-center gap-1.5">
                 <Sparkles className="h-4 w-4" />
                 Expert Forethought Heuristic:
               </span>
@@ -596,7 +596,7 @@ export function SelfRegulatedLearningStudio() {
                     </div>
 
                     {/* Targeted Friction Description */}
-                    <div className="rounded-lg bg-neutral-50 dark:bg-(--hub-panel-2) p-3 text-secondary leading-relaxed border border-neutral-200/60 dark:border-(--hub-border)/60">
+                    <div className="panel-inset p-3 text-secondary leading-relaxed">
                       <strong className="text-strong block pb-0.5">
                         Targeted Friction Obstacle:
                       </strong>
@@ -606,7 +606,7 @@ export function SelfRegulatedLearningStudio() {
                     {/* Volitional Tactic & Self-Instruction */}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-[11px]">
                       <div className="rounded-lg bg-indigo-500/10 p-3 border border-indigo-500/20 space-y-1">
-                        <strong className="text-indigo-600 dark:text-indigo-400 block">
+                        <strong className="text-ac-text dark:text-indigo-400 block">
                           Volitional Intervention Tactic:
                         </strong>
                         <p className="text-secondary leading-relaxed">{cp.volitionalTactic}</p>
@@ -670,7 +670,7 @@ export function SelfRegulatedLearningStudio() {
             </div>
 
             {/* Self-Evaluation against Standards */}
-            <div className="rounded-xl border border-neutral-200/80 dark:border-(--hub-border)/80 bg-neutral-50 dark:bg-(--hub-panel-2) p-4 space-y-3 text-xs">
+            <div className="panel-inset p-4 space-y-3 text-xs">
               <div className="flex items-center justify-between">
                 <span className="font-bold text-strong flex items-center gap-1.5">
                   <CheckCircle2 className="h-4 w-4 text-status-success-text" />
@@ -724,7 +724,7 @@ export function SelfRegulatedLearningStudio() {
                     >
                       <div className="flex items-center justify-between pb-1.5">
                         <div className="flex items-center gap-2">
-                          <Shield className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+                          <Shield className="h-4 w-4 text-ac-text dark:text-indigo-400" />
                           <span className="font-bold text-strong">{attr.name}</span>
                         </div>
 
@@ -784,7 +784,7 @@ export function SelfRegulatedLearningStudio() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-neutral-200/80 dark:border-(--hub-border)/80 pb-4">
             <div>
               <h3 className="text-sm font-bold text-strong flex items-center gap-1.5">
-                <Layers className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+                <Layers className="h-4 w-4 text-ac-text dark:text-indigo-400" />
                 FSRS-6 Regulatory Flashcards ({exportedCards.length} Cards)
               </h3>
               <p className="text-xs text-secondary">
@@ -811,13 +811,13 @@ export function SelfRegulatedLearningStudio() {
 
                 <div className="space-y-1">
                   <span className="font-semibold text-strong">Regulatory Cycle Prompt:</span>
-                  <p className="text-secondary bg-neutral-50 dark:bg-(--hub-panel-2) p-2.5 rounded border border-neutral-200/60 dark:border-(--hub-border)/60 whitespace-pre-line font-mono text-[11px]">
+                  <p className="panel-inset text-secondary p-2.5 whitespace-pre-line font-mono text-[11px]">
                     {card.forethoughtPrompt}
                   </p>
                 </div>
 
                 <div className="space-y-1">
-                  <span className="font-semibold text-indigo-600 dark:text-indigo-400">
+                  <span className="font-semibold text-ac-text dark:text-indigo-400">
                     Volitional Tactic Rule:
                   </span>
                   <p className="text-strong italic bg-indigo-500/5 p-2 rounded border border-indigo-500/20">

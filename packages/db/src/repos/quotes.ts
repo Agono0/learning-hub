@@ -6,7 +6,8 @@ import { desc, eq } from 'drizzle-orm'
 import { dailyQuote, dayKey, type QuoteLike } from '@learning-hub/core'
 import { pendingTombstone } from '../sync'
 import { getDb, type LearningHubDB } from '../index'
-import { quotes } from '../schema'
+import { goals, goalsQuotes, quotes } from '../schema'
+import { withTransaction } from '../transaction'
 
 export type QuoteRow = typeof quotes.$inferSelect
 export type { QuoteLike }
@@ -69,7 +70,9 @@ export function getQuote(id: number, opts: { db?: LearningHubDB } = {}): QuoteRo
 }
 
 /**
- * Select a deterministic daily quote based on the client date.
+ * Select a deterministic daily quote based on the client date. `filtered` is true only when a
+ * tag or search was requested and matched something; with no match the pick falls back to the
+ * whole library and `filtered` is false.
  */
 export function getDailyQuote(
   opts: {
@@ -78,23 +81,26 @@ export function getDailyQuote(
     search?: string | null
     db?: LearningHubDB
   } = {},
-): { quote: QuoteRow | null; date: string } {
+): { quote: QuoteRow | null; date: string; filtered: boolean } {
   const db = opts.db ?? getDb()
   const date = opts.date ?? dayKey(new Date())
+  const requested = Boolean(opts.tag?.trim() || opts.search?.trim())
   const { quotes: filtered, total } = listQuotes({
     tag: opts.tag,
     search: opts.search,
     db,
   })
 
-  const allRows = total > 0 ? (filtered.length > 0 ? filtered : listQuotes({ db }).quotes) : []
-  if (allRows.length === 0) return { quote: null, date }
+  if (total === 0) return { quote: null, date, filtered: false }
+  const matched = requested && filtered.length > 0
+  const pool = filtered.length > 0 ? filtered : listQuotes({ db }).quotes
+  if (pool.length === 0) return { quote: null, date, filtered: false }
 
   try {
-    const selected = dailyQuote(allRows, date)
-    return { quote: (selected as QuoteRow) ?? null, date }
+    const selected = dailyQuote(pool, date)
+    return { quote: (selected as QuoteRow) ?? null, date, filtered: matched }
   } catch {
-    return { quote: null, date }
+    return { quote: null, date, filtered: false }
   }
 }
 
@@ -157,13 +163,17 @@ export function updateQuote(
 }
 
 /**
- * Delete a quote by id.
+ * Delete a quote by id. In the same transaction it removes the quote's goal pins and clears
+ * `goals.quote_id` on any goal that featured it, so no goal points at a missing quote.
  */
 export function deleteQuote(id: number, opts: { db?: LearningHubDB } = {}): boolean {
-  const db = opts.db ?? getDb()
   const commit = pendingTombstone('quotes', id, Boolean(opts.db))
-  const res = db.delete(quotes).where(eq(quotes.id, id)).run()
-  const ok = (res.changes ?? 0) > 0
+  const ok = withTransaction((tx) => {
+    tx.delete(goalsQuotes).where(eq(goalsQuotes.quoteId, id)).run()
+    tx.update(goals).set({ quoteId: null }).where(eq(goals.quoteId, id)).run()
+    const res = tx.delete(quotes).where(eq(quotes.id, id)).run()
+    return (res.changes ?? 0) > 0
+  }, opts.db)
   if (ok) commit()
   return ok
 }

@@ -1,6 +1,7 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
+import { useSearchParams } from 'next/navigation'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Bot, Calendar, PenLine, Sparkles } from 'lucide-react'
 import { dayKey } from '@learning-hub/core/src/streaks'
@@ -10,6 +11,8 @@ import { PageHeader } from '@/ui'
 import { ClayIn } from '@/lib/motion'
 import { MetacognitiveJournalStudio } from '@/components/MetacognitiveJournalStudio'
 import { KeyMetricRow } from '@/components/ui/key-metric-row'
+import { JournalHistoryPanel } from '@/components/journal/JournalHistoryPanel'
+import { StudyLogPanel } from '@/components/journal/StudyLogPanel'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 
 interface JournalEntry {
@@ -46,7 +49,24 @@ function mondayOf(d: Date, tzOffsetMinutes = 0): string {
   return dayKey(new Date(dt.getTime() - ((dt.getUTCDay() + 6) % 7) * 86_400_000), tzOffsetMinutes)
 }
 
+const VIEW_MODES = ['metacognitive', 'daily', 'weekly', 'history', 'log'] as const
+type ViewMode = (typeof VIEW_MODES)[number]
+
+/** ?tab=daily|weekly|history|log|metacognitive picks the opening view; anything else is the default. */
+function viewFromTab(tab: string | null): ViewMode {
+  return VIEW_MODES.find((m) => m === tab) ?? 'metacognitive'
+}
+
+/** useSearchParams needs a Suspense boundary in the static (Tauri) export. */
 export default function JournalPage() {
+  return (
+    <Suspense fallback={null}>
+      <JournalPageInner />
+    </Suspense>
+  )
+}
+
+function JournalPageInner() {
   const qc = useQueryClient()
   const { data: aiStatus } = useAiStatus()
   const manual = aiStatus?.configured === false
@@ -60,8 +80,10 @@ export default function JournalPage() {
   const [gratitude, setGratitude] = useState('')
   const [worryDump, setWorryDump] = useState('')
   const [savedMsg, setSavedMsg] = useState<string | null>(null)
+  const [saveFailed, setSaveFailed] = useState(false)
   const [aiResult, setAiResult] = useState<{ ok: boolean; text: string } | null>(null)
-  const [viewMode, setViewMode] = useState<'metacognitive' | 'daily' | 'weekly'>('metacognitive')
+  const searchParams = useSearchParams()
+  const [viewMode, setViewMode] = useState<ViewMode>(() => viewFromTab(searchParams.get('tab')))
 
   const entryQ = useQuery({
     queryKey: ['journal', 'range', weekStart, today],
@@ -99,9 +121,15 @@ export default function JournalPage() {
         tzOffset: tz,
       }),
     onSuccess: (res) => {
+      setSaveFailed(false)
       setSavedMsg(res.created ? `Saved · +${res.xpAwarded} XP` : 'Updated')
       setTimeout(() => setSavedMsg(null), 3000)
       void qc.invalidateQueries({ queryKey: ['journal'] })
+    },
+    onError: (err) => {
+      setSaveFailed(true)
+      setSavedMsg(err instanceof Error && err.message ? err.message : 'Could not save. Try again.')
+      setTimeout(() => setSavedMsg(null), 3000)
     },
   })
 
@@ -149,13 +177,13 @@ export default function JournalPage() {
       />
 
       {/* View Mode Switcher */}
-      <div ref={switcherRef} className="flex gap-2 border-b border-(--hub-border) pb-3">
+      <div ref={switcherRef} className="flex flex-wrap gap-2 border-b border-(--glass-border) pb-3">
         <button
           type="button"
           onClick={() => setViewMode('metacognitive')}
           className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition-colors [@media(pointer:coarse)]:min-h-11 ${
             viewMode === 'metacognitive'
-              ? 'bg-hub-accent/10 text-hub-accent ring-2 ring-(--ac-strong)'
+              ? 'bg-hub-accent/10 text-ac-text ring-2 ring-(--ac-strong)'
               : 'text-tertiary hover:bg-hub-accent/5 hover:text-body'
           }`}
         >
@@ -168,7 +196,7 @@ export default function JournalPage() {
           onClick={() => setViewMode('daily')}
           className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition-colors [@media(pointer:coarse)]:min-h-11 ${
             viewMode === 'daily'
-              ? 'bg-hub-accent/10 text-hub-accent ring-2 ring-(--ac-strong)'
+              ? 'bg-hub-accent/10 text-ac-text ring-2 ring-(--ac-strong)'
               : 'text-tertiary hover:bg-hub-accent/5 hover:text-body'
           }`}
         >
@@ -181,16 +209,34 @@ export default function JournalPage() {
           onClick={() => setViewMode('weekly')}
           className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition-colors [@media(pointer:coarse)]:min-h-11 ${
             viewMode === 'weekly'
-              ? 'bg-hub-accent/10 text-hub-accent ring-2 ring-(--ac-strong)'
+              ? 'bg-hub-accent/10 text-ac-text ring-2 ring-(--ac-strong)'
               : 'text-tertiary hover:bg-hub-accent/5 hover:text-body'
           }`}
         >
           <Calendar className="h-4 w-4" />
           <span>Weekly Retrospective</span>
         </button>
+        <button
+          type="button"
+          className={`rounded-xl px-4 py-2 text-xs font-semibold [@media(pointer:coarse)]:min-h-11 ${viewMode === 'history' ? 'bg-hub-accent/10 text-ac-text ring-2 ring-(--ac-strong)' : 'text-tertiary hover:bg-hub-accent/5'}`}
+          onClick={() => setViewMode('history')}
+        >
+          History
+        </button>
+        <button
+          type="button"
+          className={`rounded-xl px-4 py-2 text-xs font-semibold [@media(pointer:coarse)]:min-h-11 ${viewMode === 'log' ? 'bg-hub-accent/10 text-ac-text ring-2 ring-(--ac-strong)' : 'text-tertiary hover:bg-hub-accent/5'}`}
+          onClick={() => setViewMode('log')}
+        >
+          Study log
+        </button>
       </div>
 
-      {viewMode === 'metacognitive' ? (
+      {viewMode === 'log' ? (
+        <StudyLogPanel />
+      ) : viewMode === 'history' ? (
+        <JournalHistoryPanel />
+      ) : viewMode === 'metacognitive' ? (
         <MetacognitiveJournalStudio
           weeklyStats={{
             totalReviews: weekly.data?.totals.reviews ?? 0,
@@ -228,7 +274,12 @@ export default function JournalPage() {
           <div className="flex items-center justify-between">
             <p className="label">{today}</p>
             {savedMsg && (
-              <span className="celebrate text-xs text-status-success-text">{savedMsg}</span>
+              <span
+                role={saveFailed ? 'alert' : 'status'}
+                className={`text-xs ${saveFailed ? 'text-status-warning-text' : 'celebrate text-status-success-text'}`}
+              >
+                {savedMsg}
+              </span>
             )}
           </div>
 
@@ -284,7 +335,7 @@ export default function JournalPage() {
 
           {aiResult && (
             <div
-              className={`rounded-lg border p-3 text-sm ${aiResult.ok ? 'border-indigo-500/40 bg-indigo-500/10 text-hub-accent' : 'border-amber-500/40 bg-amber-500/5 text-status-warning-text'}`}
+              className={`rounded-lg border p-3 text-sm ${aiResult.ok ? 'border-indigo-500/40 bg-indigo-500/10 text-ac-text' : 'border-amber-500/40 bg-amber-500/5 text-status-warning-text'}`}
             >
               <Sparkles className="mr-2 inline h-4 w-4" />
               {aiResult.text}

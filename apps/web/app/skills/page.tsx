@@ -54,7 +54,7 @@ export default function SkillsStudioPage() {
       <SkillsStudio />
 
       {/* Autonomous Engineering Foundations Card */}
-      <div className="rounded-2xl border border-(--hub-border) bg-(--hub-panel-2) p-6">
+      <div className="rounded-2xl border border-(--glass-border) bg-(--hub-panel-2) p-6">
         <div className="flex items-center gap-2.5 mb-3">
           <Sparkles className="h-5 w-5 text-indigo-400" />
           <h3 className="text-sm font-bold text-strong">

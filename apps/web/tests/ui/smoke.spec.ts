@@ -95,6 +95,20 @@ test('backup snapshot round-trips through Smart Merge restore', async ({ page, r
 
   const dialog = page.getByRole('heading', { name: 'Import backup snapshot' })
   await expect(dialog).toBeVisible()
-  await page.getByRole('button', { name: /Smart Merge/ }).click()
+  const inspectionResponse = page.waitForResponse((response) => {
+    const url = new URL(response.url())
+    return (
+      url.pathname === '/api/backup' &&
+      url.searchParams.get('action') === 'inspect' &&
+      response.request().method() === 'POST'
+    )
+  })
+  await page.getByRole('button', { name: 'Inspect backup', exact: true }).click()
+  const inspection = await inspectionResponse
+  expect(inspection.ok()).toBeTruthy()
+  expect((await inspection.json()).ok).toBe(true)
+  const merge = page.getByRole('button', { name: 'Smart Merge', exact: true })
+  await expect(merge).toBeEnabled()
+  await merge.click()
   await expect(dialog).toBeHidden({ timeout: 60_000 })
 })

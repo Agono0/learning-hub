@@ -37,7 +37,7 @@ export default function WorkloadStudioPage() {
           subtitle="Forecast 14 to 90-day review loads, smooth spike volumes with safe interval fuzzing, schedule rest days, and recover overdue backlogs gently."
           actions={
             <div className="flex items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-3 py-1 text-xs font-bold text-indigo-600 dark:text-indigo-300">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-3 py-1 text-xs font-bold text-ac-text dark:text-indigo-300">
                 <BarChart3 className="h-3.5 w-3.5 text-indigo-400" />
                 <span>90-Day Forecast</span>
               </span>
@@ -62,7 +62,7 @@ export default function WorkloadStudioPage() {
       {/* Spaced Repetition Scheduling Foundations — entrance beat 2 */}
       <ClayIn
         delayS={staggerDelay(2)}
-        className="rounded-2xl border border-(--hub-border) bg-(--hub-panel) p-6"
+        className="rounded-2xl border border-(--glass-border) bg-(--hub-panel) p-6"
       >
         <div className="flex items-center gap-2.5 mb-3">
           <Sparkles className="h-5 w-5 text-indigo-400" />

@@ -393,7 +393,7 @@ export function BreathingCoherenceStudio({
       </div>
 
       {/* Live Coherence & Autonomic Status Dock */}
-      <div className="relative z-10 grid gap-4 rounded-2xl border border-white/10 bg-white/5 p-4 sm:grid-cols-4">
+      <div className="panel relative z-10 grid gap-4 p-4 sm:grid-cols-4">
         <div className="space-y-1">
           <span className="text-[11px] font-semibold text-faint uppercase tracking-wider flex items-center gap-1">
             <Heart className="h-3.5 w-3.5 text-danger-text" /> Heart Rate

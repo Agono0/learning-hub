@@ -33,7 +33,7 @@ export default function CognitiveLoadPage() {
         subtitle="Decompose intrinsic and extraneous working memory chunks (Cowan 4-chunk capacity), monitor 2D instructional efficiency, calibrate Csikszentmihalyi flow channels, and modulate FSRS intervals in real-time."
         actions={
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-3 py-1 text-xs font-bold text-indigo-600 dark:text-indigo-400">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-3 py-1 text-xs font-bold text-ac-text dark:text-indigo-400">
               <Cpu className="h-3.5 w-3.5" />
               <span>Sweller Tripartite Load</span>
             </span>
@@ -57,14 +57,14 @@ export default function CognitiveLoadPage() {
       {/* Cognitive Science Foundations */}
       <Panel className="p-6 rounded-2xl border border-neutral-200 dark:border-(--hub-border) bg-neutral-50/50 dark:bg-(--hub-panel)/40 space-y-4">
         <div className="flex items-center gap-2.5">
-          <Sparkles className="h-5 w-5 text-indigo-500" />
+          <Sparkles className="h-5 w-5 text-ac-text" />
           <h3 className="text-sm font-bold text-strong">
             Cognitive Load Theory & Psychometric Foundations
           </h3>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5 text-xs text-secondary leading-relaxed">
-          <div className="space-y-1.5 p-3 rounded-lg bg-white dark:bg-(--hub-panel) border border-neutral-200 dark:border-(--hub-border)">
+          <div className="panel-inset space-y-1.5 p-3">
             <span className="font-semibold text-strong block">
               1. Sweller (1988, 2011) Tripartite Load
             </span>
@@ -76,7 +76,7 @@ export default function CognitiveLoadPage() {
             </p>
           </div>
 
-          <div className="space-y-1.5 p-3 rounded-lg bg-white dark:bg-(--hub-panel) border border-neutral-200 dark:border-(--hub-border)">
+          <div className="panel-inset space-y-1.5 p-3">
             <span className="font-semibold text-strong block">
               2. Paas &amp; Van Merriënboer (1993) 2D Efficiency
             </span>
@@ -88,7 +88,7 @@ export default function CognitiveLoadPage() {
             </p>
           </div>
 
-          <div className="space-y-1.5 p-3 rounded-lg bg-white dark:bg-(--hub-panel) border border-neutral-200 dark:border-(--hub-border)">
+          <div className="panel-inset space-y-1.5 p-3">
             <span className="font-semibold text-strong block">
               3. Pollock Isolated-Elements Scaffolding
             </span>

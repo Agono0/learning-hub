@@ -1,0 +1,494 @@
+/**
+ * Page history storage (bundle 6a). One snapshot row per stored version of a page body, in
+ * `page_snapshots`; restores are logged in `history_restores`. The pure rules (delta encoding,
+ * collapse, diff, retention) live in `@learning-hub/core/history`.
+ *
+ * Callers pass a handle that is already inside a transaction when they write. `updateStoredPage`
+ * (repos/pages.ts) calls `recordPageBodySnapshot` after it writes a Markdown save. Writers that do
+ * not go through it are NOT snapshotted: repos/database-transfer.ts, repos/database-markdown-import.ts,
+ * repos/page-note-bridge.ts and the block operations in repos/blocks.ts. A change that exposes block
+ * operations to a caller, or edits one of those writers, must hook versioning in the same change.
+ */
+import { and, asc, desc, eq } from 'drizzle-orm'
+import {
+  defaultRegistry,
+  exportMarkdown,
+  newBlockId,
+  parseBlock,
+  toBlockMap,
+} from '@learning-hub/core/blocks/index'
+import { PageError, type Page } from '@learning-hub/core/pages/index'
+import {
+  HistoryError,
+  MAX_NAME_CHARS,
+  MAX_PINS,
+  applySnapshot,
+  contentHash,
+  diffVersions,
+  documentOrder,
+  encodeSnapshot,
+  payloadChecksum,
+  planRetention,
+  shouldSnapshot,
+  type SnapshotPageProps,
+  type SnapshotPayload,
+  type SnapshotReason,
+  type StoredBlock,
+  type VersionDiff,
+} from '@learning-hub/core/history/index'
+import { getDb, type LearningHubDB } from '../index'
+import { historyRestores, pageSnapshots, workspacePages } from '../schema'
+import { withTransaction } from '../transaction'
+import { readPageBlocks } from './blocks'
+
+type Row = typeof pageSnapshots.$inferSelect
+
+export function snapshotProps(page: Page): SnapshotPageProps {
+  return {
+    title: page.title,
+    icon: page.icon,
+    cover: page.cover,
+    properties: page.properties,
+  }
+}
+
+function rowsOf(handle: LearningHubDB, pageId: string): Row[] {
+  return handle
+    .select()
+    .from(pageSnapshots)
+    .where(eq(pageSnapshots.pageId, pageId))
+    .orderBy(asc(pageSnapshots.version))
+    .all()
+}
+
+/**
+ * The state after every row, in version order. A row whose checksum or JSON is damaged, or a delta
+ * with no readable base, comes back null; the next full snapshot makes later rows readable again.
+ */
+function loadStates(rows: readonly Row[]): (Map<string, StoredBlock> | null)[] {
+  let state: Map<string, StoredBlock> | null = null
+  return rows.map((row) => {
+    try {
+      if (row.checksum !== payloadChecksum(row.blocksJson, row.removedIdsJson, row.propsJson))
+        throw new HistoryError('unreadable', 'Checksum mismatch')
+      const payload: SnapshotPayload = {
+        kind: row.kind,
+        blocks: JSON.parse(row.blocksJson) as StoredBlock[],
+        removedIds: JSON.parse(row.removedIdsJson) as string[],
+      }
+      state = applySnapshot(row.kind === 'full' ? null : state, payload)
+      return state
+    } catch {
+      state = null
+      return null
+    }
+  })
+}
+
+const asBlocks = (state: Map<string, StoredBlock> | null | undefined): StoredBlock[] | null =>
+  state ? documentOrder(state.values()) : null
+
+function writeRow(
+  handle: LearningHubDB,
+  input: {
+    id?: string
+    pageId: string
+    version: number
+    parentVersion: number | null
+    payload: SnapshotPayload
+    props: SnapshotPageProps
+    hash: string
+    reason: SnapshotReason
+    now: number
+  },
+) {
+  const blocksJson = JSON.stringify(input.payload.blocks)
+  const removedIdsJson = JSON.stringify(input.payload.removedIds)
+  const propsJson = JSON.stringify(input.props)
+  const values = {
+    parentVersion: input.parentVersion,
+    kind: input.payload.kind,
+    blocksJson,
+    removedIdsJson,
+    propsJson,
+    contentHash: input.hash,
+    checksum: payloadChecksum(blocksJson, removedIdsJson, propsJson),
+    bytes: blocksJson.length + removedIdsJson.length + propsJson.length,
+    reason: input.reason,
+    createdAt: input.now,
+  }
+  if (input.id) {
+    handle.update(pageSnapshots).set(values).where(eq(pageSnapshots.id, input.id)).run()
+    return
+  }
+  handle
+    .insert(pageSnapshots)
+    .values({ id: newBlockId(), pageId: input.pageId, version: input.version, ...values })
+    .run()
+}
+
+/**
+ * Rewrite the rows that follow a deleted row so every remaining chain still rebuilds the same
+ * content, then delete the rows the retention plan names.
+ */
+function applyRetention(handle: LearningHubDB, pageId: string, now: number) {
+  const rows = rowsOf(handle, pageId)
+  const doomed = new Set(
+    planRetention(
+      rows.map((r) => ({
+        version: r.version,
+        createdAt: r.createdAt,
+        pinned: r.pinned === 1,
+        reason: r.reason,
+      })),
+      now,
+    ),
+  )
+  if (doomed.size === 0) return
+  const states = loadStates(rows)
+  const kept = rows
+    .map((row, i) => ({ row, state: states[i] }))
+    .filter((x) => !doomed.has(x.row.version))
+  kept.forEach((entry, k) => {
+    const originalIndex = rows.indexOf(entry.row)
+    const before = k > 0 ? kept[k - 1] : null
+    const sameBase = (before?.row.version ?? null) === (rows[originalIndex - 1]?.version ?? null)
+    if (sameBase || entry.row.kind === 'full' || !entry.state) return
+    const payload = encodeSnapshot(
+      asBlocks(before?.state),
+      asBlocks(entry.state)!,
+      entry.row.version,
+    )
+    writeRow(handle, {
+      id: entry.row.id,
+      pageId,
+      version: entry.row.version,
+      parentVersion: before?.row.version ?? null,
+      payload,
+      props: JSON.parse(entry.row.propsJson) as SnapshotPageProps,
+      hash: entry.row.contentHash,
+      reason: entry.row.reason,
+      now: entry.row.createdAt,
+    })
+  })
+  for (const version of doomed)
+    handle
+      .delete(pageSnapshots)
+      .where(and(eq(pageSnapshots.pageId, pageId), eq(pageSnapshots.version, version)))
+      .run()
+}
+
+/**
+ * Record a Markdown save. `previous` is the body before the save and `blocks` the body after it
+ * (serialized blocks). The first change on a page also stores `previous` as a baseline version 1.
+ * Returns the version written, or null when the content did not change.
+ */
+export function recordPageBodySnapshot(
+  handle: LearningHubDB,
+  input: {
+    pageId: string
+    previous: StoredBlock[]
+    previousProps: SnapshotPageProps
+    blocks: StoredBlock[]
+    props: SnapshotPageProps
+    now: number
+    /** False keeps the latest snapshot even when it is recent (used before a restore). */
+    collapse?: boolean
+  },
+): number | null {
+  const hash = contentHash(input.blocks, input.props)
+  let rows = rowsOf(handle, input.pageId)
+  if (rows.length === 0) {
+    const previousHash = contentHash(input.previous, input.previousProps)
+    if (previousHash === hash) return null
+    writeRow(handle, {
+      pageId: input.pageId,
+      version: 1,
+      parentVersion: null,
+      payload: encodeSnapshot(null, input.previous, 1),
+      props: input.previousProps,
+      hash: previousHash,
+      reason: 'baseline',
+      now: input.now,
+    })
+    rows = rowsOf(handle, input.pageId)
+  }
+  const latest = rows[rows.length - 1]
+  const decision = shouldSnapshot({
+    latest: {
+      createdAt: latest.createdAt,
+      reason: latest.reason,
+      pinned: latest.pinned === 1,
+      contentHash: latest.contentHash,
+    },
+    now: input.now,
+    contentHash: hash,
+  })
+  if (decision === 'none') return null
+  const states = loadStates(rows)
+  const replace = decision === 'replace' && input.collapse !== false
+  const baseIndex = replace ? rows.length - 2 : rows.length - 1
+  const version = replace ? latest.version : latest.version + 1
+  writeRow(handle, {
+    id: replace ? latest.id : undefined,
+    pageId: input.pageId,
+    version,
+    parentVersion: rows[baseIndex]?.version ?? null,
+    payload: encodeSnapshot(asBlocks(states[baseIndex]), input.blocks, version),
+    props: input.props,
+    hash,
+    reason: 'save',
+    now: input.now,
+  })
+  applyRetention(handle, input.pageId, input.now)
+  return version
+}
+
+export interface HistoryVersion {
+  version: number
+  createdAt: number
+  reason: SnapshotReason
+  kind: 'full' | 'delta'
+  pinned: boolean
+  name: string | null
+  title: string
+  bytes: number
+  authorId: string
+}
+
+export interface ReadVersion {
+  /** The version that was read. It differs from `requested` when the requested one is damaged. */
+  version: number
+  requested: number
+  blocks: StoredBlock[]
+  props: SnapshotPageProps
+  reason: SnapshotReason
+  createdAt: number
+  pinned: boolean
+  name: string | null
+  notice?: string
+}
+
+function assertHistoryPage(handle: LearningHubDB, pageId: string, workspaceId: string) {
+  const page = handle
+    .select()
+    .from(workspacePages)
+    .where(and(eq(workspacePages.id, pageId), eq(workspacePages.workspaceId, workspaceId)))
+    .get()
+  if (!page) throw new PageError('not_found', 'Page is unavailable')
+  return page
+}
+
+/** Read one version. A damaged version falls back to the nearest earlier readable one, with a notice. */
+export function readHistoryVersion(
+  handle: LearningHubDB,
+  pageId: string,
+  version: number,
+): ReadVersion {
+  if (!Number.isSafeInteger(version) || version < 1)
+    throw new HistoryError('invalid_version', 'Version must be a positive integer')
+  const rows = rowsOf(handle, pageId)
+  const index = rows.findIndex((r) => r.version === version)
+  if (index < 0) throw new HistoryError('not_found', 'That version does not exist')
+  const states = loadStates(rows)
+  for (let i = index; i >= 0; i--) {
+    const state = states[i]
+    if (!state) continue
+    const row = rows[i]
+    return {
+      version: row.version,
+      requested: version,
+      blocks: documentOrder(state.values()),
+      props: JSON.parse(row.propsJson) as SnapshotPageProps,
+      reason: row.reason,
+      createdAt: row.createdAt,
+      pinned: row.pinned === 1,
+      name: row.name,
+      notice:
+        i === index
+          ? undefined
+          : `Version ${version} is damaged and could not be read. Showing version ${row.version}.`,
+    }
+  }
+  throw new HistoryError(
+    'unreadable',
+    `Version ${version} is damaged and no earlier version can be read`,
+  )
+}
+
+export function listStoredPageHistory(
+  pageId: string,
+  workspaceId: string,
+  db: LearningHubDB = getDb(),
+): { versions: HistoryVersion[] } {
+  assertHistoryPage(db, pageId, workspaceId)
+  const rows = db
+    .select()
+    .from(pageSnapshots)
+    .where(eq(pageSnapshots.pageId, pageId))
+    .orderBy(desc(pageSnapshots.version))
+    .all()
+  return {
+    versions: rows.map((r) => {
+      let title = ''
+      try {
+        title = String((JSON.parse(r.propsJson) as { title?: unknown }).title ?? '')
+      } catch {
+        title = ''
+      }
+      return {
+        version: r.version,
+        createdAt: r.createdAt,
+        reason: r.reason,
+        kind: r.kind,
+        pinned: r.pinned === 1,
+        name: r.name,
+        title,
+        bytes: r.bytes,
+        authorId: r.authorId,
+      }
+    }),
+  }
+}
+
+export function getStoredPageVersion(
+  pageId: string,
+  workspaceId: string,
+  version: number,
+  db: LearningHubDB = getDb(),
+) {
+  assertHistoryPage(db, pageId, workspaceId)
+  const read = readHistoryVersion(db, pageId, version)
+  let markdown = ''
+  let notice = read.notice
+  try {
+    markdown = exportMarkdown(
+      defaultRegistry,
+      toBlockMap(read.blocks.map((b) => parseBlock(defaultRegistry, b, pageId))),
+    )
+  } catch {
+    notice = notice ?? 'This version could not be rendered as text.'
+  }
+  return {
+    version: read.version,
+    requested: read.requested,
+    reason: read.reason,
+    createdAt: read.createdAt,
+    pinned: read.pinned,
+    name: read.name,
+    props: read.props,
+    markdown,
+    notice,
+  }
+}
+
+/** Compare two versions by block id. Without `to`, `from` is compared with the page body now. */
+export function diffStoredPageVersions(
+  pageId: string,
+  workspaceId: string,
+  from: number,
+  to: number | null,
+  db: LearningHubDB = getDb(),
+): { from: number; to: number | null; diff: VersionDiff; notice?: string } {
+  assertHistoryPage(db, pageId, workspaceId)
+  const older = readHistoryVersion(db, pageId, from)
+  const newer = to === null ? null : readHistoryVersion(db, pageId, to)
+  const current =
+    newer === null ? (readPageBlocks(pageId, db).map((b) => ({ ...b })) as StoredBlock[]) : null
+  return {
+    from: older.version,
+    to: newer ? newer.version : null,
+    diff: diffVersions(older.blocks, newer ? newer.blocks : current!),
+    notice: older.notice ?? newer?.notice,
+  }
+}
+
+export function pinStoredPageVersion(
+  pageId: string,
+  workspaceId: string,
+  version: number,
+  name: string | null,
+  db: LearningHubDB = getDb(),
+) {
+  return withTransaction((tx) => {
+    const handle = tx as unknown as LearningHubDB
+    assertHistoryPage(handle, pageId, workspaceId)
+    const clean = name === null ? null : name.trim()
+    if (clean !== null && clean.length > MAX_NAME_CHARS)
+      throw new HistoryError(
+        'invalid_name',
+        `A version name can have at most ${MAX_NAME_CHARS} characters`,
+      )
+    const rows = rowsOf(handle, pageId)
+    const row = rows.find((r) => r.version === version)
+    if (!row) throw new HistoryError('not_found', 'That version does not exist')
+    if (row.pinned !== 1 && rows.filter((r) => r.pinned === 1).length >= MAX_PINS)
+      throw new HistoryError('pin_limit', `A page can keep at most ${MAX_PINS} pinned versions`)
+    handle
+      .update(pageSnapshots)
+      .set({ pinned: 1, name: clean ? clean : null })
+      .where(eq(pageSnapshots.id, row.id))
+      .run()
+    return { version, pinned: true, name: clean ? clean : null }
+  }, db)
+}
+
+export function unpinStoredPageVersion(
+  pageId: string,
+  workspaceId: string,
+  version: number,
+  db: LearningHubDB = getDb(),
+) {
+  return withTransaction((tx) => {
+    const handle = tx as unknown as LearningHubDB
+    assertHistoryPage(handle, pageId, workspaceId)
+    const row = rowsOf(handle, pageId).find((r) => r.version === version)
+    if (!row) throw new HistoryError('not_found', 'That version does not exist')
+    handle
+      .update(pageSnapshots)
+      .set({ pinned: 0, name: null })
+      .where(eq(pageSnapshots.id, row.id))
+      .run()
+    return { version, pinned: false, name: null }
+  }, db)
+}
+
+/** Write the `restore` version and its log row. Used by restoreStoredPageVersion in repos/pages.ts. */
+export function recordPageRestore(
+  handle: LearningHubDB,
+  input: {
+    pageId: string
+    fromVersion: number
+    blocks: StoredBlock[]
+    props: SnapshotPageProps
+    now: number
+  },
+): number {
+  const rows = rowsOf(handle, input.pageId)
+  const latest = rows[rows.length - 1]
+  const version = latest.version + 1
+  const states = loadStates(rows)
+  writeRow(handle, {
+    pageId: input.pageId,
+    version,
+    parentVersion: latest.version,
+    payload: encodeSnapshot(asBlocks(states[states.length - 1]), input.blocks, version),
+    props: input.props,
+    hash: contentHash(input.blocks, input.props),
+    reason: 'restore',
+    now: input.now,
+  })
+  handle
+    .insert(historyRestores)
+    .values({
+      id: newBlockId(),
+      pageId: input.pageId,
+      fromVersion: input.fromVersion,
+      toVersion: version,
+      scopeJson: JSON.stringify(['body', 'title', 'icon', 'cover', 'properties']),
+      createdAt: input.now,
+    })
+    .run()
+  applyRetention(handle, input.pageId, input.now)
+  return version
+}

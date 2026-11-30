@@ -248,7 +248,7 @@ export function AlertDialogCancel(props: ComponentProps<typeof AlertDialogPrimit
     <AlertDialogPrimitive.Cancel
       data-slot="alert-dialog-cancel"
       className={cn(
-        'inline-flex min-h-11 items-center justify-center gap-2 rounded-(--clay-radius-sm) border border-(--hub-border) px-4 text-sm font-semibold text-strong transition-colors hover:bg-hub-accent/10',
+        'inline-flex min-h-11 items-center justify-center gap-2 rounded-(--clay-radius-sm) border border-(--glass-border) px-4 text-sm font-semibold text-strong transition-colors hover:bg-hub-accent/10',
         'focus-visible:ring-2 focus-visible:ring-(--ac-strong) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg)',
         'disabled:pointer-events-none disabled:opacity-50',
         className,

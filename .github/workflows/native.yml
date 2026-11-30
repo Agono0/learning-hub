@@ -1,8 +1,8 @@
 name: Native apps
 
 # Builds the Windows installer and the Android APKs from the single apps/web
-# codebase on every push to main (and on version tags / manual runs), so each
-# change is proven to ship on both platforms. Tests live in ci.yml.
+# codebase on version tags and manual runs only (never on a push to main).
+# Tests live in ci.yml; the Rust shell is tested by native-check.yml.
 #
 # A single `web-export` job builds the Tauri web bundle once on Linux, and passes
 # the static export to the downstream Windows and Android jobs via artifact.
@@ -16,18 +16,10 @@ name: Native apps
 # so one failing ABI does not cancel the others).
 
 on:
+  # Release builds only: a version tag or a manual run. Pushes to main do not
+  # build the apps any more (ci.yml tests the code; native-check.yml tests the
+  # Rust shell on pull requests that touch it).
   push:
-    branches: [main]
-    paths:
-      - 'apps/native/**'
-      - 'apps/web/**'
-      - 'packages/**'
-      - 'scripts/tauri-*.mjs'
-      - 'scripts/serve-static.mjs'
-      - 'scripts/vendor-sqlite-wasm.mjs'
-      - 'package.json'
-      - 'package-lock.json'
-      - '.github/workflows/native.yml'
     tags: ['v*']
   workflow_dispatch:
     inputs:

@@ -1,0 +1,36 @@
+import { z } from 'zod'
+import { changeStoredProperty } from '@learning-hub/db'
+import { PROPERTY_TYPES } from '@learning-hub/core/databases/index'
+import { readJson, withRoute } from '@/lib/api'
+import {
+  databaseAction,
+  databaseScope,
+  entityId,
+  name,
+  propertyConfig,
+  type DatabaseContext,
+} from '../../route'
+const schema = z.discriminatedUnion('action', [
+  z
+    .object({
+      action: z.literal('add'),
+      name,
+      type: z.enum(PROPERTY_TYPES),
+      config: propertyConfig.optional(),
+    })
+    .strict(),
+  z.object({ action: z.literal('rename'), id: entityId, name }).strict(),
+  z.object({ action: z.literal('configure'), id: entityId, config: propertyConfig }).strict(),
+  z.object({ action: z.literal('reorder'), ids: z.array(entityId).max(100) }).strict(),
+  z.object({ action: z.literal('trash'), id: entityId }).strict(),
+  z.object({ action: z.literal('restore'), id: entityId }).strict(),
+])
+export const POST = withRoute(async (req: Request, ctx: DatabaseContext) => {
+  const { id } = await ctx.params
+  const input = await readJson(req, schema)
+  return databaseAction(() =>
+    Response.json({
+      database: { ...changeStoredProperty(id, databaseScope(req), input), rows: [] },
+    }),
+  )
+})

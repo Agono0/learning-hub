@@ -14,6 +14,7 @@ import {
   examDates,
   focusSessions,
   getDailyQuest,
+  getDailyQuote,
   getDueCardCount,
   getOpenFocusSession,
   getStreakRow,
@@ -22,7 +23,6 @@ import {
   journalEntries,
   lessonProgress,
   lessons,
-  listQuotes,
   quests,
   quotes,
   streaks,
@@ -32,7 +32,9 @@ import {
   buildAgenda,
   buildNotifications,
   dayKey,
+  examDaysLeft,
   FOCUS_TARGET_MINUTES,
+  questAgendaLabel,
   type AgendaItem,
   type NotificationItem,
 } from '@learning-hub/core'
@@ -91,14 +93,6 @@ function isFreshStartMoment(d: Date): boolean {
   return d.getUTCDay() === 1 || d.getUTCDate() === 1
 }
 
-function hashString(s: string): number {
-  let h = 0
-  for (let i = 0; i < s.length; i++) {
-    h = (h * 31 + s.charCodeAt(i)) | 0
-  }
-  return Math.abs(h)
-}
-
 /** GET /api/dashboard */
 export const GET = withRoute(async (): Promise<Response> => {
   const now = new Date()
@@ -109,8 +103,7 @@ export const GET = withRoute(async (): Promise<Response> => {
   const streakRow = getStreakRow({ now })
   const { total: xpTotal, today: xpToday } = getXpTotals({ now })
 
-  const { quotes: allQuotes } = listQuotes({ limit: 500 })
-  const quote = allQuotes.length ? allQuotes[hashString(today) % allQuotes.length] : null
+  const { quote } = getDailyQuote({ date: today })
 
   const todayQuest = getDailyQuest(today)
 
@@ -194,12 +187,9 @@ export const GET = withRoute(async (): Promise<Response> => {
     .where(eq(journalEntries.date, today))
     .limit(1)
 
-  const examDaysLeft = (iso: string) =>
-    Math.ceil((new Date(`${iso}T23:59:59.000Z`).getTime() - now.getTime()) / 86_400_000)
-
   const agenda: AgendaItem[] = buildAgenda({
     dueCount,
-    exams: upcomingExams.map((e) => ({ title: e.title, daysLeft: examDaysLeft(e.date) })),
+    exams: upcomingExams.map((e) => ({ title: e.title, daysLeft: examDaysLeft(e.date, today) })),
     inProgressLessons: inProgress.map((l) => ({
       lessonId: l.lessonId,
       title: l.lessonTitle,
@@ -207,7 +197,9 @@ export const GET = withRoute(async (): Promise<Response> => {
     })),
     focusMinutesToday,
     focusTargetMinutes: FOCUS_TARGET_MINUTES,
-    quest: todayQuest ? { title: 'daily quest', completed: todayQuest.completed } : null,
+    quest: todayQuest
+      ? { title: questAgendaLabel(todayQuest.items), completed: todayQuest.completed }
+      : null,
     journalDoneToday: journalRow != null,
   })
 
@@ -217,7 +209,7 @@ export const GET = withRoute(async (): Promise<Response> => {
   }
   const notifications: NotificationItem[] = buildNotifications({
     dueCount,
-    exams: upcomingExams.map((e) => ({ title: e.title, daysLeft: examDaysLeft(e.date) })),
+    exams: upcomingExams.map((e) => ({ title: e.title, daysLeft: examDaysLeft(e.date, today) })),
     streak: streakState,
     today,
     openLessons: inProgress.map((l) => ({ lessonId: l.lessonId, title: l.lessonTitle })),

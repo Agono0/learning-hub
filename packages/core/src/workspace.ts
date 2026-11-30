@@ -1,0 +1,20 @@
+/**
+ * Workspace tenancy and admin (bundle 9 slice 9g): creation and first-run
+ * defaults (spec 15.12), the admin surface — members, roles, removal,
+ * ownership, settings, delete (spec 15.4) — and invitations and joining
+ * (spec 15.14).
+ */
+export * from './workspace/capabilities'
+export * from './workspace/audit'
+export * from './workspace/slug'
+export * from './workspace/defaults'
+export * from './workspace/create'
+export * from './workspace/settings'
+export * from './workspace/members'
+export * from './workspace/roles'
+export * from './workspace/ownership'
+export * from './workspace/removal'
+export * from './workspace/delete'
+export * from './workspace/invite'
+export * from './workspace/accept'
+export * from './workspace/domain-join'

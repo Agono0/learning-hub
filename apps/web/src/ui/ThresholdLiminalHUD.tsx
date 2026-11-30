@@ -35,7 +35,7 @@ export function ThresholdLiminalHUD({
   }
 
   return (
-    <div className="rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) p-4 shadow-xs">
+    <div className="panel p-4">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-100 dark:border-(--hub-border) pb-3 mb-4">
         <div className="flex items-center gap-2">
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-50 dark:bg-amber-950/40 text-status-warning-text dark:text-status-warning-text">
@@ -53,7 +53,7 @@ export function ThresholdLiminalHUD({
 
         <div className="flex items-center gap-2">
           <Badge tone={getPhaseTone()}>{getPhaseLabel()}</Badge>
-          <div className="flex items-baseline gap-1 bg-neutral-50 dark:bg-(--hub-sunken) px-2.5 py-1 rounded-md border border-neutral-200 dark:border-(--hub-border)">
+          <div className="panel-inset flex items-baseline gap-1 px-2.5 py-1">
             <span className="text-xs text-secondary">Portal Fluency:</span>
             <span className="text-base font-bold text-strong">{`${fluencyScore}%`}</span>
           </div>
@@ -63,7 +63,7 @@ export function ThresholdLiminalHUD({
       {/* Grid of Key Liminal Telemetry Metrics */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
         {/* Metric 1: Mimicry Risk */}
-        <div className="rounded-lg p-3 border border-neutral-200 dark:border-(--hub-border) bg-neutral-50 dark:bg-(--hub-sunken)">
+        <div className="panel-inset p-3">
           <div className="flex items-center justify-between mb-1.5">
             <span className="flex items-center gap-1.5 text-xs font-medium text-secondary">
               <AlertTriangle className="h-3.5 w-3.5 text-danger-text" />
@@ -89,7 +89,7 @@ export function ThresholdLiminalHUD({
         </div>
 
         {/* Metric 2: Oscillation Stability */}
-        <div className="rounded-lg p-3 border border-neutral-200 dark:border-(--hub-border) bg-neutral-50 dark:bg-(--hub-sunken)">
+        <div className="panel-inset p-3">
           <div className="flex items-center justify-between mb-1.5">
             <span className="flex items-center gap-1.5 text-xs font-medium text-secondary">
               <Compass className="h-3.5 w-3.5 text-blue-500" />
@@ -109,7 +109,7 @@ export function ThresholdLiminalHUD({
         </div>
 
         {/* Metric 3: Downstream Unlocked Knowledge */}
-        <div className="rounded-lg p-3 border border-neutral-200 dark:border-(--hub-border) bg-neutral-50 dark:bg-(--hub-sunken)">
+        <div className="panel-inset p-3">
           <div className="flex items-center justify-between mb-1.5">
             <span className="flex items-center gap-1.5 text-xs font-medium text-secondary">
               <Layers className="h-3.5 w-3.5 text-ac-text" />
@@ -132,7 +132,7 @@ export function ThresholdLiminalHUD({
       </div>
 
       {/* Trajectory Status Banner */}
-      <div className="flex items-center justify-between rounded-lg bg-neutral-50 dark:bg-(--hub-sunken) p-2.5 border border-neutral-200 dark:border-(--hub-border) text-xs">
+      <div className="panel-inset flex items-center justify-between p-2.5 text-xs">
         <div className="flex items-center gap-2 truncate">
           {canCrossPortal ? (
             <CheckCircle2 className="h-4 w-4 text-status-success-text shrink-0" />

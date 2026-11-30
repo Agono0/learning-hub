@@ -203,6 +203,14 @@ export function UpdatesSettingsSection(): React.ReactElement {
         />
       )}
 
+      <Toggle
+        checked={settings.backgroundDownload}
+        disabled={readOnly}
+        onChange={(next) => update({ backgroundDownload: next })}
+        label="Download updates in the background"
+        description="Only on Wi-Fi or another unmetered network. Updates are downloaded and checked ahead of time so they are ready to start. Nothing installs without your OK."
+      />
+
       <div className="flex flex-wrap items-center gap-3 pt-1">
         <Button
           variant="secondary"

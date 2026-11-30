@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Activity, BedDouble, Coffee, Dumbbell, Gauge, Sun, Wind } from 'lucide-react'
 import { dayKey } from '@learning-hub/core/src/streaks'
+import { useConfirm } from '@/components/ui/use-confirm'
 import { apiGet, apiSend } from '@/lib/transport'
 import { CardiacCoherenceHUD, PageHeader } from '@/ui'
 import { ClayIn } from '@/lib/motion'
@@ -37,13 +38,24 @@ interface PhysioResponse {
       insight: string
     }
     exercise: { hoursAfterLearning: number | null; nudge: string }
-    caffeine: { cutoffHour: number; advice: string }
+    caffeine: { cutoffHour: number }
     arousal: { value: number | null; zone: string; advice: string }
   }
   bedtimeHour: number
 }
 
 const numOrEmpty = (v: string): number | null => (v.trim() === '' ? null : Number(v))
+
+/** The person's own calendar day, from the device clock (not the UTC day). */
+const localToday = (): string => dayKey(new Date(), new Date().getTimezoneOffset())
+
+/** One-line reason from a failed save or delete, falling back to a plain message. */
+const failureText = (err: unknown): string => {
+  const detail = (err as { detail?: Array<{ message?: string }> } | null)?.detail
+  const first = Array.isArray(detail) ? detail[0]?.message : undefined
+  if (first) return first
+  return err instanceof Error && err.message ? err.message : 'Could not save. Try again.'
+}
 
 export default function PhysiologyPage() {
   const qc = useQueryClient()
@@ -59,6 +71,8 @@ export default function PhysiologyPage() {
     notes: '',
   })
   const [savedMsg, setSavedMsg] = useState<string | null>(null)
+  const { ask, confirmDialog } = useConfirm()
+  const [errorMsg, setErrorMsg] = useState<string | null>(null)
 
   const data = useQuery({
     queryKey: ['physio'],
@@ -68,7 +82,7 @@ export default function PhysiologyPage() {
   const save = useMutation({
     mutationFn: () =>
       apiSend<{ created: boolean }>('/api/physio', 'POST', {
-        date: dayKey(new Date()),
+        date: localToday(),
         sleepHours: numOrEmpty(form.sleepHours),
         sleepQuality: numOrEmpty(form.sleepQuality),
         exerciseMinutes: numOrEmpty(form.exerciseMinutes),
@@ -78,21 +92,49 @@ export default function PhysiologyPage() {
         notes: form.notes,
         tzOffset: new Date().getTimezoneOffset(),
       }),
+    onError: (err) => {
+      setSavedMsg(null)
+      setErrorMsg(failureText(err))
+    },
     onSuccess: (res) => {
+      setErrorMsg(null)
       setSavedMsg(res.created ? 'Logged' : 'Updated')
       setTimeout(() => setSavedMsg(null), 2500)
       void qc.invalidateQueries({ queryKey: ['physio'] })
     },
   })
 
+  const remove = useMutation({
+    mutationFn: (date: string) =>
+      apiSend<{ deleted: boolean }>(`/api/physio?date=${encodeURIComponent(date)}`, 'DELETE'),
+    onError: (err) => setErrorMsg(failureText(err)),
+    onSuccess: () => {
+      setErrorMsg(null)
+      void qc.invalidateQueries({ queryKey: ['physio'] })
+    },
+  })
+
+  const confirmDelete = async (date: string) => {
+    const ok = await ask({
+      title: `Delete the log for ${date}?`,
+      description: 'This removes every number and the note saved for that day.',
+      confirmLabel: 'Delete day',
+      destructive: true,
+    })
+    if (ok) remove.mutate(date)
+  }
+
   const i = data.data?.insights
+  const lastCutoff = data.data?.history.find(
+    (h) => h.caffeineCutoffHour != null,
+  )?.caffeineCutoffHour
 
   // GSAP reveal (per-page motion mandate): the view switcher's buttons rise in
   // on scroll — motionOK-gated; SSR/tests keep the static content.
   const switcherRef = useGsapReveal<HTMLDivElement>()
 
   return (
-    <ClayIn as="div" className="space-y-5">
+    <ClayIn as="div" className="min-w-0 space-y-5">
       <PageHeader
         icon={<Activity className="h-6 w-6 text-indigo-400" />}
         title="Physiology & Autonomic Resonance"
@@ -100,13 +142,16 @@ export default function PhysiologyPage() {
       />
 
       {/* View Mode Switcher */}
-      <div ref={switcherRef} className="flex gap-2 border-b border-(--hub-border) pb-3">
+      <div
+        ref={switcherRef}
+        className="flex min-w-0 flex-wrap gap-2 border-b border-(--glass-border) pb-3"
+      >
         <button
           type="button"
           onClick={() => setActiveView('circadian')}
           className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition-colors [@media(pointer:coarse)]:min-h-11 ${
             activeView === 'circadian'
-              ? 'bg-hub-accent/10 text-hub-accent ring-2 ring-(--ac-strong)'
+              ? 'bg-hub-accent/10 text-ac-text ring-2 ring-(--ac-strong)'
               : 'text-tertiary hover:bg-hub-accent/5 hover:text-body'
           }`}
         >
@@ -119,7 +164,7 @@ export default function PhysiologyPage() {
           onClick={() => setActiveView('coherence')}
           className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition-colors [@media(pointer:coarse)]:min-h-11 ${
             activeView === 'coherence'
-              ? 'bg-hub-accent/10 text-hub-accent ring-2 ring-(--ac-strong)'
+              ? 'bg-hub-accent/10 text-ac-text ring-2 ring-(--ac-strong)'
               : 'text-tertiary hover:bg-hub-accent/5 hover:text-body'
           }`}
         >
@@ -132,7 +177,7 @@ export default function PhysiologyPage() {
           onClick={() => setActiveView('log')}
           className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition-colors [@media(pointer:coarse)]:min-h-11 ${
             activeView === 'log'
-              ? 'bg-hub-accent/10 text-hub-accent ring-2 ring-(--ac-strong)'
+              ? 'bg-hub-accent/10 text-ac-text ring-2 ring-(--ac-strong)'
               : 'text-tertiary hover:bg-hub-accent/5 hover:text-body'
           }`}
         >
@@ -161,10 +206,19 @@ export default function PhysiologyPage() {
                 <span className="celebrate text-xs text-status-success-text">{savedMsg}</span>
               )}
             </div>
+            <p className="text-xs text-tertiary">
+              Saving to {localToday()}. These numbers are entered by you, not measured. A blank
+              field keeps what was saved before.
+            </p>
+            {errorMsg && (
+              <p role="alert" className="text-xs text-rose-700 dark:text-rose-400">
+                {errorMsg}
+              </p>
+            )}
             <div className="grid gap-2 sm:grid-cols-3">
               <label className="space-y-1">
                 <span className="label flex items-center gap-1">
-                  <BedDouble className="h-3 w-3" /> sleep (h)
+                  <BedDouble className="h-3 w-3" /> sleep (h) · insights, sleep card
                 </span>
                 <input
                   className="input"
@@ -177,7 +231,7 @@ export default function PhysiologyPage() {
                 />
               </label>
               <label className="space-y-1">
-                <span className="label">sleep quality (1-5)</span>
+                <span className="label">sleep quality (1-5, 5 is best) · insights</span>
                 <input
                   className="input"
                   type="number"
@@ -189,7 +243,7 @@ export default function PhysiologyPage() {
               </label>
               <label className="space-y-1">
                 <span className="label flex items-center gap-1">
-                  <Dumbbell className="h-3 w-3" /> exercise (min)
+                  <Dumbbell className="h-3 w-3" /> exercise (min) · insights
                 </span>
                 <input
                   className="input"
@@ -201,7 +255,7 @@ export default function PhysiologyPage() {
                 />
               </label>
               <label className="space-y-1">
-                <span className="label">exercise — hours after learning</span>
+                <span className="label">exercise, hours after learning · timing card</span>
                 <input
                   className="input"
                   type="number"
@@ -214,7 +268,7 @@ export default function PhysiologyPage() {
               </label>
               <label className="space-y-1">
                 <span className="label flex items-center gap-1">
-                  <Coffee className="h-3 w-3" /> caffeine cutoff (0-23h)
+                  <Coffee className="h-3 w-3" /> caffeine cutoff (0-23h) · stored only
                 </span>
                 <input
                   className="input"
@@ -227,7 +281,7 @@ export default function PhysiologyPage() {
               </label>
               <label className="space-y-1">
                 <span className="label flex items-center gap-1">
-                  <Gauge className="h-3 w-3" /> arousal (1-10)
+                  <Gauge className="h-3 w-3" /> arousal (1-10) · zone card
                 </span>
                 <input
                   className="input"
@@ -280,11 +334,14 @@ export default function PhysiologyPage() {
               </p>
             </div>
             <div className="panel space-y-2">
-              <p className="label">Caffeine cutoff (8h rule)</p>
-              <p className="text-sm text-body">{i?.caffeine.advice ?? 'Loading…'}</p>
+              <p className="label">Caffeine cutoff</p>
+              <p className="text-sm text-body">
+                {lastCutoff != null
+                  ? `Last logged cutoff: ${String(lastCutoff).padStart(2, '0')}:00`
+                  : 'No cutoff logged yet.'}
+              </p>
               <p className="text-xs text-tertiary">
-                assumes bedtime {data.data?.bedtimeHour ?? 23}:00 — keep your cutoff hour in the
-                daily log for precision
+                Kept as your own record. The app does not advise on caffeine.
               </p>
             </div>
             <div className="panel space-y-2">
@@ -300,7 +357,7 @@ export default function PhysiologyPage() {
           </div>
 
           {/* history */}
-          <div className="panel">
+          <div className="panel min-w-0 max-w-full">
             <p className="label mb-2">History</p>
             {(data.data?.history.length ?? 0) === 0 ? (
               <p className="text-sm text-tertiary">No logs yet — save today&apos;s numbers.</p>
@@ -315,7 +372,10 @@ export default function PhysiologyPage() {
                       <th className="py-1 pr-3">exercise</th>
                       <th className="py-1 pr-3">T+</th>
                       <th className="py-1 pr-3">arousal</th>
-                      <th className="py-1">notes</th>
+                      <th className="py-1 pr-3">notes</th>
+                      <th className="py-1">
+                        <span className="sr-only">actions</span>
+                      </th>
                     </tr>
                   </thead>
                   <tbody className="text-secondary">
@@ -334,7 +394,17 @@ export default function PhysiologyPage() {
                             : '—'}
                         </td>
                         <td className="py-1.5 pr-3">{h.arousal ?? '—'}</td>
-                        <td className="py-1.5 max-w-40 truncate">{h.notes ?? ''}</td>
+                        <td className="py-1.5 pr-3 max-w-40 truncate">{h.notes ?? ''}</td>
+                        <td className="py-1.5">
+                          <button
+                            type="button"
+                            className="text-xs text-rose-700 dark:text-rose-400 underline"
+                            disabled={remove.isPending}
+                            onClick={() => void confirmDelete(h.date)}
+                          >
+                            Delete day
+                          </button>
+                        </td>
                       </tr>
                     ))}
                   </tbody>
@@ -344,6 +414,7 @@ export default function PhysiologyPage() {
           </div>
         </>
       )}
+      {confirmDialog}
     </ClayIn>
   )
 }

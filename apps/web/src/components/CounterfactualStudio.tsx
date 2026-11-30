@@ -176,7 +176,7 @@ export function CounterfactualStudio() {
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               {/* Left Column: Factual Evidence Input */}
-              <div className="space-y-4 rounded-xl p-4 bg-neutral-50 dark:bg-(--hub-sunken) border border-neutral-200 dark:border-(--hub-border)">
+              <div className="panel-inset space-y-4 p-4">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold uppercase tracking-wider text-secondary">
                     Step 1: Factual Evidence (Observed History)
@@ -201,7 +201,7 @@ export function CounterfactualStudio() {
                           Aptitude: Number(e.target.value),
                         }))
                       }
-                      className="w-full accent-emerald-500"
+                      className="w-full accent-(--ac-strong)"
                     />
                   </div>
 
@@ -221,7 +221,7 @@ export function CounterfactualStudio() {
                           StudyHours: Number(e.target.value),
                         }))
                       }
-                      className="w-full accent-blue-500"
+                      className="w-full accent-(--ac-strong)"
                     />
                   </div>
 
@@ -266,7 +266,7 @@ export function CounterfactualStudio() {
                   </div>
                 </div>
 
-                <div className="rounded-lg p-3 bg-white dark:bg-(--hub-panel) border border-neutral-200 dark:border-(--hub-border) text-xs text-secondary space-y-1">
+                <div className="panel-inset p-3 text-xs text-secondary space-y-1">
                   <div className="font-semibold text-strong">Abduced Exogenous States (U):</div>
                   <div>
                     • U_Aptitude:{' '}
@@ -281,7 +281,7 @@ export function CounterfactualStudio() {
               </div>
 
               {/* Right Column: Counterfactual Action & Outcome */}
-              <div className="space-y-4 rounded-xl p-4 bg-neutral-50 dark:bg-(--hub-sunken) border border-neutral-200 dark:border-(--hub-border)">
+              <div className="panel-inset space-y-4 p-4">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold uppercase tracking-wider text-secondary">
                     Steps 2 &amp; 3: Hypothetical Action do(X=x*)
@@ -308,14 +308,14 @@ export function CounterfactualStudio() {
                           StudyHours: Number(e.target.value),
                         }))
                       }
-                      className="w-full accent-blue-500"
+                      className="w-full accent-(--ac-strong)"
                     />
                   </div>
 
                   <div>
                     <label className="text-xs font-medium text-strong flex justify-between">
                       <span>What if Sleep Quality had been:</span>
-                      <span className="font-bold text-indigo-600 dark:text-indigo-400">
+                      <span className="font-bold text-ac-text dark:text-indigo-400">
                         {`${counterfactualInterventions.SleepRest ?? 85}%`}
                       </span>
                     </label>
@@ -337,7 +337,7 @@ export function CounterfactualStudio() {
 
                 {/* Counterfactual Prediction Card */}
                 {counterfactualResult && (
-                  <div className="rounded-xl p-4 bg-white dark:bg-(--hub-panel) border border-neutral-200 dark:border-(--hub-border) space-y-3">
+                  <div className="panel p-4 space-y-3">
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-medium text-secondary">
                         Counterfactual Score Prediction:
@@ -408,10 +408,7 @@ export function CounterfactualStudio() {
                     .map((v) => {
                       const isIntervened = interventions[v.id] !== undefined
                       return (
-                        <div
-                          key={v.id}
-                          className="p-3 rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-neutral-50 dark:bg-(--hub-sunken) space-y-2"
-                        >
+                        <div key={v.id} className="panel-inset p-3 space-y-2">
                           <div className="flex items-center justify-between">
                             <span className="text-xs font-semibold text-strong">{v.name}</span>
                             <Button
@@ -450,7 +447,7 @@ export function CounterfactualStudio() {
                                     [v.id]: Number(e.target.value),
                                   }))
                                 }
-                                className="w-full accent-blue-500"
+                                className="w-full accent-(--ac-strong)"
                               />
                             </div>
                           )}
@@ -466,7 +463,7 @@ export function CounterfactualStudio() {
                   Downstream Structural Effects
                 </h4>
 
-                <div className="rounded-xl p-4 bg-neutral-50 dark:bg-(--hub-sunken) border border-neutral-200 dark:border-(--hub-border) space-y-4">
+                <div className="panel-inset p-4 space-y-4">
                   <div className="flex items-center justify-between pb-3 border-b border-neutral-200 dark:border-(--hub-border)">
                     <div>
                       <div className="text-xs font-medium text-secondary">
@@ -608,10 +605,7 @@ export function CounterfactualStudio() {
               </h4>
 
               {dSepAnalysis.paths.map((p, idx) => (
-                <div
-                  key={idx}
-                  className="p-3 rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-neutral-50 dark:bg-(--hub-sunken) space-y-2 text-xs"
-                >
+                <div key={idx} className="panel-inset p-3 space-y-2 text-xs">
                   <div className="flex items-center justify-between">
                     <span className="font-mono font-medium text-strong">{p.nodes.join(' ↔ ')}</span>
                     <Badge tone={p.isBlocked ? 'success' : 'danger'}>
@@ -651,10 +645,7 @@ export function CounterfactualStudio() {
               {getStandardDiagnosticProblems().map((prob) => {
                 const selectedOption = diagnosticResponses[prob.id]
                 return (
-                  <div
-                    key={prob.id}
-                    className="p-4 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-neutral-50 dark:bg-(--hub-sunken) space-y-3"
-                  >
+                  <div key={prob.id} className="panel-inset p-4 space-y-3">
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-bold uppercase tracking-wider text-secondary">
                         {prob.title}

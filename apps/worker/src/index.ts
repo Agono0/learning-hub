@@ -10,7 +10,8 @@ import { createLeague } from '@learning-hub/core/leagues'
 import { BossRaid } from './boss-raid'
 import { LeagueRoom } from './league-room'
 import { StudyRoom } from './study-room'
-import { readBytesCapped } from './body'
+import { readBytesCapped, readJsonCapped } from './body'
+import { clientKey, rateLimited } from './rate-limit'
 import { authenticateRequest } from './signed-request'
 import { handleCrashTelemetry } from './telemetry'
 import { parseStatsSync } from './validation'
@@ -99,6 +100,27 @@ function jsonResponse(data: unknown, status = 200): Response {
   })
 }
 
+/** Anonymous create/write endpoints: per-client budget per minute (best effort, see rate-limit.ts). */
+const ANON_WRITES_PER_MINUTE = 20
+
+function tooMany(request: Request, bucket: string): Response | null {
+  return rateLimited(`${bucket}:${clientKey(request)}`, ANON_WRITES_PER_MINUTE, 60_000)
+    ? jsonResponse({ error: 'Too many requests' }, 429)
+    : null
+}
+
+/** Capped JSON read; `{}` for an empty body. Returns a Response on failure. */
+async function jsonBody(request: Request): Promise<Record<string, unknown> | Response> {
+  const r = await readJsonCapped(request)
+  if (!r.ok) {
+    return jsonResponse(
+      { error: r.status === 413 ? 'Payload too large' : 'Invalid JSON body' },
+      r.status,
+    )
+  }
+  return r.value && typeof r.value === 'object' ? (r.value as Record<string, unknown>) : {}
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     if (request.method === 'OPTIONS') {
@@ -120,7 +142,11 @@ export default {
 
       // ── Auth: Register Device Key ────────────────────────────────────────
       if (path === '/api/v1/auth/register-key' && request.method === 'POST') {
-        const body = (await request.json()) as {
+        const limited = tooMany(request, 'register-key')
+        if (limited) return limited
+        const parsedBody = await jsonBody(request)
+        if (parsedBody instanceof Response) return parsedBody
+        const body = parsedBody as {
           pubkey: string
           alias: string
           challenge?: string
@@ -206,7 +232,9 @@ export default {
         }
         if (leagueRoute[1] === 'create') {
           if (request.method !== 'POST') return jsonResponse({ error: 'method not allowed' }, 405)
-          const body = ((await request.json().catch(() => null)) ?? {}) as {
+          const parsedBody = await jsonBody(request)
+          if (parsedBody instanceof Response) return parsedBody
+          const body = parsedBody as {
             id?: unknown
             title?: unknown
             seasonStart?: unknown
@@ -249,7 +277,11 @@ export default {
 
       // ── Live Study Rooms ─────────────────────────────────────────────────
       if (path === '/api/v1/rooms/create' && request.method === 'POST') {
-        const body = ((await request.json().catch(() => ({}))) ?? {}) as {
+        const limited = tooMany(request, 'rooms-create')
+        if (limited) return limited
+        const parsedBody = await jsonBody(request)
+        if (parsedBody instanceof Response) return parsedBody
+        const body = parsedBody as {
           title?: string
           topic?: string
           pomodoroWorkMinutes?: number
@@ -312,7 +344,11 @@ export default {
         if (!env.BOSS_RAID) {
           return jsonResponse({ error: 'Boss raids are not enabled on this worker' }, 503)
         }
-        const body = ((await request.json().catch(() => ({}))) ?? {}) as {
+        const limited = tooMany(request, 'raids-create')
+        if (limited) return limited
+        const parsedBody = await jsonBody(request)
+        if (parsedBody instanceof Response) return parsedBody
+        const body = parsedBody as {
           bossKey?: unknown
         }
         const bossKey = body.bossKey === undefined ? 'chronos' : body.bossKey
@@ -320,7 +356,9 @@ export default {
           return jsonResponse({ error: 'Unknown bossKey' }, 400)
         }
         const boss = BOSS_ROSTER[bossKey]!
-        const raidId = `raid_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`
+        // Unguessable id (128 bits), like study-room codes: the id is the only thing gating a raid.
+        const raidBytes = crypto.getRandomValues(new Uint8Array(16))
+        const raidId = `raid_${Array.from(raidBytes, (b) => b.toString(16).padStart(2, '0')).join('')}`
 
         const id = env.BOSS_RAID.idFromName(raidId)
         const raidObj = env.BOSS_RAID.get(id)
@@ -497,7 +535,14 @@ export default {
       }
 
       if (path === '/api/v1/library/download' && request.method === 'POST') {
-        const raw: unknown = await request.json().catch(() => null)
+        const capped = await readJsonCapped(request)
+        if (!capped.ok) {
+          return jsonResponse(
+            { error: capped.status === 413 ? 'Payload too large' : 'id required' },
+            capped.status === 413 ? 413 : 400,
+          )
+        }
+        const raw: unknown = capped.value
         const id = (raw as { id?: unknown } | null)?.id
         if (typeof id !== 'string' || id.length === 0 || id.length > 100) {
           return jsonResponse({ error: 'id required' }, 400)
@@ -538,7 +583,10 @@ export default {
       }
 
       if (path === '/api/v1/stats/sync' && request.method === 'POST') {
-        const parsed = parseStatsSync(await request.json().catch(() => null))
+        const capped = await readJsonCapped(request)
+        if (!capped.ok && capped.status === 413)
+          return jsonResponse({ error: 'Payload too large' }, 413)
+        const parsed = parseStatsSync(capped.ok ? capped.value : null)
         if (!parsed.ok) return jsonResponse({ error: parsed.error }, 400)
         const body = parsed.value
 

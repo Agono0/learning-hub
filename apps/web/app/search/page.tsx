@@ -6,7 +6,7 @@
  * question into a keyword plan (/api/search/nl). The AI never answers; it only
  * chooses what to look for, so results are always the user's own data.
  */
-import React, { Suspense, useEffect, useMemo, useState } from 'react'
+import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { useQuery } from '@tanstack/react-query'
@@ -14,6 +14,17 @@ import { Search, Sparkles, X } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
 import { Badge, Callout, EmptyState, IconButton, PageHeader, Panel, Skeleton } from '@/ui'
 import { ChipPicker } from '@/components/ui/chip-picker'
+import { SEARCH_KIND_LABELS } from '@/lib/search-kinds'
+import {
+  beginSearch,
+  finishSearch,
+  failSearch,
+  searchKey,
+  searchRequest,
+  searchScopeLabel,
+  canLoadMore,
+  type SearchPageState,
+} from '@/lib/scoped-search'
 import { ClayIn, Stagger, StaggerItem, staggerDelay } from '@/lib/motion'
 
 interface SearchHit {
@@ -30,6 +41,8 @@ interface SearchResponse {
   ok: boolean
   hits: SearchHit[]
   mode: 'fts5' | 'like'
+  hasMore?: boolean
+  nextOffset?: number | null
 }
 
 interface NlSearchResponse extends SearchResponse {
@@ -43,26 +56,7 @@ interface ManualEnvelope {
   manual: { title: string; summary: string; steps: string[] } | null
 }
 
-const KIND_LABELS: Record<string, string> = {
-  task: 'Tasks',
-  note: 'Notes',
-  card: 'Cards',
-  lesson: 'Lessons',
-  highlight: 'Highlights',
-  idea: 'Ideas',
-  journal: 'Journal',
-  quote: 'Quotes',
-  source: 'Reading',
-  project: 'Projects',
-  mindmap: 'Mind Maps',
-  canvas: 'Canvases',
-  palace: 'Palaces',
-  goal: 'Goals',
-  habit: 'Habits',
-  capture: 'Captures',
-  sq3r: 'SQ3R',
-  chat: 'Tutor chats',
-}
+const KIND_LABELS = SEARCH_KIND_LABELS
 
 const ALL_KINDS = Object.keys(KIND_LABELS)
 
@@ -136,37 +130,33 @@ function SearchPageInner() {
     return () => clearTimeout(t)
   }, [query])
 
-  const { data, isFetching, error: searchError } = useSearch(debounced)
-
-  const presentKinds = useMemo(() => {
-    const set = new Set<string>()
-    for (const hit of data?.hits ?? []) set.add(hit.kind)
-    return ALL_KINDS.filter((k) => set.has(k))
-  }, [data?.hits])
+  const search = useSearch(debounced, activeKind)
+  const { data, isFetching, error: searchError } = search
 
   const terms = useMemo(() => debounced.split(/\s+/), [debounced])
-
-  const shown = useMemo(() => {
-    const hits = data?.hits ?? []
-    return activeKind === 'all' ? hits : hits.filter((h) => h.kind === activeKind)
-  }, [data?.hits, activeKind])
+  const shown = data?.hits ?? []
+  const nlRequest = useRef(0)
 
   async function runNlSearch() {
     const question = aiQuestion.trim()
     if (!question) return
+    const request = ++nlRequest.current
     setNlLoading(true)
     setNlError(null)
     try {
       const res = await apiSend<NlSearchResponse>('/api/search/nl', 'POST', { question })
+      if (request !== nlRequest.current) return
       setNl(res)
+      setActiveKind('all')
       if (res.plan?.queries?.length) {
         setQuery(res.plan.queries[0])
         setDebounced(res.plan.queries[0])
       }
     } catch (err) {
-      setNlError((err as Error).message || 'Search planning failed')
+      if (request === nlRequest.current)
+        setNlError((err as Error).message || 'Search planning failed')
     } finally {
-      setNlLoading(false)
+      if (request === nlRequest.current) setNlLoading(false)
     }
   }
 
@@ -190,7 +180,13 @@ function SearchPageInner() {
               className="input input-icon-start"
               placeholder="Search your entire library…"
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              onChange={(e) => {
+                setQuery(e.target.value)
+                setNl(null)
+                setNlError(null)
+                nlRequest.current++
+                setNlLoading(false)
+              }}
               autoFocus
               aria-label="Search query"
             />
@@ -201,6 +197,8 @@ function SearchPageInner() {
                   setQuery('')
                   setDebounced('')
                   setNl(null)
+                  nlRequest.current++
+                  setNlLoading(false)
                 }}
                 className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md"
               >
@@ -215,7 +213,13 @@ function SearchPageInner() {
               className="input flex-1"
               placeholder="Or ask a question — “what did I write about forgetting names?”"
               value={aiQuestion}
-              onChange={(e) => setAiQuestion(e.target.value)}
+              onChange={(e) => {
+                setAiQuestion(e.target.value)
+                setNl(null)
+                setNlError(null)
+                nlRequest.current++
+                setNlLoading(false)
+              }}
               onKeyDown={(e) => {
                 if (e.key === 'Enter') void runNlSearch()
               }}
@@ -241,33 +245,42 @@ function SearchPageInner() {
           )}
           {nl && (
             <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-tertiary">
+              <span>Ask planned keywords, not an answer or a complete merged result set.</span>
               {nl.usedAI ? (
-                <span className="inline-flex items-center gap-1 rounded-full bg-indigo-600/10 px-2 py-0.5 text-indigo-600 dark:text-indigo-300">
+                <span className="inline-flex items-center gap-1 rounded-full bg-indigo-600/10 px-2 py-0.5 text-ac-text dark:text-indigo-300">
                   <Sparkles className="h-3 w-3" /> AI plan:{' '}
                   {nl.plan?.queries.map((q) => `“${q}”`).join(' · ')}
                 </span>
               ) : nl.needsSetup ? (
                 <span>Keyword search (add an AI provider in Settings for question planning)</span>
               ) : (
-                <span>Keyword search</span>
+                <span>
+                  Keyword plan only. Results below come from the first keyword query; choose a kind
+                  to search that collection.
+                </span>
               )}
             </div>
           )}
           {nl?.needsSetup && <SearchTipsStrip />}
 
           {/* Kind chips — kit ChipPicker (choose-one, explicit "All" chip) */}
-          {presentKinds.length > 0 && (
+          {
             <ChipPicker
               className="mt-3"
               label="Filter results by kind"
               items={[
                 { value: 'all', label: 'All kinds' },
-                ...presentKinds.map((k) => ({ value: k, label: KIND_LABELS[k] ?? k })),
+                ...ALL_KINDS.map((k) => ({ value: k, label: KIND_LABELS[k] ?? k })),
               ]}
               value={activeKind}
-              onChange={setActiveKind}
+              onChange={(kind) => {
+                setActiveKind(kind)
+                setNl(null)
+                nlRequest.current++
+                setNlLoading(false)
+              }}
             />
-          )}
+          }
         </Panel>
       </ClayIn>
 
@@ -278,17 +291,34 @@ function SearchPageInner() {
           buttons; StaggerItem only wraps them. */}
       {debounced && searchError && (
         <Callout tone="danger" title="Search failed">
-          {searchError} — showing the last successful results.
+          {searchError}{' '}
+          <button type="button" className="underline" onClick={search.retry}>
+            Retry search
+          </button>
         </Callout>
       )}
       {debounced ? (
         shown.length > 0 ? (
           <div className="space-y-2">
             <p className="text-xs text-tertiary">
-              {shown.length} result{shown.length === 1 ? '' : 's'}
+              {shown.length} loaded result{shown.length === 1 ? '' : 's'} ·{' '}
+              {searchScopeLabel(activeKind)}
               {data?.mode === 'like' ? ' · substring fallback (FTS unavailable)' : ''}
-              {isFetching ? ' · …' : ''}
+              {isFetching ? ' · loading…' : ''}
             </p>
+            {activeKind === 'all' && (
+              <Callout tone="neutral">
+                Capped overview: up to 24 knowledge hits plus 8 tasks. Kinds are grouped, not
+                globally relevance-ranked. Select a kind to retrieve matches hidden by this
+                overview.
+              </Callout>
+            )}
+            {activeKind === 'task' && (
+              <Callout tone="neutral">
+                Task search shows up to 8 matches from the existing bounded task search. This is not
+                an unlimited task archive.
+              </Callout>
+            )}
             <Stagger key={`${debounced}|${activeKind}`} className="space-y-2">
               {shown.map((hit, i) => (
                 <StaggerItem key={`${hit.kind}:${hit.id}`} index={i}>
@@ -316,6 +346,16 @@ function SearchPageInner() {
                 </StaggerItem>
               ))}
             </Stagger>
+            {!search.more && shown.length >= 5000 && (
+              <Callout tone="neutral">
+                You reached the browsing limit. Narrow the query to find more specific records.
+              </Callout>
+            )}
+            {search.more && (
+              <button type="button" className="btn-secondary" onClick={search.loadMore}>
+                Load more {KIND_LABELS[activeKind]?.toLowerCase()}
+              </button>
+            )}
           </div>
         ) : isFetching ? (
           <div className="space-y-2" aria-hidden="true">
@@ -326,8 +366,8 @@ function SearchPageInner() {
         ) : (
           <EmptyState title="No matches" icon={<Search className="h-10 w-10 text-faint" />}>
             <p>
-              Nothing found for “{debounced}”. Try fewer words, a synonym — or use Ask above to let
-              the planner try several keyword angles.
+              Nothing found in {searchScopeLabel(activeKind)} for “{debounced}”. Try fewer words, a
+              synonym — or use Ask above to let the planner try several keyword angles.
             </p>
           </EmptyState>
         )
@@ -343,41 +383,55 @@ function SearchPageInner() {
   )
 }
 
-function useSearch(q: string): {
-  data: SearchResponse | undefined
-  isFetching: boolean
-  error: string | null
-} {
-  const [data, setData] = useState<SearchResponse | undefined>(undefined)
-  const [isFetching, setIsFetching] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+function useSearch(q: string, kind: string) {
+  const key = searchKey(q, kind)
+  const [state, setState] = useState<SearchPageState>({
+    key: '',
+    loading: false,
+    error: null,
+    offset: 0,
+  })
+  const [retry, setRetry] = useState(0)
+  const sequence = useRef(0)
+  const currentKey = useRef(key)
+  currentKey.current = key
+  async function request(offset: number) {
+    const id = ++sequence.current
+    setState((old) => beginSearch(key, old, offset > 0))
+    try {
+      const response = await apiGet<SearchResponse>('/api/search', searchRequest(q, kind, offset))
+      if (sequence.current === id && currentKey.current === key)
+        setState((old) => finishSearch(old, key, response, offset))
+    } catch (error) {
+      if (sequence.current === id && currentKey.current === key)
+        setState((old) =>
+          failSearch(old, key, error instanceof Error ? error.message : 'Search failed'),
+        )
+    }
+  }
   useEffect(() => {
-    let cancelled = false
-    if (!q) {
-      setData(undefined)
-      setError(null)
+    if (!q.trim()) {
+      sequence.current++
+      setState({ key, loading: false, error: null, offset: 0 })
       return
     }
-    setIsFetching(true)
-    apiGet<SearchResponse>(`/api/search?q=${encodeURIComponent(q)}`)
-      .then((res) => {
-        if (!cancelled) {
-          setData(res)
-          setError(null)
-        }
-      })
-      .catch((err: Error) => {
-        // Surface the failure but keep previous results on screen.
-        if (!cancelled) setError(err.message || 'Search failed')
-      })
-      .finally(() => {
-        if (!cancelled) setIsFetching(false)
-      })
+    void request(0)
     return () => {
-      cancelled = true
+      sequence.current++
     }
-  }, [q])
-  return { data, isFetching, error }
+    // Request inputs are represented by key; retry explicitly repeats that request.
+  }, [key, retry])
+  const visible = state.key === key ? state : { key, loading: !!q.trim(), error: null, offset: 0 }
+  return {
+    data: visible.data,
+    isFetching: visible.loading,
+    error: visible.error,
+    more: canLoadMore(visible),
+    loadMore: () => {
+      if (canLoadMore(visible)) void request(visible.data!.nextOffset!)
+    },
+    retry: () => setRetry((n) => n + 1),
+  }
 }
 
 export default function SearchPage() {

@@ -284,7 +284,7 @@ export default function AnalyticsPage() {
               title={`${h.date}: ${h.count} reviews`}
               className="h-5 w-5 rounded-[3px]"
               style={{
-                backgroundColor: `rgba(99, 102, 241, ${0.15 + 0.85 * (h.count / heatMax)})`,
+                backgroundColor: `color-mix(in oklab, var(--ac-strong) ${Math.round((0.15 + 0.85 * (h.count / heatMax)) * 100)}%, transparent)`,
               }}
             />
           ))}
@@ -310,7 +310,7 @@ export default function AnalyticsPage() {
             <div className="flex items-center gap-2">
               <span className="rounded-lg bg-(--hub-panel-2) px-2.5 py-1 text-xs font-semibold text-body">
                 Brier Score:{' '}
-                <strong className="text-indigo-600 dark:text-indigo-300">
+                <strong className="text-ac-text dark:text-indigo-300">
                   {d.calibrationMetrics.brierScore}
                 </strong>
               </span>
@@ -320,7 +320,7 @@ export default function AnalyticsPage() {
                     ? 'bg-emerald-500/15 text-status-success-text border border-emerald-500/40'
                     : d.calibrationMetrics.status === 'overconfident'
                       ? 'bg-rose-500/15 text-danger-text border border-rose-500/40'
-                      : 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 border border-indigo-500/40'
+                      : 'bg-indigo-500/15 text-ac-text dark:text-indigo-300 border border-indigo-500/40'
                 }`}
               >
                 {d.calibrationMetrics.bias != null
@@ -339,7 +339,7 @@ export default function AnalyticsPage() {
 
         {/* Visual Reliability Diagram (SVG: Expected vs Empirical Accuracy) */}
         {d && d.calibration.some((c) => c.actual != null) && (
-          <div className="rounded-xl border border-(--hub-border) bg-(--hub-panel) p-4 space-y-2">
+          <div className="rounded-xl border border-(--glass-border) bg-(--hub-panel) p-4 space-y-2">
             <div className="flex items-center justify-between text-xs text-faint">
               <span>Reliability Curve (Dashed line = Ideal y=x calibration)</span>
               <span className="text-xs text-tertiary">x: predicted | y: empirical</span>

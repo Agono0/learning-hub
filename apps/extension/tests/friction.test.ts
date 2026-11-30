@@ -77,7 +77,15 @@ describe('friction capture decision table (F-10)', () => {
     expect(decideFriction(lock(), 'chrome-extension://abc/blocked.html', NOW).reason).toBe(
       'loopback-page',
     )
-    expect(decideFriction(lock(), 'not a url', NOW).reason).toBe('loopback-page')
+    expect(decideFriction(lock(), 'not a url', NOW).reason).toBe('invalid-url')
+    expect(decideFriction(lock(), 'http://[::1]:3000/review', NOW).reason).toBe('loopback-page')
+  })
+
+  it('ignores sub-frame navigations and still records top-level ones', () => {
+    expect(decideFriction(lock(), 'https://youtube.com/embed', NOW, 3).reason).toBe('subframe')
+    expect(decideFriction(lock(), 'https://youtube.com/embed', NOW, 3).record).toBe(false)
+    expect(decideFriction(lock(), 'https://youtube.com/', NOW, 0).record).toBe(true)
+    expect(decideFriction(lock(), 'https://youtube.com/', NOW).record).toBe(true)
   })
 
   it('builder shapes the POST /api/friction body per the handler contract', () => {

@@ -30,6 +30,8 @@ import { isTauri } from '@/lib/transport'
 import { getDeviceIdentity } from '@/lib/device'
 import {
   getInstalledVersion,
+  isConnectionUnmetered,
+  loadUpdateSettings,
   onUpdateOffer,
   startUpdateCheckScheduler,
   type UpdateOfferInfo,
@@ -63,6 +65,10 @@ export function UpdateController(): React.ReactElement | null {
   // Apply-path data resolved from the verified manifest (kept out of render).
   const manifestRef = useRef<UpdateManifest | null>(null)
   const applyingRef = useRef(false)
+  // Background download (opt-in): which version was prefetched, and where the
+  // verified Android APK is waiting so the consent step needs no second download.
+  const prefetchedVersionRef = useRef<string | null>(null)
+  const prefetchedApkRef = useRef<{ version: string; path: string } | null>(null)
 
   const platform = typeof navigator !== 'undefined' ? getDeviceIdentity().platform : 'other'
   const progress = platform === 'windows' ? winProgress : rustProgress
@@ -119,6 +125,7 @@ export function UpdateController(): React.ReactElement | null {
         setDismissed(false)
         setNotice(null)
       }
+      void backgroundPrefetch(manifest, manifest.version)
       // Other hosts (plain web): no native apply path — the banner stays hidden.
     } catch (err) {
       void reportError(err, {
@@ -126,6 +133,47 @@ export function UpdateController(): React.ReactElement | null {
         action: 'enrich',
         version: info.version,
       })
+    }
+  }
+
+  /**
+   * Opt-in background download (Settings > Updates). Runs only on a connection
+   * KNOWN to be unmetered, once per version, and only fetches and verifies:
+   * a web delta is staged for the next launch, an Android APK is downloaded
+   * and sha256-checked. The system installer dialog still needs the user.
+   */
+  async function backgroundPrefetch(manifest: UpdateManifest, version: string): Promise<void> {
+    if (!loadUpdateSettings().backgroundDownload) return
+    if (isConnectionUnmetered() !== true) return
+    if (prefetchedVersionRef.current === version || applyingRef.current) return
+    prefetchedVersionRef.current = version
+    applyingRef.current = true
+    setApplying(true)
+    try {
+      const current = await getInstalledVersion()
+      const patch = current ? pickPatch(manifest, current) : null
+      if (!manifest.requiresNative && patch) {
+        if (await applyDeltaPatch(manifest, patch)) {
+          setNotice({
+            tone: 'info',
+            text: 'The update is downloaded and checked. It starts the next time you open Learning HUB.',
+          })
+        } else {
+          prefetchedVersionRef.current = null
+        }
+      } else if (getDeviceIdentity().platform === 'android') {
+        const device = await androidDeviceInfo()
+        const pkg = pickAndroidPackage(manifest, device?.abi)
+        const path = pkg ? await downloadAndroidApk(pkg) : null
+        if (path) prefetchedApkRef.current = { version, path }
+        else prefetchedVersionRef.current = null
+      }
+    } catch (err) {
+      prefetchedVersionRef.current = null
+      void reportError(err, { component: 'UpdateController', action: 'backgroundPrefetch' })
+    } finally {
+      applyingRef.current = false
+      setApplying(false)
     }
   }
 
@@ -159,7 +207,11 @@ export function UpdateController(): React.ReactElement | null {
         setNotice({ tone: 'warning', text: 'No installer is available for this device yet.' })
         return
       }
-      const path = await downloadAndroidApk(pkg)
+      const ready = prefetchedApkRef.current
+      const path =
+        ready && manifest && ready.version === manifest.version
+          ? ready.path
+          : await downloadAndroidApk(pkg)
       if (!path) {
         setNotice({
           tone: 'warning',

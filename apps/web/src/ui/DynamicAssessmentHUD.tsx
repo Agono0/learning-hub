@@ -61,7 +61,7 @@ export function DynamicAssessmentHUD({
       {/* Header telemetry bar */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200 dark:border-(--hub-border) pb-3">
         <div className="flex items-center gap-2.5">
-          <div className="p-2 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
+          <div className="p-2 rounded-lg bg-indigo-500/10 text-ac-text dark:text-indigo-400">
             <Compass className="w-5 h-5" />
           </div>
           <div className="min-w-0">
@@ -90,7 +90,7 @@ export function DynamicAssessmentHUD({
       {/* Main 4-metric diagnostic grid */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {/* Actual Developmental Level (ADL) */}
-        <div className="p-3 rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-neutral-50/50 dark:bg-(--hub-panel-2)/40 space-y-1">
+        <div className="panel-inset p-3 space-y-1">
           <div className="flex items-center justify-between text-xs text-secondary">
             <span>Actual Level (ADL)</span>
             <Activity className="w-3.5 h-3.5 text-secondary" />
@@ -105,7 +105,7 @@ export function DynamicAssessmentHUD({
         </div>
 
         {/* Potential Developmental Level (PDL) */}
-        <div className="p-3 rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-neutral-50/50 dark:bg-(--hub-panel-2)/40 space-y-1">
+        <div className="panel-inset p-3 space-y-1">
           <div className="flex items-center justify-between text-xs text-secondary">
             <span>Potential Level (PDL)</span>
             <TrendingUp className="w-3.5 h-3.5 text-status-success-text" />
@@ -120,13 +120,13 @@ export function DynamicAssessmentHUD({
         </div>
 
         {/* ZPD Bandwidth */}
-        <div className="p-3 rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-neutral-50/50 dark:bg-(--hub-panel-2)/40 space-y-1">
+        <div className="panel-inset p-3 space-y-1">
           <div className="flex items-center justify-between text-xs text-secondary">
             <span>ZPD Bandwidth</span>
             <Layers className="w-3.5 h-3.5 text-ac-text" />
           </div>
           <div className="flex items-baseline gap-1">
-            <span className="text-xl font-bold font-mono text-indigo-600 dark:text-indigo-400">
+            <span className="text-xl font-bold font-mono text-ac-text dark:text-indigo-400">
               {`+${metrics.zpdBandwidth}%`}
             </span>
             <span className="text-[11px] text-secondary">span</span>
@@ -137,7 +137,7 @@ export function DynamicAssessmentHUD({
         </div>
 
         {/* Learning Potential Score (LPS) */}
-        <div className="p-3 rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-neutral-50/50 dark:bg-(--hub-panel-2)/40 space-y-1">
+        <div className="panel-inset p-3 space-y-1">
           <div className="flex items-center justify-between text-xs text-secondary">
             <span>Learning Potential</span>
             <Zap className="w-3.5 h-3.5 text-status-warning-text" />
@@ -154,7 +154,7 @@ export function DynamicAssessmentHUD({
 
       {/* Secondary Progress bars: Cognitive Modifiability & Prompt Efficiency */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
-        <div className="space-y-1.5 p-2.5 rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-neutral-50/30 dark:bg-(--hub-panel-2)/20">
+        <div className="panel-inset space-y-1.5 p-2.5">
           <div className="flex justify-between items-center text-xs">
             <span className="text-secondary font-medium">Cognitive Modifiability (CMI)</span>
             <span className="font-mono font-bold text-strong">
@@ -167,7 +167,7 @@ export function DynamicAssessmentHUD({
           />
         </div>
 
-        <div className="space-y-1.5 p-2.5 rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-neutral-50/30 dark:bg-(--hub-panel-2)/20">
+        <div className="panel-inset space-y-1.5 p-2.5">
           <div className="flex justify-between items-center text-xs">
             <span className="text-secondary font-medium">Prompt Autonomy</span>
             <span className="font-mono font-bold text-strong">
@@ -177,7 +177,7 @@ export function DynamicAssessmentHUD({
           <ProgressBar value={metrics.promptEfficiencyScore} label="Prompt Autonomy" />
         </div>
 
-        <div className="space-y-1.5 p-2.5 rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-neutral-50/30 dark:bg-(--hub-panel-2)/20">
+        <div className="panel-inset space-y-1.5 p-2.5">
           <div className="flex justify-between items-center text-xs">
             <span className="text-secondary font-medium">Transfer Autonomy (TAS)</span>
             <span className="font-mono font-bold text-strong">
@@ -189,7 +189,7 @@ export function DynamicAssessmentHUD({
       </div>
 
       {/* Typology description callout */}
-      <div className="text-xs text-secondary p-2.5 rounded-lg bg-neutral-100/70 dark:bg-(--hub-panel-2)/60 border border-neutral-200 dark:border-(--hub-border) flex items-center justify-between gap-2">
+      <div className="panel-inset text-xs text-secondary p-2.5 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <Sparkles className="w-3.5 h-3.5 text-ac-text shrink-0" />
           <span>{currentTypology.desc}</span>

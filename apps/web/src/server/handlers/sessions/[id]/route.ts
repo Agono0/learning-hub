@@ -1,0 +1,47 @@
+/**
+ * Session edits and removal (AMB-900 rule 4).
+ *
+ * PATCH /api/sessions/:id — length (endedAt/focusedSeconds), rating and
+ * wrap-up note (noteId) edits. Inside the 7-day window they apply directly; afterwards the
+ * change is kept and stamped `corrected_at`, and the response carries
+ * `correction: true` so the log can mark it. Unknown id answers 404.
+ * DELETE /api/sessions/:id — soft-delete tombstone the next sync
+ * propagates; a deleted task never deletes the session (rule 7).
+ */
+import { z } from 'zod'
+import { deleteSessionRecord, editSessionRecord } from '@learning-hub/db'
+import { readJson, withRoute } from '@/lib/api'
+
+const patchSessionSchema = z.object({
+  endedAt: z.string().min(10).max(40).optional(),
+  focusedSeconds: z
+    .number()
+    .int()
+    .min(0)
+    .max(24 * 3600)
+    .optional(),
+  rating: z.number().int().min(1).max(5).nullable().optional(),
+  /** Wrap-up note link (AMB-1601); null unlinks. */
+  noteId: z.string().max(80).nullable().optional(),
+})
+
+type Params = { params: Promise<{ id: string }> }
+
+export const PATCH = withRoute(async (req: Request, ctx?: unknown) => {
+  const { id } = await (ctx as Params).params
+  const body = await readJson(req, patchSessionSchema)
+  try {
+    const updated = editSessionRecord(id, body)
+    if (!updated) return Response.json({ error: 'Session not found.' }, { status: 404 })
+    return Response.json({ session: updated.record, correction: updated.correction })
+  } catch (err) {
+    // Core validation rejects out-of-range values with a plain message.
+    return Response.json({ error: (err as Error).message }, { status: 400 })
+  }
+})
+
+export const DELETE = withRoute(async (_req: Request, ctx?: unknown) => {
+  const { id } = await (ctx as Params).params
+  deleteSessionRecord(id)
+  return new Response(null, { status: 204 })
+})

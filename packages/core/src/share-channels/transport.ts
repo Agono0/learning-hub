@@ -39,7 +39,12 @@ import {
   type Subscription,
 } from './engine'
 import { BodyLimitError, MAX_MANIFEST_BODY_BYTES, readBoundedText } from './bounded-body'
-import { checkHostUrl, MAX_REDIRECT_HOPS, type HostPolicyOptions } from './host-policy'
+import {
+  checkHostUrl,
+  MAX_REDIRECT_HOPS,
+  SHARE_LOOPBACK_INIT,
+  type HostPolicyOptions,
+} from './host-policy'
 
 /* ==========================================================================
  * ERRORS
@@ -333,8 +338,14 @@ export class HttpChannelTransport implements ChannelTransport {
     if (!first.ok) return refuse(first.reason)
     const origin = first.url.origin
     let current = first.url
+    // The loopback dev exception is a per-request marker, never a header and
+    // never global: the pinned fetch re-checks it against its own env gate.
+    const hopInit = { ...init, redirect: 'manual' } as RequestInit
+    if (this.policy.allowHttpLoopback) {
+      ;(hopInit as Record<symbol, unknown>)[SHARE_LOOPBACK_INIT] = true
+    }
     for (let hop = 0; ; hop += 1) {
-      const res = await this.fetchFn(current.href, { ...init, redirect: 'manual' })
+      const res = await this.fetchFn(current.href, hopInit)
       if (res.type === 'opaqueredirect') {
         void res.body?.cancel().catch(() => undefined)
         return refuse('opaque redirect cannot be validated')

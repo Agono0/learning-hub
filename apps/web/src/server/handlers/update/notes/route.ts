@@ -56,6 +56,7 @@ export const GET = withRoute(async (req: Request) => {
     version: pointer.version,
     publishedAt: pointer.publishedAt,
     manifestUrl: pointer.manifestUrl,
+    ...(pointer.rolloutPercent !== undefined ? { rolloutPercent: pointer.rolloutPercent } : {}),
     channel,
   })
 })

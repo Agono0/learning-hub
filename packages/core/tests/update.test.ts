@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import {
   assertHttps,
+  isInRollout,
+  rolloutBucket,
   compareVersions,
   latestJsonSchema,
   parseUpdatePointer,
@@ -166,7 +168,7 @@ describe('update schemas', () => {
         manifestUrl: 'https://releases.example.com/manifest.json',
         publishedAt: '2026-11-22T03:14:15.926Z',
         // Fields a future format might add — an old client must ignore them.
-        rolloutPercent: 25,
+        cohortHint: 'blue',
         signatures: { minisign: 'unused' },
       }
       const parsed = updatePointerSchema.parse(futurePointer)
@@ -176,7 +178,7 @@ describe('update schemas', () => {
         manifestUrl: 'https://releases.example.com/manifest.json',
         publishedAt: '2026-11-22T03:14:15.926Z',
       })
-      expect('rolloutPercent' in parsed).toBe(false)
+      expect('cohortHint' in parsed).toBe(false)
     })
   })
 
@@ -265,6 +267,7 @@ describe('update schemas', () => {
         autoCheckIntervalHours: 6,
         wifiOnly: true,
         autoApply: false,
+        backgroundDownload: false,
       })
     })
 
@@ -483,5 +486,60 @@ describe('pickAndroidPackage', () => {
   it('returns null when neither the ABI nor universal exists', () => {
     const onlyArm = validManifest({ androidPackages: { 'android-arm64-v8a': arm64 } })
     expect(pickAndroidPackage(onlyArm, 'x86_64')).toBeNull()
+  })
+})
+
+describe('staged rollout', () => {
+  const base = { version: '20261128-c02f11a' }
+
+  it('buckets are stable, in range and differ per version', () => {
+    const a = rolloutBucket('install-a', base.version)
+    expect(a).toBe(rolloutBucket('install-a', base.version))
+    expect(a).toBeGreaterThanOrEqual(0)
+    expect(a).toBeLessThan(100)
+    const moved = Array.from({ length: 20 }, (_, i) => `v${i}`).some(
+      (v) => rolloutBucket('install-a', v) !== a,
+    )
+    expect(moved).toBe(true)
+  })
+
+  it('offers everyone when no percent or 100 is set', () => {
+    expect(isInRollout(base, 'x')).toBe(true)
+    expect(isInRollout({ ...base, rolloutPercent: 100 }, '')).toBe(true)
+  })
+
+  it('offers nobody at 0 and nobody without an install id on a partial rollout', () => {
+    expect(isInRollout({ ...base, rolloutPercent: 0 }, 'install-a')).toBe(false)
+    expect(isInRollout({ ...base, rolloutPercent: 50 }, '')).toBe(false)
+  })
+
+  it('splits installs roughly by the percent and only ever widens', () => {
+    const ids = Array.from({ length: 2000 }, (_, i) => `install-${i}`)
+    const at = (percent: number) =>
+      new Set(ids.filter((id) => isInRollout({ ...base, rolloutPercent: percent }, id)))
+    const ten = at(10)
+    const fifty = at(50)
+    expect(ten.size).toBeGreaterThan(120)
+    expect(ten.size).toBeLessThan(280)
+    expect(fifty.size).toBeGreaterThan(900)
+    expect(fifty.size).toBeLessThan(1100)
+    for (const id of ten) expect(fifty.has(id)).toBe(true)
+  })
+
+  it('accepts rolloutPercent on the pointer and rejects out-of-range values', () => {
+    const pointer = {
+      channel: 'beta',
+      version: base.version,
+      manifestUrl: 'https://example.com/m.json',
+      publishedAt: '2026-11-28T10:00:00Z',
+    }
+    expect(parseUpdatePointer({ ...pointer, rolloutPercent: 25 })?.rolloutPercent).toBe(25)
+    expect(parseUpdatePointer({ ...pointer, rolloutPercent: 101 })).toBeNull()
+    expect(parseUpdatePointer({ ...pointer, rolloutPercent: 1.5 })).toBeNull()
+    expect(parseUpdatePointer(pointer)?.rolloutPercent).toBeUndefined()
+  })
+
+  it('settings default backgroundDownload to off', () => {
+    expect(updateSettingsSchema.parse({}).backgroundDownload).toBe(false)
   })
 })

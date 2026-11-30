@@ -1,0 +1,30 @@
+import { z } from 'zod'
+import { importStoredDatabase } from '@learning-hub/db'
+import { readJson, withRoute } from '@/lib/api'
+import { databaseAction, databaseScope, entityId, type DatabaseContext } from '../../route'
+const schema = z
+  .object({
+    source: z.string().max(512 * 1024),
+    delimiter: z.enum([',', ';', '\t']).optional(),
+    header: z.boolean(),
+    mapping: z.array(entityId.nullable()).min(1).max(100),
+    locale: z
+      .object({ decimal: z.enum(['.', ',']), dateOrder: z.enum(['iso', 'dmy', 'mdy']) })
+      .strict(),
+    keyPropertyId: entityId.optional(),
+    onDuplicate: z.enum(['skip', 'copy']),
+    createOptions: z.boolean(),
+    fingerprint: z
+      .string()
+      .regex(/^[a-f0-9]{64}$/)
+      .optional(),
+  })
+  .strict()
+/** Omitted fingerprint previews only. Commit requires an unchanged reviewed snapshot. */
+export const POST = withRoute(async (req: Request, ctx: DatabaseContext) => {
+  const { id } = await ctx.params
+  const { fingerprint, ...input } = await readJson(req, schema)
+  return databaseAction(() =>
+    Response.json(importStoredDatabase(id, databaseScope(req), input, fingerprint)),
+  )
+})

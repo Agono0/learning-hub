@@ -12,10 +12,12 @@ import { z } from 'zod'
 import {
   deleteStudyPlan,
   generateAndSaveStudyPlan,
+  countReviewsDueBy,
+  getCoursePaces,
   getPlanCourses,
   getSavedStudyPlan,
 } from '@learning-hub/db'
-import { toICS, dayKey, type WeeklyPlan } from '@learning-hub/core'
+import { computeDailyTarget, toICS, dayKey, type WeeklyPlan } from '@learning-hub/core'
 import { readJson, withRoute } from '@/lib/api'
 
 const WEEKS_TO_EXPORT = 8
@@ -64,9 +66,30 @@ export async function GET(req: Request) {
 
   const courses = getPlanCourses()
   const liveWeeklyMinutes = saved?.weeklyMinutes ?? 180
+  // PLN-121: pace per course against its nearest exam. `tz` is the client's getTimezoneOffset().
+  const tz = Number(url.searchParams.get('tz'))
+  const offset = Number.isFinite(tz) ? Math.max(-840, Math.min(840, tz)) : 0
+  const today = dayKey(new Date(), offset)
+  const paces = getCoursePaces({
+    today,
+    weeklyMinutes: liveWeeklyMinutes,
+    restDay: saved?.restDay ?? null,
+  })
+  // PLN-130: today's target, recomputed on every read from stored inputs (nothing is saved).
+  const dayStart = Date.parse(`${today}T00:00:00Z`) + offset * 60_000
+  const reviewDue = countReviewsDueBy(new Date(dayStart + 86_400_000 - 1).toISOString())
+  const todayTarget = computeDailyTarget({
+    plan: saved ? (saved.plan as unknown as WeeklyPlan) : null,
+    weekday: new Date(`${today}T00:00:00Z`).getUTCDay(),
+    reviewDue,
+    weeklyMinutes: liveWeeklyMinutes,
+    restDay: saved?.restDay ?? null,
+  })
   return Response.json({
     savedPlan: saved ? (saved.plan as unknown as WeeklyPlan) : null,
     courses,
+    paces,
+    todayTarget,
     savedWeeklyMinutes: liveWeeklyMinutes,
     savedRestDay: saved?.restDay ?? null,
   })

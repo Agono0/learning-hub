@@ -64,7 +64,7 @@ export function DeliberatePracticeHUD({
   const slipShare = (errorTaxonomy.attentionalSlipCount / totalErrors) * 100
 
   return (
-    <div className="rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) p-5 shadow-sm space-y-5">
+    <div className="panel p-5 space-y-5">
       {/* Top Header & Tiers */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200 dark:border-(--hub-border) pb-3">
         <div className="space-y-1">
@@ -82,7 +82,7 @@ export function DeliberatePracticeHUD({
         </div>
 
         {/* Difficulty Tier Navigation */}
-        <div className="flex max-w-full flex-wrap items-center gap-1 rounded-lg bg-neutral-100 dark:bg-(--hub-panel-2) p-1 text-xs">
+        <div className="panel-inset flex max-w-full flex-wrap items-center gap-1 p-1 text-xs">
           {(['foundational', 'intermediate', 'advanced', 'frontier_stretch'] as const).map(
             (tier) => (
               <button
@@ -105,7 +105,7 @@ export function DeliberatePracticeHUD({
       {/* Grid: 3 Interactive Metrics Panels */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {/* Panel 1: Zone of Proximal Development (ZPD) Gauge */}
-        <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-neutral-50 dark:bg-(--hub-sunken) p-4 space-y-3">
+        <div className="panel-inset p-4 space-y-3">
           <div className="flex items-center justify-between text-xs">
             <span className="font-semibold text-strong">Zone of Proximal Development</span>
             <span className="font-bold text-strong">
@@ -153,7 +153,7 @@ export function DeliberatePracticeHUD({
         </div>
 
         {/* Panel 2: VanLehn Impasse Error Taxonomy */}
-        <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-neutral-50 dark:bg-(--hub-sunken) p-4 space-y-3">
+        <div className="panel-inset p-4 space-y-3">
           <div className="flex items-center justify-between text-xs">
             <span className="font-semibold text-strong">VanLehn Error Taxonomy</span>
             <span className="text-secondary">{errorTaxonomy.totalErrors} caught errors</span>
@@ -221,10 +221,10 @@ export function DeliberatePracticeHUD({
         </div>
 
         {/* Panel 3: Ericsson Deliberate Effort Metric */}
-        <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-neutral-50 dark:bg-(--hub-sunken) p-4 space-y-3">
+        <div className="panel-inset p-4 space-y-3">
           <div className="flex items-center justify-between text-xs">
             <span className="font-semibold text-strong">Ericsson Deliberate Effort (D)</span>
-            <span className="text-indigo-600 dark:text-indigo-400 font-bold text-sm">
+            <span className="text-ac-text dark:text-indigo-400 font-bold text-sm">
               {deliberateEffort.deliberateEffortIndex}
             </span>
           </div>

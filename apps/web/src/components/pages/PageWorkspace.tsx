@@ -1,0 +1,1007 @@
+'use client'
+import { useConfirm } from '@/components/ui/use-confirm'
+import React, { useEffect, useRef, useState } from 'react'
+import type { Page } from '@learning-hub/core/pages/index'
+import { PageTree } from './PageTree'
+import { DailyNotes } from './DailyNotes'
+import { VaultPanel } from './VaultPanel'
+import { AttachmentStrip } from './AttachmentStrip'
+import { TagPane } from './TagPane'
+import { NoteSearch } from './NoteSearch'
+import { PeriodicNotes } from './PeriodicNotes'
+import { PropertiesPanel } from './PropertiesPanel'
+import { TemplatePicker } from './TemplatePicker'
+import { commandBus } from '@/lib/command-bus'
+import { LinksPanel } from './LinksPanel'
+import { LivePreviewEditor } from './editor/LivePreviewEditor'
+import type { LivePreviewEditorHandle } from './editor/contract'
+import { editorRenderers } from './editor/renderers'
+import { resolveRefSpan, type RefSpan } from './editor/refLinks'
+import { scrollTargetOffset } from './editor/refNavigation'
+import { extractEmbedMarkdown } from '@learning-hub/core/blocks/index'
+import { useEditorMenus } from './editor/menus/useEditorMenus'
+import { PageOutline } from './outline/PageOutline'
+import { PageTabs } from './PageTabs'
+import { SplitPane } from './SplitPane'
+import {
+  EMPTY_TABS,
+  closeSplit,
+  closeTab,
+  openSplit,
+  openTab,
+  parseTabs,
+  pruneTabs,
+  serializeTabs,
+  swapSplit,
+  tabsStorageKey,
+  type TabsState,
+} from '@/lib/page-tabs'
+import { createTranslator } from '@learning-hub/core/i18n/index'
+import { useStoredSetting } from '@/lib/settings-store'
+import { VersionList } from '@/components/history/VersionList'
+import { pageLink, readRecentPages, recordRecentPage, type RecentPage } from '@/lib/page-navigation'
+import { pagesRequest, type StoredPageDetail, type WorkspaceSummary } from '@/lib/pages-api'
+
+export function PageWorkspace() {
+  const { ask, confirmDialog } = useConfirm()
+  const confirmRef = useRef(ask)
+  confirmRef.current = ask
+  const dirtyRef = useRef(false),
+    acceptedUrl = useRef('/p')
+  const [search, setSearch] = useState(''),
+    [icon, setIcon] = useState(''),
+    [recents, setRecents] = useState<RecentPage[]>([])
+  const [routePageId, setRoutePageId] = useState<string | null>(null)
+  useEffect(() => {
+    const readRoute = async () => {
+      if (dirtyRef.current) {
+        // Put the address back first, then ask; a "yes" moves to the address
+        // the browser had navigated to.
+        const wanted = window.location.pathname + window.location.search
+        window.history.replaceState(null, '', acceptedUrl.current)
+        const ok = await confirmRef.current({
+          title: 'Discard unsaved page changes?',
+          confirmLabel: 'Discard changes',
+          destructive: true,
+        })
+        if (!ok) return
+        window.history.replaceState(null, '', wanted)
+      }
+      acceptedUrl.current = window.location.pathname + window.location.search
+      setRoutePageId(new URLSearchParams(window.location.search).get('pageId'))
+    }
+    readRoute()
+    window.addEventListener('popstate', readRoute)
+    return () => window.removeEventListener('popstate', readRoute)
+  }, [])
+  function navigatePage(id: string | null) {
+    const target = id ? pageLink(id) : '/p'
+    acceptedUrl.current = target
+    window.history.pushState(null, '', target)
+    setRoutePageId(id)
+  }
+  const [workspaces, setWorkspaces] = useState<WorkspaceSummary[]>([]),
+    [workspaceId, setWorkspaceId] = useState('')
+  const [pages, setPages] = useState<Page[]>([]),
+    [trash, setTrash] = useState<Page[]>([]),
+    [detail, setDetail] = useState<StoredPageDetail | null>(null)
+  const [title, setTitle] = useState(''),
+    [markdown, setMarkdown] = useState(''),
+    [parentId, setParentId] = useState('')
+  const [error, setError] = useState(''),
+    [notice, setNotice] = useState(''),
+    [busy, setBusy] = useState(false),
+    [dirty, setDirty] = useState(false)
+  const [showHistory, setShowHistory] = useState(false)
+  // Note system: a counter that reloads the tag pane after changes, and the query the properties
+  // panel or tag pane hands to the search box.
+  const [tagVersion, setTagVersion] = useState(0)
+  const [searchSeed, setSearchSeed] = useState<{ query: string; n: number } | null>(null)
+  const [templateSignal, setTemplateSignal] = useState(0)
+  const seedSearch = (query: string) => setSearchSeed((s) => ({ query, n: (s?.n ?? 0) + 1 }))
+  // Note system commands from the shared command catalog. They only apply while a page is open
+  // (template insert, properties); a handler that returns false tells the palette "not here".
+  const hasPageRef = useRef(false)
+  hasPageRef.current = Boolean(detail && !detail.legacyNoteId)
+  // Link commands: the backlinks list can be folded away, and link/embed insert write at the caret.
+  const [backlinksHidden, setBacklinksHidden] = useState(false)
+  const bodyRef = useRef({ markdown: '', caret: 0, readOnly: true })
+  useEffect(() => {
+    const reveal = (selector: string, focus: boolean) => {
+      const el = document.querySelector<HTMLElement>(selector)
+      if (!el) return false
+      el.scrollIntoView({ block: 'center' })
+      if (focus) el.querySelector<HTMLElement>('input, button, select')?.focus()
+      return true
+    }
+    const offs = [
+      commandBus.register('notes.template.insert', () => {
+        if (!hasPageRef.current) return false
+        setTemplateSignal((n) => n + 1)
+      }),
+      commandBus.register('notes.tags.open', () => reveal('[data-testid="tag-pane"]', true)),
+      // Search and rename commands focus the matching box in the side panels. The property search
+      // also seeds the note search with an open bracket so the user types `name:value]` next.
+      commandBus.register('notes.search.tag', () =>
+        reveal('[data-testid="tag-pane"] input[type="search"]', true),
+      ),
+      commandBus.register('notes.search.property', () => {
+        setSearchSeed((cur) => ({ query: '[', n: (cur?.n ?? 0) + 1 }))
+        return reveal('[data-testid="note-search"]', true)
+      }),
+      commandBus.register('notes.tag.rename', () =>
+        reveal('[data-testid="tag-rename-input"]', true),
+      ),
+      commandBus.register('notes.backlinks.toggle', () => {
+        if (!hasPageRef.current) return false
+        setBacklinksHidden((h) => !h)
+      }),
+      commandBus.register('notes.rename', () => {
+        if (!hasPageRef.current) return false
+        const el = document.querySelector<HTMLInputElement>('#page-title')
+        if (!el || el.readOnly) return false
+        el.scrollIntoView({ block: 'center' })
+        el.focus()
+        el.select()
+      }),
+      // `[[]]` and `![[]]` go in at the caret with the caret between the brackets, like Obsidian.
+      ...(['link', 'embed'] as const).map((kind) =>
+        commandBus.register(`notes.${kind}.insert`, () => {
+          const { markdown: md, caret: at, readOnly: ro } = bodyRef.current
+          if (!hasPageRef.current || ro) return false
+          const open = kind === 'embed' ? '![[' : '[['
+          const pos = Math.min(Math.max(at, 0), md.length)
+          setMarkdown(`${md.slice(0, pos)}${open}]]${md.slice(pos)}`)
+          setDirty(true)
+          requestAnimationFrame(() => editorRef.current?.scrollToOffset(pos + open.length))
+        }),
+      ),
+      commandBus.register('notes.properties.toggle', () =>
+        hasPageRef.current ? reveal('[data-testid="properties-panel"]', true) : false,
+      ),
+    ]
+    return () => offs.forEach((off) => off())
+  }, [])
+  const [caret, setCaret] = useState(0)
+  const editorRef = useRef<LivePreviewEditorHandle | null>(null)
+  const [tabsState, setTabsState] = useState<TabsState>(EMPTY_TABS)
+  const [tabsFor, setTabsFor] = useState('')
+  const [pagesReady, setPagesReady] = useState(false)
+  const uiLocale = useStoredSetting<string>('language.locale')
+  const translator = createTranslator(uiLocale)
+  const tr = translator.t
+  const menus = useEditorMenus({
+    workspaceId,
+    translator,
+    currentPageId: detail?.page.id,
+    readOnly: Boolean(detail?.legacyNoteId || detail?.page.locked || detail?.page.deletedAt),
+  })
+  dirtyRef.current = dirty
+  const pendingScroll = useRef<{
+    pageId: string
+    target: { heading?: string; blockId?: string }
+  } | null>(null)
+  const resolveRef = (span: RefSpan) =>
+    resolveRefSpan(span, {
+      pages: new Map(pages.map((p) => [p.id, p])),
+      workspaceId,
+      currentPageId: detail?.page.id ?? '',
+      blocks: [],
+    })
+  // Embedded pages are read once per page id and kept until this page is saved or the workspace
+  // changes, so a long page with many embeds does not refetch on every keystroke.
+  const embedCache = useRef(new Map<string, Promise<string | null>>())
+  useEffect(() => {
+    embedCache.current.clear()
+  }, [workspaceId, detail?.page.id, dirty])
+  const refHandlers = {
+    status: (span: RefSpan) => resolveRef(span).status,
+    embed: async (span: RefSpan) => {
+      const r = resolveRef(span)
+      if (r.status !== 'resolved') return null
+      // A page that embeds itself would only show a copy of what is already on screen.
+      if (r.page.id === detail?.page.id && !span.parsed.heading && !span.parsed.blockId) return null
+      const id = r.page.id
+      let pending = embedCache.current.get(id)
+      if (!pending) {
+        pending =
+          id === detail?.page.id
+            ? Promise.resolve(markdown)
+            : pagesRequest<{ markdown: string }>(`pages/${id}`, workspaceId)
+                .then((p) => p.markdown)
+                .catch(() => null)
+        embedCache.current.set(id, pending)
+      }
+      const text = await pending
+      return text === null
+        ? null
+        : extractEmbedMarkdown(text, {
+            heading: span.parsed.heading,
+            blockId: span.parsed.blockId,
+          })
+    },
+    open: async (span: RefSpan) => {
+      const r = resolveRef(span)
+      if (r.status !== 'resolved') return
+      const target = { heading: span.parsed.heading, blockId: span.parsed.blockId }
+      if (r.page.id === detail?.page.id) {
+        const at = scrollTargetOffset(markdown, target)
+        if (at !== null) editorRef.current?.scrollToOffset(at)
+        return
+      }
+      if (!(await mayLeave())) return
+      pendingScroll.current = { pageId: r.page.id, target }
+      navigatePage(r.page.id)
+    },
+  }
+  const loadedId = detail?.page.id
+  useEffect(() => {
+    const p = pendingScroll.current
+    if (!p || !loadedId || p.pageId !== loadedId) return
+    pendingScroll.current = null
+    const at = scrollTargetOffset(markdown, p.target)
+    if (at !== null) editorRef.current?.scrollToOffset(at)
+  }, [loadedId])
+  const classes =
+    'min-h-11 rounded-lg border border-neutral-300 bg-transparent px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 dark:border-neutral-600'
+  async function refresh(scope: string) {
+    const all = await pagesRequest<{ pages: Page[] }>('pages?trash=1', scope)
+    setPages(all.pages.filter((p) => p.deletedAt === null))
+    setTrash(all.pages.filter((p) => p.deletedAt !== null))
+  }
+  useEffect(() => {
+    let current = true
+    pagesRequest<{ workspaces: WorkspaceSummary[] }>('workspaces')
+      .then((r) => {
+        if (current) {
+          setWorkspaces(r.workspaces)
+          setWorkspaceId(
+            r.workspaces.find((w) => w.id === localStorage.getItem('pages-active-workspace'))?.id ??
+              r.workspaces[0]?.id ??
+              '',
+          )
+        }
+      })
+      .catch((e) => {
+        if (current) setError(String(e.message))
+      })
+    return () => {
+      current = false
+    }
+  }, [])
+  useEffect(() => {
+    if (!workspaceId) return
+    localStorage.setItem('pages-active-workspace', workspaceId)
+    setPagesReady(false)
+    setTabsState(parseTabs(localStorage.getItem(tabsStorageKey(workspaceId))))
+    setTabsFor(workspaceId)
+    setRecents(readRecentPages(localStorage.getItem(`pages-recents:${workspaceId}`)))
+    setSearch('')
+    let current = true
+    setDirty(false)
+    setError('')
+    pagesRequest<{ pages: Page[] }>('pages?trash=1', workspaceId)
+      .then((r) => {
+        if (current) {
+          setPages(r.pages.filter((p) => p.deletedAt === null))
+          setTrash(r.pages.filter((p) => p.deletedAt !== null))
+          setPagesReady(true)
+        }
+      })
+      .catch((e) => {
+        if (current) setError(e.message)
+      })
+    return () => {
+      current = false
+    }
+  }, [workspaceId])
+  useEffect(() => {
+    if (!routePageId || !workspaceId) {
+      setDetail(null)
+      setDirty(false)
+      return
+    }
+    let current = true
+    setDetail(null)
+    setError('')
+    pagesRequest<StoredPageDetail>(`pages/${encodeURIComponent(routePageId)}`, workspaceId)
+      .then((r) => {
+        if (current) {
+          setDetail(r)
+          setIcon(r.page.icon ?? '')
+          setTitle(r.page.title)
+          setMarkdown(r.markdown)
+          setParentId(r.page.parentId ?? '')
+          setDirty(false)
+          const recent = recordRecentPage(
+            readRecentPages(localStorage.getItem(`pages-recents:${workspaceId}`)),
+            r.page.id,
+            Date.now(),
+          )
+          setRecents(recent)
+          localStorage.setItem(`pages-recents:${workspaceId}`, JSON.stringify(recent))
+        }
+      })
+      .catch((e) => {
+        if (current) setError(e.message)
+      })
+    return () => {
+      current = false
+    }
+  }, [routePageId, workspaceId])
+  useEffect(() => {
+    const prevent = (e: BeforeUnloadEvent) => {
+      if (dirty) e.preventDefault()
+    }
+    window.addEventListener('beforeunload', prevent)
+    return () => window.removeEventListener('beforeunload', prevent)
+  }, [dirty])
+  useEffect(() => {
+    if (tabsFor && tabsFor === workspaceId)
+      localStorage.setItem(tabsStorageKey(workspaceId), serializeTabs(tabsState))
+  }, [tabsState, tabsFor, workspaceId])
+  useEffect(() => {
+    if (pagesReady) setTabsState((s) => pruneTabs(s, (id) => pages.some((p) => p.id === id)))
+  }, [pagesReady, pages])
+  const openedId = detail?.page.id
+  useEffect(() => {
+    if (openedId && tabsFor === workspaceId) setTabsState((s) => openTab(s, openedId))
+  }, [openedId, tabsFor, workspaceId])
+  const tabItems = tabsState.tabs.map((id) => ({
+    id,
+    title: id === detail?.page.id ? title : (pages.find((p) => p.id === id)?.title ?? ''),
+    dirty: id === detail?.page.id && dirty,
+  }))
+  async function closeTabById(id: string) {
+    const closingActive = id === routePageId
+    if (closingActive && !(await mayLeave())) return
+    const next = closeTab(tabsState, id)
+    setTabsState(next)
+    if (closingActive) navigatePage(next.activeId)
+  }
+  function openPage(id: string) {
+    navigatePage(id)
+  }
+  async function mayLeave() {
+    return (
+      !dirty ||
+      (await ask({
+        title: 'Discard unsaved page changes?',
+        confirmLabel: 'Discard changes',
+        destructive: true,
+      }))
+    )
+  }
+  async function action(fn: () => Promise<void>) {
+    setBusy(true)
+    setError('')
+    setNotice('')
+    try {
+      await fn()
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Page request failed')
+    } finally {
+      setBusy(false)
+    }
+  }
+  /** Reload the open page after a restore from history replaced its body and fields. */
+  async function reloadAfterRestore(pageId: string) {
+    const r = await pagesRequest<StoredPageDetail>(
+      `pages/${encodeURIComponent(pageId)}`,
+      workspaceId,
+    )
+    setDetail(r)
+    setIcon(r.page.icon ?? '')
+    setTitle(r.page.title)
+    setMarkdown(r.markdown)
+    setParentId(r.page.parentId ?? '')
+    setDirty(false)
+    await refresh(workspaceId)
+  }
+  const readOnly = Boolean(detail?.legacyNoteId || detail?.page.locked || detail?.page.deletedAt)
+  bodyRef.current = { markdown, caret, readOnly }
+  return (
+    <main className="mx-auto max-w-7xl px-4 pt-8 pb-28 text-neutral-900 sm:px-6 dark:text-neutral-100">
+      <header className="mb-6">
+        <p className="text-xs font-semibold uppercase tracking-widest opacity-60">
+          Local workspace
+        </p>
+        <h1 className="mt-2 text-3xl font-semibold">Pages</h1>
+        <p className="mt-2 max-w-2xl text-sm opacity-70">
+          A page tree for your notes and ideas. Local only, not shared or synced.
+        </p>
+      </header>
+      {error && (
+        <p role="alert" className="mb-4 rounded-xl border border-rose-400 p-3 text-sm">
+          {error}
+        </p>
+      )}
+      {notice && (
+        <p role="status" className="mb-4 rounded-xl border p-3 text-sm">
+          {notice}
+        </p>
+      )}
+      <div className="grid gap-6 md:grid-cols-[260px_minmax(0,1fr)]">
+        <aside className="rounded-2xl border border-neutral-200 p-3 dark:border-neutral-700">
+          <label className="mb-2 block text-sm font-medium" htmlFor="page-workspace">
+            Workspace
+          </label>
+          <select
+            id="page-workspace"
+            className={`${classes} w-full`}
+            value={workspaceId}
+            disabled={busy}
+            onChange={async (e) => {
+              if (await mayLeave()) {
+                setDetail(null)
+                setWorkspaceId(e.target.value)
+                navigatePage(null)
+              }
+            }}
+          >
+            {!workspaces.length && <option value="">Create a workspace</option>}
+            {workspaces.map((w) => (
+              <option key={w.id} value={w.id}>
+                {w.name}
+              </option>
+            ))}
+          </select>
+          <div className="my-3 flex flex-wrap gap-2">
+            <button
+              className={classes}
+              disabled={busy}
+              onClick={async () => {
+                if (!(await mayLeave())) return
+                const name = window.prompt('Workspace name')
+                if (name?.trim())
+                  void action(async () => {
+                    const r = await pagesRequest<{ workspace: WorkspaceSummary }>(
+                      'workspaces',
+                      undefined,
+                      'POST',
+                      { action: 'create', name },
+                    )
+                    setWorkspaces([...workspaces, r.workspace])
+                    setWorkspaceId(r.workspace.id)
+                    setDetail(null)
+                    navigatePage(null)
+                  })
+              }}
+            >
+              New workspace
+            </button>
+            <button
+              className={classes}
+              disabled={busy || !workspaceId}
+              onClick={async () => {
+                if (await mayLeave())
+                  void action(async () => {
+                    const r = await pagesRequest<{ page: Page }>('pages', workspaceId, 'POST', {
+                      title: 'Untitled page',
+                    })
+                    await refresh(workspaceId)
+                    navigatePage(r.page.id)
+                  })
+              }}
+            >
+              New page
+            </button>
+          </div>
+          <VaultPanel
+            workspaceId={workspaceId}
+            pages={pages}
+            onImported={() => void refresh(workspaceId)}
+            onInsertEmbed={
+              detail && !readOnly
+                ? (md) => {
+                    setMarkdown((m) => `${m}${m.endsWith('\n') || m === '' ? '' : '\n\n'}${md}\n`)
+                    setDirty(true)
+                  }
+                : undefined
+            }
+          />
+          <DailyNotes
+            workspaceId={workspaceId}
+            disabled={busy}
+            classes={classes}
+            mayLeave={mayLeave}
+            onError={setError}
+            onOpened={async (id, how) => {
+              await refresh(workspaceId)
+              navigatePage(id)
+              setNotice(
+                how === 'created'
+                  ? 'Daily note created from your template.'
+                  : how === 'restored'
+                    ? 'Daily note restored from the trash.'
+                    : '',
+              )
+            }}
+          />
+          <PeriodicNotes
+            workspaceId={workspaceId}
+            disabled={busy}
+            classes={classes}
+            mayLeave={mayLeave}
+            onError={setError}
+            onOpened={async (id, how) => {
+              await refresh(workspaceId)
+              setTagVersion((v) => v + 1)
+              navigatePage(id)
+              setNotice(
+                how === 'created'
+                  ? 'Note created from your template.'
+                  : how === 'restored'
+                    ? 'Note restored from the trash.'
+                    : '',
+              )
+            }}
+          />
+          <TagPane
+            workspaceId={workspaceId}
+            classes={classes}
+            version={tagVersion}
+            mayLeave={mayLeave}
+            onOpenPage={openPage}
+            onError={setError}
+          />
+          <NoteSearch
+            workspaceId={workspaceId}
+            classes={classes}
+            seed={searchSeed}
+            mayLeave={mayLeave}
+            onOpenPage={openPage}
+            onError={setError}
+          />
+          <label htmlFor="page-search" className="mt-4 block text-sm font-medium">
+            Find a page
+          </label>
+          <input
+            id="page-search"
+            type="search"
+            dir="auto"
+            className={`${classes} my-2 w-full`}
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search titles"
+          />
+          <PageTree
+            search={search}
+            pages={pages}
+            workspaceId={workspaceId}
+            selectedId={detail?.page.id}
+            onOpen={async (id) => {
+              if (await mayLeave()) openPage(id)
+            }}
+          />
+          {recents.some((r) => pages.some((p) => p.id === r.id)) && (
+            <details className="mt-4 border-t pt-3">
+              <summary className="min-h-11 cursor-pointer py-2 text-sm">Recent pages</summary>
+              {recents
+                .filter((r) => pages.some((p) => p.id === r.id))
+                .map((r) => {
+                  const p = pages.find((p) => p.id === r.id)!
+                  return (
+                    <button
+                      key={r.id}
+                      className={`${classes} mt-1 w-full truncate text-start`}
+                      onClick={async () => {
+                        if (await mayLeave()) openPage(r.id)
+                      }}
+                    >
+                      <span dir="auto">{p.title || 'Untitled page'}</span>
+                    </button>
+                  )
+                })}
+            </details>
+          )}
+          <details className="mt-5 border-t pt-3">
+            <summary className="min-h-11 cursor-pointer py-2 text-sm">
+              Trash ({trash.length})
+            </summary>
+            {trash.map((p) => (
+              <div key={p.id} className="flex items-center gap-2 py-2">
+                <span className="min-w-0 flex-1 break-words text-sm" dir="auto">
+                  {p.title || 'Untitled'}
+                </span>
+                <button
+                  className={classes}
+                  disabled={busy}
+                  onClick={() =>
+                    void action(async () => {
+                      const r = await pagesRequest<{ missingParentId: string | null }>(
+                        `pages/${p.id}/restore`,
+                        workspaceId,
+                        'POST',
+                      )
+                      await refresh(workspaceId)
+                      setNotice(
+                        r.missingParentId
+                          ? 'Restored at root because the old parent is unavailable.'
+                          : 'Page restored.',
+                      )
+                    })
+                  }
+                >
+                  Restore
+                </button>
+              </div>
+            ))}
+          </details>
+          <button
+            className={`${classes} mt-4 w-full`}
+            disabled={busy}
+            onClick={async () => {
+              if (
+                (await mayLeave()) &&
+                (await ask({
+                  title: 'Create read-only snapshots of existing notes?',
+                  description: 'Originals stay in Notes.',
+                  confirmLabel: 'Create snapshots',
+                }))
+              )
+                void action(async () => {
+                  const r = await pagesRequest<{ workspaceId: string; imported: number }>(
+                    'workspaces',
+                    undefined,
+                    'POST',
+                    { action: 'project-notes' },
+                  )
+                  const ws = await pagesRequest<{ workspaces: WorkspaceSummary[] }>('workspaces')
+                  setWorkspaces(ws.workspaces)
+                  setWorkspaceId(r.workspaceId)
+                  await refresh(r.workspaceId)
+                  setNotice(`Created ${r.imported} note snapshots. Notes remains authoritative.`)
+                })
+            }}
+          >
+            Import legacy note snapshots
+          </button>
+        </aside>
+        <section
+          aria-label="Page editor"
+          className="min-w-0 rounded-2xl border border-neutral-200 p-5 sm:p-7 dark:border-neutral-700"
+        >
+          <PageTabs
+            tabs={tabItems}
+            activeId={routePageId}
+            onActivate={async (id) => {
+              if (id !== routePageId && (await mayLeave())) navigatePage(id)
+            }}
+            onClose={(id) => void closeTabById(id)}
+          />
+          {detail && tabsState.tabs.length > 1 && (
+            <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
+              <label htmlFor="page-split-target">{tr('editor.tabs.openSplit')}</label>
+              <select
+                id="page-split-target"
+                dir="auto"
+                className={classes}
+                value={tabsState.splitId ?? ''}
+                onChange={(e) =>
+                  setTabsState((s) =>
+                    e.target.value ? openSplit(s, e.target.value) : closeSplit(s),
+                  )
+                }
+              >
+                <option value=""></option>
+                {tabItems
+                  .filter((tab) => tab.id !== routePageId)
+                  .map((tab) => (
+                    <option key={tab.id} value={tab.id}>
+                      {tab.title.trim() || tr('editor.tabs.untitled')}
+                    </option>
+                  ))}
+              </select>
+            </div>
+          )}
+          <div className={tabsState.splitId && detail ? 'mt-4 grid gap-6 md:grid-cols-2' : 'mt-4'}>
+            <div className="min-w-0">
+              {!detail ? (
+                <div className="py-14">
+                  <h2 className="text-xl font-medium">Your next idea starts here</h2>
+                  <p className="mt-3 text-sm opacity-70">
+                    Open a page from the tree, or create a new page.
+                  </p>
+                </div>
+              ) : (
+                <>
+                  {detail.legacyNoteId && (
+                    <p className="mb-5 rounded-lg border p-3 text-sm">
+                      Read-only snapshot. Changes in Notes do not update this copy.{' '}
+                      <a className="underline" href="/notes">
+                        Open Notes
+                      </a>
+                    </p>
+                  )}
+                  {detail.bodyError && (
+                    <p role="alert" className="mb-4 text-sm">
+                      {detail.bodyError}. Metadata is still available.
+                    </p>
+                  )}
+                  <div className="mb-4 flex flex-wrap items-end gap-2">
+                    <div className="min-w-0 flex-1">
+                      <label htmlFor="page-icon" className="block text-sm font-medium">
+                        Page icon
+                      </label>
+                      <input
+                        id="page-icon"
+                        className={`${classes} mt-2 w-full`}
+                        value={icon}
+                        maxLength={16}
+                        readOnly={readOnly}
+                        onChange={(e) => {
+                          setIcon(e.target.value)
+                          setDirty(true)
+                        }}
+                        placeholder="Emoji or short text"
+                      />
+                    </div>
+                    <button
+                      className={classes}
+                      disabled={busy}
+                      onClick={() =>
+                        void action(async () => {
+                          await navigator.clipboard.writeText(
+                            new URL(pageLink(detail.page.id), window.location.origin).href,
+                          )
+                          setNotice('Page link copied.')
+                        })
+                      }
+                    >
+                      Copy page link
+                    </button>
+                  </div>
+                  <label htmlFor="page-title" className="block text-sm font-medium">
+                    Title
+                  </label>
+                  <input
+                    id="page-title"
+                    dir="auto"
+                    className={`${classes} mt-2 w-full text-lg`}
+                    value={title}
+                    readOnly={readOnly}
+                    onChange={(e) => {
+                      setTitle(e.target.value)
+                      setDirty(true)
+                    }}
+                  />
+                  <PageOutline
+                    className="mt-5 rounded-xl border border-neutral-200 p-3 dark:border-neutral-700"
+                    markdown={detail.legacyNoteId ? (detail.legacyContent ?? markdown) : markdown}
+                    caret={caret}
+                    onJump={(item) => editorRef.current?.scrollToOffset(item.from, item.to)}
+                  />
+                  <div className="mt-5 block text-sm font-medium">Markdown body</div>
+                  <LivePreviewEditor
+                    id="page-body"
+                    editorRef={editorRef}
+                    onCaretChange={setCaret}
+                    renderers={editorRenderers}
+                    refs={refHandlers}
+                    activeDescendant={menus.activeDescendant}
+                    {...menus.handlers}
+                    label="Markdown body"
+                    dir="auto"
+                    value={detail.legacyNoteId ? (detail.legacyContent ?? markdown) : markdown}
+                    readOnly={readOnly}
+                    onChange={(next) => {
+                      setMarkdown(next)
+                      setDirty(true)
+                    }}
+                  />
+                  {menus.menu}
+                  <AttachmentStrip workspaceId={workspaceId} markdown={markdown} />
+                  {!detail.legacyNoteId && (
+                    <TemplatePicker
+                      workspaceId={workspaceId}
+                      disabled={busy || readOnly}
+                      classes={classes}
+                      title={title}
+                      markdown={markdown}
+                      caret={caret}
+                      openSignal={templateSignal}
+                      onError={setError}
+                      onInsert={(next, cursor) => {
+                        setMarkdown(next)
+                        setDirty(true)
+                        // The editor shows the new text after this render; then the caret moves.
+                        requestAnimationFrame(() => editorRef.current?.scrollToOffset(cursor))
+                      }}
+                    />
+                  )}
+                  {!detail.legacyNoteId && (
+                    <PropertiesPanel
+                      key={detail.page.id}
+                      workspaceId={workspaceId}
+                      pageId={detail.page.id}
+                      readOnly={readOnly}
+                      classes={classes}
+                      onSearch={seedSearch}
+                      onError={setError}
+                      onChanged={() => setTagVersion((v) => v + 1)}
+                    />
+                  )}
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    <button
+                      className={`${classes} bg-neutral-800! text-white! dark:bg-neutral-100! dark:text-neutral-900! disabled:opacity-50`}
+                      disabled={busy || readOnly || !dirty}
+                      onClick={() =>
+                        void action(async () => {
+                          await pagesRequest(`pages/${detail.page.id}`, workspaceId, 'PATCH', {
+                            title,
+                            markdown,
+                            icon: icon || null,
+                          })
+                          setDirty(false)
+                          await refresh(workspaceId)
+                          setTagVersion((v) => v + 1)
+                          setNotice('Page saved.')
+                        })
+                      }
+                    >
+                      Save page
+                    </button>
+                    {!detail.legacyNoteId && (
+                      <button
+                        className={classes}
+                        disabled={busy}
+                        onClick={() =>
+                          void action(async () => {
+                            const r = await pagesRequest<{ page: Page }>(
+                              `pages/${detail.page.id}`,
+                              workspaceId,
+                              'PATCH',
+                              { locked: !detail.page.locked },
+                            )
+                            setDetail({ ...detail, page: r.page })
+                            await refresh(workspaceId)
+                          })
+                        }
+                      >
+                        {detail.page.locked ? 'Unlock page' : 'Lock page'}
+                      </button>
+                    )}
+                    <button
+                      className={classes}
+                      aria-expanded={showHistory}
+                      onClick={() => setShowHistory((v) => !v)}
+                    >
+                      {showHistory ? 'Hide history' : 'History'}
+                    </button>
+                    <button
+                      className={classes}
+                      disabled={busy || detail.page.locked}
+                      onClick={async () => {
+                        if (
+                          (await mayLeave()) &&
+                          (await ask({
+                            title: 'Move this page and its children to trash?',
+                            confirmLabel: 'Move to trash',
+                            destructive: true,
+                          }))
+                        )
+                          void action(async () => {
+                            await pagesRequest(`pages/${detail.page.id}`, workspaceId, 'DELETE')
+                            setDetail(null)
+                            setDirty(false)
+                            navigatePage(null)
+                            await refresh(workspaceId)
+                            navigatePage(null)
+                          })
+                      }}
+                    >
+                      Move to trash
+                    </button>
+                  </div>
+                  {showHistory && (
+                    <VersionList
+                      pageId={detail.page.id}
+                      workspaceId={workspaceId}
+                      refreshKey={detail.page.updatedAt}
+                      restoreBlocked={Boolean(detail.legacyNoteId || detail.page.locked)}
+                      hasUnsavedChanges={dirty}
+                      onRestored={() => reloadAfterRestore(detail.page.id)}
+                    />
+                  )}
+                  <div className="mt-6 border-t pt-4">
+                    <label htmlFor="page-parent" className="block text-sm font-medium">
+                      Move under page
+                    </label>
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      <select
+                        id="page-parent"
+                        className={`${classes} min-w-0 max-w-full flex-1`}
+                        value={parentId}
+                        onChange={(e) => setParentId(e.target.value)}
+                      >
+                        <option value="">Workspace root</option>
+                        {pages
+                          .filter((p) => p.id !== detail.page.id)
+                          .map((p) => (
+                            <option key={p.id} value={p.id}>
+                              {p.title || 'Untitled'}
+                            </option>
+                          ))}
+                      </select>
+                      <button
+                        className={classes}
+                        disabled={busy || detail.page.locked}
+                        onClick={() =>
+                          void action(async () => {
+                            const r = await pagesRequest<{ page: Page }>(
+                              `pages/${detail.page.id}/move`,
+                              workspaceId,
+                              'POST',
+                              { parentId: parentId || null },
+                            )
+                            setDetail({ ...detail, page: r.page })
+                            await refresh(workspaceId)
+                            setNotice('Page moved.')
+                          })
+                        }
+                      >
+                        Move page
+                      </button>
+                    </div>
+                  </div>
+                  <div className="mt-6 border-t pt-4" data-testid="backlinks-panel">
+                    <h2 className="font-medium">
+                      <button
+                        className="min-h-11 text-start"
+                        aria-expanded={!backlinksHidden}
+                        onClick={() => setBacklinksHidden((h) => !h)}
+                      >
+                        Backlinks ({detail.backlinks.length})
+                      </button>
+                    </h2>
+                    {backlinksHidden ? null : detail.backlinks.length ? (
+                      <ul>
+                        {detail.backlinks.map((b, i) => (
+                          <li key={i}>
+                            <button
+                              className="min-h-11 text-start text-sm underline"
+                              onClick={async () => {
+                                if (await mayLeave()) void openPage(b.sourcePageId)
+                              }}
+                            >
+                              {b.title || 'Untitled'}
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p className="mt-2 text-sm opacity-60">No incoming page references.</p>
+                    )}
+                  </div>
+                  <LinksPanel
+                    workspaceId={workspaceId}
+                    pageId={detail.page.id}
+                    onOpen={async (id) => {
+                      if (await mayLeave()) void openPage(id)
+                    }}
+                  />
+                </>
+              )}
+            </div>
+            {tabsState.splitId && detail && (
+              <SplitPane
+                key={tabsState.splitId}
+                workspaceId={workspaceId}
+                pageId={tabsState.splitId}
+                onClose={() => setTabsState((s) => closeSplit(s))}
+                onMakePrimary={async () => {
+                  if (!(await mayLeave())) return
+                  const next = swapSplit(tabsState)
+                  setTabsState(next)
+                  navigatePage(next.activeId)
+                }}
+              />
+            )}
+          </div>
+        </section>
+      </div>
+      {confirmDialog}
+    </main>
+  )
+}

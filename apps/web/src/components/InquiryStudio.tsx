@@ -219,7 +219,7 @@ export function InquiryStudio() {
       {/* TAB 1: HYPOTHESIS FORMULATION & PARAMETER WORKBENCH */}
       {activeTab === 'hypothesis_design' && (
         <div className="space-y-6">
-          <Panel className="p-5 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-4">
+          <Panel className="p-5 space-y-4">
             <div className="flex items-center justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-3">
               <div>
                 <span className="text-[10px] font-semibold tracking-wider uppercase text-status-success-text dark:text-status-success-text">
@@ -245,7 +245,7 @@ export function InquiryStudio() {
             </div>
 
             {/* Theoretical Premise */}
-            <div className="p-3.5 rounded-lg bg-neutral-50 dark:bg-(--hub-panel-2)/60 border border-neutral-200 dark:border-(--hub-border) text-xs space-y-1">
+            <div className="panel-inset p-3.5 text-xs space-y-1">
               <span className="font-semibold text-strong flex items-center gap-1.5">
                 <Compass className="w-3.5 h-3.5 text-status-success-text" />
                 Theoretical Background &amp; Prior Model:
@@ -269,10 +269,7 @@ export function InquiryStudio() {
                 {currentLab.independentVariables.map((v) => {
                   const val = variableSettings[v.id] ?? v.defaultValue
                   return (
-                    <div
-                      key={v.id}
-                      className="p-3.5 rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-neutral-50/50 dark:bg-(--hub-panel-2)/40 space-y-2"
-                    >
+                    <div key={v.id} className="panel-inset p-3.5 space-y-2">
                       <div className="flex items-center justify-between text-xs">
                         <span className="font-semibold text-strong">
                           {v.name} ({v.symbol})
@@ -288,7 +285,7 @@ export function InquiryStudio() {
                         step={v.step}
                         value={val}
                         onChange={(e) => handleVariableChange(v.id, parseFloat(e.target.value))}
-                        className="w-full accent-teal-600 cursor-pointer"
+                        className="w-full accent-(--ac-strong) cursor-pointer"
                       />
                       <p className="text-[11px] text-tertiary">{v.description}</p>
                     </div>
@@ -316,7 +313,7 @@ export function InquiryStudio() {
                   id="falsifyCheck"
                   checked={isFalsificationProbe}
                   onChange={(e) => setIsFalsificationProbe(e.target.checked)}
-                  className="rounded accent-teal-600 cursor-pointer"
+                  className="rounded accent-(--ac-strong) cursor-pointer"
                 />
                 <label
                   htmlFor="falsifyCheck"
@@ -346,7 +343,7 @@ export function InquiryStudio() {
       {/* TAB 2: EMPIRICAL TRIALS & VOTAT AUDIT */}
       {activeTab === 'empirical_trials' && (
         <div className="space-y-6">
-          <Panel className="p-5 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-4">
+          <Panel className="p-5 space-y-4">
             <div className="flex items-center justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-3">
               <div>
                 <span className="text-[10px] font-semibold tracking-wider uppercase text-status-success-text dark:text-status-success-text">
@@ -474,7 +471,7 @@ export function InquiryStudio() {
       {/* TAB 3: ANOMALOUS EVIDENCE & EPISTEMIC RESOLUTION */}
       {activeTab === 'anomalous_data' && (
         <div className="space-y-6">
-          <Panel className="p-5 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-4">
+          <Panel className="p-5 space-y-4">
             <div className="flex items-center justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-3">
               <div>
                 <span className="text-[10px] font-semibold tracking-wider uppercase text-status-warning-text dark:text-status-warning-text">
@@ -593,7 +590,7 @@ export function InquiryStudio() {
       {/* TAB 4: CAUSAL LAW SYNTHESIS & CALIBRATED CARDS */}
       {activeTab === 'causal_synthesis' && (
         <div className="space-y-6">
-          <Panel className="p-5 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-4">
+          <Panel className="p-5 space-y-4">
             <div className="flex items-center justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-3">
               <div>
                 <span className="text-[10px] font-semibold tracking-wider uppercase text-status-success-text dark:text-status-success-text">
@@ -650,10 +647,7 @@ export function InquiryStudio() {
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                 {calibratedCards.map((card, idx) => (
-                  <div
-                    key={idx}
-                    className="p-3.5 rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-neutral-50/50 dark:bg-(--hub-panel-2)/40 space-y-2 text-xs"
-                  >
+                  <div key={idx} className="panel-inset p-3.5 space-y-2 text-xs">
                     <div className="flex items-center justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-1.5">
                       <span className="font-semibold text-strong truncate">
                         {card.targetFactor}

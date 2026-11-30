@@ -1,0 +1,362 @@
+'use client'
+
+/**
+ * The field editor (FFM-002, FFM-004): the fields of one form in order, with
+ * add (from the database properties not yet on the form), edit (label, help,
+ * required, read-only and the type's limits), move up and down, and remove
+ * with a confirm. Every save goes through the same server rules as an add, so
+ * the page never shows a state the server would refuse. A field whose
+ * property is gone or retyped is flagged, never made to look healthy.
+ */
+import React, { useCallback, useEffect, useState } from 'react'
+import { apiGet, apiSend } from '@/lib/transport'
+import {
+  EMPTY_RULE_INPUTS,
+  availableProperties,
+  healthNote,
+  inputsFromRules,
+  moveId,
+  rulesFromInputs,
+  type EditorField,
+  type RuleInputs,
+  type SnapshotProperty,
+} from '@/lib/form-editor'
+import { Badge, Button, Callout, SelectField, TextArea, TextField, Toggle } from '@/ui'
+
+export function FormFieldsEditor({
+  formId,
+  properties,
+  changed,
+}: {
+  formId: string
+  properties: SnapshotProperty[]
+  changed: () => void
+}) {
+  const [fields, setFields] = useState<EditorField[]>([])
+  const [editing, setEditing] = useState<string | null>(null)
+  const [removing, setRemoving] = useState<string | null>(null)
+  const [error, setError] = useState('')
+  const [notice, setNotice] = useState('')
+  const [busy, setBusy] = useState(false)
+  // Add form
+  const [propertyId, setPropertyId] = useState('')
+  const [newLabel, setNewLabel] = useState('')
+  const [newRequired, setNewRequired] = useState(false)
+  // Edit form
+  const [label, setLabel] = useState('')
+  const [help, setHelp] = useState('')
+  const [required, setRequired] = useState(false)
+  const [readOnly, setReadOnly] = useState(false)
+  const [inputs, setInputs] = useState<RuleInputs>(EMPTY_RULE_INPUTS)
+
+  const load = useCallback(async () => {
+    try {
+      const r = await apiGet<{ fields: EditorField[] }>(`/api/forms/${formId}`)
+      setFields(r.fields)
+      setError('')
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'The fields could not be loaded')
+    }
+  }, [formId])
+  useEffect(() => {
+    void load()
+  }, [load])
+
+  const free = availableProperties(properties, fields)
+  const chosen = free.find((p) => p.id === propertyId) ?? free[0]
+
+  async function run(action: () => Promise<unknown>, done: string) {
+    setBusy(true)
+    setError('')
+    setNotice('')
+    try {
+      await action()
+      setNotice(done)
+      await load()
+      changed()
+      return true
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'The change failed')
+      return false
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const startEdit = (f: EditorField) => {
+    setEditing(f.id)
+    setRemoving(null)
+    setLabel(f.label)
+    setHelp(f.help)
+    setRequired(f.required)
+    setReadOnly(f.readOnly)
+    setInputs(inputsFromRules(f.rules))
+  }
+
+  async function saveEdit(f: EditorField, event: React.FormEvent) {
+    event.preventDefault()
+    const parsed = rulesFromInputs(f.propertyType, inputs, f.rules)
+    if ('error' in parsed) {
+      setError(parsed.error)
+      return
+    }
+    const ok = await run(
+      () =>
+        apiSend(`/api/forms/${formId}/fields/${f.id}`, 'PATCH', {
+          label,
+          help,
+          required: readOnly ? false : required,
+          readOnly,
+          rules: parsed.rules,
+        }),
+      'Saved.',
+    )
+    if (ok) setEditing(null)
+  }
+
+  return (
+    <section aria-labelledby="fe-title" className="space-y-4">
+      <h2 id="fe-title" className="text-lg font-semibold">
+        Fields
+      </h2>
+      {error ? <Callout tone="danger">{error}</Callout> : null}
+      {notice ? <Callout tone="success">{notice}</Callout> : null}
+      {fields.length === 0 ? <p>No fields yet. Add one below.</p> : null}
+      <ol className="space-y-2">
+        {fields.map((f, i) => {
+          const note = healthNote(f, properties)
+          const propName = properties.find((p) => p.id === f.propertyId)?.name ?? f.propertyId
+          return (
+            <li key={f.id} className="panel space-y-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <strong dir="auto">{f.label}</strong>
+                <Badge tone="neutral">{f.propertyType}</Badge>
+                {f.required ? <Badge tone="accent">required</Badge> : null}
+                {f.readOnly ? <Badge tone="neutral">read-only</Badge> : null}
+                {f.rules.visibleWhen ? <Badge tone="cyan">conditional</Badge> : null}
+                <span className="text-sm text-tertiary" dir="auto">
+                  {propName}
+                </span>
+              </div>
+              {note ? <Callout tone="warning">{note}</Callout> : null}
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  variant="secondary"
+                  disabled={busy || i === 0}
+                  onClick={() =>
+                    run(
+                      () =>
+                        apiSend(`/api/forms/${formId}/fields/order`, 'POST', {
+                          ids: moveId(
+                            fields.map((x) => x.id),
+                            f.id,
+                            -1,
+                          ),
+                        }),
+                      `Moved ${f.label} up.`,
+                    )
+                  }
+                >
+                  Move {f.label} up
+                </Button>
+                <Button
+                  variant="secondary"
+                  disabled={busy || i === fields.length - 1}
+                  onClick={() =>
+                    run(
+                      () =>
+                        apiSend(`/api/forms/${formId}/fields/order`, 'POST', {
+                          ids: moveId(
+                            fields.map((x) => x.id),
+                            f.id,
+                            1,
+                          ),
+                        }),
+                      `Moved ${f.label} down.`,
+                    )
+                  }
+                >
+                  Move {f.label} down
+                </Button>
+                <Button
+                  variant="secondary"
+                  aria-expanded={editing === f.id}
+                  onClick={() => (editing === f.id ? setEditing(null) : startEdit(f))}
+                >
+                  Edit {f.label}
+                </Button>
+                {removing === f.id ? (
+                  <>
+                    <Button
+                      variant="danger"
+                      loading={busy}
+                      onClick={() =>
+                        run(
+                          () => apiSend(`/api/forms/${formId}/fields?fieldId=${f.id}`, 'DELETE'),
+                          `Removed ${f.label}.`,
+                        ).then(() => setRemoving(null))
+                      }
+                    >
+                      Confirm remove {f.label}
+                    </Button>
+                    <Button variant="ghost" onClick={() => setRemoving(null)}>
+                      Cancel
+                    </Button>
+                  </>
+                ) : (
+                  <Button
+                    variant="ghost"
+                    onClick={() => {
+                      setRemoving(f.id)
+                      setEditing(null)
+                    }}
+                  >
+                    Remove {f.label}
+                  </Button>
+                )}
+              </div>
+              {removing === f.id ? (
+                <p className="text-sm">
+                  The field leaves the form. Answers already sent are kept; the database property is
+                  not changed.
+                </p>
+              ) : null}
+              {editing === f.id ? (
+                <form onSubmit={(e) => saveEdit(f, e)} className="space-y-3">
+                  <TextField
+                    label="Label"
+                    value={label}
+                    maxLength={200}
+                    required
+                    requiredLabel="required"
+                    onChange={(e) => setLabel(e.target.value)}
+                  />
+                  <TextArea
+                    label="Help text"
+                    rows={2}
+                    maxLength={2000}
+                    value={help}
+                    onChange={(e) => setHelp(e.target.value)}
+                  />
+                  <Toggle
+                    checked={required && !readOnly}
+                    onChange={setRequired}
+                    disabled={readOnly}
+                    label="Required"
+                  />
+                  <Toggle
+                    checked={readOnly}
+                    onChange={(v) => {
+                      setReadOnly(v)
+                      if (v) setRequired(false)
+                    }}
+                    label="Read-only"
+                    description="Shows the value and never accepts input."
+                  />
+                  {f.propertyType === 'title' || f.propertyType === 'text' ? (
+                    <TextField
+                      label="Longest answer (characters)"
+                      type="number"
+                      min={1}
+                      value={inputs.maxChars}
+                      onChange={(e) => setInputs({ ...inputs, maxChars: e.target.value })}
+                    />
+                  ) : null}
+                  {f.propertyType === 'number' ? (
+                    <>
+                      <TextField
+                        label="Smallest value"
+                        type="number"
+                        value={inputs.min}
+                        onChange={(e) => setInputs({ ...inputs, min: e.target.value })}
+                      />
+                      <TextField
+                        label="Largest value"
+                        type="number"
+                        value={inputs.max}
+                        onChange={(e) => setInputs({ ...inputs, max: e.target.value })}
+                      />
+                    </>
+                  ) : null}
+                  {f.propertyType === 'multi_select' ? (
+                    <TextField
+                      label="Most options a person can choose"
+                      type="number"
+                      min={1}
+                      value={inputs.maxOptions}
+                      onChange={(e) => setInputs({ ...inputs, maxOptions: e.target.value })}
+                    />
+                  ) : null}
+                  <Button type="submit" loading={busy}>
+                    Save field
+                  </Button>
+                </form>
+              ) : null}
+            </li>
+          )
+        })}
+      </ol>
+
+      <form
+        className="panel space-y-3"
+        aria-labelledby="fe-add"
+        onSubmit={(e) => {
+          e.preventDefault()
+          if (!chosen) return
+          void run(
+            () =>
+              apiSend(`/api/forms/${formId}/fields`, 'POST', {
+                propertyId: chosen.id,
+                propertyType: chosen.type,
+                label: (newLabel || chosen.name).trim(),
+                required: newRequired,
+              }),
+            'Field added.',
+          ).then((ok) => {
+            if (ok) {
+              setNewLabel('')
+              setNewRequired(false)
+              setPropertyId('')
+            }
+          })
+        }}
+      >
+        <h3 id="fe-add" className="font-semibold">
+          Add a field
+        </h3>
+        {free.length === 0 ? (
+          <p>Every writable property of this database is already on the form.</p>
+        ) : (
+          <>
+            <SelectField
+              label="Property"
+              value={chosen?.id ?? ''}
+              onChange={(e) => {
+                setPropertyId(e.target.value)
+                setNewLabel('')
+              }}
+            >
+              {free.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name} ({p.type})
+                </option>
+              ))}
+            </SelectField>
+            <TextField
+              label="Label"
+              value={newLabel}
+              placeholder={chosen?.name}
+              maxLength={200}
+              onChange={(e) => setNewLabel(e.target.value)}
+              hint="Leave empty to use the property name."
+            />
+            <Toggle checked={newRequired} onChange={setNewRequired} label="Required" />
+            <Button type="submit" loading={busy}>
+              Add field
+            </Button>
+          </>
+        )}
+      </form>
+    </section>
+  )
+}

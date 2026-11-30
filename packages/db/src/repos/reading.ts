@@ -4,7 +4,7 @@
  * active reading sessions (Robinson 1946).
  */
 import { rowLimit } from '../limits'
-import { desc, eq, inArray } from 'drizzle-orm'
+import { and, desc, eq, inArray, sql, type SQL } from 'drizzle-orm'
 import {
   extractSurveyHeadings,
   nextFragment,
@@ -85,6 +85,39 @@ export function listSources(
     query = query.where(eq(sources.status, opts.status))
   }
   return query.orderBy(desc(sources.priority)).limit(rowLimit(limit)).all()
+}
+
+/** Source-title-only paging. Offset pages are not a consistent snapshot. */
+export interface SourceLibraryScope {
+  query?: string
+  kind?: string
+  status?: string
+  limit?: number
+  offset?: number
+  db?: LearningHubDB
+}
+export function listSourceLibrary(opts: SourceLibraryScope = {}) {
+  const db = opts.db ?? getDb()
+  const limit = Math.max(1, rowLimit(opts.limit ?? 24, 24, 100))
+  const offset = rowLimit(opts.offset ?? 0, 0, 100000)
+  const query = (opts.query ?? '').trim().slice(0, 200)
+  const filters: SQL[] = []
+  if (query) {
+    const escaped = query.replace(/[\\%_]/g, (value) => `\\${value}`)
+    filters.push(sql`${sources.title} LIKE ${`%${escaped}%`} ESCAPE '\\'`)
+  }
+  if (opts.kind && opts.kind !== 'all') filters.push(eq(sources.kind, opts.kind as SourceKind))
+  if (opts.status && opts.status !== 'all') filters.push(eq(sources.status, opts.status))
+  const rows = db
+    .select()
+    .from(sources)
+    .where(and(...filters))
+    .orderBy(desc(sources.priority), desc(sources.id))
+    .limit(limit + 1)
+    .offset(offset)
+    .all()
+  const hasMore = rows.length > limit
+  return { sources: rows.slice(0, limit), hasMore, nextOffset: hasMore ? offset + limit : null }
 }
 
 /**
@@ -323,6 +356,66 @@ export function triageHighlight(
   db.update(highlights).set(update).where(eq(highlights.id, id)).run()
 
   return { id, triaged: update.triaged, strength: update.strength }
+}
+
+/**
+ * Add one highlight by hand (the user typed or pasted it) with an optional
+ * note and an optional link to an existing card. A manual highlight starts
+ * kept (triaged = 1) because the user chose it. Returns null when the source
+ * or the card does not exist. No migration: highlights.note and
+ * highlights.card_id are existing columns.
+ */
+export function createManualHighlight(
+  input: { sourceId: number; text: string; note?: string | null; cardId?: number | null },
+  opts: { db?: LearningHubDB } = {},
+): HighlightRow | null {
+  const db = opts.db ?? getDb()
+  const text = input.text.trim()
+  if (!text) return null
+  const [source] = db.select().from(sources).where(eq(sources.id, input.sourceId)).limit(1).all()
+  if (!source) return null
+  if (input.cardId != null && !cardExists(db, input.cardId)) return null
+  const [row] = db
+    .insert(highlights)
+    .values({
+      sourceId: input.sourceId,
+      text,
+      note: input.note?.trim() || null,
+      cardId: input.cardId ?? null,
+      strength: 0.5,
+      triaged: 1 as HighlightTriage,
+    })
+    .returning()
+    .all()
+  return row ?? null
+}
+
+function cardExists(db: LearningHubDB, id: number): boolean {
+  return db.select({ id: cards.id }).from(cards).where(eq(cards.id, id)).limit(1).all().length > 0
+}
+
+/**
+ * Link a highlight to a card (or clear the link with cardId = null) and/or set
+ * its note (null clears it). Fields left undefined are untouched.
+ * Returns 'not-found' for an unknown highlight and 'no-card' for an unknown card.
+ */
+export function updateHighlightLink(
+  id: number,
+  patch: { cardId?: number | null; note?: string | null },
+  opts: { db?: LearningHubDB } = {},
+): HighlightRow | 'not-found' | 'no-card' {
+  const db = opts.db ?? getDb()
+  const [row] = db.select().from(highlights).where(eq(highlights.id, id)).limit(1).all()
+  if (!row) return 'not-found'
+  const set: { cardId?: number | null; note?: string | null } = {}
+  if (patch.cardId !== undefined) {
+    if (patch.cardId !== null && !cardExists(db, patch.cardId)) return 'no-card'
+    set.cardId = patch.cardId
+  }
+  if (patch.note !== undefined) set.note = patch.note?.trim() || null
+  if (Object.keys(set).length === 0) return row
+  const [next] = db.update(highlights).set(set).where(eq(highlights.id, id)).returning().all()
+  return next ?? row
 }
 
 /**

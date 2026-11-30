@@ -1,0 +1,167 @@
+/**
+ * Submission validation (FFM-003, FRM-003, FRM-020/021/022, spec 14.2).
+ *
+ * One pure function validates a submission against the form definition and
+ * the database property schema together (rule 1): the browser and the
+ * server run the same code (rule 7), and the same property validator the
+ * editor uses (`validateCell`) runs here too, so a rule cannot exist on one
+ * path only (FRM-020). A failed submission writes no row, no partial row
+ * (rule 10) — the caller writes only on `ok`.
+ */
+import { validateCell } from '../databases/properties'
+import type { DatabaseProperty } from '../databases/types'
+import { evaluateCondition, visibleFieldIds } from './conditions'
+import type { AnswerSet } from './conditions'
+import type { FormField } from './fields'
+
+export interface FieldError {
+  /** Stable machine code per field type (FFM-002 rule 9), never the value
+   * (FFM-003 rule 9). */
+  code: string
+  message: string
+}
+
+export interface SubmissionResult {
+  ok: boolean
+  /** Per-field errors keyed by field id (rule 2). */
+  errors: Record<string, FieldError>
+  /** Form-level error when the submission as a whole fails (rule 2). */
+  formError: string | null
+  /** The values to write: visible fields only, hidden values discarded
+   * (rule 3), read-only fields never accepted (FFM-002 rule 10). */
+  values: Record<string, unknown>
+}
+
+const charLength = (s: string): number => [...s].length
+
+function validateValue(field: FormField, value: unknown): FieldError | null {
+  const rules = field.rules
+  switch (field.propertyType) {
+    case 'title':
+    case 'text': {
+      if (typeof value !== 'string') return { code: 'not_text', message: 'Enter text' }
+      // FRM-021: character limits count characters, tested with Arabic text.
+      if (rules.maxChars !== undefined && charLength(value) > rules.maxChars)
+        return { code: 'too_long', message: `At most ${rules.maxChars} characters` }
+      if (rules.pattern && !new RegExp(rules.pattern).test(value))
+        return { code: 'pattern', message: 'The value does not match the required format' }
+      return null
+    }
+    case 'number': {
+      if (typeof value !== 'number' || Number.isNaN(value))
+        return { code: 'not_number', message: 'Enter a number' }
+      // FFM-002 rule 3: out of range is an error, never a silent clamp.
+      if (rules.min !== undefined && value < rules.min)
+        return { code: 'below_min', message: `At least ${rules.min}` }
+      if (rules.max !== undefined && value > rules.max)
+        return { code: 'above_max', message: `At most ${rules.max}` }
+      return null
+    }
+    case 'select':
+    case 'multi_select': {
+      // Option membership is enforced by validateCell below against the live
+      // property config (FRM-003); here we only check shape and count.
+      if (field.propertyType === 'select') {
+        if (typeof value !== 'string') return { code: 'not_option', message: 'Choose an option' }
+      } else {
+        if (!Array.isArray(value) || value.some((v) => typeof v !== 'string'))
+          return { code: 'not_options', message: 'Choose one or more options' }
+        if (rules.maxOptions !== undefined && value.length > rules.maxOptions)
+          return { code: 'too_many', message: `Choose at most ${rules.maxOptions}` }
+      }
+      return null
+    }
+    case 'date': {
+      if (typeof value !== 'string' || Number.isNaN(Date.parse(value)))
+        return { code: 'not_date', message: 'Enter a valid date' }
+      return null
+    }
+    case 'checkbox': {
+      if (typeof value !== 'boolean') return { code: 'not_boolean', message: 'Answer yes or no' }
+      return null
+    }
+    default:
+      return { code: 'unsupported', message: 'This field cannot accept input' }
+  }
+}
+
+/**
+ * Validate one submission. The `properties` argument is the live database
+ * property list, so both the field rule and the property type apply
+ * (rule 1). `now`-independent and side-effect free.
+ */
+export function validateSubmission(
+  fields: FormField[],
+  properties: DatabaseProperty[],
+  answers: AnswerSet,
+): SubmissionResult {
+  const errors: Record<string, FieldError> = {}
+  const values: Record<string, unknown> = {}
+  const visible = visibleFieldIds(fields, answers)
+
+  // Rule 4: an unknown field id is rejected with the id named, never
+  // silently ignored.
+  const known = new Set(fields.map((f) => f.id))
+  for (const key of Object.keys(answers)) {
+    if (!known.has(key)) {
+      return {
+        ok: false,
+        errors: {},
+        formError: `Unknown field: ${key}`,
+        values: {},
+      }
+    }
+  }
+
+  for (const field of fields) {
+    const raw = answers[field.id]
+    const present = raw !== undefined && raw !== null && raw !== ''
+    if (!visible.has(field.id)) {
+      // Rule 3 / FFM-005 rule 5: hidden fields are not required, not
+      // validated, and any crafted value is discarded.
+      continue
+    }
+    if (field.readOnly) continue // never accepts an edit (FFM-002 rule 10)
+    if (!present) {
+      if (field.required) errors[field.id] = { code: 'required', message: 'This field is required' }
+      continue
+    }
+    const fieldError = validateValue(field, raw)
+    if (fieldError) {
+      errors[field.id] = fieldError
+      continue
+    }
+    // The property schema applies too (rule 1, FRM-020). A property deleted
+    // from the database makes the field broken (FFM-001 rule 4): refuse.
+    const property = properties.find((p) => p.id === field.propertyId)
+    if (!property || property.deletedAt !== null) {
+      errors[field.id] = { code: 'broken', message: 'This field is no longer available' }
+      continue
+    }
+    if (field.propertyType === 'title') continue // the row title is validated at write time
+    try {
+      validateCell(property, raw)
+    } catch {
+      errors[field.id] = { code: 'invalid_value', message: 'The value is not valid for this field' }
+      continue
+    }
+    values[field.id] = raw
+  }
+
+  return { ok: Object.keys(errors).length === 0, errors, formError: null, values }
+}
+
+/**
+ * Idempotency (FRS-004): hash a client key for storage (rule 9: keys are
+ * stored hashed so a leaked table cannot replay a submission). The hash is
+ * scoped to the form by the caller using `${formId}:${key}` as input
+ * (rule 4).
+ */
+export async function hashSubmissionKey(scopedKey: string): Promise<string> {
+  const data = new TextEncoder().encode(scopedKey)
+  const digest = await crypto.subtle.digest('SHA-256', data)
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('')
+}
+
+/** Re-export for the submit path's hidden-field check parity tests. */
+export { evaluateCondition, visibleFieldIds }

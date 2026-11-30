@@ -1,0 +1,17 @@
+/**
+ * GET /api/forms/:id/deletion-requests — the owner's task list of
+ * submitters who asked for deletion (FRS-006 rule 10).
+ */
+import { z } from 'zod'
+import { getForm, listDeletionRequests } from '@learning-hub/db'
+import { readQuery, withRoute } from '@/lib/api'
+import { formParams, notFound } from '../../guard'
+
+const querySchema = z.object({ status: z.enum(['open', 'deleted', 'declined']).optional() })
+
+export const GET = withRoute(async (req: Request) => {
+  const { id } = formParams(req)
+  if (!getForm(id)) return notFound()
+  const { status } = readQuery(req, querySchema)
+  return Response.json({ requests: listDeletionRequests(id, status) })
+})

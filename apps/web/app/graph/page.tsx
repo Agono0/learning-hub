@@ -105,7 +105,7 @@ function RemedialCheckPanel({ targets }: { targets: string[] }) {
 
   return (
     <div className="rounded-xl border border-indigo-500/30 bg-indigo-500/10 p-4 space-y-3">
-      <div className="flex items-center gap-2 text-sm font-semibold text-hub-accent">
+      <div className="flex items-center gap-2 text-sm font-semibold text-ac-text">
         <Sparkles className="h-4 w-4" />
         Remedial check
       </div>
@@ -281,7 +281,7 @@ export default function GraphPage() {
             <button
               type="button"
               onClick={() => router.push('/constellation')}
-              className="flex items-center gap-1.5 rounded-lg border border-indigo-500/30 bg-indigo-500/10 px-3 py-1.5 text-xs font-semibold text-indigo-600 transition-colors hover:bg-indigo-500/20 dark:text-indigo-300"
+              className="flex items-center gap-1.5 rounded-lg border border-indigo-500/30 bg-indigo-500/10 px-3 py-1.5 text-xs font-semibold text-ac-text transition-colors hover:bg-indigo-500/20 dark:text-indigo-300"
             >
               <Sparkles className="h-3.5 w-3.5 text-status-warning-text" />
               <span>3D Constellation</span>
@@ -289,7 +289,7 @@ export default function GraphPage() {
             <button
               type="button"
               onClick={() => router.push('/mindmap')}
-              className="flex items-center gap-1.5 rounded-lg border border-(--hub-border) bg-(--hub-panel-2) px-3 py-1.5 text-xs font-medium text-secondary transition-colors hover:text-strong"
+              className="flex items-center gap-1.5 rounded-lg border border-(--glass-border) bg-(--hub-panel-2) px-3 py-1.5 text-xs font-medium text-secondary transition-colors hover:text-strong"
             >
               <span>Mind Map Studio</span>
             </button>
@@ -320,7 +320,7 @@ export default function GraphPage() {
                   key={k}
                   className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs [@media(pointer:coarse)]:min-h-11 ${
                     filters[k]
-                      ? 'border-(--hub-border) bg-(--hub-panel-2) text-strong'
+                      ? 'border-(--glass-border) bg-(--hub-panel-2) text-strong'
                       : 'border-transparent opacity-40 text-faint'
                   }`}
                   onClick={() => setFilters((f) => ({ ...f, [k]: !f[k] }))}
@@ -387,7 +387,7 @@ export default function GraphPage() {
                   })
                 }
               }}
-              className="flex flex-wrap items-center gap-2 rounded-xl border border-(--hub-border) bg-(--hub-panel-2) p-3"
+              className="flex flex-wrap items-center gap-2 rounded-xl border border-(--glass-border) bg-(--hub-panel-2) p-3"
             >
               <div className="flex flex-1 items-center gap-2 min-w-[280px]">
                 <input
@@ -444,10 +444,10 @@ export default function GraphPage() {
                   {deps.map((d) => (
                     <div
                       key={d.id}
-                      className="flex items-center justify-between rounded-lg border border-(--hub-border) bg-(--hub-panel-2) p-3 text-xs"
+                      className="flex items-center justify-between rounded-lg border border-(--glass-border) bg-(--hub-panel-2) p-3 text-xs"
                     >
                       <div className="flex items-center gap-2">
-                        <span className="font-semibold text-hub-accent">{d.sourceConcept}</span>
+                        <span className="font-semibold text-ac-text">{d.sourceConcept}</span>
                         <ArrowRight className="h-3.5 w-3.5 text-tertiary" />
                         <span className="font-semibold text-status-success-text">
                           {d.targetConcept}
