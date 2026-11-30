@@ -25,7 +25,9 @@
  * SSR-safe: all native work lives in effects; `renderToString` yields null.
  */
 import { updateFailureText, type UpdateFailureKind } from '@/platform/update-errors'
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
+import { createTranslator } from '@learning-hub/core'
+import { useStoredSetting } from '@/lib/settings-store'
 import { pickAndroidPackage, pickPatch, type UpdateManifest } from '@learning-hub/core/update'
 import { isTauri } from '@/lib/transport'
 import { getDeviceIdentity } from '@/lib/device'
@@ -56,6 +58,8 @@ interface Notice {
 }
 
 export function UpdateController(): React.ReactElement | null {
+  const locale = useStoredSetting<string>('language.locale')
+  const { t } = useMemo(() => createTranslator(locale), [locale])
   const [offer, setOffer] = useState<UpdateOffer | null>(null)
   const [dismissed, setDismissed] = useState(false)
   const [applying, setApplying] = useState(false)
@@ -263,7 +267,7 @@ export function UpdateController(): React.ReactElement | null {
           component: 'UpdateController',
           action: 'applyWindows',
         })
-        setNotice({ tone: 'warning', text: updateFailureText(failure) })
+        setNotice({ tone: 'warning', text: updateFailureText(failure, t) })
       } else if (result === 'unsupported') {
         setNotice({ tone: 'warning', text: 'Updates are not available on this device.' })
       }
