@@ -14,6 +14,7 @@ import { generateExportPassword, MIN_EXPORT_PASSWORD_LENGTH } from '@learning-hu
 import { Badge, Button, Callout, EmptyState, SelectField, Sheet, TextField, Toggle } from '@/ui'
 import { l7, L7Error, type AuditExportRow, type ExportContext } from '@/lib/l7-api'
 import { SecretOnce } from './SecretOnce'
+import { BundlesCard } from './BundlesCard'
 
 /** `YYYY-MM-DD` for a Date in the viewer's own timezone, so the picker shows local days. */
 function localDay(d: Date): string {
@@ -96,6 +97,12 @@ export function ExportsPanel({ t }: { t: Translator['t'] }) {
         </SelectField>
       </div>
       <RosterCard t={t} workspaceId={workspaceId} actorId={actorId} />
+      <BundlesCard
+        t={t}
+        workspaceId={workspaceId}
+        actorId={actorId}
+        isOwner={actor?.role === 'owner'}
+      />
       <AuditCard
         t={t}
         workspaceId={workspaceId}

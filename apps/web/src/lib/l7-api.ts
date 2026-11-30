@@ -97,6 +97,45 @@ export interface AuditExportRow {
   range: { from: string; to: string; rows: number } | null
 }
 
+export interface BundleView {
+  id: string
+  kind: 'manual' | 'scheduled'
+  createdAt: number
+  expiresAt: number
+  expiredAt: number | null
+  pinned: boolean
+  sizeBytes: number
+  available: boolean
+}
+
+export interface ExportScheduleView {
+  cadence: 'weekly' | 'monthly'
+  weekday: number | null
+  dayOfMonth: number | null
+  hour: number
+  timeZone: string
+  enabled: boolean
+  pausedReason: string | null
+  nextRunAt: number | null
+}
+
+export interface ScheduleRunView {
+  id: string
+  slotAt: number
+  ranAt: number
+  status: 'ok' | 'failed'
+  attempts: number
+  reasonClass: string | null
+}
+
+export interface ScheduleSpecInput {
+  cadence: 'weekly' | 'monthly'
+  weekday?: number
+  dayOfMonth?: number
+  hour: number
+  timeZone: string
+}
+
 /** Hand a finished file to the browser as a download, then drop the temporary link. */
 function saveBlob(blob: Blob, filename: string): void {
   const url = URL.createObjectURL(blob)
@@ -159,7 +198,38 @@ export interface NoticeView {
   createdAt: number
 }
 
+const bq = (w: string, a: string) =>
+  `workspaceId=${encodeURIComponent(w)}&actorId=${encodeURIComponent(a)}`
+
 export const l7 = {
+  bundles: (w: string, a: string) =>
+    call<{ bundles: BundleView[] }>(`admin/export-bundles?${bq(w, a)}`).then((r) => r.bundles),
+  createBundle: (w: string, a: string) =>
+    call<{ bundle: BundleView }>('admin/export-bundles', 'POST', { workspaceId: w, actorId: a }),
+  pinBundle: (w: string, a: string, id: string, pinned: boolean) =>
+    call<{ bundle: BundleView }>(`admin/export-bundles/${encodeURIComponent(id)}`, 'PATCH', {
+      workspaceId: w,
+      actorId: a,
+      pinned,
+    }),
+  downloadBundle: (w: string, a: string, id: string) =>
+    download(
+      `admin/export-bundles/${encodeURIComponent(id)}/download?${bq(w, a)}`,
+      undefined,
+      'export.zip',
+    ),
+  exportSchedule: (w: string, a: string) =>
+    call<{ schedule: ExportScheduleView | null; runs: ScheduleRunView[] }>(
+      `admin/export-schedule?${bq(w, a)}`,
+    ),
+  setExportSchedule: (w: string, a: string, spec: ScheduleSpecInput) =>
+    call<{ schedule: ExportScheduleView }>('admin/export-schedule', 'PUT', {
+      workspaceId: w,
+      actorId: a,
+      ...spec,
+    }),
+  clearExportSchedule: (w: string, a: string) =>
+    call<{ cleared: boolean }>(`admin/export-schedule?${bq(w, a)}`, 'DELETE'),
   automationIndex: () =>
     call<{ rules: IndexRuleView[] }>(`automation-index?${ws}`).then((r) => r.rules),
   notices: () =>
