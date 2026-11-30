@@ -289,6 +289,9 @@ export function getMarketCatalog(): MarketItemRow[] {
   }))
 }
 
+/** Categories whose purchase unlocks something; any other is refused before a charge. */
+export const PURCHASABLE_CATEGORIES = ['character', 'tree', 'accessory', 'companion', 'decor']
+
 export function purchaseMarketItem(
   itemId: string,
   userId = 'default',
@@ -303,6 +306,16 @@ export function purchaseMarketItem(
 
   // Timer themes ship as free defaults — they are never purchased.
   if (item.category === 'timer_theme') {
+    throw new Error(`Item ${item.name} cannot be purchased`)
+  }
+
+  // Refuse before any ledger row exists (spec 07/MKT-38700, MKT-38703): a
+  // category with no unlock list, a default item, or a price that is not a
+  // whole number above zero (a negative price would add coins).
+  if (!PURCHASABLE_CATEGORIES.includes(item.category)) {
+    throw new Error(`Item ${item.name} cannot be purchased yet`)
+  }
+  if (item.isDefault || !Number.isInteger(item.priceCoins) || item.priceCoins <= 0) {
     throw new Error(`Item ${item.name} cannot be purchased`)
   }
 
