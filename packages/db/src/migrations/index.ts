@@ -180,7 +180,6 @@ export const MIGRATIONS: readonly Migration[] = [
   tutorAvailabilityMigration,
   spatialAttemptsMigration,
   dualCodingSketchesMigration,
-
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
