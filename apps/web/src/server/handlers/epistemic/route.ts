@@ -28,7 +28,13 @@ const EpistemicActionSchema = z.object({
   domain: z.string().optional(),
   utterances: z.array(DiscourseUtteranceSchema).optional(),
   codes: z.array(EpistemicCodeSchema).optional(),
-  config: StanzaWindowConfigSchema.optional(),
+  /**
+   * Only `windowSize` changes the result: the engine implements the moving stanza and nothing else,
+   * so the other window types are refused instead of accepted and ignored.
+   */
+  config: StanzaWindowConfigSchema.extend({
+    windowType: z.literal('moving_stanza').default('moving_stanza'),
+  }).optional(),
   baseMastery: z.number().min(0).max(1).optional(),
 })
 
@@ -108,7 +114,15 @@ export const POST = withRoute(async (req: Request) => {
   const title = body.title || activeModel.title
   const domain = body.domain || activeModel.domain
 
-  const newModel = buildEpistemicDiscourseModel(activeModel.id, title, domain, utterances, codes)
+  const newModel = buildEpistemicDiscourseModel(
+    activeModel.id,
+    title,
+    domain,
+    utterances,
+    codes,
+    undefined,
+    body.config,
+  )
 
   // Update activeModel reference properties
   Object.assign(activeModel, newModel)

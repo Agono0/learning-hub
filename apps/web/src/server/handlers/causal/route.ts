@@ -22,7 +22,7 @@ import {
   evaluateDiagnosticResponses,
   bridgeCausalToCurriculum,
 } from '@learning-hub/core'
-import { readJson, withRoute } from '@/lib/api'
+import { ApiError, readJson, withRoute } from '@/lib/api'
 
 const CausalActionSchema = z.object({
   action: z
@@ -46,6 +46,15 @@ const CausalActionSchema = z.object({
   ladderLevel: z.enum(['L1_ASSOCIATIONAL', 'L2_INTERVENTIONAL', 'L3_COUNTERFACTUAL']).optional(),
 })
 
+/**
+ * Unknown variable ids are a client error. The engine treats them as valid and answers with zeros,
+ * or with "d-separated" for a variable that is not in the graph, which reads as a real result.
+ */
+function requireVariables(model: { variables: Record<string, unknown> }, ids: readonly string[]) {
+  const unknown = ids.filter((id) => !Object.prototype.hasOwnProperty.call(model.variables, id))
+  if (unknown.length > 0) throw new ApiError(400, `Unknown causal variable: ${unknown.join(', ')}`)
+}
+
 export const GET = withRoute(async () => {
   const model = createStandardEducationSCM()
   const problems = getStandardDiagnosticProblems()
@@ -60,6 +69,22 @@ export const GET = withRoute(async () => {
 export const POST = withRoute(async (req) => {
   const body = await readJson(req, CausalActionSchema)
   const model = createStandardEducationSCM()
+
+  requireVariables(model, [
+    ...Object.keys(body.interventions ?? {}),
+    ...Object.keys(body.evidence ?? {}),
+    ...(body.targetVariableId ? [body.targetVariableId] : []),
+    ...(body.treatmentVar ? [body.treatmentVar] : []),
+    ...(body.outcomeVar ? [body.outcomeVar] : []),
+    ...(body.conditioningSet ?? []),
+  ])
+  if (body.diagnosticResponses) {
+    const known = new Set(getStandardDiagnosticProblems().map((p) => p.id))
+    const unknown = Object.keys(body.diagnosticResponses).filter((id) => !known.has(id))
+    if (unknown.length > 0) {
+      throw new ApiError(400, `Unknown diagnostic problem: ${unknown.join(', ')}`)
+    }
+  }
 
   if (body.action === 'simulate_intervention') {
     const interventionalValues = simulateIntervention(model, body.interventions ?? {})

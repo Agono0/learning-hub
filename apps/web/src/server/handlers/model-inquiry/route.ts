@@ -17,7 +17,7 @@ import {
   generateModelInquiryFsrsDeck,
   InquirySessionInputSchema,
 } from '@learning-hub/core/model-inquiry'
-import { readJson, withRoute } from '@/lib/api'
+import { ApiError, readJson, withRoute } from '@/lib/api'
 
 const postModelInquiryBodySchema = z.discriminatedUnion('action', [
   z.object({
@@ -70,6 +70,13 @@ export const POST = withRoute(async (req) => {
   if (body.action === 'simulate') {
     const result = simulateMentalAnimation(body.scenarioId, body.stepIds)
     return Response.json({ ok: true, result })
+  }
+
+  // The deck generator falls back to the first scenario for an unknown id, which would hand the
+  // learner another scenario's cards. perturb and simulate keep their explicit `valid: false` answer.
+  if (body.action === 'evaluate' || body.action === 'deck') {
+    const id = body.action === 'evaluate' ? body.session.scenarioId : body.scenarioId
+    if (!getGedankenScenario(id)) throw new ApiError(404, `Unknown scenario: ${id}`)
   }
 
   if (body.action === 'evaluate') {

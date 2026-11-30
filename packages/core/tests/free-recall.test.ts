@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  arabicContentWords,
   gapList,
   gapsToEiFacts,
   nextStep,
@@ -107,5 +108,44 @@ describe('planning', () => {
   it('validates passages', () => {
     expect(passageSchema.safeParse({ text: 'too short' }).success).toBe(false)
     expect(passageSchema.parse({ text: TEXT }).title).toBe('')
+  })
+})
+
+describe('Arabic passages', () => {
+  const AR =
+    'تحول عملية البناء الضوئي ضوء الشمس إلى طاقة كيميائية داخل البلاستيدات الخضراء. تفصل التفاعلات الضوئية الماء وتطلق الأكسجين كناتج ثانوي. تثبت دورة كالفن ثاني أكسيد الكربون في الجلوكوز باستخدام الطاقة. يمتص الكلوروفيل الضوء الأحمر والأزرق ولهذا تبدو الأوراق خضراء؟ نعم هذا هو السبب الرئيسي لذلك اللون.'
+  it('reads words: drops marks, tatweel and stop words, folds alef and strips the article', () => {
+    expect(arabicContentWords('الْبِنَاءُ')).toEqual(['بناء'])
+    expect(arabicContentWords('أحمد')).toEqual(arabicContentWords('احمد'))
+    expect(arabicContentWords('مـــدرسة')).toEqual(['مدرسة'])
+    expect(arabicContentWords('في من على هذا')).toEqual([])
+    expect(arabicContentWords('English only text')).toEqual([])
+  })
+  it('splits an Arabic passage into idea units on . ؟ and ؛', () => {
+    const units = splitIdeaUnits(AR)
+    expect(units.length).toBeGreaterThanOrEqual(4)
+    expect(
+      splitIdeaUnits('تتحرك الأرض حول الشمس كل عام؛ ويدور القمر حول الأرض كل شهر.'),
+    ).toHaveLength(2)
+  })
+  it('scores an Arabic recall: full text is thorough, blank is blank, partial is in between', () => {
+    const units = splitIdeaUnits(AR)
+    expect(scoreRecall(units, AR).band).toBe('thorough')
+    expect(scoreRecall(units, '').band).toBe('blank')
+    const one = scoreRecall(
+      units,
+      'تحول عملية البناء الضوئي ضوء الشمس إلى طاقة كيميائية داخل البلاستيدات.',
+    )
+    expect(one.recalled).toBeGreaterThanOrEqual(1)
+    expect(one.missed).toBeGreaterThanOrEqual(2)
+    expect(gapsToEiFacts(one).length).toBeGreaterThan(0)
+  })
+  it('matches despite diacritics and alef variants in the recall', () => {
+    const units = splitIdeaUnits(AR)
+    const recall = 'تُحَوِّلُ عَمَلِيَّةُ البِنَاءِ الضَّوْئِيِّ ضَوْءَ الشَّمْسِ إِلَى طَاقَةٍ كِيمِيَائِيَّةٍ دَاخِلَ البلاستيدات الخضراء'
+    expect(scoreRecall(units, recall).units[0]?.status).not.toBe('missed')
+  })
+  it('does not change English units', () => {
+    expect(splitIdeaUnits(TEXT)).toHaveLength(4)
   })
 })
