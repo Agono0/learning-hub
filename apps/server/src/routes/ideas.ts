@@ -15,8 +15,10 @@ import {
   getIdeaDetail,
   ideaSearch,
   listIdeas,
+  listIdeasToResurface,
   updateIdea,
 } from '@learning-hub/db'
+import { IDEA_LIMITS, incubatorScore } from '@learning-hub/core'
 import { ApiError, sendJson, readJson, readQuery } from '../http'
 import type { Route } from './shared'
 
@@ -27,16 +29,19 @@ const IDEA_LINK_TYPES = ['related', 'supports', 'contradicts', 'refines', 'paren
 
 /** Capture an idea (same shape the web app and MCP idea_create accept). */
 const createIdeaSchema = z.object({
-  title: z.string().trim().min(1, 'title required').max(200),
-  content: z.string().max(20_000).optional(),
-  tags: z.array(z.string().trim().min(1).max(40)).max(20).optional(),
+  title: z.string().trim().min(1, 'title required').max(IDEA_LIMITS.titleMax),
+  content: z.string().max(IDEA_LIMITS.contentMax).optional(),
+  tags: z
+    .array(z.string().trim().min(1).max(IDEA_LIMITS.tagMax))
+    .max(IDEA_LIMITS.tagsMax)
+    .optional(),
   stage: z.enum(IDEA_STAGES).optional(),
   /** Optional link wired to the new idea atomically (same idea the capture runs in). */
   linkedTo: z
     .object({
       ideaId: z.number().int().positive(),
       type: z.enum(IDEA_LINK_TYPES).optional(),
-      context: z.string().max(1000).optional(),
+      context: z.string().max(IDEA_LIMITS.linkContextMax).optional(),
     })
     .optional(),
 })
@@ -46,10 +51,16 @@ const listIdeasQuerySchema = z.object({
   stage: z.enum(IDEA_STAGES).optional(),
   status: z.enum(IDEA_STAGES).optional(),
   limit: z.coerce.number().int().min(1).max(500).optional(),
+  offset: z.coerce.number().int().min(0).optional(),
 })
 
 const ideaIdQuerySchema = z.object({
   id: z.coerce.number().int().positive(),
+})
+
+/** ?limit= for the resurface selector (1-20, default 5). */
+const resurfaceQuerySchema = z.object({
+  limit: z.coerce.number().int().min(1).max(20).optional(),
 })
 
 const searchIdeasQuerySchema = z.object({
@@ -60,10 +71,13 @@ const searchIdeasQuerySchema = z.object({
 /** Stage change, incubator resurface (touch) or promote-to-project — the PATCH body of web /api/ideas/[id]. */
 const updateIdeaSchema = z.object({
   id: z.number().int().positive(),
-  title: z.string().trim().min(1).max(200).optional(),
-  content: z.string().max(20_000).optional(),
+  title: z.string().trim().min(1).max(IDEA_LIMITS.titleMax).optional(),
+  content: z.string().max(IDEA_LIMITS.contentMax).optional(),
   stage: z.enum(IDEA_STAGES).optional(),
-  tags: z.array(z.string().trim().min(1).max(40)).max(20).optional(),
+  tags: z
+    .array(z.string().trim().min(1).max(IDEA_LIMITS.tagMax))
+    .max(IDEA_LIMITS.tagsMax)
+    .optional(),
   resurface: z.boolean().optional(),
   promote: z.boolean().optional(),
   projectId: z.number().int().positive().nullable().optional(),
@@ -95,8 +109,28 @@ async function postIdea(req: IncomingMessage, res: ServerResponse): Promise<void
 async function listIdeaRows(req: IncomingMessage, res: ServerResponse, url: URL): Promise<void> {
   const q = readQuery(url, listIdeasQuerySchema)
   // Shared list repo — same ordering and stage filter as the web inbox and MCP idea_list_inbox.
-  const { ideas, links } = listIdeas({ stage: q.stage ?? q.status ?? null, limit: q.limit })
-  sendJson(res, 200, { ideas, links })
+  const { ideas, links, total } = listIdeas({
+    stage: q.stage ?? q.status ?? null,
+    limit: q.limit,
+    offset: q.offset,
+  })
+  sendJson(res, 200, { ideas, links, total, offset: q.offset ?? 0 })
+}
+
+/** GET /ideas/resurface?limit= — the most decayed non-project ideas (IDE-110). */
+async function listResurfaceIdeas(
+  _req: IncomingMessage,
+  res: ServerResponse,
+  url: URL,
+): Promise<void> {
+  const q = readQuery(url, resurfaceQuerySchema)
+  const today = new Date()
+  const rows = listIdeasToResurface(today, q.limit ?? 5)
+  sendJson(res, 200, {
+    ok: true,
+    threshold: 0.5,
+    ideas: rows.map((idea) => ({ ...idea, score: incubatorScore(idea, today) })),
+  })
 }
 
 /** GET /ideas/detail?id= — one idea with forward links, incoming links and the incubator decay score. */
@@ -161,6 +195,12 @@ export const ideasRoutes: Route[] = [
     path: '/ideas',
     summary: 'list ideas (?stage=|status=&limit=)',
     handler: listIdeaRows,
+  },
+  {
+    method: 'GET',
+    path: '/ideas/resurface',
+    summary: 'most decayed non-project ideas (?limit=)',
+    handler: listResurfaceIdeas,
   },
   {
     method: 'GET',

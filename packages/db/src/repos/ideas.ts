@@ -3,8 +3,9 @@
  * (seed -> growing -> validated -> project), and hybrid offspring evolutionary synthesis.
  */
 import { rowLimit } from '../limits'
-import { desc, eq, like, or } from 'drizzle-orm'
+import { count, desc, eq, like, ne, or } from 'drizzle-orm'
 import {
+  ideasToResurface,
   incubatorScore,
   promoteToProject,
   type IdeaLinkType,
@@ -60,31 +61,56 @@ export interface HybridOffspringResult {
 }
 
 /**
- * List ideas, optionally filtered by stage (seed|growing|validated|project).
+ * List ideas, optionally filtered by stage (seed|growing|validated|project),
+ * newest first. `limit` and `offset` page the board; `total` is the count before
+ * the page window, so a host can tell whether more rows exist (IDE-114 rule 1:
+ * the list used to stop silently at 200 with no way to reach the rest).
  */
 export function listIdeas(
   opts: {
     stage?: IdeaStage | null
     limit?: number
+    offset?: number
     db?: LearningHubDB
   } = {},
-): { ideas: IdeaRow[]; links: IdeaLinkRow[] } {
+): { ideas: IdeaRow[]; links: IdeaLinkRow[]; total: number } {
   const db = opts.db ?? getDb()
-  const limit = opts.limit ?? 200
+  const limit = rowLimit(opts.limit ?? 200)
+  const offset = Math.max(0, Math.trunc(opts.offset ?? 0))
+  const where = opts.stage ? eq(ideas.stage, opts.stage) : undefined
 
-  const ideasQuery = opts.stage
-    ? db
-        .select()
-        .from(ideas)
-        .where(eq(ideas.stage, opts.stage))
-        .orderBy(desc(ideas.updatedAt))
-        .limit(rowLimit(limit))
-        .all()
-    : db.select().from(ideas).orderBy(desc(ideas.updatedAt)).limit(rowLimit(limit)).all()
+  const rows = db
+    .select()
+    .from(ideas)
+    .where(where)
+    .orderBy(desc(ideas.updatedAt))
+    .limit(limit)
+    .offset(offset)
+    .all()
 
+  const [counted] = db.select({ total: count() }).from(ideas).where(where).all()
   const links = db.select().from(ideaLinks).all()
 
-  return { ideas: ideasQuery, links }
+  return { ideas: rows, links, total: Number(counted?.total ?? 0) }
+}
+
+/**
+ * The ideas that most need resurfacing, most decayed first (IDE-110). This is the
+ * host entry point for the core selector: project-stage ideas are excluded and a
+ * score of 0.5 or above is not stale enough. Nothing called it before, so the
+ * selection existed only inside the Ideas page.
+ */
+export function listIdeasToResurface(
+  today: Date = new Date(),
+  limit = 5,
+  opts: { db?: LearningHubDB } = {},
+): IdeaRow[] {
+  const db = opts.db ?? getDb()
+  const candidates = db.select().from(ideas).where(ne(ideas.stage, 'project')).all()
+  const byId = new Map(candidates.map((row) => [row.id, row]))
+  return ideasToResurface(candidates, today, limit)
+    .map((picked) => byId.get(picked.id))
+    .filter((row): row is IdeaRow => Boolean(row))
 }
 
 /**

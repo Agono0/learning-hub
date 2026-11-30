@@ -58,9 +58,17 @@ export default function IdeasPage() {
   const { toast } = useToast()
   const { data: aiStatus } = useAiStatus()
   const manual = aiStatus?.configured === false
-  const { data } = useQuery<{ ideas: Idea[]; links: IdeaLink[] }>({
-    queryKey: ['ideas'],
-    queryFn: () => apiGet<{ ideas: Idea[]; links: IdeaLink[] }>('/api/ideas'),
+  // The board pages: 200 rows at a time, and `total` says how many exist, so a
+  // long inbox is reachable instead of silently cut off (IDE-114 rule 1).
+  const [limit, setLimit] = useState(200)
+  const { data } = useQuery<{
+    ideas: Idea[]
+    links: IdeaLink[]
+    total: number
+    hasMore: boolean
+  }>({
+    queryKey: ['ideas', limit],
+    queryFn: () => apiGet(`/api/ideas?limit=${limit}`),
   })
   const ideas = data?.ideas ?? []
   const [title, setTitle] = useState('')
@@ -309,6 +317,14 @@ export default function IdeasPage() {
                 ))}
             </div>
           ))}
+        </div>
+      )}
+
+      {(data?.hasMore ?? false) && (
+        <div className="flex items-center justify-center">
+          <button className="btn-ghost text-xs" onClick={() => setLimit((n) => n + 200)}>
+            Load more ({data?.ideas.length ?? 0} of {data?.total ?? 0})
+          </button>
         </div>
       )}
 
