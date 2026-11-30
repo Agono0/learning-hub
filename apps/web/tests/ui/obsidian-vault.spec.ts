@@ -53,7 +53,7 @@ test('imports a vault, shows the embed, and opens the canvas', async ({ page }) 
   }
   await panel.getByRole('button', { name: 'Import 2 pages', exact: true }).click()
   await expect(panel).toContainText('Imported 2 pages, 1 files, 1 canvases.')
-  await page.getByRole('link', { name: 'Home', exact: true }).first().click()
+  await page.getByRole('button', { name: 'Home', exact: true }).first().click()
   await expect(page.getByTestId('attachment-strip').locator('img')).toBeVisible()
   await page.screenshot({ path: 'ui-screenshots/vault-embed-390-light.png' })
   await panel.getByRole('link', { name: 'Canvases', exact: true }).click()
