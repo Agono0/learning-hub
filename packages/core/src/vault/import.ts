@@ -29,6 +29,7 @@ import { parseFrontmatter } from '../import/frontmatter'
 import { bytesFingerprint, canonicalJson, fnv1a64 } from '../export/hash'
 import { normalizePageTarget } from '../pages/links'
 import { stripObsidianComments } from './comments'
+import { normalizeObsidianSyntax } from './syntax'
 import { strFromU8 } from 'fflate'
 import {
   FILE_SRC_SCHEME,
@@ -278,7 +279,14 @@ export function planVaultImport(bytes: Uint8Array, opts: VaultImportOptions = {}
     takenIds.add(id)
     const title = (fm.properties['title'] ?? '').trim() || stemOf(s.path) || 'Untitled'
     // Obsidian `%%comments%%` are author-only notes: drop them before reading links.
-    drafts.push({ path: s.path, body: stripObsidianComments(fm.body), fm, id, action, title })
+    drafts.push({
+      path: s.path,
+      body: normalizeObsidianSyntax(stripObsidianComments(fm.body)),
+      fm,
+      id,
+      action,
+      title,
+    })
   }
 
   // ── Tree: folders become parents ──────────────────────────────────────────
