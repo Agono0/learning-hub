@@ -109,7 +109,7 @@ export function GoalQuotePins({ goalId }: { goalId: number }) {
         </div>
       ) : (
         <button type="button" className="btn-ghost text-xs" onClick={() => setPicking(true)}>
-          <Pin className="mr-1 inline h-3 w-3" aria-hidden /> Pin a quote
+          <Pin className="me-1 inline h-3 w-3" aria-hidden /> Pin a quote
         </button>
       )}
     </div>
