@@ -21,10 +21,10 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Repo placement:** `packages/core/src/courses/language.ts` (`new`).
 - **Dependencies:** LMS-020, LMS-062.
 - **Acceptance:**
-  - [ ] Language is a tag, required before publish.
-  - [ ] A null language reads as "not stated".
-  - [ ] A change to a published course carries the usual notice.
-  - [ ] A mixed-language track states it.
+  - [x] Language is a tag, required before publish.
+  - [x] A null language reads as "not stated".
+  - [x] A change to a published course carries the usual notice.
+  - [x] A mixed-language track states it.
 - **Test plan:** the publish-without-language refusal test; a legacy-null test; a track-mixed test.
 - **Sources:** `packages/db/src/schema.ts:355` (`language` column), LMS-062.
 - **Baseline:** `[~]` the column exists and is nullable; nothing requires or displays it.
