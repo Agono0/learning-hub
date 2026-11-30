@@ -12,12 +12,13 @@
  * No analytics event is emitted with note text (AMB-2606).
  */
 import { z } from 'zod'
+import { NOTE_MAX_CHARS } from '@learning-hub/core'
 import { createSessionNote, listSessionNotes } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
 
 const postSchema = z.object({
   id: z.string().min(8).max(80).optional(),
-  text: z.string().max(5000),
+  text: z.string().max(NOTE_MAX_CHARS),
   kind: z.enum(['note', 'reflection']).default('note'),
   offsetSeconds: z
     .number()

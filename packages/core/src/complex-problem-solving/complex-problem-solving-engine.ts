@@ -271,16 +271,19 @@ export function calculateThematicFocusScore(
 
   // If player touched too many disparate categories in few turns -> thematic vagabonding
   if (categories.size > 3 && executedPolicyIds.length <= 4) {
-    return 45 // vagabonding penalty
+    return TFS_VAGABONDING // vagabonding penalty
   }
 
   // If player touched only 1 category while other critical variables were failing -> encapsulation
   if (categories.size === 1 && executedPolicyIds.length >= 3) {
-    return 55 // encapsulation penalty
+    return TFS_ENCAPSULATION // encapsulation penalty
   }
 
   return 85
 }
+
+const TFS_VAGABONDING = 45
+const TFS_ENCAPSULATION = 55
 
 /**
  * Feedback Monitoring Ratio (FMR in [0, 100])
@@ -294,7 +297,9 @@ export function calculateFeedbackMonitoringRatio(
   if (observableVars.length === 0) return 100
   if (inspectedVariableIds.length === 0) return 20 // ballistic penalty
 
-  const uniqueInspected = new Set(inspectedVariableIds)
+  // Only observable variables count: inspecting hidden or unknown ids shows nothing.
+  const observableIds = new Set(observableVars.map((v) => v.id))
+  const uniqueInspected = new Set(inspectedVariableIds.filter((id) => observableIds.has(id)))
   const ratio = uniqueInspected.size / observableVars.length
   return Math.round(Math.min(100, Math.max(20, ratio * 100)))
 }
@@ -483,7 +488,15 @@ export function evaluateCPSSession(
     })
   }
 
-  if (tfs < 60 && finalState.executedPolicyIds.length >= 3) {
+  if (tfs === TFS_ENCAPSULATION) {
+    detectedPathologies.push({
+      pathology: 'encapsulation',
+      title: 'Encapsulation',
+      evidence:
+        'Kept repeating interventions in one domain while other critical variables were failing.',
+      mitigation: 'Scan every critical variable each cycle and widen the interventions to match.',
+    })
+  } else if (tfs < 60 && finalState.executedPolicyIds.length >= 3) {
     detectedPathologies.push({
       pathology: 'thematic_vagabonding',
       title: 'Thematic Vagabonding',

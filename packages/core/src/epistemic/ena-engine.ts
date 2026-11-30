@@ -473,11 +473,14 @@ export function buildEpistemicDiscourseModel(
   utterances: DiscourseUtterance[],
   codes: EpistemicCode[] = STANDARD_EPISTEMIC_CODES,
   expertBenchmarkEdges?: CoOccurrenceEdge[],
+  /** Stanza window; omitted keeps the default moving stanza of 4 utterances. */
+  stanzaConfig?: StanzaWindowConfig,
 ): EpistemicDiscourseModel {
   // 1. Stanza co-occurrences
   const { adjacencyMatrix, upperTriangleVector, edges } = accumulateStanzaCoOccurrences(
     utterances,
     codes,
+    stanzaConfig,
   )
 
   // 2. Sphere normalization

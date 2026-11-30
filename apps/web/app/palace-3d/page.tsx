@@ -350,6 +350,15 @@ export default function Palace3dPage() {
           onSaveScene={() => {
             saveLayout.mutate()
           }}
+          // Grading a locus goes through the same review path as the review page,
+          // so the locus card's FSRS state is the only schedule (SPR-103, SPR-204).
+          onRecordReview={(cardId, rating) => {
+            void apiSend('/api/review', 'POST', {
+              cardId,
+              grade: rating,
+              confidence: rating >= 3 ? 1 : 0,
+            }).catch(() => {})
+          }}
         />
       ) : (palaces.data?.palaces.length ?? 0) === 0 ? (
         <EmptyState
