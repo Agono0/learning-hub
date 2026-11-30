@@ -1,3 +1,5 @@
 export * from './patch'
 export * from './history'
 export * from './commands'
+export * from './starters'
+export * from './storage'
