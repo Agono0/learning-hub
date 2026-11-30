@@ -977,5 +977,14 @@ No research file describes a specific regional exam system (Thanaweya Amma, Qudu
 - ARE-5934..ARE-5939 exam pen colour marking rule depth (`962-exam-pen-colour-marking-rule-depth.md`)
 - ARE-5940..ARE-5945 exam pen colour print rule depth (`963-exam-pen-colour-print-rule-depth.md`)
 - ARE-5946..ARE-5951 exam pen colour log rule depth (`964-exam-pen-colour-log-rule-depth.md`)
+- ARE-5952..ARE-5957 exam calculator memory clear rule depth (`965-exam-calculator-memory-clear-rule-depth.md`)
+- ARE-5958..ARE-5963 exam calculator memory wording rule depth (`966-exam-calculator-memory-wording-rule-depth.md`)
+- ARE-5964..ARE-5969 exam calculator memory language rule depth (`967-exam-calculator-memory-language-rule-depth.md`)
+- ARE-5970..ARE-5975 exam calculator memory digit rule depth (`968-exam-calculator-memory-digit-rule-depth.md`)
+- ARE-5976..ARE-5981 exam calculator memory access rule depth (`969-exam-calculator-memory-access-rule-depth.md`)
+- ARE-5982..ARE-5987 exam calculator memory notice rule depth (`970-exam-calculator-memory-notice-rule-depth.md`)
+- ARE-5988..ARE-5993 exam calculator memory between sections rule depth (`971-exam-calculator-memory-between-sections-rule-depth.md`)
+- ARE-5994..ARE-5999 exam calculator memory remote rule depth (`972-exam-calculator-memory-remote-rule-depth.md`)
+- ARE-6000..ARE-6005 exam calculator memory log rule depth (`973-exam-calculator-memory-log-rule-depth.md`)
 
 Dialect and region are product settings chosen by the user, never inferred from device location, IP or locale (lane rule). Religious or practice features are opt-in only (lane rule 9).
