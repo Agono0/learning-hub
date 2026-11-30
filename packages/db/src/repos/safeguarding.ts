@@ -152,6 +152,34 @@ export function reportMarkForSession(
   return publicReportMark(rows)
 }
 
+/** The links a learner made, newest first. A revoked one is not listed. */
+export function listGuardianLinksFor(
+  learner: string,
+  database?: LearningHubDB,
+): { id: string; createdAt: number }[] {
+  const db = database ?? getDb()
+  return db
+    .select()
+    .from(guardianLinks)
+    .where(and(eq(guardianLinks.learner, learner), isNull(guardianLinks.revokedAt)))
+    .all()
+    .map((row) => ({ id: row.id, createdAt: row.createdAt }))
+}
+
+/** What the person who filed a report can see of it: the session and the state, nothing more. */
+export function listReportsBy(
+  reporter: string,
+  database?: LearningHubDB,
+): { sessionId: string; filedAt: number; resolution: string | null }[] {
+  const db = database ?? getDb()
+  return db
+    .select()
+    .from(safeguardingReports)
+    .where(eq(safeguardingReports.reporter, reporter))
+    .all()
+    .map((row) => ({ sessionId: row.sessionId, filedAt: row.filedAt, resolution: row.resolution }))
+}
+
 export function createGuardianLink(
   id: string,
   learner: string,

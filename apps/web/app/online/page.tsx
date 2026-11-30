@@ -62,6 +62,7 @@ import { SharedDecksPanel } from '@/components/SharedDecksPanel'
 import { TutorsPanel } from '@/components/TutorsPanel'
 import { GuildWaitlistPanel } from '@/components/GuildWaitlistPanel'
 import { GuildJoinRequestsPanel } from '@/components/GuildJoinRequestsPanel'
+import { SafeguardingPanel } from '@/components/SafeguardingPanel'
 import { queryKeys } from '@/lib/query-keys'
 
 type OnlineTab = 'rooms' | 'raids' | 'guilds' | 'library' | 'buddies'
@@ -1250,6 +1251,8 @@ function GuildsSection({ identity }: { identity?: IdentityResponse['identity'] }
       />
 
       <TutorsPanel alias={identity?.alias || 'Learner'} />
+
+      <SafeguardingPanel alias={identity?.alias || 'Learner'} />
 
       {/* Selected Guild Detail Modal / Banner */}
       {selectedGuildId && guildDetailQuery.data?.guild && (
