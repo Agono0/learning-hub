@@ -13,7 +13,6 @@ import {
   getForestPlots,
   PURCHASABLE_CATEGORIES,
   resolvePayableReview,
-  countForestPlots,
   COIN_REASONS,
   getMarketCatalog,
   InsufficientCoinsError,
