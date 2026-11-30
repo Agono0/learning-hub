@@ -37,7 +37,7 @@ import {
   useToast,
 } from '@/ui'
 import { plainFailureReason } from '@/lib/plain-error'
-import { slotOf } from '@learning-hub/core/world'
+import { isEquippableCategory, ownedItemNote, slotOf } from '@learning-hub/core/world'
 import { ChipPicker } from '@/components/ui/chip-picker'
 import { useGsapCountUp } from '@/lib/useGsapCountUp'
 import type { WorldCanvasHandle } from '@/ui/WorldCanvas'
@@ -899,6 +899,8 @@ export default function WorldPage() {
         onClose={() => setPreviewItem(null)}
         isUnlocked={previewItem ? isItemUnlocked(previewItem) : false}
         isEquipped={previewItem ? isItemEquipped(previewItem) : false}
+        equippable={previewItem ? isEquippableCategory(previewItem.category) : true}
+        ownedNote={previewItem ? ownedItemNote(previewItem.category) : null}
         canAfford={previewItem ? (worldState?.balance ?? 0) >= previewItem.priceCoins : false}
         onBuy={(itemId) => handlePurchase(itemId)}
         onEquip={(itemId) => {

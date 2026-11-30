@@ -38,3 +38,18 @@ export function equipSlotError(
   const name = item.name ?? item.id
   return `${name} does not fit the ${slot} slot`
 }
+
+/** Categories the Equip button can act on. Trees, decor and timer themes are not equipped. */
+export const EQUIPPABLE_CATEGORIES = ['character', 'companion', 'accessory'] as const
+
+export function isEquippableCategory(category: string): boolean {
+  return (EQUIPPABLE_CATEGORIES as readonly string[]).includes(category)
+}
+
+/** One line for an owned item that has no Equip button (spec 07/MKT-38900), or null. */
+export function ownedItemNote(category: string): string | null {
+  if (category === 'tree') return 'Grows in your forest when a focus block ends.'
+  if (category === 'decor') return 'Placed on your island automatically.'
+  if (category === 'timer_theme') return 'Pick it under Timer theme.'
+  return null
+}

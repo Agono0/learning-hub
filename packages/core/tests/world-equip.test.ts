@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { DEFAULT_MARKET_CATALOG, equipSlotError, slotOf } from '../src/world'
+import {
+  DEFAULT_MARKET_CATALOG,
+  equipSlotError,
+  isEquippableCategory,
+  ownedItemNote,
+  slotOf,
+} from '../src/world'
 
 describe('equipSlotError', () => {
   it('accepts every accessory in its own slot and every companion', () => {
@@ -25,5 +31,23 @@ describe('equipSlotError', () => {
     expect(equipSlotError('head', null, DEFAULT_MARKET_CATALOG)).toBeNull()
     expect(equipSlotError('head', undefined, DEFAULT_MARKET_CATALOG)).toBeNull()
     expect(equipSlotError('head', 'nope', DEFAULT_MARKET_CATALOG)).toContain('not a world item')
+  })
+})
+
+describe('equippable categories (spec 07/MKT-38900)', () => {
+  it('only character, companion and accessory can be equipped', () => {
+    for (const c of ['character', 'companion', 'accessory'])
+      expect(isEquippableCategory(c)).toBe(true)
+    for (const c of ['tree', 'decor', 'timer_theme']) {
+      expect(isEquippableCategory(c)).toBe(false)
+      expect(ownedItemNote(c)).toBeTruthy()
+    }
+  })
+  it('every catalog category is either equippable or has a note', () => {
+    for (const item of DEFAULT_MARKET_CATALOG) {
+      expect(isEquippableCategory(item.category) || ownedItemNote(item.category) !== null).toBe(
+        true,
+      )
+    }
   })
 })
