@@ -408,14 +408,14 @@ describe('streaks — extra cases', () => {
     expect(s.current).toBe(3)
   })
 
-  it('uses the weekend amulet only on weekends and only when out of freezes', () => {
+  it('covers a missed weekend day, not the day of return (ECO-904, PLN-242)', () => {
     let s: StreakState = { ...baseState, freezes: 0, weekendAmulet: true }
     s = recordActivity(s, day(5)) // Thu Nov 5
-    s = recordActivity(s, day(7)) // Sat Nov 7 → amulet saves
-    expect(s.current).toBe(2)
-    // weekday miss without freezes breaks the streak
-    s = recordActivity(s, day(9)) // Mon Nov 9, missed Sun? gap 2 but Monday isn't weekend
+    s = recordActivity(s, day(7)) // Sat Nov 7: the missed day is Friday, a weekday → no amulet
     expect(s.current).toBe(1)
+    // Returning Monday after missing Sunday: the missed day IS a weekend day → amulet saves
+    s = recordActivity(s, day(9)) // Mon Nov 9, missed Sun Nov 8
+    expect(s.current).toBe(2)
   })
 
   it('resets (fresh-start framing, best preserved) after a real gap', () => {
@@ -509,16 +509,17 @@ describe('streaks — extra cases', () => {
       ...baseState,
       current: 4,
       best: 4,
-      lastActiveDate: '2026-11-05',
+      lastActiveDate: '2026-11-07',
       freezes: 0,
       weekendAmulet: true,
     }
-    // 2026-11-05 is Thursday. Friday Nov 6 missed. Saturday Nov 7 active at 16:30 UTC
-    s = recordActivity(s, new Date('2026-11-07T16:30:00.000Z'))
+    // 2026-11-07 is Saturday. Sunday Nov 8 missed. Monday Nov 9 active at 16:30 UTC:
+    // the missed day is a weekend day, so the amulet covers it (ECO-904, PLN-242).
+    s = recordActivity(s, new Date('2026-11-09T16:30:00.000Z'))
     expect(s.current).toBe(5)
     expect(s.best).toBe(5) // Verifies best is not stale
     expect(s.freezes).toBe(0)
-    expect(s.lastActiveDate).toBe('2026-11-07')
+    expect(s.lastActiveDate).toBe('2026-11-09')
   })
 
   it('safely ignores out-of-order past reviews without breaking streak or rewinding date', () => {
