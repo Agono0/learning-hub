@@ -79,29 +79,38 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Arabic and RTL:** no direction-specific behavior in the handoff.
 
 ### SHR-004 Unsupported source and empty payload
-
 - **Parent / sub-features:** SHR-001.
-- **What it does:** When a source app shares something the app cannot use, the user sees a clear message naming what was received and what is supported, and nothing is saved.
+- **What it does:** What each real capture path does today with an empty or unusable payload. There is no mobile share sheet in the repo; the extension, the HUD form and the command line each handle bad input differently, and the share sheet must follow one rule across all of them.
 - **Rules and edge cases:**
-  1. The message names the received type in plain words, for example "This app shared a contact".
-  2. The sheet offers a "save as text" fallback only when the payload has text.
-  3. No empty item is ever created.
-  4. The failure is logged locally with the type, never with the payload content.
-  5. A repeated unsupported type from the same app is remembered and the message is shorter.
-- **Data:** none persisted except the local log.
-- **API and events:** none.
-- **UI:** message state with a close action.
+  1. Observed (extension card capture): a selection of only white space (`'   \n\t '`) returns no request, and so does an undefined selection; no card is made and, by reading the sender code, the caller gets `null` with no reason, so the user is shown nothing (the service worker that would show a message was not read, unverified).
+  2. Observed (extension card capture): the front is the selection with all white space runs collapsed to one space and cut at 1000 UTF-16 units; 1001 characters give 1000; a selection of 999 letters followed by two emoji gives a front of 1000 units, which ends in half of the first emoji (a lone surrogate, derived from the observed length), so the card front can end in a broken character.
+  3. Observed (extension reader save): the builder returns no request for `ftp://`, `chrome://`, `file://`, `javascript:` and an empty address; it accepts `HTTPS://a.com` in upper case; a blank title is left out of the request and a title over 300 characters is cut to 300.
+  4. Observed: the deck picker skips ids that are 0 or not numbers (`{id:'3'}` is skipped) and returns null for an empty list or a null payload, so with no deck the card capture does not run and nothing tells the user why (by reading).
+  5. Verified (HUD route): the capture schema takes `text` as a string of at least 1 character, so a text made only of spaces passes the route and is stored as an empty looking capture (by reading the schema, not run); the HUD form trims before sending and returns without sending when the trimmed text is blank, so only another client could create such a row.
+  6. Verified (HUD form): when the request fails the form shows nothing and keeps the text; it also does not check the address field, and a malformed address makes the route answer a validation error that the form does not show.
+  7. Verified (command line): `capture` with only white space prints a usage line and exits with code 1, and otherwise writes an idea (not a quick capture) with the title cut at 120 characters by `slice` (which can split an emoji) and the content as typed, untrimmed.
+  8. Verified: the command line writes to the ideas table (stage seed) while the HUD and the extension's capture routes write quick captures; the inbox page on main reads quick captures only and says that captures from the command line show up in New, so a command line capture never appears there (by reading both files, not run). A share sheet must write to the same table as the inbox reads.
+  9. Rule: one shared check for every path, in core: trim, then refuse when empty; the share sheet never calls the save when the result is empty.
+  10. Rule: an unusable payload shows a message that names the received kind ('This app shared a contact') and what is supported (text, a web address, a note), with a 'save as text' button only when text exists; the HUD, the extension and the command line show their own version of the same message (the command line prints it on stderr with exit code 1).
+  11. Rule: cuts for display or storage are made on whole characters (code points), never inside a surrogate pair; the 1000 and 120 limits stay and the cut adds no mark.
+  12. Rule: a failed request keeps the payload, shows the reason (no backend, no deck, validation error) and a Retry button; a kept payload is held in memory only and is cleared on close.
+  13. Rule: the local log of unsupported shares stores the kind, the app identifier and a time, never the payload, and keeps at most 50 entries.
+- **Data:** Local log entry (proposal): `{kind, source_app, at}`, 50 entries at most; nothing is written to the capture table for an unusable payload.
+- **API and events:** Proposed pure core function `checkSharePayload(payload)` returning `{ok:true, text, url}` or `{ok:false, receivedKind, canSaveAsText}`; the existing builders keep their null return and the caller maps it to a message.
+- **UI:** A message state with the named kind, the supported list, an optional save as text button and a close action; an error state with Retry for failures.
 - **Repo placement:** native share UI (new), tests `apps/web/tests/share-unsupported.test.ts` (new).
 - **Dependencies:** SHR-001.
 - **Acceptance:**
-  - [ ] An unsupported type shows a named message.
-  - [ ] No empty item is created.
-  - [ ] The log holds no payload content.
-  - [ ] A repeat from the same app shows the shorter message.
-- **Test plan:** device test with 3 unsupported types, log inspection.
-- **Sources:** our design.
-- **Baseline:** `[ ]` no share path exists.
-- **Arabic and RTL:** the message is translated and names the type in the device language.
+  - [ ] A white space only selection creates no card and the user sees a message.
+  - [ ] A text of 3 spaces sent to the capture route is refused (today it is accepted).
+  - [ ] A 999 letter plus two emoji selection gives a front with no lone surrogate.
+  - [ ] `chrome://settings` is refused with a message naming the unsupported address type.
+  - [ ] A command line capture appears in the inbox New tab, or the command's output names the other place it went.
+  - [ ] A failed HUD capture shows its reason and keeps the text.
+- **Test plan:** Tests (core and extension; the extension has a capture test file whose cases were not read): `blank_selection_returns_null`, `undefined_selection_returns_null`, `front_cut_at_1000_units`, `front_never_ends_in_lone_surrogate` (fails today), `reader_refuses_ftp_chrome_file_javascript_empty`, `reader_accepts_upper_case_scheme`, `reader_title_cut_300_blank_left_out`, `pick_deck_skips_zero_and_string_ids`, `pick_deck_null_when_no_decks`, `hud_route_refuses_whitespace_only_text` (fails today), `hud_form_shows_error_on_failure` (fails today), `cli_blank_text_usage_exit_1`, `cli_title_cut_never_splits_emoji` (fails today), `cli_capture_visible_in_inbox_new_tab` (fails today), `unsupported_message_names_kind`, `save_as_text_only_with_text`, `log_holds_no_payload`, `log_capped_at_50`.
+- **Sources:** `apps/extension/src/capture.ts` (115 lines; the builders `buildCardCreate`, `buildReaderIngest`, `pickDeckId`, `sendToFirst`, run as a copy here with Node 22 type stripping, not the repo runner, so the quoted results are observed), `apps/web/src/server/handlers/hud/capture/route.ts` (the capture schema, read), `apps/web/src/components/QuickHudModal.tsx` (the HUD form, read) and `apps/cli/src/commands/capture.ts` (read; on this branch and on main it is the same file); there is no mobile share sheet code in `apps/native` (a Tauri shell folder only).
+- **Baseline:** `[~]` the extension builders refuse blank selections and non http addresses (read and run) and the command line refuses blank text; the shared check, named messages, whole character cuts, the route's whitespace check, HUD error display and the local log are `[ ]`; there is no share sheet code; observed or read defects: a lone surrogate at the card cut, the command line capture goes to a table the inbox does not read.
+- **Arabic and RTL:** Messages name the received kind in the device language; the cut rule works on code points, and Arabic text without combining marks is unaffected, while a mark after the cut would be separated (needs a grapheme based cut, unverified).
 
 ### SHR-005 Desktop drop target on the window and the tray
 
