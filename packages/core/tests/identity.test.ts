@@ -31,13 +31,19 @@ describe('page identity', () => {
   })
 
   it('takes a gradient only from the named list', () => {
-    expect(parsePageCover({ kind: 'gradient', value: 'dawn' })).toEqual({ kind: 'gradient', value: 'dawn' })
+    expect(parsePageCover({ kind: 'gradient', value: 'dawn' })).toEqual({
+      kind: 'gradient',
+      value: 'dawn',
+    })
     expect(parsePageCover({ kind: 'gradient', value: 'sunset' })).toBeNull()
     expect(COVER_GRADIENTS).toHaveLength(6)
   })
 
   it('takes a colour only as a six digit hex and an image only over http', () => {
-    expect(parsePageCover({ kind: 'color', value: '#1e293b' })).toEqual({ kind: 'color', value: '#1e293b' })
+    expect(parsePageCover({ kind: 'color', value: '#1e293b' })).toEqual({
+      kind: 'color',
+      value: '#1e293b',
+    })
     expect(parsePageCover({ kind: 'color', value: 'blue' })).toBeNull()
     expect(parsePageCover({ kind: 'image', value: 'https://example.com/a.jpg' })).not.toBeNull()
     expect(parsePageCover({ kind: 'image', value: 'javascript:alert(1)' })).toBeNull()
@@ -50,7 +56,9 @@ describe('page identity', () => {
   })
 
   it('paints a named gradient, a colour or an image and nothing for a bad record', () => {
-    expect(coverStyle({ kind: 'gradient', value: 'night' }).backgroundImage).toContain('linear-gradient')
+    expect(coverStyle({ kind: 'gradient', value: 'night' }).backgroundImage).toContain(
+      'linear-gradient',
+    )
     expect(coverStyle({ kind: 'color', value: '#123456' }).background).toBe('#123456')
     expect(coverStyle({ kind: 'image', value: 'https://example.com/a.jpg' }).backgroundImage).toBe(
       'url(https://example.com/a.jpg)',
@@ -76,7 +84,11 @@ describe('page identity', () => {
     const ok = pageIdentity({ id: 'p1', icon: '📄', cover: { kind: 'gradient', value: 'dawn' } })
     expect(ok.cover?.value).toBe('dawn')
     expect(ok.coverUnreadable).toBe(false)
-    const broken = pageIdentity({ id: 'p1', icon: null, cover: { kind: 'gradient', value: 'gone' } })
+    const broken = pageIdentity({
+      id: 'p1',
+      icon: null,
+      cover: { kind: 'gradient', value: 'gone' },
+    })
     expect(broken.cover).toBeNull()
     expect(broken.coverUnreadable).toBe(true)
   })
