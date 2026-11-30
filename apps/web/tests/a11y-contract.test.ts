@@ -7,6 +7,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { Sheet } from '../src/ui/Sheet'
 import { IconButton } from '../src/ui/IconButton'
 import * as ui from '../src/ui'
+import { createTranslator } from '@learning-hub/core/i18n/index'
 import { NotificationBell } from '../src/components/NotificationBell'
 import { PermissionNudge } from '../src/components/PermissionNudge'
 
@@ -77,8 +78,15 @@ describe('IconButton kit component', () => {
 describe('hand-rolled icon buttons retired by IconButton', () => {
   it('NotificationBell trigger keeps the accessible name with the count', () => {
     const source = src('src/components/NotificationBell.tsx')
-    // The label carries the needs-attention count for screen readers.
-    expect(source).toContain("label={`Notifications${count ? ` (${count} need attention)` : ''}`}")
+    // The label carries the needs-attention count for screen readers, through the catalog.
+    expect(source).toContain(
+      "label={count ? t('notifications.label.count', { n: count }) : t('notifications.label')}",
+    )
+    const en = createTranslator('en').t
+    expect(en('notifications.label')).toBe('Notifications')
+    expect(en('notifications.label.count', { n: 3 })).toBe('Notifications (3 need attention)')
+    const ar = createTranslator('ar').t
+    expect(ar('notifications.label.count', { n: 3 })).toContain('3')
     expect(source).toContain('<IconButton')
     // The hand-rolled 9x9 grid button is gone.
     expect(source).not.toContain('grid h-9 w-9 place-items-center')
