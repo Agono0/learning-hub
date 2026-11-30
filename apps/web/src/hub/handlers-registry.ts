@@ -433,6 +433,20 @@ import * as freeRecallRoute from '../server/handlers/free-recall/route'
 import * as retrievalForgettingRoute from '../server/handlers/retrieval-forgetting/route'
 import * as interferenceRoute from '../server/handlers/interference/route'
 import * as contextVariabilityRoute from '../server/handlers/context-variability/route'
+import * as l7Automations from '../server/handlers/automations/route'
+import * as l7AutomationsId from '../server/handlers/automations/[id]/route'
+import * as l7AutomationsIdEnable from '../server/handlers/automations/[id]/enable/route'
+import * as l7AutomationsIdRuns from '../server/handlers/automations/[id]/runs/route'
+import * as l7AutomationsDryRun from '../server/handlers/automations/dry-run/route'
+import * as l7Webhooks from '../server/handlers/webhooks/route'
+import * as l7WebhooksId from '../server/handlers/webhooks/[id]/route'
+import * as l7WebhooksIdRotate from '../server/handlers/webhooks/[id]/rotate/route'
+import * as l7WebhooksIdDeliveries from '../server/handlers/webhooks/[id]/deliveries/route'
+import * as l7WebhooksCatalog from '../server/handlers/webhooks/catalog/route'
+import * as l7WebhooksEvents from '../server/handlers/webhooks/events/route'
+import * as l7ApiKeys from '../server/handlers/api-keys/route'
+import * as l7ApiKeysId from '../server/handlers/api-keys/[id]/route'
+import * as l7ApiKeysScopes from '../server/handlers/api-keys/scopes/route'
 import * as streakPausesRoute from '../server/handlers/streak-pauses/route'
 import * as calendarFeedsRoute from '../server/handlers/calendar-feeds/route'
 
@@ -668,6 +682,20 @@ add('vault/canvases', vaultCanvases)
 add('vault/canvases/import', vaultCanvasesImport)
 add('vault/canvases/[id]', vaultCanvasesId)
 add('vault/canvases/[id]/export', vaultCanvasesIdExport)
+add('automations', l7Automations)
+add('automations/[id]', l7AutomationsId)
+add('automations/[id]/enable', l7AutomationsIdEnable)
+add('automations/[id]/runs', l7AutomationsIdRuns)
+add('automations/dry-run', l7AutomationsDryRun)
+add('webhooks', l7Webhooks)
+add('webhooks/[id]', l7WebhooksId)
+add('webhooks/[id]/rotate', l7WebhooksIdRotate)
+add('webhooks/[id]/deliveries', l7WebhooksIdDeliveries)
+add('webhooks/catalog', l7WebhooksCatalog)
+add('webhooks/events', l7WebhooksEvents)
+add('api-keys', l7ApiKeys)
+add('api-keys/[id]', l7ApiKeysId)
+add('api-keys/scopes', l7ApiKeysScopes)
 add('pages/daily', pagesDaily)
 add('pages/daily/template', pagesDailyTemplate)
 add('note-tags', noteSystemNoteTags)
