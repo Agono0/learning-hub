@@ -74,6 +74,7 @@ import { SocialLimitsPanel } from '@/components/SocialLimitsPanel'
 import { CommunityItemsPanel } from '@/components/CommunityItemsPanel'
 import { GroupMessagesPanel } from '@/components/GroupMessagesPanel'
 import { PresencePanel } from '@/components/PresencePanel'
+import { GuildLeavePanel } from '@/components/GuildLeavePanel'
 import { SubjectReportPanel } from '@/components/SubjectReportPanel'
 import { CopyrightPanel } from '@/components/CopyrightPanel'
 import { queryKeys } from '@/lib/query-keys'
@@ -1311,6 +1312,16 @@ function GuildsSection({ identity }: { identity?: IdentityResponse['identity'] }
       />
 
       <SocialLimitsPanel
+        guildId={selectedGuildId}
+        alias={identity?.alias || 'Learner'}
+        canModerate={(guildDetailQuery.data?.members ?? []).some(
+          (m) =>
+            m.alias === (identity?.alias || 'Learner') &&
+            (m.role === 'leader' || m.role === 'officer'),
+        )}
+      />
+
+      <GuildLeavePanel
         guildId={selectedGuildId}
         alias={identity?.alias || 'Learner'}
         canModerate={(guildDetailQuery.data?.members ?? []).some(

@@ -92,6 +92,7 @@ import { communityReportsMigration } from './152-community-reports'
 import { groupMessagesMigration } from './153-group-messages'
 import { presenceRoomCodesMigration } from './154-presence-and-room-codes'
 import { subjectReportsMigration } from './155-subject-reports'
+import { guildLeavingMigration } from './156-guild-leaving'
 import type { Migration } from './runner'
 import { plansUsageMigration } from './042-plans-usage'
 import { planLifecycleMigration } from './043-plan-lifecycle'
@@ -198,6 +199,7 @@ export const MIGRATIONS: readonly Migration[] = [
   groupMessagesMigration,
   presenceRoomCodesMigration,
   subjectReportsMigration,
+  guildLeavingMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
