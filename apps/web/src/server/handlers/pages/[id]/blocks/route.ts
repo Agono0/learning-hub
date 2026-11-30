@@ -13,6 +13,7 @@ import {
   copyStoredPageBlock,
   getPageTree,
   getStoredPage,
+  moveChecklistPageItem,
   setChecklistPageItemChecked,
   toggleChecklistPageItem,
   updatePageBlock,
@@ -67,6 +68,13 @@ const body = z.discriminatedUnion('op', [
       op: z.literal('checklist.text'),
       itemId: z.string().min(1).max(64),
       text: z.string().max(MAX_ITEM_CHARS),
+    })
+    .strict(),
+  z
+    .object({
+      op: z.literal('checklist.move'),
+      itemId: z.string().min(1).max(64),
+      toIndex: z.number().int().min(0).max(1000),
     })
     .strict(),
 ])
@@ -145,6 +153,10 @@ export const POST = withRoute(async (req: Request, ctx: Context) => {
         case 'checklist.text':
           return Response.json({
             changed: updatePageBlock(pageId, input.itemId, { text: textToRuns(input.text) }),
+          })
+        case 'checklist.move':
+          return Response.json({
+            changed: moveChecklistPageItem(pageId, input.itemId, input.toIndex),
           })
       }
       throw new ApiError(400, 'Unknown block operation')

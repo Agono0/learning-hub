@@ -51,6 +51,8 @@ export interface ChecklistBlockState {
   setText: (itemId: string, text: string) => void
   add: () => void
   enter: (itemId: string) => void
+  /** Drag or arrow-key reorder; the item stays inside its own checklist. */
+  move: (itemId: string, toIndex: number) => void
   reload: () => void
 }
 
@@ -183,6 +185,22 @@ export function useChecklistBlock(
     [checklistId, items, write],
   )
 
+  const move = useCallback(
+    (itemId: string, toIndex: number) => {
+      const from = items.findIndex((row) => row.id === itemId)
+      if (from < 0) return
+      const to = Math.max(0, Math.min(items.length - 1, toIndex))
+      if (to === from) return
+      void write({ op: 'checklist.move', itemId, toIndex: to }, (current) => {
+        const next = current.slice()
+        const [row] = next.splice(from, 1)
+        next.splice(to, 0, row)
+        return next
+      })
+    },
+    [items, write],
+  )
+
   return {
     items,
     loading,
@@ -193,6 +211,7 @@ export function useChecklistBlock(
     setText,
     add,
     enter,
+    move,
     reload: () => void load(),
   }
 }

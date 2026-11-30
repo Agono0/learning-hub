@@ -35,6 +35,8 @@ export interface ChecklistBlockProps {
   /** Called with the item's new words when the user leaves the field or presses return. */
   onText?: (itemId: string, text: string) => void
   onEnter?: (itemId: string) => void
+  /** Drag or Alt with an arrow key reorders the items; the list never leaves its block. */
+  onMove?: (itemId: string, toIndex: number) => void
   onAdd?: () => void
 }
 
@@ -47,6 +49,7 @@ export function ChecklistBlock({
   onToggle,
   onText,
   onEnter,
+  onMove,
   onAdd,
 }: ChecklistBlockProps) {
   const locale = useStoredSetting<string>('language.locale')
@@ -93,6 +96,7 @@ export function ChecklistBlock({
               onToggle={onToggle}
               onText={onText}
               onEnter={onEnter}
+              onMove={onMove}
               t={t}
             />
           ))}
@@ -134,10 +138,12 @@ interface RowProps {
   onToggle?: (itemId: string, checked: boolean) => void
   onText?: (itemId: string, text: string) => void
   onEnter?: (itemId: string) => void
+  onMove?: (itemId: string, toIndex: number) => void
   t: Translator['t']
 }
 
-function ChecklistRow({ item, index, readOnly, onToggle, onText, onEnter, t }: RowProps) {
+function ChecklistRow({ item, index, readOnly, onToggle, onText, onEnter, onMove, t }: RowProps) {
+  const [dragging, setDragging] = useState(false)
   // The words are local while the user types and are handed over on leave or on return, so one
   // edit is one write rather than one per keystroke.
   const [draft, setDraft] = useState(item.text)
@@ -152,7 +158,29 @@ function ChecklistRow({ item, index, readOnly, onToggle, onText, onEnter, t }: R
   }
 
   return (
-    <li className="flex items-start gap-2 rounded-xl transition-colors duration-200 hover:bg-neutral-900/[0.03] dark:hover:bg-white/[0.04]">
+    <li
+      draggable={!readOnly}
+      onDragStart={(event) => {
+        event.dataTransfer.setData('text/designer-item', String(index))
+        event.dataTransfer.effectAllowed = 'move'
+        setDragging(true)
+      }}
+      onDragEnd={() => setDragging(false)}
+      onDragOver={(event) => {
+        if (dragging) return
+        event.preventDefault()
+      }}
+      onDrop={(event) => {
+        event.preventDefault()
+        const from = Number(event.dataTransfer.getData('text/designer-item'))
+        if (!Number.isInteger(from) || from < 0) return
+        if (from !== index) onMove?.(item.id, index)
+      }}
+      className={cx(
+        'flex items-start gap-2 rounded-xl transition-colors duration-200 hover:bg-neutral-900/[0.03] dark:hover:bg-white/[0.04]',
+        dragging && 'opacity-60',
+      )}
+    >
       <button
         type="button"
         role="checkbox"
@@ -183,7 +211,16 @@ function ChecklistRow({ item, index, readOnly, onToggle, onText, onEnter, t }: R
         placeholder={t('designer.checklist.itemPlaceholder')}
         onChange={(event) => setDraft(event.target.value)}
         onBlur={commit}
+        onFocus={(event) => {
+          // A phone keyboard covers half the screen: keep the item the user is typing in above it.
+          event.currentTarget.scrollIntoView({ block: 'center', behavior: 'smooth' })
+        }}
         onKeyDown={(event) => {
+          if (event.altKey && (event.key === 'ArrowUp' || event.key === 'ArrowDown')) {
+            event.preventDefault()
+            onMove?.(item.id, index + (event.key === 'ArrowUp' ? -1 : 1))
+            return
+          }
           if (event.key !== 'Enter') return
           event.preventDefault()
           commit()

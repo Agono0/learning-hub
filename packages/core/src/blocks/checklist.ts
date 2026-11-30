@@ -15,6 +15,7 @@ import {
   BlockOpError,
   childrenOf,
   insertBlock,
+  moveBlock,
   updateBlock,
   type Block,
   type BlockMap,
@@ -156,4 +157,22 @@ export function checklistEnter(
     now: input.now,
   })
   return { kind: 'append', itemId: input.newItemId, result }
+}
+
+/**
+ * Drag or arrow-key reorder (DSG-9703 rule 6): the item moves among its own checklist's items
+ * and never out of the block. The index counts the items without the one being moved, so a drop
+ * at the end of the list lands last.
+ */
+export function moveChecklistItem(
+  registry: BlockRegistry,
+  blocks: BlockMap,
+  input: { itemId: string; toIndex: number; now?: number },
+): OpResult {
+  const item = mustItem(blocks, input.itemId)
+  const parentId = item.parentId
+  if (parentId === null) throw new BlockOpError('wrong-parent', 'an item sits inside a checklist')
+  const rest = childrenOf(blocks, parentId).filter((sibling) => sibling.id !== item.id)
+  const index = Math.max(0, Math.min(rest.length, Math.trunc(input.toIndex)))
+  return moveBlock(registry, blocks, item.id, parentId, index, { now: input.now })
 }

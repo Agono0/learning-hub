@@ -21,6 +21,7 @@ import {
   deleteBlock,
   insertBlock,
   moveBlock,
+  moveChecklistItem,
   parseBlock,
   restoreBlock,
   serializeBlock,
@@ -442,6 +443,18 @@ export function setChecklistPageItemChecked(
 ): Block[] {
   return applyOp(pageId, opts.db, (blocks) =>
     setChecklistItemChecked(defaultRegistry, blocks, itemId, checked, opts.now),
+  )
+}
+
+/** Drag or arrow-key reorder: the item stays inside its own checklist (DSG-9703 rule 6). */
+export function moveChecklistPageItem(
+  pageId: string,
+  itemId: string,
+  toIndex: number,
+  opts: { db?: LearningHubDB; now?: number } = {},
+): Block[] {
+  return applyOp(pageId, opts.db, (blocks) =>
+    moveChecklistItem(defaultRegistry, blocks, { itemId, toIndex, now: opts.now }),
   )
 }
 
