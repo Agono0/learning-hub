@@ -118,3 +118,8 @@ export * as automationsRepo from './automations'
 export * as webhooksRepo from './webhooks'
 export * as apiKeysRepo from './api-keys'
 export * from './time-prefs'
+export * as adminExportRepo from './admin-export'
+export { exportRoster, exportAuditLog, listAuditExports, listExportContext } from './admin-export'
+export * as automationHealthRepo from './automation-health'
+
+export * from './template-builder'

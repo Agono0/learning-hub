@@ -1,0 +1,137 @@
+'use client'
+/**
+ * Overview (spec 14.108 notices, 14.119 index). Open failing-rule notices on top, then every
+ * rule with its health, trouble first. It only reads: the one action here is turning a rule
+ * back on, which goes through the same route the Rules tab uses, so the state is still
+ * written in one place (AIX-001 rule 4). Flags are advice and never pause anything.
+ */
+import React, { useCallback, useEffect, useState } from 'react'
+import type { Translator } from '@learning-hub/core/i18n/index'
+import { Badge, Button, Callout, EmptyState } from '@/ui'
+import { l7, type IndexRuleView, type NoticeView } from '@/lib/l7-api'
+
+const TONE = {
+  failing: 'danger',
+  paused: 'warning',
+  disabled: 'neutral',
+  active: 'success',
+} as const
+
+/** Look a key up and fall back to a plain label so a new server value never shows a raw key. */
+function lookup(t: Translator['t'], key: string, fallback: string): string {
+  const text = t(key)
+  return text === key ? fallback : text
+}
+
+export function OverviewPanel({ t, onOpenRules }: { t: Translator['t']; onOpenRules: () => void }) {
+  const [rules, setRules] = useState<IndexRuleView[] | null>(null)
+  const [notices, setNotices] = useState<NoticeView[]>([])
+  const [error, setError] = useState(false)
+
+  const load = useCallback(() => {
+    l7.automationIndex().then(setRules, () => setError(true))
+    l7.notices().then(setNotices, () => setNotices([]))
+  }, [])
+  useEffect(load, [load])
+
+  const name = (id: string) => rules?.find((r) => r.id === id)?.name ?? ''
+  const when = (ms: number | null) =>
+    ms === null ? t('l7.ov.never') : new Date(ms).toLocaleString()
+
+  if (error) return <Callout tone="danger">{t('l7.common.error')}</Callout>
+  if (rules === null) return <p className="text-sm text-tertiary">{t('l7.common.loading')}</p>
+  if (rules.length === 0) {
+    return (
+      <EmptyState title={t('l7.ov.empty.title')}>
+        <div className="space-y-3">
+          <p>{t('l7.ov.empty.body')}</p>
+          <Button onClick={onOpenRules}>{t('l7.ov.openRules')}</Button>
+        </div>
+      </EmptyState>
+    )
+  }
+
+  return (
+    <div className="space-y-4">
+      {notices.map((n) => (
+        <Callout key={n.id} tone={n.kind === 'paused' ? 'warning' : 'danger'}>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span data-testid="l7-notice">
+              {t(n.kind === 'paused' ? 'l7.ov.notice.paused' : 'l7.ov.notice.failing', {
+                name: name(n.ruleId),
+                n: String(n.failures),
+                reason: lookup(t, `l7.ov.class.${n.errorClass}`, t('l7.ov.class.unknown')),
+                action: n.actionType,
+              })}
+            </span>
+            <Button
+              variant="ghost"
+              onClick={() => void l7.dismissNotice(n.id).then(load, () => setError(true))}
+            >
+              {t('l7.ov.notice.dismiss')}
+            </Button>
+          </div>
+        </Callout>
+      ))}
+      <p className="text-xs text-tertiary">{t('l7.ov.advice')}</p>
+      <ul className="space-y-3">
+        {rules.map((r) => (
+          <li
+            key={r.id}
+            data-testid="l7-index-row"
+            className="rounded-2xl border border-neutral-200 p-4 dark:border-(--hub-border)"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="min-w-0 font-medium" dir="auto">
+                {r.name}
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <Badge tone={TONE[r.state]}>{t(`l7.ov.state.${r.state}`)}</Badge>
+                {r.flags.map((f) => (
+                  <Badge key={f} tone="neutral">
+                    {t(`l7.ov.flag.${f}`)}
+                  </Badge>
+                ))}
+              </div>
+            </div>
+            <div className="mt-1 text-xs text-tertiary" dir="ltr">
+              {r.triggerEvent || r.triggerKind}
+            </div>
+            <div className="mt-1 text-sm text-tertiary">
+              {t('l7.ov.lastRun', { when: when(r.lastRunAt) })}
+            </div>
+            {r.consecutiveFailures > 0 && (
+              <div className="text-sm text-tertiary">
+                {t('l7.ov.streak', { n: String(r.consecutiveFailures) })}
+              </div>
+            )}
+            {r.pausedReason !== null && (
+              <div className="mt-2 space-y-1">
+                <Callout tone="warning">
+                  {lookup(t, `l7.ov.paused.${r.pausedReason}`, t('l7.ov.state.paused'))}
+                </Callout>
+                {r.missedTriggers > 0 && (
+                  <p className="text-sm text-tertiary">
+                    {t('l7.ov.missed', { n: String(r.missedTriggers) })}
+                  </p>
+                )}
+              </div>
+            )}
+            {(r.pausedReason !== null || !r.enabled) && (
+              <div className="mt-3">
+                <Button
+                  variant="secondary"
+                  onClick={() =>
+                    void l7.setRuleEnabled(r.id, true).then(load, () => setError(true))
+                  }
+                >
+                  {t('l7.ov.reenable')}
+                </Button>
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}

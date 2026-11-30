@@ -4283,6 +4283,8 @@ export const automationRules = table(
     actions: text('actions', { mode: 'json' }).$type<Record<string, unknown>[]>().notNull(),
     /** Last schedule slot handled, so an outage yields one catch-up fire (AUE-002 rule 5). */
     lastSlotAt: integer('last_slot_at'),
+    /** When a person last re-armed the rule; older failed runs no longer count (AFN-002 rule 3). */
+    streakResetAt: integer('streak_reset_at'),
     createdAt: integer('created_at').notNull(),
     updatedAt: integer('updated_at').notNull(),
     deletedAt: integer('deleted_at'),
@@ -4293,6 +4295,21 @@ export const automationRules = table(
   ],
 )
 export type AutomationRuleRow = typeof automationRules.$inferSelect
+
+/**
+ * A date watcher fire that happened (ADT-001). The key (rule, response, day) makes a fire
+ * once-only per response per date; an edited date is a different day, so it re-arms.
+ */
+export const automationDateFires = table(
+  'automation_date_fires',
+  {
+    ruleId: text('rule_id').notNull(),
+    responseId: text('response_id').notNull(),
+    day: text('day').notNull(),
+    firedAt: integer('fired_at').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.ruleId, t.responseId, t.day] })],
+)
 
 /** One run of one rule. `run_key` is unique, so a replayed event cannot run twice. */
 export const automationRuns = table(
@@ -4323,6 +4340,34 @@ export const automationRuns = table(
   ],
 )
 export type AutomationRunRow = typeof automationRuns.$inferSelect
+
+/**
+ * A notice to a rule's owner (AFN-001): the rule keeps failing, or the engine paused it.
+ * One per rule, kind and failing streak (unique index), carrying an error CLASS and the
+ * action type, never a response body or an action payload.
+ */
+export const automationNotices = table(
+  'automation_notices',
+  {
+    id: text('id').primaryKey(),
+    ruleId: text('rule_id').notNull(),
+    workspaceId: text('workspace_id').notNull(),
+    ownerId: text('owner_id').notNull(),
+    /** 'failing' at the notice threshold, 'paused' when the engine pauses the rule. */
+    kind: text('kind').$type<'failing' | 'paused'>().notNull(),
+    streakKey: text('streak_key').notNull(),
+    errorClass: text('error_class').notNull(),
+    actionType: text('action_type').notNull(),
+    failures: integer('failures').notNull(),
+    createdAt: integer('created_at').notNull(),
+    dismissedAt: integer('dismissed_at'),
+  },
+  (t) => [
+    uniqueIndex('automation_notices_streak_idx').on(t.ruleId, t.kind, t.streakKey),
+    index('automation_notices_owner_idx').on(t.ownerId, t.dismissedAt),
+  ],
+)
+export type AutomationNoticeRow = typeof automationNotices.$inferSelect
 
 /** Pull-side event stream (WHK-005): every webhook-visible event, with a retention window. */
 export const hubEvents = table(
@@ -4492,3 +4537,61 @@ export const dualCodingSketches = table(
   (t) => [index('dual_coding_sketches_card_idx').on(t.cardId)],
 )
 export type DualCodingSketchRow = typeof dualCodingSketches.$inferSelect
+
+// ─── Template builder (spec 49, migration 136) ──────────────────────────────
+
+/** One working template document. Device-local (sync.ts SKIP_TABLES). */
+export const templateDrafts = table(
+  'template_drafts',
+  {
+    id: text('id').primaryKey(),
+    title: text('title').notNull(),
+    docJson: text('doc_json').notNull(),
+    createdAt: integer('created_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+    deletedAt: integer('deleted_at'),
+  },
+  (t) => [index('template_drafts_updated_idx').on(t.deletedAt, t.updatedAt)],
+)
+export type TemplateDraftRow = typeof templateDrafts.$inferSelect
+
+/** An immutable saved copy of a template at one version. */
+export const templateReleases = table(
+  'template_releases',
+  {
+    id: text('id').primaryKey(),
+    templateId: text('template_id').notNull(),
+    version: text('version').notNull(),
+    hash: text('hash').notNull(),
+    docJson: text('doc_json').notNull(),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [uniqueIndex('template_releases_version_idx').on(t.templateId, t.version)],
+)
+export type TemplateReleaseRow = typeof templateReleases.$inferSelect
+
+/** One installed copy: creator release and learner values kept apart in one JSON value. */
+export const templateInstalls = table('template_installs', {
+  id: text('id').primaryKey(),
+  templateId: text('template_id').notNull(),
+  version: text('version').notNull(),
+  installJson: text('install_json').notNull(),
+  installedAt: integer('installed_at').notNull(),
+  updatedAt: integer('updated_at').notNull(),
+})
+export type TemplateInstallRow = typeof templateInstalls.$inferSelect
+
+/** What each applied update did. */
+export const templateInstallUpdates = table(
+  'template_install_updates',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    installId: text('install_id').notNull(),
+    fromVersion: text('from_version').notNull(),
+    toVersion: text('to_version').notNull(),
+    appliedAt: integer('applied_at').notNull(),
+    conflictsJson: text('conflicts_json').notNull(),
+  },
+  (t) => [index('template_install_updates_install_idx').on(t.installId, t.appliedAt)],
+)
+export type TemplateInstallUpdateRow = typeof templateInstallUpdates.$inferSelect

@@ -332,6 +332,11 @@ import * as spatialPalace3d from '../server/handlers/spatial/palace-3d/route'
 import * as spatialAttempts from '../server/handlers/spatial/attempts/route'
 import * as representationsTranslationDeck from '../server/handlers/representations/translation-deck/route'
 import * as dualCodingSketches from '../server/handlers/dual-coding/sketches/route'
+import * as templateDraftsRoute from '../server/handlers/templates/drafts/route'
+import * as templateReleasesRoute from '../server/handlers/templates/releases/route'
+import * as templateInstallsRoute from '../server/handlers/templates/installs/route'
+import * as templateInstallApplyRoute from '../server/handlers/templates/installs/apply/route'
+import * as templateInstallUpdatesRoute from '../server/handlers/templates/installs/updates/route'
 import * as dualCodingCards from '../server/handlers/dual-coding/cards/route'
 import * as dialecticArena from '../server/handlers/dialectic/arena/route'
 import * as dialecticArenaExport from '../server/handlers/dialectic/arena/export/route'
@@ -416,6 +421,8 @@ import * as l7Automations from '../server/handlers/automations/route'
 import * as l7AutomationsId from '../server/handlers/automations/[id]/route'
 import * as l7AutomationsIdEnable from '../server/handlers/automations/[id]/enable/route'
 import * as l7AutomationsIdRuns from '../server/handlers/automations/[id]/runs/route'
+import * as l7AutomationsDateSources from '../server/handlers/automations/date-sources/route'
+import * as l7AutomationsIdUpcoming from '../server/handlers/automations/[id]/upcoming/route'
 import * as l7AutomationsDryRun from '../server/handlers/automations/dry-run/route'
 import * as l7Webhooks from '../server/handlers/webhooks/route'
 import * as l7WebhooksId from '../server/handlers/webhooks/[id]/route'
@@ -426,6 +433,11 @@ import * as l7WebhooksEvents from '../server/handlers/webhooks/events/route'
 import * as l7ApiKeys from '../server/handlers/api-keys/route'
 import * as l7ApiKeysId from '../server/handlers/api-keys/[id]/route'
 import * as l7ApiKeysScopes from '../server/handlers/api-keys/scopes/route'
+import * as l7AdminExportContext from '../server/handlers/admin/export-context/route'
+import * as l7AdminMembersExport from '../server/handlers/admin/members-export/route'
+import * as l7AdminAuditExport from '../server/handlers/admin/audit-export/route'
+import * as l7AutomationIndex from '../server/handlers/automation-index/route'
+import * as l7AutomationNotices from '../server/handlers/automation-notices/route'
 import * as streakPausesRoute from '../server/handlers/streak-pauses/route'
 import * as calendarFeedsRoute from '../server/handlers/calendar-feeds/route'
 
@@ -668,6 +680,8 @@ add('automations/[id]', l7AutomationsId)
 add('automations/[id]/enable', l7AutomationsIdEnable)
 add('automations/[id]/runs', l7AutomationsIdRuns)
 add('automations/dry-run', l7AutomationsDryRun)
+add('automations/date-sources', l7AutomationsDateSources)
+add('automations/[id]/upcoming', l7AutomationsIdUpcoming)
 add('webhooks', l7Webhooks)
 add('webhooks/[id]', l7WebhooksId)
 add('webhooks/[id]/rotate', l7WebhooksIdRotate)
@@ -677,6 +691,11 @@ add('webhooks/events', l7WebhooksEvents)
 add('api-keys', l7ApiKeys)
 add('api-keys/[id]', l7ApiKeysId)
 add('api-keys/scopes', l7ApiKeysScopes)
+add('admin/export-context', l7AdminExportContext)
+add('automation-index', l7AutomationIndex)
+add('automation-notices', l7AutomationNotices)
+add('admin/members-export', l7AdminMembersExport)
+add('admin/audit-export', l7AdminAuditExport)
 add('pages/daily', pagesDaily)
 add('pages/daily/template', pagesDailyTemplate)
 add('note-tags', noteSystemNoteTags)
@@ -784,6 +803,11 @@ add('spatial/palace-3d', spatialPalace3d)
 add('spatial/attempts', spatialAttempts)
 add('representations/translation-deck', representationsTranslationDeck)
 add('dual-coding/sketches', dualCodingSketches)
+add('templates/drafts', templateDraftsRoute)
+add('templates/releases', templateReleasesRoute)
+add('templates/installs', templateInstallsRoute)
+add('templates/installs/apply', templateInstallApplyRoute)
+add('templates/installs/updates', templateInstallUpdatesRoute)
 add('dual-coding/cards', dualCodingCards)
 add('dialectic/arena', dialecticArena)
 add('dialectic/arena/export', dialecticArenaExport)
@@ -933,3 +957,7 @@ import * as tasksPaste from '../server/handlers/tasks/paste/route'
 add('tasks/paste', tasksPaste)
 add('streak-pauses', streakPausesRoute)
 add('calendar-feeds', calendarFeedsRoute)
+
+// L6: syllabus coverage pace (spec 19, PLN-120/121).
+import * as curriculumPace from '../server/handlers/curriculum/pace/route'
+add('curriculum/pace', curriculumPace)

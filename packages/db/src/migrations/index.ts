@@ -77,6 +77,7 @@ import { deckOptionsMigration } from './094-deck-options'
 import { pageWidthMigration } from './109-page-width'
 import { spatialAttemptsMigration } from './130-spatial-attempts'
 import { dualCodingSketchesMigration } from './131-dual-coding-sketches'
+import { templateBuilderMigration } from './136-template-builder'
 import type { Migration } from './runner'
 import { plansUsageMigration } from './042-plans-usage'
 import { planLifecycleMigration } from './043-plan-lifecycle'
@@ -87,6 +88,8 @@ import { databasesMigration } from './047-databases'
 import { automationsMigration } from './100-automations'
 import { webhooksMigration } from './101-webhooks'
 import { apiKeysMigration } from './102-api-keys'
+import { automationHealthMigration } from './103-automation-health'
+import { automationDateFiresMigration } from './104-automation-date-fires'
 import { streakPausesMigration } from './080-streak-pauses'
 import { calendarFeedsMigration } from './081-calendar-feeds'
 
@@ -165,9 +168,12 @@ export const MIGRATIONS: readonly Migration[] = [
   automationsMigration,
   webhooksMigration,
   apiKeysMigration,
+  automationHealthMigration,
+  automationDateFiresMigration,
   pageWidthMigration,
   spatialAttemptsMigration,
   dualCodingSketchesMigration,
+  templateBuilderMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

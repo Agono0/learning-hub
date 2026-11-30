@@ -150,13 +150,34 @@ export type Breakpoint = z.infer<typeof breakpointSchema>
 export const nodeSchema = z
   .object({
     id: nodeId,
-    kind: z.string().regex(/^[a-z][a-z0-9.-]{0,40}$/),
+    kind: z.string().regex(/^[a-z][A-Za-z0-9.-]{0,40}$/),
     props: z.record(z.string(), z.unknown()).default({}),
     children: z.array(nodeId).default([]),
     styleRefs: z.array(recordId).max(TEMPLATE_LIMITS.maxStyleRefsPerNode).default([]),
     label: z.string().max(80).optional(),
     lock: z.enum(NODE_LOCKS).default('locked'),
     hidden: z.record(z.string(), z.boolean()).default({}),
+    /** Tap/submit actions (VTB-320); a closed registry, checked by validateActions. */
+    actions: z
+      .array(
+        z
+          .object({
+            event: z.enum(['tap', 'submit', 'open']),
+            action: z.string().min(1).max(40),
+            args: z.record(z.string(), z.unknown()).default({}),
+          })
+          .strict(),
+      )
+      .max(6)
+      .optional(),
+    /** Motion preset and duration (VTB-330); absent means no motion. */
+    motion: z
+      .object({
+        preset: z.enum(['fadeIn', 'slideInStart', 'countUp']),
+        duration: z.number().int().min(100).max(800).default(240),
+      })
+      .strict()
+      .optional(),
   })
   .strict()
 export type TemplateNode = z.infer<typeof nodeSchema>
@@ -231,6 +252,20 @@ export const templateMetaSchema = z
   .strict()
 export type TemplateMeta = z.infer<typeof templateMetaSchema>
 
+/** A reusable subtree with named slots (VTB-150). Its nodes live in the flat node map. */
+export const partSchema = z
+  .object({
+    id: recordId,
+    name: z.string().min(1).max(80),
+    root: nodeId,
+    /** Slot name to its placeholder node inside the part subtree. */
+    slots: z.record(z.string(), nodeId).default({}),
+    /** Node id to the prop keys an instance may override. */
+    overridable: z.record(z.string(), z.array(z.string().min(1).max(60))).default({}),
+  })
+  .strict()
+export type TemplatePart = z.infer<typeof partSchema>
+
 /** The envelope. `.strict()` rejects unknown top-level keys (VTB-100 rule 7). */
 export const templateDocumentSchema = z
   .object({
@@ -244,6 +279,7 @@ export const templateDocumentSchema = z
     breakpoints: z.array(breakpointSchema).min(1).max(TEMPLATE_LIMITS.maxBreakpoints),
     variables: z.record(z.string(), variableSchema).default({}),
     bindings: z.record(z.string(), bindingRecordSchema).default({}),
+    parts: z.record(z.string(), partSchema).default({}),
     assets: z.record(z.string(), assetSchema).default({}),
     strings: z.record(z.string(), z.record(z.string(), z.string())).default({}),
     meta: templateMetaSchema.default({ language: 'en', languages: [] }),

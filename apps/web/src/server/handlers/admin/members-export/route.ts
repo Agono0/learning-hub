@@ -1,0 +1,27 @@
+/**
+ * GET /api/admin/members-export?workspaceId=&actorId= : the member roster as a CSV download
+ * (MEX-001). Owners and admins get everyone and pending invitations; anyone else gets only
+ * their own row. Generated on request: at roster scale there is no job and no expiring link.
+ */
+import { z } from 'zod'
+import { exportRoster } from '@learning-hub/db'
+import { readQuery, withRoute } from '@/lib/api'
+import { l7Guard } from '../../l7-errors'
+
+const querySchema = z.object({
+  workspaceId: z.string().trim().min(1).max(200),
+  actorId: z.string().trim().min(1).max(200),
+})
+
+export const GET = withRoute(async (req: Request) => {
+  const { workspaceId, actorId } = readQuery(req, querySchema)
+  const out = l7Guard(() => exportRoster(workspaceId, actorId))
+  return new Response(out.csv, {
+    headers: {
+      'content-type': 'text/csv; charset=utf-8',
+      'content-disposition': 'attachment; filename="members.csv"',
+      'cache-control': 'no-store',
+      'x-row-count': String(out.rowCount),
+    },
+  })
+})

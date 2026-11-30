@@ -88,6 +88,16 @@ export function getFormByPublicId(publicId: string, db: LearningHubDB = getDb())
   return db.select().from(forms).where(eq(forms.publicId, publicId)).get() ?? null
 }
 
+/** Every form in a workspace, oldest first. The date watcher picker reads this. */
+export function listFormsByWorkspace(workspaceId: string, db: LearningHubDB = getDb()): FormRow[] {
+  return db
+    .select()
+    .from(forms)
+    .where(eq(forms.workspaceId, workspaceId))
+    .orderBy(asc(forms.createdAt))
+    .all()
+}
+
 export function listFormsByDatabase(databaseId: string, db: LearningHubDB = getDb()): FormRow[] {
   return db
     .select()

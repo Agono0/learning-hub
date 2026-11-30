@@ -5,6 +5,7 @@
  */
 import {
   Activity,
+  LayoutTemplate,
   Anchor,
   FolderKanban,
   BookOpen,
@@ -23,6 +24,7 @@ import {
   DatabaseBackup,
   Dumbbell,
   Eye,
+  FileDown,
   FileCheck,
   Flame,
   Gauge,
@@ -501,11 +503,18 @@ export const NAV: NavGroup[] = [
       { href: '/quotes', label: 'Quotes', icon: Quote },
       { href: '/analytics', label: 'Analytics', icon: Route },
       { href: '/automations', label: 'Automations', icon: Zap, shortLabel: 'Automate' },
+      { href: '/exports', label: 'Exports', icon: FileDown },
       { href: '/backup', label: 'Backup', icon: DatabaseBackup },
       { href: '/notifications', label: 'Notifications', icon: BellRing },
       { href: '/permissions', label: 'Permissions', icon: LockKeyhole },
       { href: '/settings', label: 'Settings', icon: Settings },
       { href: '/feedback-studio', label: 'Feedback Studio', icon: Sparkles },
+      {
+        href: '/templates',
+        label: 'Template Builder',
+        icon: LayoutTemplate,
+        shortLabel: 'Templates',
+      },
     ],
   },
 ]

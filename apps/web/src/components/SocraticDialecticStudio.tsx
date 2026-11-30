@@ -326,7 +326,7 @@ export function SocraticDialecticStudio({
           <select
             value={selectedCaseSlug}
             onChange={(e) => handleCaseChange(e.target.value)}
-            className="rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-slate-200 outline-none"
+            className="rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-slate-200 outline-none focus-visible:ring-2 focus-visible:ring-(--ac-strong)"
           >
             {DEEP_DIALECTIC_CASES.map((c) => (
               <option key={c.slug} value={c.slug} className="bg-slate-900">
@@ -500,7 +500,7 @@ export function SocraticDialecticStudio({
               <select
                 value={flaggedFallacyKey}
                 onChange={(e) => setFlaggedFallacyKey(e.target.value as ExpandedFallacy)}
-                className="w-full rounded-xl border border-white/10 bg-slate-950 p-2.5 text-xs font-semibold text-slate-200 outline-none"
+                className="w-full rounded-xl border border-white/10 bg-slate-950 p-2.5 text-xs font-semibold text-slate-200 outline-none focus-visible:ring-2 focus-visible:ring-(--ac-strong)"
               >
                 <option value="">Select suspected fallacy...</option>
                 {Object.values(COMPREHENSIVE_FALLACY_CATALOG).map((def) => (
@@ -589,7 +589,7 @@ export function SocraticDialecticStudio({
                 <select
                   value={newNodeType}
                   onChange={(e) => setNewNodeType(e.target.value as ToulminNodeType)}
-                  className="rounded-xl border border-white/10 bg-slate-950 px-3 py-2 text-xs font-semibold text-slate-200 outline-none"
+                  className="rounded-xl border border-white/10 bg-slate-950 px-3 py-2 text-xs font-semibold text-slate-200 outline-none focus-visible:ring-2 focus-visible:ring-(--ac-strong)"
                 >
                   <option value="ground">Grounds (Empirical Evidence)</option>
                   <option value="warrant">Warrant (Inferential Bridge)</option>
@@ -606,7 +606,7 @@ export function SocraticDialecticStudio({
                   onKeyDown={(e) => {
                     if (e.key === 'Enter') handleAddGraphNode()
                   }}
-                  className="flex-1 min-w-[240px] rounded-xl border border-white/10 bg-slate-950 px-3 py-2 text-xs text-white placeholder-slate-500 outline-none"
+                  className="flex-1 min-w-[240px] rounded-xl border border-white/10 bg-slate-950 px-3 py-2 text-xs text-white placeholder-slate-500 outline-none focus-visible:ring-2 focus-visible:ring-(--ac-strong)"
                 />
 
                 <button
@@ -720,7 +720,7 @@ export function SocraticDialecticStudio({
                     placeholder="Provided that... / Except when... / By strict definition of..."
                     value={lakatosRefinement}
                     onChange={(e) => setLakatosRefinement(e.target.value)}
-                    className="w-full rounded-xl border border-white/10 bg-slate-950 p-3 text-xs text-white placeholder-slate-500 outline-none"
+                    className="w-full rounded-xl border border-white/10 bg-slate-950 p-3 text-xs text-white placeholder-slate-500 outline-none focus-visible:ring-2 focus-visible:ring-(--ac-strong)"
                   />
                 </div>
 
@@ -791,7 +791,7 @@ export function SocraticDialecticStudio({
                   placeholder="Explain clearly in plain English, touching on key concepts..."
                   value={protegeText}
                   onChange={(e) => setProtegeText(e.target.value)}
-                  className="w-full rounded-xl border border-white/10 bg-slate-950 p-3 text-xs text-white placeholder-slate-500 outline-none"
+                  className="w-full rounded-xl border border-white/10 bg-slate-950 p-3 text-xs text-white placeholder-slate-500 outline-none focus-visible:ring-2 focus-visible:ring-(--ac-strong)"
                 />
               </div>
 
@@ -847,7 +847,7 @@ export function SocraticDialecticStudio({
               placeholder="State the conditional synthesis under which each side is right (e.g. 'Thesis holds when..., whereas Antithesis holds unless...')"
               value={learnerVerdict}
               onChange={(e) => setLearnerVerdict(e.target.value)}
-              className="flex-1 rounded-xl border border-white/10 bg-slate-900/80 p-3 text-xs text-white placeholder-slate-500 outline-none"
+              className="flex-1 rounded-xl border border-white/10 bg-slate-900/80 p-3 text-xs text-white placeholder-slate-500 outline-none focus-visible:ring-2 focus-visible:ring-(--ac-strong)"
             />
             <div className="flex sm:flex-col gap-2 shrink-0">
               <button

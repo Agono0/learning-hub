@@ -9,7 +9,7 @@
  *   - a rule and its pause reason are written in one statement, so "paused for failures"
  *     can never be seen without the rule being disabled.
  */
-import { and, asc, desc, eq, isNull, lte, sql } from 'drizzle-orm'
+import { and, asc, desc, eq, gte, isNull, lte, sql } from 'drizzle-orm'
 import {
   AUTOMATION_LIMITS,
   AutomationError,
@@ -24,6 +24,7 @@ import {
 import { randomUUID } from 'node:crypto'
 import { getDb, type LearningHubDB } from '../index'
 import {
+  automationDateFires,
   automationRules,
   automationRuns,
   type AutomationRuleRow,
@@ -60,6 +61,7 @@ export function createRule(
   const now = input.now ?? Date.now()
   const row: AutomationRuleRow = {
     id: newId('auto'),
+    streakResetAt: null,
     workspaceId: input.workspaceId,
     ownerId: input.ownerId,
     name: d.name,
@@ -172,7 +174,13 @@ export function setEnabled(
   const cur = getRule(id, db)
   if (!cur) return null
   db.update(automationRules)
-    .set({ enabled, pausedReason: enabled ? null : cur.pausedReason, updatedAt: now })
+    .set({
+      enabled,
+      pausedReason: enabled ? null : cur.pausedReason,
+      // Turning on is a re-arm: the failure streak starts again from zero (AFN-002 rule 3).
+      ...(enabled ? { streakResetAt: now } : {}),
+      updatedAt: now,
+    })
     .where(eq(automationRules.id, id))
     .run()
   return getRule(id, db)
@@ -244,6 +252,53 @@ export function reassignRule(
 
 export function setLastSlot(id: string, slotAt: number, db: LearningHubDB = getDb()): void {
   db.update(automationRules).set({ lastSlotAt: slotAt }).where(eq(automationRules.id, id)).run()
+}
+
+// ─── Date watcher (ADT-001) ──────────────────────────────────────────────────
+
+/** Enabled, unpaused date watcher rules. */
+export function listDateRules(db: LearningHubDB = getDb()): AutomationRuleRow[] {
+  return db
+    .select()
+    .from(automationRules)
+    .where(
+      and(
+        eq(automationRules.triggerKind, 'date_field'),
+        eq(automationRules.enabled, true),
+        isNull(automationRules.pausedReason),
+        isNull(automationRules.deletedAt),
+      ),
+    )
+    .all()
+}
+
+/** The `response|day` keys this rule has already fired for. */
+export function firedDateKeys(ruleId: string, db: LearningHubDB = getDb()): Set<string> {
+  const rows = db
+    .select()
+    .from(automationDateFires)
+    .where(eq(automationDateFires.ruleId, ruleId))
+    .all()
+  return new Set(rows.map((r) => `${r.responseId}|${r.day}`))
+}
+
+/**
+ * Claim one fire. True for the first claimer, false when this (rule, response, day) has
+ * fired already, so two overlapping ticks cannot both run it.
+ */
+export function claimDateFire(
+  ruleId: string,
+  responseId: string,
+  day: string,
+  at: number,
+  db: LearningHubDB = getDb(),
+): boolean {
+  const res = db
+    .insert(automationDateFires)
+    .values({ ruleId, responseId, day, firedAt: at })
+    .onConflictDoNothing()
+    .run()
+  return res.changes > 0
 }
 
 // ─── Runs ────────────────────────────────────────────────────────────────────
@@ -349,10 +404,13 @@ export function listRuns(
  * ends the streak. The caller pauses the rule when it passes the threshold.
  */
 export function consecutiveFailures(ruleId: string, db: LearningHubDB = getDb()): number {
+  // Runs from before the last re-arm do not count (AFN-002 rule 3): turning a paused rule
+  // back on starts its streak at zero instead of re-pausing it on the next failure.
+  const since = getRule(ruleId, db)?.streakResetAt ?? 0
   const recent = db
     .select({ status: automationRuns.status })
     .from(automationRuns)
-    .where(eq(automationRuns.ruleId, ruleId))
+    .where(and(eq(automationRuns.ruleId, ruleId), gte(automationRuns.startedAt, since)))
     .orderBy(desc(automationRuns.startedAt))
     .limit(50)
     .all()

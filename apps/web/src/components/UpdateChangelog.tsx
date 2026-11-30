@@ -46,7 +46,12 @@ export function UpdateChangelog({ channel }: { channel: UpdateChannel }) {
     <div className="rounded-lg border border-neutral-200 p-3 dark:border-(--hub-border)">
       <p className="text-xs font-semibold text-tertiary">What's new on this channel</p>
       {state.status === 'loading' ? (
-        <div className="mt-2 space-y-2" aria-busy="true" aria-label="Loading changelog">
+        <div
+          className="mt-2 space-y-2"
+          role="status"
+          aria-busy="true"
+          aria-label="Loading changelog"
+        >
           <Skeleton className="h-3 w-1/3" />
           <Skeleton className="h-3 w-full" />
           <Skeleton className="h-3 w-4/5" />
