@@ -64,7 +64,7 @@ export function createTreeTimer(treeType = 'tree_oak'): Timer3DInstance {
  * 2. Sand Hourglass Timer
  * Low-poly glass with cascading particle stream and changing sand levels.
  */
-export function createHourglassTimer(): Timer3DInstance {
+function buildHourglassTimer(): Timer3DInstance {
   const root = new THREE.Group()
 
   // Frame pillars and brass caps
@@ -142,7 +142,7 @@ export function createHourglassTimer(): Timer3DInstance {
  * 3. Cozy Campfire Timer
  * Flickering low-poly fire, embers, and burning wood logs.
  */
-export function createCampfireTimer(): Timer3DInstance {
+function buildCampfireTimer(): Timer3DInstance {
   const root = new THREE.Group()
 
   // Ring of 8 hearth stones
@@ -233,7 +233,7 @@ export function createCampfireTimer(): Timer3DInstance {
  * 4. Clockwork Chronometer Timer
  * Steampunk brass gears, swinging pendulum, and sweeping radial hand.
  */
-export function createClockworkTimer(): Timer3DInstance {
+function buildClockworkTimer(): Timer3DInstance {
   const root = new THREE.Group()
 
   const brassMat = new THREE.MeshStandardMaterial({ color: 0xb45309, flatShading: true })
@@ -302,7 +302,7 @@ export function createClockworkTimer(): Timer3DInstance {
  * 5. Mystic Crystal Obelisk Timer
  * Levitating, slowly rotating crystal that shifts colors as time elapses.
  */
-export function createCrystalTimer(): Timer3DInstance {
+function buildCrystalTimer(): Timer3DInstance {
   const root = new THREE.Group()
 
   // Engraved pedestal
@@ -373,3 +373,20 @@ export function createCrystalTimer(): Timer3DInstance {
     },
   }
 }
+
+/** Progress from the engine can be NaN or drift outside 0..1; every theme sees a clean value. */
+export function clampTimerProgress(p: number): number {
+  return Number.isFinite(p) ? Math.min(1, Math.max(0, p)) : 0
+}
+
+function withClampedProgress(inst: Timer3DInstance): Timer3DInstance {
+  const set = inst.setProgress
+  return { ...inst, setProgress: (p: number) => set(clampTimerProgress(p)) }
+}
+
+export const createHourglassTimer = (): Timer3DInstance =>
+  withClampedProgress(buildHourglassTimer())
+export const createCampfireTimer = (): Timer3DInstance => withClampedProgress(buildCampfireTimer())
+export const createClockworkTimer = (): Timer3DInstance =>
+  withClampedProgress(buildClockworkTimer())
+export const createCrystalTimer = (): Timer3DInstance => withClampedProgress(buildCrystalTimer())
