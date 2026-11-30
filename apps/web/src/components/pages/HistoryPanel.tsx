@@ -67,6 +67,13 @@ export function versionDate(createdAt: number): string {
   })
 }
 
+/** Which stored versions the retention rules would delete, as the route returns it. */
+export interface HistoryCleanupPlan {
+  remove: number[]
+  kept: number
+  total: number
+}
+
 /**
  * Version history (spec 04 PGS-330 to PGS-335): the versions of a page, comparing one with the page
  * now, pinning a version that must survive retention, and restoring a version. A restore asks first
