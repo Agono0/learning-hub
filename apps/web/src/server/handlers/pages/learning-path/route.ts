@@ -6,10 +6,10 @@
  *   that links to another page names it as a prerequisite, so a link to Base inside Mid reads as
  *   "Base first". Without a target: the pages that can be a target, so the picker has something to
  *   show.
- * POST /api/pages/learning-path?workspaceId=  { targetId, plan }
- *   Accepts the path into the caller's plan through the core acceptPath, which adds only the steps
- *   the plan does not already have and refuses a locked plan. The caller keeps the plan; this build
- *   has no page plan table, so the accepted plan lives on the device.
+ * POST /api/pages/learning-path?workspaceId=  { targetId, action }
+ *   action 'accept' takes the stored plan for that target page, runs the core acceptPath over it,
+ *   and writes the steps it does not already have. 'lock' and 'unlock' set the plan lock, and a
+ *   locked plan refuses new steps with its reason. The plan lives in page_learning_plans.
  *
  * Mastery: this build has no mastery row per page, so a page takes its mastery from the skill with
  * the same name (trimmed, case-insensitive). A page with no matching skill stays unknown rather
@@ -17,12 +17,20 @@
  */
 import { eq } from 'drizzle-orm'
 import { z } from 'zod'
-import { db, listStoredPages, mastery, skills, storedOutgoingLinks } from '@learning-hub/db'
+import {
+  acceptLearningPath,
+  db,
+  listStoredPages,
+  mastery,
+  readLearningPlan,
+  setLearningPlanLock,
+  skills,
+  storedOutgoingLinks,
+} from '@learning-hub/db'
 import {
   acceptPath,
   computeLearningPath,
   type ConceptRecord,
-  type PlanState,
   type PrereqEdge,
 } from '@learning-hub/core/pages/learning-path'
 import { readJson, readQuery, withRoute } from '@/lib/api'
@@ -89,7 +97,8 @@ export const GET = withRoute(async (req: Request) => {
   const { targetId } = readQuery(req, querySchema)
   const { concepts, edges, mastered } = pageConcepts(workspaceId)
   const targets = concepts.map((concept) => ({ id: concept.id, title: concept.title }))
-  if (!targetId) return Response.json({ targets, result: null, pages: concepts.length, mastered })
+  if (!targetId)
+    return Response.json({ targets, result: null, plan: null, pages: concepts.length, mastered })
   const ids = new Set(concepts.map((concept) => concept.id))
   const result = computeLearningPath({
     targetId,
@@ -98,25 +107,37 @@ export const GET = withRoute(async (req: Request) => {
     // Every page in the workspace is readable by its owner in this build.
     viewerCanRead: (id) => ids.has(id),
   })
-  return Response.json({ targets, result, pages: concepts.length, mastered })
+  return Response.json({
+    targets,
+    result,
+    plan: readLearningPlan(workspaceId, targetId),
+    pages: concepts.length,
+    mastered,
+  })
 })
 
-const planSchema = z
+const bodySchema = z
   .object({
     targetId: z.string(),
-    plan: z
-      .object({
-        items: z.array(z.object({ conceptId: z.string(), position: z.number().int() })),
-        locked: z.boolean(),
-        lockReason: z.string().optional(),
-      })
-      .strict(),
+    action: z.enum(['accept', 'lock', 'unlock']),
+    lockReason: z.string().optional(),
   })
   .strict()
 
 export const POST = withRoute(async (req: Request) => {
   const workspaceId = pageScope(req)
-  const { targetId, plan } = await readJson(req, planSchema)
+  const { targetId, action, lockReason } = await readJson(req, bodySchema)
+  const now = Date.now()
+  if (action !== 'accept') {
+    const plan = setLearningPlanLock({
+      workspaceId,
+      targetPageId: targetId,
+      locked: action === 'lock',
+      lockReason: action === 'lock' ? (lockReason ?? null) : null,
+      now,
+    })
+    return Response.json({ plan, accepted: null })
+  }
   const { concepts, edges } = pageConcepts(workspaceId)
   const ids = new Set(concepts.map((concept) => concept.id))
   const result = computeLearningPath({
@@ -125,6 +146,14 @@ export const POST = withRoute(async (req: Request) => {
     prereqEdges: edges,
     viewerCanRead: (id) => ids.has(id),
   })
-  const accepted = acceptPath(result, plan as PlanState)
-  return Response.json({ result, accepted })
+  const plan = readLearningPlan(workspaceId, targetId)
+  const accepted = acceptPath(result, plan)
+  if (accepted.status !== 'created') return Response.json({ plan, accepted })
+  const stored = acceptLearningPath({
+    workspaceId,
+    targetPageId: targetId,
+    items: accepted.items,
+    now,
+  })
+  return Response.json({ plan: stored, accepted })
 })

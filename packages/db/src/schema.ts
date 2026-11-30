@@ -4508,3 +4508,37 @@ export const dualCodingSketches = table(
   (t) => [index('dual_coding_sketches_card_idx').on(t.cardId)],
 )
 export type DualCodingSketchRow = typeof dualCodingSketches.$inferSelect
+
+// ─── Page learning plans (spec 05 KNW-204 to KNW-206, migrations 084-085) ───
+
+/** One plan per target page, holding the accepted learning path steps and its lock. */
+export const pageLearningPlans = table(
+  'page_learning_plans',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id').notNull(),
+    targetPageId: text('target_page_id').notNull(),
+    locked: integer('locked', { mode: 'boolean' }).notNull().default(false),
+    lockReason: text('lock_reason'),
+    createdAt: integer('created_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (t) => [uniqueIndex('page_learning_plans_target_idx').on(t.workspaceId, t.targetPageId)],
+)
+export type PageLearningPlanRow = typeof pageLearningPlans.$inferSelect
+
+/** One step of a page learning plan: a concept at a position, unique per plan. */
+export const pageLearningPlanItems = table(
+  'page_learning_plan_items',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    planId: text('plan_id')
+      .notNull()
+      .references(() => pageLearningPlans.id, { onDelete: 'cascade' }),
+    conceptId: text('concept_id').notNull(),
+    position: integer('position').notNull(),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [uniqueIndex('page_learning_plan_items_unique_idx').on(t.planId, t.conceptId)],
+)
+export type PageLearningPlanItemRow = typeof pageLearningPlanItems.$inferSelect

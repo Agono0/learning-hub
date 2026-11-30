@@ -161,4 +161,26 @@ describe('learning path panel', () => {
     })
     expect(html).toContain('Those steps are already in the plan.')
   })
+
+  it('shows the stored plan count and the lock toggle', () => {
+    const html = render({
+      targetId: 'p2',
+      result: okPath,
+      plan: {
+        items: [
+          { conceptId: 'p1', position: 1 },
+          { conceptId: 'p2', position: 2 },
+        ],
+        locked: false,
+      },
+    })
+    expect(html).toContain('2 steps in the plan')
+    expect(html).toContain('Lock plan')
+    const locked = render({
+      targetId: 'p2',
+      result: okPath,
+      plan: { items: [], locked: true, lockReason: 'exam week' },
+    })
+    expect(locked).toContain('Unlock plan')
+  })
 })
