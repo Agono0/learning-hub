@@ -1,0 +1,133 @@
+/**
+ * The custom roles screen's rules: a role is a base with capabilities removed, never added
+ * (ADX-002 rule 2), the checklist comes from the catalog (rule 3), and the form says why it
+ * cannot save before the request does.
+ */
+import { describe, expect, it } from 'vitest'
+import {
+  ROLE_CHOICES,
+  availableGroups,
+  baseCapabilities,
+  builtinSummary,
+  capabilityLabel,
+  checklistFor,
+  countCapabilities,
+  draftProblem,
+  effectiveCapabilities,
+  initialDraft,
+  removedFromBase,
+  toggleCapability,
+  withBaseRole,
+} from '@/lib/workspace-roles-controller'
+
+describe('draft', () => {
+  it('starts as a copy of its base role', () => {
+    const draft = initialDraft('editor')
+    expect(draft.baseRole).toBe('editor')
+    expect(draft.capabilities.sort()).toEqual(baseCapabilities('editor').sort())
+    expect(draft.name).toBe('')
+  })
+
+  it('removes a capability but never adds one outside the base', () => {
+    let draft = initialDraft('editor')
+    draft = toggleCapability(draft, 'content.edit')
+    expect(draft.capabilities).not.toContain('content.edit')
+    draft = toggleCapability(draft, 'danger.delete-workspace')
+    expect(draft.capabilities).not.toContain('danger.delete-workspace')
+  })
+
+  it('puts a removed capability back when toggled again', () => {
+    let draft = initialDraft('commenter')
+    draft = toggleCapability(draft, 'content.comment')
+    expect(draft.capabilities).not.toContain('content.comment')
+    draft = toggleCapability(draft, 'content.comment')
+    expect(draft.capabilities).toContain('content.comment')
+  })
+
+  it('drops what a new base cannot hold when the base changes', () => {
+    const editor = initialDraft('editor')
+    const viewer = withBaseRole(editor, 'viewer')
+    expect(viewer.baseRole).toBe('viewer')
+    expect(viewer.capabilities).toEqual(['content.read'])
+  })
+})
+
+describe('checklist', () => {
+  it('covers the catalog and marks what the base allows', () => {
+    const groups = checklistFor('viewer')
+    const items = groups.flatMap((g) => g.items)
+    expect(items.length).toBeGreaterThan(10)
+    expect(items.find((i) => i.id === 'content.read')).toMatchObject({
+      granted: true,
+      available: true,
+    })
+    expect(items.find((i) => i.id === 'danger.delete-workspace')).toMatchObject({
+      granted: false,
+      available: false,
+    })
+  })
+
+  it('hides areas a narrow role cannot reach at all', () => {
+    const areas = availableGroups('viewer').map((g) => g.area)
+    expect(areas).toEqual(['content'])
+    expect(availableGroups('owner').length).toBeGreaterThan(1)
+  })
+})
+
+describe('validation before the request', () => {
+  const names = ['Copy editors']
+
+  it('asks for a name', () => {
+    expect(draftProblem({ ...initialDraft('editor'), name: '  ' }, names)).toBe('roles.error.name')
+  })
+
+  it('refuses a built-in name', () => {
+    expect(draftProblem({ ...initialDraft('editor'), name: 'Admin' }, names)).toBe(
+      'roles.error.builtin',
+    )
+  })
+
+  it('refuses a name already used, ignoring case', () => {
+    expect(draftProblem({ ...initialDraft('editor'), name: 'copy editors' }, names)).toBe(
+      'roles.error.duplicate',
+    )
+  })
+
+  it('refuses a role with nothing left', () => {
+    expect(draftProblem({ name: 'Empty', baseRole: 'editor', capabilities: [] }, names)).toBe(
+      'roles.error.none',
+    )
+  })
+
+  it('accepts a named role with at least one capability', () => {
+    expect(draftProblem({ ...initialDraft('editor'), name: 'Writers' }, names)).toBeNull()
+  })
+})
+
+describe('stored roles', () => {
+  it('says what a role removes from its base', () => {
+    const removed = removedFromBase({ baseRole: 'editor', capabilities: ['content.read'] })
+    expect(removed.map((r) => r.id)).toContain('content.edit')
+    expect(removed.map((r) => r.id)).not.toContain('content.read')
+  })
+
+  it('narrows a stored set by the current base, so a removed capability grants nothing', () => {
+    const role = { baseRole: 'viewer', capabilities: ['content.read', 'content.edit'] }
+    expect(effectiveCapabilities(role)).toEqual(['content.read'])
+    expect(countCapabilities(role)).toEqual({ granted: 1, base: 1 })
+  })
+
+  it('ignores a role whose base is not a built-in any more', () => {
+    expect(effectiveCapabilities({ baseRole: 'ghost', capabilities: ['content.read'] })).toEqual([])
+  })
+})
+
+describe('built-in cards', () => {
+  it('describes each built-in role from the catalog', () => {
+    expect(ROLE_CHOICES).toHaveLength(5)
+    const admin = builtinSummary('admin')
+    expect(admin.count).toBe(admin.labels.length)
+    expect(admin.labels).toContain(capabilityLabel('content.read'))
+    expect(builtinSummary('owner').count).toBeGreaterThan(builtinSummary('viewer').count)
+  })
+})

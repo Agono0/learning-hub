@@ -25,6 +25,7 @@ const patch = z
       .nullable()
       .optional(),
     locked: z.boolean().optional(),
+    width: z.number().int().min(480).max(1200).nullable().optional(),
     markdown: z.string().max(500000).optional(),
   })
   .strict()

@@ -65,6 +65,7 @@ import {
   type TabsState,
 } from '@/lib/page-tabs'
 import { createTranslator } from '@learning-hub/core/i18n/index'
+import { PageLockEntry } from './designer/PageLockEntry'
 import { useStoredSetting } from '@/lib/settings-store'
 import { VersionList } from '@/components/history/VersionList'
 import { pageLink, readRecentPages, recordRecentPage, type RecentPage } from '@/lib/page-navigation'
@@ -91,8 +92,8 @@ export function PageWorkspace() {
         const wanted = window.location.pathname + window.location.search
         window.history.replaceState(null, '', acceptedUrl.current)
         const ok = await confirmRef.current({
-          title: 'Discard unsaved page changes?',
-          confirmLabel: 'Discard changes',
+          title: tr('pagesWs.discardTitle'),
+          confirmLabel: tr('pagesWs.discard'),
           destructive: true,
         })
         if (!ok) return
@@ -418,8 +419,8 @@ export function PageWorkspace() {
     return (
       !dirty ||
       (await ask({
-        title: 'Discard unsaved page changes?',
-        confirmLabel: 'Discard changes',
+        title: tr('pagesWs.discardTitle'),
+        confirmLabel: tr('pagesWs.discard'),
         destructive: true,
       }))
     )
@@ -431,7 +432,7 @@ export function PageWorkspace() {
     try {
       await fn()
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Page request failed')
+      setError(e instanceof Error ? e.message : tr('pagesWs.failed'))
     } finally {
       setBusy(false)
     }
@@ -453,15 +454,16 @@ export function PageWorkspace() {
   const readOnly = Boolean(detail?.legacyNoteId || detail?.page.locked || detail?.page.deletedAt)
   bodyRef.current = { markdown, caret, readOnly }
   return (
-    <main className="mx-auto max-w-7xl px-4 pt-8 pb-28 text-neutral-900 sm:px-6 dark:text-neutral-100">
+    <main
+      dir={translator.dir}
+      className="mx-auto max-w-7xl px-4 pt-8 pb-28 text-neutral-900 sm:px-6 dark:text-neutral-100"
+    >
       <header className="mb-6">
         <p className="text-xs font-semibold uppercase tracking-widest opacity-60">
-          Local workspace
+          {tr('pagesWs.local')}
         </p>
-        <h1 className="mt-2 text-3xl font-semibold">Pages</h1>
-        <p className="mt-2 max-w-2xl text-sm opacity-70">
-          A page tree for your notes and ideas. Local only, not shared or synced.
-        </p>
+        <h1 className="mt-2 text-3xl font-semibold">{tr('pagesWs.title')}</h1>
+        <p className="mt-2 max-w-2xl text-sm opacity-70">{tr('pagesWs.intro')}</p>
       </header>
       {error && (
         <p role="alert" className="mb-4 rounded-xl border border-rose-400 p-3 text-sm">
@@ -491,7 +493,7 @@ export function PageWorkspace() {
               }
             }}
           >
-            {!workspaces.length && <option value="">Create a workspace</option>}
+            {!workspaces.length && <option value="">{tr('pagesWs.createWs')}</option>}
             {workspaces.map((w) => (
               <option key={w.id} value={w.id}>
                 {w.name}
@@ -504,7 +506,7 @@ export function PageWorkspace() {
               disabled={busy}
               onClick={async () => {
                 if (!(await mayLeave())) return
-                const name = window.prompt('Workspace name')
+                const name = window.prompt(tr('pagesWs.wsName'))
                 if (name?.trim())
                   void action(async () => {
                     const r = await pagesRequest<{ workspace: WorkspaceSummary }>(
@@ -520,7 +522,7 @@ export function PageWorkspace() {
                   })
               }}
             >
-              New workspace
+              {tr('pagesWs.newWorkspace')}
             </button>
             <button
               className={classes}
@@ -536,7 +538,7 @@ export function PageWorkspace() {
                   })
               }}
             >
-              New page
+              {tr('pagesWs.newPage')}
             </button>
           </div>
           <VaultPanel
@@ -563,9 +565,9 @@ export function PageWorkspace() {
               navigatePage(id)
               setNotice(
                 how === 'created'
-                  ? 'Daily note created from your template.'
+                  ? tr('pagesWs.dailyCreated')
                   : how === 'restored'
-                    ? 'Daily note restored from the trash.'
+                    ? tr('pagesWs.dailyRestored')
                     : '',
               )
             }}
@@ -582,9 +584,9 @@ export function PageWorkspace() {
               navigatePage(id)
               setNotice(
                 how === 'created'
-                  ? 'Note created from your template.'
+                  ? tr('pagesWs.noteCreated')
                   : how === 'restored'
-                    ? 'Note restored from the trash.'
+                    ? tr('pagesWs.noteRestored')
                     : '',
               )
             }}
@@ -606,7 +608,7 @@ export function PageWorkspace() {
             onError={setError}
           />
           <label htmlFor="page-search" className="mt-4 block text-sm font-medium">
-            Find a page
+            {tr('pagesWs.find')}
           </label>
           <input
             id="page-search"
@@ -615,7 +617,7 @@ export function PageWorkspace() {
             className={`${classes} my-2 w-full`}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search titles"
+            placeholder={tr('pagesWs.searchPh')}
           />
           <PageTree
             search={search}
@@ -628,7 +630,9 @@ export function PageWorkspace() {
           />
           {recents.some((r) => pages.some((p) => p.id === r.id)) && (
             <details className="mt-4 border-t pt-3">
-              <summary className="min-h-11 cursor-pointer py-2 text-sm">Recent pages</summary>
+              <summary className="min-h-11 cursor-pointer py-2 text-sm">
+                {tr('pagesWs.recent')}
+              </summary>
               {recents
                 .filter((r) => pages.some((p) => p.id === r.id))
                 .map((r) => {
@@ -641,7 +645,7 @@ export function PageWorkspace() {
                         if (await mayLeave()) openPage(r.id)
                       }}
                     >
-                      <span dir="auto">{p.title || 'Untitled page'}</span>
+                      <span dir="auto">{p.title || tr('pagesWs.untitledPage')}</span>
                     </button>
                   )
                 })}
@@ -649,12 +653,12 @@ export function PageWorkspace() {
           )}
           <details className="mt-5 border-t pt-3">
             <summary className="min-h-11 cursor-pointer py-2 text-sm">
-              Trash ({trash.length})
+              {tr('pagesWs.trashCount', { count: trash.length })}
             </summary>
             {trash.map((p) => (
               <div key={p.id} className="flex items-center gap-2 py-2">
                 <span className="min-w-0 flex-1 break-words text-sm" dir="auto">
-                  {p.title || 'Untitled'}
+                  {p.title || tr('pagesWs.untitled')}
                 </span>
                 <button
                   className={classes}
@@ -668,14 +672,12 @@ export function PageWorkspace() {
                       )
                       await refresh(workspaceId)
                       setNotice(
-                        r.missingParentId
-                          ? 'Restored at root because the old parent is unavailable.'
-                          : 'Page restored.',
+                        r.missingParentId ? tr('pagesWs.restoredRoot') : tr('pagesWs.restored'),
                       )
                     })
                   }
                 >
-                  Restore
+                  {tr('pagesWs.restore')}
                 </button>
               </div>
             ))}
@@ -687,9 +689,9 @@ export function PageWorkspace() {
               if (
                 (await mayLeave()) &&
                 (await ask({
-                  title: 'Create read-only snapshots of existing notes?',
-                  description: 'Originals stay in Notes.',
-                  confirmLabel: 'Create snapshots',
+                  title: tr('pagesWs.snapTitle'),
+                  description: tr('pagesWs.snapDesc'),
+                  confirmLabel: tr('pagesWs.snapConfirm'),
                 }))
               )
                 void action(async () => {
@@ -703,15 +705,15 @@ export function PageWorkspace() {
                   setWorkspaces(ws.workspaces)
                   setWorkspaceId(r.workspaceId)
                   await refresh(r.workspaceId)
-                  setNotice(`Created ${r.imported} note snapshots. Notes remains authoritative.`)
+                  setNotice(tr('pagesWs.snapCreated', { count: r.imported }))
                 })
             }}
           >
-            Import legacy note snapshots
+            {tr('pagesWs.importLegacy')}
           </button>
         </aside>
         <section
-          aria-label="Page editor"
+          aria-label={tr('pagesWs.editorLabel')}
           className="min-w-0 rounded-2xl border border-neutral-200 p-5 sm:p-7 dark:border-neutral-700"
         >
           <PageTabs
@@ -751,30 +753,28 @@ export function PageWorkspace() {
             <div className="min-w-0">
               {!detail ? (
                 <div className="py-14">
-                  <h2 className="text-xl font-medium">Your next idea starts here</h2>
-                  <p className="mt-3 text-sm opacity-70">
-                    Open a page from the tree, or create a new page.
-                  </p>
+                  <h2 className="text-xl font-medium">{tr('pagesWs.emptyTitle')}</h2>
+                  <p className="mt-3 text-sm opacity-70">{tr('pagesWs.emptyBody')}</p>
                 </div>
               ) : (
                 <>
                   {detail.legacyNoteId && (
                     <p className="mb-5 rounded-lg border p-3 text-sm">
-                      Read-only snapshot. Changes in Notes do not update this copy.{' '}
+                      {tr('pagesWs.snapshot')}{' '}
                       <a className="underline" href="/notes">
-                        Open Notes
+                        {tr('pagesWs.openNotes')}
                       </a>
                     </p>
                   )}
                   {detail.bodyError && (
                     <p role="alert" className="mb-4 text-sm">
-                      {detail.bodyError}. Metadata is still available.
+                      {tr('pagesWs.bodyError', { error: detail.bodyError })}
                     </p>
                   )}
                   <div className="mb-4 flex flex-wrap items-end gap-2">
                     <div className="min-w-0 flex-1">
                       <label htmlFor="page-icon" className="block text-sm font-medium">
-                        Page icon
+                        {tr('pagesWs.icon')}
                       </label>
                       <input
                         id="page-icon"
@@ -786,7 +786,7 @@ export function PageWorkspace() {
                           setIcon(e.target.value)
                           setDirty(true)
                         }}
-                        placeholder="Emoji or short text"
+                        placeholder={tr('pagesWs.iconPh')}
                       />
                     </div>
                     <button
@@ -797,15 +797,15 @@ export function PageWorkspace() {
                           await navigator.clipboard.writeText(
                             new URL(pageLink(detail.page.id), window.location.origin).href,
                           )
-                          setNotice('Page link copied.')
+                          setNotice(tr('pagesWs.copied'))
                         })
                       }
                     >
-                      Copy page link
+                      {tr('pagesWs.copyLink')}
                     </button>
                   </div>
                   <label htmlFor="page-title" className="block text-sm font-medium">
-                    Title
+                    {tr('pagesWs.titleLabel')}
                   </label>
                   <input
                     id="page-title"
@@ -824,7 +824,7 @@ export function PageWorkspace() {
                     caret={caret}
                     onJump={(item) => editorRef.current?.scrollToOffset(item.from, item.to)}
                   />
-                  <div className="mt-5 block text-sm font-medium">Markdown body</div>
+                  <div className="mt-5 block text-sm font-medium">{tr('pagesWs.bodyLabel')}</div>
                   <LivePreviewEditor
                     id="page-body"
                     editorRef={editorRef}
@@ -833,7 +833,7 @@ export function PageWorkspace() {
                     refs={refHandlers}
                     activeDescendant={menus.activeDescendant}
                     {...menus.handlers}
-                    label="Markdown body"
+                    label={tr('pagesWs.bodyLabel')}
                     dir="auto"
                     value={detail.legacyNoteId ? (detail.legacyContent ?? markdown) : markdown}
                     readOnly={readOnly}
@@ -898,38 +898,40 @@ export function PageWorkspace() {
                           setDirty(false)
                           await refresh(workspaceId)
                           setTagVersion((v) => v + 1)
-                          setNotice('Page saved.')
+                          setNotice(tr('pagesWs.saved'))
                         })
                       }
                     >
-                      Save page
+                      {tr('pagesWs.save')}
                     </button>
                     {!detail.legacyNoteId && (
-                      <button
-                        className={classes}
+                      <PageLockEntry
+                        locked={detail.page.locked}
+                        locale={uiLocale}
+                        role="button"
+                        className={`${classes} inline-flex items-center gap-1.5`}
                         disabled={busy}
-                        onClick={() =>
+                        saving={busy}
+                        onChange={(patch) =>
                           void action(async () => {
                             const r = await pagesRequest<{ page: Page }>(
                               `pages/${detail.page.id}`,
                               workspaceId,
                               'PATCH',
-                              { locked: !detail.page.locked },
+                              patch,
                             )
                             setDetail({ ...detail, page: r.page })
                             await refresh(workspaceId)
                           })
                         }
-                      >
-                        {detail.page.locked ? 'Unlock page' : 'Lock page'}
-                      </button>
+                      />
                     )}
                     <button
                       className={classes}
                       aria-expanded={showHistory}
                       onClick={() => setShowHistory((v) => !v)}
                     >
-                      {showHistory ? 'Hide history' : 'History'}
+                      {showHistory ? tr('pagesWs.hideHistory') : tr('pagesWs.history')}
                     </button>
                     <button
                       className={classes}
@@ -938,8 +940,8 @@ export function PageWorkspace() {
                         if (
                           (await mayLeave()) &&
                           (await ask({
-                            title: 'Move this page and its children to trash?',
-                            confirmLabel: 'Move to trash',
+                            title: tr('pagesWs.trashTitle'),
+                            confirmLabel: tr('pagesWs.trash'),
                             destructive: true,
                           }))
                         )
@@ -953,7 +955,7 @@ export function PageWorkspace() {
                           })
                       }}
                     >
-                      Move to trash
+                      {tr('pagesWs.trash')}
                     </button>
                   </div>
                   {showHistory && (
@@ -968,7 +970,7 @@ export function PageWorkspace() {
                   )}
                   <div className="mt-6 border-t pt-4">
                     <label htmlFor="page-parent" className="block text-sm font-medium">
-                      Move under page
+                      {tr('pagesWs.moveUnder')}
                     </label>
                     <div className="mt-2 flex flex-wrap gap-2">
                       <select
@@ -977,12 +979,12 @@ export function PageWorkspace() {
                         value={parentId}
                         onChange={(e) => setParentId(e.target.value)}
                       >
-                        <option value="">Workspace root</option>
+                        <option value="">{tr('pagesWs.root')}</option>
                         {pages
                           .filter((p) => p.id !== detail.page.id)
                           .map((p) => (
                             <option key={p.id} value={p.id}>
-                              {p.title || 'Untitled'}
+                              {p.title || tr('pagesWs.untitled')}
                             </option>
                           ))}
                       </select>
@@ -999,11 +1001,11 @@ export function PageWorkspace() {
                             )
                             setDetail({ ...detail, page: r.page })
                             await refresh(workspaceId)
-                            setNotice('Page moved.')
+                            setNotice(tr('pagesWs.moved'))
                           })
                         }
                       >
-                        Move page
+                        {tr('pagesWs.movePage')}
                       </button>
                     </div>
                   </div>
@@ -1014,7 +1016,7 @@ export function PageWorkspace() {
                         aria-expanded={!backlinksHidden}
                         onClick={() => setBacklinksHidden((h) => !h)}
                       >
-                        Backlinks ({detail.backlinks.length})
+                        {tr('pagesWs.backlinks', { count: detail.backlinks.length })}
                       </button>
                     </h2>
                     {backlinksHidden ? null : detail.backlinks.length ? (
@@ -1027,13 +1029,13 @@ export function PageWorkspace() {
                                 if (await mayLeave()) void openPage(b.sourcePageId)
                               }}
                             >
-                              {b.title || 'Untitled'}
+                              {b.title || tr('pagesWs.untitled')}
                             </button>
                           </li>
                         ))}
                       </ul>
                     ) : (
-                      <p className="mt-2 text-sm opacity-60">No incoming page references.</p>
+                      <p className="mt-2 text-sm opacity-60">{tr('pagesWs.noBacklinks')}</p>
                     )}
                   </div>
                   <div className="mt-6 flex justify-end">

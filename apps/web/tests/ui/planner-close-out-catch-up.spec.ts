@@ -10,7 +10,11 @@ import { LOOKS, applyLook, fitsViewport, prepare, shotPath } from './studios-sho
 /** Four missed days ending yesterday: planned 60, nothing done, so both cards qualify to show. */
 async function seed(page: Page, posts: Record<string, unknown>[] = []) {
   await page.addInitScript(() => {
-    window.localStorage.removeItem('lh.planner.catchUpOffer.v1')
+    // Clear the offer once per tab only: an init script runs again on reload and must not undo "keep my pace".
+    if (!window.sessionStorage.getItem('catch-up-spec-seeded')) {
+      window.sessionStorage.setItem('catch-up-spec-seeded', '1')
+      window.localStorage.removeItem('lh.planner.catchUpOffer.v1')
+    }
     window.localStorage.setItem('calendar.timezone', JSON.stringify('UTC'))
     window.localStorage.setItem('calendar.day-start-hour', JSON.stringify(0))
   })
@@ -120,6 +124,9 @@ test('catch-up card: raising capacity changes the date, keeping hides it', async
   await card.getByRole('button', { name: /keep my pace/i }).click()
   await expect(card).toBeHidden()
   await page.reload()
+  // The close-out card comes from the same ledger query, so once it shows the ledger has loaded. Only then is
+  // "catch-up is hidden" meaningful; before that the card is absent just because nothing has loaded yet.
+  await expect(page.getByRole('region', { name: /close out/i })).toBeVisible()
   await expect(page.getByRole('region', { name: /catch up/i })).toBeHidden()
 })
 

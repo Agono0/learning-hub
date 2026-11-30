@@ -1,0 +1,75 @@
+/**
+ * GET /api/admin/audit?workspaceId=&viewerMemberId= — one page of the workspace audit log
+ * (PRM-040, PRM-041, PRM-045, PRM-046).
+ *
+ * Filters combine with AND, values inside one filter with OR. Paging is keyset on (at, id), so
+ * a new event never shifts the next page. A range older than the retention window is clamped
+ * and the answer says so. A reader who is not an active member gets an empty page, never a
+ * refusal, so the screen cannot be used to confirm that events exist.
+ */
+import { z } from 'zod'
+import {
+  AUDIT_RETENTION_DEFAULT_DAYS,
+  AUDIT_RETENTION_MAX_DAYS,
+  AUDIT_RETENTION_MIN_DAYS,
+  AUDIT_PAGE_DEFAULT,
+  AUDIT_PAGE_MAX,
+  type AuditFilter,
+} from '@learning-hub/core/access/index'
+import { queryWorkspaceAudit } from '@learning-hub/db'
+import { readQuery, withRoute } from '@/lib/api'
+
+const csv = (v: string | undefined) =>
+  v
+    ? v
+        .split(',')
+        .map((x) => x.trim())
+        .filter(Boolean)
+        .slice(0, 50)
+    : undefined
+
+const querySchema = z.object({
+  workspaceId: z.string().trim().min(1).max(200),
+  viewerMemberId: z.string().trim().max(200).optional(),
+  actors: z.string().max(2000).optional(),
+  actions: z.string().max(2000).optional(),
+  target: z.string().trim().max(200).optional(),
+  from: z.string().max(40).optional(),
+  to: z.string().max(40).optional(),
+  cursor: z.string().max(200).optional(),
+  limit: z.coerce.number().int().min(1).max(AUDIT_PAGE_MAX).default(AUDIT_PAGE_DEFAULT),
+  retentionDays: z.coerce
+    .number()
+    .int()
+    .min(AUDIT_RETENTION_MIN_DAYS)
+    .max(AUDIT_RETENTION_MAX_DAYS)
+    .default(AUDIT_RETENTION_DEFAULT_DAYS),
+})
+
+export const GET = withRoute(async (req: Request) => {
+  const q = readQuery(req, querySchema)
+  const filter: AuditFilter = {
+    actors: csv(q.actors),
+    actions: csv(q.actions),
+    target: q.target || undefined,
+    from: q.from || undefined,
+    to: q.to || undefined,
+  }
+  const result = queryWorkspaceAudit({
+    workspaceId: q.workspaceId,
+    viewerMemberId: q.viewerMemberId ?? null,
+    filter,
+    cursor: q.cursor,
+    limit: q.limit,
+    retentionDays: q.retentionDays,
+  })
+  return Response.json({
+    ...result,
+    page: { default: AUDIT_PAGE_DEFAULT, max: AUDIT_PAGE_MAX },
+    retention: {
+      default: AUDIT_RETENTION_DEFAULT_DAYS,
+      min: AUDIT_RETENTION_MIN_DAYS,
+      max: AUDIT_RETENTION_MAX_DAYS,
+    },
+  })
+})

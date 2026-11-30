@@ -1,0 +1,100 @@
+'use client'
+
+/**
+ * Settings > Privacy > Network (PRM-057). One row per domain from `NETWORK_INVENTORY`, with
+ * what the call is for, what starts it and which fields leave the device, and one switch per
+ * category. A switch writes the setting and installs the network guard, so a blocked category
+ * stops the call itself and not only the button that offers it.
+ */
+import { useEffect } from 'react'
+import { createTranslator, NETWORK_CATEGORIES, NETWORK_INVENTORY } from '@learning-hub/core'
+import { Badge, Toggle } from '@/ui'
+import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
+import { installNetworkGuard, parseBlocked, serializeBlocked } from '@/lib/network-policy'
+
+export function PrivacyNetworkPanel({ locale = 'en' }: { locale?: string }) {
+  const { t } = createTranslator(locale)
+  const raw = useStoredSetting<string>('privacy.network.blocked')
+  const blocked = parseBlocked(raw)
+
+  useEffect(() => {
+    installNetworkGuard(blocked)
+  }, [blocked])
+
+  // A custom AI base URL is added as its own row by `customBaseUrlRow` once the AI settings
+  // screen exposes it; this panel shows the fixed inventory today.
+  const rows = NETWORK_INVENTORY
+
+  const toggle = (category: string, on: boolean) => {
+    const next = NETWORK_CATEGORIES.filter((c) => (c === category ? on : blocked.includes(c)))
+    writeStoredSetting('privacy.network.blocked', serializeBlocked(next))
+  }
+
+  return (
+    <section
+      className="space-y-4"
+      aria-labelledby="privacy-network-h"
+      data-testid="privacy-network"
+    >
+      <div>
+        <h2 id="privacy-network-h" className="text-lg font-semibold text-strong">
+          {t('privacy.network.heading')}
+        </h2>
+        <p className="mt-1 text-sm text-secondary">{t('privacy.network.intro')}</p>
+      </div>
+
+      <div className="flex flex-wrap gap-4">
+        {NETWORK_CATEGORIES.map((category) => (
+          <Toggle
+            key={category}
+            label={t(`privacy.network.category.${category}`)}
+            checked={!blocked.includes(category)}
+            onChange={(on) => toggle(category, on)}
+          />
+        ))}
+      </div>
+
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-[36rem] text-sm" data-testid="privacy-network-table">
+          <thead>
+            <tr className="text-start text-xs text-tertiary">
+              <th className="py-2 text-start font-medium">{t('privacy.network.col.domain')}</th>
+              <th className="py-2 text-start font-medium">{t('privacy.network.col.purpose')}</th>
+              <th className="py-2 text-start font-medium">{t('privacy.network.col.fields')}</th>
+              <th className="py-2 text-start font-medium">{t('privacy.network.col.state')}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row) => {
+              const off = blocked.includes(row.category)
+              return (
+                <tr key={row.domain} className="border-t border-[var(--border-subtle)]">
+                  <td className="py-2 pe-3">
+                    <code dir="ltr" className="text-xs text-strong">
+                      {row.domain}
+                    </code>
+                  </td>
+                  <td className="py-2 pe-3 text-secondary">
+                    <div>{t(row.purposeKey)}</div>
+                    <div className="text-xs text-tertiary">{t(row.triggerKey)}</div>
+                  </td>
+                  <td className="py-2 pe-3 text-xs text-tertiary">{row.fields.join(', ')}</td>
+                  <td className="py-2">
+                    {off ? (
+                      <Badge tone="warning">{t('privacy.network.off')}</Badge>
+                    ) : row.required ? (
+                      <Badge>{t('privacy.network.required')}</Badge>
+                    ) : (
+                      <Badge tone="success">{t('privacy.network.on')}</Badge>
+                    )}
+                  </td>
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
+      </div>
+      <p className="text-xs text-tertiary">{t('privacy.network.footnote')}</p>
+    </section>
+  )
+}

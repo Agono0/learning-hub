@@ -16,20 +16,20 @@ A passphrase can be guessed by hand or by a program. These entries say how faile
   - 7. The limits say that a person with a copy of the vault can guess without the device counter.
 - **Data:** a counter and a next allowed time in device storage.
 - **API and events:** unlock failed event with the count and no input.
-- **UI:** The countdown.
-- **Repo placement:** `packages/core/src/vault/attempts.ts` (new).
+- **UI:** The countdown, and the schedule at `/settings/vault-attempts`.
+- **Repo placement:** `packages/core/src/private-vault/unlock-attempts.ts`.
 - **Dependencies:** ENC-560, ENC-1045, ENC-1046, ENC-1047, ENC-1051
 - **Acceptance:**
-  - [ ] The first three tries are free.
-  - [ ] The wait doubles to 15 minutes.
-  - [ ] The doubling test exists.
-  - [ ] The field is disabled in the wait.
-  - [ ] The counter survives restart.
-  - [ ] Success resets it.
-  - [ ] The copy limit is stated.
+  - [x] The first three tries are free.
+  - [x] The wait doubles to 15 minutes.
+  - [x] The doubling test exists.
+  - [x] The field is disabled in the wait.
+  - [x] The counter survives restart.
+  - [x] Success resets it.
+  - [x] The copy limit is stated.
 - **Test plan:** a wait test, a restart test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[~]` `packages/core/src/sync-crypto.ts` has DEFAULT_PBKDF2_ITERATIONS at 210,000 and AES-256-GCM, and nothing else here exists.
+- **Baseline:** AS-BUILT. The rules are in `packages/core/src/private-vault/unlock-attempts.ts` (shipped on main with #347), which holds `FREE_TRIES` three, `waitAfterWrong`, `gateAttempt`, `remainingWaitMs`, `recordWrong`, `recordSuccess` and `initialAttemptState`. The unlock screen at `/private-vault`, with its controller in `apps/web/src/lib/private-vault-controller.ts`, was built on this lane's `impl/l5-ui-1` (aadbeff3): it calls them, shows the wait with `waitParts` and disables the field while it runs.
 - **Arabic and RTL:** The countdown is Arabic and shows digits in the app locale.
 
 ### ENC-1045 Changing the clock does not skip the wait
@@ -46,7 +46,7 @@ A passphrase can be guessed by hand or by a program. These entries say how faile
 - **Data:** the monotonic mark and boot id.
 - **API and events:** none.
 - **UI:** The countdown.
-- **Repo placement:** `packages/core/src/vault/attempts.ts` (new).
+- **Repo placement:** `packages/core/src/private-vault/unlock-attempts.ts`.
 - **Dependencies:** ENC-1044
 - **Acceptance:**
   - [ ] A monotonic timer is used.
@@ -57,7 +57,7 @@ A passphrase can be guessed by hand or by a program. These entries say how faile
   - [ ] The root limit is stated.
 - **Test plan:** a clock test, a reboot test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** AS-BUILT: `remainingWaitMs` reads a monotonic mark with the boot id, a different boot id applies the full wait for the current count, and the result is capped at fifteen minutes; the controller never passes the wall clock to the gate. The rooted-device limit is stated on the vault screen.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1046 Many failures wipe the device copy
@@ -75,7 +75,7 @@ A passphrase can be guessed by hand or by a program. These entries say how faile
 - **Data:** the wipe option in the settings.
 - **API and events:** local wipe event.
 - **UI:** The option and the warning.
-- **Repo placement:** `packages/core/src/vault/attempts.ts` (new).
+- **Repo placement:** `packages/core/src/private-vault/unlock-attempts.ts`.
 - **Dependencies:** ENC-1044, ENC-1045
 - **Acceptance:**
   - [ ] The option is off by default.
@@ -104,7 +104,7 @@ A passphrase can be guessed by hand or by a program. These entries say how faile
 - **Data:** a biometric counter.
 - **API and events:** biometric disabled event.
 - **UI:** The fallback prompt.
-- **Repo placement:** `packages/core/src/vault/attempts.ts` (new).
+- **Repo placement:** `packages/core/src/private-vault/unlock-attempts.ts`.
 - **Dependencies:** ENC-1044
 - **Acceptance:**
   - [ ] Biometric tries are separate.
@@ -132,7 +132,7 @@ A passphrase can be guessed by hand or by a program. These entries say how faile
 - **Data:** none.
 - **API and events:** remote unlock refused event.
 - **UI:** none, since nothing is shown.
-- **Repo placement:** `packages/core/src/vault/attempts.ts` (new).
+- **Repo placement:** `packages/core/src/private-vault/unlock-attempts.ts`.
 - **Dependencies:** ENC-1044
 - **Acceptance:**
   - [ ] The server cannot unlock.
@@ -160,7 +160,7 @@ A passphrase can be guessed by hand or by a program. These entries say how faile
 - **Data:** the count since the last success.
 - **API and events:** none.
 - **UI:** The notice.
-- **Repo placement:** `packages/core/src/vault/attempts.ts` (new).
+- **Repo placement:** `packages/core/src/private-vault/unlock-attempts.ts`.
 - **Dependencies:** ENC-1044
 - **Acceptance:**
   - [ ] The notice has a count and a time.
@@ -188,7 +188,7 @@ A passphrase can be guessed by hand or by a program. These entries say how faile
 - **Data:** none.
 - **API and events:** none.
 - **UI:** The field.
-- **Repo placement:** `packages/core/src/vault/attempts.ts` (new).
+- **Repo placement:** `packages/core/src/private-vault/unlock-attempts.ts`.
 - **Dependencies:** ENC-1044
 - **Acceptance:**
   - [ ] The call is slow.
@@ -217,7 +217,7 @@ A passphrase can be guessed by hand or by a program. These entries say how faile
 - **Data:** none.
 - **API and events:** none.
 - **UI:** The settings screen.
-- **Repo placement:** `packages/core/src/vault/attempts.ts` (new).
+- **Repo placement:** `packages/core/src/private-vault/unlock-attempts.ts`.
 - **Dependencies:** ENC-1044
 - **Acceptance:**
   - [ ] The limits are stated.

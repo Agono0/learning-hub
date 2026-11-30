@@ -22,11 +22,47 @@ const PAGES = [
   ['metrics', '/metrics'],
 ] as const
 
-async function settle(page: Page, theme: 'light' | 'dark') {
+/**
+ * Fix the theme before the page loads, instead of switching the class after it settled.
+ *
+ * The theme is a stored preference: the init script in app/layout.tsx reads `lh-theme` and paints
+ * the first frame with it, and ThemeSync re-applies `/api/settings`'s `theme` once that query
+ * lands. A class toggled from the test after load is therefore a second, competing source of
+ * truth — and when the settings query answers late (a refetch, or a first response that lost the
+ * race with networkidle) it puts the theme back and starts a few hundred colour transitions under
+ * axe's feet. Setting the preference in storage and pinning the same value in the settings
+ * response keeps one theme for the whole life of the page, so there is no theme switch to sample
+ * mid-flight. Only `theme` is overridden; every other settings field stays the server's.
+ */
+async function useTheme(page: Page, theme: 'light' | 'dark') {
+  await page.addInitScript((t) => {
+    try {
+      window.localStorage.setItem('lh-theme', t)
+    } catch {
+      // ignore storage restrictions
+    }
+  }, theme)
+  await page.route('**/api/settings', async (route) => {
+    const response = await route.fetch()
+    const body = (await response.json()) as { settings?: Record<string, unknown> }
+    body.settings = { ...(body.settings ?? {}), theme }
+    await route.fulfill({ response, json: body })
+  })
+}
+
+async function settle(page: Page) {
   // Measure the resting page, not a frame of the page fade or a list entrance.
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.waitForLoadState('networkidle')
-  await page.evaluate((t) => document.documentElement.classList.toggle('dark', t === 'dark'), theme)
+  // Hydration finishes after the markup arrives: the page is settled once <main> is in the tree
+  // and a frame has been painted from it. Two frames is the resting layout.
+  await page.locator('main').first().waitFor({ state: 'attached' })
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+      ),
+  )
   // The page fade and the shapes finish in well under this.
   await page.waitForTimeout(400)
   // Colour transitions started by the theme switch must be over before axe samples colours. On a
@@ -66,8 +102,9 @@ for (const [name, path] of PAGES) {
   for (const theme of ['light', 'dark'] as const) {
     test(`axe: ${name} (${theme})`, async ({ page }) => {
       await page.setViewportSize({ width: 1280, height: 900 })
+      await useTheme(page, theme)
       await page.goto(path)
-      await settle(page, theme)
+      await settle(page)
       // Evidence for the contrast check: the settled page exactly as axe is about to read it,
       // in the CI screenshot folder, so a failure can be judged by eye as well as by number.
       if (name === 'settings') {
@@ -117,8 +154,9 @@ test('keyboard: every tab stop shows a focus ring and the order follows the page
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 900 })
+  await useTheme(page, 'light')
   await page.goto('/')
-  await settle(page, 'light')
+  await settle(page)
   const stops: { name: string; ring: boolean; top: number; left: number }[] = []
   for (let i = 0; i < 14; i += 1) {
     await page.keyboard.press('Tab')
@@ -149,8 +187,9 @@ test.describe('touch targets on a phone', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
   for (const [name, path] of PAGES.slice(0, 6)) {
     test(`44px targets: ${name}`, async ({ page }) => {
+      await useTheme(page, 'light')
       await page.goto(path)
-      await settle(page, 'light')
+      await settle(page)
       const small = await page.evaluate(() => {
         const out: string[] = []
         const sel = 'button, [role="button"], input:not([type="hidden"]), select, textarea, summary'
