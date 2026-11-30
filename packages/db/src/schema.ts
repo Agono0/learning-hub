@@ -4506,3 +4506,37 @@ export const sharedDeckLog = table(
   },
   (t) => [index('shared_deck_log_share_idx').on(t.shareId, t.at)],
 )
+
+/** Tutor profile (SOC-1101). No price, rating or rank column exists, on purpose. */
+export const tutorProfiles = table('tutor_profiles', {
+  alias: text('alias').primaryKey(),
+  zone: text('zone').notNull().default('UTC'),
+  paused: integer('paused', { mode: 'boolean' }).notNull().default(false),
+  courses: text('courses', { mode: 'json' }).$type<string[]>().notNull().default([]),
+  taughtBefore: text('taught_before', { mode: 'json' }).$type<string[]>().notNull().default([]),
+  updatedAt: integer('updated_at').notNull(),
+})
+
+export const tutorWindows = table(
+  'tutor_windows',
+  {
+    id: text('id').primaryKey(),
+    alias: text('alias')
+      .notNull()
+      .references(() => tutorProfiles.alias, { onDelete: 'cascade' }),
+    weekday: integer('weekday').notNull(),
+    startMin: integer('start_min').notNull(),
+    endMin: integer('end_min').notNull(),
+  },
+  (t) => [index('tutor_windows_alias_idx').on(t.alias)],
+)
+
+export const tutorDeclines = table(
+  'tutor_declines',
+  {
+    tutor: text('tutor').notNull(),
+    learner: text('learner').notNull(),
+    count: integer('count').notNull().default(0),
+  },
+  (t) => [primaryKey({ columns: [t.tutor, t.learner] })],
+)

@@ -73,6 +73,7 @@ import { guildInvitesMigration } from './113-guild-invites'
 import { studyBuddiesMigration } from './114-study-buddies'
 import { guildMutesMigration } from './115-guild-mutes'
 import { sharedDecksMigration } from './116-shared-decks'
+import { tutorAvailabilityMigration } from './117-tutor-availability'
 import { spatialAttemptsMigration } from './130-spatial-attempts'
 import { dualCodingSketchesMigration } from './131-dual-coding-sketches'
 import type { Migration } from './runner'
@@ -152,6 +153,7 @@ export const MIGRATIONS: readonly Migration[] = [
   studyBuddiesMigration,
   guildMutesMigration,
   sharedDecksMigration,
+  tutorAvailabilityMigration,
   spatialAttemptsMigration,
   dualCodingSketchesMigration,
 ]
