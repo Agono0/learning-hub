@@ -116,27 +116,32 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 ### SHR-005 Desktop drop target on the window and the tray
 
 - **Parent / sub-features:** SHR-001, DSK-005.
-- **What it does:** Dragging a file or a link onto the desktop window or the tray icon captures it with the same rules as the mobile share sheet.
+- **What it does:** Desktop drop target on the window and the tray. Correction from reading `lib.rs`: a tray icon does exist (the old baseline line said none). It has a menu of five items and a left click that shows the main window, but no drop handling. A drop onto the tray icon is not something the tray API in use reports, so the tray drop is a stretch goal; the window drop is the real path.
 - **Rules and edge cases:**
-  1. A drop on the tray icon opens the capture window with the payload attached.
-  2. A drop on the window uses the drop router from DSK-005.
-  3. A dropped link becomes a link item; a dropped text selection becomes a text item.
-  4. The tray drop works while the main window is hidden.
-  5. A drop while the app is starting is queued, not lost.
-- **Data:** none beyond the inbox item.
-- **API and events:** native drag and tray events, same share route.
-- **UI:** tray highlight on drag over, drop overlay on the window.
+  1. Verified: the tray menu items are `open` (Open Learning HUB), `hud` (Quick-HUD with the shortcut Ctrl+Shift+Space in its label), `reviews` (Today's Reviews), `focus` (Quick Focus) and `quit`; each of the first four shows, unminimizes and focuses the window `main` first, then `hud` sends a `toggle-quick-hud` browser event and `reviews` and `focus` set the address to `/review` or `/focus` through script.
+  2. Verified: the left click (button up) on the icon shows and focuses the window; the menu opens on right click only (`show_menu_on_left_click(false)`).
+  3. Verified: closing the window is cancelled and the window is hidden instead (close to tray), so the app keeps running; `quit` calls `exit(0)`; this means the tray is the only way back to a hidden window, and a drop while hidden has nothing to land on except through the tray.
+  4. Verified: the menu label strings are plain English literals in Rust, not translated (relevant to Arabic below); the `reviews` and `focus` routes are set without a trailing slash although the web build uses trailing slashes, so a redirect may happen (unverified, not run).
+  5. Rule v1: add a fifth menu item `capture_clipboard` ('Capture from clipboard') that shows the window and creates an inbox item from the clipboard text or file path list; this is the tray route that works on all desktops and needs no drop support.
+  6. Rule v1: the window drop is enabled in the Tauri window config and the web layer routes it by the drop router of DSK-005: a link text becomes a link item, a plain text becomes a text item, files go through the import limits of the reading folder (18/27), at most 20 files per drop, anything else is refused with a named reason.
+  7. Rule v1: a drop that arrives before the web layer has loaded is held in a queue of at most 20 payloads in the shell and sent after the page signals ready; a queue older than 60 seconds is dropped with a notice.
+  8. Rule v2 (only if the platform tray reports drops, verify first): the tray icon highlights on drag over and a drop shows the window with the payload attached; this is not promised.
+- **Data:** Inbox item fields as in SHR-001; a shell side queue of payloads `{ kind, text?, paths?, at }` in memory only (not persisted, lost on quit; stated to the learner).
+- **API and events:** Native events: `drag-drop` on the window (to verify against the Tauri version in `Cargo.lock`), tray menu event `capture_clipboard`; the same share route as SHR-001.
+- **UI:** A drop overlay on the window ('Drop to save'), a fifth tray menu item, and a notice when a queued drop expired or a file was refused.
 - **Repo placement:** native `apps/native/src-tauri/src/tray.rs` (new), `apps/native/src-tauri/src/dragdrop.rs` (new), tests `apps/native/src-tauri/tests/tray_drop.rs` (new).
 - **Dependencies:** DSK-003, DSK-005.
 - **Acceptance:**
-  - [ ] A tray drop opens the capture window with the payload.
-  - [ ] A window drop uses the drop router.
-  - [ ] A drop during start is queued.
-  - [ ] The tray highlights on drag over.
-- **Test plan:** manual on three desktop platforms, unit on the queue.
-- **Sources:** our design.
-- **Baseline:** `[ ]` no tray or drop target exists.
-- **Arabic and RTL:** the capture window follows the app locale and direction.
+  - [ ] The tray menu has five items plus Quit, the new one in the second position after Open.
+  - [ ] A text link dropped on the window creates a link item.
+  - [ ] Twenty one files in one drop import 20 and name the refused one.
+  - [ ] A drop sent 2 seconds before the page is ready is kept and imported once the page is ready.
+  - [ ] The 'Capture from clipboard' item creates an inbox item from clipboard text.
+  - [ ] The tray labels are shown in the app language.
+- **Test plan:** Tests (shell and web): `tray_menu_has_four_items_plus_quit_today` (documents, by reading), `tray_menu_has_capture_clipboard` (fails today), `left_click_shows_window`, `close_hides_window_not_quit`, `link_drop_becomes_link_item`, `text_drop_becomes_text_item`, `drop_21_files_imports_20_and_names_one`, `drop_before_ready_is_queued_and_delivered_once`, `queue_expires_after_60s_with_notice`, `clipboard_item_creates_inbox_text` (manual on Windows), `tray_labels_translated` (fails today), `reviews_route_trailing_slash_redirect` (manual check; unverified).
+- **Sources:** `apps/native/src-tauri/src/lib.rs` (lines 266 to 345: `setup_desktop_shell`, desktop only: five tray menu items, left click shows the window, close hides the window), `apps/native/src-tauri/tauri.conf.json` (one window labelled `main`, no drag drop setting, no deep link plugin) and `apps/web/public/manifest.webmanifest` (no `share_target` and no `shortcuts` member); all by reading, not run. The existing tray is not a drop target: Tauri's tray events used here are click events only, and whether the platform tray can receive a drop at all is unverified and not checked (on some desktops it cannot).
+- **Baseline:** `[~]` a tray with a menu, a left click and close to tray exist (read); a clipboard capture item, window drop handling, a drop queue, a file count limit and translated tray labels are `[ ]`; a tray drop is unverified and not promised; the earlier note that no tray exists was wrong.
+- **Arabic and RTL:** The tray labels are literals in English today, so an Arabic user sees English labels; they move to translated strings read from the app language at start. The overlay and notices follow the app direction.
 
 ### SHR-006 Shared text with mixed Arabic and Latin content
 
