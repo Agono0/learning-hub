@@ -167,6 +167,33 @@ export type CalibratedAnchoredDeck = z.infer<typeof CalibratedAnchoredDeckSchema
 
 // ── Core Domain Evaluation Functions ─────────────────────────────────────────
 
+const REJECT_WORDS =
+  /\b(reject|delay|abort|cancel|defer|postpone|decline|deny|scrub|no[ _-]?go|do[ _-]?not|don'?t|reroute|hold)\b/
+const APPROVE_WORDS =
+  /\b(approve|proceed|accept|execute|mandate|go[ _-]?ahead|launch|fly|continue)\b/
+
+/** Which way a decision text points: 'approve', 'reject', or null when unclear or mixed. */
+function decisionPolarity(text: string): 'approve' | 'reject' | null {
+  const t = text.toLowerCase().replace(/_/g, ' ')
+  const rej = REJECT_WORDS.test(t)
+  const app = APPROVE_WORDS.test(t)
+  if (rej === app) return null
+  return rej ? 'reject' : 'approve'
+}
+
+/**
+ * Heuristic check of the learner's decision against the case's best decision. The case summary
+ * opens with its verb (APPROVE, REJECT, MANDATE, EXECUTE). The check fails only when the choice
+ * clearly points the other way; opaque or mixed choices are not penalised, because hosts send
+ * free text and ids such as "optimal_decision".
+ */
+export function decisionAgreesWithCase(optimalSummary: string, choice: string): boolean {
+  const lead = optimalSummary.trim().split(/\s+/)[0]?.toLowerCase() ?? ''
+  const expected = lead === 'reject' ? 'reject' : 'approve'
+  const got = decisionPolarity(choice)
+  return got === null || got === expected
+}
+
 /**
  * Evaluates a learner's situated problem-solving trajectory inside an authentic macrocontext.
  */
@@ -235,6 +262,8 @@ export function evaluateAnchoredSolution(
     const sg = subGoalMap.get(sgId)
 
     if (!sg) continue
+    // A repeated id is not new work: it earns no second credit and cannot push SGAI past 100.
+    if (visitedSubGoals.has(sg.id)) continue
 
     // Check dependency satisfaction
     const dependenciesMet = sg.dependsOnSubGoalIds.every((depId) => visitedSubGoals.has(depId))
@@ -255,7 +284,10 @@ export function evaluateAnchoredSolution(
       // Check calculation accuracy
       const learnerVal = submission.calculatedSubGoalOutputs[sg.id]
       if (learnerVal !== undefined) {
-        const errorPct = (Math.abs(learnerVal - sg.expectedValue) / sg.expectedValue) * 100
+        const errorPct =
+          sg.expectedValue === 0
+            ? Math.abs(learnerVal) * 100
+            : (Math.abs(learnerVal - sg.expectedValue) / Math.abs(sg.expectedValue)) * 100
         const tolerance = sg.tolerancePct ?? 5
         if (errorPct <= tolerance) {
           calculationAccurateCount++
@@ -321,7 +353,17 @@ export function evaluateAnchoredSolution(
   )
 
   // 4. Decision Approval Check
+  const decisionMatches = decisionAgreesWithCase(
+    macroCase.optimalDecisionSummary,
+    submission.finalDecisionChoice,
+  )
+  if (!decisionMatches) {
+    vulnerabilities.push(
+      "The final decision points the opposite way from the case's best decision (approve versus reject).",
+    )
+  }
   const decisionApproved =
+    decisionMatches &&
     sgai >= 70 &&
     eier >= 60 &&
     (submission.decisionJustification?.length ?? 0) >= 30 &&

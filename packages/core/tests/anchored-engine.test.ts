@@ -126,6 +126,47 @@ describe('Anchored Instruction & Situated Macrocontext Engine', () => {
     expect(evalResult.decisionApproved).toBe(true)
   })
 
+  it('caps SGAI when a sub-goal id is repeated and does not approve an opposite decision', () => {
+    const c = CANONICAL_MACROCONTEXT_CASES[0]!
+    const first = c.subGoalHierarchy.find((g) => g.dependsOnSubGoalIds.length === 0)!
+    const repeated = evaluateAnchoredSolution(c, {
+      caseId: c.id,
+      extractedDataValues: {},
+      subGoalSequence: [first.id, first.id, first.id],
+      calculatedSubGoalOutputs: { [first.id]: first.expectedValue },
+      finalDecisionChoice: 'delay_departure',
+      decisionJustification: 'x',
+    })
+    expect(repeated.sgai).toBeLessThanOrEqual(100)
+    expect(repeated.sgai).toBeLessThan(30)
+
+    const perfect = {
+      caseId: c.id,
+      extractedDataValues: Object.fromEntries(
+        c.embeddedData.filter((d) => d.isRelevant).map((d) => [d.id, d.value]),
+      ),
+      subGoalSequence: c.subGoalHierarchy.map((g) => g.id),
+      calculatedSubGoalOutputs: Object.fromEntries(
+        c.subGoalHierarchy.map((g) => [g.id, g.expectedValue]),
+      ),
+      decisionJustification:
+        'Fuel remaining is above the touchdown reserve but the return lands after the sunset deadline, so departure must move earlier or the turnaround must be compressed to stay inside the daylight limit.',
+    }
+    expect(
+      evaluateAnchoredSolution(c, { ...perfect, finalDecisionChoice: 'delay_departure' })
+        .decisionApproved,
+    ).toBe(true)
+    const wrong = evaluateAnchoredSolution(c, {
+      ...perfect,
+      finalDecisionChoice: 'approve_mission',
+    })
+    expect(wrong.decisionApproved).toBe(false)
+    expect(
+      evaluateAnchoredSolution(c, { ...perfect, finalDecisionChoice: 'optimal_decision' })
+        .decisionApproved,
+    ).toBe(true)
+  })
+
   it('runs what-if sensitivity analysis propagating parameter changes through constraints', () => {
     const jasperCase = CANONICAL_MACROCONTEXT_CASES[0]!
 
