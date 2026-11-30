@@ -11,7 +11,6 @@
  */
 import { and, asc, desc, eq, isNull, lte, sql } from 'drizzle-orm'
 import {
-  automationDateFires,
   AUTOMATION_LIMITS,
   AutomationError,
   assertValidAction,

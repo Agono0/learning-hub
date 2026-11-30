@@ -85,7 +85,21 @@ export interface DryRunView {
   unresolved: string[]
 }
 
+export interface DateSourceView {
+  id: string
+  title: string
+  zone: string
+  fields: { id: string; label: string }[]
+}
+export interface UpcomingView {
+  zone: string | null
+  fires: { rowId: string; day: string; at: number }[]
+}
+
 export const l7 = {
+  dateSources: () =>
+    call<{ sources: DateSourceView[] }>(`automations/date-sources?${ws}`).then((r) => r.sources),
+  upcoming: (id: string) => call<UpcomingView>(`automations/${id}/upcoming?${ws}`),
   rules: () => call<{ rules: RuleView[] }>(`automations?${ws}`).then((r) => r.rules),
   createRule: (rule: unknown) =>
     call<{ rule: RuleView }>('automations', 'POST', {
