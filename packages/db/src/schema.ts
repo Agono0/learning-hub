@@ -1327,6 +1327,8 @@ export const userSettings = table('user_settings', {
   theme: text('theme').notNull().default('dark'),
   /** Tactile feedback (grading, session boundaries). Sensory features must be opt-out — calm by default. */
   hapticsEnabled: integer('haptics_enabled', { mode: 'boolean' }).notNull().default(true),
+  /** Single printable key shortcuts, only ever active with a selection or a list focused (PGS-305). */
+  singleKeyShortcuts: integer('single_key_shortcuts', { mode: 'boolean' }).notNull().default(true),
   detoxWizard: text('detox_wizard', { mode: 'json' })
     .$type<Record<string, boolean>>()
     .notNull()

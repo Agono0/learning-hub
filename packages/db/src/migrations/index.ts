@@ -85,6 +85,7 @@ import { backupSchedulesMigration } from './099-backup-schedules'
 import { spatialAttemptsMigration } from './130-spatial-attempts'
 import { dualCodingSketchesMigration } from './131-dual-coding-sketches'
 import { indexResolutionMigration } from './158-index-resolution'
+import { singleKeyShortcutsMigration } from './159-single-key-shortcuts'
 import type { Migration } from './runner'
 import { plansUsageMigration } from './042-plans-usage'
 import { planLifecycleMigration } from './043-plan-lifecycle'
@@ -184,6 +185,7 @@ export const MIGRATIONS: readonly Migration[] = [
   spatialAttemptsMigration,
   dualCodingSketchesMigration,
   indexResolutionMigration,
+  singleKeyShortcutsMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
