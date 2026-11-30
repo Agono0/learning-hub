@@ -118,7 +118,7 @@ Migration note: any new table below says "new migration, number assigned at impl
 - **Baseline:** [ ] nothing exists for this yet.
 - **Arabic and RTL:** Messages are translated and layout mirrors.
 
-### PGS-1104 [ ] Pin rules
+### PGS-1104 [ ] Pin limit and manage rights
 
 - **Parent / sub-features:** deepens PGS-272. Children .1 rules, .2 states, .3 errors.
 - **What it does:** A space holds at most 10 pins and the 11th is refused with the limit stated, per PGS-272 rule 1.
