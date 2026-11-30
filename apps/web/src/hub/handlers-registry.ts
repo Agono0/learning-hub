@@ -1,4 +1,7 @@
 import * as databaseChartRoute from '../server/handlers/databases/[id]/chart/route'
+import * as l5WorkspaceTokensRoute from '../server/handlers/workspace/tokens/route'
+import * as l5WorkspaceTokensRotateRoute from '../server/handlers/workspace/tokens/rotate/route'
+import * as l5WorkspaceTokensRevokeRoute from '../server/handlers/workspace/tokens/revoke/route'
 /**
  * Static handler registry for the hub worker — every runtime-neutral handler
  * under `src/server/handlers/**`, imported EAGERLY so the worker bundle is
@@ -897,3 +900,8 @@ add('databases/[id]/cells', databaseCellsRoute)
 add('databases/[id]/chart', databaseChartRoute)
 add('streak-pauses', streakPausesRoute)
 add('calendar-feeds', calendarFeedsRoute)
+
+// L5 personal API tokens (spec 11.10)
+add('workspace/tokens', l5WorkspaceTokensRoute)
+add('workspace/tokens/rotate', l5WorkspaceTokensRotateRoute)
+add('workspace/tokens/revoke', l5WorkspaceTokensRevokeRoute)

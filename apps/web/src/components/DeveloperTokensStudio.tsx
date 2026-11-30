@@ -77,7 +77,7 @@ export function DeveloperTokensStudio() {
 
   useEffect(() => {
     let alive = true
-    apiGet<{ workspaces?: WorkspaceRow[] }>('/api/admin/workspaces')
+    apiGet<{ workspaces?: WorkspaceRow[] }>('/api/workspaces')
       .then((body) => {
         if (!alive) return
         const rows = body.workspaces ?? []
@@ -421,6 +421,13 @@ export function DeveloperTokensStudio() {
           </ul>
         )}
       </section>
+
+      <p className="text-xs text-black/55 dark:text-white/55">
+        {t('tokens.keys.note')}{' '}
+        <a className="underline decoration-dotted underline-offset-2" href="/automations">
+          {t('tokens.keys.link')}
+        </a>
+      </p>
 
       <p className="flex items-center gap-1 text-xs text-black/45 dark:text-white/45">
         <ShieldAlert className="size-3.5" aria-hidden />

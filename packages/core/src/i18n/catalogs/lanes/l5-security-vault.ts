@@ -60,6 +60,9 @@ export const en: Record<string, string> = {
   'tokens.empty.title': 'No tokens yet',
   'tokens.empty.body':
     'Create one when a script needs to act as you. It can never do more than you can.',
+  'tokens.keys.note':
+    'Keys for automations and outbound webhooks are made on the automations screen, not here.',
+  'tokens.keys.link': 'Open automations keys',
   'tokens.scope.note':
     'As built: the scope, the expiry, the one-time secret, rotation with a 24 hour overlap and last use are live and tested. Nothing checks a presented token yet, so a middleware has to call the verify step.',
   'tokens.nav': 'API tokens',
@@ -118,6 +121,8 @@ export const ar: Record<string, string> = {
   'tokens.error.retry': 'أعد المحاولة',
   'tokens.empty.title': 'لا رموز بعد',
   'tokens.empty.body': 'أنشئ رمزًا حين يحتاج سكربت أن يعمل باسمك. لا يستطيع أبدًا أكثر مما تستطيع.',
+  'tokens.keys.note': 'مفاتيح الأتمتة والويب هوك الصادرة تُنشأ في شاشة الأتمتة، لا هنا.',
+  'tokens.keys.link': 'افتح مفاتيح الأتمتة',
   'tokens.scope.note':
     'كما بُني: القدرات والانتهاء والسر لمرة واحدة والاستبدال بتداخل ٢٤ ساعة وآخر استخدام تعمل ومُختبرة. لا شيء يتحقق من رمز مقدَّم بعد، فعلى أي وسيط أن يستدعي خطوة التحقق.',
   'tokens.nav': 'رموز الواجهة',
