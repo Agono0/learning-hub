@@ -158,6 +158,7 @@ export function PrivateVaultStudio() {
             <div className="flex flex-wrap gap-2">
               <Button
                 variant="ghost"
+                data-testid="pv-capture-toggle"
                 icon={<ShieldAlert className="h-4 w-4" aria-hidden />}
                 aria-expanded={noteOpen}
                 onClick={() => setNoteOpen((o) => !o)}
@@ -271,6 +272,7 @@ function CreateForm({
       </div>
       <TextField
         label={t('privatevault.field.passphrase')}
+        data-testid="pv-passphrase"
         hint={t('privatevault.field.passphraseHint', { n: MIN_PASSPHRASE_LENGTH })}
         type="password"
         autoComplete="new-password"
@@ -280,6 +282,7 @@ function CreateForm({
       />
       <TextField
         label={t('privatevault.field.confirm')}
+        data-testid="pv-confirm"
         type="password"
         autoComplete="new-password"
         value={confirm}
@@ -289,7 +292,12 @@ function CreateForm({
       <div aria-live="polite" className="sr-only">
         {error}
       </div>
-      <Button type="submit" loading={busy} disabled={pw === '' || confirm === ''}>
+      <Button
+        type="submit"
+        data-testid="pv-create"
+        loading={busy}
+        disabled={pw === '' || confirm === ''}
+      >
         {t('privatevault.create.action')}
       </Button>
     </form>
@@ -421,13 +429,18 @@ function Unlocked({
         <div className="flex gap-2">
           <Button
             variant="ghost"
+            data-testid="pv-settings-toggle"
             icon={<Settings2 className="h-4 w-4" aria-hidden />}
             aria-expanded={showSettings}
             onClick={() => setShowSettings((s) => !s)}
           >
             {t('privatevault.toolbar.settings')}
           </Button>
-          <Button icon={<Plus className="h-4 w-4" aria-hidden />} onClick={() => setEditing('new')}>
+          <Button
+            data-testid="pv-new"
+            icon={<Plus className="h-4 w-4" aria-hidden />}
+            onClick={() => setEditing('new')}
+          >
             {t('privatevault.toolbar.new')}
           </Button>
         </div>
@@ -457,6 +470,7 @@ function Unlocked({
             <li key={it.id}>
               <button
                 type="button"
+                data-testid="pv-item"
                 onClick={() => setEditing(it)}
                 className="panel-inset flex w-full items-center justify-between gap-3 rounded-2xl px-4 py-3 text-start transition-all hover:-translate-y-px focus-visible:outline-2"
               >
@@ -604,6 +618,7 @@ function Editor({
       </div>
       <TextField
         label={t('privatevault.editor.title')}
+        data-testid="pv-title"
         value={title}
         maxLength={MAX_TITLE_LENGTH}
         autoFocus
@@ -628,6 +643,7 @@ function Editor({
           <div className="relative z-10">
             <TextArea
               label={t('privatevault.editor.body')}
+              data-testid="pv-body"
               data-vault-secret=""
               value={body}
               rows={8}
@@ -645,34 +661,40 @@ function Editor({
           <p className="panel-inset rounded-2xl px-4 py-6 text-center text-sm text-secondary">
             {t('privatevault.reveal.hidden')}
           </p>
-          <Button type="button" variant="secondary" onClick={() => void reveal()}>
+          <Button
+            type="button"
+            variant="secondary"
+            data-testid="pv-reveal"
+            onClick={() => void reveal()}
+          >
             {t('privatevault.reveal.action')}
           </Button>
           {revealError && <p className="text-sm text-[var(--danger-text)]">{revealError}</p>}
         </div>
       )}
       <div aria-live="polite" className="min-h-5 space-y-1 text-sm text-secondary">
-        <div>{saved ? t('privatevault.editor.saved') : ''}</div>
+        <div data-testid="pv-saved">{saved ? t('privatevault.editor.saved') : ''}</div>
         {copyState === 'done' && <div>{t('privatevault.copy.done')}</div>}
         {copyState === 'done' && copyNote && <div>{t('privatevault.copy.note')}</div>}
         {copyState === 'failed' && <div>{t('privatevault.copy.failed')}</div>}
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex gap-2">
-          <Button type="submit" loading={busy}>
+          <Button type="submit" data-testid="pv-save" loading={busy}>
             {busy ? t('privatevault.editor.saving') : t('privatevault.editor.save')}
           </Button>
           {id && revealed && (
             <Button
               type="button"
               variant="ghost"
+              data-testid="pv-copy"
               icon={<Copy className="h-4 w-4" aria-hidden />}
               onClick={() => void copy()}
             >
               {t('privatevault.copy.action')}
             </Button>
           )}
-          <Button type="button" variant="ghost" onClick={onClose}>
+          <Button type="button" variant="ghost" data-testid="pv-close" onClick={onClose}>
             {t('privatevault.editor.cancel')}
           </Button>
         </div>

@@ -6,9 +6,15 @@ import { expect, test, type Page } from '@playwright/test'
  * rows come from the real controller writing to this browser's local storage.
  *
  * States: light, dark, RTL, and the empty list before anything happens.
+ *
+ * Every step goes through a `data-testid`, never a label or button name, so a copy change
+ * in either language cannot turn these into selector failures. The seeded settings are
+ * JSON encoded because `readStoredSetting` parses them, so a bare `ar` is ignored and the
+ * page stays English and LTR.
  */
 
 const PASSPHRASE = 'correct horse battery staple'
+const SECRET = 'hunter2-secret'
 
 async function openVault(page: Page, opts: { dark?: boolean; rtl?: boolean } = {}) {
   await page.setViewportSize({ width: 1280, height: 900 })
@@ -17,32 +23,35 @@ async function openVault(page: Page, opts: { dark?: boolean; rtl?: boolean } = {
     ({ theme, locale }) => {
       localStorage.setItem('lh-onboarding-dismissed', '1')
       localStorage.setItem('lh-theme', theme)
-      localStorage.setItem('language.locale', locale)
+      localStorage.setItem('language.locale', JSON.stringify(locale))
     },
     { theme: opts.dark ? 'dark' : 'light', locale: opts.rtl ? 'ar' : 'en' },
   )
   await page.goto('/private-vault')
-  await page.evaluate((rtl) => {
-    document.documentElement.dir = rtl ? 'rtl' : 'ltr'
-  }, !!opts.rtl)
 }
 
 async function makeVault(page: Page) {
-  const fields = page.locator('input[type="password"]')
-  await expect(fields.first()).toBeVisible({ timeout: 60000 })
-  await fields.nth(0).fill(PASSPHRASE)
-  await fields.nth(1).fill(PASSPHRASE)
-  await page.getByRole('button', { name: /create vault|إنشاء الخزان/i }).click()
-  await expect(page.getByRole('button', { name: /new note|ملاحظة جديدة/i }).first()).toBeVisible({
-    timeout: 60000,
-  })
+  await expect(page.getByTestId('pv-passphrase')).toBeVisible({ timeout: 60000 })
+  await page.getByTestId('pv-passphrase').fill(PASSPHRASE)
+  await page.getByTestId('pv-confirm').fill(PASSPHRASE)
+  await page.getByTestId('pv-create').click()
+  await expect(page.getByTestId('pv-new')).toBeVisible({ timeout: 60000 })
+}
+
+/** New note, title, secret body, save, close. Leaves the list showing one item. */
+async function saveNote(page: Page) {
+  await page.getByTestId('pv-new').click()
+  await expect(page.getByTestId('pv-title')).toBeVisible()
+  await page.getByTestId('pv-title').fill('Wifi')
+  await page.getByTestId('pv-body').fill(SECRET)
+  await page.getByTestId('pv-save').click()
+  await expect(page.getByTestId('pv-saved')).not.toBeEmpty()
+  await page.getByTestId('pv-close').click()
+  await expect(page.getByTestId('pv-item')).toHaveCount(1)
 }
 
 async function openSettings(page: Page) {
-  await page
-    .getByRole('button', { name: /settings|الإعدادات/i })
-    .first()
-    .click()
+  await page.getByTestId('pv-settings-toggle').click()
   await expect(page.getByTestId('vault-activity')).toBeVisible()
 }
 
@@ -61,20 +70,12 @@ for (const theme of ['light', 'dark'] as const) {
   test(`activity list shows the actions, not values (${theme})`, async ({ page }) => {
     await openVault(page, { dark: theme === 'dark' })
     await makeVault(page)
-    await page
-      .getByRole('button', { name: /new note|ملاحظة جديدة/i })
-      .first()
-      .click()
-    await page.getByLabel(/title|العنوان/i).fill('Wifi')
-    await page.getByLabel(/^note$|^الملاحظة$/i).fill('hunter2-secret')
-    await page.getByRole('button', { name: /^save|^حفظ/i }).click()
-    await expect(page.getByText(/saved and sealed|محفوظة ومختومة/i)).toBeVisible()
-    await page.getByRole('button', { name: /^close|^إغلاق/i }).click()
+    await saveNote(page)
     await openSettings(page)
 
     const rows = page.getByTestId('vault-activity-row')
     await expect(rows).toHaveCount(1)
-    await expect(page.getByTestId('vault-activity')).not.toContainText('hunter2-secret')
+    await expect(page.getByTestId('vault-activity')).not.toContainText(SECRET)
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
     ).toBeLessThanOrEqual(1)
@@ -103,34 +104,26 @@ test('activity list mirrors in RTL', async ({ page }) => {
 test('a saved note opens masked and shows only when asked', async ({ page }) => {
   await openVault(page)
   await makeVault(page)
-  await page
-    .getByRole('button', { name: /new note|ملاحظة جديدة/i })
-    .first()
-    .click()
-  await page.getByLabel(/title|العنوان/i).fill('Wifi')
-  await page.getByLabel(/^note$|^الملاحظة$/i).fill('hunter2-secret')
-  await page.getByRole('button', { name: /^save|^حفظ/i }).click()
-  await expect(page.getByText(/saved and sealed|محفوظة ومختومة/i)).toBeVisible()
-  await page.getByRole('button', { name: /^close|^إغلاق/i }).click()
+  await saveNote(page)
 
   // Opening it again shows the masked block, and the value is nowhere on the page.
-  await page.getByRole('button', { name: 'Wifi' }).click()
+  await page.getByTestId('pv-item').click()
   await expect(page.getByTestId('pv-masked')).toBeVisible()
-  await expect(page.locator('body')).not.toContainText('hunter2-secret')
+  await expect(page.locator('body')).not.toContainText(SECRET)
   await page.screenshot({ path: 'ui-screenshots/private-vault-masked-light.png', fullPage: true })
 
   // The reveal is a deliberate tap, and the copy button only appears after it.
-  await expect(page.getByRole('button', { name: /copy note|نسخ الملاحظة/i })).toHaveCount(0)
-  await page.getByRole('button', { name: /show note|إظهار الملاحظة/i }).click()
-  await expect(page.getByLabel(/^note$|^الملاحظة$/i)).toHaveValue('hunter2-secret')
-  await expect(page.getByRole('button', { name: /copy note|نسخ الملاحظة/i })).toBeVisible()
+  await expect(page.getByTestId('pv-copy')).toHaveCount(0)
+  await page.getByTestId('pv-reveal').click()
+  await expect(page.getByTestId('pv-body')).toHaveValue(SECRET)
+  await expect(page.getByTestId('pv-copy')).toBeVisible()
   await page.screenshot({ path: 'ui-screenshots/private-vault-revealed-light.png', fullPage: true })
 })
 
 test('the capture note opens from the vault header and lists six limits', async ({ page }) => {
   await openVault(page)
   await makeVault(page)
-  await page.getByRole('button', { name: /what this cannot stop|ما لا يستطيع منعه/i }).click()
+  await page.getByTestId('pv-capture-toggle').click()
   const note = page.getByTestId('pv-capture-note')
   await expect(note).toBeVisible()
   await expect(note.locator('li')).toHaveCount(6)
