@@ -4431,6 +4431,8 @@ export const linkIndexState = table('link_index_state', {
   workspaceId: text('workspace_id').primaryKey(),
   builtAt: integer('built_at'),
   lastRunAt: integer('last_run_at'),
+  /** The application index version this index was built with (KNW-243 rule 4); null when unknown. */
+  indexVersion: integer('index_version'),
   contentHashes: text('content_hashes', { mode: 'json' }).$type<Record<string, string>>().notNull(),
   updatedAt: integer('updated_at').notNull(),
 })

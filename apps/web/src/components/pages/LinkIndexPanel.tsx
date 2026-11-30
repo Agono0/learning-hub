@@ -57,6 +57,9 @@ const FALLBACK: Record<string, string> = {
   'diagnostics.repair-full': 'The damage is not localised, so the whole index was rebuilt.',
   'diagnostics.repair-none': 'Nothing to repair.',
   'diagnostics.repair-failed': 'The repair did not finish.',
+  'diagnostics.version-mismatch':
+    'This index was built by another app version ({from} against {to}). Rebuild it to match.',
+  'diagnostics.version-current': 'The index version matches the app.',
 }
 
 const t0: Translate = (key, params) => {
@@ -102,6 +105,7 @@ export function LinkIndexPanelView({
   stale = null,
   corruption = null,
   onRepair,
+  version = null,
   t = t0,
 }: {
   values: readonly DiagnosticsValue[]
@@ -121,6 +125,8 @@ export function LinkIndexPanelView({
   /** What the corruption check found (KNW-244). */
   corruption?: CorruptionView | null
   onRepair?: () => void
+  /** The stored index version against the app version (KNW-243 rule 4). */
+  version?: { stored: number | null; current: number; mismatch: boolean } | null
   t?: Translate
 }) {
   return (
@@ -162,6 +168,17 @@ export function LinkIndexPanelView({
                     ? 0
                     : Math.max(0, Math.floor((Date.now() - stale.oldestChangeAt) / 1000)),
               })}
+        </p>
+      ) : null}
+      {version ? (
+        <p
+          role={version.mismatch ? 'alert' : 'status'}
+          data-testid="link-index-version"
+          className="mt-3 text-sm text-neutral-600 dark:text-neutral-300"
+        >
+          {version.mismatch
+            ? t('diagnostics.version-mismatch', { from: version.stored ?? 0, to: version.current })
+            : t('diagnostics.version-current')}
         </p>
       ) : null}
       {corruption ? (
@@ -285,6 +302,11 @@ export function LinkIndexPanel({ workspaceId, t }: { workspaceId: string; t?: Tr
     oldestChangeAt: number | null
   } | null>(null)
   const [corruption, setCorruption] = useState<CorruptionView | null>(null)
+  const [version, setVersion] = useState<{
+    stored: number | null
+    current: number
+    mismatch: boolean
+  } | null>(null)
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -298,10 +320,20 @@ export function LinkIndexPanel({ workspaceId, t }: { workspaceId: string; t?: Tr
           findings: { kind: string }[]
           repair: CorruptionView['repair']
         }
+        version?: { stored: number | null; current: number; action: { action: string } }
       }>('link-index/diagnostics', workspaceId)
       setValues(body.values)
       setResolution(body.resolution ?? null)
       setStale(body.stale ?? null)
+      setVersion(
+        body.version
+          ? {
+              stored: body.version.stored,
+              current: body.version.current,
+              mismatch: body.version.action.action === 'rebuild',
+            }
+          : null,
+      )
       setCorruption(
         body.corruption
           ? {
@@ -410,6 +442,7 @@ export function LinkIndexPanel({ workspaceId, t }: { workspaceId: string; t?: Tr
       stale={stale}
       corruption={corruption}
       onRepair={() => void repairCorruption()}
+      version={version}
       t={translate}
     />
   )

@@ -127,3 +127,31 @@ describe('link index corruption (KNW-244)', () => {
     expect(broken).toContain('Repair the affected pages')
   })
 })
+
+describe('index version (KNW-243 rule 4)', () => {
+  const withVersion = (version: { stored: number | null; current: number; mismatch: boolean }) =>
+    renderToStaticMarkup(
+      React.createElement(LinkIndexPanelView, {
+        values: [{ key: 'diagnostics.rows', value: 4, unavailable: false, measuredAt: 1 }],
+        loading: false,
+        error: null,
+        notice: null,
+        busy: false,
+        onPrune: () => {},
+        onRebuild: () => {},
+        version,
+      }),
+    )
+
+  it('names the rebuild when the stored version is another one', () => {
+    const html = withVersion({ stored: 0, current: 1, mismatch: true })
+    expect(html).toContain('This index was built by another app version (0 against 1).')
+    expect(html).toContain('role="alert"')
+  })
+
+  it('says the versions match when they do', () => {
+    expect(withVersion({ stored: 1, current: 1, mismatch: false })).toContain(
+      'The index version matches the app.',
+    )
+  })
+})

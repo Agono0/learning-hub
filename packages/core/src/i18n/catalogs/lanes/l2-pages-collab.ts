@@ -469,6 +469,9 @@ export const en: Record<string, string> = {
   'diagnostics.repair-full': 'The damage is not localised, so the whole index was rebuilt.',
   'diagnostics.repair-none': 'Nothing to repair.',
   'diagnostics.repair-failed': 'The repair did not finish.',
+  'diagnostics.version-mismatch':
+    'This index was built by another app version ({from} against {to}). Rebuild it to match.',
+  'diagnostics.version-current': 'The index version matches the app.',
 
   'pages.new.untitled': 'Untitled',
   'pages.new.settings.title': 'New pages',
@@ -1000,6 +1003,9 @@ export const ar: Record<string, string> = {
   'diagnostics.repair-full': 'التلف غير محدد المكان، فأُعيد بناء الفهرس كله.',
   'diagnostics.repair-none': 'لا شيء لإصلاحه.',
   'diagnostics.repair-failed': 'لم يكتمل الإصلاح.',
+  'diagnostics.version-mismatch':
+    'بُني هذا الفهرس بإصدار تطبيق آخر ({from} مقابل {to}). أعد بناءه ليطابق.',
+  'diagnostics.version-current': 'إصدار الفهرس مطابق للتطبيق.',
 
   'pages.new.untitled': 'بلا عنوان',
   'pages.new.settings.title': 'الصفحات الجديدة',

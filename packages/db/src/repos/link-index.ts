@@ -4,6 +4,7 @@
  */
 import { and, asc, eq, inArray } from 'drizzle-orm'
 import { defaultRegistry, parseBlock } from '@learning-hub/core/blocks/index'
+import { INDEX_VERSION } from '@learning-hub/core/link-index/state'
 import {
   buildSummary,
   finishBuild,
@@ -149,6 +150,8 @@ export interface LinkIndexStateRecord {
   builtAt: number | null
   lastRunAt: number | null
   contentHashes: Record<string, string>
+  /** The index version the rows were built with, or null when it was never recorded. */
+  indexVersion: number | null
 }
 
 export function getLinkIndexState(
@@ -161,12 +164,14 @@ export function getLinkIndexState(
     .from(linkIndexState)
     .where(eq(linkIndexState.workspaceId, workspaceId))
     .all()[0]
-  if (!row) return { workspaceId, builtAt: null, lastRunAt: null, contentHashes: {} }
+  if (!row)
+    return { workspaceId, builtAt: null, lastRunAt: null, contentHashes: {}, indexVersion: null }
   return {
     workspaceId: row.workspaceId,
     builtAt: row.builtAt,
     lastRunAt: row.lastRunAt,
     contentHashes: row.contentHashes,
+    indexVersion: row.indexVersion ?? null,
   }
 }
 
@@ -176,6 +181,7 @@ export function setLinkIndexState(
     builtAt?: number | null
     lastRunAt?: number | null
     contentHashes?: Record<string, string>
+    indexVersion?: number | null
   },
   opts: { db?: LearningHubDB; now?: number } = {},
 ): LinkIndexStateRecord {
@@ -186,6 +192,8 @@ export function setLinkIndexState(
     builtAt: input.builtAt === undefined ? current.builtAt : input.builtAt,
     lastRunAt: input.lastRunAt === undefined ? current.lastRunAt : input.lastRunAt,
     contentHashes: input.contentHashes ?? current.contentHashes,
+    indexVersion:
+      input.indexVersion === undefined ? current.indexVersion : (input.indexVersion ?? null),
   }
   db.insert(linkIndexState)
     .values({
@@ -193,6 +201,7 @@ export function setLinkIndexState(
       builtAt: next.builtAt,
       lastRunAt: next.lastRunAt,
       contentHashes: next.contentHashes,
+      indexVersion: next.indexVersion,
       updatedAt: opts.now ?? Date.now(),
     })
     .onConflictDoUpdate({
@@ -201,6 +210,7 @@ export function setLinkIndexState(
         builtAt: next.builtAt,
         lastRunAt: next.lastRunAt,
         contentHashes: next.contentHashes,
+        indexVersion: next.indexVersion,
         updatedAt: opts.now ?? Date.now(),
       },
     })
@@ -387,7 +397,14 @@ export function rebuildLinkIndex(input: {
   }
   if (progress.state === 'running') progress = finishBuild(progress, now)
   setLinkIndexState(
-    { workspaceId: input.workspaceId, builtAt: now, lastRunAt: now, contentHashes: hashes },
+    {
+      workspaceId: input.workspaceId,
+      builtAt: now,
+      lastRunAt: now,
+      contentHashes: hashes,
+      // The rows are now the shape this application version writes (KNW-243 rule 4).
+      indexVersion: INDEX_VERSION,
+    },
     { db, now },
   )
   return { progress, summary: buildSummary(progress), changed, repair }

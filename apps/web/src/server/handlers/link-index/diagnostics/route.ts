@@ -20,7 +20,12 @@ import {
 } from '@learning-hub/db'
 import { diagnosticsActions, diagnosticsValues } from '@learning-hub/core/link-index/diagnostics'
 import { resolutionCounts } from '@learning-hub/core/link-index/resolve'
-import { changedMarker, changedSinceBuild } from '@learning-hub/core/link-index/state'
+import {
+  INDEX_VERSION,
+  changedMarker,
+  changedSinceBuild,
+  startupAction,
+} from '@learning-hub/core/link-index/state'
 import {
   contentNote,
   detectCorruption,
@@ -102,6 +107,22 @@ export const GET = withRoute(async (req: Request) => {
       builtAt: state.builtAt,
       lastRunAt: state.lastRunAt,
       hashed: Object.keys(state.contentHashes).length,
+    },
+    // A stored index from another application version is a rebuild, not a wrong read (KNW-243 rule 4).
+    version: {
+      stored: state.indexVersion,
+      current: INDEX_VERSION,
+      action: startupAction(
+        {
+          workspaceId,
+          lastWriteVersion: 0,
+          indexVersion: state.indexVersion ?? INDEX_VERSION,
+          rebuiltAt: state.builtAt,
+          lagWrites: 0,
+          lagSeconds: 0,
+        },
+        INDEX_VERSION,
+      ),
     },
     actions: diagnosticsActions({ pages: totals.pages, orphanRows: 0 }),
     // How each row resolved (KNW-247), so the panel can show what the index actually matched.
