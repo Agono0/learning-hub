@@ -168,7 +168,14 @@ function SettingRow({
   const spec = row.spec
   const id = `setting-${cssId(spec.key)}`
   const describedBy = error ? `${id}-error` : undefined
-  const showing = error && (touched || typed) ? error : undefined
+  // A problem this field did not cause (a reversed range, a server refusal) is said at once:
+  // the person never typed here, so waiting for a touch would hide it.
+  const imposed =
+    error !== undefined &&
+    (error.code === 'setting.minAboveMax' ||
+      error.code === 'setting.dateRangeReversed' ||
+      error.code === 'setting.server')
+  const showing = error && (touched || typed || imposed) ? error : undefined
   const send = (next: unknown) => {
     if (!typed) setTyped(true)
     onChange(spec.key, next)
@@ -296,7 +303,7 @@ function Control({
         {...a11y}
         onBlur={onBlur}
         onChange={(event) => send(Number(event.target.value))}
-        className={cx(shared, 'w-24 bg-neutral-900/5 text-end dark:bg-white/10')}
+        className={cx(shared, 'w-24 bg-neutral-900/5 pe-6 text-end dark:bg-white/10')}
       />
     )
   if (row.control === 'date')
