@@ -133,10 +133,10 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Repo placement:** `packages/core/src/courses/lifecycle.ts` (`new`).
 - **Dependencies:** LMS-176, LMS-168, LMS-132, LMS-136.
 - **Acceptance:**
-  - [ ] Access before retirement is kept and the date is stated.
-  - [ ] An extension wins over the retirement date.
-  - [ ] Read access survives and submission does not, both stated in advance.
-  - [ ] An issued certificate is untouched.
+  - [x] Access before retirement is kept and the date is stated.
+  - [x] An extension wins over the retirement date.
+  - [x] Read access survives and submission does not, both stated in advance.
+  - [x] An issued certificate is untouched.
 - **Test plan:** the finished-and-unfinished case; an extension-past-retirement test; an export-after-retirement test.
 - **Sources:** `packages/db/src/schema.ts:569` (certificates), `:551` (exam attempts).
 - **Baseline:** `[ ]` no retirement and no notice.
@@ -161,9 +161,9 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Repo placement:** `packages/core/src/courses/lifecycle.ts` (`new`).
 - **Dependencies:** LMS-180, LMS-150.
 - **Acceptance:**
-  - [ ] Search omits retired courses and tracks.
-  - [ ] A link renders with the retired line and no enrol action.
-  - [ ] A pending notification is cancelled with a logged reason.
+  - [x] Search omits retired courses and tracks.
+  - [x] A link renders with the retired line and no enrol action.
+  - [x] A pending notification is cancelled with a logged reason.
   - [ ] Certificate verification still works.
 - **Test plan:** a share-link test; a pending-notification test; a verification-after-retirement test.
 - **Sources:** discovery is LMS-150..157; certificates at `packages/db/src/schema.ts:569`.
@@ -189,10 +189,10 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Repo placement:** `apps/web/src/` (new work); the workspace baseline is LMS-101.
 - **Dependencies:** LMS-181, LMS-104.
 - **Acceptance:**
-  - [ ] Courses are grouped by state with counts.
-  - [ ] A report states its period.
-  - [ ] A retired row offers only un-retire and copy.
-  - [ ] The refresh time is shown.
+  - [x] Courses are grouped by state with counts.
+  - [x] A report states its period.
+  - [x] A retired row offers only un-retire and copy.
+  - [x] The refresh time is shown.
 - **Test plan:** the three-state list test; a sort test; an actions-per-state test.
 - **Sources:** the teacher workspace is LMS-101..104; retirement is LMS-176.
 - **Baseline:** `[ ]` no retired state in the list.
