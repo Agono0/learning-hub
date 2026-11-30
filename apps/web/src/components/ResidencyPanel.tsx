@@ -32,7 +32,7 @@ interface RegionBody {
 }
 
 export function ResidencyPanel({ locale = 'en' }: { locale?: string }) {
-  const t = createTranslator(locale)
+  const { t } = createTranslator(locale)
   const [body, setBody] = useState<RegionBody | null>(null)
   const [failed, setFailed] = useState(false)
   const [workspaceId, setWorkspaceId] = useState<string | null>(null)
@@ -64,9 +64,8 @@ export function ResidencyPanel({ locale = 'en' }: { locale?: string }) {
         title={t('residency.title')}
         subtitle={t('residency.subtitle')}
         icon={<Globe2 className="h-5 w-5" />}
-      >
-        <Button onClick={() => setCreating(true)}>{t('residency.create.open')}</Button>
-      </PageHeader>
+        actions={<Button onClick={() => setCreating(true)}>{t('residency.create.open')}</Button>}
+      />
 
       {creating ? (
         <WorkspaceRegionDialog
