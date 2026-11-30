@@ -142,3 +142,17 @@ it('copies a checklist to another editable page in the same workspace, preservin
     }),
   ).toThrow('Page not found')
 })
+
+it('archives and restores a page without changing any block rows', async () => {
+  const { archiveStoredPage } = await import('../src/repos/pages')
+  const { workspacePages } = await import('../src/schema')
+  const { eq } = await import('drizzle-orm')
+  const { db, pageId } = await setup()
+  const page = db.select().from(workspacePages).where(eq(workspacePages.id, pageId)).get()!
+  const before = getPageTree(pageId, { db })
+  archiveStoredPage(pageId, page.workspaceId, true, db)
+  expect(getPageTree(pageId, { db })).toEqual(before)
+  const restored = archiveStoredPage(pageId, page.workspaceId, false, db)
+  expect(restored.position).toBe(page.position)
+  expect(getPageTree(pageId, { db })).toEqual(before)
+})

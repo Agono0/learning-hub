@@ -270,6 +270,12 @@ export const en: Record<string, string> = {
   'designer.appearance.page': 'Page',
   'designer.appearance.raised': 'Raised',
   'designer.appearance.quiet': 'Quiet',
+  'designer.archive.title': 'Archived pages',
+  'designer.archive.help': 'Archiving keeps everything and only moves the page in the list.',
+  'designer.archive.search': 'Search archived page names',
+  'designer.archive.restore': 'Restore',
+  'designer.archive.empty': 'No archived pages match.',
+  'designer.archive.failed': 'The page was not restored. Try again.',
 }
 
 export const ar: Record<string, string> = {
@@ -531,4 +537,10 @@ export const ar: Record<string, string> = {
   'designer.appearance.page': 'الصفحة',
   'designer.appearance.raised': 'مرتفع',
   'designer.appearance.quiet': 'هادئ',
+  'designer.archive.title': 'الصفحات المؤرشفة',
+  'designer.archive.help': 'تحتفظ الأرشفة بكل شيء وتنقل الصفحة في القائمة فقط.',
+  'designer.archive.search': 'البحث في أسماء الصفحات المؤرشفة',
+  'designer.archive.restore': 'استعادة',
+  'designer.archive.empty': 'لا توجد صفحات مؤرشفة مطابقة.',
+  'designer.archive.failed': 'لم تتم استعادة الصفحة. حاول مجددًا.',
 }
