@@ -248,6 +248,7 @@ import * as linkIndexDiagnostics from '../server/handlers/link-index/diagnostics
 import * as pagesNewSettings from '../server/handlers/pages/new-settings/route'
 import * as pagesGraphPath from '../server/handlers/pages/graph/shortest-path/route'
 import * as pagesGraphCommon from '../server/handlers/pages/graph/common/route'
+import * as pagesGraphSyntheses from '../server/handlers/pages/graph/syntheses/route'
 import * as templatesRoute from '../server/handlers/templates/route'
 import * as templatesPackImport from '../server/handlers/templates/pack/import/route'
 import * as templatesPackExport from '../server/handlers/templates/pack/export/route'
@@ -1000,6 +1001,7 @@ add('link-index/diagnostics', linkIndexDiagnostics)
 add('pages/new-settings', pagesNewSettings)
 add('pages/graph/path', pagesGraphPath)
 add('pages/graph/common', pagesGraphCommon)
+add('pages/graph/syntheses', pagesGraphSyntheses)
 add('templates', templatesRoute)
 add('templates/pack/import', templatesPackImport)
 add('templates/pack/export', templatesPackExport)

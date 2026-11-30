@@ -115,6 +115,7 @@ export * from './page-history'
 export * from './vault'
 export * from './note-system'
 export { listPageTags } from './note-tag-index'
+export * from './synthesis-dismissals'
 
 export * from './comments'
 export * from './page-suggestions'

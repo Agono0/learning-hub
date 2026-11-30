@@ -2999,6 +2999,17 @@ export const noteTagIndex = table(
     index('note_tag_index_workspace_tag_idx').on(t.workspaceId, t.tag),
   ],
 )
+/** Cross domain synthesis dismissals (spec 05 KNW-207 rule 4): one row per pair per workspace. */
+export const synthesisDismissals = table(
+  'synthesis_dismissals',
+  {
+    workspaceId: text('workspace_id').notNull(),
+    fromPageId: text('from_page_id').notNull(),
+    toPageId: text('to_page_id').notNull(),
+    dismissedAt: integer('dismissed_at').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.workspaceId, t.fromPageId, t.toPageId] })],
+)
 /**
  * Declared property types of a workspace (notes bundle C): `status` is text, `rating` is a number.
  * The value itself stays in `workspace_pages.properties`; this only says how the panel edits it and

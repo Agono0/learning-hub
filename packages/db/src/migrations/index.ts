@@ -92,6 +92,7 @@ import { indexResolutionMigration } from './158-index-resolution'
 import { singleKeyShortcutsMigration } from './159-single-key-shortcuts'
 import { pageTemplatesMigration } from './160-page-templates'
 import { newPageSettingsMigration } from './161-new-page-settings'
+import { synthesisDismissalsMigration } from './162-synthesis-dismissals'
 import type { Migration } from './runner'
 import { plansUsageMigration } from './042-plans-usage'
 import { planLifecycleMigration } from './043-plan-lifecycle'
@@ -200,6 +201,7 @@ export const MIGRATIONS: readonly Migration[] = [
   singleKeyShortcutsMigration,
   pageTemplatesMigration,
   newPageSettingsMigration,
+  synthesisDismissalsMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
