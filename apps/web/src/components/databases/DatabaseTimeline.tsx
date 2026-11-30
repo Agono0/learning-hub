@@ -129,7 +129,7 @@ export function DatabaseTimeline({
     }
   }
   function label(day: string) {
-    return fmt.date(civilStamp(day), {
+    return fmt.date(new Date(civilStamp(day)), {
       day: 'numeric',
       month: 'short',
       year: 'numeric',

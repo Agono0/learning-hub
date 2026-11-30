@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   gridCopyTsv,
   tsvField,
+  type CellValue,
   type DatabaseProperty,
   type DatabaseRow,
 } from '../src/databases/index'
@@ -27,8 +28,16 @@ const stage = property('00000000000000000000000005', 'Stage', 'select', {
 })
 const notes = property('00000000000000000000000006', 'Notes', 'text')
 
-const row = (id: string, values: Record<string, unknown>, title = ''): DatabaseRow =>
-  ({ id, pageId: id, title, values, updatedAt: '2026-11-30T00:00:00.000Z' }) as DatabaseRow
+const row = (id: string, values: Record<string, CellValue>, title = ''): DatabaseRow => ({
+  id,
+  pageId: id,
+  title,
+  values,
+  position: 'V',
+  createdAt: 0,
+  updatedAt: 0,
+  deletedAt: null,
+})
 
 const properties = [title, count, when, done, stage, notes]
 

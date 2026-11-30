@@ -98,7 +98,7 @@ export function DatabaseCalendar({
     revision,
   ])
   function label(date: string, options: Intl.DateTimeFormatOptions) {
-    return fmt.date(civilStamp(date), {
+    return fmt.date(new Date(civilStamp(date)), {
       ...options,
       timeZone: 'UTC',
       calendar: 'gregory',
@@ -250,7 +250,7 @@ export function DatabaseCalendar({
             {label(focus, { year: 'numeric', month: 'long' })}
             {calendar === 'hijri' && (
               <span className="ms-2 text-sm">
-                {fmt.date(civilStamp(focus), {
+                {fmt.date(new Date(civilStamp(focus)), {
                   calendar: 'islamic-umalqura',
                   timeZone: 'UTC',
                   year: 'numeric',
