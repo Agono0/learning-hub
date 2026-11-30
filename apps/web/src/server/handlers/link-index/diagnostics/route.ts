@@ -5,8 +5,8 @@
  *   The numbers the diagnostics page shows, labelled by the core key list so the screen and the
  *   printed sheet agree, plus the actions this build offers.
  * POST /api/link-index/diagnostics?workspaceId=  { action: 'prune-orphans' | 'rebuild-workspace' }
- *   Pruning removes rows whose page is gone and answers how many. Rebuild is named by the core but
- *   not implemented here, so it answers 409 instead of pretending.
+ *   Pruning removes rows whose page is gone and answers how many. Rebuild walks the workspace in
+ *   batches and answers the build progress and summary, so the panel can show what it did.
  */
 import { z } from 'zod'
 import {
@@ -14,10 +14,11 @@ import {
   getLinkIndexState,
   listStoredPages,
   pruneLinkIndexRows,
+  rebuildLinkIndex,
   setLinkIndexState,
 } from '@learning-hub/db'
 import { diagnosticsActions, diagnosticsValues } from '@learning-hub/core/link-index/diagnostics'
-import { ApiError, readJson, withRoute } from '@/lib/api'
+import { readJson, withRoute } from '@/lib/api'
 import { pageScope } from '../../pages/_collab'
 
 export const GET = withRoute(async (req: Request) => {
@@ -53,9 +54,12 @@ const bodySchema = z.object({ action: z.enum(['prune-orphans', 'rebuild-workspac
 export const POST = withRoute(async (req: Request) => {
   const workspaceId = pageScope(req)
   const input = await readJson(req, bodySchema)
-  if (input.action !== 'prune-orphans') {
-    throw new ApiError(409, 'That action is not available in this build', {
-      messageId: 'diagnostics.action-unavailable',
+  if (input.action === 'rebuild-workspace') {
+    const result = rebuildLinkIndex({ workspaceId })
+    return Response.json({
+      progress: result.progress,
+      summary: result.summary,
+      changed: result.changed.length,
     })
   }
   const keep = listStoredPages(workspaceId).map((page) => page.id)

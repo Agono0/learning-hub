@@ -3,8 +3,27 @@
  * row per workspace with the body hash of each page for the incremental pass.
  */
 import { and, asc, eq, inArray } from 'drizzle-orm'
+import { defaultRegistry, parseBlock } from '@learning-hub/core/blocks/index'
+import {
+  buildSummary,
+  finishBuild,
+  parsePageIndex,
+  planBatches,
+  recordPage,
+  rowKey,
+  startBuild,
+  type BuildProgress,
+  type BuildSummary,
+} from '@learning-hub/core/link-index/index'
+import type { Page, PageAlias } from '@learning-hub/core/pages/index'
 import { getDb, type LearningHubDB } from '../index'
-import { linkIndexRows, linkIndexState } from '../schema'
+import {
+  linkIndexRows,
+  linkIndexState,
+  workspacePageAliases,
+  workspacePageBodies,
+  workspacePages,
+} from '../schema'
 
 export interface LinkIndexRecord {
   id: string
@@ -221,4 +240,93 @@ export function countLinkIndexRows(
       .map((row) => row.pageId),
   )
   return { rows: rows.length, pages: pages.size }
+}
+
+export interface RebuildLinkIndexResult {
+  progress: BuildProgress
+  summary: BuildSummary
+  /** Pages whose rows were replaced, in id order. */
+  changed: string[]
+}
+
+/**
+ * Rebuild the whole workspace index (spec 05 KNW-240): read every live page in id order in batches,
+ * parse it into rows, replace that page's rows atomically and record its content hash. A page whose
+ * hash has not changed is skipped, so a second pass over unchanged content reports zero changes and
+ * writes nothing. This driver is synchronous per workspace; cancel and stall belong to the state
+ * machine in `link-index/build.ts`, which a worker drives around the same steps.
+ */
+export function rebuildLinkIndex(input: {
+  workspaceId: string
+  buildId?: string
+  db?: LearningHubDB
+  now?: number
+}): RebuildLinkIndexResult {
+  const db = input.db ?? getDb()
+  const now = input.now ?? Date.now()
+  const pages = db
+    .select()
+    .from(workspacePages)
+    .where(eq(workspacePages.workspaceId, input.workspaceId))
+    .all()
+    .filter((page) => page.deletedAt === null)
+  const byId = new Map<string, Page>(pages.map((page) => [page.id, page]))
+  const aliases: PageAlias[] = db
+    .select()
+    .from(workspacePageAliases)
+    .where(eq(workspacePageAliases.workspaceId, input.workspaceId))
+    .all()
+  const state = getLinkIndexState(input.workspaceId, { db })
+  const hashes = { ...state.contentHashes }
+  let progress = startBuild({
+    buildId: input.buildId ?? `build-${now}`,
+    workspaceId: input.workspaceId,
+    pagesTotal: pages.length,
+    at: now,
+  })
+  const changed: string[] = []
+  for (const batch of planBatches(pages.map((page) => page.id))) {
+    for (const pageId of batch) {
+      const page = byId.get(pageId)
+      if (!page) continue
+      const body = db
+        .select()
+        .from(workspacePageBodies)
+        .where(eq(workspacePageBodies.pageId, pageId))
+        .get()
+      const blocks = Array.isArray(body?.blocks)
+        ? body.blocks.map((raw) => parseBlock(defaultRegistry, raw, pageId))
+        : []
+      const parsed = parsePageIndex({
+        workspaceId: input.workspaceId,
+        pageId,
+        blocks,
+        pages: byId,
+        aliases,
+      })
+      progress = recordPage(progress, parsed, hashes[pageId] ?? null, now)
+      if (parsed.error) continue
+      if (hashes[pageId] === parsed.contentHash) continue
+      replacePageLinkRows(
+        {
+          workspaceId: input.workspaceId,
+          pageId,
+          // The row key is the row's identity, so a reparse of the same link writes the same id.
+          rows: parsed.rows.map((row) => ({
+            ...row,
+            id: rowKey({ ...row, workspaceId: input.workspaceId, pageId }),
+          })),
+        },
+        { db, now },
+      )
+      hashes[pageId] = parsed.contentHash
+      changed.push(pageId)
+    }
+  }
+  if (progress.state === 'running') progress = finishBuild(progress, now)
+  setLinkIndexState(
+    { workspaceId: input.workspaceId, builtAt: now, lastRunAt: now, contentHashes: hashes },
+    { db, now },
+  )
+  return { progress, summary: buildSummary(progress), changed }
 }

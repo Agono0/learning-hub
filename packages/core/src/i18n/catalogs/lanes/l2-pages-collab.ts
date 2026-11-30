@@ -313,6 +313,16 @@ export const en: Record<string, string> = {
   'identity.saved': 'Saved.',
   'identity.failed': 'The look did not save.',
   'identity.invalid-icon': 'That icon is not a single character.',
+  'index.build.progress': '{done} of {total} pages',
+  'index.build.done': 'Built {done} pages',
+  'index.build.summary': '{changed} changed, {skipped} skipped, {failed} failed, {rows} rows',
+  'index.build.stalled': 'The build stopped at {pageId}',
+  'index.build.estimate': 'About {seconds} seconds for {pages} pages and {rows} rows',
+  'diagnostics.rebuild': 'Rebuild the index',
+  'diagnostics.rebuild-progress': '{done} of {total} pages',
+  'diagnostics.rebuild-done':
+    'Built {done} pages: {changed} changed, {skipped} skipped, {failed} failed, {rows} rows.',
+  'diagnostics.rebuild-failed': 'The rebuild did not finish.',
 }
 
 export const ar: Record<string, string> = {
@@ -623,4 +633,14 @@ export const ar: Record<string, string> = {
   'identity.saved': 'حُفظ.',
   'identity.failed': 'لم يُحفظ المظهر.',
   'identity.invalid-icon': 'هذه الأيقونة ليست حرفًا واحدًا.',
+  'index.build.progress': '{done} من {total} صفحة',
+  'index.build.done': 'بُنيت {done} صفحة',
+  'index.build.summary': '{changed} متغيرة، {skipped} متجاوزة، {failed} فاشلة، {rows} صفًا',
+  'index.build.stalled': 'توقف البناء عند {pageId}',
+  'index.build.estimate': 'نحو {seconds} ثانية لـ {pages} صفحة و{rows} صفًا',
+  'diagnostics.rebuild': 'أعد بناء الفهرس',
+  'diagnostics.rebuild-progress': '{done} من {total} صفحة',
+  'diagnostics.rebuild-done':
+    'بُنيت {done} صفحة: {changed} متغيرة، {skipped} متجاوزة، {failed} فاشلة، {rows} صفًا.',
+  'diagnostics.rebuild-failed': 'لم يكتمل إعادة البناء.',
 }

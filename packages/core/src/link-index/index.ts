@@ -6,6 +6,7 @@
  * that file, so a folder of the same name would shadow it.
  */
 export * from './storage'
+export * from './parse'
 export * from './build'
 export * from './incremental'
 export * from './state'

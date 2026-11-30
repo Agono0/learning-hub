@@ -21,6 +21,11 @@ const FALLBACK: Record<string, string> = {
   'diagnostics.pages': 'Pages indexed',
   'diagnostics.avgRows': 'Links per page',
   'diagnostics.lastBuildAt': 'Last full build',
+  'diagnostics.rebuild': 'Rebuild the index',
+  'diagnostics.rebuild-progress': '{done} of {total} pages',
+  'diagnostics.rebuild-done':
+    'Built {done} pages: {changed} changed, {skipped} skipped, {failed} failed, {rows} rows.',
+  'diagnostics.rebuild-failed': 'The rebuild did not finish.',
 }
 
 const t0: Translate = (key, params) => {
@@ -50,6 +55,8 @@ export function LinkIndexPanelView({
   notice,
   busy,
   onPrune,
+  onRebuild,
+  rebuildLine = null,
   t = t0,
 }: {
   values: readonly DiagnosticsValue[]
@@ -58,6 +65,8 @@ export function LinkIndexPanelView({
   notice: string | null
   busy: boolean
   onPrune: () => void
+  onRebuild: () => void
+  rebuildLine?: string | null
   t?: Translate
 }) {
   return (
@@ -101,7 +110,20 @@ export function LinkIndexPanelView({
           </div>
         ))}
       </dl>
-      <div className="mt-4 flex justify-end">
+      {rebuildLine ? (
+        <p role="status" className="mt-3 text-sm text-neutral-600 dark:text-neutral-300">
+          {rebuildLine}
+        </p>
+      ) : null}
+      <div className="mt-4 flex justify-end gap-2">
+        <button
+          type="button"
+          disabled={busy}
+          onClick={onRebuild}
+          className="min-h-11 rounded-xl border border-neutral-300/80 px-3 text-sm text-neutral-800 disabled:opacity-40 dark:border-neutral-600/80 dark:text-neutral-200"
+        >
+          {t('diagnostics.rebuild')}
+        </button>
         <button
           type="button"
           disabled={busy}
@@ -123,6 +145,7 @@ export function LinkIndexPanel({ workspaceId, t }: { workspaceId: string; t?: Tr
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const [rebuildLine, setRebuildLine] = useState<string | null>(null)
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -163,6 +186,33 @@ export function LinkIndexPanel({ workspaceId, t }: { workspaceId: string; t?: Tr
     }
   }, [workspaceId, load, translate])
 
+  const rebuild = useCallback(async () => {
+    setBusy(true)
+    setError(null)
+    setRebuildLine(translate('diagnostics.rebuild-progress', { done: 0, total: 0 }))
+    try {
+      const body = await pagesRequest<{
+        progress: { pagesDone: number; pagesTotal: number }
+        summary: { changed: number; skipped: number; failed: number; rows: number }
+      }>('link-index/diagnostics', workspaceId, 'POST', { action: 'rebuild-workspace' })
+      setRebuildLine(
+        translate('diagnostics.rebuild-done', {
+          done: body.progress.pagesDone,
+          changed: body.summary.changed,
+          skipped: body.summary.skipped,
+          failed: body.summary.failed,
+          rows: body.summary.rows,
+        }),
+      )
+      await load()
+    } catch {
+      setError(translate('diagnostics.rebuild-failed'))
+      setRebuildLine(null)
+    } finally {
+      setBusy(false)
+    }
+  }, [workspaceId, load, translate])
+
   return (
     <LinkIndexPanelView
       values={values}
@@ -171,6 +221,8 @@ export function LinkIndexPanel({ workspaceId, t }: { workspaceId: string; t?: Tr
       notice={notice}
       busy={busy}
       onPrune={() => void prune()}
+      onRebuild={() => void rebuild()}
+      rebuildLine={rebuildLine}
       t={translate}
     />
   )
