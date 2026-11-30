@@ -5383,3 +5383,78 @@ export const submissionReopens = table(
   (t) => [index('submission_reopens_assignment_idx').on(t.assignmentId, t.createdAt)],
 )
 export type SubmissionReopenRow = typeof submissionReopens.$inferSelect
+
+/** The feedback for one submission version (LMS-095): picks, per-criterion notes, the total, release. */
+export const feedback = table(
+  'feedback',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    submissionId: integer('submission_id')
+      .notNull()
+      .references(() => submissions.id, { onDelete: 'cascade' }),
+    picks: text('picks', { mode: 'json' })
+      .$type<{ criterionId: string; level: string; points: number }[]>()
+      .notNull()
+      .default([]),
+    notes: text('notes', { mode: 'json' })
+      .$type<{ criterionId: string; note: string }[]>()
+      .notNull()
+      .default([]),
+    overallNote: text('overall_note').notNull().default(''),
+    total: integer('total'),
+    /** Null until the teacher releases it, which is what hides it from the learner. */
+    releasedAt: integer('released_at'),
+    releasedBy: text('released_by'),
+    readAt: integer('read_at'),
+  },
+  (t) => [uniqueIndex('feedback_submission_idx').on(t.submissionId)],
+)
+export type FeedbackRow = typeof feedback.$inferSelect
+
+/** A regrade keeps the previous total, the new one, the reason and the teacher (LMS-096). */
+export const gradeChanges = table(
+  'grade_changes',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    submissionId: integer('submission_id')
+      .notNull()
+      .references(() => submissions.id, { onDelete: 'cascade' }),
+    previousTotal: integer('previous_total').notNull(),
+    newTotal: integer('new_total').notNull(),
+    reason: text('reason').notNull(),
+    actorId: text('actor_id').notNull(),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [index('grade_changes_submission_idx').on(t.submissionId, t.createdAt)],
+)
+export type GradeChangeRow = typeof gradeChanges.$inferSelect
+
+/** One regrade request per assignment per learner (LMS-096 rule 8). */
+export const regradeRequests = table(
+  'regrade_requests',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    submissionId: integer('submission_id')
+      .notNull()
+      .references(() => submissions.id, { onDelete: 'cascade' }),
+    note: text('note').notNull().default(''),
+    state: text('state').notNull().default('open'),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [uniqueIndex('regrade_requests_submission_idx').on(t.submissionId)],
+)
+export type RegradeRequestRow = typeof regradeRequests.$inferSelect
+
+/** Every gradebook export is recorded with the teacher, the course and the row count (LMS-097). */
+export const gradebookExports = table(
+  'gradebook_exports',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    courseId: integer('course_id').notNull(),
+    actorId: text('actor_id').notNull(),
+    rowCount: integer('row_count').notNull(),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [index('gradebook_exports_course_idx').on(t.courseId, t.createdAt)],
+)
+export type GradebookExportRow = typeof gradebookExports.$inferSelect
