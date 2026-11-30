@@ -4206,6 +4206,43 @@ export const vaultImportRuns = table('vault_import_runs', {
 })
 export type VaultImportRunRow = typeof vaultImportRuns.$inferSelect
 
+/**
+ * One row per merge of a backup or sync snapshot into this device. Counts only, never row
+ * content. Device-local: it describes what happened on this device, so it is skipped by sync and
+ * never leaves it.
+ */
+export const syncMergeReports = table('sync_merge_reports', {
+  id: text('id').primaryKey(),
+  at: integer('at').notNull(),
+  /** restore-merge (file), cloud-pull or cloud-sync. */
+  source: text('source').notNull(),
+  ok: integer('ok', { mode: 'boolean' }).notNull(),
+  tablesProcessed: integer('tables_processed').notNull().default(0),
+  inserted: integer('inserted').notNull().default(0),
+  updated: integer('updated').notNull().default(0),
+  tombstoned: integer('tombstoned').notNull().default(0),
+  rescheduledCards: integer('rescheduled_cards').notNull().default(0),
+  /** The refusal or failure message when ok is false. Never row content. */
+  error: text('error'),
+})
+export type SyncMergeReportRow = typeof syncMergeReports.$inferSelect
+
+/**
+ * One row per last-write-wins decision where two devices held different content for the same
+ * record. Metadata only: the table, which side won, the differing column names (never values) and
+ * both timestamps. Device-local (sync.ts SKIP_TABLES). Pruned to the newest 500.
+ */
+export const syncMergeConflicts = table('sync_merge_conflicts', {
+  id: text('id').primaryKey(),
+  reportId: text('report_id'),
+  at: integer('at').notNull(),
+  tableName: text('table_name').notNull(),
+  winner: text('winner').notNull(),
+  columns: text('columns', { mode: 'json' }).$type<string[]>().notNull(),
+  incomingAt: text('incoming_at').notNull(),
+  localAt: text('local_at').notNull(),
+})
+export type SyncMergeConflictRow = typeof syncMergeConflicts.$inferSelect
 // ─── Automations, webhooks and API keys (lane L7, migrations 100-102) ────────
 // All of these are device-local (sync.ts SKIP_TABLES): rules and runs belong to the
 // server that runs them, and secrets and key hashes must never travel in a sync bundle.
