@@ -2,14 +2,20 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { coinTransactionReasonSchema } from '@learning-hub/core/world'
 import { initDb, setDb, type LearningHubDB } from '../src/index'
+import { revlog } from '../src/schema'
 import {
   addForestPlot,
   countForestPlots,
   getCoinBalance,
   getCoinTransactions,
   getForestPlots,
+  PURCHASABLE_CATEGORIES,
+  resolvePayableReview,
+  COIN_REASONS,
   getMarketCatalog,
+  InsufficientCoinsError,
   getUserAvatar,
   getWorldSettings,
   purchaseMarketItem,
@@ -207,6 +213,83 @@ describe('3D World & Economy Repositories', () => {
     expect(() => purchaseMarketItem('comp_dragonling', userId)).toThrow('Insufficient study coins')
   })
 
+  it('counts every plot, not just the newest 50 (spec 07/MKT-39403)', () => {
+    const userId = 'count-user-' + Math.random().toString(36).slice(2)
+    for (let i = 0; i < 55; i++) {
+      addForestPlot({
+        userId,
+        treeType: 'tree_oak',
+        growthStage: 'mature',
+        posX: i,
+        posY: 0,
+        posZ: 0,
+        durationMinutes: 25,
+      })
+    }
+    expect(getForestPlots(userId, 50)).toHaveLength(50)
+    expect(countForestPlots(userId)).toBe(55)
+  })
+
+  it('refuses a default item before any ledger row is written (spec 07/MKT-38703)', () => {
+    const userId = 'default-item-user-' + Math.random().toString(36).slice(2)
+    recordCoinTransaction({ userId, amount: 500, reason: 'welcome_bonus' })
+    const before = getCoinBalance(userId)
+    const defaults = getMarketCatalog().filter((i) => i.isDefault && i.category !== 'timer_theme')
+    expect(defaults.length).toBeGreaterThan(0)
+    for (const item of defaults) {
+      expect(() => purchaseMarketItem(item.id, userId)).toThrow('cannot be purchased')
+    }
+    expect(getCoinBalance(userId)).toBe(before)
+  })
+
+  it('every sellable catalog item has a whole price above zero and a known category', () => {
+    for (const item of getMarketCatalog()) {
+      if (item.isDefault || item.category === 'timer_theme') continue
+      expect(PURCHASABLE_CATEGORIES).toContain(item.category)
+      expect(Number.isInteger(item.priceCoins)).toBe(true)
+      expect(item.priceCoins).toBeGreaterThan(0)
+    }
+  })
+
+  it('pays a review coin only for a real, recent, unpaid review (spec 07/MKT-39201)', () => {
+    const userId = 'review-user-' + Math.random().toString(36).slice(2)
+    const now = Date.now()
+    const cardId = 9001 + Math.floor(Math.random() * 1000)
+    const base = {
+      cardId,
+      rating: 3,
+      state: 2,
+      elapsedDays: 1,
+      scheduledDays: 3,
+      timeMs: 4200,
+      reviewedAt: new Date(now).toISOString(),
+    }
+    activeDb
+      .insert(revlog)
+      .values({ id: now, ...base })
+      .run()
+    activeDb
+      .insert(revlog)
+      .values({ id: now - 3_600_000, ...base, reviewedAt: new Date(now - 3_600_000).toISOString() })
+      .run()
+
+    expect(resolvePayableReview(undefined, cardId, userId, now).ok).toBe(false)
+    expect(resolvePayableReview(now, cardId + 1, userId, now).ok).toBe(false) // wrong card
+    expect(resolvePayableReview(123, cardId, userId, now).ok).toBe(false) // no such row
+    expect(resolvePayableReview(now - 3_600_000, cardId, userId, now).ok).toBe(false) // too old
+
+    const ok = resolvePayableReview(now, cardId, userId, now)
+    expect(ok).toEqual({ ok: true, rating: 3, timeMs: 4200, referenceId: `review_${now}` })
+    recordCoinTransaction({
+      userId,
+      amount: 2,
+      reason: 'verified_review',
+      referenceId: `review_${now}`,
+    })
+    const again = resolvePayableReview(now, cardId, userId, now)
+    expect(again).toEqual({ ok: false, reason: 'That review already paid' })
+  })
+
   it('persists and updates world and timer view settings', () => {
     const userId = 'settings-user-' + Math.random().toString(36).slice(2)
     const settings = getWorldSettings(userId)
@@ -221,5 +304,64 @@ describe('3D World & Economy Repositories', () => {
     expect(updated.viewMode).toBe('third_person')
     expect(updated.timerTheme).toBe('campfire')
     expect(updated.soundscape).toBe('fire')
+  })
+
+  it('a patch changes only the keys sent (spec 07/MKT-39303 rule 7)', () => {
+    const userId = 'patch-user-' + Math.random().toString(36).slice(2)
+    const before = getWorldSettings(userId)
+    const after = updateWorldSettings(userId, { viewMode: 'third_person' })
+    expect(after.viewMode).toBe('third_person')
+    expect(after.timerTheme).toBe(before.timerTheme)
+    expect(after.integrationMode).toBe(before.integrationMode)
+    expect(after.soundscape).toBe(before.soundscape)
+    expect(after.lowPolyQuality).toBe(before.lowPolyQuality)
+    expect(updateWorldSettings(userId, {}).viewMode).toBe('third_person')
+  })
+
+  it('calm sky defaults off and saves (spec 07/MKT-39603)', () => {
+    const userId = 'calm-user-' + Math.random().toString(36).slice(2)
+    expect(getWorldSettings(userId).calmSky).toBe(false)
+    expect(updateWorldSettings(userId, { calmSky: true }).calmSky).toBe(true)
+    expect(getWorldSettings(userId).calmSky).toBe(true)
+  })
+
+  it('tree tint defaults to natural and saves (spec 07/MKT-40202)', () => {
+    const userId = 'tint-user-' + Math.random().toString(36).slice(2)
+    expect(getWorldSettings(userId).treeTint).toBe('')
+    expect(updateWorldSettings(userId, { treeTint: '#e8909c' }).treeTint).toBe('#e8909c')
+  })
+
+  it('a purchase short of coins throws the numbers as data and writes nothing (MKT-38702)', () => {
+    const userId = 'poor-user-' + Math.random().toString(36).slice(2)
+    const item = getMarketCatalog().find((c) => c.category === 'accessory' && c.priceCoins > 0)!
+    try {
+      purchaseMarketItem(item.id, userId)
+      throw new Error('should have refused')
+    } catch (err) {
+      expect(err).toBeInstanceOf(InsufficientCoinsError)
+      const e = err as InsufficientCoinsError
+      expect(e.balance).toBe(0)
+      expect(e.required).toBe(item.priceCoins)
+      expect(e.shortfall).toBe(item.priceCoins)
+    }
+    expect(getUserAvatar(userId).unlockedItems).not.toContain(item.id)
+    expect(getCoinBalance(userId)).toBe(0)
+  })
+  it('pressing buy twice charges once (MKT-38701)', () => {
+    const userId = 'twice-user-' + Math.random().toString(36).slice(2)
+    const item = getMarketCatalog().find((c) => c.category === 'accessory' && c.priceCoins > 0)!
+    recordCoinTransaction({ userId, amount: item.priceCoins * 3, reason: 'welcome_bonus' })
+    purchaseMarketItem(item.id, userId)
+    const after = getCoinBalance(userId)
+    expect(() => purchaseMarketItem(item.id, userId)).toThrow('already unlocked')
+    expect(getCoinBalance(userId)).toBe(after)
+    expect(getUserAvatar(userId).unlockedItems.filter((x) => x === item.id)).toHaveLength(1)
+  })
+
+  it('the ledger reason list matches the core schema and refuses others (MKT-39203)', () => {
+    expect([...COIN_REASONS]).toEqual([...coinTransactionReasonSchema.options])
+    expect(() => recordCoinTransaction({ amount: 1, reason: 'made_up' })).toThrow(
+      'Unknown coin reason',
+    )
   })
 })

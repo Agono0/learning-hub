@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { parseHexColor } from '@learning-hub/core/world'
+import { disposeObject3D } from './dispose-object'
 
 export interface DecorInstance {
   group: THREE.Group
@@ -85,20 +86,27 @@ export function createLowPolyDecor(
         stdMat(0x38bdf8, { roughness: 0.2, emissive: 0x0ea5e9, emissiveIntensity: 0.25 }),
       )
       water.rotation.x = -Math.PI / 2
-      water.position.y = 0.86
+      water.position.y = 0.93 // above the 0.9 stone cap, so the water is visible from above
       const postMat = stdMat(0x7b4b27)
       const roof = new THREE.Mesh(track(new THREE.ConeGeometry(1.2, 0.7, 4)), stdMat(0x991b1b))
       roof.position.y = 2.35
       roof.rotation.y = Math.PI / 4
       group.add(base, water, roof)
       for (const px of [-0.85, 0.85]) {
-        const post = new THREE.Mesh(track(new THREE.CylinderGeometry(0.08, 0.08, 1.8, 5)), postMat)
-        post.position.set(px, 1.6, 0)
+        // Posts rise from the stone cap (0.9) to the roof's base (2.0), not through the roof.
+        const post = new THREE.Mesh(track(new THREE.CylinderGeometry(0.08, 0.08, 1.1, 5)), postMat)
+        post.position.set(px, 1.45, 0)
         group.add(post)
       }
+      // A beam between the posts, a rope from it, and the bucket on the rope.
+      const beam = new THREE.Mesh(track(new THREE.CylinderGeometry(0.05, 0.05, 1.7, 5)), postMat)
+      beam.rotation.z = Math.PI / 2
+      beam.position.y = 1.95
+      const rope = new THREE.Mesh(track(new THREE.CylinderGeometry(0.015, 0.015, 0.35, 4)), postMat)
+      rope.position.y = 1.775
       const bucket = new THREE.Mesh(track(new THREE.CylinderGeometry(0.14, 0.11, 0.18, 6)), postMat)
       bucket.position.y = 1.5
-      group.add(bucket)
+      group.add(beam, rope, bucket)
       break
     }
     case 'decor_tent': {
@@ -268,6 +276,8 @@ export function createLowPolyDecor(
 
   function dispose() {
     for (const d of disposables) d.dispose()
+    // Materials (stdMat, the archway portal) are not tracked one by one: walk the group.
+    disposeObject3D(group)
   }
 
   return { group, update, dispose }

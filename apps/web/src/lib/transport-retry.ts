@@ -11,13 +11,19 @@
  * actual action) is safer than blind re-send.
  */
 import { apiGet, isTauri } from '@/lib/transport'
-import { classifyError, nextRetryMs, shouldRetry, type AppError } from '@learning-hub/core/errors'
+import {
+  RETRY_MAX_ATTEMPTS,
+  classifyError,
+  nextRetryMs,
+  shouldRetry,
+  type AppError,
+} from '@learning-hub/core/errors'
 
 /** Sleep helper (backs off between attempts; aborted if the page hides — timers throttle anyway). */
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
 export interface RetryOptions {
-  /** Max attempts override (1 = no retry). Default: core policy (2). */
+  /** Max attempts override (1 = no retry). Default: the core policy ({@link RETRY_MAX_ATTEMPTS}). */
   attempts?: number
   /** Injected for tests; defaults to wall-clock. */
   now?: () => number
@@ -30,7 +36,7 @@ export interface RetryOptions {
  * show a retry button when `canRetry`.
  */
 export async function apiGetRetry<T>(path: string, options: RetryOptions = {}): Promise<T> {
-  const maxAttempts = Math.max(1, options.attempts ?? 3)
+  const maxAttempts = Math.max(1, options.attempts ?? RETRY_MAX_ATTEMPTS)
   let lastError: unknown
   let lastAppError: AppError | null = null
 

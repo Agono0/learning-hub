@@ -112,6 +112,15 @@ export const decks = table(
     delayedFeedback: integer('delayed_feedback', { mode: 'boolean' }).notNull().default(false),
     /** Optional per-deck 21-parameter FSRS-6 weight vector; null inherits global weights. */
     fsrsWeights: text('fsrs_weights', { mode: 'json' }).$type<number[]>(),
+    /** Deck options (spec 10, migration 094). See core deck-options for each rule. */
+    maxReviewsPerDay: integer('max_reviews_per_day'),
+    newCardsIgnoreReviewCap: integer('new_cards_ignore_review_cap', {
+      mode: 'boolean',
+    }).default(false),
+    maxIntervalDays: integer('max_interval_days'),
+    newCardOrder: text('new_card_order').default('added'),
+    siblingHoldDays: integer('sibling_hold_days').default(1),
+    easyWeekdays: integer('easy_weekdays').default(0),
     createdAt: text('created_at')
       .notNull()
       .$defaultFn(() => new Date().toISOString()),
@@ -1350,6 +1359,8 @@ export const userSettings = table('user_settings', {
   remindersQuietStart: text('reminders_quiet_start').notNull().default('22:00'),
   remindersQuietEnd: text('reminders_quiet_end').notNull().default('08:00'),
   remindersDailyCap: integer('reminders_daily_cap').notNull().default(3),
+  /** Daily review target the Today review ring fills to (spec 06/DSG-40302). */
+  reviewTarget: integer('review_target').notNull().default(20),
   remindersKinds: text('reminders_kinds', { mode: 'json' })
     .$type<string[]>()
     .notNull()
@@ -2011,6 +2022,8 @@ export const userWorldSettings = table('user_world_settings', {
   integrationMode: text('integration_mode').notNull().default('dedicated'),
   soundscape: text('soundscape').notNull().default('none'),
   lowPolyQuality: text('low_poly_quality').notNull().default('high'),
+  calmSky: integer('calm_sky', { mode: 'boolean' }).notNull().default(false),
+  treeTint: text('tree_tint').notNull().default(''),
   updatedAt: text('updated_at')
     .notNull()
     .$defaultFn(() => new Date().toISOString()),
@@ -4206,6 +4219,43 @@ export const vaultImportRuns = table('vault_import_runs', {
 })
 export type VaultImportRunRow = typeof vaultImportRuns.$inferSelect
 
+/**
+ * One row per merge of a backup or sync snapshot into this device. Counts only, never row
+ * content. Device-local: it describes what happened on this device, so it is skipped by sync and
+ * never leaves it.
+ */
+export const syncMergeReports = table('sync_merge_reports', {
+  id: text('id').primaryKey(),
+  at: integer('at').notNull(),
+  /** restore-merge (file), cloud-pull or cloud-sync. */
+  source: text('source').notNull(),
+  ok: integer('ok', { mode: 'boolean' }).notNull(),
+  tablesProcessed: integer('tables_processed').notNull().default(0),
+  inserted: integer('inserted').notNull().default(0),
+  updated: integer('updated').notNull().default(0),
+  tombstoned: integer('tombstoned').notNull().default(0),
+  rescheduledCards: integer('rescheduled_cards').notNull().default(0),
+  /** The refusal or failure message when ok is false. Never row content. */
+  error: text('error'),
+})
+export type SyncMergeReportRow = typeof syncMergeReports.$inferSelect
+
+/**
+ * One row per last-write-wins decision where two devices held different content for the same
+ * record. Metadata only: the table, which side won, the differing column names (never values) and
+ * both timestamps. Device-local (sync.ts SKIP_TABLES). Pruned to the newest 500.
+ */
+export const syncMergeConflicts = table('sync_merge_conflicts', {
+  id: text('id').primaryKey(),
+  reportId: text('report_id'),
+  at: integer('at').notNull(),
+  tableName: text('table_name').notNull(),
+  winner: text('winner').notNull(),
+  columns: text('columns', { mode: 'json' }).$type<string[]>().notNull(),
+  incomingAt: text('incoming_at').notNull(),
+  localAt: text('local_at').notNull(),
+})
+export type SyncMergeConflictRow = typeof syncMergeConflicts.$inferSelect
 // ─── Automations, webhooks and API keys (lane L7, migrations 100-102) ────────
 // All of these are device-local (sync.ts SKIP_TABLES): rules and runs belong to the
 // server that runs them, and secrets and key hashes must never travel in a sync bundle.

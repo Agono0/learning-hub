@@ -42,6 +42,12 @@ import {
   type Grade,
   type SessionMode,
 } from '@learning-hub/core'
+import {
+  CARD_NEW,
+  CARD_REVIEW,
+  newCardsAllowed,
+  planReviewCap,
+} from '@learning-hub/core/deck-options/index'
 import { readJson, withRoute } from '@/lib/api'
 import { ensureEnginesLoaded } from '@/server/engine'
 import { parseCardIds } from './card-ids'
@@ -205,9 +211,66 @@ export async function GET(req: Request) {
   const sessionIds = new Set(session.map((r) => r.id))
   const sessionCards = candidateRows.filter((c) => sessionIds.has(c.id))
   // preserve buildSession ordering
-  const ordered = session
+  const orderedAll = session
     .map((r) => sessionCards.find((c) => c.id === r.id))
     .filter((c) => c !== undefined)
+
+  // Deck review cap (spec 10/96): per deck, serve at most the cap of due reviews today, most
+  // overdue first. Learning steps are never counted or blocked; unserved reviews stay due and
+  // unchanged. New cards are held at a spent cap unless the deck's toggle is on. Only normal
+  // sessions are capped: cram, course and explicit-list sessions are explicit choices (rule 8).
+  let ordered = orderedAll
+  let cappedRemainder = 0
+  if (mode === 'normal' && !course && !explicitRows && orderedAll.length > 0) {
+    const capDeckIds = [...new Set(orderedAll.map((c) => c.deckId))]
+    const capRows = await db
+      .select({
+        id: decks.id,
+        cap: decks.maxReviewsPerDay,
+        ignore: decks.newCardsIgnoreReviewCap,
+      })
+      .from(decks)
+      .where(inArray(decks.id, capDeckIds))
+    const capped = capRows.filter((d) => d.cap != null)
+    if (capped.length > 0) {
+      const tzOffset = Number(url.searchParams.get('tzOffset') ?? 0)
+      const off = Number.isFinite(tzOffset) ? Math.max(-720, Math.min(840, tzOffset)) : 0
+      const localNow = now.getTime() - off * 60_000
+      const dayStartIso = new Date(
+        Math.floor(localNow / DAY_MS) * DAY_MS + off * 60_000,
+      ).toISOString()
+      const served = await db.all<{ deck_id: number; n: number }>(sql`
+        SELECT c.deck_id AS deck_id, count(*) AS n
+        FROM revlog r JOIN cards c ON c.id = r.card_id
+        WHERE r.state = ${CARD_REVIEW}
+          AND r.reviewed_at >= ${dayStartIso}
+          AND NOT EXISTS (SELECT 1 FROM revlog_undos u WHERE u.revlog_id = r.id)
+        GROUP BY c.deck_id
+      `)
+      const servedBy = new Map(served.map((r) => [r.deck_id, Number(r.n)]))
+      const keep = new Set<number>()
+      for (const d of capped) {
+        const rows = orderedAll.filter((c) => c.deckId === d.id)
+        const plan = planReviewCap(
+          rows.map((c) => ({ id: c.id, state: c.state, due: c.due })),
+          d.cap,
+          servedBy.get(d.id) ?? 0,
+        )
+        const allowNew = newCardsAllowed(
+          { maxReviewsPerDay: d.cap, newCardsIgnoreReviewCap: d.ignore ?? false },
+          plan,
+        )
+        cappedRemainder += plan.remainder
+        for (const c of rows) {
+          if (c.state === CARD_NEW) {
+            if (allowNew) keep.add(c.id)
+          } else if (plan.serve.includes(c.id)) keep.add(c.id)
+        }
+      }
+      const cappedDecks = new Set(capped.map((d) => d.id))
+      ordered = orderedAll.filter((c) => !cappedDecks.has(c.deckId) || keep.has(c.id))
+    }
+  }
 
   // Contrastive semantic interleaving (Kornell & Bjork 2008): if card embeddings are indexed,
   // interleave to avoid concept clumping; otherwise keep weak-first buildSession order.
@@ -292,6 +355,8 @@ export async function GET(req: Request) {
     course: course ? { id: course.id, title: course.title } : null,
     retention: globalCfg.desiredRetention,
     corrections,
+    /** Due reviews held back today by deck review caps (they stay due, nothing is rewritten). */
+    cappedRemainder,
   })
 }
 
