@@ -439,6 +439,7 @@ import * as l7AdminExportContext from '../server/handlers/admin/export-context/r
 import * as l7AdminMembersExport from '../server/handlers/admin/members-export/route'
 import * as l7AdminAuditExport from '../server/handlers/admin/audit-export/route'
 import * as l7AutomationIndex from '../server/handlers/automation-index/route'
+import * as l7AutomationMessages from '../server/handlers/automation-messages/route'
 import * as l7AutomationNotices from '../server/handlers/automation-notices/route'
 import * as streakPausesRoute from '../server/handlers/streak-pauses/route'
 import * as calendarFeedsRoute from '../server/handlers/calendar-feeds/route'
@@ -699,6 +700,7 @@ add('api-keys/scopes', l7ApiKeysScopes)
 add('admin/export-context', l7AdminExportContext)
 add('automation-index', l7AutomationIndex)
 add('automation-notices', l7AutomationNotices)
+add('automation-messages', l7AutomationMessages)
 add('admin/members-export', l7AdminMembersExport)
 add('admin/audit-export', l7AdminAuditExport)
 add('pages/daily', pagesDaily)
@@ -969,3 +971,7 @@ add('calendar-feeds/refresh', calendarFeedsRefreshRoute)
 // L6: syllabus coverage pace (spec 19, PLN-120/121).
 import * as curriculumPace from '../server/handlers/curriculum/pace/route'
 add('curriculum/pace', curriculumPace)
+
+// L6: per study day focus and review totals in the learner zone (spec 19.4).
+import * as studyDays from '../server/handlers/study-days/route'
+add('study-days', studyDays)

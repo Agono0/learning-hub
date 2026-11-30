@@ -4390,6 +4390,29 @@ export const automationNotices = table(
 )
 export type AutomationNoticeRow = typeof automationNotices.$inferSelect
 
+/**
+ * An in-app message from a rule's `send_notification` step. Kept until the owner dismisses
+ * it. Title and body are the rendered text the author wrote, capped before they are stored.
+ */
+export const automationMessages = table(
+  'automation_messages',
+  {
+    id: text('id').primaryKey(),
+    ruleId: text('rule_id').notNull(),
+    workspaceId: text('workspace_id').notNull(),
+    ownerId: text('owner_id').notNull(),
+    title: text('title').notNull(),
+    body: text('body').notNull(),
+    createdAt: integer('created_at').notNull(),
+    dismissedAt: integer('dismissed_at'),
+  },
+  (t) => [
+    index('automation_messages_owner_idx').on(t.ownerId, t.dismissedAt),
+    index('automation_messages_rule_idx').on(t.ruleId, t.createdAt),
+  ],
+)
+export type AutomationMessageRow = typeof automationMessages.$inferSelect
+
 /** Pull-side event stream (WHK-005): every webhook-visible event, with a retention window. */
 export const hubEvents = table(
   'hub_events',
@@ -4633,3 +4656,30 @@ export const templateInstallUpdates = table(
   (t) => [index('template_install_updates_install_idx').on(t.installId, t.appliedAt)],
 )
 export type TemplateInstallUpdateRow = typeof templateInstallUpdates.$inferSelect
+
+/**
+ * Study days (migration 186, spec 19 file 04). One row per learner-zone study day: planned, done, reviews and
+ * what the learner did with the close-out. Syncs by the unique `day` key, last write wins on `updatedAt`.
+ */
+export const studyDays = table(
+  'study_days',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    day: text('day').notNull(),
+    plannedMinutes: integer('planned_minutes').notNull().default(0),
+    doneMinutes: integer('done_minutes').notNull().default(0),
+    reviewsDone: integer('reviews_done').notNull().default(0),
+    closeStatus: text('close_status'), // 'closed' | 'skipped' | null
+    closePrompt: text('close_prompt'),
+    closeAnswer: text('close_answer'),
+    closedAt: text('closed_at'),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    updatedAt: text('updated_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [uniqueIndex('study_days_day_uq').on(t.day)],
+)
+export type StudyDayRow = typeof studyDays.$inferSelect

@@ -31,6 +31,8 @@ import {
 } from '@/components/StudyPlannerMatrix'
 import type { DailyTarget } from '@learning-hub/core'
 import { DailyTargetCard } from '@/components/planner/DailyTargetCard'
+import { CloseOutCard } from '@/components/planner/CloseOutCard'
+import { CatchUpCard } from '@/components/planner/CatchUpCard'
 import { ExamPaceLines, type CoursePaceView } from '@/components/planner/ExamPaceLines'
 import { CalendarSubscriptions } from '@/components/CalendarSubscriptions'
 import { TaskPlannerBoard } from '@/components/tasks/TaskPlannerBoard'
@@ -131,6 +133,14 @@ export default function PlannerPage() {
           </p>
         </ClayIn>
       )}
+
+      <CloseOutCard />
+
+      <CatchUpCard
+        blocks={data?.savedPlan?.blocks}
+        weeklyMinutes={data?.savedWeeklyMinutes}
+        restDay={data?.savedRestDay}
+      />
 
       <DailyTargetCard target={data?.todayTarget} />
 
