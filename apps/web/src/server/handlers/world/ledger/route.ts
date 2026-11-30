@@ -1,16 +1,44 @@
 /**
- * /api/world/ledger — the learner's full signed coin history, oldest first,
- * with a chain-verification result, so the history can be checked and kept
- * outside the app. ECO-309: the ledger previously had no export path.
+ * /api/world/ledger — the learner's signed coin history.
+ *
+ * Two read modes:
+ * - no query params: the full export — every row, oldest first (the order the
+ *   chain signs in), with a chain-verification result (ECO-309).
+ * - `limit` / `offset`: one page of the transaction list, newest first, with
+ *   `hasMore` for a load-more pager (ECO-309 paging; the coins page).
  */
+import { z } from 'zod'
 import { getCoinTransactions } from '@learning-hub/db'
 import { verifyLedgerChain } from '@learning-hub/core'
-import { withRoute } from '@/lib/api'
+import { readQuery, withRoute } from '@/lib/api'
 
 // getCoinTransactions caps its limit at the repository's MAX_ROW_LIMIT (10 000).
 const EXPORT_LIMIT = 10_000
+const MAX_PAGE_SIZE = 100
 
-export const GET = withRoute(async () => {
+const ledgerQuerySchema = z.object({
+  limit: z.coerce.number().int().min(1).max(MAX_PAGE_SIZE).optional(),
+  offset: z.coerce.number().int().min(0).optional(),
+})
+
+export const GET = withRoute(async (req: Request) => {
+  const { limit, offset } = readQuery(req, ledgerQuerySchema)
+
+  if (limit !== undefined || offset !== undefined) {
+    const pageSize = limit ?? 20
+    const pageOffset = offset ?? 0
+    // One extra row decides whether a further page exists (no COUNT needed).
+    const rows = getCoinTransactions('default', pageSize + 1, pageOffset)
+    const hasMore = rows.length > pageSize
+    return Response.json({
+      ok: true,
+      count: Math.min(rows.length, pageSize),
+      offset: pageOffset,
+      hasMore,
+      transactions: rows.slice(0, pageSize),
+    })
+  }
+
   // The repository returns newest first; the export and the chain check want
   // chronological order, since each row signs the previous row.
   const transactions = getCoinTransactions('default', EXPORT_LIMIT).reverse()
