@@ -22,7 +22,9 @@ export const debateTurnSchema = z.object({
   id: z.string().min(1),
   speaker: z.enum(['thesis_agent', 'antithesis_agent', 'human_judge']),
   speakerName: z.string(),
-  argumentText: z.string().min(1),
+  // Trimmed like the request path's topic and role fields (DIA-506): a turn of
+  // spaces only is no longer accepted.
+  argumentText: z.string().trim().min(1),
   fallaciesFlagged: z.array(logicalFallacySchema).default([]),
   timestamp: z.string(),
 })
