@@ -114,13 +114,13 @@ export const decks = table(
     fsrsWeights: text('fsrs_weights', { mode: 'json' }).$type<number[]>(),
     /** Deck options (spec 10, migration 094). See core deck-options for each rule. */
     maxReviewsPerDay: integer('max_reviews_per_day'),
-    newCardsIgnoreReviewCap: integer('new_cards_ignore_review_cap', { mode: 'boolean' })
-      .notNull()
-      .default(false),
+    newCardsIgnoreReviewCap: integer('new_cards_ignore_review_cap', {
+      mode: 'boolean',
+    }).default(false),
     maxIntervalDays: integer('max_interval_days'),
-    newCardOrder: text('new_card_order').notNull().default('added'),
-    siblingHoldDays: integer('sibling_hold_days').notNull().default(1),
-    easyWeekdays: integer('easy_weekdays').notNull().default(0),
+    newCardOrder: text('new_card_order').default('added'),
+    siblingHoldDays: integer('sibling_hold_days').default(1),
+    easyWeekdays: integer('easy_weekdays').default(0),
     createdAt: text('created_at')
       .notNull()
       .$defaultFn(() => new Date().toISOString()),
