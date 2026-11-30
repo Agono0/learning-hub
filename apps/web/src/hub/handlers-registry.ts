@@ -330,6 +330,8 @@ import * as curriculumMarks from '../server/handlers/curriculum/marks/route'
 import * as curriculumModeration from '../server/handlers/curriculum/moderation/route'
 import * as curriculumResult from '../server/handlers/curriculum/result/route'
 import * as curriculumGradebook from '../server/handlers/curriculum/gradebook/route'
+import * as curriculumExtensions from '../server/handlers/curriculum/extensions/route'
+import * as curriculumAccommodations from '../server/handlers/curriculum/accommodations/route'
 import * as curriculumEnrolments from '../server/handlers/curriculum/enrolments/route'
 import * as curriculumCourses from '../server/handlers/curriculum/courses/route'
 import * as curriculumCourseId from '../server/handlers/curriculum/courses/[id]/route'
@@ -812,6 +814,8 @@ add('curriculum/marks', curriculumMarks)
 add('curriculum/moderation', curriculumModeration)
 add('curriculum/result', curriculumResult)
 add('curriculum/gradebook', curriculumGradebook)
+add('curriculum/extensions', curriculumExtensions)
+add('curriculum/accommodations', curriculumAccommodations)
 add('curriculum/courses', curriculumCourses)
 add('curriculum/courses/[id]', curriculumCourseId)
 add('curriculum/courses/[id]/export', curriculumCourseExport)

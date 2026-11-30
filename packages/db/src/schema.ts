@@ -390,6 +390,8 @@ export const courses = table(
       .$type<'open' | 'invite' | 'approval'>()
       .notNull()
       .default('open'),
+    /** The course's own end date, named when an extension would pass it (LMS-168 rule 7). */
+    endsAt: integer('ends_at'),
     /** A course is listed and enrolable only once published; null means draft. */
     publishedAt: integer('published_at'),
     /** Archived after enrolment: progress stays readable, new lessons do not open. */
@@ -5394,6 +5396,12 @@ export const extensions = table(
     newDueAt: integer('new_due_at').notNull(),
     grantedBy: text('granted_by').notNull(),
     createdAt: integer('created_at').notNull(),
+    /** The reason code the extension states (LMS-168 rule 2); null on rows granted before it. */
+    reasonCode: text('reason_code'),
+    /** Internal note, kept to the course owner. */
+    note: text('note').notNull().default(''),
+    /** Withdrawing restores the course due time and keeps the record (LMS-168 rule 5). */
+    withdrawnAt: integer('withdrawn_at'),
   },
   (t) => [uniqueIndex('extensions_assignment_user_idx').on(t.assignmentId, t.userId)],
 )
@@ -5685,3 +5693,65 @@ export const gradeHistory = table(
   (t) => [index('grade_history_course_idx').on(t.courseId, t.at)],
 )
 export type GradeHistoryRow = typeof gradeHistory.$inferSelect
+
+/** Extra time on every timed assessment in one course for one learner (LMS-169). */
+export const accommodations = table(
+  'accommodations',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    courseId: integer('course_id')
+      .notNull()
+      .references(() => courses.id, { onDelete: 'cascade' }),
+    userId: text('user_id').notNull(),
+    /** percent adds to the base; minutes adds a stated number of minutes. */
+    kind: text('kind').$type<'percent' | 'minutes'>().notNull(),
+    factorValue: integer('factor_value').notNull(),
+    reasonCode: text('reason_code').notNull(),
+    note: text('note').notNull().default(''),
+    grantedBy: text('granted_by').notNull(),
+    grantedAt: integer('granted_at').notNull(),
+    withdrawnAt: integer('withdrawn_at'),
+    /** The learner may hide their own line; hiding changes nothing else (LMS-170 rule 7). */
+    hiddenByLearner: integer('hidden_by_learner', { mode: 'boolean' }).notNull().default(false),
+  },
+  (t) => [index('accommodations_course_idx').on(t.courseId, t.userId)],
+)
+export type AccommodationRow = typeof accommodations.$inferSelect
+
+/** The term review of live extensions and accommodations (LMS-174), append-only. */
+export const accommodationReviews = table(
+  'accommodation_reviews',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    termStart: integer('term_start').notNull(),
+    termEnd: integer('term_end').notNull(),
+    itemKind: text('item_kind').$type<'extension' | 'accommodation' | 'request'>().notNull(),
+    itemId: integer('item_id').notNull(),
+    /** null until the reviewer decides, so an unreviewed item is listed rather than expired. */
+    decision: text('decision').$type<'keep' | 'end'>(),
+    reviewerId: text('reviewer_id'),
+    decidedAt: integer('decided_at'),
+  },
+  (t) => [uniqueIndex('accommodation_reviews_item_idx').on(t.termStart, t.itemKind, t.itemId)],
+)
+export type AccommodationReviewRow = typeof accommodationReviews.$inferSelect
+
+/** A timed run with the limit it started with, so a resume never re-reads the accommodation (LMS-173). */
+export const attemptRuns = table(
+  'attempt_runs',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    attemptId: text('attempt_id').notNull(),
+    userId: text('user_id').notNull(),
+    startedAt: integer('started_at').notNull(),
+    limitSeconds: integer('limit_seconds').notNull(),
+    state: text('state').$type<'running' | 'submitted' | 'interrupted'>().notNull(),
+    interruptedAt: integer('interrupted_at'),
+    /** When the run ended, so a duration statistic is a real duration and not a limit. */
+    endedAt: integer('ended_at'),
+    /** Statistics only: an accommodated run is left out of duration averages. */
+    accommodated: integer('accommodated', { mode: 'boolean' }).notNull().default(false),
+  },
+  (t) => [index('attempt_runs_attempt_idx').on(t.attemptId)],
+)
+export type AttemptRunRow = typeof attemptRuns.$inferSelect

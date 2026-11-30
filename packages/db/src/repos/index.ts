@@ -153,3 +153,5 @@ export { exportRoster, exportAuditLog, listAuditExports, listExportContext } fro
 export * as automationHealthRepo from './automation-health'
 export * from './result'
 export * from './gradebook'
+export * from './extensions'
+export * from './accommodations'
