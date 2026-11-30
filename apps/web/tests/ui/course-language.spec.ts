@@ -14,7 +14,14 @@ import { expect, test, type Page } from '@playwright/test'
 const shotDir = 'test-results/shots/course-language'
 mkdirSync(shotDir, { recursive: true })
 
-const courseDoc = (slug: string, title: string, language?: string) => ({
+const arabicBody = 'استخدم JavaScript لكتابة الدالة، ثم اطبع الناتج.'
+
+const courseDoc = (
+  slug: string,
+  title: string,
+  language?: string,
+  body = 'One paragraph of theory.',
+) => ({
   lhcf: 1,
   slug,
   title,
@@ -35,7 +42,7 @@ const courseDoc = (slug: string, title: string, language?: string) => ({
           type: 'concept',
           estMinutes: 10,
           summary: 'A short summary.',
-          theory: [{ heading: 'The idea', body: 'One paragraph of theory.' }],
+          theory: [{ heading: 'The idea', body }],
           exercises: [],
         },
       ],
@@ -178,5 +185,43 @@ test.describe('filtering the catalogue by language', () => {
     const kept = before.filter((title) => after.includes(title))
     expect(after).toEqual(kept)
     await page.screenshot({ path: `${shotDir}/en-desktop-catalogue-filter.png`, fullPage: true })
+  })
+})
+
+test.describe('a lesson written in another language than the interface', () => {
+  test('takes its direction from its own script, keeps the author text, and leaves the labels English', async ({
+    page,
+  }) => {
+    await importCourse(page, courseDoc('ui-lang-lesson-ar', 'درس عربي', 'ar', arabicBody))
+    const courseId = await courseIdBySlug(page, 'ui-lang-lesson-ar')
+    expect(courseId).not.toBeNull()
+    expect((await publish(page, courseId!)).ok()).toBeTruthy()
+
+    const overview = await page.request.get(`/api/curriculum/courses/${courseId}`)
+    const body = (await overview.json()) as {
+      modules: { lessons: { id: number }[] }[]
+    }
+    const lessonId = body.modules[0]?.lessons[0]?.id
+    expect(lessonId).toBeDefined()
+
+    await page.addInitScript(() => {
+      window.localStorage.setItem('language.locale', JSON.stringify('en'))
+      window.localStorage.setItem('lh-onboarding-dismissed', '1')
+    })
+    await page.goto(`/courses/lesson?id=${lessonId}`)
+    const theory = page.getByTestId('theory-body').first()
+    await expect(theory).toBeVisible({ timeout: 60_000 })
+    await expect(theory).toHaveAttribute('dir', 'rtl')
+    // The author's text is rendered as written, including the Latin run inside it.
+    await expect(theory).toContainText(arabicBody)
+    // The interface around it stays English and left to right.
+    await expect(page.locator('html')).toHaveAttribute('dir', 'ltr')
+    await expect(page.getByRole('heading', { name: 'The idea' })).toBeVisible()
+    // The declared course language is what `lang` carries; nothing is inferred from direction.
+    await expect(theory).toHaveAttribute('lang', 'ar')
+    await page.setViewportSize({ width: 1280, height: 900 })
+    await page.screenshot({ path: `${shotDir}/en-desktop-lesson-arabic.png`, fullPage: true })
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.screenshot({ path: `${shotDir}/en-phone-lesson-arabic.png`, fullPage: true })
   })
 })

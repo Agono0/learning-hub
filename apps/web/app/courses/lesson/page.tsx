@@ -366,10 +366,14 @@ function Lesson() {
         <ClayIn key={i} as="section" className="space-y-2" delayS={staggerDelay(1 + i)}>
           {section.heading && (
             <h2 className="text-lg font-semibold">
-              <ContentText text={section.heading} testId="theory-heading" />
+              <ContentText
+                text={section.heading}
+                courseLanguage={course.language}
+                testId="theory-heading"
+              />
             </h2>
           )}
-          <ContentBlock text={section.body} testId="theory-body">
+          <ContentBlock text={section.body} courseLanguage={course.language} testId="theory-body">
             <Markdown>{section.body}</Markdown>
           </ContentBlock>
         </ClayIn>
