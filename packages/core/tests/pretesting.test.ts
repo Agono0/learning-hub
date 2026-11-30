@@ -326,3 +326,21 @@ describe('FSRS candidate selection', () => {
     expect(picked).toHaveLength(10)
   })
 })
+
+describe('Arabic pretests', () => {
+  it('relatedness reads Arabic keywords instead of returning the neutral 0.5', () => {
+    const target = 'التمثيل الضوئي يحول ضوء الشمس إلى طاقة كيميائية'
+    expect(
+      pretestRelatedness('ما العملية التي تحول ضوء الشمس إلى طاقة كيميائية؟', target),
+    ).toBeGreaterThan(0.5)
+    expect(pretestRelatedness('كم عدد أيام الأسبوع في التقويم الميلادي؟', target)).toBeLessThan(0.5)
+  })
+  it('grades a guess despite diacritics and alef variants', () => {
+    expect(gradeGuess('أُسْتَاذ', 'استاذ')).toBe(true)
+    expect(gradeGuess('مدرسة', 'مستشفى')).toBe(false)
+  })
+  it('English behavior is unchanged', () => {
+    expect(gradeGuess('The Hippocampus', 'hippocampus')).toBe(true)
+    expect(pretestRelatedness('what is consolidation of memory', 'memory consolidation')).toBe(1)
+  })
+})

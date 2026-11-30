@@ -15,6 +15,31 @@ import {
 } from '../src/interactivity/element-interactivity-engine'
 
 describe('Cognitive Load & Element Interactivity Engine', () => {
+  it('counts a pair linked both ways once and stays fast on a fully linked suite', () => {
+    const base = CALIBRATED_INTERACTIVITY_SUITES.raft_consensus_protocol
+    const mk = (n: number) =>
+      Array.from({ length: n }, (_, i) => ({ ...base.elements[0], id: `e${i}` }))
+    const edge = (a: string, b: string) => ({
+      ...base.edges[0],
+      sourceElementId: a,
+      targetElementId: b,
+    })
+    const two = analyzeElementInteractivity(
+      { ...base, elements: mk(2), edges: [edge('e0', 'e1'), edge('e1', 'e0')] },
+      1.0,
+    )
+    expect(two.couplingDensity).toBeLessThanOrEqual(1)
+
+    const n = 12
+    const els = mk(n)
+    const edges = els.flatMap((a) => els.filter((b) => b.id !== a.id).map((b) => edge(a.id, b.id)))
+    const t0 = Date.now()
+    const full = analyzeElementInteractivity({ ...base, elements: els, edges }, 1.0)
+    expect(Date.now() - t0).toBeLessThan(2000)
+    expect(full.couplingDensity).toBe(1)
+    expect(full.maxTransitiveDepth).toBeLessThanOrEqual(n)
+  })
+
   it('analyzes topological interactivity and proves novice cognitive overload vs expert schema chunking', () => {
     const suite = CALIBRATED_INTERACTIVITY_SUITES.raft_consensus_protocol
     const analysis = analyzeElementInteractivity(suite, 1.0)

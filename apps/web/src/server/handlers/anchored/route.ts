@@ -45,9 +45,10 @@ export const GET = withRoute(async () => {
 
 export const POST = withRoute(async (req) => {
   const body = await readJson(req, AnchoredActionSchema)
-  const macroCase =
-    CANONICAL_MACROCONTEXT_CASES.find((c) => c.id === body.caseId) ??
-    CANONICAL_MACROCONTEXT_CASES[0]!
+  const macroCase = CANONICAL_MACROCONTEXT_CASES.find((c) => c.id === body.caseId)
+  if (!macroCase) {
+    return Response.json({ error: `Unknown anchored case: ${body.caseId}` }, { status: 404 })
+  }
 
   if (body.action === 'simulate_sensitivity') {
     const simulation = simulateAnchoredSensitivity(macroCase, body.parameterId, body.variedValue)
@@ -57,6 +58,22 @@ export const POST = withRoute(async (req) => {
       caseId: macroCase.id,
       simulation,
     })
+  }
+
+  const hasAnswer =
+    body.submission !== undefined ||
+    body.extractedDataValues !== undefined ||
+    body.subGoalSequence !== undefined ||
+    body.calculatedSubGoalOutputs !== undefined ||
+    body.finalDecisionChoice !== undefined ||
+    body.decisionJustification !== undefined
+  // An evaluation needs the learner's own answer. Only the deck export may fall back to the
+  // case's model answer, because it studies the case rather than grading anyone.
+  if (body.action === 'evaluate_solution' && !hasAnswer) {
+    return Response.json(
+      { error: 'submission is required: send submission or the answer fields to evaluate' },
+      { status: 400 },
+    )
   }
 
   // Construct submission from nested object or top-level payload fields
@@ -84,7 +101,7 @@ export const POST = withRoute(async (req) => {
 
   if (body.action === 'generate_deck') {
     const deck = generateAnchoredFSRSDeck(macroCase, evaluation)
-    return Response.json(deck)
+    return Response.json({ success: true, action: body.action, ...deck })
   }
 
   // Default: evaluate_solution

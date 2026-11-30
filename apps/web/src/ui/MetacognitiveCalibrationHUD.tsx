@@ -57,6 +57,8 @@ export function MetacognitiveCalibrationHUD({
 
   const getStatusBadge = () => {
     switch (status) {
+      case 'no_evidence':
+        return <Badge tone="neutral">Not enough data yet</Badge>
       case 'expertly_calibrated':
         return <Badge tone="success">Expertly Calibrated</Badge>
       case 'mild_overconfidence':

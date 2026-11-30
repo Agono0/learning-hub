@@ -119,6 +119,7 @@ export interface MetacognitiveCalibrationProfile {
   hypercorrectionCount: number
   metacognitiveCalibrationIndex: number // 0 to 100 composite calibration quality
   status:
+    | 'no_evidence'
     | 'expertly_calibrated'
     | 'severe_fluency_illusion'
     | 'mild_overconfidence'
@@ -296,8 +297,9 @@ export function evaluateMetacognitiveCalibrationProfile(
       calibrationBins: [],
       hypercorrectionOpportunityRate: 0,
       hypercorrectionCount: 0,
-      metacognitiveCalibrationIndex: 100,
-      status: 'expertly_calibrated',
+      // No trials is no evidence, not the best label: an unseen learner must not read as expert.
+      metacognitiveCalibrationIndex: 0,
+      status: 'no_evidence',
       dominantCognitiveIllusion: null,
       recommendations: [
         'Complete epistemic calibration trials to profile metacognitive monitoring.',

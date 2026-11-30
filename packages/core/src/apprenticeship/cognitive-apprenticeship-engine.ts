@@ -219,7 +219,12 @@ export class CognitiveApprenticeshipSession {
   private currentStage: ApprenticeshipStage = 'modeling'
   private observedTraceIds: Set<string> = new Set()
   private extractedPrincipleIds: Set<string> = new Set()
-  private articulationScores: number[] = []
+  /** One score per prompt: a retry replaces the earlier answer, so attempts are not counted as prompts. */
+  private articulationByPrompt = new Map<string, number>()
+
+  private get articulationScores(): number[] {
+    return [...this.articulationByPrompt.values()]
+  }
   private completedReflectionIds: Set<string> = new Set()
 
   constructor(suiteId: string) {
@@ -259,7 +264,7 @@ export class CognitiveApprenticeshipSession {
     if (!option) throw new Error(`Option ${optionId} not found in prompt ${promptId}`)
 
     const score = option.tacitAlignmentScore
-    this.articulationScores.push(score)
+    this.articulationByPrompt.set(promptId, score)
 
     let newlyUnlockedPrinciple: TacitPrinciple | undefined
 
