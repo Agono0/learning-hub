@@ -4324,3 +4324,59 @@ export const guildWaitlist = table(
   },
   (t) => [primaryKey({ columns: [t.guildId, t.alias] })],
 )
+
+/** Study buddies (SOC-1001 to 1004). No card text, grade or note column exists here. */
+export const buddyPairings = table(
+  'buddy_pairings',
+  {
+    id: text('id').primaryKey(),
+    courseId: text('course_id').notNull(),
+    inviter: text('inviter').notNull(),
+    invitee: text('invitee').notNull(),
+    state: text('state').$type<'invited' | 'active' | 'ended'>().notNull().default('invited'),
+    lastActiveAt: integer('last_active_at').notNull(),
+    endedBy: text('ended_by'),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [
+    index('buddy_pairings_invitee_idx').on(t.invitee, t.state),
+    index('buddy_pairings_inviter_idx').on(t.inviter, t.state),
+  ],
+)
+
+export const buddyShare = table(
+  'buddy_share',
+  {
+    pairingId: text('pairing_id')
+      .notNull()
+      .references(() => buddyPairings.id, { onDelete: 'cascade' }),
+    alias: text('alias').notNull(),
+    courseName: integer('course_name', { mode: 'boolean' }).notNull().default(true),
+    daysStudied: integer('days_studied', { mode: 'boolean' }).notNull().default(true),
+    itemsDone: integer('items_done', { mode: 'boolean' }).notNull().default(true),
+    streak: integer('streak', { mode: 'boolean' }).notNull().default(true),
+  },
+  (t) => [primaryKey({ columns: [t.pairingId, t.alias] })],
+)
+
+export const buddyPeerChecks = table(
+  'buddy_peer_checks',
+  {
+    id: text('id').primaryKey(),
+    pairingId: text('pairing_id')
+      .notNull()
+      .references(() => buddyPairings.id, { onDelete: 'cascade' }),
+    sender: text('sender').notNull(),
+    body: text('body').notNull(),
+    createdAt: integer('created_at').notNull(),
+    verdict: text('verdict').$type<
+      'looks_right' | 'missing_something' | 'unclear' | 'cannot_tell'
+    >(),
+    comment: text('comment'),
+    closedAt: integer('closed_at'),
+  },
+  (t) => [index('buddy_checks_pairing_idx').on(t.pairingId, t.closedAt)],
+)
+
+export type BuddyPairingRow = typeof buddyPairings.$inferSelect
+export type BuddyPeerCheckRow = typeof buddyPeerChecks.$inferSelect
