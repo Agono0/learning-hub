@@ -38,7 +38,7 @@ const MATURITY_CONFIG: Record<
   },
   feedback_aware: {
     label: 'Feedback Aware (Tier 2)',
-    tone: 'bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/30',
+    tone: 'bg-amber-500/10 text-status-warning-text dark:text-amber-400 border-amber-500/30',
     description:
       'Recognizes closed circular causal loops and assigns polarities, but fails to anticipate physical/informational delays and predicts monotonic settling.',
   },

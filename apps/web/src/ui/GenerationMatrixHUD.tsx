@@ -69,7 +69,7 @@ export function GenerationMatrixHUD({
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-100 pb-4 dark:border-(--hub-border)">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-500/10 text-ac-text dark:text-indigo-400">
               <Brain className="h-4 w-4" />
             </span>
             <h3 className="font-semibold text-neutral-900 dark:text-neutral-100">
@@ -179,7 +179,7 @@ export function GenerationMatrixHUD({
                 <button
                   type="button"
                   onClick={handleResetTokens}
-                  className="flex items-center gap-1 text-tertiary hover:text-indigo-600 dark:hover:text-indigo-400"
+                  className="flex items-center gap-1 text-tertiary hover:text-ac-text dark:hover:text-indigo-400"
                 >
                   <RotateCcw className="h-3 w-3" />
                   <span>Reset</span>
@@ -202,7 +202,7 @@ export function GenerationMatrixHUD({
                       'rounded-lg border px-2.5 py-1 text-xs font-medium transition-all',
                       isExhausted
                         ? 'border-neutral-200 bg-neutral-100 text-faint opacity-40 dark:border-neutral-800 dark:bg-neutral-900'
-                        : 'border-indigo-300 bg-white text-indigo-700 shadow-2xs hover:border-indigo-500 hover:bg-indigo-50 dark:border-indigo-800 dark:bg-(--hub-panel) dark:text-indigo-300 dark:hover:bg-indigo-950/40',
+                        : 'border-indigo-300 bg-white text-ac-text shadow-2xs hover:border-indigo-500 hover:bg-indigo-50 dark:border-indigo-800 dark:bg-(--hub-panel) dark:text-indigo-300 dark:hover:bg-indigo-950/40',
                     )}
                   >
                     {token}

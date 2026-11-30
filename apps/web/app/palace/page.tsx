@@ -220,7 +220,7 @@ export default function MemoryPalacePage() {
             {(list.data?.palaces ?? []).map((p) => (
               <div
                 key={p.palace.id}
-                className={`group flex items-center gap-1 rounded-lg px-2 py-1.5 text-sm ${activeId === p.palace.id ? 'bg-indigo-600/10 text-indigo-600 dark:text-indigo-300' : 'text-neutral-600 hover:bg-neutral-100 dark:text-secondary dark:hover:bg-(--hub-panel-2)'}`}
+                className={`group flex items-center gap-1 rounded-lg px-2 py-1.5 text-sm ${activeId === p.palace.id ? 'bg-indigo-600/10 text-ac-text dark:text-indigo-300' : 'text-neutral-600 hover:bg-neutral-100 dark:text-secondary dark:hover:bg-(--hub-panel-2)'}`}
               >
                 <button
                   className="min-w-0 flex-1 truncate text-left [@media(pointer:coarse)]:min-h-11"

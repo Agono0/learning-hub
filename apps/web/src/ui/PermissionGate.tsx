@@ -58,7 +58,7 @@ export function PermissionGate({
   return (
     <div
       role="status"
-      className="flex flex-col gap-2 rounded-lg bg-amber-500/10 px-3 py-2 text-sm text-amber-700 sm:flex-row sm:items-center dark:text-status-warning-text"
+      className="flex flex-col gap-2 rounded-lg bg-amber-500/10 px-3 py-2 text-sm text-status-warning-text sm:flex-row sm:items-center dark:text-status-warning-text"
     >
       <ShieldOff className="h-4 w-4 shrink-0" aria-hidden />
       <div className="min-w-0 flex-1">

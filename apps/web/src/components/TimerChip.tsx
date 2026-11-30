@@ -32,7 +32,7 @@ export function TimerChip() {
         <Pause className="h-3.5 w-3.5 text-amber-600 dark:text-status-warning-text" aria-hidden />
       ) : (
         <Timer
-          className={`h-3.5 w-3.5 ${state.phase === 'breaking' ? 'text-emerald-600 dark:text-status-success-text' : 'text-indigo-600 dark:text-indigo-300'}`}
+          className={`h-3.5 w-3.5 ${state.phase === 'breaking' ? 'text-emerald-600 dark:text-status-success-text' : 'text-ac-text dark:text-indigo-300'}`}
           aria-hidden
         />
       )}

@@ -224,7 +224,7 @@
   --n-600-ink: color-mix(in oklab, var(--tint) 64%, black 28%);
   /* Empty heat cell: a light well in light mode (dark mode overrides below). */
   --heat-0: color-mix(in oklab, var(--tint) 15%, white);
-  --n-700: color-mix(in oklab, var(--tint) 52%, black 22%);
+  --n-700: color-mix(in oklab, var(--tint) 52%, black 40%);
   --n-800: color-mix(in oklab, var(--tint) 40%, black 38%);
   --n-900: color-mix(in oklab, var(--tint) 30%, black 52%);
   --n-950: color-mix(in oklab, var(--tint) 18%, black 72%);
@@ -236,14 +236,14 @@
   --text-strong: var(--n-900);
   --text-body: var(--n-800);
   --text-secondary: color-mix(in oklab, var(--n-700) 88%, black 12%);
-  --text-tertiary: color-mix(in oklab, var(--n-600) 76%, black 24%);
-  --text-faint: color-mix(in oklab, var(--n-600) 70%, black 30%);
+  --text-tertiary: color-mix(in oklab, var(--n-600) 66%, black 34%);
+  --text-faint: color-mix(in oklab, var(--n-600) 60%, black 40%);
 
   /* Accent/status text — LIGHT steps (600/700-level so they pass on white).
      --ac-text mixes a little black into the palette accent so every palette
      clears 4.5:1 on the tinted --n-50 page background. */
-  --ac-text: color-mix(in oklab, var(--ac-strong) 88%, black 12%);
-  --status-success-text: #047857; /* emerald-700 */
+  --ac-text: color-mix(in oklab, var(--ac-strong) 80%, black 20%);
+  --status-success-text: #065f46; /* emerald-800: AA on the emerald/15 badge tint */
   --status-warning-text: #92400e; /* amber-800 */
   --status-info-text: #0369a1; /* sky-700 */
   /* 500-level equivalents: darker in light (AA as text + 3:1 as fills), the
@@ -445,7 +445,7 @@
   --n-600-ink: color-mix(in oklab, var(--tint) 64%, black 28%);
   /* Empty heat cell: a light well in light mode (dark mode overrides below). */
   --heat-0: color-mix(in oklab, var(--tint) 15%, white);
-  --n-700: color-mix(in oklab, var(--tint) 52%, black 22%);
+  --n-700: color-mix(in oklab, var(--tint) 52%, black 40%);
   --n-800: color-mix(in oklab, var(--tint) 40%, black 38%);
   --n-900: color-mix(in oklab, var(--tint) 30%, black 52%);
   --n-950: color-mix(in oklab, var(--tint) 18%, black 72%);
@@ -457,14 +457,14 @@
   --text-strong: var(--n-900);
   --text-body: var(--n-800);
   --text-secondary: color-mix(in oklab, var(--n-700) 88%, black 12%);
-  --text-tertiary: color-mix(in oklab, var(--n-600) 76%, black 24%);
-  --text-faint: color-mix(in oklab, var(--n-600) 70%, black 30%);
+  --text-tertiary: color-mix(in oklab, var(--n-600) 66%, black 34%);
+  --text-faint: color-mix(in oklab, var(--n-600) 60%, black 40%);
 
   /* Accent/status text — LIGHT steps (600/700-level so they pass on white).
      --ac-text mixes a little black into the palette accent so every palette
      clears 4.5:1 on the tinted --n-50 page background. */
-  --ac-text: color-mix(in oklab, var(--ac-strong) 88%, black 12%);
-  --status-success-text: #047857; /* emerald-700 */
+  --ac-text: color-mix(in oklab, var(--ac-strong) 80%, black 20%);
+  --status-success-text: #065f46; /* emerald-800: AA on the emerald/15 badge tint */
   --status-warning-text: #92400e; /* amber-800 */
   --status-info-text: #0369a1; /* sky-700 */
   /* 500-level equivalents: darker in light (AA as text + 3:1 as fills), the

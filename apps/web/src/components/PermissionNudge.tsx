@@ -64,7 +64,7 @@ export function PermissionNudge() {
       aria-label="Permission suggestion"
       className="panel mx-4 mb-3 mt-1 flex flex-col gap-2 px-3 py-3 text-sm sm:flex-row sm:items-center"
     >
-      <BellRing className="h-5 w-5 shrink-0 text-indigo-600 dark:text-indigo-300" aria-hidden />
+      <BellRing className="h-5 w-5 shrink-0 text-ac-text dark:text-indigo-300" aria-hidden />
       <div className="min-w-0 flex-1">
         <p className="font-medium">
           {def.title} — {def.summary}

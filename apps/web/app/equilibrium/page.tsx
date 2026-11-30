@@ -58,7 +58,7 @@ export default function EquilibriumPage() {
         </div>
 
         <div className="rounded-xl border border-(--glass-border) bg-(--hub-panel-2) p-4">
-          <div className="flex items-center gap-2 font-bold text-xs text-hub-accent uppercase tracking-wider">
+          <div className="flex items-center gap-2 font-bold text-xs text-ac-text uppercase tracking-wider">
             <Brain className="h-4 w-4" />
             <span>Triad Conflict Resolution</span>
           </div>

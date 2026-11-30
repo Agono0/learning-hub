@@ -151,7 +151,7 @@ export default function PhysiologyPage() {
           onClick={() => setActiveView('circadian')}
           className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition-colors [@media(pointer:coarse)]:min-h-11 ${
             activeView === 'circadian'
-              ? 'bg-hub-accent/10 text-hub-accent ring-2 ring-(--ac-strong)'
+              ? 'bg-hub-accent/10 text-ac-text ring-2 ring-(--ac-strong)'
               : 'text-tertiary hover:bg-hub-accent/5 hover:text-body'
           }`}
         >
@@ -164,7 +164,7 @@ export default function PhysiologyPage() {
           onClick={() => setActiveView('coherence')}
           className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition-colors [@media(pointer:coarse)]:min-h-11 ${
             activeView === 'coherence'
-              ? 'bg-hub-accent/10 text-hub-accent ring-2 ring-(--ac-strong)'
+              ? 'bg-hub-accent/10 text-ac-text ring-2 ring-(--ac-strong)'
               : 'text-tertiary hover:bg-hub-accent/5 hover:text-body'
           }`}
         >
@@ -177,7 +177,7 @@ export default function PhysiologyPage() {
           onClick={() => setActiveView('log')}
           className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition-colors [@media(pointer:coarse)]:min-h-11 ${
             activeView === 'log'
-              ? 'bg-hub-accent/10 text-hub-accent ring-2 ring-(--ac-strong)'
+              ? 'bg-hub-accent/10 text-ac-text ring-2 ring-(--ac-strong)'
               : 'text-tertiary hover:bg-hub-accent/5 hover:text-body'
           }`}
         >

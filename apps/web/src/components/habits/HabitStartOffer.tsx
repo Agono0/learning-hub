@@ -27,7 +27,7 @@ export function HabitStartOffer({
   return (
     <div className="flex flex-wrap items-center gap-3 text-sm" dir="auto">
       <span>{t('habits.offer.line', { minutes: formatNumber(minutes, locale) })}</span>
-      <Link href={href} className="text-hub-accent underline-offset-2 hover:underline">
+      <Link href={href} className="text-ac-text underline-offset-2 hover:underline">
         {t('habits.offer.open')}
       </Link>
       <button type="button" className="btn" onClick={onDismiss}>

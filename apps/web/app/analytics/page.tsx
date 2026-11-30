@@ -310,7 +310,7 @@ export default function AnalyticsPage() {
             <div className="flex items-center gap-2">
               <span className="rounded-lg bg-(--hub-panel-2) px-2.5 py-1 text-xs font-semibold text-body">
                 Brier Score:{' '}
-                <strong className="text-indigo-600 dark:text-indigo-300">
+                <strong className="text-ac-text dark:text-indigo-300">
                   {d.calibrationMetrics.brierScore}
                 </strong>
               </span>
@@ -320,7 +320,7 @@ export default function AnalyticsPage() {
                     ? 'bg-emerald-500/15 text-status-success-text border border-emerald-500/40'
                     : d.calibrationMetrics.status === 'overconfident'
                       ? 'bg-rose-500/15 text-danger-text border border-rose-500/40'
-                      : 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 border border-indigo-500/40'
+                      : 'bg-indigo-500/15 text-ac-text dark:text-indigo-300 border border-indigo-500/40'
                 }`}
               >
                 {d.calibrationMetrics.bias != null

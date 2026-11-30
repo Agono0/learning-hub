@@ -93,7 +93,7 @@ export function SelfRegulatedLearningHUD({
             <Badge tone={tierInfo.tone}>{tierInfo.label}</Badge>
           </div>
           <h3 className="text-sm font-bold text-strong flex items-center gap-1.5">
-            <Target className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+            <Target className="h-4 w-4 text-ac-text dark:text-indigo-400" />
             Task: {challengeTitle}
           </h3>
         </div>

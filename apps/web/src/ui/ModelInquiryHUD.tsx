@@ -25,7 +25,7 @@ const MATURITY_CONFIG: Record<
   },
   qualitative_mechanist: {
     label: 'Qualitative Mechanist (Tier 2)',
-    tone: 'bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/30',
+    tone: 'bg-amber-500/10 text-status-warning-text dark:text-amber-400 border-amber-500/30',
     description:
       'Traces linear cause-and-effect sequences, but struggles when extreme boundary perturbations expose contradictory deduction branches.',
   },
@@ -69,7 +69,7 @@ export function ModelInquiryHUD({
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
               <span className="text-xs uppercase tracking-wider font-semibold text-tertiary flex items-center gap-1">
-                <Telescope className="h-3.5 w-3.5 text-indigo-500" />
+                <Telescope className="h-3.5 w-3.5 text-ac-text" />
                 Model-Based Reasoning Index (MBRI)
               </span>
             </div>

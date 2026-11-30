@@ -124,7 +124,7 @@ export function InformationGapHUD({
               <Zap className="h-3.5 w-3.5 text-ac-text" />
               Memory Multiplier
             </span>
-            <span className="font-mono font-bold text-indigo-600 dark:text-indigo-400">
+            <span className="font-mono font-bold text-ac-text dark:text-indigo-400">
               {metrics.memoryFacilitationMultiplier.toFixed(2)}x
             </span>
           </div>
@@ -172,7 +172,7 @@ export function InformationGapHUD({
       {/* Dynamic Epistemic Arousal Status Banner */}
       <div className="panel-inset px-4 py-2.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs">
         <div className="flex items-center gap-2">
-          <HelpCircle className="h-4 w-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
+          <HelpCircle className="h-4 w-4 text-ac-text dark:text-indigo-400 shrink-0" />
           <span className="text-secondary">
             <strong className="text-strong">{driveInfo.label}:</strong> {driveInfo.desc}
           </span>

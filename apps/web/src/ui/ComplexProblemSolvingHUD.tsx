@@ -37,7 +37,7 @@ const CONTROL_TIER_CONFIG: Record<
   },
   symptom_firefighter: {
     label: 'Symptom Firefighter (Tier 2)',
-    tone: 'bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/30',
+    tone: 'bg-amber-500/10 text-status-warning-text dark:text-amber-400 border-amber-500/30',
     description:
       'Repair-service mentality: attacks immediate surface crises sequentially, vulnerable to thematic vagabonding while leaving delayed side-effect cascades unchecked.',
   },
@@ -125,7 +125,7 @@ export function ComplexProblemSolvingHUD({
           <div className="p-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] space-y-1.5">
             <div className="flex items-center justify-between text-xs font-medium text-secondary">
               <span className="flex items-center gap-1.5">
-                <GitPullRequest className="h-3.5 w-3.5 text-indigo-500" />
+                <GitPullRequest className="h-3.5 w-3.5 text-ac-text" />
                 Side-Effect Anticipation (SEAI)
               </span>
               <span className="font-bold text-strong">{evaluation.sideEffectAnticipation}%</span>

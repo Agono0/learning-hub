@@ -653,7 +653,7 @@ export default function ReadingPage() {
                 <span>Daily resurfacing</span>
                 {(resurfaceData?.resurface ?? []).length > 0 && (
                   <button
-                    className="text-xs normal-case text-indigo-600 hover:text-indigo-500 dark:text-indigo-400 dark:hover:text-indigo-300"
+                    className="text-xs normal-case text-ac-text hover:text-ac-text dark:text-indigo-400 dark:hover:text-indigo-300"
                     onClick={() =>
                       markSeen.mutate((resurfaceData?.resurface ?? []).slice(0, 5).map((h) => h.id))
                     }
@@ -741,7 +741,7 @@ export default function ReadingPage() {
                               ? 'bg-emerald-950/80 text-status-success-text border border-emerald-700/50'
                               : exposureQuery.data.coverageAnalysis.zone === 'frustration'
                                 ? 'bg-rose-950/80 text-danger-text border border-rose-700/50'
-                                : 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 border border-indigo-500/40'
+                                : 'bg-indigo-500/15 text-ac-text dark:text-indigo-300 border border-indigo-500/40'
                           }`}
                         >
                           {exposureQuery.data.coverageAnalysis.coveragePercent}% (
@@ -756,7 +756,7 @@ export default function ReadingPage() {
                     )}
                     {incidentalGloss.length > 0 && (
                       <div className="mt-3 rounded-lg border border-indigo-500/30 bg-indigo-500/10 p-2.5 text-xs">
-                        <div className="flex items-center justify-between font-medium text-indigo-600 dark:text-indigo-300">
+                        <div className="flex items-center justify-between font-medium text-ac-text dark:text-indigo-300">
                           <span>Incidental Vocabulary (Krashen i+1)</span>
                           <span className="text-xs opacity-75">
                             {incidentalGloss.length} in text

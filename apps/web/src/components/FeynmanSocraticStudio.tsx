@@ -350,7 +350,7 @@ export function FeynmanSocraticStudio({
           <div className="text-[11px] font-semibold uppercase tracking-wider text-tertiary dark:text-faint">
             Causal Mechanism
           </div>
-          <div className="mt-1 text-xl font-mono font-bold text-indigo-600 dark:text-indigo-400">
+          <div className="mt-1 text-xl font-mono font-bold text-ac-text dark:text-indigo-400">
             {report.causalMarkerCount} markers
           </div>
           <div className="text-[11px] text-tertiary">

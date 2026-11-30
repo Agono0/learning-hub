@@ -811,14 +811,14 @@ export function FocusLifecycle({
             <button
               type="button"
               onClick={settle}
-              className="text-hub-accent underline-offset-2 hover:underline"
+              className="text-ac-text underline-offset-2 hover:underline"
             >
               {t('focus.notice.startAnother')}
             </button>{' '}
             <button
               type="button"
               onClick={() => setAwayNotice(null)}
-              className="text-hub-accent underline-offset-2 hover:underline"
+              className="text-ac-text underline-offset-2 hover:underline"
             >
               {t('focus.notice.dismiss')}
             </button>
@@ -872,7 +872,7 @@ export function FocusLifecycle({
             <button
               type="button"
               onClick={() => setAllowance(grantAllowance())}
-              className="text-hub-accent underline-offset-2 hover:underline"
+              className="text-ac-text underline-offset-2 hover:underline"
             >
               {t('focus.cue.allowSound')}
             </button>
@@ -884,7 +884,7 @@ export function FocusLifecycle({
             <button
               type="button"
               onClick={() => setResumePrompt(null)}
-              className="text-hub-accent underline-offset-2 hover:underline"
+              className="text-ac-text underline-offset-2 hover:underline"
             >
               {t('focus.interrupt.ok')}
             </button>

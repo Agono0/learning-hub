@@ -35,7 +35,7 @@ export default function AnalogyPage() {
               <GitCompare className="h-3.5 w-3.5 text-status-info-text" />
               <span>Gentner (1983)</span>
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-3 py-1 text-xs font-bold text-indigo-600 dark:text-indigo-300">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-3 py-1 text-xs font-bold text-ac-text dark:text-indigo-300">
               <Layers className="h-3.5 w-3.5 text-indigo-400" />
               <span>Gick & Holyoak (1983)</span>
             </span>

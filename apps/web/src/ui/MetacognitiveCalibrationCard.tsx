@@ -192,7 +192,7 @@ export function MetacognitiveCalibrationCard({
       {/* Studio Header */}
       <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-neutral-100 dark:border-neutral-800">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-500/10 text-ac-text dark:text-indigo-400 border border-indigo-500/20">
             <Compass className="h-5 w-5" />
           </div>
           <div>
@@ -272,7 +272,7 @@ export function MetacognitiveCalibrationCard({
           <div className="text-[11px] font-semibold uppercase tracking-wider text-tertiary dark:text-faint">
             Mean JOL Estimate
           </div>
-          <div className="mt-1 text-2xl font-mono font-bold text-indigo-600 dark:text-indigo-400">
+          <div className="mt-1 text-2xl font-mono font-bold text-ac-text dark:text-indigo-400">
             {Math.round(report.averageConfidence * 100)}%
           </div>
           <div className="mt-0.5 text-xs text-tertiary">Predicted retention</div>
@@ -500,7 +500,7 @@ export function MetacognitiveCalibrationCard({
                     <span className="text-neutral-600 dark:text-faint">
                       Pre-Recall Confidence (JOL):
                     </span>
-                    <span className="font-mono font-bold text-indigo-600 dark:text-indigo-400">
+                    <span className="font-mono font-bold text-ac-text dark:text-indigo-400">
                       {Math.round(drillConfidence * 100)}%
                     </span>
                   </div>

@@ -169,7 +169,7 @@ export function StudyLogPanel() {
                   key={r}
                   type="button"
                   onClick={() => setFRating(fRating === r ? null : r)}
-                  className={`rounded-lg px-2 py-1 text-xs ${fRating === r ? 'bg-hub-accent/10 text-hub-accent ring-1 ring-(--ac-strong)' : 'text-tertiary hover:bg-hub-accent/5'}`}
+                  className={`rounded-lg px-2 py-1 text-xs ${fRating === r ? 'bg-hub-accent/10 text-ac-text ring-1 ring-(--ac-strong)' : 'text-tertiary hover:bg-hub-accent/5'}`}
                   title={RATING_LABELS[r]}
                 >
                   {r}
@@ -234,7 +234,7 @@ export function StudyLogPanel() {
                         <button
                           key={r}
                           type="button"
-                          className={`rounded px-1 text-xs ${s.rating === r ? 'bg-hub-accent/10 text-hub-accent' : 'text-tertiary hover:bg-hub-accent/5'}`}
+                          className={`rounded px-1 text-xs ${s.rating === r ? 'bg-hub-accent/10 text-ac-text' : 'text-tertiary hover:bg-hub-accent/5'}`}
                           onClick={() => edit.mutate({ id: s.id, rating: r })}
                         >
                           {r}

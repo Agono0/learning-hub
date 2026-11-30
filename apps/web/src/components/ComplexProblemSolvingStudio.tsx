@@ -259,7 +259,7 @@ export function ComplexProblemSolvingStudio() {
                             </span>
                           )}
                           {!variable.isObservable && (
-                            <span className="px-1.5 py-0.5 text-[10px] font-semibold rounded bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20">
+                            <span className="px-1.5 py-0.5 text-[10px] font-semibold rounded bg-amber-500/10 text-status-warning-text dark:text-amber-400 border border-amber-500/20">
                               Latent
                             </span>
                           )}
@@ -425,7 +425,7 @@ export function ComplexProblemSolvingStudio() {
                     className="p-3 rounded-lg border border-amber-500/30 bg-amber-500/5 space-y-1"
                   >
                     <div className="flex items-center justify-between text-xs font-semibold">
-                      <span className="text-amber-700 dark:text-amber-400 flex items-center gap-1">
+                      <span className="text-status-warning-text dark:text-amber-400 flex items-center gap-1">
                         <Clock className="h-3.5 w-3.5" />
                         Matures in {delay.cyclesRemaining} cycle(s)
                       </span>
@@ -468,7 +468,7 @@ export function ComplexProblemSolvingStudio() {
           <Panel className="space-y-3">
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-bold text-strong flex items-center gap-2">
-                <BookOpen className="h-4 w-4 text-indigo-500" />
+                <BookOpen className="h-4 w-4 text-ac-text" />
                 Dörner Practice Deck (FSRS-6)
               </h3>
               <Button
@@ -476,7 +476,7 @@ export function ComplexProblemSolvingStudio() {
                 onClick={handleGenerateDeck}
                 className="text-xs flex items-center gap-1"
               >
-                <Sparkles className="h-3.5 w-3.5 text-indigo-500" />
+                <Sparkles className="h-3.5 w-3.5 text-ac-text" />
                 Generate
               </Button>
             </div>

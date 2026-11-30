@@ -329,7 +329,7 @@ function VoiceTutorContent() {
                       key={r.rung}
                       className={`rounded-lg p-2 transition-colors ${
                         isActive
-                          ? 'border border-indigo-500/50 bg-indigo-50 font-semibold text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300'
+                          ? 'border border-indigo-500/50 bg-indigo-50 font-semibold text-ac-text dark:bg-indigo-950/60 dark:text-indigo-300'
                           : isPassed
                             ? 'bg-neutral-100 text-tertiary dark:bg-neutral-800 dark:text-faint'
                             : 'bg-neutral-50 text-faint dark:bg-neutral-900/50 dark:text-tertiary'

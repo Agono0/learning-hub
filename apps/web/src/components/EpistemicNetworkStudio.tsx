@@ -840,7 +840,7 @@ export function EpistemicNetworkStudio() {
                       </div>
 
                       <div className="rounded bg-indigo-50/60 dark:bg-indigo-950/20 p-2.5 border border-indigo-200 dark:border-indigo-900/40 text-[11px]">
-                        <div className="font-semibold text-indigo-700 dark:text-indigo-300 mb-0.5 flex items-center gap-1">
+                        <div className="font-semibold text-ac-text dark:text-indigo-300 mb-0.5 flex items-center gap-1">
                           <Lightbulb className="h-3.5 w-3.5" /> Remedial Synthesis Directive:
                         </div>
                         <p className="text-secondary">{gap.remedialSynthesisPrompt}</p>
