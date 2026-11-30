@@ -492,17 +492,17 @@ export default function ExamSimulatorPage() {
               <Clock className="h-4 w-4" />
               {formatTimer(secondsRemaining)}
             </div>
-            {/* Throttled screen reader announcement at critical thresholds */}
+            {/* Announce once per threshold crossed (10 and 1 minutes), not on an exact second. */}
             <div className="sr-only" aria-live="polite">
-              {secondsRemaining === 600
-                ? '10 minutes remaining'
-                : secondsRemaining === 300
-                  ? '5 minutes remaining'
-                  : secondsRemaining === 60
-                    ? '1 minute remaining'
-                    : secondsRemaining === 30
-                      ? '30 seconds remaining'
-                      : null}
+              {timerView({ endsAtMs: secondsRemaining * 1000, skewMs: 0 }, 0).warningMinutes ===
+              null
+                ? null
+                : `${timerView({ endsAtMs: secondsRemaining * 1000, skewMs: 0 }, 0).warningMinutes} ${
+                    timerView({ endsAtMs: secondsRemaining * 1000, skewMs: 0 }, 0)
+                      .warningMinutes === 1
+                      ? 'minute'
+                      : 'minutes'
+                  } remaining or less`}
             </div>
 
             <Button
