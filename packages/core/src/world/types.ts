@@ -67,6 +67,8 @@ export const coinTransactionReasonSchema = z.enum([
   'market_purchase',
   'daily_study_goal',
   'welcome_bonus',
+  'arena_session',
+  'study_quest_reward',
 ])
 export type CoinTransactionReason = z.infer<typeof coinTransactionReasonSchema>
 
@@ -98,6 +100,16 @@ export type WorldTimerTheme = z.infer<typeof worldTimerThemeSchema>
 export const worldIntegrationModeSchema = z.enum(['dedicated', 'focus_embedded', 'hud_modal'])
 export type WorldIntegrationMode = z.infer<typeof worldIntegrationModeSchema>
 
+/** Surfaces a screen acts on today. The others are saved but shown as coming soon (spec 07/MKT-39300). */
+export const BUILT_INTEGRATION_MODES: readonly WorldIntegrationMode[] = ['dedicated']
+
+/** The surface the app uses: a saved choice that is not built falls back to the dedicated page. */
+export function effectiveIntegrationMode(saved: string | null | undefined): WorldIntegrationMode {
+  return (BUILT_INTEGRATION_MODES as readonly string[]).includes(saved ?? '')
+    ? (saved as WorldIntegrationMode)
+    : 'dedicated'
+}
+
 export const worldSoundscapeSchema = z.enum(['none', 'birds', 'rain', 'fire', 'wind'])
 export type WorldSoundscape = z.infer<typeof worldSoundscapeSchema>
 
@@ -108,6 +120,8 @@ export const worldSettingsSchema = z.object({
   integrationMode: worldIntegrationModeSchema.default('dedicated'),
   soundscape: worldSoundscapeSchema.default('none'),
   lowPolyQuality: z.enum(['high', 'medium', 'low']).default('high'),
+  calmSky: z.boolean().default(false),
+  treeTint: z.string().default(''),
 })
 
 export type WorldSettings = z.infer<typeof worldSettingsSchema>

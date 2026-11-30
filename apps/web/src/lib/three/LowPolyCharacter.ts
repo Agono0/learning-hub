@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { parseHexColor } from '@learning-hub/core/world'
+import { buildHeadphones, buildMug } from './character-accessories'
 
 export interface CharacterCustomizationOptions {
   characterId: string // e.g. 'char_apprentice', 'char_ranger', 'char_alchemist', 'char_monk', 'char_mage', 'char_sage'
@@ -151,6 +152,8 @@ export function createLowPolyCharacter(options: CharacterCustomizationOptions): 
       wreath.position.set(0, 2.0, 0)
       wreath.rotation.x = Math.PI / 2
       rootGroup.add(wreath)
+    } else if (options.headAccessory === 'head_headphones') {
+      rootGroup.add(buildHeadphones())
     }
   }
 
@@ -206,6 +209,8 @@ export function createLowPolyCharacter(options: CharacterCustomizationOptions): 
       quill.position.set(0.6, 0.9, 0.2)
       quill.rotation.set(-0.6, 0.2, 0.2)
       rootGroup.add(quill)
+    } else if (options.handAccessory === 'hand_mug') {
+      rootGroup.add(buildMug())
     }
   }
 

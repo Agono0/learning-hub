@@ -39,6 +39,8 @@ export interface ChipPickerItem<T extends string> {
   icon?: React.ReactNode
   /** Optional one-line explanation shown under the label. */
   hint?: string
+  /** Not selectable (for a choice that is not built yet). */
+  disabled?: boolean
 }
 
 /** Props for {@link ChipPicker}. */
@@ -95,6 +97,7 @@ export function ChipPicker<T extends string>({
             type="button"
             role={multiple ? 'checkbox' : 'radio'}
             aria-checked={active}
+            disabled={item.disabled}
             onClick={() => onChange(item.value)}
             whileTap={motionAllowed ? { scale: 0.97 } : undefined}
             className={cn(
@@ -106,6 +109,7 @@ export function ChipPicker<T extends string>({
               active
                 ? 'border-transparent bg-hub-accent/10 text-ac-text ring-2 ring-(--ac-strong)'
                 : 'border-(--glass-border) text-secondary hover:bg-hub-accent/5',
+              item.disabled && 'cursor-not-allowed opacity-50 hover:bg-transparent',
             )}
           >
             {item.icon ? (
