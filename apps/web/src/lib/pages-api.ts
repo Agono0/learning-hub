@@ -1,5 +1,5 @@
 import { apiGet, apiSend } from './transport'
-import type { Page } from '@learning-hub/core/pages/index'
+import type { Page, PageAnchors } from '@learning-hub/core/pages/index'
 export interface WorkspaceSummary {
   id: string
   name: string
@@ -27,4 +27,8 @@ export async function pagesRequest<T>(
 
 export function searchPages(workspaceId: string, query: string) {
   return pagesRequest<{ pages: Page[] }>(`pages?q=${encodeURIComponent(query)}`, workspaceId)
+}
+
+export function fetchPageAnchors(workspaceId: string, pageId: string) {
+  return pagesRequest<PageAnchors>(`pages/${encodeURIComponent(pageId)}/anchors`, workspaceId)
 }
