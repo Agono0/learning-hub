@@ -46,10 +46,12 @@ describe('ModerationLogPanel', () => {
     expect(out).toBe('')
   })
 
-  it('shows a real loading state', () => {
+  it('states the boundary and shows no log while the server cannot verify a reader', () => {
     const out = html(React.createElement(ModerationLogPanel, { guildId: 1, alias: 'ann' }))
     expect(out).toContain(t.t('l9.modlog.title'))
-    expect(out).toContain(t.t('l9.modlog.loading'))
+    expect(out).toContain(t.t('l9.modlog.noAuthority'))
+    expect(out).not.toContain(t.t('l9.modlog.loading'))
+    expect(out).not.toContain(t.t('l9.modlog.snapshotRead'))
   })
 
   it('mirrors for Arabic', () => {
