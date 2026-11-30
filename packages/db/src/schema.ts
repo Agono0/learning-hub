@@ -4584,6 +4584,65 @@ export const dualCodingSketches = table(
 )
 export type DualCodingSketchRow = typeof dualCodingSketches.$inferSelect
 
+// ─── Session regions (spec 11.31, migration 092) ────────────────────────────
+
+/**
+ * The coarse region a session last ran in (PRM-352 rule 1). One row per session, so a change is
+ * judged against the previous label rather than against a history nobody needs. The point is kept
+ * only to judge distance, and the row is dropped after thirty days (rule 5).
+ */
+export const sessionRegions = table('session_regions', {
+  sessionId: text('session_id').primaryKey(),
+  region: text('region').notNull(),
+  lat: real('lat').notNull(),
+  lon: real('lon').notNull(),
+  seenAt: text('seen_at').notNull(),
+  confirmedAt: text('confirmed_at'),
+})
+export type SessionRegionRow = typeof sessionRegions.$inferSelect
+
+/**
+ * One region check (PRM-352 rules 2 to 4). It stays pending until the person answers, and the answer
+ * is what decides whether the session continues or ends suspicious.
+ */
+export const sessionRegionChallenges = table(
+  'session_region_challenges',
+  {
+    id: text('id').primaryKey(),
+    sessionId: text('session_id').notNull(),
+    /** 'new_region' | 'impossible_travel'. */
+    reason: text('reason').notNull(),
+    fromRegion: text('from_region'),
+    toRegion: text('to_region').notNull(),
+    /** 'pending' | 'confirmed' | 'failed' | 'expired'. */
+    state: text('state').notNull(),
+    createdAt: text('created_at').notNull(),
+    resolvedAt: text('resolved_at'),
+  },
+  (t) => [index('session_region_challenges_session_idx').on(t.sessionId, t.createdAt)],
+)
+export type SessionRegionChallengeRow = typeof sessionRegionChallenges.$inferSelect
+
+// ─── Vault health marks (spec 27.129, migration 093) ────────────────────────
+
+/**
+ * A group of items sharing a secret that the person accepted (ENC-1229 rule 5). The row holds the
+ * item ids and the group key and never a value, a hash or a hint of one.
+ */
+export const vaultHealthMarks = table(
+  'vault_health_marks',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id').notNull(),
+    /** The sorted item ids joined with a bar, which is also the key the check compares. */
+    groupKey: text('group_key').notNull(),
+    itemIds: text('item_ids', { mode: 'json' }).$type<string[]>().notNull(),
+    acceptedAt: text('accepted_at').notNull(),
+  },
+  (t) => [index('vault_health_marks_ws_idx').on(t.workspaceId, t.groupKey)],
+)
+export type VaultHealthMarkRow = typeof vaultHealthMarks.$inferSelect
+
 // ─── Sessions (spec 11.31, migration 088) ───────────────────────────────────
 
 /**

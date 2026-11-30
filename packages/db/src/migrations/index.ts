@@ -73,6 +73,8 @@ import { calmSkyMigration } from './077-calm-sky'
 import { treeTintMigration } from './078-tree-tint'
 import { syncMergeReportsMigration } from './082-sync-merge-reports'
 import { syncMergeConflictsMigration } from './083-sync-merge-conflicts'
+import { sessionRegionsMigration } from './092-session-regions'
+import { vaultHealthMarksMigration } from './093-vault-health-marks'
 import { deckOptionsMigration } from './094-deck-options'
 import { automationMessagesMigration } from './105-automation-messages'
 import { pageWidthMigration } from './109-page-width'
@@ -179,6 +181,8 @@ export const MIGRATIONS: readonly Migration[] = [
   fileScanStatesMigration,
   stepUpMigration,
   sessionWorkspaceMigration,
+  sessionRegionsMigration,
+  vaultHealthMarksMigration,
   deckOptionsMigration,
   automationsMigration,
   webhooksMigration,

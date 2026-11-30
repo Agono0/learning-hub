@@ -1,4 +1,7 @@
 import * as databaseChartRoute from '../server/handlers/databases/[id]/chart/route'
+import * as l5SessionRegionRoute from '../server/handlers/auth/session-region/route'
+import * as l5SessionRegionConfirmRoute from '../server/handlers/auth/session-region/confirm/route'
+import * as l5VaultHealthMarksRoute from '../server/handlers/vault/health/marks/route'
 import * as l5AdminAuditRoute from '../server/handlers/admin/audit/route'
 import * as l5AdminAuditExportRoute from '../server/handlers/admin/audit/export/route'
 import * as l5AdminWorkspacesRoute from '../server/handlers/admin/workspaces/route'
@@ -983,6 +986,10 @@ add('calendar-feeds', calendarFeedsRoute)
 add('notifications/snooze', notificationsSnoozeRoute)
 add('calendar-feeds/refresh', calendarFeedsRefreshRoute)
 
+// L5 region challenge and vault health (spec 11.31 and 27.129)
+add('auth/session-region', l5SessionRegionRoute)
+add('auth/session-region/confirm', l5SessionRegionConfirmRoute)
+add('vault/health/marks', l5VaultHealthMarksRoute)
 // L5 security and vault lane (spec 11 and 27)
 add('admin/audit', l5AdminAuditRoute)
 add('admin/audit/export', l5AdminAuditExportRoute)

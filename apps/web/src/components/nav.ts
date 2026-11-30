@@ -83,6 +83,8 @@ import {
   Trophy,
   Users,
   Zap,
+  MapPin,
+  HeartPulse,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
@@ -511,6 +513,8 @@ export const NAV: NavGroup[] = [
       { href: '/backup', label: 'Backup', icon: DatabaseBackup },
       { href: '/notifications', label: 'Notifications', icon: BellRing },
       { href: '/permissions', label: 'Permissions', icon: LockKeyhole },
+      { href: '/session-regions', label: 'Session regions', icon: MapPin },
+      { href: '/vault-health', label: 'Secrets health', icon: HeartPulse },
       { href: '/private-vault', label: 'Private vault', icon: KeyRound },
       { href: '/workspace-audit', label: 'Audit log', icon: ScrollText },
       { href: '/workspace-roles', label: 'Roles', icon: UserCog },

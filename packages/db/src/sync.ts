@@ -206,6 +206,12 @@ export const SKIP_TABLES = new Set([
   'file_scan_states',
   'step_up_proofs',
   'step_up_failures',
+  // Region challenges (migration 092): a challenge is issued to the session on this device
+  // and dies with it, and the last region row is this device's own reading (PRM-352).
+  'session_regions',
+  'session_region_challenges',
+  // Secrets health marks (migration 093): they describe the secrets this device holds.
+  'vault_health_marks',
 ])
 
 function str(val: unknown): string {

@@ -8,7 +8,6 @@ export const en: Record<string, string> = {
   'privatevault.subtitle':
     'Notes only you can open. They are sealed on this device with your passphrase.',
   'privatevault.loading': 'Opening the vault',
-
   'privatevault.create.heading': 'Make your vault',
   'privatevault.create.intro':
     'Pick a passphrase. It never leaves this device, and nobody can reset it for you.',
@@ -19,7 +18,6 @@ export const en: Record<string, string> = {
   'privatevault.error.short': 'Use at least {n} characters.',
   'privatevault.error.mismatch': 'The two passphrases do not match.',
   'privatevault.error.exists': 'A vault already exists on this device.',
-
   'privatevault.unlock.heading': 'Vault is locked',
   'privatevault.unlock.action': 'Unlock',
   'privatevault.unlock.working': 'Unlocking',
@@ -34,7 +32,6 @@ export const en: Record<string, string> = {
   'privatevault.lock.idle': 'Locked after a while with no input.',
   'privatevault.lock.background': 'Locked when you left the app.',
   'privatevault.lock.manual': 'Locked.',
-
   'privatevault.toolbar.lock': 'Lock now',
   'privatevault.toolbar.settings': 'Settings',
   'privatevault.toolbar.new': 'New note',
@@ -44,7 +41,6 @@ export const en: Record<string, string> = {
     'Add a note for anything private: a code, a recovery phrase, a few honest lines.',
   'privatevault.list.damaged': '{count} sealed notes could not be opened and are hidden.',
   'privatevault.list.untitled': 'Untitled',
-
   'privatevault.editor.heading.new': 'New note',
   'privatevault.editor.heading.edit': 'Edit note',
   'privatevault.editor.title': 'Title',
@@ -63,7 +59,6 @@ export const en: Record<string, string> = {
   'privatevault.error.tooMany': 'The vault is full. Delete a note to add another.',
   'privatevault.error.notFound': 'That note is gone.',
   'privatevault.error.locked': 'The vault is locked.',
-
   'privatevault.settings.heading': 'Vault settings',
   'privatevault.settings.idle': 'Lock after no input for',
   'privatevault.settings.background': 'Lock after leaving the app for',
@@ -84,7 +79,6 @@ export const en: Record<string, string> = {
     'Removes every note from this device. There is no way to get them back.',
   'privatevault.settings.destroyAck': 'I understand the notes cannot be recovered',
   'privatevault.settings.destroyAction': 'Delete vault and notes',
-
   'privatevault.limits.heading': 'What this cannot promise',
   'privatevault.limits.1':
     'It protects notes at rest on this device, not a device that is already compromised.',
@@ -95,9 +89,7 @@ export const en: Record<string, string> = {
   'privatevault.limits.4': 'The number of notes and when they changed are not hidden.',
   'privatevault.limits.5':
     'While the vault is open, anything on the device that can see the screen can read it.',
-
   'privatevault.nav': 'Private vault',
-
   'audit.title': 'Audit log',
   'audit.subtitle':
     'Who changed what in this workspace, newest first. Admin and owner read everything; everyone else sees only events about themselves.',
@@ -145,7 +137,6 @@ export const en: Record<string, string> = {
   'audit.scope.note':
     'As built: the log records the actor, the action, the target and the values before and after. It does not yet record the device or surface an action came from, and entries are not hash chained.',
   'audit.nav': 'Audit log',
-
   'roles.title': 'Roles and capabilities',
   'roles.subtitle':
     'What each role can do in this workspace. A custom role copies a built-in one and removes capabilities from it; nothing can be added beyond the copy.',
@@ -196,7 +187,6 @@ export const en: Record<string, string> = {
     'The role was not saved. Check that the member can manage roles, then try again.',
   'roles.error.load': 'The roles did not load.',
   'roles.nav': 'Roles',
-
   'sessions.title': 'Signed-in sessions',
   'sessions.subtitle':
     'Every device signed in to this account, when it was last used, and what it can be ended from.',
@@ -238,7 +228,6 @@ export const en: Record<string, string> = {
   'sessions.scope.note':
     'As built: sessions are stored with the two clocks (30 days absolute, 14 days idle for a browser), the device label and a coarse region. Sign-in is not built yet, so nothing issues sessions on its own, and the region check is not wired.',
   'sessions.nav': 'Sessions',
-
   'quarantine.title': 'Held files',
   'quarantine.subtitle':
     'Uploads are stored but not served until a scan says they are clean. This is what is being held, and what never reported.',
@@ -278,7 +267,6 @@ export const en: Record<string, string> = {
   'quarantine.scope.note':
     'As built: the state, its recorded steps and the serve rule exist. No scanner runs yet and uploads do not call this on their own, so results are applied here by hand.',
   'quarantine.nav': 'Held files',
-
   'stepup.title': 'Proof of identity',
   'stepup.subtitle':
     'Six actions ask you to prove it is you again, even while you are signed in. A proof lasts five minutes and covers the one action you gave it for.',
@@ -346,6 +334,83 @@ export const en: Record<string, string> = {
   'privatevault.activity.reveal': 'Note shown',
   'privatevault.reveal.action': 'Show note',
   'privatevault.reveal.hidden': 'Hidden. It is only shown when you ask for it.',
+  'region.title': 'Where a session runs',
+  'region.subtitle':
+    'A session keeps the city and country it runs in. A request from somewhere else asks you to confirm instead of ending the session, and so does a jump no aircraft could make.',
+  'region.pick.session': 'Session',
+  'region.pick.sessionHint':
+    'There is no sign-in yet, so paste the session id to look at. Nothing here changes a session except answering a check.',
+  'region.pick.sessionPlaceholder': 'session id',
+  'region.current': 'Last region',
+  'region.currentNone': 'This session has not reported a region yet.',
+  'region.seen': 'seen {time}',
+  'region.confirmedBadge': 'Confirmed by you',
+  'region.unconfirmedBadge': 'Not confirmed yet',
+  'region.history': 'Checks raised',
+  'region.historyNone': 'No checks so far.',
+  'region.policy':
+    'The region is kept {days} days and then dropped. An unanswered check waits {minutes} minutes.',
+  'region.answer.me': 'It was me',
+  'region.answer.notMe': 'Not me',
+  'region.answer.kept': 'Confirmed. The session continues from here.',
+  'region.answer.ended': 'The session ends now, and it is marked suspicious.',
+  'region.reason.new_region': 'This session is being used from a new region',
+  'region.reason.impossible_travel':
+    'This session moved further than anyone could travel that fast',
+  'region.state.pending': 'Waiting for you',
+  'region.state.confirmed': 'Confirmed',
+  'region.state.failed': 'Refused',
+  'region.state.expired': 'Unanswered',
+  'region.line.from': 'From {from} to {to}',
+  'region.line.first': 'First seen in {to}',
+  'region.jump': '{km} km in {minutes} minutes',
+  'region.error.title': 'Nothing loaded',
+  'region.error.body': 'The session region could not be read. Nothing changed.',
+  'region.error.retry': 'Try again',
+  'region.error.answer': 'The answer was not recorded. Try again.',
+  'region.empty.title': 'Paste a session id',
+  'region.empty.body':
+    'Once a session id is in, you see the region it last ran in and any check waiting for you.',
+  'region.nav': 'Session regions',
+  'health.title': 'A check on the secrets you keep',
+  'health.subtitle':
+    'Paste one secret per line and the check tells you which ones are reused, weak or old. It runs in this browser, and nothing about a secret is sent anywhere.',
+  'health.pick.workspace': 'Workspace',
+  'health.marks': '{n} groups accepted',
+  'health.field.list': 'Your secrets',
+  'health.field.listHint':
+    'One line per item, like "Bank: my long value". A name, a colon, then the value. Nothing leaves this page.',
+  'health.field.listPlaceholder': 'Bank: a long value you can remember\nEmail: another value',
+  'health.run.action': 'Run the check',
+  'health.run.busy': 'Checking',
+  'health.run.cancel': 'Cancel',
+  'health.clear': 'Clear',
+  'health.empty.title': 'Nothing checked yet',
+  'health.empty.body':
+    'The check flags values shorter than {length} characters, values on a bundled list of common ones, runs and keyboard rows, and items not changed in {days} days.',
+  'health.clean.title': 'Nothing to flag',
+  'health.clean.body': '{n} values compared, and none of them is reused, weak or old.',
+  'health.summary': '{n} things to look at',
+  'health.count.reused': '{n} reused',
+  'health.count.weak': '{n} weak',
+  'health.count.old': '{n} old',
+  'health.skipped': '{n} items had no value to compare.',
+  'health.groups.title': 'Items that share a secret',
+  'health.groups.share': '{n} items, one secret',
+  'health.groups.accept': 'I know, accept',
+  'health.flags.title': 'Findings',
+  'health.reason.reused': 'Shared with another item',
+  'health.reason.short': 'Too short',
+  'health.reason.common': 'On the common list',
+  'health.reason.pattern': 'A run or a keyboard row',
+  'health.reason.old': 'Not changed in a long time',
+  'health.error.lines': 'Some lines have no colon. Use "Name: value", one per line.',
+  'health.error.empty': 'Paste at least one line first.',
+  'health.error.run': 'The check stopped. Try again.',
+  'health.error.mark': 'The acceptance was not saved. Try again.',
+  'health.scope.note':
+    'As built: the check runs here, the fingerprints live in memory for one run, and the report is cleared when you clear it or leave. Only an accepted group is stored, and it holds item names and no value.',
+  'health.nav': 'Secrets health',
   'privatevault.capture.action': 'What this cannot stop',
   'privatevault.capture.intro':
     'Screen capture blocking covers the app window on a normal device. These still get the value out:',
@@ -408,7 +473,6 @@ export const ar: Record<string, string> = {
   'privatevault.title': 'الخزنة الخاصة',
   'privatevault.subtitle': 'ملاحظات لا يفتحها غيرك. تُحكَم على هذا الجهاز بعبارة المرور الخاصة بك.',
   'privatevault.loading': 'جارٍ فتح الخزنة',
-
   'privatevault.create.heading': 'أنشئ خزنتك',
   'privatevault.create.intro':
     'اختر عبارة مرور. لا تغادر هذا الجهاز، ولا يستطيع أحد إعادة ضبطها لك.',
@@ -419,7 +483,6 @@ export const ar: Record<string, string> = {
   'privatevault.error.short': 'استخدم {n} أحرف على الأقل.',
   'privatevault.error.mismatch': 'عبارتا المرور غير متطابقتين.',
   'privatevault.error.exists': 'توجد خزنة بالفعل على هذا الجهاز.',
-
   'privatevault.unlock.heading': 'الخزنة مقفلة',
   'privatevault.unlock.action': 'فتح',
   'privatevault.unlock.working': 'جارٍ الفتح',
@@ -433,7 +496,6 @@ export const ar: Record<string, string> = {
   'privatevault.lock.idle': 'أُقفلت بعد فترة بلا نشاط.',
   'privatevault.lock.background': 'أُقفلت عند مغادرتك التطبيق.',
   'privatevault.lock.manual': 'أُقفلت.',
-
   'privatevault.toolbar.lock': 'قفل الآن',
   'privatevault.toolbar.settings': 'الإعدادات',
   'privatevault.toolbar.new': 'ملاحظة جديدة',
@@ -443,7 +505,6 @@ export const ar: Record<string, string> = {
     'أضف ملاحظة لأي شيء خاص: رمز، أو عبارة استرداد، أو بضعة أسطر صادقة.',
   'privatevault.list.damaged': 'تعذّر فتح {count} من الملاحظات المحكمة وهي مخفية.',
   'privatevault.list.untitled': 'بلا عنوان',
-
   'privatevault.editor.heading.new': 'ملاحظة جديدة',
   'privatevault.editor.heading.edit': 'تعديل الملاحظة',
   'privatevault.editor.title': 'العنوان',
@@ -462,7 +523,6 @@ export const ar: Record<string, string> = {
   'privatevault.error.tooMany': 'الخزنة ممتلئة. احذف ملاحظة لإضافة أخرى.',
   'privatevault.error.notFound': 'هذه الملاحظة لم تعد موجودة.',
   'privatevault.error.locked': 'الخزنة مقفلة.',
-
   'privatevault.settings.heading': 'إعدادات الخزنة',
   'privatevault.settings.idle': 'القفل بعد عدم النشاط لمدة',
   'privatevault.settings.background': 'القفل بعد مغادرة التطبيق لمدة',
@@ -482,7 +542,6 @@ export const ar: Record<string, string> = {
   'privatevault.settings.destroyHint': 'يزيل كل الملاحظات من هذا الجهاز. لا توجد طريقة لاستعادتها.',
   'privatevault.settings.destroyAck': 'أفهم أن الملاحظات لا يمكن استرجاعها',
   'privatevault.settings.destroyAction': 'حذف الخزنة والملاحظات',
-
   'privatevault.limits.heading': 'ما لا نستطيع وعده',
   'privatevault.limits.1': 'تحمي الملاحظات المخزّنة على هذا الجهاز، لا جهازًا مخترقًا أصلًا.',
   'privatevault.limits.2': 'إن نسيت عبارة المرور ضاعت الملاحظات. لا أحد يستطيع استرجاعها.',
@@ -490,9 +549,7 @@ export const ar: Record<string, string> = {
     'الانتظار بعد المحاولات الخاطئة محفوظ على هذا الجهاز. يمكن تخمين نسخة من الخزنة المخزّنة بدونه، فالعبارة القصيرة ضعيفة.',
   'privatevault.limits.4': 'عدد الملاحظات ووقت تغييرها غير مخفيين.',
   'privatevault.limits.5': 'أثناء فتح الخزنة، يستطيع أي شيء على الجهاز يرى الشاشة أن يقرأها.',
-
   'privatevault.nav': 'الخزنة الخاصة',
-
   'audit.title': 'سجل التدقيق',
   'audit.subtitle':
     'من غيّر ماذا في مساحة العمل، الأحدث أولًا. المدير والمالك يقرآن كل شيء، وغيرهم يرى الأحداث التي تخصه فقط.',
@@ -539,7 +596,6 @@ export const ar: Record<string, string> = {
   'audit.scope.note':
     'كما بُني: يسجّل السجل الفاعل والإجراء والهدف والقيم قبل وبعد. لا يسجّل بعد الجهاز أو الواجهة التي جاء منها الإجراء، والمدخلات غير موصولة بسلسلة تجزئة.',
   'audit.nav': 'سجل التدقيق',
-
   'roles.title': 'الأدوار والقدرات',
   'roles.subtitle':
     'ما يستطيعه كل دور في مساحة العمل هذه. الدور المخصص ينسخ دورًا مدمجًا ويزيل منه قدرات، ولا يضيف شيئًا فوق النسخة.',
@@ -587,7 +643,6 @@ export const ar: Record<string, string> = {
   'roles.error.server': 'لم يُحفظ الدور. تحقق أن العضو يدير الأدوار، ثم جرّب مرة أخرى.',
   'roles.error.load': 'لم تُحمَّل الأدوار.',
   'roles.nav': 'الأدوار',
-
   'sessions.title': 'الجلسات المسجّلة',
   'sessions.subtitle': 'كل جهاز مسجّل الدخول إلى هذا الحساب، وآخر استخدام له، وما يمكن إنهاؤه منه.',
   'sessions.pick.workspace': 'مساحة العمل',
@@ -626,7 +681,6 @@ export const ar: Record<string, string> = {
   'sessions.scope.note':
     'كما بُني: تُحفظ الجلسات بالمؤقتين (30 يومًا مدة قصوى، و14 يومًا خمول للمتصفح)، واسم الجهاز، ومنطقة تقريبية. تسجيل الدخول غير مبني بعد، فلا شيء ينشئ الجلسات تلقائيًا، وفحص المنطقة غير موصول.',
   'sessions.nav': 'الجلسات',
-
   'quarantine.title': 'الملفات المحتجزة',
   'quarantine.subtitle':
     'تُحفظ الملفات المرفوعة ولا تُقدَّم حتى يقول الفحص إنها سليمة. هذه قائمة ما هو محتجز، وما لم يُبلَّغ عنه.',
@@ -663,7 +717,6 @@ export const ar: Record<string, string> = {
   'quarantine.scope.note':
     'كما بُني: الحالة وخطواتها المسجّلة وقاعدة التقديم موجودة. لا فاحص يعمل بعد، والرفع لا يستدعي هذا تلقائيًا، لذلك تُطبَّق النتائج هنا يدويًا.',
   'quarantine.nav': 'الملفات المحتجزة',
-
   'sessions.revoked.membership': 'انتهت: أُزيلت من {workspace}.',
   'sessions.revoked.other': 'انتهت.',
   'stepup.title': 'إثبات الهوية',
@@ -732,6 +785,80 @@ export const ar: Record<string, string> = {
   'privatevault.activity.reveal': 'عُرضت ملاحظة',
   'privatevault.reveal.action': 'إظهار الملاحظة',
   'privatevault.reveal.hidden': 'مخفية. لا تظهر إلا عندما تطلبها.',
+  'region.title': 'أين تعمل الجلسة',
+  'region.subtitle':
+    'تحفظ الجلسة المدينة والدولة التي تعمل فيها. الطلب من مكان آخر يطلب منك التأكيد بدل إنهاء الجلسة، وكذلك الانتقال الذي لا تستطيعه أي طائرة.',
+  'region.pick.session': 'الجلسة',
+  'region.pick.sessionHint':
+    'لا يوجد تسجيل دخول بعد، لذلك ألصق معرّف الجلسة للنظر. لا شيء هنا يغيّر جلسة إلا الإجابة على فحص.',
+  'region.pick.sessionPlaceholder': 'معرّف الجلسة',
+  'region.current': 'آخر منطقة',
+  'region.currentNone': 'لم تُبلّغ هذه الجلسة عن منطقة بعد.',
+  'region.seen': 'شوهدت {time}',
+  'region.confirmedBadge': 'أكّدتها أنت',
+  'region.unconfirmedBadge': 'لم تُؤكَّد بعد',
+  'region.history': 'الفحوص المرفوعة',
+  'region.historyNone': 'لا فحوص حتى الآن.',
+  'region.policy': 'تُحفظ المنطقة {days} يومًا ثم تُحذف. الفحص غير المجاب ينتظر {minutes} دقيقة.',
+  'region.answer.me': 'كنت أنا',
+  'region.answer.notMe': 'لست أنا',
+  'region.answer.kept': 'تم التأكيد. تستمر الجلسة من هنا.',
+  'region.answer.ended': 'تنتهي الجلسة الآن، وتُعلَّم مشبوهة.',
+  'region.reason.new_region': 'تُستخدم هذه الجلسة من منطقة جديدة',
+  'region.reason.impossible_travel': 'تحرّكت هذه الجلسة أبعد مما يستطيع أحد قطعه بهذه السرعة',
+  'region.state.pending': 'بانتظارك',
+  'region.state.confirmed': 'مؤكَّدة',
+  'region.state.failed': 'مرفوضة',
+  'region.state.expired': 'بلا جواب',
+  'region.line.from': 'من {from} إلى {to}',
+  'region.line.first': 'أول ظهور في {to}',
+  'region.jump': '{km} كم في {minutes} دقيقة',
+  'region.error.title': 'لم يُحمَّل شيء',
+  'region.error.body': 'تعذّرت قراءة منطقة الجلسة. لم يتغيّر شيء.',
+  'region.error.retry': 'أعد المحاولة',
+  'region.error.answer': 'لم تُسجَّل الإجابة. جرّب مرة أخرى.',
+  'region.empty.title': 'ألصق معرّف جلسة',
+  'region.empty.body': 'بعد إدخال معرّف الجلسة ترى المنطقة التي عملت فيها آخر مرة وأي فحص ينتظرك.',
+  'region.nav': 'مناطق الجلسات',
+  'health.title': 'فحص للأسرار التي تحفظها',
+  'health.subtitle':
+    'ألصق سرًّا واحدًا في كل سطر، يخبرك الفحص أيّها مكرّر أو ضعيف أو قديم. يعمل في هذا المتصفح، ولا يُرسل أي شيء عن أي سر إلى أي مكان.',
+  'health.pick.workspace': 'مساحة العمل',
+  'health.marks': '{n} مجموعات مقبولة',
+  'health.field.list': 'أسرارك',
+  'health.field.listHint':
+    'سطر لكل عنصر، مثل "البنك: قيمتي الطويلة". اسم، ثم نقطتان، ثم القيمة. لا شيء يغادر هذه الصفحة.',
+  'health.field.listPlaceholder': 'البنك: قيمة طويلة تتذكرها\nالبريد: قيمة أخرى',
+  'health.run.action': 'شغّل الفحص',
+  'health.run.busy': 'جارٍ الفحص',
+  'health.run.cancel': 'إلغاء',
+  'health.clear': 'مسح',
+  'health.empty.title': 'لم يُفحص شيء بعد',
+  'health.empty.body':
+    'يعلّم الفحص القيم الأقصر من {length} حرفًا، والقيم الموجودة في قائمة شائعة مضمّنة، والتكرارات وصفوف لوحة المفاتيح، والعناصر التي لم تتغيّر منذ {days} يومًا.',
+  'health.clean.title': 'لا شيء يستحق التنبيه',
+  'health.clean.body': 'قُورنت {n} قيمة، ولا واحدة منها مكرّرة أو ضعيفة أو قديمة.',
+  'health.summary': '{n} أمور للنظر فيها',
+  'health.count.reused': '{n} مكرّر',
+  'health.count.weak': '{n} ضعيف',
+  'health.count.old': '{n} قديم',
+  'health.skipped': '{n} عناصر بلا قيمة للمقارنة.',
+  'health.groups.title': 'عناصر تشترك في سر واحد',
+  'health.groups.share': '{n} عناصر، سر واحد',
+  'health.groups.accept': 'أعرف، اقبل',
+  'health.flags.title': 'النتائج',
+  'health.reason.reused': 'مشترك مع عنصر آخر',
+  'health.reason.short': 'قصير جدًا',
+  'health.reason.common': 'في القائمة الشائعة',
+  'health.reason.pattern': 'تكرار أو صف لوحة مفاتيح',
+  'health.reason.old': 'لم يتغيّر منذ وقت طويل',
+  'health.error.lines': 'بعض السطور بلا نقطتين. استخدم "الاسم: القيمة"، سطرًا لكل عنصر.',
+  'health.error.empty': 'ألصق سطرًا واحدًا على الأقل أولًا.',
+  'health.error.run': 'توقّف الفحص. جرّب مرة أخرى.',
+  'health.error.mark': 'لم يُحفظ القبول. جرّب مرة أخرى.',
+  'health.scope.note':
+    'كما بُني: الفحص يعمل هنا، والبصمات تبقى في الذاكرة لفحص واحد، والتقرير يُمسح عند المسح أو مغادرة الصفحة. يُحفظ القبول فقط، ويحمل أسماء العناصر ولا يحمل قيمة.',
+  'health.nav': 'صحة الأسرار',
   'privatevault.capture.action': 'ما لا يستطيع منعه',
   'privatevault.capture.intro':
     'حجب التقاط الشاشة يغطي نافذة التطبيق على جهاز عادي. ما يلي يُخرج القيمة رغم ذلك:',
