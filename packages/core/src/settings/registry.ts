@@ -19,6 +19,7 @@
 
 /** Setting sections with stable route ids (SET-001). */
 import { PRACTICE_CITIES, PRACTICE_METHODS } from '../practices/prayer'
+import { L3_SETTING_DEFS } from './l3-definitions'
 
 export const SETTINGS_SECTIONS = [
   'account',
@@ -544,4 +545,6 @@ export const SETTINGS_REGISTRY = defineRegistry([
     apply: 'live',
     keywords: { en: ['digits', 'numbers', 'arabic-indic'], ar: ['ارقام', 'أرقام'] },
   },
+  // Lane L3: calendar, region and appearance settings (see l3-definitions.ts).
+  ...L3_SETTING_DEFS,
 ])

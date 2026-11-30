@@ -1,0 +1,31 @@
+/**
+ * /api/calendar-feeds (CAL-006). The address is checked by the core rules
+ * (https or webcal, no private hosts, no credentials) before it is stored, and
+ * every response carries only the redacted `urlDisplay`, never the address.
+ */
+import { z } from 'zod'
+import { addFeed, listFeeds, removeFeed, setFeedEnabled } from '@learning-hub/db'
+import { ApiError, jsonError, readJson, withRoute } from '@/lib/api'
+
+const addSchema = z.object({ name: z.string().max(80), url: z.string().max(2000) })
+const patchSchema = z.object({ id: z.string().min(1).max(64), enabled: z.boolean() })
+
+export const GET = withRoute(async () => Response.json({ ok: true, feeds: listFeeds() }))
+
+export const POST = withRoute(async (req: Request) => {
+  const body = await readJson(req, addSchema)
+  const res = addFeed({ id: crypto.randomUUID(), ...body })
+  if (!res.ok) return jsonError(422, res.problem)
+  return Response.json({ ok: true, feeds: listFeeds() })
+})
+
+export const PATCH = withRoute(async (req: Request) => {
+  const body = await readJson(req, patchSchema)
+  return Response.json({ ok: setFeedEnabled(body.id, body.enabled), feeds: listFeeds() })
+})
+
+export const DELETE = withRoute(async (req: Request) => {
+  const id = new URL(req.url).searchParams.get('id')
+  if (!id) throw new ApiError(400, 'id is required')
+  return Response.json({ ok: removeFeed(id), feeds: listFeeds() })
+})
