@@ -1,6 +1,6 @@
 # Implementation status
 
-Single tracker for turning the product spec (`docs/product-spec/`, branch `docs/product-spec-1`, PR #206) into running code. If you pick something up, claim it here in the same PR that starts the work.
+Single tracker for turning the product spec (`docs/product-spec/`, branch `docs/product-spec-1`; PR #206 was closed unmerged) into running code. If you pick something up, claim it here in the same PR that starts the work.
 
 Rules for every implementation PR:
 
@@ -143,6 +143,19 @@ One big PR per lane, disjoint code areas, separate commits per problem. Migratio
 
 Shared hotspots (migrations index, sync SKIP_TABLES and cloud-sync strip list, handlers registry, AppShell nav, PageWorkspace, command catalog) are edited only at the tail, and merged in migration order.
 
+## Remaining-features snapshot (2026-11-30, 10:30 Cairo, main f92d04d8)
+
+Source: `docs/product-spec` boxes on `docs/product-spec-1` (12671548) and main, plus the PR list. Spec boxes are a coarse gauge only: 1,230 ticked, 9 partial and 120,431 open of 121,670 boxes on the spec branch (about 1%); main carries 1,283 ticked. Folders with ticks: 09 (23), 10 (2), 13 (8 + 7 partial), 14 (6), 16 (13), 18 (5), 19 (4), 25 (546), 26 (545), 36 (11), 39 (28), 49 (53), 60 (39). Ticks lag merges, so use the PR rows below for feature state.
+
+Verification levels used below: **merged** means squash on main with green CI on the exact head (core, API and any UI that CI specs cover). **Browser/UX verified** is claimed only where a Playwright spec in CI exercises the page. No slice below has phone-viewport or screen-reader verification recorded unless its row says so.
+
+1. Merged this wave, 29 PRs: #331 #336 #339 #343 #344 #345 #346 #347 #349 #352 #353 #355 #357 #359 #361 #362 #366 #368 #371 #373 #374 #375 #380 #381 #383 #388 #389 #390 and #354. Latest: #354 L11 template builder UI (mig 136), #371 studios RTL and data states, #388 L6 saved searches, #389 L8 focus-ring gate.
+2. Open, core/API in PR, UI present, CI pending or red: L5 #358 #363 #377 #378 (private vault and sessions UI, secrets, held for review, heads refreshed 10:17); L7 #386 #387 (automation executors and bundles, mig 105 to 108, refreshed 10:11); L9 #351 #384 #385 (courses and social, mig 112 to 117 and 166 to 179); L3 #376 (LMS block designer 08 to 13), #382 (block designer 2, page width mig 109); L8 #393 (static a11y rules, RTL ratchet); L11 #394 (starters, widgets).
+3. Open with a named integration gap: #382 page-lock and block-lock controls are not wired to block PATCH or the canvas, which depend on bro #350. #385 publish-language guard is not wired (no publish route or state); its screenshots use mock transport, not the live app. #394 browser and phone-viewport checks are still open.
+4. Blocked: L2 #360 and stacked #370. Production build aborts with a Turbopack panic (dash_map_multi.rs:138, equal keys). Probes l2-a, l2-b panic too, so the trigger is not only the new routes or page components. Bro #350 (provisional timeout bump, root cause unproven) and #342 wait for his STABLE. They are red on unit tests at the live heads.
+5. Not started or not tracked in an open PR: folders 02 to 05 follow-ups beyond merged slices (L1, L2), 06 to 08 and 13 beyond L3, 15 beyond L7, 17 to 19 beyond L6, 22, 24, 25, 28 to 48 beyond #342 and #371 (L10). Nothing in those folders is browser-verified by this tracker.
+6. Not verified anywhere: phone-viewport, screen-reader and Arabic-RTL review of any merged slice beyond what CI specs cover. No deploy or release has been done, by instruction.
+
 ## Spec progress
 
-Spec boxes are ticked in the spec branch (`docs/product-spec-1`) when an implementation PR for them merges. Counts of ticked boxes per folder are regenerated in `docs/product-spec/99-traceability.md`.
+Spec boxes are ticked in the spec branch (`docs/product-spec-1`) when an implementation PR for them merges. The 2026-11-30 snapshot above reconciles them against merged and open PRs. Counts of ticked boxes per folder are regenerated in `docs/product-spec/99-traceability.md`.
