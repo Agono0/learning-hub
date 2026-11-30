@@ -10,7 +10,7 @@ import {
   withUpdate,
   type StoredInstall,
 } from '@learning-hub/core/template-package'
-import type { StoredDraft } from '@learning-hub/core/template-editor'
+import type { StoredDraft, StoredRelease } from '@learning-hub/core/template-editor'
 import { Badge, Callout, IconButton, Panel, Button } from '@/ui'
 
 type T = (key: string, params?: Record<string, string | number>) => string
@@ -35,21 +35,35 @@ export function InstalledPanel({
   installs,
   drafts,
   onChange,
+  onApply,
   t,
   now = Date.now,
 }: {
   installs: StoredInstall[]
   drafts: StoredDraft[]
   onChange: (next: StoredInstall[]) => void
+  /** When the device store is reachable, applies the update there and returns the new copy. */
+  onApply?: (s: StoredInstall, release: StoredRelease) => Promise<StoredInstall | null>
   t: T
   now?: () => number
 }) {
   const [reviewing, setReviewing] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
 
-  const apply = (s: StoredInstall) => {
+  const apply = async (s: StoredInstall) => {
     const release = pendingRelease(s, drafts)
     if (!release) return
+    if (onApply) {
+      const updated = await onApply(s, release)
+      if (!updated) {
+        setNotice(t('template.install.failed', { reason: t('template.install.serverError') }))
+        return
+      }
+      onChange(installs.map((x) => (x.id === s.id ? updated : x)))
+      setReviewing(null)
+      setNotice(t('template.install.applied', { version: release.version }))
+      return
+    }
     const r = mergeUpdate(s.install, { version: release.version, doc: release.doc })
     if (!r.ok) {
       setNotice(t('template.install.failed', { reason: r.message }))
@@ -152,7 +166,7 @@ export function InstalledPanel({
                           </li>
                         ))}
                     </ul>
-                    <Button onClick={() => apply(s)}>{t('template.install.apply')}</Button>
+                    <Button onClick={() => void apply(s)}>{t('template.install.apply')}</Button>
                   </div>
                 )}
                 {preview && !preview.ok && (

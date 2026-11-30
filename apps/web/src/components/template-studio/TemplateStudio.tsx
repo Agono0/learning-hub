@@ -25,8 +25,18 @@ import {
   loadInstalls,
   serializeInstalls,
   upsertInstall,
+  withUpdate,
   type StoredInstall,
 } from '@learning-hub/core/template-package'
+import {
+  applyServerUpdate,
+  deleteServerDraft,
+  removeServerInstall,
+  saveServerDraft,
+  saveServerInstall,
+  saveServerRelease,
+  syncTemplateStoreFromServer,
+} from '@/lib/templates-api'
 
 /** Browser-only drafts, per device. Versioned envelope; see core template-editor/storage. */
 export const TEMPLATE_DRAFTS_KEY = 'learning-hub.template-drafts.v1'
@@ -68,6 +78,8 @@ export function TemplateStudio() {
   const [installsUnreadable, setInstallsUnreadable] = useState(false)
   const [openId, setOpenId] = useState<string | null>(null)
   const [picking, setPicking] = useState(false)
+  /** The device store routes answered once; from then on every change is mirrored there. */
+  const serverOk = useRef(false)
   const unreadable =
     status === 'corrupt' || status === 'unsupported-version' || status === 'too-large'
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -85,8 +97,10 @@ export function TemplateStudio() {
     latest.current = r.drafts
     setStatus(r.status)
     setDropped(r.dropped)
+    let localInstalls: StoredInstall[] = []
     try {
       const ir = loadInstalls(window.localStorage.getItem(TEMPLATE_INSTALLS_KEY))
+      localInstalls = ir.installs
       setInstalls(ir.installs)
       setInstallsUnreadable(ir.unreadable)
     } catch {
@@ -94,6 +108,35 @@ export function TemplateStudio() {
     }
     const wanted = new URLSearchParams(window.location.search).get('open')
     if (wanted && r.drafts.some((d) => d.id === wanted)) setOpenId(wanted)
+    // The device store is the source of truth when it answers; local data migrates once.
+    let live = true
+    void (async () => {
+      try {
+        const synced = await syncTemplateStoreFromServer({
+          drafts: r.drafts,
+          installs: localInstalls,
+        })
+        if (!live) return
+        serverOk.current = true
+        latest.current = synced.drafts
+        setDrafts(synced.drafts)
+        setStatus(synced.drafts.length > 0 ? 'loaded' : 'empty')
+        setDropped(0)
+        setInstalls(synced.installs)
+        setInstallsUnreadable(false)
+        try {
+          window.localStorage.setItem(TEMPLATE_DRAFTS_KEY, serializeDrafts(synced.drafts))
+          window.localStorage.setItem(TEMPLATE_INSTALLS_KEY, serializeInstalls(synced.installs))
+        } catch {
+          // the mirror is best-effort; the server holds the data
+        }
+      } catch {
+        // offline or a runtime without the routes: stay on the local store
+      }
+    })()
+    return () => {
+      live = false
+    }
   }, [])
 
   const flush = useCallback(() => {
@@ -108,8 +151,17 @@ export function TemplateStudio() {
 
   const commit = useCallback(
     (next: StoredDraft[], immediate = false) => {
+      const prev = latest.current
       latest.current = next
       setDrafts(next)
+      if (serverOk.current) {
+        for (const d of next)
+          if (prev.find((p) => p.id === d.id) !== d)
+            void saveServerDraft(d.doc).catch(() => setSaveFailed(true))
+        for (const p of prev)
+          if (!next.some((n) => n.id === p.id))
+            void deleteServerDraft(p.id).catch(() => setSaveFailed(true))
+      }
       if (timer.current) clearTimeout(timer.current)
       if (immediate) flush()
       else timer.current = setTimeout(flush, 400)
@@ -128,7 +180,16 @@ export function TemplateStudio() {
 
   const saveInstalls = useCallback(
     (next: StoredInstall[]) => {
+      const prev = installs
       setInstalls(next)
+      if (serverOk.current) {
+        for (const s of next)
+          if (prev.find((p) => p.id === s.id) !== s)
+            void saveServerInstall(s.id, s.install).catch(() => setSaveFailed(true))
+        for (const p of prev)
+          if (!next.some((n) => n.id === p.id))
+            void removeServerInstall(p.id).catch(() => setSaveFailed(true))
+      }
       if (installsUnreadable) return
       try {
         window.localStorage.setItem(TEMPLATE_INSTALLS_KEY, serializeInstalls(next))
@@ -137,7 +198,7 @@ export function TemplateStudio() {
         setSaveFailed(true)
       }
     },
-    [installsUnreadable],
+    [installs, installsUnreadable],
   )
   const onInstall = useCallback(
     (release: StoredRelease) => {
@@ -183,9 +244,25 @@ export function TemplateStudio() {
     (release: StoredRelease) => {
       const existing = latest.current.find((d) => d.id === release.doc.templateId)
       if (existing) commit(upsertDraft(latest.current, addRelease(existing, release)), true)
+      if (serverOk.current) void saveServerRelease(release).catch(() => setSaveFailed(true))
     },
     [commit],
   )
+
+  /** Applies the update in the device store so its history is recorded there too. */
+  const applyUpdate = useCallback(async (s: StoredInstall, release: StoredRelease) => {
+    try {
+      const r = await applyServerUpdate(s.id, release.version)
+      return withUpdate(s, r.install, {
+        from: s.install.version,
+        to: release.version,
+        at: Date.now(),
+        conflicts: r.conflicts,
+      })
+    } catch {
+      return null
+    }
+  }, [])
 
   const open = drafts?.find((d) => d.id === openId)
   if (open)
@@ -286,7 +363,13 @@ export function TemplateStudio() {
         </Panel>
       )}
       {drafts !== null && (
-        <InstalledPanel installs={installs} drafts={drafts} onChange={saveInstalls} t={t} />
+        <InstalledPanel
+          installs={installs}
+          drafts={drafts}
+          onChange={saveInstalls}
+          onApply={serverOk.current ? applyUpdate : undefined}
+          t={t}
+        />
       )}
     </div>
   )

@@ -174,6 +174,7 @@ export const en: Record<string, string> = {
     'This is a major update. It changes parts that can hold your work. Your answers are kept.',
   'template.install.failed': 'The update could not be applied and nothing was changed: {reason}',
   'template.install.unreadable': 'Installed copies could not be read, so they were left untouched.',
+  'template.install.serverError': 'the device store could not be reached',
   'template.install.moved':
     '{count, plural, one {# item you added was moved to the page start.} other {# items you added were moved to the page start.}}',
   'template.install.history': 'Update history',
@@ -348,6 +349,7 @@ export const ar: Record<string, string> = {
   'template.install.major': 'هذا تحديث رئيسي. يغيّر أجزاء قد تحمل عملك. إجاباتك محفوظة.',
   'template.install.failed': 'تعذّر تطبيق التحديث ولم يتغيّر شيء: {reason}',
   'template.install.unreadable': 'تعذّرت قراءة النسخ المثبّتة فتُركت كما هي.',
+  'template.install.serverError': 'تعذّر الوصول إلى مخزن الجهاز',
   'template.install.moved':
     '{count, plural, zero {لا عناصر منقولة} one {نُقل عنصر أضفته إلى بداية الصفحة.} two {نُقل عنصران أضفتهما إلى بداية الصفحة.} few {نُقلت # عناصر أضفتها إلى بداية الصفحة.} many {نُقلت # عنصرًا أضفتها إلى بداية الصفحة.} other {نُقلت # عنصر أضفتها إلى بداية الصفحة.}}',
   'template.install.history': 'سجل التحديثات',
