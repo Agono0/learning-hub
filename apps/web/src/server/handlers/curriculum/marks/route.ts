@@ -4,7 +4,7 @@
  * rubric, or releases a mark. Rounding happens on release, once, in the repo layer.
  */
 import { z } from 'zod'
-import { markView, releaseMark, scaleView, setRubric, setScale } from '@learning-hub/db'
+import { getRubric, markView, releaseMark, scaleView, setRubric, setScale } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
 
 const id = z.number().int().positive()
@@ -64,6 +64,14 @@ export const GET = withRoute(async (req: Request) => {
   const url = new URL(req.url)
   const course = url.searchParams.get('courseId')
   const submission = url.searchParams.get('submissionId')
+  const assignment = url.searchParams.get('assignmentId')
+  if (assignment !== null) {
+    const assignmentId = Number(assignment)
+    if (!Number.isInteger(assignmentId) || assignmentId <= 0) {
+      return Response.json({ ok: false, error: 'pass assignmentId' }, { status: 400 })
+    }
+    return Response.json({ ok: true, rubric: getRubric(assignmentId) })
+  }
   if (course !== null) {
     const courseId = Number(course)
     if (!Number.isInteger(courseId) || courseId <= 0) {

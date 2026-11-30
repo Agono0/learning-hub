@@ -1,0 +1,341 @@
+'use client'
+
+/**
+ * Second marking, adjudication and the release of an assessment (spec LMS-153, LMS-154). The second
+ * marker enters their own value before the first is shown, a difference beyond one band needs an
+ * adjudicator with a reason, and a release states what is still outstanding. A hold on one learner
+ * keeps their value hidden while the rest release.
+ */
+import React, { useCallback, useEffect, useState } from 'react'
+import { createTranslator, type Translator } from '@learning-hub/core/i18n/index'
+import { Button, Panel } from '@/ui'
+import { apiGet, apiSend } from '@/lib/transport'
+
+export interface MarkView {
+  markerId: string
+  kind: string
+  value: number
+  comments: string
+}
+
+export interface ModerationView {
+  submissionId: number
+  first: MarkView | null
+  second: MarkView | null
+  adjudication: { adjudicatorId: string; value: number; reason: string } | null
+  final: { value: number | null; source?: string; blocked?: string }
+  outstanding: string | null
+  disagreement: { required: boolean; sentence: string } | null
+  secondView: { first: number | null; comments: string | null; blind: boolean }
+}
+
+export interface ReleaseView {
+  assignmentId: number
+  mode: string
+  scheduledAt: number | null
+  releasedAt: number | null
+  zone: string
+  status: string
+  learnerDate: string | null
+  holds: { learnerId: string; reason: string }[]
+  refusal: string | null
+  outstanding: { submissionId: number; line: string }[]
+}
+
+/** One plain line for a refusal. */
+export function moderationErrorKey(code: unknown): string {
+  if (code === 'self_marking') return 'l9.mod.err.self'
+  if (code === 'blocked') return 'l9.mod.err.blocked'
+  if (code === 'no_scale') return 'l9.mod.err.scale'
+  if (code === 'second_missing') return 'l9.mod.err.second'
+  if (code === 'disagreement') return 'l9.mod.err.disagree'
+  return 'l9.mod.err.generic'
+}
+
+/** What the second marker reads: their own value, and the first only once theirs is in. */
+export function SecondMarkNote({ view, t }: { view: ModerationView; t: Translator }) {
+  if (!view.secondView.blind) {
+    return (
+      <p className="text-xs text-faint" data-testid="second-note">
+        {t.t('l9.mod.firstWas')} {view.secondView.first}
+      </p>
+    )
+  }
+  return (
+    <p className="text-xs text-faint" data-testid="second-note">
+      {t.t('l9.mod.blind')}
+    </p>
+  )
+}
+
+const input =
+  'w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur'
+
+export function CourseModerationPanel({
+  submissionId,
+  assignmentId,
+  locale = 'en',
+}: {
+  submissionId: number | null
+  assignmentId: number | null
+  locale?: string
+}) {
+  const t = createTranslator(locale)
+  const [view, setView] = useState<ModerationView | null>(null)
+  const [release, setRelease] = useState<ReleaseView | null>(null)
+  const [value, setValue] = useState('')
+  const [comments, setComments] = useState('')
+  const [reason, setReason] = useState('')
+  const [learnerId, setLearnerId] = useState('default')
+  const [holdReason, setHoldReason] = useState('')
+  const [mode, setMode] = useState<'manual' | 'scheduled'>('manual')
+  const [load, setLoad] = useState<'loading' | 'error' | 'ok'>('loading')
+  const [note, setNote] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+
+  const refresh = useCallback(async () => {
+    try {
+      if (submissionId !== null) {
+        setView(
+          await apiGet<ModerationView>(`/api/curriculum/moderation?submissionId=${submissionId}`),
+        )
+      }
+      if (assignmentId !== null) {
+        setRelease(
+          await apiGet<ReleaseView>(`/api/curriculum/moderation?assignmentId=${assignmentId}`),
+        )
+      }
+      setLoad('ok')
+    } catch {
+      setLoad('error')
+    }
+  }, [submissionId, assignmentId])
+
+  useEffect(() => {
+    setLoad('loading')
+    void refresh()
+  }, [refresh])
+
+  if (submissionId === null && assignmentId === null) return null
+
+  const act = async (payload: Record<string, unknown>, done: string) => {
+    setBusy(true)
+    try {
+      await apiSend('/api/curriculum/moderation', 'POST', payload)
+      setNote(t.t(done))
+      await refresh()
+    } catch (err) {
+      const detail = (err as { detail?: { code?: string } })?.detail
+      setNote(t.t(moderationErrorKey(detail?.code)))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <Panel className="space-y-4 rounded-3xl" dir={t.dir}>
+      <div className="space-y-1">
+        <h2 className="text-base font-semibold">{t.t('l9.mod.title')}</h2>
+        <p className="text-xs text-faint">{t.t('l9.mod.intro')}</p>
+      </div>
+      <p role="status" aria-live="polite" className="min-h-5 text-sm text-faint">
+        {note}
+      </p>
+      {load === 'loading' ? (
+        <p role="status" className="text-sm text-faint">
+          {t.t('l9.mod.loading')}
+        </p>
+      ) : load === 'error' ? (
+        <p role="alert" className="text-sm text-faint">
+          {t.t('l9.mod.error')}
+        </p>
+      ) : (
+        <>
+          {view ? (
+            <div className="space-y-2">
+              <SecondMarkNote view={view} t={t} />
+              <p className="text-sm">
+                {t.t('l9.mod.final')}: {view.final.value ?? t.t('l9.mod.pending')}
+                {view.final.source ? ` · ${t.t(`l9.mod.source.${view.final.source}`)}` : ''}
+              </p>
+              {view.outstanding ? <p className="text-xs text-faint">{view.outstanding}</p> : null}
+              {view.disagreement?.required ? (
+                <p className="text-xs text-faint">{view.disagreement.sentence}</p>
+              ) : null}
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault()
+                  void act(
+                    {
+                      action: 'mark',
+                      submissionId,
+                      markerId: 'teacher',
+                      kind: view.first ? 'second' : 'first',
+                      value: Number(value),
+                      comments,
+                    },
+                    'l9.mod.recorded',
+                  )
+                }}
+                className="flex flex-wrap items-end gap-2"
+              >
+                <label className="w-24 space-y-1 text-xs text-faint">
+                  {t.t('l9.mod.value')}
+                  <input
+                    type="number"
+                    step="0.5"
+                    value={value}
+                    onChange={(e) => setValue(e.target.value)}
+                    className={input}
+                  />
+                </label>
+                <label className="min-w-0 flex-1 space-y-1 text-xs text-faint">
+                  {t.t('l9.mod.comments')}
+                  <input
+                    value={comments}
+                    onChange={(e) => setComments(e.target.value)}
+                    className={input}
+                  />
+                </label>
+                <Button type="submit" disabled={busy}>
+                  {t.t('l9.mod.record')}
+                </Button>
+              </form>
+              {view.disagreement?.required ? (
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault()
+                    void act(
+                      {
+                        action: 'adjudicate',
+                        submissionId,
+                        adjudicatorId: 'lead',
+                        value: Number(value),
+                        reason,
+                      },
+                      'l9.mod.adjudicated',
+                    )
+                  }}
+                  className="flex flex-wrap items-end gap-2"
+                >
+                  <label className="min-w-0 flex-1 space-y-1 text-xs text-faint">
+                    {t.t('l9.mod.reason')}
+                    <input
+                      value={reason}
+                      onChange={(e) => setReason(e.target.value)}
+                      className={input}
+                    />
+                  </label>
+                  <Button type="submit" disabled={busy}>
+                    {t.t('l9.mod.adjudicate')}
+                  </Button>
+                </form>
+              ) : null}
+            </div>
+          ) : null}
+          {release ? (
+            <div className="space-y-2">
+              <p className="text-sm">
+                {t.t('l9.mod.release')}: {t.t(`l9.mod.status.${release.status}`)}
+                {release.learnerDate ? ` · ${release.learnerDate}` : ''} · {release.zone}
+              </p>
+              {release.refusal ? <p className="text-xs text-faint">{release.refusal}</p> : null}
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault()
+                  void act(
+                    {
+                      action: 'schedule',
+                      assignmentId,
+                      mode,
+                      scheduledAt: mode === 'scheduled' ? Date.now() + 86_400_000 : null,
+                      zone: release.zone,
+                    },
+                    'l9.mod.scheduled',
+                  )
+                }}
+                className="flex flex-wrap items-end gap-2"
+              >
+                <label className="space-y-1 text-xs text-faint">
+                  {t.t('l9.mod.mode')}
+                  <select
+                    value={mode}
+                    onChange={(e) => setMode(e.target.value as 'manual' | 'scheduled')}
+                    className={input}
+                  >
+                    <option value="manual">{t.t('l9.mod.mode.manual')}</option>
+                    <option value="scheduled">{t.t('l9.mod.mode.scheduled')}</option>
+                  </select>
+                </label>
+                <Button type="submit" disabled={busy}>
+                  {t.t('l9.mod.saveSchedule')}
+                </Button>
+                <Button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => void act({ action: 'release', assignmentId }, 'l9.mod.released')}
+                >
+                  {t.t('l9.mod.releaseNow')}
+                </Button>
+              </form>
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault()
+                  void act(
+                    { action: 'hold', assignmentId, learnerId, reason: holdReason },
+                    'l9.mod.held',
+                  )
+                }}
+                className="flex flex-wrap items-end gap-2"
+              >
+                <label className="w-32 space-y-1 text-xs text-faint">
+                  {t.t('l9.mod.learner')}
+                  <input
+                    value={learnerId}
+                    onChange={(e) => setLearnerId(e.target.value)}
+                    className={input}
+                  />
+                </label>
+                <label className="min-w-0 flex-1 space-y-1 text-xs text-faint">
+                  {t.t('l9.mod.holdReason')}
+                  <input
+                    value={holdReason}
+                    onChange={(e) => setHoldReason(e.target.value)}
+                    className={input}
+                  />
+                </label>
+                <Button type="submit" disabled={busy}>
+                  {t.t('l9.mod.hold')}
+                </Button>
+              </form>
+              <ul className="space-y-1">
+                {release.holds.map((hold) => (
+                  <li
+                    key={hold.learnerId}
+                    className="flex items-center justify-between rounded-2xl border border-white/10 bg-white/5 px-4 py-2 text-xs"
+                  >
+                    <span>
+                      {hold.learnerId} · {hold.reason}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        void act(
+                          { action: 'clear-hold', assignmentId, learnerId: hold.learnerId },
+                          'l9.mod.cleared',
+                        )
+                      }
+                      className="rounded-xl px-2 py-1 text-faint transition hover:text-current"
+                    >
+                      {t.t('l9.mod.clear')}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+        </>
+      )}
+    </Panel>
+  )
+}
