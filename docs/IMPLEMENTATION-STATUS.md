@@ -145,17 +145,29 @@ Shared hotspots (migrations index, sync SKIP_TABLES and cloud-sync strip list, h
 
 ## Remaining-features snapshot (2026-11-30, 10:30 Cairo, main f92d04d8)
 
-Source: `docs/product-spec` boxes on `docs/product-spec-1` (12671548) and main, plus the PR list. Spec boxes are a coarse gauge only: 1,230 ticked, 9 partial and 120,431 open of 121,670 boxes on the spec branch (about 1%); main carries 1,283 ticked. Folders with ticks: 09 (23), 10 (2), 13 (8 + 7 partial), 14 (6), 16 (13), 18 (5), 19 (4), 25 (546), 26 (545), 36 (11), 39 (28), 49 (53), 60 (39). Ticks lag merges, so use the PR rows below for feature state.
+Sources: merged and open PRs on this repo, their CI check runs at the exact head, and the spec on `docs/product-spec-1` (12671548).
 
-Verification levels used below: **merged** means squash on main with green CI on the exact head (core, API and any UI that CI specs cover). **Browser/UX verified** is claimed only where a Playwright spec in CI exercises the page. No slice below has phone-viewport or screen-reader verification recorded unless its row says so.
+Coverage limit of this tracker. The spec is about 121,700 checkboxes and only 1,230 are ticked (1,283 on main). Those boxes are ticked by hand when a PR merges, they differ in size from entry to entry, and many entries are not features. The ratio is not a completion measure and this file does not report one. Feature state is read from the PR rows below, folder by folder only where a lane has a PR.
 
-1. Merged this wave, 29 PRs: #331 #336 #339 #343 #344 #345 #346 #347 #349 #352 #353 #355 #357 #359 #361 #362 #366 #368 #371 #373 #374 #375 #380 #381 #383 #388 #389 #390 and #354. Latest: #354 L11 template builder UI (mig 136), #371 studios RTL and data states, #388 L6 saved searches, #389 L8 focus-ring gate.
-2. Open, core/API in PR, UI present, CI pending or red: L5 #358 #363 #377 #378 (private vault and sessions UI, secrets, held for review, heads refreshed 10:17); L7 #386 #387 (automation executors and bundles, mig 105 to 108, refreshed 10:11); L9 #351 #384 #385 (courses and social, mig 112 to 117 and 166 to 179); L3 #376 (LMS block designer 08 to 13), #382 (block designer 2, page width mig 109); L8 #393 (static a11y rules, RTL ratchet); L11 #394 (starters, widgets).
-3. Open with a named integration gap: #382 page-lock and block-lock controls are not wired to block PATCH or the canvas, which depend on bro #350. #385 publish-language guard is not wired (no publish route or state); its screenshots use mock transport, not the live app. #394 browser and phone-viewport checks are still open.
-4. Blocked: L2 #360 and stacked #370. Production build aborts with a Turbopack panic (dash_map_multi.rs:138, equal keys). Probes l2-a, l2-b panic too, so the trigger is not only the new routes or page components. Bro #350 (provisional timeout bump, root cause unproven) and #342 wait for his STABLE. They are red on unit tests at the live heads.
-5. Not started or not tracked in an open PR: folders 02 to 05 follow-ups beyond merged slices (L1, L2), 06 to 08 and 13 beyond L3, 15 beyond L7, 17 to 19 beyond L6, 22, 24, 25, 28 to 48 beyond #342 and #371 (L10). Nothing in those folders is browser-verified by this tracker.
-6. Not verified anywhere: phone-viewport, screen-reader and Arabic-RTL review of any merged slice beyond what CI specs cover. No deploy or release has been done, by instruction.
+Evidence levels, kept apart:
+
+- **Merged**: squash on main, CI green at the exact head.
+- **UI spec ran**: a Playwright spec added or changed in that PR passed in the PR's own CI run. Only #355 (studios-cognitive-load-banner, studios-rtl-layout, studios-session-notes; run 141654550313), #361 (backup-inspection; 141664226552), #362 (world-coins; 141653871750) and #371 (accessibility-controls, studios-data-states; 141706178107) did this. The other 25 merged PRs passed the existing 4-shard Playwright smoke suite, which does not exercise their new screens.
+- **Manual visual, phone-viewport, RTL or screen-reader evidence**: none is recorded for any merged slice. Lane screenshots exist only for some open PRs and are listed as claims there.
+
+1. Merged this wave: 29 PRs (#331 #336 #339 #343 #344 #345 #346 #347 #349 #352 #353 #354 #355 #357 #359 #361 #362 #366 #368 #371 #373 #374 #375 #380 #381 #383 #388 #389 #390). #383 and #390 are CI-only.
+2. Open, 13 PRs, slices of larger lanes (each lane has more slices to come):
+   - L5 (spec 11, 27): #358 #363 #377 #378, secrets UI, held for review, heads refreshed 10:17, CI pending.
+   - L7 (14, 15): #386 #387, automation executors and bundles, migrations 105 to 108.
+   - L9 (20, 21): #351 #384 #385.
+   - L3 (06, 07, 08, 13): #376 and #382.
+   - L8 (16, 22, 24, 25): #393 static a11y rules and RTL ratchet.
+   - L11 (49, 13): #394 starters and widgets.
+3. Named integration or evidence gaps: #382 page-lock and block-lock controls are not wired to block PATCH or the canvas and depend on bro #350. #385 publish-language guard is not wired (no publish route or state); its screenshots used a mock transport. #394 browser and phone-viewport checks are open.
+4. Blocked: L2 spec 04 and 05, #360 and stacked #370. Production build aborts with a Turbopack panic (dash_map_multi.rs:138); probes l2-a and l2-b panic too. Bro #350 (provisional timeout bump, root cause unproven) and #342 wait for his STABLE; both also fail the hour-8 analytics unit test fixed in #399.
+5. Lanes with merged work and no open PR right now: L6 (10, 17, 18, 19) merged #349 #381 #388, branches feat/l6-learning-capture-2 to -4 are all merged and the lane has no open PR; L4 (09, 12, 26) merged #361; L8 merged #368 #380 #389; L10 merged #371 only with #342 open (bro).
+6. Not yet seen in any PR from this wave: L1 (02, 03) follow-ups and L2 beyond #360 and #370. Folders 28 to 48 other than what #342 and #371 touch have no merged or open PR from this wave. Remaining slices inside folders that do have PRs (for example 06, 07, 13, 22, 24) are not enumerated here because no per-slice list exists yet.
 
 ## Spec progress
 
-Spec boxes are ticked in the spec branch (`docs/product-spec-1`) when an implementation PR for them merges. The 2026-11-30 snapshot above reconciles them against merged and open PRs. Counts of ticked boxes per folder are regenerated in `docs/product-spec/99-traceability.md`.
+Spec boxes are ticked in the spec branch (`docs/product-spec-1`) when an implementation PR for them merges. See the 2026-11-30 snapshot above for what the counts do not measure. Counts of ticked boxes per folder are regenerated in `docs/product-spec/99-traceability.md`.
