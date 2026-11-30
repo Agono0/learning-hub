@@ -31,3 +31,28 @@ export function focusBadgeLabel(startedAt: string, plannedMinutes: number, now: 
   if (leftMin <= 0) return 'Focus running · overrun'
   return `Focus running · ${leftMin} min left`
 }
+
+export interface ForecastBarData {
+  /** a YYYY-MM-DD day, or the literal 'overdue' for the first bar */
+  date: string
+  count: number
+}
+
+/**
+ * Bars for the due forecast: an "overdue" bar first when cards are past due
+ * (spec 06/DSG-39901), then the next `days` day buckets with `later` dropped.
+ */
+export function forecastBars(
+  overdue: number | undefined,
+  forecast: { date: string; count: number }[],
+  days = 7,
+): ForecastBarData[] {
+  const bars: ForecastBarData[] = []
+  if (typeof overdue === 'number' && overdue > 0) bars.push({ date: 'overdue', count: overdue })
+  for (const f of forecast) {
+    if (f.date === 'later') continue
+    if (bars.filter((b) => b.date !== 'overdue').length >= days) break
+    bars.push(f)
+  }
+  return bars
+}

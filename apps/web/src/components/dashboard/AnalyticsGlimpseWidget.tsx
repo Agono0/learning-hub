@@ -34,7 +34,7 @@ import { Callout, Skeleton } from '@/ui'
 import { SectionHeader } from '@/components/ui/section-header'
 import { HoverLiftSection } from './widgets'
 import type { WidgetProps } from './widgets'
-import { countLabel, heatTintPercent, heatmapIsEmpty } from './momentum-model'
+import { countLabel, forecastBars, heatTintPercent, heatmapIsEmpty } from './momentum-model'
 
 /** One row of the analytics heatmap/forecast series (`{ date, count }`). */
 interface AnalyticsPoint {
@@ -46,6 +46,8 @@ interface AnalyticsPoint {
 interface AnalyticsGlimpseResponse {
   heatmap: AnalyticsPoint[]
   forecast: AnalyticsPoint[]
+  /** cards past due (additive field, spec 06/DSG-39901); absent on older servers */
+  overdue?: number
 }
 
 /** The forecast row shows the next 7 day buckets (the trailing `later` bucket is skipped). */
@@ -124,7 +126,7 @@ export function AnalyticsGlimpseWidget(_props: WidgetProps) {
 
   const heatmap = data?.heatmap ?? []
   const heatMax = Math.max(1, ...heatmap.map((h) => h.count))
-  const forecast = (data?.forecast ?? []).filter((f) => f.date !== 'later').slice(0, FORECAST_DAYS)
+  const forecast = forecastBars(data?.overdue, data?.forecast ?? [], FORECAST_DAYS)
   const forecastMax = Math.max(1, ...forecast.map((f) => f.count))
 
   return (
@@ -195,7 +197,7 @@ export function AnalyticsGlimpseWidget(_props: WidgetProps) {
                     <div
                       key={f.date}
                       role="img"
-                      aria-label={`${f.date}: ${countLabel(f.count, 'card due', 'cards due')}`}
+                      aria-label={`${f.date === 'overdue' ? 'Overdue' : f.date}: ${countLabel(f.count, 'card due', 'cards due')}`}
                       title={`${f.date}: ${f.count}`}
                       className="group relative flex-1"
                     >
@@ -208,7 +210,7 @@ export function AnalyticsGlimpseWidget(_props: WidgetProps) {
                   ))}
                 </div>
                 <div className="mt-1 flex justify-between text-xs text-neutral-600 dark:text-faint">
-                  <span>today</span>
+                  <span>{forecast[0]?.date === 'overdue' ? 'overdue' : 'today'}</span>
                   <span>+{FORECAST_DAYS}d</span>
                 </div>
               </>

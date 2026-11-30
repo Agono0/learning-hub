@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   countLabel,
   focusBadgeLabel,
+  forecastBars,
   heatTintPercent,
   heatmapIsEmpty,
 } from '../src/components/dashboard/momentum-model'
@@ -51,5 +52,19 @@ describe('focusBadgeLabel', () => {
   })
   it('falls back to the plan when the start does not parse', () => {
     expect(focusBadgeLabel('nope', 25, new Date())).toBe('Focus running · 25 min')
+  })
+})
+
+describe('forecastBars', () => {
+  const fc = Array.from({ length: 10 }, (_, i) => ({ date: `2026-11-${10 + i}`, count: i }))
+  it('puts an overdue bar of 5 before today and keeps 7 day bars', () => {
+    const bars = forecastBars(5, [...fc, { date: 'later', count: 9 }])
+    expect(bars[0]).toEqual({ date: 'overdue', count: 5 })
+    expect(bars[1]).toEqual(fc[0])
+    expect(bars).toHaveLength(8)
+  })
+  it('has no overdue bar when nothing is overdue or the field is missing', () => {
+    expect(forecastBars(0, fc)[0]).toEqual(fc[0])
+    expect(forecastBars(undefined, fc)).toHaveLength(7)
   })
 })
