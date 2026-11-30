@@ -25,6 +25,7 @@ import {
   parseFsrsWeights,
   eventBus,
 } from '@learning-hub/core'
+import { adjustScheduledInterval } from '@learning-hub/core/deck-options/index'
 import { getDb, type LearningHubDB } from './index'
 import { withTransaction, type Transaction } from './transaction'
 import { applySkillResponse } from './mastery-service'
@@ -207,6 +208,27 @@ function executeReviewInTx(
       : null
 
   const patch = fsrsToCardRow(nextFsrs)
+
+  // Deck options (spec 10, 95 and 113): clamp the interval to the deck's maximum and move a
+  // review date off an easy weekday inside its slack. Only scheduledDays and due change; stability
+  // and difficulty keep the values FSRS computed, so the optimizer's input is not distorted.
+  const deckOpts = tx
+    .select({ maxIntervalDays: decks.maxIntervalDays, easyWeekdays: decks.easyWeekdays })
+    .from(decks)
+    .where(eq(decks.id, card.deckId))
+    .get()
+  if (deckOpts) {
+    const adjusted = adjustScheduledInterval(
+      {
+        maxIntervalDays: deckOpts.maxIntervalDays ?? null,
+        easyWeekdays: deckOpts.easyWeekdays ?? 0,
+      },
+      patch,
+      now.toISOString(),
+    )
+    patch.scheduledDays = adjusted.scheduledDays
+    patch.due = adjusted.due
+  }
 
   // d. Update cards row
   const [updatedCard] = tx
