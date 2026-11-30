@@ -74,6 +74,7 @@ import { treeTintMigration } from './078-tree-tint'
 import { syncMergeReportsMigration } from './082-sync-merge-reports'
 import { syncMergeConflictsMigration } from './083-sync-merge-conflicts'
 import { deckOptionsMigration } from './094-deck-options'
+import { automationMessagesMigration } from './105-automation-messages'
 import { spatialAttemptsMigration } from './130-spatial-attempts'
 import { dualCodingSketchesMigration } from './131-dual-coding-sketches'
 import { templateBuilderMigration } from './136-template-builder'
@@ -172,6 +173,7 @@ export const MIGRATIONS: readonly Migration[] = [
   apiKeysMigration,
   automationHealthMigration,
   automationDateFiresMigration,
+  automationMessagesMigration,
   spatialAttemptsMigration,
   dualCodingSketchesMigration,
   templateBuilderMigration,
