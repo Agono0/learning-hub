@@ -31,9 +31,17 @@ export const automationHealthMigration: Migration = {
       "created_at" INTEGER NOT NULL,
       "dismissed_at" INTEGER
     );`)
-    ctx.createIndex('automation_notices_streak_idx', 'automation_notices', ['rule_id', 'kind', 'streak_key'], {
-      unique: true,
-    })
-    ctx.createIndex('automation_notices_owner_idx', 'automation_notices', ['owner_id', 'dismissed_at'])
+    ctx.createIndex(
+      'automation_notices_streak_idx',
+      'automation_notices',
+      ['rule_id', 'kind', 'streak_key'],
+      {
+        unique: true,
+      },
+    )
+    ctx.createIndex('automation_notices_owner_idx', 'automation_notices', [
+      'owner_id',
+      'dismissed_at',
+    ])
   },
 }

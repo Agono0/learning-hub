@@ -151,7 +151,8 @@ export function dismissNotice(
  * (rule 1). Schedule rules have no event stream, so they report none.
  */
 export function missedTriggers(rule: AutomationRuleRow, db: LearningHubDB = getDb()): number {
-  if (rule.pausedReason === null || rule.triggerKind !== 'event' || rule.triggerEvent === '') return 0
+  if (rule.pausedReason === null || rule.triggerKind !== 'event' || rule.triggerEvent === '')
+    return 0
   const row = db
     .select({ n: sql<number>`count(*)` })
     .from(hubEvents)
@@ -220,7 +221,8 @@ export function listIndex(
     const streak = currentStreak(db, rule)
     // A send_webhook action whose endpoint was deleted fires into a void (AIX-002 rule 2).
     const gone = (rule.actions as { type?: string; params?: { endpointId?: string } }[]).some(
-      (a) => a.type === 'send_webhook' && a.params?.endpointId && !endpoints.has(a.params.endpointId),
+      (a) =>
+        a.type === 'send_webhook' && a.params?.endpointId && !endpoints.has(a.params.endpointId),
     )
     const row = classifyRule(
       {
