@@ -33,12 +33,15 @@ export function SettingsForm({
   onChange,
   onReset,
   onSave,
+  bare = false,
 }: {
   schema: readonly SettingFieldSpec[]
   value: Record<string, unknown>
   onChange: (key: string, next: unknown) => void
   onReset?: (key: string, next: unknown) => void
   onSave?: () => void
+  /** Inside a panel that already draws the surface, the form skips its own card. */
+  bare?: boolean
 }) {
   const locale = useStoredSetting<string>('language.locale')
   const { t, dir } = useMemo(() => createTranslator(locale), [locale])
@@ -65,7 +68,11 @@ export function SettingsForm({
   }
 
   return (
-    <section ref={formRef} dir={dir} className="panel w-full rounded-2xl p-3 sm:p-4">
+    <section
+      ref={formRef}
+      dir={dir}
+      className={cx('w-full', bare ? '' : 'panel rounded-2xl p-3 sm:p-4')}
+    >
       {afterSave && blocked && (
         <p
           role="alert"
