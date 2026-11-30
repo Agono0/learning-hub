@@ -28,6 +28,9 @@ export const APP_ERROR_CODES = [
   'unauthorized',
   'timeout',
   'storage',
+  'rate_limited',
+  'conflict',
+  'too_large',
   'unknown',
 ] as const
 
@@ -60,6 +63,8 @@ export interface ClassifiableError {
   message?: string
   status?: number
   detail?: unknown
+  /** Seconds from a `Retry-After` header on a 429, when the caller read it (RTY-001 rule 5). */
+  retryAfterSec?: number
 }
 
 /** Copy per code — the single source of user-facing error language. */
@@ -101,6 +106,22 @@ const COPY: Record<AppErrorCode, { title: string; recovery: string; canRetry: bo
       'Free up storage or close other tabs, then try again. Your work in the current session is safe.',
     canRetry: true,
   },
+  // Capture gaps (spec 17.68 RTY-001 rule 5): statuses 429, 409 and 413 used to fall to `unknown`.
+  rate_limited: {
+    title: 'Too many requests right now',
+    recovery: 'Wait a moment, then try again. It will retry by itself after the pause.',
+    canRetry: true,
+  },
+  conflict: {
+    title: 'This changed somewhere else',
+    recovery: 'Refresh to see the newest version, then make your change again.',
+    canRetry: false,
+  },
+  too_large: {
+    title: 'That is too large to send',
+    recovery: 'Make it smaller or split it, then try again. Retrying as it is will not help.',
+    canRetry: false,
+  },
   unknown: {
     title: 'Something unexpected happened',
     recovery: 'Try again. If it repeats, copy the details below and report it.',
@@ -129,6 +150,9 @@ export function classifyError(err: unknown, context: { online?: boolean } = {}):
     if (e.status === 422 || e.status === 400) return withDetail('validation', e.detail)
     if (e.status >= 500) return withDetail('server', e.detail)
     if (e.status === 408) return withDetail('timeout', e.detail)
+    if (e.status === 429) return withDetail('rate_limited', e.detail)
+    if (e.status === 409) return withDetail('conflict', e.detail)
+    if (e.status === 413) return withDetail('too_large', e.detail)
   }
 
   const name = typeof e.name === 'string' ? e.name : ''
