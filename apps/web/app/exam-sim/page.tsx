@@ -27,6 +27,7 @@ import { Button, Callout, PageHeader, Panel, Sheet, Skeleton, useToast } from '@
 import { motion, useAnimationControls } from 'framer-motion'
 import { ClayIn, Stagger, StaggerItem, clayPopVariants, motionOK, staggerDelay } from '@/lib/motion'
 import { useGsapCountUp } from '@/lib/useGsapCountUp'
+import { paceHint } from '@/lib/exam-pace'
 
 /**
  * Clay pop-in for CLIENT-STATE-triggered surfaces: scale 0.96 → 1 + fade on the
@@ -158,6 +159,14 @@ export default function ExamSimulatorPage() {
           tone: 'danger',
         })
         return
+      }
+      if (data.questions.length < questionCount) {
+        // Say so plainly instead of quietly giving a shorter paper (ARE-021).
+        toast({
+          title: `Short paper: ${data.questions.length} of ${questionCount} questions`,
+          description: 'That is all the active cards the selected deck has.',
+          tone: 'warning',
+        })
       }
       setExamData(data)
       setCurrentIndex(0)
@@ -428,6 +437,10 @@ export default function ExamSimulatorPage() {
                     </select>
                   </div>
                 </div>
+
+                <p className="text-xs text-tertiary" data-testid="exam-pace">
+                  {paceHint(questionCount, durationMinutes)}
+                </p>
 
                 <div className="pt-2">
                   <Button
