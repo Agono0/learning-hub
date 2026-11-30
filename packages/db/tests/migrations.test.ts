@@ -95,6 +95,30 @@ describe('migration runner', () => {
     expect(raw.prepare('SELECT count(*) AS c FROM schema_migrations').get()).toEqual({ c: 0 })
   })
 
+  it('runs a lower id that lands after a higher id was already applied (per-id record, no watermark)', () => {
+    const raw = open()
+    const calls: number[] = []
+    const m = (id: number): Migration => ({ id, name: `m${id}`, up: () => void calls.push(id) })
+
+    // A database that only knows the high id, as when 131 shipped before 118.
+    const first = runMigrations(raw, [m(130), m(131)])
+    expect(first.applied.map((x) => x.id)).toEqual([130, 131])
+
+    // A later release registers 118 below the ids already recorded.
+    const second = runMigrations(raw, [m(118), m(130), m(131)])
+    expect(second.applied.map((x) => x.id)).toEqual([118])
+    expect(second.version).toBe(131)
+    expect(calls).toEqual([130, 131, 118])
+
+    const ids = (
+      raw.prepare('SELECT id FROM schema_migrations ORDER BY id').all() as { id: number }[]
+    ).map((r) => r.id)
+    expect(ids).toEqual([118, 130, 131])
+
+    // And it is recorded once: a third run applies nothing.
+    expect(runMigrations(raw, [m(118), m(130), m(131)]).applied).toEqual([])
+  })
+
   it('rejects unordered or duplicate ids', () => {
     const m = (id: number): Migration => ({ id, name: `m${id}`, up: () => {} })
     expect(() => assertMigrationOrder([m(1), m(1)])).toThrow(/strictly increasing/)
