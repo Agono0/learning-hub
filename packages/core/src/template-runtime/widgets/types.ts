@@ -25,4 +25,8 @@ export interface WidgetEntry {
   props: Readonly<Record<string, WidgetProp>>
   /** Study widgets read learner data and show an empty state when there is none (VTB-310 rule 7). */
   learnerData?: boolean
+  /** i18n key for a plain-words description (VTB-300 rule 1, used by the starter chooser). */
+  descKey?: string
+  /** True when the widget writes study activity, so a page that has none is notes-only (VTB-260 rule 4). */
+  recordsActivity?: boolean
 }

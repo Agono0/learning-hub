@@ -57,6 +57,7 @@ import {
   isHiddenAt,
   propValue,
   readNodeActions,
+  recordsStudyActivity,
   widgetKinds,
   type ValueType,
   type WidgetGroup,
@@ -986,6 +987,11 @@ export function TemplateEditor({
       <div aria-live="polite" role="status">
         {notice && <Callout tone="warning">{notice}</Callout>}
       </div>
+      {!recordsStudyActivity(state.doc) && (
+        <div data-testid="notes-only-warning">
+          <Callout tone="warning">{t('template.warn.notesOnly')}</Callout>
+        </div>
+      )}
       <div className="lg:hidden">
         <Tabs
           label={t('template.studio.title')}

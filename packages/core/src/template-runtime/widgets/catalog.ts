@@ -105,6 +105,7 @@ export const WIDGETS: readonly WidgetEntry[] = [
     kind: 'dueCount',
     group: 'study',
     labelKey: 'template.widget.dueCount',
+    descKey: 'template.widget.dueCount.desc',
     acceptsChildren: false,
     learnerData: true,
     props: { caption: text('template.prop.caption', 'Cards due today', 80) },
@@ -113,6 +114,8 @@ export const WIDGETS: readonly WidgetEntry[] = [
     kind: 'reviewButton',
     group: 'study',
     labelKey: 'template.widget.reviewButton',
+    descKey: 'template.widget.reviewButton.desc',
+    recordsActivity: true,
     acceptsChildren: false,
     learnerData: true,
     props: {
@@ -124,6 +127,7 @@ export const WIDGETS: readonly WidgetEntry[] = [
     kind: 'deckList',
     group: 'study',
     labelKey: 'template.widget.deckList',
+    descKey: 'template.widget.deckList.desc',
     acceptsChildren: false,
     learnerData: true,
     props: { caption: text('template.prop.caption', 'Your decks', 60) },
@@ -132,6 +136,7 @@ export const WIDGETS: readonly WidgetEntry[] = [
     kind: 'cardPreview',
     group: 'study',
     labelKey: 'template.widget.cardPreview',
+    descKey: 'template.widget.cardPreview.desc',
     acceptsChildren: false,
     props: {
       front: text('template.prop.front', 'What is spaced repetition?', 200),
@@ -142,6 +147,8 @@ export const WIDGETS: readonly WidgetEntry[] = [
     kind: 'studyTimer',
     group: 'study',
     labelKey: 'template.widget.studyTimer',
+    descKey: 'template.widget.studyTimer.desc',
+    recordsActivity: true,
     acceptsChildren: false,
     props: {
       minutes: num('template.prop.minutes', 5, 120, 25),
@@ -152,6 +159,8 @@ export const WIDGETS: readonly WidgetEntry[] = [
     kind: 'blueprintRunner',
     group: 'study',
     labelKey: 'template.widget.blueprintRunner',
+    descKey: 'template.widget.blueprintRunner.desc',
+    recordsActivity: true,
     acceptsChildren: false,
     learnerData: true,
     props: {
@@ -163,6 +172,7 @@ export const WIDGETS: readonly WidgetEntry[] = [
     kind: 'courseOutline',
     group: 'study',
     labelKey: 'template.widget.courseOutline',
+    descKey: 'template.widget.courseOutline.desc',
     acceptsChildren: false,
     props: { items: text('template.prop.items', 'Lesson one\nLesson two', 2000, true) },
   },
@@ -181,6 +191,17 @@ export function propValue(kind: string, props: Record<string, unknown>, name: st
   const v = props[name]
   if (checkValue(def, v) === null && v !== undefined) return v
   return def.default
+}
+
+/** True when any node on any page is a widget that records study activity (VTB-260 rule 4). */
+export function recordsStudyActivity(doc: {
+  pages: readonly { root: string }[]
+  nodes: Record<string, { kind: string }>
+}): boolean {
+  for (const node of Object.values(doc.nodes)) {
+    if (getWidget(node.kind)?.recordsActivity) return true
+  }
+  return false
 }
 
 /**

@@ -197,11 +197,12 @@ Repo checked at branch head `docs/product-spec-1`. Template: `../00-entry-templa
 - **Repo placement:** `template-studio/StarterChooser.tsx` (new), starters in `packages/core/src/template-doc/starters/` (new).
 - **Dependencies:** VTB-300.
 - **Acceptance:**
-  - [ ] Each starter validates and renders on all three breakpoints.
-  - [ ] The no-learning-widget warning appears for a notes-only page.
+  - [x] Each starter validates and renders on all three breakpoints. (`apps/web/tests/template-starters.test.ts` renders blank, review dashboard, subject hub and exam plan at 360, 800 and 1200 px; every starter now carries base, tablet and desktop breakpoints.)
+  - [x] The no-learning-widget warning appears for a notes-only page. (`recordsStudyActivity` in the widget registry; the editor shows `template.warn.notesOnly` and never blocks save or release.)
 - **Test plan:** unit (starters validate), visual.
 - **Sources:** our design. Relates to `../06-page-designer/39-page-templates.md` (DSG-3900, learner-side starting layouts).
-- **Baseline:** `[ ]`.
+- **As built:** starters blank, review dashboard, subject hub and exam plan in `packages/core/src/template-editor/starters.ts`, each with three breakpoints and a `uses` list the chooser turns into plain words. Registry entries carry `descKey` and `recordsActivity`. Bundled as code, not files under `public/`, because a starter is built from the same commands a creator uses.
+- **Baseline:** `[~]` starters, chooser labels and the notes-only warning shipped; Arabic starter copy and the RTL render test are still open.
 - **Arabic and RTL:** Every starter has Arabic strings (VTB-132) and passes an RTL render test.
 
 ### VTB-270 The editor on a phone
