@@ -28,10 +28,22 @@ type Row = {
   createdAt: string
 }
 type Payload = { ok: boolean; count: number; chainValid: boolean; transactions: Row[] }
+type PagePayload = {
+  ok: boolean
+  count: number
+  offset: number
+  hasMore: boolean
+  transactions: Row[]
+}
 
 async function get(): Promise<{ status: number; body: Payload }> {
   const res = await M.ledger.GET(new Request('http://localhost/api/world/ledger'))
   return { status: res.status, body: (await res.json()) as Payload }
+}
+
+async function getPage(query: string): Promise<{ status: number; body: PagePayload }> {
+  const res = await M.ledger.GET(new Request(`http://localhost/api/world/ledger${query}`))
+  return { status: res.status, body: (await res.json()) as PagePayload }
 }
 
 beforeAll(async () => {
@@ -80,6 +92,35 @@ describe('GET /api/world/ledger (ECO-309 export)', () => {
       expect(typeof row.balanceAfter).toBe('number')
       expect(row.createdAt).toBeTruthy()
     }
+  })
+
+  it('serves newest-first pages with hasMore when limit or offset is given', async () => {
+    // Four rows exist by now: welcome seed + the three recorded above.
+    const page1 = await getPage('?limit=2')
+    expect(page1.status).toBe(200)
+    expect(page1.body.count).toBe(2)
+    expect(page1.body.offset).toBe(0)
+    expect(page1.body.hasMore).toBe(true)
+    expect(page1.body.transactions.map((r) => r.referenceId)).toEqual(['item-1', 'foc-1'])
+
+    const page2 = await getPage('?limit=2&offset=2')
+    expect(page2.body.hasMore).toBe(false)
+    expect(page2.body.transactions.map((r) => r.referenceId)).toEqual(['rev-1', 'welcome'])
+
+    // Pages do not overlap.
+    const ids = new Set(page1.body.transactions.map((r) => r.id))
+    expect(page2.body.transactions.every((r) => !ids.has(r.id))).toBe(true)
+
+    // An offset past the end pages cleanly to nothing.
+    const pastEnd = await getPage('?limit=2&offset=99')
+    expect(pastEnd.body.count).toBe(0)
+    expect(pastEnd.body.hasMore).toBe(false)
+  })
+
+  it('rejects invalid paging params', async () => {
+    expect((await getPage('?limit=0')).status).toBe(400)
+    expect((await getPage('?offset=-1')).status).toBe(400)
+    expect((await getPage('?limit=abc')).status).toBe(400)
   })
 
   it('paging the list read stays consistent with the export order', async () => {

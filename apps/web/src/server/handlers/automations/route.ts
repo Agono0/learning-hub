@@ -1,0 +1,35 @@
+/**
+ * /api/automations?workspaceId= : GET lists a workspace's rules, POST creates one.
+ *
+ * A new rule is always created disabled, so its author can run a dry run first
+ * (AUE-009 rule 1). The draft is checked by core (`validateRule`, the trigger catalog and
+ * the closed action list) before anything is stored; a bad draft is a 422 with a code.
+ */
+import { z } from 'zod'
+import { automationsRepo } from '@learning-hub/db'
+import { readJson, readQuery, withRoute } from '@/lib/api'
+import { l7Guard } from '../l7-errors'
+
+const querySchema = z.object({ workspaceId: z.string().trim().min(1).max(200) })
+const postSchema = z.object({
+  workspaceId: z.string().trim().min(1).max(200),
+  actorId: z.string().trim().min(1).max(200),
+  rule: z.unknown(),
+})
+
+export const GET = withRoute(async (req: Request) => {
+  const { workspaceId } = readQuery(req, querySchema)
+  return Response.json({ rules: automationsRepo.listRules(workspaceId) })
+})
+
+export const POST = withRoute(async (req: Request) => {
+  const body = await readJson(req, postSchema)
+  const rule = l7Guard(() =>
+    automationsRepo.createRule({
+      workspaceId: body.workspaceId,
+      ownerId: body.actorId,
+      draft: body.rule,
+    }),
+  )
+  return Response.json({ rule }, { status: 201 })
+})
