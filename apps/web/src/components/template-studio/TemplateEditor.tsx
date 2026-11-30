@@ -1,0 +1,550 @@
+'use client'
+
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { ArrowLeft, ArrowDown, ArrowUp, Redo2, Trash2, Undo2 } from 'lucide-react'
+import {
+  DEVICE_PREVIEW_WIDTHS,
+  validateTemplateDocument,
+  type NodeLock,
+  type TemplateDocument,
+} from '@learning-hub/core/template-doc'
+import {
+  CommandError,
+  addWidgetNear,
+  canRedo,
+  canUndo,
+  createHistory,
+  execute,
+  flattenPage,
+  moveSibling,
+  redo,
+  removeNode,
+  removeProp,
+  setHidden,
+  setLabel,
+  setLock,
+  setProp,
+  setTemplateTitle,
+  undo,
+  type CommandResult,
+  type HistoryState,
+} from '@learning-hub/core/template-editor'
+import {
+  WIDGETS,
+  activeBreakpointId,
+  checkWidgetProps,
+  getWidget,
+  isHiddenAt,
+  propValue,
+  widgetKinds,
+  type WidgetGroup,
+  type WidgetProp,
+} from '@learning-hub/core/template-runtime'
+import { Button, Callout, IconButton, Panel, SelectField, Tabs, TextArea, TextField } from '@/ui'
+import { TemplateRender } from '../template-runtime/TemplateRender'
+
+type Pane = 'structure' | 'preview' | 'settings'
+type Size = 'phone' | 'tablet'
+const GROUPS: WidgetGroup[] = ['layout', 'content', 'study']
+
+export interface TemplateEditorProps {
+  doc: TemplateDocument
+  onChange: (doc: TemplateDocument) => void
+  onBack: () => void
+  t: (key: string, params?: Record<string, string | number>) => string
+  /** Test seam. */
+  now?: () => number
+}
+
+const choiceLabel = (t: TemplateEditorProps['t'], opt: string) => {
+  const key = `template.choice.${opt}`
+  const v = t(key)
+  return v === key ? opt : v
+}
+
+function PropControl({
+  name,
+  prop,
+  value,
+  isSet,
+  disabled,
+  onSet,
+  onReset,
+  kind,
+  t,
+}: {
+  name: string
+  prop: WidgetProp
+  value: unknown
+  isSet: boolean
+  disabled: boolean
+  onSet: (value: unknown) => void
+  onReset: () => void
+  kind: string
+  t: TemplateEditorProps['t']
+}) {
+  const [error, setError] = useState<string | null>(null)
+  const [draft, setDraft] = useState(String(value))
+  useEffect(() => {
+    setDraft((d) => (Number(d) === value && d.trim() !== '' ? d : String(value)))
+  }, [value])
+  const label = t(prop.labelKey)
+  const def = prop.def
+  const apply = (v: unknown) => {
+    const err = checkWidgetProps(kind, { [name]: v })
+    setError(err ? err.replace(/^[^:]+:\s*/, '') : null)
+    if (!err) onSet(v)
+  }
+  let control: React.ReactNode
+  if (def.type === 'text')
+    control = def.multiline ? (
+      <TextArea
+        label={label}
+        dir="auto"
+        rows={4}
+        value={String(value)}
+        disabled={disabled}
+        error={error}
+        onChange={(e) => apply(e.target.value)}
+      />
+    ) : (
+      <TextField
+        label={label}
+        dir="auto"
+        value={String(value)}
+        disabled={disabled}
+        error={error}
+        onChange={(e) => apply(e.target.value)}
+      />
+    )
+  else if (def.type === 'number')
+    control = (
+      <TextField
+        label={label}
+        type="number"
+        min={def.min}
+        max={def.max}
+        step={def.step}
+        value={draft}
+        disabled={disabled}
+        error={error}
+        onChange={(e) => {
+          setDraft(e.target.value)
+          apply(e.target.value.trim() === '' ? Number.NaN : Number(e.target.value))
+        }}
+      />
+    )
+  else if (def.type === 'choice')
+    control = (
+      <SelectField
+        label={label}
+        value={String(value)}
+        disabled={disabled}
+        onChange={(e) => apply(e.target.value)}
+      >
+        {def.options.map((o) => (
+          <option key={o} value={o}>
+            {choiceLabel(t, o)}
+          </option>
+        ))}
+      </SelectField>
+    )
+  else
+    control = (
+      <label className="flex items-center gap-2 text-sm">
+        <input
+          type="checkbox"
+          checked={value === true}
+          disabled={disabled}
+          onChange={(e) => apply(e.target.checked)}
+        />
+        {label}
+      </label>
+    )
+  return (
+    <div className="space-y-1">
+      {control}
+      {isSet && !disabled && (
+        <button
+          type="button"
+          className="text-xs text-tertiary underline-offset-2 hover:underline"
+          onClick={onReset}
+        >
+          {t('template.inspector.reset')}
+        </button>
+      )}
+    </div>
+  )
+}
+
+export function TemplateEditor({ doc, onChange, onBack, t, now = Date.now }: TemplateEditorProps) {
+  const [state, setState] = useState<HistoryState>(() => createHistory(doc))
+  const [selected, setSelected] = useState<string | null>(null)
+  const [size, setSize] = useState<Size>('phone')
+  const [pane, setPane] = useState<Pane>('preview')
+  const [notice, setNotice] = useState<string | null>(null)
+  const [labelDraft, setLabelDraft] = useState('')
+  const stateRef = useRef(state)
+  stateRef.current = state
+  const firstRender = useRef(true)
+
+  useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false
+      return
+    }
+    onChange(state.doc)
+  }, [state.doc, onChange])
+
+  const width = DEVICE_PREVIEW_WIDTHS[size]
+  const bpId = activeBreakpointId(state.doc, width)
+  const rows = useMemo(() => flattenPage(state.doc), [state.doc])
+  const issues = useMemo(
+    () => validateTemplateDocument(state.doc, { kinds: widgetKinds, mode: 'publish' }),
+    [state.doc],
+  )
+  const node = selected ? state.doc.nodes[selected] : undefined
+  const entry = node ? getWidget(node.kind) : undefined
+  const rootId = state.doc.pages[0]?.root
+  const isRoot = node?.id === rootId
+
+  useEffect(() => {
+    if (selected && !state.doc.nodes[selected]) setSelected(null)
+  }, [selected, state.doc.nodes])
+  useEffect(() => {
+    setLabelDraft(node?.label ?? '')
+  }, [node?.id, node?.label])
+
+  const run = useCallback(
+    (make: (doc: TemplateDocument) => CommandResult | null): boolean => {
+      try {
+        const cmd = make(stateRef.current.doc)
+        if (!cmd) return false
+        const r = execute(stateRef.current, cmd, { now: now(), validate: { kinds: widgetKinds } })
+        if (r.ok) {
+          setState(r.state)
+          setNotice(null)
+          return true
+        }
+        const reason = r.reason === 'patch' ? r.message : (r.errors[0]?.message ?? '')
+        setNotice(t('template.editor.rejected', { reason }))
+      } catch (e) {
+        if (!(e instanceof CommandError)) throw e
+        setNotice(t('template.editor.rejected', { reason: e.message }))
+      }
+      return false
+    },
+    [now, t],
+  )
+
+  const doUndo = () => canUndo(stateRef.current) && setState(undo(stateRef.current))
+  const doRedo = () => canRedo(stateRef.current) && setState(redo(stateRef.current))
+
+  const addWidget = (kind: string) => {
+    let id: string | null = null
+    if (
+      run((d) => {
+        const c = addWidgetNear(d, selected, kind)
+        id = c.id
+        return c
+      }) &&
+      id
+    )
+      setSelected(id)
+  }
+  const remove = (id: string) => {
+    const rows0 = flattenPage(stateRef.current.doc)
+    const at = rows0.findIndex((r) => r.id === id)
+    if (run((d) => removeNode(d, id))) setSelected(rows0[at - 1]?.id ?? null)
+  }
+
+  const onTreeKey = (e: React.KeyboardEvent) => {
+    if (!selected) return
+    const at = rows.findIndex((r) => r.id === selected)
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault()
+      const delta = e.key === 'ArrowDown' ? 1 : -1
+      if (e.altKey) run((d) => moveSibling(d, selected, delta))
+      else if (rows[at + delta]) setSelected(rows[at + delta].id)
+    } else if ((e.key === 'Delete' || e.key === 'Backspace') && selected !== rootId) {
+      e.preventDefault()
+      remove(selected)
+    }
+  }
+
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    const mod = e.metaKey || e.ctrlKey
+    if (!mod || e.key.toLowerCase() !== 'z') return
+    if ((e.target as HTMLElement).closest('input, textarea, select')) return
+    e.preventDefault()
+    if (e.shiftKey) doRedo()
+    else doUndo()
+  }
+
+  const hiddenHere = node ? isHiddenAt(state.doc, node.id, width) : false
+  const locked = false
+
+  const structure = (
+    <Panel title={t('template.nav.title')} className="min-w-0">
+      <div
+        role="tree"
+        aria-label={t('template.nav.title')}
+        className="space-y-0.5"
+        onKeyDown={onTreeKey}
+      >
+        {rows.map((r) => {
+          const n = state.doc.nodes[r.id]
+          const w = getWidget(r.kind)
+          const sel = r.id === selected
+          return (
+            <button
+              key={r.id}
+              type="button"
+              role="treeitem"
+              aria-selected={sel}
+              aria-level={r.depth + 1}
+              tabIndex={sel || (!selected && r.depth === 0) ? 0 : -1}
+              onClick={() => setSelected(r.id)}
+              style={{ paddingInlineStart: 8 + r.depth * 14 }}
+              className={`flex w-full items-center gap-2 rounded-xl py-1.5 pe-2 text-start text-sm transition-colors duration-150 motion-reduce:transition-none ${
+                sel ? 'bg-(--ac-deep)/30 text-strong' : 'hover:bg-(--hub-panel-2)'
+              }`}
+            >
+              <span dir="auto" className="min-w-0 flex-1 truncate">
+                {n?.label || (w ? t(w.labelKey) : r.kind)}
+              </span>
+              {isHiddenAt(state.doc, r.id, width) && (
+                <span className="text-xs text-tertiary">{t('template.nav.hiddenHere')}</span>
+              )}
+            </button>
+          )
+        })}
+      </div>
+      <p className="text-xs text-tertiary">{t('template.nav.hint')}</p>
+      <div className="space-y-3 pt-1">
+        <h3 className="text-xs font-semibold uppercase tracking-wide text-tertiary">
+          {t('template.add.title')}
+        </h3>
+        {GROUPS.map((g) => (
+          <div key={g} className="space-y-1.5">
+            <div className="text-xs text-tertiary">{t(`template.add.${g}`)}</div>
+            <div className="flex flex-wrap gap-1.5">
+              {WIDGETS.filter((w) => w.group === g).map((w) => (
+                <Button
+                  key={w.kind}
+                  variant="secondary"
+                  className="!px-3 !py-1 !text-xs"
+                  onClick={() => addWidget(w.kind)}
+                >
+                  {t(w.labelKey)}
+                </Button>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </Panel>
+  )
+
+  const preview = (
+    <Panel
+      title={t('template.canvas.title')}
+      actions={
+        <Tabs
+          label={t('template.canvas.size')}
+          value={size}
+          onChange={setSize}
+          items={[
+            { key: 'phone', label: t('template.canvas.phone') },
+            { key: 'tablet', label: t('template.canvas.tablet') },
+          ]}
+        />
+      }
+      className="min-w-0"
+    >
+      <div className="overflow-x-auto rounded-2xl bg-(--hub-sunken) p-3 sm:p-5">
+        <div
+          data-testid="template-canvas"
+          onClick={() => setSelected(null)}
+          style={{ width, maxWidth: '100%' }}
+          className="mx-auto min-h-48 rounded-2xl border border-(--hub-border) bg-(--hub-panel) p-4 transition-[width] duration-300 motion-reduce:transition-none"
+        >
+          {rows.length <= 1 ? (
+            <p className="py-10 text-center text-sm text-tertiary">{t('template.canvas.empty')}</p>
+          ) : null}
+          <TemplateRender
+            doc={state.doc}
+            width={width}
+            selectedId={selected}
+            onSelect={setSelected}
+            t={t}
+          />
+        </div>
+      </div>
+    </Panel>
+  )
+
+  const settings = (
+    <Panel title={t('template.inspector.title')} className="min-w-0">
+      {!node ? (
+        <p className="text-sm text-tertiary">{t('template.inspector.none')}</p>
+      ) : (
+        <div className="space-y-4">
+          <TextField
+            label={t('template.inspector.label')}
+            dir="auto"
+            value={labelDraft}
+            maxLength={80}
+            onChange={(e) => setLabelDraft(e.target.value)}
+            onBlur={() =>
+              labelDraft.trim() !== (node.label ?? '') &&
+              run((d) => setLabel(d, node.id, labelDraft))
+            }
+            onKeyDown={(e) => e.key === 'Enter' && (e.currentTarget as HTMLInputElement).blur()}
+          />
+          {entry &&
+            Object.entries(entry.props).map(([name, prop]) => (
+              <PropControl
+                key={`${node.id}:${name}`}
+                kind={node.kind}
+                name={name}
+                prop={prop}
+                value={propValue(node.kind, node.props, name)}
+                isSet={Object.prototype.hasOwnProperty.call(node.props, name)}
+                disabled={locked}
+                t={t}
+                onSet={(v) => run((d) => setProp(d, node.id, name, v, `type:${node.id}:${name}`))}
+                onReset={() => run((d) => removeProp(d, node.id, name))}
+              />
+            ))}
+          <SelectField
+            label={t('template.inspector.lock')}
+            value={node.lock}
+            onChange={(e) => run((d) => setLock(d, node.id, e.target.value as NodeLock))}
+          >
+            {(['locked', 'open', 'input'] as const).map((l) => (
+              <option key={l} value={l}>
+                {t(`template.inspector.lock.${l}`)}
+              </option>
+            ))}
+          </SelectField>
+          {bpId && (
+            <label className="flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={hiddenHere}
+                onChange={(e) => run((d) => setHidden(d, node.id, bpId, e.target.checked))}
+              />
+              {t('template.inspector.hideHere')}
+            </label>
+          )}
+          {isRoot ? (
+            <p className="text-xs text-tertiary">{t('template.inspector.rootNote')}</p>
+          ) : (
+            <div className="flex flex-wrap items-center gap-2">
+              <IconButton
+                label={t('template.inspector.moveUp')}
+                onClick={() => run((d) => moveSibling(d, node.id, -1))}
+              >
+                <ArrowUp className="h-4 w-4" />
+              </IconButton>
+              <IconButton
+                label={t('template.inspector.moveDown')}
+                onClick={() => run((d) => moveSibling(d, node.id, 1))}
+              >
+                <ArrowDown className="h-4 w-4" />
+              </IconButton>
+              <Button
+                variant="danger"
+                icon={<Trash2 className="h-4 w-4" />}
+                onClick={() => remove(node.id)}
+              >
+                {t('template.inspector.remove')}
+              </Button>
+            </div>
+          )}
+        </div>
+      )}
+    </Panel>
+  )
+
+  const problems = [...issues.errors, ...issues.warnings]
+
+  return (
+    <div className="space-y-4" onKeyDown={onKeyDown} data-testid="template-editor">
+      <div className="flex flex-wrap items-end gap-3">
+        <Button
+          variant="ghost"
+          icon={<ArrowLeft className="h-4 w-4 rtl:rotate-180" />}
+          onClick={onBack}
+        >
+          {t('template.studio.back')}
+        </Button>
+        <div className="min-w-48 flex-1">
+          <TitleField
+            doc={state.doc}
+            label={t('template.editor.title')}
+            onCommit={(v) => run((d) => setTemplateTitle(d, v))}
+          />
+        </div>
+        <div className="flex items-center gap-1">
+          <IconButton label={t('template.editor.undo')} disabled={!canUndo(state)} onClick={doUndo}>
+            <Undo2 className="h-4 w-4" />
+          </IconButton>
+          <IconButton label={t('template.editor.redo')} disabled={!canRedo(state)} onClick={doRedo}>
+            <Redo2 className="h-4 w-4" />
+          </IconButton>
+        </div>
+      </div>
+      <div aria-live="polite" role="status">
+        {notice && <Callout tone="warning">{notice}</Callout>}
+      </div>
+      <div className="lg:hidden">
+        <Tabs
+          label={t('template.studio.title')}
+          value={pane}
+          onChange={setPane}
+          items={[
+            { key: 'structure', label: t('template.nav.title') },
+            { key: 'preview', label: t('template.canvas.title') },
+            { key: 'settings', label: t('template.inspector.title') },
+          ]}
+        />
+      </div>
+      <div className="grid gap-4 lg:grid-cols-[260px_minmax(0,1fr)_300px]">
+        <div className={pane === 'structure' ? '' : 'hidden lg:block'}>{structure}</div>
+        <div className={pane === 'preview' ? '' : 'hidden lg:block'}>{preview}</div>
+        <div className={pane === 'settings' ? '' : 'hidden lg:block'}>{settings}</div>
+      </div>
+      <p className="text-xs text-tertiary" data-testid="template-issues">
+        {problems.length === 0
+          ? t('template.editor.noIssues')
+          : `${t('template.editor.issues')}: ${problems.map((p) => p.message).join(' · ')}`}
+      </p>
+    </div>
+  )
+}
+
+function TitleField({
+  doc,
+  label,
+  onCommit,
+}: {
+  doc: TemplateDocument
+  label: string
+  onCommit: (v: string) => void
+}) {
+  const [v, setV] = useState(doc.title)
+  useEffect(() => setV(doc.title), [doc.title])
+  return (
+    <TextField
+      label={label}
+      dir="auto"
+      value={v}
+      maxLength={120}
+      onChange={(e) => setV(e.target.value)}
+      onBlur={() => v.trim() !== '' && v !== doc.title && onCommit(v)}
+      onKeyDown={(e) => e.key === 'Enter' && (e.currentTarget as HTMLInputElement).blur()}
+    />
+  )
+}

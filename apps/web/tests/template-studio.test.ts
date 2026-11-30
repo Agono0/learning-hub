@@ -1,0 +1,100 @@
+import { describe, expect, it } from 'vitest'
+import React from 'react'
+import { renderToString } from 'react-dom/server'
+import { createTranslator } from '@learning-hub/core/i18n/index'
+import { createStarter } from '@learning-hub/core/template-editor'
+import { parseTemplateDocument } from '@learning-hub/core/template-doc'
+import TemplatesPage from '../app/templates/page'
+import { StarterPicker } from '../src/components/template-studio/TemplateStudio'
+import { TemplateEditor } from '../src/components/template-studio/TemplateEditor'
+import { TemplateRender, cssToStyle } from '../src/components/template-runtime/TemplateRender'
+
+const en = createTranslator('en').t
+const ar = createTranslator('ar').t
+
+describe('/templates page', () => {
+  it('server-renders the header and a loading state before drafts are read', () => {
+    const html = renderToString(React.createElement(TemplatesPage))
+    expect(html).toContain('Template builder')
+    expect(html).toContain('Loading your drafts')
+  })
+  it('offers every starter', () => {
+    const html = renderToString(React.createElement(StarterPicker, { t: en, onPick: () => {} }))
+    expect(html).toContain('Blank page')
+    expect(html).toContain('Review dashboard')
+  })
+})
+
+describe('TemplateRender', () => {
+  it('draws the review dashboard with an empty state, not a zero', () => {
+    const doc = createStarter('review-dashboard', 'My week')
+    const html = renderToString(React.createElement(TemplateRender, { doc, width: 390, t: en }))
+    expect(html).toContain('My week')
+    expect(html).toContain('Cards due today')
+    expect(html).toContain('Your due cards show here once this template is installed.')
+    expect(html).not.toContain('>0<')
+  })
+  it('hides a node at the size it is hidden on and shows it elsewhere', () => {
+    const base = createStarter('review-dashboard', 'T')
+    const callout = Object.values(base.nodes).find((n) => n.kind === 'callout')!
+    const doc = {
+      ...base,
+      nodes: { ...base.nodes, [callout.id]: { ...callout, hidden: { tablet: true } } },
+    }
+    const phone = renderToString(React.createElement(TemplateRender, { doc, width: 390, t: en }))
+    const tablet = renderToString(React.createElement(TemplateRender, { doc, width: 820, t: en }))
+    expect(phone).toContain('Ten calm minutes')
+    expect(tablet).not.toContain('Ten calm minutes')
+  })
+  it('keeps Arabic text direction automatic and escapes markup', () => {
+    const base = createStarter('review-dashboard', 'T')
+    const text = Object.values(base.nodes).find((n) => n.kind === 'text')!
+    const r = parseTemplateDocument({
+      ...base,
+      nodes: { ...base.nodes, [text.id]: { ...text, props: { text: 'مرحبا <script>x</script>' } } },
+    })
+    if (!r.ok) throw new Error('bad doc')
+    const html = renderToString(
+      React.createElement(TemplateRender, { doc: r.doc, width: 390, t: ar }),
+    )
+    expect(html).toContain('dir="auto"')
+    expect(html).not.toContain('<script>')
+    expect(html).toContain('&lt;script&gt;')
+    expect(html).toContain('مرحبا')
+  })
+  it('turns kebab-case declarations into style keys and drops custom properties', () => {
+    expect(cssToStyle({ 'padding-inline-start': '4px', gap: '2px', '--x': '1' })).toEqual({
+      paddingInlineStart: '4px',
+      gap: '2px',
+    })
+  })
+})
+
+describe('TemplateEditor', () => {
+  it('renders structure, preview and settings with no problems on a starter', () => {
+    const doc = createStarter('review-dashboard', 'Editor test')
+    const html = renderToString(
+      React.createElement(TemplateEditor, { doc, t: en, onChange: () => {}, onBack: () => {} }),
+    )
+    for (const s of [
+      'Structure',
+      'Preview',
+      'Settings',
+      'Undo',
+      'Redo',
+      'No problems found',
+      'role="tree"',
+    ])
+      expect(html).toContain(s)
+    expect(html).toContain('Select a widget to change its settings.')
+  })
+  it('renders in Arabic with the translated chrome', () => {
+    const doc = createStarter('blank', 'اختبار')
+    const html = renderToString(
+      React.createElement(TemplateEditor, { doc, t: ar, onChange: () => {}, onBack: () => {} }),
+    )
+    expect(html).toContain('البنية')
+    expect(html).toContain('المعاينة')
+    expect(html).toContain('أضف عنصرًا لتراه هنا.')
+  })
+})

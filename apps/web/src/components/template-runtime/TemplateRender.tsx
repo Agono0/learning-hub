@@ -1,0 +1,188 @@
+import React, { type CSSProperties, type ReactNode } from 'react'
+import {
+  resolveNodeStyle,
+  resolvedToCss,
+  type TemplateDocument,
+  type TemplateNode,
+} from '@learning-hub/core/template-doc'
+import { isHiddenAt, propValue } from '@learning-hub/core/template-runtime'
+
+/** kebab-case declaration names become React style keys. Custom properties are never produced. */
+export function cssToStyle(css: Record<string, string>): CSSProperties {
+  const out: Record<string, string> = {}
+  for (const [k, v] of Object.entries(css)) {
+    if (k.startsWith('--')) continue
+    out[k.replace(/-([a-z])/g, (_, c: string) => c.toUpperCase())] = v
+  }
+  return out as CSSProperties
+}
+
+export interface TemplateRenderProps {
+  doc: TemplateDocument
+  /** Container width in CSS px. It picks the breakpoints, as it will for a learner. */
+  width: number
+  pageId?: string
+  /** Builder only: highlights the selection and makes nodes selectable. */
+  selectedId?: string | null
+  onSelect?: (id: string) => void
+  /** Localizer for the few strings a widget draws itself. */
+  t: (key: string) => string
+}
+
+const TONE: Record<string, string> = {
+  info: 'border-sky-500/30 bg-sky-500/10',
+  success: 'border-emerald-500/30 bg-emerald-500/10',
+  warning: 'border-amber-500/30 bg-amber-500/10',
+}
+
+function Widget({
+  node,
+  t,
+  children,
+}: {
+  node: TemplateNode
+  t: TemplateRenderProps['t']
+  children: ReactNode
+}) {
+  const p = (name: string) => propValue(node.kind, node.props, name)
+  switch (node.kind) {
+    case 'box':
+      return (
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: p('direction') as 'row',
+            gap: p('gap') as number,
+            flexWrap: 'wrap',
+          }}
+        >
+          {children}
+        </div>
+      )
+    case 'stack':
+      return <div style={{ display: 'grid', gap: p('gap') as number }}>{children}</div>
+    case 'columns':
+      return (
+        <div
+          style={{
+            display: 'grid',
+            gap: p('gap') as number,
+            gridTemplateColumns: `repeat(${p('count') as number}, minmax(0, 1fr))`,
+          }}
+        >
+          {children}
+        </div>
+      )
+    case 'divider':
+      return <hr className="border-(--hub-border)" />
+    case 'spacer':
+      return <div aria-hidden style={{ height: p('size') as number }} />
+    case 'heading': {
+      const level = Math.min(4, Math.max(1, p('level') as number))
+      const Tag = `h${level}` as 'h1'
+      const size = ['text-3xl', 'text-2xl', 'text-xl', 'text-lg'][level - 1]
+      return (
+        <Tag dir="auto" className={`${size} font-semibold tracking-tight text-strong`}>
+          {p('text') as string}
+        </Tag>
+      )
+    }
+    case 'text':
+      return (
+        <p dir="auto" className="whitespace-pre-wrap text-sm leading-relaxed">
+          {p('text') as string}
+        </p>
+      )
+    case 'callout':
+      return (
+        <div
+          dir="auto"
+          role="note"
+          className={`rounded-2xl border px-4 py-3 text-sm ${TONE[p('tone') as string] ?? TONE.info}`}
+        >
+          {p('text') as string}
+        </div>
+      )
+    case 'list': {
+      const items = (p('items') as string).split('\n').filter((s) => s.trim() !== '')
+      const Tag = p('ordered') === true ? 'ol' : 'ul'
+      return (
+        <Tag
+          dir="auto"
+          className={`${Tag === 'ol' ? 'list-decimal' : 'list-disc'} space-y-1 ps-5 text-sm`}
+        >
+          {items.map((s, i) => (
+            <li key={i}>{s}</li>
+          ))}
+        </Tag>
+      )
+    }
+    case 'dueCount':
+      // No learner data in a preview: show the empty state, never a zero that looks like a result.
+      return (
+        <div className="rounded-2xl border border-(--hub-border) px-4 py-3">
+          <div dir="auto" className="text-xs font-medium text-tertiary">
+            {p('caption') as string}
+          </div>
+          <div className="pt-1 text-sm text-tertiary">{t('template.widget.dueCount.empty')}</div>
+        </div>
+      )
+    default:
+      return (
+        <div className="rounded-xl border border-dashed border-(--hub-border) px-3 py-2 text-xs text-tertiary">
+          {node.kind}
+        </div>
+      )
+  }
+}
+
+/** Draws one page of a template. Pure: no network, no learner data, no code from the document. */
+export function TemplateRender({
+  doc,
+  width,
+  pageId,
+  selectedId,
+  onSelect,
+  t,
+}: TemplateRenderProps) {
+  const page = doc.pages.find((p) => p.id === pageId) ?? doc.pages[0]
+  if (!page) return null
+  const seen = new Set<string>()
+  const draw = (id: string): ReactNode => {
+    const node = doc.nodes[id]
+    if (!node || seen.has(id) || isHiddenAt(doc, id, width)) return null
+    seen.add(id)
+    const style = cssToStyle(resolvedToCss(resolveNodeStyle(doc, id, { width })))
+    const selected = selectedId === id
+    return (
+      <div
+        key={id}
+        data-node-id={id}
+        data-selected={selected || undefined}
+        style={style}
+        onClick={
+          onSelect
+            ? (e) => {
+                e.stopPropagation()
+                onSelect(id)
+              }
+            : undefined
+        }
+        className={
+          onSelect
+            ? `rounded-xl outline-2 outline-offset-2 transition-[outline-color] duration-150 motion-reduce:transition-none ${
+                selected
+                  ? 'outline-(--ac-mid)'
+                  : 'outline-transparent hover:outline-(--hub-border-strong)'
+              }`
+            : undefined
+        }
+      >
+        <Widget node={node} t={t}>
+          {node.children.map(draw)}
+        </Widget>
+      </div>
+    )
+  }
+  return <>{draw(page.root)}</>
+}

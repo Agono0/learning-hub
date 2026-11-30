@@ -1,0 +1,219 @@
+'use client'
+
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { LayoutTemplate, Plus, Trash2 } from 'lucide-react'
+import { createTranslator } from '@learning-hub/core/i18n/index'
+import {
+  STARTERS,
+  createStarter,
+  loadDrafts,
+  serializeDrafts,
+  upsertDraft,
+  type DraftsStatus,
+  type StarterId,
+  type StoredDraft,
+} from '@learning-hub/core/template-editor'
+import type { TemplateDocument } from '@learning-hub/core/template-doc'
+import { Button, Callout, EmptyState, IconButton, PageHeader, Panel, Skeleton } from '@/ui'
+import { useStoredSetting } from '@/lib/settings-store'
+import { TemplateEditor } from './TemplateEditor'
+
+/** Browser-only drafts, per device. Versioned envelope; see core template-editor/storage. */
+export const TEMPLATE_DRAFTS_KEY = 'learning-hub.template-drafts.v1'
+
+export function StarterPicker({
+  t,
+  onPick,
+}: {
+  t: (key: string) => string
+  onPick: (id: StarterId) => void
+}) {
+  return (
+    <div className="grid gap-3 sm:grid-cols-2" data-testid="starter-picker">
+      {STARTERS.map((s) => (
+        <button
+          key={s.id}
+          type="button"
+          onClick={() => onPick(s.id)}
+          className="panel-inset space-y-1 p-4 text-start transition-transform duration-150 hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+        >
+          <div className="font-medium">{t(s.titleKey)}</div>
+          <div className="text-sm text-tertiary">{t(s.descKey)}</div>
+        </button>
+      ))}
+    </div>
+  )
+}
+
+export function TemplateStudio() {
+  const locale = useStoredSetting<string>('language.locale')
+  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const [drafts, setDrafts] = useState<StoredDraft[] | null>(null)
+  const [status, setStatus] = useState<DraftsStatus>('empty')
+  const [dropped, setDropped] = useState(0)
+  const [saveFailed, setSaveFailed] = useState(false)
+  const [openId, setOpenId] = useState<string | null>(null)
+  const [picking, setPicking] = useState(false)
+  const unreadable =
+    status === 'corrupt' || status === 'unsupported-version' || status === 'too-large'
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const latest = useRef<StoredDraft[]>([])
+
+  useEffect(() => {
+    let raw: string | null = null
+    try {
+      raw = window.localStorage.getItem(TEMPLATE_DRAFTS_KEY)
+    } catch {
+      raw = null
+    }
+    const r = loadDrafts(raw)
+    setDrafts(r.drafts)
+    latest.current = r.drafts
+    setStatus(r.status)
+    setDropped(r.dropped)
+    const wanted = new URLSearchParams(window.location.search).get('open')
+    if (wanted && r.drafts.some((d) => d.id === wanted)) setOpenId(wanted)
+  }, [])
+
+  const flush = useCallback(() => {
+    if (unreadable) return
+    try {
+      window.localStorage.setItem(TEMPLATE_DRAFTS_KEY, serializeDrafts(latest.current))
+      setSaveFailed(false)
+    } catch {
+      setSaveFailed(true)
+    }
+  }, [unreadable])
+
+  const commit = useCallback(
+    (next: StoredDraft[], immediate = false) => {
+      latest.current = next
+      setDrafts(next)
+      if (timer.current) clearTimeout(timer.current)
+      if (immediate) flush()
+      else timer.current = setTimeout(flush, 400)
+    },
+    [flush],
+  )
+  useEffect(
+    () => () => {
+      if (timer.current) {
+        clearTimeout(timer.current)
+        flush()
+      }
+    },
+    [flush],
+  )
+
+  const create = (id: StarterId) => {
+    const title = t('template.starter.defaultTitle')
+    const doc = createStarter(id, title)
+    const draft = { id: doc.templateId, updatedAt: Date.now(), doc }
+    commit(upsertDraft(latest.current, draft), true)
+    setPicking(false)
+    setOpenId(draft.id)
+  }
+
+  const onChange = useCallback(
+    (doc: TemplateDocument) => {
+      commit(upsertDraft(latest.current, { id: doc.templateId, updatedAt: Date.now(), doc }))
+    },
+    [commit],
+  )
+
+  const open = drafts?.find((d) => d.id === openId)
+  if (open)
+    return (
+      <TemplateEditor
+        key={open.id}
+        doc={open.doc}
+        t={t}
+        onChange={onChange}
+        onBack={() => {
+          if (timer.current) clearTimeout(timer.current)
+          flush()
+          setOpenId(null)
+        }}
+      />
+    )
+
+  const fmt = (ms: number) =>
+    new Intl.DateTimeFormat(locale || 'en', { dateStyle: 'medium', timeStyle: 'short' }).format(ms)
+
+  return (
+    <div className="space-y-4">
+      <PageHeader
+        title={t('template.studio.title')}
+        subtitle={t('template.studio.subtitle')}
+        icon={<LayoutTemplate className="h-6 w-6" aria-hidden />}
+        actions={
+          <Button
+            icon={<Plus className="h-4 w-4" />}
+            onClick={() => setPicking((v) => !v)}
+            aria-expanded={picking}
+          >
+            {t('template.studio.new')}
+          </Button>
+        }
+      />
+      {unreadable && <Callout tone="danger">{t('template.studio.unreadable')}</Callout>}
+      {dropped > 0 && (
+        <Callout tone="warning">{t('template.studio.dropped', { count: dropped })}</Callout>
+      )}
+      {saveFailed && <Callout tone="warning">{t('template.studio.saveFailed')}</Callout>}
+      {picking && (
+        <Panel title={t('template.studio.new')}>
+          <StarterPicker t={t} onPick={create} />
+        </Panel>
+      )}
+      {drafts === null ? (
+        <div className="space-y-2" role="status" aria-label={t('template.studio.loading')}>
+          <Skeleton className="h-16" />
+          <Skeleton className="h-16" />
+        </div>
+      ) : drafts.length === 0 ? (
+        !picking && (
+          <EmptyState
+            icon={<LayoutTemplate className="h-8 w-8" aria-hidden />}
+            title={t('template.studio.empty.title')}
+            action={<Button onClick={() => setPicking(true)}>{t('template.studio.new')}</Button>}
+          >
+            {t('template.studio.empty.body')}
+          </EmptyState>
+        )
+      ) : (
+        <Panel title={t('template.studio.drafts')}>
+          <ul className="space-y-2" data-testid="template-drafts">
+            {drafts.map((d) => (
+              <li key={d.id} className="panel-inset flex items-center gap-3 p-3">
+                <button
+                  type="button"
+                  className="min-w-0 flex-1 text-start"
+                  onClick={() => setOpenId(d.id)}
+                >
+                  <div dir="auto" className="truncate font-medium">
+                    {d.doc.title}
+                  </div>
+                  <div className="text-xs text-tertiary">
+                    {t('template.studio.updated', { when: fmt(d.updatedAt) })}
+                  </div>
+                </button>
+                <IconButton
+                  label={t('template.studio.delete')}
+                  onClick={() =>
+                    commit(
+                      latest.current.filter((x) => x.id !== d.id),
+                      true,
+                    )
+                  }
+                >
+                  <Trash2 className="h-4 w-4" />
+                </IconButton>
+              </li>
+            ))}
+          </ul>
+        </Panel>
+      )}
+    </div>
+  )
+}
