@@ -3,23 +3,42 @@
  */
 import { z } from 'zod'
 import { verifyReviewForCoins } from '@learning-hub/core/world'
-import { getCoinBalance, getRecentCoinEarnings5m, recordCoinTransaction } from '@learning-hub/db'
+import {
+  getCoinBalance,
+  getRecentCoinEarnings5m,
+  recordCoinTransaction,
+  resolvePayableReview,
+} from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
 
 const verifyReviewSchema = z.object({
   cardId: z.number().int().positive(),
   elapsedMs: z.number().int().nonnegative(),
   rating: z.number().int().min(1).max(4),
+  /** the committed review row this coin pays for (spec 07/MKT-39201) */
+  revlogId: z.number().int().positive().optional(),
 })
 
 export const POST = withRoute(async (req: Request) => {
   const body = await readJson(req, verifyReviewSchema)
 
+  const review = resolvePayableReview(body.revlogId, body.cardId, 'default')
+  if (!review.ok) {
+    return Response.json({
+      ok: true,
+      valid: false,
+      coinsAwarded: 0,
+      balance: getCoinBalance('default'),
+      reason: review.reason,
+    })
+  }
+
   const recent5m = getRecentCoinEarnings5m('default')
+  // Rating and time come from the stored review row, not from the caller.
   const check = verifyReviewForCoins({
     cardId: body.cardId,
-    elapsedMs: body.elapsedMs,
-    rating: body.rating,
+    elapsedMs: review.timeMs,
+    rating: review.rating,
     recentReviewCoins5m: recent5m,
   })
 
@@ -30,7 +49,7 @@ export const POST = withRoute(async (req: Request) => {
       userId: 'default',
       amount: check.coinsAwarded,
       reason: 'verified_review',
-      referenceId: String(body.cardId),
+      referenceId: review.referenceId,
     })
     newBalance = tx.balanceAfter
   }

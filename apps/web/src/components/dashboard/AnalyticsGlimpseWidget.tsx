@@ -34,6 +34,7 @@ import { Callout, Skeleton } from '@/ui'
 import { SectionHeader } from '@/components/ui/section-header'
 import { HoverLiftSection } from './widgets'
 import type { WidgetProps } from './widgets'
+import { countLabel, forecastBars, heatTintPercent, heatmapIsEmpty } from './momentum-model'
 
 /** One row of the analytics heatmap/forecast series (`{ date, count }`). */
 interface AnalyticsPoint {
@@ -45,6 +46,8 @@ interface AnalyticsPoint {
 interface AnalyticsGlimpseResponse {
   heatmap: AnalyticsPoint[]
   forecast: AnalyticsPoint[]
+  /** cards past due (additive field, spec 06/DSG-39901); absent on older servers */
+  overdue?: number
 }
 
 /** The forecast row shows the next 7 day buckets (the trailing `later` bucket is skipped). */
@@ -123,7 +126,7 @@ export function AnalyticsGlimpseWidget(_props: WidgetProps) {
 
   const heatmap = data?.heatmap ?? []
   const heatMax = Math.max(1, ...heatmap.map((h) => h.count))
-  const forecast = (data?.forecast ?? []).filter((f) => f.date !== 'later').slice(0, FORECAST_DAYS)
+  const forecast = forecastBars(data?.overdue, data?.forecast ?? [], FORECAST_DAYS)
   const forecastMax = Math.max(1, ...forecast.map((f) => f.count))
 
   return (
@@ -164,16 +167,16 @@ export function AnalyticsGlimpseWidget(_props: WidgetProps) {
                       inline span would ignore h-5/w-5). */}
                   <span
                     role="img"
-                    aria-label={`${h.date}: ${h.count} reviews`}
-                    title={`${h.date}: ${h.count} reviews`}
+                    aria-label={`${h.date}: ${countLabel(h.count, 'review', 'reviews')}`}
+                    title={`${h.date}: ${countLabel(h.count, 'review', 'reviews')}`}
                     className="block h-5 w-5 rounded-[3px]"
                     style={{
-                      backgroundColor: `color-mix(in oklab, var(--ac-strong) ${Math.round((0.15 + 0.85 * (h.count / heatMax)) * 100)}%, transparent)`,
+                      backgroundColor: `color-mix(in oklab, var(--ac-strong) ${heatTintPercent(h.count, heatMax)}%, transparent)`,
                     }}
                   />
                 </StaggerItem>
               ))}
-              {heatmap.length === 0 && <p className="text-sm text-tertiary">No reviews yet.</p>}
+              {heatmapIsEmpty(heatmap) && <p className="text-sm text-tertiary">No reviews yet.</p>}
             </Stagger>
           </div>
 
@@ -194,7 +197,7 @@ export function AnalyticsGlimpseWidget(_props: WidgetProps) {
                     <div
                       key={f.date}
                       role="img"
-                      aria-label={`${f.date}: ${f.count} cards due`}
+                      aria-label={`${f.date === 'overdue' ? 'Overdue' : f.date}: ${countLabel(f.count, 'card due', 'cards due')}`}
                       title={`${f.date}: ${f.count}`}
                       className="group relative flex-1"
                     >
@@ -207,7 +210,7 @@ export function AnalyticsGlimpseWidget(_props: WidgetProps) {
                   ))}
                 </div>
                 <div className="mt-1 flex justify-between text-xs text-neutral-600 dark:text-faint">
-                  <span>today</span>
+                  <span>{forecast[0]?.date === 'overdue' ? 'overdue' : 'today'}</span>
                   <span>+{FORECAST_DAYS}d</span>
                 </div>
               </>
