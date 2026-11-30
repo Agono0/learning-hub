@@ -114,6 +114,18 @@ export function PageWorkspace() {
         setTemplateSignal((n) => n + 1)
       }),
       commandBus.register('notes.tags.open', () => reveal('[data-testid="tag-pane"]', true)),
+      // Search and rename commands focus the matching box in the side panels. The property search
+      // also seeds the note search with an open bracket so the user types `name:value]` next.
+      commandBus.register('notes.search.tag', () =>
+        reveal('[data-testid="tag-pane"] input[type="search"]', true),
+      ),
+      commandBus.register('notes.search.property', () => {
+        setSearchSeed((cur) => ({ query: '[', n: (cur?.n ?? 0) + 1 }))
+        return reveal('[data-testid="note-search"]', true)
+      }),
+      commandBus.register('notes.tag.rename', () =>
+        reveal('[data-testid="tag-rename-input"]', true),
+      ),
       commandBus.register('notes.properties.toggle', () =>
         hasPageRef.current ? reveal('[data-testid="properties-panel"]', true) : false,
       ),

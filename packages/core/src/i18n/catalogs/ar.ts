@@ -1186,5 +1186,4 @@ export const ar: Record<string, string> = {
   'notes.props.chipAdd': 'أضف عنصرًا',
   'notes.props.chipRemove': 'احذف العنصر',
   'notes.props.today': 'اليوم',
-  'notes.props.clear': 'امسح',
 }

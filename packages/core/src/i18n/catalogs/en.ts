@@ -1210,5 +1210,4 @@ export const en: Record<string, string> = {
   'notes.props.chipAdd': 'Add item',
   'notes.props.chipRemove': 'Remove item',
   'notes.props.today': 'Today',
-  'notes.props.clear': 'Clear',
 }

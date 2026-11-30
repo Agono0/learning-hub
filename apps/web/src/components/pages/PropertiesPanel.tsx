@@ -76,14 +76,18 @@ function Row({
   search: (row: PropertyRow) => void
 }) {
   const { t } = useNotesText()
-  const [draft, setDraft] = useState(() => draftOf(row.type, row.value))
+  const [draft, setDraft] = useState(() =>
+    row.type === 'list' || row.type === 'tags' ? '' : draftOf(row.type, row.value),
+  )
   const [name, setName] = useState(row.name)
   // The server copy changed (another save, a rename): the editor starts from it again.
   useEffect(() => {
-    setDraft(draftOf(row.type, row.value))
+    setDraft(row.type === 'list' || row.type === 'tags' ? '' : draftOf(row.type, row.value))
     setName(row.name)
   }, [row.type, row.value, row.name])
   const locked = readOnly || row.system
+  const isList = row.type === 'list' || row.type === 'tags'
+  const items = Array.isArray(row.value) ? row.value.map(String) : []
   const id = `prop-${row.name}`
   return (
     <li className="my-2 border-b pb-2" data-testid={`prop-row-${row.name}`}>
@@ -104,6 +108,59 @@ function Row({
               void save(row.name, e.target.checked)
             }}
           />
+        ) : isList ? (
+          // List and tags properties are chips: each item has a remove button and one box adds
+          // an item (Enter or the add button). Every change is saved at once as a real array.
+          <div
+            className="flex min-w-0 flex-1 flex-wrap items-center gap-1"
+            data-testid={`chips-${row.name}`}
+          >
+            {items.map((item) => (
+              <span key={item} className="inline-flex items-center rounded border px-2 text-sm">
+                <bdi>{item}</bdi>
+                {!locked && (
+                  <button
+                    type="button"
+                    className="min-h-11 min-w-8 text-sm"
+                    aria-label={`${t('notes.props.chipRemove')} ${item}`}
+                    onClick={() =>
+                      void save(
+                        row.name,
+                        items.filter((i) => i !== item),
+                      )
+                    }
+                  >
+                    <span aria-hidden="true">×</span>
+                  </button>
+                )}
+              </span>
+            ))}
+            {!locked && (
+              <form
+                className="flex gap-1"
+                onSubmit={(e) => {
+                  e.preventDefault()
+                  const v = draft.trim()
+                  if (!v) return
+                  setDraft('')
+                  if (!items.includes(v)) void save(row.name, [...items, v])
+                }}
+              >
+                <input
+                  id={id}
+                  dir="auto"
+                  className={`${classes} w-32`}
+                  aria-label={t('notes.props.chipAdd')}
+                  placeholder={t('notes.props.chipAdd')}
+                  value={draft}
+                  onChange={(e) => setDraft(e.target.value)}
+                />
+                <button className={classes} type="submit" disabled={!draft.trim()}>
+                  {t('notes.props.chipAdd')}
+                </button>
+              </form>
+            )}
+          </div>
         ) : (
           <input
             id={id}
@@ -128,7 +185,15 @@ function Row({
       {row.system && <p className="text-sm opacity-70">{t('notes.props.system')}</p>}
       {!locked && (
         <div className="mt-1 flex flex-wrap items-center gap-2">
-          {row.type !== 'checkbox' && (
+          {row.type === 'date' && (
+            <button
+              className={classes}
+              onClick={() => void save(row.name, localDateString(new Date()))}
+            >
+              {t('notes.props.today')}
+            </button>
+          )}
+          {row.type !== 'checkbox' && !isList && (
             <button className={classes} onClick={() => void save(row.name, draft)}>
               {t('notes.props.save')}
             </button>
