@@ -225,7 +225,8 @@ export function learnerRetirementView(input: {
   hasCertificate: boolean
 }): LearnerRetirementView {
   const retired = input.retiredAt !== null
-  const extensionWins = retired && input.extensionDueAt !== null && input.extensionDueAt > input.retiredAt!
+  const extensionWins =
+    retired && input.extensionDueAt !== null && input.extensionDueAt > input.retiredAt!
   return {
     keepsAccess: true,
     readOnly: retired && !input.finished && !extensionWins,
@@ -278,7 +279,9 @@ export function teacherGroups(rows: TeacherCourseRow[]): TeacherGroups {
 }
 
 /** A retired row offers un-retire and copy, and no action that needs an active course. */
-export function actionsForState(state: CourseState): ('retire' | 'unretire' | 'copy' | 'publish')[] {
+export function actionsForState(
+  state: CourseState,
+): ('retire' | 'unretire' | 'copy' | 'publish')[] {
   if (state === 'retired') return ['unretire', 'copy']
   if (state === 'draft') return ['publish', 'copy']
   return ['retire', 'copy']
