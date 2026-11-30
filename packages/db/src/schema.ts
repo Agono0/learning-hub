@@ -112,6 +112,15 @@ export const decks = table(
     delayedFeedback: integer('delayed_feedback', { mode: 'boolean' }).notNull().default(false),
     /** Optional per-deck 21-parameter FSRS-6 weight vector; null inherits global weights. */
     fsrsWeights: text('fsrs_weights', { mode: 'json' }).$type<number[]>(),
+    /** Deck options (spec 10, migration 094). See core deck-options for each rule. */
+    maxReviewsPerDay: integer('max_reviews_per_day'),
+    newCardsIgnoreReviewCap: integer('new_cards_ignore_review_cap', {
+      mode: 'boolean',
+    }).default(false),
+    maxIntervalDays: integer('max_interval_days'),
+    newCardOrder: text('new_card_order').default('added'),
+    siblingHoldDays: integer('sibling_hold_days').default(1),
+    easyWeekdays: integer('easy_weekdays').default(0),
     createdAt: text('created_at')
       .notNull()
       .$defaultFn(() => new Date().toISOString()),
@@ -1350,6 +1359,8 @@ export const userSettings = table('user_settings', {
   remindersQuietStart: text('reminders_quiet_start').notNull().default('22:00'),
   remindersQuietEnd: text('reminders_quiet_end').notNull().default('08:00'),
   remindersDailyCap: integer('reminders_daily_cap').notNull().default(3),
+  /** Daily review target the Today review ring fills to (spec 06/DSG-40302). */
+  reviewTarget: integer('review_target').notNull().default(20),
   remindersKinds: text('reminders_kinds', { mode: 'json' })
     .$type<string[]>()
     .notNull()
@@ -2011,6 +2022,8 @@ export const userWorldSettings = table('user_world_settings', {
   integrationMode: text('integration_mode').notNull().default('dedicated'),
   soundscape: text('soundscape').notNull().default('none'),
   lowPolyQuality: text('low_poly_quality').notNull().default('high'),
+  calmSky: integer('calm_sky', { mode: 'boolean' }).notNull().default(false),
+  treeTint: text('tree_tint').notNull().default(''),
   updatedAt: text('updated_at')
     .notNull()
     .$defaultFn(() => new Date().toISOString()),
@@ -4268,6 +4281,8 @@ export const automationRules = table(
     actions: text('actions', { mode: 'json' }).$type<Record<string, unknown>[]>().notNull(),
     /** Last schedule slot handled, so an outage yields one catch-up fire (AUE-002 rule 5). */
     lastSlotAt: integer('last_slot_at'),
+    /** When a person last re-armed the rule; older failed runs no longer count (AFN-002 rule 3). */
+    streakResetAt: integer('streak_reset_at'),
     createdAt: integer('created_at').notNull(),
     updatedAt: integer('updated_at').notNull(),
     deletedAt: integer('deleted_at'),
@@ -4308,6 +4323,34 @@ export const automationRuns = table(
   ],
 )
 export type AutomationRunRow = typeof automationRuns.$inferSelect
+
+/**
+ * A notice to a rule's owner (AFN-001): the rule keeps failing, or the engine paused it.
+ * One per rule, kind and failing streak (unique index), carrying an error CLASS and the
+ * action type, never a response body or an action payload.
+ */
+export const automationNotices = table(
+  'automation_notices',
+  {
+    id: text('id').primaryKey(),
+    ruleId: text('rule_id').notNull(),
+    workspaceId: text('workspace_id').notNull(),
+    ownerId: text('owner_id').notNull(),
+    /** 'failing' at the notice threshold, 'paused' when the engine pauses the rule. */
+    kind: text('kind').$type<'failing' | 'paused'>().notNull(),
+    streakKey: text('streak_key').notNull(),
+    errorClass: text('error_class').notNull(),
+    actionType: text('action_type').notNull(),
+    failures: integer('failures').notNull(),
+    createdAt: integer('created_at').notNull(),
+    dismissedAt: integer('dismissed_at'),
+  },
+  (t) => [
+    uniqueIndex('automation_notices_streak_idx').on(t.ruleId, t.kind, t.streakKey),
+    index('automation_notices_owner_idx').on(t.ownerId, t.dismissedAt),
+  ],
+)
+export type AutomationNoticeRow = typeof automationNotices.$inferSelect
 
 /** Pull-side event stream (WHK-005): every webhook-visible event, with a retention window. */
 export const hubEvents = table(

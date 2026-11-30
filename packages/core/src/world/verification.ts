@@ -68,6 +68,9 @@ export function verifyReviewForCoins(input: ReviewCoinCheckInput): ReviewCoinChe
   }
 }
 
+/** Longest single focus block that can pay coins. */
+export const MAX_FOCUS_BLOCK_MINUTES = 600
+
 export interface FocusSessionCoinCheckInput {
   plannedMinutes: number
   actualSeconds: number
@@ -92,6 +95,33 @@ export function verifyFocusSessionForCoins(
       valid: false,
       coinsAwarded: 0,
       reason: 'Session exited or interrupted early',
+    }
+  }
+
+  // Ceilings (spec 07/MKT-39200): the caller names the numbers, so bound them.
+  // One block is 1 to 600 minutes, it cannot run more than 10 percent (plus a
+  // minute of timer slack) past its plan, and the heartbeat timer ticks once a
+  // minute, so more than seconds/60 + 1 heartbeats is not a real session.
+  if (input.plannedMinutes < 1 || input.plannedMinutes > MAX_FOCUS_BLOCK_MINUTES) {
+    return {
+      valid: false,
+      coinsAwarded: 0,
+      reason: `A focus block is 1 to ${MAX_FOCUS_BLOCK_MINUTES} minutes`,
+    }
+  }
+  const ceilingSeconds = input.plannedMinutes * 60 * 1.1 + 60
+  if (input.actualSeconds > ceilingSeconds) {
+    return {
+      valid: false,
+      coinsAwarded: 0,
+      reason: `Actual focus time (${input.actualSeconds}s) is longer than the plan allows`,
+    }
+  }
+  if (input.heartbeatsCount > Math.floor(input.actualSeconds / 60) + 1) {
+    return {
+      valid: false,
+      coinsAwarded: 0,
+      reason: 'More heartbeats than the elapsed time allows',
     }
   }
 
