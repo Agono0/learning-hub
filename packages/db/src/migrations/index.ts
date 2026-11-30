@@ -212,7 +212,6 @@ export const MIGRATIONS: readonly Migration[] = [
   subjectReportsMigration,
   guildLeavingMigration,
   courseEnrolmentMigration,
-
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
