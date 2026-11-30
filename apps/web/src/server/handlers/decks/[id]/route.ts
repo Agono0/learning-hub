@@ -4,6 +4,7 @@
 import { eq } from 'drizzle-orm'
 import { z } from 'zod'
 import { fsrsWeightsSchema } from '@learning-hub/core'
+import { mergeDeckOptions, type DeckOptions } from '@learning-hub/core/deck-options/index'
 import {
   computeRecordNaturalKey,
   db,
@@ -22,6 +23,8 @@ const patchDeckSchema = z.object({
   /** Delayed feedback (Butler & Roediger 2008): grade blind, corrections next session. */
   delayedFeedback: z.boolean().optional(),
   fsrsWeights: fsrsWeightsSchema.nullable().optional(),
+  /** Deck options patch (spec 10). Validated by core `mergeDeckOptions`, field by field. */
+  options: z.record(z.string(), z.unknown()).optional(),
 })
 
 function parseId(id: string): number {
@@ -45,6 +48,23 @@ export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id:
   const fsrsWeights = body.fsrsWeights === undefined ? existing.fsrsWeights : body.fsrsWeights
   const delayedFeedback =
     body.delayedFeedback === undefined ? existing.delayedFeedback : body.delayedFeedback
+  // Deck options: validate the patch against the stored record. Changing options only affects
+  // future scheduling; no card row is rewritten here (MXI-001 rule 5, EZD-001 rule 3).
+  let optionColumns: Partial<typeof decks.$inferInsert> = {}
+  if (body.options) {
+    const current: DeckOptions = {
+      maxReviewsPerDay: existing.maxReviewsPerDay,
+      newCardsIgnoreReviewCap: existing.newCardsIgnoreReviewCap,
+      maxIntervalDays: existing.maxIntervalDays,
+      newCardOrder: existing.newCardOrder === 'random' ? 'random' : 'added',
+      siblingHoldDays: existing.siblingHoldDays,
+      easyWeekdays: existing.easyWeekdays,
+    }
+    const merged = mergeDeckOptions(current, body.options)
+    if (!merged.ok)
+      return Response.json({ error: merged.error, field: merged.field }, { status: 400 })
+    optionColumns = { ...merged.options }
+  }
   const [deck] = await db
     .update(decks)
     .set({
@@ -54,6 +74,7 @@ export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id:
       desiredRetention,
       delayedFeedback,
       fsrsWeights,
+      ...optionColumns,
     })
     .where(eq(decks.id, deckId))
     .returning()
