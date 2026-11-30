@@ -124,6 +124,10 @@ const SKIP_TABLES = new Set([
   // Device-local merge report log (migration 082): what happened on this device.
   'sync_merge_reports',
   'sync_merge_conflicts',
+  // Mental rotation attempts (spec 45, migration 130): a per-device practice log.
+  'spatial_attempts',
+  // Dual coding sketches (spec 45, migration 131): the card syncs, the drawing stays local.
+  'dual_coding_sketches',
   // Plans and usage (bundle 9 slice 9e): hosted state mirrored locally; merging
   // from another device would double-count usage or resurrect an expired grant.
   // Workspace tenancy and admin (bundle 9 slice 9g): membership and invite

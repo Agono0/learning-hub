@@ -251,6 +251,22 @@ describe('/api/cognitive/load', () => {
     expect(ev.hesitationVariance).toBe(0) // sorted → even 100 ms gaps → zero jitter
   })
 
+  it('gives the review page a banner text after an error burst and none in a clean run', async () => {
+    const burst = await (
+      await M.load.POST(
+        post('/api/cognitive/load', { cardId, responseLatencyMs: 4000, recentErrorCount: 3 }),
+      )
+    ).json()
+    expect(burst.evaluation.flowZone).toBe('overload')
+    expect(burst.evaluation.interventionSuggestion).toMatch(/worked answer/)
+    const clean = await (
+      await M.load.POST(
+        post('/api/cognitive/load', { cardId, responseLatencyMs: 3800, recentErrorCount: 0 }),
+      )
+    ).json()
+    expect(clean.evaluation.interventionSuggestion).toBeUndefined()
+  })
+
   it('404s an unknown card and 400s a negative latency', async () => {
     expect(
       (await M.load.POST(post('/api/cognitive/load', { cardId: 777777, responseLatencyMs: 10 })))

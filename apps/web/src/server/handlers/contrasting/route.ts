@@ -18,7 +18,7 @@ import {
   evaluateContrastingAttempt,
   generateContrastingFSRSDeck,
 } from '@learning-hub/core/contrasting'
-import { readJson, withRoute } from '@/lib/api'
+import { ApiError, readJson, withRoute } from '@/lib/api'
 
 const ContrastingActionSchema = z.object({
   action: z.enum(['evaluate_invention', 'generate_deck']).default('evaluate_invention'),
@@ -30,6 +30,8 @@ const ContrastingActionSchema = z.object({
   variantRankings: z.array(z.string()).optional(),
   impasseEncountered: z.boolean().optional(),
   reflectionNotes: z.string().optional(),
+  /** generate_deck only: the CDTS (0 to 100) the deck is scaled to, in place of the one just evaluated. */
+  cdtsBaseline: z.number().min(0).max(100).optional(),
 })
 
 export const GET = withRoute(async () => {
@@ -41,8 +43,8 @@ export const GET = withRoute(async () => {
 
 export const POST = withRoute(async (req) => {
   const body = await readJson(req, ContrastingActionSchema)
-  const caseSet =
-    CANONICAL_CONTRASTING_SETS.find((s) => s.id === body.setId) ?? CANONICAL_CONTRASTING_SETS[0]!
+  const caseSet = CANONICAL_CONTRASTING_SETS.find((s) => s.id === body.setId)
+  if (!caseSet) throw new ApiError(404, `Unknown contrasting set: ${body.setId}`)
 
   const submission = body.submission ?? {
     setId: caseSet.id,
@@ -63,7 +65,9 @@ export const POST = withRoute(async (req) => {
   const evaluation = evaluateContrastingAttempt(caseSet, submission)
 
   if (body.action === 'generate_deck') {
-    const deck = generateContrastingFSRSDeck(caseSet, evaluation)
+    const scaled =
+      body.cdtsBaseline === undefined ? evaluation : { ...evaluation, cdts: body.cdtsBaseline }
+    const deck = generateContrastingFSRSDeck(caseSet, scaled)
     return Response.json(deck)
   }
 

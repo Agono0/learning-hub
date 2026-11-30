@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { normalizeForSearch } from '../i18n/normalize'
 
 /**
  * Dual Coding Theory Engine (Allan Paivio 1971, 1986; Clark & Paivio 1991; Mayer 2001).
@@ -89,25 +90,84 @@ export function calculateDualCodingRetention(
   }
 }
 
+/** A keyword matches a token at its start (plurals and endings pass) or, when `exact`, as a whole token. */
+interface Keyword {
+  words: string[]
+  exact?: boolean
+}
+const kw = (phrase: string, exact = false): Keyword => ({ words: phrase.split(' '), exact })
+
+const DIAGRAM_KEYWORDS: Keyword[] = [
+  ...['process', 'step', 'cycle', 'phase', 'flow'].map((w) => kw(w)),
+  kw('then', true),
+  // Arabic: process, step, cycle, phase, flow (normalized form, see normalizeForSearch).
+  ...['عمليه', 'خطو', 'دوره', 'مرحل', 'مراحل', 'تدفق'].map((w) => kw(w)),
+  kw('ثم', true),
+]
+const MAP_KEYWORDS: Keyword[] = [
+  kw('versus'),
+  kw('vs', true),
+  kw('category'),
+  kw('categories'),
+  kw('types of', true),
+  kw('difference'),
+  kw('consists of', true),
+  // Arabic: versus, category, types, difference, consists.
+  ...['مقابل', 'تصنيف', 'فئ', 'انواع', 'الفرق', 'فروق', 'يتكون', 'تتكون'].map((w) => kw(w)),
+]
+const METAPHOR_KEYWORDS: Keyword[] = [
+  ...['theorem', 'proof', 'abstract', 'axiom', 'rule', 'principle'].map((w) => kw(w)),
+  // Arabic: theory or theorem, proof, abstract, axiom, rule, principle.
+  ...['نظريه', 'برهان', 'اثبات', 'مجرد', 'بديهي', 'قاعد', 'مبدا', 'مباد'].map((w) => kw(w)),
+]
+
+/** Arabic one-letter prefixes and the article, dropped before matching ("والعملية" to "عمليه"). */
+function stripArabicPrefix(token: string): string {
+  if (!/^\p{Script=Arabic}/u.test(token)) return token
+  if (/^[وفبل]?ال./u.test(token)) return token.replace(/^[وفبل]?ال/u, '')
+  return token.length > 3 ? token.replace(/^[وفب]/u, '') : token
+}
+
+function tokensOf(text: string): string[] {
+  return normalizeForSearch(text)
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter(Boolean)
+}
+
+function hasKeyword(tokens: readonly string[], list: readonly Keyword[]): boolean {
+  const stripped = tokens.map(stripArabicPrefix)
+  return list.some((k) => {
+    for (let i = 0; i + k.words.length <= tokens.length; i++) {
+      const ok = k.words.every((w, j) => {
+        const raw = tokens[i + j] as string
+        const alt = stripped[i + j] as string
+        return k.exact || k.words.length > 1
+          ? raw === w || alt === w
+          : raw.startsWith(w) || alt.startsWith(w)
+      })
+      if (ok) return true
+    }
+    return false
+  })
+}
+
 /**
  * Heuristically inspects card text and determines the ideal non-verbal modality
  * and actionable prompt to turn text-only content into a dual-coded memory unit.
+ *
+ * Keywords match at the start of a word, not anywhere inside it, so "then" no longer fires
+ * inside "authentic" and "vs" no longer fires inside "canvas". Plural and inflected forms
+ * still match ("steps", "processes", "categories"). Arabic keywords are matched after the
+ * search normalizer, with the article and one-letter prefixes dropped. First group wins.
  */
 export function recommendDualCodingPrompt(text: string): {
   modality: DualCodingModality
   suggestion: string
 } {
-  const lower = text.toLowerCase()
+  const tokens = tokensOf(text)
 
   // Process / flow / step keywords -> sketch diagram
-  if (
-    lower.includes('process') ||
-    lower.includes('step') ||
-    lower.includes('cycle') ||
-    lower.includes('phase') ||
-    lower.includes('then') ||
-    lower.includes('flow')
-  ) {
+  if (hasKeyword(tokens, DIAGRAM_KEYWORDS)) {
     return {
       modality: 'sketch_diagram',
       suggestion:
@@ -116,14 +176,7 @@ export function recommendDualCodingPrompt(text: string): {
   }
 
   // Hierarchy / relationship / categorization -> spatial map
-  if (
-    lower.includes('versus') ||
-    lower.includes('vs') ||
-    lower.includes('category') ||
-    lower.includes('types of') ||
-    lower.includes('difference') ||
-    lower.includes('consists of')
-  ) {
+  if (hasKeyword(tokens, MAP_KEYWORDS)) {
     return {
       modality: 'spatial_map',
       suggestion:
@@ -132,14 +185,7 @@ export function recommendDualCodingPrompt(text: string): {
   }
 
   // Abstract / mathematical / logical rules -> sensory metaphor
-  if (
-    lower.includes('theorem') ||
-    lower.includes('proof') ||
-    lower.includes('abstract') ||
-    lower.includes('axiom') ||
-    lower.includes('rule') ||
-    lower.includes('principle')
-  ) {
+  if (hasKeyword(tokens, METAPHOR_KEYWORDS)) {
     return {
       modality: 'sensory_metaphor',
       suggestion:

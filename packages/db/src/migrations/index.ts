@@ -70,6 +70,8 @@ import { noteSystemMigration } from './062-note-system'
 import { vaultFilesCanvasesMigration } from './063-vault-files-canvases'
 import { syncMergeReportsMigration } from './082-sync-merge-reports'
 import { syncMergeConflictsMigration } from './083-sync-merge-conflicts'
+import { spatialAttemptsMigration } from './130-spatial-attempts'
+import { dualCodingSketchesMigration } from './131-dual-coding-sketches'
 import type { Migration } from './runner'
 import { plansUsageMigration } from './042-plans-usage'
 import { planLifecycleMigration } from './043-plan-lifecycle'
@@ -144,6 +146,8 @@ export const MIGRATIONS: readonly Migration[] = [
   vaultFilesCanvasesMigration,
   syncMergeReportsMigration,
   syncMergeConflictsMigration,
+  spatialAttemptsMigration,
+  dualCodingSketchesMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

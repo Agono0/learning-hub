@@ -10,6 +10,7 @@
  */
 import { z } from 'zod'
 import { cosineSimilarity } from '../embeddings'
+import { computeCognitiveLoadIndex } from './intrinsic-load-engine'
 
 export type FlowZone = 'underload' | 'optimal_flow' | 'overload'
 export type LoadIntervention = 'none' | 'scaffold_hint' | 'worked_example' | 'format_stepdown'
@@ -50,38 +51,17 @@ export function computeKeystrokeJitter(timestamps: number[]): number {
  * Evaluates real-time telemetry to compute the Cognitive Load Index (CLI).
  */
 export function evaluateCognitiveLoad(telemetry: CognitiveLoadTelemetry): CognitiveLoadResult {
-  // A zero/negative/non-finite baseline would make the ratio Infinity or NaN and
-  // poison the whole index — fall back to the 4 s population default instead.
-  const rawBaseline = telemetry.baselineLatencyMs
-  const baseline =
-    rawBaseline !== undefined && Number.isFinite(rawBaseline) && rawBaseline > 0
-      ? rawBaseline
-      : 4000
-  const latency = Number.isFinite(telemetry.responseLatencyMs)
-    ? Math.max(0, telemetry.responseLatencyMs)
-    : 0
-  const latencyRatio = latency / baseline
-  const jitter = telemetry.keystrokeTimestamps
-    ? computeKeystrokeJitter(telemetry.keystrokeTimestamps)
-    : 0
   const backspaces = telemetry.backspaceCount ?? 0
   const recentErrors = telemetry.recentErrorCount ?? 0
-
-  // 1. Latency component (0.0 - 0.40)
-  const latencyComponent = Math.min(0.4, (latencyRatio / 3.0) * 0.4)
-
-  // 2. Hesitation jitter component (0.0 - 0.25)
-  // Jitter over 600ms signals significant uncertainty
-  const jitterComponent = Math.min(0.25, (jitter / 600) * 0.25)
-
-  // 3. Edit churn component (0.0 - 0.20)
-  const churnComponent = Math.min(0.2, (backspaces / 5) * 0.2)
-
-  // 4. Recent error burst component (0.0 - 0.15)
-  const errorComponent = Math.min(0.15, (recentErrors / 3) * 0.15)
-
-  const rawCli = latencyComponent + jitterComponent + churnComponent + errorComponent
-  const cli = Math.round(Math.min(1.0, Math.max(0.0, rawCli)) * 100) / 100
+  // One formula for the whole product (see computeCognitiveLoadIndex); this function adds the
+  // review-time zone and intervention rules on top of it.
+  const { cli, latencyRatio } = computeCognitiveLoadIndex({
+    responseLatencyMs: telemetry.responseLatencyMs,
+    baselineLatencyMs: telemetry.baselineLatencyMs,
+    keystrokeTimestamps: telemetry.keystrokeTimestamps,
+    backspaceCount: backspaces,
+    recentErrors,
+  })
 
   // Flow classification
   if (cli > 0.75 || recentErrors >= 3) {

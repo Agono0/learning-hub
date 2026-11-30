@@ -56,4 +56,26 @@ describe('Free Recall web surfaces', () => {
         .status,
     ).toBe(400)
   })
+  it('score refuses a passage with no idea units, units still answers', async () => {
+    const flat = 'Cats sleep. Dogs run. Birds fly. Fish swim. Cows eat. Pigs roll. Owls hoot now.'
+    const res = await post({ action: 'score', passage: { text: flat }, recall: 'cats sleep' })
+    expect(res.status).toBe(422)
+    expect((await res.json()).error).toContain('no sentences long enough')
+    const units = await post({ action: 'units', passage: { text: flat } })
+    expect(units.status).toBe(200)
+    expect((await units.json()).units).toEqual([])
+  })
+  it('scores an Arabic passage', async () => {
+    const ar =
+      'تحول عملية البناء الضوئي ضوء الشمس إلى طاقة كيميائية داخل البلاستيدات الخضراء. تفصل التفاعلات الضوئية الماء وتطلق الأكسجين كناتج ثانوي. تثبت دورة كالفن ثاني أكسيد الكربون في الجلوكوز باستخدام الطاقة.'
+    const res = await post({
+      action: 'score',
+      passage: { text: ar },
+      recall: 'تحول عملية البناء الضوئي ضوء الشمس إلى طاقة كيميائية داخل البلاستيدات الخضراء.',
+    })
+    expect(res.status).toBe(200)
+    const data = await res.json()
+    expect(data.report.recalled).toBe(1)
+    expect(data.gaps).toHaveLength(2)
+  })
 })
