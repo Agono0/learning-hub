@@ -30,6 +30,7 @@ import {
   type Timer3DInstance,
 } from './Timer3DEngine'
 
+import { disposeObject3D } from './dispose-object'
 import { QUALITY_PROFILES, diffQuality, type WorldQuality } from './world-quality'
 export type { WorldQuality } from './world-quality'
 
@@ -233,7 +234,11 @@ export class WorldSceneManager {
 
   private terrainUpdate: (elapsed: number) => void = () => {}
 
+  /** Last progress the page set, so a theme swap mid-block starts at the real fraction. */
+  private timerProgress = 0
+
   public setProgress(progress: number) {
+    this.timerProgress = progress
     if (this.activeTimer) {
       this.activeTimer.setProgress(progress)
     }
@@ -266,6 +271,7 @@ export class WorldSceneManager {
     }
 
     this.activeTimer.group.position.set(0, 0.5, 0)
+    this.activeTimer.setProgress(this.timerProgress)
     this.scene.add(this.activeTimer.group)
   }
 
@@ -277,6 +283,7 @@ export class WorldSceneManager {
   ) {
     if (this.character) {
       this.scene.remove(this.character.group)
+      disposeObject3D(this.character.group)
       this.character = null
     }
 

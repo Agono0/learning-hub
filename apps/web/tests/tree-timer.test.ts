@@ -56,3 +56,25 @@ describe('createTreeTimer', () => {
     expect(timer.group.children).toHaveLength(0)
   })
 })
+
+describe('every timer theme frees its geometry on dispose', () => {
+  it('has no empty dispose', async () => {
+    const eng = await import('../src/lib/three/Timer3DEngine')
+    const makers = [
+      eng.createTreeTimer,
+      eng.createHourglassTimer,
+      eng.createCampfireTimer,
+      eng.createClockworkTimer,
+      eng.createCrystalTimer,
+    ]
+    for (const make of makers) {
+      const timer = make()
+      timer.setProgress(0.5)
+      const live = [...new Set(geometries(timer.group))]
+      expect(live.length).toBeGreaterThan(0)
+      const disposed = track(live)
+      timer.dispose()
+      expect(disposed.size, make.name).toBe(live.length)
+    }
+  })
+})

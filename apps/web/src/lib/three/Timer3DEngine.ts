@@ -132,7 +132,9 @@ export function createHourglassTimer(): Timer3DInstance {
     update: (deltaSeconds: number) => {
       root.rotation.y += deltaSeconds * 0.1
     },
-    dispose: () => {},
+    dispose: () => {
+      disposeObject3D(root)
+    },
   }
 }
 
@@ -221,7 +223,9 @@ export function createCampfireTimer(): Timer3DInstance {
 
       light.intensity = 2.0 + flicker1 * 1.5
     },
-    dispose: () => {},
+    dispose: () => {
+      disposeObject3D(root)
+    },
   }
 }
 
@@ -288,7 +292,9 @@ export function createClockworkTimer(): Timer3DInstance {
       gear.rotation.y += deltaSeconds * 0.8
       root.rotation.y += deltaSeconds * 0.05
     },
-    dispose: () => {},
+    dispose: () => {
+      disposeObject3D(root)
+    },
   }
 }
 
@@ -362,6 +368,8 @@ export function createCrystalTimer(): Timer3DInstance {
         )
       })
     },
-    dispose: () => {},
+    dispose: () => {
+      disposeObject3D(root)
+    },
   }
 }
