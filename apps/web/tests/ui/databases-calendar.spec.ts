@@ -143,10 +143,14 @@ test('calendar setup drafts, range rendering, overflow, zone navigation and day 
     .poll(() => readDate('Week span'))
     .toEqual({ start: '2026-11-29', end: '2026-12-10', hasTime: false })
   await page.getByLabel('Target day', { exact: true }).fill('2026-11-01')
-  await page.getByRole('button', { name: 'Review date change', exact: true }).click()
-  await expect(
-    page.getByRole('region', { name: 'Calendar', exact: true }).getByRole('alert'),
-  ).toContainText('before')
+  // The undo above is still settling its own refresh when this click can land, so the refusal is
+  // asserted together with the click and retried as one step.
+  await expect(async () => {
+    await page.getByRole('button', { name: 'Review date change', exact: true }).click()
+    await expect(
+      page.getByRole('region', { name: 'Calendar', exact: true }).getByRole('alert'),
+    ).toContainText('before', { timeout: 1500 })
+  }).toPass({ timeout: 15000 })
   // A new selection clears the error when the next valid reviewed edit begins.
   await page.getByLabel('Date change operation', { exact: true }).selectOption('move')
   await page.getByLabel('Target day', { exact: true }).fill('2026-11-27')

@@ -63,7 +63,8 @@ test('a held refresh cannot wipe a refused Review', async ({ page }) => {
   await page.getByRole('button', { name: 'Review date change', exact: true }).click()
   await expect(alert).toContainText('before')
 
-  // The next refresh is held open, so it can only answer after the message is up.
+  // The next refresh is held open, so it can only answer after the message is up. A different
+  // month changes the queried range; a day inside the same month would not refetch at all.
   let release: (() => void) | undefined
   const held = new Promise<void>((resolve) => {
     release = resolve
@@ -77,7 +78,7 @@ test('a held refresh cannot wipe a refused Review', async ({ page }) => {
     await route.continue()
     answered?.()
   })
-  await page.getByLabel('Focused calendar day', { exact: true }).fill('2026-12-02')
+  await page.getByLabel('Focused calendar day', { exact: true }).fill('2027-01-02')
   await expect(page.getByLabel('Month calendar grid', { exact: true })).toBeHidden()
   release?.()
   await served
