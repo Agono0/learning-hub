@@ -13,6 +13,7 @@ const page = (cover: Record<string, unknown> | null): Page => ({
   properties: { pinned: true },
   position: 'a0',
   locked: false,
+  width: null,
   createdAt: 1,
   updatedAt: 2,
   deletedAt: null,
