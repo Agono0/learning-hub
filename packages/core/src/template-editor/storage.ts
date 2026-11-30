@@ -8,10 +8,21 @@ export const DRAFTS_VERSION = 1 as const
 export const MAX_STORED_CHARS = 4_000_000
 export const MAX_DRAFTS = 50
 
+export interface StoredRelease {
+  version: string
+  createdAt: number
+  hash: string
+  doc: TemplateDocument
+}
+
+export const MAX_RELEASES = 20
+
 export interface StoredDraft {
   id: string
   updatedAt: number
   doc: TemplateDocument
+  /** Local release history, newest first. A release is never edited (VTB-400 rule 4). */
+  releases?: StoredRelease[]
 }
 
 export type DraftsStatus = 'empty' | 'loaded' | 'corrupt' | 'unsupported-version' | 'too-large'
@@ -64,7 +75,13 @@ export function loadDrafts(raw: string | null | undefined): DraftsLoad {
       continue
     }
     seen.add(d.id)
-    drafts.push({ id: d.id, updatedAt: d.updatedAt, doc: parsed.doc })
+    const releases = readReleases((item as { releases?: unknown }).releases)
+    drafts.push({
+      id: d.id,
+      updatedAt: d.updatedAt,
+      doc: parsed.doc,
+      ...(releases.length ? { releases } : {}),
+    })
   }
   return { drafts, status: 'loaded', dropped, unreadable: false }
 }
@@ -72,4 +89,27 @@ export function loadDrafts(raw: string | null | undefined): DraftsLoad {
 /** Insert or replace one draft, newest first. */
 export function upsertDraft(drafts: readonly StoredDraft[], next: StoredDraft): StoredDraft[] {
   return [next, ...drafts.filter((d) => d.id !== next.id)].slice(0, MAX_DRAFTS)
+}
+
+function readReleases(input: unknown): StoredRelease[] {
+  if (!Array.isArray(input)) return []
+  const out: StoredRelease[] = []
+  for (const r of input.slice(0, MAX_RELEASES)) {
+    const x = r as { version?: unknown; createdAt?: unknown; hash?: unknown; doc?: unknown }
+    const parsed = parseTemplateDocument(x?.doc)
+    if (
+      typeof x?.version !== 'string' ||
+      typeof x.createdAt !== 'number' ||
+      typeof x.hash !== 'string' ||
+      !parsed.ok
+    )
+      continue
+    out.push({ version: x.version, createdAt: x.createdAt, hash: x.hash, doc: parsed.doc })
+  }
+  return out
+}
+
+/** Add a release to the front, keeping the newest MAX_RELEASES. */
+export function addRelease(draft: StoredDraft, release: StoredRelease): StoredDraft {
+  return { ...draft, releases: [release, ...(draft.releases ?? [])].slice(0, MAX_RELEASES) }
 }
