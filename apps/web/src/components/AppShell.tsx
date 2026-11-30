@@ -43,6 +43,7 @@ import { IconButton, LiveAnnouncerProvider, OfflineBanner, useToast } from '@/ui
 import { queryKeys } from '@/lib/query-keys'
 import { claySpring } from '@/lib/motion'
 import { AppearanceApplier } from './AppearanceApplier'
+import { SnoozeRunner } from './NotificationSnooze'
 
 // v2: the 'Practice studios' group was added to the defaults in the IA
 // restructure (docs/ux-audit.md P1-2); existing saved arrays predate it, so a
@@ -697,6 +698,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <CommandPalette />
         <NotesCommandHost />
         <AppearanceApplier />
+        <SnoozeRunner />
         <QuickHudModal />
         <OnboardingWizard />
         <main
