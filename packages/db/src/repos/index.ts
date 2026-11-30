@@ -122,3 +122,5 @@ export * as adminExportRepo from './admin-export'
 export { exportRoster, exportAuditLog, listAuditExports, listExportContext } from './admin-export'
 export * as automationHealthRepo from './automation-health'
 export * as exportBundlesRepo from './export-bundles'
+
+export * from './template-builder'

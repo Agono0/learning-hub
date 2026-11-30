@@ -1,0 +1,245 @@
+import type { ValueType } from '../data-sources'
+import type { WidgetEntry, WidgetProp } from './types'
+
+const text = (labelKey: string, def: string, max = 200, multiline = false): WidgetProp => ({
+  labelKey,
+  def: { type: 'text', max, default: def, ...(multiline ? { multiline } : {}) },
+})
+const choice = (labelKey: string, options: readonly string[], def: string): WidgetProp => ({
+  labelKey,
+  def: { type: 'choice', options, default: def },
+})
+const num = (labelKey: string, min: number, max: number, def: number, step = 1): WidgetProp => ({
+  labelKey,
+  def: { type: 'number', min, max, step, default: def },
+})
+
+/** First-wave widgets that run without learner data: layout and content. Study widgets follow. */
+export const WIDGETS: readonly WidgetEntry[] = [
+  {
+    kind: 'box',
+    group: 'layout',
+    labelKey: 'template.widget.box',
+    acceptsChildren: true,
+    props: {
+      direction: choice('template.prop.direction', ['column', 'row'], 'column'),
+      gap: num('template.prop.gap', 0, 96, 12),
+    },
+  },
+  {
+    kind: 'stack',
+    group: 'layout',
+    labelKey: 'template.widget.stack',
+    acceptsChildren: true,
+    props: { gap: num('template.prop.gap', 0, 96, 12) },
+  },
+  {
+    kind: 'columns',
+    group: 'layout',
+    labelKey: 'template.widget.columns',
+    acceptsChildren: true,
+    props: {
+      count: num('template.prop.columns', 1, 4, 2),
+      gap: num('template.prop.gap', 0, 96, 12),
+    },
+  },
+  {
+    kind: 'part',
+    group: 'layout',
+    labelKey: 'template.widget.part',
+    acceptsChildren: true,
+    props: {},
+  },
+  {
+    kind: 'divider',
+    group: 'layout',
+    labelKey: 'template.widget.divider',
+    acceptsChildren: false,
+    props: {},
+  },
+  {
+    kind: 'spacer',
+    group: 'layout',
+    labelKey: 'template.widget.spacer',
+    acceptsChildren: false,
+    props: { size: num('template.prop.size', 4, 240, 24) },
+  },
+  {
+    kind: 'heading',
+    group: 'content',
+    labelKey: 'template.widget.heading',
+    acceptsChildren: false,
+    props: {
+      text: text('template.prop.text', 'Heading', 160),
+      level: num('template.prop.level', 1, 4, 2),
+    },
+  },
+  {
+    kind: 'text',
+    group: 'content',
+    labelKey: 'template.widget.text',
+    acceptsChildren: false,
+    props: { text: text('template.prop.text', 'Write something', 4000, true) },
+  },
+  {
+    kind: 'callout',
+    group: 'content',
+    labelKey: 'template.widget.callout',
+    acceptsChildren: false,
+    props: {
+      text: text('template.prop.text', 'A short note', 600, true),
+      tone: choice('template.prop.tone', ['info', 'success', 'warning'], 'info'),
+    },
+  },
+  {
+    kind: 'list',
+    group: 'content',
+    labelKey: 'template.widget.list',
+    acceptsChildren: false,
+    props: {
+      items: text('template.prop.items', 'One\nTwo\nThree', 2000, true),
+      ordered: { labelKey: 'template.prop.ordered', def: { type: 'boolean', default: false } },
+    },
+  },
+  {
+    kind: 'dueCount',
+    group: 'study',
+    labelKey: 'template.widget.dueCount',
+    acceptsChildren: false,
+    learnerData: true,
+    props: { caption: text('template.prop.caption', 'Cards due today', 80) },
+  },
+  {
+    kind: 'reviewButton',
+    group: 'study',
+    labelKey: 'template.widget.reviewButton',
+    acceptsChildren: false,
+    learnerData: true,
+    props: {
+      label: text('template.prop.label', 'Start review', 60),
+      caption: text('template.prop.caption', 'Reviews what is due', 120),
+    },
+  },
+  {
+    kind: 'deckList',
+    group: 'study',
+    labelKey: 'template.widget.deckList',
+    acceptsChildren: false,
+    learnerData: true,
+    props: { caption: text('template.prop.caption', 'Your decks', 60) },
+  },
+  {
+    kind: 'cardPreview',
+    group: 'study',
+    labelKey: 'template.widget.cardPreview',
+    acceptsChildren: false,
+    props: {
+      front: text('template.prop.front', 'What is spaced repetition?', 200),
+      back: text('template.prop.back', 'Reviewing just before you forget.', 200),
+    },
+  },
+  {
+    kind: 'studyTimer',
+    group: 'study',
+    labelKey: 'template.widget.studyTimer',
+    acceptsChildren: false,
+    props: {
+      minutes: num('template.prop.minutes', 5, 120, 25),
+      caption: text('template.prop.caption', 'A quiet focus session', 120),
+    },
+  },
+  {
+    kind: 'blueprintRunner',
+    group: 'study',
+    labelKey: 'template.widget.blueprintRunner',
+    acceptsChildren: false,
+    learnerData: true,
+    props: {
+      blueprint: text('template.prop.blueprint', '', 80),
+      caption: text('template.prop.caption', 'Runs a study plan', 120),
+    },
+  },
+  {
+    kind: 'courseOutline',
+    group: 'study',
+    labelKey: 'template.widget.courseOutline',
+    acceptsChildren: false,
+    props: { items: text('template.prop.items', 'Lesson one\nLesson two', 2000, true) },
+  },
+]
+
+const BY_KIND = new Map(WIDGETS.map((w) => [w.kind, w]))
+
+export function getWidget(kind: string): WidgetEntry | undefined {
+  return BY_KIND.get(kind)
+}
+
+/** Value for a prop, falling back to the registry default when it is missing or the wrong type. */
+export function propValue(kind: string, props: Record<string, unknown>, name: string): unknown {
+  const def = getWidget(kind)?.props[name]?.def
+  if (!def) return props[name]
+  const v = props[name]
+  if (checkValue(def, v) === null && v !== undefined) return v
+  return def.default
+}
+
+/**
+ * Props of a widget a binding may drive, with the declared type (VTB-140).
+ * A choice prop is a fixed list, so it is not bindable.
+ */
+export function bindableProps(kind: string): Record<string, ValueType> {
+  const entry = getWidget(kind)
+  const out: Record<string, ValueType> = {}
+  for (const [name, prop] of Object.entries(entry?.props ?? {})) {
+    if (prop.def.type === 'text') out[name] = 'text'
+    else if (prop.def.type === 'number') out[name] = 'number'
+    else if (prop.def.type === 'boolean') out[name] = 'boolean'
+  }
+  return out
+}
+
+function checkValue(def: WidgetProp['def'], v: unknown): string | null {
+  switch (def.type) {
+    case 'text':
+      if (typeof v !== 'string') return 'must be text'
+      return v.length > def.max ? `at most ${def.max} characters` : null
+    case 'number':
+      if (typeof v !== 'number' || !Number.isFinite(v)) return 'must be a number'
+      return v < def.min || v > def.max ? `between ${def.min} and ${def.max}` : null
+    case 'choice':
+      return typeof v === 'string' && def.options.includes(v) ? null : 'not an allowed choice'
+    case 'boolean':
+      return typeof v === 'boolean' ? null : 'must be true or false'
+  }
+}
+
+/** First problem in a props object, with the prop name, or null. Extra props fail (VTB-110). */
+export function checkWidgetProps(kind: string, props: Record<string, unknown>): string | null {
+  const w = getWidget(kind)
+  if (!w) return null
+  for (const [name, v] of Object.entries(props)) {
+    const p = w.props[name]
+    if (!p) return `${name}: not a prop of ${kind}`
+    const err = checkValue(p.def, v)
+    if (err) return `${name}: ${err}`
+  }
+  return null
+}
+
+/** Lookup for `validateTemplateDocument({ kinds })`. */
+export function widgetKinds(kind: string) {
+  const w = getWidget(kind)
+  if (!w) return undefined
+  return {
+    acceptsChildren: w.acceptsChildren,
+    checkProps: (props: Record<string, unknown>) => checkWidgetProps(kind, props),
+  }
+}
+
+/** Default props for a freshly added widget. */
+export function defaultProps(kind: string): Record<string, unknown> {
+  const w = getWidget(kind)
+  const out: Record<string, unknown> = {}
+  if (w) for (const [k, p] of Object.entries(w.props)) out[k] = p.def.default
+  return out
+}

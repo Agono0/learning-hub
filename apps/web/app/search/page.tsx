@@ -15,6 +15,7 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { Badge, Callout, EmptyState, IconButton, PageHeader, Panel, Skeleton } from '@/ui'
 import { ChipPicker } from '@/components/ui/chip-picker'
 import { SEARCH_KIND_LABELS } from '@/lib/search-kinds'
+import { SavedSearchesPanel } from '@/components/SavedSearchesPanel'
 import {
   beginSearch,
   finishSearch,
@@ -206,6 +207,18 @@ function SearchPageInner() {
               </IconButton>
             )}
           </div>
+
+          <SavedSearchesPanel
+            query={query}
+            onApply={(q) => {
+              setQuery(q)
+              setDebounced(q.trim())
+              setNl(null)
+              setNlError(null)
+              nlRequest.current++
+              setNlLoading(false)
+            }}
+          />
 
           {/* Ask mode — AI plans, the local index answers */}
           <div className="mt-3 flex flex-col sm:flex-row gap-2">

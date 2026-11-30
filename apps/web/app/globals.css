@@ -1715,3 +1715,51 @@ html[data-lh-contrast='more'] :focus-visible {
   outline-width: 3px;
   outline-offset: 2px;
 }
+
+/* Template motion presets (VTB-330). Closed set; the runtime only picks a class and a
+   duration. Reduced motion never gets these classes at all. */
+@keyframes lh-motion-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes lh-motion-slide-in-start {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--lh-motion-dir, 1) * -12px));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.lh-motion-fadeIn,
+.lh-motion-slideInStart,
+.lh-motion-countUp {
+  animation-duration: var(--duration-base);
+  animation-timing-function: var(--ease-enter);
+  animation-fill-mode: both;
+}
+.lh-motion-fadeIn {
+  animation-name: lh-motion-fade-in;
+}
+.lh-motion-slideInStart {
+  animation-name: lh-motion-slide-in-start;
+}
+/* Count-up settles in place: the runtime animates the number, the node only fades. */
+.lh-motion-countUp {
+  animation-name: lh-motion-fade-in;
+}
+[dir='rtl'] {
+  --lh-motion-dir: -1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lh-motion-fadeIn,
+  .lh-motion-slideInStart,
+  .lh-motion-countUp {
+    animation: none;
+  }
+}

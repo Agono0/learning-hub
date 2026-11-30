@@ -4,7 +4,15 @@ test('field errors keep hints, focus summary on submit, and focus linked control
   page,
 }) => {
   await page.goto(path)
-  await page.getByRole('button', { name: 'Validate fixture', exact: true }).click()
+  const validate = page.getByRole('button', { name: 'Validate fixture', exact: true })
+  // Dev server: a click before React attaches submits the form natively and reloads the page, so
+  // wait until the button carries its React props (hydrated) before the first submit.
+  await expect
+    .poll(() =>
+      validate.evaluate((el) => Object.keys(el).some((key) => key.startsWith('__reactProps'))),
+    )
+    .toBe(true)
+  await validate.click()
   const summary = page.getByRole('region', { name: '1 errors / أخطاء' })
   await expect(summary).toBeFocused()
   await summary.getByRole('link').click()

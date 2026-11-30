@@ -174,7 +174,9 @@ export const shareChannelTools: RegisteredTool[] = [
     'Upgrades a one-shot lh-share/v1 envelope into a v2 channel manifest at version 1, preserving item ids where present.',
     {
       envelope: z.object({
-        type: ChannelContentTypeSchema,
+        type: z
+          .enum(['deck', 'course'])
+          .describe('deck or course; v1 envelopes predate templates.'),
         metadata: z.object({
           title: z.string().min(1),
           author: z.string().optional(),
