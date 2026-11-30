@@ -77,6 +77,7 @@ import {
   Trophy,
   Users,
   Zap,
+  MapPin,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
@@ -502,6 +503,7 @@ export const NAV: NavGroup[] = [
       { href: '/backup', label: 'Backup', icon: DatabaseBackup },
       { href: '/notifications', label: 'Notifications', icon: BellRing },
       { href: '/permissions', label: 'Permissions', icon: LockKeyhole },
+      { href: '/session-regions', label: 'Session regions', icon: MapPin },
       { href: '/settings', label: 'Settings', icon: Settings },
       { href: '/feedback-studio', label: 'Feedback Studio', icon: Sparkles },
     ],
