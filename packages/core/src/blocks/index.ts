@@ -24,6 +24,7 @@ export {
 } from './markdown-inline'
 export * from './markdown'
 export * from './live-preview'
+export * from './document-history'
 
 function buildDefaultRegistry(): BlockRegistry {
   const registry = createRegistry()
