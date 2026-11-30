@@ -1,0 +1,39 @@
+/**
+ * /api/templates/releases: the immutable saved copies of a template (spec 49, VTB-400).
+ *
+ * GET  `?templateId=`          lists the template's releases, newest first. A row whose stored
+ *                              document no longer matches its hash is skipped.
+ * POST `{ doc, version }`      adds a release and answers 201. A version must look like 1.2.3,
+ *                              an existing version is a 409, an invalid document is a 400.
+ */
+import { z } from 'zod'
+import { addTemplateRelease, listTemplateReleases } from '@learning-hub/db'
+import type { TemplateDocument } from '@learning-hub/core/template-doc'
+import { readJson, readQuery, withRoute } from '@/lib/api'
+import { mapTemplateStoreError } from '../store-error'
+
+const querySchema = z.object({ templateId: z.string().min(1).max(120) })
+const bodySchema = z.object({
+  doc: z.unknown(),
+  version: z.string().trim().min(1).max(40),
+  createdAt: z.number().int().positive().optional(),
+})
+
+export const GET = withRoute(async (req: Request) => {
+  const { templateId } = readQuery(req, querySchema)
+  return Response.json({ releases: listTemplateReleases(templateId) })
+})
+
+export const POST = withRoute(async (req: Request) => {
+  const body = await readJson(req, bodySchema)
+  try {
+    const release = addTemplateRelease({
+      doc: body.doc as TemplateDocument,
+      version: body.version,
+      createdAt: body.createdAt,
+    })
+    return Response.json({ ok: true, release }, { status: 201 })
+  } catch (err) {
+    return mapTemplateStoreError(err)
+  }
+})
