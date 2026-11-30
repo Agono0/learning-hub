@@ -4,6 +4,7 @@
  * Harness shape copied from apps/web/tests/insights-handler.test.ts.
  */
 import { beforeAll, describe, expect, it } from 'vitest'
+import { plotSpiralPosition } from '@learning-hub/core/world'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -17,12 +18,12 @@ type Modules = {
 }
 let M: Modules
 
-/** The route's spiral placement for a given index. */
-function spiral(index: number): { x: number; z: number } {
-  const angle = (index * 137.5 * Math.PI) / 180
-  const radius = 4 + Math.sqrt(index) * 2.5
-  return { x: Math.cos(angle) * radius, z: Math.sin(angle) * radius }
-}
+/**
+ * The route's spiral placement for a given index. It is the shared function rather than a copy of
+ * the formula, because the spiral skips the pond and the lantern posts (MKT-40204), so index 51 is
+ * the 51st point a tree may take, not the 51st point on the raw spiral.
+ */
+const spiral = plotSpiralPosition
 
 beforeAll(async () => {
   M = {
@@ -44,7 +45,7 @@ beforeAll(async () => {
 })
 
 describe('POST /api/world/plots (ECO-605)', () => {
-  it('places the 52nd tree at the golden-angle position for index 51', async () => {
+  it('places the 52nd tree at allowed spiral slot 51, counting every existing plot', async () => {
     const res = await M.plots.POST(
       new Request('http://localhost/api/world/plots', {
         method: 'POST',

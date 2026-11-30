@@ -21,9 +21,7 @@ import { SectionHeader } from '@/components/ui/section-header'
 import { motionOK, Stagger, StaggerItem } from '@/lib/motion'
 import { useGsapCountUp } from '@/lib/useGsapCountUp'
 import type { WidgetProps } from './widgets'
-
-/** Soft daily review target the reviews ring saturates at (profile-configurable later). */
-const REVIEW_TARGET = 20
+import { countLabel, focusBadgeLabel, reviewTargetOf } from './momentum-model'
 
 /** Due-queue size the "due now" ring saturates at — any real queue reads as "ready". */
 const DUE_SATURATION = 20
@@ -112,7 +110,8 @@ function LoopTileView({ tile }: { tile: LoopTile }): ReactElement {
 export function DailyLoopWidget({ data: d }: WidgetProps) {
   const dueFraction =
     d.dueCount > 0 ? Math.min(1, d.dueCount / Math.max(d.dueCount, DUE_SATURATION)) : 0
-  const reviewFraction = Math.min(1, d.reviewsToday / REVIEW_TARGET)
+  const target = reviewTargetOf(d.reviewTarget)
+  const reviewFraction = Math.min(1, d.reviewsToday / target)
 
   const tiles: LoopTile[] = [
     {
@@ -121,15 +120,22 @@ export function DailyLoopWidget({ data: d }: WidgetProps) {
       target: null,
       label: d.dueCount > 0 ? 'Due now' : 'all clear',
       fraction: dueFraction,
-      ringLabel: d.dueCount > 0 ? `${d.dueCount} cards due` : 'All clear — no cards due right now',
+      ringLabel:
+        d.dueCount > 0
+          ? countLabel(d.dueCount, 'card due', 'cards due')
+          : 'All clear — no cards due right now',
     },
     {
       key: 'reviews',
       value: d.reviewsToday,
-      target: REVIEW_TARGET,
+      // Past the target the number stands alone: "60 / 20" reads as a ratio over one.
+      target: d.reviewsToday > target ? null : target,
       label: 'Reviews today',
       fraction: reviewFraction,
-      ringLabel: `${d.reviewsToday} of ${REVIEW_TARGET} reviews today`,
+      ringLabel:
+        d.reviewsToday > target
+          ? `${d.reviewsToday} reviews today, past the target of ${target}`
+          : `${d.reviewsToday} of ${target} reviews today`,
     },
   ]
 
@@ -146,7 +152,11 @@ export function DailyLoopWidget({ data: d }: WidgetProps) {
               className="inline-flex min-h-[44px] items-center rounded-full hover:opacity-80"
             >
               <Badge tone="accent" dot pulse>
-                Focus running · {d.runningFocus.plannedMinutes} min
+                {focusBadgeLabel(
+                  d.runningFocus.startedAt,
+                  d.runningFocus.plannedMinutes,
+                  new Date(),
+                )}
               </Badge>
             </Link>
           ) : undefined
