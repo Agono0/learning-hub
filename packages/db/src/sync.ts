@@ -80,6 +80,7 @@ const SKIP_TABLES = new Set([
   // Automations, webhooks and API keys (lane L7): server-local, and secrets never sync.
   'automation_rules',
   'automation_runs',
+  'automation_notices',
   'hub_events',
   'webhook_endpoints',
   'webhook_deliveries',

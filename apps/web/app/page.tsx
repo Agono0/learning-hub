@@ -28,6 +28,13 @@ import { NextUpCard } from '@/components/dashboard/NextUpCard'
 import type { DashboardData } from '@/server/handlers/dashboard/route'
 import { queryKeys } from '@/lib/query-keys'
 import { ClayIn, staggerDelay } from '@/lib/motion'
+import {
+  dashboardView,
+  dataAgeLabel,
+  groupWidgetRows,
+  rowClassName,
+  rowKey,
+} from '@/components/dashboard/layout'
 
 const ORDER_KEY_HINT = 'Order is saved on this device. Reset restores the default layout.'
 
@@ -84,6 +91,7 @@ export default function DashboardPage() {
     isError,
     refetch,
     error: queryError,
+    dataUpdatedAt,
   } = useQuery<DashboardData>({
     queryKey: queryKeys.dashboard,
     queryFn: () => apiGet<DashboardData>('/api/dashboard'),
@@ -106,7 +114,9 @@ export default function DashboardPage() {
     setOrder(copy)
   }
 
-  if (isError) {
+  const view = dashboardView({ hasData: Boolean(d), isError })
+
+  if (view === 'error') {
     // One voice for every failure: the shared taxonomy decides the copy and
     // whether "Try again" can plausibly work.
     const err = classifyRequestError(queryError)
@@ -134,7 +144,7 @@ export default function DashboardPage() {
             <Skeleton className="h-9 w-36" />
             <Skeleton className="h-4 w-56" />
           </div>
-          <Skeleton className="h-11 w-44" />
+          <Skeleton className="h-11 w-11" />
         </div>
         {/* Same bento geometry as the loaded page (hero + stat stack, focus + quick review,
             review loop), so data arriving does not reflow the layout. */}
@@ -145,7 +155,12 @@ export default function DashboardPage() {
           <Skeleton className="bento-stat min-h-[10rem]" />
           <Skeleton className="bento-lg min-h-[10rem]" />
         </BentoGrid>
+        <Skeleton className="h-24" />
         <Skeleton className="h-48" />
+        <div className="grid gap-3 md:grid-cols-2">
+          <Skeleton className="h-40" />
+          <Skeleton className="h-40" />
+        </div>
       </div>
     )
   }
@@ -162,36 +177,22 @@ export default function DashboardPage() {
       : null
 
   // Half-width widgets pair up in reading order (two per row on md+).
-  const rows: Array<Array<{ id: string; node: React.ReactNode; chrome: boolean; title: string }>> =
-    []
-  let pendingHalf: Array<{ id: string; node: React.ReactNode; chrome: boolean; title: string }> = []
-  for (const w of widgets) {
-    const Widget = w.component
-    const entry = {
-      id: w.id,
-      node: (
-        <ErrorBoundary key={w.id} label={w.title}>
-          <Widget data={d} />
-        </ErrorBoundary>
-      ),
-      chrome: Boolean(w.chrome),
-      title: w.title,
-    }
-    if (w.span === 'full') {
-      if (pendingHalf.length > 0) {
-        rows.push(pendingHalf)
-        pendingHalf = []
+  const rows = groupWidgetRows(widgets).map((row) =>
+    row.map((w) => {
+      const Widget = w.component
+      return {
+        id: w.id,
+        span: w.span,
+        node: (
+          <ErrorBoundary key={w.id} label={w.title} resetKey={dataUpdatedAt}>
+            <Widget data={d} />
+          </ErrorBoundary>
+        ),
+        chrome: Boolean(w.chrome),
+        title: w.title,
       }
-      rows.push([entry])
-    } else {
-      pendingHalf.push(entry)
-      if (pendingHalf.length === 2) {
-        rows.push(pendingHalf)
-        pendingHalf = []
-      }
-    }
-  }
-  if (pendingHalf.length > 0) rows.push(pendingHalf)
+    }),
+  )
 
   return (
     <div className="space-y-5">
@@ -216,6 +217,17 @@ export default function DashboardPage() {
           }
         />
       </Entrance>
+
+      {view === 'ready-stale' && (
+        <div role="status" className="flex flex-wrap items-center gap-2 text-xs text-tertiary">
+          <span>
+            Could not refresh, showing data from {dataAgeLabel(dataUpdatedAt, Date.now())}.
+          </span>
+          <button type="button" className="btn-ghost text-xs" onClick={() => void refetch()}>
+            Try again
+          </button>
+        </div>
+      )}
 
       <Entrance step={ENTRANCE_SLOT.quickReview}>
         <BentoGrid>
@@ -264,10 +276,10 @@ export default function DashboardPage() {
 
       {rows.map((row, rowIdx) => (
         <Entrance
-          key={row.map((r) => r.id).join('+')}
+          key={rowKey(rowIdx)}
           as="section"
           step={ENTRANCE_SLOT.rowsBase + rowIdx}
-          className={row.length === 1 ? '' : 'grid gap-3 md:grid-cols-2'}
+          className={rowClassName(row)}
         >
           {row.map((cell) => (
             <div key={cell.id} className="group/widget relative">
