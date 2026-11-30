@@ -7,7 +7,13 @@
  *        `{ envelope, passphrase }` or stored sync passphrase).
  */
 import { decryptSyncPayload, isEncryptedSyncEnvelope } from '@learning-hub/core'
-import { backupAll, getSyncConfig, inspectBackup, mergeBackup, restoreAll } from '@learning-hub/db'
+import {
+  backupAll,
+  getSyncConfig,
+  inspectBackup,
+  mergeBackupLogged,
+  restoreAll,
+} from '@learning-hub/db'
 import { ApiError, withRoute } from '@/lib/api'
 import { readBoundedJson } from './bounded-json'
 
@@ -75,7 +81,7 @@ export function createBackupPost(maxBytes: number) {
     }
     const mode = params.get('mode')
     if (mode === 'merge') {
-      const mergeResult = await mergeBackup(payload)
+      const mergeResult = await mergeBackupLogged(payload, 'restore-merge')
       return Response.json({ ok: true, mode: 'merge', ...mergeResult })
     }
 

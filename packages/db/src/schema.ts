@@ -4205,3 +4205,24 @@ export const vaultImportRuns = table('vault_import_runs', {
   undoneAt: integer('undone_at'),
 })
 export type VaultImportRunRow = typeof vaultImportRuns.$inferSelect
+
+/**
+ * One row per merge of a backup or sync snapshot into this device. Counts only, never row
+ * content. Device-local: it describes what happened on this device, so it is skipped by sync and
+ * never leaves it.
+ */
+export const syncMergeReports = table('sync_merge_reports', {
+  id: text('id').primaryKey(),
+  at: integer('at').notNull(),
+  /** restore-merge (file), cloud-pull or cloud-sync. */
+  source: text('source').notNull(),
+  ok: integer('ok', { mode: 'boolean' }).notNull(),
+  tablesProcessed: integer('tables_processed').notNull().default(0),
+  inserted: integer('inserted').notNull().default(0),
+  updated: integer('updated').notNull().default(0),
+  tombstoned: integer('tombstoned').notNull().default(0),
+  rescheduledCards: integer('rescheduled_cards').notNull().default(0),
+  /** The refusal or failure message when ok is false. Never row content. */
+  error: text('error'),
+})
+export type SyncMergeReportRow = typeof syncMergeReports.$inferSelect
