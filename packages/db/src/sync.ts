@@ -78,7 +78,7 @@ const APPEND_ONLY_TABLES = new Set([
   'rif_audits',
 ])
 
-const SKIP_TABLES = new Set([
+export const SKIP_TABLES = new Set([
   // Automations, webhooks and API keys (lane L7): server-local, and secrets never sync.
   'automation_rules',
   'automation_runs',
@@ -149,6 +149,9 @@ const SKIP_TABLES = new Set([
   'spatial_attempts',
   // Dual coding sketches (spec 45, migration 131): the card syncs, the drawing stays local.
   'dual_coding_sketches',
+  // Sessions (spec 11.31, migration 088): a session belongs to the device that holds it, and
+  // merging another device's row would resurrect an ended session.
+  'user_sessions',
   // Template builder (spec 49, migration 136): drafts, releases and installed copies stay on the device.
   'template_drafts',
   'template_releases',
@@ -197,6 +200,12 @@ const SKIP_TABLES = new Set([
   'form_deletion_requests',
   'form_audit_log',
   'form_upload_blobs',
+  // Permissions and security (lane L5, migrations 089/090): a file scan describes this
+  // device's files, and a step-up proof or failure belongs to the session on this device.
+  // Merging either from another device would carry a proof that was never given here.
+  'file_scan_states',
+  'step_up_proofs',
+  'step_up_failures',
 ])
 
 function str(val: unknown): string {

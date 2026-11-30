@@ -6,6 +6,7 @@
  * the learner reviews the suggested ticks and retains full manual control.
  * When provider is `'none'`, returns `needsSetup: true` + `manualHint`.
  */
+import { safeMessage } from '../../errors'
 import { z } from 'zod'
 import {
   FREETEXT_RUBRIC_SYSTEM,
@@ -33,7 +34,7 @@ export const POST = withRoute(async (req: Request) => {
       return Response.json(
         {
           ok: false,
-          error: e.message,
+          error: safeMessage(e),
           needsSetup: true,
           manualHint:
             'No AI provider needed: tick the rubric criteria manually above, or use the copy-envelope prompt below with any external chat AI.',

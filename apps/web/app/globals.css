@@ -621,6 +621,22 @@ html.theme-e-ink .panel-inset {
   }
 }
 
+/* Vault values never print (ENC-095). A revealed note is drawn with the mask attribute, so the
+   print path shows dots where the value was, and the reveal button is dropped with it. */
+@media print {
+  [data-vault-secret] {
+    color: transparent !important;
+    text-shadow: none !important;
+  }
+  [data-vault-secret]::after {
+    content: '••••••';
+    color: var(--text-tertiary, #666);
+  }
+  [data-vault-print-hide] {
+    display: none !important;
+  }
+}
+
 /* Opaque variant: same shape and shadow, no translucency. */
 .panel-solid {
   background-color: color-mix(in oklab, #ffffff 100%, transparent);

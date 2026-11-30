@@ -86,6 +86,10 @@ import type { Migration } from './runner'
 import { plansUsageMigration } from './042-plans-usage'
 import { planLifecycleMigration } from './043-plan-lifecycle'
 import { workspaceAdminMigration } from './048-workspace-admin'
+import { userSessionsMigration } from './088-user-sessions'
+import { stepUpMigration } from './090-step-up'
+import { sessionWorkspaceMigration } from './091-session-workspace'
+import { fileScanStatesMigration } from './089-file-scan-states'
 import { pagesWorkspacesMigration } from './044-pages-workspaces'
 
 import { databasesMigration } from './047-databases'
@@ -170,6 +174,10 @@ export const MIGRATIONS: readonly Migration[] = [
   calendarFeedsMigration,
   syncMergeReportsMigration,
   syncMergeConflictsMigration,
+  userSessionsMigration,
+  fileScanStatesMigration,
+  stepUpMigration,
+  sessionWorkspaceMigration,
   deckOptionsMigration,
   automationsMigration,
   webhooksMigration,
