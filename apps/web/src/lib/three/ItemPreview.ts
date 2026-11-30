@@ -10,6 +10,7 @@ import * as THREE from 'three'
 import { createLowPolyCharacter } from './LowPolyCharacter'
 import { disposeObject3D } from './dispose-object'
 import { createLowPolyCompanion } from './LowPolyCompanion'
+import { decorPalette } from './decor-palette'
 import { createLowPolyDecor } from './LowPolyDecor'
 import { createLowPolyTree } from './LowPolyTree'
 import {
@@ -104,7 +105,7 @@ function buildPreviewItem(itemId: string): PreviewItem {
     }
   }
   if (itemId.startsWith('decor_')) {
-    const decor = createLowPolyDecor(itemId)
+    const decor = createLowPolyDecor(itemId, decorPalette(itemId))
     return {
       object: decor.group,
       update: (dt, elapsed) => decor.update?.(dt, elapsed),
