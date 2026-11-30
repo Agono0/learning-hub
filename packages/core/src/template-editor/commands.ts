@@ -14,7 +14,7 @@ import {
 import { validateDeclaration } from '../template-doc/allowed-properties'
 import { MOTION_PRESETS, clampMotionDuration } from '../template-runtime/motion'
 import type { CommandResult } from './history'
-import type { PatchOp } from './patch'
+import { applyPatch, type PatchOp } from './patch'
 
 export class CommandError extends Error {
   constructor(message: string) {
@@ -230,6 +230,51 @@ export function setActions(
     name: actions.length === 1 ? 'Set action' : 'Set actions',
     patch: [{ op: has ? 'replace' : 'add', path: ['nodes', id, 'actions'], value: actions }],
   }
+}
+
+/**
+ * Multi-select edits (VTB-240 rule 2): one command, one undo step, whatever the selection size.
+ * Each command composes the single-node command and merges their patches.
+ */
+export function setHiddenMany(
+  doc: TemplateDocument,
+  ids: readonly string[],
+  breakpointId: string,
+  hidden: boolean,
+): CommandResult {
+  const ops: PatchOp[] = []
+  for (const id of ids) ops.push(...setHidden(doc, id, breakpointId, hidden).patch)
+  return {
+    name: hidden ? `Hide ${ids.length}` : `Show ${ids.length}`,
+    mergeKey: `hidden-many:${ids.join(',')}`,
+    patch: ops,
+  }
+}
+
+export function setLockMany(
+  doc: TemplateDocument,
+  ids: readonly string[],
+  lock: NodeLock,
+): CommandResult {
+  const ops: PatchOp[] = []
+  for (const id of ids) ops.push(...setLock(doc, id, lock).patch)
+  return { name: `Mark ${ids.length} ${lock}`, mergeKey: `lock-many:${ids.join(',')}`, patch: ops }
+}
+
+export function removeMany(doc: TemplateDocument, ids: readonly string[]): CommandResult {
+  const removable = ids.filter((id) => !doc.pages.some((p) => p.root === id))
+  if (removable.length === 0) throw new CommandError('a page root cannot be removed')
+  const ops: PatchOp[] = []
+  // Build each removal against the document as it will be, so child indices stay correct.
+  let working = doc
+  for (const id of removable) {
+    if (!working.nodes[id]) continue
+    // removeNode drops the subtree, its local layers, variables and bindings.
+    const step = removeNode(working, id).patch
+    ops.push(...step)
+    working = applyPatch(working, step).doc
+  }
+  return { name: `Delete ${removable.length}`, patch: ops }
 }
 
 /** Set or clear a node's motion preset (VTB-330); the duration is clamped here. */

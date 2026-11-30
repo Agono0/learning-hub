@@ -19,13 +19,16 @@ import {
   flattenPage,
   makePartNode,
   moveSibling,
+  removeMany,
   redo,
   removeNode,
   removeProp,
   setHidden,
   setActions,
   setLabel,
+  setHiddenMany,
   setLock,
+  setLockMany,
   setMotion,
   setProp,
   setTemplateTitle,
@@ -220,6 +223,7 @@ export function TemplateEditor({
   const [releasing, setReleasing] = useState(false)
   const [state, setState] = useState<HistoryState>(() => createHistory(doc))
   const [selected, setSelected] = useState<string | null>(null)
+  const [moreSelected, setMoreSelected] = useState<string[]>([])
   const [size, setSize] = useState<Size>('phone')
   const [pane, setPane] = useState<Pane>('preview')
   const [notice, setNotice] = useState<string | null>(null)
@@ -243,6 +247,9 @@ export function TemplateEditor({
     () => validateTemplateDocument(state.doc, { kinds: widgetKinds, mode: 'publish' }),
     [state.doc],
   )
+  const selection = selected
+    ? [selected, ...moreSelected.filter((x) => x !== selected)]
+    : moreSelected
   const node = selected ? state.doc.nodes[selected] : undefined
   const entry = node ? getWidget(node.kind) : undefined
   const rootId = state.doc.pages[0]?.root
@@ -355,7 +362,17 @@ export function TemplateEditor({
               aria-selected={sel}
               aria-level={r.depth + 1}
               tabIndex={sel || (!selected && r.depth === 0) ? 0 : -1}
-              onClick={() => setSelected(r.id)}
+              onClick={(e) => {
+                if (e.shiftKey || e.metaKey || e.ctrlKey) {
+                  e.preventDefault()
+                  setMoreSelected((cur) =>
+                    cur.includes(r.id) ? cur.filter((x) => x !== r.id) : [...cur, r.id],
+                  )
+                  return
+                }
+                setSelected(r.id)
+                setMoreSelected([])
+              }}
               style={{ paddingInlineStart: 8 + r.depth * 14 }}
               className={`flex w-full items-center gap-2 rounded-xl py-1.5 pe-2 text-start text-sm transition-colors duration-150 motion-reduce:transition-none ${
                 sel ? 'bg-(--ac-deep)/30 text-strong' : 'hover:bg-(--hub-panel-2)'
@@ -457,7 +474,45 @@ export function TemplateEditor({
 
   const settings = (
     <Panel title={t('template.inspector.title')} className="min-w-0">
-      {!node ? (
+      {selection.length > 1 ? (
+        <div className="space-y-3">
+          <p className="text-sm text-secondary">
+            {t('template.multi.count', { count: selection.length })}
+          </p>
+          <div className="flex flex-wrap gap-1.5">
+            <Button
+              variant="secondary"
+              className="!px-3 !py-1 !text-xs"
+              onClick={() => {
+                const bp = bpId ?? stateRef.current.doc.breakpoints[0]?.id
+                if (bp) run((dd) => setHiddenMany(dd, selection, bp, true))
+              }}
+            >
+              {t('template.multi.hide')}
+            </Button>
+            <Button
+              variant="secondary"
+              className="!px-3 !py-1 !text-xs"
+              onClick={() => run((dd) => setLockMany(dd, selection, 'locked'))}
+            >
+              {t('template.multi.lock')}
+            </Button>
+            <Button
+              variant="secondary"
+              className="!px-3 !py-1 !text-xs"
+              onClick={() => {
+                if (run((dd) => removeMany(dd, selection))) {
+                  setSelected(null)
+                  setMoreSelected([])
+                }
+              }}
+            >
+              {t('template.multi.delete')}
+            </Button>
+          </div>
+          <p className="text-xs text-tertiary">{t('template.multi.hint')}</p>
+        </div>
+      ) : !node ? (
         <p className="text-sm text-tertiary">{t('template.inspector.none')}</p>
       ) : (
         <div className="space-y-4">

@@ -78,7 +78,7 @@ Repo checked at branch head `docs/product-spec-1`. Template: `../00-entry-templa
 - **Acceptance:**
   - [ ] Changing breakpoint changes canvas width and edit target.
   - [ ] Sample profile changes bound values.
-  - [ ] RTL preview mirrors the page.
+  - [x] RTL preview mirrors the page. (`TemplateRender` takes dir from the template language via `languageDirection`.)
 - **Test plan:** UI, visual (three widths, two profiles).
 - **Sources:** Webstudio's breakpoint bar at the top of the canvas is described on its breakpoints page (https://docs.webstudio.is/university/foundations/breakpoints, verified). Sample profiles are our design.
 - **Baseline:** `[ ]`.
@@ -126,7 +126,7 @@ Repo checked at branch head `docs/product-spec-1`. Template: `../00-entry-templa
 - **Dependencies:** VTB-300, VTB-140.
 - **Acceptance:**
   - [x] Controls come from registry schema, not hand written per widget. (`PropControl` builds every control from `entry.props`; `template-widgets.test.ts` checks every default passes its own check.)
-  - [ ] Multi-select edit is one undo step.
+  - [x] Multi-select edit is one undo step. (Shift/⌘ click in the navigator; `setHiddenMany`/`setLockMany`/`removeMany` merge the single-node patches into one command, `template-multi-select.test.ts`.)
   - [ ] Locked node is read-only.
 - **Test plan:** unit (schema to controls), UI.
 - **Sources:** Webstudio's component metadata lets the builder generate its settings from a declaration (architecture article, "Native extensibility", verified, API described as unstable). Our registry format is ours.
@@ -243,8 +243,8 @@ Repo checked at branch head `docs/product-spec-1`. Template: `../00-entry-templa
 - **Repo placement:** core `template-editor/problems.ts` (new).
 - **Dependencies:** VTB-100, VTB-640.
 - **Acceptance:**
-  - [ ] Each listed error blocks publish.
-  - [ ] Each problem has a working go-to.
+  - [x] Each listed error blocks publish. (The editor lists publish-mode errors and disables release creation while any exist.)
+  - [x] Each problem has a working go-to. (Clicking a readiness row selects the offending node and opens settings.)
 - **Test plan:** unit (problem finders), UI.
 - **Sources:** our design.
 - **Baseline:** `[ ]`.
