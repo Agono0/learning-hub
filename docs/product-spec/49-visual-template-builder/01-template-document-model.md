@@ -260,13 +260,14 @@ Repo checked at branch head `docs/product-spec-1`. Template: `../00-entry-templa
 - **Repo placement:** core `template-doc/parts.ts` (new).
 - **Dependencies:** VTB-110.
 - **Acceptance:**
-  - [ ] Edit propagates to all instances.
-  - [ ] Cycle rejected.
-  - [ ] Expanded node count enforced.
-  - [ ] Detach copies and unlinks.
+  - [x] Edit propagates to all instances. (One stored subtree; `parts.ts` keeps instances pointing at it, and `template-parts.test.ts` covers it.)
+  - [x] Cycle rejected. (`findPartCycle` names the parts; surfaced as a `part-cycle` validation error.)
+  - [x] Expanded node count enforced. (`expandedNodeCount` / `expandedPartSize` feed the per-document and per-page limits.)
+  - [x] Detach copies and unlinks. (`detachPart` copies with fresh ids, applies overrides and splices slot fills; the instance node becomes the copy.)
 - **Test plan:** unit, UI.
+- **As built:** core `template-doc/parts.ts` plus the `parts` field on the envelope, validator integration (reachability, slot fills as instance children, expanded limits), renderer expansion with overrides and slot fills, the "Make part" action and the Part badge in the editor, and `makePartNode`/`setActions` in the editor command layer. Slots and overrides are modelled and validated; the UI to declare a slot or edit overrides on an instance is not built yet, and there is no detach button yet (the transform exists).
 - **Sources:** our design. Webstudio has a reusable-content feature called "Slots" in its docs; the page we tried (`/university/foundations/slots`) returned not found, so we did not read its behavior (not found in pages fetched). The design here does not rely on it.
-- **Baseline:** `[ ]`.
+- **Baseline:** `[~]` core model, validator, renderer and the make-part action shipped; slots/overrides UI and a detach button are still open.
 - **Arabic and RTL:** No direction-specific behavior.
 
 ### VTB-160 Template assets

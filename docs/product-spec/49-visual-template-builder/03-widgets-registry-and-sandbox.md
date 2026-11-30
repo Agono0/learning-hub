@@ -72,10 +72,12 @@ Repo checked at branch head `docs/product-spec-1`. Template: `../00-entry-templa
 - **Repo placement:** core `template-runtime/actions.ts` (new), web executor `apps/web/src/components/template-runtime/action-runner.ts` (new).
 - **Dependencies:** VTB-300, VTB-420.
 - **Acceptance:**
-  - [ ] Action to a missing page is a publish error.
-  - [ ] No registry action can delete learner data.
-  - [ ] External link needs a first-time confirmation.
+  - [x] Action to a missing page is a publish error. (`checkAction`/`validateActions` emit `action-target-missing`; the validator turns it into a publish error.)
+  - [x] No registry action can delete learner data. (The closed list has no delete; a test asserts none of the names match delete/remove/destroy.)
+  - [x] External link needs a first-time confirmation. (The runner returns `needs-confirmation` and the learner host asks once per address on the device.)
 - **Test plan:** unit (argument validation), UI.
+- **As built:** core `template-runtime/actions.ts` (closed registry, typed args, `checkAction` plans, `validateActions` wired into the validator as publish errors), the web runner `action-runner.ts`, and `TemplateActionHost` for learner pages (tap handling, once-per-address link dialog). The actions inspector lists and adds actions with an argument control per action. Study actions (startReview, openBlueprint) only run when the page passes the app's handlers; no learner page mounts the host yet.
+- **Baseline:** `[~]` registry, validation, runner, host and inspector shipped; the host is not mounted on a learner page yet.
 - **Sources:** our design.
 - **Baseline:** `[ ]`.
 - **Arabic and RTL:** No direction-specific behavior. Confirmation dialog text is localized.
@@ -96,11 +98,12 @@ Repo checked at branch head `docs/product-spec-1`. Template: `../00-entry-templa
 - **Repo placement:** core `template-runtime/motion.ts` (new).
 - **Dependencies:** VTB-121.
 - **Acceptance:**
-  - [ ] Reduced motion produces no movement.
-  - [ ] Duration clamped.
+  - [x] Reduced motion produces no movement. (`motionClass`/`motionStyle` return nothing under reduced motion; the CSS also has a `prefers-reduced-motion` guard, and the editor preview passes the creator's setting.)
+  - [x] Duration clamped. (`clampMotionDuration` clamps to 100-800 ms; the schema rejects out-of-range values.)
 - **Test plan:** unit, UI with reduced motion emulated.
+- **As built:** core `template-runtime/motion.ts` (closed presets, clamping, reduced-motion resolution), `motion` on the node, renderer classes plus the keyframes and reduced-motion guard in globals.css, the Motion section in the inspector, and `setMotion` in the command layer. The RTL mirror uses `--lh-motion-dir` on `[dir='rtl']`.
 - **Sources:** Webstudio README license note (verified). Rest is our design.
-- **Baseline:** `[~]` reduced motion is honored in `apps/web/app/globals.css`.
+- **Baseline:** `[~]` reduced motion is honored in `apps/web/app/globals.css`; presets, clamping and the inspector shipped on this branch.
 - **Arabic and RTL:** "slide in from inline-start" mirrors.
 
 ### VTB-332 Audio clips
