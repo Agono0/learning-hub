@@ -9,7 +9,7 @@
  */
 import { eq } from 'drizzle-orm'
 import { cards, db, listSettledGradeLogs } from '@learning-hub/db'
-import { buildCardTimeline } from '@learning-hub/core'
+import { ARENA_GRADE_LOG_WINDOW, buildCardTimeline } from '@learning-hub/core'
 import { ApiError, withRoute } from '@/lib/api'
 
 function frontOf(content: unknown): string {
@@ -30,7 +30,7 @@ export const GET = withRoute(async (req: Request) => {
   const id = Number(new URL(req.url).pathname.split('/').pop())
   if (!Number.isInteger(id) || id <= 0) throw new ApiError(400, 'invalid card id')
 
-  const timeline = buildCardTimeline(listSettledGradeLogs({ limit: 200 }), id)
+  const timeline = buildCardTimeline(listSettledGradeLogs({ limit: ARENA_GRADE_LOG_WINDOW }), id)
   if (timeline.attempts.length === 0) throw new ApiError(404, 'card has no arena history')
 
   const row = (await db.select().from(cards).where(eq(cards.id, id)).limit(1))[0]

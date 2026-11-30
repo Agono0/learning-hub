@@ -13,6 +13,7 @@ import { queryLimit } from '@/lib/query-params'
 import { inArray } from 'drizzle-orm'
 import { cards, db, listSettledGradeLogs } from '@learning-hub/db'
 import {
+  ARENA_GRADE_LOG_WINDOW,
   analyzeCardPerformance,
   rankNemeses,
   redeemedCards,
@@ -42,7 +43,7 @@ export const GET = withRoute(async (req: Request) => {
   const url = new URL(req.url)
   const limit = queryLimit(url.searchParams, 5, 20)
 
-  const logs = listSettledGradeLogs({ limit: 100 })
+  const logs = listSettledGradeLogs({ limit: ARENA_GRADE_LOG_WINDOW })
   const all = analyzeCardPerformance(logs)
   const nemeses = rankNemeses(all, limit)
   const redeemed = redeemedCards(all, limit)
