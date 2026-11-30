@@ -328,6 +328,7 @@ import * as cognitiveDifficultyAudit from '../server/handlers/cognitive/difficul
 import * as cognitivePretesting from '../server/handlers/cognitive/pretesting/route'
 import * as spatialPalace3d from '../server/handlers/spatial/palace-3d/route'
 import * as dialecticArena from '../server/handlers/dialectic/arena/route'
+import * as dialecticArenaExport from '../server/handlers/dialectic/arena/export/route'
 import * as ingestMultimodal from '../server/handlers/ingest/multimodal/route'
 import * as curriculumSkillsWeaknessV2 from '../server/handlers/curriculum/skills/weakness-v2/route'
 import * as tutorVoiceSession from '../server/handlers/tutor/voice-session/route'
@@ -743,6 +744,7 @@ add('cognitive/difficulty-audit', cognitiveDifficultyAudit)
 add('cognitive/pretesting', cognitivePretesting)
 add('spatial/palace-3d', spatialPalace3d)
 add('dialectic/arena', dialecticArena)
+add('dialectic/arena/export', dialecticArenaExport)
 add('ingest/multimodal', ingestMultimodal)
 add('curriculum/skills/weakness-v2', curriculumSkillsWeaknessV2)
 add('tutor/voice-session', tutorVoiceSession)
