@@ -1,0 +1,143 @@
+# 08.141 Ambient focus: a scene the user hides from the list
+
+Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Scenes come from `SOUNDSCAPE_CATALOG` in `packages/core/src/focus-soundscape.ts` and the list's order is AMB-13300. A session's scene is AMB-12002.
+
+### AMB-14100 A scene the user hides
+
+- **Parent / sub-features:** child of AMB-13300, children AMB-14100.1 (the hide), AMB-14100.2 (the list), AMB-14100.3 (limits)
+- **What it does:** Lets a user keep a scene out of their list without the app removing it or forgetting it.
+- **Rules and edge cases:**
+  - 1. A scene the user hides stays in the app's own catalog and the app never deletes it.
+  - 2. A hidden scene takes no room in the scene list and the app never shows it greyed out there.
+  - 3. The app never hides a scene on its own and never hides one for being unused.
+  - 4. A hidden scene keeps its place in the list's order and shows there when the user unhides it.
+  - 5. The user unhides a scene from the scene list's own control and the app never asks for a reason.
+  - 6. The app never shows a line after a scene is hidden.
+  - 7. The app never counts hidden scenes in anything the user sees.
+- **Data:** scene_prefs.hidden (boolean, default false) per scene id, migration 040.
+- **API and events:** PATCH `/api/focus/scenes/:id` with `hidden`; emits `focus.scene.updated`.
+- **UI:** the scene list; states: shown, hidden, unhidden.
+- **Repo placement:** core focus module `packages/core/src/focus-soundscape.ts`, db repo `packages/db/src/repos/focus-extras.ts`, web component `apps/web/src/components/SoundscapeBar.tsx`.
+- **Dependencies:** AMB-13300, AMB-12002.
+- **Acceptance:**
+  - [ ] Scene kept in the catalog.
+  - [ ] No room in the list.
+  - [ ] Order kept.
+  - [ ] One control unhides it.
+  - [ ] No line shown.
+- **Test plan:** unit (hidden flag round trip), UI (scene list), manual script (hide a scene, look at the list).
+- **Sources:** our design.
+- **Baseline:** `[ ]` `SOUNDSCAPE_CATALOG` in `packages/core/src/focus-soundscape.ts` lists scenes at commit 37105ab and carries no hidden state.
+- **Arabic and RTL:** Scene names follow the page's direction and a Latin scene name keeps its own direction inside an Arabic list.
+
+### AMB-14101 A session that uses a hidden scene
+
+- **Parent / sub-features:** child of AMB-14100, children AMB-14101.1 (the start), AMB-14101.2 (the list), AMB-14101.3 (limits)
+- **What it does:** Keeps a session working when its scene is hidden, so hiding a scene never breaks a session the user set up.
+- **Rules and edge cases:**
+  - 1. A session whose scene is hidden plays that scene and the app never swaps in another one.
+  - 2. The app never asks the user to pick a new scene when a hidden one starts.
+  - 3. The app never shows a line saying the scene is hidden.
+  - 4. A session started from a widget with a hidden scene plays it, on the rule in AMB-12800.
+  - 5. The record keeps the hidden scene's name and the app never writes a blank where the name goes.
+  - 6. The app never unhides a scene because a session used it.
+  - 7. The app never counts sessions that used a hidden scene.
+- **Data:** sessions.scene_id keeps the scene id.
+- **API and events:** none.
+- **UI:** the session screen; states: hidden scene playing, record with its name.
+- **Repo placement:** core focus module, web component `apps/web/src/components/SoundscapeBar.tsx`.
+- **Dependencies:** AMB-14100, AMB-12800, AMB-12002.
+- **Acceptance:**
+  - [ ] Hidden scene plays.
+  - [ ] No new scene asked for.
+  - [ ] No line shown.
+  - [ ] Record keeps the name.
+  - [ ] Scene stays hidden.
+- **Test plan:** unit (session with a hidden scene), manual script (hide the scene a planned session uses, then start it).
+- **Sources:** our design.
+- **Baseline:** `[ ]` no hidden state exists for a scene at commit 37105ab.
+- **Arabic and RTL:** Direction independent.
+
+### AMB-14102 Finding the scenes a user hid
+
+- **Parent / sub-features:** child of AMB-14100, children AMB-14102.1 (the control), AMB-14102.2 (the show), AMB-14102.3 (limits)
+- **What it does:** Gives the user one way back to the scenes they hid, so a hidden scene is not a lost one.
+- **Rules and edge cases:**
+  - 1. The scene list shows one control with the number of hidden scenes and the app never lists them in the list itself.
+  - 2. The control opens a short list of hidden scene names in the order set in AMB-13300.
+  - 3. A scene shown from that list comes back in its place and the app never puts it at the end.
+  - 4. The app never plays a scene from that list and only shows its name.
+  - 5. A scene list with nothing hidden shows no control at all.
+  - 6. The app never shows the control outside the scene list.
+  - 7. The app never shows a line after a scene comes back.
+- **Data:** scene_prefs.hidden read for the count.
+- **API and events:** GET `/api/focus/scenes` returns the hidden count.
+- **UI:** the scene list; states: nothing hidden, some hidden, list open.
+- **Repo placement:** core focus module, web component `apps/web/src/components/SoundscapeBar.tsx`.
+- **Dependencies:** AMB-14100, AMB-13300.
+- **Acceptance:**
+  - [ ] One control with a count.
+  - [ ] Names in the set order.
+  - [ ] Scene back in its place.
+  - [ ] No control when nothing is hidden.
+  - [ ] No line shown.
+- **Test plan:** unit (hidden scenes returned), UI (the control), manual script (hide two scenes, show one).
+- **Sources:** our design.
+- **Baseline:** `[ ]` no hidden state exists for a scene at commit 37105ab.
+- **Arabic and RTL:** The count uses Arabic numerals under the numbers research file.
+
+### AMB-14103 A scene hidden on one device
+
+- **Parent / sub-features:** child of AMB-14100, children AMB-14103.1 (the state), AMB-14103.2 (a conflict), AMB-14103.3 (limits)
+- **What it does:** Keeps the hidden state of a scene the same on every device the user runs sessions on.
+- **Rules and edge cases:**
+  - 1. A scene hidden on one device is hidden on the other and the app never keeps the state on one device alone.
+  - 2. A hide made while offline is sent when the device is back online and the app never asks the user to repeat it.
+  - 3. A hide on one device and a show on another leave the scene shown and the app never shows a conflict.
+  - 4. The app never keeps two scene lists and never shows a different list on each device.
+  - 5. The app never loses a hide when a device is replaced.
+  - 6. The app never shows a line about another device.
+  - 7. The app never counts a hide twice when two devices send the same one.
+- **Data:** scene_prefs.hidden with scene_prefs.updated_at for the last write.
+- **API and events:** PATCH `/api/focus/scenes/:id`; the last write wins.
+- **UI:** the scene list; states: hidden, shown, waiting to send.
+- **Repo placement:** core focus module, db repo `packages/db/src/repos/focus-extras.ts`.
+- **Dependencies:** AMB-14100, AMB-14102.
+- **Acceptance:**
+  - [ ] Same state on both devices.
+  - [ ] Offline hide sent later.
+  - [ ] Show wins over hide.
+  - [ ] One list, not two.
+  - [ ] No line about devices.
+- **Test plan:** unit (last write wins), manual script (hide on one device, open the other).
+- **Sources:** our design.
+- **Baseline:** `[ ]` no hidden state exists for a scene at commit 37105ab.
+- **Arabic and RTL:** Direction independent.
+
+### AMB-14104 What hiding a scene never does
+
+- **Parent / sub-features:** child of AMB-14100, children AMB-14104.1 (no removal), AMB-14104.2 (no report), AMB-14104.3 (limits)
+- **What it does:** Keeps a hide from reading as a removal, a dislike or a message about the scene.
+- **Rules and edge cases:**
+  - 1. A hide never removes a scene from the app and the app never treats a hide as a removal.
+  - 2. The app never sends a hide to a service and never counts hides.
+  - 3. The app never tells anyone that the user hid a scene.
+  - 4. The app never stops a session starting with a hidden scene, on the rule in AMB-14101.
+  - 5. The app never shows a hidden scene in the app's own suggestions.
+  - 6. The app never keeps a hide after the user clears the app's own settings and the app never restores one either.
+  - 7. The help states in one sentence that hiding a scene keeps it out of the list.
+- **Data:** help text.
+- **API and events:** none.
+- **UI:** one sentence in help.
+- **Repo placement:** strings, help page.
+- **Dependencies:** AMB-14100, AMB-14101.
+- **Acceptance:**
+  - [ ] Scene still in the catalog.
+  - [ ] Nothing sent.
+  - [ ] Nobody told.
+  - [ ] Session still starts.
+  - [ ] Behaviour stated.
+- **Test plan:** copy review, check no report path reads the flag, manual script (hide a scene, clear the settings).
+- **Sources:** our design.
+- **Baseline:** `[ ]` no hidden state exists for a scene at commit 37105ab.
+- **Arabic and RTL:** The sentence is translated.

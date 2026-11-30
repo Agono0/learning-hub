@@ -1,0 +1,27 @@
+# 43-06 Threshold concepts route
+
+### CLO-109 Liminal phase, oscillation and curriculum bridge as built
+
+- **Parent / sub-features:** Parent: area 43. Related: DISC-731, PLAT-1510.
+- **What it does:** `POST /api/threshold` runs `evaluate_trajectory` (default), `compute_tsi`, `compute_oscillation` and `bridge_curriculum`. `evaluate_trajectory` scores the learner's answer to each mimicry probe, derives a phase and returns the diagnostic plus a curriculum bridge. `GET` returns the standard concepts and probes. The `/threshold` studio calls no API; the engine runs in the browser.
+- **Rules and edge cases:**
+  1. Phase uses ratios over all probes. Genuine ratio of 0.8 or more with no mimicry answer is `POST_LIMINAL_TRANSFORMED`. Any mimicry answer, or a genuine ratio above 0 and below 0.8, is `LIMINAL_OSCILLATING`. Everything else is `PRE_LIMINAL`. Fluency is `round(genuine ratio * 100)` and mimicry risk `round(mimicry ratio * 100)`.
+  2. A probe left unanswered, or answered with an unknown option id, counts as a novice error. It lowers the genuine ratio but is not mimicry. An empty `selectedOptionIds` gives `PRE_LIMINAL` and fluency 0.
+  3. Oscillation index: fewer than 2 evaluations returns 0.2 (not 0). Otherwise it is the mean over consecutive pairs of `|gap_now - gap_prev| / 100`, where gap is `|confidence - performance|`, rounded to two decimals and clamped to 0 to 1. `isMimicryDetected` and the timestamps are validated but not used.
+  4. Bridge multiplier is 1.35 for post-liminal, 1.1 for oscillating and 0.9 otherwise. Output is `min(1, mastery * multiplier * (0.8 + 0.2 * fluency/100)) * 100`. With the defaults (mastery 0.8, fluency 85, phase `POST_LIMINAL_TRANSFORMED`) the product is above 1 and is capped, so a bare `bridge_curriculum` call returns the maximum.
+  5. In `evaluate_trajectory` the bridge uses `baseMastery` 0.8 when none is sent, and the diagnosed phase, not a `phase` field in the body; the body `phase` and `fluencyScore` only affect `bridge_curriculum`.
+  6. An unknown `conceptId` falls back to the first concept in all four actions (default `tc_pointers_memory`), so a typo returns data for another concept without a signal.
+  7. The `evaluations` items must carry `notes` and a string `timestamp`, but no limit on array length is set.
+- **Data:** None stored.
+- **API and events:** `GET` and `POST /api/threshold`. No events.
+- **UI:** `app/threshold/page.tsx` renders `ThresholdStudio` with three badges and a foundations card.
+- **Repo placement:** `apps/web/src/server/handlers/threshold/route.ts`, `packages/core/src/threshold/threshold-engine.ts`, test `packages/core/tests/threshold-engine.test.ts`.
+- **Dependencies:** None.
+- **Acceptance:**
+  - [ ] An empty `evaluate_trajectory` POST returns `PRE_LIMINAL` and fluency 0.
+  - [ ] One evaluation returns an oscillation index of 0.2.
+  - [ ] A body `phase` of `LIMINAL_OSCILLATING` changes `bridge_curriculum` but not `evaluate_trajectory`.
+- **Test plan:** Handler tests for the three checks; the engine test file exists and is not duplicated.
+- **Sources:** `apps/web/src/server/handlers/threshold/route.ts` (read), `packages/core/src/threshold/threshold-engine.ts` (read, lines 304 to 460), `apps/web/app/threshold/page.tsx` (read, head).
+- **Baseline:** [x] route and engine in the two files above.
+- **Arabic and RTL:** Probe and concept content is English; page chips are literals.
