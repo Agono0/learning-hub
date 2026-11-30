@@ -755,6 +755,36 @@ export function TemplateEditor({
           </IconButton>
         </div>
       </div>
+      {issues.errors.length > 0 && (
+        <Panel title={t('template.readiness.title')} data-testid="publish-readiness">
+          <p className="pb-2 text-sm text-secondary">
+            {t('template.readiness.blocked', { count: issues.errors.length })}
+          </p>
+          <ul className="space-y-1">
+            {issues.errors.slice(0, 20).map((issue, i) => (
+              <li key={`${issue.code}:${i}`}>
+                <button
+                  type="button"
+                  className="w-full rounded-xl px-2 py-1 text-start text-sm hover:bg-(--hub-panel-2)"
+                  onClick={() => {
+                    if (issue.nodeId) {
+                      setSelected(issue.nodeId)
+                      setPane('settings')
+                    }
+                  }}
+                >
+                  <span dir="auto" className="block truncate">
+                    {issue.message}
+                  </span>
+                  <span dir="ltr" className="block text-xs text-tertiary">
+                    {issue.path}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </Panel>
+      )}
       {releasing && onRelease && (
         <ReleasePanel
           doc={state.doc}
@@ -765,6 +795,11 @@ export function TemplateEditor({
           onClose={() => setReleasing(false)}
           onRelease={onRelease}
           onInstall={onInstall}
+          blockedReason={
+            issues.errors.length > 0
+              ? t('template.readiness.blocked', { count: issues.errors.length })
+              : null
+          }
         />
       )}
       <div aria-live="polite" role="status">

@@ -33,6 +33,7 @@ export function ReleasePanel({
   doc,
   releases,
   onRelease,
+  blockedReason,
   onClose,
   onInstall,
   t,
@@ -42,6 +43,8 @@ export function ReleasePanel({
   doc: TemplateDocument
   releases: StoredRelease[]
   onRelease: (r: StoredRelease) => void
+  /** Set when the document has publish errors: creating a release is blocked (VTB-280). */
+  blockedReason?: string | null
   onClose: () => void
   onInstall?: (r: StoredRelease) => void
   t: T
@@ -208,9 +211,10 @@ export function ReleasePanel({
               </ul>
             </div>
           )}
-          <Button disabled={!claim.ok || plan.noChanges} onClick={create}>
+          <Button disabled={!claim.ok || plan.noChanges || Boolean(blockedReason)} onClick={create}>
             {t('template.release.create')}
           </Button>
+          {blockedReason && <p className="text-xs text-danger-text">{blockedReason}</p>}
         </div>
         <div className="space-y-2">
           <h3 className="text-xs font-semibold uppercase tracking-wide text-tertiary">
