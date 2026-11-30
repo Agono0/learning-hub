@@ -17,9 +17,9 @@
 import { decryptSyncPayload, encryptSyncPayload, isEncryptedSyncEnvelope } from '@learning-hub/core'
 import { backupAll } from './backup'
 import { getRawDb, type RawSqliteHandle } from './index'
+import { mergeBackupLogged } from './sync-report'
 import {
   getSyncConfig,
-  mergeBackup,
   saveSyncConfig,
   touchSyncDevice,
   upsertSyncDevice,
@@ -676,7 +676,11 @@ export async function executeCloudSync(opts: {
         const decryptedText = await decryptSyncPayload(rawEnvelope, passphrase)
         rawEnvelope = JSON.parse(decryptedText)
       }
-      mergeResult = await mergeBackup(rawEnvelope, database)
+      mergeResult = await mergeBackupLogged(
+        rawEnvelope,
+        opts.action === 'sync' ? 'cloud-sync' : 'cloud-pull',
+        database,
+      )
       pulled = true
       latestRevision = pullRes.revision ?? latestRevision
       if (opts.device) touchSyncDevice(opts.device.deviceId, 'pull', latestRevision, database)
@@ -704,6 +708,8 @@ export async function executeCloudSync(opts: {
       'db_rows',
       'db_values',
       'db_views',
+      'sync_merge_reports',
+      'sync_merge_conflicts',
     ]) {
       delete snapshot.tables[table]
     }
