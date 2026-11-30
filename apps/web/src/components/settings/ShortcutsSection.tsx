@@ -8,7 +8,7 @@
  * `@/lib/shortcut-overrides` (device-local — no settings column needed).
  */
 import React, { useEffect, useRef, useState } from 'react'
-import { RotateCcw } from 'lucide-react'
+import { BellOff, RotateCcw } from 'lucide-react'
 import {
   DEFAULT_SHORTCUTS,
   detectConflicts,
@@ -26,6 +26,7 @@ type Capturing = string | null
 export function ShortcutsSection() {
   const [overrides, setOverrides] = useState<ShortcutOverrides>({})
   const [capturing, setCapturing] = useState<Capturing>(null)
+  const [refused, setRefused] = useState<string | null>(null)
   const captureRef = useRef<Capturing>(null)
 
   // Device-local read on mount (hydration-safe: SSR shows defaults).
@@ -43,13 +44,20 @@ export function ShortcutsSection() {
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         setCapturing(null)
+        setRefused(null)
         return
       }
-      const combo = comboFromEvent(event)
-      if (combo === null) return
+      // A lone modifier press is still choosing; wait for the real key.
+      if (['Shift', 'Control', 'Alt', 'Meta'].includes(event.key)) return
       event.preventDefault()
-      const clean = normalizeCombo(combo)
-      if (clean === null) return
+      const combo = comboFromEvent(event)
+      const clean = combo === null ? null : normalizeCombo(combo)
+      if (clean === null) {
+        // Say why nothing happened instead of staying silent.
+        setRefused("That key can't be used as a shortcut. Try another, or Escape to cancel.")
+        return
+      }
+      setRefused(null)
       const next = { ...loadShortcutOverrides(), [capturing]: clean }
       saveShortcutOverrides(next)
       setOverrides(next)
@@ -63,12 +71,22 @@ export function ShortcutsSection() {
     <div className="space-y-3">
       <p className="label">Keyboard shortcuts (this device)</p>
       <p className="text-xs text-tertiary">
-        Click a row's combo to capture a replacement; Escape cancels. Conflicts flag both rows.
+        Click a row's combo to capture a replacement; Escape cancels. Turn a shortcut off with the
+        bell button. Conflicts name the other action.
       </p>
+      {refused !== null && (
+        <p role="status" className="text-xs text-status-warning-text">
+          {refused}
+        </p>
+      )}
       <ul className="divide-y divide-neutral-200 text-sm dark:divide-(--hub-border)">
         {DEFAULT_SHORTCUTS.map((binding) => {
           const combo = effective[binding.id] ?? binding.defaultCombo
+          const isOff = combo === ''
           const isConflicted = conflicts.has(binding.id)
+          const other = isConflicted
+            ? DEFAULT_SHORTCUTS.find((b) => b.id !== binding.id && effective[b.id] === combo)
+            : undefined
           const isRecording = capturing === binding.id
           const isOverridden = overrides[binding.id] !== undefined
           return (
@@ -77,7 +95,7 @@ export function ShortcutsSection() {
                 <p className="truncate text-neutral-700 dark:text-neutral-200">{binding.label}</p>
                 {isConflicted && (
                   <p className="text-xs text-status-warning-text">
-                    Duplicate combo — rebind one of these rows
+                    Same key as "{other?.label ?? 'another action'}". Rebind one of them.
                   </p>
                 )}
               </div>
@@ -88,8 +106,22 @@ export function ShortcutsSection() {
                   onClick={() => setCapturing(isRecording ? null : binding.id)}
                   aria-label={`Rebind ${binding.label}`}
                 >
-                  {isRecording ? 'Press a key…' : combo}
+                  {isRecording ? 'Press a key…' : isOff ? 'Off' : combo}
                 </Button>
+                {!isOff && (
+                  <Button
+                    variant="ghost"
+                    className="px-2 py-1 text-tertiary"
+                    aria-label={`Turn off ${binding.label}`}
+                    onClick={() => {
+                      const next = { ...loadShortcutOverrides(), [binding.id]: '' }
+                      saveShortcutOverrides(next)
+                      setOverrides(next)
+                    }}
+                  >
+                    <BellOff className="size-3.5" aria-hidden />
+                  </Button>
+                )}
                 {isOverridden && (
                   <Button
                     variant="ghost"
