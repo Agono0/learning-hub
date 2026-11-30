@@ -14,6 +14,9 @@
  *   pinned lookup.
  * - The body is capped by bytes while streaming and the whole request has a
  *   deadline.
+ * - Where only the native HTTP bridge exists (Tauri worker) the bridge cannot check the address
+ *   a socket connects to, so refresh fails with `unavailable` instead of running with name
+ *   checks alone. Feeds can still be added, listed and removed there; refreshing them is not.
  * Errors are short codes, never the address.
  */
 import { MAX_FEED_BYTES, checkFeedUrl } from '@learning-hub/core'
@@ -31,6 +34,7 @@ const CODE: Record<BoundedFetchError['code'], string> = {
   'too-many-redirects': 'too-many-redirects',
   timeout: 'timeout',
   network: 'network',
+  unavailable: 'unavailable',
 }
 
 /** `fetchFn` is for tests; production leaves it unset so the pinned transport is used. */
@@ -45,6 +49,8 @@ export async function fetchFeedText(
       maxBytes: MAX_FEED_BYTES,
       timeoutMs: FEED_FETCH_TIMEOUT_MS,
       maxRedirects: FEED_MAX_REDIRECTS,
+      // Arbitrary hosts: never through a transport that cannot check the connected address.
+      requirePinned: true,
       headers: { accept: 'text/calendar, text/plain;q=0.8, */*;q=0.1' },
       ...(fetchFn ? { fetchFn } : {}),
     })

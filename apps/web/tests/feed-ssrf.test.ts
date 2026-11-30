@@ -168,3 +168,34 @@ describe('transport is mandatory', () => {
     spy.mockRestore()
   })
 })
+
+describe('native (non-Node) decision path', () => {
+  const realRelease = Object.getOwnPropertyDescriptor(process, 'release')!
+  afterEach(() => Object.defineProperty(process, 'release', realRelease))
+
+  it('refuses to refresh a feed through the bridge, which only gets name checks', async () => {
+    setPinnedFetch(null)
+    const bridge = vi.fn(async () => new Response('BEGIN:VCALENDAR\r\nEND:VCALENDAR\r\n'))
+    const { setRemoteFetch } = await import('@/server/net')
+    setRemoteFetch(bridge)
+    Object.defineProperty(process, 'release', {
+      value: { name: 'tauri-worker' },
+      configurable: true,
+    })
+    try {
+      const r = await fetchFeedText('https://calendar.example.org/a.ics')
+      expect(r).toEqual({ ok: false, error: 'unavailable' })
+      expect(bridge).not.toHaveBeenCalled()
+      // Other callers keep the bridge: this is a feed-only decision.
+      const { boundedFetchText } = await import('@/server/bounded-fetch')
+      const ok = await boundedFetchText('https://calendar.example.org/a.ics', {
+        maxBytes: 1000,
+        timeoutMs: 5000,
+      })
+      expect(ok.ok).toBe(true)
+      expect(bridge).toHaveBeenCalledTimes(1)
+    } finally {
+      setRemoteFetch((u, i) => fetch(u, i))
+    }
+  })
+})
