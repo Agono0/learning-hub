@@ -117,6 +117,21 @@ export function getForestPlots(userId = 'default', limit = 50): ForestPlotRow[] 
     .all()
 }
 
+/**
+ * Total plots for a user. The spiral placement route derives its index from
+ * this count: reading the capped list instead made every tree past the
+ * fiftieth reuse one index and overlap (ECO-605).
+ */
+export function countForestPlots(userId = 'default'): number {
+  const db = getDb()
+  const [row] = db
+    .select({ count: sql<number>`count(*)` })
+    .from(forestPlots)
+    .where(eq(forestPlots.userId, userId))
+    .all()
+  return Number(row?.count ?? 0)
+}
+
 export function addForestPlot(data: {
   userId?: string
   treeType: string
@@ -224,14 +239,19 @@ export function getRecentCoinEarnings5m(userId = 'default'): number {
   return rows.reduce((acc, r) => acc + r.amount, 0)
 }
 
-export function getCoinTransactions(userId = 'default', limit = 20): CoinLedgerRow[] {
+export function getCoinTransactions(userId = 'default', limit = 20, offset = 0): CoinLedgerRow[] {
   const db = getDb()
+  // Same guard shape as rowLimit: a non-finite or negative offset (forwarded
+  // query-string input) must never reach SQLite.
+  const safeOffset =
+    typeof offset === 'number' && Number.isFinite(offset) && offset > 0 ? Math.floor(offset) : 0
   return db
     .select()
     .from(studyCoinLedger)
     .where(eq(studyCoinLedger.userId, userId))
     .orderBy(desc(studyCoinLedger.id))
     .limit(rowLimit(limit))
+    .offset(safeOffset)
     .all()
 }
 

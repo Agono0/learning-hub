@@ -40,7 +40,8 @@ export const POST = withRoute(async (req: Request) => {
     )
   }
 
-  // If coordinates not specified, place procedurally around diorama circle
+  // If coordinates not specified, place on the spiral. The index counts ALL plots (ECO-605), and
+  // the spiral skips the pond and the lantern posts (spec 07/MKT-40204).
   const { x: defaultX, z: defaultZ } = plotSpiralPosition(countForestPlots('default'))
 
   const plot = addForestPlot({
