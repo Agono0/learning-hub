@@ -1784,6 +1784,10 @@ export const guilds = table(
     totalXp: integer('total_xp').notNull().default(0),
     level: integer('level').notNull().default(1),
     avatarEmoji: text('avatar_emoji').notNull().default('🛡️'),
+    /** Optional member limit (SOC-1607). Null means no limit. */
+    memberLimit: integer('member_limit'),
+    /** When true a join by invite becomes a request that a leader or officer decides (SOC-1605). */
+    joinApproval: integer('join_approval', { mode: 'boolean' }).notNull().default(false),
     createdAt: text('created_at')
       .notNull()
       .$defaultFn(() => new Date().toISOString()),
@@ -4255,4 +4259,68 @@ export const courseNoticesSent = table(
     sentAt: integer('sent_at').notNull(),
   },
   (t) => [primaryKey({ columns: [t.courseId, t.userId, t.kind] })],
+)
+
+// ─── Group invites, join requests and the waiting list (lane L9, migration 113) ─
+
+/** An invite is stored as a digest only; the code is shown once at creation (SOC-1601). */
+export const guildInvites = table(
+  'guild_invites',
+  {
+    id: text('id').primaryKey(),
+    guildId: integer('guild_id')
+      .notNull()
+      .references(() => guilds.id, { onDelete: 'cascade' }),
+    codeDigest: text('code_digest').notNull(),
+    role: text('role').$type<'member' | 'officer'>().notNull(),
+    maxUses: integer('max_uses').notNull(),
+    usedCount: integer('used_count').notNull().default(0),
+    expiresAt: integer('expires_at').notNull(),
+    createdBy: text('created_by').notNull(),
+    createdAt: integer('created_at').notNull(),
+    revokedAt: integer('revoked_at'),
+    revokedBy: text('revoked_by'),
+    lastUsedAt: integer('last_used_at'),
+  },
+  (t) => [
+    uniqueIndex('guild_invites_digest_idx').on(t.codeDigest),
+    index('guild_invites_guild_idx').on(t.guildId),
+  ],
+)
+export type GuildInviteRow = typeof guildInvites.$inferSelect
+
+export const guildJoinRequests = table(
+  'guild_join_requests',
+  {
+    id: text('id').primaryKey(),
+    guildId: integer('guild_id')
+      .notNull()
+      .references(() => guilds.id, { onDelete: 'cascade' }),
+    alias: text('alias').notNull(),
+    inviteId: text('invite_id').notNull(),
+    role: text('role').$type<'member' | 'officer'>().notNull(),
+    state: text('state')
+      .$type<'pending' | 'approved' | 'declined' | 'expired'>()
+      .notNull()
+      .default('pending'),
+    requestedAt: integer('requested_at').notNull(),
+    decidedAt: integer('decided_at'),
+    decidedBy: text('decided_by'),
+    reason: text('reason'),
+  },
+  (t) => [index('guild_join_requests_guild_idx').on(t.guildId, t.state)],
+)
+export type GuildJoinRequestRow = typeof guildJoinRequests.$inferSelect
+
+export const guildWaitlist = table(
+  'guild_waitlist',
+  {
+    guildId: integer('guild_id')
+      .notNull()
+      .references(() => guilds.id, { onDelete: 'cascade' }),
+    alias: text('alias').notNull(),
+    joinedAt: integer('joined_at').notNull(),
+    offeredAt: integer('offered_at'),
+  },
+  (t) => [primaryKey({ columns: [t.guildId, t.alias] })],
 )
