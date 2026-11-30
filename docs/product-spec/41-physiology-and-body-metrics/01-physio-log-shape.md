@@ -1,5 +1,7 @@
 # 41.01 The physio_log row: shape and per-date identity
 
+FINAL: Spec batch 1 closed. Documentation only, not implementation complete; grounding and unverified notes remain as stated.
+
 Header: repo checked at the branch docs/product-spec-1 tarball. Template: `../00-entry-template.md`. Boundary: this folder owns the shape, validation, privacy and gaps of the `physio_log` table. Folder 38 (insights, prefix LSI) owns the correlation maths and consumes the log as input; neither restates the other. Related owned entry: DISC-426 (`docs/product-spec/26-local-sync-device-discovery/109-db-repos-extras-spatial.md`, heading at line 42) states the repo in one paragraph; the entries here add the row contract and failure modes it does not list.
 
 ### PHY-101 One body-metrics row per calendar date

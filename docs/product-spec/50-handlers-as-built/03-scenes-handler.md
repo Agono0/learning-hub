@@ -1,5 +1,7 @@
 # 50.3 Scenes handler (AS-BUILT)
 
+FINAL: Spec batch 1 closed. Documentation only, not implementation complete; grounding and unverified notes remain as stated.
+
 Header: read at origin/main `fbc23572355a94d67dc050de080681caf2c50f0c`. Template: `../00-entry-template.md`. Rules come from `apps/web/src/server/handlers/scenes/route.ts` (re-exported by `apps/web/app/api/scenes/route.ts`), `packages/db/src/repos/scenes.ts`, `packages/core/src/ambient/scene.ts` and `packages/core/src/ambient/builtin-scenes.ts`. The target scene product (model, scheduling, sharing) is in `08-ambient-focus` and the `SCN` entries; these entries cover only what the HTTP route and its repo do today. Nothing here was run; every rule was read in code.
 
 ### SCE-101 Listing scenes and installing the built-ins

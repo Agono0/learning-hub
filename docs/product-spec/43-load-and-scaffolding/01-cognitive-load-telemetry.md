@@ -1,5 +1,7 @@
 # 43-01 Cognitive load telemetry
 
+FINAL: Spec batch 1 closed. Documentation only, not implementation complete; grounding and unverified notes remain as stated.
+
 Header: code read at `docs/product-spec-1` head `22dcf9ba780b4ae7d0fa0e9ffe48427f70fde69d`. Template: `../00-entry-template.md`. Existing contract entries DISC-610 (core tests), DISC-960 and the short `cognitive/load` entry in `25-platform-specific/227-cognitive-subroutes-b.md` pin the pieces; this file states the as-built behavior across them. Product intent for load lives in `10-learning-integration/15-cognitive-load-and-focus.md` (CLD-001 to CLD-003), which is not restated here.
 
 ### CLO-101 Per-answer telemetry route stores one append-only event

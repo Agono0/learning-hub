@@ -1,5 +1,7 @@
 # 51.1 New course page
 
+FINAL: Spec batch 1 closed. Documentation only, not implementation complete; grounding and unverified notes remain as stated.
+
 Header: repo checked at commit 6324989 of `main`. Template: `../00-entry-template.md`. Grounded in `apps/web/app/courses/new/page.tsx` (473 lines, read in full), `apps/web/src/lib/curriculum-api.ts` (130 lines, read), `apps/web/src/server/handlers/curriculum/prompt/route.ts` (read) and `apps/web/src/server/handlers/curriculum/import/route.ts` (read). Folder 20 owns the LHCF engine and course model (LMS-265, LMS-301 and siblings); this file covers only the client page surface, which no existing entry describes, and cites folder 20 instead of restating it.
 
 ### CCI-101 Page shell: mode tabs, the import deep link and staged entrance

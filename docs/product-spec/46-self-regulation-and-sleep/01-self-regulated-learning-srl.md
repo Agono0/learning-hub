@@ -1,5 +1,7 @@
 # 46.01 Self-regulated learning (SRL)
 
+FINAL: Spec batch 1 closed. Documentation only, not implementation complete; grounding and unverified notes remain as stated.
+
 Header: read on branch `docs/product-spec-1`, code read at `main`. Template: `../00-entry-template.md`. This file owns the Zimmerman cycle studio at `/srl`: the maturity index, the goal attainment scale, the attribution taxonomy, the calibrated challenges and the regulatory card export. Calibration of confidence is in 46.02. Review forecast calibration is 19.30 and is not repeated.
 
 ### MTC-101 SRL maturity index and tier

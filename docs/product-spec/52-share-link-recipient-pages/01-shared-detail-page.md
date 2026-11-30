@@ -1,5 +1,7 @@
 # 52.1 Shared channel detail page
 
+FINAL: Spec batch 1 closed. Documentation only, not implementation complete; grounding and unverified notes remain as stated.
+
 Header: repo checked at commit 6324989 of `main`. Template: `../00-entry-template.md`. Grounded in `apps/web/app/shared/detail/page.tsx` (236 lines, read in full). Share channels, manifests and subscriptions are owned as baseline by folder 09 and policy by folder 11; this file covers only the recipient-facing page, which no existing entry describes.
 
 ### SLK-101 Channel detail: query-param route and the dual-source load

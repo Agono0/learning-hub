@@ -1,5 +1,7 @@
 # 66.1 Usage meters, warnings, focus and streak handlers (AS-BUILT)
 
+FINAL: Spec batch 1 closed. Documentation only, not implementation complete; grounding and unverified notes remain as stated.
+
 Header: read at `main` ada9df660bd5523b1b1ab20bf23e788acc38651b. Spec branch tip read for dedupe: fc950b3. Template: `../00-entry-template.md`. Grounded in the five handler files under `apps/web/src/server/handlers/{usage,metrics}/` (248 lines read in full) and their five shims. Folder 15 owns the plans and metering rules (USE-001 to USE-005, and the LMT warning rules), and folder 08 owns the session record and statistics rules (AMB-902, AMB-903). Those entries state what the product must do; none of them records what these handlers do today, and no file anywhere names `handlers/usage/` or `handlers/metrics/`. These entries close that gap.
 
 Reading, not running: every claim comes from reading the code. Anything only a run can settle, and every bug candidate, is `[unverified]` and is a note for review, not a finding.

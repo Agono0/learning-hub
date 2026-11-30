@@ -1,5 +1,7 @@
 # 35-01 Agenda versus notifications
 
+FINAL: Spec batch 1 closed. Documentation only, not implementation complete; grounding and unverified notes remain as stated.
+
 The Today agenda lists what the learner can do next. The notification list names what would be missed. This file fixes the line between the two feeds, as the code draws it today.
 
 ### AGD-101 Agenda and notification feeds stay separate

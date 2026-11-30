@@ -1,5 +1,7 @@
 # 39-01 Analogy model
 
+FINAL: Spec batch 1 closed. Documentation only, not implementation complete; grounding and unverified notes remain as stated.
+
 Scope: the data model and scoring of the analogical transfer engine in `packages/core/src/analogy/structure-mapping-engine.ts` (barrel `packages/core/src/analogy/index.ts`). Entry IDs APT-101 to APT-104. Verified against branch `docs/product-spec-1`.
 
 Boundary: spec 28 owns protege explanation (a learner explaining to a simulated peer) and spec 21 owns tutoring. This folder owns the two studios that teach by structure: analogical transfer and cognitive apprenticeship. Card-level analogy fields and the limit sentence on a shared analogy belong to ELB-005 in `10-learning-integration/16-explanation-and-representation.md`; this file does not restate them.

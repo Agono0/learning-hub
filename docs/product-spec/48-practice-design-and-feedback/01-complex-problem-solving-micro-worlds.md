@@ -1,5 +1,7 @@
 # 48-01 Complex problem solving micro-worlds
 
+FINAL: Spec batch 1 closed. Documentation only, not implementation complete; grounding and unverified notes remain as stated.
+
 Existing coverage: PLAT-entries in `25-platform-specific/211-api-handlers-d.md` (route contract), `133-web-test-studio-api.md` (test contract), `188-web-ui-hud-b.md` and `200-web-components-o.md` (HUD and studio). This file states the as-built simulation and scoring rules they do not.
 
 ### CPX-101 AS-BUILT: the micro-world step is stateless and a collapsed state can recover

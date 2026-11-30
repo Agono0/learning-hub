@@ -1,5 +1,7 @@
 # 63.1 Forms owner-side handlers (AS-BUILT)
 
+FINAL: Spec batch 1 closed. Documentation only, not implementation complete; grounding and unverified notes remain as stated.
+
 Header: read at `main` ada9df660bd5523b1b1ab20bf23e788acc38651b (spec branch tip read for dedupe: 10538ec). Template: `../00-entry-template.md`. Grounded in the handler sources under `apps/web/src/server/handlers/forms/` (21 route files plus `guard.ts`, 1013 lines read in full) and the shims under `apps/web/app/api/forms/` (23 route files, thin re-exports). Folder 14 owns the form model and the FFM, FRS and FRS ids cited here; folder 54 owns the three public `/api/f/:publicId` routes; folder 50 owns two of these routes already, `POST/DELETE /api/forms/:id/fields` and `GET/PATCH /api/forms/submission/:token` (FHD-101, FHD-102), which are cross-referenced and not restated. These entries record what the owner-side handlers do today.
 
 Reading, not running: every claim comes from reading the code. Anything only a run can settle, and every bug candidate, is `[unverified]` and is a note for review, not a finding.

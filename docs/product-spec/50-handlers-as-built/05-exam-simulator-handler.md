@@ -1,5 +1,7 @@
 # 50.5 Mock exam simulator handler (AS-BUILT)
 
+FINAL: Spec batch 1 closed. Documentation only, not implementation complete; grounding and unverified notes remain as stated.
+
 Header: read at origin/main `fbc23572355a94d67dc050de080681caf2c50f0c`. Template: `../00-entry-template.md`. Rules come from `apps/web/src/server/handlers/curriculum/exam/simulator/route.ts` (re-exported by `apps/web/app/api/curriculum/exam/simulator/route.ts`), `packages/core/src/practice/text.ts` (`matchText`, `normalizeAnswer`, `typoBudget`) and the page that calls it, `apps/web/app/exam-sim/page.tsx`. The inventory entry DISC-1041 in `26-local-sync-device-discovery/234-curriculum-deep-routes.md` states the contract in two lines; the regional exam entries in `24-arabic-regional-exams` describe a target simulator and use the same `bloomBreakdown` name for a different design. These entries state what this route does today. Nothing here was run; every rule was read in code, and `apps/web/tests/cognitive-expansion-routes.test.ts` (describe block `/api/curriculum/exam/simulator`) was read for coverage only.
 
 ### EXS-101 Assembling an exam: the card pool, the shuffle and what is not kept

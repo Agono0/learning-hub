@@ -1,5 +1,7 @@
 # 50.1 FSRS optimizer handler (AS-BUILT)
 
+FINAL: Spec batch 1 closed. Documentation only, not implementation complete; grounding and unverified notes remain as stated.
+
 Header: read at origin/main `fbc23572355a94d67dc050de080681caf2c50f0c`. Template: `../00-entry-template.md`. Rules come from `apps/web/src/server/handlers/fsrs/optimize/route.ts` (re-exported by `apps/web/app/api/fsrs/optimize/route.ts`), `packages/db/src/repos/fsrs.ts` and `packages/core/src/fsrs-optimizer.ts`. The inventory entry for this route is in `26-local-sync-device-discovery/219-api-handlers-h.md`; these entries add the behavior that entry does not state. Nothing here was run; every rule was read in code.
 
 ### FSO-101 Status read and the deck scope it applies

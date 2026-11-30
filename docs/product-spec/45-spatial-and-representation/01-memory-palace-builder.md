@@ -1,5 +1,7 @@
 # 45.01 Memory palace: list, loci builder and walk-through
 
+FINAL: Spec batch 1 closed. Documentation only, not implementation complete; grounding and unverified notes remain as stated.
+
 Repo read on branch `docs/product-spec-1`, code read at `main` 3f6964447995e8a7b70dfbe5e2dd07ff91421b29. Template: `../00-entry-template.md`. This file specs the 2D memory palace as shipped on the `/palace` page and its two API routes. The 3D view of a palace is in `02-3d-palace-studio.md`. A mnemonic on a card only names a palace as plain text (see 10-learning-integration/53-a-mnemonic-on-a-card.md, which this file does not change).
 
 ### SPR-101 Palace list, create and delete

@@ -1,5 +1,7 @@
 # 55.1 The capture inbox page
 
+FINAL: Spec batch 1 closed. Documentation only, not implementation complete; grounding and unverified notes remain as stated.
+
 Header: repo checked at commit ada9df660bd5523b1b1ab20bf23e788acc38651b of `main` (the spec branch tip is 192ce38cd3b77dec2de552a7c3e86206d047998e). Template: `../00-entry-template.md`. Grounded in `apps/web/app/inbox/page.tsx` (279 lines, read in full), `apps/web/src/server/handlers/capture/items/route.ts` (28 lines, read), the four `[id]` action routes (26 to 36 lines each, read), `packages/db/src/repos/capture-inbox.ts` (279 lines, read in full) and the `apiGet`/`apiSend` import from `@/lib/transport`. Folder 17 owns the triage feature model (ITG-001 to ITG-008); this file records only what the page and its four routes actually do today, and cites ITG instead of restating it.
 
 Reading, not running: every claim in this file comes from reading the code and the spec files. Anything that only a run can settle, and every bug candidate, is marked `[unverified]` and is a note for review, not a finding.

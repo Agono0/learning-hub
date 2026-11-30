@@ -1,5 +1,7 @@
 # 30.01 Arena settlement
 
+FINAL: Spec batch 1 closed. Documentation only, not implementation complete; grounding and unverified notes remain as stated.
+
 Header: repo checked at commit e248f30 of `docs/product-spec-1`. Template: `../00-entry-template.md`. Grounded in `apps/web/src/server/handlers/arena/route.ts` (581 lines), `packages/db/src/repos/arena.ts` (560), `packages/core/src/arena/index.ts` (715) and `docs/ARENA-3D.md` (62). Boundary: signed result envelopes and replay protection for peer matches belong to area 21 (SOC-208) and are not restated here. This file covers the local run only.
 
 ### ARN-101 A run is issued by the server before it can be settled

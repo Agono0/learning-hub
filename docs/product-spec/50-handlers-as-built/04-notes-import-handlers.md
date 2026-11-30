@@ -1,5 +1,7 @@
 # 50.4 Notes import handlers (AS-BUILT)
 
+FINAL: Spec batch 1 closed. Documentation only, not implementation complete; grounding and unverified notes remain as stated.
+
 Header: read at origin/main `fbc23572355a94d67dc050de080681caf2c50f0c`. Template: `../00-entry-template.md`. Rules come from the five handlers under `apps/web/src/server/handlers/notes/import/` (`route.ts`, `[id]/route.ts`, `[id]/confirm/route.ts`, `[id]/rollback/route.ts`, `mappings/route.ts`, plus `base64.ts`), the repo `packages/db/src/repos/notes-import.ts` and `planRepeatImport` in `packages/core/src/import/identity.ts`. The target import product is described in `15-plans-admin-export/06-import-and-migration.md` and the `IPT` rules the source comments cite; these entries state what the routes do today. Nothing here was run; every rule was read in code. The web test `apps/web/tests/notes-transfer-api.test.ts` was read for coverage only.
 
 ### IMJ-101 Dry run: one POST parses everything and writes no note

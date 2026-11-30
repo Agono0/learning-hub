@@ -1,5 +1,7 @@
 # 50.8 Form field and submission token handlers (AS-BUILT)
 
+FINAL: Spec batch 1 closed. Documentation only, not implementation complete; grounding and unverified notes remain as stated.
+
 Header: read at origin/main `fbc23572355a94d67dc050de080681caf2c50f0c`. Template: `../00-entry-template.md`. Rules come from `apps/web/src/server/handlers/forms/[id]/fields/route.ts` (78 lines), `apps/web/src/server/handlers/forms/submission/[token]/route.ts` (68 lines), the shared helpers in `forms/guard.ts`, the field rules in `packages/core/src/forms/fields.ts` and `conditions.ts`, the limits in `packages/core/src/forms/model.ts` and the storage code in `packages/db/src/repos/forms.ts`. The intended contract lives in `14-forms-sites-automations`: FFM-002 (field types and rules), FFM-005 (conditions), FFM-009 (limits) in `02-form-builder-and-fields.md`, and FRS-009 (what a submitter can see and edit) in `03-form-publishing-and-responses.md`. Those files are not edited here. These entries record what the two handlers do today where it differs from or adds to that contract. Nothing here was run.
 
 ### FHD-101 Adding and removing a form field

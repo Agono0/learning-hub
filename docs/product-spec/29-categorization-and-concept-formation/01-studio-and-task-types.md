@@ -1,5 +1,7 @@
 # 29.01 Studio surfaces and task types
 
+FINAL: Spec batch 1 closed. Documentation only, not implementation complete; grounding and unverified notes remain as stated.
+
 Header: repo checked at commit e248f30 of `docs/product-spec-1`. Template: `../00-entry-template.md`. Grounded in `apps/web/app/categorization/page.tsx`, `apps/web/app/prototype-exemplar/page.tsx`, `apps/web/src/components/PrototypeExemplarStudio.tsx`, `apps/web/src/server/handlers/prototype-exemplar/route.ts` and `docs/prototype-exemplar.md`. The module tree `packages/core/src/categorization/` is named where an entry rests on it.
 
 ### CAT-101 One studio, two pages

@@ -1,5 +1,7 @@
 # 56.1 Reciprocal teaching handler
 
+FINAL: Spec batch 1 closed. Documentation only, not implementation complete; grounding and unverified notes remain as stated.
+
 Header: repo checked at commit 6324989 of `main`. Template: `../00-entry-template.md`. Grounded in `apps/web/src/server/handlers/reciprocal-teaching/route.ts` (85 lines, read in full). The browser studio component is owned by `../25-platform-specific/207-web-studios-q.md`; this file covers only the API handler, which no existing entry describes.
 
 ### RTS-101 /api/reciprocal-teaching: canonical passages and the action dispatch contract

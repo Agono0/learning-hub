@@ -1,5 +1,7 @@
 # 54.01 Public form handlers as built
 
+FINAL: Spec batch 1 closed. Documentation only, not implementation complete; grounding and unverified notes remain as stated.
+
 Header: spec read on branch `docs/product-spec-1` at 3fecbf5c, code read at `main` fbc23572. Template: `../00-entry-template.md`. This file owns the three public routes under `/api/f/:publicId`: the form definition read, submit and file upload. It records order of checks, status codes, counters and failure modes in the handlers. Rules for the same features are in FRS-001, FRS-004, FRS-005, FRS-008, FRS-009, FFM-003 and FFM-006 (folder 14, `03-form-publishing-and-responses.md`); they are not repeated here. Where a rule there and the handler differ, the entry says so under Baseline. All numbers below are read from code and are `[unverified]` as limits on our own infrastructure, as `ratelimit.ts` already states.
 
 ### PFH-001 GET /api/f/:publicId as built

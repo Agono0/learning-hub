@@ -1,5 +1,7 @@
 # 60.1 Block model as built: ids, positions, registry, specs, tree (AS-BUILT)
 
+FINAL: Spec batch 1 closed. Documentation only, not implementation complete; grounding and unverified notes remain as stated.
+
 Header: read at origin/main `ada9df660bd5523b1b1ab20bf23e788acc38651b`. Template: `../00-entry-template.md`. Rules come from `packages/core/src/blocks/ids.ts`, `order.ts`, `registry.ts`, `specs.ts`, `tree.ts` and the public surface in `index.ts`. The forward-looking entries for this area are BLK-001 to BLK-021 in `02-editor-blocks/`; those boxes stay with that lane's owner and are not ticked here. These entries record what the shipped module does, so the 02 lane can verify against behavior instead of re-reading code. In-flight warning: PR-A is editing this directory (it adds `refs.ts`, `live-preview.ts`, `outline.ts` and `slash.ts` and changes `markdown.ts`, per the coordination channel, not yet on main). Every entry here describes main at the commit above and needs a re-check when PR-A lands. Nothing here was run: every rule was read in code, and the tests named were read, not executed. Test readings are local observations of `packages/core/tests/blocks-core.test.ts` on this checkout.
 
 ### CBA-101 Block ids: ULID shape, monotonic generator, aliases and permalinks

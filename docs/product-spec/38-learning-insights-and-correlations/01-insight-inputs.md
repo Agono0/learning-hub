@@ -1,5 +1,7 @@
 # 38.01 Insight inputs
 
+FINAL: Spec batch 1 closed. Documentation only, not implementation complete; grounding and unverified notes remain as stated.
+
 Header: read on branch `docs/product-spec-1`. Template: `../00-entry-template.md`. This file owns where the insight numbers come from: the seven daily series and the query window. The maths is in 38.02, the wording in 38.04 and 38.05.
 
 ### LSI-101 The seven daily input series

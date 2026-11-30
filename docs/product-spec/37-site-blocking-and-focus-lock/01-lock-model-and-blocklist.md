@@ -1,5 +1,7 @@
 # 37.01 Site blocking: lock model and domain list
 
+FINAL: Spec batch 1 closed. Documentation only, not implementation complete; grounding and unverified notes remain as stated.
+
 Repo read on branch `docs/product-spec-1`. Template: `../00-entry-template.md`. Prefix LOK is used because LCK is already taken by the app lock display entries in folder 13. The shipped model is an allowlist: everything is blocked for top-level navigation except listed domains. There is no user-editable blocklist, and this file says so where it matters.
 
 ### LOK-101 Allowlist lock model and the rule set it produces

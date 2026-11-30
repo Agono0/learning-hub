@@ -1,5 +1,7 @@
 # 44.1 Conceptual change (AS-BUILT)
 
+FINAL: Spec batch 1 closed. Documentation only, not implementation complete; grounding and unverified notes remain as stated.
+
 Header: read at origin/main `3f6964447995e8a7b70dfbe5e2dd07ff91421b29`. Template: `../00-entry-template.md`. Existing entries PLAT-1111, PLAT-1298, PLAT-1553 and DISC-694 describe the studio, handler and route at header level; this file records the formulas, fallbacks and gaps in `apps/web/src/server/handlers/conceptual-change/route.ts` and `packages/core/src/conceptual-change/ontological-shift-engine.ts`.
 
 ### RSN-101 Diagnosis pipeline and its formulas

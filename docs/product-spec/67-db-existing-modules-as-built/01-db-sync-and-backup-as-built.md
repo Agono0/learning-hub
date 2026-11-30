@@ -1,5 +1,7 @@
 # 67.1 Database sync, backup and tombstone plumbing (AS-BUILT)
 
+FINAL: Spec batch 1 closed. Documentation only, not implementation complete; grounding and unverified notes remain as stated.
+
 Header: code read at origin/main `ada9df660bd5523b1b1ab20bf23e788acc38651b`. Template: `../00-entry-template.md`. Rules come from `packages/db/src/sync.ts`, `packages/db/src/repos/sync-meta.ts`, `packages/db/src/cloud-sync.ts`, `packages/db/src/backup.ts`, `apps/web/src/server/handlers/backup/route.ts` and `apps/web/src/lib/backup-inspection-state.ts`. These modules already have spec entries for the behavior that existed when those entries were written (`26-local-sync-device-discovery/114-db-sync-merge-backup-cloud.md`, `94-sync-payload-protection.md`, `12-history-sync/86-history-of-identity-and-restore.md`); the entries below cover only what changed on main after that and has no entry anywhere. Checked by search on the spec tip: `inspectBackup`, `BackupInspection`, `SKIP_TABLES` growth past six tables and the outbound page strip have no entry. Nothing here was executed; every rule was read in code.
 
 ### DBE-101 The skip list as it stands: 57 device-local tables

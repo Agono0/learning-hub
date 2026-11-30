@@ -1,5 +1,7 @@
 # 57.1 Productive failure handler
 
+FINAL: Spec batch 1 closed. Documentation only, not implementation complete; grounding and unverified notes remain as stated.
+
 Header: repo checked at commit 6324989 of `main`. Template: `../00-entry-template.md`. Grounded in `apps/web/src/server/handlers/productive-failure/route.ts` (about 150 lines, read in full). The browser studio component is owned by `../25-platform-specific/157-web-test-onboarding-permission-studios.md` and the studio flow by `../16-mobile-native-accessibility/93-productive-failure-studio.md` (prefix PFS); this file covers only the API handler, which no existing entry describes. This folder uses prefix PFM because PFS was taken by 16/93 on the live head after clearance.
 
 ### PFM-101 /api/productive-failure: scenarios and the three-action contract

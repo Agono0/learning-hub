@@ -1,5 +1,7 @@
 # 59.1 Tasks metrics handler
 
+FINAL: Spec batch 1 closed. Documentation only, not implementation complete; grounding and unverified notes remain as stated.
+
 Header: repo checked at commit 6324989 of `main`. Template: `../00-entry-template.md`. Grounded in `apps/web/src/server/handlers/tasks-metrics/route.ts` (47 lines, read in full), `apps/web/src/components/tasks/EvaluationSheet.tsx` (163 lines, read in full) and the consumption site in `apps/web/app/metrics/page.tsx`. Task core is owned by folder 12 and the metrics page surface by its folder 25 test entries; this file covers the /api/tasks-metrics handler and its two consumers, which no existing entry describes.
 
 ### TKM-101 /api/tasks-metrics: range reads and the merge-vs-replace upsert

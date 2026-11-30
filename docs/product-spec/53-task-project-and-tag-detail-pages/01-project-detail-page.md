@@ -1,5 +1,7 @@
 # 53.1 Task project detail page
 
+FINAL: Spec batch 1 closed. Documentation only, not implementation complete; grounding and unverified notes remain as stated.
+
 Header: repo checked at commit 6324989 of `main`. Template: `../00-entry-template.md`. Grounded in `apps/web/app/tasks/projects/detail/page.tsx` (447 lines, read in full) and the project handlers. Tasks domain and list pages are owned by folder 12; the project bookmarks slice of this page is owned by `../16-mobile-native-accessibility/85-project-bookmarks.md` and is out of scope here; this file covers the editable project surface and its actions, which no existing entry describes.
 
 ### TDT-101 Project detail: query-param route, editable fields and sanitized notes preview

@@ -1,5 +1,7 @@
 # 58.1 Deliberate practice handler
 
+FINAL: Spec batch 1 closed. Documentation only, not implementation complete; grounding and unverified notes remain as stated.
+
 Header: repo checked at commit 6324989 of `main`. Template: `../00-entry-template.md`. Grounded in `apps/web/src/server/handlers/deliberate/route.ts` (about 200 lines, read in full). The browser studio component is owned by `../25-platform-specific/200-web-components-o.md`; this file covers only the API handler, which no existing entry describes.
 
 ### DLP-101 /api/deliberate: suite catalog and the zpd, taxonomy and effort actions

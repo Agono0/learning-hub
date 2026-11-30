@@ -1,5 +1,7 @@
 # 50.2 AnkiConnect handler (AS-BUILT)
 
+FINAL: Spec batch 1 closed. Documentation only, not implementation complete; grounding and unverified notes remain as stated.
+
 Header: read at origin/main `fbc23572355a94d67dc050de080681caf2c50f0c`. Template: `../00-entry-template.md`. Rules come from `apps/web/src/server/handlers/anki/connect/route.ts` (re-exported by `apps/web/app/api/anki/connect/route.ts`), `packages/core/src/anki-connect/index.ts`, `packages/db/src/repos/knowledge-graph.ts` and the `anki_sync_mappings` table in `packages/db/src/schema.ts`. The inventory entry for this route is in `26-local-sync-device-discovery/215-api-handlers-a.md`; these entries state what that entry leaves out. Nothing here was run; every rule was read in code.
 
 ### ANK-101 Connection test: a configuration answer, not a probe

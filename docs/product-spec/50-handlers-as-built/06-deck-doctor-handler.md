@@ -1,5 +1,7 @@
 # 50.6 Deck Doctor handler (AS-BUILT)
 
+FINAL: Spec batch 1 closed. Documentation only, not implementation complete; grounding and unverified notes remain as stated.
+
 Header: read at origin/main `fbc23572355a94d67dc050de080681caf2c50f0c`. Template: `../00-entry-template.md`. Rules come from `apps/web/src/server/handlers/decks/doctor/route.ts` (re-exported by `apps/web/app/api/decks/doctor/route.ts`), the diagnosis code in `packages/core/src/doctor.ts` (`diagnoseDeck`, `calculateHealthScore`, `LEECH_LAPSE_THRESHOLD`) and the sheet that calls it, `apps/web/src/components/DeckDoctorSheet.tsx`. The inventory entry in `25-platform-specific/229-decks-focus-routes.md` states the route in a few lines (diagnose, apply in one transaction, no grading state). These entries state the numbers, the action rules and the gaps between the action payload and what is applied. Nothing here was run; `apps/web/tests/decks-doctor.test.ts` was read for coverage only.
 
 ### DDR-101 Diagnosing a deck: health score, leeches and the action list

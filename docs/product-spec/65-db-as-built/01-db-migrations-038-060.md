@@ -1,5 +1,7 @@
 # 65.1 Database migrations 038 to 060 (AS-BUILT)
 
+FINAL: Spec batch 1 closed. Documentation only, not implementation complete; grounding and unverified notes remain as stated.
+
 Header: code read at origin/main `ada9df660bd5523b1b1ab20bf23e788acc38651b`. Template: `../00-entry-template.md`. Rules come from the 23 migration files under `packages/db/src/migrations/` read in full, the registry `packages/db/src/migrations/index.ts`, the runner `packages/db/src/migrations/runner.ts` and the `SKIP_TABLES` set in `packages/db/src/sync.ts`. The migration series in `26-local-sync-device-discovery/195-migrations-a.md` through `202-migrations-h.md` stops at 037, and `26-local-sync-device-discovery/120-db-migration-system.md` states "the registry ends at migration 037 today". On current main that sentence is stale: the registry continues to 060. These entries document 038 to 060 as they ship. Nothing here was executed; every rule was read in code.
 
 Two facts apply to all 23 steps and are not repeated in every entry:

@@ -1,5 +1,7 @@
 # Quote record and library storage
 
+FINAL: Spec batch 1 closed. Documentation only, not implementation complete; grounding and unverified notes remain as stated.
+
 Folder 34 owns the quote library. Folder 19 (PLN-244 rewards, PLN-245 motivation dip) does not cover it.
 
 Covers the stored shape of a quote, how the curated library is seeded, and how the library is listed and searched. Selection logic lives in 05, tags and context in 02, user-owned behavior in 03.

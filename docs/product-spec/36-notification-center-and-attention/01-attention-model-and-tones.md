@@ -1,5 +1,7 @@
 # 36.1 Attention model and tones
 
+FINAL: Spec batch 1 closed. Documentation only, not implementation complete; grounding and unverified notes remain as stated.
+
 Header: derived from `packages/core/src/notifications.ts`, `apps/web/src/server/handlers/dashboard/route.ts` and `apps/web/src/components/NotificationBell.tsx` on branch docs/product-spec-1. Template: `../00-entry-template.md`. Prefix NTI is used because NTF is already taken by folder 13 (settings and notification delivery policy).
 
 ### NTI-101 Three tones and the bell badge count

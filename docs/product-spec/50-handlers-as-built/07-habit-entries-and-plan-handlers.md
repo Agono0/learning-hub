@@ -1,5 +1,7 @@
 # 50.7 Habit entries and plan handlers (AS-BUILT)
 
+FINAL: Spec batch 1 closed. Documentation only, not implementation complete; grounding and unverified notes remain as stated.
+
 Header: read at origin/main `fbc23572355a94d67dc050de080681caf2c50f0c`. Template: `../00-entry-template.md`. Rules come from `apps/web/src/server/handlers/habits/[id]/entries/route.ts` (106 lines), `apps/web/src/server/handlers/habits/[id]/plan/route.ts` (93 lines), the day rules in `packages/core/src/habits/streak.ts`, `schedule.ts` and `stack.ts`, and the storage code in `packages/db/src/repos/habit-plans.ts`. The habit product rules AMB-300 to AMB-304 in the ambient and habit folders state the intended behavior; the route paths themselves have no entry. These entries state what the two handlers do today and how the sheet calls them. Reminders (`habits/reminders`) are out of scope. Nothing here was run; no test file exercises either route directly (`apps/web/tests/headless-composition.test.ts` only names the registry key).
 
 ### HBE-101 Recording a day: check and skip

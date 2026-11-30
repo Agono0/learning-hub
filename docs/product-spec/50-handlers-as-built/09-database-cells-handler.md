@@ -1,5 +1,7 @@
 # 50.9 Database batched cell write handler (AS-BUILT)
 
+FINAL: Spec batch 1 closed. Documentation only, not implementation complete; grounding and unverified notes remain as stated.
+
 Header: read at origin/main `fbc23572355a94d67dc050de080681caf2c50f0c`. Template: `../00-entry-template.md`. Rules come from `apps/web/src/server/handlers/databases/[id]/cells/route.ts` (62 lines), the planner in `packages/core/src/databases/grid-paste.ts`, the storage code in `packages/db/src/repos/database-grid.ts` and the error mapping in `databases/route.ts`. The caller is `apps/web/src/components/databases/useGridEdit.tsx` through `apps/web/src/lib/databases-api.ts`. The intended contract is DBS-228 (multi-cell paste and fill) in `03-databases/14-cell-row-editing.md`, which is not edited here and still lists the route as a proposal. These entries record what the route does today. Nothing here was run; `apps/web/tests/database-grid-api.test.ts` (four tests) was read for coverage only.
 
 ### GRC-101 The two-step paste and fill: dry run, then commit

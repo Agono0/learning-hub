@@ -1,5 +1,7 @@
 # 32.1 SCAMPER lenses
 
+FINAL: Spec batch 1 closed. Documentation only, not implementation complete; grounding and unverified notes remain as stated.
+
 Header: repo checked at commit 57ec4eb of `docs/product-spec-1`. Template: `../00-entry-template.md`. Grounded in `packages/core/src/ideas.ts` (scamperLenses, scamperPrompt), the re-export in `packages/core/src/ai/prompts.ts`, and the lens row in `apps/web/app/ideas/page.tsx`.
 
 ### IDE-101 Seven SCAMPER lenses as fixed data

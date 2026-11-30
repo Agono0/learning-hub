@@ -1,5 +1,7 @@
 # 28.01 Dialectic session and turn model
 
+FINAL: Spec batch 1 closed. Documentation only, not implementation complete; grounding and unverified notes remain as stated.
+
 Header: repo checked at commit e248f30 of `docs/product-spec-1`. Template: `../00-entry-template.md`. Grounded in `packages/db/src/schema.ts` (`dialectic_arena_debates`), `packages/core/src/dialectic/index.ts` (`debateTurnSchema`, `debateTopicSchema`, `DebateCase`), `packages/db/src/repos/dialectic.ts` and `apps/web/src/server/handlers/dialectic/arena/route.ts`. The studio is manual by design: a debate comes from a built-in case library whose fallacies are planted per turn, so grading is exact with no AI provider configured.
 
 ### DIA-101 A stored debate with a fixed transcript
