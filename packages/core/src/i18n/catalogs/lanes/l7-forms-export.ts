@@ -93,6 +93,50 @@ export const en: Record<string, string> = {
   'l7.keys.rotate': 'Replace key',
   'l7.keys.revoke.title': 'Revoke this key?',
   'l7.keys.revoke.body': 'Anything using it stops working on its next request.',
+  'l7.export.page.title': 'Exports',
+  'l7.export.page.subtitle':
+    'Take the member list or the audit log out as a file. Nothing here runs on a schedule.',
+  'l7.export.ctx.workspace': 'Workspace',
+  'l7.export.ctx.actor': 'Exporting as',
+  'l7.export.ctx.empty.title': 'No workspace yet',
+  'l7.export.ctx.empty.body':
+    'Create a workspace first. Its member list and audit log can then be exported here.',
+  'l7.export.roster.title': 'Member list',
+  'l7.export.roster.body':
+    'Name, email, role, status and join date, with pending invitations marked. No activity or usage.',
+  'l7.export.roster.scope': 'Owners and admins get everyone. Other members get only their own row.',
+  'l7.export.roster.download': 'Download member list',
+  'l7.export.audit.title': 'Audit log',
+  'l7.export.audit.body':
+    'Every recorded admin act in a date range: when, who, what and to what. The data involved is never included.',
+  'l7.export.audit.from': 'From',
+  'l7.export.audit.to': 'To',
+  'l7.export.audit.zone':
+    'Days are read in your timezone, UTC{offset}. A range can span up to a year.',
+  'l7.export.audit.owner': 'Only the workspace owner can export the audit log.',
+  'l7.export.audit.encrypt': 'Protect this file with a password',
+  'l7.export.audit.encrypt.note':
+    'The password is shown once and never stored. Nobody can recover a lost password or open the file without it.',
+  'l7.export.audit.download': 'Download audit log',
+  'l7.export.audit.working': 'Preparing the file',
+  'l7.export.audit.done': 'Exported {rows} events. The export is recorded in the audit log.',
+  'l7.export.history.title': 'Past audit exports',
+  'l7.export.history.empty': 'No audit export has been run yet.',
+  'l7.export.history.row': '{when}: {from} to {to}, {rows} events',
+  'l7.export.pw.title': 'Password for this export',
+  'l7.export.pw.body':
+    'Write this down now. It is not stored and cannot be shown again. Without it the file cannot be opened.',
+  'l7.export.pw.label': 'Password',
+  'l7.export.pw.hint': 'At least 10 characters. Leave it empty to use a generated one.',
+  'l7.export.pw.use': 'Use this password',
+  'l7.export.pw.generated': 'Generated password',
+  'l7.export.pw.step.title': 'Choose a password',
+  'l7.export.err.not_owner': 'Only the workspace owner can export the audit log.',
+  'l7.export.err.range_too_long': 'That range is longer than a year. Choose a shorter one.',
+  'l7.export.err.range_invalid': 'Check the dates. The end day cannot be before the start day.',
+  'l7.export.err.range_incomplete':
+    'That range holds too many events for one file. Choose a shorter one.',
+  'l7.export.err.password_too_short': 'The password needs at least 10 characters.',
 }
 
 export const ar: Record<string, string> = {
@@ -184,4 +228,47 @@ export const ar: Record<string, string> = {
   'l7.keys.rotate': 'استبدال المفتاح',
   'l7.keys.revoke.title': 'إلغاء هذا المفتاح؟',
   'l7.keys.revoke.body': 'سيتوقف كل ما يستخدمه عند طلبه التالي.',
+  'l7.export.page.title': 'التصدير',
+  'l7.export.page.subtitle': 'أخرج قائمة الأعضاء أو سجل التدقيق كملف. لا يعمل شيء هنا بجدول زمني.',
+  'l7.export.ctx.workspace': 'مساحة العمل',
+  'l7.export.ctx.actor': 'التصدير باسم',
+  'l7.export.ctx.empty.title': 'لا توجد مساحة عمل بعد',
+  'l7.export.ctx.empty.body':
+    'أنشئ مساحة عمل أولاً، وبعدها يمكنك تصدير قائمة أعضائها وسجل التدقيق من هنا.',
+  'l7.export.roster.title': 'قائمة الأعضاء',
+  'l7.export.roster.body':
+    'الاسم والبريد والدور والحالة وتاريخ الانضمام، مع تمييز الدعوات المعلقة. بلا نشاط ولا استخدام.',
+  'l7.export.roster.scope':
+    'المالكون والمشرفون يحصلون على الجميع. بقية الأعضاء يحصلون على صفهم فقط.',
+  'l7.export.roster.download': 'تنزيل قائمة الأعضاء',
+  'l7.export.audit.title': 'سجل التدقيق',
+  'l7.export.audit.body':
+    'كل إجراء إداري مسجل ضمن فترة زمنية: متى ومن وماذا وعلى ماذا. لا تُضمَّن البيانات المعنية أبداً.',
+  'l7.export.audit.from': 'من',
+  'l7.export.audit.to': 'إلى',
+  'l7.export.audit.zone':
+    'تُقرأ الأيام بحسب منطقتك الزمنية UTC{offset}. يمكن أن تمتد الفترة إلى سنة.',
+  'l7.export.audit.owner': 'مالك مساحة العمل وحده يستطيع تصدير سجل التدقيق.',
+  'l7.export.audit.encrypt': 'احمِ هذا الملف بكلمة مرور',
+  'l7.export.audit.encrypt.note':
+    'تظهر كلمة المرور مرة واحدة ولا تُحفظ. لا أحد يستطيع استرجاعها أو فتح الملف بدونها.',
+  'l7.export.audit.download': 'تنزيل سجل التدقيق',
+  'l7.export.audit.working': 'جارٍ تجهيز الملف',
+  'l7.export.audit.done': 'تم تصدير {rows} حدثاً. وسُجّل هذا التصدير في سجل التدقيق.',
+  'l7.export.history.title': 'عمليات تصدير السجل السابقة',
+  'l7.export.history.empty': 'لم يُجرَ أي تصدير للسجل بعد.',
+  'l7.export.history.row': '{when}: من {from} إلى {to}، {rows} حدثاً',
+  'l7.export.pw.title': 'كلمة مرور هذا التصدير',
+  'l7.export.pw.body': 'دوّنها الآن. لا تُحفظ ولا يمكن عرضها مرة أخرى. بدونها لا يمكن فتح الملف.',
+  'l7.export.pw.label': 'كلمة المرور',
+  'l7.export.pw.hint': 'عشرة أحرف على الأقل. اتركها فارغة لاستخدام كلمة مولّدة.',
+  'l7.export.pw.use': 'استخدم كلمة المرور هذه',
+  'l7.export.pw.generated': 'كلمة المرور المولّدة',
+  'l7.export.pw.step.title': 'اختر كلمة مرور',
+  'l7.export.err.not_owner': 'مالك مساحة العمل وحده يستطيع تصدير سجل التدقيق.',
+  'l7.export.err.range_too_long': 'هذه الفترة أطول من سنة. اختر فترة أقصر.',
+  'l7.export.err.range_invalid': 'راجع التواريخ. لا يمكن أن يسبق يوم النهاية يوم البداية.',
+  'l7.export.err.range_incomplete':
+    'تحتوي هذه الفترة أحداثاً أكثر من أن يتسع لها ملف واحد. اختر فترة أقصر.',
+  'l7.export.err.password_too_short': 'تحتاج كلمة المرور إلى عشرة أحرف على الأقل.',
 }
