@@ -14,7 +14,7 @@
  * All reads/writes go through the batch-D counters routes; SSR renders the
  * skeleton (clock is an effect read).
  */
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Archive, Plus, RotateCcw, Trash2, Undo2 } from 'lucide-react'
 import { counterStreak, countSkippedLogs } from '@learning-hub/core'
