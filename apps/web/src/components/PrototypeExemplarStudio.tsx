@@ -42,6 +42,7 @@ import {
   CheckCircle2,
   ChevronRight,
   CalendarDays,
+  Download,
   History as HistoryIcon,
   Layers,
   Scale,
@@ -79,6 +80,16 @@ interface ListSessionsResponse {
   ok: boolean
   sessions: StoredPrototypeExemplarSession[]
   total: number
+}
+interface ExportSessionsResponse {
+  ok: boolean
+  count: number
+  sessions: StoredPrototypeExemplarSession[]
+}
+
+/** Dated JSON name for the exported session ledger (CAT-909). */
+export function sessionExportFileName(now: Date = new Date()): string {
+  return `categorization-sessions-${now.toISOString().slice(0, 10)}.json`
 }
 interface SaveSessionResponse {
   ok: boolean
@@ -783,6 +794,8 @@ function PrototypeExemplarHistory({
 }: {
   saveState: 'idle' | 'pending' | 'success' | 'error'
 }) {
+  const [exporting, setExporting] = useState(false)
+  const [exportError, setExportError] = useState(false)
   const historyQuery = useQuery({
     queryKey: ['prototype-exemplar', 'history'],
     queryFn: async (): Promise<ListSessionsResponse> => {
@@ -797,6 +810,30 @@ function PrototypeExemplarHistory({
   const sessions = historyQuery.data?.sessions ?? []
   const total = historyQuery.data?.total ?? 0
 
+  /** Download the full signed ledger (every session, trials + metrics) as JSON. */
+  async function exportSessionsFile(): Promise<void> {
+    setExporting(true)
+    setExportError(false)
+    try {
+      const res = await apiSend<ExportSessionsResponse>('/api/prototype-exemplar', 'POST', {
+        action: 'exportSessions',
+      })
+      const blob = new Blob([JSON.stringify(res.sessions ?? [], null, 2)], {
+        type: 'application/json',
+      })
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = sessionExportFileName()
+      a.click()
+      URL.revokeObjectURL(url)
+    } catch {
+      setExportError(true)
+    } finally {
+      setExporting(false)
+    }
+  }
+
   return (
     <Panel
       title="History"
@@ -804,10 +841,24 @@ function PrototypeExemplarHistory({
         <span className="flex items-center gap-2">
           <SaveStateBadge state={saveState} />
           <Badge tone="neutral">{total} sessions</Badge>
+          <Button
+            variant="ghost"
+            data-testid="prototype-exemplar-export"
+            disabled={exporting || total === 0}
+            onClick={() => void exportSessionsFile()}
+          >
+            <Download className="mr-1.5 h-3.5 w-3.5" aria-hidden />
+            {exporting ? 'Exporting…' : 'Export'}
+          </Button>
         </span>
       }
       className="space-y-3"
     >
+      {exportError && (
+        <Callout tone="danger">
+          Could not export your session history — try again in a moment.
+        </Callout>
+      )}
       {historyQuery.isPending && (
         <div className="space-y-2">
           <Skeleton className="h-10 w-full" />
