@@ -11,6 +11,8 @@ import {
   appendChecklistPageItem,
   enterChecklistPageItem,
   copyStoredPageBlock,
+  deletePageBlock,
+  restorePageBlock,
   getPageTree,
   getStoredPage,
   moveChecklistPageItem,
@@ -46,6 +48,25 @@ const body = z.discriminatedUnion('op', [
       id: z.string().min(1).max(64),
       checklistId: z.string().min(1).max(64),
       text: z.string().max(MAX_ITEM_CHARS).optional(),
+    })
+    .strict(),
+  z
+    .object({
+      op: z.literal('block.deleteMany'),
+      ids: z.array(z.string().min(1).max(64)).min(1).max(2000),
+    })
+    .strict(),
+  z
+    .object({
+      op: z.literal('block.restoreMany'),
+      ids: z.array(z.string().min(1).max(64)).min(1).max(2000),
+    })
+    .strict(),
+  z
+    .object({
+      op: z.literal('block.lock'),
+      blockId: z.string().min(1).max(64),
+      locked: z.boolean(),
     })
     .strict(),
   z.object({ op: z.literal('checklist.toggle'), itemId: z.string().min(1).max(64) }).strict(),
@@ -114,12 +135,16 @@ export const POST = withRoute(async (req: Request, ctx: Context) => {
     if (detail.legacyNoteId !== null)
       throw new ApiError(400, 'Imported note snapshots are read-only; edit the original note')
     const pageId = detail.page.id
+    const tree = () => getPageTree(pageId)
     const itemId = 'itemId' in input ? input.itemId : null
     if (itemId !== null) {
       const tree = getPageTree(pageId)
       const item = tree.find((block) => block.id === itemId && block.type === 'to_do')
       const parent = item && tree.find((block) => block.id === item.parentId)
       if (!item || parent?.type !== 'checklist') throw new ApiError(404, 'Checklist item not found')
+      // A locked block takes no edit (DSG-15001.4); a plain refusal, nothing else changes.
+      if (input.op === 'checklist.text' && item.props.locked === true)
+        throw new ApiError(409, 'This block is locked', { code: 'block_locked' })
     }
     try {
       switch (input.op) {
@@ -129,6 +154,47 @@ export const POST = withRoute(async (req: Request, ctx: Context) => {
               newId: newBlockId,
             }),
           )
+        case 'block.deleteMany': {
+          // DSG-15401: every selected block goes in one step, a locked one stays, and an id the
+          // page does not hold answers 404 before anything is removed.
+          const live = new Map(tree().map((block) => [block.id, block]))
+          for (const blockId of input.ids)
+            if (!live.has(blockId)) throw new ApiError(404, 'Block not found')
+          const deletedIds: string[] = []
+          const keptLockedIds: string[] = []
+          const now = Date.now()
+          for (const blockId of [...new Set(input.ids)]) {
+            const block = live.get(blockId)
+            if (block?.props.locked === true) keptLockedIds.push(blockId)
+            else if (getPageTree(pageId).some((b) => b.id === blockId)) {
+              deletePageBlock(pageId, blockId, { now })
+              deletedIds.push(blockId)
+            }
+          }
+          return Response.json({ deletedIds, keptLockedIds })
+        }
+        case 'block.restoreMany': {
+          // DSG-15402: the soft delete kept each block's id, place and content, so a restore
+          // only clears the mark. A block that is already live is left as it is.
+          const restoredIds: string[] = []
+          const all = new Map(getPageTree(pageId, { includeDeleted: true }).map((b) => [b.id, b]))
+          for (const blockId of input.ids)
+            if (!all.has(blockId)) throw new ApiError(404, 'Block not found')
+          for (const blockId of [...new Set(input.ids)]) {
+            if (all.get(blockId)?.deletedAt === null) continue
+            restorePageBlock(pageId, blockId)
+            restoredIds.push(blockId)
+          }
+          return Response.json({ restoredIds })
+        }
+        case 'block.lock': {
+          // DSG-15000: the flag rides in block props. Locking or unlocking changes nothing else.
+          if (!tree().some((block) => block.id === input.blockId))
+            throw new ApiError(404, 'Block not found')
+          return Response.json({
+            changed: updatePageBlock(pageId, input.blockId, { props: { locked: input.locked } }),
+          })
+        }
         case 'checklist.append':
           return Response.json({
             changed: appendChecklistPageItem(pageId, {
