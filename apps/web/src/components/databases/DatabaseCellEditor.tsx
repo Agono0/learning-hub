@@ -7,16 +7,19 @@ import {
   type DatabaseProperty,
   type DatabaseRow,
 } from '@learning-hub/core/databases/index'
+import type { Translator } from '@learning-hub/core/i18n/index'
 const control =
   'min-h-11 w-full min-w-28 rounded border border-neutral-300 bg-transparent px-2 py-2 text-sm dark:border-neutral-600'
 export function DatabaseCellEditor({
   row,
   property,
   commit,
+  t,
 }: {
   row: DatabaseRow
   property: DatabaseProperty
   commit: (value: CellValue) => Promise<void>
+  t: Translator['t']
 }) {
   const value = cellValue(row, property)
   const [draft, setDraft] = useState(
@@ -28,14 +31,17 @@ export function DatabaseCellEditor({
   )
   const [busy, setBusy] = useState(false),
     [error, setError] = useState('')
-  const label = `${property.name} for ${row.title || 'Untitled'}`
+  const label = t('database.cell.label', {
+    name: property.name,
+    row: row.title || t('database.presentation.untitled'),
+  })
   async function save(next: CellValue) {
     setError('')
     setBusy(true)
     try {
       await commit(next)
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Cell could not be saved')
+      setError(e instanceof Error ? e.message : t('database.cell.saveFailed'))
     } finally {
       setBusy(false)
     }
@@ -85,7 +91,9 @@ export function DatabaseCellEditor({
             )
           }
         >
-          {property.type === 'select' && <option value="">No value</option>}
+          {property.type === 'select' && (
+            <option value="">{t('database.presentation.noValue')}</option>
+          )}
           {property.config.options?.map((o) => (
             <option key={o.id} value={o.id}>
               {o.label}
@@ -111,13 +119,13 @@ export function DatabaseCellEditor({
                   : JSON.parse(draft)
                 : draft
           if (property.type === 'number' && parsed !== null && !Number.isFinite(parsed))
-            throw new Error('Enter a finite number')
+            throw new Error(t('database.cell.numberInvalid'))
           void save(parsed)
         } catch {
           setError(
             property.type === 'date'
-              ? 'Use a date object with start, hasTime and optional end/tz'
-              : 'Enter a valid value',
+              ? t('database.cell.dateInvalid')
+              : t('database.cell.valueInvalid'),
           )
         }
       }}

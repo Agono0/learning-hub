@@ -120,6 +120,7 @@ export function DatabaseList({
                             key={`${row.updatedAt}:${p.id}`}
                             row={row}
                             property={p}
+                            t={t}
                             commit={(value) => edit(row.id, p.id, value)}
                           />
                         </div>

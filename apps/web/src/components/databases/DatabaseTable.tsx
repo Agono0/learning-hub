@@ -88,7 +88,10 @@ export function DatabaseTable({
     )
   if (view.layout === 'board')
     return (
-      <div className="flex max-w-full gap-3 overflow-x-auto pb-4" aria-label="Database board">
+      <div
+        className="flex max-w-full gap-3 overflow-x-auto pb-4"
+        aria-label={t('database.board.label')}
+      >
         {result.groups.map((g) => (
           <section
             key={g.key ?? 'empty'}
@@ -117,14 +120,14 @@ export function DatabaseTable({
                     href={`/p?pageId=${encodeURIComponent(row.pageId)}`}
                     dir="auto"
                   >
-                    {row.title || 'Untitled'}
+                    {row.title || t('database.presentation.untitled')}
                   </a>
                 </div>
               )
             })}
           </section>
         ))}
-        {!result.groups.length && <p className="p-4">No matching rows.</p>}
+        {!result.groups.length && <p className="p-4">{t('database.presentation.empty')}</p>}
       </div>
     )
   // Keyboard grid: one Tab stop enters the table, arrows move between cells, and
@@ -306,6 +309,7 @@ export function DatabaseTable({
                           key={`${row.updatedAt}:${p.id}`}
                           row={row}
                           property={p}
+                          t={t}
                           commit={(v) => edit(row.id, p.id, v)}
                         />
                       </div>
