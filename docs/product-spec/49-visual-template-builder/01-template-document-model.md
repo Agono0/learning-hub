@@ -239,7 +239,8 @@ Repo checked at branch head `docs/product-spec-1`. Template: `../00-entry-templa
   - [x] Runtime failure shows the fallback to a learner. (AS-BUILT: `resolveNodeBindings` + `TemplateRender` data env; learner sees only the fallback, the builder gets a dashed amber mark with the error code. `apps/web/tests/template-render-bindings.test.ts`.)
 - **Test plan:** unit (expression evaluator, scope), property test (no expression escapes the step limit), UI (binding picker).
 - **Sources:** Webstudio documents variables scoped to an instance and its children, and says they are different from style variables (https://docs.webstudio.is/university/foundations/variables, verified). The closed expression set and the data source registry are our design, chosen because of the no-remote-code rule.
-- **Baseline:** `[~]` built on this branch; binding picker UI still open.
+- **As built (UI):** the settings tab shows a bind row under every bindable prop. It offers only data sources whose result type matches the prop, so the type is enforced by the list; it binds the current prop value as the fallback, names the bound source, and unbinds. Commands `bindProp`/`unbindProp` (`packages/core/tests/template-bind-commands.test.ts`). The builder shows no live learner value because it holds no learner data, and says so rather than inventing one.
+- **Baseline:** `[~]` built on this branch; a live preview value in the picker is still open.
 - **Arabic and RTL:** `format` uses locale numerals and calendar from the learner settings (see `13-settings-i18n/`). The expression result for a date or number is formatted at render.
 
 ### VTB-150 Slots and reusable parts
