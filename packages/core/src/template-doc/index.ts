@@ -1,2 +1,6 @@
 export * from './schema'
 export * from './validate'
+export * from './allowed-properties'
+export * from './fonts'
+export * from './breakpoints'
+export * from './style-merge'
