@@ -35,7 +35,7 @@ export const AUTOMATION_LIMITS = {
   rulesPerWorkspace: 200,
 } as const
 
-export type TriggerKind = 'event' | 'schedule' | 'manual' | 'form_submitted' | 'row'
+export type TriggerKind = 'event' | 'schedule' | 'manual' | 'form_submitted' | 'row' | 'date_field'
 
 export interface EventTrigger {
   type: 'event'
@@ -61,11 +61,31 @@ export interface ScheduleTrigger {
   type: 'schedule'
   schedule: Schedule
 }
+/**
+ * Fires once per form response, a stated number of whole days before or after a date answer
+ * (ADT-001). The zone is the form's own declared zone, read when the rule evaluates.
+ */
+export interface DateFieldTrigger {
+  type: 'date_field'
+  formId: string
+  /** The key of the date answer inside a response's values. */
+  field: string
+  /** Whole days from the date, 0 to 365. Zero means the day itself. */
+  offsetDays: number
+  direction: 'before' | 'after'
+  /** Hour of the day in the form's zone the fire is aimed at, 0 to 23. */
+  hour: number
+}
 export interface ManualTrigger {
   type: 'manual'
 }
 export type Trigger =
-  EventTrigger | FormSubmittedTrigger | RowTrigger | ScheduleTrigger | ManualTrigger
+  | EventTrigger
+  | FormSubmittedTrigger
+  | RowTrigger
+  | ScheduleTrigger
+  | ManualTrigger
+  | DateFieldTrigger
 
 /** A cheap pre-filter on the trigger itself: a deck, database, page tree or form id. */
 export interface TriggerFilter {
@@ -137,6 +157,7 @@ const TRIGGER_TYPES: readonly TriggerKind[] = [
   'manual',
   'form_submitted',
   'row',
+  'date_field',
 ]
 
 const chars = (s: string) => [...s].length
