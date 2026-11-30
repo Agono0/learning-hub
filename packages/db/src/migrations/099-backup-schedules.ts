@@ -6,7 +6,7 @@ import type { Migration } from './runner'
  * Additive and idempotent.
  */
 export const backupSchedulesMigration: Migration = {
-  id: 89,
+  id: 99,
   name: 'backup-schedules',
   up(ctx) {
     ctx.raw.exec(`

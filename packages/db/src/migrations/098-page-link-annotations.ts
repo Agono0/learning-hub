@@ -6,7 +6,7 @@ import type { Migration } from './runner'
  * link was written (page, block, occurrence) and survives a rebuild. Additive and idempotent.
  */
 export const pageLinkAnnotationsMigration: Migration = {
-  id: 88,
+  id: 98,
   name: 'page-link-annotations',
   up(ctx) {
     ctx.raw.exec(`
