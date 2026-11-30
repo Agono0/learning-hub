@@ -8,7 +8,8 @@
  */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { CheckCircle2, Timer, XCircle } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { backOf, elapsedMs, pickCurrent, progressOf } from './quick-review-model'
 import type { Grade } from '@learning-hub/core/types'
 import { apiGet, apiSend } from '@/lib/transport'
 import { cx } from '@/ui/cx'
@@ -24,6 +25,7 @@ interface QuickCard {
   front?: string
   prompt?: string
   deckName?: string
+  back?: string
   type?: string
   content?: unknown
 }
@@ -56,7 +58,8 @@ function frontOf(card: QuickCard): string {
  */
 export function QuickReviewWidget({ className }: QuickReviewWidgetProps) {
   const qc = useQueryClient()
-  const [idx, setIdx] = useState(0)
+  const [gradedIds, setGradedIds] = useState<ReadonlySet<number>>(() => new Set())
+  const shownAt = useRef(Date.now())
   const [revealed, setRevealed] = useState(false)
   const [done, setDone] = useState(0)
 
@@ -67,18 +70,18 @@ export function QuickReviewWidget({ className }: QuickReviewWidgetProps) {
   })
 
   const gradeMutation = useMutation({
-    mutationFn: (input: { cardId: number; grade: Grade }) =>
+    mutationFn: (input: { cardId: number; grade: Grade; timeMs: number }) =>
       apiSend('/api/review', 'POST', {
         cardId: input.cardId,
         grade: input.grade,
         confidence: 0,
-        timeMs: 6000,
+        timeMs: input.timeMs,
         tzOffset: new Date().getTimezoneOffset(),
       }),
-    onSuccess: () => {
+    onSuccess: (_data, input) => {
       setDone((d) => d + 1)
       setRevealed(false)
-      setIdx((i) => i + 1)
+      setGradedIds((prev) => new Set(prev).add(input.cardId))
       void qc.invalidateQueries({ queryKey: ['hud-quick-review'] })
       void qc.invalidateQueries({ queryKey: queryKeys.decks })
       // Quick grades feed the same FSRS/XP pipeline as full sessions, so the
@@ -91,7 +94,14 @@ export function QuickReviewWidget({ className }: QuickReviewWidgetProps) {
   })
 
   const cards = q.data?.cards ?? []
-  const card = cards[idx % Math.max(1, cards.length)]
+  const card = pickCurrent(cards, gradedIds)
+  const progress = progressOf(cards, gradedIds)
+  const cardId = card?.id
+
+  // The timer starts when a card appears, not when the widget mounts.
+  useEffect(() => {
+    shownAt.current = Date.now()
+  }, [cardId])
 
   return (
     <div className={cx('panel space-y-3', className)} data-testid="quick-review-widget">
@@ -111,9 +121,11 @@ export function QuickReviewWidget({ className }: QuickReviewWidgetProps) {
         <div className="h-20 animate-pulse rounded-lg bg-neutral-200 dark:bg-neutral-800" />
       ) : q.isError ? (
         <p className="text-xs text-danger-text dark:text-danger-text">Could not load due cards.</p>
-      ) : cards.length === 0 ? (
+      ) : cards.length === 0 || !card ? (
         <p className="text-xs text-tertiary dark:text-faint">
-          Nothing due — the queue is clear. Check back after your next session.
+          {done > 0
+            ? 'All done for this minute. Check back after your next session.'
+            : 'Nothing due — the queue is clear. Check back after your next session.'}
         </p>
       ) : (
         <div className="space-y-3">
@@ -121,9 +133,15 @@ export function QuickReviewWidget({ className }: QuickReviewWidgetProps) {
             {frontOf(card)}
           </p>
           {revealed ? (
-            <p className="rounded-lg border border-emerald-500/20 bg-emerald-500/5 p-2 text-xs text-neutral-600 dark:text-secondary">
-              Grade honestly — this feeds the same FSRS pipeline as a full session.
-            </p>
+            <div className="rounded-lg border border-emerald-500/20 bg-emerald-500/5 p-2 text-xs text-neutral-600 dark:text-secondary">
+              <p className="font-medium text-neutral-800 dark:text-neutral-100">
+                {backOf(card) ||
+                  'No answer text on this card. Open it in the full review to see it.'}
+              </p>
+              <p className="mt-1">
+                Grade honestly — this feeds the same FSRS pipeline as a full session.
+              </p>
+            </div>
           ) : (
             <button
               type="button"
@@ -137,14 +155,26 @@ export function QuickReviewWidget({ className }: QuickReviewWidgetProps) {
             <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
-                onClick={() => gradeMutation.mutate({ cardId: card.id, grade: 1 })}
+                onClick={() =>
+                  gradeMutation.mutate({
+                    cardId: card.id,
+                    grade: 1,
+                    timeMs: elapsedMs(shownAt.current, Date.now()),
+                  })
+                }
                 className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-rose-600/90 px-3 py-2 text-xs font-bold text-white hover:bg-rose-500"
               >
                 <XCircle className="h-4 w-4" /> Missed
               </button>
               <button
                 type="button"
-                onClick={() => gradeMutation.mutate({ cardId: card.id, grade: 3 })}
+                onClick={() =>
+                  gradeMutation.mutate({
+                    cardId: card.id,
+                    grade: 3,
+                    timeMs: elapsedMs(shownAt.current, Date.now()),
+                  })
+                }
                 className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-emerald-600/90 px-3 py-2 text-xs font-bold text-white hover:bg-emerald-500"
               >
                 <CheckCircle2 className="h-4 w-4" /> Recalled
@@ -152,8 +182,7 @@ export function QuickReviewWidget({ className }: QuickReviewWidgetProps) {
             </div>
           )}
           <p className="text-[11px] text-faint">
-            card {(idx % cards.length) + 1} of {cards.length} · grades run the standard review
-            pipeline
+            card {progress.position} of {progress.total} · grades run the standard review pipeline
           </p>
         </div>
       )}

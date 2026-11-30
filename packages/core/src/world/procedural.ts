@@ -46,8 +46,30 @@ export interface CharacterMeshSpec {
 export function parseHexColor(colorStr: string, fallback: number): number {
   if (!colorStr) return fallback
   const clean = colorStr.replace('#', '')
-  const num = parseInt(clean, 16)
-  return isNaN(num) ? fallback : num
+  // Six hex digits only: parseInt alone reads "12zz" as 0x12 (spec 07/MKT-40202).
+  if (!/^[0-9a-fA-F]{6}$/.test(clean)) return fallback
+  return parseInt(clean, 16)
+}
+
+/** Multiplies each channel of a 0xRRGGBB color, so a young tree reads a little darker. */
+export function tintHex(color: number, multiplier: number): number {
+  const m = Math.min(1, Math.max(0, multiplier))
+  const ch = (shift: number) => Math.round(((color >> shift) & 255) * m)
+  return (ch(16) << 16) | (ch(8) << 8) | ch(0)
+}
+
+/** Foliage tints a reader can pick for planted trees. The empty one keeps each species' own color. */
+export const TREE_TINTS = [
+  { id: 'natural', label: 'Natural', hex: '' },
+  { id: 'rose', label: 'Rose', hex: '#e8909c' },
+  { id: 'gold', label: 'Gold', hex: '#e0b04a' },
+  { id: 'teal', label: 'Teal', hex: '#4fb3a6' },
+  { id: 'violet', label: 'Violet', hex: '#9a86d8' },
+] as const
+
+/** A saved tint if it is one of the list, else '' (natural). */
+export function normalizeTreeTint(value: string | null | undefined): string {
+  return TREE_TINTS.find((t) => t.hex === (value ?? ''))?.hex ?? ''
 }
 
 export interface TreeGrowthSpec {
@@ -159,4 +181,92 @@ export function getDecorPlacement(itemId: string): DecorPlacement {
     z: Math.round(z * 100) / 100,
     rotationY: Math.round(rotationY * 1000) / 1000,
   }
+}
+
+/** Minimum centre-to-centre distance between two decor structures (spec 07/MKT-40303). */
+export const DECOR_MIN_GAP = 3.2
+
+/**
+ * Places a set of decor items so no two overlap. Each id keeps its own
+ * deterministic spot unless another item already holds it; then it is rotated
+ * around the island until it clears. Ids are resolved in sorted order, so the
+ * result depends on the set of unlocked items and not on unlock order.
+ */
+export function getDecorPlacements(
+  itemIds: string[],
+  minGap = DECOR_MIN_GAP,
+): Map<string, DecorPlacement> {
+  const out = new Map<string, DecorPlacement>()
+  const protectedZone = (px: number, pz: number): boolean =>
+    Math.sqrt(px * px + pz * pz) < 6 || (Math.abs(px) < 2.5 && pz > 0)
+  const clear = (x: number, z: number): boolean => {
+    if (protectedZone(x, z)) return false
+    for (const p of out.values()) {
+      if (Math.hypot(p.x - x, p.z - z) < minGap) return false
+    }
+    return true
+  }
+  for (const id of [...new Set(itemIds)].sort()) {
+    const base = getDecorPlacement(id)
+    let chosen = base
+    if (!clear(base.x, base.z)) {
+      const r = Math.hypot(base.x, base.z)
+      const a0 = Math.atan2(base.z, base.x)
+      for (let step = 1; step <= 40; step++) {
+        const a = a0 + step * 0.3
+        // Alternate between the ring radius and a slightly wider/narrower one.
+        const rr = Math.min(19, Math.max(8.5, r + ((step % 3) - 1) * 1.5))
+        const x = Math.round(Math.cos(a) * rr * 100) / 100
+        const z = Math.round(Math.sin(a) * rr * 100) / 100
+        if (clear(x, z)) {
+          chosen = { x, z, rotationY: Math.round(Math.atan2(-x, -z) * 1000) / 1000 }
+          break
+        }
+      }
+    }
+    out.set(id, chosen)
+  }
+  return out
+}
+
+/**
+ * Where the `index`th planted tree stands when the caller gives no position
+ * (spec 07/MKT-39403): a golden angle spiral, radius 4 + sqrt(index) * 2.5, kept
+ * inside the grass radius. The index is the count of ALL plots, so tree 51 and
+ * on no longer share the 50th tree's spot.
+ */
+export function plotSpiralPosition(index: number): { x: number; z: number } {
+  const want = Math.max(0, Math.floor(index))
+  let allowed = 0
+  for (let k = 0; k < want + 200; k++) {
+    const p = rawSpiral(k)
+    if (inPlotKeepOut(p.x, p.z)) continue
+    if (allowed === want) return p
+    allowed++
+  }
+  return rawSpiral(want)
+}
+
+function rawSpiral(i: number): { x: number; z: number } {
+  const angle = (i * 137.5 * Math.PI) / 180
+  const radius = Math.min(18.5, 4 + Math.sqrt(i) * 2.5)
+  return { x: Math.cos(angle) * radius, z: Math.sin(angle) * radius }
+}
+
+/**
+ * Places a tree must not stand (spec 07/MKT-40204): the pond square and the two lantern
+ * posts. Keep in step with `terrain-spots.ts` (pond) and the posts in LowPolyTerrain.
+ */
+export const PLOT_KEEP_OUT = {
+  pond: { x: -10.5, z: 7.5, half: 5 },
+  posts: [
+    { x: -3.4, z: 8.6, radius: 1.5 },
+    { x: 6.2, z: -7.4, radius: 1.5 },
+  ],
+} as const
+
+export function inPlotKeepOut(x: number, z: number): boolean {
+  const { pond, posts } = PLOT_KEEP_OUT
+  if (Math.abs(x - pond.x) < pond.half && Math.abs(z - pond.z) < pond.half) return true
+  return posts.some((p) => Math.hypot(x - p.x, z - p.z) < p.radius)
 }

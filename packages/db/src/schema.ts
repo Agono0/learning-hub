@@ -112,6 +112,15 @@ export const decks = table(
     delayedFeedback: integer('delayed_feedback', { mode: 'boolean' }).notNull().default(false),
     /** Optional per-deck 21-parameter FSRS-6 weight vector; null inherits global weights. */
     fsrsWeights: text('fsrs_weights', { mode: 'json' }).$type<number[]>(),
+    /** Deck options (spec 10, migration 094). See core deck-options for each rule. */
+    maxReviewsPerDay: integer('max_reviews_per_day'),
+    newCardsIgnoreReviewCap: integer('new_cards_ignore_review_cap', {
+      mode: 'boolean',
+    }).default(false),
+    maxIntervalDays: integer('max_interval_days'),
+    newCardOrder: text('new_card_order').default('added'),
+    siblingHoldDays: integer('sibling_hold_days').default(1),
+    easyWeekdays: integer('easy_weekdays').default(0),
     createdAt: text('created_at')
       .notNull()
       .$defaultFn(() => new Date().toISOString()),
@@ -1359,6 +1368,8 @@ export const userSettings = table('user_settings', {
   remindersQuietStart: text('reminders_quiet_start').notNull().default('22:00'),
   remindersQuietEnd: text('reminders_quiet_end').notNull().default('08:00'),
   remindersDailyCap: integer('reminders_daily_cap').notNull().default(3),
+  /** Daily review target the Today review ring fills to (spec 06/DSG-40302). */
+  reviewTarget: integer('review_target').notNull().default(20),
   remindersKinds: text('reminders_kinds', { mode: 'json' })
     .$type<string[]>()
     .notNull()
@@ -2026,6 +2037,8 @@ export const userWorldSettings = table('user_world_settings', {
   integrationMode: text('integration_mode').notNull().default('dedicated'),
   soundscape: text('soundscape').notNull().default('none'),
   lowPolyQuality: text('low_poly_quality').notNull().default('high'),
+  calmSky: integer('calm_sky', { mode: 'boolean' }).notNull().default(false),
+  treeTint: text('tree_tint').notNull().default(''),
   updatedAt: text('updated_at')
     .notNull()
     .$defaultFn(() => new Date().toISOString()),

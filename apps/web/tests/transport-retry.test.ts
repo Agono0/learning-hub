@@ -21,4 +21,16 @@ describe('apiGetRetry', () => {
     apiGet.mockResolvedValue({ ok: 1 })
     await expect(apiGetRetry('/api/x')).resolves.toEqual({ ok: 1 })
   })
+
+  it('makes exactly the policy number of calls on repeated server failures', async () => {
+    apiGet.mockReset()
+    apiGet.mockRejectedValue(Object.assign(new Error('boom'), { status: 500 }))
+    vi.useFakeTimers()
+    const done = apiGetRetry('/api/x').catch((e: unknown) => e)
+    await vi.runAllTimersAsync()
+    await done
+    vi.useRealTimers()
+    // The default used to be 3 but the policy stops at 2, so the extra attempt never ran.
+    expect(apiGet).toHaveBeenCalledTimes(2)
+  })
 })
