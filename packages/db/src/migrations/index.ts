@@ -100,6 +100,7 @@ import { automationHealthMigration } from './103-automation-health'
 import { automationDateFiresMigration } from './104-automation-date-fires'
 import { streakPausesMigration } from './080-streak-pauses'
 import { calendarFeedsMigration } from './081-calendar-feeds'
+import { notificationSnoozesMigration } from './079-notification-snoozes'
 
 export const MIGRATIONS: readonly Migration[] = [
   baseline,
@@ -168,6 +169,7 @@ export const MIGRATIONS: readonly Migration[] = [
   reviewTargetMigration,
   calmSkyMigration,
   treeTintMigration,
+  notificationSnoozesMigration,
   streakPausesMigration,
   calendarFeedsMigration,
   syncMergeReportsMigration,

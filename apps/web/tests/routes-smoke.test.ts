@@ -1818,8 +1818,13 @@ describe('analytics hour-of-day accuracy (chronotype)', () => {
     expect(body.hourAccuracy[9]).toEqual({ hour: 9, reviews: 10, correctPct: 90 })
     // 3 reviews < 10 → honest null, count still visible
     expect(body.hourAccuracy[21]).toEqual({ hour: 21, reviews: 3, correctPct: null })
-    // untouched hour
-    expect(body.hourAccuracy[8]).toEqual({ hour: 8, reviews: 0, correctPct: null })
+    // An hour no seeded row uses. Earlier tests in this file review cards "now", so the
+    // current UTC hour (and the one after it, in case the clock rolls over) is excluded.
+    const nowHour = new Date().getUTCHours()
+    const untouched = [3, 4, 5, 6, 7, 8, 14, 15].find(
+      (h) => h !== nowHour && h !== (nowHour + 1) % 24 && h !== (nowHour + 23) % 24,
+    )!
+    expect(body.hourAccuracy[untouched]).toEqual({ hour: untouched, reviews: 0, correctPct: null })
   })
 
   it('honors the client tzOffset: 10 reviews at 13:xxZ land in local hour 14 at UTC+1', async () => {
