@@ -25,7 +25,12 @@ export interface AuthSession {
   lastSeenAt: string
   absoluteExpiresAt: string
   revokedAt: string | null
+  /** 'ended' | 'all_others' | 'membership_removed' | 'suspicious' (PRM-354, PRM-355). */
   revokedReason: string | null
+  /** The workspace name shown when a removal ended the session (PRM-355 rule 2). */
+  revokedNote?: string | null
+  /** The workspace the session was started in, when one was known (PRM-355 rule 3). */
+  workspaceId?: string | null
   persistent: boolean
 }
 
@@ -208,4 +213,49 @@ export function revokedByMembershipRemoval(
 ): string[] {
   const inWorkspace = new Set(workspaceSessionIds)
   return sessions.filter((s) => inWorkspace.has(s.id) && !s.revokedAt).map((s) => s.id)
+}
+
+/**
+ * What a membership change does to the person's sessions (PRM-355).
+ *
+ * Only a removal ends anything (rule 2). A downgrade narrows abilities per request and keeps the
+ * session (rule 1), a promotion shows its new abilities on the next request (rule 4), and an owner
+ * transfer leaves the previous owner signed in because they remain a member (rule 5).
+ */
+export type MembershipChange = 'downgrade' | 'promotion' | 'removal' | 'owner_transfer'
+
+export interface MembershipEffect {
+  /** Whether sessions end at all. */
+  revoke: boolean
+  /** The reason stored on the rows that end. */
+  reason: 'membership_removed' | null
+  /** The line the person sees when they are signed out, naming the workspace. */
+  notice: { key: string; params: { workspace: string } } | null
+}
+
+export function membershipEffect(
+  change: MembershipChange,
+  workspaceName: string,
+): MembershipEffect {
+  if (change !== 'removal') return { revoke: false, reason: null, notice: null }
+  return {
+    revoke: true,
+    reason: 'membership_removed',
+    notice: { key: 'sessions.revoked.membership', params: { workspace: workspaceName } },
+  }
+}
+
+/**
+ * The sessions a removal ends (PRM-355 rule 2 and rule 3). A session started in the workspace ends,
+ * and so does one that names no workspace, because it can act there. A session bound to a different
+ * workspace is untouched, since roles are per workspace.
+ */
+export function sessionsEndedByRemoval(
+  sessions: readonly AuthSession[],
+  input: { actorId: string; workspaceId: string },
+): string[] {
+  return sessions
+    .filter((s) => s.actorId === input.actorId && !s.revokedAt)
+    .filter((s) => (s.workspaceId ?? null) === null || s.workspaceId === input.workspaceId)
+    .map((s) => s.id)
 }

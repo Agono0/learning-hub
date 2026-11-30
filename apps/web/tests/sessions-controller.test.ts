@@ -9,6 +9,7 @@ import {
   endAllCount,
   isEmpty,
   kindKey,
+  revokedLine,
   rowBadge,
   rowFields,
   warningKey,
@@ -104,5 +105,25 @@ describe('warnings and notes', () => {
   it('knows an empty list', () => {
     expect(isEmpty([])).toBe(true)
     expect(isEmpty([row()])).toBe(false)
+  })
+})
+
+describe('why a session ended', () => {
+  it('names the workspace a removal ended the session in', () => {
+    expect(
+      revokedLine(
+        row({ state: 'revoked', revokedReason: 'membership_removed', revokedNote: 'Design' }),
+      ),
+    ).toEqual({ key: 'sessions.revoked.membership', params: { workspace: 'Design' } })
+  })
+
+  it('says nothing about a session that is still active', () => {
+    expect(revokedLine(row({ state: 'active', revokedReason: null }))).toBeNull()
+  })
+
+  it('keeps a plain end plain', () => {
+    expect(revokedLine(row({ state: 'revoked', revokedReason: 'ended' }))).toEqual({
+      key: 'sessions.revoked.other',
+    })
   })
 })

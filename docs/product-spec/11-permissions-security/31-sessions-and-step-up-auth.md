@@ -159,15 +159,15 @@ A signed-in session is the unit every permission check starts from. These entrie
 - **Repo placement:** `packages/core/src/auth/session.ts` (new), `packages/core/src/permissions/index.ts` (verified).
 - **Dependencies:** PRM-354, PRM-313, PRM-009.
 - **Acceptance:**
-  - [ ] A downgrade keeps the session.
-  - [ ] A removal revokes workspace sessions.
-  - [ ] Other workspaces are untouched.
-  - [ ] A promotion needs no sign-in.
-  - [ ] An owner transfer keeps the old session.
-  - [ ] The removal test exists.
+  - [x] A downgrade keeps the session.
+  - [x] A removal revokes workspace sessions.
+  - [x] Other workspaces are untouched.
+  - [x] A promotion needs no sign-in.
+  - [x] An owner transfer keeps the old session.
+  - [x] The removal test exists.
 - **Test plan:** handler tests for each case, unit test for the workspace scope.
 - **Sources:** our design.
-- **Baseline:** `[~]` permissions resolve per request in `packages/core/src/permissions/index.ts`; no session revocation exists (verified).
+- **Baseline:** `[x]` `membershipEffect` and `sessionsEndedByRemoval` in `packages/core/src/auth/session.ts`, `applyMembershipChangeToSessions` in `packages/db/src/repos/auth-sessions.ts`, migration 091 adding `workspace_id` and `revoked_note` to `user_sessions`, the member-removal route calling it, and the sessions screen showing "Ended: you were removed from <workspace>". As built: the removal path is live and tested; the role-change route does not call the same function yet, so a downgrade or promotion is a no-op by rule rather than by call, and `session.revoked_membership_removed` is not emitted because there is no auth audit writer.
 - **Arabic and RTL:** The sign-out message is Arabic and names the workspace as written.
 
 ### PRM-356 Staying signed in

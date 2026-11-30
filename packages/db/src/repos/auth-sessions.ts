@@ -10,13 +10,16 @@ import { and, desc, eq, isNull } from 'drizzle-orm'
 import {
   SESSION_ABSOLUTE_DAYS,
   canEndSession,
+  membershipEffect,
+  sessionsEndedByRemoval,
   sessionsToRevoke,
+  type MembershipChange,
   type SessionKind,
   type AuthSession,
 } from '@learning-hub/core/auth/index'
 import { getDb, type LearningHubDB } from '../index'
 import { ValidationError } from '../review-service'
-import { userSessions } from '../schema'
+import { userSessions, workspaces } from '../schema'
 
 const DAY_MS = 86_400_000
 
@@ -26,6 +29,8 @@ export interface StartAuthSessionInput {
   kind: SessionKind
   deviceLabel: string
   region?: string | null
+  /** The workspace the session started in, when one is known (PRM-355 rule 3). */
+  workspaceId?: string | null
   persistent?: boolean
 }
 
@@ -45,6 +50,7 @@ export function startSession(
       kind: input.kind,
       deviceLabel: input.deviceLabel.trim().slice(0, 120) || input.kind,
       region: input.region ?? null,
+      workspaceId: input.workspaceId ?? null,
       createdAt: now,
       lastSeenAt: now,
       absoluteExpiresAt,
@@ -155,4 +161,57 @@ export function setSessionPersistent(
     .where(eq(userSessions.id, input.sessionId))
     .run()
   return getSession(input.sessionId, { db })!
+}
+
+/**
+ * A membership change under the person's sessions (PRM-355). A downgrade, a promotion and an owner
+ * transfer change nothing here; a removal ends every session that can act in that workspace, stores
+ * the workspace name so the sign-out line can say it, and leaves sessions bound to other workspaces
+ * alone (rule 3).
+ *
+ * As built: this is called by the member-removal route. A role change route calls it with
+ * 'downgrade' or 'promotion' and gets an empty list back, which is the rule stated in code.
+ */
+export function applyMembershipChangeToSessions(
+  input: {
+    actorId: string
+    workspaceId: string
+    workspaceName: string
+    change: MembershipChange
+  },
+  opts: { db?: LearningHubDB; now?: string } = {},
+): { revoked: string[]; noticeKey: string | null } {
+  const db = opts.db ?? getDb()
+  const now = opts.now ?? new Date().toISOString()
+  const effect = membershipEffect(input.change, input.workspaceName)
+  if (!effect.revoke) return { revoked: [], noticeKey: null }
+  const all = listUserSessions(input.actorId, { db })
+  const ids = sessionsEndedByRemoval(all, {
+    actorId: input.actorId,
+    workspaceId: input.workspaceId,
+  })
+  for (const id of ids) {
+    db.update(userSessions)
+      .set({
+        revokedAt: now,
+        revokedReason: effect.reason ?? 'membership_removed',
+        revokedNote: input.workspaceName,
+      })
+      .where(eq(userSessions.id, id))
+      .run()
+  }
+  return { revoked: ids, noticeKey: effect.notice?.key ?? null }
+}
+
+/**
+ * The workspace name the sign-out line shows (PRM-355 rule 2). Falls back to null, and the caller
+ * shows the id rather than an empty sentence.
+ */
+export function workspaceLabel(
+  workspaceId: string,
+  opts: { db?: LearningHubDB } = {},
+): string | null {
+  const db = opts.db ?? getDb()
+  const row = db.select().from(workspaces).where(eq(workspaces.id, workspaceId)).all()[0]
+  return row?.name ?? null
 }

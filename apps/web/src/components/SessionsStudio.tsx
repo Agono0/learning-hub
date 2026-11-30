@@ -22,6 +22,7 @@ import {
   capNoteKey,
   endAllCount,
   kindKey,
+  revokedLine,
   rowBadge,
   warningKey,
 } from '@/lib/sessions-controller'
@@ -288,6 +289,7 @@ export function SessionsStudio() {
               {rows.map((row) => {
                 const badge = rowBadge(row)
                 const warn = warningKey(row)
+                const ended = revokedLine(row)
                 return (
                   <li key={row.id} className="glass rounded-2xl p-3 sm:p-4">
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -323,6 +325,9 @@ export function SessionsStudio() {
                         </div>
                       )}
                     </dl>
+                    {ended && (
+                      <p className="mt-2 text-xs text-muted">{t(ended.key, ended.params)}</p>
+                    )}
                     {warn && (
                       <p className="mt-2 flex items-center gap-1 text-xs text-warning">
                         <ShieldAlert aria-hidden className="size-3.5" />

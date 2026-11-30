@@ -205,6 +205,8 @@ export const en: Record<string, string> = {
   'sessions.pick.memberHint': 'There is no sign-in yet, so pick the member whose sessions to show.',
   'sessions.pick.current': 'This device is',
   'sessions.pick.currentNone': 'Not one of these',
+  'sessions.revoked.membership': 'Ended: you were removed from {workspace}.',
+  'sessions.revoked.other': 'Ended.',
   'sessions.kind.browser': 'Browser',
   'sessions.kind.mobile': 'Mobile app',
   'sessions.badge.current': 'This device',
@@ -584,6 +586,8 @@ export const ar: Record<string, string> = {
     'كما بُني: الحالة وخطواتها المسجّلة وقاعدة التقديم موجودة. لا فاحص يعمل بعد، والرفع لا يستدعي هذا تلقائيًا، لذلك تُطبَّق النتائج هنا يدويًا.',
   'quarantine.nav': 'الملفات المحتجزة',
 
+  'sessions.revoked.membership': 'انتهت: أُزيلت من {workspace}.',
+  'sessions.revoked.other': 'انتهت.',
   'stepup.title': 'إثبات الهوية',
   'stepup.subtitle':
     'ستة إجراءات تطلب منك إثبات أنك أنت، حتى وأنت مسجّل الدخول. الإثبات يبقى خمس دقائق ويخص الإجراء الذي قدّمته من أجله فقط.',

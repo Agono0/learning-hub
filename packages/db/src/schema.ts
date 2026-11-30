@@ -4269,6 +4269,10 @@ export const userSessions = table(
     revokedAt: text('revoked_at'),
     /** 'ended' | 'all_others' | 'membership_removed' | 'suspicious' (PRM-354, PRM-355). */
     revokedReason: text('revoked_reason'),
+    /** The workspace name shown when a removal ended the session (PRM-355 rule 2). */
+    revokedNote: text('revoked_note'),
+    /** The workspace the session started in, when one was known (PRM-355 rule 3). */
+    workspaceId: text('workspace_id'),
     /** Staying signed in (PRM-356): stored, not a cookie flag. */
     persistent: integer('persistent', { mode: 'boolean' }).notNull().default(false),
   },

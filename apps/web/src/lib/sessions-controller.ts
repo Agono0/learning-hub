@@ -64,3 +64,17 @@ export function capNoteKey(capped: boolean): string | null {
 export function isEmpty(rows: readonly AuthSessionRow[]): boolean {
   return rows.length === 0
 }
+
+/**
+ * Why a session ended, when it is worth saying (PRM-355 rule 2). A removal names the workspace, so
+ * the person knows which one signed them out rather than guessing.
+ */
+export function revokedLine(
+  row: AuthSessionRow,
+): { key: string; params?: Record<string, string> } | null {
+  if (row.state !== 'revoked' || !row.revokedReason) return null
+  if (row.revokedReason === 'membership_removed') {
+    return { key: 'sessions.revoked.membership', params: { workspace: row.revokedNote ?? '' } }
+  }
+  return { key: 'sessions.revoked.other' }
+}
