@@ -1,6 +1,10 @@
 /**
- * POST /api/auth/sessions/revoke — end one session (PRM-354 rule 1). Only the account owner may end
- * it; an ended session fails on its next request and is never restored.
+ * POST /api/auth/sessions/revoke — end one session (PRM-354 rule 1). An ended session fails on its
+ * next request and is never restored.
+ *
+ * The owner rule is checked inside `revokeSession`, against the `actorId` the client sends: with no
+ * sign-in there is nothing to check it against, so the route enforces no identity and makes no
+ * hosted-isolation claim. A sign-in will supply the actor instead of the body.
  */
 import { z } from 'zod'
 import { revokeSession } from '@learning-hub/db'
