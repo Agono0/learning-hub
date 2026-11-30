@@ -46,7 +46,18 @@ async function settle(page: Page, theme: 'light' | 'dark') {
     ])
     return finite()
       .filter((a) => a.playState === 'running' || a.pending)
-      .map((a) => (a as CSSTransition).transitionProperty ?? a.id ?? 'animation')
+      .map((a) => {
+        const name = (a as CSSTransition).transitionProperty ?? a.id ?? 'animation'
+        const target = (a.effect as KeyframeEffect | null)?.target as Element | null
+        if (!target) return name
+        const classes = (target.getAttribute('class') ?? '')
+          .split(/\s+/)
+          .filter(Boolean)
+          .slice(0, 6)
+        const id = target.id ? `#${target.id}` : ''
+        const testId = target.getAttribute('data-testid')
+        return `${name} on ${target.tagName.toLowerCase()}${id}${classes.length ? `.${classes.join('.')}` : ''}${testId ? `[data-testid=${testId}]` : ''}`
+      })
   })
   expect(stillRunning, 'animations still running after 3s, page not at rest').toEqual([])
 }
