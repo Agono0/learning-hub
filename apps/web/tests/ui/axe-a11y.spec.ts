@@ -44,9 +44,23 @@ async function settle(page: Page, theme: 'light' | 'dark') {
       Promise.all(finite().map((a) => a.finished.catch(() => undefined))),
       new Promise((resolve) => setTimeout(resolve, 3000)),
     ])
+    // Name the element too: a bare property list says "color" 240 times and points at nothing.
+    const describe = (el: Element | null): string => {
+      if (!el) return 'detached'
+      const cls = (el.getAttribute('class') ?? '')
+        .split(/\s+/)
+        .filter(Boolean)
+        .slice(0, 6)
+        .join('.')
+      return `${el.tagName.toLowerCase()}${el.id ? `#${el.id}` : ''}${cls ? `.${cls}` : ''}`
+    }
     return finite()
       .filter((a) => a.playState === 'running' || a.pending)
-      .map((a) => (a as CSSTransition).transitionProperty ?? a.id ?? 'animation')
+      .map((a) => {
+        const transition = a as CSSTransition
+        const target = (transition.effect as KeyframeEffect | null)?.target ?? null
+        return `${transition.transitionProperty ?? a.id ?? 'animation'} on ${describe(target)}`
+      })
   })
   expect(stillRunning, 'animations still running after 3s, page not at rest').toEqual([])
 }
