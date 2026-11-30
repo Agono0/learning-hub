@@ -74,13 +74,18 @@ describe('the points lock', () => {
       }),
     )
     const id = ((await created.json()) as { id: number }).id
-    const locked = await R.POST(req({ action: 'update', id, pointsMax: 30, submissionCount: 2 }))
+    const S = await import('../src/server/handlers/curriculum/submissions/route')
+    await S.POST(
+      new Request('http://x/api', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ action: 'submit', assignmentId: id, text: 'My work' }),
+      }),
+    )
+    const locked = await R.POST(req({ action: 'update', id, pointsMax: 30 }))
     expect(locked.status).toBe(409)
     expect(((await locked.json()) as { error: string }).error).toBe('points_locked')
-    expect(
-      (await R.POST(req({ action: 'update', id, instructions: 'Clearer.', submissionCount: 2 })))
-        .status,
-    ).toBe(200)
+    expect((await R.POST(req({ action: 'update', id, instructions: 'Clearer.' }))).status).toBe(200)
     const list = (await (await R.GET(new Request(`http://x/api?courseId=${courseId}`))).json()) as {
       assignments: { title: string }[]
     }
