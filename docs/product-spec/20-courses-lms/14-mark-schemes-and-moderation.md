@@ -105,10 +105,10 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Repo placement:** `packages/core/src/grading/moderation.ts` (`new`).
 - **Dependencies:** LMS-152, LMS-005, LMS-056.
 - **Acceptance:**
-  - [ ] The second marker cannot see the first value before entering their own.
-  - [ ] A difference beyond the tolerance requires adjudication.
-  - [ ] The final mark is the adjudicated value and earlier values stay in history.
-  - [ ] An outstanding second mark blocks release.
+  - [x] The second marker cannot see the first value before entering their own.
+  - [x] A difference beyond the tolerance requires adjudication.
+  - [x] The final mark is the adjudicated value and earlier values stay in history.
+  - [x] An outstanding second mark blocks release.
 - **Test plan:** a blindness test on the second marker's view; a tolerance boundary test; a self-marking refusal test.
 - **Sources:** our design; the marking workflow is LMS-005 and co-teacher rules are LMS-056.
 - **Baseline:** `[ ]` no second marker or adjudication.
@@ -133,10 +133,10 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Repo placement:** `packages/core/src/grading/release.ts` (`new`).
 - **Dependencies:** LMS-153, LMS-005, REL-1601.
 - **Acceptance:**
-  - [ ] A scheduled release runs in the course time zone and shows the date to learners.
-  - [ ] A per-learner hold leaves the rest releasing.
+  - [x] A scheduled release runs in the course time zone and shows the date to learners.
+  - [x] A per-learner hold leaves the rest releasing.
   - [ ] No pre-release endpoint returns a mark.
-  - [ ] A release with outstanding work is refused with the reason.
+  - [x] A release with outstanding work is refused with the reason.
 - **Test plan:** a fake clock test across the scheduled time; an access test per learner; an outstanding-work refusal test.
 - **Sources:** our design; the release workflow is LMS-005 and notification decisions are REL-1601.
 - **Baseline:** `[ ]` no release record and no hold.
