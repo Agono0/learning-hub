@@ -19,6 +19,7 @@ it('writes a verified backup and plans its restore', async () => {
   const workspaces = await import('@/server/handlers/workspaces/route')
   const pages = await import('@/server/handlers/pages/route')
   const run = await import('@/server/handlers/backup/run/route')
+  const shared = await import('@/server/backup-shared')
   const restore = await import('@/server/handlers/backup/restore-plan/route')
 
   const w = await (
@@ -53,7 +54,7 @@ it('writes a verified backup and plans its restore', async () => {
 
   // A destination inside the app data folder is refused by the core rule.
   const refused = await run.POST(
-    req(`backup/run?${scope}`, 'POST', { destination: join(await run.appDataDir(), 'inside') }),
+    req(`backup/run?${scope}`, 'POST', { destination: join(await shared.appDataDir(), 'inside') }),
   )
   expect(refused.status).toBe(400)
 
@@ -67,7 +68,7 @@ it('writes a verified backup and plans its restore', async () => {
   expect(body.verifyText).toContain('verdict: verified')
   const manifest = JSON.parse(readFileSync(join(dest, 'manifest.json'), 'utf8'))
   expect(manifest.files.map((f: { path: string }) => f.path)).toContain('index.json')
-  expect(manifest.schemaVersion).toBe(run.SCHEMA_VERSION)
+  expect(manifest.schemaVersion).toBe(shared.SCHEMA_VERSION)
 
   // Restoring into the same workspace renames both pages, and the child's link follows the rename.
   const plan = await (

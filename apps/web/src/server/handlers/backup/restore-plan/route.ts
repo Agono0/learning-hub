@@ -15,15 +15,20 @@ import {
 } from '@learning-hub/core/pages/backup-plan'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { pageScope } from '../../pages/_collab'
-import { SCHEMA_VERSION, type BackupIndexPage } from '../run/route'
+import {
+  SCHEMA_VERSION,
+  nodeFs,
+  nodePath as loadPath,
+  type BackupIndexPage,
+} from '../../../backup-shared'
 
 const bodySchema = z.object({ source: z.string() }).strict()
 
 export const POST = withRoute(async (req: Request) => {
   const workspaceId = pageScope(req)
   const { source } = await readJson(req, bodySchema)
-  const { readFile } = await import('node:fs/promises')
-  const nodePath = await import('node:path')
+  const { readFile } = await nodeFs()
+  const nodePath = await loadPath()
   const dir = nodePath.resolve(source)
   const read = (name: string) =>
     readFile(nodePath.join(/*turbopackIgnore: true*/ dir, name), 'utf8')
