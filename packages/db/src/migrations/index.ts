@@ -84,6 +84,8 @@ import { workspaceAdminMigration } from './048-workspace-admin'
 import { pagesWorkspacesMigration } from './044-pages-workspaces'
 
 import { databasesMigration } from './047-databases'
+import { streakPausesMigration } from './080-streak-pauses'
+import { calendarFeedsMigration } from './081-calendar-feeds'
 
 export const MIGRATIONS: readonly Migration[] = [
   baseline,
@@ -149,12 +151,15 @@ export const MIGRATIONS: readonly Migration[] = [
   linkFragmentsMigration,
   noteSystemMigration,
   vaultFilesCanvasesMigration,
+  streakPausesMigration,
+  calendarFeedsMigration,
   courseDependenciesMigration,
   guildInvitesMigration,
   studyBuddiesMigration,
   guildMutesMigration,
   sharedDecksMigration,
   tutorAvailabilityMigration,
+  safeguardingMigration,
   spatialAttemptsMigration,
   dualCodingSketchesMigration,
   safeguardingMigration,

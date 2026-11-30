@@ -417,6 +417,8 @@ import * as freeRecallRoute from '../server/handlers/free-recall/route'
 import * as retrievalForgettingRoute from '../server/handlers/retrieval-forgetting/route'
 import * as interferenceRoute from '../server/handlers/interference/route'
 import * as contextVariabilityRoute from '../server/handlers/context-variability/route'
+import * as streakPausesRoute from '../server/handlers/streak-pauses/route'
+import * as calendarFeedsRoute from '../server/handlers/calendar-feeds/route'
 
 /** Request→Response function as produced by `withRoute` (context optional). */
 export type HubHandler = (req: Request, context?: unknown) => Promise<Response>
@@ -907,3 +909,5 @@ add('databases/[id]/bulk', databaseBulkRoute)
 add('databases/[id]/cells', databaseCellsRoute)
 
 add('databases/[id]/chart', databaseChartRoute)
+add('streak-pauses', streakPausesRoute)
+add('calendar-feeds', calendarFeedsRoute)
