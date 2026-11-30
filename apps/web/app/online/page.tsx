@@ -68,6 +68,7 @@ import { GuildReportsPanel } from '@/components/GuildReportsPanel'
 import { TutorRequestsPanel } from '@/components/TutorRequestsPanel'
 import { ModerationLogPanel } from '@/components/ModerationLogPanel'
 import { EnforcementPanel } from '@/components/EnforcementPanel'
+import { SocialLimitsPanel } from '@/components/SocialLimitsPanel'
 import { queryKeys } from '@/lib/query-keys'
 
 type OnlineTab = 'rooms' | 'raids' | 'guilds' | 'library' | 'buddies'
@@ -1266,6 +1267,16 @@ function GuildsSection({ identity }: { identity?: IdentityResponse['identity'] }
       <ModerationLogPanel guildId={selectedGuildId} alias={identity?.alias || 'Learner'} />
 
       <EnforcementPanel
+        guildId={selectedGuildId}
+        alias={identity?.alias || 'Learner'}
+        canModerate={(guildDetailQuery.data?.members ?? []).some(
+          (m) =>
+            m.alias === (identity?.alias || 'Learner') &&
+            (m.role === 'leader' || m.role === 'officer'),
+        )}
+      />
+
+      <SocialLimitsPanel
         guildId={selectedGuildId}
         alias={identity?.alias || 'Learner'}
         canModerate={(guildDetailQuery.data?.members ?? []).some(
