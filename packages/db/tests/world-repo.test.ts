@@ -8,6 +8,7 @@ import {
   getCoinBalance,
   getCoinTransactions,
   getForestPlots,
+  PURCHASABLE_CATEGORIES,
   getMarketCatalog,
   getUserAvatar,
   getWorldSettings,
@@ -154,6 +155,27 @@ describe('3D World & Economy Repositories', () => {
 
     // Insufficient balance blocks further purchases
     expect(() => purchaseMarketItem('comp_dragonling', userId)).toThrow('Insufficient study coins')
+  })
+
+  it('refuses a default item before any ledger row is written (spec 07/MKT-38703)', () => {
+    const userId = 'default-item-user-' + Math.random().toString(36).slice(2)
+    recordCoinTransaction({ userId, amount: 500, reason: 'welcome_bonus' })
+    const before = getCoinBalance(userId)
+    const defaults = getMarketCatalog().filter((i) => i.isDefault && i.category !== 'timer_theme')
+    expect(defaults.length).toBeGreaterThan(0)
+    for (const item of defaults) {
+      expect(() => purchaseMarketItem(item.id, userId)).toThrow('cannot be purchased')
+    }
+    expect(getCoinBalance(userId)).toBe(before)
+  })
+
+  it('every sellable catalog item has a whole price above zero and a known category', () => {
+    for (const item of getMarketCatalog()) {
+      if (item.isDefault || item.category === 'timer_theme') continue
+      expect(PURCHASABLE_CATEGORIES).toContain(item.category)
+      expect(Number.isInteger(item.priceCoins)).toBe(true)
+      expect(item.priceCoins).toBeGreaterThan(0)
+    }
   })
 
   it('persists and updates world and timer view settings', () => {
