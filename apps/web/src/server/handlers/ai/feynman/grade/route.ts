@@ -6,8 +6,16 @@
  * self-assessment rubric (same shape) instead of dead-ending.
  */
 import { z } from 'zod'
-import { eq } from 'drizzle-orm'
-import { awardXp, cards, db, decks, getChatSession, gradeChatSession } from '@learning-hub/db'
+import { and, eq, sql } from 'drizzle-orm'
+import {
+  awardXp,
+  cards,
+  db,
+  decks,
+  getChatSession,
+  gradeChatSession,
+  xpEvents,
+} from '@learning-hub/db'
 import { FEYNMAN_GRADER, feynmanGradeSchema } from '@learning-hub/core'
 import { requireAI, AIUnavailableError } from '@/lib/ai'
 import { aiErrorResponse, readJson, withRoute } from '@/lib/api'
@@ -58,6 +66,29 @@ export const POST = withRoute(async (req: Request) => {
     })
 
     gradeChatSession(session.id, score as unknown as Record<string, unknown>)
+
+    // Once per session: a regrade refreshes the saved score but adds no second XP row and no
+    // repeat gap-cards (APT-502 rule 2, APT-503 rule 4).
+    const [rewarded] = db
+      .select({ id: xpEvents.id })
+      .from(xpEvents)
+      .where(
+        and(
+          eq(xpEvents.source, 'teachback'),
+          sql`json_extract(${xpEvents.meta}, '$.sessionId') = ${session.id}`,
+        ),
+      )
+      .limit(1)
+      .all()
+    if (rewarded) {
+      return Response.json({
+        ok: true,
+        score,
+        createdCards: [],
+        deckId: null,
+        alreadyRewarded: true,
+      })
+    }
 
     // gap-cards from the grader's suggestions
     let deckId = body.deckId ?? null
