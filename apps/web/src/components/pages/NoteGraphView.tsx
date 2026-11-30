@@ -158,7 +158,7 @@ export function NoteGraphView() {
                   fontSize="10"
                   textAnchor="middle"
                   fill="currentColor"
-                  dir="auto"
+                  unicodeBidi="plaintext"
                 >
                   {(n.title || 'Untitled').length > 18
                     ? `${(n.title || 'Untitled').slice(0, 17)}…`
