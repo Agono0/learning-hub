@@ -157,6 +157,14 @@ export const nodeSchema = z
     label: z.string().max(80).optional(),
     lock: z.enum(NODE_LOCKS).default('locked'),
     hidden: z.record(z.string(), z.boolean()).default({}),
+    /** Motion preset and duration (VTB-330); absent means no motion. */
+    motion: z
+      .object({
+        preset: z.enum(['fadeIn', 'slideInStart', 'countUp']),
+        duration: z.number().int().min(100).max(800).default(240),
+      })
+      .strict()
+      .optional(),
   })
   .strict()
 export type TemplateNode = z.infer<typeof nodeSchema>

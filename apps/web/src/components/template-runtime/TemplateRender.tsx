@@ -7,7 +7,13 @@ import {
   type TemplateDocument,
   type TemplateNode,
 } from '@learning-hub/core/template-doc'
-import { isHiddenAt, propValue } from '@learning-hub/core/template-runtime'
+import {
+  isHiddenAt,
+  motionClass,
+  motionStyle,
+  propValue,
+  readNodeMotion,
+} from '@learning-hub/core/template-runtime'
 
 /** kebab-case declaration names become React style keys. Custom properties are never produced. */
 export function cssToStyle(css: Record<string, string>): CSSProperties {
@@ -29,6 +35,8 @@ export interface TemplateRenderProps {
   onSelect?: (id: string) => void
   /** Localizer for the few strings a widget draws itself. */
   t: (key: string) => string
+  /** Set when the viewer asked for less motion; presets then draw their final state. */
+  reducedMotion?: boolean
 }
 
 const TONE: Record<string, string> = {
@@ -146,6 +154,7 @@ export function TemplateRender({
   selectedId,
   onSelect,
   t,
+  reducedMotion = false,
 }: TemplateRenderProps) {
   const page = doc.pages.find((p) => p.id === pageId) ?? doc.pages[0]
   if (!page) return null
@@ -162,13 +171,16 @@ export function TemplateRender({
     seen.add(id)
     const props = scope?.overrides[id] ? { ...node.props, ...scope.overrides[id] } : node.props
     const style = cssToStyle(resolvedToCss(resolveNodeStyle(doc, id, { width })))
+    const motion = readNodeMotion(node.motion)
+    const motionClasses = motionClass(motion, reducedMotion)
+    const motionInline = motionStyle(motion, reducedMotion)
     const selected = selectedId === id
     return (
       <div
         key={id}
         data-node-id={id}
         data-selected={selected || undefined}
-        style={style}
+        style={{ ...style, ...motionInline }}
         onClick={
           onSelect
             ? (e) => {
@@ -178,13 +190,19 @@ export function TemplateRender({
             : undefined
         }
         className={
-          onSelect
-            ? `rounded-xl outline-2 outline-offset-2 transition-[outline-color] duration-150 motion-reduce:transition-none ${
-                selected
-                  ? 'outline-(--ac-mid)'
-                  : 'outline-transparent hover:outline-(--hub-border-strong)'
-              }`
-            : undefined
+          [
+            onSelect
+              ? `rounded-xl outline-2 outline-offset-2 transition-[outline-color] duration-150 motion-reduce:transition-none ${
+                  selected
+                    ? 'outline-(--ac-mid)'
+                    : 'outline-transparent hover:outline-(--hub-border-strong)'
+                }`
+              : undefined,
+            motionClasses,
+          ]
+            .filter(Boolean)
+            .join(' ')
+            .trim() || undefined
         }
       >
         {(() => {

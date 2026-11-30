@@ -53,6 +53,7 @@ import {
   TextArea,
   TextField,
 } from '@/ui'
+import { useReducedMotion } from '@/lib/useReducedMotion'
 import { ReleasePanel } from './ReleasePanel'
 import { StyleSection } from './StyleSection'
 import { TemplateRender } from '../template-runtime/TemplateRender'
@@ -206,6 +207,7 @@ export function TemplateEditor({
   locale,
   now = Date.now,
 }: TemplateEditorProps) {
+  const reducedMotion = useReducedMotion()
   const [releasing, setReleasing] = useState(false)
   const [state, setState] = useState<HistoryState>(() => createHistory(doc))
   const [selected, setSelected] = useState<string | null>(null)
@@ -434,6 +436,7 @@ export function TemplateEditor({
             selectedId={selected}
             onSelect={setSelected}
             t={t}
+            reducedMotion={reducedMotion}
           />
         </div>
       </div>
