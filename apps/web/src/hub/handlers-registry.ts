@@ -246,6 +246,8 @@ import * as pagesIdGrants from '../server/handlers/pages/[id]/grants/route'
 import * as linkIndexDiagnostics from '../server/handlers/link-index/diagnostics/route'
 import * as backupRun from '../server/handlers/backup/run/route'
 import * as backupRestorePlan from '../server/handlers/backup/restore-plan/route'
+import * as pagesGraphInsights from '../server/handlers/pages/graph/insights/route'
+import * as pagesGraphExport from '../server/handlers/pages/graph/export/route'
 import * as pagesIdLinkAccess from '../server/handlers/pages/[id]/link-access/route'
 import * as pagesIdLinkAccessRevoke from '../server/handlers/pages/[id]/link-access/revoke/route'
 import * as pagesIdAccessRequests from '../server/handlers/pages/[id]/access-requests/route'
@@ -929,3 +931,7 @@ add('link-index/diagnostics', linkIndexDiagnostics)
 
 add('backup/run', backupRun)
 add('backup/restore-plan', backupRestorePlan)
+
+add('pages/graph/insights', pagesGraphInsights)
+
+add('pages/graph/export', pagesGraphExport)
