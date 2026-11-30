@@ -6,6 +6,7 @@
 import { z } from 'zod'
 import {
   adjudicate,
+  correctMark,
   clearHold,
   holdLearner,
   moderationView,
@@ -42,6 +43,14 @@ const bodySchema = z.discriminatedUnion('action', [
     scheduledAt: z.number().int().nonnegative().nullable().default(null),
     zone: z.string().trim().min(1).max(60).optional(),
   }),
+  z.object({
+    action: z.literal('correct'),
+    submissionId: id,
+    newValue: z.number().min(0),
+    reason: z.enum(['arithmetic_error', 'wrong_criterion', 'adjudication', 'other']),
+    note: z.string().trim().min(1).max(1000),
+    actorId: z.string().trim().min(1),
+  }),
   z.object({ action: z.literal('release'), assignmentId: id }),
   z.object({
     action: z.literal('hold'),
@@ -64,6 +73,10 @@ const STATUS: Record<string, number> = {
   second_missing: 409,
   disagreement: 409,
   first_missing: 409,
+  not_released: 409,
+  reason_required: 400,
+  note_required: 400,
+  same_value: 400,
 }
 
 export const GET = withRoute(async (req: Request) => {
@@ -121,6 +134,15 @@ export const POST = withRoute(async (req: Request) => {
         zone: body.zone,
       })
       return res.ok ? Response.json({ ok: true, ...res.view }) : fail(res)
+    }
+    case 'correct': {
+      const res = correctMark(body.submissionId, {
+        newValue: body.newValue,
+        reason: body.reason,
+        note: body.note,
+        actorId: body.actorId,
+      })
+      return res.ok ? Response.json({ ok: true, ...res.result }) : fail(res)
     }
     case 'release': {
       const res = releaseNow(body.assignmentId)

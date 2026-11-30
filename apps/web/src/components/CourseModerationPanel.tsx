@@ -49,6 +49,10 @@ export function moderationErrorKey(code: unknown): string {
   if (code === 'no_scale') return 'l9.mod.err.scale'
   if (code === 'second_missing') return 'l9.mod.err.second'
   if (code === 'disagreement') return 'l9.mod.err.disagree'
+  if (code === 'reason_required') return 'l9.mod.err.reason'
+  if (code === 'note_required') return 'l9.mod.err.note'
+  if (code === 'same_value') return 'l9.mod.err.same'
+  if (code === 'not_released') return 'l9.mod.err.notReleased'
   return 'l9.mod.err.generic'
 }
 
@@ -89,6 +93,9 @@ export function CourseModerationPanel({
   const [learnerId, setLearnerId] = useState('default')
   const [holdReason, setHoldReason] = useState('')
   const [mode, setMode] = useState<'manual' | 'scheduled'>('manual')
+  const [correction, setCorrection] = useState('')
+  const [correctionReason, setCorrectionReason] = useState('arithmetic_error')
+  const [correctionNote, setCorrectionNote] = useState('')
   const [load, setLoad] = useState<'loading' | 'error' | 'ok'>('loading')
   const [note, setNote] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
@@ -201,6 +208,63 @@ export function CourseModerationPanel({
                   {t.t('l9.mod.record')}
                 </Button>
               </form>
+              {view.final.value !== null ? (
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault()
+                    void act(
+                      {
+                        action: 'correct',
+                        submissionId,
+                        newValue: Number(correction),
+                        reason: correctionReason,
+                        note: correctionNote,
+                        actorId: 'teacher',
+                      },
+                      'l9.mod.corrected',
+                    )
+                  }}
+                  className="flex flex-wrap items-end gap-2"
+                >
+                  <label className="w-24 space-y-1 text-xs text-faint">
+                    {t.t('l9.mod.correctNew')}
+                    <input
+                      type="number"
+                      step="0.5"
+                      value={correction}
+                      onChange={(e) => setCorrection(e.target.value)}
+                      className={input}
+                    />
+                  </label>
+                  <label className="space-y-1 text-xs text-faint">
+                    {t.t('l9.mod.correctReason')}
+                    <select
+                      value={correctionReason}
+                      onChange={(e) => setCorrectionReason(e.target.value)}
+                      className={input}
+                    >
+                      {['arithmetic_error', 'wrong_criterion', 'adjudication', 'other'].map(
+                        (reason) => (
+                          <option key={reason} value={reason}>
+                            {t.t(`l9.mod.reason.${reason}`)}
+                          </option>
+                        ),
+                      )}
+                    </select>
+                  </label>
+                  <label className="min-w-0 flex-1 space-y-1 text-xs text-faint">
+                    {t.t('l9.mod.correctNote')}
+                    <input
+                      value={correctionNote}
+                      onChange={(e) => setCorrectionNote(e.target.value)}
+                      className={input}
+                    />
+                  </label>
+                  <Button type="submit" disabled={busy}>
+                    {t.t('l9.mod.correct')}
+                  </Button>
+                </form>
+              ) : null}
               {view.disagreement?.required ? (
                 <form
                   onSubmit={(e) => {

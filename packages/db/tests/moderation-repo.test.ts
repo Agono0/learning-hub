@@ -13,6 +13,7 @@ let db: import('../src/index').LearningHubDB
 let schema: typeof Schema
 let mod: typeof Mod
 let marks: typeof Marks
+let marksRepo: typeof Marks
 let assignmentId = 0
 let submissionId = 0
 
@@ -22,6 +23,7 @@ beforeAll(async () => {
   schema = await import('../src/schema')
   mod = await import('../src/repos/moderation')
   marks = await import('../src/repos/marks')
+  marksRepo = marks
   db.delete(schema.markAdjudications).run()
   db.delete(schema.markReviews).run()
   db.delete(schema.assessmentReleases).run()
@@ -143,5 +145,33 @@ describe('releasing and holding', () => {
     const scheduled = mod.setRelease(assignmentId, { mode: 'scheduled', scheduledAt: 1_000 })
     expect(scheduled).toMatchObject({ ok: true, view: { zone: 'Africa/Cairo', due: true } })
     expect(scheduled.ok && scheduled.view.learnerDate).toBe('1 Jan 1970')
+  })
+})
+
+describe('a correction', () => {
+  it('keeps the earlier value with its release time and routes a threshold crossing', () => {
+    const released = mod.releaseNow(assignmentId)
+    expect(released.ok).toBe(true)
+    expect(marksRepo.releaseMark(submissionId, { raw: 14 }, 'teacher')).toMatchObject({ ok: true })
+    const corrected = mod.correctMark(submissionId, {
+      newValue: 6,
+      reason: 'arithmetic_error',
+      note: 'the sum was wrong',
+      actorId: 'teacher',
+    })
+    expect(corrected).toMatchObject({
+      ok: true,
+      result: { oldValue: 14, newValue: 6, certificate: 'none' },
+    })
+    expect(corrected.ok && corrected.result.notice).toContain('14')
+    const history = mod.correctionsOf(submissionId)
+    expect(history[0]).toMatchObject({ oldValue: 14, newValue: 6, reason: 'arithmetic_error' })
+    expect(history[0]!.oldReleasedAt).toBeGreaterThan(0)
+    expect(
+      mod.correctMark(submissionId, { newValue: 6, reason: 'other', note: 'same', actorId: 'teacher' }),
+    ).toMatchObject({ ok: false, code: 'same_value' })
+    expect(
+      mod.correctMark(submissionId, { newValue: 5, reason: 'nonsense', note: 'x', actorId: 'teacher' }),
+    ).toMatchObject({ ok: false, code: 'reason_required' })
   })
 })

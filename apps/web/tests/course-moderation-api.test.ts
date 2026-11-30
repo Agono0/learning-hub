@@ -119,6 +119,49 @@ describe('second marking', () => {
   })
 })
 
+describe('a correction', () => {
+  it('needs a listed reason, keeps the earlier value and reports no certificate', async () => {
+    const marksRoute = await import('../src/server/handlers/curriculum/marks/route')
+    await marksRoute.POST(
+      new Request('http://x/api', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ action: 'release', submissionId, raw: 14, actorId: 'teacher' }),
+      }),
+    )
+    const bad = await R.POST(
+      req({
+        action: 'correct',
+        submissionId,
+        newValue: 6,
+        reason: 'other',
+        note: '',
+        actorId: 't',
+      }),
+    )
+    expect(bad.status).toBe(400)
+    const ok = await R.POST(
+      req({
+        action: 'correct',
+        submissionId,
+        newValue: 6,
+        reason: 'arithmetic_error',
+        note: 'the sum was wrong',
+        actorId: 'teacher',
+      }),
+    )
+    expect(ok.status).toBe(200)
+    const body = (await ok.json()) as {
+      oldValue: number
+      newValue: number
+      certificate: string
+      notice: string
+    }
+    expect(body).toMatchObject({ oldValue: 14, newValue: 6, certificate: 'none' })
+    expect(body.notice).toContain('14')
+  })
+})
+
 describe('release and a hold', () => {
   it('releases, holds one learner and clears the hold', async () => {
     const released = await R.POST(req({ action: 'release', assignmentId }))

@@ -5,7 +5,11 @@
  */
 import { eq } from 'drizzle-orm'
 import {
+  checkCorrection,
   checkMarker,
+  convertToBand,
+  correctionOutcome,
+  type CorrectionOutcome,
   finalMark,
   heldLearnerView,
   holdFor,
@@ -29,11 +33,22 @@ import { getDb, type LearningHubDB } from '../index'
 import {
   assessmentReleases,
   assignments,
+  attemptMarks,
   markAdjudications,
+  markCorrections,
   markReviews,
   submissions,
 } from '../schema'
 import { getRubric, scaleView } from './marks'
+
+export interface CorrectionResult {
+  submissionId: number
+  oldValue: number
+  newValue: number
+  route: CorrectionOutcome['route']
+  certificate: 'none'
+  notice: string
+}
 
 export interface ModerationFailure {
   code:
@@ -44,6 +59,10 @@ export interface ModerationFailure {
     | 'disagreement'
     | 'first_missing'
     | 'blocked'
+    | 'not_released'
+    | 'reason_required'
+    | 'note_required'
+    | 'same_value'
   detail?: string
   blockers?: string[]
 }
@@ -411,4 +430,106 @@ export function releaseView(
     refusal: outstanding.length > 0 ? (outstanding[0]?.line ?? null) : null,
     outstanding,
   }
+}
+
+/**
+ * Correct a released mark (LMS-157). The earlier value keeps its release time in the correction row,
+ * the learner is told both values, a threshold crossing goes to the completion audit in the same
+ * action, and no certificate is touched.
+ */
+export function correctMark(
+  submissionId: number,
+  input: { newValue: number; reason: string; note: string; actorId: string },
+  now: number = Date.now(),
+  db: LearningHubDB = getDb(),
+  locale = 'en',
+): { ok: true; result: CorrectionResult } | ({ ok: false } & ModerationFailure) {
+  const where = assignmentOf(submissionId, db)
+  if (!where) return { ok: false, code: 'not_found' }
+  const current = db
+    .select()
+    .from(attemptMarks)
+    .where(eq(attemptMarks.submissionId, submissionId))
+    .all()[0]
+  if (!current) return { ok: false, code: 'not_released' }
+  const checked = checkCorrection({
+    oldValue: current.releasedValue,
+    newValue: input.newValue,
+    reason: input.reason,
+    note: input.note,
+  })
+  if (!checked.ok) return { ok: false, code: checked.code }
+  const scale = scaleView(where.assignment.courseId, db)
+  const maximum = where.assignment.pointsMax ?? 0
+  const oldPercent = scale.scale
+    ? (convertToBand(current.releasedValue, maximum, scale.scale)?.percent ?? 0)
+    : 0
+  const newPercent = scale.scale
+    ? (convertToBand(input.newValue, maximum, scale.scale)?.percent ?? 0)
+    : 0
+  const dates = {
+    old: learnerDate(current.releasedAt, where.assignment.zone ?? 'UTC', locale) ?? '',
+    next: learnerDate(now, where.assignment.zone ?? 'UTC', locale) ?? '',
+  }
+  db.insert(markCorrections)
+    .values({
+      submissionId,
+      oldValue: current.releasedValue,
+      newValue: input.newValue,
+      oldReleasedAt: current.releasedAt,
+      reason: checked.reason,
+      note: checked.note,
+      actorId: input.actorId,
+      at: now,
+    })
+    .run()
+  db.update(attemptMarks)
+    .set({ releasedValue: input.newValue, releasedAt: now, releasedBy: input.actorId })
+    .where(eq(attemptMarks.submissionId, submissionId))
+    .run()
+  const outcome = correctionOutcome({
+    oldPercent,
+    newPercent,
+    threshold: scale.threshold,
+    correction: {
+      submissionId,
+      oldValue: current.releasedValue,
+      newValue: input.newValue,
+      oldReleasedAt: current.releasedAt,
+      reason: checked.reason,
+      note: checked.note,
+      actorId: input.actorId,
+      at: now,
+    },
+    dates,
+  })
+  return {
+    ok: true,
+    result: {
+      submissionId,
+      oldValue: current.releasedValue,
+      newValue: input.newValue,
+      route: outcome.route,
+      certificate: outcome.certificate,
+      notice: outcome.notice,
+    },
+  }
+}
+
+/** Every correction on a submission, newest first, for the teacher's history. */
+export function correctionsOf(submissionId: number, db: LearningHubDB = getDb()) {
+  return db
+    .select()
+    .from(markCorrections)
+    .where(eq(markCorrections.submissionId, submissionId))
+    .all()
+    .map((row) => ({
+      oldValue: row.oldValue,
+      newValue: row.newValue,
+      oldReleasedAt: row.oldReleasedAt,
+      reason: row.reason,
+      note: row.note,
+      actorId: row.actorId,
+      at: row.at,
+    }))
 }

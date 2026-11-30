@@ -5593,3 +5593,23 @@ export const assessmentReleases = table(
   (t) => [uniqueIndex('assessment_releases_assignment_idx').on(t.assignmentId)],
 )
 export type AssessmentReleaseRow = typeof assessmentReleases.$inferSelect
+
+/** One row per correction of a released mark, keeping the earlier value and its release time (LMS-157). */
+export const markCorrections = table(
+  'mark_corrections',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    submissionId: integer('submission_id')
+      .notNull()
+      .references(() => submissions.id, { onDelete: 'cascade' }),
+    oldValue: real('old_value').notNull(),
+    newValue: real('new_value').notNull(),
+    oldReleasedAt: integer('old_released_at').notNull(),
+    reason: text('reason').notNull(),
+    note: text('note').notNull(),
+    actorId: text('actor_id').notNull(),
+    at: integer('at').notNull(),
+  },
+  (t) => [index('mark_corrections_submission_idx').on(t.submissionId, t.at)],
+)
+export type MarkCorrectionRow = typeof markCorrections.$inferSelect
