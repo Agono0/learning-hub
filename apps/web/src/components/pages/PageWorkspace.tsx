@@ -14,6 +14,8 @@ import { TemplatePicker } from './TemplatePicker'
 import { commandBus } from '@/lib/command-bus'
 import { LinksPanel } from './LinksPanel'
 import { LivePreviewEditor } from './editor/LivePreviewEditor'
+import { BlockEditor } from './blocks/BlockEditor'
+import { blocksEditorEnabled } from './blocks/flag'
 import type { LivePreviewEditorHandle } from './editor/contract'
 import { editorRenderers } from './editor/renderers'
 import { resolveRefSpan, type RefSpan } from './editor/refLinks'
@@ -92,6 +94,10 @@ export function PageWorkspace() {
     [notice, setNotice] = useState(''),
     [busy, setBusy] = useState(false),
     [dirty, setDirty] = useState(false)
+  // With the block surface mounted, the body lives in blocks and markdown is only written when a
+  // markdown-only tool (template insert, embed insert, wiki-link insert) changed it.
+  const [markdownTouched, setMarkdownTouched] = useState(false),
+    [bodyRevision, setBodyRevision] = useState(0)
   const [showHistory, setShowHistory] = useState(false)
   // Note system: a counter that reloads the tag pane after changes, and the query the properties
   // panel or tag pane hands to the search box.
@@ -152,6 +158,7 @@ export function PageWorkspace() {
           const open = kind === 'embed' ? '![[' : '[['
           const pos = Math.min(Math.max(at, 0), md.length)
           setMarkdown(`${md.slice(0, pos)}${open}]]${md.slice(pos)}`)
+          setMarkdownTouched(true)
           setDirty(true)
           requestAnimationFrame(() => editorRef.current?.scrollToOffset(pos + open.length))
         }),
@@ -399,6 +406,9 @@ export function PageWorkspace() {
     await refresh(workspaceId)
   }
   const readOnly = Boolean(detail?.legacyNoteId || detail?.page.locked || detail?.page.deletedAt)
+  // The block surface replaces the Markdown body for live pages; a locked page, a trashed page and a
+  // legacy note keep the read-only Markdown view they had.
+  const blocksOn = blocksEditorEnabled() && !readOnly
   bodyRef.current = { markdown, caret, readOnly }
   return (
     <main className="mx-auto max-w-7xl px-4 pt-8 pb-28 text-neutral-900 sm:px-6 dark:text-neutral-100">
@@ -495,6 +505,7 @@ export function PageWorkspace() {
               detail && !readOnly
                 ? (md) => {
                     setMarkdown((m) => `${m}${m.endsWith('\n') || m === '' ? '' : '\n\n'}${md}\n`)
+                    setMarkdownTouched(true)
                     setDirty(true)
                   }
                 : undefined
@@ -772,25 +783,35 @@ export function PageWorkspace() {
                     caret={caret}
                     onJump={(item) => editorRef.current?.scrollToOffset(item.from, item.to)}
                   />
-                  <div className="mt-5 block text-sm font-medium">Markdown body</div>
-                  <LivePreviewEditor
-                    id="page-body"
-                    editorRef={editorRef}
-                    onCaretChange={setCaret}
-                    renderers={editorRenderers}
-                    refs={refHandlers}
-                    activeDescendant={menus.activeDescendant}
-                    {...menus.handlers}
-                    label="Markdown body"
-                    dir="auto"
-                    value={detail.legacyNoteId ? (detail.legacyContent ?? markdown) : markdown}
-                    readOnly={readOnly}
-                    onChange={(next) => {
-                      setMarkdown(next)
-                      setDirty(true)
-                    }}
-                  />
-                  {menus.menu}
+                  {blocksOn ? (
+                    <BlockEditor
+                      pageId={detail.page.id}
+                      workspaceId={workspaceId}
+                      revision={bodyRevision}
+                    />
+                  ) : (
+                    <>
+                      <div className="mt-5 block text-sm font-medium">Markdown body</div>
+                      <LivePreviewEditor
+                        id="page-body"
+                        editorRef={editorRef}
+                        onCaretChange={setCaret}
+                        renderers={editorRenderers}
+                        refs={refHandlers}
+                        activeDescendant={menus.activeDescendant}
+                        {...menus.handlers}
+                        label="Markdown body"
+                        dir="auto"
+                        value={detail.legacyNoteId ? (detail.legacyContent ?? markdown) : markdown}
+                        readOnly={readOnly}
+                        onChange={(next) => {
+                          setMarkdown(next)
+                          setDirty(true)
+                        }}
+                      />
+                      {menus.menu}
+                    </>
+                  )}
                   <AttachmentStrip workspaceId={workspaceId} markdown={markdown} />
                   {!detail.legacyNoteId && (
                     <TemplatePicker
@@ -804,6 +825,7 @@ export function PageWorkspace() {
                       onError={setError}
                       onInsert={(next, cursor) => {
                         setMarkdown(next)
+                        setMarkdownTouched(true)
                         setDirty(true)
                         // The editor shows the new text after this render; then the caret moves.
                         requestAnimationFrame(() => editorRef.current?.scrollToOffset(cursor))
@@ -830,10 +852,13 @@ export function PageWorkspace() {
                         void action(async () => {
                           await pagesRequest(`pages/${detail.page.id}`, workspaceId, 'PATCH', {
                             title,
-                            markdown,
                             icon: icon || null,
+                            ...(blocksOn && !markdownTouched ? {} : { markdown }),
                           })
                           setDirty(false)
+                          setMarkdownTouched(false)
+                          // A saved markdown body rewrites the block tree; the surface follows it.
+                          setBodyRevision((n) => n + 1)
                           await refresh(workspaceId)
                           setTagVersion((v) => v + 1)
                           setNotice('Page saved.')

@@ -14,6 +14,8 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { toPlainText, textToRuns, type Block } from '@learning-hub/core/blocks/index'
 import { fetchPageBlocks, sendBlockOps, type BlockOp } from '@/lib/blocks-api'
+import { createTranslator } from '@learning-hub/core/i18n/index'
+import { useStoredSetting } from '@/lib/settings-store'
 import { blocksEditorEnabled } from './flag'
 import { intentFor, liveBlocks, opsForIntent, previousSibling, siblingIndex } from './block-editing'
 
@@ -24,13 +26,27 @@ const ROW_TEXT: Record<string, string> = {
   to_do: 'text-base',
 }
 
-export function BlockEditor({ pageId, workspaceId }: { pageId: string; workspaceId: string }) {
+export function BlockEditor({
+  pageId,
+  workspaceId,
+  revision = 0,
+}: {
+  pageId: string
+  workspaceId: string
+  /** Bumped by the page workspace after a saved Markdown body rewrote the tree. */
+  revision?: number
+}) {
   const [blocks, setBlocks] = useState<Block[]>([])
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [focusId, setFocusId] = useState<string | null>(null)
+  /** The first row of an empty page: it becomes block one when Enter is pressed. */
+  const [draft, setDraft] = useState('')
+  const [loaded, setLoaded] = useState(false)
   const refs = useRef<Record<string, HTMLTextAreaElement | null>>({})
   const enabled = blocksEditorEnabled()
+  const locale = useStoredSetting<string>('language.locale')
+  const { t } = createTranslator(locale)
 
   useEffect(() => {
     let live = true
@@ -39,14 +55,25 @@ export function BlockEditor({ pageId, workspaceId }: { pageId: string; workspace
         if (live) setBlocks(next)
       })
       .catch((e: unknown) => {
-        if (live) setError(e instanceof Error ? e.message : 'Blocks could not be loaded')
+        if (live) setError(e instanceof Error ? e.message : t('blocks.loadFailed'))
+      })
+      .finally(() => {
+        if (live) setLoaded(true)
       })
     return () => {
       live = false
     }
-  }, [pageId, workspaceId])
+    // t is stable per locale; re-running on it would refetch for a language change.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pageId, workspaceId, revision])
 
   const live = useMemo(() => liveBlocks(blocks), [blocks])
+
+  // Another page must not show this one's rows while its own tree is on the way.
+  useEffect(() => {
+    setBlocks([])
+    setLoaded(false)
+  }, [pageId])
 
   useEffect(() => {
     if (focusId === null) return
@@ -69,6 +96,28 @@ export function BlockEditor({ pageId, workspaceId }: { pageId: string; workspace
         setBusy(false)
       }
     },
+    [pageId, workspaceId],
+  )
+
+  const start = useCallback(
+    async (text: string) => {
+      setBusy(true)
+      setError(null)
+      try {
+        const next = await sendBlockOps(pageId, workspaceId, [
+          { kind: 'insert', type: 'paragraph', index: 0, text: textToRuns(text) },
+        ])
+        setBlocks(next)
+        setDraft('')
+        const first = liveBlocks(next)[0]
+        if (first) setFocusId(first.id)
+      } catch (e: unknown) {
+        setError(e instanceof Error ? e.message : t('blocks.refused'))
+      } finally {
+        setBusy(false)
+      }
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [pageId, workspaceId],
   )
 
@@ -105,34 +154,53 @@ export function BlockEditor({ pageId, workspaceId }: { pageId: string; workspace
             : (after[Math.min(before, after.length - 1)]?.id ?? null))
         setFocusId(target)
       } catch (e: unknown) {
-        setError(e instanceof Error ? e.message : 'The change was refused')
+        setError(e instanceof Error ? e.message : t('blocks.refused'))
       } finally {
         setBusy(false)
       }
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [blocks, live, pageId, workspaceId],
   )
 
   if (!enabled)
     return (
       <p role="status" className="text-sm text-tertiary">
-        Block editing is off. Unset NEXT_PUBLIC_BLOCKS_EDITOR, or set it to 1, to turn it back on.
+        {t('blocks.off')}
       </p>
     )
 
   return (
-    <section aria-label="Page blocks" className="min-w-0 space-y-1">
+    <section aria-label={t('blocks.section')} className="min-w-0 space-y-1">
       {error !== null && (
         <p role="alert" className="rounded border border-red-300 p-2 text-sm">
           {error}
         </p>
       )}
-      {live.length === 0 && !busy && (
-        <p className="text-sm text-tertiary">
-          This page has no blocks yet. Press Enter on an empty row to start one.
+      {!loaded && (
+        <p role="status" className="text-sm text-tertiary">
+          {t('blocks.loading')}
         </p>
       )}
       <ul className="min-w-0 space-y-1">
+        {loaded && live.length === 0 && !busy && (
+          <li className="flex min-w-0 items-start gap-2">
+            <textarea
+              aria-label="paragraph block"
+              rows={1}
+              value={draft}
+              placeholder={t('blocks.start')}
+              className="min-w-0 flex-1 resize-none bg-transparent p-1 text-base outline-none"
+              onChange={(event) => setDraft(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key !== 'Enter') return
+                event.preventDefault()
+                const text = draft.trim()
+                if (text) void start(text)
+              }}
+            />
+          </li>
+        )}
         {live.map((block) => {
           const text = toPlainText(block.text ?? [])
           const checked =
